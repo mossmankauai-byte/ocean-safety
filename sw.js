@@ -20,7 +20,7 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v405-2026-10-01-tour-ten';   // GoHawaii Dashboard tour welcome counts ten tabs, the QR codes view included
+const CACHE_VERSION = 'v406-2026-10-01-place-find';   // GoHawaii Dashboard: find a place by name or address on Places, Preview first on campaigns
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

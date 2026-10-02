@@ -284,6 +284,13 @@
   .pldot{width:12px;height:12px;border-radius:50%;background:var(--sea);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
   .pldot.st{background:var(--gold)}.pldot.off{background:#9aa9ae}.pldot.new{background:#b45309;width:16px;height:16px}
   .picking #plMap{outline:3px solid var(--gold);outline-offset:2px;cursor:crosshair}
+  .plhits{display:grid;gap:6px;margin:0 0 10px}
+  .plhits:empty{display:none}
+  .plhit{appearance:none;display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  .plhit:hover,.plhit:focus-visible{border-color:var(--sea)}
+  .plhit b{display:block;font-size:14px;line-height:1.3}
+  .plhit span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+  .plhits .note a{color:inherit}
   .signin{position:fixed;inset:0;background:rgba(8,32,40,.55);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px}
   .signin[hidden]{display:none}
   .signin .card{width:100%;max-width:420px}
@@ -670,7 +677,7 @@
             <div class="checks" id="cIsl"></div>
             <label class="f">Runs for</label>
             <div class="chips" id="cEnd"><button type="button" data-v="72" aria-pressed="false">3 days</button><button type="button" data-v="168" aria-pressed="true">1 week</button><button type="button" data-v="720" aria-pressed="false">30 days</button></div>
-            <div class="formfoot"><button type="submit" class="btn pri">Feature it</button></div>
+            <div class="formfoot"><button type="submit" class="btn pri">Feature it</button><button type="button" class="btn" id="cPreview">Preview first</button></div>
             <div class="msg" id="cMsg" role="status"></div>
           </form>
         </div>
@@ -732,6 +739,13 @@
         <div class="card" id="plAddCard">
           <h2>Add a place</h2>
           <p class="sub">A park, a lookout, a program, a place visitors should find. It shows in the app's tabs and on its map for the island picked above. In the review build a change stays in this browser.</p>
+          <div id="plFindWrap" hidden>
+            <label class="f" for="plFind">Find it by name or address</label>
+            <div class="pltool" id="plFindRow"><input type="search" id="plFind" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="A business name, a street address, or a Google Maps link"><button type="button" class="btn" id="plFindGo">Find</button></div>
+            <div class="note" style="margin:-4px 0 8px">Find sends what you type to OpenStreetMap's search.</div>
+            <div class="plhits" id="plHits" aria-live="polite"></div>
+            <div class="msg" id="plFindMsg" role="status"></div>
+          </div>
           <div id="plMap" role="application" aria-label="Map of the island. Tap to set the pin."></div>
           <div class="note" id="plPickNote">Tap the map to drop the new place's pin.</div>
           <form id="plForm" autocomplete="off">
@@ -1020,7 +1034,7 @@
 <iframe id="probe" title="Beach verdict reader" aria-hidden="true" tabindex="-1" style="position:absolute;left:-10000px;top:0;width:390px;height:844px;border:0;visibility:hidden"></iframe>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/gh/config.js?b=2026-09-23-adv13-review"></script>
+<script src="/gh/config.js?b=2026-10-01-adv15-find"></script>
 <script src="/gh/advisories.js?b=2026-09-23-adv13-review"></script>
 <script>
 (function(){
@@ -1321,7 +1335,7 @@
     var acts = [];
     if(s === 'pend') acts.push(canApprove ? '<button class="btn red" data-act="approve" data-id="' + it.id + '">Approve</button>' : '<button class="btn" disabled title="The person who posted it cannot approve it. Switch to the other role to try it.">Needs the other person</button>');
     if(s === 'pend') acts.push('<button class="btn" data-act="reject" data-id="' + it.id + '">Send back</button>');
-    if(s === 'draft') acts.push('<button class="btn pri" data-act="publish" data-id="' + it.id + '">' + (it.level === 'red' ? 'Send for approval' : 'Post now') + '</button>');
+    if(s === 'draft') acts.push('<button class="btn pri" data-act="publish" data-id="' + it.id + '">' + (it.level === 'red' ? 'Send for approval' : it.kind === 'feature' ? 'Feature it' : 'Post now') + '</button>');
     if(s === 'live' || s === 'sched') acts.push('<button class="btn" data-act="end" data-id="' + it.id + '">End now</button>');
     if(s !== 'ended') acts.push('<button class="btn ghost" data-act="preview" data-id="' + it.id + '">Preview</button>');
     var seen = A.seen(it.id);
@@ -1344,7 +1358,7 @@
     if(a === 'approve'){ if(it.by === state.who) return; it.status = 'live'; it.approvedBy = state.who; it.approvedAt = iso(now()); log(st, 'Approved red advisory', it); }
     if(a === 'reject'){ it.status = 'draft'; log(st, 'Sent back to draft', it); }
     if(a === 'end'){ it.status = 'ended'; it.endedAt = iso(now()); log(st, it.kind === 'feature' ? 'Ended feature' : it.kind === 'promo' ? 'Ended promotion' : 'Ended advisory', it); }
-    if(a === 'publish'){ if(it.level === 'red' && it.kind === 'advisory'){ it.status = 'pending'; log(st, 'Sent red advisory for approval', it); } else { it.status = 'live'; log(st, 'Posted', it); } }
+    if(a === 'publish'){ if(it.level === 'red' && it.kind === 'advisory'){ it.status = 'pending'; log(st, 'Sent red advisory for approval', it); } else { if(it.kind === 'feature'){ var dur = Date.parse(it.ends) - Date.parse(it.starts); it.starts = iso(now()); it.ends = iso(now() + dur); } it.status = 'live'; log(st, 'Posted', it); } }
     A.save(st); renderAll();
   });
 
@@ -1562,17 +1576,28 @@
     msg('pMsg', 'ok', 'Posted. It shows in the app on this browser while its hours are on.'); renderAll();
   });
 
+  function readCamp(){
+    var title = $('cTitle').value.trim(), link = $('cLink').value.trim(), islands = readIsl('cIsl');
+    if(!title) return { err: 'Add a headline.' };
+    if(link && !/^https:\/\/[^\s]+$/i.test(link)) return { err: 'The link has to start with https://' };
+    if(!islands.length) return { err: 'Pick at least one island.' };
+    return { it: { id: uid(), kind: 'feature', src: 'staff', sub: 'Campaign', ref: '', title: title, body: $('cBody').value.trim(), link: link, img: '', islands: islands,
+      starts: iso(now()), ends: iso(now() + (+state.cEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()) } };
+  }
+  function resetCamp(){ $('campForm').reset(); islChecks('cIsl', [state.isl]); }
   $('campForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var title = $('cTitle').value.trim(), link = $('cLink').value.trim(), islands = readIsl('cIsl');
-    if(!title){ msg('cMsg', 'err', 'Add a headline.'); return; }
-    if(link && !/^https:\/\/[^\s]+$/i.test(link)){ msg('cMsg', 'err', 'The link has to start with https://'); return; }
-    if(!islands.length){ msg('cMsg', 'err', 'Pick at least one island.'); return; }
-    var st = A.load();
-    var it = { id: uid(), kind: 'feature', src: 'staff', sub: 'Campaign', ref: '', title: title, body: $('cBody').value.trim(), link: link, img: '', islands: islands,
-      starts: iso(now()), ends: iso(now() + (+state.cEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()) };
+    var r = readCamp(); if(r.err){ msg('cMsg', 'err', r.err); return; }
+    var st = A.load(), it = r.it;
     st.items.push(it); log(st, 'Posted campaign', it); A.save(st);
-    $('campForm').reset(); islChecks('cIsl', [state.isl]); msg('cMsg', 'ok', 'Featured. It is at the top of the GoHawaii page on this browser now.'); renderAll();
+    resetCamp(); msg('cMsg', 'ok', 'Featured. It is at the top of the GoHawaii page on this browser now.'); renderAll();
+  });
+  // Same as the advisory form: saved as a draft, shown only in the Preview tab, featured from "Featured now".
+  $('cPreview').addEventListener('click', function(){
+    var r = readCamp(); if(r.err){ msg('cMsg', 'err', r.err); return; }
+    var st = A.load(), it = r.it; it.status = 'draft'; st.items.push(it); log(st, 'Saved draft', it); A.save(st);
+    state.previewId = it.id; state.isl = it.islands[0] !== 'all' ? it.islands[0] : state.isl; islPick();
+    resetCamp(); renderAll(); show('prev');
   });
 
   // ---- Preview ----
@@ -2583,7 +2608,7 @@
     state.plPick = target;
     $('v-place').classList.toggle('picking', target !== 'add');
     var r = target !== 'add' && plRows().filter(function(y){ return y.r.id === target; })[0];
-    $('plPickNote').textContent = r ? 'Tap the map to move the pin for ' + r.r.name + ', then Save.' : 'Tap the map to drop the new place\'s pin.';
+    $('plPickNote').textContent = r ? 'Tap the map to move the pin for ' + r.r.name + ', then Save.' : (PL_FIND ? 'Find it above, or tap the map' : 'Tap the map') + ' to drop the new place\'s pin.';
     if(r) $('plMap').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function plInitMap(){
@@ -2608,7 +2633,7 @@
   function plPaintMap(all){
     plInitMap(); if(!plMap) return;
     setTimeout(function(){ plMap.invalidateSize(); }, 30);
-    if(plMapIsl !== state.isl){ var b = PL_BOX[state.isl]; plMap.fitBounds([[b[0], b[2]], [b[1], b[3]]]); plMapIsl = state.isl; if(plDraft){ plMap.removeLayer(plDraft); plDraft = null; } }
+    if(plMapIsl !== state.isl){ var b = PL_BOX[state.isl]; plMap.fitBounds([[b[0], b[2]], [b[1], b[3]]]); plMapIsl = state.isl; plFindShow([]); if(plDraft){ plMap.removeLayer(plDraft); plDraft = null; } }
     plLayer.clearLayers();
     all.forEach(function(x){
       var cls = x.off ? 'off' : (x.added || x.edited) ? 'st' : '';
@@ -2627,6 +2652,86 @@
     $('plCat').value = 'scenic'; $('plTip').value = 'Park at the lot and walk the short path to the rail. Stay behind the rail; the edge is loose rock.';
     $('plOwner').value = A.OWNERS.state; plDraftAt(S[2], S[3]); plMsg($('plMsg'), 'ok', 'Sample filled in. Add it to see it in the app on this browser.');
   });
+  // Find a place by name or address. OpenStreetMap's search (Nominatim), one press at a time: no
+  // search-as-you-type, at most one request a second, answers kept for the session, only matches inside
+  // the island's box. A pasted Google Maps link or "lat, lng" sets the pin with no request at all.
+  var PL_FIND = (window.GH_CONFIG && GH_CONFIG.find) || '', plFindCache = {}, plFindAt = 0, plFindBusy = false, plFindHits = [];
+  if(PL_FIND){ $('plFindWrap').hidden = false; $('plPickNote').textContent = 'Find it above, or tap the map to drop the new place\'s pin.'; }
+  var PL_OSM_CAT = { restaurant:'food', fast_food:'food', food_court:'food', cafe:'coffee', coffee:'coffee', bar:'drinks', pub:'drinks', biergarten:'drinks',
+    viewpoint:'scenic', peak:'scenic', waterfall:'scenic', museum:'cultural', gallery:'cultural', arts_centre:'venue', theatre:'venue', events_venue:'venue',
+    golf_course:'golf', spa:'wellness' };
+  function plCoords(q){
+    try { q = decodeURIComponent(q); } catch(e){}
+    var m = q.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || q.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+      || q.match(/[?&](?:q|ll|query|center|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+      || q.match(/^\s*\(?\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)\s*\)?\s*$/);
+    return m ? [+(+m[1]).toFixed(6), +(+m[2]).toFixed(6)] : null;
+  }
+  function plSetPin(lat, lon){
+    plPickSet('add'); $('plLat').value = lat; $('plLon').value = lon;
+    plDraftAt(lat, lon); if(plMap) plMap.setView([lat, lon], Math.max(plMap.getZoom(), 16));
+  }
+  function plStreet(a){
+    a = a || {};
+    var town = a.village || a.town || a.city || a.hamlet || a.suburb || a.neighbourhood || '';
+    var road = [a.house_number, a.road].filter(Boolean).join(' ');
+    return { line: [road, town].filter(Boolean).join(', '), town: town };
+  }
+  function plFindShow(hits){
+    plFindHits = hits;
+    $('plHits').innerHTML = hits.length ? hits.map(function(h, i){
+      var st = plStreet(h.address), nm = h.name || String(h.display_name || '').split(',')[0];
+      return '<button type="button" class="plhit" data-i="' + i + '"><b>' + esc(nm) + '</b><span>' + esc(st.line || String(h.display_name || '').split(',').slice(1, 3).join(',').trim()) + '</span></button>';
+    }).join('') + '<div class="note">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Pick one to set the pin.</div>' : '';
+  }
+  function plFind(){
+    var q = $('plFind').value.trim(), m = $('plFindMsg'), isl = state.isl;
+    plFindShow([]);
+    if(!q){ plMsg(m, 'err', 'Type a name, an address, or paste a Google Maps link.'); return; }
+    var c = plCoords(q);
+    if(c){
+      if(!plInBox(c[0], c[1])){ plMsg(m, 'err', 'That point is not on ' + ISL[isl] + '. Pick the right island at the top first.'); return; }
+      plSetPin(c[0], c[1]); plMsg(m, 'ok', 'Pin set from the coordinates. Check it on the map, then fill in the rest.'); return;
+    }
+    // Any other link stays in this browser: only plain words go to the search.
+    if(/^(https?:\/\/|www\.)/i.test(q) || /\.(com|net|org|gl|app)\//i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Open it, copy the long Google Maps link from the address bar and paste that, or type the name.'); return; }
+    if(!PL_FIND || plFindBusy) return;
+    var key = isl + '|' + q.toLowerCase();
+    if(plFindCache[key]){ plFound(plFindCache[key], q); return; }
+    // One request in flight at a time, and the next one waits a full second after it was scheduled.
+    var b = PL_BOX[isl], wait = Math.max(0, plFindAt + 1100 - Date.now()), go = $('plFindGo');
+    plFindBusy = true; plFindAt = Date.now() + wait; go.disabled = true; plMsg(m, 'ok', 'Searching ' + ISL[isl] + '...');
+    setTimeout(function(){
+      var u = PL_FIND + '?format=jsonv2&limit=5&addressdetails=1&extratags=1&bounded=1&countrycodes=us&accept-language=en'
+        + '&viewbox=' + [b[2], b[1], b[3], b[0]].join(',') + '&q=' + encodeURIComponent(q);
+      fetch(u, { headers: { 'Accept': 'application/json' } }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(hits){
+        hits = (hits || []).filter(function(h){ return plInBox(+h.lat, +h.lon); });
+        plFindCache[key] = hits; plFindBusy = false; go.disabled = false;
+        if(state.isl === isl) plFound(hits, q);
+      }).catch(function(){ plFindBusy = false; go.disabled = false; plMsg(m, 'err', 'The map search could not be reached. Tap the map to set the pin instead.'); });
+    }, wait);
+  }
+  function plFound(hits, q){
+    var m = $('plFindMsg');
+    if(!hits.length){ m.className = 'msg'; plMsg(m, 'err', 'No match for "' + q + '" on ' + ISL[state.isl] + '. Try the street address, or tap the map.'); return; }
+    m.className = 'msg'; plFindShow(hits);
+  }
+  $('plFindGo').addEventListener('click', plFind);
+  $('plFind').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); plFind(); } });
+  $('plHits').addEventListener('click', function(e){
+    var b = e.target.closest('.plhit'); if(!b) return;
+    var h = plFindHits[+b.dataset.i]; if(!h) return;
+    var fresh = !$('plName').value.trim(), st = plStreet(h.address), x = h.extratags || {}, site = x.website || x['contact:website'] || '';
+    if(fresh) $('plName').value = (h.name || String(h.display_name || '').split(',')[0]).slice(0, 80);
+    if(!$('plAddr').value.trim() && st.line) $('plAddr').value = st.line.slice(0, 120);
+    if(!$('plArea').value.trim() && st.town) $('plArea').value = st.town.slice(0, 40);
+    if(!$('plSite').value.trim() && /^https:\/\/[^\s]+$/i.test(site)) $('plSite').value = site.slice(0, 300);
+    var cat = PL_OSM_CAT[h.type] || (h.category === 'historic' ? 'cultural' : h.category === 'shop' ? 'shop' : '');
+    if(fresh && cat) $('plCat').value = cat;
+    plSetPin(+(+h.lat).toFixed(6), +(+h.lon).toFixed(6));
+    plFindShow([]);
+    plMsg($('plFindMsg'), 'ok', 'Pin set at ' + (h.name || 'the match') + '. Check it sits on the right spot (tap the map to nudge it), then fill in the rest and add it.');
+  });
   $('plForm').addEventListener('submit', function(e){
     e.preventDefault();
     var m = $('plMsg'), name = $('plName').value.trim(), lat = +$('plLat').value, lon = +$('plLon').value;
@@ -2639,7 +2744,7 @@
       by: state.who, created: iso(now()) };
     var d = A.placesLoad(state.isl); d.added.push(r); A.placesSave(state.isl, d);
     plLog('Added place', r.id, r.name);
-    $('plForm').reset(); $('plCat').value = 'scenic'; if(plDraft && plMap){ plMap.removeLayer(plDraft); plDraft = null; }
+    $('plForm').reset(); $('plFind').value = ''; $('plCat').value = 'scenic'; if(plDraft && plMap){ plMap.removeLayer(plDraft); plDraft = null; }
     plMsg(m, 'ok', 'Added. It is in the app\'s ' + c[4].toLowerCase() + ' list and on its map on this browser now.'); renderAll();
   });
 
@@ -2900,7 +3005,7 @@
     feat: [
       { sel: '#featList', up: '.card', title: 'Featured now', body: 'Featured items sit at the top of the GoHawaii page and pop up once per visit, after any advisory. End one here when it is done.' },
       { sel: '#evList', up: '.card', title: 'Events and Mālama programs', body: 'Upcoming events from the GoHawaii listings for the island picked above. Filter by name or place, open one, and feature it.' },
-      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. Events and programs only; nothing that reads as a sale.' },
+      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. <b>Preview first</b> opens the app with it in it before it goes live. Events and programs only; nothing that reads as a sale.' },
       { sel: '#cEnd', title: 'Runs for', body: 'Three days, a week or 30 days. It comes down on its own at the end.' }
     ],
     promo: [
@@ -2916,7 +3021,8 @@
       { sel: '#plShow', title: 'Filter by what changed', body: 'All, Changed, Added or Hidden. A hidden place stays in this list and leaves the app.' },
       { sel: '#plOwn', title: 'Kept by', body: 'Who keeps the place: anyone, the State or the county. In this list an added place shows the office that keeps it, never as a GoHawaii listing.' },
       { sel: '#plList', up: '.card', title: 'Open one to edit', body: 'Change its details, hide it from the app, or move its pin. GoHawaii\'s own listing is never rewritten; only your changes are stored, and in the review build they stay in this browser.' },
-      { sel: '#plAddCard', title: 'Add a place', body: 'A park, a lookout or a program visitors should find. Tap the map to drop the pin, fill in the details, and it shows in the app\'s tabs and on its map for the island picked above. Beaches are not here: beach safety stays with OceanSafety.' }
+      { sel: '#plAddCard', title: 'Add a place', body: 'A park, a lookout or a program visitors should find. Set the pin, fill in the details, and it shows in the app\'s tabs and on its map for the island picked above. Beaches are not here: beach safety stays with OceanSafety.' },
+      { sel: '#plFindRow', title: 'Find it by name', body: 'Type a business name or a street address and press Find. Pick a match to set the pin; empty fields such as the address and website fill in from it. A pasted Google Maps link works too. Or tap the map.' }
     ],
     use: [
       { sel: '#v-use .umode', title: 'Sample data', body: 'Every figure on this tab is illustrative until counting is switched on for the GoHawaii link. The Live data switch stays off in this review build on purpose.' },
