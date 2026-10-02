@@ -1342,7 +1342,9 @@
     var meta = [A.islandNames(it.islands)];
     if(it.beaches && it.beaches.length) meta.push(it.beaches.length + ' beach' + (it.beaches.length > 1 ? 'es' : '') + ' marked');
     if(s === 'sched') meta.push('starts ' + A.hst(it.starts, true));
-    meta.push(s === 'ended' ? 'ended ' + A.hst(it.endedAt || it.ends, true) : A.until(it));
+    // A campaign draft starts its full run when it is featured, so it shows the length, not an end date.
+    var runDays = Math.round((Date.parse(it.ends) - Date.parse(it.starts)) / 864e5);
+    meta.push(s === 'ended' ? 'ended ' + A.hst(it.endedAt || it.ends, true) : s === 'draft' && it.kind === 'feature' ? 'runs ' + (runDays === 7 ? '1 week' : runDays + ' days') + ' once featured' : A.until(it));
     meta.push('by ' + it.by + (it.approvedBy ? ', approved by ' + it.approvedBy : ''));
     if(seen) meta.push('shown ' + seen + ' time' + (seen > 1 ? 's' : '') + ' in this browser');
     if(it.kind === 'promo'){ meta.splice(1, 0, A.hoursLabel(it)); if(s === 'live' && !A.inDaily(it)) meta.push('outside its hours right now'); if(s === 'live' || s === 'sched') acts.push('<button class="btn ghost" data-act="dup" data-id="' + it.id + '">Duplicate</button>'); }
@@ -2694,7 +2696,7 @@
       plSetPin(c[0], c[1]); plMsg(m, 'ok', 'Pin set from the coordinates. Check it on the map, then fill in the rest.'); return;
     }
     // Any other link stays in this browser: only plain words go to the search.
-    if(/^(https?:\/\/|www\.)/i.test(q) || /\.(com|net|org|gl|app)\//i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Open it, copy the long Google Maps link from the address bar and paste that, or type the name.'); return; }
+    if(/^(https?:\/\/|www\.)/i.test(q) || /[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Open it, copy the long Google Maps link from the address bar and paste that, or type the name.'); return; }
     if(!PL_FIND || plFindBusy) return;
     var key = isl + '|' + q.toLowerCase();
     if(plFindCache[key]){ plFound(plFindCache[key], q); return; }
