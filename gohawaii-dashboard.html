@@ -741,7 +741,7 @@
           <p class="sub">A park, a lookout, a program, a place visitors should find. It shows in the app's tabs and on its map for the island picked above. In the review build a change stays in this browser.</p>
           <div id="plFindWrap" hidden>
             <label class="f" for="plFind">Find it by name or address</label>
-            <div class="pltool" id="plFindRow"><input type="search" id="plFind" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="A business name, a street address, or a Google Maps link"><button type="button" class="btn" id="plFindGo">Find</button></div>
+            <div class="pltool" id="plFindRow"><input type="search" id="plFind" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="A place name, a street address, or a Google Maps link"><button type="button" class="btn" id="plFindGo">Find</button></div>
             <div class="note" style="margin:-4px 0 8px">Find sends what you type to OpenStreetMap's search.</div>
             <div class="plhits" id="plHits" aria-live="polite"></div>
             <div class="msg" id="plFindMsg" role="status"></div>
@@ -2696,7 +2696,7 @@
       plSetPin(c[0], c[1]); plMsg(m, 'ok', 'Pin set from the coordinates. Check it on the map, then fill in the rest.'); return;
     }
     // Any other link stays in this browser: only plain words go to the search.
-    if(/^(https?:\/\/|www\.)/i.test(q) || /[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Open it, copy the long Google Maps link from the address bar and paste that, or type the name.'); return; }
+    if(/^(https?:\/\/|www\.)/i.test(q) || /[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Type the place name, or paste the long Google Maps link from the browser\'s address bar.'); return; }
     if(!PL_FIND || plFindBusy) return;
     var key = isl + '|' + q.toLowerCase();
     if(plFindCache[key]){ plFound(plFindCache[key], q); return; }
@@ -2732,7 +2732,7 @@
     if(fresh && cat) $('plCat').value = cat;
     plSetPin(+(+h.lat).toFixed(6), +(+h.lon).toFixed(6));
     plFindShow([]);
-    plMsg($('plFindMsg'), 'ok', 'Pin set at ' + (h.name || 'the match') + '. Check it sits on the right spot (tap the map to nudge it), then fill in the rest and add it.');
+    plMsg($('plFindMsg'), 'ok', 'Pin set at ' + (h.name || String(h.display_name || '').split(',')[0] || 'the match') + '. Check it sits on the right spot (tap the map to nudge it), then fill in the rest and add it.');
   });
   $('plForm').addEventListener('submit', function(e){
     e.preventDefault();
@@ -3007,7 +3007,7 @@
     feat: [
       { sel: '#featList', up: '.card', title: 'Featured now', body: 'Featured items sit at the top of the GoHawaii page and pop up once per visit, after any advisory. End one here when it is done.' },
       { sel: '#evList', up: '.card', title: 'Events and Mālama programs', body: 'Upcoming events from the GoHawaii listings for the island picked above. Filter by name or place, open one, and feature it.' },
-      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. <b>Preview first</b> opens the app with it in it before it goes live. Events and programs only; nothing that reads as a sale.' },
+      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. <b>Preview first</b> saves it as a draft and shows it on the Preview tab. Feature it from Featured now when it looks right. Events and programs only; nothing that reads as a sale.' },
       { sel: '#cEnd', title: 'Runs for', body: 'Three days, a week or 30 days. It comes down on its own at the end.' }
     ],
     promo: [
@@ -3024,7 +3024,7 @@
       { sel: '#plOwn', title: 'Kept by', body: 'Who keeps the place: anyone, the State or the county. In this list an added place shows the office that keeps it, never as a GoHawaii listing.' },
       { sel: '#plList', up: '.card', title: 'Open one to edit', body: 'Change its details, hide it from the app, or move its pin. GoHawaii\'s own listing is never rewritten; only your changes are stored, and in the review build they stay in this browser.' },
       { sel: '#plAddCard', title: 'Add a place', body: 'A park, a lookout or a program visitors should find. Set the pin, fill in the details, and it shows in the app\'s tabs and on its map for the island picked above. Beaches are not here: beach safety stays with OceanSafety.' },
-      { sel: '#plFindRow', title: 'Find it by name', body: 'Type a business name or a street address and press Find. Pick a match to set the pin; empty fields such as the address and website fill in from it. A pasted Google Maps link works too. Or tap the map.' }
+      { sel: '#plFindRow', title: 'Find it by name', body: 'Type a place name or a street address and press Find. Pick a match to set the pin; empty fields such as the address and website fill in from it. A Google Maps link copied from the address bar works too. Or tap the map.' }
     ],
     use: [
       { sel: '#v-use .umode', title: 'Sample data', body: 'Every figure on this tab is illustrative until counting is switched on for the GoHawaii link. The Live data switch stays off in this review build on purpose.' },
