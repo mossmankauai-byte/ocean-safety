@@ -102,7 +102,10 @@ four tools. The page sends only the conversation and a small context block, and 
 after its own confirm. It answers only sites on `STAFF_ORIGINS`, works without sign-in (the review build
 has none), and the `GH_CHAT_RL` binding holds one address to 10 questions a minute. The Worker keeps no
 text and no address: only one count of questions per Hawaiʻi day (counts, island `all`, metric `ask`),
-which stops Ask at 300 a day (`ASK_DAY_CAP` in `worker.js`, or a var of that name). A request body is capped at 64 KB.
+which stops Ask at 150 model calls a day and 2,000 a month (`ASK_DAY_CAP` and `ASK_MONTH_CAP` in
+`worker.js`, or vars of those names). One question uses one to four calls. A request body is capped at
+48 KB, one typed message at 1,000 characters, and an answer at 700 tokens. The system prompt keeps Ask to
+this Dashboard: anything else gets one fixed sentence and no tool call.
 The origin check stops other websites, not a script that fakes the header, so the rate limit and the
 daily cap are the cost ceiling. Set a monthly spend limit on the key's Anthropic workspace before
 putting the key in: that is the hard one.
@@ -129,7 +132,7 @@ rm -rf /tmp/gh-ask-stub && npx wrangler d1 execute gohawaii --local --persist-to
 ```
 
 ```bash
-npx wrangler dev --local --port 18792 --persist-to /tmp/gh-ask-stub --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3
+npx wrangler dev --local --port 18792 --persist-to /tmp/gh-ask-stub --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3 --var ASK_MONTH_CAP:2
 ```
 
 ```bash

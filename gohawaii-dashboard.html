@@ -549,8 +549,11 @@
   .ask-in textarea{flex:1;resize:none;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;max-height:120px}
   .ask-in .btn:disabled{opacity:.5;cursor:default}
   .ask-flash{outline:3px solid var(--gold);outline-offset:2px}
-  @media (min-width:701px){body.ask-on main{margin-right:360px}}   /* the form Ask filled stays in view beside the panel */
-  @media (max-width:700px){#ghAsk{width:100%;border-left:0}}
+  @media (min-width:1101px){body.ask-on main{margin-right:360px}}   /* wide screens: the form Ask filled stays in view beside the panel */
+  @media (max-width:760px){#ghAsk{width:100%;border-left:0}}        /* the phone layout: the panel takes the screen, over the bottom rail */
+  .ask-try{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+  .ask-try button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .ask-try button:hover{background:var(--hair)}
   @media print{#ghAsk,.rail .askbtn{display:none!important}}
 </style>
 </head>
@@ -3336,7 +3339,7 @@
   'use strict';
   var D = window.GHD, A = window.GH_ADV, btn = document.getElementById('btnAsk');
   if(!D || !A || !btn) return;
-  var KEY = 'ghd_ask_v1', MAX_ROUNDS = 4, MAX_SEND = 56 * 1024;
+  var KEY = 'ghd_ask_v1', MAX_ROUNDS = 4, MAX_SEND = 40 * 1024;
   var ASK_URL = (function(){ try { return String((window.GH_CONFIG && window.GH_CONFIG.ask) || ''); } catch(e){ return ''; } })();
   var FIRST = 'Ask explains the Dashboard, fills in forms for you to check, and ends a post or hides a place after you confirm. In the review build every change stays in this browser.';
   var VIEWS = Object.keys(D.TITLES);
@@ -3362,9 +3365,13 @@
   document.body.appendChild(root);
   var logEl = root.querySelector('.ask-log'), form = root.querySelector('.ask-in'), ta = root.querySelector('textarea'), sendBtn = form.querySelector('button');
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // What Ask is for, as things to tap on a new conversation. A tap fills the box; nothing is sent until Send.
+  var TRY = ['How do I post an advisory?', 'What is live right now?', 'Fill in a yellow advisory for Kauaʻi', 'End a promotion', 'Hide a place from the app'];
   function paint(){
     if(root.hidden) return;
-    logEl.innerHTML = T.lines.map(function(l){ return '<div class="ask-l k-' + l.k + '">' + esc(l.t) + '</div>'; }).join('') + (busy ? '<div class="ask-l k-note">Working...</div>' : '');
+    logEl.innerHTML = T.lines.map(function(l){ return '<div class="ask-l k-' + l.k + '">' + esc(l.t) + '</div>'; }).join('')
+      + (T.lines.length === 1 && !busy ? '<div class="ask-try">' + TRY.map(function(t){ return '<button type="button">' + esc(t) + '</button>'; }).join('') + '</div>' : '')
+      + (busy ? '<div class="ask-l k-note">Working...</div>' : '');
     logEl.scrollTop = logEl.scrollHeight;
     sendBtn.disabled = busy;
   }
@@ -3372,6 +3379,7 @@
   function close(){ root.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ask-on'); btn.focus(); }
   btn.addEventListener('click', function(){ if(root.hidden) open(); else close(); });
   root.querySelector('.ask-x').addEventListener('click', close);
+  logEl.addEventListener('click', function(e){ var b = e.target.closest('.ask-try button'); if(b){ ta.value = b.textContent; ta.focus(); } });
   root.querySelector('.ask-new').addEventListener('click', function(){ if(busy) return; T = fresh(); save(); paint(); ta.focus(); });
   root.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.preventDefault(); close(); } });
   ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } });
@@ -3386,7 +3394,8 @@
   function strip(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
   function tourText(v){ var S = (window.GH_TOUR && window.GH_TOUR.tours[v]) || []; return S.map(function(s){ return s.title + ': ' + strip(s.body); }).join('\n'); }
   function nowHst(){ var d = new Date(Date.now() - 10 * 3600e3); return d.toISOString().slice(0, 16) + ', ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]; }
-  function logLines(){ return A.load().log.slice(-10).map(D.logLine); }
+  // QR code names stay in this browser (the QR tab says so), so their log lines are never sent.
+  function logLines(){ return A.load().log.filter(function(r){ return !/QR code/.test(r.what || ''); }).slice(-10).map(D.logLine); }
   function context(){ var s = D.state; return { build: build, review: !A.API, island: s.isl, role: s.role, view: s.view, tourText: tourText(s.view), log: logLines(), nowHst: nowHst() }; }
   var LABEL = { pend: 'waiting for approval', draft: 'draft', sched: 'scheduled', live: 'live' };
   function items(kinds){
@@ -3416,7 +3425,7 @@
       chip: function(i){ return i.scope === 'places' ? 'Read the places on ' + D.ISL[D.state.isl] : i.scope === 'log' ? 'Read the Log' : 'Read the Dashboard'; } },
     dash_fill_form: { confirm: false,
       fn: function(i){ if(!FORM_NAME[i.form]) fail('There is no form called ' + i.form + '.'); return D.askFill(i.form, i.fields || {}); },
-      chip: function(i, r){ var n = r && r.errors ? r.errors.length : 0; return 'Filled the ' + FORM_NAME[i.form] + ' form' + (n ? ': ' + n + ' error' + (n > 1 ? 's' : '') : ''); } },
+      chip: function(i, r){ var n = r && r.errors ? r.errors.length : 0; return 'Filled the ' + FORM_NAME[i.form] + ' form' + (n ? ': ' + n + ' error' + (n > 1 ? 's' : '') : '') + (innerWidth <= 1100 ? '. Close Ask to check it' : ''); } },
     dash_act: { confirm: true,
       fn: function(i){
         var why = String(i.explanation || '').replace(/[\u2013\u2014]/g, ',').slice(0, 200);
@@ -3472,6 +3481,7 @@
   function errText(s, j){
     if((s === 503 && j && j.error === 'no_key') || s === 401 || s === 404) return 'Ask is not switched on for this build.';
     if(s === 429 && j && j.error === 'day_cap') return 'Ask has reached today\'s limit. It opens again tomorrow, Hawaiʻi time.';
+    if(s === 429 && j && j.error === 'month_cap') return 'Ask has reached this month\'s limit. It opens again on the first, Hawaiʻi time.';
     if(s === 429) return 'Too many questions in the last minute. Wait a minute, then try again.';
     if(s === 403) return 'Ask only answers on the GoHawaii review site.';
     return 'Ask could not answer just now. Try again.';

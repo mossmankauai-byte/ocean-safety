@@ -166,6 +166,13 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   let L = await lines(pg);
   check(L.slice(-4).join(' / ') === 'me: How do I feature a listing? / bot: I will open Events. / chip: Switched to Events and campaigns / bot: Events lists every listing. ok', 'the transcript shows the words and a chip for the tool call');
   check(await pg.evaluate(() => window.GHD.state.view === 'feat'), 'the Dashboard is on Events');
+  // a QR code's name is in the Log but never in what Ask sends
+  await pg.evaluate(() => { const A = window.GH_ADV, st = A.load(); st.log.push({ at: new Date().toISOString(), who: 'Editor', what: 'Made QR code', id: 'front-desk', title: 'Front desk sign Kimo Tanaka (Kauaʻi)' }); A.save(st); });
+  t.T.queue.push(turn('', [['dash_read_state', { scope: 'log' }]])); t.T.queue.push(turn('Here is the log.'));
+  const nq = t.T.bodies.length;
+  await ask(t, 'What is in the log?');
+  const sentQ = JSON.stringify(t.T.bodies.slice(nq));
+  check(t.T.bodies.length - nq === 2 && !/Kimo Tanaka|QR code/.test(sentQ) && /Ended promotion/.test(sentQ), 'QR code log lines are left out of the context and of the log read, other lines go');
   // two calls at once, one message back
   t.T.queue.push(turn('', [['dash_read_state', { scope: 'promos' }], ['dash_read_state', { scope: 'log' }]]));
   t.T.queue.push(turn('Nothing is live.'));
@@ -209,6 +216,9 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   t.T.status = 429; t.T.err = { error: 'day_cap' };
   await ask(t, 'One more');
   check(/reached today's limit/.test((await lines(pg)).slice(-1)[0]), '429 day_cap: Ask says it opens again tomorrow');
+  t.T.status = 429; t.T.err = { error: 'month_cap' };
+  await ask(t, 'And another');
+  check(/reached this month's limit/.test((await lines(pg)).slice(-1)[0]), '429 month_cap: Ask says it opens again on the first');
   t.T.status = 429; t.T.err = { error: 'slow_down' };
   await ask(t, 'Hello again');
   check(/Too many questions in the last minute/.test((await lines(pg)).slice(-1)[0]), '429: Ask asks to try again shortly');
@@ -238,6 +248,19 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   await pg.click('#ghAsk .ask-new'); await sleep(100);
   L = await lines(pg);
   check(L.length === 1 && L[0] === 'bot: Ask explains the Dashboard, fills in forms for you to check, and ends a post or hides a place after you confirm. In the review build every change stays in this browser.', 'New conversation starts over on the fixed first line');
+  const nb9 = t.T.bodies.length;
+  const tr5 = await pg.evaluate(() => { const b = document.querySelectorAll('#ghAsk .ask-try button'); b[0] && b[0].click(); return { n: b.length, val: document.querySelector('#ghAsk textarea').value }; });
+  check(tr5.n === 5 && tr5.val === 'How do I post an advisory?' && t.T.bodies.length === nb9, 'a new conversation offers five things to try; a tap fills the box and sends nothing (' + tr5.n + ')');
+  await pg.evaluate(() => { document.querySelector('#ghAsk textarea').value = ''; });
+  // mid widths: the panel lies over the page, the page is not squeezed, and nothing scrolls sideways
+  for (const wv of [1024, 768]) {
+    await pg.setViewport({ width: wv, height: 900, deviceScaleFactor: 1 }); await pg.evaluate(() => window.GHD.show('adv')); await sleep(250);
+    const g2 = await pg.evaluate(() => { const m = document.querySelector('main'), a = document.getElementById('ghAsk').getBoundingClientRect(); const over = [...document.querySelectorAll('#v-adv label, #v-adv .lvl, #v-adv b, #v-adv p')].filter((e) => e.scrollWidth > e.clientWidth + 1).length; return { mr: getComputedStyle(m).marginRight, aw: a.width, sw: document.documentElement.scrollWidth, vw: innerWidth, over }; });
+    check(g2.mr === '0px' && g2.aw === 360 && g2.sw <= g2.vw && g2.over === 0, 'at ' + wv + ' the panel overlays, the page keeps its width and no text spills (' + JSON.stringify(g2) + ')');
+  }
+  await pg.setViewport({ width: 740, height: 900, deviceScaleFactor: 1 }); await sleep(200);
+  check(await pg.evaluate(() => document.getElementById('ghAsk').getBoundingClientRect().width === innerWidth), 'at 740, the phone layout, the panel is full width so it never half-covers the bottom rail');
+  await pg.setViewport({ width: 1280, height: 900, deviceScaleFactor: 2 });
   check(t.errs.length === 0, 'no page error' + (t.errs.length ? ': ' + t.errs[0].slice(0, 200) : ''));
   await t.ctx.close();
 

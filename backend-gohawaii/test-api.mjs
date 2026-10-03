@@ -79,7 +79,7 @@ ok(limited, 'the counter slows down one address after 30 batches a minute');
 
 // ---- Ask (POST /gh/chat) ----
 // Default run: the local Worker has no ANTHROPIC_API_KEY. ASK=stub run: start the Worker with
-//   --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3 --persist-to <fresh dir>
+//   --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3 --var ASK_MONTH_CAP:2 --persist-to <fresh dir>
 // and this script stands in for the Anthropic API on 18799, so no real model call is made.
 const askBody = { messages: [{ role: 'user', content: 'How do I feature a listing?' }], context: { island: 'kauai', role: 'Editor', view: 'now', nowHst: '2026-10-02 09:00' } };
 const ask = (o, body) => fetch(B + '/gh/chat', { method: 'POST', headers: { Origin: o || O, 'Content-Type': 'application/json' }, body: JSON.stringify(body || askBody) });
@@ -102,8 +102,9 @@ if (process.env.ASK !== 'stub') {
   ok(r1.status === 200 && JSON.parse(t1).id === 'msg_test', 'Ask: the API answer comes back as-is');
   const sb = seen && seen.body;
   ok(sb && seen.headers['x-api-key'] === 'test-key' && seen.headers['anthropic-version'] === '2023-06-01', 'Ask: the key and API version are added by the Worker');
-  ok(sb && sb.model === 'claude-sonnet-5' && sb.max_tokens === 1024 && sb.output_config && sb.output_config.effort === 'low' && !('thinking' in sb) && !('tool_choice' in sb), 'Ask: model, max_tokens, effort low, no thinking field, tool_choice left at auto, whatever the page sends');
+  ok(sb && sb.model === 'claude-sonnet-5' && sb.max_tokens === 700 && sb.output_config && sb.output_config.effort === 'low' && !('thinking' in sb) && !('tool_choice' in sb), 'Ask: model, max_tokens, effort low, no thinking field, tool_choice left at auto, whatever the page sends');
   ok(sb && Array.isArray(sb.system) && sb.system[0].cache_control && /never post or approve a red advisory/i.test(sb.system[0].text), 'Ask: the Worker\'s own system prompt, cached');
+  ok(sb && /Only this Dashboard\./.test(sb.system[0].text) && /"Ask only helps with this Dashboard\."/.test(sb.system[0].text) && /Never state, estimate or imply any price/.test(sb.system[0].text), 'Ask: the prompt keeps it to this Dashboard, with one fixed sentence for anything else, and off prices');
   const names = (sb && sb.tools || []).map((t) => t.name).join(',');
   ok(names === 'dash_show_view,dash_read_state,dash_fill_form,dash_act', 'Ask: exactly the four tools: ' + names);
   const strictAll = (sc) => { if (!sc || typeof sc !== 'object') return true; if (sc.anyOf) return sc.anyOf.every(strictAll); const ty = [].concat(sc.type); if (ty.indexOf('object') >= 0) { if (sc.additionalProperties !== false) return false; const k = Object.keys(sc.properties || {}); if (k.length !== (sc.required || []).length || !k.every((x) => sc.required.indexOf(x) >= 0)) return false; return k.every((x) => strictAll(sc.properties[x])); } if (ty.indexOf('array') >= 0) return strictAll(sc.items); return true; };
@@ -117,10 +118,12 @@ if (process.env.ASK !== 'stub') {
   ok(r2.status === 200, 'Ask: a header from the page never reaches the API (the stand-in would have answered 529)');
   ok((await ask(null, { messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: 'https://x.example/a.png' } }] }] })).status === 400, 'Ask: anything but text, tool calls and tool results is refused');
   ok((await ask(null, { messages: [{ role: 'assistant', content: 'hi' }] })).status === 400, 'Ask: a conversation must end on the operator');
+  ok((await ask(null, { messages: [{ role: 'user', content: 'x'.repeat(1001) }] })).status === 400, 'Ask: one message over 1,000 characters is refused before any model call');
   ok((await ask(null, { messages: [{ role: 'user', content: 'x'.repeat(130 * 1024) }] })).status === 413, 'Ask: an oversized conversation is refused');
-  // two questions forwarded so far today on this fresh state; the cap is 3
-  const c3 = await ask(), c4 = await ask(); const j4 = await c4.json().catch(() => ({}));
-  ok(c3.status === 200 && c4.status === 429 && j4.error === 'day_cap', 'Ask: the daily cap stops the fourth question of the day (' + c3.status + ', ' + c4.status + ' ' + j4.error + ')');
+  // two calls forwarded so far on this fresh state; the month cap is 2 and the day cap is 3
+  const c3 = await ask(), j3 = await c3.json().catch(() => ({})), c4 = await ask(), j4 = await c4.json().catch(() => ({}));
+  ok(c3.status === 429 && j3.error === 'month_cap', 'Ask: the monthly cap stops the third call of the month (' + c3.status + ' ' + j3.error + ')');
+  ok(c4.status === 429 && j4.error === 'day_cap', 'Ask: the daily cap stops the fourth call of the day (' + c4.status + ' ' + j4.error + ')');
   srv.close();
 }
 console.log(fails ? fails + ' FAIL' : 'ALL PASS'); process.exit(fails ? 1 : 0);

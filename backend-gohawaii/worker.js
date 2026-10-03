@@ -222,12 +222,18 @@ async function admin(req, env) {
 // confirm for anything that changes a post. This route is a thin proxy: no SDK, plain fetch, nothing stored.
 const ASK_MODEL = 'claude-sonnet-5';
 const ASK_URL = 'https://api.anthropic.com/v1/messages';
-const ASK_MAX_BODY = 64 * 1024;
-// Questions forwarded per Hawaiʻi day, all addresses together; past it Ask says it opens again tomorrow. ASK_DAY_CAP overrides.
-const ASK_DAY_CAP = 300;
+const ASK_MAX_BODY = 48 * 1024;
+const ASK_MAX_TEXT = 1000;          // one operator message, the same limit as the box on the page
+const ASK_MAX_TOKENS = 700;         // an answer is one short paragraph and a tool call
+// The cost ceiling (Nick, 2026-10-02): model calls forwarded per Hawaiʻi day and per Hawaiʻi month, all addresses
+// together. Past either, Ask says when it opens again. Vars ASK_DAY_CAP and ASK_MONTH_CAP override.
+const ASK_DAY_CAP = 150;
+const ASK_MONTH_CAP = 2000;
 const ASK_VIEWS = ['now', 'adv', 'feat', 'promo', 'place', 'use', 'rep', 'prev', 'qr', 'log'];
 const ASK_SYSTEM = [
   'You are Ask, an assistant inside the GoHawaii Dashboard. The people using it are State of Hawaiʻi and county tourism staff. They post advisories, promotions, events and campaigns that visitors would see in the GoHawaii app, and they keep the list of places in the app correct. In this review build nothing reaches visitors: a post shows only in the app on this same browser.',
+  '',
+  'Only this Dashboard. You answer questions about the GoHawaii Dashboard and its ten tabs, and you carry out requests your four tools cover. Nothing else. If a message is about anything else (general knowledge, travel advice, writing that is not a post for this Dashboard, code, other products, the news, or how you work), reply with exactly this one sentence and call no tool: "Ask only helps with this Dashboard." Keep every answer under 80 words.',
   '',
   'What you can do, in three tiers:',
   '1. Answer. Explain how the Dashboard works from the tour text for each tab. Use dash_show_view to open a tab and read its tour text, and dash_read_state to see what is live, waiting or in the log.',
@@ -335,7 +341,7 @@ function askMessages(m) {
   if (!Array.isArray(m) || !m.length || m.length > 60) return null;
   for (const x of m) {
     if (!x || (x.role !== 'user' && x.role !== 'assistant')) return null;
-    if (typeof x.content === 'string') continue;
+    if (typeof x.content === 'string') { if (x.role === 'user' && x.content.length > ASK_MAX_TEXT) return null; continue; }
     if (!Array.isArray(x.content) || !x.content.every((b) => b && ASK_BLOCKS.has(b.type))) return null;
   }
   return m[m.length - 1].role === 'user' ? m : null;
@@ -359,8 +365,10 @@ async function chat(req, env, origin) {
   // The day's total rides in counts (island 'all', metric 'ask'): one row a day, no address, no text.
   const day = await env.DB.prepare("INSERT INTO counts (day, island, metric, k, n) VALUES (?, 'all', 'ask', '', 1) ON CONFLICT(day, island, metric, k) DO UPDATE SET n = n + 1 RETURNING n").bind(hstDay()).first();
   if (day && day.n > (parseInt(env.ASK_DAY_CAP, 10) || ASK_DAY_CAP)) return json({ error: 'day_cap' }, 429, origin);
+  const month = await env.DB.prepare("SELECT SUM(n) AS n FROM counts WHERE island = 'all' AND metric = 'ask' AND day >= ?").bind(hstDay().slice(0, 8) + '01').first();
+  if (month && month.n > (parseInt(env.ASK_MONTH_CAP, 10) || ASK_MONTH_CAP)) return json({ error: 'month_cap' }, 429, origin);
   const body = {
-    model: ASK_MODEL, max_tokens: 1024, output_config: { effort: 'low' },
+    model: ASK_MODEL, max_tokens: ASK_MAX_TOKENS, output_config: { effort: 'low' },
     system: [{ type: 'text', text: ASK_SYSTEM, cache_control: { type: 'ephemeral' } }],
     tools: ASK_TOOLS, messages: out,
   };
