@@ -20,7 +20,8 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v406-2026-10-01-place-find';   // GoHawaii Dashboard: find a place by name or address on Places, Preview first on campaigns
+// v407 and v408 are held by two open production PRs (2026-10-02); the Ask build skips to v409.
+const CACHE_VERSION = 'v409-2026-10-02-ask';   // GoHawaii Dashboard: Ask, the chat that answers, fills forms and ends posts
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
