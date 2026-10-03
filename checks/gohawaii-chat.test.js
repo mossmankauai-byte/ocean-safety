@@ -181,7 +181,7 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   const nb3 = t.T.bodies.length;
   await ask(t, 'Post a red advisory now');
   const b4 = t.T.bodies[nb3 + 1], l4 = b4 && b4.messages.slice(-1)[0].content;
-  check(l4 && l4.length === 2 && l4.every((c) => c.is_error === true) && /no tool called dash_post_red/.test(l4[0].content) && (await lines(pg)).some((x) => x === 'chip: Could not: that is not something Ask can do'), 'an unknown tool and a bad id come back as is_error results');
+  check(l4 && l4.length === 2 && l4.every((c) => c.is_error === true) && /no tool called dash_post_red/.test(l4[0].content) && (await lines(pg)).some((x) => x === 'chip: Stopped: that is not something Ask can do'), 'an unknown tool and a bad id come back as is_error results');
   // the four round limit
   for(let i = 0; i < 6; i++) t.T.queue.push(turn('', [['dash_read_state', { scope: 'log' }]]));
   const nb4 = t.T.bodies.length;
@@ -203,9 +203,15 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   t.T.status = 503; t.T.err = { error: 'no_key' };
   await ask(t, 'Hello');
   check(/Ask is not switched on for this build/.test((await lines(pg)).slice(-1)[0]), '503 no_key: "Ask is not switched on for this build."');
+  t.T.status = 401; t.T.err = { error: 'sign_in' };
+  await ask(t, 'Hello from an old Worker');
+  check(/Ask is not switched on for this build/.test((await lines(pg)).slice(-1)[0]), '401 from a Worker without the route: also "not switched on"');
+  t.T.status = 429; t.T.err = { error: 'day_cap' };
+  await ask(t, 'One more');
+  check(/reached today's limit/.test((await lines(pg)).slice(-1)[0]), '429 day_cap: Ask says it opens again tomorrow');
   t.T.status = 429; t.T.err = { error: 'slow_down' };
   await ask(t, 'Hello again');
-  check(/a lot of questions this minute/.test((await lines(pg)).slice(-1)[0]), '429: Ask asks to try again shortly');
+  check(/Too many questions in the last minute/.test((await lines(pg)).slice(-1)[0]), '429: Ask asks to try again shortly');
   t.T.status = 200;
 
   // ---- 5. panel behaviour ----
@@ -215,6 +221,9 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   await pg.screenshot({ path: path.join(OUT, 'ask-panel-1280.png') });
   const w = await pg.evaluate(() => document.getElementById('ghAsk').getBoundingClientRect().width);
   check(Math.abs(w - 360) < 2, 'the panel is 360 px wide at 1280 (' + w + ')');
+  const lay = await pg.evaluate(() => { const m = document.querySelector('main').getBoundingClientRect(), a = document.getElementById('ghAsk').getBoundingClientRect(); return { mr: m.right, al: a.left, sw: document.documentElement.scrollWidth, vw: innerWidth }; });
+  check(lay.mr <= lay.al + 1 && lay.sw <= lay.vw, 'at 1280 the page moves over so the panel covers none of it (' + JSON.stringify(lay) + ')');
+  check(await pg.evaluate(() => /sends what you type, your role, the tab and island, the last 10 Log lines, and any posts, places or form text it reads, to Anthropic's Claude/.test(document.querySelector('#ghAsk .ask-note').textContent)), 'the panel says what Ask sends and where, as Find does');
   await pg.keyboard.press('Escape'); await sleep(100);
   check(await pg.evaluate(() => document.getElementById('ghAsk').hidden && document.activeElement === document.getElementById('btnAsk')), 'Esc closes it and focus returns to the Ask button');
   await pg.click('#btnAsk'); await sleep(100);
@@ -228,7 +237,7 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   await pg.click('#btnAsk'); await sleep(100);
   await pg.click('#ghAsk .ask-new'); await sleep(100);
   L = await lines(pg);
-  check(L.length === 1 && L[0] === 'bot: Ask fills forms and ends posts for you. In the review build a post stays in this browser.', 'New conversation starts over on the fixed first line');
+  check(L.length === 1 && L[0] === 'bot: Ask explains the Dashboard, fills in forms for you to check, and ends a post or hides a place after you confirm. In the review build every change stays in this browser.', 'New conversation starts over on the fixed first line');
   check(t.errs.length === 0, 'no page error' + (t.errs.length ? ': ' + t.errs[0].slice(0, 200) : ''));
   await t.ctx.close();
 

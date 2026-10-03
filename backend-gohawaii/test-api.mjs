@@ -79,7 +79,7 @@ ok(limited, 'the counter slows down one address after 30 batches a minute');
 
 // ---- Ask (POST /gh/chat) ----
 // Default run: the local Worker has no ANTHROPIC_API_KEY. ASK=stub run: start the Worker with
-//   --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799
+//   --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3 --persist-to <fresh dir>
 // and this script stands in for the Anthropic API on 18799, so no real model call is made.
 const askBody = { messages: [{ role: 'user', content: 'How do I feature a listing?' }], context: { island: 'kauai', role: 'Editor', view: 'now', nowHst: '2026-10-02 09:00' } };
 const ask = (o, body) => fetch(B + '/gh/chat', { method: 'POST', headers: { Origin: o || O, 'Content-Type': 'application/json' }, body: JSON.stringify(body || askBody) });
@@ -118,6 +118,9 @@ if (process.env.ASK !== 'stub') {
   ok((await ask(null, { messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: 'https://x.example/a.png' } }] }] })).status === 400, 'Ask: anything but text, tool calls and tool results is refused');
   ok((await ask(null, { messages: [{ role: 'assistant', content: 'hi' }] })).status === 400, 'Ask: a conversation must end on the operator');
   ok((await ask(null, { messages: [{ role: 'user', content: 'x'.repeat(130 * 1024) }] })).status === 413, 'Ask: an oversized conversation is refused');
+  // two questions forwarded so far today on this fresh state; the cap is 3
+  const c3 = await ask(), c4 = await ask(); const j4 = await c4.json().catch(() => ({}));
+  ok(c3.status === 200 && c4.status === 429 && j4.error === 'day_cap', 'Ask: the daily cap stops the fourth question of the day (' + c3.status + ', ' + c4.status + ' ' + j4.error + ')');
   srv.close();
 }
 console.log(fails ? fails + ' FAIL' : 'ALL PASS'); process.exit(fails ? 1 : 0);

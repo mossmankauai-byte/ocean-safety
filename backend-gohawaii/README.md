@@ -100,9 +100,12 @@ node test-api.mjs
 (`ASK_MODEL` at the top of the Ask block in `worker.js`, `claude-sonnet-5`), the system prompt and the
 four tools. The page sends only the conversation and a small context block, and runs each tool itself
 after its own confirm. It answers only sites on `STAFF_ORIGINS`, works without sign-in (the review build
-has none), and the `GH_CHAT_RL` binding holds one address to 10 questions a minute. Nothing is stored.
-The origin check stops other websites, not a script that fakes the header, so the rate limit is the
-cost ceiling. A spend limit on the Anthropic key is the second one.
+has none), and the `GH_CHAT_RL` binding holds one address to 10 questions a minute. The Worker keeps no
+text and no address: only one count of questions per Hawaiʻi day (counts, island `all`, metric `ask`),
+which stops Ask at 300 a day (`ASK_DAY_CAP` in `worker.js`, or a var of that name). A request body is capped at 64 KB.
+The origin check stops other websites, not a script that fakes the header, so the rate limit and the
+daily cap are the cost ceiling. Set a monthly spend limit on the key's Anthropic workspace before
+putting the key in: that is the hard one.
 
 Two steps turn it on, from this folder:
 
@@ -122,7 +125,11 @@ Local test of the route: run `node test-api.mjs` against `wrangler dev` as above
 on port 18799, so no paid call is made:
 
 ```bash
-npx wrangler dev --local --port 18792 --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799
+rm -rf /tmp/gh-ask-stub && npx wrangler d1 execute gohawaii --local --persist-to /tmp/gh-ask-stub --file=schema.sql
+```
+
+```bash
+npx wrangler dev --local --port 18792 --persist-to /tmp/gh-ask-stub --var ANTHROPIC_API_KEY:test-key --var ASK_UPSTREAM:http://127.0.0.1:18799 --var ASK_DAY_CAP:3
 ```
 
 ```bash
