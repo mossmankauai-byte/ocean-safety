@@ -275,7 +275,7 @@ const ASK_TOOLS = [
   },
   {
     name: 'dash_read_state',
-    description: 'Reads the Dashboard without changing anything: the island picked at the top, the role (Editor or Approver), whether this is the review build, and the items that are live, scheduled, waiting for approval or saved as drafts (id, kind, level, title, islands, status, end time in Hawaiʻi time). The places scope lists the places on the picked island with their ids and whether each is hidden. The log scope returns the last 10 log lines. Use it before dash_act to find the id, and after an action to confirm it landed.',
+    description: 'Reads the Dashboard without changing anything: the island picked at the top, the role (Editor or Approver), whether this is the review build, and the items that are live, scheduled, waiting for approval or saved as drafts (id, kind, level, title, islands, status, end time in Hawaiʻi time). The places scope lists the places on the picked island, one per line, with their ids and a [hidden] mark. The log scope returns the last 10 log lines. Use it before dash_act to find the id. Do not call it again to confirm an action: the result of dash_act is the confirmation.',
     strict: true,
     input_schema: { type: 'object', additionalProperties: false, required: ['scope'], properties: { scope: { type: 'string', enum: ['all', 'advisories', 'promos', 'features', 'places', 'log'], description: 'What to read. all returns everything except the places list.' } } },
   },
@@ -363,8 +363,10 @@ async function chat(req, env, origin) {
   const ctx = { type: 'text', text: 'Dashboard context (from the page, not from the operator):\n```json\n' + JSON.stringify(askContext(b.context)) + '\n```' };
   out[out.length - 1] = { role: 'user', content: (typeof last.content === 'string' ? [{ type: 'text', text: last.content }] : last.content).concat([ctx]) };
   // The day's total rides in counts (island 'all', metric 'ask'): one row a day, no address, no text.
-  const day = await env.DB.prepare("INSERT INTO counts (day, island, metric, k, n) VALUES (?, 'all', 'ask', '', 1) ON CONFLICT(day, island, metric, k) DO UPDATE SET n = n + 1 RETURNING n").bind(hstDay()).first();
-  if (day && day.n > (parseInt(env.ASK_DAY_CAP, 10) || ASK_DAY_CAP)) return json({ error: 'day_cap' }, 429, origin);
+  // The count stops one past the cap, so retries after a refusal never run the month's total up.
+  const dayCap = parseInt(env.ASK_DAY_CAP, 10) || ASK_DAY_CAP;
+  const day = await env.DB.prepare("INSERT INTO counts (day, island, metric, k, n) VALUES (?, 'all', 'ask', '', 1) ON CONFLICT(day, island, metric, k) DO UPDATE SET n = n + 1 WHERE counts.n <= ? RETURNING n").bind(hstDay(), dayCap).first();
+  if (!day || day.n > dayCap) return json({ error: 'day_cap' }, 429, origin);
   const month = await env.DB.prepare("SELECT SUM(n) AS n FROM counts WHERE island = 'all' AND metric = 'ask' AND day >= ?").bind(hstDay().slice(0, 8) + '01').first();
   if (month && month.n > (parseInt(env.ASK_MONTH_CAP, 10) || ASK_MONTH_CAP)) return json({ error: 'month_cap' }, 429, origin);
   const body = {

@@ -3403,7 +3403,18 @@
       return { id: it.id, kind: it.kind, level: it.level || '', title: it.title, islands: A.islandNames(it.islands), status: LABEL[D.status(it)], ends: A.hst(it.ends, true) };
     });
   }
-  function places(){ return D.loadLayer(D.state.isl).then(function(){ return D.plRows().map(function(x){ return { id: x.r.id, name: x.r.name, area: x.r.r || '', hidden: x.off }; }); }); }
+  // The places list is long (about 400 rows on Oʻahu), so it goes as one plain line per place, and a second read in the
+  // same question returns only what is hidden now: two full lists in one request would not fit the Worker's size cap.
+  var placesRead = '';
+  function places(){
+    var isl = D.state.isl;
+    return D.loadLayer(isl).then(function(){
+      var rows = D.plRows();
+      if(placesRead === isl) return { same_list_as_earlier_in_this_question: true, hidden_now: rows.filter(function(x){ return x.off; }).map(function(x){ return x.r.id + ' ' + x.r.name; }) };
+      placesRead = isl;
+      return { format: 'one place per line: id, name, area in brackets; [hidden] marks a place hidden from the app', list: rows.map(function(x){ return x.r.id + ' ' + x.r.name + (x.r.r ? ' (' + x.r.r + ')' : '') + (x.off ? ' [hidden]' : ''); }).join('\n') };
+    });
+  }
 
   // ---- the tools (the Worker holds their definitions; these are the code that runs them) ----
   function fail(t){ throw new Error(t); }
@@ -3489,6 +3500,7 @@
   function send(text){
     if(!ASK_URL){ add('me', text); add('note', 'Ask is not switched on for this build.'); return; }
     var mark = T.api.length, round = 0;
+    placesRead = '';
     T.api.push({ role: 'user', content: text });
     busy = true; add('me', text);
     function done(note){ busy = false; if(note) add('note', note); else { save(); paint(); } }

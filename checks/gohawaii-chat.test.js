@@ -154,6 +154,22 @@ const lines = (pg) => pg.evaluate(() => window.GH_ASK.transcript().lines.map((l)
   s = await store(pg);
   check(r.ok && r.r.ok && !off && s.log.slice(-2).map((l) => l.what).join('|') === 'Hid place from the app|Put place back in the app', 'unhide reverses it, and both land in the Log');
 
+  // Oʻahu has the longest places list: read, hide, read again in one question must fit the Worker's 48 KB cap
+  await pg.evaluate(() => window.GHD.show('place')); await pg.click('#islPick button[data-isl="oahu"]'); await sleep(300);
+  const oid = await pg.evaluate(() => window.GHD.loadLayer('oahu').then(() => { const x = window.GHD.plRows().find((y) => !y.off); return { id: x.r.id, n: window.GHD.plRows().length }; }));
+  t.T.queue.push(turn('', [['dash_read_state', { scope: 'places' }]]));
+  t.T.queue.push(turn('', [['dash_act', { action: 'hide', id: oid.id, explanation: 'Hides it.' }]]));
+  t.T.queue.push(turn('', [['dash_read_state', { scope: 'places' }]]));
+  t.T.queue.push(turn('Hidden.'));
+  const np = t.T.bodies.length;
+  await ask(t, 'Hide the first place on Oʻahu', 300);
+  const sizes = t.T.bodies.slice(np).map((x) => JSON.stringify(x).length), again = JSON.parse(t.T.bodies[np + 3].messages.slice(-1)[0].content[0].content).places;
+  check(sizes.length === 4 && Math.max(...sizes) < 48 * 1024 && oid.n > 300, 'Oʻahu (' + oid.n + ' places): read, hide, read again stays under the 48 KB cap (largest request ' + Math.max(...sizes) + ' bytes)');
+  check(again.same_list_as_earlier_in_this_question === true && again.hidden_now.some((x) => x.indexOf(oid.id) === 0) && /Ask could not answer/.test((await lines(pg)).join('|')) === false, 'the second read returns only what is hidden now, and no false "try again"');
+  await tool(pg, 'dash_act', { action: 'unhide', id: oid.id, explanation: 'Puts it back.' });
+  await pg.click('#islPick button[data-isl="kauai"]'); await sleep(200);
+  await pg.click('#ghAsk .ask-new'); await sleep(100);
+
   // ---- 4. the loop ----
   t.T.queue.push(turn('I will open Events.', [['dash_show_view', { view: 'feat' }]]));
   t.T.queue.push((body) => turn('Events lists every listing. ' + (body.messages.slice(-1)[0].content[0].type === 'tool_result' ? 'ok' : 'bad')));

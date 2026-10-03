@@ -124,6 +124,8 @@ if (process.env.ASK !== 'stub') {
   const c3 = await ask(), j3 = await c3.json().catch(() => ({})), c4 = await ask(), j4 = await c4.json().catch(() => ({}));
   ok(c3.status === 429 && j3.error === 'month_cap', 'Ask: the monthly cap stops the third call of the month (' + c3.status + ' ' + j3.error + ')');
   ok(c4.status === 429 && j4.error === 'day_cap', 'Ask: the daily cap stops the fourth call of the day (' + c4.status + ' ' + j4.error + ')');
+  const c5 = await ask(), j5 = await c5.json().catch(() => ({}));
+  ok(c5.status === 429 && j5.error === 'day_cap', 'Ask: a retry after the cap is refused the same way (' + c5.status + ' ' + j5.error + ')');
   srv.close();
 }
 console.log(fails ? fails + ' FAIL' : 'ALL PASS'); process.exit(fails ? 1 : 0);
