@@ -3335,7 +3335,7 @@
   var KEY = 'ghd_ask_v1', MAX_ROUNDS = 4, MAX_SEND = 90 * 1024;
   var ASK_URL = (function(){ try { return String((window.GH_CONFIG && window.GH_CONFIG.ask) || ''); } catch(e){ return ''; } })();
   var FIRST = 'Ask fills forms and ends posts for you. In the review build a post stays in this browser.';
-  var VIEWS = ['now', 'adv', 'feat', 'promo', 'place', 'use', 'rep', 'prev', 'qr', 'log'];
+  var VIEWS = Object.keys(D.TITLES);
   var FORM_OF = { adv: 'adv', promo: 'promo', feat: 'camp', place: 'place' };
   var FORM_NAME = { adv: 'advisory', promo: 'promotion', camp: 'campaign', place: 'add a place' };
   var VIEW_OF = { advisory: 'adv', promo: 'promo', feature: 'feat' };
