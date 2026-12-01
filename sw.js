@@ -212,6 +212,8 @@ if (workbox) {
       /^\/@/.test(url.pathname) ||
       url.pathname === '/demo/dashboard' || /^\/demo\/dashboard\//.test(url.pathname) ||
       url.pathname === '/assets/creator-kit.js' ||
+      // Growth panels on the /sales-pipeline Traffic tab. Same reason as the pages above.
+      url.pathname === '/assets/sales-growth.js' ||
       (/^\/(jade[a-z-]*|sales|sales-pipeline|hotel-signup|car-signup|stay-close-signup|timeshare-signup|dashboard|setup|townad-demo|set-password|creators|creator-dash|creator-print)\.html$/.test(url.pathname)
        // OD-12: operators are given the CLEAN routes, whose pathname has no .html,
        // so they used to fall through to the stale-while-revalidate catch-all.
