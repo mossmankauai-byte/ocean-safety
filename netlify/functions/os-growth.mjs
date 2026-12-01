@@ -65,21 +65,21 @@ const buildQueries = (by) => {
         count(DISTINCT properties.$session_id) visits,
         countIf(event = '$pageview') pageviews,
         countIf(event = 'poi_dwell') opens
-      FROM events WHERE ${WHERE} ${SINCE} GROUP BY b ORDER BY b`,
+      FROM events WHERE ${WHERE} ${SINCE} GROUP BY b ORDER BY b LIMIT 10000`,
 
     // Seen on two or more Hawaii calendar days inside the bucket.
     multiDay: `SELECT b, countIf(days > 1) FROM (
         SELECT distinct_id, toString(${B(T)}) b, count(DISTINCT toDate(${T})) days
         FROM events WHERE ${WHERE} ${SINCE} GROUP BY distinct_id, b)
-      GROUP BY b ORDER BY b`,
+      GROUP BY b ORDER BY b LIMIT 10000`,
 
     // New = first event ever falls in this bucket. Computed over all time so a
     // weekly view does not call a June visitor "new" in its first week.
-    first: `SELECT b, count() n, ch, rg FROM (
+    first: `SELECT b, count() n, ch FROM (
         SELECT distinct_id, toString(${B(`min(${T})`)}) b,
-          argMin(${CHANNEL}, timestamp) ch, argMin(${REGION}, timestamp) rg
+          argMin(${CHANNEL}, timestamp) ch
         FROM events WHERE ${WHERE} GROUP BY distinct_id)
-      GROUP BY b, ch, rg ORDER BY b`,
+      GROUP BY b, ch ORDER BY b LIMIT 10000`,
 
     // Visit length is first to last event of a session, in seconds.
     visits: `SELECT b, round(avg(pv), 1), quantile(0.5)(dur) FROM (
@@ -88,14 +88,16 @@ const buildQueries = (by) => {
           dateDiff('second', min(timestamp), max(timestamp)) dur
         FROM events WHERE ${WHERE} ${SINCE} AND properties.$session_id IS NOT NULL
         GROUP BY sid)
-      GROUP BY b ORDER BY b`,
+      GROUP BY b ORDER BY b LIMIT 10000`,
 
     // Where every visitor in the bucket is, not just the new ones.
     where: `SELECT toString(${B(T)}) b, ${REGION} rg, count(DISTINCT distinct_id)
-      FROM events WHERE ${WHERE} ${SINCE} GROUP BY b, rg ORDER BY b`,
+      FROM events WHERE ${WHERE} ${SINCE} GROUP BY b, rg ORDER BY b LIMIT 10000`,
   };
 };
 
+// HogQL quietly caps results at 100 rows unless a query sets its own LIMIT,
+// which cut the weekly first-visit rows off at the oldest weeks. Every query here sets one.
 async function hog(query) {
   const r = await fetch(`${HOST}/api/projects/${PID}/query/`, {
     method: 'POST',
@@ -124,7 +126,7 @@ function shape(rows) {
   for (const [b, rg, n] of rows.where) get(b).where[rg] = +n;
   // First-touch rows can predate the weekly window; keep only buckets in view.
   const inView = new Set(rows.core.map((r) => r[0]));
-  for (const [b, n, ch, rg] of rows.first) {
+  for (const [b, n, ch] of rows.first) {
     if (!inView.has(b)) continue;
     const x = get(b);
     x.newVisitors += +n;
