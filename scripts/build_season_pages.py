@@ -70,7 +70,14 @@ SHORES = ["north", "east", "south", "west"]
 SHORE_LABEL = {"north": "North facing shores", "east": "East facing shores", "south": "South facing shores", "west": "West facing shores"}
 
 
+# Regions the State names as a south shore even though the beaches face west southwest.
+# Kihei to Makena sits on Maui's south shore (the State lifeguard list calls it the
+# "Kihei (South) Shore") and takes its big surf from summer south swells.
+REGION_SHORE = {"South Maui": "south"}
+
+
 def shore(b):
+    if b.get("r") in REGION_SHORE: return REGION_SHORE[b["r"]]
     f = float(b.get("facing", 180)) % 360
     if f >= 315 or f < 45: return "north"
     if f <= 135: return "east"
@@ -154,6 +161,12 @@ def faqs(key, isl, season, by):
     return out
 
 
+def href(isl, b):
+    """The beach's own page when it has one, else the island in the app (new beaches get pages later)."""
+    page = isl["page"](b["id"])
+    return page if (ROOT / (page.lstrip("/") + ".html")).exists() else f"/?island={isl['app']}"
+
+
 def season_page(key, isl, season, beaches, style):
     S, L = SEASONS[season], isl["label"]
     url = f"{SITE}/seasons/{slug(key, season)}"
@@ -182,7 +195,7 @@ def season_page(key, isl, season, beaches, style):
         if not rows: continue
         adv, warn = nws(key, s)
         items = "".join(
-            f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
+            f'<a class="row" href="{href(isl, b)}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(nm(b))}</span><span class="rd">{e(T.clean(b["r"]))} · '
             f'{"Lifeguard tower" if T.guarded(b) else "No lifeguard"}'
             f'{" · Reef or breakwater in front" if T.sheltered(b) else ""}{" · Hazard warning" if b.get("warning_only") else ""}'
