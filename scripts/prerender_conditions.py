@@ -202,11 +202,56 @@ def alert_line(alerts, island, words):
             "Alerts change through the day.")
 
 
-def block(name, c, alert):
+def miles(a, b):
+    import math
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
+
+
+def kauai_guarded():
+    """Kauaʻi beach ids with a lifeguard tower, from the app's own records. Empty if they cannot be read."""
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_season_pages as S
+        return {b["id"] for b in S.load_kauai() if b.get("lg") in ("full_time", "seasonal_active")}
+    except Exception as ex:
+        print(f"  Kauaʻi lifeguard list not read ({ex.__class__.__name__}): nearby block shows readings only")
+        return None
+
+
+def nearby_html(me, others, pick, guarded):
+    """The three nearest beaches on the same island with a reading from this same run.
+
+    me / others: (stem, name, href, (lat, lon), reading). Readings only on every island.
+    Kauaʻi (pick=True) lists a lifeguarded beach first and may name the one that read
+    calmer: the smallest wave height of the three, by at least half a foot. Never safe or safer.
+    """
+    near = sorted((o for o in others if o[0] != me[0] and o[4] is not None), key=lambda o: miles(me[3], o[3]))[:3]
+    if not near:
+        return ""
+    if pick and guarded is not None:
+        near.sort(key=lambda o: o[0] not in guarded)          # stable: lifeguarded first, then by distance
+    bits = []
+    for stem, name, href, ll, c in near:
+        tag = " (lifeguard tower)" if pick and guarded and stem in guarded else ""
+        bits.append(f'<a href="{e(href)}">{e(name)}</a>{tag}, {miles(me[3], ll):.0f} mi: waves {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph')
+    p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
+    head = "Calmer nearby?" if pick else "Nearby beaches, same reading"
+    out = f"<p {p}><strong>{head}</strong> " + "; ".join(bits) + ".</p>"
+    if pick and guarded is not None:
+        w = sorted(near, key=lambda o: o[4]["wave"])
+        if len(w) > 1 and w[1][4]["wave"] - w[0][4]["wave"] >= 0.5:
+            out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the {len(w)} listed. "
+                    "That is a model reading, not a verdict: the lifeguards and the National Weather Service have the final word.</p>")
+    return out
+
+
+def block(name, c, alert, near=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body"><div class="cond-static" data-prerendered="1">'
-            f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
+            f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "") + near
             + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call any beach safe. '
             'This text is written once a day, near 5 AM HST, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
@@ -274,14 +319,19 @@ def main():
         alerts = fetch_alerts()
 
     changed_urls, done, reset, hub_rows = [], 0, 0, {t: [] for t in TREES}
+    spots = {t: [(x[1].stem, x[4], f"/{t}/{x[1].stem}", (x[3]["lat"], x[3]["lon"]), c)
+                 for x, c in zip(pages, readings) if x[0] == t] for t in TREES}
+    guarded = kauai_guarded() if any(x[0] == "today" for x in pages) else None
     for (tree, p, h, B, name), c in zip(pages, readings):
+        me = (p.stem, name, "", (B["lat"], B["lon"]), c)
+        near = nearby_html(me, spots[tree], tree == "today", guarded)
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
             new = COND_RE.sub(lambda _: missing_block(name, asked), h, count=1)
             reset += 1
         else:
-            new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words)), h, count=1)
+            new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near), h, count=1)
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))

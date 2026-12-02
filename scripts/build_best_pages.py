@@ -22,6 +22,7 @@ Usage:
     python3 scripts/build_best_pages.py --check    # build in memory, write nothing
 """
 import datetime
+import collections
 import re
 import json
 import pathlib
@@ -47,46 +48,52 @@ def does(b, intent):
     return intent in b.get("intents", [])
 
 
-# One entry per page. `fact` is the sentence that defines the list; `pick` applies it.
-LISTS = {
-    "oahu": [
-        dict(slug="oahu-beaches-with-lifeguards",
-             h1="Oʻahu beaches with lifeguards",
-             title="Oʻahu beaches with lifeguards: every tower and its hours",
+def island_lists(k, lab):
+    """The five lists every island gets. Each is defined by one fact from the beach records."""
+    return [
+        dict(slug=f"{k}-beaches-with-lifeguards",
+             h1=f"{lab} beaches with lifeguards",
+             title=f"{lab} beaches with lifeguards: every tower and its hours",
              short="With a lifeguard tower",
              fact="have a county lifeguard tower listed in their record, full time or part of the year",
              pick=lambda b: T.guarded(b),
              order=lambda b: (not full(b), b["r"], S.nm(b))),
-        dict(slug="oahu-beaches-for-kids-and-toddlers",
-             h1="Oʻahu beaches for kids and toddlers: lifeguard tower and a reef in front",
-             title="Oʻahu beaches for kids and toddlers: a full time lifeguard and a reef in front",
+        dict(slug=f"{k}-beaches-for-kids-and-toddlers",
+             h1=f"{lab} beaches for kids and toddlers: lifeguard tower and a reef in front",
+             title=f"{lab} beaches for kids and toddlers: a full time lifeguard and a reef in front",
              short="Lifeguard tower and a reef in front",
              fact=("have a full time county lifeguard tower, a reef, breakwater or bay in front of the sand, "
                    "and no hazard warning in the app"),
              pick=lambda b: full(b) and T.sheltered(b) and not warn(b),
              order=lambda b: (b["r"], S.nm(b))),
-        dict(slug="oahu-snorkeling-beaches",
-             h1="Oʻahu snorkeling beaches",
-             title="Oʻahu snorkeling beaches: lifeguard hours and the hazard at each",
+        dict(slug=f"{k}-snorkeling-beaches",
+             h1=f"{lab} snorkeling beaches",
+             title=f"{lab} snorkeling beaches: lifeguard hours and the hazard at each",
              short="Listed for snorkeling",
              fact="list snorkeling as an activity in their record",
              pick=lambda b: does(b, "snorkel"),
              order=lambda b: (not T.guarded(b), warn(b), S.nm(b))),
-        dict(slug="oahu-swimming-beaches",
-             h1="Oʻahu swimming beaches with a full time lifeguard",
-             title="Oʻahu swimming beaches with a full time lifeguard and no hazard warning",
+        dict(slug=f"{k}-swimming-beaches",
+             h1=f"{lab} swimming beaches with a full time lifeguard",
+             title=f"{lab} swimming beaches with a full time lifeguard and no hazard warning",
              short="Swimming, full time lifeguard",
              fact="list swimming as an activity, have a full time county lifeguard tower and carry no hazard warning in the app",
              pick=lambda b: does(b, "swim") and full(b) and not warn(b),
              order=lambda b: (b["r"], S.nm(b))),
-        dict(slug="oahu-sunset-beaches",
-             h1="Oʻahu sunset beaches: the ones that face west",
-             title="Oʻahu sunset beaches: which beaches face west",
+        dict(slug=f"{k}-sunset-beaches",
+             h1=f"{lab} sunset beaches: the ones that face west",
+             title=f"{lab} sunset beaches: which beaches face west",
              short="Faces west",
              fact=("face west, between southwest and northwest by the direction in their record. "
                    "That is the side of the sky where the sun sets all year in Hawaiʻi"),
              pick=lambda b: S.shore(b) == "west",
              order=lambda b: (not T.guarded(b), S.nm(b))),
+    ]
+
+
+# One entry per page. `fact` is the sentence that defines the list; `pick` applies it.
+LISTS = {
+    "oahu": island_lists("oahu", "Oʻahu") + [
         dict(slug="waikiki-beaches",
              h1="Waikīkī beaches: conditions today and lifeguard hours",
              title="Waikīkī beach conditions today: each Waikīkī beach, its lifeguard hours and the hazard",
@@ -95,6 +102,7 @@ LISTS = {
              pick=lambda b: b["id"] in WAIKIKI,
              order=lambda b: WAIKIKI.index(b["id"])),
     ],
+    "maui": island_lists("maui", "Maui"),
 }
 
 ISLANDS = {k: S.ISLANDS[k] for k in LISTS}
@@ -133,10 +141,12 @@ def human(iso):
 
 
 def hours_summary(rows):
-    common = "8am to 6:30pm daily"
+    n = collections.Counter(T.lg_text(b) for b in rows)
+    common = max(n, key=lambda t: (n[t], t == "8am to 6:30pm daily"))   # a tie keeps the City's standard hours first
     same = [b for b in rows if T.lg_text(b) == common]
     other = [b for b in rows if T.lg_text(b) != common]
-    s = (f"All {len(rows)} list {common}." if not other else f"{len(same)} of the {len(rows)} list {common}.")
+    s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
+         else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
     if other:
         s += " The others: " + "; ".join(f"{S.nm(b)}, {T.lg_text(b).rstrip('.')}" for b in other) + "."
     return s
@@ -159,18 +169,19 @@ def faqs(key, isl, L, rows, all_b):
         out.append((f"Is the {lab} north shore rough in winter?",
                     f"The State of Hawaiʻi's winter line for north facing shores, November through April, is "
                     f"\"{S.SEASONS['winter']['lines']['north']}\" On this list that applies to {names(north)}. "
-                    "The National Weather Service Honolulu issues a High Surf Advisory for north facing shores at 15 foot faces."))
+                    + ("The National Weather Service Honolulu issues a High Surf Advisory for north facing shores at 15 foot faces."
+                       if key == "oahu" else "Read the National Weather Service Honolulu surf forecast before you go.")))
     if west:
         out.append((f"Do west facing {lab} beaches get big surf in winter?",
                     f"The State of Hawaiʻi's winter line for west facing shores, November through April, is "
                     f"\"{S.SEASONS['winter']['lines']['west']}\" On this list that applies to {names(west)}. "
                     "Read the National Weather Service Honolulu surf forecast before you go."))
-    if L["slug"] == "oahu-beaches-for-kids-and-toddlers":
+    if L["slug"] == f"{key}-beaches-for-kids-and-toddlers":
         out.append(("Does Ocean Safe rank beaches for children?",
                     "No. This list only shows beaches whose record has a full time lifeguard tower, a reef, breakwater or bay in "
                     "front, and no hazard warning. Conditions change by the hour, so read today's numbers on the beach pages, "
                     "swim near the tower and keep small children within arm's reach."))
-    if L["slug"] == "oahu-snorkeling-beaches":
+    if L["slug"] == f"{key}-snorkeling-beaches":
         hb = [b for b in rows if b["id"] == "hanauma_bay"]
         sc = [b for b in rows if b["id"] == "sharks_cove"]
         if hb and sc:
@@ -182,7 +193,7 @@ def faqs(key, isl, L, rows, all_b):
         out.append(("What are Waikīkī water conditions today?",
                     "Each Waikīkī beach has its own page with today's wave height, wind, UV and rain for that spot. "
                     "Tap a beach above. For surf advisories, read the National Weather Service Honolulu forecast."))
-    if L["slug"] == "oahu-sunset-beaches":
+    if L["slug"] == f"{key}-sunset-beaches":
         tagged = [b for b in all_b if does(b, "sunset") and not L["pick"](b)]
         out.append(("Why are some sunset spots not on this list?",
                     f"This list only uses the direction in the record. {len(tagged)} other {lab} records list sunsets as an "
@@ -283,7 +294,7 @@ def hub(key, isl, made, style):
     rows = "".join(f'<a class="row" href="/{key}/best/{L["slug"]}"><span class="rdot rn"></span><span class="rmain">'
                    f'<span class="rnm">{e(L["h1"])}</span><span class="rd">{len(r)} {e(lab)} records that {e(L["fact"].split(". ")[0])}</span></span>'
                    '<span class="rarrow">→</span></a>' for L, r in made)
-    return T.HEAD.format(title=e(f"{lab} beach lists: lifeguards, snorkeling, swimming, sunsets and Waikīkī | Ocean Safe"),
+    return T.HEAD.format(title=e(f"{lab} beach lists: lifeguards, snorkeling, swimming, sunsets" + (" and Waikīkī" if key == "oahu" else "") + " | Ocean Safe"),
                          desc=e(f"{lab} beaches grouped by one fact from the beach records: lifeguard towers, a reef in front, "
                                 "snorkeling, swimming, which way they face. Not a ranking."),
                          url=url, og=e(f"{lab} beach lists"), ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>

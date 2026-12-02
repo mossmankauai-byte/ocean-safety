@@ -61,6 +61,11 @@ REWORD = [
     ("and the safest local swim option", "and the most protected local swim option"),
     ("it is only safe on flat summer days", "it is only swimmable on flat summer days"),
     ("most kid-safe water", "most kid-friendly water"),
+    ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
+    ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
+    ("metres", "meters"),
+    ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
+    ("($5/person + $10/vehicle, gostateparks.hawaii.gov; no same-day)", "(gostateparks.hawaii.gov; no same-day)"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
                    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\s+(?:\w+\s+){0,2}(?:drown|died|death|fatal|rescue)", re.I)
@@ -190,7 +195,7 @@ def faqs(b, kw, chans, isl):
     if has(kw, "safe to swim today"):
         hazard = sentences(danger or tip, 300)
         out.append((f"Is it safe to swim at {name} today?",
-                    f"Ocean Safe does not call any beach safe. What the record shows: {lg_line} {end(hazard)} "
+                    f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
@@ -295,6 +300,38 @@ DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data
               '<a href="/today/how-we-score">How we score beaches</a>.')
 
 
+# Official park schedules, quoted from the agency's own page with the date it was read.
+# Re-read the source and update "read" before changing any line. Never fill a gap from memory.
+PARKS = {
+    ("oahu", "hanauma_bay"): dict(
+        agency="City and County of Honolulu, Department of Parks and Recreation",
+        source="https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/",
+        book="https://web5.hnl.info/pros-ticketing/event/hbay-online-reservation",
+        read="December 1, 2026",
+        lines=["Open to the public Wednesdays through Sundays, with entry allowed from 6:45 a.m. to 1:30 p.m.",
+               "All visitors must leave the preserve by 4 p.m. The beach is cleared at 3:30 p.m.",
+               "Closed every Monday and Tuesday, and on Christmas Day and New Year's Day.",
+               "For non-Hawaiʻi residents, payment is required and reservations are highly recommended. "
+               "Reservations for admission alone open 2 days before the date, at 7 a.m. Hawaii Standard Time.",
+               "Hawaiʻi residents with valid photo ID enter free without a reservation."],
+        status="The City's page carried no closure notice when read, and says the schedule is subject to change at any time. "
+               "Whether it is open on your day is not confirmed here: check the park, (808) 768-6861.",
+    ),
+}
+
+
+def park_html(key, b):
+    P = PARKS.get((key, b["id"]))
+    if not P:
+        return ""
+    li = "".join(f"<li>{e(x)}</li>" for x in P["lines"])
+    return (f'<section>\n  <h2 class="sh">Park hours and reservations</h2>\n'
+            f'  <p style="font-size:14px;color:#5b6b6a">From the <a href="{e(P["source"])}" rel="noopener">{e(P["agency"])}</a>, read {e(P["read"])}:</p>\n'
+            f'  <ul style="font-size:15px;color:#33403f">{li}</ul>\n'
+            f'  <p style="font-size:15px;color:#33403f">{e(P["status"])}</p>\n'
+            f'  <p style="font-size:15px"><a href="{e(P["book"])}" rel="noopener">Official reservation page</a></p>\n</section>\n')
+
+
 def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     name, short, region = b["name"], b["n"], b["r"]
     url = f"{SITE}/{key}/today/{b['id']}"
@@ -379,7 +416,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 <a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: live map &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
-<section>
+{park_html(key, b)}<section>
   <h2 class="sh">Beach facts</h2>
   {facts_html}
 </section>
@@ -457,7 +494,7 @@ def hub_page(key, isl, beaches, style):
 
 
 # ── the banned word check ───────────────────────────────────────────────────
-ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"certify any beach as safe or unsafe",
+ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"does not call a beach safe", r"certify any beach as safe or unsafe",
            r"certify beaches as safe", r"certify any beach as safe", r"\b(?:not|no|never|isn't|aren't) (?:a |an |any |really )?safe\b", r"\bNO safe\b", r"Do not tell anyone a beach is safe"]
 
 

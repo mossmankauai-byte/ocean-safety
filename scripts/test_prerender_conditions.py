@@ -104,6 +104,37 @@ def test_date_moves_only_with_text():
         shutil.rmtree(tmp)
 
 
+def _spots():
+    r = lambda w: dict(FULL, wave=w)
+    return [("hanalei", "Hanalei", "/today/hanalei", (22.2097, -159.5033), r(3.0)),
+            ("anini", "ʻAnini", "/today/anini", (22.2232, -159.4523), r(1.0)),
+            ("tunnels", "Tunnels", "/today/tunnels", (22.2238, -159.5636), r(2.8)),
+            ("kee", "Kēʻē", "/today/kee", (22.2208, -159.5832), r(2.9)),
+            ("poipu", "Poʻipū", "/today/poipu", (21.874, -159.4537), r(0.5))]
+
+
+def test_nearby_kauai_pick_and_guarded_first():
+    sp = _spots()
+    h = P.nearby_html(sp[0], sp, True, {"kee"})
+    t = text(h)
+    assert t.index("Kēʻē") < t.index("ʻAnini"), "lifeguarded beach goes first"
+    assert "Poʻipū" not in t, "only the three nearest"
+    assert "ʻAnini read calmer at that time" in t
+    house_rules(h, "nearby kauai")
+
+
+def test_nearby_other_islands_readings_only():
+    sp = _spots()
+    t = text(P.nearby_html(sp[0], sp, False, {"kee"}))
+    assert "calmer" not in t.lower() and "lifeguard tower" not in t
+    assert "Nearby beaches, same reading" in t
+
+
+def test_nearby_no_pick_when_close():
+    sp = [x[:4] + (dict(FULL, wave=2.0 + i * 0.1),) for i, x in enumerate(_spots())]
+    assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

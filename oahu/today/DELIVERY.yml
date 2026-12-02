@@ -1,0 +1,10 @@
+# Delivery spec for the Oahu beach today pages (/oahu/today/), written by scripts/build_today_pages.py
+# and refreshed daily by scripts/prerender_conditions.py.
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. No price, link or signup. Static pages with a dated model reading; the call to action opens the free guide.
+must_be_true_after: >
+  Every reading names its time and its source, a missing value is named as missing, no beach is called
+  safe, official park schedules are quoted with the date read, and nothing tracks the visitor.
