@@ -1,0 +1,29 @@
+{
+ "taken": "2026-12-02T06:18:53.927Z",
+ "shots": {
+  "/accessibility.html": "accessibility-html.webp",
+  "/beach-safety-checklists.html": "beach-safety-checklists-html.webp",
+  "/county-insights-demo.html": "county-insights-demo-html.webp",
+  "/go/big-island": "go-big-island.webp",
+  "/go/kauai": "go-kauai.webp",
+  "/go/maui": "go-maui.webp",
+  "/go/oahu": "go-oahu.webp",
+  "/jp": "jp.webp",
+  "/kauai-beaches.html": "kauai-beaches-html.webp",
+  "/kauai-travel-guide.html": "kauai-travel-guide-html.webp",
+  "/llms.txt": "llms-txt.webp",
+  "/operator-methodology.html": "operator-methodology-html.webp",
+  "/partner-tour.html": "partner-tour-html.webp",
+  "/possibilities": "possibilities.webp",
+  "/steward-brochure.html": "steward-brochure-html.webp",
+  "/steward-console.html": "steward-console-html.webp",
+  "/OceanSafe-County-State-Possibilities.pdf": "oceansafe-county-state-possibilities-pdf.webp",
+  "/OceanSafe-Data-Offer.pdf": "oceansafe-data-offer-pdf.webp",
+  "/OceanSafe-Lifeguard-Platform.pdf": "oceansafe-lifeguard-platform-pdf.webp",
+  "https://htagohawaii.netlify.app/": "htagohawaii-netlify-app.webp",
+  "https://htagohawaii.netlify.app/?gh_demo=tsunami": "htagohawaii-netlify-app-gh-demo-tsunami.webp",
+  "https://htagohawaii.netlify.app/?island=kauai": "htagohawaii-netlify-app-island-kauai.webp",
+  "https://htagohawaii.netlify.app/gohawaii-dashboard.html": "htagohawaii-netlify-app-gohawaii-dashboard-html.webp",
+  "https://oceansafe-kauai-demo.netlify.app/": "oceansafe-kauai-demo-netlify-app.webp"
+ }
+}
