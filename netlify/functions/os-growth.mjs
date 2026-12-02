@@ -36,6 +36,7 @@ const WHERE = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app
   AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
 const T = `toTimeZone(timestamp, 'Pacific/Honolulu')`;
 
+// QR matches os-traffic: utm_source=qr, utm_medium=qr, or ?qr=<spot> from partner home.
 // First touch decides a visitor's channel: the referrer and tags on the first
 // event we ever saw from them. Order matters, the first match wins.
 const RD = `coalesce(properties.$referring_domain, '')`;
@@ -43,7 +44,7 @@ const US = `coalesce(properties.utm_source, '')`;
 const CU = `coalesce(properties.$current_url, '')`;
 const CHANNEL = `multiIf(
   match(${CU}, 'from=youtube') OR match(${RD}, 'youtu'), 'youtube',
-  ${US} = 'qr', 'qr',
+  ${US} = 'qr' OR properties.utm_medium = 'qr' OR match(${CU}, '[?&]qr='), 'qr',
   match(${US}, 'chatgpt') OR match(${RD}, 'chatgpt|perplexity|claude\\\\.ai|gemini|copilot'), 'ai',
   match(${RD}, 'google|bing|yahoo|duckduckgo|ecosia'), 'search',
   match(${RD}, 'facebook|instagram|^t\\\\.co$|reddit|linkedin|threads') OR ${US} IN ('ig', 'fb', 'linkedin'), 'social',

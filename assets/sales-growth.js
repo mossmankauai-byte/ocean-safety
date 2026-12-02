@@ -64,7 +64,11 @@
     '.osg .tw{overflow-x:auto}' +
     '.osg .part{color:var(--mute,#8FB3BF)}' +
     '.osg .note{color:var(--mute,#8FB3BF);font-size:11.5px;line-height:1.5;margin-top:10px}' +
-    '.osg .err{color:var(--mute,#8FB3BF);padding:14px 0}';
+    '.osg .err{color:var(--mute,#8FB3BF);padding:14px 0}' +
+    '.osg-cm{margin:0 24px 96px;background:var(--card,#103543);border:1px solid var(--line2,rgba(255,255,255,.18));border-radius:16px;padding:12px 16px 14px}' +
+    '.osg-cm h3{font-weight:500}' +
+    '.osg-cm .lead,.osg-cm .card{background:rgba(255,255,255,.03);border-radius:12px}' +
+    '@media (max-width:780px){.osg-cm{margin:0 16px 96px}}';
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -241,7 +245,18 @@
     load(view);
   }
 
-  function init() { var el = document.getElementById('os-growth'); if (el && !el.dataset.osg) { el.dataset.osg = '1'; mount(el); } }
+  // On the /sales Company Map there is no mount point in the encrypted page, so
+  // sit directly under the Traffic strip (sales-traffic.js), or under the map.
+  function autoMount() {
+    if (document.getElementById('os-growth') || !document.getElementById('tree')) return;
+    var main = document.querySelector('main'); if (!main) return;
+    var after = document.getElementById('osTraffic') || main;
+    var box = document.createElement('section');
+    box.id = 'os-growth'; box.className = 'osg-cm';
+    after.parentNode.insertBefore(box, after.nextSibling);
+    if (after.id === 'osTraffic') after.style.marginBottom = '14px';
+  }
+  function init() { autoMount(); var el = document.getElementById('os-growth'); if (el && !el.dataset.osg) { el.dataset.osg = '1'; mount(el); } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // The dashboard builds its tabs after unlock, so also watch for the mount point.
   if (window.MutationObserver) new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true });
