@@ -1,46 +1,23 @@
-from common import chart, page
-
-SYS = """
-flowchart TD
-  IN["Public data<br/>Open-Meteo, NOAA tides, USGS gauges"]:::src
-  REC["Beach records<br/>four islands"]:::src
-  WX["/api/wx cache"]:::step
-  SC["Conditions engine<br/>calibrate, adjust per beach,<br/>hazards, gate, scores"]:::check
-  APP["Guest app and kiosks"]:::good
-  TD["Beach pages"]:::good
-  AI["AI connector<br/>for ChatGPT, Claude"]:::good
-  DASH["Partner Dashboard"]:::good
-  M["Money<br/>bookings, shop sales, plans"]:::money
-  IN --> WX --> SC
-  REC --> SC
-  REC --> TD
-  REC --> AI
-  SC --> APP
-  APP --> M
-  DASH --> M
-"""
-
-WHO = """
-flowchart TD
-  P["Partners<br/>hotels, rentals, shops,<br/>concierges, fleets"]:::step
-  C["Creators"]:::step
-  V["Visitors<br/>free, no sign in"]:::good
-  O["OceanSafe"]:::src
-  P -- "QR codes and links" --> V
-  C -- "tagged links" --> V
-  V -- "opens the app" --> O
-  O -- "Dashboard, shop,<br/>share of commission" --> P
-  O -- "half the tour<br/>commission" --> C
-"""
+from common import ASK, page, photo, strip
 
 body = f"""
 <p class="lede">OceanSafe is a free ocean safety guide for visitors to Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. It turns public weather, wave, tide and river data into a plain reading for each beach, then helps visitors plan the rest of their day. Partners put it in front of their guests and earn from it. This page ties the whole system together.</p>
 
-<h2 id="system">The whole system on one chart</h2>
-{chart(SYS, "Public data comes in at the top, the conditions engine scores it, and people see it in the app, beach pages, partner Dashboards, kiosks and AI assistants. Money comes from bookings, shop sales and partner plans.")}
+<h2 id="day">A visitor's day with OceanSafe</h2>
+{strip([("qr","Scan at the hotel","A QR code in the room or lobby opens the app. No sign in.","you"),
+        ("map","Pick a beach","Every pin is colored for today's waves, wind and rain.",""),
+        ("check","Read the answer","Calm conditions, use caution, or calmer water elsewhere, with the reason.",""),
+        ("sun","Plan the rest","Tours, food and shops that fit today, after the safety reading.","you")], "A visitor's day with OceanSafe")}
+{photo("hazard-screens.jpg", "Three OceanSafe screens: lifeguard hours on a beach card, known rip channels on the map, and a brown water notice", "Real OceanSafe screens: lifeguard hours, known rip channels and a brown water notice.")}
 
-<h2 id="who">Who it serves</h2>
-{chart(WHO, "Partners and creators bring visitors in. Visitors get the reading for free. OceanSafe earns when a visitor books or buys, or when a partner chooses a paid plan.")}
+<h2 id="behind">Behind the screen</h2>
+{strip([("data","Public data","Open-Meteo, NOAA tides and USGS rivers.",""),
+        ("waves","The conditions engine","Fits the readings to each beach and checks hazards.",""),
+        ("phone","Where people see it","The app, beach pages, lobby screens and AI assistants.",""),
+        ("coins","How it pays its way","Booking commissions, shop fees and business plans.","money")], "Behind the screen")}
+<p class="strip-cap">Visitors never pay OceanSafe. Hotels, shops and creators bring visitors in and share in what they book. <a href="/how-it-works">How a reading is made</a> and <a href="/how-payments-work">how payments work</a> each have their own page.</p>
+
+{ASK}
 
 <h2 id="parts">The parts</h2>
 <div class="grid">
@@ -58,7 +35,7 @@ body = f"""
 <p>Every device asks OceanSafe's cached function for the latest weather, waves, tide and river flow. The app raises surf and wind slightly where the models read low, works out how hard the swell and wind hit each beach from the direction it faces, then checks for rip currents, brown water and box jellyfish days. A safety gate holds a beach back with a plain reason if the data is missing or a hazard is high. Beaches that pass get a score for each activity, which becomes a green or yellow pin. <a href="/how-it-works">See every step and formula</a>.</p>
 
 <h2 id="money">How money moves, in one paragraph</h2>
-<p>Visitors pay booking sites or a partner's own Square account, never OceanSafe. Booking sites pay OceanSafe a commission, shared with the partner or creator whose link sent the visitor. Square splits OceanSafe's fee off shop sales on plans that have one. Partners on paid plans pay a monthly invoice through OceanSafe's Square. <a href="/how-payments-work">See the payment flow charts</a>.</p>
+<p>Visitors pay booking sites or a partner's own Square account, never OceanSafe. Booking sites pay OceanSafe a commission, shared with the partner or creator whose link sent the visitor. Square splits OceanSafe's fee off shop sales on plans that have one. Partners on paid plans pay a monthly invoice through OceanSafe's Square. <a href="/how-payments-work">See how payments work</a>.</p>
 
 <h2 id="stack">What it runs on</h2>
 <div class="tscroll"><table>
@@ -83,4 +60,4 @@ body = f"""
 
 HTML = page("system-overview", "OceanSafe overview: how the whole system fits together",
             "One page overview of OceanSafe: the public data it reads, the conditions engine, the guest app, partner Dashboards, shops, creators, kiosks, AI assistants and how money moves.",
-            body, h1="OceanSafe, the full overview", eyebrow="Overview", mermaid=True, noindex=True)
+            body, h1="OceanSafe, the full overview", eyebrow="Overview", noindex=True)

@@ -1,43 +1,14 @@
-from common import chart, page
-
-ARCH = """
-flowchart TD
-  K["Kiosk or concierge screen"]:::src
-  QR["QR code<br/>with ref tag"]:::step
-  AI["Kiosk's AI<br/>assistant"]:::src
-  APP["OceanSafe app<br/>on screen or phone"]:::step
-  MCP["OceanSafe connector<br/>/mcp"]:::step
-  WX["/api/wx cache"]:::step
-  FEEDS["Public feeds and<br/>beach records"]:::src
-  BOOK["Tagged booking links"]:::money
-  K --> APP
-  K --> QR --> APP
-  K --> AI --> MCP --> FEEDS
-  APP --> WX --> FEEDS
-  APP --> BOOK
-"""
-
-ASK = """
-sequenceDiagram
-  autonumber
-  participant V as Visitor
-  participant K as Kiosk assistant
-  participant C as OceanSafe connector
-  V->>K: Where can my kids swim on Maui today?
-  K->>C: find_beaches island maui, activity swim, kid friendly
-  C-->>K: Beach names, lifeguard staffing, page links
-  K->>C: get_beach_conditions for the top pick
-  C-->>K: Surf, swell, wind, rain, UV, NWS alerts, known hazards, with source and time
-  K->>V: Today's readings, the caution note, and the OceanSafe page link
-  Note over K,V: The connector never says a beach is safe. The rating stays on the OceanSafe page
-  K->>V: QR code to open that beach on the phone
-"""
+from common import page, photo, strip
 
 body = f"""
 <p class="lede">Hotels, airports and visitor centers use kiosks and AI concierges to answer "what should we do today". OceanSafe can sit inside that screen as the ocean conditions layer, so the answer about the beach comes from live data and carries the same cautions as the app.</p>
 
-<h2 id="map">How the pieces connect</h2>
-{chart(ARCH, "A kiosk can show the OceanSafe app itself, hand the visitor off to their phone by QR, or let its own assistant ask OceanSafe's connector. Bookings made from the app keep the partner's ref tag.")}
+<h2 id="visitor">What the visitor sees</h2>
+{strip([("people","You ask the lobby screen","Where can my kids swim on Maui today?","you"),
+        ("screen","The screen asks OceanSafe","It pulls today's readings for the right beaches.",""),
+        ("qr","You get the answer and a QR","Readings, the caution note, and a link to the beach.",""),
+        ("phone","You take it to the beach","The same reading, live on your phone.","you")], "What the visitor sees at a kiosk")}
+{photo("lobby.jpg", "A lobby screen showing Māhāʻulepū Beach with Calmer water elsewhere today, surf 2.3 ft, wind 14 mph, and a QR code for the phone", "The lobby screen board from the partner Dashboard: live surf and wind for one beach at a time, with a QR code to take the full guide along.")}
 
 <h2 id="options">Ways to plug in</h2>
 <div class="grid">
@@ -48,7 +19,7 @@ body = f"""
 </div>
 
 <h2 id="assistant">How the assistant connector answers</h2>
-{chart(ASK, "An example question. Each answer gives readings with their source and time, the beach's known hazards, and a link back to the OceanSafe page.")}
+<p>Say a visitor asks the kiosk "Where can my kids swim on Maui today?" The kiosk's assistant asks OceanSafe for kid friendly Maui beaches, then for today's conditions at the top pick. It answers with the readings, each with its source and time, the beach's known hazards, and a link to the OceanSafe page, then shows a QR code so the visitor can take that beach along. The connector never says a beach is safe. The rating stays on the OceanSafe page.</p>
 <div class="tscroll"><table>
 <tr><th>Tool</th><th>What it does</th></tr>
 <tr><td><code>find_beaches</code></td><td>Lists beaches on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island by activity, side of the island, kid friendly, or lifeguard. Hazard only beaches are left out unless asked.</td></tr>
@@ -85,4 +56,4 @@ body = f"""
 
 HTML = page("kiosk-and-ai", "OceanSafe for kiosks and AI concierges",
             "How a hotel kiosk or AI concierge can use OceanSafe for live Hawaiʻi ocean conditions: the app on screen, QR hand off, a conditions widget, and an MCP assistant connector.",
-            body, h1="OceanSafe for kiosks and AI concierges", eyebrow="Integration", mermaid=True, noindex=True)
+            body, h1="OceanSafe for kiosks and AI concierges", eyebrow="Integration", noindex=True)

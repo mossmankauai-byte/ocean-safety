@@ -75,6 +75,55 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
 .k-good{background:#dcfce7;border-color:#16a34a}.k-warn{background:#fef3c7;border-color:#d97706}.k-stop{background:#fee2e2;border-color:#b91c1c}
 .toc{columns:2;column-gap:24px;font-size:15px;padding-left:20px}
 @media(max-width:560px){.toc{columns:1}h1{font-size:28px}h2{font-size:21px}.lede{font-size:16.5px}}
+.steps{margin:18px 0;display:flex;flex-direction:column;gap:16px}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(11,72,91,.06)}
+.step.tall{grid-template-columns:1.4fr 1fr}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.step-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--teal);font:700 17px/34px 'Fraunces',Georgia,serif;text-align:center}
+.step h3{margin:0;font-size:20px}
+.step p{font-size:15.5px}
+.step-pic{margin:0}
+.step-pic img,.step-pic svg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.step.tall .step-pic img{max-width:250px;margin:0 auto}
+.step-pic figcaption{font-size:12.5px;color:var(--mute);margin-top:5px;text-align:center}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.trio figure{margin:0;background:var(--cream);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.trio img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#0d3a49}
+.trio img.fit{object-fit:contain}
+.trio figcaption{padding:8px 10px;font-size:13.5px;line-height:1.45;color:#22363c}
+.trio b{display:block;color:var(--teal);font-size:14.5px}
+.step.wide{grid-template-columns:1fr}
+.chips{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.chip{display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 12px;font-size:14.5px;border:1.5px solid}
+.chip i{flex:none;width:14px;height:14px;border-radius:50%}
+.chip b{font-family:'Fraunces',Georgia,serif;font-size:15.5px}
+.chip.g{background:var(--goodbg);border-color:#86efac}.chip.g i{background:#16a34a}
+.chip.y{background:var(--warnbg);border-color:#fcd34d}.chip.y i{background:#d97706}
+.chip.r{background:#f1f5f9;border-color:#cbd5e1}.chip.r i{background:#64748b}
+.strip{display:flex;align-items:stretch;gap:0;margin:16px 0;overflow:visible}
+.strip .card2{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;box-shadow:0 6px 18px rgba(11,72,91,.06)}
+.strip .ico{width:52px;height:52px;border-radius:14px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--cream);color:var(--teal)}
+.strip .ico svg{width:28px;height:28px}
+.strip .card2.money .ico{background:#fff4dc;color:#a16207}
+.strip .card2.you .ico{background:var(--teal);color:var(--cream)}
+.strip b{display:block;font-family:'Fraunces',Georgia,serif;color:var(--teal);font-size:16px;line-height:1.25;margin-bottom:4px}
+.strip span.t{display:block;font-size:13.5px;line-height:1.45;color:#3b4d52}
+.strip .arr{flex:none;width:26px;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.strip .arr svg{width:20px;height:20px}
+.strip-cap{font-size:14px;color:var(--mute);margin:-6px 0 14px}
+.photo{margin:16px 0}.photo img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.photo figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+details.math{margin:36px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+details.math>summary{cursor:pointer;font:700 19px 'Fraunces',Georgia,serif;color:var(--teal);padding:14px 0;list-style-position:outside}
+details.math[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details.math h2{font-size:21px;margin-top:28px}
+.ask{background:var(--teal);color:var(--cream);border-radius:16px;padding:16px 18px;margin:18px 0;display:flex;gap:12px;align-items:flex-start}
+.ask svg{flex:none;width:26px;height:26px;margin-top:2px}
+.ask p{color:var(--cream);font-size:15.5px}
+.ask b{color:#fff}
+@media(max-width:700px){.step,.step.tall{grid-template-columns:1fr}.step-pic{order:2}.trio{grid-template-columns:1fr}
+.strip{flex-direction:column}.strip .card2{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;text-align:left;align-items:center}
+.strip .ico{margin:0;grid-row:span 2}.strip .arr{width:auto;height:24px}.strip .arr svg{transform:rotate(90deg)}}
 footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer a{color:var(--mute)}
 """
@@ -169,3 +218,64 @@ def page(slug, title, desc, body, *, h1, eyebrow, noindex=False, mermaid=False, 
 </body>
 </html>
 """
+
+
+_I = {
+ "phone": '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ "map": '<path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+ "waves": '<path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 14c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M2 20c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/>',
+ "check": '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/>',
+ "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ "ticket": '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+ "card": '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+ "bag": '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ "coins": '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"/>',
+ "hotel": '<path d="M4 21V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M16 10h3a1 1 0 0 1 1 1v10M2 21h20"/><path d="M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/>',
+ "qr": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/>',
+ "chat": '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ "screen": '<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/>',
+ "people": '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+ "star": '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+ "data": '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+ "beach": '<path d="M3 20c3-2 6-2 9 0s6 2 9 0"/><path d="M12 15V5M12 5c-3 0-5.5 1.5-6.5 4h13C17.5 6.5 15 5 12 5z"/>',
+ "receipt": '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+ "life": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>',
+}
+
+
+def icon(name):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{_I[name]}</svg>')
+
+
+_ARROW = '<div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>'
+
+
+def strip(items, label):
+    """items: (icon, title, text, kind) where kind is '', 'you' or 'money'."""
+    cards = []
+    for ic, title, text, kind in items:
+        cards.append(f'<div class="card2 {kind}"><div class="ico">{icon(ic)}</div><b>{title}</b><span class="t">{text}</span></div>')
+    return f'<div class="strip" role="list" aria-label="{_h.escape(label)}">' + _ARROW.join(cards) + '</div>'
+
+
+def step(n, title, text, pic="", alt="", cap="", kind=""):
+    if pic.startswith("<svg"):
+        fig = f'<figure class="step-pic">{pic}{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
+    elif pic:
+        fig = (f'<figure class="step-pic"><img src="/assets/explainers/{pic}" alt="{_h.escape(alt)}" loading="lazy">'
+               f'{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>')
+    else:
+        fig = ""
+    return (f'<section class="step {kind}"><div><div class="step-head"><span class="step-n">{n}</span><h3>{title}</h3></div>'
+            f'{text}</div>{fig}</section>')
+
+
+def photo(src, alt, cap=""):
+    return (f'<figure class="photo"><img src="/assets/explainers/{src}" alt="{_h.escape(alt)}" loading="lazy">'
+            f'{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>')
+
+
+ASK = ('<div class="ask">' + icon("life").replace('<svg', '<svg style="color:#e2a332"') +
+       '<p><b>Always ask the lifeguard.</b> OceanSafe reads public data and never calls a beach safe. '
+       'Lifeguards and the National Weather Service are the authority on any day.</p></div>')

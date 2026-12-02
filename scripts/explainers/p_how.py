@@ -1,102 +1,56 @@
-from common import chart, formula, page
+from common import ASK, formula, page, step, strip
 
-BIG = """
-flowchart TD
-  A["Public feeds<br/>Open-Meteo weather and marine<br/>NOAA tides, USGS river gauges"]:::src
-  P["OceanSafe proxy /api/wx<br/>one cached fetch"]:::step
-  K["Calibrate<br/>surf up 12%, wind up 4 mph"]:::step
-  F["Beach facts<br/>facing, reef, lifeguard"]:::src
-  E["Adjust for each beach<br/>effective surf, onshore wind"]:::step
-  M["Moon calendar"]:::src
-  H["Hazard checks<br/>rip, brown water, jellyfish"]:::check
-  G{"Safety gate"}:::check
-  S["Activity scores<br/>swim, snorkel, walk"]:::step
-  R1["Calm conditions<br/>today"]:::good
-  R2["Use caution"]:::warn
-  R3["Calmer water<br/>elsewhere today"]:::stop
-  A --> P --> K --> E
-  F --> E
-  E --> H
-  M --> H
-  H --> G
-  G -- "passes" --> S
-  G -- "fails, with a reason" --> R3
-  S -- "0.60+" --> R1
-  S -- "0.35 to 0.59" --> R2
-  S -- "under 0.35" --> R3
-"""
-
-GATE = """
-flowchart TD
-  S0["One beach, right now"]:::step
-  Q1{{"Surf reading missing or over 90 min old?<br/>Yes: Conditions Unavailable"}}:::check
-  Q2{{"Brown water likely?<br/>Yes: Brown water likely after heavy rain"}}:::check
-  Q3{{"Rip current score over 0.7?<br/>Yes: Strong Currents"}}:::check
-  Q4{{"Effective surf over 6 ft?<br/>Yes: Surf Too High"}}:::check
-  Q5{{"No listed activities at a no swim beach?<br/>Yes: No Safe Activities"}}:::check
-  OK["Passes: go on to activity scores"]:::good
-  S0 --> Q1 -- no --> Q2 -- no --> Q3 -- no --> Q4 -- no --> Q5 -- no --> OK
-"""
-
-BROWN = """
-flowchart TD
-  ST{"Stream mouth<br/>at this beach?"}:::check
-  N["No brown water flag"]:::good
-  L["Any one of:<br/>rain this hour over the beach's threshold<br/>river gauge over 1,000 cfs North Shore<br/>or 800 cfs East Side<br/>72 hour rain of 10 mm or more"]:::check
-  Y["Brown water likely"]:::stop
-  ST -- no --> N
-  ST -- yes --> L
-  L -- yes --> Y
-  L -- no --> N
-"""
-
-PROXY = """
-flowchart TD
-  V["Phones, lobby screens, kiosks"]:::step
-  P["/api/wx<br/>location rounded to about 1 km"]:::step
-  C{"Fresh copy<br/>in the cache?"}:::check
-  N["Fetch weather, marine,<br/>tides and gauges at once"]:::src
-  Y["Serve it<br/>fresh 10 min, stale up to 1 hour"]:::good
-  V --> P --> C
-  C -- yes --> Y
-  C -- no --> N --> Y
-"""
-
-TOURS = """
-flowchart TD
-  C["Today's conditions<br/>wind, surf, rain, cloud, hour"]:::src
-  R1{{"Rule 1 matches?<br/>Yes: show its level and reason"}}:::check
-  R2{{"Rule 2 matches?<br/>Yes: show its level and reason"}}:::check
-  R3{{"Next rule, and so on"}}:::check
-  D["None match: the tour's usual note"]:::good
-  C --> R1 -- no --> R2 -- no --> R3 -- no --> D
-"""
+SWELL = """<svg viewBox="0 0 400 280" role="img" aria-label="A swell from the north hits the north facing beach hard and barely reaches the south facing beach">
+<rect width="400" height="280" fill="#d9eef0"/>
+<g fill="none" stroke="#0f5f75" stroke-width="3" stroke-linecap="round" opacity=".55">
+<path d="M40 30c25-12 45-12 70 0s45 12 70 0 45-12 70 0 45 12 70 0"/>
+<path d="M40 58c25-12 45-12 70 0s45 12 70 0 45-12 70 0 45 12 70 0"/>
+</g>
+<g fill="#0b485b"><path d="M120 22l8 0 0 34 10 0-14 18-14-18 10 0z"/><path d="M270 22l8 0 0 34 10 0-14 18-14-18 10 0z"/></g>
+<text x="200" y="20" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#0b485b">Swell from the north</text>
+<path d="M110 150c0-40 40-62 92-62s96 20 96 60-36 74-96 74-92-30-92-72z" fill="#c8b98a" stroke="#a8956a" stroke-width="2"/>
+<path d="M128 140c4-24 34-40 74-40s70 14 76 38c-14 20-44 30-76 30s-62-10-74-28z" fill="#6f9a57"/>
+<path d="M160 92c12-6 26-8 42-8s32 2 44 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<path d="M160 92c12-6 26-8 42-8s32 2 44 8" fill="none" stroke="#e2a332" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 218c10 4 20 5 32 5s22-1 32-5" fill="none" stroke="#e2a332" stroke-width="3" stroke-linecap="round"/>
+<rect x="250" y="70" width="140" height="44" rx="10" fill="#fff" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="320" y="89" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">North facing beach</text>
+<text x="320" y="106" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12.5" fill="#7f1d1d">takes the full swell</text>
+<rect x="250" y="222" width="140" height="44" rx="10" fill="#fff" stroke="#16a34a" stroke-width="1.5"/>
+<text x="320" y="241" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#14532d">South facing beach</text>
+<text x="320" y="258" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="12.5" fill="#14532d">gets a small part of it</text>
+<path d="M248 96l-14 -2" stroke="#b91c1c" stroke-width="1.5"/><path d="M248 240l-14 -12" stroke="#16a34a" stroke-width="1.5"/>
+</svg>"""
 
 body = f"""
-<p class="lede">Every beach rating in OceanSafe comes from public data that anyone can check, put through a short list of steps written into the app. This page shows each step as a chart, with the formula where there is math, so you can follow a number from the source to the color on the map.</p>
+<p class="lede">This is what happens in the few seconds between opening OceanSafe and seeing a color on a beach. The short version is first, with pictures. The exact math is at the bottom for anyone who wants it.</p>
 
-<div class="note"><b>What a rating is, and is not.</b> A rating is a reading of today's numbers, not a promise. OceanSafe never calls a beach safe. Lifeguards and the National Weather Service decide what is safe on any day.</div>
+{strip([("phone","You open the app","Pick an island and a beach. No sign in.","you"),
+        ("waves","We read the ocean","Live waves, wind, rain and tide.",""),
+        ("beach","We fit it to your beach","Which way it faces, any reef.",""),
+        ("check","You get one answer","A color and a plain reason.","you")], "What happens when you open OceanSafe")}
 
-<ol class="toc">
-<li><a href="#big-picture">The big picture</a></li>
-<li><a href="#sources">Where each number comes from</a></li>
-<li><a href="#proxy">How the data is fetched</a></li>
-<li><a href="#calibrate">Step 1: calibrate the feeds</a></li>
-<li><a href="#per-beach">Step 2: adjust for each beach</a></li>
-<li><a href="#hazards">Step 3: hazard checks</a></li>
-<li><a href="#gate">Step 4: the safety gate</a></li>
-<li><a href="#scores">Step 5: activity scores</a></li>
-<li><a href="#example">A worked example</a></li>
-<li><a href="#kids">The kid friendly tag</a></li>
-<li><a href="#tours">How tours get a note</a></li>
-<li><a href="#failsafe">Fail safes</a></li>
-<li><a href="#others">What we learned from others</a></li>
-</ol>
+<div class="steps">
+{step(1, "You pick a beach", "<p>Open oceansafety.app, choose Kauaʻi, Maui, Oʻahu or Hawaiʻi Island, and tap a beach on the map. There is nothing to install and no account. Each pin is already colored for today.</p>", "pick-beach.jpg", "The OceanSafe map of Kauaʻi with colored beach pins and surf heights for each side of the island", "The real app, Kauaʻi map", "tall")}
+{step(2, "OceanSafe reads the ocean right now", "<p>It pulls today's waves, wind, rain, UV and tide from public sources anyone can check: Open-Meteo weather and marine models, NOAA tide stations, and on Kauaʻi the USGS river gauges.</p><p>Readings refresh about every 10 minutes. If the wave reading is more than 90 minutes old, the app says the data is unavailable. It never fills the gap with a guess.</p>", "read-ocean.jpg", "Aerial view of a green Kauaʻi valley meeting a sandy bay")}
+{step(3, "It works out what reaches your beach", "<p>One swell hits every beach differently. A north swell pounds a beach that faces north and barely reaches one that faces south. A reef in front of a beach breaks up much of the wave before it gets to shore.</p><p>OceanSafe knows which way each beach faces and whether a reef shelters it, so every beach gets its own wave height, not one number for the whole island.</p>", SWELL, cap="Same swell, two very different beaches")}
+<section class="step wide"><div><div class="step-head"><span class="step-n">4</span><h3>It checks the big hazards</h3></div>
+<p>Three hazards get their own check, because they can make calm looking water risky.</p>
+<div class="trio">
+<figure><img src="/assets/explainers/rip.jpg" alt="Illustration of a rip current pulling out through a gap in the waves, with the escape route along the shore" loading="lazy"><figcaption><b>Rip currents</b>Beaches with channels and long, powerful swell rate higher. A falling tide adds to it.</figcaption></figure>
+<figure><img src="/assets/explainers/brown-water.jpg" alt="Illustration of a brown stream running into the ocean after rain" loading="lazy"><figcaption><b>Brown water</b>After heavy rain, streams carry runoff that can hold germs. Beaches near a stream mouth get flagged.</figcaption></figure>
+<figure><img class="fit" src="/assets/explainers/jellyfish.jpg" alt="Calendar showing box jellyfish days 8 to 10 after a full moon" loading="lazy"><figcaption><b>Box jellyfish</b>About 8 to 10 days after a full moon, on south and west shores. A caution note only.</figcaption></figure>
+</div></div></section>
+{step(5, "You see one simple answer", '<p>If the data is fresh and no big hazard is high, the beach gets a score for swimming, snorkeling and the other things it is good for. A lifeguard tower counts in its favor. The best score becomes one of three labels:</p><div class="chips"><div class="chip g"><i></i><span><b>Calm conditions today</b></span></div><div class="chip y"><i></i><span><b>Use caution</b></span></div><div class="chip r"><i></i><span><b>Calmer water elsewhere today</b></span></div></div><p>If a hazard is high, the beach shows the reason instead, such as Strong Currents or Brown water likely.</p>', "answer.jpg", "An OceanSafe beach card for ʻAnini Beach reading Calm conditions today, with wind, tide, swell and rip risk below", "A real beach card", "tall")}
+</div>
 
-<h2 id="big-picture">The big picture</h2>
-<p>Four public feeds go in at the top. One server step caches them. The app then adjusts the numbers for each beach, runs hazard checks, and either holds the beach back with a reason or scores it for each activity.</p>
-{chart(BIG, "From public feeds to a pin color. Dark boxes are sources, gold boxes are checks, and the colored boxes at the bottom are what a visitor sees.", legend=True)}
+{ASK}
 
+<h2 id="after">Then the rest of the day</h2>
+<p>Below the safety reading, the app suggests tours, food and things to do that fit today's weather. A snorkel boat shows a note like "moderate swell, expect a bumpy ride" when the numbers call for it. Tours always come after the safety reading and are labeled as paid links. Nothing paid ever appears on a safety card.</p>
+
+<details class="math" id="math"><summary>For the curious: the exact data and math</summary>
+<p>Every step above, with the source of each number and the formula the app runs. You can follow a number from the source to the color on the map.</p>
 <h2 id="sources">Where each number comes from</h2>
 <div class="tscroll"><table>
 <tr><th>Reading</th><th>Source</th><th>Detail</th></tr>
@@ -111,7 +65,7 @@ body = f"""
 
 <h2 id="proxy">How the data is fetched</h2>
 <p>A busy hotel lobby can put many visitors behind one internet address. If every phone called the free weather services directly, the services could slow that address down and the readings would go blank. So every device asks OceanSafe's own small server function, <code>/api/wx</code>, which fetches all four feeds at once and caches the answer.</p>
-{chart(PROXY, "Nearby devices share one cached answer. Coordinates are rounded to two decimals, about 1 km, so neighbors hit the same copy.")}
+<ol><li>A phone, lobby screen or kiosk asks <code>/api/wx</code> for conditions. Its location is rounded to about 1 km, so neighbors ask the same question.</li><li>If a fresh copy is in the cache, it is served at once. A copy is fresh for 10 minutes, and a stale one can be served for up to an hour while a new one is fetched.</li><li>If not, the function fetches weather, marine, tides and river gauges all at once, then caches the answer.</li></ol>
 
 <h2 id="calibrate">Step 1: calibrate the feeds</h2>
 <p>OceanSafe checked the model feeds against measured records in June 2026, including airport weather stations for wind. Two came out low, so the app raises them. Each correction can only hold a number or raise it, never lower it.</p>
@@ -136,7 +90,7 @@ body = f"""
 
 <h3>Brown water</h3>
 <p>Heavy rain washes runoff out of streams, and that water can carry bacteria. Only beaches with a stream mouth can get this flag. Any one of three signals is enough.</p>
-{chart(BROWN, "Three independent signals. Each one can only add a flag; a missing river gauge never clears one. Maui, Oʻahu and Hawaiʻi Island use the two rain signals, because only Kauaʻi has gauges wired in so far.")}
+<ul><li>The beach has no stream mouth: no flag.</li><li>The beach has a stream mouth, and any one of these is true: rain this hour is over the beach's own threshold, a river gauge reads over 1,000 cfs on the North Shore or over 800 cfs on the East Side, or the last 72 hours brought 10 mm of rain or more. Then: <b>Brown water likely</b>.</li></ul><p>Each signal can only add a flag; a missing river gauge never clears one. Maui, Oʻahu and Hawaiʻi Island use the two rain signals, because only Kauaʻi has gauges wired in so far.</p>
 <p>Each beach carries its own rain threshold for the current hour, set by how big its stream is. Beaches without one use 3 mm in the hour.</p>
 
 <h3>Box jellyfish</h3>
@@ -145,7 +99,7 @@ body = f"""
 
 <h2 id="gate">Step 4: the safety gate</h2>
 <p>Before any activity is scored, each beach goes through a short list of questions in order. The first yes stops it, and the visitor sees the reason.</p>
-{chart(GATE, "The gate, in the order the app runs it. A beach that fails shows its reason instead of a score. Hazard only beaches, like the ones marked no swimming, always show their warning.", legend=True)}
+<ol><li>Surf reading missing or over 90 minutes old? Shows <b>Conditions Unavailable</b>.</li><li>Brown water likely? Shows <b>Brown water likely after heavy rain</b>.</li><li>Rip current score over 0.7? Shows <b>Strong Currents</b>.</li><li>Effective surf over 6 ft? Shows <b>Surf Too High</b>.</li><li>A no swim beach with no listed activities? Shows <b>No Safe Activities</b>.</li><li>Otherwise the beach passes and goes on to activity scores.</li></ol><p>Hazard only beaches, like the ones marked no swimming, always show their warning.</p>
 
 <h2 id="scores">Step 5: activity scores</h2>
 <p>A beach that passes the gate gets a score from 0 to 1 for each activity it suits. Each score adds up weighted parts. The two in water scores are shown here. Sunset, tide pools, photography and walking follow the same pattern with their own parts.</p>
@@ -196,7 +150,7 @@ body = f"""
 
 <h2 id="tours">How tours get a note</h2>
 <p>Each tour carries a short list of rules, such as "surf over 7 ft: the boat will likely reroute or cancel". The app checks them from the top, and the first one that matches sets the tour's note. If none match, the tour shows its usual note. Tour offers always come after the safety reading and are labeled as paid links. Nothing paid appears on a safety card.</p>
-{chart(TOURS, "First match wins. Rules use readings like wind over a limit, surf over a limit, rain now, rain likely, cloud cover, brown water, and time of day.")}
+<p>First match wins. Rules use readings like wind over a limit, surf over a limit, rain now, rain likely, cloud cover, brown water, and time of day.</p>
 
 <h2 id="failsafe">Fail safes</h2>
 <ul>
@@ -212,11 +166,12 @@ body = f"""
 <div class="tile"><b>NWS rip current forecast</b><p>The National Weather Service rates rip current risk as low, moderate or high rather than a yes or no, and explains each level in plain words. We do the same: a score, then a short label.</p><a class="more" href="https://www.weather.gov/safety/ripcurrent" rel="noopener">weather.gov rip currents</a></div>
 <div class="tile"><b>NWS surf zone forecasts</b><p>Surf zone forecasts list each input, such as surf height, rip risk and wind, before any summary. We show the inputs on every beach card for the same reason.</p><a class="more" href="https://www.weather.gov/hfo/" rel="noopener">NWS Honolulu</a></div>
 <div class="tile"><b>Surf forecasters</b><p>Surf forecast sites turn one offshore swell into a per spot number using the direction each break faces. Our exposure step does that for swimmers instead of surfers.</p></div>
-<div class="tile"><b>Open source diagrams</b><p>These charts are written as text with <a href="https://github.com/mermaid-js/mermaid" rel="noopener">Mermaid</a> and the formulas with <a href="https://github.com/KaTeX/KaTeX" rel="noopener">KaTeX</a>, both open source on GitHub, so they stay in step with the code.</p></div>
+<div class="tile"><b>Open source formulas</b><p>The formulas are typeset with <a href="https://github.com/KaTeX/KaTeX" rel="noopener">KaTeX</a>, open source on GitHub, and written next to the code they describe so they stay in step with it.</p></div>
 </div>
 <p>For the short version in plain words, see <a href="/today/how-we-score">how we score beaches</a>.</p>
+</details>
 """
 
-HTML = page("how-it-works", "How OceanSafe works: data sources, formulas and flow charts",
-            "Follow a Hawaiʻi beach rating from NOAA, USGS and Open-Meteo data through each OceanSafe step, with flow charts and the exact formulas.",
-            body, h1="How OceanSafe works, step by step", eyebrow="Data and formulas", mermaid=True, katex=True)
+HTML = page("how-it-works", "How OceanSafe works: from the ocean to your beach",
+            "Follow a Hawaiʻi beach rating from NOAA, USGS and Open-Meteo data through each OceanSafe step, in five pictured steps, with the exact formulas for anyone who wants them.",
+            body, h1="What happens when you open OceanSafe", eyebrow="How it works", katex=True)
