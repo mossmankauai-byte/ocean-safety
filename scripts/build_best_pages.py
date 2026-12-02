@@ -145,7 +145,8 @@ def hours_summary(rows):
     common = max(n, key=lambda t: (n[t], t == "8am to 6:30pm daily"))   # a tie keeps the City's standard hours first
     same = [b for b in rows if T.lg_text(b) == common]
     other = [b for b in rows if T.lg_text(b) != common]
-    s = (f"All {len(rows)} list {common}." if not other else f"{len(same)} of the {len(rows)} list {common}.")
+    s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
+         else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
     if other:
         s += " The others: " + "; ".join(f"{S.nm(b)}, {T.lg_text(b).rstrip('.')}" for b in other) + "."
     return s

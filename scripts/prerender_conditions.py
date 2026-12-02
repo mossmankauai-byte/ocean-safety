@@ -242,7 +242,7 @@ def nearby_html(me, others, pick, guarded):
     if pick and guarded is not None:
         w = sorted(near, key=lambda o: o[4]["wave"])
         if len(w) > 1 and w[1][4]["wave"] - w[0][4]["wave"] >= 0.5:
-            out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the three. "
+            out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the {len(w)} listed. "
                     "That is a model reading, not a verdict: the lifeguards and the National Weather Service have the final word.</p>")
     return out
 
