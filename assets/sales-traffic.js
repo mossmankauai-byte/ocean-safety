@@ -23,17 +23,17 @@
   var css = ''
     + '#osTraffic{margin:0 24px 96px;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:12px 16px 14px;font-variant-numeric:tabular-nums}'
     + '#osTraffic .th{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}'
-    + '#osTraffic .th b{font-size:15px}'
-    + '#osTraffic .th small{color:var(--mute);font-size:12.5px}'
-    + '#osTraffic .rng{margin-left:auto;display:inline-flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;padding:2px}'
-    + '#osTraffic .rng button{font:500 12.5px/1 Inter,-apple-system,system-ui,sans-serif;color:var(--mute);padding:6px 12px;border-radius:7px;background:none;border:0;cursor:pointer;transition:background .2s,color .2s}'
-    + '#osTraffic .rng button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3)}'
+    + '#osTraffic .th b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px}'
+    + '#osTraffic .th small{color:var(--mute);font-size:13px}'
+    + '#osTraffic .rng{margin-left:auto;display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}'
+    + '#osTraffic .rng button{font:13px/1.5 Inter,-apple-system,system-ui,sans-serif;color:var(--mute);padding:5px 12px;border-radius:999px;background:none;border:0;cursor:pointer;transition:background .2s,color .2s}'
+    + '#osTraffic .rng button[aria-pressed="true"]{background:var(--surf2);color:var(--ink)}'
     + '#osTraffic .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}'
     + '#osTraffic .kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 12px}'
     + '#osTraffic .kpi b{display:block;font:500 22px/1.15 Fraunces,Georgia,serif}'
     + '#osTraffic .kpi span{display:block;font-size:12.5px;color:var(--mute)}'
     + '#osTraffic .kpi i{font-style:normal;font-size:12px;font-weight:600}'
-    + '#osTraffic .up{color:#6FD39A}#osTraffic .dn{color:#F08C7A}#osTraffic .eq{color:var(--mute)}'
+    + '#osTraffic .up{color:var(--good)}#osTraffic .dn{color:#e88e7b}#osTraffic .eq{color:var(--mute)}'
     + '#osTraffic .row{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}'
     + '#osTraffic .box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}'
     + '#osTraffic .box h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.02em}'
@@ -94,7 +94,7 @@
     var xy = pts.map(function (p, i) { return [(i * step).toFixed(1), (H - 4 - (Number(p[1]) || 0) / max * (H - 12)).toFixed(1)]; });
     var line = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0] + ' ' + q[1]; }).join(' ');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="People per day">'
-      + '<defs><linearGradient id="osTrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CC4DC" stop-opacity=".35"/><stop offset="1" stop-color="#5CC4DC" stop-opacity="0"/></linearGradient></defs>'
+      + '<defs><linearGradient id="osTrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ocean)" stop-opacity=".35"/><stop offset="1" stop-color="var(--ocean)" stop-opacity="0"/></linearGradient></defs>'
       + '<path d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#osTrG)"/>'
       + '<path d="' + line + '" fill="none" stroke="var(--ocean)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
   }
@@ -120,7 +120,7 @@
       + '</div>';
     if (t.asOf) {
       var d = new Date(t.asOf);
-      asOf.textContent = 'Updated ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' }) + ' Hawaii time';
+      asOf.textContent = 'Updated ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' }) + ' Hawai\u02bbi time';
     }
   }
 
