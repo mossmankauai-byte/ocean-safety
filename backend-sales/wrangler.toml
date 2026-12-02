@@ -1,0 +1,25 @@
+# Sales outreach: its own Worker and its own D1 database. Shares nothing with os-company-notes,
+# the partner telemetry worker or gohawaii-api, so deploying one never touches another.
+# Setup: bash backend-sales/finish-sales-deploy.sh (from Nick's terminal)
+name = "os-sales"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "os-sales"
+# Filled in by finish-sales-deploy.sh from `wrangler d1 create os-sales`.
+database_id = "REPLACE_ME"
+
+# The timed sender: every 10 minutes. With SEND = "off" a run only rehearses.
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+# The site switch. Nick changes this to "on" and redeploys. Nothing else turns sending on.
+SEND = "off"
+# Pages allowed to call the Worker directly (the page normally goes through the Netlify proxy).
+ORIGINS = "https://oceansafety.app,https://ocean-safety.netlify.app,http://localhost:4321"
+# Secrets, set with `wrangler secret put`, never in this file:
+#   SALES_TOKEN     SHA-256 of "os-sales:" + the Company Map password (finish-sales-deploy.sh sets it)
+#   RESEND_API_KEY  only when Nick decides to send; without it nothing can send
