@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b485b">
+<title>Add OceanSafe to ChatGPT or Claude: Hawaiʻi beach conditions in your assistant</title>
+<meta name="description" content="Connect OceanSafe to ChatGPT, Claude or any assistant that takes an MCP connector, and ask about lifeguards, hazards and live surf at beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.">
+<link rel="canonical" href="https://oceansafety.app/assistant">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  :root{--teal:#0b485b;--cream:#fdf2d6;--gold:#e2a332;--ink:#1c1c1c;--mute:#5b6470}
+  body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:720px;margin:0 auto;padding:32px 18px 56px}
+  h1,h2{font-family:Fraunces,Georgia,serif;color:var(--teal);line-height:1.2}
+  h1{font-size:2rem;margin:0 0 12px}
+  h2{font-size:1.3rem;margin:32px 0 8px}
+  code{background:#fff;border:1px solid #e6dcc0;border-radius:6px;padding:2px 6px;font-size:.95em;word-break:break-all}
+  .url{display:block;background:#fff;border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font:600 1.05rem ui-monospace,Menlo,monospace;color:var(--teal);margin:12px 0}
+  ol li,ul li{margin:6px 0}
+  .note{border-left:4px solid var(--gold);background:#fff;padding:10px 14px;border-radius:0 8px 8px 0}
+  a{color:var(--teal)}
+  footer{color:var(--mute);font-size:.9rem;margin-top:40px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask your AI assistant about Hawaiʻi beaches, with OceanSafe's data</h1>
+  <p>OceanSafe is a free ocean safety guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Connect it to ChatGPT, Claude or any assistant that accepts an MCP connector, and it can answer from the same beach records and live readings the app uses.</p>
+
+  <p>Connector address:</p>
+  <span class="url">https://oceansafety.app/mcp</span>
+  <p>No account, no key and no sign in.</p>
+
+  <h2>What you can ask</h2>
+  <ul>
+    <li>Which beaches on Maui have a lifeguard and are good for snorkeling?</li>
+    <li>What are the hazards at Hanauma Bay?</li>
+    <li>What is the surf and wind at Hanalei Bay right now? Any high surf advisory?</li>
+    <li>Kid friendly beaches on the South Shore of Kauaʻi.</li>
+  </ul>
+
+  <h2>Add it to Claude</h2>
+  <ol>
+    <li>Open Settings, then Connectors.</li>
+    <li>Choose Add custom connector.</li>
+    <li>Name it OceanSafe and paste <code>https://oceansafety.app/mcp</code>.</li>
+  </ol>
+
+  <h2>Add it to ChatGPT</h2>
+  <ol>
+    <li>Turn on developer mode under Settings, then Apps.</li>
+    <li>Create an app, name it OceanSafe, and paste <code>https://oceansafety.app/mcp</code> as the server address. Choose no authentication.</li>
+  </ol>
+
+  <h2>What it shares, and what it does not</h2>
+  <ul>
+    <li>Beach names, lifeguard staffing, known hazards, the local tip and a link to each beach's OceanSafe page.</li>
+    <li>Live wave, swell, wind, rain and UV readings from Open-Meteo, and active National Weather Service alerts, each with its time.</li>
+    <li>It never says a beach is safe. OceanSafe's rating for each beach stays on the beach page.</li>
+    <li>No ads, deals or paid listings in any answer. Nothing about you is stored beyond a count of which tool was used.</li>
+  </ul>
+
+  <p class="note">Conditions change by the hour. Swim near a lifeguard, read the posted signs, and if in doubt, stay out.</p>
+
+  <footer><a href="/">OceanSafe</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a></footer>
+</main>
+</body>
+</html>
