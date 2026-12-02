@@ -1,0 +1,45 @@
+name: Company Map previews
+
+# Screenshots the pages the /sales Company Map links to, for its hover previews,
+# and commits them to the branch it ran on. Run it by hand from the Actions tab
+# to refresh the pictures, or edit scripts/company-map-shots.json on a branch.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/company-map-shots.json
+      - scripts/capture-map-shots.mjs
+      - .github/workflows/company-map-shots.yml
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          npm install --no-save --no-package-lock playwright@1.49.1 sharp@0.33.5
+          npx playwright install --with-deps chromium
+      - name: Take screenshots
+        run: node scripts/capture-map-shots.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "ocean-safety-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add assets/company-map
+          if git diff --staged --quiet; then
+            echo "No new pictures."
+          else
+            git commit -m "Company Map: refresh hover preview screenshots"
+            git push
+          fi

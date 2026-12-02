@@ -1,0 +1,29 @@
+{
+ "_about": "Pages the /sales Company Map links to. scripts/capture-map-shots.mjs screenshots each one into assets/company-map/shots/ for the hover previews. Same-origin pages are listed by path.",
+ "pages": [
+  "/accessibility.html",
+  "/beach-safety-checklists.html",
+  "/county-insights-demo.html",
+  "/go/big-island",
+  "/go/kauai",
+  "/go/maui",
+  "/go/oahu",
+  "/jp",
+  "/kauai-beaches.html",
+  "/kauai-travel-guide.html",
+  "/llms.txt",
+  "/operator-methodology.html",
+  "/partner-tour.html",
+  "/possibilities",
+  "/steward-brochure.html",
+  "/steward-console.html",
+  "/OceanSafe-County-State-Possibilities.pdf",
+  "/OceanSafe-Data-Offer.pdf",
+  "/OceanSafe-Lifeguard-Platform.pdf",
+  "https://htagohawaii.netlify.app/",
+  "https://htagohawaii.netlify.app/?gh_demo=tsunami",
+  "https://htagohawaii.netlify.app/?island=kauai",
+  "https://htagohawaii.netlify.app/gohawaii-dashboard.html",
+  "https://oceansafe-kauai-demo.netlify.app/"
+ ]
+}
