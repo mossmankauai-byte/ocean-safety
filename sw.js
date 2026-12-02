@@ -215,6 +215,8 @@ if (workbox) {
       // The Traffic strip on /sales. A stale copy would draw last deploy's layout
       // over this deploy's numbers, so it goes network first like the page.
       url.pathname === '/assets/sales-traffic.js' ||
+      // Growth panels on /sales and the /sales-pipeline Traffic tab. Same reason as the pages above.
+      url.pathname === '/assets/sales-growth.js' ||
       (/^\/(jade[a-z-]*|sales|sales-pipeline|hotel-signup|car-signup|stay-close-signup|timeshare-signup|dashboard|setup|townad-demo|set-password|creators|creator-dash|creator-print)\.html$/.test(url.pathname)
        // OD-12: operators are given the CLEAN routes, whose pathname has no .html,
        // so they used to fall through to the stale-while-revalidate catch-all.
