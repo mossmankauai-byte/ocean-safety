@@ -31,12 +31,20 @@ def changed(base, head="HEAD"):
     return [u for u, d in new.items() if old.get(u) != d]
 
 
-def live(url):
+MIRROR = "ocean-safety.netlify.app"   # same deploy; some networks cannot reach the apex domain (OD-6)
+
+
+def _ok(url):
     try:
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "OceanSafe-indexnow/1.0"})
         return urllib.request.urlopen(req, timeout=20).status == 200
     except Exception:
         return False
+
+
+def live(url):
+    """200 on the apex, or, when this network cannot reach the apex, 200 at the same path on the mirror."""
+    return _ok(url) or _ok(url.replace(f"https://{HOST}/", f"https://{MIRROR}/", 1))
 
 
 def main():
