@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v413-2026-12-01-sales-traffic';   // Traffic strip on /sales. v406 to v412 are claimed on other branches.
+const CACHE_VERSION = 'v415-2026-12-02-four-island-pages-connector';   // Four island home page, beach and season pages, quick answers, assistant connector. v414 is claimed by PR #57.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
