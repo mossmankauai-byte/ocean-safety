@@ -71,7 +71,7 @@
   function fmt(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function delta(cur, prev) {
     cur = Number(cur) || 0; prev = Number(prev) || 0;
-    if (!prev) return cur ? '<i class="up">new this range</i>' : '<i class="eq">none either range</i>';
+    if (!prev) return cur ? '<i class="up">new in this range</i>' : '<i class="eq">none in either range</i>';
     var p = Math.round((cur - prev) / prev * 100);
     if (p === 0) return '<i class="eq">same as the prior ' + days + ' days</i>';
     return '<i class="' + (p > 0 ? 'up' : 'dn') + '">' + (p > 0 ? '+' : '') + p + '% vs the prior ' + days + ' days</i>';

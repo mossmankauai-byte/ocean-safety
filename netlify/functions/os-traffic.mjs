@@ -69,8 +69,9 @@ const buildQueries = (n) => ({
 
   // utm_source is NULL on untagged traffic, and in HogQL NULL != '' is not true:
   // without the IS NOT NULL guard a phantom "Null" row outranks every real source.
-  sources: `SELECT properties.utm_source s, count(DISTINCT distinct_id) u
-    FROM events WHERE ${CUR(n)} AND ${PROD} AND ${TAGGED}
+  // Every QR scan, however it was tagged, groups under 'qr' so the row equals totals.qr.
+  sources: `SELECT if(${QR}, 'qr', properties.utm_source) s, count(DISTINCT distinct_id) u
+    FROM events WHERE ${CUR(n)} AND ${PROD} AND (${TAGGED} OR ${QR})
     GROUP BY s ORDER BY u DESC LIMIT 6`,
 
   islands: `SELECT multiIf(
