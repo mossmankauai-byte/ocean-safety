@@ -244,6 +244,7 @@
     var ph = '', sub = '';
     if (k === 'page' || k === 'pdf') sub = 'Opens ' + where(d.u);
     if (k === 'file') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + (d.f === 'pdf' ? ICON.pdf : ICON.doc) + '</svg>Private ' + (d.f === 'pdf' ? 'PDF' : 'document') + ', opens inside the map</div></div>'; sub = 'Kept behind this page’s password'; }
+    else if (k === 'compare') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>A side by side table of every dashboard</div></div>'; }
     else if (k === 'ext') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.doc + '</svg>' + (d.u ? 'Write-up, opens in a new tab' : 'Notes inside the map') + '</div></div>'; }
     else if (k === 'link') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.lock + '</svg>Opens on its own page with its own password</div></div>'; }
     else if (k === 'ask') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.clock + '</svg>Finished, not shared online yet</div></div>'; sub = 'Leave a note to ask for it'; }
