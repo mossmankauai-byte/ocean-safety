@@ -534,6 +534,7 @@ def llms_txt(built):
           "- Hawaiʻi Island beaches that are not for swimming, and why: https://oceansafety.app/big-island/today/dangerous-beaches",
           "- Kauaʻi travel guides: https://oceansafety.app/guide/",
           "- Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/",
+          "- Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/",
           "- The live map: https://oceansafety.app/", "",
           "## Sources",
           "- Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)",
