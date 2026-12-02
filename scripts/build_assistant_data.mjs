@@ -54,7 +54,7 @@ for (const island of Object.keys(ISLAND)) {
     });
   }
 }
-const bad = out.filter((b) => /[–—]/.test(JSON.stringify(b)));
+const bad = out.filter((b) => /[\u2013\u2014]/.test(JSON.stringify(b)));
 const dir = path.join(ROOT, 'netlify/functions/data');
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'beaches.json'), JSON.stringify({ built: new Date().toISOString().slice(0, 10), beaches: out }));
