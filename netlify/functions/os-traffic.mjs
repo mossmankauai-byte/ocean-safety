@@ -35,9 +35,14 @@ const HST = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 const CUR = (n) => `${HST('timestamp')} >= ${HST('now()')} - ${n - 1}`;
 const PRI = (n) => `${HST('timestamp')} >= ${HST('now()')} - ${2 * n - 1} AND ${HST('timestamp')} < ${HST('now()')} - ${n - 1}`;
 const TAGGED = `properties.utm_source IS NOT NULL AND properties.utm_source != ''`;
-// Partner QR codes are tagged two ways in the wild: utm_source=qr on older prints,
-// utm_medium=qr (source oceansafe) on the print pack. Either one is a scan.
-const QR = `(properties.utm_source = 'qr' OR properties.utm_medium = 'qr')`;
+// Partner QR codes are tagged three ways in the wild: utm_source=qr on older prints,
+// utm_medium=qr (source oceansafe) on the print pack, and ?ref=<slug>&qr=<spot> from
+// the partner home (d.html). Any one of them is a scan.
+const QR = `(properties.utm_source = 'qr' OR properties.utm_medium = 'qr'
+  OR match(coalesce(properties.$current_url, ''), '[?&]qr='))`;
+// The partner is the ?ref=<slug> on the URL. The app does not register it as a
+// property, so it is read off $current_url, with utm_campaign as the fallback.
+const REF = `nullIf(extract(coalesce(properties.$current_url, ''), '[?&]ref=([^&#]+)'), '')`;
 
 const buildQueries = (n) => ({
   // Both windows in one pass, so every panel can state what it changed from.
@@ -65,16 +70,19 @@ const buildQueries = (n) => ({
     FROM events WHERE event='poi_dwell' AND ${CUR(n)} AND ${PROD}
     GROUP BY n ORDER BY c DESC LIMIT 8`,
 
-  // utm_source is NULL on untagged traffic, and in HogQL NULL != '' is not true —
+  // utm_source is NULL on untagged traffic, and in HogQL NULL != '' is not true:
   // without the IS NOT NULL guard a phantom "Null" row outranks every real source.
   sources: `SELECT properties.utm_source s, count(DISTINCT distinct_id) u
     FROM events WHERE ${CUR(n)} AND ${PROD} AND ${TAGGED}
     GROUP BY s ORDER BY u DESC LIMIT 6`,
 
-  // QR scans per partner. utm_campaign carries the partner slug on the print pack.
-  qrPartners: `SELECT coalesce(nullIf(properties.utm_campaign,''),'(no partner tag)') p, count(DISTINCT distinct_id) u
-    FROM events WHERE ${CUR(n)} AND ${PROD} AND ${QR}
-    GROUP BY p ORDER BY u DESC LIMIT 12`,
+  // QR scans per partner, one partner per person: max() keeps a real slug over the
+  // empty string a later page without ?ref= would give.
+  qrPartners: `SELECT if(p = '', '(no partner tag)', p) partner, count() u FROM (
+      SELECT distinct_id, max(coalesce(${REF}, nullIf(properties.utm_campaign, ''), '')) p
+      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${QR}
+      GROUP BY distinct_id)
+    GROUP BY partner ORDER BY u DESC LIMIT 12`,
 
   islands: `SELECT multiIf(
       properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu','Oahu',
