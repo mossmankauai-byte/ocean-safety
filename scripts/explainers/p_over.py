@@ -8,7 +8,7 @@ flowchart TD
   SC["Conditions engine<br/>calibrate, adjust per beach,<br/>hazards, gate, scores"]:::check
   APP["Guest app and kiosks"]:::good
   TD["Beach pages"]:::good
-  AI["AI connector<br/>in review"]:::warn
+  AI["AI connector<br/>for ChatGPT, Claude"]:::good
   DASH["Partner Dashboard"]:::good
   M["Money<br/>bookings, shop sales, plans"]:::money
   IN --> WX --> SC
@@ -49,7 +49,7 @@ body = f"""
 <div class="tile"><b>Partner Dashboard <span class="pill live">Live</span></b><p>One Dashboard with five versions: hotel, timeshare, vacation rental, concierge and car fleet. Guest QR codes, activity, and the shop.</p><a class="more" href="/join">Partner sign up</a></div>
 <div class="tile"><b>Partner shops <span class="pill live">Live</span></b><p>Partners sell their own products and rentals in the app, paid through their own Square account.</p><a class="more" href="/how-payments-work#shop">How shop sales work</a></div>
 <div class="tile"><b>Creators <span class="pill live">Live</span></b><p>Hawaiʻi creators share their own tagged link and earn half the commission on tours their followers book.</p><a class="more" href="/creators">OceanSafe Creators</a></div>
-<div class="tile"><b>AI assistant connector <span class="pill draft">In review</span></b><p>Lets ChatGPT, Claude and other assistants pull beach facts and live readings, never a safety verdict.</p><a class="more" href="/kiosk-and-ai#assistant">How it answers</a></div>
+<div class="tile"><b>AI assistant connector <span class="pill live">Live</span></b><p>Lets ChatGPT, Claude and other assistants pull beach facts and live readings, never a safety verdict.</p><a class="more" href="/kiosk-and-ai#assistant">How it answers</a></div>
 <div class="tile"><b>Kiosks and widgets <span class="pill live">Live</span></b><p>The app on a lobby screen, a QR hand off to the phone, or a one line conditions widget.</p><a class="more" href="/kiosk-and-ai">Kiosks and AI</a></div>
 <div class="tile"><b>Video guide <span class="pill live">Live</span></b><p>The seven checks before you swim, with chapters and a full transcript.</p><a class="more" href="/watch">Watch</a></div>
 </div>

@@ -44,7 +44,7 @@ body = f"""
 <div class="tile"><b>The app on the kiosk screen <span class="pill live">Live</span></b><p>Open <code>oceansafety.app/?ref=yourname&amp;island=maui</code> full screen, or in a frame on the kiosk's own page. The site allows framing on purpose. Islands: <code>kauai</code>, <code>maui</code>, <code>oahu</code>, <code>hawaii</code>.</p></div>
 <div class="tile"><b>QR hand off to the phone <span class="pill live">Live</span></b><p>The kiosk shows a QR code with the partner's ref tag. The visitor takes the beach reading with them, which is where it matters: at the beach.</p></div>
 <div class="tile"><b>Conditions widget <span class="pill live">Live, Kauaʻi</span></b><p>A one line script that shows live conditions for one beach. Kauaʻi beaches today. <a href="/embed/">Get the widget</a>.</p></div>
-<div class="tile"><b>AI assistant connector <span class="pill draft">In review</span></b><p>A standard MCP connector at <code>oceansafety.app/mcp</code> that ChatGPT, Claude and other assistants can add by URL. Read only, no key, three tools.</p></div>
+<div class="tile"><b>AI assistant connector <span class="pill live">Live</span></b><p>A standard MCP connector at <code>oceansafety.app/mcp</code> that ChatGPT, Claude and other assistants can add by URL. Read only, no key, three tools.</p></div>
 </div>
 
 <h2 id="assistant">How the assistant connector answers</h2>
@@ -78,7 +78,7 @@ body = f"""
 <ol>
 <li>Pick one property and one island.</li>
 <li>Give the partner a ref tag, then put the app or the QR hand off on the kiosk.</li>
-<li>Point the kiosk's assistant at the connector once it is live.</li>
+<li>Point the kiosk's assistant at the connector. Setup steps are on the <a href="/assistant">assistant page</a>.</li>
 <li>Review the activity credited to the ref tag on the partner's Dashboard.</li>
 </ol>
 """
