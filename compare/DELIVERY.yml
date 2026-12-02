@@ -1,0 +1,5 @@
+recipient: anonymous public visitors from search and assistants
+segment: public
+tier: free
+fulfillment: none. No price, link, form or signup. Nothing provisions.
+must_be_true_after: both beach links and the island CTA return 200, readings carry a date, no rating shows without a live surf read

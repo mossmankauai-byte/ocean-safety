@@ -65,6 +65,7 @@ HUB_EMPTY = '<div id="hub-readings"></div><!--/hub-readings-->'
 B_RE = re.compile(r"var B=(\{.*?\});")
 NAME_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
 MOD_RE = re.compile(r'("dateModified"\s*:\s*")[0-9-]{10}(")')
+CMP_RE = re.compile(r'<div id="cmp-readings" data-a="([^"]+)" data-b="([^"]+)">.*?</div><!--/cmp-readings-->', re.S)
 COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
 
 
@@ -215,6 +216,23 @@ def hub_block(island, rows, alert):
             f"{body}</table></div><!--/hub-readings-->")
 
 
+def cmp_block(pa, pb, names, got, alert):
+    """Both beaches' readings side by side on a compare page. If either is missing, no numbers at all."""
+    head = f'<div id="cmp-readings" data-a="{e(pa)}" data-b="{e(pb)}">'
+    na, nb = names.get(pa, "the first beach"), names.get(pb, "the second beach")
+    if pa not in got or pb not in got:
+        return (head + '<p class="note">Today\'s wave height and wind are on the two beach pages: '
+                f'<a href="{e(pa)}">{e(na)}</a> and <a href="{e(pb)}">{e(nb)}</a>.</p></div><!--/cmp-readings-->')
+    def row(path, name, c):
+        high = "%.1f ft" % c["wave_max"] if c.get("wave_max") is not None else ""
+        return '<tr><td><a href="%s">%s</a></td><td>%.1f ft</td><td>%s</td><td>%.0f mph</td></tr>' % (e(path), e(name), c["wave"], high, c["wind"])
+    return (head + f'<p class="note">Model readings from Open-Meteo at {e(stamp(got[pa]["at"]))}. Readings, not a verdict.</p>'
+            '<table class="rd"><tr><th>Beach</th><th>Waves now</th><th>Waves, day high</th><th>Wind now</th></tr>'
+            + row(pa, na, got[pa]) + row(pb, nb, got[pb]) + "</table>"
+            + (f'<p class="note">{e(alert)}</p>' if alert else "")
+            + '<p class="note">Ask a lifeguard on the day.</p></div><!--/cmp-readings-->')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -279,6 +297,25 @@ def main():
             changed_urls.append(f"{SITE}/{tree}/")
             if not args.dry_run:
                 hub.write_text(new, encoding="utf-8")
+
+    # compare pages: the same readings, both beaches side by side
+    names = {f"/{tree}/{p.stem}": name for tree, p, h, B, name in pages}
+    got = {f"/{tree}/{p.stem}": c for (tree, p, h, B, name), c in zip(pages, readings) if c is not None}
+    for p in sorted((ROOT / "compare").glob("*.html")) if (ROOT / "compare").is_dir() else []:
+        h = p.read_text(encoding="utf-8")
+        m = CMP_RE.search(h)
+        if not m:
+            continue
+        pa, pb = m.group(1), m.group(2)
+        tree = next((t for t in TREES if pa.startswith(f"/{t}/") and pa.count("/") == t.count("/") + 2), None)
+        alert = alert_line(alerts, *TREES[tree]) if tree else ""
+        new = CMP_RE.sub(lambda _: cmp_block(pa, pb, names, got, alert), h, count=1)
+        if new != h and pa in got and pb in got:
+            new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
+        if new != h:
+            changed_urls.append(f"{SITE}/compare/{p.stem}")
+            if not args.dry_run:
+                p.write_text(new, encoding="utf-8")
 
     sm = ROOT / "sitemap.xml"
     if changed_urls and sm.exists() and not args.dry_run:
