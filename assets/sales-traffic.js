@@ -33,7 +33,7 @@
     + '#osTraffic .kpi span{display:block;font-size:12.5px;color:var(--mute)}'
     + '#osTraffic .kpi i{font-style:normal;font-size:12px;font-weight:600}'
     + '#osTraffic .up{color:#6FD39A}#osTraffic .dn{color:#F08C7A}#osTraffic .eq{color:var(--mute)}'
-    + '#osTraffic .row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:10px}'
+    + '#osTraffic .row{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px}'
     + '#osTraffic .box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}'
     + '#osTraffic .box h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.02em}'
     + '#osTraffic .spark svg{display:block;width:100%;height:96px}'
@@ -75,16 +75,13 @@
   function kpi(val, label, cur, prev) {
     return '<div class="kpi"><b>' + val + '</b><span>' + label + '</span>' + (prev === undefined ? '' : delta(cur, prev)) + '</div>';
   }
-  function list(rows, nameFn) {
+  function list(rows) {
     if (!rows || !rows.length) return '<div class="empty">None in this range.</div>';
     var max = Math.max.apply(null, rows.map(function (r) { return Number(r[1]) || 0; }).concat([1]));
     return '<ol>' + rows.map(function (r) {
-      return '<li><span>' + esc(nameFn ? nameFn(r[0]) : r[0]) + '</span><span>' + fmt(r[1]) + '</span>'
+      return '<li><span>' + esc(r[0]) + '</span><span>' + fmt(r[1]) + '</span>'
         + '<span class="bar" style="width:' + Math.max(2, Math.round((Number(r[1]) || 0) / max * 100)) + '%"></span></li>';
     }).join('') + '</ol>';
-  }
-  function partner(slug) {
-    return String(slug).replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
   function spark(pts) {
     if (!pts || pts.length < 2) return '<div class="empty">Not enough days yet.</div>';
@@ -115,8 +112,6 @@
       + kpi(mob, 'on a phone')
       + '</div><div class="row">'
       + '<div class="box spark"><h3>People per day</h3>' + spark(t.daily) + '</div>'
-      + '<div class="box"><h3>QR scans by partner</h3>'
-      + (t.qrPartners ? list(t.qrPartners, partner) : '<div class="empty">Shows once this release is live.</div>') + '</div>'
       + '<div class="box"><h3>Where people came from</h3>' + list(t.sources) + '</div>'
       + '</div>';
     if (t.asOf) {

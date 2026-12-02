@@ -5,4 +5,4 @@ note: same advisor-proxy ruling as sales.delivery.yml (--segment gov --free, 202
 tier: free
 surface: https://ocean-safety.netlify.app/sales and https://oceansafety.app/sales (password gate), data via /api/os-traffic (PostHog proxy, key server side)
 fulfillment: none. An internal read-only traffic view.
-must_be_true_after: Traffic strip shows people on the site, people from a partner QR scan, beach pages opened, share on a phone, people per day, QR scans by partner and sources, with 7, 30 and 90 day ranges; the rest of the map is unchanged.
+must_be_true_after: Traffic strip shows people on the site, people from a partner QR scan, beach pages opened, share on a phone, people per day and where people came from, with 7, 30 and 90 day ranges; the rest of the map is unchanged.

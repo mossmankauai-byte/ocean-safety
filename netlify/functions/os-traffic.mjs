@@ -1,7 +1,7 @@
 // OceanSafe traffic detail for the /sales dashboard Traffic tab.
 //
 // GET /api/os-traffic?days=7|30|90
-//   -> { ok, days, totals, daily, hours, beaches, sources, qrPartners, islands, devices, asOf }
+//   -> { ok, days, totals, daily, hours, beaches, sources, islands, devices, asOf }
 //
 // ONE range controls every panel. Per-panel windows were the original design and
 // they made the tab impossible to read as a whole: "beaches over 30 days" next to
@@ -40,9 +40,6 @@ const TAGGED = `properties.utm_source IS NOT NULL AND properties.utm_source != '
 // the partner home (d.html). Any one of them is a scan.
 const QR = `(properties.utm_source = 'qr' OR properties.utm_medium = 'qr'
   OR match(coalesce(properties.$current_url, ''), '[?&]qr='))`;
-// The partner is the ?ref=<slug> on the URL. The app does not register it as a
-// property, so it is read off $current_url, with utm_campaign as the fallback.
-const REF = `nullIf(extract(coalesce(properties.$current_url, ''), '[?&]ref=([^&#]+)'), '')`;
 
 const buildQueries = (n) => ({
   // Both windows in one pass, so every panel can state what it changed from.
@@ -75,14 +72,6 @@ const buildQueries = (n) => ({
   sources: `SELECT properties.utm_source s, count(DISTINCT distinct_id) u
     FROM events WHERE ${CUR(n)} AND ${PROD} AND ${TAGGED}
     GROUP BY s ORDER BY u DESC LIMIT 6`,
-
-  // QR scans per partner, one partner per person: max() keeps a real slug over the
-  // empty string a later page without ?ref= would give.
-  qrPartners: `SELECT if(p = '', '(no partner tag)', p) partner, count() u FROM (
-      SELECT distinct_id, max(coalesce(${REF}, nullIf(properties.utm_campaign, ''), '')) p
-      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${QR}
-      GROUP BY distinct_id)
-    GROUP BY partner ORDER BY u DESC LIMIT 12`,
 
   islands: `SELECT multiIf(
       properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu','Oahu',
