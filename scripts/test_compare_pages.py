@@ -88,6 +88,8 @@ def main():
                          (r"\b(died|killed|deadl(y|iest))\b|\d+\+? (documented|recorded)", "an unsourced death claim")):
             m_ = re.search(pat, h if "<td>" in pat else t)
             ok(not m_, path, f"{why}: {m_.group(0) if m_ else ''!r}")
+        ok('<table class="rd"' not in h and "table.cmp{display:table;width:100%;table-layout:fixed" in h, path,
+           "tables must use class cmp: the shared .rd rule is display:block and breaks words mid-word on a phone")
         ok("Not flagged" not in h and "hazard flag" not in h, path, "no hazard flag row: 'not flagged' reads as the app clearing a beach")
         ok(not re.search(r"no separate hazard line|stay on the sand at both|behind an offshore reef", h), path, "a line the review threw out is back")
         dm = re.search(r'<meta name="description" content="([^"]*)"', h)
@@ -173,6 +175,7 @@ def main():
     ok(P.CMP_RE.fullmatch(full), "daily job", "a filled block must still match, so tomorrow's run can replace it")
     half = P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": c}, "")
     ok(not re.search(r"\d\s*(ft|mph)", half) and P.CMP_RE.fullmatch(half), "daily job", "one missing reading must leave no numbers on the page")
+    ok('<table class="cmp">' in full, "daily job", "the readings table must use class cmp")
     ok("now" not in text_of(full).lower().split() and "lifeguard" not in full, "daily job", "the block must not say 'now' or add a lifeguard line")
     ok("weather.gov/hfo" in full and "open water" in full, "daily job", "a filled block must point to the weather service and say the numbers are open water model heights")
     warn = "National Weather Service alerts naming Kauaʻi zones when this was read: High Surf Warning."

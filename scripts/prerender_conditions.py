@@ -242,7 +242,7 @@ def cmp_block(pa, pb, names, got, alert, alerts_read=True, read_at=None):
     return (head + top + f'<p class="note">Model readings from Open-Meteo, read at {e(at)}. They are not live and not a verdict. '
             'These are model wave heights for open water, not the height of breaking surf, so do not compare them with the advisory sizes on this page. '
             'The two beach pages show the current numbers.</p>'
-            '<table class="rd"><tr><th>Beach</th><th>Waves at that time</th><th>Waves, forecast day high</th><th>Wind at that time</th></tr>'
+            '<table class="cmp"><tr><th>Beach</th><th>Waves at that time</th><th>Waves, forecast day high</th><th>Wind at that time</th></tr>'
             + row(pa, na, ca) + row(pb, nb, cb) + "</table></div><!--/cmp-readings-->")
 
 

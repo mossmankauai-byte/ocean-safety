@@ -394,7 +394,11 @@ EXTRA_STYLE = (S.EXTRA_STYLE +
                "\n.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:560px){.picks{grid-template-columns:1fr}}"
                "\n.pick{background:#fff;border:1px solid var(--border);border-top:4px solid #0f4c5c;border-radius:12px;padding:12px 14px}"
                "\n.pick h3{font-size:15px;margin-bottom:4px}.pick ul{font-size:14px;color:#33403f;padding-left:18px}.pick li{margin-top:6px}"
-               "\ntable.rd{table-layout:fixed;width:100%;color:#33403f}table.rd td,table.rd th{vertical-align:top;overflow-wrap:anywhere}table.rd td:first-child{font-weight:600;width:26%}"
+               # its own class: the shared ".rd" rule is display:block, which stops a table laying out as one
+               "\ntable.cmp{display:table;width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font-size:14px;color:#33403f;margin-top:8px}"
+               "\ntable.cmp th,table.cmp td{padding:8px 10px;border:1px solid var(--border);text-align:left;vertical-align:top;overflow-wrap:break-word;hyphens:none}"
+               "\ntable.cmp th{font-size:12.5px;color:var(--mute)}table.cmp th:first-child,table.cmp td:first-child{width:26%;font-weight:600}"
+               "\n@media(max-width:420px){table.cmp{font-size:13px}table.cmp th,table.cmp td{padding:7px 7px}}"
                "\n.upd{font-size:12.5px;color:var(--mute);margin-top:6px}.hz{font-size:14.5px;color:#33403f;margin-top:8px}\n")
 
 
@@ -444,8 +448,9 @@ def compare_page(p, beaches, style, others):
             {"@type": "ListItem", "position": 3, "name": og, "item": url}]},
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": t}} for q, t in qa]}]}
-    table = ('<table class="rd"><tr><th></th><th>' + e(A) + "</th><th>" + e(B) + "</th></tr>"
-             + "".join(f"<tr><td>{e(k)}</td><td>{x if x.startswith('<a ') else e(x)}</td><td>{y if y.startswith('<a ') else e(y)}</td></tr>"
+    cell = lambda t: e(t).replace("/", "/<wbr>")      # lets "Inexperienced/novice" wrap at the slash on a phone
+    table = ('<table class="cmp"><tr><th></th><th>' + e(A) + "</th><th>" + e(B) + "</th></tr>"
+             + "".join(f"<tr><td>{e(k)}</td><td>{x if x.startswith('<a ') else cell(x)}</td><td>{y if y.startswith('<a ') else cell(y)}</td></tr>"
                        for k, x, y in rows(key, a, b)) + "</table>")
     def pick(name, items):
         return f'<div class="pick"><h3>Pick {e(name)} when</h3><ul>' + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul></div>"
