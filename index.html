@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4c5c">
-<title>Kauaʻi Beach Guide — Free Ocean Safety App</title>
-<meta name="description" content="Free Kauai beach safety guide. Live ocean conditions, hazard warnings, family activities, hikes, and local food recommendations.">
+<title>OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide, Free</title>
+<meta name="description" content="Free ocean safety guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Live surf, wind, tide and brown water readings and hazard warnings for every major beach.">
 <!-- Google Search Console: paste your verification token into content="" (GSC → add property oceansafety.app → HTML tag method), then redeploy. Sitemap is already at /sitemap.xml. -->
 <meta name="google-site-verification" content="">
 <!-- Sentry error monitoring (loader key from the Sentry project). Loads async, NEVER blocks or
@@ -52,18 +52,18 @@
 <link rel="shortcut icon" href="icons/favicon.ico">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta property="og:title" content="Kauaʻi Beach Guide">
-<meta property="og:description" content="Free ocean safety app for Kauai visitors. Real-time conditions, hazard warnings, family-friendly options.">
+<meta property="og:title" content="OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide">
+<meta property="og:description" content="Free ocean safety app for Hawaiʻi visitors on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Live conditions and hazard warnings for every major beach.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oceansafety.app">
 <meta property="og:image" content="https://oceansafety.app/icons/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kauaʻi Beach Guide">
-<meta name="twitter:description" content="Live ocean safety, beach ratings, hazard warnings, and locally curated picks for Kauaʻi.">
+<meta name="twitter:title" content="OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide">
+<meta name="twitter:description" content="Live ocean conditions, beach ratings and hazard warnings for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.">
 <meta name="twitter:image" content="https://oceansafety.app/icons/og-image.png">
 <link rel="canonical" href="https://oceansafety.app/">
 <link rel="alternate" hreflang="en" href="https://oceansafety.app/">
@@ -196,7 +196,8 @@
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "Ocean Safe — Kauaʻi Beach Guide",
+      "name": "OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide",
+      "alternateName": ["Ocean Safe", "oceansafety.app"],
       "url": "https://oceansafety.app/",
       "applicationCategory": "TravelApplication",
       "operatingSystem": "Any",
@@ -205,11 +206,22 @@
         "price": "0",
         "priceCurrency": "USD"
       },
-      "description": "Free ocean-safety guide for Kauaʻi visitors.",
+      "description": "Free ocean safety guide for visitors to Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, with live surf, wind, tide and brown water readings for every major beach.",
+      "areaServed": [
+        {"@type": "Place", "name": "Kauaʻi, Hawaiʻi"},
+        {"@type": "Place", "name": "Maui, Hawaiʻi"},
+        {"@type": "Place", "name": "Oʻahu, Hawaiʻi"},
+        {"@type": "Place", "name": "Hawaiʻi Island, Hawaiʻi"}
+      ],
       "publisher": {
         "@type": "Organization",
-        "name": "Ocean Safe",
-        "url": "https://oceansafety.app/"
+        "@id": "https://oceansafety.app/#org",
+        "name": "OceanSafe",
+        "url": "https://oceansafety.app/",
+        "logo": "https://oceansafety.app/icons/pwa-512.png",
+        "sameAs": [
+          "https://www.youtube.com/channel/UChmjg0NS8cHqzgFzwCbdIgg"
+        ]
       }
     },
     {
@@ -1361,6 +1373,13 @@ a{text-decoration:none;color:inherit}
    row scrolls horizontally on narrow screens without wrapping the layout. */
 .ibs-hero{position:absolute;left:14px;right:14px;bottom:48px;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:2px 0;z-index:3}
 .ibs-hero::-webkit-scrollbar{display:none}
+.qa-wrap{margin:12px 0 6px}
+.qa-lbl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.qa-row{display:flex;flex-wrap:wrap;gap:6px}
+.qa-chip{font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;border:1.5px solid rgba(15,76,92,.22);background:#fff;color:var(--ocean);cursor:pointer}
+.qa-chip[aria-expanded="true"]{background:var(--ocean);color:#fff;border-color:var(--ocean)}
+.qa-ans{margin-top:8px;padding:10px 12px;background:#f4f6f7;border-left:3px solid var(--ocean);border-radius:8px;font-size:13px;line-height:1.5;color:#33414a}
+.qa-ans a{color:var(--ocean);font-weight:600}
 .ib-hero{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(253,242,214,.94);color:var(--ocean);border:1.5px solid rgba(15,76,92,.20);white-space:nowrap;box-shadow:0 2px 8px rgba(15,76,92,.18)}
 .ib-hero.green{border-color:#4a7c4e;color:#345b37}
 .ib-hero.amber{border-color:#c89132;color:#7c5717}
@@ -1964,8 +1983,24 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
      (the SPA navigates via JS only). Keep the beach links in sync with /today/. -->
 <noscript>
   <div style="max-width:760px;margin:0 auto;padding:24px 18px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1c1c1c">
-    <h1>Kauaʻi Ocean Safety — Live Beach Conditions &amp; Hazard Guide</h1>
-    <p>Ocean Safe is a free Kauaʻi beach-safety guide. It scores every major Kauaʻi beach for swimming, snorkeling, and surf safety against live NOAA and Open-Meteo ocean data — wave height, wind, tide, rip-current and brown-water risk — and flags no-swim hazards. The interactive map needs JavaScript; the links below open today's conditions and guides that work without it.</p>
+    <h1>Hawaiʻi Ocean Safety: Live Beach Conditions and Hazard Guide</h1>
+    <p>OceanSafe is a free ocean safety guide for visitors to Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. It rates every major beach for swimming, snorkeling and surf against live NOAA and Open-Meteo ocean data: wave height, swell direction, wind, tide, rip current and brown water risk. It flags beaches with no swim hazards and shows which beaches have lifeguards. No signup and no login. The interactive map needs JavaScript. The links below open each island's beach pages, which work without it.</p>
+
+    <h2>Beach conditions by island</h2>
+    <ul>
+      <li><a href="/today/">Kauaʻi beaches today</a></li>
+      <li><a href="/maui/today/">Maui beaches today</a></li>
+      <li><a href="/oahu/today/">Oʻahu beaches today</a></li>
+      <li><a href="/big-island/today/">Hawaiʻi Island (Big Island) beaches today</a></li>
+    </ul>
+
+    <h2>Beaches by season</h2>
+    <ul>
+      <li><a href="/seasons/kauai-beaches-in-winter">Kauaʻi beaches in winter</a> and <a href="/seasons/kauai-beaches-in-summer">summer</a></li>
+      <li><a href="/seasons/maui-beaches-in-winter">Maui beaches in winter</a> and <a href="/seasons/maui-beaches-in-summer">summer</a></li>
+      <li><a href="/seasons/oahu-beaches-in-winter">Oʻahu beaches in winter</a> and <a href="/seasons/oahu-beaches-in-summer">summer</a></li>
+      <li><a href="/seasons/big-island-beaches-in-winter">Hawaiʻi Island beaches in winter</a> and <a href="/seasons/big-island-beaches-in-summer">summer</a></li>
+    </ul>
 
     <h2>Today's conditions by beach</h2>
     <ul>
@@ -7567,6 +7602,88 @@ function _wqNotice(id, brown){
           : `<b>Water quality after rain.</b> This beach sits near ${_wq.ww}. After heavy rain it can carry runoff bacteria into the water, and the State has measured elevated bacteria near ${_wq.dohn} after storms. Give murky or brown water a day or two to clear. ${_wq.chronic ? _wq.chronic + ' ' : ''}`}<a href="https://health.hawaii.gov/cwb/beach-monitoring-program/" target="_blank" rel="noopener" style="color:${_bactBrown?'#78530a':'#2c5c6e'};text-decoration:underline">State water-quality testing ↗</a></span>
       </div>`;
 }
+// ── Quick answers on the beach sheet ─────────────────────────────────────────
+// The questions visitors ask most about one beach, answered in a tap from the
+// beach record and today's conditions. No AI, no network call. Answers describe
+// the beach and the day; they never call a beach safe. Season lines are quoted
+// from the State surf seasons page, the same text as the /seasons/ pages.
+const QA_SEASON = {
+  winter:{months:'November through April', lines:{north:'Consistent huge and dangerous swells.', east:'Strong trade winds can create large, rough waves.', south:'Flat-to-small waves.', west:'Swells from the north can wrap around to create high surf.'}},
+  summer:{months:'May through October', lines:{north:'Flat-to-small waves, areas exposed to trade winds can see larger swells.', east:'Strong trade winds can create large, rough waves.', south:'Large swells can arrive frequently.', west:'Swells from the north can wrap around to create high surf.'}}
+};
+let _QA_ANS = [];
+function _qaShore(f){ f = ((+f || 0) % 360 + 360) % 360; return (f >= 315 || f < 45) ? 'north' : f <= 135 ? 'east' : f < 225 ? 'south' : 'west'; }
+function _qaGuarded(x){ return x && (x.lg === 'full_time' || x.lg === 'seasonal_active'); }
+function _qaNearest(b, test){
+  let best = null, bd = 1e9;
+  (B || []).forEach(x => {
+    if(!x || x.id === b.id || x.warning_only || !test(x)) return;
+    const dy = x.lat - b.lat, dx = (x.lon - b.lon) * Math.cos(b.lat * Math.PI / 180), d = Math.sqrt(dx*dx + dy*dy) * 111;
+    if(d < bd){ bd = d; best = x; }
+  });
+  return best ? { b: best, mi: Math.max(1, Math.round(bd * 0.621)) } : null;
+}
+function _qaLink(x){ return `<a href="#" onclick="openSheet('${x.id}');return false">${x.name}</a>`; }
+function beachQA(b, c, r, intentV){
+  const qa = [];
+  // Lifeguard
+  if(_qaGuarded(b)){
+    qa.push(['Lifeguard?', `Yes. There is a county lifeguard tower here${b.lg_hours ? ': ' + b.lg_hours.replace(/\s*[\u2013\u2014]\s*/g, ' to ') : ''}. Swim near the tower and ask the guards about today's currents. Hours can change.`]);
+  } else {
+    const n = _qaNearest(b, _qaGuarded);
+    qa.push(['Lifeguard?', `No lifeguard on duty here.${n ? ` The nearest beach with a tower is ${_qaLink(n.b)}, about ${n.mi} mi away.` : ''}`]);
+  }
+  // Swim and snorkel today, from the same per activity reading as the hero chips
+  const today = (key, label) => {
+    if(b.warning_only) return `Ocean Safe flags this as a hazard beach, so we don't suggest getting in here.`;
+    if(!c || c.surf_unknown) return `Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.`;
+    const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
+    if(c.brown) return `Not today. Brown water after rain, so stay out of the water here. ${nums}`;
+    const v = intentV(key);
+    if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
+    if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
+    const n = _qaNearest(b, x => (x.intents || []).includes(key) && scored[x.id] && scored[x.id].status === 'green');
+    return `Not a good ${label} day here. ${nums}${n ? ` ${_qaLink(n.b)} looks calmer right now.` : ''}`;
+  };
+  const ints = b.intents || [];
+  if(ints.includes('swim') || b.warning_only) qa.push(['Swim today?', today('swim', 'swimming')]);
+  if(ints.includes('snorkel')) qa.push(['Snorkel today?', today('snorkel', 'snorkeling')]);
+  // Kids
+  if(b.kid && !b.warning_only){
+    const why = [_qaGuarded(b) && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
+    const st = (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' ? 'Conditions are calm today.' : r && r.status === 'yellow' ? 'Use caution today.' : 'It is rough here today.';
+    qa.push(['Good for kids?', `Ocean Safe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${st} The tag describes the beach, not the day, so keep children within arm's reach.`]);
+  } else {
+    const n = _qaNearest(b, x => x.kid);
+    qa.push(['Good for kids?', `This isn't one of our family beaches.${n ? ` The nearest one is ${_qaLink(n.b)}, about ${n.mi} mi away.` : ''}`]);
+  }
+  // Box jellyfish, same rule as the jellyfish notice on this sheet
+  if(typeof JELLY !== 'undefined' && JELLY.enabled && JELLY.regions[b.r]){
+    const w = jellyWindow();
+    let a;
+    if(w.influx) a = `Yes, this is the window. Box jellyfish come close to shore on this side about 8 to 10 days after the full moon. Cover up and ask a lifeguard first.`;
+    else {
+      const until = Math.max(1, Math.round(((8 - w.days) + 29.53) % 29.53));
+      a = `Not right now. Box jellyfish come close to shore on this side about 8 to 10 days after the full moon. The next window starts in about ${until} day${until === 1 ? '' : 's'}.`;
+    }
+    qa.push(['Box jellyfish?', a]);
+  }
+  // Season
+  const mo = +new Date().toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', month: 'numeric' });
+  const sea = (mo >= 5 && mo <= 10) ? 'summer' : 'winter', oth = sea === 'winter' ? 'summer' : 'winter';
+  const sh = _qaShore(b.facing), slug = ((window.ACTIVE && ACTIVE.slug) || 'kauai') === 'hawaii' ? 'big-island' : ((window.ACTIVE && ACTIVE.slug) || 'kauai');
+  qa.push(['Best time of year?', `This beach faces ${sh}. For ${sh} facing shores the State of Hawaiʻi says: in ${sea} (${QA_SEASON[sea].months}), "${QA_SEASON[sea].lines[sh]}" In ${oth} (${QA_SEASON[oth].months}), "${QA_SEASON[oth].lines[sh]}" <a href="/seasons/${slug}-beaches-in-${sea}" target="_blank" rel="noopener">Every shore in ${sea}</a>`]);
+  _QA_ANS = qa.map(x => x[1]);
+  return `<div class="qa-wrap"><div class="qa-lbl">Quick answers</div><div class="qa-row">${qa.map((x, i) => `<button type="button" class="qa-chip" aria-expanded="false" onclick="_qaPick(this,${i})">${x[0]}</button>`).join('')}</div><div class="qa-ans" id="qa-ans" hidden></div></div>`;
+}
+function _qaPick(btn, i){
+  const box = document.getElementById('qa-ans'); if(!box) return;
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  btn.parentNode.querySelectorAll('.qa-chip').forEach(x => x.setAttribute('aria-expanded', 'false'));
+  if(open){ box.hidden = true; return; }
+  btn.setAttribute('aria-expanded', 'true');
+  box.innerHTML = _QA_ANS[i] || ''; box.hidden = false;
+}
 function openSheet(id){
   const _bw = B.find(x=>x.id===id);
   if(_bw && _bw.warning_only){
@@ -7587,6 +7704,7 @@ function openSheet(id){
         return _ch ? '<div class="slbl hazard">Current Hazards</div><div class="prow">' + _ch + '</div>' : '';
       })()}
       ${_wqNotice(_bw.id, false)}
+      ${beachQA(_bw, (scored[_bw.id]||{})._c, scored[_bw.id], () => 'red')}
       ${_amenityPanel(_amenityCondStates(_bw, null, null))}
       <div class="poi-grid">
         <div class="poi-cell"><div class="poi-cell-l">Lifeguard</div><div class="poi-cell-v" style="font-size:11px">${_bw.lg_hours||'None'}</div></div>
@@ -7881,6 +7999,7 @@ function openSheet(id){
     ${_windTideChips}
     ${_ripRow}
     ${(c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):''}
+    ${beachQA(b, c, r, _intentV)}
     ${_amenityPanel(_amenityCondStates(b, r, c))}
     ${(typeof outlookChipsHtml === 'function') ? outlookChipsHtml(c) : ''}
     ${condIcons(c,b)}

@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v414-2026-12-02-scoring-fixes';   // Snorkel wind NaN and box jellyfish shores. v406 to v412 are claimed on other branches.
+const CACHE_VERSION = 'v416-2026-12-02-scoring-fixes';   // Snorkel wind NaN and box jellyfish shores. v415 is the four island pages deploy.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
