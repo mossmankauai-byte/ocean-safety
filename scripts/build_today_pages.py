@@ -63,6 +63,8 @@ REWORD = [
     ("most kid-safe water", "most kid-friendly water"),
     ("has among the most snorkel-related drownings in Hawaiʻi, with strong currents", "has strong currents"),
     ("metres", "meters"),
+    ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
+    ("($5/person + $10/vehicle, gostateparks.hawaii.gov; no same-day)", "(gostateparks.hawaii.gov; no same-day)"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
                    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\s+(?:\w+\s+){0,2}(?:drown|died|death|fatal|rescue)", re.I)
