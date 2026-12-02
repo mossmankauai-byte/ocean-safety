@@ -35,7 +35,8 @@
     + '.lenis [data-lenis-prevent]{overscroll-behavior:contain}'
     + '.lenis.lenis-smooth iframe{pointer-events:none}'
     /* frosted header that stays put while the tree scrolls under it */
-    + 'header{position:sticky;top:0;z-index:15;background:rgba(10,39,49,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:box-shadow .4s ' + SHEET + ',border-color .4s}'
+    + '@media (min-width:781px){header{position:sticky;top:0}}'
+    + 'header{z-index:15;background:rgba(10,39,49,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:box-shadow .4s ' + SHEET + ',border-color .4s}'
     + 'header.osf-lifted{box-shadow:0 10px 30px rgba(0,0,0,.28);border-bottom-color:var(--line2)}'
     + 'header h1{letter-spacing:-.012em}'
     + '.legend{transition:opacity .4s}'
@@ -146,10 +147,10 @@
       requestAnimationFrame(function () { w.classList.remove('osf-hide'); });
     });
   }
-  function glideTo(el, offset) {
+  function glideTo(el, offset, force) {
     if (!el) return;
     var r = el.getBoundingClientRect(), vh = window.innerHeight;
-    if (r.top > 90 && r.bottom < vh - 40) return;               // already in view
+    if (!force && r.top > 90 && r.bottom < vh - 40) return;     // already in view
     var y = window.scrollY + r.top - (offset || 110);
     if (lenis) lenis.scrollTo(y, { duration: 1.1, easing: function (t) { return 1 - Math.pow(1 - t, 4); } });
     else window.scrollTo({ top: y, behavior: REDUCED ? 'auto' : 'smooth' });
@@ -183,7 +184,11 @@
         : document.querySelectorAll('#docpanel .doc');
       var p2 = rise(docs, { gap: 0.035, y: 14 });
       wiresAfter(p2);
-      p2.then(function () { glideTo(phone.matches ? docs[0] : $('docpanel'), phone.matches ? 140 : 240); });
+      p2.then(function () {
+        if (phone.matches) { glideTo(docs[0], 140); return; }
+        var dp = $('docpanel');                                    // show the documents, keep their topic row in sight
+        if (dp && dp.getBoundingClientRect().bottom > window.innerHeight - 20) glideTo($('topics'), 110, true);
+      });
     }
   }
 
@@ -239,6 +244,7 @@
     var ph = '', sub = '';
     if (k === 'page' || k === 'pdf') sub = 'Opens ' + where(d.u);
     if (k === 'file') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + (d.f === 'pdf' ? ICON.pdf : ICON.doc) + '</svg>Private ' + (d.f === 'pdf' ? 'PDF' : 'document') + ', opens inside the map</div></div>'; sub = 'Kept behind this page’s password'; }
+    else if (k === 'ext') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.doc + '</svg>' + (d.u ? 'Write-up, opens in a new tab' : 'Notes inside the map') + '</div></div>'; }
     else if (k === 'link') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.lock + '</svg>Opens on its own page with its own password</div></div>'; }
     else if (k === 'ask') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.clock + '</svg>Finished, not shared online yet</div></div>'; sub = 'Leave a note to ask for it'; }
     else if (k === 'traffic') { ph = '<div class="ph"><div><svg viewBox="0 0 24 24">' + ICON.chart + '</svg>Live visitor numbers</div></div>'; sub = 'Updates every few minutes'; }
