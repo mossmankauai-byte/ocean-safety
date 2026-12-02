@@ -166,10 +166,11 @@
     function block(rule, text) { out.push({ level: 'block', rule: rule, text: text }); }
     function warn(rule, text) { out.push({ level: 'warn', rule: rule, text: text }); }
     if ((m = all.match(TRACKING))) block('tracking', '"' + m[0] + '" hints we watched them. Never say what someone opened, clicked or viewed.');
-    if (/[–—]/.test(all)) block('dash', 'No long dashes. Use a comma or a period.');
-    if (/\$\s?\d|\b\d+\s?(?:dollars|usd)\b|\/\s?mo\b|\bper (?:room|unit|car|month|property)\b|\b\d+(?:\.\d+)?\s?%/i.test(all)) block('price', 'No prices, splits or percentages in outreach. Prices come from the pricing canon, on a call.');
+    if (/[\u2013\u2014]/.test(all)) block('dash', 'No long dashes. Use a comma or a period.');
+    var split = (all.match(/\b\d{1,2}\s?\/\s?\d{1,2}\b/g) || []).some(function (x) { var n = x.split('/'); return +n[0] + +n[1] === 100; });
+    if (split || /\$\s?\d|\b\d[\d,.]*\s?(?:dollars|usd|bucks)\b|\busd\s?\d|\/\s?(?:mo|month|yr|year)\b|\bper (?:room|unit|car|vehicle|month|property|year)\b|\b\d[\d,.]*\s?(?:a|an|each|every)\s(?:month|year|room|unit|car|vehicle|property)\b|\b\d+(?:\.\d+)?\s?%|\bper\s?cent\b|\bpercent\b|\b(?:half|a third|a quarter) of (?:every|each|the)\b|\b(?:revenue share|rev share|take rate|commission|split the)\b/i.test(all)) block('price', 'No prices, splits or percentages in outreach. Prices come from the pricing canon, on a call.');
     if (/square\.link|squareup\.com|checkout/i.test(all)) block('square', 'No payment links. No Square link provisions anything.');
-    if ((m = all.match(/\b(sign up|signup|subscribe|get started|activate your)\b/i))) block('selfserve', '"' + m[0] + '" promises a self-serve path. Say "reply and we will set you up".');
+    if ((m = all.match(/\b(sign up|signup|subscribe|get started|activate your)\b/i))) block('selfserve', '"' + m[0] + '" promises a self-serve path. Say "reply and I\u2019ll set you up".');
     if ((m = all.match(/\b(free trial|trial|pilot)\b/i))) block('trial', '"' + m[0] + '": the free plan is never a trial, and there is no pilot offer.');
     if ((m = all.match(/\b(prevents?|prevented|saves? lives|saved lives|drown\w*|rescues?|rescued|fewer (?:incidents|accidents|injuries)|reduces? (?:risk|incidents|injuries))\b/i))) block('claim', '"' + m[0] + '": no efficacy or impact claims. There is no OceanSafe number for that.');
     if ((m = all.match(/\b(every scan|\d[\d,]*\s+(?:guests|scans|users|visitors|downloads))\b/i))) block('usage', '"' + m[0] + '": no usage numbers in outreach.');
@@ -180,7 +181,7 @@
       var L = links[i];
       if (/@/.test(L) || !/\./.test(L) || /^\d/.test(L)) continue;
       if (!/^(?:https?:\/\/)?(?:www\.)?(?:oceansafety\.app|ocean-safety\.netlify\.app)(?:\/|$)/i.test(L)) { block('domain', 'Links go to oceansafety.app only: ' + L); continue; }
-      if (/\/(onboard|self-signup|d\/|pilot-agreement|hotel|timeshare|rental|concierge|fleet)(?:[\/?#-]|$)/i.test(L.replace(/^(?:https?:\/\/)?[^\/]+/, ''))) block('route', 'That page is not for a cold email: ' + L);
+      if (/\/(onboard|onboard-cars|join|plan|self-signup|d\/|pilot-agreement|hotel|timeshare|rental|concierge|fleet)(?:[\/?#-]|$)/i.test(L.replace(/^(?:https?:\/\/)?[^\/]+/, ''))) block('route', 'That page is not for a cold email: ' + L);
     }
     if (/\b(info|office|hello|reservations|frontdesk)@/i.test(all)) warn('inbox', 'Mentions a shared inbox. We only write to named people.');
     var bad = usedFields(all).filter(function (f) { return FIELDS.indexOf(f) < 0; });
@@ -217,11 +218,14 @@
     if (blocked(issues)) return { ok: false, why: 'words', issues: issues };
     var body = tagLinks(b.text.replace(/\s+$/, ''), p.tag);
     var lines = body.split('\n').filter(function (l) { return l.trim(); });
-    var last = (lines[lines.length - 1] || '').trim().replace(/,.*$/, '').toLowerCase(), rn = String(rep.name || '').trim().toLowerCase();
-    var signed = !!rn && (last === rn || last === rn.split(/\s+/)[0]);
+    // Signed by hand if the name is on one of the last three lines (a phone line may follow it).
+    var rn = String(rep.name || '').trim().toLowerCase();
+    var signed = !!rn && lines.slice(-3).some(function (l) { var x = l.trim().replace(/,.*$/, '').toLowerCase(); return x === rn || x === rn.split(/\s+/)[0]; });
     var addr = set.address || '';
     var text = body + '\n\n' + (signed ? '' : rep.name + (rep.title ? ', ' + rep.title : '') + '\n') + (addr || '[mailing address needed]') + '\nUnsubscribe: ' + unsubLink(p.email, p.tag);
-    var subject = o.reply ? (/^re:/i.test(o.firstSubject || '') ? o.firstSubject : 'Re: ' + (o.firstSubject || s.text)) : s.text;
+    // A follow up threads under the first email, so its subject is the first subject, filled for this person.
+    var fs = o.firstSubject ? fill(o.firstSubject, p, rep).text : '';
+    var subject = o.reply ? (/^re:/i.test(fs) ? fs : 'Re: ' + (fs || s.text)) : s.text;
     return { ok: true, subject: subject, text: text, noAddress: !addr };
   }
   // The provider message: plain text, one click unsubscribe headers (RFC 8058), threading for follow ups.

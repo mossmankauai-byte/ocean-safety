@@ -91,7 +91,9 @@ test('lint blocks what the open defects and pricing canon forbid', () => {
   assert.equal(bad(GOOD.body), false);
   for (const b of ['It is $649 a month', 'Just 8 per room', 'Start a free trial', 'Join our pilot', 'Sign up today', 'It prevents drownings',
     'Calm today \u2014 come see', 'Pay at square.link/u/abc', 'See https://other.example/x', 'Go to https://oceansafety.app/onboard',
+    'We split it 50/50', 'They keep 7 percent', 'Half of every tour', 'Just 649 a month', 'USD 649', '649/month', 'Go to https://oceansafety.app/join',
     'Also on Lānaʻi', 'We saw you opened it', '3,000 guests used it', 'Our beta']) assert.equal(bad(b), true, b);
+  for (const ok of ['See you on 12/15', 'Open 7 days a week', 'Hi Pat, one more note']) assert.equal(bad(ok), false, ok);
   assert.equal(bad('Your own dashboard', 'shop'), true);
   assert.equal(bad('Unknown {{price}} field'), true);
 });
@@ -104,6 +106,8 @@ test('every email carries the footer, and no address means it cannot be real', (
   assert.match(c.text, /\[mailing address needed\]/);
   assert.match(c.text, /https:\/\/oceansafety\.app\/api\/os-sales\/unsub\?e=/);
   assert.equal(core.unb64(core.b64('kai@example.com')), 'kai@example.com');
+  const signed = core.compose({ subject: 'Hi', body: 'Hi {{first}},\n\nReply and I\u2019ll set you up.\n\n{{sender}}\n(808) 975-2054' }, p, core.settingsOf({}));
+  assert.equal(signed.text.split(core.DEFAULTS.sender.name).length - 1, 1);   // signed once, not twice
 });
 
 /* ── switches ── */
@@ -172,7 +176,9 @@ test('a reply stops the follow up', async () => {
   const { st } = build(TUE_10AM, { live: true, address: ADDRESS, rows: realRows(1) });
   await core.run(st, TUE_10AM, { siteSend: true }, await hashes(st), () => true);
   const before = JSON.parse(JSON.stringify(st));
-  assert.equal(core.plan(before, TUE_10AM + 5 * 86400e3, { siteSend: true }, await hashes(st)).items[0].follow, true);   // the follow up is due
+  const due = core.plan(before, TUE_10AM + 5 * 86400e3, { siteSend: true }, await hashes(st)).items[0];
+  assert.equal(due.follow, true);   // the follow up is due
+  assert.equal(due.subject, 'Re: Ocean conditions for Sample Resort 1 guests');   // merge fields filled in the threaded subject
   core.apply(st, { type: 'person.mark', email: 'pat1@sample-resort.test', status: 'replied' }, TUE_10AM + 3600e3);
   const p = core.plan(st, TUE_10AM + 5 * 86400e3, { siteSend: true }, await hashes(st));
   assert.equal(p.items.length, 0);

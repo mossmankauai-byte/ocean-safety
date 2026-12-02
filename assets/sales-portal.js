@@ -57,9 +57,9 @@
     var st = C.emptyState();
     C.apply(st, { type: 'list.save', name: 'Practice hotels (example.com only)', segment: 'hotel', practice: true, rows: C.practiceRows() }, now);
     var t1 = C.apply(st, { type: 'template.save', name: 'Hotel first note', segment: 'hotel', subject: 'Ocean conditions for {{company}} guests',
-      body: 'Hi {{first}},\n\nI run OceanSafe, a free app that shows today’s beach and ocean conditions on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Guests ask the front desk which beach is calm today, and this answers it on their phone.\n\nWould a QR card for your desk help? Reply and I’ll set you up.\n\n{{sender}}' }, now).id;
+      body: 'Hi {{first}},\n\nI run OceanSafe, a free app that shows today’s beach and ocean conditions on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Guests ask the front desk which beach is calm today, and this puts today’s conditions on their phone.\n\nWould a QR card for your desk help? Reply and I’ll set you up.\n\n{{sender}}\n(808) 975-2054' }, now).id;
     var t2 = C.apply(st, { type: 'template.save', name: 'Hotel follow up', segment: 'hotel', subject: 'Ocean conditions for {{company}} guests',
-      body: 'Hi {{first}},\n\nOne more note in case the first got buried. Happy to drop off a QR card for the desk at {{company}}. Reply and I’ll set you up.\n\n{{sender}}' }, now).id;
+      body: 'Hi {{first}},\n\nOne more note in case the first got buried. Happy to send a QR card for the desk at {{company}}. Reply and I’ll set you up.\n\n{{sender}}\n(808) 975-2054' }, now).id;
     C.apply(st, { type: 'campaign.save', name: 'Practice: hotel desks', listId: Object.keys(st.lists)[0], steps: [{ templateId: t1 }, { templateId: t2, wait: 4 }] }, now);
     st.activity = [{ at: now, text: 'Practice copy started in this browser. Nothing here can send.' }];
     return st;
@@ -169,7 +169,7 @@
     h += rehearsalBanner();
     if (steps.some(function (s) { return !s[3]; })) {
       h += '<section class="oss-card">' + h2('today', 'Get set up in 3 steps') + '<div class="oss-steps">' + steps.map(function (s, i) {
-        return '<div class="oss-step' + (s[3] ? ' done' : '') + '" role="button" tabindex="0" data-go="' + s[0] + '"><i>' + (s[3] ? '✓' : (i + 1)) + '</i><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p></div>';
+        return '<div class="oss-step' + (s[3] ? ' done' : '') + '" role="button" tabindex="0" data-go="' + s[0] + '"><i>' + (s[3] ? svg('M5 12l5 5L20 7', 13) : (i + 1)) + '</i><b>' + esc(s[1]) + '</b><p>' + esc(s[2]) + '</p></div>';
       }).join('') + '</div></section>';
     }
     h += '<div class="oss-kpis">' + [['replies', t.replies.length, 'Replies'], ['campaigns', t.due, 'Follow ups due'], ['replies', t.bounces.length, 'Bounces'], ['replies', t.unsubs.length, 'Unsubscribes']].map(function (k) {
@@ -312,7 +312,7 @@
       + '<label for="oss-ad">Mailing address for the footer (required by law before any send)</label><input type="text" id="oss-ad" value="' + esc(set.address) + '" placeholder="Street, town, HI zip">'
       + '<label for="oss-sn">Sender name</label><input type="text" id="oss-sn" value="' + esc(set.sender.name) + '"><label for="oss-st">Sender title</label><input type="text" id="oss-st" value="' + esc(set.sender.title) + '"><p class="oss-empty">Sends from ' + esc(set.sender.from) + '.</p></section>';
     h += '<section class="oss-card">' + h2('rules', 'Do not contact') + '<p class="oss-empty">' + (S.state.dncCount != null ? S.state.dncCount : (S.state.dnc || []).length) + ' addresses. Kept as a one way hash, never the address itself.</p><label for="oss-dn">Add an address</label><input type="email" id="oss-dn"><div class="oss-row" style="margin-top:10px"><button class="oss-btn ghost" data-do="dnc">Add to do not contact</button></div>'
-      + '<h2 style="margin-top:16px;--c:#F2C14E">' + svg(SEC.rules.icon, 16) + 'Words rules</h2><ul class="oss-list"><li>No prices, splits or payment links. Prices go on a call.</li><li>No "sign up", "trial" or "pilot". Say "reply and I’ll set you up".</li><li>No efficacy or usage claims.</li><li>Never say what someone opened or clicked.</li><li>Links go to oceansafety.app only. No long dashes.</li></ul></section></div>';
+      + '<h2 style="margin-top:16px;--c:#F2C14E">' + svg(SEC.rules.icon, 16) + 'Words rules</h2><ul class="oss-list"><li>No prices, splits or payment links. Prices go on a call.</li><li>No self-serve promises, no "trial" or "pilot". Say "reply and I’ll set you up".</li><li>No efficacy or usage claims.</li><li>Never say what someone opened or clicked.</li><li>Links go to oceansafety.app only. No long dashes.</li></ul></section></div>';
     h += '<div class="oss-row"><button class="oss-btn" data-do="saveR">Save rules</button></div>';
     return h;
   }
@@ -327,7 +327,7 @@
     ['Andy or Nick?', 'Pick your name at the bottom of the menu. It goes on the Activity log next to what you changed.']
   ];
   function vHelp() {
-    return head('Help', 'Quick answers.') + '<section class="oss-card oss-faq">' + h2('help', 'Quick answers') + QUICK.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</section>';
+    return head('Help', 'What comes up most.') + '<section class="oss-card oss-faq">' + h2('help', 'Quick answers') + QUICK.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</section>';
   }
 
   /* ── shell ── */
@@ -344,7 +344,7 @@
   function build() {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     root = document.createElement('div'); root.className = 'oss'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Outreach');
-    root.innerHTML = '<nav class="oss-rail" aria-label="Outreach"><div class="oss-brand"><img src="/icons/apple-touch-icon.png" alt="">Outreach</div>'
+    root.innerHTML = '<nav class="oss-rail" aria-label="Outreach"><div class="oss-brand"><img src="/icons/apple-touch-icon.png" alt="">OceanSafe Outreach</div>'
       + SECTIONS.map(function (s) { return '<button class="oss-nav" data-go="' + s.id + '" style="--c:' + s.color + '">' + svg(s.icon) + esc(s.label) + '</button>'; }).join('')
       + '<div class="oss-who"><label for="oss-who" style="margin:0">Working as</label><select id="oss-who"><option>Andy</option><option>Nick</option></select></div>'
       + '<button class="oss-back" data-do="close">Back to the map</button></nav><main class="oss-main" id="oss-main"></main>';
