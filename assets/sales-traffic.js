@@ -3,7 +3,7 @@
  * sales.html decrypts the map and document.write()s it, then appends this script.
  * Mounting it this way means the encrypted map never has to be re-encrypted to add
  * the numbers. It reads /api/os-traffic (the PostHog proxy, key stays server side)
- * and draws one strip between the legend and "What we need done".
+ * and draws one strip under the map, so the map itself loads exactly where it did.
  *
  * Read only. No sends, no writes, nothing leaves the page but the GET.
  */
@@ -11,25 +11,26 @@
   'use strict';
   if (document.getElementById('osTraffic')) return;
 
-  var anchor = document.querySelector('section.tasks') || document.querySelector('main');
+  var anchor = document.querySelector('main');
   if (!anchor) return;
 
   var KEY = 'cm:trafficDays';
+  var seq = 0;
   var days = 30;
   try { days = Number(localStorage.getItem(KEY)) || 30; } catch (e) {}
   if ([7, 30, 90].indexOf(days) < 0) days = 30;
 
   var css = ''
-    + '#osTraffic{max-width:1240px;margin:16px auto 0;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:16px 18px 18px;font-variant-numeric:tabular-nums}'
-    + '#osTraffic .th{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}'
+    + '#osTraffic{margin:0 24px 96px;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:12px 16px 14px;font-variant-numeric:tabular-nums}'
+    + '#osTraffic .th{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}'
     + '#osTraffic .th b{font-size:15px}'
     + '#osTraffic .th small{color:var(--mute);font-size:12.5px}'
     + '#osTraffic .rng{margin-left:auto;display:inline-flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:9px;padding:2px}'
     + '#osTraffic .rng button{font:500 12.5px/1 Inter,-apple-system,system-ui,sans-serif;color:var(--mute);padding:6px 12px;border-radius:7px;background:none;border:0;cursor:pointer;transition:background .2s,color .2s}'
     + '#osTraffic .rng button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3)}'
     + '#osTraffic .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}'
-    + '#osTraffic .kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px}'
-    + '#osTraffic .kpi b{display:block;font:500 26px/1.15 Fraunces,Georgia,serif}'
+    + '#osTraffic .kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:9px 12px}'
+    + '#osTraffic .kpi b{display:block;font:500 22px/1.15 Fraunces,Georgia,serif}'
     + '#osTraffic .kpi span{display:block;font-size:12.5px;color:var(--mute)}'
     + '#osTraffic .kpi i{font-style:normal;font-size:12px;font-weight:600}'
     + '#osTraffic .up{color:#6FD39A}#osTraffic .dn{color:#F08C7A}#osTraffic .eq{color:var(--mute)}'
@@ -42,7 +43,8 @@
     + '#osTraffic li .bar{position:absolute;left:0;bottom:1px;height:2px;border-radius:2px;background:var(--ocean);opacity:.55}'
     + '#osTraffic li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + '#osTraffic .empty,#osTraffic .msg{color:var(--mute);font-size:13px}'
-    + '@media(max-width:860px){#osTraffic{margin:16px 12px 0}#osTraffic .kpis{grid-template-columns:repeat(2,1fr)}#osTraffic .row{grid-template-columns:1fr}}';
+    + '@media(max-width:860px){#osTraffic .kpis{grid-template-columns:repeat(2,1fr)}#osTraffic .row{grid-template-columns:1fr}}'
+    + '@media(max-width:780px){#osTraffic{margin:0 16px 96px}}';
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
@@ -54,7 +56,7 @@
     + '<div class="rng" role="group" aria-label="Date range">'
     + [7, 30, 90].map(function (d) { return '<button type="button" data-days="' + d + '">' + d + ' days</button>'; }).join('')
     + '</div></div><div id="osTrBody"><div class="msg">Loading the latest numbers.</div></div>';
-  anchor.parentNode.insertBefore(box, anchor);
+  anchor.parentNode.insertBefore(box, anchor.nextSibling);
 
   var body = document.getElementById('osTrBody');
   var asOf = document.getElementById('osTrAsOf');
@@ -64,6 +66,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  // Readable names for the utm_source codes on our own links.
+  var NAMES = { qr: 'QR code', ig: 'Instagram', fb: 'Facebook', 'chatgpt.com': 'ChatGPT' };
   function fmt(n) { return (Number(n) || 0).toLocaleString('en-US'); }
   function delta(cur, prev) {
     cur = Number(cur) || 0; prev = Number(prev) || 0;
@@ -112,7 +116,7 @@
       + kpi(mob, 'on a phone')
       + '</div><div class="row">'
       + '<div class="box spark"><h3>People per day</h3>' + spark(t.daily) + '</div>'
-      + '<div class="box"><h3>Where people came from</h3>' + list(t.sources) + '</div>'
+      + '<div class="box"><h3>Where people came from, tagged links only</h3>' + list((t.sources || []).map(function (r) { return [NAMES[r[0]] || r[0], r[1]]; })) + '</div>'
       + '</div>';
     if (t.asOf) {
       var d = new Date(t.asOf);
@@ -125,14 +129,17 @@
       b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
     });
     body.style.opacity = '.55';
+    var mine = ++seq;
     fetch('/api/os-traffic?days=' + days)
       .then(function (r) { return r.json(); })
       .then(function (t) {
+        if (mine !== seq) return;
         body.style.opacity = '';
         if (!t || !t.ok) { body.innerHTML = '<div class="msg">The numbers could not load right now. Try again in a minute.</div>'; return; }
         render(t);
       })
       .catch(function () {
+        if (mine !== seq) return;
         body.style.opacity = '';
         body.innerHTML = '<div class="msg">The numbers could not load right now. Try again in a minute.</div>';
       });
