@@ -11,8 +11,10 @@ page's own script still replaces it with live values.
 Rules this script keeps
   * Readings and a time stamp only. Never a verdict. A reading stays true as a
     statement about that time; a verdict goes stale.
-  * If a reading cannot be fetched, the page goes back to the plain loading line.
-    A stale or made up number is never left in place.
+  * If a reading cannot be fetched, the page says there is no reading and when it
+    was asked. A stale or made up number is never left in place.
+  * A value the feed did not return is named as missing, never filled in.
+  * Cadence: once a day at 15:00 UTC (5 AM HST), so the page never says "right now".
   * National Weather Service alerts are listed only when the service returns
     them. The page never says there are no alerts.
   * dateModified and the sitemap lastmod move only for pages that really changed.
@@ -124,16 +126,26 @@ def stamp(iso):
     try:
         t = datetime.datetime.fromisoformat(iso)
     except (TypeError, ValueError):
-        t = datetime.datetime.now(HST)
+        return None                  # never put a made up time on the page
     return f"{t.strftime('%I:%M %p').lstrip('0')} HST on {t.strftime('%A, %B')} {t.day}, {t.year}"
 
 
+def at_text(iso):
+    st = stamp(iso)
+    return f"at {st}" if st else "at a time the feed did not give"
+
+
+MISSING = {"period": "wave period", "dir": "wind direction", "gust": "gusts", "air": "air temperature",
+           "wave_max": "the day's wave high", "wind_max": "the day's wind high", "uv_max": "UV index", "rain_sum": "rain"}
+
+
 def sentences(name, c):
+    """Only values the feed returned. A value it did not return is named as missing, never filled in."""
     now = [f"waves near {c['wave']:.1f} ft" + (f" about {c['period']:.0f} seconds apart" if c.get("period") else ""),
            f"wind {c['wind']:.0f} mph" + (f" from the {COMPASS[int((c['dir'] + 22.5) // 45) % 8]}" if c.get("dir") is not None else "")
            + (f" with gusts to {c['gust']:.0f} mph" if c.get("gust") is not None else "")]
     if c.get("air") is not None: now.append(f"air temperature {c['air']:.0f}°F")
-    s1 = f"At {name}, the model reading at {stamp(c['at'])} was {', '.join(now)}."
+    s1 = f"At {name}, the model reading {at_text(c.get('at'))} was {', '.join(now)}."
     day = []
     if c.get("wave_max") is not None: day.append(f"waves up to {c['wave_max']:.1f} ft")
     if c.get("wind_max") is not None:
@@ -141,6 +153,9 @@ def sentences(name, c):
     if c.get("uv_max") is not None: day.append(f"UV index peaking near {c['uv_max']:.0f}")
     if c.get("rain_sum") is not None: day.append(f"{c['rain_sum']:.2f} in of rain")
     s2 = f"Forecast for the whole day: {', '.join(day)}." if day else ""
+    gone = [v for k, v in MISSING.items() if c.get(k) is None]
+    if gone:
+        s2 = (s2 + " " if s2 else "") + f"Missing from this reading: {', '.join(gone)}."
     return s1, s2
 
 
@@ -193,13 +208,22 @@ def block(name, c, alert):
     return ('<div id="cond-body"><div class="cond-static" data-prerendered="1">'
             f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
             + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call any beach safe. '
+            'This text is written once a day, near 5 AM HST, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
+
+
+def missing_block(name, when):
+    """The feed gave no wave height or wind for this beach. Say so, with the time it was asked."""
+    p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
+    return ('<div id="cond-body"><div class="cond-static" data-prerendered="0">'
+            f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return wave height and wind for this beach when Ocean Safe asked at {when}.')}</p>"
+            f'<p {p}>Live values load in your browser when the feed answers. Check the National Weather Service and the lifeguards before you go.</p></div></div>')
 
 
 def hub_block(island, rows, alert):
     if not rows:
         return HUB_EMPTY
-    at = stamp(rows[0][2]["at"])
+    at = at_text(rows[0][2].get("at"))
     def high(c):
         return "%.1f ft" % c["wave_max"] if c.get("wave_max") is not None else ""
     body = "".join('<tr><td><a href="%s">%s</a></td><td>%.1f ft</td><td>%s</td><td>%.0f mph</td></tr>'
@@ -208,10 +232,10 @@ def hub_block(island, rows, alert):
     body = body.replace("<td>", f"<td {cell}>")
     return ('<div id="hub-readings"><h2 style="font-size:18px;margin:22px 0 4px">'
             f"{e(island)} wave height and wind by beach</h2>"
-            f'<p style="font-size:13px;color:#6b7280">Model readings from Open-Meteo at {e(at)}. Readings, not a verdict.</p>'
+            f'<p style="font-size:13px;color:#6b7280">Model readings from Open-Meteo {e(at)}, written once a day near 5 AM HST. Readings, not a verdict.</p>'
             + (f'<p style="font-size:14px;color:#33403f;margin-top:6px">{e(alert)}</p>' if alert else "")
             + '<table style="width:100%;border-collapse:collapse;font-size:14px;background:#fff;margin-top:8px">'
-            f"<tr><th {cell}>Beach</th><th {cell}>Waves now</th><th {cell}>Waves, day high</th><th {cell}>Wind now</th></tr>"
+            f"<tr><th {cell}>Beach</th><th {cell}>Waves at reading</th><th {cell}>Waves, day high</th><th {cell}>Wind at reading</th></tr>"
             f"{body}</table></div><!--/hub-readings-->")
 
 
@@ -221,7 +245,9 @@ def main():
     ap.add_argument("--fixture", help="JSON file with readings and alerts, used in place of the network")
     ap.add_argument("--urls-out", help="write the URLs of pages that changed to this file, one per line")
     args = ap.parse_args()
-    today = datetime.datetime.now(HST).date().isoformat()
+    now = datetime.datetime.now(HST)
+    today = now.date().isoformat()
+    asked = stamp(now.strftime("%Y-%m-%dT%H:%M"))
 
     pages = []                                       # (tree, path, html, B, name)
     for tree in TREES:
@@ -252,11 +278,12 @@ def main():
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
-            new = COND_RE.sub(lambda _: LOADING, h, count=1)
+            new = COND_RE.sub(lambda _: missing_block(name, asked), h, count=1)
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words)), h, count=1)
-            new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
+            if new != h:                         # dateModified moves only when the text moved
+                new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
             done += 1
         if new != h:
@@ -273,7 +300,7 @@ def main():
             continue
         island, words = TREES[tree]
         new = HUB_RE.sub(lambda _: hub_block(island, rows, alert_line(alerts, island, words)), h, count=1)
-        if rows:
+        if rows and new != h:
             new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
         if new != h:
             changed_urls.append(f"{SITE}/{tree}/")
@@ -294,7 +321,7 @@ def main():
 
     if args.urls_out and not args.dry_run:
         pathlib.Path(args.urls_out).write_text("\n".join(changed_urls) + ("\n" if changed_urls else ""), encoding="utf-8")
-    print(f"readings written on {done} pages | put back on the loading line: {reset} | pages changed: {len(changed_urls)}"
+    print(f"readings written on {done} pages | marked as no reading: {reset} | pages changed: {len(changed_urls)}"
           f" | NWS alerts read: {'no' if alerts is None else len(alerts)}")
     if done == 0:
         sys.exit("no page got a reading. Check the Open-Meteo calls.")
