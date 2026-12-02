@@ -4049,7 +4049,11 @@ const JELLY = {
   refFullMoonMs: Date.UTC(2026, 4, 31, 8, 45, 0), // 2026-05-31T08:45:00Z (month 0-indexed)
   synodicMs: 29.530588853 * 86400000,
   driftMargin: 0.75,                  // days shaved off low edge / added to high edge (anchor-drift slack)
-  regions: { 'South Shore': true, 'West Side': true } // primary + leeward secondary
+  // South and leeward shores on every island, by each island's own region names. Kauaʻi and
+  // Oʻahu share 'South Shore'. Oʻahu: Honolulu (Ala Moana), Leeward. Maui: South Maui, West Maui.
+  // Hawaiʻi Island: Kona, Kohala, Kaʻū. Hilo/Puna, North Shore, Windward and East/Hāna stay off.
+  regions: { 'South Shore': true, 'West Side': true, 'Honolulu': true, 'Leeward': true,
+             'South Maui': true, 'West Maui': true, 'Kona': true, 'Kohala': true, 'Kaʻū': true }
 };
 function jellyWindow(nowMs){
   if(!JELLY.enabled) return { days:null, influx:false, peak:false };
@@ -4251,7 +4255,7 @@ function score(b,c,ints){
   // effective surf exceeds the SAME ceiling _intentV uses for its red verdict (snorkel 2 ft,
   // swim 3 ft, tidepools 2 ft). This can only REMOVE a recommendation, never add one.
   if(ints.includes('snorkel')&&b.intents.includes('snorkel')&&c.es<=C.ceil.snorkel&&!offSeasonRip)
-    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.max(0,Math.pow(1-Math.max(0,c.oc)/15,1.5))+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
+    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.pow(Math.max(0,1-Math.max(0,c.oc)/15),1.5)+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
   if(ints.includes('swim')&&b.intents.includes('swim')&&c.es<=C.ceil.swim&&!offSeasonRip)
     sc.swim=cl((C.wt.swim.wave*ws(c.es,C.ceil.swim)+C.wt.swim.wind*Math.max(0,1-Math.abs(c.oc)/20)+C.wt.swim.tide*gs(c.tide,2,1.8)+C.wt.swim.rip*Math.max(0,1-r*r)+C.wt.swim.lg*lm+C.wt.swim.sb*Math.max(0,1-b.sb*c.es/30))*bwf*C.isf);
   if(ints.includes('sunset')&&b.intents.includes('sunset')){
