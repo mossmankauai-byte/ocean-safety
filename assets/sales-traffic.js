@@ -107,7 +107,7 @@
     var mob = T.users ? Math.round((T.mobile || 0) / T.users * 100) + '%' : '0%';
     body.innerHTML = '<div class="kpis">'
       + kpi(fmt(T.users), 'people on the site', T.users, T.prevUsers)
-      + kpi(fmt(qr), 'people from a partner QR scan', qr, prevQr)
+      + kpi(fmt(qr), 'people from a QR scan', qr, prevQr)
       + kpi(fmt(T.opens), 'beach pages opened', T.opens, T.prevOpens)
       + kpi(mob, 'on a phone')
       + '</div><div class="row">'
