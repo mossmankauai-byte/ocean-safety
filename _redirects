@@ -4,11 +4,11 @@
 # The pretty-URL twin served the old paid-only form at 200 while /join offered free
 # (caught 2026-08-18). Retiring the .html spelling alone left two doors disagreeing.
 /hotel-signup        /join   301!
-# OceanSafe shop co-brand pages — clean URLs (rewrite, address bar stays /p/<shop>)
+# OceanSafe shop co-brand pages, clean URLs (rewrite, address bar stays /p/<shop>)
 /p/demo         /p/demo.html           200
 
-# Retired "$990/yr Gear partner" demo removed 2026-07-20 — legacy printed URL lands on the current demo
-# demo-dashboard.html retired 2026-07-24 — repointed at the current seller-portal demo
+# Retired "$990/yr Gear partner" demo removed 2026-07-20, legacy printed URL lands on the current demo
+# demo-dashboard.html retired 2026-07-24, repointed at the current seller-portal demo
 /demo/dashboard    /portal-demo/dashboard.html   200
 /demo/dashboard/*  /portal-demo/dashboard.html   301
 
@@ -24,18 +24,18 @@
 /p/*  /p.html  200
 /d/*  /d.html  200
 
-# Clean island launch URLs for QR codes, cards, email — rewrite (not redirect) so the
+# Clean island launch URLs for QR codes, cards, email, rewrite (not redirect) so the
 # path survives and index.html's resolveIsland() can read the /go/<slug>
 /go/*  /index.html  200
 
-# Top-level island URLs (2026-07-18) — oceansafety.app/kauai|oahu|maui. Same rewrite
+# Top-level island URLs (2026-07-18), oceansafety.app/kauai|oahu|maui. Same rewrite
 # mechanism as /go/*: exact paths only, so nothing else at root is shadowed.
 /kauai  /index.html  200
 /oahu   /index.html  200
 /maui   /index.html  200
 # hawaii OPENED 2026-07-28. Required by the island gate: _gatePick() rewrites the URL to
 # /<slug>, so without this the Big Island card produced a URL that 404s on reload. This is
-# the exact-path app launcher — the public page tree stays at /big-island/, never /hawaii/.
+# the exact-path app launcher, the public page tree stays at /big-island/, never /hawaii/.
 /hawaii /index.html  200
 
 # Creator ambassador program (2026-07-18)
@@ -43,12 +43,12 @@
 /@*         /at.html            200
 /creator-terms   /creator-terms.html   200
 # Partner terms (2026-08-11). /join and hotel-signup made operators type a signature agreeing
-# to "the partner terms" while no such page existed anywhere on the site — /terms,
+# to "the partner terms" while no such page existed anywhere on the site, /terms,
 # /partner-terms, /terms.html and /legal were all 404. This is that page.
 /partner-terms   /partner-terms.html   200
 /partners/terms  /partner-terms.html   301
 # Print kit: QR in every size + SVG, ready-made artwork, and a one-sheet to print.
-# A real route on purpose — the kit on /creators is restored from localStorage, so it
+# A real route on purpose, the kit on /creators is restored from localStorage, so it
 # only ever existed on the device the creator signed up with.
 /creator-print   /creator-print.html   200
 /creator    /creator-dash.html  200
@@ -73,13 +73,13 @@
 /api/ts-upgrade  /.netlify/functions/ts-upgrade  200
 /onboard         /stay-close-signup.html         200
 
-# Overview deck — sendable branded link (2026-07-18)
+# Overview deck, sendable branded link (2026-07-18)
 /overview   /overview.pdf   200
 /stay-close-brochure   /stay-close-brochure.pdf   200
 /timeshare-brochure    /stay-close-brochure.pdf              200
 
 
-# Wyndham demo link points here — fit it with the new operator console (2026-07-21)
+# Wyndham demo link points here, fit it with the new operator console (2026-07-21)
 /analytics-console.html   /timeshare   301
 
 # ── Clean per-segment dashboard URLs (rewrite; address bar stays clean) 2026-07-22 ──
@@ -87,17 +87,17 @@
 
 /townad     /townad-demo.html                    200
 
-# ── Shop/seller portal demo — the short link to send a prospect (2026-07-24) ──
+# ── Shop/seller portal demo, the short link to send a prospect (2026-07-24) ──
 # 301, NOT a 200 rewrite like the lines above: those consoles are single files at
 # the root, so a rewrite keeps their relative paths working. The portal lives in a
-# folder and links to portal.css / app.js / sales.html relatively — served under
+# folder and links to portal.css / app.js / sales.html relatively, served under
 # /shopdemo those would resolve to the ROOT and 404. The redirect moves the browser
 # into /portal-demo/ so every relative path stays correct. Query strings carry
 # through, so /shopdemo?plan=paid still lands on the Paid view.
 /shopdemo    /portal-demo/dashboard.html   301
 /shop-demo   /portal-demo/dashboard.html   301
 
-# ── Turo hosts / car fleets (2026-07-24) — $5 per vehicle per month ──
+# ── Turo hosts / car fleets (2026-07-24), $5 per vehicle per month ──
 /api/car-upgrade   /.netlify/functions/car-upgrade   200
 /onboard-cars      /car-signup.html                  200
 /cars              /car-providers.html               200
@@ -113,7 +113,7 @@
 
 # ── Kōloa Landing is a boat ramp and shore-dive site, NOT a beach (2026-07-28) ──
 # Pulled from the beach dataset so it can never surface on a beach filter. The old
-# conditions page scored it as a beach, so it retires here rather than 404ing —
+# conditions page scored it as a beach, so it retires here rather than 404ing , 
 # the dangerous-beaches guide is the honest destination for the search intent.
 /today/koloa_landing       /today/dangerous-beaches   301
 /today/koloa_landing.html  /today/dangerous-beaches   301
