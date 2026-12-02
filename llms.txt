@@ -160,6 +160,13 @@
 - Kauaʻi travel guides: https://oceansafety.app/guide/
 - Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/
 - Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/
+- Oʻahu beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/oahu/best/
+  - Oʻahu beaches with lifeguards: https://oceansafety.app/oahu/best/oahu-beaches-with-lifeguards
+  - Oʻahu beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/oahu/best/oahu-beaches-for-kids-and-toddlers
+  - Oʻahu snorkeling beaches: https://oceansafety.app/oahu/best/oahu-snorkeling-beaches
+  - Oʻahu swimming beaches with a full time lifeguard: https://oceansafety.app/oahu/best/oahu-swimming-beaches
+  - Oʻahu sunset beaches: the ones that face west: https://oceansafety.app/oahu/best/oahu-sunset-beaches
+  - Waikīkī beaches: conditions today and lifeguard hours: https://oceansafety.app/oahu/best/waikiki-beaches
 - The live map: https://oceansafety.app/
 
 ## Sources

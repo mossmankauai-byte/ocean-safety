@@ -295,7 +295,7 @@ DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data
               '<a href="/today/how-we-score">How we score beaches</a>.')
 
 
-def beach_page(key, isl, b, kw, chans, peers, style):
+def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     name, short, region = b["name"], b["n"], b["r"]
     url = f"{SITE}/{key}/today/{b['id']}"
     app = f"{SITE}/?island={key}&beach={b['id']}"
@@ -349,6 +349,9 @@ def beach_page(key, isl, b, kw, chans, peers, style):
            "Hazard notes and parking: Ocean Safe's own beach record, written from county and State ocean safety pages."]
     src_html = '<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src">' + "".join(f"<li>{s}</li>" for s in src) + "</ul>\n</section>\n"
     chips = "".join(f'<a class="chip" href="/{key}/today/{p["id"]}">{e(p["n"])}</a>' for p in peers[:6])
+    lists_html = ("" if not lists else
+                  f'<div class="crosslinks">\n  <div class="lbl">On these {e(isl["label"])} beach lists</div>\n  <div class="chips">'
+                  + "".join(f'<a class="chip" href="{u}">{e(t)}</a>' for t, u in lists) + "</div>\n</div>\n")
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
@@ -386,7 +389,7 @@ def beach_page(key, isl, b, kw, chans, peers, style):
   <div class="lbl">More {e(region)} beaches today</div>
   <div class="chips">{chips}<a class="chip" href="/{key}/today/">All {e(isl['label'])} beaches</a></div>
 </div>
-
+{lists_html}
 <footer>
   <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
   <p style="margin-top:8px"><a href="/{key}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/{key}">App</a></p>
@@ -475,6 +478,19 @@ def check(path, page):
     if m: raise ValueError(f"{path}: the page calls something safe: {stripped[max(0, m.start() - 70):m.end() + 30]!r}")
 
 
+# ── writing ─────────────────────────────────────────────────────────────────
+DATE_RE = re.compile(r'"dateModified": "\d{4}-\d\d-\d\d"|Updated [A-Z][a-z]+ \d{1,2}, \d{4}')
+
+
+def write_page(path, page):
+    """Write only when something besides the date changed, so dateModified moves with the text."""
+    path = pathlib.Path(path)
+    if path.exists() and DATE_RE.sub("", path.read_text(encoding="utf-8")) == DATE_RE.sub("", page):
+        return False
+    path.write_text(page, encoding="utf-8")
+    return True
+
+
 # ── sitemap and llms.txt ────────────────────────────────────────────────────
 def update_sitemap(urls):
     p = ROOT / "sitemap.xml"
@@ -535,6 +551,13 @@ def llms_txt(built):
           "- Kauaʻi travel guides: https://oceansafety.app/guide/",
           "- Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/",
           "- Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/",
+          ]
+    import build_best_pages as BP          # here, not at the top: it imports this module
+    for k, lists in BP.LISTS.items():
+        lab = BP.ISLANDS[k]["label"]
+        L.append(f"- {lab} beach lists, each defined by one fact from the beach records, not a ranking: {SITE}/{k}/best/")
+        L += [f"  - {x['h1']}: {SITE}/{k}/best/{x['slug']}" for x in lists]
+    L += [
           "- The live map: https://oceansafety.app/", "",
           "## Sources",
           "- Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)",
@@ -549,9 +572,11 @@ def main():
     write = "--check" not in sys.argv
     grid, style, hstyle = load_grid(), kauai_style(), hub_style()
     built, urls, report = {}, [], {}
+    import build_best_pages as BP          # here, not at the top: it imports this module
     for key, isl in ISLANDS.items():
         beaches = load(key, "beaches")
         chans = load(key, "channels")
+        on_lists = BP.lists_for(key, [b for b in beaches if isinstance(b.get("lat"), (int, float))])
         out = ROOT / key / "today"
         if write: out.mkdir(parents=True, exist_ok=True)
         for b in beaches:
@@ -559,14 +584,15 @@ def main():
             if kw is None: sys.exit(f"{key}/{b['id']}: no row in the word grid")
             peers = [p for p in beaches if p["r"] == b["r"] and p["id"] != b["id"]]
             peers.sort(key=lambda p: (bool(p.get("warning_only")), not guarded(p)))
-            page, miss = beach_page(key, isl, b, kw, [c for c in chans if c.get("beach_id") == b["id"]], peers, style)
+            page, miss = beach_page(key, isl, b, kw, [c for c in chans if c.get("beach_id") == b["id"]], peers, style,
+                                    on_lists.get(b["id"], ()))
             check(f"{key}/today/{b['id']}.html", page)
             report[f"{key}/{b['id']}"] = miss
-            if write: (out / f"{b['id']}.html").write_text(page, encoding="utf-8")
+            if write: write_page(out / f"{b['id']}.html", page)
             if not miss: urls.append(f"{SITE}/{key}/today/{b['id']}")
         hub = hub_page(key, isl, beaches, hstyle)
         check(f"{key}/today/index.html", hub)
-        if write: (out / "index.html").write_text(hub, encoding="utf-8")
+        if write: write_page(out / "index.html", hub)
         urls.append(f"{SITE}/{key}/today/")
         built[key] = beaches
     txt = llms_txt(built)
