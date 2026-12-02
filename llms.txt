@@ -160,7 +160,7 @@
 - Kauaʻi travel guides: https://oceansafety.app/guide/
 - Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/
 - Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/
-- Beach vs beach, two beaches side by side with lifeguards, hazards, parking and today's readings: https://oceansafety.app/compare/
+- Beach vs beach, two beaches side by side with lifeguards, hazards, parking and links to today's readings: https://oceansafety.app/compare/
 - The live map: https://oceansafety.app/
 
 ## Sources

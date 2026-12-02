@@ -216,21 +216,30 @@ def hub_block(island, rows, alert):
             f"{body}</table></div><!--/hub-readings-->")
 
 
-def cmp_block(pa, pb, names, got, alert):
-    """Both beaches' readings side by side on a compare page. If either is missing, no numbers at all."""
+def cmp_block(pa, pb, names, got, alert, alerts_read=True):
+    """Both beaches' readings side by side on a compare page. If either is missing, no numbers at all.
+    An alert always leads. If the alert feed could not be read, the block says so instead of saying nothing."""
     head = f'<div id="cmp-readings" data-a="{e(pa)}" data-b="{e(pb)}">'
     na, nb = names.get(pa, "the first beach"), names.get(pb, "the second beach")
-    if pa not in got or pb not in got:
-        return (head + '<p class="note">Today\'s wave height and wind are on the two beach pages: '
+    if alert:
+        top = f'<p class="hz"><strong>{e(alert)}</strong></p>'
+    elif not alerts_read:
+        top = ('<p class="hz">National Weather Service alerts could not be read when this was written. '
+               'Check <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov/hfo</a> before you go.</p>')
+    else:
+        top = ""
+    ca, cb = got.get(pa), got.get(pb)
+    full = lambda c: c is not None and c.get("wave_max") is not None and c.get("at")
+    if not (full(ca) and full(cb)):
+        return (head + top + '<p class="note">Today\'s wave height and wind are on the two beach pages: '
                 f'<a href="{e(pa)}">{e(na)}</a> and <a href="{e(pb)}">{e(nb)}</a>.</p></div><!--/cmp-readings-->')
     def row(path, name, c):
-        high = "%.1f ft" % c["wave_max"] if c.get("wave_max") is not None else ""
-        return '<tr><td><a href="%s">%s</a></td><td>%.1f ft</td><td>%s</td><td>%.0f mph</td></tr>' % (e(path), e(name), c["wave"], high, c["wind"])
-    return (head + f'<p class="note">Model readings from Open-Meteo at {e(stamp(got[pa]["at"]))}. Readings, not a verdict.</p>'
-            '<table class="rd"><tr><th>Beach</th><th>Waves now</th><th>Waves, day high</th><th>Wind now</th></tr>'
-            + row(pa, na, got[pa]) + row(pb, nb, got[pb]) + "</table>"
-            + (f'<p class="note">{e(alert)}</p>' if alert else "")
-            + '<p class="note">Ask a lifeguard on the day.</p></div><!--/cmp-readings-->')
+        return '<tr><td><a href="%s">%s</a></td><td>%.1f ft</td><td>%.1f ft</td><td>%.0f mph</td></tr>' % (
+            e(path), e(name), c["wave"], c["wave_max"], c["wind"])
+    return (head + top + f'<p class="note">Model readings from Open-Meteo, read at {e(stamp(ca["at"]))}. They are not live and not a verdict. '
+            'The two beach pages show the current numbers.</p>'
+            '<table class="rd"><tr><th>Beach</th><th>Waves at that time</th><th>Waves, forecast day high</th><th>Wind at that time</th></tr>'
+            + row(pa, na, ca) + row(pb, nb, cb) + "</table></div><!--/cmp-readings-->")
 
 
 def main():
@@ -309,9 +318,8 @@ def main():
         pa, pb = m.group(1), m.group(2)
         tree = next((t for t in TREES if pa.startswith(f"/{t}/") and pa.count("/") == t.count("/") + 2), None)
         alert = alert_line(alerts, *TREES[tree]) if tree else ""
-        new = CMP_RE.sub(lambda _: cmp_block(pa, pb, names, got, alert), h, count=1)
-        if new != h and pa in got and pb in got:
-            new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
+        # dateModified is left alone: it matches the visible "Updated" line, which only moves when the facts are reviewed
+        new = CMP_RE.sub(lambda _: cmp_block(pa, pb, names, got, alert, alerts is not None), h, count=1)
         if new != h:
             changed_urls.append(f"{SITE}/compare/{p.stem}")
             if not args.dry_run:

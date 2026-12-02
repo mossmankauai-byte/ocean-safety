@@ -78,7 +78,18 @@ def main():
             T.check(path, h)
         except ValueError as ex:
             ok(False, path, str(ex))
-        ok(re.search(r"Updated [A-Z][a-z]+ \d{1,2}, \d{4} by Ocean Safe", h), path, "no 'Updated <date> by' line")
+        ok(f"Updated {C.date_words()} by {C.BYLINE}." in h, path, "no 'Updated <date> by' line")
+        ok(f'"dateModified": "{C.REVIEWED}"' in h, path, "dateModified must match the visible Updated date")
+        t = text_of(h)
+        for pat, why in ((r"\b(BUT|NOT|ONLY|UNCONFIRMED)\b", "shouted note text"), (r"\bthe record\b|\btag(ged)?\b", "talks about our database"),
+                         (r"\bis calm\b|postcard|\bmilder\b|\bgentle(r|st)?\b|\bprotected\b|\bsheltered\b|family-friendly", "a calm word of our own"),
+                         (r"\bAI\b", "says AI"), (r"\bNone\b|\bnan\b|<td></td>", "an empty value"), (r"\ba (east|[aeiou]\w+ facing)", "a / an"),
+                         (r"comfortable with no lifeguard|judging the water yourself", "makes going unguarded a matter of confidence"),
+                         (r"\b(died|killed|deadl(y|iest))\b|\d+\+? (documented|recorded)", "an unsourced death claim")):
+            m_ = re.search(pat, h if "<td>" in pat else t)
+            ok(not m_, path, f"{why}: {m_.group(0) if m_ else ''!r}")
+        on_kauai = "Kauaʻi Beach vs Beach" in h
+        ok(("not yet been checked in person" in h) != on_kauai, path, "the 'not checked in person' note must be on every page off Kauaʻi and on the hub, and only there")
         ok("weather.gov" in h and "certify any beach as safe" in h, path, "the lifeguard and weather service pointer is missing")
         for bad in ("/portal", "/rental", "/fleet", "/timeshare", "square.link", "sign up", "subscribe", "get started",
                     "open_beach", "reef_shielded", "pocket_beach", "channel_reef", "Conditions are good now", "Surf data unavailable"):
@@ -101,6 +112,18 @@ def main():
         ok("Article" in types and "FAQPage" in types, path, "needs Article and FAQPage markup")
         lede = re.search(r"<h1>.*?</h1>\s*<p class=\"lede\">(.*?)</p>", h, flags=re.S)
         ok(lede and re.search(r"\d", lede.group(1)) and len(lede.group(1)) > 120, path, "the verdict must sit right under the h1 and carry a number")
+        n_sent = len(T.SENT.split(html.unescape(lede.group(1)).replace("Samuel M.", "Samuel M"))) if lede else 0
+        ok(2 <= n_sent <= 3, path, f"the verdict is {n_sent} sentences, the rule is 2 to 3")
+        dist = re.search(r"about ([\d.]+ miles) apart", lede.group(1)) if lede else None
+        ok(dist and f"About {dist.group(1)} in a straight line" in h, path, "the distance in the verdict and in the distance answer differ")
+        ok(h.index("<h2>Known hazards</h2>") < h.index("<h2>Which one to pick</h2>"), path, "hazards must come before the pick boxes")
+        haz = re.findall(r'<p class="hz"><strong>.*?</strong> (.*?)</p>', h)
+        ok(len(haz) == 2 and all(len(x) > 80 for x in haz), path, "needs a hazard line for each beach")
+        cells = re.search(r"<tr><td>Lifeguard</td><td>(.*?)</td><td>(.*?)</td></tr>", h)
+        ok(cells and all(len(c) > 10 for c in cells.groups()), path, "the Lifeguard row needs a line for each beach")
+        if cells and all(c.startswith("No ") for c in cells.groups()):
+            ok("Ask a lifeguard on the day" not in h and "ask the guards" not in h, path, "tells readers to ask a lifeguard where there is none")
+            ok("list-of-lifeguarded-beaches" in h, path, "no pointer to the State's list of lifeguarded beaches")
         ok(h.count('<div class="pick">') == 2 and h.count("<li>") >= 10, path, "needs two 'Pick ... when' boxes with lines in them")
         vis = [(html.unescape(q), html.unescape(a)) for q, a in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", h, flags=re.S)]
         marked = [(q["name"], q["acceptedAnswer"]["text"]) for g in graph if g["@type"] == "FAQPage" for q in g["mainEntity"]]
@@ -120,7 +143,14 @@ def main():
         ok(len(set(re.findall(r'href="(/compare/[a-z0-9-]+)"', h)) - {f"/compare/{stem}"}) >= 3, path, "needs links to at least 3 other pair pages")
         ok("oceansafety.hawaii.gov" in h, path, "no State source link")
         ok('href="/?island=' in h, path, "no button to today's conditions")
-        ok(re.search(r"\d\d?(:\d\d)?\s*(am|pm) to \d", h) or "No lifeguard" in h or "lifeguard" in text_of(h).lower(), path, "no lifeguard fact")
+
+    inbound = {C.slug(p): 0 for p in C.PAIRS}
+    for p in C.PAIRS:
+        for o in C.more_pairs(p): inbound[C.slug(o)] += 1
+    for k, n in inbound.items():
+        ok(n >= 3, k, f"only {n} other pair pages link here")
+    on_disk = {f.name for f in (ROOT / "compare").glob("*.html")}
+    ok(on_disk == {pathlib.Path(k).name for k in built}, "compare/", f"stray or missing pages: {sorted(on_disk ^ {pathlib.Path(k).name for k in built})}")
 
     # the builder must be safe to run twice
     ok(C.apply_links(False) == 0, "links", "running the builder again would change beach pages")
@@ -136,7 +166,17 @@ def main():
     ok(P.CMP_RE.fullmatch(full), "daily job", "a filled block must still match, so tomorrow's run can replace it")
     half = P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": c}, "")
     ok(not re.search(r"\d\s*(ft|mph)", half) and P.CMP_RE.fullmatch(half), "daily job", "one missing reading must leave no numbers on the page")
-    for blk in (full, half):
+    ok("now" not in text_of(full).lower().split() and "lifeguard" not in full, "daily job", "the block must not say 'now' or add a lifeguard line")
+    warn = "National Weather Service alerts naming Kauaʻi zones when this was read: High Surf Warning."
+    for blk in (P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": c, "/today/hanalei": c}, warn),
+                P.cmp_block("/today/poipu", "/today/hanalei", names, {}, warn)):
+        ok("High Surf Warning" in blk and blk.index("High Surf Warning") < blk.index('class="note"'), "daily job", "an alert must lead the block, readings or not")
+    blind = P.cmp_block("/today/poipu", "/today/hanalei", names, {}, "", alerts_read=False)
+    ok("could not be read" in blind and P.CMP_RE.fullmatch(blind), "daily job", "an unread alert feed must be said out loud")
+    nohigh = dict(c, wave_max=None)
+    ok(not re.search(r"\d\s*(ft|mph)", P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": nohigh, "/today/hanalei": c}, "")),
+       "daily job", "a missing day high must leave no numbers on the page")
+    for blk in (full, half, blind):
         try:
             T.check("daily job block", blk)
         except ValueError as ex:

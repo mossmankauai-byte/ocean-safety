@@ -576,6 +576,9 @@ def main():
         (ROOT / "llms.txt").write_text(txt, encoding="utf-8")
         added = update_sitemap(urls)
         print(f"built {len(report)} beach pages and {len(ISLANDS)} hubs; {added} new sitemap entries; llms.txt rewritten")
+        if (ROOT / "compare" / "index.html").exists():     # this run wiped the compare links and the llms.txt line: put them back
+            import build_compare_pages as C
+            print(f"compare links put back on {C.apply_links(True)} pages; llms.txt compare line {'added' if C.add_llms(True) else 'kept'}")
     else:
         print(f"check passed: {len(report)} beach pages and {len(ISLANDS)} hubs")
     print(f"held back from search (noindex): {held or 'none'}")
