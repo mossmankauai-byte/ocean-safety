@@ -26,11 +26,16 @@ export default async (req) => {
   if (!/^[a-z0-9-]{1,64}$/.test(String(body.slug || '').toLowerCase()) || String(body.key || '').length < 8)
     return json({ ok: false, reason: 'bad_ref' }, 400);
 
+  // This proxy is public and operator-facing. The plan (`tier`) is set only by the server-side
+  // upgrade functions after payment, so neither `tier` nor an `admin` value is ever forwarded
+  // from here. The worker enforces the same rule; this is the second lock (2026-12-01).
+  const { tier: _tier, admin: _admin, ...fwd } = body;
+
   try {
     const r = await fetch(`${WORKER}/ts-cfg`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain', 'User-Agent': 'OceanSafe-Netlify/1.0 (nick@oceansafety.app)' },
-      body: JSON.stringify(body),
+      body: JSON.stringify(fwd),
     });
     const out = await r.json().catch(() => null);
     if (!out) return json({ ok: false, reason: 'worker_bad_response' }, 502);
