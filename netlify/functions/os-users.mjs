@@ -25,7 +25,10 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 // Only real production traffic. Localhost and preview deploys would inflate every number.
-const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')`;
+// Boardman, Oregon is an AWS data centre whose crawlers were about one in seven
+// "visitors" in the 90 days to 2026-12-01. Same filter as os-growth, so the tab agrees.
+const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
 const HST = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 
 // Every window is a Hawaii CALENDAR window, never `now() - INTERVAL n DAY`.

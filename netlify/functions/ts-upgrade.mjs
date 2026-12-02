@@ -72,9 +72,11 @@ export default async (req) => {
   const s = sub.out.subscription;
 
   // 3) flip the operator to paid so the dollar dashboard unlocks
+  // `admin` is required: the worker only accepts `tier` from an admin caller (2026-12-01).
+  // The operator's own key can no longer change the plan.
   let tierSet = false;
   try {
-    const c = await fetch(`${WORKER}/ts-cfg`, { method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': 'OceanSafe-Netlify/1.0' }, body: JSON.stringify({ slug, key, tier: 'paid' }) });
+    const c = await fetch(`${WORKER}/ts-cfg`, { method: 'POST', headers: { 'Content-Type': 'text/plain', 'User-Agent': 'OceanSafe-Netlify/1.0' }, body: JSON.stringify({ slug, key, tier: 'paid', admin: ADMIN }) });
     tierSet = (await c.json().catch(() => ({})))?.ok === true;
   } catch {}
 
