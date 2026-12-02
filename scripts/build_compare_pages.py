@@ -91,17 +91,17 @@ BEACH = {
         haz="Flat, calm summer mornings only. The entry is sharp lava rock, and in a winter swell waves wash people onto the rocks. Never get in when waves of any size are breaking. In winter stay out of the water and well back from the wet rocks and tide pools.",
         park="Small lots inside Pūpūkea Beach Park, on the ocean side of Kamehameha Highway. Busy by mid morning in summer."),
     ("oahu", "three_tables"): dict(tower="no", vg="has no lifeguard tower",
-        lg="No tower at Three Tables. The nearest is Tower 28 at Sharks Cove, about a third of a mile away. Coverage is not guaranteed at this spot.",
+        lg="No tower here. The nearest is Tower 28 at Sharks Cove, about a third of a mile away. Coverage is not guaranteed at this spot.",
         haz="Flat, calm summer conditions only, roughly May through September. North swells can arrive by October, and through April they push large surf onto this shore. Rock and reef start close to the sand. If white water is breaking on the outer reef, stay out of the water.",
         park="The same Pūpūkea Beach Park lots as Sharks Cove, a short walk along the shore."),
     ("oahu", "lanikai"): dict(tower="no", lg="No lifeguard. The nearest City towers are at Kailua Beach Park, around the point and out of sight of Lanikai.",
-        haz="No lifeguard. The water out toward the Mokulua islands has strong currents that flip kayaks and tire swimmers, and it is out of sight of the Kailua towers. Stay in the shallows. Do not paddle, swim or kayak to the islands without a life vest, strong open water ability and settled conditions.",
+        haz="No lifeguard. The water out toward the Mokulua islands has strong currents that flip kayaks and tire swimmers. Stay in the shallows. Do not paddle, swim or kayak to the islands without a life vest, strong open water ability and settled conditions.",
         park="No lot. Street parking only, on narrow residential streets. On Christmas, New Year and other holiday weekends the City has banned street parking here from 10am to 3pm. Read the posted signs: tow zones are enforced. Walk in on the marked public access paths."),
     ("oahu", "kailua_beach_park"): dict(tower="yes", at=(21.3966, -157.7259), lg="City lifeguards daily, usually 8am to 6:30pm.",
         haz="Trade wind chop and a corner rip near the canal mouth pick up on windy afternoons. Swim near a tower and do not swim alone.",
         park="Large lot at the park. It fills by mid morning on weekends."),
     ("maui", "kapalua_bay"): dict(tower="no", lg="No lifeguard. The nearest county tower is at D.T. Fleming Beach Park.",
-        haz="No lifeguard. A swell can wrap straight into the cove, and when it does the water turns dangerous fast, and people have drowned here. If surf is breaking at the points or the water looks pushy, stay out, and never snorkel alone.",
+        haz="No lifeguard. A swell can wrap straight into the cove, and when it does the water turns dangerous fast. People have drowned here. If surf is breaking at the points or the water looks pushy, stay out, and never snorkel alone.",
         park="Small public lot off Lower Honoapiʻilani Road, with restrooms. Visitors from out of state may be charged for parking, so read the signs at the lot. It fills very early, so arrive before 9am."),
     ("maui", "napili_bay"): dict(tower="no", at=(20.9955, -156.6672), lg="No lifeguard. The nearest county tower is at D.T. Fleming Beach Park.",
         haz="No lifeguard. A swell can wrap in and build a sudden pounding shorebreak with a pull at the center of the bay. On a flat morning, enter near the rocky points and stay close to shore. If surf is breaking, stay out, and never go alone.",
@@ -143,7 +143,7 @@ PAIRS = [
     dict(island="kauai", a="poipu", b="hanalei", qa="Poipu Beach", qb="Hanalei Bay",
          angle="They sit on opposite shores, so the State's usual season pattern for one is the reverse of the other.",
          pick_a=["It is November through April, when the north shore takes the big winter swells. Check today's page before you drive.",
-                 "You want a county lifeguard tower and a sand entry.",
+                 "You want reef in front and a sand entry, with county lifeguard towers on the beach.",
                  "You hope to see Hawaiian monk seals on the sand. Stay at least 50 feet back, and 150 feet from a mother with a pup."],
          pick_b=["It is May through October, when the big north swells are less common. Check today's page before you drive.",
                  "You want a long crescent of sand for a walk and a sunset.",
@@ -211,7 +211,7 @@ PAIRS = [
                  "You do not mind a 5 to 10 minute walk through forest from roadside parking."],
          pick_b=["You want a sand entry, restrooms and a parking lot.",
                  "The morning is flat and no surf is breaking at the points. There is no lifeguard.",
-                 "You know Kapalua is not automatic in winter. A swell can wrap straight into the cove."]),
+                 "You know Kapalua can turn rough in winter. A swell can wrap straight into the cove."]),
     dict(island="big-island", a="hapuna", b="kaunaoa", qa="Hapuna Beach", qb="Mauna Kea Beach",
          angle="They sit next to each other on the Kohala coast and take the same northwest winter swell.",
          pick_a=["You want a county lifeguard tower.",
@@ -376,7 +376,9 @@ def faqs(p, isl_key, a, b):
         out.append((f"Is {p['qa']} or {p['qb']} better for kids?",
                     "Ocean Safe does not rank beaches for children. Read the hazard lines first. "
                     + " ".join(f"{nm(x)}: {lg(x)} {no_echo(lg(x), hazard(x))}" for x in (a, b))
-                    + " Keep children within arm's reach and out of the shorebreak, and ask a lifeguard before anyone goes in."))
+                    + " Keep children within arm's reach and out of the shorebreak. "
+                    + ("Ask a lifeguard before anyone goes in." if tower(a) and tower(b)
+                       else f"At {nm(k[0])}, ask a lifeguard before anyone goes in. Do not count on a lifeguard at {nm(b if k[0] is a else a)}.")))
     ra, rb = REGION[a["r"]], REGION[b["r"]]
     out.append((f"How far apart are {p['qa']} and {p['qb']}?",
                 f"About {apart(a, b)} in a straight line. " + ("The drive is longer than that. " if miles(a, b) >= 1 else "")
