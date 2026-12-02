@@ -280,6 +280,7 @@
   document.addEventListener('mouseover', function (e) {
     var el = e.target.closest && e.target.closest('[data-d]');
     if (el === curEl) return;
+    if (e.target.closest('.gl')) { hide(); curEl = null; return; }           // a glossary word shows its own definition
     if (!el || (window.curDoc && $('drawer') && $('drawer').contains(el))) { hide(); return; }
     hide();
     curEl = el;
