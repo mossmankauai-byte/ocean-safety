@@ -193,7 +193,7 @@
     "kid": false,
     "black": false,
     "water_temp": 77,
-    "parking": "Roadside lot across Kamehameha Hwy by the Pūpūkea food trucks; busy mid-morning in summer.",
+    "parking": "Pūpūkea Beach Park lots on the ocean side of Kamehameha Hwy; busy by mid-morning in summer. The lots across the highway by the food trucks are for their customers.",
     "intents": [
       "snorkel",
       "tidepools",
@@ -271,7 +271,7 @@
     "kid": false,
     "black": false,
     "water_temp": 77,
-    "parking": "Same roadside lot as Sharks Cove on Kamehameha Hwy; short walk along the shore.",
+    "parking": "Pūpūkea Beach Park lots on the ocean side of Kamehameha Hwy, shared with Sharks Cove; short walk along the shore.",
     "intents": [
       "snorkel",
       "tidepools",

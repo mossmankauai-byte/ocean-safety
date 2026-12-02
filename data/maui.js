@@ -152,7 +152,7 @@
     "kid": true,
     "black": false,
     "water_temp": 80,
-    "parking": "Small free public lot off Lower Honoapiʻilani Rd with restrooms and a beach tunnel — fills very early; arrive before 9am.",
+    "parking": "Small public lot off Lower Honoapiʻilani Rd with restrooms and a beach tunnel. Visitors from out of state may be charged for parking, so read the signs at the lot. It fills very early; arrive before 9am.",
     "intents": [
       "snorkel",
       "swim",
