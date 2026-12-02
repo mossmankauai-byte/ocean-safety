@@ -15,7 +15,8 @@ Rules this script keeps
     A stale or made up number is never left in place.
   * National Weather Service alerts are listed only when the service returns
     them. The page never says there are no alerts.
-  * dateModified and the sitemap lastmod move only for pages that really changed.
+  * dateModified and the sitemap lastmod move only for pages that really changed. Compare pages get the lastmod bump only:
+    their dateModified is the date the facts were last reviewed.
 
 Run by .github/workflows/daily-freshness.yml. Usage:
     python3 scripts/prerender_conditions.py            # fetch and write
@@ -216,27 +217,30 @@ def hub_block(island, rows, alert):
             f"{body}</table></div><!--/hub-readings-->")
 
 
-def cmp_block(pa, pb, names, got, alert, alerts_read=True):
+def cmp_block(pa, pb, names, got, alert, alerts_read=True, read_at=None):
     """Both beaches' readings side by side on a compare page. If either is missing, no numbers at all.
-    An alert always leads. If the alert feed could not be read, the block says so instead of saying nothing."""
+    An alert always leads, with the time it was read. If the alert feed could not be read, the block says so."""
     head = f'<div id="cmp-readings" data-a="{e(pa)}" data-b="{e(pb)}">'
     na, nb = names.get(pa, "the first beach"), names.get(pb, "the second beach")
+    when = stamp(read_at)          # stamp() falls back to the clock when no time is given
+    hfo = '<a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov/hfo</a>'
     if alert:
-        top = f'<p class="hz"><strong>{e(alert)}</strong></p>'
+        top = f'<p class="hz"><strong>{e(alert)}</strong> Read at {e(when)}.</p>'
     elif not alerts_read:
-        top = ('<p class="hz">National Weather Service alerts could not be read when this was written. '
-               'Check <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov/hfo</a> before you go.</p>')
+        top = f'<p class="hz">National Weather Service alerts could not be read at {e(when)}. Check {hfo} before you go.</p>'
     else:
-        top = ""
+        top = f'<p class="hz">For advisories and warnings, read {hfo} before you go.</p>'
     ca, cb = got.get(pa), got.get(pb)
-    full = lambda c: c is not None and c.get("wave_max") is not None and c.get("at")
+    full = lambda c: c is not None and c.get("wave") is not None and c.get("wave_max") is not None and c.get("wind") is not None and c.get("at")
     if not (full(ca) and full(cb)):
         return (head + top + '<p class="note">Today\'s wave height and wind are on the two beach pages: '
                 f'<a href="{e(pa)}">{e(na)}</a> and <a href="{e(pb)}">{e(nb)}</a>.</p></div><!--/cmp-readings-->')
     def row(path, name, c):
         return '<tr><td><a href="%s">%s</a></td><td>%.1f ft</td><td>%.1f ft</td><td>%.0f mph</td></tr>' % (
             e(path), e(name), c["wave"], c["wave_max"], c["wind"])
-    return (head + top + f'<p class="note">Model readings from Open-Meteo, read at {e(stamp(ca["at"]))}. They are not live and not a verdict. '
+    at = (stamp(ca["at"]) if ca["at"] == cb["at"] else f'{stamp(ca["at"])} for {na} and {stamp(cb["at"])} for {nb}')
+    return (head + top + f'<p class="note">Model readings from Open-Meteo, read at {e(at)}. They are not live and not a verdict. '
+            'These are model wave heights for open water, not the height of breaking surf, so do not compare them with the advisory sizes on this page. '
             'The two beach pages show the current numbers.</p>'
             '<table class="rd"><tr><th>Beach</th><th>Waves at that time</th><th>Waves, forecast day high</th><th>Wind at that time</th></tr>'
             + row(pa, na, ca) + row(pb, nb, cb) + "</table></div><!--/cmp-readings-->")
@@ -310,20 +314,29 @@ def main():
     # compare pages: the same readings, both beaches side by side
     names = {f"/{tree}/{p.stem}": name for tree, p, h, B, name in pages}
     got = {f"/{tree}/{p.stem}": c for (tree, p, h, B, name), c in zip(pages, readings) if c is not None}
+    read_at = datetime.datetime.now(HST).isoformat(timespec="minutes")
     for p in sorted((ROOT / "compare").glob("*.html")) if (ROOT / "compare").is_dir() else []:
-        h = p.read_text(encoding="utf-8")
-        m = CMP_RE.search(h)
-        if not m:
-            continue
-        pa, pb = m.group(1), m.group(2)
-        tree = next((t for t in TREES if pa.startswith(f"/{t}/") and pa.count("/") == t.count("/") + 2), None)
-        alert = alert_line(alerts, *TREES[tree]) if tree else ""
-        # dateModified is left alone: it matches the visible "Updated" line, which only moves when the facts are reviewed
-        new = CMP_RE.sub(lambda _: cmp_block(pa, pb, names, got, alert, alerts is not None), h, count=1)
-        if new != h:
-            changed_urls.append(f"{SITE}/compare/{p.stem}")
-            if not args.dry_run:
-                p.write_text(new, encoding="utf-8")
+        try:                       # one bad compare page must never stop the daily run for the beach pages
+            h = p.read_text(encoding="utf-8")
+            m = CMP_RE.search(h)
+            if not m:
+                continue
+            pa, pb = m.group(1), m.group(2)
+            try:
+                tree = next((t for t in TREES if pa.startswith(f"/{t}/") and pa.count("/") == t.count("/") + 2), None)
+                alert = alert_line(alerts, *TREES[tree]) if tree else ""
+                blk = cmp_block(pa, pb, names, got, alert, alerts is not None, read_at)
+            except Exception as ex:    # fail closed: no numbers, and say the alerts were not read
+                print(f"  compare page {p.name}: readings left out ({ex.__class__.__name__})")
+                blk = cmp_block(pa, pb, names, {}, "", False, read_at)
+            # dateModified is left alone: it matches the visible "Updated" line, which only moves when the facts are reviewed
+            new = CMP_RE.sub(lambda _: blk, h, count=1)
+            if new != h:
+                changed_urls.append(f"{SITE}/compare/{p.stem}")
+                if not args.dry_run:
+                    p.write_text(new, encoding="utf-8")
+        except Exception as ex:
+            print(f"  compare page {p.name} skipped: {ex.__class__.__name__}")
 
     sm = ROOT / "sitemap.xml"
     if changed_urls and sm.exists() and not args.dry_run:

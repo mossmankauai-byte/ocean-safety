@@ -51,7 +51,7 @@ def main():
         ok(k not in seen, C.slug(p), "the same two beaches are paired twice (mirrored pages are not allowed)")
         seen.add(k)
 
-    titles = set()
+    titles, descs = set(), set()
     for path, fresh in built.items():
         f = ROOT / path
         ok(f.is_file(), path, "not built on disk")
@@ -88,6 +88,13 @@ def main():
                          (r"\b(died|killed|deadl(y|iest))\b|\d+\+? (documented|recorded)", "an unsourced death claim")):
             m_ = re.search(pat, h if "<td>" in pat else t)
             ok(not m_, path, f"{why}: {m_.group(0) if m_ else ''!r}")
+        ok("Not flagged" not in h and "hazard flag" not in h, path, "no hazard flag row: 'not flagged' reads as the app clearing a beach")
+        ok(not re.search(r"no separate hazard line|stay on the sand at both|behind an offshore reef", h), path, "a line the review threw out is back")
+        dm = re.search(r'<meta name="description" content="([^"]*)"', h)
+        d_ = html.unescape(dm.group(1)) if dm else ""
+        ok(50 <= len(d_) <= 160, path, f"description is {len(d_)} characters, wanted 50 to 160")
+        ok(d_ not in descs, path, "description repeats another page")
+        descs.add(d_)
         on_kauai = "Kauaʻi Beach vs Beach" in h
         ok(("not yet been checked in person" in h) != on_kauai, path, "the 'not checked in person' note must be on every page off Kauaʻi and on the hub, and only there")
         ok("weather.gov" in h and "certify any beach as safe" in h, path, "the lifeguard and weather service pointer is missing")
@@ -167,12 +174,18 @@ def main():
     half = P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": c}, "")
     ok(not re.search(r"\d\s*(ft|mph)", half) and P.CMP_RE.fullmatch(half), "daily job", "one missing reading must leave no numbers on the page")
     ok("now" not in text_of(full).lower().split() and "lifeguard" not in full, "daily job", "the block must not say 'now' or add a lifeguard line")
+    ok("weather.gov/hfo" in full and "open water" in full, "daily job", "a filled block must point to the weather service and say the numbers are open water model heights")
     warn = "National Weather Service alerts naming Kauaʻi zones when this was read: High Surf Warning."
     for blk in (P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": c, "/today/hanalei": c}, warn),
                 P.cmp_block("/today/poipu", "/today/hanalei", names, {}, warn)):
         ok("High Surf Warning" in blk and blk.index("High Surf Warning") < blk.index('class="note"'), "daily job", "an alert must lead the block, readings or not")
+        ok(re.search(r"Read at [\d:]+ [AP]M HST on \w+, \w+ \d+, \d{4}", blk), "daily job", "an alert must carry the time it was read")
     blind = P.cmp_block("/today/poipu", "/today/hanalei", names, {}, "", alerts_read=False)
-    ok("could not be read" in blind and P.CMP_RE.fullmatch(blind), "daily job", "an unread alert feed must be said out loud")
+    ok("could not be read" in blind and "HST" in blind and P.CMP_RE.fullmatch(blind), "daily job", "an unread alert feed must be said out loud, with the time")
+    for p_ in C.PAIRS:
+        isl_ = C.ISLANDS[p_["island"]]
+        h_ = (ROOT / "compare" / (C.slug(p_) + ".html")).read_text(encoding="utf-8")
+        ok(f'data-a="{isl_["page"](p_["a"])}" data-b="{isl_["page"](p_["b"])}"' in h_, C.slug(p_), "the readings block is not for this pair's two beaches")
     nohigh = dict(c, wave_max=None)
     ok(not re.search(r"\d\s*(ft|mph)", P.cmp_block("/today/poipu", "/today/hanalei", names, {"/today/poipu": nohigh, "/today/hanalei": c}, "")),
        "daily job", "a missing day high must leave no numbers on the page")
