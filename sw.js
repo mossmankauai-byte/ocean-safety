@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v418-2026-12-02-parcelsheet-pins';   // ParcelSheet style map pins, flat tab icons, spring sheets. v416 and v417 are claimed by PR #57 and #58.
+const CACHE_VERSION = 'v419-2026-12-03-nav-pins-layers';   // Pins match their bottom tab, every beach shows on the Beaches tab, map layers menu.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
