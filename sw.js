@@ -20,7 +20,7 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v419-2026-12-03-nav-pins-layers-hta';   // Pins match their bottom tab, every beach shows on the Beaches tab, map layers menu, HTA build.
+const CACHE_VERSION = 'v420-2026-12-03-declutter-beach-pins-hta';   // One beach pin per beach with a moon badge at night, no-go pins cluster and lead, HTA build.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

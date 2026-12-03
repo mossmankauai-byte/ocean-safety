@@ -1316,6 +1316,10 @@ a{text-decoration:none;color:inherit}
 .os-pin .os-pin-ico{position:absolute;left:8px;top:7px;width:20px;height:20px;display:block;pointer-events:none}
 .os-pin .os-lg{position:absolute;right:-7px;top:17px;width:16px;height:16px;border-radius:50%;background:#e2a332;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .os-pin .os-lg svg{width:10px;height:10px;display:block}
+/* Night: one beach pin per beach with a small moon badge top right (Nick 2026-12-03), not a separate navy moon pin. The rip dot moves to the top left to make room. */
+.os-pin .os-moon{position:absolute;right:-6px;top:-5px;width:17px;height:17px;border-radius:50%;background:#1e293b;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3}
+.os-pin .os-moon svg{width:11px;height:11px;display:block}
+.os-pin .os-ripdot{right:auto;left:-1px}
 .os-pin{transform-origin:50% 100%}
 .os-pin.os-hop{animation:osHop .62s both}
 @keyframes osHop{0%{transform:none}12%{transform:scale(1.12,.88)}41%{transform:translateY(-22px) scale(.94,1.08)}70%{transform:none}85%{transform:scale(1.12,.88)}100%{transform:none}}
@@ -3576,6 +3580,7 @@ function osPin(col, icon, extra, iconCol){
 }
 // Gold lifeguard badge on a beach pin. A badge, not a pin of its own, so it never hides the verdict.
 const OS_LG_BADGE = `<span class="os-lg" title="Lifeguard tower"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="#fff" d="${OS_PIN_ICONS.health_and_safety}"/></svg></span>`;
+const OS_MOON_BADGE = `<span class="os-moon" title="After dark"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="#e2a332" d="${OS_PIN_ICONS.nightlight}"/></svg></span>`;
 // The ParcelSheet toggle hop: when a filter or tab is picked, the pins it puts on the map crouch,
 // hop and land one after another, 60 ms apart, at most 40 of them. Off for reduced motion.
 function osHopPins(){
@@ -6632,7 +6637,9 @@ function mkIcon(b,r){
       ? `<div class="mklbl mklbl-brown" style="font-weight:700">${MK_DROP_SVG}${b.n}</div>`
       : `<div class="mklbl" style="border-color:#fca5a5;color:#b91c1c;font-weight:700">${b.n}</div>`;
     // Red no-entry pin, or a brown pin with a drop when brown water is the cause.
-    const inner = _dgBrown ? osPin(OS_PIN_COL.brown, 'water_drop') : osPin(OS_PIN_COL.poor, 'do_not_disturb_on');
+    // Always the beach umbrella (Nick 2026-12-03): red for a no-go, brown for brown water, moon badge after dark.
+    const _dgMoon = isNightNow(new Date()) ? OS_MOON_BADGE : '';
+    const inner = _dgBrown ? osPin(OS_PIN_COL.brown, 'beach_access', _dgMoon) : osPin(OS_PIN_COL.poor, 'beach_access', _dgMoon);
     const delay = Math.round(Math.random() * 250);
     return L.divIcon({
       html:`<div class="mkw${_dgBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="danger">${inner}${_dgLbl}</div>`,
@@ -6663,7 +6670,6 @@ function mkIcon(b,r){
   let color;
   if(r.status === 'warning')         color = 'red';
   else if(surfHazard)                color = 'amber';
-  else if(isNight)                   color = 'night';
   else if(r.status === 'green')      color = 'green';
   else if(r.status === 'yellow')     color = 'amber';
   else                               color = 'teal';
@@ -6714,8 +6720,8 @@ function mkIcon(b,r){
                : (color === 'green') ? OS_PIN_COL.good
                : (color === 'night') ? OS_PIN_COL.night
                : OS_PIN_COL.nodata;
-    const extra = _ripDot + _cauDot + (hasLifeguard ? OS_LG_BADGE : '');
-    const pin = (color === 'night') ? osPin(pcol, 'nightlight', extra, '#e2a332') : osPin(pcol, 'beach_access', extra);
+    const extra = _ripDot + _cauDot + (hasLifeguard ? OS_LG_BADGE : '') + (isNight ? OS_MOON_BADGE : '');
+    const pin = osPin(pcol, 'beach_access', extra);
     const delay = Math.round(Math.random() * 250);
     return L.divIcon({
       html:`<div class="mkw${isBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="${glyphKey}">${pin}${brownLbl}</div>`,
@@ -8381,7 +8387,7 @@ function renderMap(){
         const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High'].indexOf(r.reason) >= 0;
         r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
       }
-      if(r.status==='warning' && !showDanger && !r._gated && !(b.warning_only && window._activeSub==='all'))return;
+      if(r.status==='warning' && !showDanger && !r._gated)return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -8459,12 +8465,15 @@ function _declutterReg(reg, prioFn, seedRects){
       const _dgEl = mk._icon.querySelector('[data-glyph="danger"]');
       const _brown = !!(_dgEl && _dgEl.classList.contains('mk-brown'));
       const _hazard = !!_dgEl && !_brown;
-      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:_hazard,brown:_brown});
+      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:false,hazard:_hazard,brown:_brown});
     }
     // Non-brown first (a brown pin never outranks a usable beach for leadership, whatever its
     // priority — that beats even the landmark bonus), then priority, then top→bottom, left→right
     // so the survivor set is stable across renders.
-    items.sort((a,b)=>(a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
+    // Nick 2026-12-03: red no-go pins stacked on top of each other and cluttered the map, so they
+    // cluster again, but a hazard always sorts first and so always leads its group: the visible
+    // face of any stack holding a no-go beach is that red pin, and the +N fans out the rest.
+    items.sort((a,b)=>(a.hazard?0:1)-(b.hazard?0:1) || (a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
     const R=44, R2=R*R, kept=[];
     for(let k=0;k<items.length;k++){
       const it=items[k]; let hit=null;
