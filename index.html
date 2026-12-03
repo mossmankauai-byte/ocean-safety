@@ -1626,6 +1626,31 @@ a{text-decoration:none;color:inherit}
 #rainToggle:hover{transform:scale(1.05)}
 #rainToggle svg{width:22px;height:22px}
 #rainToggle.on{background:#0f4c5c;color:#fff;border-color:#0f4c5c}
+/* MAP LAYERS MENU (Nick 2026-12-03): on a phone the satellite and rain buttons sat on top of the
+   scrollable subtab row. Both now live in one Layers button on the left, under the list chip,
+   with swell direction and rip channels beside them. The old buttons stay in the DOM, hidden,
+   so their toggle functions keep working unchanged. */
+#satToggle,#rainToggle,#os-swell-badge{display:none!important}
+#layersBtn{position:absolute;top:236px;left:12px;z-index:701;width:40px;height:40px;border-radius:12px;background:rgba(253,242,214,.96);border:1px solid rgba(15,76,92,.15);color:#0b485b;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:0;transition:transform .2s var(--spring,ease)}
+#layersBtn svg{width:22px;height:22px}
+#layersBtn:active{transform:scale(.94)}
+#layersBtn.has-on::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2a332;border:1.5px solid #fdf2d6}
+#layersMenu{position:absolute;left:12px;z-index:702;width:232px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-family:'DM Sans',sans-serif;transform-origin:20px 0;opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .18s ease,transform .32s var(--spring,ease)}
+#layersMenu.on{opacity:1;transform:none;pointer-events:auto}
+#layersMenu .lm-h{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b7682;padding:6px 10px 4px}
+#layersMenu button.lm-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left;color:#0b485b;font:inherit}
+#layersMenu button.lm-row:active{background:#f1f5f4}
+#layersMenu button.lm-row[disabled]{opacity:.45;cursor:default}
+#layersMenu .lm-ico{width:30px;height:30px;border-radius:9px;background:#e3efed;display:flex;align-items:center;justify-content:center;flex:none}
+#layersMenu .lm-ico svg{width:18px;height:18px}
+#layersMenu .lm-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#layersMenu .lm-t{font-size:14px;font-weight:600}
+#layersMenu .lm-s{font-size:11px;color:#6b7280}
+#layersMenu .lm-sw{width:36px;height:22px;border-radius:11px;background:#cbd5d9;position:relative;flex:none;transition:background .2s}
+#layersMenu .lm-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .3s var(--spring,ease)}
+#layersMenu .lm-row[aria-checked="true"] .lm-sw{background:#0b485b}
+#layersMenu .lm-row[aria-checked="true"] .lm-sw::after{transform:translateX(14px)}
+@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn{transition:none}}
 #fcBar{position:absolute;bottom:127px;left:50%;transform:translateX(-50%);z-index:700;display:none;flex-direction:column;align-items:center;gap:5px;background:rgba(8,40,50,.9);color:#eaf6f8;padding:6px 11px 7px;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif;font-size:12px;max-width:calc(100% - 120px)}.fcBar-row{display:flex;align-items:center;gap:8px}.fc-legend{display:flex;align-items:center;gap:6px;line-height:1}.fc-lg-lbl{font-size:9px;font-weight:700;letter-spacing:.03em;opacity:.9;text-transform:uppercase}.fc-lg-end{font-weight:600;opacity:.6}.fc-lg-grad{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#a0e77b,#34c759,#ffcc00,#ff9500,#ff3b30);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.fc-lg-drop{color:#eaf6f8;opacity:.92;flex-shrink:0;margin-right:1px}
 #fcBar #fcTime{font-weight:600;min-width:56px;white-space:nowrap;flex-shrink:0}
 #fcBar input[type=range]{width:140px;min-width:64px;max-width:42vw;accent-color:#ff9500;cursor:pointer}
@@ -2346,6 +2371,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <button id="cultureToggle" onclick="toggleCulture()" aria-label="Toggle culture view: historic survey map and ahupuaʻa" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></button>
 <button id="rainToggle" onclick="toggleRain()" aria-label="Toggle 12-hour rain forecast" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 0 1-.5-7.97 5.5 5.5 0 0 1 10.7-1.3A4.5 4.5 0 0 1 17 16"/><line x1="8" y1="18.5" x2="7.2" y2="21"/><line x1="12" y1="18.5" x2="11.2" y2="22"/><line x1="16" y1="18.5" x2="15.2" y2="21"/></svg></button>
 <div id="fcBar" role="group" aria-label="Rain forecast time"><div class="fcBar-row"><button id="fcPlay" onclick="fcPlayToggle()" aria-label="Pause forecast animation"></button><span id="fcTime">Now</span><input id="fcSlider" type="range" min="0" max="12" step="1" value="0" oninput="fcSlide(this.value)" aria-label="Forecast hours ahead"><span class="fc-cap">12&#8209;hr rain</span></div><div class="fc-legend"><svg class="fc-lg-drop" viewBox="0 0 24 24" width="9" height="11" aria-hidden="true"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z" fill="currentColor"/></svg><span class="fc-lg-lbl">Rain</span><span class="fc-lg-lbl fc-lg-end">Light</span><span class="fc-lg-grad"></span><span class="fc-lg-lbl fc-lg-end">Heavy</span></div></div>
+<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M151-386q-12-8.94-11.5-23.47T152.08-433q8.3-6 18.11-6 9.81 0 17.81 6l292 227 292-227q8.32-6 18.16-6t18.09 5.97q12 8.95 12.38 23.49Q821-395 809-386L517-159q-16.5 13-36.75 13T443-159L151-386Zm292 75L181-515q-23-17.88-23-46.94T181-609l262-204q16.5-13 36.75-13T517-813l262 204q23 17.88 23 46.94T779-515L517-311q-16.5 13-36.75 13T443-311Z"/></svg></button>
+<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M560-32q-13 0-21.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32Q547.25-92 560-92q125.36 0 212.68-87.32Q860-266.64 860-392q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38 0 75-28.5 140.27-28.5 65.27-77 114.1t-114 77.23Q635-32 560-32Zm0-120q-13 0-21.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5 75 0 127.5-52.5T740-392q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38 0 100-70 170t-170 70ZM222-49q-11.67 0-23.33-4.5Q187-58 179-66L9-236q-8-8-12.5-19.56Q-8-267.11-8-278.67q0-12.33 4.43-23.21Q.87-312.75 9-321l151-151q17-17 42.5-17t42.5 17l64 64 37-37-64-64q-17-17.31-17-42.16Q265-576 282-593l75-75q17.38-17 42.69-17T442-668l64 64 37-37-64-64q-17-17.38-17-42.69T479-790l151-151q8.86-9 19.93-13.5T673-959q12 0 23 4t20 13l170 170q8.87 8.52 12.93 19.75 4.07 11.24 4.07 23.63 0 11.62-5 23.12-5 11.5-13 19.5L734-535q-23 23-42.5 23T649-535l-64-64-37 37 64 64q17 17.38 16.5 42.69T611-413l-74 74q-17.38 17-42.69 17T452-339l-64-64-37 37 64 64q17 17 17 42.5T415-217L264-66q-8.25 8.13-19.12 12.57Q234-49 222-49Zm0-59 54-54-170-170-54 54 170 170Zm97-97 54-54-170-170-54 54 170 170Zm373-373 54-54-170-170-54 54 170 170Zm97-97 54-54-170-170-54 54 170 170Z"/></svg></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M558-83q-11 5-23.5 1T517-97l-69-138q-5-11-1.5-23.5T461-276q11-5 23.5-1t17.5 15l69 138q5 11 1.5 23.5T558-83Zm240-1q-11 5-23.5 1T757-98l-69-138q-5-11-1.5-23.5T701-277q11-5 23.5-1t17.5 15l69 138q5 11 1.5 23.5T798-84Zm-480 0q-11 5-23.5 1.5T277-97l-69-138q-5-11-1-23.5t15-17.5q11-5 23.5-1.5T263-263l69 139q5 11 1 23t-15 17Zm-28-256q-87 0-148.5-61.5T80-550q0-79 56.5-141T277-759q32-56 84.5-88.5T480-880q91 0 152.5 57.5T708-680q79 4 125.5 53.5T880-510q0 70-49.5 120T710-340H290Z"/></svg></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M275-226q-53 0-83.5 31T110-151q-12 3-21-4.5T80-176q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-151q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-146q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-226Zm0-176q-53 0-83.5 31T110-327q-12 3-21-4.5T80-352q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 12-10 19.5t-21 4.5q-51-15-81-44.5T685-402q-30 0-52 12.5T589-362q-22 15-47.5 27.5T480-322q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-402Zm0-176q-53 0-83.5 31T110-503q-12 3-21-4.5T80-528q0-13 9-22t21-14q39-14 70.5-44t94.5-30q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 30t70.5 44q13 5 22 14t9 22q0 13-9.5 20.5T849-503q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-498q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-578Zm0-176q-53 0-83.5 31T110-679q-12 3-21-4.5T80-704q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-679q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-674q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-754Z"/></svg></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M481-159q-30 20-64 29.5t-70 9.5q-35 0-69.5-10T213-159q-24 14-50 22.5T110-123q-12 2-21-6.5T80-150q0-13 8.5-22.5T110-184q21-4 40.5-12t37.5-19q11-7 25-7.5t25 7.5q25 16 52.5 25t56.5 9q29 0 56.5-8.5T456-214q12-8 26-7.5t26 8.5q24 16 51 24t56 8q32 0 61.5-12t55.5-29q8-5 17-5t17 5q20 13 40.5 23t43.5 15q13 3 21.5 12t8.5 22q0 13-9.5 21t-21.5 6q-26-5-51.5-13.5T749-159q-31 18-65 28.5T615-120q-35 0-69-10.5T481-159ZM80-310v-70q0-95 38.5-178.5t104-146q65.5-62.5 153-99T560-840q17 0 34.5 1t34.5 3q15 2 22 15t1 27q-11 23-16.5 44t-5.5 47q0 59 42 106t101 47h77q13 0 21.5 8.5T880-520q0 13-8.5 21.5T850-490h-77q-85 0-144-64t-59-149q0-14 3.5-33t8.5-41q-85 20-138.5 88T390-540q0 38 13.5 74t38.5 70l21-15q8-5 17-5t17 5q26 17 56 28.5t62 11.5q32 0 62-12t56-29q8-5 16-5t16 5l33 20q13 6 25.5 10.5T850-374q13 3 21.5 12t8.5 22q0 13-9.5 21t-21.5 6q-26-5-51.5-14T749-349q-34 20-66.5 29.5T615-310q-35 0-71-11t-63-28q-32 20-66 29t-68 10q-32 0-67.5-10.5T213-349q-29 17-65.5 27T80-310Z"/></svg></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
 <button id="savedChip" class="saved-chip" onclick="openSavedSheet()" aria-label="View saved">
   <svg viewBox="0 0 24 24" fill="#c9a84c" stroke="#c9a84c" stroke-width="1.5" stroke-linejoin="round" width="14" height="14"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
   <span class="saved-chip-count" id="savedCount">0</span>
@@ -6746,11 +6773,13 @@ function mkHazardIcon(b){
   });
 }
 
-const OS_ACT_ICON = { playground:'playground', wildlife:'pets', scenic:'landscape', town:'location_city', cultural:'museum' };
+// Every pin carries its bottom tab's icon (Nick, 2026-12-03, "pins on map to be contextual to nav bar at bottom"):
+// Family is the playground, Tours the boat, Town the storefront. Color still tells the kinds apart.
+const OS_ACT_ICON = {};
 function mkActIcon(a){
   // ParcelSheet style teardrop in family violet, icon by kind of spot.
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.family, OS_ACT_ICON[a.type] || 'attractions')}<div class="mklbl">${a.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.family, OS_ACT_ICON[a.type] || 'playground')}<div class="mklbl">${a.n}</div></div>`,
     className:'',iconSize:[120,72],iconAnchor:[60,46]
   });
 }
@@ -6778,7 +6807,7 @@ const OS_TOUR_ICON = { 'scuba-mask':'scuba_diving', 'helicopter':'helicopter', '
 const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
 function mkTourIcon(t){
   // ParcelSheet style teardrop in tour blue, icon from the tour's own glyph key or its category.
-  const ic = OS_TOUR_ICON[t.g] || OS_TOUR_ICON_BY_CAT[t.category] || 'sailing';
+  const ic = 'sailing';
   return L.divIcon({
     html:`<div class="mkw" data-glyph="tour">${osPin(OS_PIN_COL.tour, ic)}<div class="mklbl">${t.n || t.title}</div></div>`,
     className:'',iconSize:[120,72],iconAnchor:[60,46]
@@ -7322,6 +7351,9 @@ function layoutOutlookChip(){
   var base = mapEl ? mapEl.getBoundingClientRect().top
            : (st && st.getBoundingClientRect().height > 0 ? st.getBoundingClientRect().bottom : hostTop);
   chip.style.top = Math.max(8, Math.round(base - hostTop + 8)) + 'px';
+  // Layers button sits under the list chip on the left; its menu drops from the button.
+  var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
+  if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; }
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
@@ -7965,7 +7997,7 @@ function openActSheet(id){
 // FOOD MARKER — orange/coral pin with utensils icon
 function mkFoodIcon(f){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'restaurant')}<div class="mklbl">${f.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'storefront')}<div class="mklbl">${f.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
@@ -7973,7 +8005,7 @@ function mkFoodIcon(f){
 // GROCERY MARKER — dark teal pin with cart icon
 function mkGroceryIcon(g){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'shopping_cart')}<div class="mklbl">${g.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'storefront')}<div class="mklbl">${g.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
@@ -8000,13 +8032,13 @@ function renderGroceries(){
 }
 function mkGasIcon(s){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.gas,'local_gas_station')}<div class="mklbl">${s.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.gas,'storefront')}<div class="mklbl">${s.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 function mkCraftIcon(c){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'shopping_bag')}<div class="mklbl">${c.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'storefront')}<div class="mklbl">${c.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
@@ -8067,13 +8099,13 @@ function renderCoffee(){
 }
 function mkDrinkIcon(d){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'local_bar')}<div class="mklbl">${d.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'storefront')}<div class="mklbl">${d.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 function mkCoffeeIcon(c){
   return L.divIcon({
-    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'local_cafe')}<div class="mklbl">${c.n}</div></div>`,
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'storefront')}<div class="mklbl">${c.n}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
@@ -8107,7 +8139,7 @@ const VENUE_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 function mkVenueIcon(v, more){
   const badge = more > 1 ? `<span class="mk-more">+${more}</span>` : '';
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkvenue-wrap">${osPin(OS_PIN_COL.shop,'local_mall')}${badge}</div><div class="mklbl">${v.n||v.name}</div></div>`,
+    html:`<div class="mkw"><div class="mkvenue-wrap">${osPin(OS_PIN_COL.shop,'storefront')}${badge}</div><div class="mklbl">${v.n||v.name}</div></div>`,
     className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
@@ -8340,8 +8372,16 @@ function renderMap(){
       // "hazard here" — a visible warning beats silence. Every other gate reason (surf too
       // high, conditions unavailable, strong currents) keeps the existing hidden behavior.
       const _hiddenBrown = r.status === 'hidden' && r.reason === 'Brown water likely after heavy rain' && !!(r._c && r._c.brown);
-      if(r.status==='hidden' && !_hiddenBrown)return;
-      if(r.status==='warning' && !showDanger)return;
+      // Nick 2026-12-03: a beach should never vanish from the Beaches tab. A gated beach
+      // still shows, its pin carrying the reason: a hazard gate paints the red no-go pin, a
+      // data outage paints slate (unknown, never green), a low score paints amber. The sheet
+      // still reads the real verdict from scored[b.id]; only the pin changes here.
+      if(r.status==='hidden' && !_hiddenBrown){
+        if(window._activeSub !== 'all' && !(b.intents||[]).some(i=>ints.includes(i)))return;
+        const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High'].indexOf(r.reason) >= 0;
+        r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
+      }
+      if(r.status==='warning' && !showDanger && !r._gated && !(b.warning_only && window._activeSub==='all'))return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -8750,7 +8790,8 @@ function renderChannels(){
   Object.values(chHeat).forEach(arr=>arr.forEach(l=>l.remove()));
   chHeat={};
   // Currents only paint on the Beaches > Hazards subtab — they're a hazard layer, not a default beach layer.
-  if(!(window._activeTab === 'beaches' && window._activeSub === 'hazards')) return;
+  // The Layers menu can also turn them on for any Beaches subtab.
+  if(!(window._activeTab === 'beaches' && (window._activeSub === 'hazards' || window._ripLayerOn))) return;
   ensureRipCSS();
   CHANNELS.forEach(ch=>{
     const str=channelStrength(ch);
@@ -9471,6 +9512,46 @@ function openSheet(id){
   // count-up replaced by visual indicators
 }
 
+// MAP LAYERS MENU. Each row drives the toggle that already existed, then re-reads state.
+function _layerState(k){
+  const beachTab = window._activeTab === 'beaches' || (window._activeTab === 'acts' && (window._activeSub === 'beaches' || window._activeSub === 'hazards'));
+  if(k === 'sat')  return {on: !!window._isSat, ok: true};
+  if(k === 'rain') return {on: !!window._fcOn, ok: true};
+  if(k === 'swell'){ const ov = document.getElementById('os-swell-overlay'); const shown = !!ov && ov.style.display !== 'none';
+    return {on: shown && !ov.classList.contains('off'), ok: shown}; }
+  if(k === 'rip')  return {on: window._activeSub === 'hazards' || !!window._ripLayerOn, ok: window._activeTab === 'beaches' && window._activeSub !== 'hazards'};
+  return {on:false, ok:false};
+}
+function syncLayersMenu(){
+  let any = false;
+  document.querySelectorAll('#layersMenu .lm-row').forEach(function(row){
+    const st = _layerState(row.dataset.layer);
+    row.setAttribute('aria-checked', st.on ? 'true' : 'false');
+    row.disabled = !st.ok;
+    if(st.on && row.dataset.layer !== 'rip') any = true;
+  });
+  if(window._ripLayerOn) any = true;
+  const b = document.getElementById('layersBtn'); if(b) b.classList.toggle('has-on', any);
+}
+function toggleLayersMenu(force){
+  const m = document.getElementById('layersMenu'), b = document.getElementById('layersBtn'); if(!m || !b) return;
+  const open = (typeof force === 'boolean') ? force : !m.classList.contains('on');
+  if(open){ try{ layoutOutlookChip(); }catch(e){} syncLayersMenu(); }
+  m.classList.toggle('on', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+async function layerTap(k){
+  if(k === 'sat') toggleSat();
+  else if(k === 'rain'){ toggleLayersMenu(false); await toggleRain(); }
+  else if(k === 'swell'){ const bd = document.getElementById('os-swell-badge'); if(bd) bd.click(); }
+  else if(k === 'rip'){ window._ripLayerOn = !window._ripLayerOn; if(typeof renderChannels === 'function') renderChannels(); }
+  syncLayersMenu();
+}
+document.addEventListener('click', function(e){
+  const m = document.getElementById('layersMenu'); if(!m || !m.classList.contains('on')) return;
+  if(e.target.closest('#layersMenu, #layersBtn')) return;
+  toggleLayersMenu(false);
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') toggleLayersMenu(false); });
 function toggleSat(){
   if(window._isSat){
     map.removeLayer(window._satTile);
