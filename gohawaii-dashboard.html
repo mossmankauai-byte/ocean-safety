@@ -283,6 +283,10 @@
   #plMap{height:300px;border-radius:12px;border:1px solid var(--line);margin-bottom:6px}
   .pldot{width:12px;height:12px;border-radius:50%;background:var(--sea);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
   .pldot.st{background:var(--gold)}.pldot.off{background:#9aa9ae}.pldot.new{background:#b45309;width:16px;height:16px}
+  /* Places map declutter (Nick 2026-12-04): pins closer than ~22px fold into one dot with a count. Tap the count to zoom in and split it. */
+  .pldot{position:relative;transition:transform .25s ease}.pldot.grp{width:18px;height:18px;margin:-3px 0 0 -3px;cursor:zoom-in}
+  .pldot .pln{position:absolute;top:-9px;right:-12px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#0b485b;color:#fff;font:700 10px/17px system-ui,sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  @media (prefers-reduced-motion: reduce){.pldot{transition:none}}
   .picking #plMap{outline:3px solid var(--gold);outline-offset:2px;cursor:crosshair}
   .signin{position:fixed;inset:0;background:rgba(8,32,40,.55);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px}
   .signin[hidden]{display:none}
@@ -2592,6 +2596,7 @@
     plMap.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri', maxZoom: 18 }).addTo(plMap);
     plLayer = L.layerGroup().addTo(plMap);
+    plMap.on('zoomend', plDeclutter);
     plMap.on('click', function(e){
       var lat = +e.latlng.lat.toFixed(6), lon = +e.latlng.lng.toFixed(6);
       if(state.plPick === 'add'){ $('plLat').value = lat; $('plLon').value = lon; plDraftAt(lat, lon); return; }
@@ -2607,13 +2612,38 @@
   var plMapIsl = '';
   function plPaintMap(all){
     plInitMap(); if(!plMap) return;
-    setTimeout(function(){ plMap.invalidateSize(); }, 30);
+    setTimeout(function(){ plMap.invalidateSize(); plDeclutter(); }, 30);
     if(plMapIsl !== state.isl){ var b = PL_BOX[state.isl]; plMap.fitBounds([[b[0], b[2]], [b[1], b[3]]]); plMapIsl = state.isl; if(plDraft){ plMap.removeLayer(plDraft); plDraft = null; } }
-    plLayer.clearLayers();
+    plLayer.clearLayers(); plMks = [];
     all.forEach(function(x){
       var cls = x.off ? 'off' : (x.added || x.edited) ? 'st' : '';
       var mk = L.marker([x.r.lat, x.r.lon], { icon: L.divIcon({ className: '', html: '<div class="pldot ' + cls + '"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), title: x.r.name, keyboard: false }).addTo(plLayer);
-      mk.on('click', function(){ if(state.plPick !== 'add') return; state.plOpen = x.r.id; $('plQ').value = ''; chipSetPl('plShow', 'plShow', 'all'); renderPlaces(); var el = document.querySelector('.pl[data-id="' + x.r.id + '"]'); if(el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      plMks.push({ mk: mk, rank: x.off ? 2 : cls === 'st' ? 0 : 1 });
+      mk.on('click', function(){ if(mk._plGrp && mk._plGrp.length > 1){ plMap.fitBounds(L.latLngBounds(mk._plGrp.map(function(m){ return m.getLatLng(); })).pad(0.4), { maxZoom: 17 }); return; } if(state.plPick !== 'add') return; state.plOpen = x.r.id; $('plQ').value = ''; chipSetPl('plShow', 'plShow', 'all'); renderPlaces(); var el = document.querySelector('.pl[data-id="' + x.r.id + '"]'); if(el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    });
+    plDeclutter();
+  }
+  // Greedy declutter, same idea as the guest app's +N stacks: walk pins best first (staff edits,
+  // then live places, then hidden ones), keep a pin unless one already kept sits within R px, and
+  // fold it into that one. Re-runs on every zoom, so stacks split as you zoom in.
+  var plMks = [];
+  function plDeclutter(){
+    if(!plMap) return;
+    var R = 22, kept = [];
+    plMks.slice().sort(function(a, b){ return a.rank - b.rank; }).forEach(function(o){
+      var el = o.mk.getElement(); if(!el) return;
+      var d = el.querySelector('.pldot'), n = d && d.querySelector('.pln'); if(n) n.remove();
+      if(d) d.classList.remove('grp'); el.style.display = ''; el.title = o.mk.options.title || ''; o.mk._plGrp = null;
+      var pt = plMap.latLngToContainerPoint(o.mk.getLatLng()), hit = null;
+      for(var i = 0; i < kept.length; i++){ var dx = kept[i].pt.x - pt.x, dy = kept[i].pt.y - pt.y; if(dx * dx + dy * dy < R * R){ hit = kept[i]; break; } }
+      if(hit){ hit.grp.push(o.mk); el.style.display = 'none'; }
+      else kept.push({ o: o, pt: pt, grp: [o.mk] });
+    });
+    kept.forEach(function(k){
+      if(k.grp.length < 2) return;
+      var el = k.o.mk.getElement(), d = el && el.querySelector('.pldot'); if(!d) return;
+      d.classList.add('grp'); var b = document.createElement('span'); b.className = 'pln'; b.textContent = k.grp.length; d.appendChild(b);
+      k.o.mk._plGrp = k.grp; el.title = k.grp.length + ' places here. Tap to zoom in.';
     });
   }
   function plFocus(id){ var x = plRows().filter(function(y){ return y.r.id === id; })[0]; if(x && plMap) plMap.setView([x.r.lat, x.r.lon], Math.max(plMap.getZoom(), 13)); }
