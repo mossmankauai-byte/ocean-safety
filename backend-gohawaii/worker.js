@@ -10,10 +10,13 @@
 //   GET  /gh/stats?days=30     staff: totals per island per day, plus top lists
 //   GET  /gh/audit             staff: the server's own record of who saved what
 //   POST /gh/admin/staff       admin (Bearer ADMIN_KEY): add or turn off a staff key
+//   POST /mcp, /mcp/:key       staff: assistant connector (ChatGPT, Claude) for advisories, see mcp.js
 //
 // Staff sign in with a key issued per person. The server keeps only its SHA-256, and fills every
 // "who" from the key, never from what the page sends. County staff change only their own island.
 // A red advisory goes live only when an Approver who did not write it approves it.
+
+import { mcp } from './mcp.js';
 
 const ISLANDS = ['kauai', 'oahu', 'maui', 'hawaii'];
 const ORGS = ['state'].concat(ISLANDS);
@@ -61,7 +64,9 @@ function staffOrigin(req, env) {
 }
 async function staffFor(req, env) {
   const a = req.headers.get('Authorization') || '';
-  const key = a.startsWith('Bearer ') ? a.slice(7).trim() : '';
+  return staffForKey(env, a.startsWith('Bearer ') ? a.slice(7).trim() : '');
+}
+async function staffForKey(env, key) {
   if (key.length < 20) return null;
   const row = await env.DB.prepare('SELECT name, role, org FROM staff WHERE key_hash = ? AND active = 1').bind(await sha256(key)).first();
   return row || null;
@@ -179,14 +184,20 @@ async function putDoc(req, env, name, me, origin) {
   let body;
   if (name === 'notices') { const v = vetNotices(cur.body, b.body || {}, me); if (v.error) return json(v, 403, origin); body = v.body; }
   else body = vetPlaces(b.body || {}, isl);
-  const ver = cur.ver + 1, at = nowIso();
+  const w = await writeDoc(req, env, name, body, cur.ver, me, 'saved', b.note);
+  if (!w) { const now = await readDoc(env, name); return json({ error: 'conflict', ver: now.ver, body: now.body }, 409, origin); }
+  return json({ ok: true, ver: w.ver, body }, 200, origin);
+}
+// Writes a vetted document over version curVer and records it in the audit. Null if someone saved first.
+async function writeDoc(req, env, name, body, curVer, me, what, note) {
+  const ver = curVer + 1, at = nowIso();
   // The version check rides inside the write, so two saves in the same instant cannot both win.
   const r = await env.DB.prepare('INSERT INTO docs (name, body, ver, updated_at, updated_by) VALUES (?, ?, ?, ?, ?) ON CONFLICT(name) DO UPDATE SET body = excluded.body, ver = excluded.ver, updated_at = excluded.updated_at, updated_by = excluded.updated_by WHERE docs.ver = ?')
-    .bind(name, JSON.stringify(body), ver, at, me.name, cur.ver).run();
-  if (!r.meta || !r.meta.changes) { const now = await readDoc(env, name); return json({ error: 'conflict', ver: now.ver, body: now.body }, 409, origin); }
-  await env.DB.prepare('INSERT INTO audit (at, who, org, what, doc, ref) VALUES (?, ?, ?, ?, ?, ?)').bind(at, me.name, me.org, 'saved', name, String(b.note || '').slice(0, 120)).run();
+    .bind(name, JSON.stringify(body), ver, at, me.name, curVer).run();
+  if (!r.meta || !r.meta.changes) return null;
+  await env.DB.prepare('INSERT INTO audit (at, who, org, what, doc, ref) VALUES (?, ?, ?, ?, ?, ?)').bind(at, me.name, me.org, what, name, String(note || '').slice(0, 120)).run();
   await purgePublic(req);
-  return json({ ok: true, ver, body }, 200, origin);
+  return { ver };
 }
 
 // ---- totals for the Dashboard ----
@@ -223,6 +234,9 @@ export default {
       if (p === '/gh/e' && req.method === 'POST') return await ingest(req, env);
       if (p === '/gh/public' && req.method === 'GET') return await publicRead(req, env);
       if (p === '/gh/admin/staff' && req.method === 'POST') return await admin(req, env);
+      // Assistant connector (ChatGPT, Claude): called server to server, so it has no Origin. The staff
+      // key rides in the Authorization header or in the connector URL itself (/mcp/<key>).
+      if (p === '/mcp' || p.indexOf('/mcp/') === 0) return await mcp(req, env, { staffForKey, readDoc, vetNotices, writeDoc, orgLabel, nowIso });
       if (p.indexOf('/gh/') === 0) {
         if (!so) return json({ error: 'origin' }, 403);
         const me = await staffFor(req, env);

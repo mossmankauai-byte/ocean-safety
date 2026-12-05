@@ -21,3 +21,22 @@ simple = { limit = 30, period = 60 }
 # Sites allowed to call the staff and stats routes (comma-separated). The visitor count and the
 # public read accept any origin, since the app can be embedded.
 STAFF_ORIGINS = "https://htagohawaii.netlify.app"
+
+# Demo backend for showing the assistant connector (mcp.js) to HTA: same code, its own Worker and its
+# own database, with made up staff only. Set up and deployed by demo-setup.sh (`--env demo`).
+# The review site switches to it for one tab with ?backend=demo (gh/config.js).
+[env.demo]
+name = "gohawaii-demo"
+
+[[env.demo.d1_databases]]
+binding = "DB"
+database_name = "gohawaii-demo"
+database_id = "DEMO_DATABASE_ID"
+
+[[env.demo.ratelimits]]
+name = "GH_RL"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+[env.demo.vars]
+STAFF_ORIGINS = "https://htagohawaii.netlify.app"

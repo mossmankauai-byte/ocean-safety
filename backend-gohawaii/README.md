@@ -73,6 +73,25 @@ Run these from this folder, signed in to the Cloudflare account that should own 
    `?b=` on the Dashboard's two `/gh/` script tags (so returning visitors load the new config), and deploy
    the site.
 
+## Assistant connector (ChatGPT, Claude)
+
+`mcp.js` lets a staff member list, draft, post, approve, edit and end advisories from ChatGPT or Claude.
+They add it by URL, `https://<worker>/mcp/<their staff key>`, with no other sign-in. Every change goes
+through the same rules as the Dashboard (`vetNotices`): who is filled from the key, a red needs a second
+person who is an Approver, county staff stay on their own island. The Dashboard log and the audit mark
+each change "via assistant". New advisories always start as drafts, so the person sees one before it posts.
+The URL is the key: turning the key off cuts the connector too. Places and visitor totals are not in it.
+
+Tests: `node test-mcp.mjs` against `wrangler dev --local`.
+
+### ChatGPT demo for HTA
+
+`sh demo-setup.sh` sets up a second Worker, `gohawaii-demo`, with its own database and three made up
+staff (State Editor, State Approver, Kauaʻi County Editor). It writes their keys and ChatGPT links to
+`~/Desktop/OceanSafe/gohawaii/chatgpt-demo-keys.local.md`. The review site uses it only in a tab opened
+with `?backend=demo` (Dashboard: `/gohawaii-dashboard?backend=demo`, app: `/?ref=gohawaii&backend=demo`);
+`?backend=review` goes back. The real backend and the review build are untouched.
+
 ## Cost
 
 Free-tier Cloudflare covers a pilot: D1 allows 100,000 row writes a day and the app sends one small batch
