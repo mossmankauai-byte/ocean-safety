@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v420-2026-12-03-declutter-beach-pins';   // One beach pin per beach with a moon badge at night, no-go pins cluster and lead their stack.
+const CACHE_VERSION = 'v425-2026-12-05-subtab-pin-icons';   // Each sub tab pin has its own icon, family tab icon.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
