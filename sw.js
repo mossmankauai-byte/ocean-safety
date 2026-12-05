@@ -20,7 +20,7 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v421-2026-12-04-hta-places-declutter-hta';   // HTA dashboard Places map folds overlapping pins into count dots. v419 and v420 hta are claimed by PR #68.
+const CACHE_VERSION = 'v423-2026-12-05-chatgpt-demo-hta';   // ChatGPT advisories demo switch (?backend=demo). v419 and v420 hta are claimed by PR #68, v422 by the Mac's local usability branch.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

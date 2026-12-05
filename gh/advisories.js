@@ -17,7 +17,9 @@
  */
 (function(){
   'use strict';
-  var KEY = 'gh_notices_v1';
+  // The ChatGPT demo backend keeps its own copy, so the review build's posts in this browser stay as they were.
+  var DEMO = !!(window.GH_CONFIG && window.GH_CONFIG.demo);
+  var KEY = 'gh_notices_v1' + (DEMO ? '_demo' : '');
   var ISL = { kauai:'Kauaʻi', oahu:'Oʻahu', maui:'Maui', hawaii:'Hawaiʻi Island' };
   var ORDER = ['kauai','oahu','maui','hawaii'];
   var HTA_SHOW_HOURS = 72;          // an HTA post has no end time; it shows as info this long
@@ -284,7 +286,7 @@
   //   hidden[id] a listing taken off the app
   //   added[]    places staff put on the map; ids start gh_staff_ so the app's gh_ guards accept them
   // Beaches are not in here: a beach verdict and its safety data never come from this store.
-  var PKEY = 'gh_places_v1';
+  var PKEY = 'gh_places_v1' + (DEMO ? '_demo' : '');
   var PLACE_FIELDS = ['name','n','tip','hours','address','website','img','r','lat','lon','owner','target','type','theme','gh_sub'];
   // Who looks after a place. GoHawaii's own listings default to the State.
   var OWNERS = { state:'State of Hawaiʻi', kauai:'County of Kauaʻi', oahu:'City and County of Honolulu', maui:'County of Maui', hawaii:'County of Hawaiʻi' };
@@ -407,7 +409,7 @@
 
   window.GH_ADV = {
     PKEY: PKEY, OWNERS: OWNERS, placesLoad: placesLoad, placesSave: placesSave, applyPlaces: applyPlaces,
-    API: API, staffOn: staffOn, signIn: signIn, signOut: signOut, me: me, pullStaff: pullStaff, pullPublic: pullPublic, stats: stats, audit: audit, count: count, flush: flush,
+    API: API, DEMO: DEMO, staffOn: staffOn, signIn: signIn, signOut: signOut, me: me, pullStaff: pullStaff, pullPublic: pullPublic, stats: stats, audit: audit, count: count, flush: flush,
     KEY: KEY, ISL: ISL, ORDER: ORDER, NWS_LEVEL: NWS_LEVEL, HTA_SHOW_HOURS: HTA_SHOW_HOURS,
     load: load, save: save, refresh: refresh, last: last, active: active, features: features, promos: promos, inDaily: inDaily, hoursLabel: hoursLabel,
     inWindow: inWindow, onIsland: onIsland, nwsLevel: nwsLevel,
