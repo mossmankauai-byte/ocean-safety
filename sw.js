@@ -20,7 +20,7 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v424-2026-12-05-pins-places-chatgpt-hta';   // Pins match their tab, one pin per beach, layers menu (PR #68) on top of the Places declutter and the ChatGPT demo switch (PR #71, v423). v425 hta is PR #46.
+const CACHE_VERSION = 'v426-2026-12-05-chat-hta';   // HTA line: the Ask chat and place Find (work/gohawaii-chat, v410) merged onto v424 (pins, Places declutter, ChatGPT demo switch). v425 hta is PR #46.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

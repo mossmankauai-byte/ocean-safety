@@ -288,6 +288,13 @@
   .pldot .pln{position:absolute;top:-9px;right:-12px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#0b485b;color:#fff;font:700 10px/17px system-ui,sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
   @media (prefers-reduced-motion: reduce){.pldot{transition:none}}
   .picking #plMap{outline:3px solid var(--gold);outline-offset:2px;cursor:crosshair}
+  .plhits{display:grid;gap:6px;margin:0 0 10px}
+  .plhits:empty{display:none}
+  .plhit{appearance:none;display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  .plhit:hover,.plhit:focus-visible{border-color:var(--sea)}
+  .plhit b{display:block;font-size:14px;line-height:1.3}
+  .plhit span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+  .plhits .note a{color:inherit}
   .signin{position:fixed;inset:0;background:rgba(8,32,40,.55);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px}
   .signin[hidden]{display:none}
   .signin .card{width:100%;max-width:420px}
@@ -525,6 +532,33 @@
     .asm details.grade summary{display:none}
     .asmsec .chev{display:none}
   }
+  /* Ask (2026-10-02): the chat side panel. Under the tour layer, over the phone rail. */
+  .rail .askbtn[aria-expanded="true"]{background:rgba(255,255,255,.1);color:#fff}
+  @media (max-width:760px){.rail{gap:0}}   /* twelve buttons on a phone: the gap goes so no label clips */
+  #ghAsk{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(15,42,51,.14);z-index:1000;display:flex;flex-direction:column}
+  #ghAsk[hidden]{display:none}
+  .ask-top{display:flex;align-items:center;gap:8px;padding:12px 10px 12px 16px;border-bottom:1px solid var(--line)}
+  .ask-top h4{margin:0;font-size:15px;flex:1}
+  .ask-new{appearance:none;border:0;background:none;color:var(--sea);font-weight:600;font-size:12.5px;cursor:pointer;padding:6px}
+  .ask-x{appearance:none;border:0;background:none;color:var(--ink2);cursor:pointer;padding:6px;border-radius:8px;display:flex}
+  .ask-x:hover,.ask-new:hover{background:var(--hair)}
+  .ask-log{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+  .ask-l{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ask-l.k-me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:12px 12px 4px 12px;padding:8px 11px}
+  .ask-l.k-bot{align-self:flex-start;background:var(--tint);border-radius:12px 12px 12px 4px;padding:8px 11px}
+  .ask-l.k-chip{align-self:flex-start;font-size:12px;font-weight:600;color:var(--sea);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .ask-l.k-note{align-self:center;font-size:12px;color:var(--mute);text-align:center}
+  .ask-note{margin:0;padding:8px 16px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.4;color:var(--mute)}
+  .ask-in{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .ask-in textarea{flex:1;resize:none;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;max-height:120px}
+  .ask-in .btn:disabled{opacity:.5;cursor:default}
+  .ask-flash{outline:3px solid var(--gold);outline-offset:2px}
+  @media (min-width:1101px){body.ask-on main{margin-right:360px}}   /* wide screens: the form Ask filled stays in view beside the panel */
+  @media (max-width:760px){#ghAsk{width:100%;border-left:0}}        /* the phone layout: the panel takes the screen, over the bottom rail */
+  .ask-try{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+  .ask-try button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .ask-try button:hover{background:var(--hair)}
+  @media print{#ghAsk,.rail .askbtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -542,6 +576,7 @@
     <button type="button" data-view="qr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M17 20h3M14 20h.01M20 20h.01"/></svg><span class="lbl" data-s="QR">QR codes</span></button>
     <button type="button" data-view="log"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="lbl">Log</span></button>
     <button type="button" class="tourbtn" id="btnTour" title="Tour this tab" aria-label="Tour this tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6.9c0 1.9-2.8 2.4-2.8 4.1M12 17.3h.01"/></svg><span class="lbl">Tour</span></button>
+    <button type="button" class="askbtn" id="btnAsk" title="Ask about the Dashboard, or have it fill in a form" aria-label="Ask" aria-expanded="false" aria-controls="ghAsk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20.5l1.4-4.4A7.5 7.5 0 1 1 20 12.5z"/><path d="M9 11.5h6M9 14.5h4"/></svg><span class="lbl">Ask</span></button>
   </nav>
 
   <main>
@@ -674,7 +709,7 @@
             <div class="checks" id="cIsl"></div>
             <label class="f">Runs for</label>
             <div class="chips" id="cEnd"><button type="button" data-v="72" aria-pressed="false">3 days</button><button type="button" data-v="168" aria-pressed="true">1 week</button><button type="button" data-v="720" aria-pressed="false">30 days</button></div>
-            <div class="formfoot"><button type="submit" class="btn pri">Feature it</button></div>
+            <div class="formfoot"><button type="submit" class="btn pri">Feature it</button><button type="button" class="btn" id="cPreview">Preview first</button></div>
             <div class="msg" id="cMsg" role="status"></div>
           </form>
         </div>
@@ -736,6 +771,13 @@
         <div class="card" id="plAddCard">
           <h2>Add a place</h2>
           <p class="sub">A park, a lookout, a program, a place visitors should find. It shows in the app's tabs and on its map for the island picked above. In the review build a change stays in this browser.</p>
+          <div id="plFindWrap" hidden>
+            <label class="f" for="plFind">Find it by name or address</label>
+            <div class="pltool" id="plFindRow"><input type="search" id="plFind" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="A place name, a street address, or a Google Maps link"><button type="button" class="btn" id="plFindGo">Find</button></div>
+            <div class="note" style="margin:-4px 0 8px">Find sends what you type to OpenStreetMap's search.</div>
+            <div class="plhits" id="plHits" aria-live="polite"></div>
+            <div class="msg" id="plFindMsg" role="status"></div>
+          </div>
           <div id="plMap" role="application" aria-label="Map of the island. Tap to set the pin."></div>
           <div class="note" id="plPickNote">Tap the map to drop the new place's pin.</div>
           <form id="plForm" autocomplete="off">
@@ -1024,15 +1066,15 @@
 <iframe id="probe" title="Beach verdict reader" aria-hidden="true" tabindex="-1" style="position:absolute;left:-10000px;top:0;width:390px;height:844px;border:0;visibility:hidden"></iframe>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="/gh/config.js?b=2026-12-05-adv14-demo"></script>
-<script src="/gh/advisories.js?b=2026-12-05-adv14-demo"></script>
+<script src="/gh/config.js?b=2026-12-05-adv17-chat-hta"></script>
+<script src="/gh/advisories.js?b=2026-12-05-adv17-chat-hta"></script>
 <script>
 (function(){
   'use strict';
   var A = window.GH_ADV;
   var esc = A.esc, ISL = A.ISL, ORDER = A.ORDER;
   var $ = function(id){ return document.getElementById(id); };
-  var BUILD = '2026-12-05-adv14-demo', LAYER_BUILD = '2026-09-18-photos-adv3';
+  var BUILD = '2026-12-05-adv17-chat-hta', LAYER_BUILD = '2026-09-18-photos-adv3';
   var state = { isl: 'kauai', view: 'now', role: 'Editor', feeds: { nws: null, hta: null }, beaches: null, layers: {}, evKind: 'event', start: 'now', end: '24', cEnd: '168', previewId: '', tbl: 'all', verd: {} };
   try { state.role = sessionStorage.getItem('ghd_role') || 'Editor'; } catch(e){}
   // Review build: "who" is the role switch. Live (gh/config.js names the backend): the signed-in person.
@@ -1325,19 +1367,28 @@
     var acts = [];
     if(s === 'pend') acts.push(canApprove ? '<button class="btn red" data-act="approve" data-id="' + it.id + '">Approve</button>' : '<button class="btn" disabled title="The person who posted it cannot approve it. Switch to the other role to try it.">Needs the other person</button>');
     if(s === 'pend') acts.push('<button class="btn" data-act="reject" data-id="' + it.id + '">Send back</button>');
-    if(s === 'draft') acts.push('<button class="btn pri" data-act="publish" data-id="' + it.id + '">' + (it.level === 'red' ? 'Send for approval' : 'Post now') + '</button>');
+    if(s === 'draft') acts.push('<button class="btn pri" data-act="publish" data-id="' + it.id + '">' + (it.level === 'red' ? 'Send for approval' : it.kind === 'feature' ? 'Feature it' : 'Post now') + '</button>');
     if(s === 'live' || s === 'sched') acts.push('<button class="btn" data-act="end" data-id="' + it.id + '">End now</button>');
     if(s !== 'ended') acts.push('<button class="btn ghost" data-act="preview" data-id="' + it.id + '">Preview</button>');
     var seen = A.seen(it.id);
     var meta = [A.islandNames(it.islands)];
     if(it.beaches && it.beaches.length) meta.push(it.beaches.length + ' beach' + (it.beaches.length > 1 ? 'es' : '') + ' marked');
     if(s === 'sched') meta.push('starts ' + A.hst(it.starts, true));
-    meta.push(s === 'ended' ? 'ended ' + A.hst(it.endedAt || it.ends, true) : A.until(it));
+    // A campaign draft starts its full run when it is featured, so it shows the length, not an end date.
+    var runDays = Math.round((Date.parse(it.ends) - Date.parse(it.starts)) / 864e5);
+    meta.push(s === 'ended' ? 'ended ' + A.hst(it.endedAt || it.ends, true) : s === 'draft' && it.kind === 'feature' ? 'runs ' + (runDays === 7 ? '1 week' : runDays + ' days') + ' once featured' : A.until(it));
     meta.push('by ' + it.by + (it.approvedBy ? ', approved by ' + it.approvedBy : ''));
     if(seen) meta.push('shown ' + seen + ' time' + (seen > 1 ? 's' : '') + ' in this browser');
     if(it.kind === 'promo'){ meta.splice(1, 0, A.hoursLabel(it)); if(s === 'live' && !A.inDaily(it)) meta.push('outside its hours right now'); if(s === 'live' || s === 'sched') acts.push('<button class="btn ghost" data-act="dup" data-id="' + it.id + '">Duplicate</button>'); }
     return '<div class="row"' + (it.kind === 'promo' ? ' data-commerce="promo"' : '') + '><div class="x"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">' + (it.kind === 'feature' ? '<span class="lvl feat">' + esc(it.sub || 'Featured') + '</span>' : it.kind === 'promo' ? '<span class="lvl feat">Promotion</span>' : lvChip(it.level)) + (it.kind === 'promo' && s === 'live' && !A.inDaily(it) ? '<span class="lvl draft">Outside its hours</span>' : stChip(s)) + '</div>'
       + '<b>' + esc(it.title) + smp(it) + '</b><div class="m">' + esc(meta.join(' · ')) + '</div></div><div class="acts2">' + acts.join('') + '</div></div>';
+  }
+  // One path for ending a post: the End now button and Ask both call it (2026-10-02).
+  function endItem(id){
+    var st = A.load(), it = st.items.filter(function(x){ return x.id === id; })[0]; if(!it) return null;
+    var s = status(it); if(s !== 'live' && s !== 'sched') return null;
+    it.status = 'ended'; it.endedAt = iso(now()); log(st, it.kind === 'feature' ? 'Ended feature' : it.kind === 'promo' ? 'Ended promotion' : 'Ended advisory', it);
+    A.save(st); renderAll(); return it;
   }
   document.addEventListener('click', function(e){
     var b = e.target.closest('button[data-act]'); if(!b) return;
@@ -1347,8 +1398,8 @@
     if(a === 'dup'){ promoFill(it); show('promo'); msg('pMsg', 'ok', 'Copied into the form. Change what you need and post it.'); return; }
     if(a === 'approve'){ if(it.by === state.who) return; it.status = 'live'; it.approvedBy = state.who; it.approvedAt = iso(now()); log(st, 'Approved red advisory', it); }
     if(a === 'reject'){ it.status = 'draft'; log(st, 'Sent back to draft', it); }
-    if(a === 'end'){ it.status = 'ended'; it.endedAt = iso(now()); log(st, it.kind === 'feature' ? 'Ended feature' : it.kind === 'promo' ? 'Ended promotion' : 'Ended advisory', it); }
-    if(a === 'publish'){ if(it.level === 'red' && it.kind === 'advisory'){ it.status = 'pending'; log(st, 'Sent red advisory for approval', it); } else { it.status = 'live'; log(st, 'Posted', it); } }
+    if(a === 'end'){ endItem(it.id); return; }
+    if(a === 'publish'){ if(it.level === 'red' && it.kind === 'advisory'){ it.status = 'pending'; log(st, 'Sent red advisory for approval', it); } else { if(it.kind === 'feature'){ var dur = Date.parse(it.ends) - Date.parse(it.starts); it.starts = iso(now()); it.ends = iso(now() + dur); } it.status = 'live'; log(st, 'Posted', it); } }
     A.save(st); renderAll();
   });
 
@@ -1548,35 +1599,51 @@
     promoFill({ title: 'Sample: Mālama Hawaiʻi beach cleanup at Hanalei', body: 'Meet at the pier at 8am, gloves and bags provided. Details on the GoHawaii Mālama page.', link: 'https://www.gohawaii.com/malama', islands: ['kauai'], days: [6, 0], window: { start: '07:00', end: '11:00' } });
     chipSet('pEnd', 'pEnd', '168'); promoSampleFlag = true; msg('pMsg', 'ok', 'Sample filled in. Post it to see it in the app on this browser.');
   });
+  // The promotion form's checks, shared by Post now and by Ask's fill (2026-10-02).
+  function readPromo(){
+    var title = $('pTitle').value.trim(), link = $('pLink').value.trim(), islands = readIsl('pIsl'), days = readDays();
+    if(!title) return { err: 'Add a headline.' };
+    if(link && !/^https:\/\/[^\s]+$/i.test(link)) return { err: 'The link has to start with https://' };
+    if(!islands.length) return { err: 'Pick at least one island.' };
+    if(!days.length) return { err: 'Pick at least one day.' };
+    var win = null;
+    if(state.pWin === 'set'){ win = { start: $('pWinStart').value, end: $('pWinEnd').value }; if(!/^\d{2}:\d{2}$/.test(win.start) || !/^\d{2}:\d{2}$/.test(win.end) || win.start === win.end) return { err: 'Set a start and an end hour.' }; }
+    return { it: { id: uid(), kind: 'promo', src: 'staff', srcName: 'GoHawaii', title: title, body: $('pBody').value.trim(), link: link, islands: islands, beaches: [],
+      window: win, days: days.length === 7 ? null : days, starts: iso(now()), ends: iso(now() + (+state.pEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()), sample: promoSampleFlag } };
+  }
   $('promoForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var title = $('pTitle').value.trim(), link = $('pLink').value.trim(), islands = readIsl('pIsl'), days = readDays();
-    if(!title){ msg('pMsg', 'err', 'Add a headline.'); return; }
-    if(link && !/^https:\/\/[^\s]+$/i.test(link)){ msg('pMsg', 'err', 'The link has to start with https://'); return; }
-    if(!islands.length){ msg('pMsg', 'err', 'Pick at least one island.'); return; }
-    if(!days.length){ msg('pMsg', 'err', 'Pick at least one day.'); return; }
-    var win = null;
-    if(state.pWin === 'set'){ win = { start: $('pWinStart').value, end: $('pWinEnd').value }; if(!/^\d{2}:\d{2}$/.test(win.start) || !/^\d{2}:\d{2}$/.test(win.end) || win.start === win.end){ msg('pMsg', 'err', 'Set a start and an end hour.'); return; } }
-    var st = A.load();
-    var it = { id: uid(), kind: 'promo', src: 'staff', srcName: 'GoHawaii', title: title, body: $('pBody').value.trim(), link: link, islands: islands, beaches: [],
-      window: win, days: days.length === 7 ? null : days, starts: iso(now()), ends: iso(now() + (+state.pEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()), sample: promoSampleFlag };
+    var r = readPromo(); if(r.err){ msg('pMsg', 'err', r.err); return; }
+    var st = A.load(), it = r.it;
     promoSampleFlag = false;
     st.items.push(it); log(st, 'Posted promotion', it); A.save(st);
     $('promoForm').reset(); islChecks('pIsl', [state.isl]); dayChecks([0,1,2,3,4,5,6]); winSet(null); chipSet('pEnd', 'pEnd', '168');
     msg('pMsg', 'ok', 'Posted. It shows in the app on this browser while its hours are on.'); renderAll();
   });
 
+  function readCamp(){
+    var title = $('cTitle').value.trim(), link = $('cLink').value.trim(), islands = readIsl('cIsl');
+    if(!title) return { err: 'Add a headline.' };
+    if(link && !/^https:\/\/[^\s]+$/i.test(link)) return { err: 'The link has to start with https://' };
+    if(!islands.length) return { err: 'Pick at least one island.' };
+    return { it: { id: uid(), kind: 'feature', src: 'staff', sub: 'Campaign', ref: '', title: title, body: $('cBody').value.trim(), link: link, img: '', islands: islands,
+      starts: iso(now()), ends: iso(now() + (+state.cEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()) } };
+  }
+  function campFill(o){ $('cTitle').value = o.title || ''; $('cBody').value = o.body || ''; $('cLink').value = o.link || ''; islChecks('cIsl', o.islands && o.islands.length ? o.islands : [state.isl]); }
+  function resetCamp(){ $('campForm').reset(); islChecks('cIsl', [state.isl]); }
   $('campForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var title = $('cTitle').value.trim(), link = $('cLink').value.trim(), islands = readIsl('cIsl');
-    if(!title){ msg('cMsg', 'err', 'Add a headline.'); return; }
-    if(link && !/^https:\/\/[^\s]+$/i.test(link)){ msg('cMsg', 'err', 'The link has to start with https://'); return; }
-    if(!islands.length){ msg('cMsg', 'err', 'Pick at least one island.'); return; }
-    var st = A.load();
-    var it = { id: uid(), kind: 'feature', src: 'staff', sub: 'Campaign', ref: '', title: title, body: $('cBody').value.trim(), link: link, img: '', islands: islands,
-      starts: iso(now()), ends: iso(now() + (+state.cEnd) * 3600e3), status: 'live', by: state.who, created: iso(now()) };
+    var r = readCamp(); if(r.err){ msg('cMsg', 'err', r.err); return; }
+    var st = A.load(), it = r.it;
     st.items.push(it); log(st, 'Posted campaign', it); A.save(st);
-    $('campForm').reset(); islChecks('cIsl', [state.isl]); msg('cMsg', 'ok', 'Featured. It is at the top of the GoHawaii page on this browser now.'); renderAll();
+    resetCamp(); msg('cMsg', 'ok', 'Featured. It is at the top of the GoHawaii page on this browser now.'); renderAll();
+  });
+  // Same as the advisory form: saved as a draft, shown only in the Preview tab, featured from "Featured now".
+  $('cPreview').addEventListener('click', function(){
+    var r = readCamp(); if(r.err){ msg('cMsg', 'err', r.err); return; }
+    var st = A.load(), it = r.it; it.status = 'draft'; st.items.push(it); log(st, 'Saved draft', it); A.save(st);
+    state.previewId = it.id; state.isl = it.islands[0] !== 'all' ? it.islands[0] : state.isl; islPick();
+    resetCamp(); renderAll(); show('prev');
   });
 
   // ---- Preview ----
@@ -2540,6 +2607,12 @@
       + '<div class="msg" role="status"></div></div></details>';
   }
   function plLog(what, id, title){ var st = A.load(); st.log.push({ at: iso(now()), who: state.who, what: what, id: id, title: title }); A.save(st); }
+  // One path for hiding a place or putting it back: the row's button and Ask both call it (2026-10-02).
+  function hidePlace(id, hidden){
+    var d = A.placesLoad(state.isl), x = plRows().filter(function(y){ return y.r.id === id; })[0]; if(!x) return null;
+    if(hidden) d.hidden[id] = { at: iso(now()), by: state.who }; else delete d.hidden[id];
+    A.placesSave(state.isl, d); plLog(hidden ? 'Hid place from the app' : 'Put place back in the app', id, x.r.name); renderAll(); return x.r;
+  }
   function plMsg(el, kind, text){ el.className = 'msg on ' + kind; el.textContent = text; clearTimeout(el._t); el._t = setTimeout(function(){ el.className = 'msg'; }, 6000); }
   // Read an open row's fields; null (with the reason shown) when something is off.
   function plRead(box, m){
@@ -2558,10 +2631,7 @@
     var box = b.closest('.pl'), id = box.dataset.id, m = box.querySelector('.msg'), act = b.dataset.pl, d = A.placesLoad(state.isl);
     var x = plRows().filter(function(y){ return y.r.id === id; })[0]; if(!x) return;
     if(act === 'pick'){ plPickSet(id); return; }
-    if(act === 'hide' || act === 'show'){
-      if(act === 'hide') d.hidden[id] = { at: iso(now()), by: state.who }; else delete d.hidden[id];
-      A.placesSave(state.isl, d); plLog(act === 'hide' ? 'Hid place from the app' : 'Put place back in the app', id, x.r.name); renderAll(); return;
-    }
+    if(act === 'hide' || act === 'show'){ hidePlace(id, act === 'hide'); return; }
     if(act === 'undo'){ delete d.edits[id]; A.placesSave(state.isl, d); plLog('Undid place changes', id, x.r.name); renderAll(); return; }
     if(act === 'del'){
       if(!confirm('Remove ' + x.r.name + ' from the app? It was added here, so this takes it off for good.')) return;
@@ -2587,7 +2657,7 @@
     state.plPick = target;
     $('v-place').classList.toggle('picking', target !== 'add');
     var r = target !== 'add' && plRows().filter(function(y){ return y.r.id === target; })[0];
-    $('plPickNote').textContent = r ? 'Tap the map to move the pin for ' + r.r.name + ', then Save.' : 'Tap the map to drop the new place\'s pin.';
+    $('plPickNote').textContent = r ? 'Tap the map to move the pin for ' + r.r.name + ', then Save.' : (PL_FIND ? 'Find it above, or tap the map' : 'Tap the map') + ' to drop the new place\'s pin.';
     if(r) $('plMap').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function plInitMap(){
@@ -2613,7 +2683,7 @@
   function plPaintMap(all){
     plInitMap(); if(!plMap) return;
     setTimeout(function(){ plMap.invalidateSize(); plDeclutter(); }, 30);
-    if(plMapIsl !== state.isl){ var b = PL_BOX[state.isl]; plMap.fitBounds([[b[0], b[2]], [b[1], b[3]]]); plMapIsl = state.isl; if(plDraft){ plMap.removeLayer(plDraft); plDraft = null; } }
+    if(plMapIsl !== state.isl){ var b = PL_BOX[state.isl]; plMap.fitBounds([[b[0], b[2]], [b[1], b[3]]]); plMapIsl = state.isl; plFindShow([]); if(plDraft){ plMap.removeLayer(plDraft); plDraft = null; } }
     plLayer.clearLayers(); plMks = [];
     all.forEach(function(x){
       var cls = x.off ? 'off' : (x.added || x.edited) ? 'st' : '';
@@ -2657,19 +2727,106 @@
     $('plCat').value = 'scenic'; $('plTip').value = 'Park at the lot and walk the short path to the rail. Stay behind the rail; the edge is loose rock.';
     $('plOwner').value = A.OWNERS.state; plDraftAt(S[2], S[3]); plMsg($('plMsg'), 'ok', 'Sample filled in. Add it to see it in the app on this browser.');
   });
+  // Find a place by name or address. OpenStreetMap's search (Nominatim), one press at a time: no
+  // search-as-you-type, at most one request a second, answers kept for the session, only matches inside
+  // the island's box. A pasted Google Maps link or "lat, lng" sets the pin with no request at all.
+  var PL_FIND = (window.GH_CONFIG && GH_CONFIG.find) || '', plFindCache = {}, plFindAt = 0, plFindBusy = false, plFindHits = [];
+  if(PL_FIND){ $('plFindWrap').hidden = false; $('plPickNote').textContent = 'Find it above, or tap the map to drop the new place\'s pin.'; }
+  var PL_OSM_CAT = { restaurant:'food', fast_food:'food', food_court:'food', cafe:'coffee', coffee:'coffee', bar:'drinks', pub:'drinks', biergarten:'drinks',
+    viewpoint:'scenic', peak:'scenic', waterfall:'scenic', museum:'cultural', gallery:'cultural', arts_centre:'venue', theatre:'venue', events_venue:'venue',
+    golf_course:'golf', spa:'wellness' };
+  function plCoords(q){
+    try { q = decodeURIComponent(q); } catch(e){}
+    var m = q.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || q.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+      || q.match(/[?&](?:q|ll|query|center|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)
+      || q.match(/^\s*\(?\s*(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)\s*\)?\s*$/);
+    return m ? [+(+m[1]).toFixed(6), +(+m[2]).toFixed(6)] : null;
+  }
+  function plSetPin(lat, lon){
+    plPickSet('add'); $('plLat').value = lat; $('plLon').value = lon;
+    plDraftAt(lat, lon); if(plMap) plMap.setView([lat, lon], Math.max(plMap.getZoom(), 16));
+  }
+  function plStreet(a){
+    a = a || {};
+    var town = a.village || a.town || a.city || a.hamlet || a.suburb || a.neighbourhood || '';
+    var road = [a.house_number, a.road].filter(Boolean).join(' ');
+    return { line: [road, town].filter(Boolean).join(', '), town: town };
+  }
+  function plFindShow(hits){
+    plFindHits = hits;
+    $('plHits').innerHTML = hits.length ? hits.map(function(h, i){
+      var st = plStreet(h.address), nm = h.name || String(h.display_name || '').split(',')[0];
+      return '<button type="button" class="plhit" data-i="' + i + '"><b>' + esc(nm) + '</b><span>' + esc(st.line || String(h.display_name || '').split(',').slice(1, 3).join(',').trim()) + '</span></button>';
+    }).join('') + '<div class="note">Search by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Pick one to set the pin.</div>' : '';
+  }
+  function plFind(){
+    var q = $('plFind').value.trim(), m = $('plFindMsg'), isl = state.isl;
+    plFindShow([]);
+    if(!q){ plMsg(m, 'err', 'Type a name, an address, or paste a Google Maps link.'); return; }
+    var c = plCoords(q);
+    if(c){
+      if(!plInBox(c[0], c[1])){ plMsg(m, 'err', 'That point is not on ' + ISL[isl] + '. Pick the right island at the top first.'); return; }
+      plSetPin(c[0], c[1]); plMsg(m, 'ok', 'Pin set from the coordinates. Check it on the map, then fill in the rest.'); return;
+    }
+    // Any other link stays in this browser: only plain words go to the search.
+    if(/^(https?:\/\/|www\.)/i.test(q) || /[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(q)){ plMsg(m, 'err', 'That link has no map point in it. Type the place name, or paste the long Google Maps link from the browser\'s address bar.'); return; }
+    if(!PL_FIND || plFindBusy) return;
+    var key = isl + '|' + q.toLowerCase();
+    if(plFindCache[key]){ plFound(plFindCache[key], q); return; }
+    // One request in flight at a time, and the next one waits a full second after it was scheduled.
+    var b = PL_BOX[isl], wait = Math.max(0, plFindAt + 1100 - Date.now()), go = $('plFindGo');
+    plFindBusy = true; plFindAt = Date.now() + wait; go.disabled = true; plMsg(m, 'ok', 'Searching ' + ISL[isl] + '...');
+    setTimeout(function(){
+      var u = PL_FIND + '?format=jsonv2&limit=5&addressdetails=1&extratags=1&bounded=1&countrycodes=us&accept-language=en'
+        + '&viewbox=' + [b[2], b[1], b[3], b[0]].join(',') + '&q=' + encodeURIComponent(q);
+      fetch(u, { headers: { 'Accept': 'application/json' } }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(hits){
+        hits = (hits || []).filter(function(h){ return plInBox(+h.lat, +h.lon); });
+        plFindCache[key] = hits; plFindBusy = false; go.disabled = false;
+        if(state.isl === isl) plFound(hits, q);
+      }).catch(function(){ plFindBusy = false; go.disabled = false; plMsg(m, 'err', 'The map search could not be reached. Tap the map to set the pin instead.'); });
+    }, wait);
+  }
+  function plFound(hits, q){
+    var m = $('plFindMsg');
+    if(!hits.length){ m.className = 'msg'; plMsg(m, 'err', 'No match for "' + q + '" on ' + ISL[state.isl] + '. Try the street address, or tap the map.'); return; }
+    m.className = 'msg'; plFindShow(hits);
+  }
+  $('plFindGo').addEventListener('click', plFind);
+  $('plFind').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); plFind(); } });
+  $('plHits').addEventListener('click', function(e){
+    var b = e.target.closest('.plhit'); if(!b) return;
+    var h = plFindHits[+b.dataset.i]; if(!h) return;
+    var fresh = !$('plName').value.trim(), st = plStreet(h.address), x = h.extratags || {}, site = x.website || x['contact:website'] || '';
+    if(fresh) $('plName').value = (h.name || String(h.display_name || '').split(',')[0]).slice(0, 80);
+    if(!$('plAddr').value.trim() && st.line) $('plAddr').value = st.line.slice(0, 120);
+    if(!$('plArea').value.trim() && st.town) $('plArea').value = st.town.slice(0, 40);
+    if(!$('plSite').value.trim() && /^https:\/\/[^\s]+$/i.test(site)) $('plSite').value = site.slice(0, 300);
+    var cat = PL_OSM_CAT[h.type] || (h.category === 'historic' ? 'cultural' : h.category === 'shop' ? 'shop' : '');
+    if(fresh && cat) $('plCat').value = cat;
+    plSetPin(+(+h.lat).toFixed(6), +(+h.lon).toFixed(6));
+    plFindShow([]);
+    plMsg($('plFindMsg'), 'ok', 'Pin set at ' + (h.name || String(h.display_name || '').split(',')[0] || 'the match') + '. Check it sits on the right spot (tap the map to nudge it), then fill in the rest and add it.');
+  });
+  // The add a place form's checks, shared by Add place and by Ask's fill (2026-10-02).
+  function readPlace(){
+    var name = $('plName').value.trim(), lat = +$('plLat').value, lon = +$('plLon').value;
+    var site = $('plSite').value.trim(), img = $('plImg').value.trim(), c = PL_CATS.filter(function(x){ return x[0] === $('plCat').value; })[0] || PL_CATS[0];
+    if(!name) return { err: 'A place needs a name.' };
+    if(!plHttps(site) || !plHttps(img)) return { err: 'Links have to start with https://' };
+    if(!$('plLat').value || !plInBox(lat, lon)) return { err: 'Tap the map on ' + ISL[state.isl] + ' to set the pin.' };
+    return { name: name, lat: lat, lon: lon, site: site, img: img, c: c };
+  }
+  function placeFill(o){ $('plName').value = o.name || ''; $('plArea').value = o.area || ''; $('plTip').value = o.body || ''; $('plSite').value = o.link || ''; if(!$('plCat').options.length) $('plCat').innerHTML = plCatOpts('scenic'); $('plCat').value = o.category || 'scenic'; }
   $('plForm').addEventListener('submit', function(e){
     e.preventDefault();
-    var m = $('plMsg'), name = $('plName').value.trim(), lat = +$('plLat').value, lon = +$('plLon').value;
-    var site = $('plSite').value.trim(), img = $('plImg').value.trim(), c = PL_CATS.filter(function(x){ return x[0] === $('plCat').value; })[0] || PL_CATS[0];
-    if(!name){ plMsg(m, 'err', 'A place needs a name.'); return; }
-    if(!plHttps(site) || !plHttps(img)){ plMsg(m, 'err', 'Links have to start with https://'); return; }
-    if(!$('plLat').value || !plInBox(lat, lon)){ plMsg(m, 'err', 'Tap the map on ' + ISL[state.isl] + ' to set the pin.'); return; }
+    var m = $('plMsg'), p = readPlace(); if(p.err){ plMsg(m, 'err', p.err); return; }
+    var name = p.name, lat = p.lat, lon = p.lon, site = p.site, img = p.img, c = p.c;
     var r = { id: 'gh_staff_' + uid(), name: name, n: name, r: $('plArea').value.trim(), lat: lat, lon: lon, target: c[1], type: c[2], theme: c[3] || undefined, tags: ['gohawaii'],
       tip: $('plTip').value.trim(), hours: $('plHours').value.trim(), address: $('plAddr').value.trim(), website: site, img: img, owner: $('plOwner').value, src: 'gohawaii', src_url: '',
       by: state.who, created: iso(now()) };
     var d = A.placesLoad(state.isl); d.added.push(r); A.placesSave(state.isl, d);
     plLog('Added place', r.id, r.name);
-    $('plForm').reset(); $('plCat').value = 'scenic'; if(plDraft && plMap){ plMap.removeLayer(plDraft); plDraft = null; }
+    $('plForm').reset(); $('plFind').value = ''; $('plCat').value = 'scenic'; if(plDraft && plMap){ plMap.removeLayer(plDraft); plDraft = null; }
     plMsg(m, 'ok', 'Added. It is in the app\'s ' + c[4].toLowerCase() + ' list and on its map on this browser now.'); renderAll();
   });
 
@@ -2887,6 +3044,72 @@
   });
   window.GH_QR = { items: qrItems, link: qrLink, tag: qrTag };
 
+  // ---- Ask's handle on the page (2026-10-02). Each form is filled through its own setter and checked by its own
+  // validator, the same ones its buttons use. Nothing here submits a form. ----
+  var ASK_FORM = { adv: ['adv', 'advForm', 'fMsg'], promo: ['promo', 'promoForm', 'pMsg'], camp: ['feat', 'campForm', 'cMsg'], place: ['place', 'plForm', 'plMsg'] };
+  function askButtons(form){ return Array.prototype.filter.call($(ASK_FORM[form][1]).querySelectorAll('.formfoot button'), function(b){ return !/Sample$/.test(b.id); }).map(function(b){ return b.textContent.trim(); }); }
+  function askValues(form){
+    if(form === 'adv') return { level: lv(), title: $('fTitle').value, body: $('fBody').value, where: $('fWhere').value, islands: readIsl('fIsl'), link: $('fLink').value, ends: state.end === 'pick' ? ($('fEndAt').value || '') + ' Hawaiʻi time' : state.end + ' hours from posting', buttons: askButtons(form) };
+    if(form === 'promo') return { title: $('pTitle').value, body: $('pBody').value, link: $('pLink').value, islands: readIsl('pIsl'), days: readDays(), window: state.pWin === 'set' ? { start: $('pWinStart').value, end: $('pWinEnd').value } : 'all day', runs_hours: +state.pEnd, buttons: askButtons(form) };
+    if(form === 'camp') return { title: $('cTitle').value, body: $('cBody').value, link: $('cLink').value, islands: readIsl('cIsl'), runs_hours: +state.cEnd, buttons: askButtons(form) };
+    if(form === 'place') return { name: $('plName').value, area: $('plArea').value, category: $('plCat').value, body: $('plTip').value, link: $('plSite').value, pin: $('plLat').value ? 'set' : 'not set yet: tap the map or use Find', island: ISL[state.isl], buttons: askButtons(form) };
+    return null;
+  }
+  var RUN_LBL = { 24: '1 day', 72: '3 days', 168: '1 week', 336: '2 weeks', 720: '30 days' };
+  function askNearest(h, opts){ return opts.reduce(function(a, b){ return Math.abs(b - h) < Math.abs(a - h) ? b : a; }); }
+  function askFill(form, f){
+    var spec = ASK_FORM[form]; if(!spec) return { ok: false, errors: ['There is no form called ' + form + '.'] };
+    f = f || {}; var errs = [], notes = [];
+    function has(k){ return f[k] !== null && f[k] !== undefined; }
+    // Setting a box from code skips the browser's maxlength, so the length is checked here against the box's own limit.
+    function fit(id, k, label, cur){
+      if(!has(k)) return cur;
+      var v = String(f[k]), max = $(id).maxLength;
+      if(max > 0 && v.length > max){ errs.push('The ' + label + ' is ' + v.length + ' characters and the box takes ' + max + '. Shorten it.'); return cur; }
+      return v;
+    }
+    function isl(cur){ if(!has('islands') || !f.islands.length) return cur; return f.islands.indexOf('all') >= 0 ? ['all'] : f.islands.filter(function(k){ return ISL[k]; }); }
+    if(state.view !== spec[0]) show(spec[0]);
+    if(form === 'adv'){
+      fillForm({ level: has('level') ? f.level : lv(), title: fit('fTitle', 'title', 'headline', $('fTitle').value), body: fit('fBody', 'body', 'details', $('fBody').value),
+        where: fit('fWhere', 'where', 'Where box', $('fWhere').value), link: fit('fLink', 'link', 'link', $('fLink').value), islands: isl(readIsl('fIsl')),
+        from: draftFrom, sample: $('advForm').dataset.sample === '1' });
+      var endAt = '';
+      if(has('ends_at')){ if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(f.ends_at) && isFinite(fromHst(f.ends_at))) endAt = f.ends_at; else errs.push('The end time did not read as a date and time. Pick it in the End box.'); }
+      else if(has('ends_hours') && f.ends_hours > 0){ if([6, 24, 48, 168].indexOf(f.ends_hours) >= 0) chipSet('fEnd', 'end', String(f.ends_hours)); else endAt = toHstInput(now() + f.ends_hours * 3600e3); }
+      if(endAt){ chipSet('fEnd', 'end', 'pick'); $('fEndAt').style.display = 'block'; $('fEndAt').value = endAt; }
+      if(state.end !== 'pick') $('fEndAt').style.display = 'none';
+      var r = readForm(); if(r.err) errs.push(r.err);
+    } else if(form === 'promo'){
+      var w = state.pWin === 'set' ? { start: $('pWinStart').value, end: $('pWinEnd').value } : null;
+      if(has('window')) w = f.window.start && f.window.end ? { start: f.window.start, end: f.window.end } : null;
+      promoFill({ title: fit('pTitle', 'title', 'headline', $('pTitle').value), body: fit('pBody', 'body', 'details', $('pBody').value), link: fit('pLink', 'link', 'link', $('pLink').value),
+        islands: isl(readIsl('pIsl')), days: has('days') && f.days.length ? f.days : readDays(), window: w });
+      if(has('ends_hours') && f.ends_hours > 0){ var pe = askNearest(f.ends_hours, [24, 72, 168, 336, 720]); chipSet('pEnd', 'pEnd', String(pe)); if(pe !== f.ends_hours) notes.push('Runs for ' + RUN_LBL[pe] + ', the closest choice the form has.'); }
+      var rp = readPromo(); if(rp.err) errs.push(rp.err);
+    } else if(form === 'camp'){
+      campFill({ title: fit('cTitle', 'title', 'headline', $('cTitle').value), body: fit('cBody', 'body', 'details', $('cBody').value), link: fit('cLink', 'link', 'link', $('cLink').value), islands: isl(readIsl('cIsl')) });
+      if(has('ends_hours') && f.ends_hours > 0){ var ce = askNearest(f.ends_hours, [72, 168, 720]); chipSet('cEnd', 'cEnd', String(ce)); if(ce !== f.ends_hours) notes.push('Runs for ' + RUN_LBL[ce] + ', the closest choice the form has.'); }
+      var rc = readCamp(); if(rc.err) errs.push(rc.err);
+    } else {
+      placeFill({ name: fit('plName', 'name', 'name', $('plName').value), area: fit('plArea', 'area', 'area', $('plArea').value), body: fit('plTip', 'body', '"What visitors should know" box', $('plTip').value),
+        link: fit('plSite', 'link', 'website', $('plSite').value), category: has('category') ? f.category : $('plCat').value });
+      var rl = readPlace(); if(rl.err) errs.push(rl.err);
+    }
+    // The first error shows in the form's own message line, exactly as a press of its button would show it.
+    if(errs.length){ if(form === 'place') plMsg($('plMsg'), 'err', errs[0]); else msg(spec[2], 'err', errs[0]); }
+    setTimeout(function(){
+      var fm = $(spec[1]); if(!fm) return;
+      fm.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var first = fm.querySelector('input[type=text],textarea'); if(first){ first.classList.add('ask-flash'); setTimeout(function(){ first.classList.remove('ask-flash'); }, 1600); }
+    }, 80);
+    return { ok: !errs.length, errors: errs, notes: notes, form: askValues(form) };
+  }
+  window.GHD = {
+    state: state, ISL: ISL, ORDER: ORDER, TITLES: TITLES, show: show, status: status, logLine: logLine, loadLayer: loadLayer,
+    endItem: endItem, hidePlace: hidePlace, plRows: plRows, askFill: askFill, askValues: askValues, ASK_FORM: ASK_FORM
+  };
+
   window.addEventListener('storage', function(e){ if(e.key === A.KEY) renderAll(); });
   islPick(); rolePaint(); islChecks('fIsl', [state.isl]); islChecks('cIsl', [state.isl]); islChecks('pIsl', [state.isl]); dayChecks([0,1,2,3,4,5,6]); lvPaint();
   initMap();
@@ -2932,7 +3155,7 @@
     feat: [
       { sel: '#featList', up: '.card', title: 'Featured now', body: 'Featured items sit at the top of the GoHawaii page and pop up once per visit, after any advisory. End one here when it is done.' },
       { sel: '#evList', up: '.card', title: 'Events and Mālama programs', body: 'Upcoming events from the GoHawaii listings for the island picked above. Filter by name or place, open one, and feature it.' },
-      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. Events and programs only; nothing that reads as a sale.' },
+      { sel: '#campForm', up: '.card', title: 'Post a campaign', body: 'A State program or seasonal message: a headline, one line and a link. <b>Preview first</b> saves it as a draft and shows it on the Preview tab. Feature it from Featured now when it looks right. Events and programs only; nothing that reads as a sale.' },
       { sel: '#cEnd', title: 'Runs for', body: 'Three days, a week or 30 days. It comes down on its own at the end.' }
     ],
     promo: [
@@ -2948,7 +3171,8 @@
       { sel: '#plShow', title: 'Filter by what changed', body: 'All, Changed, Added or Hidden. A hidden place stays in this list and leaves the app.' },
       { sel: '#plOwn', title: 'Kept by', body: 'Who keeps the place: anyone, the State or the county. In this list an added place shows the office that keeps it, never as a GoHawaii listing.' },
       { sel: '#plList', up: '.card', title: 'Open one to edit', body: 'Change its details, hide it from the app, or move its pin. GoHawaii\'s own listing is never rewritten; only your changes are stored, and in the review build they stay in this browser.' },
-      { sel: '#plAddCard', title: 'Add a place', body: 'A park, a lookout or a program visitors should find. Tap the map to drop the pin, fill in the details, and it shows in the app\'s tabs and on its map for the island picked above. Beaches are not here: beach safety stays with OceanSafety.' }
+      { sel: '#plAddCard', title: 'Add a place', body: 'A park, a lookout or a program visitors should find. Set the pin, fill in the details, and it shows in the app\'s tabs and on its map for the island picked above. Beaches are not here: beach safety stays with OceanSafety.' },
+      { sel: '#plFindRow', title: 'Find it by name', body: 'Type a place name or a street address and press Find. Pick a match to set the pin; empty fields such as the address and website fill in from it. A Google Maps link copied from the address bar works too. Or tap the map.' }
     ],
     use: [
       { sel: '#v-use .umode', title: 'Sample data', body: 'Every figure on this tab is illustrative until counting is switched on for the GoHawaii link. The Live data switch stays off in this review build on purpose.' },
@@ -3135,6 +3359,212 @@
     state: function(){ return { active: active, auto: auto, view: view, idx: idx, n: plan.length, title: titleEl.textContent, body: bodyEl.textContent, target: curEl ? (curEl.id ? '#' + curEl.id : curEl.className) : '' }; },
     reset: function(){ try { localStorage.removeItem(KEY); } catch(e){} }
   };
+})();
+</script>
+<script>
+/* ---- Ask (2026-10-02): a chat panel that answers from the tour tables, fills the real forms, and ends posts or hides
+ * places after the page's own confirm. The gohawaii-api Worker (POST /gh/chat, its address is ask in gh/config.js) holds
+ * the key, the model, the rules and the list of tools. The page runs each tool here through window.GHD, the same
+ * functions the buttons call. It never posts, approves, clears, emails, or ends a red advisory. The transcript lives in
+ * sessionStorage ghd_ask_v1: a reload keeps it, closing the tab clears it. ---- */
+(function(){
+  'use strict';
+  var D = window.GHD, A = window.GH_ADV, btn = document.getElementById('btnAsk');
+  if(!D || !A || !btn) return;
+  var KEY = 'ghd_ask_v1', MAX_ROUNDS = 4, MAX_SEND = 40 * 1024;
+  var ASK_URL = (function(){ try { return String((window.GH_CONFIG && window.GH_CONFIG.ask) || ''); } catch(e){ return ''; } })();
+  var FIRST = 'Ask explains the Dashboard, fills in forms for you to check, and ends a post or hides a place after you confirm. In the review build every change stays in this browser.';
+  var VIEWS = Object.keys(D.TITLES);
+  var FORM_OF = { adv: 'adv', promo: 'promo', feat: 'camp', place: 'place' };
+  var FORM_NAME = { adv: 'advisory', promo: 'promotion', camp: 'campaign', place: 'new place' };
+  var VIEW_OF = { advisory: 'adv', promo: 'promo', feature: 'feat' };
+
+  // ---- transcript ----
+  function fresh(){ return { api: [], lines: [{ k: 'bot', t: FIRST }] }; }
+  function load(){ try { var j = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if(j && Array.isArray(j.api) && Array.isArray(j.lines) && j.lines.length) return j; } catch(e){} return fresh(); }
+  function save(){ try { sessionStorage.setItem(KEY, JSON.stringify(T)); } catch(e){} }
+  var T = load(), busy = false;
+  function add(k, t){ T.lines.push({ k: k, t: String(t || '').replace(/[\u2013\u2014]/g, ',') }); save(); paint(); }
+
+  // ---- panel ----
+  var root = document.createElement('aside'); root.id = 'ghAsk'; root.hidden = true;
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'false'); root.setAttribute('aria-labelledby', 'askT');
+  root.innerHTML = '<div class="ask-top"><h4 id="askT">Ask</h4><button type="button" class="ask-new">New conversation</button>'
+    + '<button type="button" class="ask-x" aria-label="Close Ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
+    + '<div class="ask-log" aria-live="polite"></div>'
+    + '<p class="ask-note">Ask sends what you type, your role, the tab and island, the last 10 Log lines, and any posts, places or form text it reads, to Anthropic\'s Claude through the Dashboard\'s server. Leave out personal details.</p>'
+    + '<form class="ask-in" autocomplete="off"><textarea rows="2" maxlength="1000" aria-label="Ask a question, or say what to post or end" placeholder="Ask how, or say what to post or end"></textarea><button type="submit" class="btn pri">Send</button></form>';
+  document.body.appendChild(root);
+  var logEl = root.querySelector('.ask-log'), form = root.querySelector('.ask-in'), ta = root.querySelector('textarea'), sendBtn = form.querySelector('button');
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // What Ask is for, as things to tap on a new conversation. A tap fills the box; nothing is sent until Send.
+  var TRY = ['How do I post an advisory?', 'What is live right now?', 'Fill in a yellow advisory for Kauaʻi', 'End a promotion', 'Hide a place from the app'];
+  function paint(){
+    if(root.hidden) return;
+    logEl.innerHTML = T.lines.map(function(l){ return '<div class="ask-l k-' + l.k + '">' + esc(l.t) + '</div>'; }).join('')
+      + (T.lines.length === 1 && !busy ? '<div class="ask-try">' + TRY.map(function(t){ return '<button type="button">' + esc(t) + '</button>'; }).join('') + '</div>' : '')
+      + (busy ? '<div class="ask-l k-note">Working...</div>' : '');
+    logEl.scrollTop = logEl.scrollHeight;
+    sendBtn.disabled = busy;
+  }
+  function open(){ root.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.body.classList.add('ask-on'); paint(); ta.focus(); }
+  function close(){ root.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ask-on'); btn.focus(); }
+  btn.addEventListener('click', function(){ if(root.hidden) open(); else close(); });
+  root.querySelector('.ask-x').addEventListener('click', close);
+  logEl.addEventListener('click', function(e){ var b = e.target.closest('.ask-try button'); if(b){ ta.value = b.textContent; ta.focus(); } });
+  root.querySelector('.ask-new').addEventListener('click', function(){ if(busy) return; T = fresh(); save(); paint(); ta.focus(); });
+  root.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.preventDefault(); close(); } });
+  ta.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } });
+  form.addEventListener('submit', function(e){ e.preventDefault(); var t = ta.value.trim(); if(!t || busy) return; ta.value = ''; send(t); });
+
+  // ---- what the page tells the model about itself ----
+  var build = null;
+  function ensureBuild(){
+    if(build !== null) return Promise.resolve();
+    return fetch('/sw.js', { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/CACHE_VERSION = '([^']+)'/); build = m ? m[1] : ''; }).catch(function(){ build = ''; });
+  }
+  function strip(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+  function tourText(v){ var S = (window.GH_TOUR && window.GH_TOUR.tours[v]) || []; return S.map(function(s){ return s.title + ': ' + strip(s.body); }).join('\n'); }
+  function nowHst(){ var d = new Date(Date.now() - 10 * 3600e3); return d.toISOString().slice(0, 16) + ', ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]; }
+  // QR code names stay in this browser (the QR tab says so), so their log lines are never sent.
+  function logLines(){ return A.load().log.filter(function(r){ return !/QR code/.test(r.what || ''); }).slice(-10).map(D.logLine); }
+  function context(){ var s = D.state; return { build: build, review: !A.API, island: s.isl, role: s.role, view: s.view, tourText: tourText(s.view), log: logLines(), nowHst: nowHst() }; }
+  var LABEL = { pend: 'waiting for approval', draft: 'draft', sched: 'scheduled', live: 'live' };
+  function items(kinds){
+    return A.load().items.filter(function(it){ return kinds.indexOf(it.kind) >= 0 && D.status(it) !== 'ended'; }).map(function(it){
+      return { id: it.id, kind: it.kind, level: it.level || '', title: it.title, islands: A.islandNames(it.islands), status: LABEL[D.status(it)], ends: A.hst(it.ends, true) };
+    });
+  }
+  // The places list is long (about 400 rows on Oʻahu), so it goes as one plain line per place, and a second read in the
+  // same question returns only what is hidden now: two full lists in one request would not fit the Worker's size cap.
+  var placesRead = '';
+  function places(){
+    var isl = D.state.isl;
+    return D.loadLayer(isl).then(function(){
+      var rows = D.plRows();
+      if(placesRead === isl) return { same_list_as_earlier_in_this_question: true, hidden_now: rows.filter(function(x){ return x.off; }).map(function(x){ return x.r.id + ' ' + x.r.name; }) };
+      placesRead = isl;
+      return { format: 'one place per line: id, name, area in brackets; [hidden] marks a place hidden from the app', list: rows.map(function(x){ return x.r.id + ' ' + x.r.name + (x.r.r ? ' (' + x.r.r + ')' : '') + (x.off ? ' [hidden]' : ''); }).join('\n') };
+    });
+  }
+
+  // ---- the tools (the Worker holds their definitions; these are the code that runs them) ----
+  function fail(t){ throw new Error(t); }
+  var TOOLS = {
+    dash_show_view: { confirm: false,
+      fn: function(i){ if(VIEWS.indexOf(i.view) < 0) fail('There is no tab called ' + i.view + '.'); D.show(i.view); return { view: i.view, title: D.TITLES[i.view], tour: tourText(i.view), form: FORM_OF[i.view] ? D.askValues(FORM_OF[i.view]) : null }; },
+      chip: function(i){ return 'Switched to ' + D.TITLES[i.view]; } },
+    dash_read_state: { confirm: false,
+      fn: function(i){
+        var s = D.state, out = { island: D.ISL[s.isl], role: s.role, review_build: !A.API, view: D.TITLES[s.view] };
+        var sc = i.scope;
+        if(sc === 'all' || sc === 'advisories') out.advisories = items(['advisory']);
+        if(sc === 'all' || sc === 'promos') out.promotions = items(['promo']);
+        if(sc === 'all' || sc === 'features') out.features = items(['feature']);
+        if(sc === 'all' || sc === 'log') out.log = logLines();
+        if(sc === 'places') return places().then(function(p){ out.places = p; return out; });
+        return out;
+      },
+      chip: function(i){ return i.scope === 'places' ? 'Read the places on ' + D.ISL[D.state.isl] : i.scope === 'log' ? 'Read the Log' : 'Read the Dashboard'; } },
+    dash_fill_form: { confirm: false,
+      fn: function(i){ if(!FORM_NAME[i.form]) fail('There is no form called ' + i.form + '.'); return D.askFill(i.form, i.fields || {}); },
+      chip: function(i, r){ var n = r && r.errors ? r.errors.length : 0; return 'Filled the ' + FORM_NAME[i.form] + ' form' + (n ? ': ' + n + ' error' + (n > 1 ? 's' : '') : '') + (innerWidth <= 1100 ? '. Close Ask to check it' : ''); } },
+    dash_act: { confirm: true,
+      fn: function(i){
+        var why = String(i.explanation || '').replace(/[\u2013\u2014]/g, ',').slice(0, 200);
+        if(i.action === 'end'){
+          var it = A.load().items.filter(function(x){ return x.id === i.id; })[0];
+          if(!it) fail('No post has that id.');
+          if(it.kind === 'advisory' && it.level === 'red') fail('Ask never ends a red advisory. The End now button on the Advisories tab does it.');
+          var s = D.status(it); if(s !== 'live' && s !== 'sched') fail('That post is ' + (LABEL[s] || s) + ', so there is nothing to end.');
+          if(!window.confirm('End "' + it.title + '" now?\n\n' + why + '\n\nIt comes off the app on this browser at once, and the Log records it.')) return { ok: false, reason: 'declined' };
+          var done = D.endItem(it.id); if(!done) fail('It could not be ended.');
+          D.show(VIEW_OF[done.kind] || 'now');
+          return { ok: true, what: 'Ended: ' + done.title };
+        }
+        if(i.action !== 'hide' && i.action !== 'unhide') fail('Ask can end a post, or hide a place or put it back. Nothing else.');
+        return D.loadLayer(D.state.isl).then(function(){
+          var x = D.plRows().filter(function(y){ return y.r.id === i.id; })[0], isl = D.ISL[D.state.isl];
+          if(!x) fail('No place on ' + isl + ' has that id. Pick its island at the top first.');
+          var hide = i.action === 'hide';
+          if(hide === x.off) return { ok: true, what: (hide ? 'Already hidden: ' : 'Already in the app: ') + x.r.name };
+          if(!window.confirm((hide ? 'Hide "' + x.r.name + '" from the app on ' + isl + '?' : 'Put "' + x.r.name + '" back in the app on ' + isl + '?') + '\n\n' + why + '\n\nIt changes the app on this browser at once, and the Log records it.')) return { ok: false, reason: 'declined' };
+          var r = D.hidePlace(x.r.id, hide); if(!r) fail('It could not be changed.');
+          D.show('place');
+          return { ok: true, what: (hide ? 'Hidden: ' : 'Back in the app: ') + r.name };
+        });
+      },
+      chip: function(i, r){ return r && r.ok ? r.what : 'You said no, so nothing changed'; } }
+  };
+  function errResult(u, t){ return { type: 'tool_result', tool_use_id: u.id, is_error: true, content: t }; }
+  function runOne(u){
+    var t = Object.prototype.hasOwnProperty.call(TOOLS, u.name) ? TOOLS[u.name] : null, input = u.input;
+    if(typeof input === 'string'){ try { input = JSON.parse(input); } catch(e){ input = null; } }
+    if(!t){ add('chip', 'Stopped: that is not something Ask can do'); return Promise.resolve(errResult(u, 'There is no tool called ' + u.name + '.')); }
+    if(!input || typeof input !== 'object'){ add('chip', 'Stopped: the request could not be read'); return Promise.resolve(errResult(u, 'The input could not be read.')); }
+    return Promise.resolve().then(function(){ return t.fn(input); }).then(function(res){
+      add('chip', t.chip(input, res));
+      return { type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(res) };
+    }, function(e){
+      var m = (e && e.message) || 'It did not work.'; add('chip', 'Stopped: ' + m);
+      return errResult(u, m);
+    });
+  }
+  // Calls that arrive together go back together, in one message; they run one at a time so two confirms never stack.
+  function runAll(uses){ var out = []; return uses.reduce(function(p, u){ return p.then(function(){ return runOne(u).then(function(r){ out.push(r); }); }); }, Promise.resolve()).then(function(){ return out; }); }
+
+  // ---- the loop ----
+  // Old turns drop off the front, a whole operator turn at a time, so a tool call is never cut from its result.
+  function trimmed(){
+    var m = T.api.slice();
+    function next(){ for(var i = 1; i < m.length; i++) if(m[i].role === 'user' && typeof m[i].content === 'string') return i; return 0; }
+    while(m.length > 40 || JSON.stringify(m).length > MAX_SEND){ var n = next(); if(!n) break; m = m.slice(n); }
+    return m;
+  }
+  function errText(s, j){
+    if((s === 503 && j && j.error === 'no_key') || s === 401 || s === 404) return 'Ask is not switched on for this build.';
+    if(s === 429 && j && j.error === 'day_cap') return 'Ask has reached today\'s limit. It opens again tomorrow, Hawaiʻi time.';
+    if(s === 429 && j && j.error === 'month_cap') return 'Ask has reached this month\'s limit. It opens again on the first, Hawaiʻi time.';
+    if(s === 429) return 'Too many questions in the last minute. Wait a minute, then try again.';
+    if(s === 403) return 'Ask only answers on the GoHawaii review site.';
+    return 'Ask could not answer just now. Try again.';
+  }
+  function send(text){
+    if(!ASK_URL){ add('me', text); add('note', 'Ask is not switched on for this build.'); return; }
+    var mark = T.api.length, round = 0;
+    placesRead = '';
+    T.api.push({ role: 'user', content: text });
+    busy = true; add('me', text);
+    function done(note){ busy = false; if(note) add('note', note); else { save(); paint(); } }
+    function step(){
+      round++;
+      ensureBuild().then(function(){
+        var before = T.api.length; T.api = trimmed(); mark = Math.max(0, mark - (before - T.api.length));
+        return fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: T.api, context: context() }) });
+      }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { s: r.status, j: j }; }); }).then(function(res){
+        if(res.s !== 200){ T.api.length = mark; done(errText(res.s, res.j)); return; }
+        var j = res.j, content = Array.isArray(j.content) ? j.content : [];
+        if(j.stop_reason === 'refusal'){ T.api.length = mark; done('Ask could not help with that one.'); return; }
+        var text = content.filter(function(b){ return b.type === 'text'; }).map(function(b){ return b.text; }).join('\n').trim();
+        var uses = content.filter(function(b){ return b.type === 'tool_use'; });
+        if(j.stop_reason === 'max_tokens'){
+          // A call cut off mid-way never runs; only the words are kept.
+          var words = content.filter(function(b){ return b.type === 'text'; });
+          if(words.length) T.api.push({ role: 'assistant', content: words }); else T.api.length = mark;
+          if(text) add('bot', text + ' (cut short)'); done(text ? '' : 'The answer ran too long. Ask for one thing at a time.'); return;
+        }
+        T.api.push({ role: 'assistant', content: content });
+        if(text) add('bot', text);
+        if(j.stop_reason !== 'tool_use' || !uses.length){ done(); return; }
+        if(round >= MAX_ROUNDS){ T.api.pop(); done('Ask stopped after four steps. Say what to do next.'); return; }
+        save();
+        runAll(uses).then(function(results){ T.api.push({ role: 'user', content: results }); save(); step(); });
+      }).catch(function(){ T.api.length = mark; done('Ask could not be reached. Check the connection and try again.'); });
+    }
+    step();
+  }
+
+  window.GH_ASK = { tools: TOOLS, key: KEY, open: open, close: close, send: send, transcript: function(){ return T; } };
 })();
 </script>
 </body>
