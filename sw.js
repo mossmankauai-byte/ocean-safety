@@ -20,7 +20,7 @@
 // v289 was claimed twice on the same day. Forward, never backward.
 // v319 is claimed on work/reserve-links; this branch skips to v320.
 // v345 was claimed twice on 2026-09-19 (gh-promotions and the tsunami map): tsunami resolves forward to v346.
-const CACHE_VERSION = 'v426-2026-12-05-chat-hta';   // HTA line: the Ask chat and place Find (work/gohawaii-chat, v410) merged onto v424 (pins, Places declutter, ChatGPT demo switch). v425 hta is PR #46.
+const CACHE_VERSION = 'v427-2026-12-05-chat-and-pin-icons-hta';   // HTA line: Ask chat and place Find merged onto v424, plus own pin icon per sub tab and the Family tab icon (PR #74).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

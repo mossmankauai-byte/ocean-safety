@@ -37,7 +37,7 @@ name = "gohawaii-demo"
 [[env.demo.d1_databases]]
 binding = "DB"
 database_name = "gohawaii-demo"
-database_id = "DEMO_DATABASE_ID"
+database_id = "8d0a0488-36dd-4f6f-b284-de507558fa79"
 
 [[env.demo.ratelimits]]
 name = "GH_RL"
