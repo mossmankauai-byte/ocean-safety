@@ -46,7 +46,7 @@ jobs:
           cd .github/tools/node
           npm init -y >/dev/null
           npm i -D playwright@1.62.0 >/dev/null
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
 
       - name: Gate 6 · clean-route freshness (static, no network)
         run: python3 .github/checks/clean-route-freshness.py .
@@ -56,6 +56,28 @@ jobs:
         # any request whose path does not start with the repo dir; a relative "." never
         # matches, so every file 404s and the fault injection reads a blank page.
         run: node .github/checks/config-contract.js "$PWD"
+
+      - name: Beach scoring · safety rules, golden verdicts, paid offers off the safety card
+        # Runs the app's own getCond() and score() on every beach of every island under fixed
+        # conditions, with outside requests blocked. A verdict change fails here until
+        # .github/checks/scoring-golden.json is rewritten on purpose (see the file's header).
+        run: node .github/checks/scoring-check.js "$PWD"
+
+      - name: Main guard · the HTA review branch never merges into main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            work/gohawaii-tour-ten|*gohawaii*)
+              echo "::error::$HEAD_REF is the HTA review build. It deploys from Nick's Mac to htagohawaii, never to main."
+              exit 1 ;;
+          esac
+          if git ls-tree -r --name-only HEAD | grep -qE '^(gohawaii-dashboard\.html|backend-gohawaii/|gh/)'; then
+            echo "::error::GoHawaii build files are in this PR. They belong on work/gohawaii-tour-ten only."
+            exit 1
+          fi
+          echo "ok: not the HTA build"
 
       - name: Gate 1 · Dashboard functional walk (this commit's files)
         run: node .github/checks/dashboard-ops.js "$PWD/dashboard.html"

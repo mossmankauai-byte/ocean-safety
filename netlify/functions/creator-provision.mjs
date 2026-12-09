@@ -12,11 +12,16 @@ const WORKER = (globalThis.Netlify?.env?.get?.('TELEMETRY_URL')
 
 const HEADERS = {
   'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://oceansafety.app',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
+
+// Abuse guard: at most 20 calls a minute from one address to this write endpoint. Netlify
+// answers the 21st with 429 before this code runs. CORS above names our own origin only;
+// same-origin calls from the site and the staging mirror never need it.
+export const config = { rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
 
 export default async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: HEADERS });

@@ -5,7 +5,7 @@
 // and the safety data never goes blank under load.
 //
 // Endpoints (via /api/wx redirect):
-//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q }  (forecast, marine, tides, USGS discharge)
+//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm }  (forecast, marine, tides, USGS discharge, marine per shore)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
@@ -29,6 +29,20 @@ const ISLAND_WX = {
   maui:   { latMin: 20.5,  latMax: 21.05, lonMin: -156.7,  lonMax: -155.98, dLat: 20.89,   dLon: -156.47,   tide: '1615680', usgs: null },
   oahu:   { latMin: 21.2,  latMax: 21.75, lonMin: -158.32, lonMax: -157.55, dLat: 21.28,   dLon: -157.83,   tide: '1612340', usgs: null },
   hawaii: { latMin: 18.85, latMax: 20.30, lonMin: -156.15, lonMax: -154.75, dLat: 19.64,   dLon: -155.99,   tide: '1617433', usgs: null },
+};
+// One offshore marine point per shore, keyed by the region names the beach records use
+// (b.r in index.html and data/<island>.js). Before this, every beach on an island read the
+// single point above (the visitor's spot, else the island default), so Hilo read Kona's sea.
+// The client takes the LARGER of the shore point and the single point for each beach, so a
+// shore point can only raise a reading, never lower one. Points sit a few km offshore so the
+// marine model returns an ocean cell; checked live 2026-12-09 (all 18 returned data).
+const NORTH_MAUI = [20.97, -156.38];
+const SHORE_PTS = {
+  kauai:  { 'North Shore': [22.25, -159.50], 'South Shore': [21.86, -159.46], 'East Side': [22.07, -159.28], 'West Side': [21.95, -159.78] },
+  maui:   { 'West Maui': [20.93, -156.72], 'South Maui': [20.70, -156.47], 'North Shore': NORTH_MAUI, 'East/Hāna': [20.75, -155.95],
+            'Central Maui': NORTH_MAUI, 'Central Maui / Kahului': NORTH_MAUI, 'Central Maui / Kahului-Wailuku': NORTH_MAUI },
+  oahu:   { 'North Shore': [21.66, -158.10], 'South Shore': [21.24, -157.85], 'Honolulu': [21.27, -157.88], 'Windward': [21.42, -157.70], 'Leeward': [21.42, -158.22] },
+  hawaii: { 'Kona': [19.62, -156.05], 'Kohala': [19.95, -155.90], 'Kaʻū': [19.13, -155.50], 'Hilo/Puna': [19.76, -154.98], 'Puna': [19.40, -154.88] },
 };
 const tidesUrl = (st) => 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter'
   + `?date=today&station=${st}&product=predictions&datum=MLLW&time_zone=lst_ldt&interval=h&units=english&format=json`;
@@ -83,7 +97,8 @@ export default async (req) => {
   }
 
   // k === 'live'
-  const isl = ISLAND_WX[url.searchParams.get('island')] || ISLAND_WX.kauai;
+  const islKey = ISLAND_WX[url.searchParams.get('island')] ? url.searchParams.get('island') : 'kauai';
+  const isl = ISLAND_WX[islKey];
   let lat = parseFloat(url.searchParams.get('lat'));
   let lon = parseFloat(url.searchParams.get('lon'));
   // default to the island's sea-level coord if missing/off-island; snap to ~1km grid for cache sharing
@@ -96,9 +111,17 @@ export default async (req) => {
   // USGS gauges are per-island (or absent). Sites come from the in-code map -> SSRF-safe.
   const sites = isl.usgs ? Object.values(isl.usgs).flat() : null;
 
-  const [w, s, td, usgs] = await Promise.all([
+  // Shore points: distinct coords only, one multi-point marine call. Coords come from the
+  // in-code SHORE_PTS map, never from the request.
+  const shores = SHORE_PTS[islKey];
+  const pts = [...new Set(Object.values(shores).map((p) => p.join(',')))];
+  const smUrl = `${MARINE}?latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
+    + `&current=${MAR_CUR}&models=best_match&length_unit=imperial&timezone=${TZ}`;
+
+  const [w, s, td, usgs, smRaw] = await Promise.all([
     getJSON(fUrl), getJSON(sUrl), getJSON(tidesUrl(isl.tide)),
     sites ? getJSON(usgsUrl(sites)) : Promise.resolve(null),
+    getJSON(smUrl),
   ]);
   if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
@@ -106,7 +129,16 @@ export default async (req) => {
   // down, or an old cached response without q) as "no extra fire" so the precip leg governs
   // alone — never a false all-clear, never a false high.
   const q = parseUsgsQ(usgs, isl.usgs);
-  return json({ w, s, td, q });
+  // sm: { <region name>: <marine current block> }. Null when the call failed; a region whose
+  // point came back without a finite wave height is left out. The client falls back to the
+  // single point for any region not in sm.
+  let sm = null;
+  const smList = Array.isArray(smRaw) ? smRaw : (smRaw ? [smRaw] : []);
+  for (const [region, p] of Object.entries(shores)) {
+    const r = smList[pts.indexOf(p.join(','))];
+    if (r && r.current && Number.isFinite(r.current.wave_height)) (sm = sm || {})[region] = r.current;
+  }
+  return json({ w, s, td, q, sm });
 };
 
 // Parse USGS NWIS iv JSON to per-shore daily-MAX discharge, keyed off the island's gauge map
