@@ -1,0 +1,449 @@
+{
+ "base": "https://deploy-preview-82--ocean-safety.netlify.app/",
+ "started": "2026-12-09T05:28:10.501Z",
+ "dsf": 3,
+ "shots": [
+  {
+   "file": "001-island-gate.png",
+   "name": "island-gate",
+   "t": 1796794098653
+  },
+  {
+   "file": "002-kauai-picked-before.png",
+   "name": "kauai-picked-before",
+   "t": 1796794099205,
+   "tap": {
+    "x": 195,
+    "y": 327.5
+   }
+  },
+  {
+   "file": "003-kauai-picked.png",
+   "name": "kauai-picked",
+   "t": 1796794108471,
+   "tapped": {
+    "x": 195,
+    "y": 327.5
+   }
+  },
+  {
+   "file": "004-plan-home.png",
+   "name": "plan-home",
+   "t": 1796794182685
+  },
+  {
+   "file": "005-plan-open-before.png",
+   "name": "plan-open-before",
+   "t": 1796794183079,
+   "tap": {
+    "x": 290.4921875,
+    "y": 807.5
+   }
+  },
+  {
+   "file": "006-plan-open.png",
+   "name": "plan-open",
+   "t": 1796794185932,
+   "tapped": {
+    "x": 290.4921875,
+    "y": 807.5
+   }
+  },
+  {
+   "file": "007-plan-open-after-notice.png",
+   "name": "plan-open-after-notice",
+   "t": 1796794187338
+  },
+  {
+   "file": "008-plan-day-tmrw-before.png",
+   "name": "plan-day-tmrw-before",
+   "t": 1796794187473,
+   "tap": {
+    "x": 119,
+    "y": 374.21875
+   }
+  },
+  {
+   "file": "009-plan-day-tmrw.png",
+   "name": "plan-day-tmrw",
+   "t": 1796794189131,
+   "tapped": {
+    "x": 119,
+    "y": 374.21875
+   }
+  },
+  {
+   "file": "010-plan-day-today-before.png",
+   "name": "plan-day-today-before",
+   "t": 1796794189279,
+   "tap": {
+    "x": 58,
+    "y": 374.21875
+   }
+  },
+  {
+   "file": "011-plan-day-today.png",
+   "name": "plan-day-today",
+   "t": 1796794190957,
+   "tapped": {
+    "x": 58,
+    "y": 374.21875
+   }
+  },
+  {
+   "file": "012-plan-area-before.png",
+   "name": "plan-area-before",
+   "t": 1796794191106,
+   "tap": {
+    "x": 119.9296875,
+    "y": 446.6875
+   }
+  },
+  {
+   "file": "013-plan-area.png",
+   "name": "plan-area",
+   "t": 1796794192799,
+   "tapped": {
+    "x": 119.9296875,
+    "y": 446.6875
+   }
+  },
+  {
+   "file": "014-plan-vibe-snorkel-before.png",
+   "name": "plan-vibe-snorkel-before",
+   "t": 1796794192950,
+   "tap": {
+    "x": 234.1953125,
+    "y": 479.1875
+   }
+  },
+  {
+   "file": "015-plan-vibe-snorkel.png",
+   "name": "plan-vibe-snorkel",
+   "t": 1796794194604,
+   "tapped": {
+    "x": 234.1953125,
+    "y": 479.1875
+   }
+  },
+  {
+   "file": "016-plan-scroll0.png",
+   "name": "plan-scroll0",
+   "t": 1796794194742,
+   "scroll": {
+    "top": 0,
+    "h": 1108,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "017-plan-scroll1.png",
+   "name": "plan-scroll1",
+   "t": 1796794195409,
+   "scroll": {
+    "top": 200,
+    "h": 1108,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "018-plan-scroll2.png",
+   "name": "plan-scroll2",
+   "t": 1796794196016,
+   "scroll": {
+    "top": 400,
+    "h": 1108,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "019-plan-scroll3.png",
+   "name": "plan-scroll3",
+   "t": 1796794196630,
+   "scroll": {
+    "top": 499,
+    "h": 1108,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "020-plan-dd-before.png",
+   "name": "plan-dd-before",
+   "t": 1796794197394,
+   "tap": {
+    "x": 231.5,
+    "y": 287.0625
+   }
+  },
+  {
+   "file": "021-plan-dd.png",
+   "name": "plan-dd",
+   "t": 1796794198757,
+   "tapped": {
+    "x": 231.5,
+    "y": 287.0625
+   }
+  },
+  {
+   "file": "022-plan-dd-scroll0.png",
+   "name": "plan-dd-scroll0",
+   "t": 1796794198887,
+   "scroll": {
+    "top": 330,
+    "h": 1380,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "023-plan-dd-scroll1.png",
+   "name": "plan-dd-scroll1",
+   "t": 1796794199487,
+   "scroll": {
+    "top": 490,
+    "h": 1380,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "024-plan-dd-scroll2.png",
+   "name": "plan-dd-scroll2",
+   "t": 1796794200081,
+   "scroll": {
+    "top": 650,
+    "h": 1380,
+    "ch": 609,
+    "y": 235
+   }
+  },
+  {
+   "file": "025-plan-dd-heart-before.png",
+   "name": "plan-dd-heart-before",
+   "t": 1796794201203,
+   "tap": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "026-plan-dd-heart-anim0.png",
+   "name": "plan-dd-heart-anim0",
+   "t": 1796794201392,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "027-plan-dd-heart-anim1.png",
+   "name": "plan-dd-heart-anim1",
+   "t": 1796794201571,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "028-plan-dd-heart-anim2.png",
+   "name": "plan-dd-heart-anim2",
+   "t": 1796794201757,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "029-plan-dd-heart-anim3.png",
+   "name": "plan-dd-heart-anim3",
+   "t": 1796794201935,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "030-plan-dd-heart-anim4.png",
+   "name": "plan-dd-heart-anim4",
+   "t": 1796794202106,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "031-plan-dd-heart-anim5.png",
+   "name": "plan-dd-heart-anim5",
+   "t": 1796794202293,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "032-plan-dd-heart-anim6.png",
+   "name": "plan-dd-heart-anim6",
+   "t": 1796794202475,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "033-plan-dd-heart-anim7.png",
+   "name": "plan-dd-heart-anim7",
+   "t": 1796794202653,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "034-plan-dd-heart-anim8.png",
+   "name": "plan-dd-heart-anim8",
+   "t": 1796794202837,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "035-plan-dd-heart-saved.png",
+   "name": "plan-dd-heart-saved",
+   "t": 1796794203586,
+   "tapped": {
+    "x": 326,
+    "y": 557.0625
+   }
+  },
+  {
+   "file": "036-plan-saved-before.png",
+   "name": "plan-saved-before",
+   "t": 1796794204554,
+   "tap": {
+    "x": 86.5546875,
+    "y": 662.5625
+   }
+  },
+  {
+   "file": "037-plan-saved.png",
+   "name": "plan-saved",
+   "t": 1796794206235,
+   "tapped": {
+    "x": 86.5546875,
+    "y": 662.5625
+   }
+  }
+ ],
+ "offlineBar": "● LIVE • Open-Meteo • 7:29 PM",
+ "forecast": [
+  [
+   "2026-12-08",
+   "Today",
+   "12/8",
+   11.5
+  ],
+  [
+   "2026-12-09",
+   "Tmrw",
+   "12/9",
+   11
+  ],
+  [
+   "2026-12-10",
+   "Thu",
+   "12/10",
+   10.7
+  ],
+  [
+   "2026-12-11",
+   "Fri",
+   "12/11",
+   9.7
+  ],
+  [
+   "2026-12-12",
+   "Sat",
+   "12/12",
+   9
+  ],
+  [
+   "2026-12-13",
+   "Sun",
+   "12/13",
+   8.6
+  ],
+  [
+   "2026-12-14",
+   "Mon",
+   "12/14",
+   7.8
+  ]
+ ],
+ "boxes": {
+  "strip": {
+   "x": 30,
+   "y": 349,
+   "w": 330,
+   "h": 60.4375
+  },
+  "row2": {
+   "x": 30,
+   "y": 415.4375,
+   "w": 330,
+   "h": 109.5
+  },
+  "why": {
+   "x": 30,
+   "y": 536.9375,
+   "w": 330,
+   "h": 18.125
+  },
+  "day": {
+   "x": 16,
+   "y": 559.0625,
+   "w": 358,
+   "h": 577
+  },
+  "foot": {
+   "x": 16,
+   "y": 1136.0625,
+   "w": 358,
+   "h": 85
+  }
+ },
+ "boxes2": {
+  "why": {
+   "x": 30,
+   "y": 536.9375,
+   "w": 330,
+   "h": 18.125
+  },
+  "day": {
+   "x": 16,
+   "y": 559.0625,
+   "w": 358,
+   "h": 576
+  }
+ },
+ "why": "Big surf around East Side today — we kept it on land.",
+ "boxes3": {
+  "dd": {
+   "x": 103,
+   "y": 337.0625,
+   "w": 257,
+   "h": 266
+  },
+  "slot": {
+   "x": 16,
+   "y": 235.0625,
+   "w": 358,
+   "h": 104
+  }
+ },
+ "done": "2026-12-09T05:30:06.236Z"
+}

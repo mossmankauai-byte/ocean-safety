@@ -22,6 +22,9 @@ let n = 0;
   });
   // Keep the capture out of usage numbers.
   await ctx.route(/posthog|plausible|google-analytics|googletagmanager/i, r => r.abort());
+  // Deploy previews inject the Netlify collaboration toolbar over the tab bar; keep it out of the shots.
+  await ctx.route(/netlify-cdp|app\.netlify\.com/i, r => r.abort());
+  await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '[data-netlify-deploy-id]{display:none!important}'; document.head.appendChild(st); }));
   const p = await ctx.newPage();
   const wait = ms => p.waitForTimeout(ms);
 
@@ -83,9 +86,11 @@ let n = 0;
   await wait(2000);
   if (await p.$('#disclaimerModal.on')) { await p.click('#disclaimerModal .dis-accept').catch(() => {}); await wait(800); }
   log.offlineBar = await p.evaluate(() => (document.getElementById('offline-bar') || {}).innerText || '');
-  log.forecast = await p.evaluate(() => (window.FORECAST || []).map(f => [f.date, f.label, f.shortDate, f.es]));
+  log.forecast = await p.evaluate(() => (typeof FORECAST !== "undefined" ? FORECAST : []).map(f => [f.date, f.label, f.shortDate, f.es]));
   await shot('plan-home');
   await tap('#tabs .tab[data-tab=activities]', 'plan-open', { wait: 2500 });
+  // The safety notice opens on the first tab tap; accept it, then reshoot the open planner.
+  if (await p.$('#disclaimerModal.on')) { await p.click('#disclaimerModal .dis-accept').catch(() => {}); await wait(1200); await shot('plan-open-after-notice'); }
   const box = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }, sel);
   log.boxes = { strip: await box('#sheet .plan-strip'), row2: await box('#sheet .plan-row2'), why: await box('#sheet .plan-why'), day: await box('#sheet .plan-day'), foot: await box('#sheet .plan-foot') };
   await tap('#sheet .plan-dchip >> nth=1', 'plan-day-tmrw', { wait: 1500 });
