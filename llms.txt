@@ -87,6 +87,14 @@
 - Koki Beach (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/koki
 - Waiʻānapanapa Black Sand Beach (Paʻiloa) (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/waianapanapa
 - Kaihalulu (Red Sand Beach) (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/kaihalulu_red_sand
+- Hanakaʻōʻō Beach Park (Canoe Beach) (West Maui; lifeguard tower): https://oceansafety.app/maui/today/hanakaoo
+- Wahikuli Wayside Park (West Maui; no lifeguard): https://oceansafety.app/maui/today/wahikuli
+- Pōhaku Beach Park (S-Turns) (West Maui; no lifeguard): https://oceansafety.app/maui/today/kahana_pohaku
+- Oneloa Bay (Ironwoods) (West Maui; no lifeguard, hazard warning): https://oceansafety.app/maui/today/oneloa_ironwoods
+- Cove Park and Kalama Park (South Maui; no lifeguard): https://oceansafety.app/maui/today/kihei_cove_park
+- Sugar Beach (Kīhei) (South Maui; no lifeguard): https://oceansafety.app/maui/today/sugar_beach_kihei
+- Palauea Beach (White Rock) (South Maui; no lifeguard): https://oceansafety.app/maui/today/palauea_white_rock
+- ʻĀhihi Kīnaʻu and La Pérouse Bay (South Maui; no lifeguard, hazard warning): https://oceansafety.app/maui/today/ahihi_laperouse
 
 ## Oʻahu beaches
 - Waimea Bay (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/waimea_bay
@@ -122,6 +130,13 @@
 - Gray's Beach (South Shore; no lifeguard): https://oceansafety.app/oahu/today/grays_beach
 - Kūhiō Beach (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/kuhio_beach
 - Queen's Surf Beach (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/queens_surf
+- Magic Island Lagoon (Ala Moana) (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/magic_island
+- Diamond Head Beach Park (South Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/diamond_head_beach
+- Waiʻalae Beach Park (Kāhala) (South Shore; no lifeguard): https://oceansafety.app/oahu/today/waialae_kahala
+- Kuilima Cove (Turtle Bay) (North Shore; no lifeguard): https://oceansafety.app/oahu/today/kuilima_cove
+- Haleʻiwa Beach Park (North Shore; no lifeguard): https://oceansafety.app/oahu/today/haleiwa_beach_park
+- Pounders (Lāʻie) (Windward; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/pounders
+- White Plains Beach (Leeward; no lifeguard): https://oceansafety.app/oahu/today/white_plains
 
 ## Hawaiʻi Island beaches
 - Carlsmith Beach Park (Four Mile): https://oceansafety.app/big-island/today/carlsmith
