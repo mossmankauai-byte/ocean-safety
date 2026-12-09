@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v427-2026-12-08-forecast-days';   // 7 day forecast starts today and pairs surf by date.
+const CACHE_VERSION = 'v428-2026-12-09-fail-closed';   // Beach sheet fails closed when live data is missing. Follows v427 (forecast days).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
