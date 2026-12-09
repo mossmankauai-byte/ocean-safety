@@ -97,10 +97,20 @@ let n = 0;
   log.why = await p.evaluate(() => (document.querySelector('#sheet .plan-why') || {}).innerText || '');
   // scroll the sheet down to the day cards, step by step
   await scrollSheet('plan', 200, 8);
-  await p.evaluate(() => { const e = document.querySelector('#sheet .plan-slot .plan-swap'); if (e) { e.scrollIntoView({ block: 'center' }); e.closest('.plan-slot').setAttribute('data-cap', 'swap'); } });
+  // open the photo drop down under the first stop that has Swap
+  await p.evaluate(() => { const e = document.querySelector('#sheet .plan-slot .plan-swap'); if (e) { const sl = e.closest('.plan-slot'); sl.scrollIntoView({ block: 'start' }); sl.setAttribute('data-cap', 'swap'); } });
   await wait(600);
-  if (await p.$('[data-cap=swap]')) await tap('[data-cap=swap] .plan-swap', 'plan-swap', { wait: 1800 });
-  await scrollSheet('plan-swap-open', 220, 4);
+  if (await p.$('[data-cap=swap]')) await tap('[data-cap=swap] .plan-card', 'plan-dd', { wait: 1200 });
+  log.boxes3 = { dd: await box('#sheet .plan-dd'), slot: await box('[data-cap=swap]') };
+  await scrollSheet('plan-dd', 160, 3);
+  await p.evaluate(() => { const d = document.querySelector('#sheet .plan-dd'); if (d) d.scrollIntoView({ block: 'center' }); const h = document.querySelector('#sheet .plan-dd .plan-opt:nth-child(3) .kbg-heart') || document.querySelector('#sheet .plan-dd .kbg-heart'); if (h) h.setAttribute('data-cap', 'ddheart'); });
+  await wait(500);
+  const hc = await center('[data-cap=ddheart]');
+  await shot('plan-dd-heart-before', { tap: hc });
+  if (hc) await p.mouse.click(hc.x, hc.y);
+  for (let i = 0; i < 9; i++) { await wait(45); await shot('plan-dd-heart-anim' + i, { tapped: hc }); }
+  await wait(600);
+  await shot('plan-dd-heart-saved', { tapped: hc });
   // back to the day and save it
   await p.evaluate(() => { try { renderPlanDay(); } catch (e) {} const b = document.querySelector('#sheet .plan-save'); if (b) b.scrollIntoView({ block: 'center' }); });
   await wait(700);
