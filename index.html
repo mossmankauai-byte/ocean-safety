@@ -4281,6 +4281,14 @@ function eff(surf,sd,b,pt){
   }
   return v;
 }
+// Effective surf for a beach: the single marine point, raised by the beach's own shore point
+// when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
+// make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
+function effShore(D,b){
+  const base=eff(D.surf,D.swell_dir,b,D);
+  const sh=D.shores&&D.shores[b.r];
+  return (sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
+}
 function oc(wind,wd,b){const a=(wd-b.facing+360)%360,n=a>180?a-360:a;return wind*Math.cos(n*Math.PI/180)}
 function rip(b,c){return cl((C.rip[b.morph]||.7)*Math.min(1.5,(c.per||10)/12)*(c.tt==='falling'?1.2:1)*.6)}
 // RIP ESCAPE: expandable top-down animation for channel sheets and rip-risk beach sheets.
@@ -4917,6 +4925,23 @@ async function fetchLive(){
       ww_d: surfValid && Number.isFinite(s.current.wind_wave_direction) ? s.current.wind_wave_direction : null,
       tide: SNAP.tide, tt: SNAP.tt, tide_live: false
     };
+    // MARINE PER SHORE: the proxy also reads one offshore point per shore (_px.sm, keyed by the
+    // region names in the beach records). Same calibration and same fail-safe as the single
+    // point: a shore without a finite wave height is simply absent. getCond() takes the LARGER
+    // of the shore reading and the single point, so this can raise a beach's surf, never lower it.
+    LIVE.shores = null;
+    if(_px.sm && typeof _px.sm === 'object'){
+      for(const [rg, m] of Object.entries(_px.sm)){
+        if(!m || !Number.isFinite(m.wave_height)) continue;
+        const fin = v => Number.isFinite(v) ? v : null;
+        (LIVE.shores = LIVE.shores || {})[rg] = {
+          surf: +Math.max(m.wave_height, m.wave_height*FEED_CAL.surf.factor).toFixed(1),
+          swell_dir: Math.round(m.wave_direction ?? 0), period: Math.round(m.wave_period ?? 0),
+          sw_h: fin(m.swell_wave_height), sw_t: fin(m.swell_wave_period), sw_d: fin(m.swell_wave_direction),
+          ww_h: fin(m.wind_wave_height), ww_t: fin(m.wind_wave_period), ww_d: fin(m.wind_wave_direction)
+        };
+      }
+    }
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
     // Open-Meteo returns hourly times in the requested timezone (HST); we pick the most
@@ -5110,7 +5135,7 @@ async function getCond(b){
   // treated as a fetch failure: surf reads "unavailable", never a current calm "go".
   const surfUnknown = !!(D && D.surf_unknown) || !Number.isFinite(D.surf) || surfDataStale();
   const c = {
-    es: surfUnknown ? SURF_UNAVAILABLE : eff(D.surf,D.swell_dir,b,D),
+    es: surfUnknown ? SURF_UNAVAILABLE : effShore(D,b),
     oc:oc(D.wind,D.wd,b),
     tide:D.tide, per:D.period, tt:D.tt, sd:D.swell_dir,
     wind:D.wind, wd:D.wd, cloud:D.cloud, uv:uvDay,
