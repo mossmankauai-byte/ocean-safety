@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Tests for scripts/prerender_conditions.py. No network: an inline fixture stands in for Open-Meteo.
+
+Run: python3 scripts/test_prerender_conditions.py   (or pytest)
+
+Checks: readings are written as static dated text, a missing value is named as
+missing, no made up time, no "now" wording, a failed fetch says there is no
+reading, and dateModified moves only when the text moved.
+"""
+import json
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import prerender_conditions as P  # noqa: E402
+import build_today_pages as T  # noqa: E402
+
+FULL = {"wave": 2.3, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79, "uv": 0, "rain": 0,
+        "at": "2026-12-01T05:00", "wave_max": 2.9, "wind_max": 16, "gust_max": 22, "uv_max": 8, "rain_sum": 0.02}
+FIXTURE = {"forecast": {"current": {"time": "2026-12-01T05:00", "temperature_2m": 79, "precipitation": 0,
+                                    "wind_speed_10m": 12, "wind_gusts_10m": 18, "wind_direction_10m": 70, "uv_index": 0},
+                        "daily": {"wind_speed_10m_max": [16], "wind_gusts_10m_max": [22], "uv_index_max": [8],
+                                  "precipitation_sum": [0.02]}},
+           "marine": {"current": {"wave_height": 2.3, "wave_period": 11}, "daily": {"wave_height_max": [2.9]}},
+           "alerts": []}
+
+
+def text(h):
+    return re.sub(r"<[^>]+>", " ", h)
+
+
+def house_rules(h, where):
+    T.check(where, "<html><body>" + h + "</body></html>")
+
+
+def test_full_reading():
+    b = P.block("Waikīkī Beach", FULL, "")
+    t = text(b)
+    assert "5:00 AM HST on Tuesday, December 1, 2026" in t
+    assert "waves near 2.3 ft" in t and "wind 12 mph from the east" in t
+    assert "Missing from this reading" not in t
+    assert "once a day, near 5 AM HST" in t
+    assert not re.search(r"\bright now\b|\bnow\b", t, re.I)
+    house_rules(b, "full")
+
+
+def test_missing_values_are_named():
+    c = dict(FULL, period=None, air=None, uv_max=None)
+    t = text(P.block("Waikīkī Beach", c, ""))
+    assert "Missing from this reading: wave period, air temperature, UV index." in t
+    assert "°F" not in t
+
+
+def test_no_made_up_time():
+    t = text(P.block("Waikīkī Beach", dict(FULL, at=None), ""))
+    assert "at a time the feed did not give" in t
+    assert P.stamp(None) is None and P.stamp("not a time") is None
+
+
+def test_missing_block():
+    b = P.missing_block("Waikīkī Beach", "5:00 AM HST on Tuesday, December 1, 2026")
+    assert P.COND_RE.search(b), "the next run must still find the card"
+    assert "No reading for Waikīkī Beach" in text(b)
+    house_rules(b, "missing")
+
+
+def test_hub_headers():
+    h = P.hub_block("Oʻahu", [("Waikīkī Beach", "/oahu/today/waikiki", FULL)], "")
+    assert "Waves at reading" in h and "Wind at reading" in h
+    assert not re.search(r"\bnow\b", text(h), re.I)
+    house_rules(h, "hub")
+
+
+def test_date_moves_only_with_text():
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        (tmp / "oahu/today").mkdir(parents=True)
+        page = tmp / "oahu/today/waikiki.html"
+        shutil.copy(ROOT / "oahu/today/waikiki.html", page)
+        h0 = page.read_text()
+        h0 = P.MOD_RE.sub(r"\g<1>2000-01-01\g<2>", P.COND_RE.sub(lambda _: P.LOADING, h0, count=1))
+        page.write_text(h0)
+        fx = tmp / "fx.json"
+        fx.write_text(json.dumps(FIXTURE))
+        old_root, old_argv, old_trees = P.ROOT, sys.argv, P.TREES
+        P.ROOT, P.TREES = tmp, {"oahu/today": P.TREES["oahu/today"]}
+        try:
+            sys.argv = ["x", "--fixture", str(fx)]
+            P.main()
+            h1 = page.read_text()
+            assert 'data-prerendered="1"' in h1 and "2000-01-01" not in h1
+            # same readings again: nothing changes, so the date must not be touched
+            h1 = P.MOD_RE.sub(r"\g<1>2000-01-02\g<2>", h1)
+            page.write_text(h1)
+            P.main()
+            assert page.read_text() == h1, "dateModified moved without a text change"
+        finally:
+            P.ROOT, sys.argv, P.TREES = old_root, old_argv, old_trees
+    finally:
+        shutil.rmtree(tmp)
+
+
+def _spots():
+    r = lambda w: dict(FULL, wave=w)
+    return [("hanalei", "Hanalei", "/today/hanalei", (22.2097, -159.5033), r(3.0)),
+            ("anini", "ʻAnini", "/today/anini", (22.2232, -159.4523), r(1.0)),
+            ("tunnels", "Tunnels", "/today/tunnels", (22.2238, -159.5636), r(2.8)),
+            ("kee", "Kēʻē", "/today/kee", (22.2208, -159.5832), r(2.9)),
+            ("poipu", "Poʻipū", "/today/poipu", (21.874, -159.4537), r(0.5))]
+
+
+def test_nearby_kauai_pick_and_guarded_first():
+    sp = _spots()
+    h = P.nearby_html(sp[0], sp, True, {"kee"})
+    t = text(h)
+    assert t.index("Kēʻē") < t.index("ʻAnini"), "lifeguarded beach goes first"
+    assert "Poʻipū" not in t, "only the three nearest"
+    assert "ʻAnini read calmer at that time" in t
+    house_rules(h, "nearby kauai")
+
+
+def test_nearby_other_islands_readings_only():
+    sp = _spots()
+    t = text(P.nearby_html(sp[0], sp, False, {"kee"}))
+    assert "calmer" not in t.lower() and "lifeguard tower" not in t
+    assert "Nearby beaches, same reading" in t
+
+
+def test_nearby_no_pick_when_close():
+    sp = [x[:4] + (dict(FULL, wave=2.0 + i * 0.1),) for i, x in enumerate(_spots())]
+    assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"ok   {name}")
+            except (AssertionError, ValueError) as err:
+                fails += 1
+                print(f"FAIL {name}: {err}")
+    print("all passed" if not fails else f"{fails} failed")
+    sys.exit(1 if fails else 0)

@@ -1210,7 +1210,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :root{
   --ocean:#0f4c5c;--ocean-lt:#ebf6fa;--gold:#c9a84c;--gold-lt:#fff8d4;
   /* motion tokens — one easing curve, three durations. press <150ms, ui state 150-250ms, sheets 250-300ms */
-  --ease:cubic-bezier(.16,1,.3,1);--dur-press:.12s;--dur-ui:.2s;
+  --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.16,1,.3,1);--dur-press:.12s;--dur-ui:.2s;
   --sand:#f9f0dc;--safe:#16a34a;--safe-bg:#dcfce7;--warn:#d97706;--warn-bg:#fef3c7;
   --ink:#1a1a1a;--mute:#6b7280;--border:#ede8d6;--surface:#fff;--warm:#fdfaf2;
 }
@@ -1307,6 +1307,18 @@ a{text-decoration:none;color:inherit}
 .mkpin .pinIco{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:20px;height:20px;color:#fff;display:flex;align-items:center;justify-content:center}
 .mkpin .pinIco svg{width:18px;height:18px;display:block}
 .mkw.mk-pulse .mkpin{animation:mkPulse .9s ease 2}
+/* ParcelSheet style pins (2026-12-02): white Material Symbols icon in the teardrop, gold lifeguard badge, and the toggle hop (crouch, hop, land) */
+.os-pin .os-pin-ico{position:absolute;left:8px;top:7px;width:20px;height:20px;display:block;pointer-events:none}
+.os-pin .os-lg{position:absolute;right:-7px;top:17px;width:16px;height:16px;border-radius:50%;background:#e2a332;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.os-pin .os-lg svg{width:10px;height:10px;display:block}
+/* Night: one beach pin per beach with a small moon badge top right (Nick 2026-12-03), not a separate navy moon pin. The rip dot moves to the top left to make room. */
+.os-pin .os-moon{position:absolute;right:-6px;top:-5px;width:17px;height:17px;border-radius:50%;background:#1e293b;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:3}
+.os-pin .os-moon svg{width:11px;height:11px;display:block}
+.os-pin .os-ripdot{right:auto;left:-1px}
+.os-pin{transform-origin:50% 100%}
+.os-pin.os-hop{animation:osHop .62s both}
+@keyframes osHop{0%{transform:none}12%{transform:scale(1.12,.88)}41%{transform:translateY(-22px) scale(.94,1.08)}70%{transform:none}85%{transform:scale(1.12,.88)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.os-pin.os-hop{animation:none}}
 @keyframes mkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.32)}}
 .mkr{width:42px;height:42px;border-radius:50%;border:3px solid #aaa;overflow:hidden;background:var(--ocean-lt);box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative}
 .mkr.green{border-color:var(--safe)}
@@ -1321,6 +1333,12 @@ a{text-decoration:none;color:inherit}
 #overlay.on{display:block}
 #sheet{position:fixed;bottom:0;left:0;right:0;z-index:1001;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.15);transform:translateY(100%);transition:transform .3s cubic-bezier(.16,1,.3,1);max-height:75vh;display:flex;flex-direction:column}
 #sheet.on{transform:translateY(0)}
+/* Apple style flow (2026-12-02): sheets settle with a small spring, tabs and filters press under the finger */
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.2 4%,.6 10%,.92 17%,1.05 24%,1.06 30%,1.02 40%,.995 55%,1)}}
+#sheet{transition:transform .46s var(--spring)}
+.tab:active,.subtab:active{transform:scale(.94)}
+.subtab{transition-property:background,color,border-color,transform}
+@media (prefers-reduced-motion:reduce){#sheet{transition:transform .2s ease}.tab:active,.subtab:active{transform:none}}
 #sheet.dragging{transition:none}
 #sheet.expanded{max-height:92vh}
 #drag{width:36px;height:4px;background:var(--border);background-clip:content-box;box-sizing:content-box;border-radius:2px;margin:2px auto;padding:8px 0;flex-shrink:0;touch-action:none;cursor:grab}
@@ -1454,6 +1472,8 @@ a{text-decoration:none;color:inherit}
 .tab.active::before{transform:scaleX(1)}
 .tab .tab-ico,.tab .tab-ico-svg{transition:transform var(--dur-ui) var(--ease)}
 .tab.active .tab-ico,.tab.active .tab-ico-svg{transform:translateY(-1px) scale(1.06)}
+#tabs .tab svg.tab-ico-svg{box-sizing:content-box;width:24px;height:24px;padding:3px 10px;border-radius:15px;transition:background .25s,transform var(--dur-ui) var(--ease)}
+#tabs .tab.active svg.tab-ico-svg{background:#e3efed;transform:none}
 @media (prefers-reduced-motion:reduce){.tab::before,.tab .tab-ico,.tab .tab-ico-svg,.subtab{transition:none}}
 
 /* top:220px clears the subtab row (row bottom measures 212px at both 430px and 1280px
@@ -1596,11 +1616,11 @@ a{text-decoration:none;color:inherit}
 /* MARKET (farmers market / store with open hours) */
 .mkmarket{border-color:#16a34a !important;background:#f0fdf4 !important;color:#15803d !important;animation:marketPulse 2.4s ease-in-out infinite}
 @keyframes marketPulse{0%,100%{box-shadow:0 2px 6px rgba(22,163,74,.15)}50%{box-shadow:0 2px 14px rgba(22,163,74,.45)}}
-.mklbl-open{border-color:#86efac !important;color:#15803d !important}
+.mklbl-open{border-color:#93c5fd !important;color:#1d4ed8 !important}
 
 .mkw.mkw-inactive{opacity:.5;filter:grayscale(55%)}
 .mklbl-inactive{background:#fff;color:var(--mute);border:1px dashed var(--border);padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600;display:inline-block;margin-top:2px;white-space:nowrap}
-.open-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a34a;margin-left:4px;vertical-align:middle;animation:openPulse 1.4s ease-in-out infinite}
+.open-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1a73e8;margin-left:4px;vertical-align:middle;animation:openPulse 1.4s ease-in-out infinite}
 @keyframes openPulse{0%,100%{opacity:1}50%{opacity:0.4}}
 
 
@@ -1612,6 +1632,31 @@ a{text-decoration:none;color:inherit}
 #rainToggle:hover{transform:scale(1.05)}
 #rainToggle svg{width:22px;height:22px}
 #rainToggle.on{background:#0f4c5c;color:#fff;border-color:#0f4c5c}
+/* MAP LAYERS MENU (Nick 2026-12-03): on a phone the satellite and rain buttons sat on top of the
+   scrollable subtab row. Both now live in one Layers button on the left, under the list chip,
+   with swell direction and rip channels beside them. The old buttons stay in the DOM, hidden,
+   so their toggle functions keep working unchanged. */
+#satToggle,#rainToggle,#os-swell-badge{display:none!important}
+#layersBtn{position:absolute;top:236px;left:12px;z-index:701;width:40px;height:40px;border-radius:12px;background:rgba(253,242,214,.96);border:1px solid rgba(15,76,92,.15);color:#0b485b;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:0;transition:transform .2s var(--spring,ease)}
+#layersBtn svg{width:22px;height:22px}
+#layersBtn:active{transform:scale(.94)}
+#layersBtn.has-on::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2a332;border:1.5px solid #fdf2d6}
+#layersMenu{position:absolute;left:12px;z-index:702;width:232px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-family:'DM Sans',sans-serif;transform-origin:20px 0;opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .18s ease,transform .32s var(--spring,ease)}
+#layersMenu.on{opacity:1;transform:none;pointer-events:auto}
+#layersMenu .lm-h{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b7682;padding:6px 10px 4px}
+#layersMenu button.lm-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left;color:#0b485b;font:inherit}
+#layersMenu button.lm-row:active{background:#f1f5f4}
+#layersMenu button.lm-row[disabled]{opacity:.45;cursor:default}
+#layersMenu .lm-ico{width:30px;height:30px;border-radius:9px;background:#e3efed;display:flex;align-items:center;justify-content:center;flex:none}
+#layersMenu .lm-ico svg{width:18px;height:18px}
+#layersMenu .lm-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+#layersMenu .lm-t{font-size:14px;font-weight:600}
+#layersMenu .lm-s{font-size:11px;color:#6b7280}
+#layersMenu .lm-sw{width:36px;height:22px;border-radius:11px;background:#cbd5d9;position:relative;flex:none;transition:background .2s}
+#layersMenu .lm-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .3s var(--spring,ease)}
+#layersMenu .lm-row[aria-checked="true"] .lm-sw{background:#0b485b}
+#layersMenu .lm-row[aria-checked="true"] .lm-sw::after{transform:translateX(14px)}
+@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn{transition:none}}
 #fcBar{position:absolute;bottom:127px;left:50%;transform:translateX(-50%);z-index:700;display:none;flex-direction:column;align-items:center;gap:5px;background:rgba(8,40,50,.9);color:#eaf6f8;padding:6px 11px 7px;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif;font-size:12px;max-width:calc(100% - 120px)}.fcBar-row{display:flex;align-items:center;gap:8px}.fc-legend{display:flex;align-items:center;gap:6px;line-height:1}.fc-lg-lbl{font-size:9px;font-weight:700;letter-spacing:.03em;opacity:.9;text-transform:uppercase}.fc-lg-end{font-weight:600;opacity:.6}.fc-lg-grad{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#a0e77b,#34c759,#ffcc00,#ff9500,#ff3b30);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.fc-lg-drop{color:#eaf6f8;opacity:.92;flex-shrink:0;margin-right:1px}
 #fcBar #fcTime{font-weight:600;min-width:56px;white-space:nowrap;flex-shrink:0}
 #fcBar input[type=range]{width:140px;min-width:64px;max-width:42vw;accent-color:#ff9500;cursor:pointer}
@@ -1659,6 +1704,7 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .mkvenue svg{width:21px;height:21px;display:block}
 .mkvenue-wrap{position:relative}
 .mkvenue-wrap::before{content:'';position:absolute;top:3px;left:3px;width:38px;height:38px;border-radius:11px;background:#0f4c5c;opacity:.32;box-sizing:border-box}
+.mkvenue-wrap:has(.os-pin)::before{display:none}
 .leaflet-marker-icon .mkvenue-wrap{margin:0 !important}
 .leaflet-marker-icon .mkvenue{margin:0 !important}
 
@@ -1740,6 +1786,9 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .ig-title{font-size:24px;color:#fff;font-weight:700;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .ig-sub{font-size:12.5px;color:rgba(255,255,255,.88);letter-spacing:.04em;margin-top:-6px;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .ig-cards{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:10px}
+.ig-how{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;color:#fff;text-decoration:none;background:rgba(8,32,44,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ig-how svg{width:16px;height:16px;flex-shrink:0}
+.ig-how:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ig-card{position:relative;overflow:hidden;display:block;width:100%;text-align:left;padding:14px 108px 14px 20px;border-radius:16px;color:#fff;background:rgba(8,32,44,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 26px rgba(0,0,0,.3);transition:transform .12s,background .2s}
 .ig-card:active{transform:scale(.97);background:rgba(8,32,44,.55)}
 .ig-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -2110,6 +2159,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
         <svg class="ig-ink" viewBox="0 0 56.9 64" width="56.9" height="64" aria-hidden="true"><defs><clipPath id="inkclip-hawaii"><path d="M15.2 5.1 L22.2 10.1 L23.7 9.8 L28.2 11.3 L34.5 14.3 L37.5 16.5 L42.1 21.2 L42.1 26.5 L45.2 26.0 L46.2 28.0 L46.1 30.1 L47.4 30.7 L47.5 31.6 L49.2 33.0 L52.9 35.0 L51.8 37.4 L46.2 42.1 L39.3 45.5 L33.9 45.6 L31.4 47.9 L29.2 48.8 L27.8 50.3 L25.4 51.1 L23.7 53.2 L23.8 54.7 L22.2 56.6 L22.0 57.8 L19.3 60.0 L17.2 57.9 L14.1 56.0 L11.1 55.1 L10.1 53.2 L9.6 51.6 L10.8 42.2 L9.5 38.4 L9.5 36.8 L8.3 36.4 L7.4 31.4 L6.6 30.0 L5.2 29.5 L5.4 28.5 L4.0 26.4 L4.6 24.3 L7.4 21.4 L9.4 21.1 L10.7 18.0 L13.1 15.9 L13.2 13.8 L11.7 12.0 L10.4 9.2 L10.2 6.7 L10.8 4.7 L12.2 4.0 L15.2 5.1 Z"/></clipPath></defs><g clip-path="url(#inkclip-hawaii)" stroke="#f5ecd7" stroke-width="0.55" opacity="0.38"><line x1="-64" y1="0" x2="0" y2="64"/><line x1="-59" y1="0" x2="5" y2="64"/><line x1="-54" y1="0" x2="10" y2="64"/><line x1="-49" y1="0" x2="15" y2="64"/><line x1="-44" y1="0" x2="20" y2="64"/><line x1="-39" y1="0" x2="25" y2="64"/><line x1="-34" y1="0" x2="30" y2="64"/><line x1="-29" y1="0" x2="35" y2="64"/><line x1="-24" y1="0" x2="40" y2="64"/><line x1="-19" y1="0" x2="45" y2="64"/><line x1="-14" y1="0" x2="50" y2="64"/><line x1="-9" y1="0" x2="55" y2="64"/><line x1="-4" y1="0" x2="60" y2="64"/><line x1="1" y1="0" x2="65" y2="64"/><line x1="6" y1="0" x2="70" y2="64"/><line x1="11" y1="0" x2="75" y2="64"/><line x1="16" y1="0" x2="80" y2="64"/><line x1="21" y1="0" x2="85" y2="64"/><line x1="26" y1="0" x2="90" y2="64"/><line x1="31" y1="0" x2="95" y2="64"/><line x1="36" y1="0" x2="100" y2="64"/><line x1="41" y1="0" x2="105" y2="64"/><line x1="46" y1="0" x2="110" y2="64"/><line x1="51" y1="0" x2="115" y2="64"/><line x1="56" y1="0" x2="120" y2="64"/></g><path d="M15.2 5.1 L22.2 10.1 L23.7 9.8 L28.2 11.3 L34.5 14.3 L37.5 16.5 L42.1 21.2 L42.1 26.5 L45.2 26.0 L46.2 28.0 L46.1 30.1 L47.4 30.7 L47.5 31.6 L49.2 33.0 L52.9 35.0 L51.8 37.4 L46.2 42.1 L39.3 45.5 L33.9 45.6 L31.4 47.9 L29.2 48.8 L27.8 50.3 L25.4 51.1 L23.7 53.2 L23.8 54.7 L22.2 56.6 L22.0 57.8 L19.3 60.0 L17.2 57.9 L14.1 56.0 L11.1 55.1 L10.1 53.2 L9.6 51.6 L10.8 42.2 L9.5 38.4 L9.5 36.8 L8.3 36.4 L7.4 31.4 L6.6 30.0 L5.2 29.5 L5.4 28.5 L4.0 26.4 L4.6 24.3 L7.4 21.4 L9.4 21.1 L10.7 18.0 L13.1 15.9 L13.2 13.8 L11.7 12.0 L10.4 9.2 L10.2 6.7 L10.8 4.7 L12.2 4.0 L15.2 5.1 Z" fill="none" stroke="#f5ecd7" stroke-width="1.7" stroke-linejoin="round" opacity="0.95"/></svg>
       </button>
     </div>
+    <a class="ig-how" href="/how-to-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>New here? Watch the 90 second tour</a>
   </div>
 </div>
 
@@ -2154,11 +2204,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <button id="satToggle" onclick="toggleSat()" aria-label="Toggle satellite view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
 <button id="rainToggle" onclick="toggleRain()" aria-label="Toggle 12-hour rain forecast" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 0 1-.5-7.97 5.5 5.5 0 0 1 10.7-1.3A4.5 4.5 0 0 1 17 16"/><line x1="8" y1="18.5" x2="7.2" y2="21"/><line x1="12" y1="18.5" x2="11.2" y2="22"/><line x1="16" y1="18.5" x2="15.2" y2="21"/></svg></button>
 <div id="fcBar" role="group" aria-label="Rain forecast time"><div class="fcBar-row"><button id="fcPlay" onclick="fcPlayToggle()" aria-label="Pause forecast animation"></button><span id="fcTime">Now</span><input id="fcSlider" type="range" min="0" max="12" step="1" value="0" oninput="fcSlide(this.value)" aria-label="Forecast hours ahead"><span class="fc-cap">12&#8209;hr rain</span></div><div class="fc-legend"><svg class="fc-lg-drop" viewBox="0 0 24 24" width="9" height="11" aria-hidden="true"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z" fill="currentColor"/></svg><span class="fc-lg-lbl">Rain</span><span class="fc-lg-lbl fc-lg-end">Light</span><span class="fc-lg-grad"></span><span class="fc-lg-lbl fc-lg-end">Heavy</span></div></div>
+<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M151-386q-12-8.94-11.5-23.47T152.08-433q8.3-6 18.11-6 9.81 0 17.81 6l292 227 292-227q8.32-6 18.16-6t18.09 5.97q12 8.95 12.38 23.49Q821-395 809-386L517-159q-16.5 13-36.75 13T443-159L151-386Zm292 75L181-515q-23-17.88-23-46.94T181-609l262-204q16.5-13 36.75-13T517-813l262 204q23 17.88 23 46.94T779-515L517-311q-16.5 13-36.75 13T443-311Z"/></svg></button>
+<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M560-32q-13 0-21.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32Q547.25-92 560-92q125.36 0 212.68-87.32Q860-266.64 860-392q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38 0 75-28.5 140.27-28.5 65.27-77 114.1t-114 77.23Q635-32 560-32Zm0-120q-13 0-21.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5 75 0 127.5-52.5T740-392q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38 0 100-70 170t-170 70ZM222-49q-11.67 0-23.33-4.5Q187-58 179-66L9-236q-8-8-12.5-19.56Q-8-267.11-8-278.67q0-12.33 4.43-23.21Q.87-312.75 9-321l151-151q17-17 42.5-17t42.5 17l64 64 37-37-64-64q-17-17.31-17-42.16Q265-576 282-593l75-75q17.38-17 42.69-17T442-668l64 64 37-37-64-64q-17-17.38-17-42.69T479-790l151-151q8.86-9 19.93-13.5T673-959q12 0 23 4t20 13l170 170q8.87 8.52 12.93 19.75 4.07 11.24 4.07 23.63 0 11.62-5 23.12-5 11.5-13 19.5L734-535q-23 23-42.5 23T649-535l-64-64-37 37 64 64q17 17.38 16.5 42.69T611-413l-74 74q-17.38 17-42.69 17T452-339l-64-64-37 37 64 64q17 17 17 42.5T415-217L264-66q-8.25 8.13-19.12 12.57Q234-49 222-49Zm0-59 54-54-170-170-54 54 170 170Zm97-97 54-54-170-170-54 54 170 170Zm373-373 54-54-170-170-54 54 170 170Zm97-97 54-54-170-170-54 54 170 170Z"/></svg></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M558-83q-11 5-23.5 1T517-97l-69-138q-5-11-1.5-23.5T461-276q11-5 23.5-1t17.5 15l69 138q5 11 1.5 23.5T558-83Zm240-1q-11 5-23.5 1T757-98l-69-138q-5-11-1.5-23.5T701-277q11-5 23.5-1t17.5 15l69 138q5 11 1.5 23.5T798-84Zm-480 0q-11 5-23.5 1.5T277-97l-69-138q-5-11-1-23.5t15-17.5q11-5 23.5-1.5T263-263l69 139q5 11 1 23t-15 17Zm-28-256q-87 0-148.5-61.5T80-550q0-79 56.5-141T277-759q32-56 84.5-88.5T480-880q91 0 152.5 57.5T708-680q79 4 125.5 53.5T880-510q0 70-49.5 120T710-340H290Z"/></svg></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M275-226q-53 0-83.5 31T110-151q-12 3-21-4.5T80-176q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-151q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-146q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-226Zm0-176q-53 0-83.5 31T110-327q-12 3-21-4.5T80-352q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 12-10 19.5t-21 4.5q-51-15-81-44.5T685-402q-30 0-52 12.5T589-362q-22 15-47.5 27.5T480-322q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-402Zm0-176q-53 0-83.5 31T110-503q-12 3-21-4.5T80-528q0-13 9-22t21-14q39-14 70.5-44t94.5-30q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 30t70.5 44q13 5 22 14t9 22q0 13-9.5 20.5T849-503q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-498q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-578Zm0-176q-53 0-83.5 31T110-679q-12 3-21-4.5T80-704q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-679q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-674q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-754Z"/></svg></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M481-159q-30 20-64 29.5t-70 9.5q-35 0-69.5-10T213-159q-24 14-50 22.5T110-123q-12 2-21-6.5T80-150q0-13 8.5-22.5T110-184q21-4 40.5-12t37.5-19q11-7 25-7.5t25 7.5q25 16 52.5 25t56.5 9q29 0 56.5-8.5T456-214q12-8 26-7.5t26 8.5q24 16 51 24t56 8q32 0 61.5-12t55.5-29q8-5 17-5t17 5q20 13 40.5 23t43.5 15q13 3 21.5 12t8.5 22q0 13-9.5 21t-21.5 6q-26-5-51.5-13.5T749-159q-31 18-65 28.5T615-120q-35 0-69-10.5T481-159ZM80-310v-70q0-95 38.5-178.5t104-146q65.5-62.5 153-99T560-840q17 0 34.5 1t34.5 3q15 2 22 15t1 27q-11 23-16.5 44t-5.5 47q0 59 42 106t101 47h77q13 0 21.5 8.5T880-520q0 13-8.5 21.5T850-490h-77q-85 0-144-64t-59-149q0-14 3.5-33t8.5-41q-85 20-138.5 88T390-540q0 38 13.5 74t38.5 70l21-15q8-5 17-5t17 5q26 17 56 28.5t62 11.5q32 0 62-12t56-29q8-5 16-5t16 5l33 20q13 6 25.5 10.5T850-374q13 3 21.5 12t8.5 22q0 13-9.5 21t-21.5 6q-26-5-51.5-14T749-349q-34 20-66.5 29.5T615-310q-35 0-71-11t-63-28q-32 20-66 29t-68 10q-32 0-67.5-10.5T213-349q-29 17-65.5 27T80-310Z"/></svg></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
 <button id="savedChip" class="saved-chip" onclick="openSavedSheet()" aria-label="View saved">
   <svg viewBox="0 0 24 24" fill="#c9a84c" stroke="#c9a84c" stroke-width="1.5" stroke-linejoin="round" width="14" height="14"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
   <span class="saved-chip-count" id="savedCount">0</span>
 </button>
-<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><img src="data:image/png;base64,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" alt="" class="tab-ico">Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><img src="data:image/png;base64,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" alt="" class="tab-ico">Trails</button><div class="tab active" data-tab="acts"><img src="data:image/png;base64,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" alt="" class="tab-ico">Family</div><button type="button" class="tab" role="tab" data-tab="tours"><img src="data:image/png;base64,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" alt="" class="tab-ico">Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><img src="data:image/png;base64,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" alt="" class="tab-ico"><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><img src="data:image/png;base64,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" alt="" class="tab-ico">Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><img src="data:image/png;base64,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" alt="" class="tab-ico">Stays</button></div>
+<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M772-151 555-368q-10-10-10-23t10-23q10-10 23-10t23 10l217 217q10 10 10 23t-10 23q-10 10-23 10t-23-10Zm-519-51q-12 12-27.5 11T200-205q-70-95-78.5-210.5T166-633q2 33 14.5 73.5T216-475q23 44 55 91t72 92l-90 90Zm131-131q-49-50-85-106.5t-54.5-109Q226-601 226-645t22-68q24-26 69.5-27T418-723q55 18 113 53.5T636-585L384-333Zm380-436q13 10 14 25.5T767-716l-90 90q-44-40-90.5-72t-92-54.5Q449-775 407-787t-76-13q103-55 220-47.5T764-769Z"/></svg>Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M420-379 351-65q-2 11-11 18t-20 7q-15 0-24.5-11.5T289-77l114-583q5-24 23-37t38-13q20 0 37.5 9t28.5 26l39 64q19 32 52.5 57t78.5 39v-55q0-8 6-14t14-6q8 0 14 6t6 14v510q0 8-6 14t-14 6q-8 0-14-6t-6-14v-394q-51-11-96-39t-80-69l-29 145 76 72q5 5 7 10.5t2 11.5v253q0 13-8.5 21.5T550-40q-13 0-21.5-8.5T520-70v-214l-100-95Zm-150-69-46-9q-12-2-18.5-12.5T201-492l30-157q5-29 31-44.5t57-9.5q12 2 19 13t5 23l-38 195q-2 12-12.5 19t-22.5 5Zm208.5-327.5Q457-797 457-827t21.5-51.5Q500-900 530-900t51.5 21.5Q603-857 603-827t-21.5 51.5Q560-754 530-754t-51.5-21.5Z"/></svg>Trails</button><div class="tab active" data-tab="acts"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M720.08-727q-30.08 0-51.58-21.42t-21.5-51.5q0-30.08 21.42-51.58t51.5-21.5q30.08 0 51.58 21.42t21.5 51.5q0 30.08-21.42 51.58t-51.5 21.5ZM660-110v-306q0-30-15-54t-44-35l41-120q8-25 29.5-40t48.5-15q27 0 48.5 15t29.5 40l88 255q5 14-3.5 27T858-330h-68v220q0 12.75-8.62 21.37Q772.75-80 760-80h-70q-12.75 0-21.37-8.63Q660-97.25 660-110ZM452.5-517.5Q435-535 435-560t17.5-42.5Q470-620 495-620t42.5 17.5Q555-585 555-560t-17.5 42.5Q520-500 495-500t-42.5-17.5ZM220.08-727q-30.08 0-51.58-21.42t-21.5-51.5q0-30.08 21.42-51.58t51.5-21.5q30.08 0 51.58 21.42t21.5 51.5q0 30.08-21.42 51.58t-51.5 21.5ZM150-110v-260h-40q-12.75 0-21.37-8.63Q80-387.25 80-400v-220q0-24.75 17.63-42.38Q115.25-680 140-680h160q24.75 0 42.38 17.62Q360-644.75 360-620v220q0 12.75-8.62 21.37Q342.75-370 330-370h-40v260q0 12.75-8.62 21.37Q272.75-80 260-80h-80q-12.75 0-21.37-8.63Q150-97.25 150-110Zm290 0v-140h-20q-12.75 0-21.37-8.63Q390-267.25 390-280v-136q0-18.33 12.83-31.17Q415.67-460 434-460h122q18.33 0 31.17 12.83Q600-434.33 600-416v136q0 12.75-8.62 21.37Q582.75-250 570-250h-20v140q0 12.75-8.62 21.37Q532.75-80 520-80h-50q-12.75 0-21.37-8.63Q440-97.25 440-110Z"/></svg>Family</div><button type="button" class="tab" role="tab" data-tab="tours"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="m161-467 228-331q5-7 11.5-9t13.5 0q7 2 11.5 7.5T430-786v336q0 13-8.5 21.5T400-420H186q-9 0-16-4.5T159-436q-4-7-3.5-15t5.5-16Zm392 47q-33 0-29-27.5t9-44.5q9-42 13-86t4-92q0-46-4-90t-13-87q-2-10 1-18.5t10-13.5q7-5 16-6t17 4q41 24 84.5 75t69.5 91q41 63 64.5 125T827-453q2 14-7 23.5t-23 9.5H553ZM360-196q-29 0-53.5-15T259-245q-5-4-9.5-5.5T240-252q-5 0-9.5 1.5T221-245q-12 10-25 18.5T169-213q-20-13-39.5-34.5T98-295q-7-15-.5-30t26.5-15h712q16 0 24.5 12.5T864-300q-8 23-30.5 48.5T791-213q-15-5-27.5-13.5T739-245q-5-4-9.5-5.5T720-252q-5 0-9.5 1.5T701-245q-23 19-47.5 34T600-196q-29 0-53.5-15T499-245q-5-4-9.5-5.5T480-252q-5 0-9.5 1.5T461-245q-23 19-47.5 34T360-196ZM480-80q-30 23-60.5 31.5T360-40q-29 0-59.5-8.5T240-80q-31 24-61.5 32T110-40q-13 0-21.5-8.5T80-70q0-19 12.5-24.5T120-100q29 0 55-11t49-27q4-2 7.5-3.5t8.5-1.5q5 0 8.5 1.5t7.5 3.5q24 16 49.5 27t54.5 11q29 0 55-11t49-27q4-2 7.5-3.5t8.5-1.5q5 0 8.5 1.5t7.5 3.5q24 16 49.5 27t54.5 11q29 0 55-11t49-27q2-1 16-5 4 0 16 5 23 16 49 27t55 11q15 0 27.5 5.5T880-70q0 19-12.5 24.5T840-40q-29 0-59.5-8.5T720-80q-30 23-60.5 31.5T600-40q-29 0-59.5-8.5T480-80Z"/></svg>Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm300-260q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-188.5-11.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5ZM640-400q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-188.5-11.5Q280-263 280-280t11.5-28.5Q303-320 320-320t28.5 11.5Q360-297 360-280t-11.5 28.5Q337-240 320-240t-28.5-11.5ZM640-240q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z"/></svg><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M179-120q-24 0-42-18t-18-42v-339q-28-24-37-59t2-70l43-135q8-27 28-42t46-15h553q28 0 49 15.5t29 41.5l44 135q11 35 1.5 70T840-519v339q0 24-18 42t-42 18H179Zm391-430q29 0 49-19t16-46l-25-165H510v165q0 26 17 45.5t43 19.5Zm-187 0q28 0 47.5-19t19.5-46v-165H350l-25 165q-4 26 14 45.5t44 19.5Zm-182 0q24 0 41.5-16.5T263-607l26-173H189l-46 146q-10 31 8 57.5t50 26.5Zm557 0q32 0 50.5-26t8.5-58l-46-146H671l26 173q3 24 20.5 40.5T758-550Z"/></svg>Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z"/></svg>Stays</button></div>
 <div id="subtabs"></div>
 <button id="liveNow" class="live-now-chip" onclick="liveNowTap()" aria-label="Tap to open the list">
   <svg class="live-now-listic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="3.5" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r=".9" fill="currentColor" stroke="none"/></svg>
@@ -3270,9 +3322,93 @@ let STAYS = [];
 
 let stayMkrs = {};
 
+// ── MAP PINS, PARCELSHEET STYLE (Nick, 2026-12-02, "change pins to same ones we use in parcelsheet") ──
+// Every place pin is the same 36x46 teardrop with a white icon, the way ParcelSheet's client map
+// draws them. Icons are Material Symbols (rounded, filled) by Google, Apache License 2.0, the set
+// ParcelSheet uses. Green, amber and red belong to beach verdicts only; every other kind of place
+// gets a color that can never be read as a condition.
+const OS_PIN_ICONS = {
+  cruelty_free:'M380-80q-75 0-127.5-52.5T200-260q0-32 14.5-60.5T263-383q15-15 24-25t19-22q-51-78-78.5-163.5T200-760q0-58 21-89t59-31q42 0 87 41t79 109q10 20 18.5 41.5T480-641q7-26 15.5-47.5T514-730q34-68 79-109t87-41q38 0 59 31t21 89q0 81-27.5 166.5T654-430q10 12 19 22t24 25q34 34 48.5 62.5T760-260q0 75-52.5 127.5T580-80q-45 0-72.5-10L480-100l-27.5 10Q425-80 380-80Zm0-60q17 0 40-5.5t49-16.5q-11-5-20-17t-9-21q0-8 11.5-14t28.5-6q17 0 28.5 6t11.5 14q0 9-9 21t-20 17q26 11 49 16.5t40 5.5q50 0 85-35t35-85q0-22-12-43t-35-41q-11-10-24.5-24T604-396q-32-42-55-53t-69-11q-46 0-69 11t-55 53q-11 14-24.5 28T307-344q-23 20-35 41t-12 43q0 50 35 85t85 35Zm40-150q-8 0-14-9t-6-21q0-12 6-21t14-9q8 0 14 9t6 21q0 12-6 21t-14 9Zm120 0q-8 0-14-9t-6-21q0-12 6-21t14-9q8 0 14 9t6 21q0 12-6 21t-14 9ZM347-477q21-20 41.5-29.5T439-519q-5-51-17-99.5T391-705q-23-47-53-78.5T275-826q-8 15-11.5 32t-3.5 34q0 72 22.5 144.5T347-477Zm266 0q42-66 64.5-138.5T700-760q0-17-3.5-34T685-826q-33 11-63 42.5T569-705q-19 38-31 86.5T521-519q30 3 50.5 12.5T613-477Z',
+  temple_buddhist:'m316-700 116-155q9-12 21.5-18.5T480-880q14 0 26.5 6.5T528-855l116 155H316Zm-76 160v-74q-50-12-83.5-48.5T120-749q0-13 9-22t22-9q13 0 21.5 9t8.5 22q3 33 28.5 56t59.5 23h422q34 0 59.5-23t28.5-56q0-13 9-22t22-9q13 0 21.5 9t8.5 22q-3 50-36 86.5T720-614v74H240Zm-80 400v-314q-50-12-83.5-48.5T40-589q0-13 9-22t22-9q13 0 21.5 9t8.5 22q3 33 28.5 56t59.5 23h582q34 0 59.5-23t28.5-56q0-13 9-22t22-9q13 0 21.5 9t8.5 22q-3 50-36 86.5T800-454v314q0 25-17.5 42.5T740-80H560q-13 0-21.5-8.5T530-110v-130q0-21-14.5-35.5T480-290q-21 0-35.5 14.5T430-240v130q0 13-8.5 21.5T400-80H220q-25 0-42.5-17.5T160-140Z',
+  agriculture:'M228-160q-78.02 0-133.01-55.61Q40-271.21 40-350.11 40-429 95.61-484.5q55.6-55.5 134.5-55.5 78.89 0 134.39 55.61 55.5 55.6 55.5 134.5 0 78.89-56.16 134.39Q307.68-160 228-160Zm2.12-120q-29.12 0-49.62-20.38-20.5-20.38-20.5-49.5t20.38-49.62q20.38-20.5 49.5-20.5t49.62 20.38q20.5 20.38 20.5 49.5t-20.38 49.62q-20.38 20.5-49.5 20.5ZM785.5-160q-56.5 0-96-38.66Q650-237.31 650-292q0-57.17 40.41-97.59Q730.83-430 788-430q54.69 0 93.34 39.54Q920-350.93 920-295q0 57-39 96t-95.5 39ZM145-599q-11.48 0-19.24-9-7.76-9-7.76-21t7.76-21q7.76-9 19.24-9h149q25.16 0 43.08 17.5Q355-624 360-599H145Zm177 341.12q38-37.88 38-92T322.12-442q-37.88-38-92-38T138-442.12q-38 37.88-38 92T137.88-258q37.88 38 92 38T322-257.88Zm516 16.06q22-21.83 22-53Q860-326 838.18-348q-21.83-22-53-22Q754-370 732-348.18q-22 21.83-22 53Q710-264 731.82-242q21.83 22 53 22Q816-220 838-241.82ZM448-320h174q15-63 63.5-100T791-457q20.27 0 40.14 5Q851-447 870-436v-223q0-24.75-17.62-42.38Q834.75-719 810-719H538l-49-49 53-53q4-3.82 4-8.91t-3.86-9.09q-3.85-4-9-4-5.14 0-9.14 4L401-716q-4 4-4 9.5t3.86 9.5q3.85 4 9 4 5.14 0 9.14-4l52-52 49 47.64V-597q0 41.66-28.5 71.33T421-496h-26q30 32 43.5 73.5T450-337q0 5-.5 8.5T448-320Z',
+  palette:'M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-84 32-157t87.5-127q55.5-54 130-85T489-880q79 0 150 26.5T763.5-780q53.5 47 85 111.5T880-527q0 108-63 170.5T650-294h-75q-18 0-31 14t-13 31q0 20 14.5 38t14.5 43q0 26-24.5 57T480-80ZM282-469q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm126-170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm214 0q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Zm131 170q15-15 15-35t-15-35q-15-15-35-15t-35 15q-15 15-15 35t15 35q15 15 35 15t35-15Z',
+  family_restroom:'M720.08-727q-30.08 0-51.58-21.42t-21.5-51.5q0-30.08 21.42-51.58t51.5-21.5q30.08 0 51.58 21.42t21.5 51.5q0 30.08-21.42 51.58t-51.5 21.5ZM660-110v-306q0-30-15-54t-44-35l41-120q8-25 29.5-40t48.5-15q27 0 48.5 15t29.5 40l88 255q5 14-3.5 27T858-330h-68v220q0 12.75-8.62 21.37Q772.75-80 760-80h-70q-12.75 0-21.37-8.63Q660-97.25 660-110ZM452.5-517.5Q435-535 435-560t17.5-42.5Q470-620 495-620t42.5 17.5Q555-585 555-560t-17.5 42.5Q520-500 495-500t-42.5-17.5ZM220.08-727q-30.08 0-51.58-21.42t-21.5-51.5q0-30.08 21.42-51.58t51.5-21.5q30.08 0 51.58 21.42t21.5 51.5q0 30.08-21.42 51.58t-51.5 21.5ZM150-110v-260h-40q-12.75 0-21.37-8.63Q80-387.25 80-400v-220q0-24.75 17.63-42.38Q115.25-680 140-680h160q24.75 0 42.38 17.62Q360-644.75 360-620v220q0 12.75-8.62 21.37Q342.75-370 330-370h-40v260q0 12.75-8.62 21.37Q272.75-80 260-80h-80q-12.75 0-21.37-8.63Q150-97.25 150-110Zm290 0v-140h-20q-12.75 0-21.37-8.63Q390-267.25 390-280v-136q0-18.33 12.83-31.17Q415.67-460 434-460h122q18.33 0 31.17 12.83Q600-434.33 600-416v136q0 12.75-8.62 21.37Q582.75-250 570-250h-20v140q0 12.75-8.62 21.37Q532.75-80 520-80h-50q-12.75 0-21.37-8.63Q440-97.25 440-110Z',
+  waves:'M275-226q-53 0-83.5 31T110-151q-12 3-21-4.5T80-176q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-151q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-146q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-226Zm0-176q-53 0-83.5 31T110-327q-12 3-21-4.5T80-352q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 12-10 19.5t-21 4.5q-51-15-81-44.5T685-402q-30 0-52 12.5T589-362q-22 15-47.5 27.5T480-322q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-402Zm0-176q-53 0-83.5 31T110-503q-12 3-21-4.5T80-528q0-13 9-22t21-14q39-14 70.5-44t94.5-30q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 30t70.5 44q13 5 22 14t9 22q0 13-9.5 20.5T849-503q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-498q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-578Zm0-176q-53 0-83.5 31T110-679q-12 3-21-4.5T80-704q0-13 8.5-23t21.5-15q39-16 70.5-44t94.5-28q37 0 63 12.5t47.5 27.5q21.5 15 43.5 27.5t51 12.5q29 0 51-12.5t43.5-27.5q21.5-15 47.5-27.5t63-12.5q63 0 93.5 28t70.5 44q13 5 22 14.5t9 23.5q0 13-9.5 20.5T849-679q-51-13-81-44t-83-31q-30 0-52.5 12.5t-44 27.5q-21.5 15-47 27.5T480-674q-36 0-61.5-12.5t-47-27.5q-21.5-15-44-27.5T275-754Z',
+  surfing:'M120-40h-10q-13 0-21.5-8.5T80-70q0-13 8.5-21.5T110-100h10q26 0 51-7t49-25q8-7 20-7t20 7q24 18 49 25t51 7q25 0 50.5-7.5T460-132q9-6 20.5-6t19.5 6q24 18 49 25t51 7q25 0 50.5-7.5T700-132q8-6 20-6t20 6q24 17 49.5 24.5T840-100h10q13 0 21.5 8.5T880-70q0 13-8.5 21.5T850-40h-10q-29 0-59.5-8.5T720-80q-30 23-60.5 31.5T600-40q-29 0-59.5-8.5T480-80q-30 23-60.5 31.5T360-40q-29 0-59.5-8.5T240-80q-30 23-60.5 31.5T120-40Zm350-528 160 126v161q17 12 32 23.5t31 24.5q-20 16-43.5 26.5T600-196q-34 0-65-18t-55-47q-24 29-55 47t-65 18h-4.5q-2.5 0-4.5-1-103-72-162-131.5T130-429q0-25 21-33t43-8q29 0 69.5 10t91.5 28l-22-137q-4-23 2-42t23-30l106-71q-7-1-22-4t-32-6q-17-3-32-6.5t-22-4.5l-84 57q-10 7-22 5.5T231-683q-7-11-5-23t13-19l93-64q5-3 10.5-4.5t11.5-.5l206 38q11 2 22.5 9.5T602-725l35 62q23 40 60.5 67.5T782-560q12 2 20 11.5t8 21.5q0 12-8.5 20.5T782-500q-63-10-116-47.5T580-642l-110 74Zm-66 51 17 114q38 18 75.5 38.5T570-322v-80L404-517Zm276-237q-30 0-51.5-21.5T607-827q0-30 21.5-51.5T680-900q30 0 51.5 21.5T753-827q0 30-21.5 51.5T680-754Z',
+  child_friendly:'M321.5-96.5Q305-113 305-136t16.5-39.5Q338-192 361-192t39.5 16.5Q417-159 417-136t-16.5 39.5Q384-80 361-80t-39.5-16.5Zm423 0Q728-113 728-136t16.5-39.5Q761-192 784-192t39.5 16.5Q840-159 840-136t-16.5 39.5Q807-80 784-80t-39.5-16.5ZM536-647 382-832q37-19 79-28.5t79-9.5q41 0 80 8.5t74 25.5q13 8 14.5 22t-9.5 24L536-647Zm-426-67q-13 0-21.5-8.5T80-744q0-56 36-96t87-40q29 0 54.5 12.5T320-810l423 506q15 18 4.5 41T712-240H498q-81 0-136.5-55.5T306-432v-302l-29-33q-27-32-43-42.5T203-820q-31 0-47 24t-16 52q0 13-8.5 21.5T110-714Z',
+  savings:'M230-120q-21 0-39.49-13.96Q172.02-147.93 166-168q-25-86-41.54-148.46-16.54-62.46-26.37-109.68-9.82-47.22-13.95-83.79Q80-546.49 80-580q0-92 64-156t156-64h200q27-36 68.5-58t91.5-22q25 0 42.5 17.5T720-820q0 6-1.5 12t-3.5 11q-4 11-7.5 22t-5.5 24l91 91h57q12.75 0 21.38 8.62Q880-642.75 880-630v227q0 10.24-5.5 18.12Q869-377 859-374l-91.93 30.3L713-163q-6.03 19.61-21.84 31.31Q675.34-120 655-120H540q-24.75 0-42.37-17.63Q480-155.25 480-180v-20h-80v20q0 24.75-17.62 42.37Q364.75-120 340-120H230Zm438.5-411.5Q680-543 680-560t-11.5-28.5Q657-600 640-600t-28.5 11.5Q600-577 600-560t11.5 28.5Q623-520 640-520t28.5-11.5ZM490-620q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H350q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h140Z',
+  diamond:'M358-625h244L497-840h-34L358-625Zm97 475v-425H101l354 425Zm50 0 354-425H505v425Zm153-475h209l-90-182q-8-15-22.5-24t-31.5-9H553l105 215Zm-565 0h209l105-215H237q-17 0-31.5 9T183-807L93-625Z',
+  beach_access:'M772-151 555-368q-10-10-10-23t10-23q10-10 23-10t23 10l217 217q10 10 10 23t-10 23q-10 10-23 10t-23-10Zm-519-51q-12 12-27.5 11T200-205q-70-95-78.5-210.5T166-633q2 33 14.5 73.5T216-475q23 44 55 91t72 92l-90 90Zm131-131q-49-50-85-106.5t-54.5-109Q226-601 226-645t22-68q24-26 69.5-27T418-723q55 18 113 53.5T636-585L384-333Zm380-436q13 10 14 25.5T767-716l-90 90q-44-40-90.5-72t-92-54.5Q449-775 407-787t-76-13q103-55 220-47.5T764-769Z',
+  do_not_disturb_on:'M310-453h340q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H310q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z',
+  water_drop:'M251.5-174Q160-268 160-408q0-64 29-127t72.5-121q43.5-58 94-108.5T450-854q7-6 14.5-8.5T480-865q8 0 15.5 2.5T510-854q44 39 94.5 89.5t94 108.5Q742-598 771-535t29 127q0 140-91.5 234T480-80q-137 0-228.5-94ZM479-208q16 0 24.5-5.5T512-230q0-11-8.5-17t-25.5-6q-42 0-85.5-26.5T337-373q-2-9-9-14.5t-15-5.5q-11 0-17 8.5t-4 17.5q15 84 71 121.5T479-208Z',
+  nightlight:'M560-80q-83 0-156-31.5T277-197q-54-54-85.5-127T160-480q0-83 31.5-156T277-763q54-54 127-85.5T560-880q40 0 78 9.5t75 24.5q9 4 13.5 12t4.5 16q0 7-2.5 12.5T720-795q-74 57-117 139t-43 176q0 94 41.5 176T718-165q6 5 9 10.5t3 12.5q0 8-4.5 16T712-114q-36 15-74.5 24.5T560-80Z',
+  health_and_safety:'M440-460v77q0 9 7 16t16 7h35q9 0 15.5-7t6.5-16v-77h78q9 0 15.5-7t6.5-16v-35q0-9-6.5-15.5T598-540h-78v-78q0-9-6.5-15.5T498-640h-35q-9 0-16 6.5t-7 15.5v78h-77q-9 0-16 6.5t-7 15.5v35q0 9 7 16t16 7h77Zm30.5 375q-4.5-1-9.5-3-139-47-220-168.5T160-523v-196q0-19 11-34.5t28-22.5l260-97q11-4 21-4t21 4l260 97q17 7 28 22.5t11 34.5v196q0 145-81 266.5T499-88q-5 2-9.5 3t-9.5 1q-5 0-9.5-1Z',
+  hiking:'M420-379 351-65q-2 11-11 18t-20 7q-15 0-24.5-11.5T289-77l114-583q5-24 23-37t38-13q20 0 37.5 9t28.5 26l39 64q19 32 52.5 57t78.5 39v-55q0-8 6-14t14-6q8 0 14 6t6 14v510q0 8-6 14t-14 6q-8 0-14-6t-6-14v-394q-51-11-96-39t-80-69l-29 145 76 72q5 5 7 10.5t2 11.5v253q0 13-8.5 21.5T550-40q-13 0-21.5-8.5T520-70v-214l-100-95Zm-150-69-46-9q-12-2-18.5-12.5T201-492l30-157q5-29 31-44.5t57-9.5q12 2 19 13t5 23l-38 195q-2 12-12.5 19t-22.5 5Zm208.5-327.5Q457-797 457-827t21.5-51.5Q500-900 530-900t51.5 21.5Q603-857 603-827t-21.5 51.5Q560-754 530-754t-51.5-21.5Z',
+  playground:'M70-120q-13 0-21.5-8.5T40-150q0-13 8.5-21.5T70-180h13l36-554q2-28 22.5-47t48.5-19h252q28 0 48.5 19t22.5 47l36 554h192v-273q-54-14-88.5-53T618-603q0-35 13.5-63t38.5-52q-5-13-8-24t-3-25q0-48 32.5-80.5T771-880q47 0 79.5 32.5T883-767q0 14-3 25t-8 24q25 24 38.5 52t13.5 63q0 58-34.5 97T801-453l-1 273h89q13 0 21.5 8.5T919-150q0 13-8.5 21.5T889-120H70Zm73-60h346l-37-560h-55v395h12q13 0 21.5 8.5T439-315q0 13-8.5 21.5T409-285H223q-13 0-21.5-8.5T193-315q0-13 8.5-21.5T223-345h12v-395h-54l-38 560Zm131-165h84v-395h-84v395Z',
+  pets:'M169.86-485Q132-485 106-511.14t-26-64Q80-613 106.14-639t64-26Q208-665 234-638.86t26 64Q260-537 233.86-511t-64 26ZM291-681.14q-26-26.14-26-64T291.14-809q26.14-26 64-26T419-808.86q26 26.14 26 64T418.86-681q-26.14 26-64 26T291-681.14Zm250 0q-26-26.14-26-64T541.14-809q26.14-26 64-26T669-808.86q26 26.14 26 64T668.86-681q-26.14 26-64 26T541-681.14ZM789.86-485Q752-485 726-511.14t-26-64Q700-613 726.14-639t64-26Q828-665 854-638.86t26 64Q880-537 853.86-511t-64 26ZM266-75q-42 0-69-31.53-27-31.52-27-74.47 0-42 25.5-74.5T250-318q22-22 41-46.5t36-50.5q29-44 65-82t88-38q52 0 88.5 38t65.5 83q17 26 35.5 50t40.5 46q29 30 54.5 62.5T790-181q0 42.95-27 74.47Q736-75 694-75q-54 0-107-9t-107-9q-54 0-107 9t-107 9Z',
+  landscape:'m76-288 180-240q5-6 11-9t13-3q7 0 13 3t11 9l162 216q5 6 11 9t13 3q19 0 27-16.5t-3-31.5L411-485q-6-8-6-18t6-18l125-167q5-6 11-9t13-3q7 0 13 3t11 9l300 400q11 15 3 31.5T860-240H100q-19 0-27-16.5t3-31.5Z',
+  location_city:'M120-180v-438q0-24.75 17.63-42.38Q155.25-678 180-678h187v-67q0-12.44 4.5-23.72T385-788l53-51q16.93-17 41.97-17Q505-856 522-839l53 51q9 8 13.5 19.28Q593-757.44 593-745v233h187q24.75 0 42.38 17.62Q840-476.75 840-452v272q0 24.75-17.62 42.37Q804.75-120 780-120H180q-24.75 0-42.37-17.63Q120-155.25 120-180Zm60 0h106v-106H180v106Zm0-166h106v-106H180v106Zm0-166h106v-106H180v106Zm247 332h106v-106H427v106Zm0-166h106v-106H427v106Zm0-166h106v-106H427v106Zm0-166h106v-106H427v106Zm247 498h106v-106H674v106Zm0-166h106v-106H674v106Z',
+  museum:'M80-80v-60h83v-411h-54q-12.35 0-20.68-9Q80-569 80-581q0-8.31 3.67-15.23Q87.33-603.15 94-608l351-248q8-5 16.81-8 8.81-3 18-3t18.19 3q9 3 17 8l351 248q6.67 4.9 10.33 12.25Q880-588.4 880-580q0 12.35-8.32 20.68Q863.35-551 851-551h-53v411h82v60H80Zm295.5-169.63q8.5-8.62 8.5-21.37v-154l71 107q5 7 11 10.5t14 3.5q8 0 14-3t11-10l72-108v154q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-217q0-11.45-7.77-19.23Q621.45-515 610-515h-23.4q-6.46 0-12.51 3.2T564-503l-84 128-83-126q-5-7-11.75-10.5T371-515h-15.14q-13.54 0-22.7 9.2T324-483v212q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63Z',
+  attractions:'m257-116 36-83q-17-12-30.5-23.5T235-248q-8 4-17.5 6t-17.5 2q-32 0-54.5-22.5T123-317q0-20 9.5-37.5T156-380q-7-25-11-50t-4-51q0-27 3.5-51.5T156-582q-14-10-23.5-26.5T123-645q0-32 22.5-54.5T200-722q8 0 17 2t17 6q35-36 76.5-60t92.5-37q5-32 26.5-50.5T480-880q29 0 51 19t26 50q51 13 96 34.5t79 59.5q7-2 14-3.5t14-1.5q32 0 54.5 22.5T837-645q0 22-9.5 38T804-582q8 26 11.5 50t3.5 51q0 26-3.5 50.5T804-381q17 11 25 29t8 35q0 32-22.5 54.5T760-240q-8 0-17.5-2t-16.5-6q-13 14-27 26t-30 23l36 83q5 13-2.5 24.5T680-80q-8 0-14.5-4T656-95l-35-77q-17 6-32 11t-32 10q-5 33-26.5 51T480-82q-29 0-50.5-18T403-151q-17-5-32.5-10T341-173l-37 78q-3 7-9.5 11T280-80q-14 0-21-11.5t-2-24.5Zm58-134 71-155q-14-16-21-34.5t-7-40.5q0-50 37.5-86t87.5-36q50 0 84.5 36t34.5 86q0 22-6.5 40.5T574-405l71 155q11-8 22.5-17.5T689-288q-2-6-4-13.5t-2-15.5q0-32 17.5-55t50.5-21q7-20 10.5-42.5T765-481q0-24-3.5-45.5T752-568q-30-4-49.5-26T683-645q0-9 1.5-16t4.5-15q-32-31-67-51t-79-32q-8 13-24.5 23T480-726q-22 0-38-10t-25-23q-44 12-80.5 32T271-674q4 8 5 14.5t1 14.5q0 32-20.5 52.5T209-568q-7 20-10.5 41.5T195-481q0 23 3.5 45t10.5 42q32 6 50 28t18 49q0 9-1.5 16t-3.5 12q10 11 20.5 20.5T315-250Zm45 27q12 5 26.5 10.5T417-203q11-14 26-23.5t37-9.5q22 0 38.5 9.5T543-203q17-4 30.5-9t24.5-10l-65-151q-12 8-26 11.5t-28 3.5q-14 0-28-4t-26-12l-65 151Z',
+  sailing:'m161-467 228-331q5-7 11.5-9t13.5 0q7 2 11.5 7.5T430-786v336q0 13-8.5 21.5T400-420H186q-9 0-16-4.5T159-436q-4-7-3.5-15t5.5-16Zm392 47q-33 0-29-27.5t9-44.5q9-42 13-86t4-92q0-46-4-90t-13-87q-2-10 1-18.5t10-13.5q7-5 16-6t17 4q41 24 84.5 75t69.5 91q41 63 64.5 125T827-453q2 14-7 23.5t-23 9.5H553ZM360-196q-29 0-53.5-15T259-245q-5-4-9.5-5.5T240-252q-5 0-9.5 1.5T221-245q-12 10-25 18.5T169-213q-20-13-39.5-34.5T98-295q-7-15-.5-30t26.5-15h712q16 0 24.5 12.5T864-300q-8 23-30.5 48.5T791-213q-15-5-27.5-13.5T739-245q-5-4-9.5-5.5T720-252q-5 0-9.5 1.5T701-245q-23 19-47.5 34T600-196q-29 0-53.5-15T499-245q-5-4-9.5-5.5T480-252q-5 0-9.5 1.5T461-245q-23 19-47.5 34T360-196ZM480-80q-30 23-60.5 31.5T360-40q-29 0-59.5-8.5T240-80q-31 24-61.5 32T110-40q-13 0-21.5-8.5T80-70q0-19 12.5-24.5T120-100q29 0 55-11t49-27q4-2 7.5-3.5t8.5-1.5q5 0 8.5 1.5t7.5 3.5q24 16 49.5 27t54.5 11q29 0 55-11t49-27q4-2 7.5-3.5t8.5-1.5q5 0 8.5 1.5t7.5 3.5q24 16 49.5 27t54.5 11q29 0 55-11t49-27q2-1 16-5 4 0 16 5 23 16 49 27t55 11q15 0 27.5 5.5T880-70q0 19-12.5 24.5T840-40q-29 0-59.5-8.5T720-80q-30 23-60.5 31.5T600-40q-29 0-59.5-8.5T480-80Z',
+  scuba_diving:'m205-222 46-195q5-21 18-36t35-22l383-117 82-171q1-2 6-9l90-90q8-8 18.5-7.5T902-861q8 8 8 18t-7 18l-84 92-64 178q-2 5-4.5 8t-6.5 6L556-409l-238 75-60 140-1.5 3-1.5 3-93 124q-8 10-20 12t-22-6q-10-8-12-20t6-22l91-122Zm-92-145q-30 0-51.5-21.5T40-440q0-30 21.5-51.5T113-513q30 0 51.5 21.5T186-440q0 30-21.5 51.5T113-367Zm220-166q-20 6-37.5-4.5T272-568q-5-20 4.5-37.5T306-629l153-46q12-4 23.5 2.5T497-654l10 39q3 12-2.5 22T487-579l-154 46Z',
+  kayaking:'M120-40h-10q-13 0-21.5-8.5T80-70q0-13 8.5-21.5T110-100h10q26 0 51-7t49-25q8-7 20-7t20 7q24 18 49 25t51 7q25 0 50.5-7.5T460-132q9-6 20.5-6t19.5 6q24 18 49 25t51 7q25 0 50.5-7.5T700-132q8-6 20-6t20 6q24 17 49.5 24.5T840-100h10q13 0 21.5 8.5T880-70q0 13-8.5 21.5T850-40h-10q-29 0-59.5-8.5T720-80q-30 23-60.5 31.5T600-40q-29 0-59.5-8.5T480-80q-30 23-60.5 31.5T360-40q-29 0-59.5-8.5T240-80q-30 23-60.5 31.5T120-40Zm308.5-575.5Q407-637 407-667t21.5-51.5Q450-740 480-740t51.5 21.5Q553-697 553-667t-21.5 51.5Q510-594 480-594t-51.5-21.5ZM360-196q-24 0-47.5-9.5T269-232q-14-11-30-11.5t-29 9.5q-9 7-18 13.5T174-209q-14-3-29.5-6.5T113-224q-41-11-41-36t41-36q45-12 92-22t88-17l56-179q8-28 34-39t51 2l106 56 121-64 70-162-16-41q-2-6-1.5-12t2.5-11l31-67q5-11 16.5-15.5t22.5.5l55 25q11 5 15.5 16.5T856-803l-30 67q-2 5-7 9t-10 6l-41 16-156 363q57 7 118.5 19.5T847-296q39 11 39 36t-39 36q-16 5-31.5 8.5T786-209q-9-5-18-11.5T750-234q-13-10-29-9.5T691-232q-20 17-43.5 26.5T600-196q-24 0-47.5-9.5T509-232q-13-11-29-11t-29 11q-20 17-43.5 26.5T360-196Zm209-151 52-124-81 42-76-38-36 117h52q23 0 44.5.5T569-347Z',
+  flight:'M409-421 137-311q-20 8-38.5-4T80-350v-18q0-11 5-19.5T98-402l311-219v-188q0-29 21-50t50-21q29 0 50 21t21 50v188l311 219q8 6 13 14.5t5 19.5v18q0 23-18.5 35t-38.5 4L551-421v172l109 76q7 5 11 12.5t4 15.5v19q0 17-13.5 27.5T631-93l-151-46-151 46q-17 5-30.5-5.5T285-126v-19q0-8 4-15.5t11-12.5l109-76v-172Z',
+  helicopter:'M120.5-541.5Q100-494 100-440v10h270v-270h-10q-53.99 0-101.49 20.5Q211-659 176-624q-35 35-55.5 82.5ZM150-80q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h340q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q502.75-80 490-80H150Zm-50-120q-24.75 0-42.37-17.63Q40-235.25 40-260v-180q0-134 93-227t227-93h180q24.75 0 42.38 17.62Q600-724.75 600-700v140h200l29-58q5-11 15-16.5t21-5.5h15q17 0 28.5 11.5T920-600v186q0 23-15.37 40.34Q889.25-356.31 866-354l-266 28v66q0 24.75-17.62 42.37Q564.75-200 540-200H100Zm50-620q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h580q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z',
+  camping:'M80-110v-133q0-10 3-19t9-17l351-475-49-65q-2-3 5-14.5t13-21.5q6-10 6-14.5t-17 7.5q10-8 22-5.5t20 12.5l37 51 38-52q8-10 20-12t22 6q10 8 12 20t-6 22l-48 66 350 475q6 8 9 17t3 19v133q0 13-8.5 21.5T850-80H110q-13 0-21.5-8.5T80-110Zm242-30h316L480-361 322-140Z',
+  local_florist:'M480-570q34 0 57-24t23-56q0-34-23-57t-57-23q-32 0-56 23t-24 57q0 32 24 56t56 24Zm-65.5 168.5Q385-423 371-458q-6 0-12.5.5t-12.5.5q-48 0-82-34t-34-82q0-20 8-39.5t23-37.5q-14-18-22-37.5t-8-39.5q0-48 33.5-82t81.5-34q6 0 12.5.5t12.5.5q14-35 43.5-56.5T480-920q36 0 65.5 21.5T589-842q6 0 12.5-.5t12.5-.5q48 0 81.5 34t33.5 82q0 20-7.5 39.5T699-650q14 18 22 37.5t8 39.5q0 48-33.5 82T614-457q-6 0-12.5-.5T589-458q-14 35-43.5 56.5T480-380q-36 0-65.5-21.5ZM480-80q0-123 85.5-225T770-432q14-3 27.5-.5T820-419q10 11 12 24.5t-1 27.5q-26 118-128 202.5T480-80Zm0 0q0-123-85.5-225T190-432q-14-3-27.5-.5T140-419q-10 11-12 25t1 28q26 118 128 202t223 84Z',
+  hotel:'M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z',
+  restaurant:'M285-600v-250q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v250h65v-250q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v249.73q0 58.27-36.5 99.77Q397-459 345-448v338q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q285-97.25 285-110v-338q-52-11-88.5-52.5T160-600.27V-850q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v250h65Zm415 200h-85q-12.75 0-21.37-8.63Q585-417.25 585-430v-275q0-69 42.5-122t98.5-53q14 0 24 10.13T760-846v736q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63Q700-97.25 700-110v-290Z',
+  local_cafe:'M190-120q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h580q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm121-140q-63 0-107-43.5T160-410v-370q0-24.75 17.63-42.38Q195.25-840 220-840h600q24.75 0 42.38 17.62Q880-804.75 880-780v160q0 24.75-17.62 42.37Q844.75-560 820-560h-96v150q0 63-44 106.5T573-260H311Zm413-360h96v-160h-96v160Z',
+  local_bar:'M450-180v-244L134-764q-6-6-9-14.5t-3-16.5q0-19 13-32t32-13h626q19 0 32 13t13 32q0 8-3 16.5t-9 14.5L510-424v244h180q13 0 21.5 8.5T720-150q0 13-8.5 21.5T690-120H270q-13 0-21.5-8.5T240-150q0-13 8.5-21.5T270-180h180ZM281-695h398l83-81H198l83 81Z',
+  shopping_cart:'M236-102.21q-21-21.21-21-51T236.21-204q21.21-21 51-21T338-203.79q21 21.21 21 51T337.79-102q-21.21 21-51 21T236-102.21Zm400 0q-21-21.21-21-51T636.21-204q21.21-21 51-21T738-203.79q21 21.21 21 51T737.79-102q-21.21 21-51 21T636-102.21ZM205-801h589.07q22.97 0 34.95 21 11.98 21-.02 42L694-495q-11 19-28.56 30.5T627-453H324l-56 104h461q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H277q-42 0-60.5-28t.5-63l64-118-152-322H81q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32Q68.25-880 81-880h68q9 0 16.2 4.43 7.2 4.44 10.8 12.57l29 62Z',
+  shopping_bag:'M220-80q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h110v-10q0-63 43.5-106.5T480-880q63 0 106.5 43.5T630-730v10h110q24 0 42 18t18 42v520q0 24-18 42t-42 18H220Zm170-640h180v-10q0-38-26-64t-64-26q-38 0-64 26t-26 64v10Zm231.5 171.5Q630-557 630-570v-90h-60v90q0 13 8.5 21.5T600-540q13 0 21.5-8.5Zm-240 0Q390-557 390-570v-90h-60v90q0 13 8.5 21.5T360-540q13 0 21.5-8.5Z',
+  storefront:'M179-120q-24 0-42-18t-18-42v-339q-28-24-37-59t2-70l43-135q8-27 28-42t46-15h553q28 0 49 15.5t29 41.5l44 135q11 35 1.5 70T840-519v339q0 24-18 42t-42 18H179Zm391-430q29 0 49-19t16-46l-25-165H510v165q0 26 17 45.5t43 19.5Zm-187 0q28 0 47.5-19t19.5-46v-165H350l-25 165q-4 26 14 45.5t44 19.5Zm-182 0q24 0 41.5-16.5T263-607l26-173H189l-46 146q-10 31 8 57.5t50 26.5Zm557 0q32 0 50.5-26t8.5-58l-46-146H671l26 173q3 24 20.5 40.5T758-550Z',
+  local_gas_station:'M160-150v-630q0-24 18-42t42-18h269q24 0 42 18t18 42v288h65q20.63 0 35.31 14.69Q664-462.63 664-442v219q0 21.68 15.5 36.34Q695-172 717-172t37.5-14.66Q770-201.32 770-223v-295q-11 6-23 9t-24 3q-39.48 0-66.74-27.26Q629-560.52 629-600q0-31.61 18-56.81Q665-682 695-690l-77-77q-8-7.64-8-17.82t8-18.18q8-8 18-7.5t18 8.5l135 135q14 14 22.5 30.5T820-600v377q0 43.26-29.82 73.13-29.81 29.87-73 29.87Q674-120 644-149.87q-30-29.87-30-73.13v-219h-65v292q0 12.75-8.62 21.37Q531.75-120 519-120H190q-12.75 0-21.37-8.63Q160-137.25 160-150Zm60-402h269v-228H220v228Zm503-4q18 0 31-13t13-31q0-18-13-31t-31-13q-18 0-31 13t-13 31q0 18 13 31t31 13Z',
+  local_mall:'M180-80q-24 0-42-18t-18-42v-530q0-24 18-42t42-18h110q0-79 53-134.5T475-920q79 0 137 55.5T670-730h110q24 0 42 18t18 42v530q0 24-18 42t-42 18H180Zm170-650h260q0-55-37.5-92.5T480-860q-55 0-92.5 37.5T350-730Zm130 300q73 0 133-51.5T673-597q0-11-9-19.5t-22-8.5q-11 0-19.5 7.5T612-598q-10 47-47.5 77.5T480-490q-47 0-84.5-30.5T348-598q-2-12-11-19.5t-20-7.5q-12 0-21 8.5t-9 19.5q0 64 59.5 115.5T480-430Z',
+  calendar_month:'M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q310-861.6 310-848v28h340v-28q0-13.6 9-22.8 9-9.2 23.02-9.2t23.5 9.2Q715-861.6 715-848v28h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm300-260q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-188.5-11.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5ZM640-400q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-188.5-11.5Q280-263 280-280t11.5-28.5Q303-320 320-320t28.5 11.5Q360-297 360-280t-11.5 28.5Q337-240 320-240t-28.5-11.5ZM640-240q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z'
+};
+const OS_PIN_COL = {
+  good:'#16a34a', caution:'#d97706', poor:'#b91c1c', nodata:'#64748b', night:'#1e293b', brown:'#7a4b24',
+  trail:'#3949ab', family:'#7b4bc4', tour:'#0e8fb8', stay:'#0b485b',
+  food:'#c2185b', shop:'#1a73e8', gas:'#5f6368'
+};
+function osPinSvg(icon, iconCol){
+  const d = OS_PIN_ICONS[icon] || OS_PIN_ICONS.attractions;
+  return `<svg class="os-pin-ico" viewBox="0 -960 960 960" aria-hidden="true"><path fill="${iconCol || '#fff'}" d="${d}"/></svg>`;
+}
+// The pin itself: the existing .mkpin box (36x46, tip at the bottom centre), so the .mkw wrapper,
+// the .mklbl name pill, declutter "+N" badges and the hop all keep working unchanged.
+function osPin(col, icon, extra, iconCol){
+  return `<div class="mkpin os-pin"><svg class="pinSh" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1C8.6 1 1 8.5 1 17.8 1 30 18 45 18 45s17-15 17-27.2C35 8.5 27.4 1 18 1z" fill="${col}" stroke="#fff" stroke-width="2"/></svg>${osPinSvg(icon, iconCol)}${extra || ''}</div>`;
+}
+// Gold lifeguard badge on a beach pin. A badge, not a pin of its own, so it never hides the verdict.
+const OS_LG_BADGE = `<span class="os-lg" title="Lifeguard tower"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="#fff" d="${OS_PIN_ICONS.health_and_safety}"/></svg></span>`;
+const OS_MOON_BADGE = `<span class="os-moon" title="After dark"><svg viewBox="0 -960 960 960" aria-hidden="true"><path fill="#e2a332" d="${OS_PIN_ICONS.nightlight}"/></svg></span>`;
+// The ParcelSheet toggle hop: when a filter or tab is picked, the pins it puts on the map crouch,
+// hop and land one after another, 60 ms apart, at most 40 of them. Off for reduced motion.
+function osHopPins(){
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = document.getElementById('map'); if(!box) return;
+    const r = box.getBoundingClientRect();
+    const pins = [].slice.call(box.querySelectorAll('.leaflet-marker-icon .os-pin')).filter(p=>{
+      const ic = p.closest('.leaflet-marker-icon'); if(!ic || ic.style.display === 'none') return false;
+      const q = p.getBoundingClientRect(); return q.width && q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right;
+    }).sort((a,b)=>a.getBoundingClientRect().left - b.getBoundingClientRect().left).slice(0,40);
+    pins.forEach((p,i)=>setTimeout(()=>{ p.classList.remove('os-hop'); void p.offsetWidth; p.classList.add('os-hop'); setTimeout(()=>p.classList.remove('os-hop'), 700); }, i*60));
+  }catch(e){}
+}
+document.addEventListener('click', e=>{
+  const t = e.target && e.target.closest && e.target.closest('#tabs .tab, .subtab, .subtab-menu-row');
+  if(t) setTimeout(osHopPins, 380);
+}, true);
+
 function mkStayIcon(s){
-  const html = `<div class="stay-mkr"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff" stroke="#0f4c5c" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3 L21 11 H19 V20 H14 V14 H10 V20 H5 V11 H3 Z"/></svg></div>`;
-  return L.divIcon({html, className:'', iconSize:[28,28], iconAnchor:[14,14]});
+  // Icon by stay theme (Nick 2026-12-05: each sub tab its own icon).
+  const _stIco = { family:'family_restroom', oceanfront:'waves', surf:'surfing', 'kid-safe':'child_friendly', hotel:'hotel', budget:'savings', luxury:'diamond' }[s.theme] || 'hotel';
+  const html = `<div class="mkw">${osPin(OS_PIN_COL.stay,_stIco)}</div>`;
+  return L.divIcon({html, className:'', iconSize:[36,46], iconAnchor:[18,46]});
 }
 
 function renderStays(){
@@ -4049,7 +4185,11 @@ const JELLY = {
   refFullMoonMs: Date.UTC(2026, 4, 31, 8, 45, 0), // 2026-05-31T08:45:00Z (month 0-indexed)
   synodicMs: 29.530588853 * 86400000,
   driftMargin: 0.75,                  // days shaved off low edge / added to high edge (anchor-drift slack)
-  regions: { 'South Shore': true, 'West Side': true } // primary + leeward secondary
+  // South and leeward shores on every island, by each island's own region names. Kauaʻi and
+  // Oʻahu share 'South Shore'. Oʻahu: Honolulu (Ala Moana), Leeward. Maui: South Maui, West Maui.
+  // Hawaiʻi Island: Kona, Kohala, Kaʻū. Hilo/Puna, North Shore, Windward and East/Hāna stay off.
+  regions: { 'South Shore': true, 'West Side': true, 'Honolulu': true, 'Leeward': true,
+             'South Maui': true, 'West Maui': true, 'Kona': true, 'Kohala': true, 'Kaʻū': true }
 };
 function jellyWindow(nowMs){
   if(!JELLY.enabled) return { days:null, influx:false, peak:false };
@@ -4251,7 +4391,7 @@ function score(b,c,ints){
   // effective surf exceeds the SAME ceiling _intentV uses for its red verdict (snorkel 2 ft,
   // swim 3 ft, tidepools 2 ft). This can only REMOVE a recommendation, never add one.
   if(ints.includes('snorkel')&&b.intents.includes('snorkel')&&c.es<=C.ceil.snorkel&&!offSeasonRip)
-    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.max(0,Math.pow(1-Math.max(0,c.oc)/15,1.5))+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
+    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.pow(Math.max(0,1-Math.max(0,c.oc)/15),1.5)+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
   if(ints.includes('swim')&&b.intents.includes('swim')&&c.es<=C.ceil.swim&&!offSeasonRip)
     sc.swim=cl((C.wt.swim.wave*ws(c.es,C.ceil.swim)+C.wt.swim.wind*Math.max(0,1-Math.abs(c.oc)/20)+C.wt.swim.tide*gs(c.tide,2,1.8)+C.wt.swim.rip*Math.max(0,1-r*r)+C.wt.swim.lg*lm+C.wt.swim.sb*Math.max(0,1-b.sb*c.es/30))*bwf*C.isf);
   if(ints.includes('sunset')&&b.intents.includes('sunset')){
@@ -4590,19 +4730,23 @@ function outlookChipsHtml(c){
     const lbl = c.es < 1.5 ? 'Calm' : c.es < 4 ? 'Rough' : 'Big surf';
     chips.push(ico(k, `${lbl} · ${c.es.toFixed(1)} ft`));
   }
-  const sky = skyLabel(c);
+  if(c.wx_snap){
+    chips.push(`<div class="outlook-cond-chip warn">Live weather unavailable</div>`);
+  }
+  const sky = c.wx_snap ? null : skyLabel(c);
   if(sky){
     // Drop the " · NN%" when the UV/rain cross-check overrode the raw cloud number, so the
     // chip can't show a contradiction like "Cloudy · 30%"; otherwise keep the cloud reading.
     chips.push(ico(sky.iconKey, sky.overridden ? sky.label : `${sky.label} · ${sky.pct}%`));
   }
-  if(typeof c.tide === 'number'){
+  if(typeof c.tide === 'number' && !c.tide_snap){
     const k   = c.tide < 1.2 ? 'cond-low-tide' : 'cond-high-tide';
     const lbl = c.tide < 1.2 ? 'Low tide' : 'High tide';
     chips.push(ico(k, `${lbl} · ${c.tide.toFixed(1)} ft`));
   }
   // Rain chip: c.precip is daily mm (FORECAST), c.rain is mm*10 (LIVE/SNAP). Show whenever rainfall is non-trivial.
-  const precipMm = (typeof c.precip === 'number') ? c.precip
+  const precipMm = c.wx_snap ? 0
+                 : (typeof c.precip === 'number') ? c.precip
                  : (typeof c.rain === 'number') ? c.rain / 10
                  : 0;
   const actuallyRaining = precipMm >= 0.5;
@@ -4628,7 +4772,7 @@ function outlookChipsHtml(c){
     // Currently dry but rain is coming within 12h — show ETA chip instead of percentage.
     // More actionable than "60% chance" — tells the user when to bring a poncho.
     chips.push(ico('cond-rain-likely', `Rain at ${fmtHour(LV.rain_at)}`));
-  } else if(typeof c.precip_chance === 'number' && c.precip_chance >= 5){
+  } else if(!c.wx_snap && typeof c.precip_chance === 'number' && c.precip_chance >= 5){
     // Fallback to probability chip — only when we don't have hourly forecast (offline
     // or before first fetch), or when no rain is expected within 12h but probability is
     // non-trivial (could mean an "iffy" multi-day forecast situation).
@@ -4644,7 +4788,7 @@ function outlookChipsHtml(c){
     const jLbl = c.jelly.peak ? 'Box jellyfish · peak' : 'Box jellyfish likely';
     chips.push(`<div class="outlook-cond-chip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="outlook-cond-ic" style="width:14px;height:14px"><path d="M5 10a7 7 0 0 1 14 0v1H5z"/><path d="M8 11v4M11 11v6M13 11v6M16 11v4"/></svg>${jLbl}</div>`);
   }
-  if(typeof c.wind === 'number'){
+  if(typeof c.wind === 'number' && !c.wx_snap){
     const w = c.wind;
     const k   = w < 14 ? 'cond-light-wind' : 'cond-strong-wind';
     const lbl = w < 5 ? 'Calm' : w < 10 ? 'Light' : w < 16 ? 'Breezy' : w < 22 ? 'Brisk' : w < 28 ? 'Windy' : 'Strong';
@@ -4755,7 +4899,7 @@ async function fetchLive(){
       ww_h: surfValid && Number.isFinite(s.current.wind_wave_height) ? s.current.wind_wave_height : null,
       ww_t: surfValid && Number.isFinite(s.current.wind_wave_period) ? s.current.wind_wave_period : null,
       ww_d: surfValid && Number.isFinite(s.current.wind_wave_direction) ? s.current.wind_wave_direction : null,
-      tide: SNAP.tide, tt: SNAP.tt
+      tide: SNAP.tide, tt: SNAP.tt, tide_live: false
     };
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
@@ -4853,15 +4997,19 @@ async function fetchLive(){
       const next = preds[Math.min(curIdx+1, preds.length-1)];
       LIVE.tide = +preds[curIdx].v.toFixed(1);
       LIVE.tt = next.v >= preds[curIdx].v ? 'rising' : 'falling';
+      LIVE.tide_live = true;
     }
     // Mark when this data was fetched, for the freshness indicator in the header
     window._liveFetchedAt = new Date();
 
     // Store today + tomorrow sunrise/sunset so the UV chip can show the next sunrise during night.
     if(w.daily && w.daily.sunrise && w.daily.sunrise.length){
-      window._sunriseToday  = new Date(w.daily.sunrise[0]);
-      window._sunriseTmrw   = w.daily.sunrise[1] ? new Date(w.daily.sunrise[1]) : null;
-      window._sunsetToday   = w.daily.sunset && w.daily.sunset[0] ? new Date(w.daily.sunset[0]) : null;
+      // past_days=3 puts three earlier days first, so find today's row by date.
+      const _ct = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      const _si = (_ct && w.daily.time) ? Math.max(0, w.daily.time.indexOf(_ct)) : 0;
+      window._sunriseToday  = new Date(w.daily.sunrise[_si]);
+      window._sunriseTmrw   = w.daily.sunrise[_si + 1] ? new Date(w.daily.sunrise[_si + 1]) : null;
+      window._sunsetToday   = w.daily.sunset && w.daily.sunset[_si] ? new Date(w.daily.sunset[_si]) : null;
     }
 
     // Build FORECAST array — pair daily weather with marine daily values by index
@@ -4869,7 +5017,15 @@ async function fetchLive(){
     const sd = s && s.daily;
     if(wd && wd.time && wd.time.length){
       const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      FORECAST = wd.time.slice(0, 7).map((dateStr, i) => {
+      // The proxy asks for past_days=3 (the brown water rain sum needs it), so wd.time starts
+      // three days back while the marine feed starts today. Start at today's date in the
+      // island's own time zone, and pair marine values by date, never by position.
+      const _todayIsl = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      let _k0 = _todayIsl ? wd.time.indexOf(_todayIsl) : -1;
+      if (_k0 < 0) { const _n = new Date(); const _ds = _n.getFullYear() + '-' + String(_n.getMonth() + 1).padStart(2, '0') + '-' + String(_n.getDate()).padStart(2, '0'); _k0 = Math.max(0, wd.time.findIndex(t => t >= _ds)); }
+      FORECAST = wd.time.slice(_k0, _k0 + 7).map((dateStr, j) => {
+        const i = _k0 + j;
+        const mi = (sd && Array.isArray(sd.time)) ? sd.time.indexOf(dateStr) : j;
         const d = new Date(dateStr + 'T12:00:00');
         const today = new Date(); today.setHours(0,0,0,0);
         const dayDate = new Date(dateStr + 'T00:00:00');
@@ -4877,7 +5033,7 @@ async function fetchLive(){
         // A null/NaN daily wave height is a FETCH FAILURE for that day — fail safe to the
         // unavailable sentinel + flag, never coerce to the calm snapshot. (A genuine 0 ft is
         // finite and kept as-is.) The old `|| SNAP.surf` quietly turned both into calm surf.
-        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[i] : null;
+        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[mi] : null;
         const surfDayValid = Number.isFinite(surfRaw);
         // T1 SURF_CAL on the REAL-surf arm only (surfDayValid). max(raw, raw*factor) ⇒ MONOTONIC-UP.
         // The SURF_UNAVAILABLE=99 sentinel arm is untouched. [modeled, FEED_CAL.surf]
@@ -4885,15 +5041,15 @@ async function fetchLive(){
         const precip = wd.precipitation_sum ? wd.precipitation_sum[i] || 0 : 0;
         return {
           date: dateStr,
-          label: isToday ? 'Today' : (i === 1 ? 'Tmrw' : dayNames[d.getDay()]),
+          label: isToday ? 'Today' : (j === 1 ? 'Tmrw' : dayNames[d.getDay()]),
           dayName: dayNames[d.getDay()],
           shortDate: `${d.getMonth()+1}/${d.getDate()}`,
           tempMax: Math.round(wd.temperature_2m_max ? wd.temperature_2m_max[i] : 80),
           tempMin: Math.round(wd.temperature_2m_min ? wd.temperature_2m_min[i] : 70),
           es: surf,
           surf_unknown: !surfDayValid,
-          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[i] || SNAP.swell_dir) : SNAP.swell_dir,
-          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[i] || SNAP.period) : SNAP.period,
+          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
+          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
@@ -4946,6 +5102,11 @@ async function getCond(b){
     golden, dow:new Date().getDay(), mo:new Date().getMonth(), h
   };
   c.surf_unknown = surfUnknown;
+  // SNAP values are placeholders, not readings. wx_snap: the whole live feed failed, so wind,
+  // UV, cloud, rain and tide are SNAP constants. tide_snap: no NOAA tide, so the tide is SNAP's.
+  // Renderers show "unavailable" for these instead of a number that looks live.
+  c.wx_snap = !LIVE;
+  c.tide_snap = !LIVE || LIVE.tide_live === false;
   // SOUTH-SWELL HONEST CAPTION flag. True exactly when reefFactor's relaxation is engaged —
   // i.e. a reef break is taking an on-facing south swell, so the displayed open-water (offshore-Hs)
   // number is conservative and the breaking face can run larger. Drives the informational note in
@@ -5169,13 +5330,13 @@ function mkIcon(b,r){
     const _dgLbl = _dgBrown
       ? `<div class="mklbl mklbl-brown" style="font-weight:700">${MK_DROP_SVG}${b.n}</div>`
       : `<div class="mklbl" style="border-color:#fca5a5;color:#b91c1c;font-weight:700">${b.n}</div>`;
-    const hsrc = (typeof POI_ICONS !== 'undefined') ? POI_ICONS['poi-hazard'] : null;
-    const inner = hsrc
-      ? `<img src="${hsrc}" alt="" style="width:42px;height:42px;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))">`
-      : `<div class="mka" style="border-color:#b91c1c;background:#fee2e2;color:#991b1b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>`;
+    // Red no-entry pin, or a brown pin with a drop when brown water is the cause.
+    // Always the beach umbrella (Nick 2026-12-03): red for a no-go, brown for brown water, moon badge after dark.
+    const _dgMoon = isNightNow(new Date()) ? OS_MOON_BADGE : '';
+    const inner = _dgBrown ? osPin(OS_PIN_COL.brown, 'beach_access', _dgMoon) : osPin(OS_PIN_COL.poor, 'beach_access', _dgMoon);
     const delay = Math.round(Math.random() * 250);
     return L.divIcon({
-      html:`<div class="mkw${_dgBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="danger"><div style="position:relative">${inner}</div>${_dgLbl}</div>`,
+      html:`<div class="mkw${_dgBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="danger">${inner}${_dgLbl}</div>`,
       className:'',iconSize:[120,72],iconAnchor:[60,46]
     });
   }
@@ -5203,7 +5364,6 @@ function mkIcon(b,r){
   let color;
   if(r.status === 'warning')         color = 'red';
   else if(surfHazard)                color = 'amber';
-  else if(isNight)                   color = 'night';
   else if(r.status === 'green')      color = 'green';
   else if(r.status === 'yellow')     color = 'amber';
   else                               color = 'teal';
@@ -5245,12 +5405,20 @@ function mkIcon(b,r){
     return `<span class="os-ripdot" style="background:#d97706" aria-label="${lvl}" title="${lvl}"></span>`;
   })();
 
-  if(glyphSrc){
-    // Primary path: brand circular disk PNG with conditional disk color. Drop-shadow gives
-    // it a slight lift off the map tiles; animation delay staggers the markers in on load.
+  // ParcelSheet style teardrop: the pin color is the verdict, the umbrella says beach. No live
+  // data is slate, never green; after dark is navy with a gold moon. Lifeguarded beaches carry
+  // a small gold badge. The rip and caution dots ride on the pin as before.
+  {
+    const pcol = (color === 'red') ? OS_PIN_COL.poor
+               : (color === 'amber') ? OS_PIN_COL.caution
+               : (color === 'green') ? OS_PIN_COL.good
+               : (color === 'night') ? OS_PIN_COL.night
+               : OS_PIN_COL.nodata;
+    const extra = _ripDot + _cauDot + (hasLifeguard ? OS_LG_BADGE : '') + (isNight ? OS_MOON_BADGE : '');
+    const pin = osPin(pcol, 'beach_access', extra);
     const delay = Math.round(Math.random() * 250);
     return L.divIcon({
-      html:`<div class="mkw${isBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="${glyphKey}"><div style="position:relative">${_ripDot}${_cauDot}<img src="${glyphSrc}" alt="" style="width:42px;height:42px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))"></div>${brownLbl}</div>`,
+      html:`<div class="mkw${isBrown ? ' mk-brown' : ''}" style="animation-delay:${delay}ms" data-glyph="${glyphKey}">${pin}${brownLbl}</div>`,
       className:'',iconSize:[120,72],iconAnchor:[60,46]
     });
   }
@@ -5271,34 +5439,11 @@ function mkIcon(b,r){
 }
 // HIKE MARKER
 function mkHikeIcon(hk){
-  // Teardrop pin to match the beach marker style — same shape, same visual rhythm
-  // across both tabs. Color encodes difficulty so a glance at the map reads:
-  //   green  = easy trail (family-friendly, paved or short)
-  //   amber  = moderate (some elevation, uneven footing)
-  //   red    = strenuous (long, exposed, technical)
-  // Maps difficulty to the same color names mkIcon uses, then picks the matching disk-recolored
-  // brand glyph from MAP_GLYPH_ICONS. Cream mountain + gold flag stay constant; disk shifts hue.
-  const color = hk.difficulty === 'strenuous' ? 'red'
-              : hk.difficulty === 'moderate'  ? 'amber'
-              : 'green';
-  const glyphKey = `trail-${color}`;
-  const glyphSrc = (typeof MAP_GLYPH_ICONS !== 'undefined') ? MAP_GLYPH_ICONS[glyphKey] : null;
-
-  if(glyphSrc){
-    const delay = Math.round(Math.random() * 250);
-    return L.divIcon({
-      html:`<div class="mkw" style="animation-delay:${delay}ms" data-glyph="${glyphKey}"><img src="${glyphSrc}" alt="" style="width:42px;height:42px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))"><div class="mklbl">${hk.n}</div></div>`,
-      className:'',iconSize:[120,72],iconAnchor:[60,46]
-    });
-  }
-
-  // FALLBACK: SVG-generated teardrop. Only reached if MAP_GLYPH_ICONS is missing.
-  const col = (color === 'red') ? '#b91c1c' : (color === 'amber') ? '#d97706' : '#16a34a';
-  const icoSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-9 4 6 3-4 6 7"/><circle cx="17" cy="6" r="1.4" fill="white" stroke="none"/></svg>`;
-  const pinShape = `<svg class="pinSh" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1 C9 1 2 8 2 17 C2 26 18 45 18 45 C18 45 34 26 34 17 C34 8 27 1 18 1 Z" fill="${col}" stroke="white" stroke-width="2"/></svg>`;
+  // ParcelSheet style teardrop in trail indigo with a hiker. Difficulty used to color the pin
+  // green, amber or red, which read as a beach verdict; it stays in the trail sheet.
   const delay = Math.round(Math.random() * 250);
   return L.divIcon({
-    html:`<div class="mkw" style="animation-delay:${delay}ms"><div class="mkpin">${pinShape}<div class="pinIco">${icoSvg}</div></div><div class="mklbl">${hk.n}</div></div>`,
+    html:`<div class="mkw" style="animation-delay:${delay}ms" data-glyph="trail">${osPin(OS_PIN_COL.trail,'hiking')}<div class="mklbl">${hk.n}</div></div>`,
     className:'',iconSize:[120,72],iconAnchor:[60,46]
   });
 }
@@ -5312,8 +5457,8 @@ function mkMarketIcon(m, isOpen){
   const lblClass  = isOpen ? 'mklbl mklbl-open' : 'mklbl mklbl-inactive';
   const dot       = isOpen ? ' <span class="open-dot"></span>' : '';
   return L.divIcon({
-    html:`<div class="${wrapClass}"><div class="mka mkmarket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18l-2 12H5L3 8z"/><path d="M8 8V5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/></svg></div><div class="${lblClass}">${m.n}${dot}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="${wrapClass}">${osPin(OS_PIN_COL.shop,'agriculture')}<div class="${lblClass}">${m.n}${dot}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 
@@ -5322,29 +5467,21 @@ function mkMarketIcon(m, isOpen){
 // so dangerous beaches read at a glance as "do not enter" without language. Falls back to a
 // gold-bordered warning glyph if POI_ICONS isn't loaded yet (defensive).
 function mkHazardIcon(b){
-  const src = (typeof POI_ICONS !== 'undefined') ? POI_ICONS['poi-hazard'] : null;
-  const inner = src
-    ? `<img src="${src}" alt="" style="width:40px;height:40px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))">`
-    : `<div class="mka" style="border-color:#d97706;background:#fef3c7;color:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>`;
   return L.divIcon({
-    html:`<div class="mkw" data-glyph="danger">${inner}<div class="mklbl" style="border-color:#fca5a5;color:#b91c1c">${b.n}</div></div>`,
-    className:'',iconSize:[120,62],iconAnchor:[60,20]
+    html:`<div class="mkw" data-glyph="danger">${osPin(OS_PIN_COL.poor,'do_not_disturb_on')}<div class="mklbl" style="border-color:#fca5a5;color:#b91c1c">${b.n}</div></div>`,
+    className:'',iconSize:[120,72],iconAnchor:[60,46]
   });
 }
 
+// Every pin carries its bottom tab's icon (Nick, 2026-12-03, "pins on map to be contextual to nav bar at bottom"):
+// Family is the playground, Tours the boat, Town the storefront. Color still tells the kinds apart.
+// Nick 2026-12-05: each sub tab gets its own icon; the pin color still says which tab.
+const OS_ACT_ICON = { playground:'playground', wildlife:'cruelty_free', scenic:'landscape', town:'location_city', cultural:'temple_buddhist' };
 function mkActIcon(a){
-  // Each a.type maps to a brand-styled POI PNG (cream line art on teal disk with gold accent).
-  // The PNG IS the badge — disk + ring are baked into the artwork — so we skip the .mka
-  // round-white-with-gold-border wrapper and render the image directly inside .mkw.
-  // Unknown types fall back to the original gold star so any future a.type still renders.
-  const poiKey = `poi-${a.type}`;
-  const src = (typeof POI_ICONS !== 'undefined') ? POI_ICONS[poiKey] : null;
-  const inner = src
-    ? `<img src="${src}" alt="" style="width:38px;height:38px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))">`
-    : `<div class="mka"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg></div>`;
+  // ParcelSheet style teardrop in family violet, icon by kind of spot.
   return L.divIcon({
-    html:`<div class="mkw">${inner}<div class="mklbl">${a.n}</div></div>`,
-    className:'',iconSize:[120,60],iconAnchor:[60,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.family, OS_ACT_ICON[a.type] || 'family_restroom')}<div class="mklbl">${a.n}</div></div>`,
+    className:'',iconSize:[120,72],iconAnchor:[60,46]
   });
 }
 
@@ -5367,15 +5504,13 @@ const TOUR_GLYPH_BY_CAT = { water:'ripple', land:'mountain', air:'helicopter' };
 // TOUR MARKER — teardrop pin in the tour's own accent colour with its glyph. Tours ship no PNG
 // asset, so this uses the SVG-generated pin path (the same shape mkHikeIcon falls back to).
 // data-glyph="tour" keeps it clusterable and, unlike "danger", never exempts it from declutter.
+const OS_TOUR_ICON = { 'scuba-mask':'scuba_diving', 'helicopter':'helicopter', 'mountain':'landscape', 'campfire':'camping', 'ripple':'sailing', 'sailboat':'sailing', 'aerial-lift':'landscape', 'kayak':'kayaking', 'flower':'local_florist' };
+const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
 function mkTourIcon(t){
-  const col = t.color || '#0f4c5c';
-  const pinShape = `<svg class="pinSh" viewBox="0 0 36 46" xmlns="http://www.w3.org/2000/svg"><path d="M18 1 C9 1 2 8 2 17 C2 26 18 45 18 45 C18 45 34 26 34 17 C34 8 27 1 18 1 Z" fill="${col}" stroke="white" stroke-width="2"/></svg>`;
-  const gPath = TOUR_GLYPHS[t.g] || TOUR_GLYPHS[TOUR_GLYPH_BY_CAT[t.category]];
-  const glyph = gPath
-    ? `<div class="pinIco"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${gPath}</svg></div>`
-    : `<div class="pinIco" style="font-size:15px;font-weight:700;line-height:1">${t.icon || '★'}</div>`;
+  // ParcelSheet style teardrop in tour blue, icon from the tour's own glyph key or its category.
+  const ic = 'sailing';
   return L.divIcon({
-    html:`<div class="mkw" data-glyph="tour"><div class="mkpin">${pinShape}${glyph}</div><div class="mklbl">${t.n || t.title}</div></div>`,
+    html:`<div class="mkw" data-glyph="tour">${osPin(OS_PIN_COL.tour, ic)}<div class="mklbl">${t.n || t.title}</div></div>`,
     className:'',iconSize:[120,72],iconAnchor:[60,46]
   });
 }
@@ -5906,6 +6041,9 @@ function layoutOutlookChip(){
   var base = mapEl ? mapEl.getBoundingClientRect().top
            : (st && st.getBoundingClientRect().height > 0 ? st.getBoundingClientRect().bottom : hostTop);
   chip.style.top = Math.max(8, Math.round(base - hostTop + 8)) + 'px';
+  // Layers button sits under the list chip on the left; its menu drops from the button.
+  var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
+  if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; }
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
@@ -6458,16 +6596,16 @@ function openActSheet(id){
 // FOOD MARKER — orange/coral pin with utensils icon
 function mkFoodIcon(f){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkfood"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v6c0 1.5 1 2.5 2 2.5V22"/><path d="M10 2v8.5c0 1-2 1-2 1"/><path d="M16 2c-2 0-2 6-2 7s2 1 2 1v12"/></svg></div><div class="mklbl">${f.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'restaurant')}<div class="mklbl">${f.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 
 // GROCERY MARKER — dark teal pin with cart icon
 function mkGroceryIcon(g){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkgrocery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h2l3 13h13l2-9H6"/></svg></div><div class="mklbl">${g.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'shopping_cart')}<div class="mklbl">${g.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 
@@ -6493,14 +6631,14 @@ function renderGroceries(){
 }
 function mkGasIcon(s){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkgas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M3 14h12"/><path d="M3 22h14"/><path d="M15 8h2a2 2 0 0 1 2 2v6a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V8l-3-3"/></svg></div><div class="mklbl">${s.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.gas,'local_gas_station')}<div class="mklbl">${s.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 function mkCraftIcon(c){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkcraft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9L12 2z"/><circle cx="12" cy="14" r="2.5"/></svg></div><div class="mklbl">${c.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.shop,'palette')}<div class="mklbl">${c.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 let craftMkrs={};
@@ -6560,14 +6698,14 @@ function renderCoffee(){
 }
 function mkDrinkIcon(d){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkdrink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.15 13.07a1 1 0 0 1-1 .93H9.15a1 1 0 0 1-1-.93L7 7z"/><line x1="5.5" y1="7" x2="18.5" y2="7"/><line x1="14.5" y1="3" x2="13.4" y2="7"/></svg></div><div class="mklbl">${d.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'local_bar')}<div class="mklbl">${d.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 function mkCoffeeIcon(c){
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkcoffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg></div><div class="mklbl">${c.n}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw">${osPin(OS_PIN_COL.food,'local_cafe')}<div class="mklbl">${c.n}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 let drinkMkrs={};
@@ -6600,8 +6738,8 @@ const VENUE_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 function mkVenueIcon(v, more){
   const badge = more > 1 ? `<span class="mk-more">+${more}</span>` : '';
   return L.divIcon({
-    html:`<div class="mkw"><div class="mkvenue-wrap"><div class="mkvenue">${VENUE_GLYPH}</div>${badge}</div><div class="mklbl">${v.n||v.name}</div></div>`,
-    className:'',iconSize:[140,60],iconAnchor:[70,20]
+    html:`<div class="mkw"><div class="mkvenue-wrap">${osPin(OS_PIN_COL.shop,'storefront')}${badge}</div><div class="mklbl">${v.n||v.name}</div></div>`,
+    className:'',iconSize:[140,72],iconAnchor:[70,46]
   });
 }
 let venueMkrs={};
@@ -6828,8 +6966,16 @@ function renderMap(){
       // "hazard here" — a visible warning beats silence. Every other gate reason (surf too
       // high, conditions unavailable, strong currents) keeps the existing hidden behavior.
       const _hiddenBrown = r.status === 'hidden' && r.reason === 'Brown water likely after heavy rain' && !!(r._c && r._c.brown);
-      if(r.status==='hidden' && !_hiddenBrown)return;
-      if(r.status==='warning' && !showDanger)return;
+      // Nick 2026-12-03: a beach should never vanish from the Beaches tab. A gated beach
+      // still shows, its pin carrying the reason: a hazard gate paints the red no-go pin, a
+      // data outage paints slate (unknown, never green), a low score paints amber. The sheet
+      // still reads the real verdict from scored[b.id]; only the pin changes here.
+      if(r.status==='hidden' && !_hiddenBrown){
+        if(window._activeSub !== 'all' && !(b.intents||[]).some(i=>ints.includes(i)))return;
+        const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High'].indexOf(r.reason) >= 0;
+        r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
+      }
+      if(r.status==='warning' && !showDanger && !r._gated)return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -6906,12 +7052,15 @@ function _declutterReg(reg, prioFn, seedRects){
       const _dgEl = mk._icon.querySelector('[data-glyph="danger"]');
       const _brown = !!(_dgEl && _dgEl.classList.contains('mk-brown'));
       const _hazard = !!_dgEl && !_brown;
-      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:_hazard,brown:_brown});
+      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:false,hazard:_hazard,brown:_brown});
     }
     // Non-brown first (a brown pin never outranks a usable beach for leadership, whatever its
     // priority — that beats even the landmark bonus), then priority, then top→bottom, left→right
     // so the survivor set is stable across renders.
-    items.sort((a,b)=>(a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
+    // Nick 2026-12-03: red no-go pins stacked on top of each other and cluttered the map, so they
+    // cluster again, but a hazard always sorts first and so always leads its group: the visible
+    // face of any stack holding a no-go beach is that red pin, and the +N fans out the rest.
+    items.sort((a,b)=>(a.hazard?0:1)-(b.hazard?0:1) || (a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
     const R=44, R2=R*R, kept=[];
     for(let k=0;k<items.length;k++){
       const it=items[k]; let hit=null;
@@ -7233,7 +7382,8 @@ function renderChannels(){
   Object.values(chHeat).forEach(arr=>arr.forEach(l=>l.remove()));
   chHeat={};
   // Currents only paint on the Beaches > Hazards subtab — they're a hazard layer, not a default beach layer.
-  if(!(window._activeTab === 'beaches' && window._activeSub === 'hazards')) return;
+  // The Layers menu can also turn them on for any Beaches subtab.
+  if(!(window._activeTab === 'beaches' && (window._activeSub === 'hazards' || window._ripLayerOn))) return;
   ensureRipCSS();
   CHANNELS.forEach(ch=>{
     const str=channelStrength(ch);
@@ -7307,6 +7457,7 @@ function weatherBar(c){
   const uvTxt=c.uv>=11?'Extreme UV':c.uv>=8?'Very High UV':c.uv>=6?'High UV':'Moderate UV';
   const uvC=c.uv>=11?'#dc2626':c.uv>=8?'#d97706':'#ca8a04';
   const surf=c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Small surf':c.es<3.5?'Moderate surf':'Large surf';
+  if(c.wx_snap) return`<div class="wx-bar"><div class="wx-item"><span>Live weather unavailable</span></div><div class="wx-item"><span>${surf}</span></div></div>`;
   return`<div class="wx-bar">
     <div class="wx-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="var(--ocean)" stroke-width="1.3" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="2.5"/><line x1="6.5" y1="0.5" x2="6.5" y2="2"/><line x1="6.5" y1="11" x2="6.5" y2="12.5"/><line x1="0.5" y1="6.5" x2="2" y2="6.5"/><line x1="11" y1="6.5" x2="12.5" y2="6.5"/><line x1="2.4" y1="2.4" x2="3.4" y2="3.4"/><line x1="9.6" y1="9.6" x2="10.6" y2="10.6"/><line x1="10.6" y1="2.4" x2="9.6" y2="3.4"/><line x1="3.4" y1="9.6" x2="2.4" y2="10.6"/></svg><span>${cdesc}</span></div>
     <div class="wx-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="var(--ocean)" stroke-width="1.3" stroke-linecap="round"><path d="M1 5 Q3 2 6 4 Q8 5.5 9.5 4 Q11 2.5 12 4"/><path d="M1 9 Q3 6 6 8 Q8 9.5 9.5 8 Q11 6.5 12 8"/></svg><span>${wdesc}${wdir?' · '+wdir:''}</span></div>
@@ -7320,7 +7471,7 @@ function condIcons(c,b){
   const wind=c.wind<8?'Light winds':c.wind<15?'Trade winds':c.wind<22?'Strong winds':'Very windy';
   const items=[];
   items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0.5 7 Q2 4.5 4 6 T7.5 6 T11 6"/></svg>`,txt:surf});
-  items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0 4.5 Q2.5 2 5.5 4 Q7.5 5.5 9 4 Q10 3 11 4"/></svg>`,txt:wind});
+  if(!c.wx_snap) items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0 4.5 Q2.5 2 5.5 4 Q7.5 5.5 9 4 Q10 3 11 4"/></svg>`,txt:wind});
   if(b.reef) items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1 9 Q3 5.5 5.5 7 Q8 9 10 6.5"/><circle cx="3.5" cy="9" r=".6" fill="currentColor"/><circle cx="7.5" cy="7.5" r=".6" fill="currentColor"/></svg>`,txt:'Reef protected'});
   if(!b.reef) items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0.5 7 Q3 4 5.5 6 T11 6"/><line x1="5.5" y1="6" x2="5.5" y2="9"/></svg>`,txt:'Open water'});
   return`<div class="cond-icons">${items.map(i=>`<div class="cond-chip">${i.icon}<span>${i.txt}</span></div>`).join('')}</div>`;
@@ -7432,7 +7583,11 @@ function bestTime(b,r,c){
   const h=new Date().getHours();
   const top=r.top[0];
   let window='';
-  if(top==='snorkel'||top==='swim'){
+  // Fail closed: no fresh surf reading means no water verdict. Sunset, photo and walk advice is
+  // about light and heat, not the ocean, so it stays.
+  if(c && c.surf_unknown && top!=='sunset' && top!=='photography' && top!=='walk'){
+    window='Conditions unavailable. Ask a lifeguard before you go in';
+  } else if(top==='snorkel'||top==='swim'){
     if(h<10) window='Now through 11am — light winds, rising tide';
     else if(h<14) window='Early morning was best — still good now';
     else window='Morning visits are best — try before 10am tomorrow';
@@ -7889,7 +8044,7 @@ function openSheet(id){
   // on color alone. oc>0 onshore (choppy), oc<0 offshore (cleaner). Falling tide flags the
   // honest current-strength note (rip() amplifies x1.2 on the ebb).
   const _windTideChips = (() => {
-    if(!c) return '';
+    if(!c || c.wx_snap) return '';
     const spd = Math.round(c.wind || 0);
     const ocv = c.oc || 0;
     const windWord = ocv > 2 ? 'Onshore' : ocv < -2 ? 'Offshore' : 'Cross-shore';
@@ -7904,7 +8059,7 @@ function openSheet(id){
     const swellCell = haveSwell ? cell(`<svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0;transform:rotate(${swBlow}deg)" fill="none" stroke="#33586a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="6"/><polyline points="6 12 12 6 18 12"/></svg><div style="line-height:1.25"><div style="font-size:13px;font-weight:600;color:#2c3e46">Swell ${Math.round(c.per)}s</div><div style="font-size:10.5px;color:var(--mute)">forecast swell</div></div>`) : '';
     return `<details class="cond-fold"><summary class="cond-fold-sum"><svg class="cf-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>Wind, tide &amp; swell</summary><div style="display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
       ${cell(`${windArrow}<div style="line-height:1.25"><div style="font-size:13px;font-weight:600;color:#2c3e46">${windWord} ${spd} mph</div><div style="font-size:10.5px;color:var(--mute)">forecast wind</div></div>`)}
-      ${cell(`${tideArrow}<div style="line-height:1.25"><div style="font-size:13px;font-weight:600;color:#2c3e46">Tide ${falling ? 'falling' : 'rising'}</div><div style="font-size:10.5px;color:var(--mute)">${falling ? 'predicted · currents can run stronger' : 'predicted'}</div></div>`)}
+      ${c.tide_snap ? '' : cell(`${tideArrow}<div style="line-height:1.25"><div style="font-size:13px;font-weight:600;color:#2c3e46">Tide ${falling ? 'falling' : 'rising'}</div><div style="font-size:10.5px;color:var(--mute)">${falling ? 'predicted · currents can run stronger' : 'predicted'}</div></div>`)}
       ${swellCell}
     </div></details>`;
   })();
@@ -8004,13 +8159,13 @@ function openSheet(id){
     <div class="tapa"></div>
     <div class="vis-section">
       <div class="vis-row"><div class="vis-icon-lbl">Surf</div>${c.surf_unknown ? '<div class="vis-text"><span class="vis-lbl">No data</span><span class="vis-num">—</span></div>' : waveLevel(c.es)}</div>
-      <div class="vis-row"><div class="vis-icon-lbl">Wind</div>${windLevel(c.wind)}</div>
+      <div class="vis-row"><div class="vis-icon-lbl">Wind</div>${c.wx_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : windLevel(c.wind)}</div>
       <div class="vis-row"><div class="vis-icon-lbl">Water</div>${tempBar(b.water_temp||78)}</div>
-      <div class="vis-row"><div class="vis-icon-lbl">UV</div>${uvBar(c.uv)}</div>
-      <div class="vis-row" style="border-top:1px dashed var(--border);padding-top:10px"><div class="vis-icon-lbl">Tide</div><div class="vis-text"><span class="vis-lbl">${c.tt==='rising'?'Rising':c.tt==='falling'?'Falling':'Slack'}</span><span class="vis-num">${c.tide.toFixed(1)} ft</span></div></div>
+      <div class="vis-row"><div class="vis-icon-lbl">UV</div>${c.wx_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : uvBar(c.uv)}</div>
+      <div class="vis-row" style="border-top:1px dashed var(--border);padding-top:10px"><div class="vis-icon-lbl">Tide</div>${c.tide_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : `<div class="vis-text"><span class="vis-lbl">${c.tt==='rising'?'Rising':c.tt==='falling'?'Falling':'Slack'}</span><span class="vis-num">${c.tide.toFixed(1)} ft</span></div>`}</div>
     </div>
     ${caut}${dgr}${tp}${rope}${cs}${(typeof rsSheetHtml==='function')?rsSheetHtml(b):''}${ps}${nas}
-    <details style="margin-top:12px"><summary style="font-size:10px;color:var(--mute);cursor:pointer;text-transform:uppercase;letter-spacing:.06em">Tide today</summary>${tideGraph(c)}</details>
+    ${c.tide_snap ? '' : `<details style="margin-top:12px"><summary style="font-size:10px;color:var(--mute);cursor:pointer;text-transform:uppercase;letter-spacing:.06em">Tide today</summary>${tideGraph(c)}</details>`}
     <a href="${murl}" target="_blank" rel="noopener" class="dirbtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="1,8 15,1 9,8 15,15"/></svg>Get Directions</a>
     ${viatorBlock}`;
   document.getElementById('sheet').classList.add('on', 'sheet-poi');
@@ -8027,6 +8182,46 @@ function openSheet(id){
   // count-up replaced by visual indicators
 }
 
+// MAP LAYERS MENU. Each row drives the toggle that already existed, then re-reads state.
+function _layerState(k){
+  const beachTab = window._activeTab === 'beaches' || (window._activeTab === 'acts' && (window._activeSub === 'beaches' || window._activeSub === 'hazards'));
+  if(k === 'sat')  return {on: !!window._isSat, ok: true};
+  if(k === 'rain') return {on: !!window._fcOn, ok: true};
+  if(k === 'swell'){ const ov = document.getElementById('os-swell-overlay'); const shown = !!ov && ov.style.display !== 'none';
+    return {on: shown && !ov.classList.contains('off'), ok: shown}; }
+  if(k === 'rip')  return {on: window._activeSub === 'hazards' || !!window._ripLayerOn, ok: window._activeTab === 'beaches' && window._activeSub !== 'hazards'};
+  return {on:false, ok:false};
+}
+function syncLayersMenu(){
+  let any = false;
+  document.querySelectorAll('#layersMenu .lm-row').forEach(function(row){
+    const st = _layerState(row.dataset.layer);
+    row.setAttribute('aria-checked', st.on ? 'true' : 'false');
+    row.disabled = !st.ok;
+    if(st.on && row.dataset.layer !== 'rip') any = true;
+  });
+  if(window._ripLayerOn) any = true;
+  const b = document.getElementById('layersBtn'); if(b) b.classList.toggle('has-on', any);
+}
+function toggleLayersMenu(force){
+  const m = document.getElementById('layersMenu'), b = document.getElementById('layersBtn'); if(!m || !b) return;
+  const open = (typeof force === 'boolean') ? force : !m.classList.contains('on');
+  if(open){ try{ layoutOutlookChip(); }catch(e){} syncLayersMenu(); }
+  m.classList.toggle('on', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+async function layerTap(k){
+  if(k === 'sat') toggleSat();
+  else if(k === 'rain'){ toggleLayersMenu(false); await toggleRain(); }
+  else if(k === 'swell'){ const bd = document.getElementById('os-swell-badge'); if(bd) bd.click(); }
+  else if(k === 'rip'){ window._ripLayerOn = !window._ripLayerOn; if(typeof renderChannels === 'function') renderChannels(); }
+  syncLayersMenu();
+}
+document.addEventListener('click', function(e){
+  const m = document.getElementById('layersMenu'); if(!m || !m.classList.contains('on')) return;
+  if(e.target.closest('#layersMenu, #layersBtn')) return;
+  toggleLayersMenu(false);
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') toggleLayersMenu(false); });
 function toggleSat(){
   if(window._isSat){
     map.removeLayer(window._satTile);

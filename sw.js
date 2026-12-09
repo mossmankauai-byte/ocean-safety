@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v415-2026-12-02-four-island-pages-connector';   // Four island home page, beach and season pages, quick answers, assistant connector. v414 is claimed by PR #57.
+const CACHE_VERSION = 'v429-2026-12-09-scoring-fixes';   // Snorkel wind NaN, box jellyfish on south and leeward shores of every island.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

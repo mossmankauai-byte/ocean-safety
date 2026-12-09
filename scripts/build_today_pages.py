@@ -61,6 +61,11 @@ REWORD = [
     ("and the safest local swim option", "and the most protected local swim option"),
     ("it is only safe on flat summer days", "it is only swimmable on flat summer days"),
     ("most kid-safe water", "most kid-friendly water"),
+    ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
+    ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
+    ("metres", "meters"),
+    ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
+    ("($5/person + $10/vehicle, gostateparks.hawaii.gov; no same-day)", "(gostateparks.hawaii.gov; no same-day)"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
                    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\s+(?:\w+\s+){0,2}(?:drown|died|death|fatal|rescue)", re.I)
@@ -190,7 +195,7 @@ def faqs(b, kw, chans, isl):
     if has(kw, "safe to swim today"):
         hazard = sentences(danger or tip, 300)
         out.append((f"Is it safe to swim at {name} today?",
-                    f"Ocean Safe does not call any beach safe. What the record shows: {lg_line} {end(hazard)} "
+                    f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
@@ -295,7 +300,39 @@ DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data
               '<a href="/today/how-we-score">How we score beaches</a>.')
 
 
-def beach_page(key, isl, b, kw, chans, peers, style):
+# Official park schedules, quoted from the agency's own page with the date it was read.
+# Re-read the source and update "read" before changing any line. Never fill a gap from memory.
+PARKS = {
+    ("oahu", "hanauma_bay"): dict(
+        agency="City and County of Honolulu, Department of Parks and Recreation",
+        source="https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/",
+        book="https://web5.hnl.info/pros-ticketing/event/hbay-online-reservation",
+        read="December 1, 2026",
+        lines=["Open to the public Wednesdays through Sundays, with entry allowed from 6:45 a.m. to 1:30 p.m.",
+               "All visitors must leave the preserve by 4 p.m. The beach is cleared at 3:30 p.m.",
+               "Closed every Monday and Tuesday, and on Christmas Day and New Year's Day.",
+               "For non-Hawaiʻi residents, payment is required and reservations are highly recommended. "
+               "Reservations for admission alone open 2 days before the date, at 7 a.m. Hawaii Standard Time.",
+               "Hawaiʻi residents with valid photo ID enter free without a reservation."],
+        status="The City's page carried no closure notice when read, and says the schedule is subject to change at any time. "
+               "Whether it is open on your day is not confirmed here: check the park, (808) 768-6861.",
+    ),
+}
+
+
+def park_html(key, b):
+    P = PARKS.get((key, b["id"]))
+    if not P:
+        return ""
+    li = "".join(f"<li>{e(x)}</li>" for x in P["lines"])
+    return (f'<section>\n  <h2 class="sh">Park hours and reservations</h2>\n'
+            f'  <p style="font-size:14px;color:#5b6b6a">From the <a href="{e(P["source"])}" rel="noopener">{e(P["agency"])}</a>, read {e(P["read"])}:</p>\n'
+            f'  <ul style="font-size:15px;color:#33403f">{li}</ul>\n'
+            f'  <p style="font-size:15px;color:#33403f">{e(P["status"])}</p>\n'
+            f'  <p style="font-size:15px"><a href="{e(P["book"])}" rel="noopener">Official reservation page</a></p>\n</section>\n')
+
+
+def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     name, short, region = b["name"], b["n"], b["r"]
     url = f"{SITE}/{key}/today/{b['id']}"
     app = f"{SITE}/?island={key}&beach={b['id']}"
@@ -349,6 +386,9 @@ def beach_page(key, isl, b, kw, chans, peers, style):
            "Hazard notes and parking: Ocean Safe's own beach record, written from county and State ocean safety pages."]
     src_html = '<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src">' + "".join(f"<li>{s}</li>" for s in src) + "</ul>\n</section>\n"
     chips = "".join(f'<a class="chip" href="/{key}/today/{p["id"]}">{e(p["n"])}</a>' for p in peers[:6])
+    lists_html = ("" if not lists else
+                  f'<div class="crosslinks">\n  <div class="lbl">On these {e(isl["label"])} beach lists</div>\n  <div class="chips">'
+                  + "".join(f'<a class="chip" href="{u}">{e(t)}</a>' for t, u in lists) + "</div>\n</div>\n")
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
@@ -376,7 +416,7 @@ def beach_page(key, isl, b, kw, chans, peers, style):
 <a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: live map &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
-<section>
+{park_html(key, b)}<section>
   <h2 class="sh">Beach facts</h2>
   {facts_html}
 </section>
@@ -386,7 +426,7 @@ def beach_page(key, isl, b, kw, chans, peers, style):
   <div class="lbl">More {e(region)} beaches today</div>
   <div class="chips">{chips}<a class="chip" href="/{key}/today/">All {e(isl['label'])} beaches</a></div>
 </div>
-
+{lists_html}
 <footer>
   <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
   <p style="margin-top:8px"><a href="/{key}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/{key}">App</a></p>
@@ -454,7 +494,7 @@ def hub_page(key, isl, beaches, style):
 
 
 # ── the banned word check ───────────────────────────────────────────────────
-ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"certify any beach as safe or unsafe",
+ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"does not call a beach safe", r"certify any beach as safe or unsafe",
            r"certify beaches as safe", r"certify any beach as safe", r"\b(?:not|no|never|isn't|aren't) (?:a |an |any |really )?safe\b", r"\bNO safe\b", r"Do not tell anyone a beach is safe"]
 
 
@@ -473,6 +513,19 @@ def check(path, page):
         stripped = re.sub(a, " ", stripped, flags=re.I)
     m = re.search(r"\bsafe(?:r|st|ly)?\b", stripped, re.I)
     if m: raise ValueError(f"{path}: the page calls something safe: {stripped[max(0, m.start() - 70):m.end() + 30]!r}")
+
+
+# ── writing ─────────────────────────────────────────────────────────────────
+DATE_RE = re.compile(r'"dateModified": "\d{4}-\d\d-\d\d"|Updated [A-Z][a-z]+ \d{1,2}, \d{4}')
+
+
+def write_page(path, page):
+    """Write only when something besides the date changed, so dateModified moves with the text."""
+    path = pathlib.Path(path)
+    if path.exists() and DATE_RE.sub("", path.read_text(encoding="utf-8")) == DATE_RE.sub("", page):
+        return False
+    path.write_text(page, encoding="utf-8")
+    return True
 
 
 # ── sitemap and llms.txt ────────────────────────────────────────────────────
@@ -535,6 +588,13 @@ def llms_txt(built):
           "- Kauaʻi travel guides: https://oceansafety.app/guide/",
           "- Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/",
           "- Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/",
+          ]
+    import build_best_pages as BP          # here, not at the top: it imports this module
+    for k, lists in BP.LISTS.items():
+        lab = BP.ISLANDS[k]["label"]
+        L.append(f"- {lab} beach lists, each defined by one fact from the beach records, not a ranking: {SITE}/{k}/best/")
+        L += [f"  - {x['h1']}: {SITE}/{k}/best/{x['slug']}" for x in lists]
+    L += [
           "- The live map: https://oceansafety.app/", "",
           "## Sources",
           "- Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)",
@@ -549,9 +609,11 @@ def main():
     write = "--check" not in sys.argv
     grid, style, hstyle = load_grid(), kauai_style(), hub_style()
     built, urls, report = {}, [], {}
+    import build_best_pages as BP          # here, not at the top: it imports this module
     for key, isl in ISLANDS.items():
         beaches = load(key, "beaches")
         chans = load(key, "channels")
+        on_lists = BP.lists_for(key, [b for b in beaches if isinstance(b.get("lat"), (int, float))])
         out = ROOT / key / "today"
         if write: out.mkdir(parents=True, exist_ok=True)
         for b in beaches:
@@ -559,14 +621,15 @@ def main():
             if kw is None: sys.exit(f"{key}/{b['id']}: no row in the word grid")
             peers = [p for p in beaches if p["r"] == b["r"] and p["id"] != b["id"]]
             peers.sort(key=lambda p: (bool(p.get("warning_only")), not guarded(p)))
-            page, miss = beach_page(key, isl, b, kw, [c for c in chans if c.get("beach_id") == b["id"]], peers, style)
+            page, miss = beach_page(key, isl, b, kw, [c for c in chans if c.get("beach_id") == b["id"]], peers, style,
+                                    on_lists.get(b["id"], ()))
             check(f"{key}/today/{b['id']}.html", page)
             report[f"{key}/{b['id']}"] = miss
-            if write: (out / f"{b['id']}.html").write_text(page, encoding="utf-8")
+            if write: write_page(out / f"{b['id']}.html", page)
             if not miss: urls.append(f"{SITE}/{key}/today/{b['id']}")
         hub = hub_page(key, isl, beaches, hstyle)
         check(f"{key}/today/index.html", hub)
-        if write: (out / "index.html").write_text(hub, encoding="utf-8")
+        if write: write_page(out / "index.html", hub)
         urls.append(f"{SITE}/{key}/today/")
         built[key] = beaches
     txt = llms_txt(built)
