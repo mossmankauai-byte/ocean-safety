@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v417-2026-12-02-beach-data-all-islands';   // Beach records on all four islands: rip weights, lifeguard hours, 33 new beaches. v416 is claimed by PR #57.
+const CACHE_VERSION = 'v430-2026-12-09-beach-data-all-islands';   // Beach data on all four islands: own rip score for coves, record fixes, 33 new beaches.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

@@ -1,5 +1,5 @@
 {
- "taken": "2026-12-02T06:39:31.533Z",
+ "taken": "2026-12-02T08:25:26.825Z",
  "shots": {
   "/accessibility.html": "accessibility-html.webp",
   "/beach-safety-checklists.html": "beach-safety-checklists-html.webp",
@@ -24,6 +24,12 @@
   "https://htagohawaii.netlify.app/?gh_demo=tsunami": "htagohawaii-netlify-app-gh-demo-tsunami.webp",
   "https://htagohawaii.netlify.app/?island=kauai": "htagohawaii-netlify-app-island-kauai.webp",
   "https://htagohawaii.netlify.app/gohawaii-dashboard.html": "htagohawaii-netlify-app-gohawaii-dashboard-html.webp",
-  "https://oceansafe-kauai-demo.netlify.app/": "oceansafe-kauai-demo-netlify-app.webp"
+  "https://oceansafe-kauai-demo.netlify.app/": "oceansafe-kauai-demo-netlify-app.webp",
+  "/hotel": "hotel.webp",
+  "/timeshare": "timeshare.webp",
+  "/rental": "rental.webp",
+  "/concierge": "concierge.webp",
+  "/fleet": "fleet.webp",
+  "/demo/dashboard": "demo-dashboard.webp"
  }
 }

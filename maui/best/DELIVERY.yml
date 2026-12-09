@@ -1,0 +1,9 @@
+# Delivery spec for the Maui beach list pages (/maui/best/), written by scripts/build_best_pages.py.
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. No price, link or signup. Static pages; the only call to action opens the free guide.
+must_be_true_after: >
+  Every row links to an existing /maui/today page, every list is defined by one stated fact
+  from the beach records, no beach is called best, safe or good for kids, and nothing tracks the visitor.

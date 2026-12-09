@@ -24,6 +24,12 @@
   "https://htagohawaii.netlify.app/?gh_demo=tsunami",
   "https://htagohawaii.netlify.app/?island=kauai",
   "https://htagohawaii.netlify.app/gohawaii-dashboard.html",
-  "https://oceansafe-kauai-demo.netlify.app/"
+  "https://oceansafe-kauai-demo.netlify.app/",
+  "/hotel",
+  "/timeshare",
+  "/rental",
+  "/concierge",
+  "/fleet",
+  "/demo/dashboard"
  ]
 }

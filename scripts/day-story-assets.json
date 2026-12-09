@@ -1,0 +1,33 @@
+{
+ "_about": "Pictures for the 'A day with OceanSafe' story on /sales. Photos are Pexels (free to use, pexels.com/license). Screens are phone screenshots of the live guest app. scripts/capture-day-story.mjs fetches both into assets/day-story/.",
+ "photos": {
+  "arrive": "4661929",
+  "scan": "16345589",
+  "red": "10890854",
+  "bigwave": "39123276",
+  "calm": "4603609",
+  "pool": "12932359",
+  "tour": "7714635",
+  "sunset": "4609678"
+ },
+ "screens": [
+  {
+   "name": "app-home",
+   "path": "/?ref=your-hotel"
+  },
+  {
+   "name": "app-beach",
+   "path": "/?ref=your-hotel",
+   "eval": "(function(){try{openSheet('hanalei')}catch(e){}})()"
+  },
+  {
+   "name": "app-tours",
+   "path": "/?ref=your-hotel",
+   "eval": "(function(){try{openToursSheet()}catch(e){}})()"
+  },
+  {
+   "name": "app-stayclose",
+   "path": "/stay-close-v2?ref=your-hotel&seg=renter"
+  }
+ ]
+}
