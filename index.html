@@ -5000,9 +5000,12 @@ async function fetchLive(){
 
     // Store today + tomorrow sunrise/sunset so the UV chip can show the next sunrise during night.
     if(w.daily && w.daily.sunrise && w.daily.sunrise.length){
-      window._sunriseToday  = new Date(w.daily.sunrise[0]);
-      window._sunriseTmrw   = w.daily.sunrise[1] ? new Date(w.daily.sunrise[1]) : null;
-      window._sunsetToday   = w.daily.sunset && w.daily.sunset[0] ? new Date(w.daily.sunset[0]) : null;
+      // past_days=3 puts three earlier days first, so find today's row by date.
+      const _ct = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      const _si = (_ct && w.daily.time) ? Math.max(0, w.daily.time.indexOf(_ct)) : 0;
+      window._sunriseToday  = new Date(w.daily.sunrise[_si]);
+      window._sunriseTmrw   = w.daily.sunrise[_si + 1] ? new Date(w.daily.sunrise[_si + 1]) : null;
+      window._sunsetToday   = w.daily.sunset && w.daily.sunset[_si] ? new Date(w.daily.sunset[_si]) : null;
     }
 
     // Build FORECAST array — pair daily weather with marine daily values by index
@@ -5010,7 +5013,15 @@ async function fetchLive(){
     const sd = s && s.daily;
     if(wd && wd.time && wd.time.length){
       const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      FORECAST = wd.time.slice(0, 7).map((dateStr, i) => {
+      // The proxy asks for past_days=3 (the brown water rain sum needs it), so wd.time starts
+      // three days back while the marine feed starts today. Start at today's date in the
+      // island's own time zone, and pair marine values by date, never by position.
+      const _todayIsl = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      let _k0 = _todayIsl ? wd.time.indexOf(_todayIsl) : -1;
+      if (_k0 < 0) { const _n = new Date(); const _ds = _n.getFullYear() + '-' + String(_n.getMonth() + 1).padStart(2, '0') + '-' + String(_n.getDate()).padStart(2, '0'); _k0 = Math.max(0, wd.time.findIndex(t => t >= _ds)); }
+      FORECAST = wd.time.slice(_k0, _k0 + 7).map((dateStr, j) => {
+        const i = _k0 + j;
+        const mi = (sd && Array.isArray(sd.time)) ? sd.time.indexOf(dateStr) : j;
         const d = new Date(dateStr + 'T12:00:00');
         const today = new Date(); today.setHours(0,0,0,0);
         const dayDate = new Date(dateStr + 'T00:00:00');
@@ -5018,7 +5029,7 @@ async function fetchLive(){
         // A null/NaN daily wave height is a FETCH FAILURE for that day — fail safe to the
         // unavailable sentinel + flag, never coerce to the calm snapshot. (A genuine 0 ft is
         // finite and kept as-is.) The old `|| SNAP.surf` quietly turned both into calm surf.
-        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[i] : null;
+        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[mi] : null;
         const surfDayValid = Number.isFinite(surfRaw);
         // T1 SURF_CAL on the REAL-surf arm only (surfDayValid). max(raw, raw*factor) ⇒ MONOTONIC-UP.
         // The SURF_UNAVAILABLE=99 sentinel arm is untouched. [modeled, FEED_CAL.surf]
@@ -5026,15 +5037,15 @@ async function fetchLive(){
         const precip = wd.precipitation_sum ? wd.precipitation_sum[i] || 0 : 0;
         return {
           date: dateStr,
-          label: isToday ? 'Today' : (i === 1 ? 'Tmrw' : dayNames[d.getDay()]),
+          label: isToday ? 'Today' : (j === 1 ? 'Tmrw' : dayNames[d.getDay()]),
           dayName: dayNames[d.getDay()],
           shortDate: `${d.getMonth()+1}/${d.getDate()}`,
           tempMax: Math.round(wd.temperature_2m_max ? wd.temperature_2m_max[i] : 80),
           tempMin: Math.round(wd.temperature_2m_min ? wd.temperature_2m_min[i] : 70),
           es: surf,
           surf_unknown: !surfDayValid,
-          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[i] || SNAP.swell_dir) : SNAP.swell_dir,
-          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[i] || SNAP.period) : SNAP.period,
+          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
+          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
