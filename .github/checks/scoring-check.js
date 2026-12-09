@@ -8,6 +8,7 @@
  *   c. no score is NaN or outside 0 to 1
  *   d. more surf never makes a beach read better: a hidden beach stays hidden, scores never rise
  *   e. heavy rain never makes a beach read better
+ *   f. a per shore marine reading (LIVE.shores) can only make a beach read worse
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -90,11 +91,18 @@ function serve() {
           for (const [id, x] of Object.entries(none)) {
             if (!['hidden', 'warning'].includes(x.s.status) || x.s.kid) res.fails.push(`${id}: verdict "${x.s.status}" with no surf reading`);
           }
+          // Marine per shore (LIVE.shores): a smaller shore reading must change nothing, a bigger
+          // one may only make beaches read worse. Same rules as more surf below.
+          const regions = [...new Set(B.map(b => b.r))];
+          const shoreSet = (f) => Object.fromEntries(regions.map(r => [r, { surf: (live.surf || base.surf) * f, swell_dir: live.swell_dir || base.swell_dir, period: 12 }]));
+          const small = await run(Object.assign({}, live, { shores: shoreSet(0.3) }));
+          for (const id of Object.keys(now)) if (JSON.stringify(small[id].s) !== JSON.stringify(now[id].s)) res.fails.push(`${id}: a smaller shore reading changed the verdict`);
+          const shoreBig = await run(Object.assign({}, live, { shores: shoreSet(3) }));
           const big = await run(Object.assign({}, live, { surf: (live.surf || base.surf) * 2 + 1 }));
           const wet = await run(Object.assign({}, live, { rain: 600, rain72: 200 }));
           for (const id of Object.keys(now)) {
             const a = now[id].s;
-            for (const [lbl, z] of [['more surf', big[id].s], ['heavy rain', wet[id].s]]) {
+            for (const [lbl, z] of [['more surf', big[id].s], ['heavy rain', wet[id].s], ['bigger shore reading', shoreBig[id].s]]) {
               if (a.status === 'hidden' && z.status !== 'hidden' && z.status !== 'warning') res.fails.push(`${id}: ${lbl} turned hidden into ${z.status}`);
               if (z.kid && !a.kid) res.fails.push(`${id}: ${lbl} added a kid tag`);
               for (const k of Object.keys(z.sc || {})) {
