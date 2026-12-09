@@ -6357,14 +6357,29 @@ function planSwap(idx){
   else if(kind==='hike') opts=_planWestHikes().map(function(h){return {kind:'hike',it:h};});
   else { renderPlanDay(); return; }
   opts.sort(function(a,b){var sa=isSaved(a.kind,a.it.id)?1:0,sb=isSaved(b.kind,b.it.id)?1:0;return sb-sa;});
+  // Drop down under the stop: each option with a picture and a heart, so a visitor can
+  // save places straight from the plan. Tap the stop again to close it.
+  var openDd=document.querySelector('#sc .plan-dd');
+  var wasThis=openDd&&openDd.getAttribute('data-idx')===String(idx);
+  if(openDd) openDd.remove();
+  document.querySelectorAll('#sc .plan-slot.dd-on').forEach(function(e){e.classList.remove('dd-on');});
+  if(wasThis) return;
   var list=opts.map(function(o){
     var nm=o.it.name||o.it.n||'', sub=(o.it.type||_planClip(o.it.note||'',70)||'')+' · '+o.it.r+(o.it.price?' · '+o.it.price:'');
-    return '<div class="plan-opt" onclick="planApply('+idx+',\''+o.kind+'\',\''+o.it.id+'\')"><div class="plan-opt-b"><div class="plan-opt-n">'+nm+'</div><div class="plan-opt-s">'+sub+'</div></div>'+heartButton(o.kind,o.it.id)+'</div>';
+    var ph=heroPhoto(o.it), m=PLAN_KMETA[o.kind]||PLAN_KMETA.beach;
+    var bg=ph?'url("'+ph+'") center/cover,'+m.color:(o.kind==='beach'&&typeof generativeBg==='function')?generativeBg(o.it):'linear-gradient(135deg,'+m.color+',#1a7a8a)';
+    var th='<div class="plan-th" style="background:'+bg+'">'+(ph?'':'<span>'+m.label+'</span>')+'</div>';
+    var cred=ph&&o.it.photo_credit?'<div class="plan-opt-c">Photo: '+String(o.it.photo_credit).replace(/</g,'&lt;')+'</div>':'';
+    return '<div class="plan-opt" onclick="planApply('+idx+',\''+o.kind+'\',\''+o.it.id+'\')">'+th+'<div class="plan-opt-b"><div class="plan-opt-n">'+nm+'</div><div class="plan-opt-s">'+sub+'</div>'+cred+'</div>'+heartButton(o.kind,o.it.id)+'</div>';
   }).join('');
-  document.getElementById('sc').innerHTML=
-    '<div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a);color:#fff"><div><div class="poi-hero-name" style="color:#fff">Swap '+s.when.toLowerCase()+'</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">'+area+' · saved first</div></div></div>'+
-    '<div class="plan-backrow"><button class="plan-back" onclick="renderPlanDay()">‹ Back to plan</button></div>'+
-    '<div class="plan-optlist">'+list+'</div>';
+  var slot=document.querySelectorAll('#sc .plan-day .plan-slot')[idx];
+  var dd='<div class="plan-dd" data-idx="'+idx+'"><div class="plan-dd-h">Swap '+s.when.toLowerCase()+' in '+area+'. Tap the heart to save a place, saved first.</div>'+list+'</div>';
+  if(slot){ slot.classList.add('dd-on'); slot.insertAdjacentHTML('afterend',dd); var el=slot.nextElementSibling; if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  else {
+    document.getElementById('sc').innerHTML=
+      '<div class="plan-backrow"><button class="plan-back" onclick="renderPlanDay()">‹ Back to plan</button></div>'+
+      '<div class="plan-optlist">'+list+'</div>';
+  }
 }
 function planApply(idx,kind,id){
   var arr=kind==='beach'?B:kind==='drink'?DRINKS:kind==='food'?FOODS:kind==='bike'?PLAN_BIKE:kind==='hike'?HIKES:WALKS;
@@ -6432,6 +6447,19 @@ function injectPlanCss(){
     '.plan-opt{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:11px;cursor:pointer}'+
     '.plan-opt:active{background:var(--sand)}'+
     '.plan-opt-b{flex:1;min-width:0}.plan-opt-n{font-size:14px;font-weight:600;color:var(--ink)}.plan-opt-s{font-size:11.5px;color:var(--mute);margin-top:1px}'+
+    '.plan-dd{margin:-2px 14px 8px 87px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(11,72,91,.10);animation:planDdIn .22s ease-out}'+
+    '.plan-dd-h{font-size:11.5px;color:var(--mute);padding:6px 8px 4px}'+
+    '.plan-dd .plan-opt{padding:7px 8px}'+
+    '.plan-th{flex:0 0 52px;width:52px;height:52px;border-radius:9px;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}'+
+    '.plan-th span{font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:0 0 5px 6px;text-shadow:0 1px 2px rgba(0,0,0,.35)}'+
+    '.plan-opt-c{font-size:9.5px;color:var(--mute);margin-top:1px}'+
+    '.plan-slot.dd-on .plan-card{border-color:var(--ocean);box-shadow:0 0 0 1px var(--ocean)}'+
+    '.plan-dd .kbg-heart{position:relative;top:auto;right:auto;flex:none}'+
+    '.plan-dd .kbg-heart.flash{animation:planHeartPop .42s ease-out}'+
+    '.plan-dd .kbg-heart.flash::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #e2a332;animation:planHeartRing .42s ease-out forwards;pointer-events:none}'+
+    '@keyframes planHeartPop{0%{transform:scale(1)}35%{transform:scale(1.35)}65%{transform:scale(.92)}100%{transform:scale(1)}}'+
+    '@keyframes planHeartRing{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}'+
+    '@keyframes planDdIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}'+
     '.plan-from-saved{display:block;width:100%;margin:0 0 10px;background:#fff;color:var(--ocean);border:1px solid var(--ocean);border-radius:11px;padding:12px;font-size:14px;font-weight:700;text-align:center}'+
     '</style>';
   document.head.insertAdjacentHTML('beforeend', css);
