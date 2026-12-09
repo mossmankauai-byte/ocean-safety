@@ -95,7 +95,7 @@ body = f"""
 
 <h3>Box jellyfish</h3>
 {formula(r"d = \text{days since the last full moon},\quad \text{window: } 7.25 \le d \le 12.75,\quad \text{peak: } 7.25 \le d \le 10.75", "Box jellyfish come near shore about 8 to 12 days after a full moon, peaking at days 8 to 10, on south and leeward shores. The app widens the window by 0.75 days on each side so it errs early. This is a caution note only. It never changes a pin color and never makes a beach look calmer.")}
-<p>Today the jellyfish note shows on beaches the app files under South Shore or West Side, which covers Kauaʻi's south and west shores and Oʻahu's south shore.</p>
+<p>The jellyfish note shows on south and leeward shores on every island: Kauaʻi's south and west shores, Oʻahu's south shore, Honolulu and Leeward coast, South and West Maui, and Kona, Kohala and Kaʻū on Hawaiʻi Island.</p>
 
 <h2 id="gate">Step 4: the safety gate</h2>
 <p>Before any activity is scored, each beach goes through a short list of questions in order. The first yes stops it, and the visitor sees the reason.</p>
