@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b485b">
+<title>How payments work in OceanSafe</title>
+<meta name="description" content="How money moves through OceanSafe, from the visitor's side: tour bookings, shop sales on Square, and business plans. OceanSafe never holds a visitor's money.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://oceansafety.app/how-payments-work">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How payments work in OceanSafe">
+<meta property="og:description" content="How money moves through OceanSafe, from the visitor's side: tour bookings, shop sales on Square, and business plans. OceanSafe never holds a visitor's money.">
+<meta property="og:url" content="https://oceansafety.app/how-payments-work">
+<meta property="og:image" content="https://oceansafety.app/icons/og-image.png">
+<meta property="og:site_name" content="OceanSafe">
+<meta property="article:modified_time" content="2026-12-02">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;display=swap" rel="stylesheet">
+
+
+<style>
+:root{--teal:#0b485b;--teal2:#0f5f75;--cream:#fdf2d6;--gold:#e2a332;--ink:#10262d;--mute:#5b6b70;--line:#e4dccb;--card:#fffdf7;
+--good:#16a34a;--goodbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--stop:#b91c1c;--stopbg:#fee2e2}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 72px}
+header.top{display:flex;align-items:center;gap:10px;padding:16px 0 8px}
+header.top a.home{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--teal);font-weight:700}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--teal);display:flex;align-items:center;justify-content:center;flex:none}
+.brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+nav.ex{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+nav.ex a{font-size:13px;font-weight:600;text-decoration:none;color:var(--teal);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+nav.ex a[aria-current=page]{background:var(--teal);color:var(--cream);border-color:var(--teal)}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;color:var(--teal);letter-spacing:-.01em;line-height:1.18}
+h1{font-size:34px;margin:22px 0 10px}
+h2{font-size:24px;margin:40px 0 10px;scroll-margin-top:12px}
+h3{font-size:18px;margin:22px 0 6px}
+p,li{font-size:16px;color:#22363c}
+p+p{margin-top:10px}
+.lede{font-size:18px;color:#22363c;max-width:680px}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin-bottom:6px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 6px 18px rgba(11,72,91,.06)}
+.chart{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px;margin:14px 0;overflow-x:auto}
+.chart .mermaid{text-align:center;min-height:60px;margin:0;white-space:normal;font-family:inherit}
+.chart .node.src .nodeLabel,.chart .node.src span,.chart .node.src p{color:#fdf2d6!important}
+.chart foreignObject{overflow:visible}
+.chart .mermaid p{margin:0}
+.chart .hint{display:none;font-size:12.5px;color:var(--mute);text-align:right;padding:0 6px 4px}
+.chart.wide .hint{display:block}
+.chart figcaption{font-size:14px;color:var(--mute);padding:8px 8px 2px;border-top:1px solid var(--line);margin-top:8px}
+.formula{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin:12px 0;overflow-x:auto}
+.formula .plain{font-size:14.5px;color:var(--mute);margin-top:6px}
+.formula .katex-display{margin:.4em 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--teal);color:var(--cream);font-weight:600;font-size:13px;letter-spacing:.02em}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.tscroll table{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:#f4ecd8;border-radius:5px;padding:1px 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile b{display:block;color:var(--teal);font-size:15px;margin-bottom:4px}
+.tile p{font-size:14.5px}
+.tile a.more{display:inline-block;margin-top:8px;font-weight:600;font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.pill.live{background:var(--goodbg);color:#166534}
+.pill.draft{background:var(--warnbg);color:#92400e}
+.pill.notyet{background:#eef2f3;color:#475569}
+.note{background:var(--warnbg);border:1px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:14px 0;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid}
+.k-src{background:#0b485b;border-color:#0b485b}.k-step{background:#fff;border-color:#0b485b}.k-check{background:#fdf2d6;border-color:#e2a332}
+.k-good{background:#dcfce7;border-color:#16a34a}.k-warn{background:#fef3c7;border-color:#d97706}.k-stop{background:#fee2e2;border-color:#b91c1c}
+.toc{columns:2;column-gap:24px;font-size:15px;padding-left:20px}
+@media(max-width:560px){.toc{columns:1}h1{font-size:28px}h2{font-size:21px}.lede{font-size:16.5px}}
+.steps{margin:18px 0;display:flex;flex-direction:column;gap:16px}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(11,72,91,.06)}
+.step.tall{grid-template-columns:1.4fr 1fr}
+.step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.step-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--teal);font:700 17px/34px 'Fraunces',Georgia,serif;text-align:center}
+.step h3{margin:0;font-size:20px}
+.step p{font-size:15.5px}
+.step-pic{margin:0}
+.step-pic img,.step-pic svg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.step.tall .step-pic img{max-width:250px;margin:0 auto}
+.step-pic figcaption{font-size:12.5px;color:var(--mute);margin-top:5px;text-align:center}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.trio figure{margin:0;background:var(--cream);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.trio img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#0d3a49}
+.trio img.fit{object-fit:contain}
+.trio figcaption{padding:8px 10px;font-size:13.5px;line-height:1.45;color:#22363c}
+.trio b{display:block;color:var(--teal);font-size:14.5px}
+.step.wide{grid-template-columns:1fr}
+.chips{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.chip{display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 12px;font-size:14.5px;border:1.5px solid}
+.chip i{flex:none;width:14px;height:14px;border-radius:50%}
+.chip b{font-family:'Fraunces',Georgia,serif;font-size:15.5px}
+.chip.g{background:var(--goodbg);border-color:#86efac}.chip.g i{background:#16a34a}
+.chip.y{background:var(--warnbg);border-color:#fcd34d}.chip.y i{background:#d97706}
+.chip.r{background:#f1f5f9;border-color:#cbd5e1}.chip.r i{background:#64748b}
+.strip{display:flex;align-items:stretch;gap:0;margin:16px 0;overflow:visible}
+.strip .card2{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 12px;text-align:center;box-shadow:0 6px 18px rgba(11,72,91,.06)}
+.strip .ico{width:52px;height:52px;border-radius:14px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:var(--cream);color:var(--teal)}
+.strip .ico svg{width:28px;height:28px}
+.strip .card2.money .ico{background:#fff4dc;color:#a16207}
+.strip .card2.you .ico{background:var(--teal);color:var(--cream)}
+.strip b{display:block;font-family:'Fraunces',Georgia,serif;color:var(--teal);font-size:16px;line-height:1.25;margin-bottom:4px}
+.strip span.t{display:block;font-size:13.5px;line-height:1.45;color:#3b4d52}
+.strip .arr{flex:none;width:26px;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.strip .arr svg{width:20px;height:20px}
+.strip-cap{font-size:14px;color:var(--mute);margin:-6px 0 14px}
+.photo{margin:16px 0}.photo img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.photo figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+details.math{margin:36px 0 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 18px}
+details.math>summary{cursor:pointer;font:700 19px 'Fraunces',Georgia,serif;color:var(--teal);padding:14px 0;list-style-position:outside}
+details.math[open]>summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+details.math h2{font-size:21px;margin-top:28px}
+.ask{background:var(--teal);color:var(--cream);border-radius:16px;padding:16px 18px;margin:18px 0;display:flex;gap:12px;align-items:flex-start}
+.ask svg{flex:none;width:26px;height:26px;margin-top:2px}
+.ask p{color:var(--cream);font-size:15.5px}
+.ask b{color:#fff}
+@media(max-width:700px){.step,.step.tall{grid-template-columns:1fr}.step-pic{order:2}.trio{grid-template-columns:1fr}
+.strip{flex-direction:column}.strip .card2{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;text-align:left;align-items:center}
+.strip .ico{margin:0;grid-row:span 2}.strip .arr{width:auto;height:24px}.strip .arr svg{transform:rotate(90deg)}}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="home" href="/"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fdf2d6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"></path><path d="M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"></path></svg></span><span class="brand">OceanSafe<small>Hawaiʻi ocean safety guide</small></span></a></header>
+<nav class="ex" aria-label="How OceanSafe works"><a href="/how-it-works">How it works</a><a href="/watch">Video</a><a href="/how-payments-work" aria-current="page">Payments</a><a href="/kiosk-and-ai">Kiosks and AI</a><a href="/system-overview">Overview</a></nav>
+<span class="eyebrow">Money</span>
+<h1>How payments work</h1>
+
+<p class="lede">OceanSafe is free for visitors. It earns a little when a visitor books a tour or buys from a shop through the app, and when a business chooses a paid plan. In every case the visitor pays a booking site or Square directly. OceanSafe never holds a visitor's money and never sees a card number.</p>
+
+<h2 id="tour">When you book a tour</h2>
+<div class="strip" role="list" aria-label="When you book a tour"><div class="card2 you"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg></div><b>You tap a tour</b><span class="t">Shown after the beach reading, labeled as a paid link.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 "><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6 15h4"></path></svg></div><b>You pay the tour site</b><span class="t">GetYourGuide or Viator takes the payment, like any booking.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 money"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="7" rx="6" ry="3"></ellipse><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"></path><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"></path></svg></div><b>The site thanks OceanSafe</b><span class="t">Later, it pays OceanSafe a commission. Your price is the same.</span></div></div>
+<p class="strip-cap">If a hotel or creator sent you, their link is tagged, so they share in that commission. Creators get half on tours booked through their link, paid monthly.</p>
+
+<h2 id="shop">When you buy from a shop in the app</h2>
+<div class="strip" role="list" aria-label="When you buy from a shop"><div class="card2 you"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></div><b>You fill a cart</b><span class="t">Snorkel gear, a rental or a local product from a shop on the island.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 "><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6 15h4"></path></svg></div><b>You pay on Square</b><span class="t">Checkout happens on the shop's own Square account.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 money"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="7" rx="6" ry="3"></ellipse><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"></path><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.7-2.7-3-6-3"></path></svg></div><b>The shop gets paid</b><span class="t">Square pays the shop straight away. On some plans a small fee goes to OceanSafe.</span></div></div>
+<p class="strip-cap">The price is always looked up on OceanSafe's server, never taken from the phone, so nobody can change it on the way. Rental deposits stay entirely with the shop.</p>
+
+<h2 id="plans">When a business uses OceanSafe</h2>
+<div class="strip" role="list" aria-label="When a business uses OceanSafe"><div class="card2 "><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M16 10h3a1 1 0 0 1 1 1v10M2 21h20"></path><path d="M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"></path></svg></div><b>A business signs up</b><span class="t">Hotels, rentals, shops, concierges and car fleets can start free.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 money"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg></div><b>Paid plans get an invoice</b><span class="t">Monthly, from OceanSafe's Square. No card kept on file.</span></div><div class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></div><div class="card2 "><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"></path></svg></div><b>Extra features turn on</b><span class="t">On the partner's Dashboard, for their guests.</span></div></div>
+<p class="strip-cap">This never touches a visitor's payment. Current plans are on the <a href="/join">Join</a> and <a href="/plan">Plans</a> pages.</p>
+
+<h2 id="who-holds">Who holds the money</h2>
+<div class="tscroll"><table>
+<tbody><tr><th>You pay for</th><th>Who takes it</th><th>Where it lands</th><th>OceanSafe's part</th></tr>
+<tr><td>A tour or stay</td><td>The booking site</td><td>The tour or stay operator</td><td>A commission, paid later by the booking site</td></tr>
+<tr><td>A shop item or rental</td><td>Square, on the shop's account</td><td>The shop's Square balance</td><td>A fee split off by Square, only if the shop's plan has one</td></tr>
+<tr><td>An Amazon product</td><td>Amazon</td><td>Amazon</td><td>A commission to the owner of the link's tag</td></tr>
+<tr><td>A business's plan</td><td>Square, on OceanSafe's account</td><td>OceanSafe</td><td>The plan fee</td></tr>
+</tbody></table></div>
+
+<h2 id="rules">The rules that never bend</h2>
+<ul>
+<li>The safety reading always comes first. Paid offers follow it and are always labeled.</li>
+<li>Nothing paid ever appears on a safety card.</li>
+<li>OceanSafe never holds a visitor's money and never stores card numbers.</li>
+</ul>
+
+<details class="math" id="details"><summary>For partners: the fine print</summary>
+<h2 id="shop-fees">Shop fees by plan</h2>
+<div class="tscroll"><table>
+<tbody><tr><th>Plan</th><th>OceanSafe's fee on a shop sale</th></tr>
+<tr><td>Flat paid plans (shops, car fleets)</td><td>None. The fee is set to zero; the plan fee covers it</td></tr>
+<tr><td>Free plans</td><td>A share of each sale, set per partner and shown in the partner's agreement</td></tr>
+</tbody></table></div>
+<p>Square's card processing fee is the shop's normal Square cost. OceanSafe does not mark it up. Square splits OceanSafe's fee off at the moment of sale, so OceanSafe never holds the shop's money either.</p>
+<h2 id="checkout-steps">What happens during a shop checkout</h2>
+<ol>
+<li>The app sends the item ids and quantities to OceanSafe's checkout function.</li>
+<li>The function looks up prices on the server and creates a Square checkout link on the shop's own account, with OceanSafe's fee set.</li>
+<li>The visitor pays by card on Square's hosted page.</li>
+<li>The money settles in the shop's Square balance, the fee portion goes to OceanSafe, and the order is marked paid. Pickup orders get a pickup code.</li>
+</ol>
+<h2 id="plan-billing">How plan billing works</h2>
+<p>Per unit plans, like per room or per car, are monthly Square subscriptions billed by emailed invoice. For anything custom, OceanSafe can send a Square payment link for a one time or monthly amount. A link charges no one until the partner opens it and pays.</p>
+<h2 id="stripe">Stripe <span class="pill notyet">Built, not switched on</span></h2>
+<p>A Stripe version of the same checkout exists as a second option. It works the same way: the charge is made on the shop's own Stripe account, and OceanSafe's fee rides along as an application fee.</p>
+<h2 id="amazon">Amazon</h2>
+<p>Products from Amazon are not sold through checkout. They are plain Amazon links with an associate tag, and Amazon pays a commission to the tag's owner.</p>
+</details>
+
+<footer>OceanSafe is a free Hawaiʻi ocean safety guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. It reads public data and scores it; it never certifies a beach as safe. Lifeguards and the National Weather Service are the authority on any day. Updated 2026-12-02. <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/today/how-we-score">How we score beaches</a></footer>
+</div>
+
+<script>(function(){function f(){document.querySelectorAll('.chart').forEach(function(c){c.classList.toggle('wide',c.scrollWidth>c.clientWidth+2)})}addEventListener('load',f);addEventListener('resize',f);})();</script>
+
+
+</body></html>
