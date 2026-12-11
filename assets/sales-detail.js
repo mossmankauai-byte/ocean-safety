@@ -21,6 +21,7 @@
   var CHANNELS = { youtube: 'YouTube', qr: 'QR code scan', partner: 'Partner link (?ref=)', ai: 'AI assistant', search: 'Search engine',
     social: 'Social', other_site: 'Another website', direct: 'Direct or untagged' };
   var ISLANDS = { kauai: 'Kauaʻi', oahu: 'Oʻahu', maui: 'Maui', hawaii: 'Hawaiʻi Island' };
+  var TABS = { beaches: 'Beaches', hikes: 'Trails', acts: 'Family', activities: 'Tours', shopping: 'Shopping', stays: 'Stays', planner: 'Planner', plan: 'Planner' };
   var REGIONS = { hawaii: 'In Hawaiʻi', mainland: 'US mainland', abroad: 'Outside the US', unknown: 'Unknown' };
   var EVENTS = { $pageview: 'Page or tab view', poi_dwell: 'Beach or place opened', tab_dwell: 'Time on an app tab',
     outbound_click: 'Outbound click', affiliate_click: 'Partner offer click', $pageleave: 'Page left', $autocapture: 'Tap or click (auto)',
@@ -176,7 +177,7 @@
     document.getElementById('osDtBeaches').innerHTML = table(['Beach or place', 'Kind', 'Opens', 'People', 'Median time'],
       b.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td>' + barred(r[2], mb) + '</td>' + cell(r[3]) + '<td>' + secs(r[4]) + '</td></tr>'; }));
     document.getElementById('osDtTabs').innerHTML = table(['App tab', 'Views', 'People', 'Median time'],
-      (d.tabs || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '<td>' + secs(r[3]) + '</td></tr>'; }));
+      (d.tabs || []).map(function (r) { return '<tr><td>' + esc(TABS[r[0]] || r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '<td>' + secs(r[3]) + '</td></tr>'; }));
     document.getElementById('osDtPages').innerHTML = table(['Page', 'Views', 'People'],
       (d.pages || []).map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
     document.getElementById('osDtClicks').innerHTML = table(['Kind', 'Went to', 'Clicked from', 'Clicks', 'People'],
@@ -198,7 +199,7 @@
       + '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>'
       + '<h3>Where people came from</h3><p class="sub">Each person is counted once, by how they first arrived in this range.</p>' + ph('osDtChannels')
       + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>'
-      + '<h3>By island</h3><p class="sub">From the island picked in the app or the island page visited. Someone who looked at two islands counts in both.</p>' + ph('osDtIslands')
+      + '<h3>By island</h3><p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both.</p>' + ph('osDtIslands')
       + '<h3>What they opened</h3>' + '<div class="tall">' + ph('osDtBeaches') + '</div>'
       + '<div class="grid2"><div><h4>App tabs</h4>' + ph('osDtTabs') + '</div><div><h4>Pages</h4>' + ph('osDtPages') + '</div></div>'
       + '<h3>Clicks out of the app</h3><p class="sub">Partner offer clicks are the affiliate links (tours, stays, rentals). Outbound is everything else, like Google Maps and county sites.</p>' + ph('osDtClicks')
