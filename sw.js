@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v432-2026-12-09-tutorial-v4';   // Plan photo drop down with save hearts, marine per shore (main v431), and the new how to use video.
+const CACHE_VERSION = 'v433-2026-12-11-geo-open';   // Open by visitor location: picker off Hawaiʻi time, own island on it (/api/geo).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

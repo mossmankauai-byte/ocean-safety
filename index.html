@@ -1759,6 +1759,7 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .mk-enter{animation:mkIn 0.45s cubic-bezier(.34,1.56,.64,1) forwards}
 
 /* LOADER */
+#geoNote{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:960;max-width:408px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#0b485b;color:#fdf2d6;border-radius:14px;padding:10px 10px 10px 14px;font:13px/1.35 'DM Sans',sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}#geoNote.on{opacity:1;transform:none}#geoNote span{flex:1}#geoNote b{color:#fff}#geoNote button{border:0;background:#e2a332;color:#0b485b;font:600 12px 'DM Sans',sans-serif;border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap}#geoNote .gn-x{background:transparent;color:#fdf2d6;padding:6px 8px;font-size:13px}
 #loader{position:fixed;inset:0;z-index:100;background:#fafaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .4s}
 #loader.hide{opacity:0;pointer-events:none}
 .ldname{font-size:30px;color:var(--ocean);font-style:italic;font-weight:600}
@@ -2671,9 +2672,83 @@ window.openIslandGate = function(){ _gateShow(true); };
     for(var i=0;i<skip.length;i++){ if(q.has(skip[i])) return; }
     var s = null; try { s = localStorage.getItem('os_island'); } catch(e){}
     if(s && ISLANDS[s] && ISLANDS[s].live) return;
-    _gateShow(false);
-  } catch(e){}
+    // Open by visitor location (2026-12-11). A phone not on Hawaiʻi time is on the mainland
+    // or abroad: show the picker right away, no lookup. On Hawaiʻi time, ask /api/geo which
+    // island the network says, and open straight onto it. Any miss, slow answer or error
+    // falls back to the picker. The guess is never saved as os_island, so it stays a guess
+    // (the co-brand rescue and a later visit both still treat it as one).
+    if(!_geoOnHiClock()){ _gateShow(false); return; }
+    _geoOpen();
+  } catch(e){ try { _gateShow(false); } catch(_){} }
 })();
+function _geoOnHiClock(){
+  try {
+    if(new Date().getTimezoneOffset() === 600) return true;   // HST has no DST
+    var z = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+    return z === 'Pacific/Honolulu' || z === 'US/Hawaii';
+  } catch(e){ return false; }
+}
+function _geoGo(slug){
+  try { sessionStorage.setItem('os_geo_guess', slug); } catch(e){}
+  if(ACTIVE && ACTIVE.slug === slug){ _geoNote(); return; }
+  // /<slug> keeps any utm or other non-island params; replace so Back skips "/".
+  location.replace('/' + slug + location.search + location.hash);
+}
+function _geoOpen(){
+  var prior = null; try { prior = sessionStorage.getItem('os_geo_guess'); } catch(e){}
+  if(prior && ISLANDS[prior] && ISLANDS[prior].live){ _geoGo(prior); return; }
+  var ld = document.querySelector('.ldname'), was = ld ? ld.textContent : '';
+  if(ld) ld.textContent = 'Ocean Safe';   // do not name an island before we know which
+  var done = false;
+  var fail = function(){ if(done) return; done = true; if(ld) ld.textContent = was; _gateShow(false); };
+  setTimeout(fail, 2500);
+  fetch('/api/geo', { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(done) return;
+      var slug = d && d.island;
+      if(!slug || !ISLANDS[slug] || !ISLANDS[slug].live){ fail(); return; }
+      done = true; if(ld) ld.textContent = ISLANDS[slug].name;
+      _geoGo(slug);
+    })
+    .catch(fail);
+}
+// After a location open, say so once, with a way out. The network can place a neighbor
+// island phone in Honolulu, so the guest must always see which island and how to change it.
+function _geoNote(){
+  try {
+    var g = sessionStorage.getItem('os_geo_guess');
+    if(!g || !ACTIVE || g !== ACTIVE.slug || sessionStorage.getItem('os_geo_noted')) return;
+    if(_islandSignalExplicitNoPath()) return;
+    sessionStorage.setItem('os_geo_noted', '1');
+  } catch(e){ return; }
+  var tries = 0;
+  (function wait(){
+    var ld = document.getElementById('loader');
+    var up = ld && ld.style.display !== 'none' && !ld.classList.contains('hide');
+    if((up || !document.body) && tries++ < 60){ setTimeout(wait, 300); return; }
+    var n = document.createElement('div');
+    n.id = 'geoNote'; n.setAttribute('role', 'status');
+    n.innerHTML = '<span>Showing <b>' + ACTIVE.name + '</b> from your location.</span>' +
+      '<button type="button" onclick="_geoNoteClose();openIslandGate()">Change island</button>' +
+      '<button type="button" class="gn-x" onclick="_geoNoteClose()" aria-label="Dismiss">&#10005;</button>';
+    document.body.appendChild(n);
+    setTimeout(function(){ n.classList.add('on'); }, 30);
+    setTimeout(window._geoNoteClose, 9000);
+  })();
+}
+window._geoNoteClose = function(){
+  var n = document.getElementById('geoNote'); if(!n) return;
+  n.classList.remove('on'); setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); }, 350);
+};
+// A ?island= or a saved island means someone chose; only a bare /<slug> from our own
+// redirect is still the location guess.
+function _islandSignalExplicitNoPath(){
+  try { var p = new URLSearchParams(location.search).get('island'); if(p) return true; } catch(e){}
+  try { if(localStorage.getItem('os_island')) return true; } catch(e){}
+  return false;
+}
+if(document.readyState !== 'loading') _geoNote(); else document.addEventListener('DOMContentLoaded', _geoNote);
 window._gatePick = function(slug){
   if(!ISLANDS[slug] || !ISLANDS[slug].live) return;
   try { localStorage.setItem('os_island', slug); } catch(e){}
