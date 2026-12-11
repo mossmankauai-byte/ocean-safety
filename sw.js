@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v432-2026-12-09-tutorial-v4';   // Plan photo drop down with save hearts, marine per shore (main v431), and the new how to use video.
+const CACHE_VERSION = 'v433-2026-12-11-sales-detail';   // Usage detail on /sales (sales-detail.js, /api/os-detail), on top of v432.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
@@ -217,6 +217,8 @@ if (workbox) {
       url.pathname === '/assets/sales-traffic.js' ||
       // Growth panels on /sales and the /sales-pipeline Traffic tab. Same reason as the pages above.
       url.pathname === '/assets/sales-growth.js' ||
+      // Usage detail on /sales, laid out like ParcelSheet's usage page. Same reason as the pages above.
+      url.pathname === '/assets/sales-detail.js' ||
       // Motion layer and hover previews on /sales. Same reason as the pages above.
       url.pathname === '/assets/sales-flow.js' ||
       (/^\/(jade[a-z-]*|sales|sales-pipeline|hotel-signup|car-signup|stay-close-signup|timeshare-signup|dashboard|setup|townad-demo|set-password|creators|creator-dash|creator-print)\.html$/.test(url.pathname)
