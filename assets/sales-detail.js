@@ -1,0 +1,262 @@
+/* Usage detail for the /sales Company Map, laid out like ParcelSheet's usage page.
+ *
+ * sales.html decrypts the map and document.write()s it, then appends this script,
+ * so the encrypted map never needs re-encrypting. It reads /api/os-detail (the
+ * PostHog proxy, key stays server side) in three parts and draws each block as it
+ * lands, under the growth panels (sales-growth.js) or the Traffic strip.
+ *
+ * Read only. Aggregates only: no person ids, no full links, no addresses.
+ */
+(function () {
+  'use strict';
+  if (document.getElementById('osDetail')) return;
+
+  var API = window.OS_DETAIL_API || '/api/os-detail';
+  var KEY = 'cm:detailDays';
+  var RANGES = [[1, 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']];
+  var days = 30, seq = 0;
+  try { days = Number(localStorage.getItem(KEY)) || 30; } catch (e) {}
+  if (!RANGES.some(function (r) { return r[0] === days; })) days = 30;
+
+  var CHANNELS = { youtube: 'YouTube', qr: 'QR code scan', partner: 'Partner link (?ref=)', ai: 'AI assistant', search: 'Search engine',
+    social: 'Social', other_site: 'Another website', direct: 'Direct or untagged' };
+  var ISLANDS = { kauai: 'Kauaʻi', oahu: 'Oʻahu', maui: 'Maui', hawaii: 'Hawaiʻi Island' };
+  var REGIONS = { hawaii: 'In Hawaiʻi', mainland: 'US mainland', abroad: 'Outside the US', unknown: 'Unknown' };
+  var EVENTS = { $pageview: 'Page or tab view', poi_dwell: 'Beach or place opened', tab_dwell: 'Time on an app tab',
+    outbound_click: 'Outbound click', affiliate_click: 'Partner offer click', $pageleave: 'Page left', $autocapture: 'Tap or click (auto)',
+    $web_vitals: 'Speed reading', $exception: 'Script error', $set: 'Profile update', $identify: 'Identify', $rageclick: 'Repeated tap' };
+
+  function css() {
+    return ''
+      + '#osDetail{margin:0 24px 96px;background:var(--card,#103543);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:16px;padding:14px 16px 18px;font-variant-numeric:tabular-nums;color:var(--ink,#EAF5F8);font-size:13px}'
+      + '#osDetail .dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}'
+      + '#osDetail .dh b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:18px}'
+      + '#osDetail .dh small{color:var(--mute,#9fb7bf);font-size:13px}'
+      + '#osDetail .sub{color:var(--mute,#9fb7bf);margin:0 0 12px;font-size:12.5px;line-height:1.45}'
+      + '#osDetail .rng{margin-left:auto;display:inline-flex;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:999px;padding:3px}'
+      + '#osDetail .rng button{font:13px/1.5 Inter,-apple-system,system-ui,sans-serif;color:var(--mute,#9fb7bf);padding:5px 12px;border-radius:999px;background:none;border:0;cursor:pointer}'
+      + '#osDetail .rng button[aria-pressed="true"]{background:var(--surf2,rgba(255,255,255,.1));color:var(--ink,#EAF5F8)}'
+      + '#osDetail .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 6px}'
+      + '#osDetail .tile{background:rgba(255,255,255,.03);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;padding:9px 12px}'
+      + '#osDetail .tile b{display:block;font:500 22px/1.15 Fraunces,Georgia,serif}'
+      + '#osDetail .tile span{display:block;font-size:12.5px;color:var(--ink,#EAF5F8)}'
+      + '#osDetail .tile small{display:block;font-size:11.5px;color:var(--mute,#9fb7bf);margin-top:2px}'
+      + '#osDetail .tile i{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:2px}'
+      + '#osDetail .up{color:var(--good,#5fd39a)}#osDetail .dn{color:#e88e7b}#osDetail .eq{color:var(--mute,#9fb7bf)}'
+      + '#osDetail h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:16px;margin:18px 0 6px}'
+      + '#osDetail h4{font-size:12.5px;font-weight:600;color:var(--mute,#9fb7bf);letter-spacing:.02em;margin:12px 0 6px}'
+      + '#osDetail .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+      + '#osDetail .wrap{overflow-x:auto;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;background:rgba(255,255,255,.02)}'
+      + '#osDetail table{border-collapse:collapse;width:100%;font-size:12.5px}'
+      + '#osDetail th,#osDetail td{padding:6px 10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08));text-align:right;white-space:nowrap}'
+      + '#osDetail th:first-child,#osDetail td:first-child{text-align:left}'
+      + '#osDetail td.l{text-align:left;white-space:normal}'
+      + '#osDetail thead th{font-weight:600;color:var(--mute,#9fb7bf);position:sticky;top:0;background:var(--card,#103543)}'
+      + '#osDetail tr:last-child td{border-bottom:0}'
+      + '#osDetail td.z{opacity:.35}'
+      + '#osDetail .bar{display:inline-block;height:6px;background:var(--ocean,#338ced);border-radius:3px;vertical-align:middle;margin-left:8px;opacity:.7}'
+      + '#osDetail .tall{max-height:420px;overflow-y:auto}'
+      + '#osDetail .msg{color:var(--mute,#9fb7bf);font-size:13px;padding:8px 0}'
+      + '#osDetail .hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:90px;padding:8px 10px 0}'
+      + '#osDetail .hours div{background:var(--ocean,#338ced);opacity:.7;border-radius:3px 3px 0 0;min-height:2px}'
+      + '#osDetail .hlab{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;padding:2px 10px 8px;color:var(--mute,#9fb7bf);font-size:10.5px;text-align:center}'
+      + '#osDetail .note{color:var(--mute,#9fb7bf);font-size:12px;margin:16px 0 0;line-height:1.5}'
+      + '@media(max-width:860px){#osDetail .grid2{grid-template-columns:1fr}}'
+      + '@media(max-width:780px){#osDetail{margin:0 16px 96px}}';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) { return n === null || n === undefined || isNaN(n) ? '0' : Number(n).toLocaleString('en-US'); }
+  function secs(s) {
+    if (s === null || s === undefined || isNaN(s)) return 'none';
+    s = Math.round(s);
+    return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60 ? (s % 60) + ' s' : '');
+  }
+  function rangeWord() { return days === 1 ? 'yesterday' : 'prior ' + days + ' days'; }
+  function delta(cur, prev, lowerIsBetter) {
+    cur = Number(cur) || 0; prev = Number(prev) || 0;
+    if (!prev) return cur ? '<i class="up">new vs ' + rangeWord() + '</i>' : '<i class="eq">none in either</i>';
+    var p = Math.round((cur - prev) / prev * 100);
+    if (p === 0) return '<i class="eq">same as ' + rangeWord() + '</i>';
+    var good = lowerIsBetter ? p < 0 : p > 0;
+    return '<i class="' + (good ? 'up' : 'dn') + '">' + (p > 0 ? '+' : '') + p + '% vs ' + rangeWord() + '</i>';
+  }
+  function cell(n, f) { return '<td' + (Number(n) ? '' : ' class="z"') + '>' + (f ? f(n) : fmt(n)) + '</td>'; }
+  function table(head, rows, empty) {
+    if (!rows.length) return '<div class="wrap"><table><tbody><tr><td>' + esc(empty || 'None in this range.') + '</td></tr></tbody></table></div>';
+    return '<div class="wrap"><table><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+  function barred(n, max) { return fmt(n) + '<span class="bar" style="width:' + Math.max(2, Math.round(60 * (Number(n) || 0) / (max || 1))) + 'px"></span>'; }
+  function maxOf(rows, i) { return Math.max.apply(null, rows.map(function (r) { return Number(r[i]) || 0; }).concat([1])); }
+
+  // ---------- blocks ----------
+  function drawCore(d) {
+    var t = d.totals || {}, p = d.prev || {};
+    var mob = t.people ? Math.round(100 * (t.mobile || 0) / t.people) + '%' : '0%';
+    var back = t.people ? Math.max(0, t.people - (t.firstTime || 0)) : 0;
+    var pback = p.people ? Math.max(0, p.people - (p.firstTime || 0)) : 0;
+    var T = [
+      ['People', t.people, p.people, 'browsers on the site'],
+      ['Visits', t.visits, p.visits, 'separate sessions'],
+      ['Page and tab views', t.pageviews, p.pageviews, ''],
+      ['Pages per visit', t.pagesPerVisit, p.pagesPerVisit, 'average'],
+      ['Median visit', secs(t.medianVisitSec), null, 'first to last action', t.medianVisitSec, p.medianVisitSec],
+      ['One page visits', (t.onePagePct || 0) + '%', null, 'left after one view', t.onePagePct, p.onePagePct, true],
+      ['First time', t.firstTime, p.firstTime, 'never seen before this range'],
+      ['Came back', back, pback, 'seen before this range'],
+      ['Two or more days', t.multiDay, null, 'used it on more than one day'],
+      ['Beach and place opens', t.opens, p.opens, fmt(t.openers) + ' people opened one'],
+      ['Outbound clicks', t.outbound, p.outbound, 'maps, county, state sites'],
+      ['Partner offer clicks', t.affiliate, p.affiliate, 'tours, stays, rentals'],
+      ['From a QR scan', t.qr, p.qr, 'people'],
+      ['From a partner link', t.partner, p.partner, 'people, ?ref= links'],
+      ['From YouTube', t.youtube, p.youtube, 'people, tagged or referred'],
+      ['From search', t.search, p.search, 'people, Google, Bing and others'],
+      ['From AI assistants', t.ai, p.ai, 'people, ChatGPT, Perplexity, Claude'],
+      ['On a phone', mob, null, 'share of people'],
+    ];
+    document.getElementById('osDtTiles').innerHTML = T.map(function (x) {
+      var cur = x.length > 4 ? x[4] : x[1], prev = x.length > 4 ? x[5] : x[2];
+      var shown = typeof x[1] === 'string' ? x[1] : fmt(x[1]);
+      var dl = (prev === null || prev === undefined) && x.length <= 4 ? '' : delta(cur, prev, x[6]);
+      return '<div class="tile"><b>' + shown + '</b><span>' + esc(x[0]) + '</span>' + dl + (x[3] ? '<small>' + esc(x[3]) + '</small>' : '') + '</div>';
+    }).join('');
+
+    var cols = [['People', 'people'], ['Visits', 'visits'], ['Views', 'pageviews'], ['Opens', 'opens'], ['Outbound', 'outbound'],
+      ['Partner', 'affiliate'], ['QR', 'qr'], ['YouTube', 'youtube'], ['Search', 'search'], ['AI', 'ai']];
+    var row = function (lab) { return function (r) { return '<tr><td>' + esc(lab(r.b)) + '</td>' + cols.map(function (c) { return cell(r[c[1]]); }).join('') + '</tr>'; }; };
+    var head = function (first) { return [first].concat(cols.map(function (c) { return c[0]; })); };
+    document.getElementById('osDtDaily').innerHTML = table(head('Day'), (d.daily || []).map(row(function (b) { return b; })));
+    document.getElementById('osDtWeekly').innerHTML = table(head('Week of'), (d.weekly || []).map(row(function (b) { return 'Mon ' + String(b).slice(0, 10); })));
+  }
+
+  function drawWhere(d) {
+    var ch = d.channels || [];
+    var mx = maxOf(ch, 1);
+    document.getElementById('osDtChannels').innerHTML = table(['Channel', 'People', 'Visits', 'Beach opens', 'Outbound and partner clicks'],
+      ch.map(function (r) { return '<tr><td>' + esc(CHANNELS[r[0]] || r[0]) + '</td><td>' + barred(r[1], mx) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }));
+    document.getElementById('osDtRefs').innerHTML = table(['Website', 'People', 'Visits'],
+      (d.referrers || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }), 'No other website sent anyone in this range.');
+    document.getElementById('osDtTags').innerHTML = table(['Source', 'Medium', 'Campaign', 'People'],
+      (d.campaigns || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2]) + '</td>' + cell(r[3]) + '</tr>'; }), 'No tagged links used in this range.');
+
+    var is = d.islands || [], mi = maxOf(is, 1);
+    document.getElementById('osDtIslands').innerHTML = table(['Island', 'People', 'Visits', 'Beach opens', 'Clicks out'],
+      is.map(function (r) { return '<tr><td>' + esc(ISLANDS[r[0]] || r[0]) + '</td><td>' + barred(r[1], mi) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }));
+
+    document.getElementById('osDtRegions').innerHTML = table(['Where they are', 'People'],
+      (d.regions || []).map(function (r) { return '<tr><td>' + esc(REGIONS[r[0]] || r[0]) + '</td>' + cell(r[1]) + '</tr>'; }));
+    // Fold small cities into one line so no row can stand for one person.
+    var big = [], small = 0;
+    (d.cities || []).forEach(function (r) { if ((Number(r[2]) || 0) >= 3 && r[0] !== 'Unknown') big.push(r); else small += Number(r[2]) || 0; });
+    var mc = maxOf(big, 2);
+    document.getElementById('osDtCities').innerHTML = table(['City', 'State or country', 'People'],
+      big.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td>' + barred(r[2], mc) + '</td></tr>'; })
+        .concat(small ? ['<tr><td>Smaller places and unknown</td><td></td>' + cell(small) + '</tr>'] : []));
+    document.getElementById('osDtDevices').innerHTML = table(['Device', 'People'],
+      (d.devices || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + '</tr>'; }));
+    document.getElementById('osDtSystems').innerHTML = table(['System', 'People'],
+      (d.systems || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + '</tr>'; }));
+
+    var hrs = new Array(24).fill(0);
+    (d.hours || []).forEach(function (r) { hrs[Number(r[0])] = Number(r[1]) || 0; });
+    var mh = Math.max.apply(null, hrs.concat([1]));
+    document.getElementById('osDtHours').innerHTML = '<div class="wrap"><div class="hours">' + hrs.map(function (n, h) {
+      return '<div title="' + h + ':00, ' + n + ' people" style="height:' + Math.max(2, Math.round(80 * n / mh)) + 'px"></div>';
+    }).join('') + '</div><div class="hlab">' + hrs.map(function (n, h) { return '<span>' + (h % 3 ? '' : (h % 12 || 12) + (h < 12 ? 'a' : 'p')) + '</span>'; }).join('') + '</div></div>';
+  }
+
+  function drawWhat(d) {
+    var b = d.beaches || [], mb = maxOf(b, 2);
+    document.getElementById('osDtBeaches').innerHTML = table(['Beach or place', 'Kind', 'Opens', 'People', 'Median time'],
+      b.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td>' + barred(r[2], mb) + '</td>' + cell(r[3]) + '<td>' + secs(r[4]) + '</td></tr>'; }));
+    document.getElementById('osDtTabs').innerHTML = table(['App tab', 'Views', 'People', 'Median time'],
+      (d.tabs || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '<td>' + secs(r[3]) + '</td></tr>'; }));
+    document.getElementById('osDtPages').innerHTML = table(['Page', 'Views', 'People'],
+      (d.pages || []).map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
+    document.getElementById('osDtClicks').innerHTML = table(['Kind', 'Went to', 'Clicked from', 'Clicks', 'People'],
+      (d.clicks || []).map(function (r) {
+        return '<tr><td>' + (r[0] === 'affiliate_click' ? 'Partner offer' : 'Outbound') + '</td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2] || 'not set') + '</td>' + cell(r[3]) + cell(r[4]) + '</tr>';
+      }), 'No clicks out of the app in this range.');
+    document.getElementById('osDtEvents').innerHTML = table(['Event', 'Name in PostHog', 'Count', 'People'],
+      (d.events || []).map(function (r) { return '<tr><td>' + esc(EVENTS[r[0]] || r[0]) + '</td><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
+  }
+
+  // ---------- frame ----------
+  function frame(box) {
+    var ph = function (id) { return '<div id="' + id + '"><div class="msg">Loading.</div></div>'; };
+    box.innerHTML = '<div class="dh"><b id="osDtHead">Usage detail</b><small id="osDtAsOf"></small>'
+      + '<div class="rng" role="group" aria-label="Date range">'
+      + RANGES.map(function (r) { return '<button type="button" data-days="' + r[0] + '">' + r[1] + '</button>'; }).join('')
+      + '</div></div>'
+      + '<p class="sub">Every number is counted in PostHog for oceansafety.app, with known crawlers removed. Arrows compare with the same length of time just before. Days are Hawaiʻi time.</p>'
+      + '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>'
+      + '<h3>Where people came from</h3><p class="sub">Each person is counted once, by how they first arrived in this range.</p>' + ph('osDtChannels')
+      + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>'
+      + '<h3>By island</h3><p class="sub">From the island picked in the app or the island page visited. Someone who looked at two islands counts in both.</p>' + ph('osDtIslands')
+      + '<h3>What they opened</h3>' + '<div class="tall">' + ph('osDtBeaches') + '</div>'
+      + '<div class="grid2"><div><h4>App tabs</h4>' + ph('osDtTabs') + '</div><div><h4>Pages</h4>' + ph('osDtPages') + '</div></div>'
+      + '<h3>Clicks out of the app</h3><p class="sub">Partner offer clicks are the affiliate links (tours, stays, rentals). Outbound is everything else, like Google Maps and county sites.</p>' + ph('osDtClicks')
+      + '<h3>Who and when</h3>'
+      + '<div class="grid2"><div><h4>Where they are</h4>' + ph('osDtRegions') + '</div><div><h4>Device</h4>' + ph('osDtDevices') + '<h4>System</h4>' + ph('osDtSystems') + '</div></div>'
+      + '<h4>Top cities</h4>' + ph('osDtCities')
+      + '<h4>Time of day, Hawaiʻi time</h4>' + ph('osDtHours')
+      + '<h3>By day</h3><div class="tall">' + ph('osDtDaily') + '</div>'
+      + '<h3>By week, last 13 weeks</h3>' + ph('osDtWeekly')
+      + '<h3>Every count</h3><div class="tall">' + ph('osDtEvents') + '</div>'
+      + '<p class="note">People are browsers, so one person on a phone and a laptop counts twice, and a cleared browser counts again. Ad blockers and Do Not Track hide some visits. Pages outside the app only count where the PostHog tag is installed. City comes from the network, so a phone on a mainland carrier can show a mainland city.</p>';
+  }
+
+  function mount() {
+    var tree = document.getElementById('tree'), main = document.querySelector('main');
+    if (!tree || !main) return false;
+    var after = document.getElementById('os-growth') || document.getElementById('osTraffic') || main;
+    var st = document.createElement('style'); st.textContent = css(); document.head.appendChild(st);
+    var box = document.createElement('section');
+    box.id = 'osDetail'; box.setAttribute('aria-labelledby', 'osDtHead');
+    after.parentNode.insertBefore(box, after.nextSibling);
+    if (after !== main) after.style.marginBottom = '14px';
+    frame(box);
+    box.querySelector('.rng').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-days]'); if (!b) return;
+      days = Number(b.dataset.days);
+      try { localStorage.setItem(KEY, String(days)); } catch (err) {}
+      load(box);
+    });
+    load(box);
+    return true;
+  }
+
+  function load(box) {
+    box.querySelectorAll('[data-days]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)); });
+    var mine = ++seq;
+    [['core', drawCore, ['osDtTiles', 'osDtDaily', 'osDtWeekly']],
+     ['where', drawWhere, ['osDtChannels', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
+     ['what', drawWhat, ['osDtBeaches', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']]].forEach(function (p) {
+      p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '.5'; });
+      var fail = function () {
+        if (mine !== seq) return;
+        p[2].forEach(function (id) { var el = document.getElementById(id); if (el) { el.style.opacity = ''; el.innerHTML = '<div class="msg">This part could not load right now. Try again in a minute.</div>'; } });
+      };
+      fetch(API + '?part=' + p[0] + '&days=' + days).then(function (r) { return r.json(); }).then(function (d) {
+        if (mine !== seq) return;
+        if (!d || !d.ok) return fail();
+        p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = ''; });
+        p[1](d);
+        if (p[0] === 'core' && d.asOf) {
+          document.getElementById('osDtAsOf').textContent = 'Updated ' + new Date(d.asOf).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' }) + ' Hawaiʻi time';
+        }
+      }).catch(fail);
+    });
+  }
+
+  function init() { if (!document.getElementById('osDetail') && mount() && obs) obs.disconnect(); }
+  var obs = window.MutationObserver ? new MutationObserver(init) : null;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  if (obs && !document.getElementById('osDetail')) obs.observe(document.documentElement, { childList: true, subtree: true });
+})();

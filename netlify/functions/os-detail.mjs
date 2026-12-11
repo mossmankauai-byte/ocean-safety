@@ -1,0 +1,239 @@
+// OceanSafe usage detail for the /sales Company Map, laid out like ParcelSheet's
+// usage page: headline tiles, then where people came from, what they opened,
+// where they are, and every count by day and by week.
+//
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what
+//   core  -> { totals, prev, daily, weekly }
+//   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
+//   what  -> { beaches, pages, tabs, clicks, events }
+//
+// Three parts so each stays well inside one function's time budget and the page
+// can draw each block as soon as it lands. Every number is counted, not
+// estimated, and only ever aggregated: no person ids, no full URLs, no IPs.
+//
+// Filters match os-traffic and os-growth so every panel on /sales agrees:
+// production hosts only, and the Boardman, Oregon AWS crawlers removed.
+// Windows are Hawaii calendar days, never rolling 24h.
+//
+// Same key rule as os-users and os-traffic: POSTHOG_API_KEY is server-side only.
+
+const env = (k, d = '') => globalThis.Netlify?.env?.get?.(k) || process.env[k] || d;
+const HOST = env('POSTHOG_HOST', 'https://us.posthog.com').replace(/\/+$/, '');
+const KEY = env('POSTHOG_API_KEY');
+const PID = env('POSTHOG_PROJECT_ID', '482151');
+
+const HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Cache-Control': 'public, max-age=600, stale-while-revalidate=1800',
+  'Netlify-CDN-Cache-Control': 'public, max-age=600, stale-while-revalidate=1800',
+};
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
+
+const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
+const HDAY = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
+const CUR = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${n - 1}`;
+const PRI = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${2 * n - 1} AND ${HDAY('timestamp')} < ${HDAY('now()')} - ${n - 1}`;
+
+const RD = `coalesce(properties.$referring_domain, '')`;
+const US = `lower(coalesce(properties.utm_source, ''))`;
+const CU = `coalesce(properties.$current_url, '')`;
+const QR = `(${US} = 'qr' OR properties.utm_medium = 'qr' OR match(${CU}, '[?&]qr='))`;
+const YT = `(match(${CU}, 'from=youtube') OR match(${RD}, 'youtu') OR ${US} = 'youtube')`;
+const AI = `(match(${US}, 'chatgpt|perplexity|claude|gemini|copilot')
+  OR match(${RD}, 'chatgpt|openai|perplexity|claude\\\\.ai|gemini|copilot|meta\\\\.ai|grok'))`;
+const SEARCH = `match(${RD}, 'google|bing|yahoo|duckduckgo|ecosia|brave|baidu|yandex|startpage')`;
+const SOCIAL = `(match(${RD}, 'facebook|instagram|^t\\\\.co$|twitter|reddit|linkedin|threads|tiktok|pinterest')
+  OR ${US} IN ('ig', 'fb', 'instagram', 'facebook', 'linkedin', 'tiktok'))`;
+const PARTNER = `match(${CU}, '[?&]ref=')`;
+// Same order as os-growth so a visitor lands in the same channel on both panels.
+// Partner links sit after QR: a partner QR is a scan first.
+const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', ${AI}, 'ai',
+  ${SEARCH}, 'search', ${SOCIAL}, 'social',
+  ${RD} != '' AND ${RD} != '$direct' AND NOT match(${RD}, 'oceansafety|ocean-safety'), 'other_site',
+  'direct')`;
+
+const ISLAND = `multiIf(
+  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%', 'oahu',
+  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%', 'maui',
+  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%'
+    OR properties.$pathname ILIKE '/big-island%', 'hawaii', 'kauai')`;
+
+const REGION = `multiIf(
+  properties.$geoip_subdivision_1_code = 'HI', 'hawaii',
+  properties.$geoip_country_code = 'US', 'mainland',
+  properties.$geoip_country_code IS NULL, 'unknown', 'abroad')`;
+
+const OUT = `event IN ('outbound_click', 'affiliate_click')`;
+
+// The headline numbers for one window. Called for the current and the prior one.
+const totals = (w) => `SELECT
+    count(DISTINCT distinct_id),
+    count(DISTINCT properties.$session_id),
+    countIf(event = '$pageview'),
+    countIf(event = 'poi_dwell'),
+    count(DISTINCT if(event = 'poi_dwell', distinct_id, NULL)),
+    countIf(event = 'outbound_click'),
+    countIf(event = 'affiliate_click'),
+    count(DISTINCT if(${QR}, distinct_id, NULL)),
+    count(DISTINCT if(${YT}, distinct_id, NULL)),
+    count(DISTINCT if(${SEARCH}, distinct_id, NULL)),
+    count(DISTINCT if(${AI}, distinct_id, NULL)),
+    count(DISTINCT if(${PARTNER}, distinct_id, NULL)),
+    count(DISTINCT if(properties.$device_type = 'Mobile', distinct_id, NULL))
+  FROM events WHERE ${w} AND ${PROD}`;
+const TOTAL_KEYS = ['people', 'visits', 'pageviews', 'opens', 'openers', 'outbound', 'affiliate',
+  'qr', 'youtube', 'search', 'ai', 'partner', 'mobile'];
+
+// Visit shape for one window: pages per visit, median length, share of one page visits.
+const visitShape = (w) => `SELECT round(avg(pv), 1), quantile(0.5)(dur), round(100 * countIf(pv <= 1) / greatest(count(), 1)) FROM (
+    SELECT properties.$session_id sid, countIf(event = '$pageview') pv,
+      dateDiff('second', min(timestamp), max(timestamp)) dur
+    FROM events WHERE ${w} AND ${PROD} AND properties.$session_id IS NOT NULL GROUP BY sid)`;
+
+// First time versus came back: first event ever (all time) inside the window,
+// and people in the window who were seen on two or more Hawaii days in it.
+const fresh = (n) => `SELECT
+    countIf(f >= ${HDAY('now()')} - ${n - 1}),
+    countIf(f >= ${HDAY('now()')} - ${2 * n - 1} AND f < ${HDAY('now()')} - ${n - 1})
+  FROM (SELECT distinct_id, min(${HDAY('timestamp')}) f FROM events WHERE ${PROD} GROUP BY distinct_id)`;
+const multiDay = (w) => `SELECT countIf(d > 1) FROM (
+    SELECT distinct_id, count(DISTINCT ${HDAY('timestamp')}) d FROM events WHERE ${w} AND ${PROD} GROUP BY distinct_id)`;
+
+// Per bucket rows for the by day and by week tables.
+const series = (bucket, w) => `SELECT toString(${bucket}) b,
+    count(DISTINCT distinct_id), count(DISTINCT properties.$session_id),
+    countIf(event = '$pageview'), countIf(event = 'poi_dwell'),
+    countIf(event = 'outbound_click'), countIf(event = 'affiliate_click'),
+    count(DISTINCT if(${QR}, distinct_id, NULL)), count(DISTINCT if(${YT}, distinct_id, NULL)),
+    count(DISTINCT if(${SEARCH}, distinct_id, NULL)), count(DISTINCT if(${AI}, distinct_id, NULL))
+  FROM events WHERE ${w} AND ${PROD} GROUP BY b ORDER BY b DESC LIMIT 400`;
+const SERIES_KEYS = ['people', 'visits', 'pageviews', 'opens', 'outbound', 'affiliate', 'qr', 'youtube', 'search', 'ai'];
+
+const PARTS = {
+  core: (n) => ({
+    cur: totals(CUR(n)),
+    prev: totals(PRI(n)),
+    shape: visitShape(CUR(n)),
+    prevShape: visitShape(PRI(n)),
+    fresh: fresh(n),
+    multi: multiDay(CUR(n)),
+    daily: series(HDAY('timestamp'), CUR(n)),
+    // Always the last 13 weeks, whatever range is picked, like ParcelSheet's weekly table.
+    weekly: series(`toStartOfWeek(toTimeZone(timestamp, 'Pacific/Honolulu'), 1)`,
+      `toTimeZone(timestamp, 'Pacific/Honolulu') >= toStartOfWeek(toTimeZone(now(), 'Pacific/Honolulu'), 1) - INTERVAL 12 WEEK`),
+  }),
+
+  where: (n) => ({
+    // A person's channel is the first event of theirs in the window.
+    channels: `SELECT ch, count() people, sum(s) visits, sum(o) opens, sum(c) clicks FROM (
+        SELECT distinct_id, argMin(${CHANNEL}, timestamp) ch, count(DISTINCT properties.$session_id) s,
+          countIf(event = 'poi_dwell') o, countIf(${OUT}) c
+        FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY distinct_id)
+      GROUP BY ch ORDER BY people DESC LIMIT 20`,
+    referrers: `SELECT ${RD} r, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits
+      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${RD} != '' AND ${RD} != '$direct'
+        AND NOT match(${RD}, 'oceansafety|ocean-safety')
+      GROUP BY r ORDER BY people DESC LIMIT 15`,
+    campaigns: `SELECT ${US} s, coalesce(properties.utm_medium, '') m, coalesce(properties.utm_campaign, '') c,
+        count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${US} != ''
+      GROUP BY s, m, c ORDER BY people DESC LIMIT 15`,
+    islands: `SELECT ${ISLAND} i, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
+        countIf(event = 'poi_dwell') opens, countIf(${OUT}) clicks
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY i ORDER BY people DESC LIMIT 10`,
+    regions: `SELECT ${REGION} rg, count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY rg ORDER BY people DESC LIMIT 10`,
+    // Top cities only, each with its state or country. Cities under three people are
+    // folded away client side; nothing here can point at one person.
+    cities: `SELECT coalesce(properties.$geoip_city_name, 'Unknown') c,
+        coalesce(properties.$geoip_subdivision_1_code, properties.$geoip_country_code, '') s,
+        count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY c, s ORDER BY people DESC LIMIT 20`,
+    devices: `SELECT coalesce(nullIf(properties.$device_type, ''), 'Unknown') d, count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY d ORDER BY people DESC LIMIT 6`,
+    systems: `SELECT coalesce(nullIf(properties.$os, ''), 'Unknown') o, count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY o ORDER BY people DESC LIMIT 8`,
+    hours: `SELECT toHour(toTimeZone(timestamp, 'Pacific/Honolulu')) h, count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY h ORDER BY h LIMIT 24`,
+  }),
+
+  what: (n) => ({
+    // properties.name is the label the app sends with poi_dwell (beach, hike, stay...).
+    beaches: `SELECT coalesce(nullIf(properties.name, ''), nullIf(properties.id, ''), 'Unknown') nm,
+        coalesce(properties.kind, '') k, count() opens, count(DISTINCT distinct_id) people,
+        quantile(0.5)(toFloat(properties.engaged_seconds)) sec
+      FROM events WHERE event = 'poi_dwell' AND ${CUR(n)} AND ${PROD}
+      GROUP BY nm, k ORDER BY opens DESC LIMIT 30`,
+    pages: `SELECT coalesce(nullIf(properties.$pathname, ''), '/') p, count() views, count(DISTINCT distinct_id) people
+      FROM events WHERE event = '$pageview' AND ${CUR(n)} AND ${PROD}
+      GROUP BY p ORDER BY views DESC LIMIT 20`,
+    tabs: `SELECT coalesce(nullIf(properties.tab, ''), 'Unknown') t, count() views, count(DISTINCT distinct_id) people,
+        quantile(0.5)(toFloat(properties.engaged_seconds)) sec
+      FROM events WHERE event = 'tab_dwell' AND ${CUR(n)} AND ${PROD}
+      GROUP BY t ORDER BY views DESC LIMIT 15`,
+    clicks: `SELECT event e, coalesce(nullIf(properties.partner, ''), 'Unknown') pt,
+        coalesce(nullIf(properties.context, ''), '') cx, count() n, count(DISTINCT distinct_id) people
+      FROM events WHERE ${OUT} AND ${CUR(n)} AND ${PROD}
+      GROUP BY e, pt, cx ORDER BY n DESC LIMIT 30`,
+    events: `SELECT event e, count() n, count(DISTINCT distinct_id) people
+      FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY e ORDER BY n DESC LIMIT 60`,
+  }),
+};
+
+async function hog(query) {
+  const r = await fetch(`${HOST}/api/projects/${PID}/query/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: { kind: 'HogQLQuery', query } }),
+  });
+  if (!r.ok) throw new Error('posthog_' + r.status);
+  return (await r.json())?.results || [];
+}
+
+const num = (v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
+const named = (row, keys) => Object.fromEntries(keys.map((k, i) => [k, num((row || [])[i])]));
+
+// Pure, so a test can run it on raw rows.
+export function shape(part, rows) {
+  if (part === 'core') {
+    const cur = named(rows.cur[0], TOTAL_KEYS);
+    const prev = named(rows.prev[0], TOTAL_KEYS);
+    const [ppv, med, one] = rows.shape[0] || [];
+    const [pppv, pmed, pone] = rows.prevShape[0] || [];
+    Object.assign(cur, { pagesPerVisit: num(ppv), medianVisitSec: num(med) === null ? null : Math.round(med), onePagePct: num(one) });
+    Object.assign(prev, { pagesPerVisit: num(pppv), medianVisitSec: num(pmed) === null ? null : Math.round(pmed), onePagePct: num(pone) });
+    const [fn, pfn] = rows.fresh[0] || [];
+    cur.firstTime = num(fn); prev.firstTime = num(pfn);
+    cur.multiDay = num((rows.multi[0] || [])[0]);
+    const ser = (r) => Object.assign({ b: r[0] }, named(r.slice(1), SERIES_KEYS));
+    return { totals: cur, prev, daily: rows.daily.map(ser), weekly: rows.weekly.map(ser) };
+  }
+  const out = {};
+  for (const k of Object.keys(rows)) out[k] = rows[k];
+  return out;
+}
+
+export default async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: HEADERS });
+  if (req.method !== 'GET') return json({ ok: false, reason: 'method' }, 405);
+  if (!KEY) return json({ ok: false, reason: 'unconfigured' }, 200);
+
+  const q = new URL(req.url).searchParams;
+  const asked = Number(q.get('days'));
+  const days = [1, 7, 30, 90].includes(asked) ? asked : 30;
+  const part = PARTS[q.get('part')] ? q.get('part') : 'core';
+
+  try {
+    const Q = PARTS[part](days);
+    const keys = Object.keys(Q);
+    const res = await Promise.all(keys.map((k) => hog(Q[k])));
+    const rows = Object.fromEntries(keys.map((k, i) => [k, res[i]]));
+    return json({ ok: true, days, part, asOf: new Date().toISOString(), ...shape(part, rows) });
+  } catch (e) {
+    return json({ ok: false, reason: String(e.message || 'unreachable') }, 502);
+  }
+};

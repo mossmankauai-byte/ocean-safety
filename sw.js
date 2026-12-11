@@ -217,6 +217,8 @@ if (workbox) {
       url.pathname === '/assets/sales-traffic.js' ||
       // Growth panels on /sales and the /sales-pipeline Traffic tab. Same reason as the pages above.
       url.pathname === '/assets/sales-growth.js' ||
+      // Usage detail on /sales, laid out like ParcelSheet's usage page. Same reason as the pages above.
+      url.pathname === '/assets/sales-detail.js' ||
       // Motion layer and hover previews on /sales. Same reason as the pages above.
       url.pathname === '/assets/sales-flow.js' ||
       (/^\/(jade[a-z-]*|sales|sales-pipeline|hotel-signup|car-signup|stay-close-signup|timeshare-signup|dashboard|setup|townad-demo|set-password|creators|creator-dash|creator-print)\.html$/.test(url.pathname)

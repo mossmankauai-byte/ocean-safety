@@ -1,0 +1,8 @@
+# Delivery spec for the usage detail on /sales (assets/sales-detail.js). Written 2026-12-11.
+recipient: Andy (advisor, not a buyer) and Nick, inside the /sales Company Map after the password. Nothing is sent.
+segment: gov
+note: same advisor-proxy ruling as sales.delivery.yml (--segment gov --free, 2026-09-03). Read-only numbers; no price, split, fee or payment link.
+tier: free
+surface: https://ocean-safety.netlify.app/sales and https://oceansafety.app/sales (password gate), data via /api/os-detail (PostHog proxy, key server side)
+fulfillment: none. An internal read-only usage view.
+must_be_true_after: Under the growth panels, a usage detail section modeled on ParcelSheet's usage page shows headline tiles with change vs the prior range, channels, referring websites, tagged links, islands, beaches and places opened, app tabs, pages, outbound and partner offer clicks, where people are, device, system, top cities (small ones folded), time of day, by day, by week and every event count, with Today, 7, 30 and 90 day ranges; the map, Traffic strip and growth panels load exactly where they did.
