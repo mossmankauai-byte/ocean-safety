@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v433-2026-12-11-sales-detail';   // Usage detail on /sales (sales-detail.js, /api/os-detail), on top of v432.
+const CACHE_VERSION = 'v434-2026-12-12-plan-timeline';   // Plan tab timeline layout with folding route map (PR #88), on top of v433.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

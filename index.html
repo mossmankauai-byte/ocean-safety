@@ -6151,6 +6151,8 @@ function openToursSheet(){
    (conditions), FOODS/DRINKS (local spots), WALKS/PLAN_BIKE (new), TOURS_LIBRARY/
    pickFeaturedTour (opt-in tours), and the kbg_saves_v1 favorites (heartButton/isSaved). */
 var _planDay=0, _planArea=null, _planVibe='chill', _planTours=false, _planPickSlot=-1, _planSlots=null, _planSaved=false, _planRandom=false;
+// Layout A (2026-12-12): controls fold into one summary line, route map folds shut on open.
+var _planCtlOpen=false, _planMapOpen=false, _planMiniMap=null;
 function _planById(arr,id){return arr.filter(function(x){return x.id===id;})[0];}
 function _planParseHours(h){
   if(!h) return null;
@@ -6185,11 +6187,12 @@ function _planIsKauai(){ return ((window.ACTIVE&&ACTIVE.slug)||'kauai')==='kauai
 function _planWalks(){ return _planIsKauai() ? WALKS : []; }
 // Island-safe "on land" slot: a local walk if this island has them, else a real family
 // activity from the island's own ACTS, else nothing (caller renders the unknown card).
-function _planLandPick(area){
-  var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area;}),'walk')[0];
+function _planLandPick(area,used){
+  used=used||[];
+  var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'walk')[0];
   if(w) return {kind:(w.kind||'walk'),ref:w};
   if(_planIsKauai() && area==='East Side' && PLAN_BIKE[0]) return {kind:'bike',ref:PLAN_BIKE[0]};
-  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area;}),'act'));
+  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'act'));
   if(a) return {kind:'act',ref:a};
   return null;
 }
@@ -6243,7 +6246,8 @@ function _planAfternoon(slots){
     var b2=_planChoose(_planGoodBeaches().filter(function(b){return usedB.indexOf(b.id)<0;}));
     if(b2) return {when:'Afternoon',kind:'beach',ref:b2};
   }
-  var lp=_planLandPick(_planArea);
+  // Skip a walk or activity already in the morning, so the same place never fills two slots.
+  var lp=_planLandPick(_planArea, slots.filter(function(s){return s.ref;}).map(function(s){return s.ref.id;}));
   return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
 }
 function buildPlanDay(){
@@ -6293,7 +6297,7 @@ function _planSlotSub(s){
     var word;
     if(_planDay===0 && typeof scored!=='undefined' && scored[it.id]){
       var st=scored[it.id].status;
-      word=st==='green'?('Good for '+_planVibeObj().label.toLowerCase()+' today'):st==='yellow'?'Okay today — use caution':st==='warning'?(it.danger||'Use caution'):'Calmer water elsewhere today';
+      word=st==='green'?('Good for '+_planVibeObj().label.toLowerCase()+' today'):st==='yellow'?'Okay today, use caution':st==='warning'?(it.danger||'Use caution'):'Calmer water elsewhere today';
     } else word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
     return word+' · '+it.r;
   }
@@ -6304,62 +6308,162 @@ function _planSlotSub(s){
   if(s.kind==='tour') return (it.subtitle||'')+' · conditions-matched';
   return '';
 }
-function _planSlotRow(s,idx){
+var PLAN_TIMES={'Morning':'8 AM','Late morning':'10 AM','Lunch':'12:30 PM','Afternoon':'3 PM','Evening':'6 PM'};
+var PLAN_ICONS={
+  drink:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 3v3M12 3v3"/>',
+  food:'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>',
+  beach:'<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 17c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><circle cx="17" cy="6" r="2.5"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M11 8l-2 4"/>',
+  bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l3 8"/>',
+  hike:'<path d="M3 20l6-10 4 6 3-4 5 8z"/>',
+  act:'<circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  tour:'<path d="M3 17h18l-2 4H5zM12 3v14M12 4l7 9h-7"/>',
+  unknown:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
+};
+function _planIco(kind){ return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
+function _planHasLL(s){ return s && s.ref && typeof s.ref.lat==='number' && typeof s.ref.lon==='number'; }
+// Rough drive estimate between two stops: straight line km x 1.35 for roads, at about 40 km/h.
+function _planDriveMin(a,b){
+  if(!_planHasLL(a)||!_planHasLL(b)) return null;
+  var R=6371, dLat=(b.ref.lat-a.ref.lat)*Math.PI/180, dLon=(b.ref.lon-a.ref.lon)*Math.PI/180;
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.ref.lat*Math.PI/180)*Math.cos(b.ref.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  var km=2*R*Math.asin(Math.sqrt(h)), m=Math.round(km*1.35/40*60);
+  return m<1?null:Math.max(2,m);
+}
+function _planBeachVerdict(s){
+  if(s.kind!=='beach' || _planDay!==0 || typeof scored==='undefined' || !scored[s.ref.id]) return '';
+  var st=scored[s.ref.id].status;
+  if(st==='green') return '<span class="plan-vb good"><i></i>Good today</span>';
+  if(st==='yellow') return '<span class="plan-vb ok"><i></i>Okay, use caution</span>';
+  return '';
+}
+function _planSlotRow(s,idx,num){
+  var tm=PLAN_TIMES[s.when]||s.when;
   if(s.kind==='unknown'){
-    return '<div class="plan-slot"><div class="plan-when">'+s.when+'</div><div class="plan-card" style="border-left:4px solid #9ca3af"><div class="plan-card-b"><div class="plan-card-name">Ocean conditions unavailable</div><div class="plan-card-sub">We can\'t read today\'s surf right now — check posted signs and lifeguards before the water.</div></div></div></div>';
+    return '<div class="plan-slot"><div class="plan-when">'+tm+'</div><div class="plan-bub" style="background:#9ca3af">'+_planIco('unknown')+'</div><div class="plan-card"><div class="plan-card-b"><div class="plan-card-name">Ocean conditions unavailable</div><div class="plan-card-sub">We can\'t read today\'s surf right now. Check posted signs and lifeguards before the water.</div></div></div></div>';
   }
   var m=PLAN_KMETA[s.kind]||PLAN_KMETA.beach, it=s.ref, name=it.name||it.title||it.n||'';
   var heart=(s.kind==='tour')?'':heartButton(s.kind,it.id);
-  var act=(s.kind==='tour')?'<button class="plan-book" onclick="event.stopPropagation();openToursSheet()">See times & book</button>':'';
-  var swap=(s.kind==='tour')?'':'<span class="plan-swap"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Swap</span>';
-  return '<div class="plan-slot" onclick="planSwap('+idx+')"><div class="plan-when">'+s.when+'</div>'+
-    '<div class="plan-card" style="border-left:4px solid '+m.color+'">'+
-    '<div class="plan-card-b"><div class="plan-card-name">'+name+' <span class="plan-tag" style="color:'+m.color+'">'+m.label+'</span></div>'+
-    '<div class="plan-card-sub">'+_planSlotSub(s)+'</div>'+act+'</div>'+((swap||heart)?'<div class="plan-actions">'+swap+heart+'</div>':'')+'</div></div>';
+  var act=(s.kind==='tour')?'<button class="plan-book" onclick="event.stopPropagation();openToursSheet()">See times and book</button>':'';
+  var swap=(s.kind==='tour')?'':'<span class="plan-swap"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Swap</span>';
+  var badge=num?'<span class="plan-num">'+num+'</span>':'';
+  return '<div class="plan-slot" onclick="planSwap('+idx+')"><div class="plan-when">'+tm+'</div>'+
+    '<div class="plan-bub" style="background:'+m.color+'">'+_planIco(s.kind)+badge+'</div>'+
+    '<div class="plan-card">'+
+    '<div class="plan-card-b"><div class="plan-card-name">'+name+'</div>'+
+    '<div class="plan-card-sub">'+(_planBeachVerdict(s)?it.r:_planSlotSub(s))+'</div>'+_planBeachVerdict(s)+act+(swap?'<div class="plan-meta">'+swap+'</div>':'')+'</div>'+heart+'</div></div>';
 }
+function _planAreaLabel(){ var a=_planAreas().filter(function(x){return x.key===_planArea;})[0]; return a?a.label:(_planArea||''); }
+function _planDayLabel(i){ return (typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i])?FORECAST[i].label:'Today'; }
+// The water check: one card above the plan that carries the ocean call for the day.
+function _planWhyTone(){ var h=_planWhy(); var m=/plan-why (\w+)/.exec(h); return m?m[1]:'none'; }
 function _planWhy(){
-  var bits=[], outlook=_planDayOutlook();
-  var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike') && s.when==='Late morning';});
-  if(outlook==='unknown') bits.push("We can't read today's surf — defer to lifeguards and posted signs.");
-  else if(outlook==='rough') bits.push('<b>Big surf around '+_planArea+' today</b> — we kept it on land.');
-  else if(land) bits.push("<b>"+_planArea+" beaches aren't great today</b> — a coastal walk is the better call.");
-  else bits.push('<b>'+_planArea+'</b>, planned around the forecast.');
+  var outlook=_planDayOutlook(), c=getDayConditions(_planDay), area=_planArea;
+  var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
+  var tone, title, sub;
+  var nums=[];
+  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+Math.round(c.es)+' ft');
+  if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
+  var numTxt=nums.length?nums.join(', ')+'.':'';
+  if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
+  else if(outlook==='rough'){ tone='bad'; title='Big surf around '+area; sub=numTxt+' We kept the day on land.'; }
+  else if(land){ tone='ok'; title=area+" beaches aren't great "+(_planDay===0?'today':'that day'); sub=numTxt+' A coastal walk is the better call.'; }
+  else if(typeof c.es==='number' && c.es>3.5){ tone='ok'; title=area+' water: some chop'; sub=numTxt+' Pick protected spots and swim near a lifeguard.'; }
+  else { tone='good'; title=area+' water looks calm'; sub=numTxt+' Planned around the forecast.'; }
   var anySaved=_planSlots&&_planSlots.some(function(s){return s.ref && isSaved(s.kind,s.ref.id);});
-  if(anySaved) bits.push('Your saved spots come first.');
-  if(_planTours) bits.push('Tours woven in where they fit.');
-  return bits.join(' ');
+  if(anySaved) sub+=' Your saved spots come first.';
+  if(_planTours) sub+=' Tours woven in where they fit.';
+  return '<div class="plan-why '+tone+'"><span class="plan-why-dot"></span><div><b>'+title+'</b><p>'+sub+'</p></div></div>';
+}
+// Optional guided pick, shown only after the plan and only when the tour itself rates a yes
+// for the day. Never on the water check card, always disclosed.
+function _planOffer(){
+  if(_planTours || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length) return '';
+  if(_planDayOutlook()==='unknown') return '';
+  // Follow the water call: when the card is not a calm green, only land or air tours qualify.
+  var c=getDayConditions(_planDay), calm=_planWhyTone()==='good', t=null, m=null;
+  TOURS_LIBRARY.some(function(x){ if(!calm && x.category==='water') return false; var r=matchTour(x,c); if(r && r.level==='yes'){ t=x; m=r; return true; } return false; });
+  if(!t) return '';
+  var sub=String(t.subtitle||'').replace(/–|—/g,' to ');
+  return '<div class="plan-offer" onclick="openToursSheet()"><div class="plan-offer-k">Want a guide instead</div>'+
+    '<div class="plan-offer-n">'+t.title+'</div><div class="plan-offer-s">'+(m.reason?m.reason+'. ':'')+sub+'</div>'+
+    '<div class="plan-offer-d">Paid link. OceanSafe may earn a small commission at no extra cost to you. It never changes the water call above.</div></div>';
+}
+function planToggleCtl(){ _planCtlOpen=!_planCtlOpen; renderPlanDay(); }
+function planToggleMap(){
+  _planMapOpen=!_planMapOpen;
+  var w=document.querySelector('#sc .plan-map');
+  if(!w){ renderPlanDay(); return; }
+  w.classList.toggle('open',_planMapOpen);
+  w.querySelector('.plan-map-h').setAttribute('aria-expanded',_planMapOpen?'true':'false');
+  if(_planMapOpen) _planDrawMap();
+}
+function _planDrawMap(){
+  var el=document.getElementById('planMiniMap'); if(!el || typeof L==='undefined') return;
+  if(_planMiniMap){ try{ _planMiniMap.remove(); }catch(e){} _planMiniMap=null; }
+  var pts=[], n=0;
+  (_planSlots||[]).forEach(function(s){ if(_planHasLL(s)){ n++; pts.push({ll:[s.ref.lat,s.ref.lon],n:n,c:(PLAN_KMETA[s.kind]||PLAN_KMETA.beach).color}); } });
+  if(!pts.length) return;
+  _planMiniMap=L.map(el,{zoomControl:false,attributionControl:false,dragging:true,scrollWheelZoom:false,tap:false});
+  osBasemap().addTo(_planMiniMap);
+  if(typeof osCredit==='function') osCredit(_planMiniMap);
+  if(pts.length>1) L.polyline(pts.map(function(p){return p.ll;}),{color:'#0b485b',weight:3,dashArray:'6 6',opacity:.85}).addTo(_planMiniMap);
+  pts.forEach(function(p){
+    L.marker(p.ll,{icon:L.divIcon({className:'plan-pin',html:'<span>'+p.n+'</span>',iconSize:[26,26],iconAnchor:[13,13]}),keyboard:false}).addTo(_planMiniMap);
+  });
+  var bnd=L.latLngBounds(pts.map(function(p){return p.ll;}));
+  setTimeout(function(){ if(!_planMiniMap) return; _planMiniMap.invalidateSize(); _planMiniMap.fitBounds(bnd,{padding:[28,28],maxZoom:14}); },60);
 }
 
 function renderPlanDay(){
   injectPlanCss();
+  if(_planMiniMap){ try{ _planMiniMap.remove(); }catch(e){} _planMiniMap=null; }
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
     var c=getDayConditions(i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
-    var lab=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i])?FORECAST[i].label:'Today';
+    var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
   }
   var areaChips=_planAreas().map(function(a){return '<button class="plan-chip'+(a.key===_planArea?' on':'')+'" onclick="planSetArea(\''+a.key+'\')">'+a.label+'</button>';}).join('');
   var vibeChips=PLAN_VIBES.map(function(v){return '<button class="plan-chip'+(v.key===_planVibe?' on':'')+'" onclick="planSetVibe(\''+v.key+'\')">'+v.label+'</button>';}).join('');
-  var rows=(_planSlots||[]).map(function(s,idx){return _planSlotRow(s,idx);}).join('');
-  var saveBtn=_planSaved?'<span class="plan-save saved">Saved to ♥</span>':'<button class="plan-save" onclick="savePlanDay()">Save this day</button>';
-  document.getElementById('sc').innerHTML=
-    '<div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a);color:#fff"><div><div class="poi-hero-name" style="color:#fff">Plan your day</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">Beaches & local spots, around the forecast</div></div></div>'+
-    '<div class="plan-controls"><div class="plan-lbl">Pick your day</div><div class="plan-strip">'+strip+'</div>'+
+  var slots=_planSlots||[], rows='', num=0, prev=null, mapStops=0;
+  slots.forEach(function(s,idx){
+    if(prev){ var dm=_planDriveMin(prev,s); if(dm) rows+='<div class="plan-drive"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V12l2-5h10l2 5v4M3 16h18M7 19v-3M17 19v-3"/></svg>About '+dm+' min drive</div>'; }
+    var n=_planHasLL(s)?(++num):0; if(n) mapStops++;
+    rows+=_planSlotRow(s,idx,n); prev=s;
+  });
+  var saveBtn=_planSaved?'<span class="plan-save saved">Saved to your hearts</span>':'<button class="plan-save" onclick="savePlanDay()">Save this day</button>';
+  var sep='<span class="plan-sum-sep">|</span>';
+  var summary='<button class="plan-sum'+(_planCtlOpen?' on':'')+'" onclick="planToggleCtl()" aria-expanded="'+(_planCtlOpen?'true':'false')+'"><span>'+_planDayLabel(_planDay)+'</span>'+sep+'<span>'+_planAreaLabel()+'</span>'+sep+'<span class="plan-sum-v">'+_planVibeObj().label+'</span><span class="plan-sum-ch">'+(_planCtlOpen?'Done':'Change')+'</span></button>';
+  var controls=_planCtlOpen?('<div class="plan-controls"><div class="plan-lbl">Pick your day</div><div class="plan-strip">'+strip+'</div>'+
       '<div class="plan-row2"><div class="plan-col"><div class="plan-lbl">Area</div><div class="plan-seg">'+areaChips+'</div></div>'+
       '<div class="plan-col"><div class="plan-lbl">Type of day</div><div class="plan-seg">'+vibeChips+'</div></div></div>'+
-      '</div>'+
-    '<div class="plan-why">'+_planWhy()+'</div>'+
+      '</div>'):'';
+  var mapBox=mapStops?('<div class="plan-map'+(_planMapOpen?' open':'')+'"><button class="plan-map-h" onclick="planToggleMap()" aria-expanded="'+(_planMapOpen?'true':'false')+'">'+
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'+
+      '<span>Route map</span><small>'+mapStops+' stop'+(mapStops===1?'':'s')+'</small>'+
+      '<svg class="plan-map-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>'+
+      '<div class="plan-map-body"><div id="planMiniMap"></div></div></div>'):'';
+  document.getElementById('sc').innerHTML=
+    '<div class="plan-head"><div class="plan-title">Your day</div>'+summary+'</div>'+
+    controls+
+    _planWhy()+
+    mapBox+
     '<div class="plan-day">'+rows+'</div>'+
-    '<div class="plan-foot">'+saveBtn+'<button class="plan-shuffle" onclick="planRandomize()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px"><path d="M16 3h5v5M21 3l-7 7M4 20l6-6M16 21h5v-5M14 14l7 7M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg> Shuffle</button><span class="plan-note">Tap <b>Swap</b> on any card to change it — or switch the Area / Type of day above.</span></div>'+
-    '<div class="plan-legal">Conditions change fast — always check posted signs and lifeguards before entering the water. A guide, not a safety guarantee.</div>';
+    '<div class="plan-foot">'+saveBtn+'<button class="plan-shuffle" onclick="planRandomize()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px"><path d="M16 3h5v5M21 3l-7 7M4 20l6-6M16 21h5v-5M14 14l7 7M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg> Shuffle</button></div>'+
+    '<div class="plan-note">Tap any stop to swap it.</div>'+
+    _planOffer()+
+    '<div class="plan-legal">Conditions change fast. Always check posted signs and lifeguards before entering the water. A guide, not a safety guarantee.</div>';
   document.getElementById('sc').style.display='';
+  if(_planMapOpen) _planDrawMap();
 }
 function planRebuild(){ _planSlots=buildPlanDay(); _planSaved=false; renderPlanDay(); }
 function openPlanSheet(opts){
   var _areas=_planAreas().map(function(a){return a.key;});
   if(!_planArea || _areas.indexOf(_planArea)<0) _planArea=_planDefaultArea();
+  _planMapOpen=false; _planCtlOpen=false;
   planRebuild();
   document.getElementById('sheet').classList.add('on');
   document.getElementById('overlay').classList.add('on');
@@ -6447,11 +6551,39 @@ function injectPlanCss(){
     '.plan-toggle.on{background:var(--safe);border-color:var(--safe)}'+
     '.plan-toggle span{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.18s}'+
     '.plan-toggle.on span{left:21px}'+
-    '.plan-why{margin:8px 14px 4px;font-size:12.5px;color:var(--mute);line-height:1.45}.plan-why b{color:var(--ink)}'+
-    '.plan-day{padding:6px 0}'+
-    '.plan-slot{display:flex;gap:11px;align-items:flex-start;padding:8px 14px}'+
-    '.plan-when{flex:0 0 62px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:14px;font-weight:700}'+
-    '.plan-card{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:11px;padding:11px 12px;cursor:pointer}'+
+    '.plan-head{padding:12px 14px 2px}'+
+    '.plan-title{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:26px;color:#0b485b;line-height:1.1}'+
+    '.plan-sum{margin-top:10px;width:100%;display:flex;align-items:center;gap:8px;background:#fdf2d6;border:0;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;color:#0b485b;white-space:nowrap;text-align:left}'+
+    '.plan-sum-sep{opacity:.35}.plan-sum-v{overflow:hidden;text-overflow:ellipsis;min-width:0}'+
+    '.plan-sum-ch{margin-left:auto;font-size:12.5px;text-decoration:underline;flex:none}'+
+    '.plan-why{margin:10px 14px 4px;display:flex;gap:10px;border-radius:13px;padding:11px 13px;border:1px solid var(--border);background:#f8fafc}'+
+    '.plan-why b{font-size:13.5px;color:var(--ink)}.plan-why p{font-size:12.5px;line-height:1.4;margin:2px 0 0;color:var(--mute)}'+
+    '.plan-why-dot{width:11px;height:11px;border-radius:50%;background:#9ca3af;flex:none;margin-top:4px}'+
+    '.plan-why.good{background:#f0fdf4;border-color:#bbf7d0}.plan-why.good .plan-why-dot{background:#16a34a;box-shadow:0 0 0 4px #dcfce7}.plan-why.good b{color:#14532d}.plan-why.good p{color:#166534}'+
+    '.plan-why.ok{background:#fffbeb;border-color:#fde68a}.plan-why.ok .plan-why-dot{background:#d97706;box-shadow:0 0 0 4px #fef3c7}.plan-why.ok b{color:#92400e}.plan-why.ok p{color:#92400e}'+
+    '.plan-why.bad{background:#fef2f2;border-color:#fecaca}.plan-why.bad .plan-why-dot{background:#b91c1c;box-shadow:0 0 0 4px #fee2e2}.plan-why.bad b{color:#991b1b}.plan-why.bad p{color:#991b1b}'+
+    '.plan-map{margin:8px 14px 0;border:1px solid var(--border);border-radius:13px;background:#fff;overflow:hidden}'+
+    '.plan-map-h{width:100%;display:flex;align-items:center;gap:8px;padding:10px 13px;background:none;border:0;color:#0b485b;font-size:13.5px;font-weight:700;text-align:left}'+
+    '.plan-map-h small{font-size:12px;font-weight:500;color:var(--mute)}'+
+    '.plan-map-chev{margin-left:auto;transition:transform .25s}.plan-map.open .plan-map-chev{transform:rotate(180deg)}'+
+    '.plan-map-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}.plan-map.open .plan-map-body{grid-template-rows:1fr}'+
+    '#planMiniMap{min-height:0;height:0;background:#cfe6ee}.plan-map.open #planMiniMap{height:210px;border-top:1px solid var(--border)}'+
+    '.plan-pin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0b485b;color:#fff;font:700 12px Inter,system-ui,sans-serif;border:2.5px solid #e2a332;box-shadow:0 2px 5px rgba(0,0,0,.25)}'+
+    '.plan-offer{margin:14px 14px 0;border:1px dashed #d6c79c;border-radius:13px;padding:11px 13px;background:#fff;cursor:pointer}'+
+    '.plan-offer-k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d1f;font-weight:700}'+
+    '.plan-offer-n{font-size:14.5px;font-weight:700;color:#0b485b;margin-top:3px}.plan-offer-s{font-size:12px;color:var(--mute);margin-top:2px}'+
+    '.plan-offer-d{font-size:10.5px;color:var(--mute);margin-top:7px;padding-top:6px;border-top:1px solid #f1ead6}'+
+    '.plan-day{padding:6px 0;position:relative}'+
+    '.plan-day:before{content:"";position:absolute;left:87px;top:24px;bottom:24px;width:2px;background:repeating-linear-gradient(#eadfc4 0 6px,transparent 6px 10px)}'+
+    '.plan-slot{display:flex;gap:9px;align-items:flex-start;padding:7px 14px;position:relative}'+
+    '.plan-bub{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;border:3px solid #fff;margin-top:4px;position:relative;z-index:1}'+
+    '.plan-num{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;border-radius:8px;background:#e2a332;color:#0b485b;font-size:10px;font-weight:800;display:grid;place-items:center;border:1.5px solid #fff}'+
+    '.plan-drive{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute);padding:0 14px 0 110px}'+
+    '.plan-meta{margin-top:6px}'+
+    '.plan-vb{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:6px}.plan-vb i{width:7px;height:7px;border-radius:50%}'+
+    '.plan-vb.good{color:#15803d;background:#dcfce7}.plan-vb.good i{background:#16a34a}.plan-vb.ok{color:#92400e;background:#fef3c7}.plan-vb.ok i{background:#d97706}'+
+    '.plan-when{flex:0 0 46px;font-size:11px;color:#0b485b;padding-top:13px;font-weight:700;text-align:right;line-height:1.2}'+
+    '.plan-card{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--border);border-radius:13px;padding:10px 12px;cursor:pointer}'+
     '.plan-card-b{flex:1;min-width:0}'+
     '.plan-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}'+
     '.plan-card .kbg-heart{position:static;top:auto;right:auto;flex:none}'+
@@ -6460,11 +6592,11 @@ function injectPlanCss(){
     '.plan-card-sub{font-size:11.5px;color:var(--mute);margin-top:2px}'+
     '.plan-book{margin-top:7px;font-size:11.5px;font-weight:600;color:var(--ocean);background:#fff;border:1px solid var(--ocean);border-radius:999px;padding:5px 11px}'+
     '.plan-swap{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--ocean);background:rgba(15,76,92,.06);border:1px solid rgba(15,76,92,.16);border-radius:999px;padding:3px 8px;white-space:nowrap;flex:none}'+
-    '.plan-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px 4px}'+
-    '.plan-save{font-size:13px;font-weight:600;color:#fff;background:var(--ocean);border-radius:10px;padding:9px 15px}'+
-    '.plan-shuffle{font-size:13px;font-weight:600;color:var(--ocean);background:#fff;border:1px solid var(--ocean);border-radius:10px;padding:8px 14px;display:inline-flex;align-items:center;gap:5px}'+
+    '.plan-foot{display:flex;align-items:center;gap:10px;padding:10px 14px 4px}.plan-foot>*{flex:1;text-align:center;justify-content:center}'+
+    '.plan-save{font-size:14px;font-weight:600;color:#fff;background:var(--ocean);border-radius:12px;padding:11px 15px}'+
+    '.plan-shuffle{font-size:14px;font-weight:600;color:var(--ocean);background:#fff;border:1.5px solid var(--ocean);border-radius:12px;padding:10px 14px;display:inline-flex;align-items:center;gap:5px}'+
     '.plan-save.saved{background:var(--safe)}'+
-    '.plan-note{font-size:11px;color:var(--mute)}'+
+    '.plan-note{font-size:11px;color:var(--mute);padding:6px 14px 0}'+
     '.plan-legal{font-size:11px;color:var(--mute);line-height:1.45;padding:10px 14px 16px;border-top:1px solid var(--border);margin-top:8px}'+
     '.plan-backrow{padding:8px 14px 0}'+
     '.plan-back{font-size:13px;font-weight:600;color:var(--ocean)}'+
@@ -6472,7 +6604,7 @@ function injectPlanCss(){
     '.plan-opt{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:11px;cursor:pointer}'+
     '.plan-opt:active{background:var(--sand)}'+
     '.plan-opt-b{flex:1;min-width:0}.plan-opt-n{font-size:14px;font-weight:600;color:var(--ink)}.plan-opt-s{font-size:11.5px;color:var(--mute);margin-top:1px}'+
-    '.plan-dd{margin:-2px 14px 8px 87px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(11,72,91,.10);animation:planDdIn .22s ease-out}'+
+    '.plan-dd{margin:-2px 14px 8px 110px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(11,72,91,.10);animation:planDdIn .22s ease-out}'+
     '.plan-dd-h{font-size:11.5px;color:var(--mute);padding:6px 8px 4px}'+
     '.plan-dd .plan-opt{padding:7px 8px}'+
     '.plan-th{flex:0 0 52px;width:52px;height:52px;border-radius:9px;display:flex;align-items:flex-end;justify-content:flex-start;overflow:hidden}'+
