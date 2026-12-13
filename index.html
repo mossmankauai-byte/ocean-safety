@@ -6437,7 +6437,9 @@ function renderPlanDay(){
   var saveBtn=_planSaved?'<span class="plan-save saved">Saved to your hearts</span>':'<button class="plan-save" onclick="savePlanDay()">Save this day</button>';
   var sep='<span class="plan-sum-sep">|</span>';
   var summary='<button class="plan-sum'+(_planCtlOpen?' on':'')+'" onclick="planToggleCtl()" aria-expanded="'+(_planCtlOpen?'true':'false')+'"><span>'+_planDayLabel(_planDay)+'</span>'+sep+'<span>'+_planAreaLabel()+'</span>'+sep+'<span class="plan-sum-v">'+_planVibeObj().label+'</span><span class="plan-sum-ch">'+(_planCtlOpen?'Done':'Change')+'</span></button>';
-  var controls=_planCtlOpen?('<div class="plan-controls"><div class="plan-lbl">Pick your day</div><div class="plan-strip">'+strip+'</div>'+
+  // Pick your day stays open (Nick 2026-12-12); only area and type of day fold behind Change.
+  var dayStrip='<div class="plan-controls plan-days"><div class="plan-lbl">Pick your day</div><div class="plan-strip">'+strip+'</div></div>';
+  var controls=_planCtlOpen?('<div class="plan-controls">'+
       '<div class="plan-row2"><div class="plan-col"><div class="plan-lbl">Area</div><div class="plan-seg">'+areaChips+'</div></div>'+
       '<div class="plan-col"><div class="plan-lbl">Type of day</div><div class="plan-seg">'+vibeChips+'</div></div></div>'+
       '</div>'):'';
@@ -6448,6 +6450,7 @@ function renderPlanDay(){
       '<div class="plan-map-body"><div id="planMiniMap"></div></div></div>'):'';
   document.getElementById('sc').innerHTML=
     '<div class="plan-head"><div class="plan-title">Your day</div>'+summary+'</div>'+
+    dayStrip+
     controls+
     _planWhy()+
     mapBox+
@@ -6529,7 +6532,7 @@ function savePlanDay(){
 function injectPlanCss(){
   if(document.getElementById('plan-css')) return;
   var css='<style id="plan-css">'+
-    '.plan-controls{padding:12px 14px 4px}'+
+    '.plan-controls{padding:12px 14px 4px}.plan-days{padding-bottom:0}.plan-days+.plan-controls{padding-top:2px}'+
     '.plan-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px;font-weight:700}'+
     '.plan-strip{display:flex;gap:7px;overflow-x:auto;padding:0 1px 10px;scrollbar-width:none}'+
     '.plan-strip::-webkit-scrollbar{display:none}'+
