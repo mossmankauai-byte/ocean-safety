@@ -267,6 +267,7 @@
     return '<div class="cc-agg cc-done"><b class="cc-flag">From published sources</b>Every line on this card is copied or counted from a named public source, numbered below. Heiau, burials and other sacred sites are never listed.</div>';
   };
   window._cultureLoadExtra = function(slug){
+    window._cultureLoadPhotos();
     [['life', '_cultureLife']].forEach(function(x){
       fetch('culture/' + x[0] + '/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
         window[x[1]] = (d && d.ahupuaa) ? d : {ahupuaa:{}};
@@ -274,6 +275,30 @@
         if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
       }).catch(function(){ window[x[1]] = {ahupuaa:{}}; });
     });
+  };
+  // Real photos (Nick, 2026-12-13): one openly licensed iNaturalist photo per species, shown on tap
+  // beside the drawing with its credit. culture/life/photos.json: {scientific name: [taxon id, url, licence, credit]}.
+  window._cultureLoadPhotos = function(){
+    if (window._culturePhotos) return;
+    window._culturePhotos = {};
+    fetch('culture/life/photos.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window._culturePhotos = d; }).catch(function(){});
+  };
+  window.CULTURE_LIC = {'cc0':'CC0', 'cc-by':'CC BY', 'cc-by-sa':'CC BY-SA'};
+  window._cultureRealHTML = function(tx){
+    var ph = (window._culturePhotos || {})[tx[2]], esc = window._cultureEsc; if (!ph) return '';
+    var page = 'https://www.inaturalist.org/taxa/' + ph[0];
+    if (!ph[1]) return '<div class="cc-real"><a href="' + page + '" target="_blank" rel="noopener">See real photos on iNaturalist</a></div>';
+    return '<div class="cc-real"><button type="button" class="cc-realbtn" onclick="_cultureRealShow(this)" data-src="' + esc(ph[1]) + '" data-alt="' + esc('Photo of ' + (tx[0] || tx[1] || tx[2])) + '">'
+      + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>See the real thing</button>'
+      + '<small class="cc-realcred" hidden>Photo: ' + esc(ph[3]) + ', ' + (window.CULTURE_LIC[ph[2]] || esc(ph[2])) + ', via <a href="' + page + '" target="_blank" rel="noopener">iNaturalist</a></small></div>';
+  };
+  window._cultureRealShow = function(btn){
+    var wrap = btn.parentNode, img = document.createElement('img');
+    img.className = 'cc-realimg'; img.alt = btn.getAttribute('data-alt'); img.loading = 'lazy'; img.src = btn.getAttribute('data-src');
+    img.onerror = function(){ img.remove(); };
+    wrap.insertBefore(img, btn); btn.remove();
+    var c = wrap.querySelector('.cc-realcred'); if (c) c.hidden = false;
+    window._cultureCount('culture_real_photo', img.alt);
   };
   window._cultureLoadSources = function(slug){
     if (window._cultureSrc || window._cultureSrcLoading) return;
@@ -629,7 +654,7 @@
     if (!pick.total) return '';
     var tile = function(o){
       var main = window._cultureLifeName(o.tx);
-      return '<button type="button" class="cc-tile" onclick="_cultureSpecies(' + o.i + ',' + o.n + ')" aria-label="' + esc(main) + '">'
+      return '<button type="button" class="cc-tile' + (window._cultureSeen()[window._cultureLife.taxa[o.i][2]] ? ' cc-seen-on' : '') + '" onclick="_cultureSpecies(' + o.i + ',' + o.n + ')" aria-label="' + esc(main) + '">'
         + '<span class="cc-pic' + (o.art ? '' : ' cc-nopic') + '">' + (o.art ? '<img src="' + o.art + '" alt="" width="72" height="72" loading="lazy">' : window.CULTURE_GROUP_MARK[o.tx[3]]) + '</span>'
         + '<b>' + esc(main) + '</b></button>';
     };
@@ -639,7 +664,7 @@
         + (list.length > 4 ? '<button type="button" class="cc-tile cc-moretile" onclick="_cultureShowTab(\'life\', true)"><span class="cc-pic cc-nopic">+' + (list.length - 4) + '</span><b>more</b></button>' : '') + '</div></div>';
     };
     var up = band('mauka', 'Mauka · on the land'), down = band('makai', 'Makai · shore and sea');
-    return '<div class="cc-bands">' + up + (up && down ? '<div class="cc-shoreline" aria-hidden="true"></div>' : '') + down + '<div id="cc-species" class="cc-species" hidden></div></div>';
+    return '<div class="cc-bands">' + up + (up && down ? '<div class="cc-shoreline" aria-hidden="true"></div>' : '') + down + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
   };
   // One species, opened from its picture: every name the record carries, its group, and how often it has
   // been seen inside this ahupuaʻa. Nothing here is written by us.
@@ -650,9 +675,30 @@
     box.setAttribute('data-i', String(i));
     box.innerHTML = (art ? '<img src="' + art + '" alt="" width="96" height="96">' : '<span class="cc-pic cc-nopic">' + window.CULTURE_GROUP_MARK[tx[3]] + '</span>')
       + '<div><b>' + esc(names[0] || tx[2]) + '</b>' + (names[1] && names[1] !== names[0] ? '<span>' + esc(names[1]) + '</span>' : '')
-      + '<i>' + esc(tx[2]) + '</i><small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist' + (art ? '' : ' · drawing to come') + '</small></div>';
+      + '<i>' + esc(tx[2]) + '</i><small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist' + (art ? '' : ' · drawing to come') + '</small></div>'
+      + window._cultureRealHTML(tx)
+      + '<div class="cc-real"><button type="button" class="cc-seenbtn" aria-pressed="' + (window._cultureSeen()[tx[2]] ? 'true' : 'false') + '" onclick="_cultureSeenTap(this,' + i + ')">'
+      + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>' + (window._cultureSeen()[tx[2]] ? 'Spotted' : 'I spotted it') + '</span></button></div>';
     box.hidden = false;
     window._cultureCount('culture_species', tx[2]);
+  };
+  // Spotted it (Nick, 2026-12-13): the visitor marks a species they saw. Kept on this phone only, in
+  // localStorage. Nothing is sent anywhere and there is no account.
+  window._cultureSeen = function(){ try { return JSON.parse(localStorage.getItem('os_culture_seen') || '{}') || {}; } catch(e){ return {}; } };
+  window._cultureSeenLine = function(id){
+    var L = window._cultureLife, lr = L && L.ahupuaa[id]; if (!lr || !lr.t.length) return '';
+    var seen = window._cultureSeen(), n = lr.t.filter(function(x){ return seen[L.taxa[x[0]][2]]; }).length;
+    return n ? 'You have spotted ' + n + ' of ' + lr.t.length + ' here. Saved on this phone only.' : 'Tap a drawing, then mark what you spot.';
+  };
+  window._cultureSeenTap = function(btn, i){
+    var L = window._cultureLife, tx = L && L.taxa[i]; if (!tx) return;
+    var seen = window._cultureSeen(), on = !seen[tx[2]];
+    if (on) seen[tx[2]] = 1; else delete seen[tx[2]];
+    try { localStorage.setItem('os_culture_seen', JSON.stringify(seen)); } catch(e){}
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.querySelector('span').textContent = on ? 'Spotted' : 'I spotted it';
+    var tile = document.querySelector('#cultureCard .cc-tile[onclick^="_cultureSpecies(' + i + ',"]'); if (tile) tile.classList.toggle('cc-seen-on', on);
+    var line = document.getElementById('cc-seen'); if (line && window._cultureCardAhu != null) line.textContent = window._cultureSeenLine(window._cultureCardAhu);
+    if (on) window._cultureCount('culture_spotted', tx[2]);
   };
   window._cultureShowTab = function(t, scroll){
     var card = document.getElementById('cultureCard'); if (!card) return;
@@ -876,6 +922,11 @@
     for (var n = 0; n < ids.length; n++){ var e = idx.byId[ids[n]], g = e.layer.feature.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; for (var p = 0; p < polys.length; p++) if (pip(loc.lon, loc.lat, polys[p][0])) return e; }
     return null;
   };
+  window._cultureWhereTap = function(){
+    window._cultureWantHere = true; window._cultureCount('culture_where', 'tap');
+    try { if (!window._userLocation && typeof locateMe === 'function') locateMe(); } catch(e){}
+    window._cultureRibbon(true);
+  };
   window._cultureRibbon = function(show){
     var el = document.getElementById('cultureRibbon');
     if (!show || !window._cultureIdx){ if (el) el.remove(); if (window._cultureRibbonTimer){ clearInterval(window._cultureRibbonTimer); window._cultureRibbonTimer = null; } return; }
@@ -892,8 +943,11 @@
       el.setAttribute('data-key', key);
       el.innerHTML = '<button type="button" class="cr-pill" onclick="' + (here ? '_culturePathHere()' : '_culturePathOpen(1)') + '">' + (here ? window._cultureAhuIcon(here.id) : window._cultureIslandMark())
         + (here ? '<span>You are in <b>' + esc(here.name) + '</b></span>' : '<span><b>Start here</b></span>')
-        + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+        + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+        + (here ? '' : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
     }
+    // Asked by the pill above: once the phone has a fix inside an ahupuaʻa, open its card.
+    if (here && window._cultureWantHere){ window._cultureWantHere = false; window._cultureOpenAhupuaa(here.id); }
     if (!window._cultureRibbonTimer) window._cultureRibbonTimer = setInterval(function(){ if (window._isCulture && window._isCulture()) window._cultureRibbon(true); }, 3000);   // Locate Me can land later
   };
   // The land system as one plate, drawn in the culture theme's ink on cream: steps one to three show the
