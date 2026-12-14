@@ -1,8 +1,10 @@
 /* OceanSafe videos drawer. Loaded only when a guest taps the video button on the map (see videoTap in index.html),
    so nobody else pays for it. Bump OS_VIDEOS_V in index.html when this file changes.
-   Two tabs. "How to use" plays the site hosted tour (assets/video/how-to-use.mp4) with a chapter list that seeks the
-   video. "Safety videos" lists the long guides and the Shorts from the OceanSafe YouTube channel. Those play from
-   youtube-nocookie.com and nothing is fetched from YouTube until a guest taps one.
+   Four tabs. "How to use" plays the site hosted tour (assets/video/how-to-use.mp4) with a chapter list that seeks the
+   video. "Safety" lists the long guides and the Shorts from the OceanSafe YouTube channel. Those play from
+   youtube-nocookie.com and nothing is fetched from YouTube until a guest taps one. "Stories" is for videos about
+   Hawaiian heroes and shows a coming soon note while its list is empty. "Flora and fauna" is for native plants and
+   animals. To add a video, add a line to SAFE, STORIES or LIFE: yt for a YouTube id, or file for a site hosted one.
    ch = chapter marks: [seconds, title, group]. Tour marks come from the v4 build timing, guide marks from each
    video's own YouTube description.
    window.osVideoOpen(id, seconds) opens the drawer on one video, for links from other parts of the app. */
@@ -27,6 +29,18 @@
     { id: 'short-box-jellyfish', yt: 'cHbiRqCiIsQ', short: true, t: 'When do box jellyfish come?' },
     { id: 'short-sand', yt: 'HQJx8jPYUWE', short: true, t: 'Can you take sand home from Hawaiʻi?' }
   ];
+  var STORIES = [];
+  var LIFE = [
+    { id: 'culture-how-to', file: 'assets/video/culture-how-to', short: true, s: 39, t: 'How to use the Culture layer: native plants and animals by ahupuaʻa' },
+    SAFE[4]
+  ];
+  var TABS = [
+    { k: 'tour', l: 'How to use' },
+    { k: 'safe', l: 'Safety', h: 'Safety videos', list: SAFE, d: 'Short guides on the hazards visitors ask about most. Every fact in them is from a named public source, shown on screen.' },
+    { k: 'stories', l: 'Stories', h: 'Stories', list: STORIES, d: 'Short videos about Hawaiian heroes and the people who shaped these islands.', soon: 'The first stories are being made now. Check back soon.' },
+    { k: 'life', l: 'Flora and fauna', h: 'Native flora and fauna', list: LIFE, d: 'The plants and animals that belong to Hawaiʻi, and how to share the shore with them.' }
+  ];
+  var tabOf = function (k) { for (var i = 0; i < TABS.length; i++) if (TABS[i].k === k) return TABS[i]; return TABS[0]; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var len = function (s) { return Math.floor(s / 60) + ':' + ('0' + Math.round(s % 60)).slice(-2); };
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
@@ -42,11 +56,11 @@
 #osVid .ov-h b{flex:1;font:600 19px/1.2 "Fraunces",Georgia,serif;letter-spacing:-.01em}\
 #osVid .ov-x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(253,242,214,.14);color:#fdf2d6;display:grid;place-items:center;cursor:pointer;padding:0}\
 #osVid .ov-x svg{width:18px;height:18px}\
-#osVid .ov-tabs{flex:none;display:flex;gap:6px;padding:0 12px 12px;background:#0b485b}\
-#osVid .ov-tabs button{flex:1;border:1px solid rgba(253,242,214,.28);background:none;color:#fdf2d6;border-radius:999px;font:600 13.5px/1 inherit;font-family:inherit;padding:10px 8px;cursor:pointer}\
+#osVid .ov-tabs{flex:none;display:flex;gap:6px;padding:0 12px 12px;background:#0b485b;overflow-x:auto;scrollbar-width:none}#osVid .ov-tabs::-webkit-scrollbar{display:none}\
+#osVid .ov-tabs button{flex:1 0 auto;white-space:nowrap;border:1px solid rgba(253,242,214,.28);background:none;color:#fdf2d6;border-radius:999px;font:600 13.5px/1 inherit;font-family:inherit;padding:10px 13px;cursor:pointer}\
 #osVid .ov-tabs button[aria-selected="true"]{background:#e2a332;border-color:#e2a332;color:#0b485b}\
 #osVid .ov-st{flex:none;position:relative;background:#06222b;aspect-ratio:16/9;max-height:46vh;width:100%}\
-#osVid .ov-st.tall{aspect-ratio:9/16;max-height:52vh;width:auto;align-self:center}\
+#osVid .ov-st.tall{aspect-ratio:auto;max-height:none;height:52vh;width:calc(52vh * 9 / 16);max-width:100%;align-self:center}\
 #osVid .ov-st[hidden]{display:none}\
 #osVid .ov-st video,#osVid .ov-st iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#06222b;display:block}\
 #osVid .ov-b{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 22px}\
@@ -64,6 +78,7 @@
 #osVid .ov-t em{position:absolute;right:4px;bottom:4px;font:600 10.5px/1 inherit;font-style:normal;color:#fff;background:rgba(6,34,43,.8);border-radius:4px;padding:2px 4px}\
 #osVid .ov-n{font:600 14px/1.3 inherit}#osVid .ov-k{display:block;margin-top:3px;font-size:12px;font-weight:500;color:#5b7c86}\
 #osVid .ov-yt{display:inline-block;margin:2px 0 4px;font-size:13px;font-weight:600;color:#0b485b}\
+#osVid .ov-soon{margin:14px 0 0;padding:16px;border:1px dashed rgba(11,72,91,.35);border-radius:12px;font-size:14px;line-height:1.45;color:#3d6470;text-align:center}\
 #osVid .ov-f{margin:16px 2px 0;font-size:12px;line-height:1.45;color:#5b7c86}\
 #osVid button:focus-visible,#osVid a:focus-visible{outline:2px solid #e2a332;outline-offset:2px}\
 @media (min-width:760px){#osVid{align-items:center}#osVid .ov-w{height:min(860px,calc(100vh - 48px));border-radius:20px}}\
@@ -72,7 +87,7 @@
 
   var root = null, tab = 'tour', cur = null, back = null, lastOn = -1;
   var $ = function (q) { return root.querySelector(q); };
-  var find = function (id) { if (id === 'tour') return TOUR; for (var i = 0; i < SAFE.length; i++) if (SAFE[i].id === id || SAFE[i].yt === id) return SAFE[i]; return null; };
+  var find = function (id) { if (id === 'tour') return TOUR; for (var t = 1; t < TABS.length; t++) for (var i = 0; i < TABS[t].list.length; i++) { var v = TABS[t].list[i]; if (v.id === id || (v.yt && v.yt === id)) return v; } return null; };
 
   function build() {
     if (root) return;
@@ -81,7 +96,7 @@
     root = document.createElement('div'); root.id = 'osVid'; root.hidden = true;
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'OceanSafe videos');
     root.innerHTML = '<div class="ov-w"><div class="ov-h">' + (logo ? '<img alt="" src="' + logo.src + '">' : '') + '<b>Videos</b><button type="button" class="ov-x" data-x aria-label="Close videos">' + X + '</button></div>'
-      + '<div class="ov-tabs" role="tablist"><button type="button" role="tab" data-ovtab="tour">How to use</button><button type="button" role="tab" data-ovtab="safe">Safety videos</button></div>'
+      + '<div class="ov-tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" role="tab" data-ovtab="' + t.k + '">' + t.l + '</button>'; }).join('') + '</div>'
       + '<div class="ov-st" id="ovStage" hidden></div><div class="ov-b" id="ovBody"></div></div>';
     document.body.appendChild(root);
     root.addEventListener('click', function (e) {
@@ -133,7 +148,7 @@
   }
   function card(v) {
     return '<button type="button" class="ov-v" data-ovv="' + v.id + '"' + (cur === v ? ' aria-current="true"' : '') + '><span class="ov-t">'
-      + '<img loading="lazy" alt="" src="' + (v.th || 'https://i.ytimg.com/vi/' + v.yt + '/mqdefault.jpg') + '" onerror="this.remove()">' + PLAY + (v.s ? '<em>' + len(v.s) + '</em>' : '') + '</span>'
+      + '<img loading="lazy" alt="" src="' + (v.th || (v.file ? v.file + '-poster.jpg' : 'https://i.ytimg.com/vi/' + v.yt + '/mqdefault.jpg')) + '" onerror="this.remove()">' + PLAY + (v.s ? '<em>' + len(v.s) + '</em>' : '') + '</span>'
       + '<span class="ov-n">' + esc(v.t) + '<span class="ov-k">' + (v.short ? 'Short, under a minute' : 'Guide with chapters') + '</span></span></button>';
   }
   var FOOT = '<p class="ov-f">Videos help you plan. Lifeguards and posted signs always come first. In an emergency call 911.</p>';
@@ -143,18 +158,23 @@
       h = '<h2>' + esc(TOUR.t) + '</h2><p class="ov-d">' + esc(TOUR.d) + ' Tap a chapter to jump to it.</p>' + chHtml(TOUR)
         + '<p class="ov-f">Screens were recorded on Kauaʻi on December 8 and 9, 2026, so the conditions shown are those days only, not a forecast.</p>' + FOOT;
     } else {
-      if (cur && cur !== TOUR) h += '<h2>' + esc(cur.t) + '</h2><a class="ov-yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + cur.yt + '">Watch on YouTube</a>' + chHtml(cur);
-      else h += '<h2>Safety videos</h2><p class="ov-d">Short guides on the hazards visitors ask about most. Every fact in them is from a named public source, shown on screen.</p>';
-      h += '<div class="ov-g">Guides</div>' + SAFE.filter(function (v) { return !v.short; }).map(card).join('')
-        + '<div class="ov-g">Shorts</div>' + SAFE.filter(function (v) { return v.short; }).map(card).join('') + FOOT;
+      var T = tabOf(tab), longs = T.list.filter(function (v) { return !v.short; }), shorts = T.list.filter(function (v) { return v.short; });
+      if (cur && cur !== TOUR) h += '<h2>' + esc(cur.t) + '</h2>' + (cur.yt ? '<a class="ov-yt" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + cur.yt + '">Watch on YouTube</a>' : '') + chHtml(cur);
+      else h += '<h2>' + esc(T.h) + '</h2><p class="ov-d">' + esc(T.d) + '</p>';
+      if (!T.list.length) h += '<p class="ov-soon">' + esc(T.soon || 'Videos are coming soon.') + '</p>';
+      if (longs.length) h += '<div class="ov-g">Guides</div>' + longs.map(card).join('');
+      if (shorts.length) h += '<div class="ov-g">Shorts</div>' + shorts.map(card).join('');
+      h += FOOT;
     }
     b.innerHTML = h; b.scrollTop = 0;
   }
   function play(v, at, auto) {
-    if (!v) return; cur = v; tab = v === TOUR ? 'tour' : 'safe';
+    if (!v) return; cur = v;
+    if (v === TOUR) tab = 'tour';
+    else if (tab === 'tour' || tabOf(tab).list.indexOf(v) < 0) { for (var i = 1; i < TABS.length; i++) if (TABS[i].list.indexOf(v) >= 0) { tab = TABS[i].k; break; } }
     tabsSync(); body(); stage(v, at, auto);
   }
-  function tabsSync() { var bs = root.querySelectorAll('[data-ovtab]'); for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-selected', String(bs[i].getAttribute('data-ovtab') === tab)); }
+  function tabsSync() { var bs = root.querySelectorAll('[data-ovtab]'); for (var i = 0; i < bs.length; i++) { var on = bs[i].getAttribute('data-ovtab') === tab; bs[i].setAttribute('aria-selected', String(on)); if (on && bs[i].scrollIntoView) bs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
   function setTab(t) {
     if (t === tab) return; tab = t;
     if (t === 'tour') return play(TOUR, 0, false);
@@ -178,5 +198,5 @@
   }
   window.osVideoOpen = open;
   window.osVideoClose = close;
-  window.OS_VIDEOS = { tour: TOUR, safety: SAFE };
+  window.OS_VIDEOS = { tour: TOUR, safety: SAFE, stories: STORIES, life: LIFE };
 })();

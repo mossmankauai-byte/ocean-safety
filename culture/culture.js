@@ -75,7 +75,7 @@
   // enough to cover a drag between repaints, small enough that a z16 island costs no more than a z9 one.
   window._culturePlateRegion = function(){
     var d = document.getElementById('osPlateDefs');
-    if (!d || !window.map) return;
+    if (!d || !window.map || window._culturePlateBaked) return;   // a baked plate has no live filter to move
     var sz = map.getSize(), tl = map.containerPointToLayerPoint([-sz.x / 2, -sz.y / 2]);
     var box = [Math.round(tl.x), Math.round(tl.y), Math.round(sz.x * 2), Math.round(sz.y * 2)];
     ['#osPlateF', '#osInkF'].forEach(function(id){
@@ -90,8 +90,48 @@
     var root = document.documentElement, close = window._isCulture() && map.getZoom() >= window.CULTURE_PLATE_Z;
     if (close) root.setAttribute('data-plate','close'); else root.removeAttribute('data-plate');
   };
+  // SPEED (Nick, 2026-12-13: "cultural layer lags"). The plate filter is three noise passes, a wide blur
+  // and a morphology step, and as a live SVG filter the phone ran all of it again after every pan and
+  // zoom. So the plate is drawn once into a picture and laid on the map as an image, which the phone
+  // only has to move and scale. The live SVG plate below stays as the fallback if the bake fails.
+  window._cultureBakePlate = function(g){
+    var f = document.getElementById('osPlateF'); if (!f || !window.map) return;
+    var z = (window.ACTIVE && ACTIVE.map && ACTIVE.map.zoom) || map.getZoom(), pad = 90;
+    var b = L.geoJSON(g).getBounds(), nw = map.project(b.getNorthWest(), z), se = map.project(b.getSouthEast(), z);
+    var ox = nw.x - pad, oy = nw.y - pad, W = Math.ceil(se.x - nw.x + pad * 2), H = Math.ceil(se.y - nw.y + pad * 2);
+    var k = Math.max(1, Math.min(6, 2400 / Math.max(W, H))), paths = '';
+    var ring = function(r){ return 'M' + r.map(function(c){ var q = map.project([c[1], c[0]], z); return (Math.round((q.x - ox) * 10) / 10) + ' ' + (Math.round((q.y - oy) * 10) / 10); }).join('L') + 'Z'; };
+    g.features.forEach(function(ft){
+      var gm = ft.geometry; if (!gm) return;
+      var polys = gm.type === 'Polygon' ? [gm.coordinates] : (gm.type === 'MultiPolygon' ? gm.coordinates : []);
+      polys.forEach(function(pl){ paths += '<path fill-rule="evenodd" d="' + pl.map(ring).join('') + '"/>'; });
+    });
+    var fm = f.outerHTML.replace(/ x="[^"]*"/, ' x="0"').replace(/ y="[^"]*"/, ' y="0"').replace(/ width="[^"]*"/, ' width="' + W + '"').replace(/ height="[^"]*"/, ' height="' + H + '"');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * k) + '" height="' + Math.round(H * k) + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + fm + '</defs><g filter="url(#osPlateF)" fill="#000">' + paths + '</g></svg>';
+    var img = new Image(), bounds = L.latLngBounds(map.unproject([ox, oy + H], z), map.unproject([ox + W, oy], z));
+    window._culturePlateBaking = true;
+    var fail = function(){ window._culturePlateBaking = false; if (window._isCulture()) window._culturePlateOn(); };
+    img.onerror = fail;
+    img.onload = function(){
+      try {
+        var cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function(blob){
+          if (!blob) return fail();
+          var old = window._culturePlate, on = old && map.hasLayer(old);
+          if (on) map.removeLayer(old);
+          if (window._culturePlateR && map.hasLayer(window._culturePlateR)) map.removeLayer(window._culturePlateR);
+          window._culturePlate = L.imageOverlay(URL.createObjectURL(blob), bounds, {pane:'culturePlate', interactive:false, attribution:window.CULTURE_CREDIT});
+          window._culturePlateBaked = true; window._culturePlateBaking = false;
+          if (window._isCulture()) window._culturePlateOn();
+        }, 'image/png');
+      } catch(e){ fail(); }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
   window._cultureBuildPlate = function(g){
     window._cultureEngrave();
+    try { window._cultureBakePlate(g); } catch(e){ window._culturePlateBaking = false; }
     var r = window._culturePlateR = L.svg({pane:'culturePlate', padding:0.6});
     window._culturePlate = L.geoJSON(g, {pane:'culturePlate', renderer:r, interactive:false,
       attribution:window.CULTURE_CREDIT,
@@ -130,7 +170,7 @@
     if (window._cultureRoads){
       window._cultureRoadsCase.addTo(map);
       window._cultureRoads.addTo(map);
-      try { window._cultureRoadsR._rootGroup.setAttribute('filter','url(#osInkF)'); } catch(e){}
+      // The pen wobble filter is left off: it re-ran over two screens of pixels after every move for a 1 px effect.
       return;
     }
     if (window._cultureRoadsLoading) return;
@@ -143,8 +183,9 @@
   };
   window._culturePlateOn = function(){
     if (!window._culturePlate) return;
+    if (window._culturePlateBaking){ window._cultureRoadsOn(); window._culturePlateZoom(); return; }   // the baked picture adds itself when it is ready
     window._culturePlate.addTo(map);
-    try { window._culturePlateR._rootGroup.setAttribute('filter','url(#osPlateF)'); } catch(e){}
+    if (!window._culturePlateBaked){ try { window._culturePlateR._rootGroup.setAttribute('filter','url(#osPlateF)'); } catch(e){} }
     window._cultureRoadsOn();
     window._culturePlateRegion(); window._culturePlateZoom();
   };
@@ -339,7 +380,7 @@
   window.CULTURE_LIFE_GROUP = {P:'Plants', B:'Birds', F:'Fish', S:'Snails and shells', I:'Insects and spiders', O:'Other life'};
   window._cultureLifeName = function(x){ return x[0] || x[1] || x[2]; };
   // Field guide drawings, one per species, named by scientific name. Only species listed here have one so far.
-  window.CULTURE_LIFE_ART = 'acacia-koa argemone-glauca carex-wahuensis cheirodendron-trigynum chenopodium-oahuense cibotium-chamissoi cibotium-glaucum coprosma-montana dubautia-menziesii dubautia-scabra euphorbia-celastroides gahnia-beecheyi hydrangea-arguta jacquemontia-sandwicensis metrosideros-polymorpha myoporum-sandwicense myrsine-lessertiana peperomia-leptostachya pipturus-albidus psychotria-mariniana rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides smilax-melastomifolia trisetum-glomeratum vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum wikstroemia-oahuensis wikstroemia-uva-ursi'.split(' ');
+  window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus apogon-erythrinus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator carex-wahuensis cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirrhitops-fasciatus cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy mauritia-maculifera megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
   window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? 'culture/life/art/' + k + '.webp' : ''; };
   window._cultureAboutHTML = function(ctx, e){
     var S = window._cultureSrc, row = S && S.ahupuaa[e.id], esc = window._cultureEsc, C = function(k){ return window._cultureCite(ctx, k); }, ok = function(k){ return window._cultureOk(e.id, k); };

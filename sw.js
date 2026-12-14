@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v439-2026-12-13-videos-outlook';   // Videos drawer (videos/videos.js, loaded on demand) and one safety video suggestion in Today's outlook, on top of v437.
+const CACHE_VERSION = 'v443-2026-12-13-videos-drawer';   // Videos drawer (videos/videos.js, loaded on demand) and one safety video suggestion in Today's outlook, on top of v442.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
