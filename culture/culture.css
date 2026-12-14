@@ -1,0 +1,205 @@
+:root[data-theme="culture"] .os-basemap{filter:sepia(.75) saturate(.45) contrast(.88) brightness(1.06);opacity:0!important;transition:opacity .35s linear}
+/* Close in, the plate is gone and the guest needs a map, not a picture: the tint lightens and the sea
+   goes back to water, so a beach at z14 reads exactly as it does with the theme off, only warmer. */
+:root[data-theme="culture"][data-plate="close"] .os-basemap{opacity:1!important;filter:sepia(.35) saturate(.7) contrast(.95) brightness(1.02)}
+:root[data-theme="culture"][data-plate="close"] #map.leaflet-container{background:#b8d8e8!important;background-image:none!important}
+:root[data-theme="culture"] #map.leaflet-container{background:#e9dcc0!important;background-image:radial-gradient(ellipse 120% 90% at 32% 22%,#f3e8cc 0%,#e8daba 58%,#dcc9a1 100%)!important}
+.leaflet-culturePlate-pane{opacity:1;transition:opacity .35s linear;pointer-events:none}
+:root[data-plate="close"] .leaflet-culturePlate-pane{opacity:0}
+.leaflet-cultureRoads-pane{opacity:1;transition:opacity .35s linear;pointer-events:none}
+:root[data-plate="close"] .leaflet-cultureRoads-pane{opacity:0}
+:root[data-theme="culture"] #map::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:401;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 50%,rgba(74,53,32,.32) 100%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='1' seed='9'/><feColorMatrix values='0 0 0 0 .52 0 0 0 0 .33 0 0 0 0 .14 0 0 0 2.2 -1.72'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .10 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#cultureCard h3 .cc-h3i{display:inline-block;vertical-align:-5px;margin-right:8px;line-height:0;opacity:.82}
+#cultureCard h3 .cc-h3i svg{width:20px;height:20px}
+.leaflet-culture-pane svg path{mix-blend-mode:multiply}
+.os-culture-label-anchor{background:none;border:0}
+.os-ahu-label,.os-moku-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;color:#3f2e1c;text-shadow:0 0 2px #f1e7d2,0 0 4px #f1e7d2,0 0 8px #f1e7d2;cursor:pointer}
+.leaflet-culture-pane .leaflet-interactive{cursor:pointer}
+/* The section card: parchment sheet under the app's own beach sheet (z1001), serif title, facts row, lists. */
+#cultureCard{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#f6efdf;color:#2f2416;border-radius:20px 20px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.18);max-height:64vh;overflow:auto;padding:14px 16px 28px;transform:translateY(105%);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+#cultureCard.open{transform:none}
+#cultureCard .cc-head{display:flex;align-items:flex-start;gap:10px}
+#cultureCard .cc-head .cc-mark{display:inline-flex;flex-shrink:0;color:#5a4630;margin-top:3px}
+#cultureCard .cc-head .cc-mark svg{width:28px;height:28px}
+#cultureCard h2{margin:0;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;font-weight:600;font-size:26px;line-height:1.1;color:#2f2416}
+#cultureCard .cc-sub{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#6b5a3e;margin-top:5px}
+#cultureCard .cc-x{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid rgba(47,36,22,.18);background:#fff;color:#2f2416;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+#cultureCard .cc-facts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+#cultureCard .cc-fact{background:rgba(255,255,255,.65);border:1px solid rgba(47,36,22,.12);border-radius:10px;padding:8px 10px;min-width:84px;flex:1}
+#cultureCard .cc-fact b{display:block;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;font-size:18px;font-weight:600;line-height:1.1}
+#cultureCard .cc-fact span{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b5a3e}
+#cultureCard h3{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#6b5a3e;margin:16px 0 6px}
+#cultureCard p{margin:0 0 8px;font-size:14px;line-height:1.45}
+#cultureCard .cc-cite{font-size:12px;color:#6b5a3e}
+#cultureCard .cc-list{display:flex;flex-direction:column;gap:6px}
+#cultureCard .cc-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.65);border:1px solid rgba(47,36,22,.12);border-radius:10px;padding:9px 10px;cursor:pointer;font-size:14px;color:#3f2e1c}
+#cultureCard .cc-row small{margin-left:auto;color:#6b5a3e;font-size:12px;white-space:nowrap}
+#cultureCard .cc-empty{border:1px dashed rgba(47,36,22,.3);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;color:#6b5a3e;background:rgba(255,255,255,.4)}
+#cultureCard .cc-link{background:none;border:0;padding:0;color:#0f4c5c;font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline}
+#cultureCard .cc-agg{margin:16px 0 4px;padding:9px 12px;border-left:3px solid #5a4630;background:rgba(255,255,255,.5);border-radius:0 10px 10px 0;font-size:12.5px;line-height:1.45;color:#4a3720}
+#cultureCard .cc-agg b{color:#2f2416}
+#cultureCard .cc-agg.cc-rev{margin:12px 0 2px;border-left-color:#7a2f12}
+#cultureCard .cc-agg .cc-flag{display:block;margin-bottom:2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7a2f12}
+#cultureCard .cc-agg.cc-done{border-left-color:#3d5a3a}
+#cultureCard .cc-agg.cc-done .cc-flag{color:#3d5a3a}
+#cultureCard .cc-about{font-size:14.5px;line-height:1.5}
+#cultureCard .cc-n{font-size:10px;font-weight:700;color:#0f4c5c;margin-left:2px;padding:0 1px;cursor:pointer;vertical-align:super;line-height:0}
+#cultureCard .cc-kv{margin:0 0 6px}
+#cultureCard .cc-kv b,#cultureCard .cc-pl b{font-weight:600;color:#2f2416}
+#cultureCard .cc-kv i,#cultureCard .cc-pl i{color:#4a3720}
+#cultureCard .cc-pl{padding:7px 10px;background:rgba(255,255,255,.55);border:1px solid rgba(47,36,22,.1);border-radius:9px;font-size:13.5px;line-height:1.35}
+#cultureCard .cc-pl small{display:block;margin-top:2px;color:#6b5a3e;font-size:11.5px}
+#cultureCard .cc-drawn{display:flex;flex-wrap:wrap;gap:4px 14px}
+#cultureCard .cc-sp{display:inline-flex;align-items:center;gap:6px;min-height:40px}
+#cultureCard .cc-sp img{width:40px;height:40px;flex:none}
+#cultureCard .cc-more{font-size:12.5px;margin-top:8px}
+#cultureCard .cc-more a,#cultureCard .cc-srcs a{color:#0f4c5c;text-decoration:underline;text-decoration-color:rgba(15,76,92,.35);text-underline-offset:2px}
+#cultureCard .cc-det{border-top:1px solid rgba(47,36,22,.14)}
+#cultureCard .cc-det:last-of-type{border-bottom:1px solid rgba(47,36,22,.14)}
+#cultureCard .cc-det summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:600;color:#3f2e1c;list-style:none;display:flex;justify-content:space-between}
+#cultureCard .cc-det summary::-webkit-details-marker{display:none}
+#cultureCard .cc-det summary::after{content:'+';color:#6b5a3e;font-weight:400}
+#cultureCard .cc-det[open] summary::after{content:'\2212'}
+#cultureCard .cc-srcs{margin:0;padding-left:20px;font-size:12px;line-height:1.45;color:#4a3720}
+#cultureCard .cc-srcs li{margin-bottom:6px;border-radius:6px;transition:background .3s}
+#cultureCard .cc-srcs li.hit{background:rgba(15,76,92,.12)}
+#cultureCard .cc-srcs .cc-also{font-weight:600;white-space:nowrap}
+#cultureCard .cc-size{margin:6px 2px 0;font-size:12px;color:#6b5a3e}
+#cultureCard .cc-fact.cc-ft b{font-size:14px;line-height:1.25;overflow-wrap:break-word}
+#cultureCard .cc-facts .cc-fact span{overflow-wrap:break-word}
+/* Culture chrome: serif island name and sheet title, a kapa band behind the side chips, earth-tone chips.
+   Colors and type only; every label, verdict and number is the same text as with the theme off. */
+:root[data-theme="culture"] .brand-text,:root[data-theme="culture"] .sname{font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif}
+:root[data-theme="culture"] .hdr-side-row{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 14L7 0l7 14L21 0l7 14' fill='none' stroke='%235a4630' stroke-opacity='.22' stroke-width='1.2'/></svg>") repeat-x center;padding-top:6px;padding-bottom:6px}
+:root[data-theme="culture"] .hdr-side{background:#f3e9d4;border-color:rgba(90,70,48,.35);color:#3f2e1c}
+:root[data-theme="culture"] .hdr-side.on{background:#5a4630;border-color:#5a4630;color:#fff}
+#cultureRibbon{position:absolute;left:12px;right:auto;max-width:calc(100% - 24px);z-index:540;display:flex;justify-content:flex-start;pointer-events:none}
+/* Compact: one short pill parked above the West shore chip. */
+#cultureRibbon .cr-pill{padding:8px 11px 5px 9px!important;font-size:12px!important;gap:6px!important}
+#cultureRibbon .cr-pill{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;border:1px solid rgba(90,70,48,.4);background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'><path d='M0 8L6 1.6l6 6.4 6-6.4 6 6.4' fill='none' stroke='%235a4630' stroke-opacity='.32' stroke-width='1.1'/></svg>") repeat-x top,rgba(246,239,223,.96);color:#3f2e1c;border-radius:999px;padding:13px 12px 9px 10px;font:500 13px/1.2 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#cultureRibbon .cr-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cultureRibbon .cr-pill>svg:first-child{width:16px;height:16px;flex-shrink:0}
+#cultureCard .cp-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+/* The card scrolls, so Back and Next stick to its foot instead of falling below the fold. */
+#cultureCard.cp-open .cp-nav{position:sticky;bottom:-28px;margin:14px -16px -28px;padding:10px 16px calc(14px + env(safe-area-inset-bottom, 0px));background:linear-gradient(rgba(246,239,223,0),#f6efdf 22%);z-index:2}
+#cultureCard .cc-band,.cc-block .cc-band{height:8px;margin:11px 0 2px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'><path d='M0 8L6 1.6l6 6.4 6-6.4 6 6.4' fill='none' stroke='%235a4630' stroke-opacity='.32' stroke-width='1.1'/></svg>") repeat-x center}
+#cultureCard .cp-strip{display:flex;align-items:center;justify-content:center}
+#cultureCard .cp-strip .cs{position:relative;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:rgba(63,46,28,.38)}
+#cultureCard .cp-strip .cs svg{position:relative}
+#cultureCard .cp-strip .cs+.cs::before{content:'';position:absolute;left:-9px;top:50%;width:18px;border-top:1px solid rgba(90,70,48,.32)}
+#cultureCard .cp-strip .cs.done{color:#5a4630}
+#cultureCard .cp-strip .cs.on{color:#3f2e1c}
+#cultureCard .cp-strip .cs.done .cf,#cultureCard .cp-strip .cs.on .cf{fill:currentColor}
+#cultureCard .cd{display:block;width:100%;height:auto;aspect-ratio:3/1;margin:2px 0 10px;border-radius:6px}
+#cultureCard.cp-open{max-height:52vh}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* One row that scrolls sideways instead of a wall that wraps: the choice stays one gesture wide. */
+#cultureCard .cp-row{display:flex;gap:6px;margin:10px -16px 8px;padding:2px 16px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#cultureCard .cp-row::-webkit-scrollbar{display:none}
+#cultureCard .cp-row .cc-say{flex:0 0 auto;white-space:nowrap}
+#cultureCard .cp-row .cc-say svg{width:20px;height:20px;flex-shrink:0}
+#cultureCard .cp-row .cc-say.here{border-color:#0f4c5c}
+#cultureCard .cp-row .cc-say i{font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#cultureCard .cp-hero{width:100%;justify-content:flex-start;margin:4px 0 2px;padding:11px 14px;font-size:13px;text-align:left}
+#cultureCard .cp-hero svg{width:26px;height:26px;flex-shrink:0}
+#cultureCard .cp-all{display:inline-block;margin:0 0 6px}
+#cultureCard .cp-now{font-size:13px;color:#4a3720;margin:6px 0 0}
+#cultureCard .cp-note{font-size:12.5px;line-height:1.45;color:#6b5a3e;margin:10px 0 0}
+#cultureCard .cp-st{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-left:auto}
+#cultureCard .cp-green{background:#2f6b45}#cultureCard .cp-amber{background:#9a5f1c}#cultureCard .cp-red{background:#992a16}#cultureCard .cp-night{background:#4b5563}
+/* Four named levels, not four dots. */
+#cultureCard .cp-steps{margin:14px 0 0}
+#cultureCard .cp-labels{display:flex;justify-content:center;gap:12px;margin-top:2px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(63,46,28,.45)}
+#cultureCard .cp-labels .on{color:#3f2e1c;font-weight:700}
+#cultureCard .cp-src{margin-top:12px}
+#cultureCard .cp-src .cc-cite{margin-top:6px}
+#cultureCard .cp-in{animation:cpIn .26s cubic-bezier(.16,1,.3,1)}
+#cultureCard .cp-back{animation:cpBack .26s cubic-bezier(.16,1,.3,1)}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cpBack{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cultureCard .cp-in,#cultureCard .cp-back{animation:none}}
+#cultureCard .cp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#cultureCard .cc-say{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(63,46,28,.45);background:#f6efdf;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;color:#3f2e1c;cursor:pointer}
+#cultureCard .cp-chips .cc-say svg{width:16px;height:16px;flex-shrink:0}
+#cultureCard .cc-say.on{background:#3f2e1c;border-color:#3f2e1c;color:#f6efdf}
+#cultureCard .cp-next{background:#0f4c5c;border-color:#0f4c5c;color:#fff}
+#cultureCard .cp-body p{font-size:14px;line-height:1.45;margin:0 0 8px}
+/* Blocks inside the beach sheet and the Plan sheet. */
+.cc-block{margin:10px 0 12px;background:#f6efdf;border:1px solid rgba(90,70,48,.2);border-radius:12px;padding:12px 14px;color:#2f2416}
+.cc-block h4{margin:0 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6b5a3e}
+.cc-block p{margin:0 0 8px;font-size:14px;line-height:1.45}
+.cc-block p:last-child{margin-bottom:0}
+.cc-block .cc-empty{border:1px dashed rgba(47,36,22,.3);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;color:#6b5a3e;background:rgba(255,255,255,.4)}
+.cc-block .cc-credit{font-size:11.5px;color:#6b5a3e;margin-top:6px}
+.cc-block .cc-say{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(90,70,48,.35);background:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;color:#3f2e1c;cursor:pointer}
+.cc-block .cc-link{background:none;border:0;padding:0;color:#0f4c5c;font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline}
+.cc-block .cc-say svg,.cc-block .cc-link svg{width:16px;height:16px;flex-shrink:0}
+.cc-block .cc-link svg{vertical-align:-4px;margin-right:5px}
+.cc-block .cc-plan-head{display:flex;align-items:center;gap:8px;color:#5a4630}
+.cc-block .cc-plan-head h4{margin:0}
+.cc-block .cc-plan-head svg{width:22px;height:22px}
+.cc-block .cc-band{margin:8px 0 10px}
+details.cc-proto-block summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b5a3e;font-weight:600}
+details.cc-proto-block summary::-webkit-details-marker{display:none}
+details.cc-proto-block summary small{margin-left:auto;font-size:11px;letter-spacing:0;text-transform:none}
+details.cc-proto-block .cc-proto{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:14px;line-height:1.4}
+p.cc-credit .cc-link{font-size:12.5px}
+/* Beaches in the theme: the grouped outlook list, the sheet's mauka-to-makai line, the nearby chips. */
+.cb-moku{display:flex;align-items:center;gap:7px;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;font-variant:small-caps;font-size:14px;font-weight:600;letter-spacing:.1em;color:#5a4630;margin:12px 0 2px}
+.cb-moku svg{width:15px;height:15px;flex-shrink:0}
+.cb-ahu svg{flex-shrink:0}
+.cb-ahu{display:flex;align-items:center;gap:7px;font-family:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;font-variant:small-caps;font-size:15px;font-weight:600;letter-spacing:.06em;color:#3f2e1c;margin:4px 0 2px}
+.cb-also{font-weight:500;font-size:11px;color:#6b5a3e;margin-left:6px}
+.cc-land{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:7px 12px;background:#f6efdf;border:1px solid rgba(90,70,48,.2);border-radius:10px;font:500 12.5px/1.3 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;color:#3f2e1c}
+.cc-land .cl-strip{display:flex;align-items:center;flex-shrink:0}
+.cc-land .cs{position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:rgba(63,46,28,.38)}
+.cc-land .cs svg{position:relative;width:17px;height:17px}
+.cc-land .cs+.cs::before{content:'';position:absolute;left:-4px;top:50%;width:8px;border-top:1px solid rgba(90,70,48,.32)}
+.cc-land .cs.on{color:#3f2e1c}
+.cc-land .cs.on .cf{fill:currentColor}
+.cc-land[role="button"]{cursor:pointer}
+.cc-nearby{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.cc-block .cc-what{display:block;margin:0 0 8px}
+.os-ahu-label{font-size:11px;line-height:1.15;letter-spacing:.03em}
+.os-ahu-label small{display:block;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.os-moku-label{font-size:var(--os-moku-fs,14px);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+/* MAIN BUILD (2026-12-13). The card on oceansafety.app: brand cream and teal, Fraunces title, a picture
+   header of the species seen here (mauka over makai), a cared-for band, then five tabs. */
+#cultureCard{background:#fdf2d6}
+#cultureCard h2{font-family:'Fraunces',Georgia,serif;color:#0b485b}
+#cultureCard .cc-head .cc-mark{color:#0b485b}
+#cultureCard .cc-bands{margin:10px -16px 0}
+#cultureCard .cc-bandrow em,#cultureCard .cc-carewrap em{display:block;font-style:normal;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px 0}
+#cultureCard .cc-mauka em{color:#2f6b45}
+#cultureCard .cc-makai{background:rgba(11,72,91,.07)}
+#cultureCard .cc-makai em{color:#0b485b}
+#cultureCard .cc-shoreline{height:10px;background:radial-gradient(circle at 10px -4px,transparent 9px,rgba(11,72,91,.07) 10px) 0 0/20px 10px}
+#cultureCard .cc-strip{display:flex;gap:9px;padding:6px 16px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#cultureCard .cc-strip::-webkit-scrollbar{display:none}
+#cultureCard .cc-tile{flex:0 0 78px;width:78px;border:0;background:none;padding:0;cursor:pointer;text-align:center;color:#0b485b;font:inherit}
+#cultureCard .cc-pic{display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:16px;background:#fffaf0;border:1.5px solid rgba(226,163,50,.7)}
+#cultureCard .cc-pic img{width:68px;height:68px;object-fit:contain}
+#cultureCard .cc-pic.cc-nopic{border-color:rgba(11,72,91,.22);color:#0b485b;font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:600}
+#cultureCard .cc-tile b{display:block;margin-top:5px;font-family:'Fraunces',Georgia,serif;font-size:12.5px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+#cultureCard .cc-species{display:flex;gap:12px;align-items:center;margin:0 16px 10px;padding:10px 12px;background:#fffaf0;border:1.5px solid rgba(226,163,50,.7);border-radius:14px}
+#cultureCard .cc-species[hidden]{display:none}
+#cultureCard .cc-species img{width:96px;height:96px;object-fit:contain;flex:none}
+#cultureCard .cc-species .cc-pic{flex:none}
+#cultureCard .cc-species b{display:block;font-family:'Fraunces',Georgia,serif;font-size:19px;color:#0b485b;line-height:1.15}
+#cultureCard .cc-species span,#cultureCard .cc-species i{display:block;font-size:13px;color:#2f2416}
+#cultureCard .cc-species small{display:block;margin-top:4px;font-size:11.5px;line-height:1.35;color:#6b5a3e}
+#cultureCard .cc-carewrap{margin:2px -16px 0}
+#cultureCard .cc-carewrap em{color:#6b5a3e}
+#cultureCard .cc-cares{display:flex;gap:8px;padding:6px 16px 12px;overflow-x:auto;scrollbar-width:none}
+#cultureCard .cc-cares::-webkit-scrollbar{display:none}
+#cultureCard .cc-care{flex:1 0 132px;background:#fffaf0;border:1px solid rgba(11,72,91,.14);border-radius:12px;padding:9px 11px}
+#cultureCard .cc-care small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b5a3e}
+#cultureCard .cc-care b{display:block;margin:2px 0 3px;font-family:'Fraunces',Georgia,serif;font-size:15.5px;font-weight:600;color:#0b485b;line-height:1.15;overflow-wrap:anywhere}
+#cultureCard .cc-care span{display:block;font-size:12px;line-height:1.35;color:#2f2416}
+#cultureCard .cc-care a{color:#0b485b;text-decoration:underline}
+#cultureCard .cc-tabs{position:sticky;top:-14px;z-index:2;display:flex;gap:6px;margin:0 -16px;padding:10px 14px;background:#fdf2d6;border-top:1px solid rgba(11,72,91,.12);border-bottom:1px solid rgba(11,72,91,.12);overflow-x:auto;scrollbar-width:none}
+#cultureCard .cc-tabs::-webkit-scrollbar{display:none}
+#cultureCard .cc-tabs button{flex:none;min-height:36px;border:1px solid rgba(11,72,91,.3);background:transparent;color:#0b485b;border-radius:999px;padding:7px 12px;font:600 12.5px 'DM Sans',sans-serif;cursor:pointer}
+#cultureCard .cc-tabs button[aria-selected="true"]{background:#0b485b;border-color:#0b485b;color:#fdf2d6}
+#cultureCard .cc-pane[hidden]{display:none}
+#cultureCard .cc-pane>.cc-facts:first-child,#cultureCard .cc-pane>.cc-agg:first-child{margin-top:14px}
