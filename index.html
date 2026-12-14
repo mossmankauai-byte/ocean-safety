@@ -8424,6 +8424,46 @@ function videoTap(id, at){
   document.head.appendChild(js);
 }
 addEventListener('DOMContentLoaded', function(){ const i = document.querySelector('#videoBtn img'), l = document.querySelector('.brand-icon'); if(i && l) i.src = l.src; });
+// One safety video suggestion in Today's outlook, picked from the conditions on screen. Top of the list wins, so a
+// hazard that is active today always beats the filler. A guest can hide it for the rest of the day. It sits under
+// the condition chips and above the beach picks, never beside a tour offer. Ids are the ones in videos/videos.js.
+function outlookVideoPick(c, region, rows){
+  const r = region && region.r, isl = (function(){ try{ return localStorage.getItem('os_island') || ''; }catch(e){ return ''; } })();
+  if(c.brown) return {id:'brown-water', at:132, t:'Brown water: how long to wait after rain', k:'Safety video, 3:37'};
+  const w = (typeof jellyWindow === 'function') ? jellyWindow() : null;
+  if(w && w.influx && (!r || JELLY.regions[r])) return w.peak
+    ? {id:'box-jellyfish', at:130, t:'Box jellyfish: what to put on a sting', k:'Safety video, 4:30'}
+    : {id:'box-jellyfish', at:29, t:'Box jellyfish: when they come close to shore', k:'Safety video, 4:30'};
+  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
+    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
+  if(isl === 'kauai' && (!r || r === 'North Shore')){
+    const m = new Date().getMonth(), n = (typeof getRegionConditions === 'function') ? getRegionConditions('North Shore') : null;
+    if(m >= 9 || m <= 3 || (n && !n.surf_unknown && n.es >= 4)) return {id:'short-queens-bath', at:0, t:'Why Queen\'s Bath is locked every winter', k:'Short video, under a minute'};
+  }
+  const sn = (rows || []).find(x => x.id === 'snorkel');
+  if(sn && sn.level === 'good') return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
+  let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
+  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:45'};
+  return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
+}
+function outlookVideoHtml(c, region, rows){
+  const day = new Date().toDateString();
+  try{ if(localStorage.getItem('os_vid_hide') === day) return ''; }catch(e){}
+  let p = null; try{ p = outlookVideoPick(c, region, rows); }catch(e){}
+  if(!p) return '';
+  return `<div id="outlookVid" style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 6px 10px 10px;background:#fdf2d6;border:1px solid rgba(11,72,91,.16);border-radius:12px">
+    <button type="button" onclick="videoTap('${p.id}',${p.at})" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;color:#0b485b;cursor:pointer">
+      <span style="flex:none;width:38px;height:38px;border-radius:50%;background:#0b485b;color:#fdf2d6;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+      <span style="min-width:0"><span style="display:block;font-weight:700;font-size:14px;line-height:1.3">${p.t}</span><span style="display:block;font-size:11.5px;color:#5b7c86;margin-top:2px">${p.k}</span></span>
+    </button>
+    <button type="button" aria-label="Hide video suggestions for today" onclick="outlookVideoHide()" style="flex:none;width:36px;height:36px;border:0;background:none;color:#5b7c86;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`;
+}
+function outlookVideoHide(){
+  try{ localStorage.setItem('os_vid_hide', new Date().toDateString()); }catch(e){}
+  const el = document.getElementById('outlookVid'); if(el) el.remove();
+}
+try{ if(!sessionStorage.getItem('os_visit_counted')){ sessionStorage.setItem('os_visit_counted', '1'); localStorage.setItem('os_visits', String((+localStorage.getItem('os_visits') || 0) + 1)); } }catch(e){}
 function cultureTap(){ cultureLoad(function(){ if(window.toggleCulture) window.toggleCulture(); try{ syncLayersMenu(); }catch(e){} }); }
 addEventListener('load', function(){
   try {
@@ -9533,6 +9573,7 @@ function renderOutlookSheet(){
     ${regionTabs}
     ${focus === 'precip' ? rainStripHtml() : ''}
     ${condChips}
+    ${outlookVideoHtml(c, region, rows)}
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
