@@ -75,7 +75,7 @@
   // enough to cover a drag between repaints, small enough that a z16 island costs no more than a z9 one.
   window._culturePlateRegion = function(){
     var d = document.getElementById('osPlateDefs');
-    if (!d || !window.map) return;
+    if (!d || !window.map || window._culturePlateBaked) return;   // a baked plate has no live filter to move
     var sz = map.getSize(), tl = map.containerPointToLayerPoint([-sz.x / 2, -sz.y / 2]);
     var box = [Math.round(tl.x), Math.round(tl.y), Math.round(sz.x * 2), Math.round(sz.y * 2)];
     ['#osPlateF', '#osInkF'].forEach(function(id){
@@ -90,8 +90,48 @@
     var root = document.documentElement, close = window._isCulture() && map.getZoom() >= window.CULTURE_PLATE_Z;
     if (close) root.setAttribute('data-plate','close'); else root.removeAttribute('data-plate');
   };
+  // SPEED (Nick, 2026-12-13: "cultural layer lags"). The plate filter is three noise passes, a wide blur
+  // and a morphology step, and as a live SVG filter the phone ran all of it again after every pan and
+  // zoom. So the plate is drawn once into a picture and laid on the map as an image, which the phone
+  // only has to move and scale. The live SVG plate below stays as the fallback if the bake fails.
+  window._cultureBakePlate = function(g){
+    var f = document.getElementById('osPlateF'); if (!f || !window.map) return;
+    var z = (window.ACTIVE && ACTIVE.map && ACTIVE.map.zoom) || map.getZoom(), pad = 90;
+    var b = L.geoJSON(g).getBounds(), nw = map.project(b.getNorthWest(), z), se = map.project(b.getSouthEast(), z);
+    var ox = nw.x - pad, oy = nw.y - pad, W = Math.ceil(se.x - nw.x + pad * 2), H = Math.ceil(se.y - nw.y + pad * 2);
+    var k = Math.max(1, Math.min(6, 2400 / Math.max(W, H))), paths = '';
+    var ring = function(r){ return 'M' + r.map(function(c){ var q = map.project([c[1], c[0]], z); return (Math.round((q.x - ox) * 10) / 10) + ' ' + (Math.round((q.y - oy) * 10) / 10); }).join('L') + 'Z'; };
+    g.features.forEach(function(ft){
+      var gm = ft.geometry; if (!gm) return;
+      var polys = gm.type === 'Polygon' ? [gm.coordinates] : (gm.type === 'MultiPolygon' ? gm.coordinates : []);
+      polys.forEach(function(pl){ paths += '<path fill-rule="evenodd" d="' + pl.map(ring).join('') + '"/>'; });
+    });
+    var fm = f.outerHTML.replace(/ x="[^"]*"/, ' x="0"').replace(/ y="[^"]*"/, ' y="0"').replace(/ width="[^"]*"/, ' width="' + W + '"').replace(/ height="[^"]*"/, ' height="' + H + '"');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * k) + '" height="' + Math.round(H * k) + '" viewBox="0 0 ' + W + ' ' + H + '"><defs>' + fm + '</defs><g filter="url(#osPlateF)" fill="#000">' + paths + '</g></svg>';
+    var img = new Image(), bounds = L.latLngBounds(map.unproject([ox, oy + H], z), map.unproject([ox + W, oy], z));
+    window._culturePlateBaking = true;
+    var fail = function(){ window._culturePlateBaking = false; if (window._isCulture()) window._culturePlateOn(); };
+    img.onerror = fail;
+    img.onload = function(){
+      try {
+        var cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function(blob){
+          if (!blob) return fail();
+          var old = window._culturePlate, on = old && map.hasLayer(old);
+          if (on) map.removeLayer(old);
+          if (window._culturePlateR && map.hasLayer(window._culturePlateR)) map.removeLayer(window._culturePlateR);
+          window._culturePlate = L.imageOverlay(URL.createObjectURL(blob), bounds, {pane:'culturePlate', interactive:false, attribution:window.CULTURE_CREDIT});
+          window._culturePlateBaked = true; window._culturePlateBaking = false;
+          if (window._isCulture()) window._culturePlateOn();
+        }, 'image/png');
+      } catch(e){ fail(); }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
   window._cultureBuildPlate = function(g){
     window._cultureEngrave();
+    try { window._cultureBakePlate(g); } catch(e){ window._culturePlateBaking = false; }
     var r = window._culturePlateR = L.svg({pane:'culturePlate', padding:0.6});
     window._culturePlate = L.geoJSON(g, {pane:'culturePlate', renderer:r, interactive:false,
       attribution:window.CULTURE_CREDIT,
@@ -130,7 +170,7 @@
     if (window._cultureRoads){
       window._cultureRoadsCase.addTo(map);
       window._cultureRoads.addTo(map);
-      try { window._cultureRoadsR._rootGroup.setAttribute('filter','url(#osInkF)'); } catch(e){}
+      // The pen wobble filter is left off: it re-ran over two screens of pixels after every move for a 1 px effect.
       return;
     }
     if (window._cultureRoadsLoading) return;
@@ -143,8 +183,9 @@
   };
   window._culturePlateOn = function(){
     if (!window._culturePlate) return;
+    if (window._culturePlateBaking){ window._cultureRoadsOn(); window._culturePlateZoom(); return; }   // the baked picture adds itself when it is ready
     window._culturePlate.addTo(map);
-    try { window._culturePlateR._rootGroup.setAttribute('filter','url(#osPlateF)'); } catch(e){}
+    if (!window._culturePlateBaked){ try { window._culturePlateR._rootGroup.setAttribute('filter','url(#osPlateF)'); } catch(e){} }
     window._cultureRoadsOn();
     window._culturePlateRegion(); window._culturePlateZoom();
   };
