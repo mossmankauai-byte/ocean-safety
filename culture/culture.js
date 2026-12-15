@@ -1324,9 +1324,9 @@ window.CULTURE_ISLAND_ZONES = {
 };
 // Three bands split the island for the first tap. Each band holds two of the six habitats.
 window.CULTURE_BANDS = [
-  {k:'U', name:'Uplands', y:[0,.47], z:['K','W']},
-  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H']},
-  {k:'M', name:'Sea', y:[.66,1], z:['R','D']}
+  {k:'U', name:'Uplands', y:[0,.47], z:['K','W'], lab:'left:3%;top:27%'},
+  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H'], lab:'right:2%;top:48.5%'},
+  {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:72%'}
 ];
 window._cultureBandOf = function(z){ var r = ''; window.CULTURE_BANDS.forEach(function(b){ if (b.z.indexOf(z) >= 0) r = b.k; }); return r; };
 // A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
@@ -1372,7 +1372,8 @@ window._cultureIsleHTML = function(e, tile){
     var n = 0; bd.z.forEach(function(z){ if (order.indexOf(z) >= 0) n += pick[z].length; });
     if (!n) return '';
     return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + bd.name + ', ' + n + ' species"></button>'
-      + '<span class="ci-line' + (k ? '' : ' ci-line0') + '" style="top:' + (bd.y[0] * 100) + '%"><i>' + bd.name + '</i></span>';
+      + (k ? '<span class="ci-line" style="top:' + (bd.y[0] * 100) + '%"></span>' : '')
+      + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + bd.name + '</button>';
   }).join('');
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;

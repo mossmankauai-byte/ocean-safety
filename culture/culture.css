@@ -278,8 +278,14 @@ p.cc-credit .cc-link{font-size:12.5px}
 
 /* Three bands on the island, then two habitats to choose from */
 #cultureCard .ci-line{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(11,72,91,.6);z-index:3;pointer-events:none;transition:opacity .4s ease}
-#cultureCard .ci-line0{border-top:0}
-#cultureCard .ci-line i{position:absolute;right:8px;top:6px;padding:3px 9px;border-radius:999px;background:rgba(11,72,91,.9);color:#fdf2d6;font:600 10.5px/1.2 inherit;font-style:normal;letter-spacing:.04em}
+#cultureCard .ci-lab{position:absolute;z-index:3;padding:5px 11px;border:0;border-radius:999px;font:600 11.5px/1.2 inherit;letter-spacing:.03em;cursor:pointer;box-shadow:0 1px 4px rgba(59,42,30,.3);transition:opacity .4s ease}
+#cultureCard .ci-labU{background:#e2a332;color:#0b485b}
+#cultureCard .ci-labL{background:#8a5a12;color:#fdf2d6}
+#cultureCard .ci-labM{background:#0b485b;color:#fdf2d6}
+#cultureCard .ci-b[data-bd="U"]{border:2px solid #e2a332;background:#fdf2d6}
+#cultureCard .ci-b[data-bd="L"]{border:2px solid #8a5a12;background:#f8ead0}
+#cultureCard .ci-b[data-bd="M"]{border:2px solid #0b485b;background:#eaf2ef}
+#cultureCard .ci-wrap[data-band="U"] .ci-lab,#cultureCard .ci-wrap[data-band="L"] .ci-lab,#cultureCard .ci-wrap[data-band="M"] .ci-lab{opacity:0;pointer-events:none}
 #cultureCard .ci-wrap[data-band="U"] .ci-line,#cultureCard .ci-wrap[data-band="L"] .ci-line,#cultureCard .ci-wrap[data-band="M"] .ci-line{opacity:0}
 #cultureCard .ci-wrap[data-band="U"] .ci-zone,#cultureCard .ci-wrap[data-band="L"] .ci-zone,#cultureCard .ci-wrap[data-band="M"] .ci-zone{pointer-events:none}
 #cultureCard .ci-wrap[data-band="U"] .ci-b:not([data-bd="U"]),#cultureCard .ci-wrap[data-band="L"] .ci-b:not([data-bd="L"]),#cultureCard .ci-wrap[data-band="M"] .ci-b:not([data-bd="M"]){opacity:0;pointer-events:none}
