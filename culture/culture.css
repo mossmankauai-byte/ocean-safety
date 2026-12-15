@@ -275,3 +275,18 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-sb img{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-delay:inherit}
 #cultureCard .ci-v-island .ci-row,#cultureCard .ci-v-island.ci-wrap[data-z] .ci-row{display:none}
 @media (prefers-reduced-motion:reduce){#cultureCard .ci-sb img{animation:none}#cultureCard .ci-scene,#cultureCard .ci-scol{transition:none}}
+
+/* Three bands on the island, then two habitats to choose from */
+#cultureCard .ci-line{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed rgba(11,72,91,.6);z-index:3;pointer-events:none;transition:opacity .4s ease}
+#cultureCard .ci-line0{border-top:0}
+#cultureCard .ci-line i{position:absolute;right:8px;top:6px;padding:3px 9px;border-radius:999px;background:rgba(11,72,91,.9);color:#fdf2d6;font:600 10.5px/1.2 inherit;font-style:normal;letter-spacing:.04em}
+#cultureCard .ci-wrap[data-band="U"] .ci-line,#cultureCard .ci-wrap[data-band="L"] .ci-line,#cultureCard .ci-wrap[data-band="M"] .ci-line{opacity:0}
+#cultureCard .ci-wrap[data-band="U"] .ci-zone,#cultureCard .ci-wrap[data-band="L"] .ci-zone,#cultureCard .ci-wrap[data-band="M"] .ci-zone{pointer-events:none}
+#cultureCard .ci-wrap[data-band="U"] .ci-b:not([data-bd="U"]),#cultureCard .ci-wrap[data-band="L"] .ci-b:not([data-bd="L"]),#cultureCard .ci-wrap[data-band="M"] .ci-b:not([data-bd="M"]){opacity:0;pointer-events:none}
+#cultureCard .ci-choose{display:flex;gap:10px;padding:6px 16px 4px}
+#cultureCard .ci-choose[hidden]{display:none}
+#cultureCard .ci-choose button{flex:1;display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:6px;border:1.5px solid rgba(11,72,91,.25);border-radius:14px;background:#fffaf0;color:#0b485b;cursor:pointer;font:inherit}
+#cultureCard .ci-choose img{grid-row:1 / 3;width:54px;height:54px;object-fit:cover;border-radius:10px}
+#cultureCard .ci-choose b{align-self:end;font-family:'Fraunces',Georgia,serif;font-size:14px;font-weight:600;line-height:1.15}
+#cultureCard .ci-choose small{align-self:start;font-size:11px;opacity:.75}
+#cultureCard .ci-v-scroll .ci-choose{display:none}

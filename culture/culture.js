@@ -1322,6 +1322,13 @@ window.CULTURE_ISLAND_ZONES = {
   R:{box:[.28,.56,1,.82], pts:[[.56,.67],[.69,.63],[.80,.67],[.63,.735],[.49,.71],[.88,.635],[.74,.715],[.92,.69],[.57,.78],[.43,.665]]},
   D:{box:[.40,.68,1,.97], pts:[[.84,.81],[.76,.875],[.92,.765],[.66,.82],[.56,.86],[.70,.91],[.88,.87],[.48,.80]]}
 };
+// Three bands split the island for the first tap. Each band holds two of the six habitats.
+window.CULTURE_BANDS = [
+  {k:'U', name:'Uplands', y:[0,.47], z:['K','W']},
+  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H']},
+  {k:'M', name:'Sea', y:[.66,1], z:['R','D']}
+];
+window._cultureBandOf = function(z){ var r = ''; window.CULTURE_BANDS.forEach(function(b){ if (b.z.indexOf(z) >= 0) r = b.k; }); return r; };
 // A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
 // pts: where that zone's species sit on its scene.
 window.CULTURE_SCENE_PTS = {
@@ -1361,15 +1368,17 @@ window._cultureIsleHTML = function(e, tile){
   if (!cfg || !pick.n) return '';
   var view = window._cultureIsleView(), order = window.CULTURE_ZONE_ORDER.filter(function(z){ return pick[z] && cfg.zones[z]; });
   var seen = window._cultureSeen(); window._cultureIslePicked = pick;
-  var zones = order.map(function(z){
-    var b = cfg.zones[z].box;
-    return '<button type="button" class="ci-zone" data-z="' + z + '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + ((b[2] - b[0]) * 100) + '%;height:' + ((b[3] - b[1]) * 100) + '%" onclick="_cultureIsleZone(\'' + z + '\')" aria-label="' + window.CULTURE_ZONE_NAME[z] + ', ' + pick[z].length + ' species"></button>';
+  var zones = window.CULTURE_BANDS.map(function(bd, k){
+    var n = 0; bd.z.forEach(function(z){ if (order.indexOf(z) >= 0) n += pick[z].length; });
+    if (!n) return '';
+    return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + bd.name + ', ' + n + ' species"></button>'
+      + '<span class="ci-line' + (k ? '' : ' ci-line0') + '" style="top:' + (bd.y[0] * 100) + '%"><i>' + bd.name + '</i></span>';
   }).join('');
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
       if (!o.art) return '';
-      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
+      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" data-bd="' + window._cultureBandOf(z) + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
     }).join('');
   }).join('');
   var strips = order.map(function(z){
@@ -1378,7 +1387,7 @@ window._cultureIsleHTML = function(e, tile){
   return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
     + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
-    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleZone(\'\')">Whole island</button></div>'
+    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div><div class="ci-choose" id="ci-choose" hidden></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
@@ -1400,7 +1409,7 @@ window._cultureIsleZone = function(z, keep){
   var name = document.getElementById('ci-zname'), back = document.getElementById('ci-back');
   if (!z){
     st.style.transform = '';
-    name.textContent = 'Tap a part of the island'; back.hidden = true;
+    name.textContent = 'Tap a part of the island'; back.hidden = true; w.setAttribute('data-band', ''); document.getElementById('ci-choose').hidden = true;
     var box = document.getElementById('cc-species'); if (box) box.hidden = true;
     window._cultureIsleScene('');
     return;
@@ -1408,9 +1417,38 @@ window._cultureIsleZone = function(z, keep){
   var b = cfg.zones[z].box, s = Math.min(2.4, 1 / (b[2] - b[0]), 1 / (b[3] - b[1])), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   var tx = Math.max(1 - s, Math.min(0, .5 - cx * s)), ty = Math.max(1 - s, Math.min(0, .5 - cy * s));
   st.style.transform = 'translate(' + (tx * 100) + '%,' + (ty * 100) + '%) scale(' + s + ')';
-  name.textContent = window.CULTURE_ZONE_NAME[z]; back.hidden = false;
+  name.textContent = window.CULTURE_ZONE_NAME[z]; back.hidden = false; w.setAttribute('data-band', window._cultureBandOf(z)); document.getElementById('ci-choose').hidden = true;
   window._cultureIsleScene(z);
   window._cultureCount('culture_zone', z);
+};
+// Step into one of the three bands: the island eases in on it and its habitats are offered below.
+window._cultureIsleBand = function(k){
+  var w = document.getElementById('ci-wrap'), st = document.getElementById('ci-stage'), pick = window._cultureIslePicked;
+  var cfg = window.CULTURE_ISLAND[window._cultureSlug], bd = null; if (!w || !st || !cfg || !pick) return;
+  window.CULTURE_BANDS.forEach(function(b){ if (b.k === k) bd = b; });
+  if (!bd){ window._cultureIsleZone(''); return; }
+  var zs = bd.z.filter(function(z){ return pick[z] && cfg.zones[z]; }); if (!zs.length) return;
+  if (zs.length === 1){ window._cultureIsleZone(zs[0], true); return; }
+  var x0 = 1, x1 = 0; zs.forEach(function(z){ var b = cfg.zones[z].box; x0 = Math.min(x0, b[0]); x1 = Math.max(x1, b[2]); });
+  var y0 = bd.y[0], y1 = bd.y[1], s = Math.min(2.2, 1 / (x1 - x0), 1 / (y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  var tx = Math.max(1 - s, Math.min(0, .5 - cx * s)), ty = Math.max(1 - s, Math.min(0, .5 - cy * s));
+  w.setAttribute('data-z', ''); w.setAttribute('data-band', k); window._cultureIsleScene('');
+  st.style.transform = 'translate(' + (tx * 100) + '%,' + (ty * 100) + '%) scale(' + s + ')';
+  var box = document.getElementById('cc-species'); if (box) box.hidden = true;
+  document.getElementById('ci-zname').textContent = bd.name; document.getElementById('ci-back').hidden = false;
+  var ch = document.getElementById('ci-choose');
+  ch.innerHTML = zs.map(function(z){
+    return '<button type="button" onclick="_cultureIsleZone(\'' + z + '\', true)"><img src="culture/island/scene-' + z + '-color.webp" alt="" loading="lazy"><b>' + window.CULTURE_ZONE_NAME[z] + '</b><small>' + pick[z].length + ' species</small></button>';
+  }).join('');
+  ch.hidden = false;
+  window._cultureCount('culture_band', k);
+};
+// Back goes one step: habitat scene, then band, then the whole island.
+window._cultureIsleBack = function(){
+  var w = document.getElementById('ci-wrap'); if (!w) return;
+  var z = w.getAttribute('data-z'), k = w.getAttribute('data-band');
+  if (z && k){ window._cultureIsleBand(k); if (w.getAttribute('data-z')) window._cultureIsleZone(''); return; }
+  window._cultureIsleZone('');
 };
 // The closer habitat drawing: it fades in over the island once the picture has eased in, in brown ink
 // first, then takes on colour. Its species are placed on it with their names.
