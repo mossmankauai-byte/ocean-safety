@@ -1309,6 +1309,8 @@ a{text-decoration:none;color:inherit}
 .mkw.mk-pulse .mkpin{animation:mkPulse .9s ease 2}
 /* ParcelSheet style pins (2026-12-02): white Material Symbols icon in the teardrop, gold lifeguard badge, and the toggle hop (crouch, hop, land) */
 .os-pin .os-pin-ico{position:absolute;left:8px;top:7px;width:20px;height:20px;display:block;pointer-events:none}
+.os-pin .os-pin-disc{position:absolute;left:5px;top:4px;width:26px;height:26px;border-radius:50%;background:#fdf6e6;display:grid;place-items:center;pointer-events:none}
+.os-pin .os-pin-img{width:21px;height:21px;display:block}
 .os-pin .os-lg{position:absolute;right:-7px;top:17px;width:16px;height:16px;border-radius:50%;background:#e2a332;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .os-pin .os-lg svg{width:10px;height:10px;display:block}
 /* Night: one beach pin per beach with a small moon badge top right (Nick 2026-12-03), not a separate navy moon pin. The rip dot moves to the top left to make room. */
@@ -3426,7 +3428,11 @@ const OS_PIN_COL = {
   trail:'#3949ab', family:'#7b4bc4', tour:'#0e8fb8', stay:'#0b485b',
   food:'#c2185b', shop:'#1a73e8', gas:'#5f6368'
 };
+// Drawn (fal) glyph for each pin icon key. The pin shows it on a cream disc in the teardrop head.
+const OS_PIN_DRAWN = {cruelty_free:'pin-wildlife',temple_buddhist:'pin-cultural',agriculture:'pin-farmers',palette:'pin-crafts',family_restroom:'pin-family',waves:'cond-rough',surfing:'pin-surf',child_friendly:'pin-stroller',savings:'pin-budget',diamond:'pin-luxury',beach_access:'tab-beaches',do_not_disturb_on:'pin-nogo',water_drop:'pin-drop',nightlight:'cond-moon',health_and_safety:'pin-lifeguard',hiking:'tab-hikes',playground:'tab-acts',pets:'pin-pets',landscape:'pin-scenic',location_city:'pin-town',museum:'pin-museum',attractions:'pin-attractions',sailing:'tab-tours',scuba_diving:'pin-scuba',kayaking:'pin-kayak',flight:'pin-flight',helicopter:'pin-helicopter',camping:'pin-camping',local_florist:'pin-flower',hotel:'pin-hotel',restaurant:'pin-food',local_cafe:'pin-coffee',local_bar:'pin-bar',shopping_cart:'pin-grocery',shopping_bag:'pin-shopping',storefront:'tab-shop',local_gas_station:'pin-gas',local_mall:'pin-mall',calendar_month:'tab-plan'};
 function osPinSvg(icon, iconCol){
+  const f = OS_PIN_DRAWN[icon];
+  if(f) return `<span class="os-pin-disc"><img class="os-pin-img" src="icons/drawn/${f}.webp" alt=""></span>`;
   const d = OS_PIN_ICONS[icon] || OS_PIN_ICONS.attractions;
   return `<svg class="os-pin-ico" viewBox="0 -960 960 960" aria-hidden="true"><path fill="${iconCol || '#fff'}" d="${d}"/></svg>`;
 }
@@ -4587,7 +4593,10 @@ function pcTop(item, typeLabel, bandBg, bandCol, iconPrefix){
     const scrim = 'linear-gradient(0deg,rgba(8,40,50,.55),rgba(8,40,50,.08) 55%,rgba(8,40,50,.30))';
     return `<div class="pc-thumb" style="background-image:${scrim},url('${ph}')"><span class="pc-thumb-type">${typeLabel}</span></div>`;
   }
-  return `<div class="pc-band" style="background:${bandBg};color:${bandCol}">${iconPrefix?iconPrefix+' ':''}${typeLabel}</div>`;
+  const dk = (typeof OS_ACT_ICON !== 'undefined' && OS_ACT_ICON[typeLabel]) || '';
+  const df = dk && typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[dk];
+  const pre = df ? `<img src="icons/drawn/${df}.webp" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:4px">` : (iconPrefix?iconPrefix+' ':'');
+  return `<div class="pc-band" style="background:${bandBg};color:${bandCol}">${pre}${typeLabel}</div>`;
 }
 function pcCredit(item){
   if(!heroPhoto(item)) return '';
@@ -5588,6 +5597,12 @@ const TOUR_GLYPH_BY_CAT = { water:'ripple', land:'mountain', air:'helicopter' };
 // data-glyph="tour" keeps it clusterable and, unlike "danger", never exempts it from declutter.
 const OS_TOUR_ICON = { 'scuba-mask':'scuba_diving', 'helicopter':'helicopter', 'mountain':'landscape', 'campfire':'camping', 'ripple':'sailing', 'sailboat':'sailing', 'aerial-lift':'landscape', 'kayak':'kayaking', 'flower':'local_florist' };
 const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
+// Drawn icon for a tour, from its glyph key or its category. Replaces the typed symbol in tour cards.
+function osTourImg(t, px){
+  const k = OS_TOUR_ICON[t && t.g] || OS_TOUR_ICON_BY_CAT[t && t.category] || 'sailing';
+  const f = (typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[k]) || 'tab-tours';
+  return `<img src="icons/drawn/${f}.webp" alt="" width="${px}" height="${px}" style="display:block">`;
+}
 function mkTourIcon(t){
   // ParcelSheet style teardrop in tour blue, icon from the tour's own glyph key or its category.
   const ic = 'sailing';
@@ -6362,7 +6377,8 @@ var PLAN_ICONS={
   tour:'<path d="M3 17h18l-2 4H5zM12 3v14M12 4l7 9h-7"/>',
   unknown:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
 };
-function _planIco(kind){ return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
+var PLAN_DRAWN={beach:'tab-beaches',drink:'pin-coffee',food:'pin-food',walk:'int-walk',bike:'int-walk',hike:'tab-hikes',act:'tab-acts',tour:'tab-tours'};
+function _planIco(kind){ if(PLAN_DRAWN[kind]) return '<img src="icons/drawn/'+PLAN_DRAWN[kind]+'.webp" alt="" width="24" height="24" style="display:block">'; return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
 function _planHasLL(s){ return s && s.ref && typeof s.ref.lat==='number' && typeof s.ref.lon==='number'; }
 // Rough drive estimate between two stops: straight line km x 1.35 for roads, at about 40 km/h.
 function _planDriveMin(a,b){
@@ -6390,7 +6406,7 @@ function _planSlotRow(s,idx,num){
   var swap=(s.kind==='tour')?'':'<span class="plan-swap"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/></svg>Swap</span>';
   var badge=num?'<span class="plan-num">'+num+'</span>':'';
   return '<div class="plan-slot" onclick="planSwap('+idx+')"><div class="plan-when">'+tm+'</div>'+
-    '<div class="plan-bub" style="background:'+m.color+'">'+_planIco(s.kind)+badge+'</div>'+
+    '<div class="plan-bub plan-bub-drawn" style="--k:'+m.color+'">'+_planIco(s.kind)+badge+'</div>'+
     '<div class="plan-card">'+
     '<div class="plan-card-b"><div class="plan-card-name">'+name+'</div>'+
     '<div class="plan-card-sub">'+(_planBeachVerdict(s)?it.r:_planSlotSub(s))+'</div>'+_planBeachVerdict(s)+act+(swap?'<div class="plan-meta">'+swap+'</div>':'')+'</div>'+heart+'</div></div>';
@@ -6622,6 +6638,7 @@ function injectPlanCss(){
     '.plan-day:before{content:"";position:absolute;left:87px;top:24px;bottom:24px;width:2px;background:repeating-linear-gradient(#eadfc4 0 6px,transparent 6px 10px)}'+
     '.plan-slot{display:flex;gap:9px;align-items:flex-start;padding:7px 14px;position:relative}'+
     '.plan-bub{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;border:3px solid #fff;margin-top:4px;position:relative;z-index:1}'+
+    '.plan-bub-drawn{background:#fdf6e6;box-shadow:0 0 0 2px var(--k,#0b485b)}'+
     '.plan-num{position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;border-radius:8px;background:#e2a332;color:#0b485b;font-size:10px;font-weight:800;display:grid;place-items:center;border:1.5px solid #fff}'+
     '.plan-drive{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute);padding:0 14px 0 110px}'+
     '.plan-meta{margin-top:6px}'+
@@ -6717,7 +6734,7 @@ function renderToursSheetContent(){
 
   const featuredCard = `
     <div class="poi-hero" id="tourcard-${featured.id}" style="background:linear-gradient(135deg,${featured.color},#1a7a8a)">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">${featured.icon}</div>
+      <div class="poi-hero-icon" style="width:40px;height:40px;border-radius:10px;background:#fdf6e6;display:flex;align-items:center;justify-content:center">${osTourImg(featured,32)}</div>
       <div>
         <div class="poi-hero-name" style="color:#fff">${dateLabel} Top Pick</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${featured.title}</div>
@@ -6754,7 +6771,7 @@ function renderToursSheetContent(){
         <div id="tourcard-${t.id}" style="margin-top:14px;padding:12px;background:var(--warm);border:1px solid var(--border);border-radius:12px">
           <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:6px">
             <div style="flex:1;min-width:0">
-              <div style="font-weight:700;color:var(--ink);font-size:13px;line-height:1.3">${t.icon} ${t.title}</div>
+              <div style="font-weight:700;color:var(--ink);font-size:13px;line-height:1.3;display:flex;gap:6px;align-items:flex-start"><span style="flex:none">${osTourImg(t,22)}</span><span>${t.title}</span></div>
               <div style="font-size:10px;color:var(--mute);margin-top:2px">${t.subtitle}</div>
               <div style="font-size:10px;color:var(--mute);margin-top:1px;font-style:italic">${t.when}</div>
               ${_tourLocRow(t)}
@@ -9531,7 +9548,7 @@ function renderOutlookSheet(){
   const tourPickCard = featured ? `
     <div class="slbl" style="margin-top:18px">Top tour pick today</div>
     <div onclick="openToursSheet()" style="display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,${featuredColor}1a,var(--ocean-lt));border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:transform .12s">
-      <div style="width:42px;height:42px;border-radius:50%;background:${featuredColor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${featured.icon}</div>
+      <div style="width:42px;height:42px;border-radius:50%;background:#fdf6e6;box-shadow:0 0 0 2px ${featuredColor};display:flex;align-items:center;justify-content:center;flex-shrink:0">${osTourImg(featured,32)}</div>
       <div style="flex:1;min-width:0">
         <div style="font-weight:700;color:var(--ink);font-size:14px;line-height:1.3">${featured.title}</div>
         <div style="font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4">${featuredMatch ? featuredMatch.reason : ''}</div>
