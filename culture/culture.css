@@ -165,7 +165,7 @@ p.cc-credit .cc-link{font-size:12.5px}
 .os-moku-label{font-size:var(--os-moku-fs,14px);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 /* MAIN BUILD (2026-12-13). The card on oceansafety.app: brand cream and teal, Fraunces title, a picture
    header of the species seen here (mauka over makai), a cared-for band, then five tabs. */
-#cultureCard{background:#fdf2d6}
+#cultureCard{background:#fdf2d6;max-width:432px;margin:0 auto}
 #cultureCard h2{font-family:'Fraunces',Georgia,serif;color:#0b485b}
 #cultureCard .cc-head .cc-mark{color:#0b485b}
 #cultureCard .cc-bands{margin:10px -16px 0}
@@ -227,7 +227,7 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-frame{position:relative;overflow:hidden;margin:0 16px;border-radius:14px;background:#f7ecd2;aspect-ratio:1000/1345}
 #cultureCard .ci-stage{position:absolute;inset:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 #cultureCard .ci-stage > img{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cultureCard .ci-color{opacity:0;transition:opacity .9s ease}
+#cultureCard .ci-color{opacity:1}
 #cultureCard .ci-zone{position:absolute;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #cultureCard .ci-b{position:absolute;width:9%;aspect-ratio:1;margin:-4.5% 0 0 -4.5%;padding:0;border:1px solid rgba(226,163,50,.9);border-radius:22%;background:rgba(255,250,240,.92);cursor:pointer;transition:opacity .4s ease;box-shadow:0 1px 3px rgba(59,42,30,.25)}
 #cultureCard .ci-b img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 60%}
@@ -264,8 +264,8 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-scene[hidden]{display:none}
 #cultureCard .ci-scene.ci-on{opacity:1}
 #cultureCard .ci-scene > img{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cultureCard .ci-scol{opacity:0;transition:opacity 1.2s ease}
-#cultureCard .ci-scol.ci-on{opacity:.62}
+#cultureCard .ci-scol{opacity:0;transition:opacity .3s ease}
+#cultureCard .ci-scol.ci-on{opacity:.85}
 #cultureCard .ci-sb{position:absolute;width:20%;margin:-10% 0 0 -10%;padding:0;border:0;background:none;cursor:pointer;text-align:center;font:inherit;color:#0b485b}
 #cultureCard .ci-sb::before{content:'';position:absolute;left:-8%;right:-8%;top:-8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,248,230,.94) 0,rgba(255,248,230,.82) 55%,rgba(255,248,230,0) 100%);pointer-events:none}
 #cultureCard .ci-sb img,#cultureCard .ci-sb span{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:contain;transform-origin:50% 60%;font-family:'Fraunces',Georgia,serif;font-weight:600}
@@ -275,3 +275,31 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-sb img{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-delay:inherit}
 #cultureCard .ci-v-island .ci-row,#cultureCard .ci-v-island.ci-wrap[data-z] .ci-row{display:none}
 @media (prefers-reduced-motion:reduce){#cultureCard .ci-sb img{animation:none}#cultureCard .ci-scene,#cultureCard .ci-scol{transition:none}}
+
+/* Three bands on the island, then two habitats to choose from */
+#cultureCard .ci-shapes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s ease}
+#cultureCard .ci-shapes polygon{stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#cultureCard .ci-shc{fill:none;stroke:#fdf2d6;stroke-width:5.5px}
+#cultureCard .ci-sh{stroke-width:2.5px;pointer-events:all;cursor:pointer}
+#cultureCard .ci-shU{stroke:#e2a332;fill:rgba(226,163,50,.1)}
+#cultureCard .ci-shL{stroke:#8a5a12;fill:rgba(138,90,18,.1)}
+#cultureCard .ci-shM{stroke:#0b485b;fill:rgba(11,72,91,.1)}
+#cultureCard .ci-shc.ci-shU,#cultureCard .ci-shc.ci-shL,#cultureCard .ci-shc.ci-shM{stroke:#fdf2d6;fill:none}
+#cultureCard .ci-lab{position:absolute;z-index:3;white-space:nowrap;padding:5px 11px;border:0;border-radius:999px;font:600 11.5px/1.2 inherit;letter-spacing:.03em;cursor:pointer;box-shadow:0 1px 4px rgba(59,42,30,.3);transition:opacity .4s ease}
+#cultureCard .ci-labU{background:#e2a332;color:#0b485b}
+#cultureCard .ci-labL{background:#8a5a12;color:#fdf2d6}
+#cultureCard .ci-labM{background:#0b485b;color:#fdf2d6}
+#cultureCard .ci-b[data-bd="U"]{border:2px solid #e2a332;background:#fdf2d6}
+#cultureCard .ci-b[data-bd="L"]{border:2px solid #8a5a12;background:#f8ead0}
+#cultureCard .ci-b[data-bd="M"]{border:2px solid #0b485b;background:#eaf2ef}
+#cultureCard .ci-wrap[data-band="U"] .ci-lab,#cultureCard .ci-wrap[data-band="L"] .ci-lab,#cultureCard .ci-wrap[data-band="M"] .ci-lab,#cultureCard .ci-wrap[data-band="U"] .ci-shapes,#cultureCard .ci-wrap[data-band="L"] .ci-shapes,#cultureCard .ci-wrap[data-band="M"] .ci-shapes{opacity:0;pointer-events:none}
+#cultureCard .ci-wrap[data-band="U"] .ci-sh,#cultureCard .ci-wrap[data-band="L"] .ci-sh,#cultureCard .ci-wrap[data-band="M"] .ci-sh{pointer-events:none}
+#cultureCard .ci-wrap[data-band="U"] .ci-zone,#cultureCard .ci-wrap[data-band="L"] .ci-zone,#cultureCard .ci-wrap[data-band="M"] .ci-zone{pointer-events:none}
+#cultureCard .ci-wrap[data-band="U"] .ci-b:not([data-bd="U"]),#cultureCard .ci-wrap[data-band="L"] .ci-b:not([data-bd="L"]),#cultureCard .ci-wrap[data-band="M"] .ci-b:not([data-bd="M"]){opacity:0;pointer-events:none}
+#cultureCard .ci-choose{display:flex;gap:10px;padding:6px 16px 4px}
+#cultureCard .ci-choose[hidden]{display:none}
+#cultureCard .ci-choose button{flex:1;display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:6px;border:1.5px solid rgba(11,72,91,.25);border-radius:14px;background:#fffaf0;color:#0b485b;cursor:pointer;font:inherit}
+#cultureCard .ci-choose img{grid-row:1 / 3;width:54px;height:54px;object-fit:cover;border-radius:10px}
+#cultureCard .ci-choose b{align-self:end;font-family:'Fraunces',Georgia,serif;font-size:14px;font-weight:600;line-height:1.15}
+#cultureCard .ci-choose small{align-self:start;font-size:11px;opacity:.75}
+#cultureCard .ci-v-scroll .ci-choose{display:none}
