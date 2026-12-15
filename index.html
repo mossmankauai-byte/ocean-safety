@@ -1342,6 +1342,11 @@ a{text-decoration:none;color:inherit}
 #sheet.dragging{transition:none}
 #sheet.expanded{max-height:92vh}
 #drag{width:36px;height:4px;background:var(--border);background-clip:content-box;box-sizing:content-box;border-radius:2px;margin:2px auto;padding:8px 0;flex-shrink:0;touch-action:none;cursor:grab}
+/* Close X on every pull-up sheet (Nick, 2026-12-15). Sits in the grab row, so it never covers content. */
+#sheet #drag{padding:13px 0}
+#sheetX{position:absolute;top:6px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(11,72,91,.16);background:#fff;color:#0b485b;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(11,72,91,.12);-webkit-tap-highlight-color:transparent}
+#sheetX:active{background:#fdf2d6}
+#sheetX svg{display:block}
 #sc{overflow-y:auto;flex:1;padding:0 16px 40px;-webkit-overflow-scrolling:touch}
 
 /* SHEET INNER */
@@ -2332,6 +2337,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="overlay" onclick="closeSheet()"></div>
 <div id="sheet">
   <div id="drag"></div>
+  <button type="button" id="sheetX" onclick="closeSheet()" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div id="sc"></div>
 </div>
 
@@ -8418,7 +8424,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '9';
+window.OS_CULTURE_V = '10';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -9757,7 +9763,7 @@ function _dvEnsureDom(){
       +'#distView .dv-card{width:100%;max-width:432px;height:94%;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 24px rgba(0,0,0,.28)}'
       +'#distView .dv-grabwrap{background:#0f4c5c;padding:8px 0 3px;flex:0 0 auto}#distView .dv-grab{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.38);margin:0 auto}'
       +'#distView .dv-hdr{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:4px 14px 12px;background:#0f4c5c;color:#fff}'
-      +'#distView .dv-back{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}#distView .dv-back svg{width:19px;height:19px;display:block}'
+      +'#distView .dv-back{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}#distView .dv-back svg{width:19px;height:19px;display:block}'
       +'#distView .dv-ttl{font:800 16px "DM Sans",sans-serif;line-height:1.12}#distView .dv-ttl small{display:block;font-weight:600;font-size:10px;opacity:.85;letter-spacing:.06em}#distView .dv-ttl small b{font-weight:800;opacity:1}'
       +'#distView .dv-modes{flex:0 0 auto;padding:10px 12px 4px;background:var(--warm,#f5ecd7)}'
       +'#distView .dv-seg{display:flex;gap:3px;background:#e7dcc4;border-radius:11px;padding:3px}'
@@ -9799,7 +9805,7 @@ function _dvEnsureDom(){
     document.head.appendChild(st);
   }
   var dv=document.createElement('div'); dv.id='distView';
-  dv.innerHTML='<div class="dv-card"><div class="dv-grabwrap"><div class="dv-grab"></div></div><div class="dv-hdr"><button class="dv-back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button><div class="dv-ttl"><small><b id="dvBrand">WAIKĪKĪ</b> · <span id="dvCount"></span></small><span id="dvName"></span></div></div><div class="dv-modes" id="dvModes"><div class="dv-seg"><button type="button" class="dv-mode on" data-mode="town">Town</button><button type="button" class="dv-mode" data-mode="family">Family</button></div></div><div class="dv-chips" id="dvChips"></div><div class="dv-tools"><div class="dv-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg><input id="dvSearch" type="search" placeholder="Search this area" autocomplete="off"></div><button id="dvNear" class="dv-nearbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.7-7-12a7 7 0 0 1 14 0c0 5.3-7 12-7 12z"></path><circle cx="12" cy="9" r="2.4"></circle></svg><span>Near me</span></button></div><div id="dvMap"></div><div id="dvList"></div></div>';
+  dv.innerHTML='<div class="dv-card"><div class="dv-grabwrap"><div class="dv-grab"></div></div><div class="dv-hdr"><div class="dv-ttl"><small><b id="dvBrand">WAIKĪKĪ</b> · <span id="dvCount"></span></small><span id="dvName"></span></div><button class="dv-back" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div><div class="dv-modes" id="dvModes"><div class="dv-seg"><button type="button" class="dv-mode on" data-mode="town">Town</button><button type="button" class="dv-mode" data-mode="family">Family</button></div></div><div class="dv-chips" id="dvChips"></div><div class="dv-tools"><div class="dv-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg><input id="dvSearch" type="search" placeholder="Search this area" autocomplete="off"></div><button id="dvNear" class="dv-nearbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.7-7-12a7 7 0 0 1 14 0c0 5.3-7 12-7 12z"></path><circle cx="12" cy="9" r="2.4"></circle></svg><span>Near me</span></button></div><div id="dvMap"></div><div id="dvList"></div></div>';
   (document.getElementById('app')||document.body).appendChild(dv);
   dv.querySelector('.dv-back').addEventListener('click', closeDistrictView);
   dv.addEventListener('click', function(e){ if(e.target===dv) closeDistrictView(); });
@@ -13709,7 +13715,7 @@ if('serviceWorker' in navigator){
     var anyProducts=(STORE_CATALOG.shops||[]).some(function(s){ return (s.products||[]).length; });
     var emptyMsg=anyProducts?'Nothing in this category — pick another.':'This shop is empty — products show up here once they’re added.';
     var shopsHtml=out.length?out.join(""):'<div class="os-store-empty">'+emptyMsg+'</div>';
-    sc.innerHTML='<div class="os-store-h"><button type="button" aria-label="Close shop" onclick="closeSheet()" style="float:right;border:0;background:transparent;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 8px;margin:-2px -4px 0 0">✕</button>Island shops</div>'
+    sc.innerHTML='<div class="os-store-h">Island shops</div>'
       +'<p class="os-store-lead">A preview of how a shop looks in OceanSafe — your products, your photos. Browse by category below.</p>'
       +(STORE_DEMO?'<div class="os-store-demo"><span><b>Preview / demo only.</b> Sample products that show how the shop looks. Your live shop starts empty — you add your own items, photos &amp; prices from your dashboard.</span></div>':'')
       +'<div class="os-store-conds">'+condsHtml+'</div>'
