@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v444-2026-12-14-island-view';   // Culture layer in the Layers menu (culture/culture.js, loaded on demand), on top of v435.
+const CACHE_VERSION = 'v445-2026-12-14-habitat-scenes';   // Culture layer in the Layers menu (culture/culture.js, loaded on demand), on top of v435.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
