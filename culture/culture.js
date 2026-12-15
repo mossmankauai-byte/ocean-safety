@@ -1367,7 +1367,7 @@ window._cultureIsleHTML = function(e, tile){
   }).join('');
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;
-    return pick[z].slice(0, pts.length).map(function(o, k){
+    return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
       if (!o.art) return '';
       return '<button type="button" class="ci-b ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
     }).join('');
@@ -1427,7 +1427,7 @@ window._cultureIsleScene = function(z){
   setTimeout(function(){
     if (tok !== window._cultureSceneTok) return;
     sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},' + (still ? 0 : 700) + ')">'
-      + pick[z].slice(0, pts.length).map(function(o, k){
+      + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
         return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';
       }).join('');
