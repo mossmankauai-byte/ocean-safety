@@ -1474,6 +1474,17 @@ a{text-decoration:none;color:inherit}
 .outlook-region.active .region-dot-ok{box-shadow:0 0 0 2px rgba(255,255,255,.4)}
 .outlook-region.active .region-dot-poor{box-shadow:0 0 0 2px rgba(255,255,255,.4)}
 .outlook-cond-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 4px;background:var(--warm);border:1px solid var(--border);border-radius:999px;font-size:11.5px;color:var(--ink);font-weight:600;line-height:1;white-space:nowrap;flex-shrink:0}
+.sheet-outlook .outlook-region{flex:1 1 0;padding:7px 4px;text-align:center}
+.sheet-outlook .outlook-region .region-dot{margin-right:4px}
+/* Condition tiles, same shape as the beach card activity tiles (.ib-hero, Nick picked tile B on 2026-12-15) */
+.sheet-outlook .outlook-cond-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sheet-outlook .outlook-cond-chip{min-width:0;flex-direction:column;justify-content:center;gap:4px;min-height:74px;box-sizing:border-box;padding:8px 6px 10px;border:0;border-radius:12px;background:rgba(253,246,230,.97);color:#3b2a1e;font-size:11px;font-weight:700;line-height:1.2;white-space:normal;text-align:center;box-shadow:inset 0 -4px 0 rgba(15,76,92,.25),0 2px 8px rgba(15,76,92,.12)}
+.sheet-outlook .outlook-cond-chip .outlook-cond-ic{width:30px;height:30px}
+.sheet-outlook .outlook-cond-chip.warn{background:rgba(253,246,230,.97);color:#a13d3d;box-shadow:inset 0 -4px 0 #a13d3d,0 2px 8px rgba(15,76,92,.12)}
+.ol-sum{margin-top:12px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:12px}
+.ol-sum-t{font-family:'Fraunces',Georgia,serif;font-size:16px;font-weight:700;color:#0b485b;line-height:1.3}
+.ol-sum-n{font-size:11px;color:var(--mute);line-height:1.45;margin-top:4px}
+.ol-more{display:block;width:100%;margin-top:8px;padding:9px;border:1px dashed rgba(11,72,91,.3);border-radius:10px;background:transparent;color:#0b485b;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .outlook-cond-chip.warn{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
 .outlook-cond-ic{width:22px;height:22px;display:block;object-fit:contain;flex-shrink:0;border-radius:50%}
 .tab.active{color:var(--ocean)}
@@ -9291,6 +9302,7 @@ window._outlookFocus  = window._outlookFocus  || null;
 
 function openOutlookSheet(focus){
   if(focus !== undefined) window._outlookFocus = focus;
+  window._outlookMore = {};
   renderOutlookSheet();
   document.getElementById('sheet').classList.add('on', 'sheet-outlook');
   document.getElementById('overlay').classList.add('on');
@@ -9563,8 +9575,33 @@ function renderOutlookSheet(){
     </div>`;
 
   const subtitle = region.key === 'all'
-    ? `Focused on: ${focusLabel}`
-    : `${region.label} Shore · ${focusLabel}`;
+    ? (focus ? `All four sides · ${focusLabel}` : 'All four sides')
+    : (focus ? `${region.r} · ${focusLabel}` : region.r);
+
+  // One line that answers "how is today?" before any list (Nick, 2026-12-15: make it flow better).
+  // Groups the four sides by the same status the region dots show.
+  const sideWord = {good:'Good day', ok:'Mixed', poor:'Rough'};
+  const sides = OUTLOOK_REGIONS.filter(r => r.r).map(r => ({label:r.label, st:regionStatus(r.r)}));
+  const joinNames = a => a.length < 2 ? a.join('') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1];
+  const groups = ['good','ok','poor'].map(st => ({st, names:sides.filter(x => x.st === st).map(x => x.label)})).filter(g => g.names.length);
+  const summary = c.surf_unknown ? 'Surf data is down right now.'
+    : region.key !== 'all'
+    ? `${sideWord[regionStatus(region.r)] || 'Mixed'} on the ${region.label} side right now.`
+    : (groups.length === 1 && groups[0].names.length === sides.length
+        ? `${sideWord[groups[0].st]} on all four sides right now.`
+        : groups.map(g => `${sideWord[g.st]} on ${joinNames(g.names)}.`).join(' '));
+  const summaryNote = c.surf_unknown
+    ? 'Beaches are not rated until it is back. Ask a lifeguard before you swim.'
+    : (region.key === 'all' ? 'Island averages. Tap a side for its own ratings.' : 'Side averages. A single beach can differ, so tap its pin.');
+  const summaryHtml = `
+    <div class="ol-sum">
+      <div class="ol-sum-t">${summary}</div>
+      <div class="ol-sum-n">${summaryNote}</div>
+    </div>`;
+  window._outlookMore = window._outlookMore || {};
+  const moreBtn = (key, n, noun) => n > 0
+    ? `<button type="button" class="ol-more" onclick="window._outlookMore.${key}=!window._outlookMore.${key};renderOutlookSheet()">${window._outlookMore[key] ? 'Show fewer' : `Show ${n} more ${noun}`}</button>`
+    : '';
 
   // Score every activity against the region's conditions
   const rows = ACTIVITY_OUTLOOKS.map(a => ({...a, ...a.score(c)}));
@@ -9580,10 +9617,6 @@ function renderOutlookSheet(){
   const colorFor = lvl => lvl==='good' ? '#15803d' : lvl==='ok' ? '#92400e' : '#b91c1c';
 
   const condChips = outlookChipsHtml(c);
-
-  const footnote = region.key === 'all'
-    ? `Ratings reflect island-average conditions right now. Tap a region above to see how that side scores.`
-    : `Ratings reflect average conditions on the ${region.label.toLowerCase()} side right now. Individual beaches may differ — tap a beach pin for site-specific scoring.`;
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,
   // and the card opens the full tours sheet (with the GetYourGuide booking widget) on tap.
@@ -9615,11 +9648,14 @@ function renderOutlookSheet(){
       </div>
     </div>
     ${regionTabs}
+    ${summaryHtml}
     ${focus === 'precip' ? rainStripHtml() : ''}
     ${condChips}
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
+      const beachExtra = Math.max(0, beachPicks.length - 3);
+      const beachShown = window._outlookMore.beach ? beachPicks : beachPicks.slice(0, 3);
       const stColor = {green:'#16a34a', yellow:'#d97706', red:'#b91c1c', warning:'#b91c1c'};
       const stLbl = {green:'Calmer today', yellow:'Use caution', red:'Not recommended', warning:'Warning'};
       // Per beach, surface the top intents (snorkel / photo / tidepool / walk / swim / sunset)
@@ -9630,7 +9666,7 @@ function renderOutlookSheet(){
       return `
         <div class="slbl" style="margin-top:18px">Best beaches now</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-          ${beachPicks.map(({b, r}) => {
+          ${beachShown.map(({b, r}) => {
             const col = stColor[r.status] || '#9ca3af';
             const lbl = stLbl[r.status] || '';
             const tops = (r.top && r.top.length) ? r.top : (Array.isArray(b.intents) ? b.intents.slice(0,3) : []);
@@ -9648,17 +9684,20 @@ function renderOutlookSheet(){
                 <div style="font-size:18px;color:var(--mute);flex-shrink:0">›</div>
               </div>`;
           }).join('')}
-        </div>`;
+        </div>${moreBtn('beach', beachExtra, beachExtra === 1 ? 'beach' : 'beaches')}`;
     })()}
     ${(()=>{
       const trailPicks = (typeof bestTrailsForRegion === 'function') ? bestTrailsForRegion(region.r) : [];
       if(!trailPicks.length) return '';
-      const dCol = {easy:'#16a34a', moderate:'#d97706', strenuous:'#b91c1c'};
+      const trailExtra = Math.max(0, trailPicks.length - 2);
+      const trailShown = window._outlookMore.trail ? trailPicks : trailPicks.slice(0, 2);
+      // Green, amber and red mean ocean conditions in this app, so difficulty stays in the text.
+      const dCol = {easy:'var(--ocean)', moderate:'var(--ocean)', strenuous:'var(--ocean)'};
       const dLbl = {easy:'Easy', moderate:'Moderate', strenuous:'Strenuous'};
       return `
         <div class="slbl" style="margin-top:18px">Best trails now</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-          ${trailPicks.map(h => {
+          ${trailShown.map(h => {
             const col = dCol[h.difficulty] || '#9ca3af';
             const lbl = dLbl[h.difficulty] || h.difficulty;
             return `
@@ -9671,12 +9710,9 @@ function renderOutlookSheet(){
                 <div style="font-size:18px;color:var(--mute);flex-shrink:0">›</div>
               </div>`;
           }).join('')}
-        </div>`;
+        </div>${moreBtn('trail', trailExtra, trailExtra === 1 ? 'trail' : 'trails')}`;
     })()}
-    ${tourPickCard}
-    <div style="margin-top:14px;padding:10px 12px;background:var(--warm);border:1px solid var(--border);border-radius:10px;font-size:10px;line-height:1.5;color:var(--mute)">
-      ${footnote}
-    </div>`;
+    ${tourPickCard}`;
 }
 
 // Simplified Kauaʻi coastline (OSM, 61 pts, [lat,lon]) — clips the swell drift to OCEAN only.
