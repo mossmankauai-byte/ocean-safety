@@ -998,8 +998,7 @@
   // wedges that run from ridge to shore with one lit, step four is the shore itself, a loko iʻa wall at the
   // water. No text in the art, so nothing in it can misspell a Hawaiian word.
   window._cultureDiagram = function(level){
-    var art = level === 4 ? 'loko-ia' : 'ahupuaa';
-    return '<img class="cd" src="/culture/art/' + art + '.webp" width="1200" height="400" alt="" decoding="async">';
+    return '<img class="cd cd-path" src="culture/path/step-' + level + '.webp?v=' + (window.OS_CULTURE_V || '') + '" width="1200" height="670" alt="" decoding="async">';
   };
   window._cultureStrip = function(step){
     // The four levels in place of four dots: the one you are on is filled in ink, the ones behind you in
@@ -1124,10 +1123,10 @@
     }
 
     // The stepper reads as four named levels, not four dots, and says which one you are on out loud.
-    var strip = '<div class="cp-steps">' + window._cultureStrip(P.step)
-      + '<div class="cp-labels">' + window.CULTURE_STEPS.map(function(n, i){
-          return '<span' + (i + 1 === P.step ? ' class="on"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div></div>';
-    var nav = '<div class="cp-nav">' + (P.step > 1 ? '<button class="cc-say" onclick="_culturePathOpen(' + (P.step - 1) + ')">Back</button>' : '<span></span>')
+    var strip = '<div class="cp-tabs" role="group" aria-label="The four steps">' + window.CULTURE_STEPS.map(function(n, i){
+          return '<button type="button" class="' + (i + 1 === P.step ? 'on' : (i + 1 < P.step ? 'done' : '')) + '"' + (i + 1 === P.step ? ' aria-current="step"' : '') + ' onclick="_culturePathOpen(' + (i + 1) + ')"><i>' + (i + 1) + '</i>' + esc(n) + '</button>'; }).join('') + '</div>';
+    var nav = '<div class="cp-nav">' + (P.step > 1 ? '<button class="cc-say" onclick="_culturePathOpen(' + (P.step - 1) + ')">Back</button>' : '<span class="cp-gap"></span>')
+      + '<em>Step ' + P.step + ' of 4</em>'
       + (P.step < 4 ? '<button class="cc-say cp-next" onclick="_culturePathOpen(' + (P.step + 1) + ')">Next</button>'
                     : '<button class="cc-say cp-next" onclick="_cultureOpenAhupuaa(' + esc(JSON.stringify(ahu.id)) + ')">Open the card</button>') + '</div>';
 
@@ -1135,7 +1134,7 @@
     el.classList.add('cp-open');
     el.innerHTML = window._cultureHead(title, 'Start here · step ' + P.step + ' of 4 · ' + island)
       + '<div class="cp-body' + (prev && prev !== P.step ? (P.step > prev ? ' cp-in' : ' cp-back') : '') + '">'
-      + window._cultureDiagram(P.step) + body + strip + window._cultureSources() + '</div>' + nav;
+      + strip + window._cultureDiagram(P.step) + body + window._cultureSources() + '</div>' + nav;
     el.classList.add('open'); el.scrollTop = 0;
     var live = document.getElementById('cpLive');
     if (!live){ live = document.createElement('div'); live.id = 'cpLive'; live.className = 'sr-only'; live.setAttribute('aria-live','polite'); document.body.appendChild(live); }
