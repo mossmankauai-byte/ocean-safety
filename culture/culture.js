@@ -1313,16 +1313,17 @@ window.CULTURE_ZONE_ORDER = ['K', 'W', 'S', 'H', 'R', 'D'];
 window.CULTURE_ZONE_NAME = {K:'Sky', W:'Upland forest', S:'Stream and wetland', H:'Shore', R:'Reef', D:'Reef slope'};
 // box: the part of the drawing a zone covers, as [left, top, right, bottom] fractions. pts: where its
 // species sit, in the order they are filled.
-window.CULTURE_ISLAND = {
-  kauai: {ink:'culture/island/kauai-ink.webp', color:'culture/island/kauai-color.webp', zones:{
-    K:{box:[.42,.02,.99,.38], pts:[[.68,.16],[.84,.27],[.56,.29],[.90,.12]]},
-    W:{box:[.0,.13,.60,.52], pts:[[.09,.45],[.21,.41],[.33,.45],[.45,.46],[.14,.33],[.27,.31],[.39,.37],[.06,.24],[.19,.21],[.31,.21],[.53,.47],[.05,.36]]},
-    S:{box:[.12,.45,.60,.62], pts:[[.47,.535],[.27,.55],[.37,.50],[.19,.525],[.54,.50],[.33,.585],[.43,.58],[.24,.49]]},
-    H:{box:[.16,.52,.72,.68], pts:[[.31,.625],[.43,.605],[.55,.58],[.24,.60],[.64,.555],[.37,.655],[.49,.635],[.69,.585]]},
-    R:{box:[.28,.56,1,.82], pts:[[.56,.67],[.69,.63],[.80,.67],[.63,.735],[.49,.71],[.88,.635],[.74,.715],[.92,.69],[.57,.78],[.43,.665]]},
-    D:{box:[.0,.58,1,.97], pts:[[.84,.81],[.76,.875],[.92,.765],[.30,.75],[.45,.83],[.58,.89],[.16,.66],[.66,.80]]}
-  }}
+window.CULTURE_ISLAND_ZONES = {
+  K:{box:[.42,.02,.99,.38], pts:[[.68,.16],[.84,.27],[.56,.29],[.90,.12]]},
+  W:{box:[.0,.13,.60,.52], pts:[[.09,.45],[.21,.41],[.33,.45],[.45,.46],[.14,.33],[.27,.31],[.39,.37],[.06,.24],[.19,.21],[.31,.21],[.53,.47],[.05,.36]]},
+  S:{box:[.12,.45,.60,.62], pts:[[.47,.535],[.27,.55],[.37,.50],[.19,.525],[.54,.50],[.33,.585],[.43,.58],[.24,.49]]},
+  H:{box:[.16,.52,.72,.68], pts:[[.31,.625],[.43,.605],[.55,.58],[.24,.60],[.64,.555],[.37,.655],[.49,.635],[.69,.585]]},
+  R:{box:[.28,.56,1,.82], pts:[[.56,.67],[.69,.63],[.80,.67],[.63,.735],[.49,.71],[.88,.635],[.74,.715],[.92,.69],[.57,.78],[.43,.665]]},
+  D:{box:[.40,.68,1,.97], pts:[[.84,.81],[.76,.875],[.92,.765],[.66,.82],[.56,.86],[.70,.91],[.88,.87],[.48,.80]]}
 };
+// The four drawings share one layout, so one set of zones serves them all.
+window.CULTURE_ISLAND = {};
+['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'culture/island/' + k + '-ink.webp', color:'culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
 window._cultureLoadIsle = function(){
   if (window._cultureIsle) return;
   window._cultureIsle = {zones:{}, sound:{}, notes:{}};
