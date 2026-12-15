@@ -110,10 +110,8 @@
       + '#osDetail .jump{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:thin}'
       + '#osDetail .jump a{flex:none;font-size:12.5px;color:var(--mute,#9fb7bf);text-decoration:none;padding:3px 9px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.1))}'
       + '#osDetail .jump a:hover{color:var(--ink,#EAF5F8);border-color:var(--line2,rgba(255,255,255,.3))}'
-      + '#osDetail .jump .fold{flex:none;margin-left:auto}'
-      + '#osDetail .jump .fold+.fold{margin-left:0}'
       + '#osDetail .fnote{width:100%;margin:0;font-size:12.5px;color:var(--gold,#e2a332)}'
-      + '#osDetail details.sec{border-top:1px solid var(--line,rgba(255,255,255,.08));scroll-margin-top:120px}'
+      + '#osDetail details.sec{border-top:1px solid var(--line,rgba(255,255,255,.08));scroll-margin-top:170px}'
       + '#osDetail details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}'
       + '#osDetail details.sec>summary::-webkit-details-marker{display:none}'
       + '#osDetail details.sec>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--mute,#9fb7bf);border-bottom:2px solid var(--mute,#9fb7bf);transform:rotate(-45deg);transition:transform .15s}'
@@ -300,12 +298,12 @@
       + '<div class="rng" role="group" aria-label="Date range">'
       + RANGES.map(function (r) { return '<button type="button" data-days="' + r[0] + '">' + r[1] + '</button>'; }).join('')
       + '</div>'
-      + '<div class="fls">' + FILTERS.map(sel).join('') + '<button type="button" class="clr" hidden>Clear filters</button></div>'
+      + '<div class="fls">' + FILTERS.map(sel).join('') + '<button type="button" class="clr" hidden>Clear filters</button>'
+      + '<button type="button" class="fold" data-fold="1">Fold all</button><button type="button" class="fold" data-fold="0">Open all</button></div>'
       + '<nav class="jump" aria-label="Jump to a section">'
       + (document.getElementById('osTraffic') ? '<a href="#osTraffic">Strip</a>' : '')
       + (document.getElementById('os-growth') ? '<a href="#os-growth">Growth</a>' : '')
       + SECTIONS.map(function (x) { return '<a href="#osSec-' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('')
-      + '<button type="button" class="fold" data-fold="1">Fold all</button><button type="button" class="fold" data-fold="0">Open all</button>'
       + '</nav>'
       + '<p class="fnote" id="osDtFnote" hidden></p>'
       + '</div>'
