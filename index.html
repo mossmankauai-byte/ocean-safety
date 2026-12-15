@@ -1599,9 +1599,9 @@ a{text-decoration:none;color:inherit}
 #subtabs{display:none;background:#fdfaf2;padding:6px 12px 5px;gap:6px;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none;position:relative}
 #subtabs::-webkit-scrollbar{display:none}
 #subtabs.on{display:flex}
-.subtab{padding:5px 14px;border-radius:999px;font-size:12px;color:var(--mute);cursor:pointer;font-weight:500;border:1px solid transparent;white-space:nowrap;letter-spacing:.02em;transition:background var(--dur-ui) var(--ease),color var(--dur-ui) var(--ease),border-color var(--dur-ui) var(--ease),transform var(--dur-press)}
+.subtab{padding:5px 14px;border-radius:10px;font-size:12px;color:var(--mute);cursor:pointer;font-weight:500;border:1px solid transparent;white-space:nowrap;letter-spacing:.02em;transition:background var(--dur-ui) var(--ease),color var(--dur-ui) var(--ease),border-color var(--dur-ui) var(--ease),transform var(--dur-press)}
 .subtab:active{transform:scale(.96)}
-.subtab.active{background:#fff;color:var(--ocean);border-color:var(--border);font-weight:600}
+.subtab.active{background:#fdf6e6;color:var(--ocean);border-color:rgba(59,42,30,.18);font-weight:600;box-shadow:inset 0 -3px 0 #0b485b}
 .subtab-menu-trigger{flex:0 0 auto;padding:5px 9px;border-radius:999px;background:var(--ocean-lt);color:var(--ocean);cursor:pointer;display:flex;align-items:center;border:1px solid var(--border)}
 .subtab-menu-trigger:active{transform:scale(.94)}
 .subtab-menu{position:fixed;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:200px;max-width:260px;z-index:9999;display:none;overflow:hidden}
@@ -1757,7 +1757,11 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 @keyframes disFadeIn{from{opacity:0}to{opacity:1}}
 .dis-card{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
 .dis-hdr{padding:20px 24px;background:linear-gradient(135deg,#0f4c5c,#1a7a8a);color:#fff;display:flex;align-items:center;gap:12px;flex-shrink:0}
-.dis-icon{font-size:24px;line-height:1}
+.dis-icon{font-size:24px;line-height:1;width:40px;height:40px;border-radius:10px;background:#fdf6e6;display:flex;align-items:center;justify-content:center;flex:none}
+.dis-icon img{display:block}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(assets/fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/fraunces-latin-700-normal.woff2) format('woff2')}
 .dis-title{font:700 20px Fraunces,serif;letter-spacing:.01em}
 .dis-body{padding:18px 24px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .dis-body h4{font:700 13px DM Sans,sans-serif;color:#0f4c5c;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em}
@@ -1964,7 +1968,7 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .cluster-head{font:600 11px/1 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding:14px 4px 9px}
 .town-row .kbg-heart{position:static;top:auto;right:auto;width:34px;height:34px;flex:none;background:transparent;border:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .poi-hero-icon{font-size:28px;flex-shrink:0}
-.poi-hero-name{font-size:18px;font-weight:700;color:var(--ocean);line-height:1.1}
+.poi-hero-name{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:700;color:var(--ocean);line-height:1.1}
 .poi-hero-type{font-size:10px;color:var(--mute);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
 .poi-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
 .poi-cell{background:var(--warm);border-radius:10px;padding:9px 11px;border:1px solid var(--border)}
@@ -2107,7 +2111,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="disclaimerModal" class="dis-modal">
   <div class="dis-card">
     <div class="dis-hdr">
-      <div class="dis-icon">⚠</div>
+      <div class="dis-icon"><img src="icons/drawn/hazard.webp" alt="" width="30" height="30"></div>
       <div class="dis-title">Important Notice</div>
     </div>
     <div class="dis-body" tabindex="0" role="region" aria-label="Disclaimer content">
@@ -2217,7 +2221,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     </div>
     <div id="hdrFc" class="hdr-fc" aria-label="7-day forecast"></div>
   </div>
-  <div id="offline-bar" style="background:#fef3c7;border-bottom:1px solid #c9a84c;padding:5px 14px;font-size:10px;color:#78530a;font-family:monospace;display:flex;align-items:center;gap:6px;flex-shrink:0">
+  <div id="offline-bar" style="background:#fdf2d6;border-bottom:1px solid #e2c78a;padding:5px 14px;font-size:11px;font-weight:500;color:#6b4a12;display:flex;align-items:center;gap:6px;flex-shrink:0">
   <span>Loading live conditions…</span>
 </div>
 <button id="satToggle" onclick="toggleSat()" aria-label="Toggle satellite view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
@@ -5154,7 +5158,7 @@ async function fetchLive(){
   }catch(e){
     console.warn('Live fetch failed, using snapshot:',e);
     const bar=document.getElementById('offline-bar');
-    if(bar) bar.innerHTML='Using last-known conditions, verify before you enter the water';
+    if(bar) bar.innerHTML='<span style="flex:none;width:15px;height:15px;border-radius:50%;background:#e2a332;color:#fff;font:700 10px/15px Georgia,serif;text-align:center">i</span>Using last-known conditions, verify before you enter the water';
   }
 }
 async function getCond(b){
@@ -13496,11 +13500,11 @@ if('serviceWorker' in navigator){
       st.textContent='#hdrSurf{display:none!important}'+
         '.hdr-side-row{display:flex;gap:5px;margin:7px 14px 2px;overflow-x:auto;scrollbar-width:none}'+
         '.hdr-side-row::-webkit-scrollbar{display:none}'+
-        '.hdr-side{flex:1 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--border,#e5e7eb);'+
+        '.hdr-side{flex:1 0 auto;padding:5px 10px;border-radius:10px;border:1px solid var(--border,#e5e7eb);'+
           "background:var(--warm,#f5ecd7);color:var(--mute,#6b7280);font:600 11.5px/1 'DM Sans',sans-serif;"+
           'letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s;-webkit-tap-highlight-color:transparent}'+
         '.hdr-side:active{transform:scale(.97)}'+
-        '.hdr-side.on{background:var(--ocean,#0f4c5c);border-color:var(--ocean,#0f4c5c);color:#fff}'+
+        '.hdr-side.on{background:#fdf6e6;border-color:rgba(59,42,30,.22);color:#0b485b;box-shadow:inset 0 -3px 0 #0b485b}'+
         '#hdrLangRow{display:flex;align-items:center;flex-shrink:0;margin-left:6px}'+
         '#hdrLangSel{font-weight:600;font-size:11px;color:#0f4c5c;background:#fff;border:1px solid rgba(15,76,92,.28);border-radius:8px;padding:3px 6px;cursor:pointer}';
       document.head.appendChild(st);
