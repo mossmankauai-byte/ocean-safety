@@ -265,11 +265,13 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-scene.ci-on{opacity:1}
 #cultureCard .ci-scene > img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #cultureCard .ci-scol{opacity:0;transition:opacity 1.2s ease}
-#cultureCard .ci-scol.ci-on{opacity:1}
-#cultureCard .ci-sb{position:absolute;width:16%;margin:-8% 0 0 -8%;padding:0;border:0;background:none;cursor:pointer;text-align:center;font:inherit;color:#0b485b}
-#cultureCard .ci-sb img,#cultureCard .ci-sb span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:contain;border:1.5px solid rgba(226,163,50,.95);border-radius:22%;background:rgba(255,250,240,.93);box-shadow:0 1px 4px rgba(59,42,30,.3);transform-origin:50% 60%;font-family:'Fraunces',Georgia,serif;font-weight:600}
-#cultureCard .ci-sb.ci-seen img{box-shadow:0 0 0 3px #e2a332}
-#cultureCard .ci-sb b{display:table;margin:3px auto 0;padding:1px 5px;border-radius:6px;background:rgba(255,250,240,.86);max-width:170%;position:relative;left:50%;transform:translateX(-50%);font-family:'Fraunces',Georgia,serif;font-size:10.5px;font-weight:600;line-height:1.1;color:#2f2416;text-shadow:0 0 3px #fffaf0,0 0 3px #fffaf0,0 0 5px #fffaf0}
+#cultureCard .ci-scol.ci-on{opacity:.62}
+#cultureCard .ci-sb{position:absolute;width:20%;margin:-10% 0 0 -10%;padding:0;border:0;background:none;cursor:pointer;text-align:center;font:inherit;color:#0b485b}
+#cultureCard .ci-sb::before{content:'';position:absolute;left:-8%;right:-8%;top:-8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,248,230,.94) 0,rgba(255,248,230,.82) 55%,rgba(255,248,230,0) 100%);pointer-events:none}
+#cultureCard .ci-sb img,#cultureCard .ci-sb span{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;object-fit:contain;transform-origin:50% 60%;font-family:'Fraunces',Georgia,serif;font-weight:600}
+#cultureCard .ci-sb img{mix-blend-mode:multiply;filter:contrast(1.15)}
+#cultureCard .ci-sb.ci-seen b{box-shadow:0 0 0 1.5px #e2a332}
+#cultureCard .ci-sb b{display:table;margin:-2px auto 0;padding:1px 5px;border-radius:6px;background:rgba(255,250,240,.8);max-width:150%;position:relative;left:50%;transform:translateX(-50%);font-family:'Fraunces',Georgia,serif;font-size:10px;font-style:italic;font-weight:600;line-height:1.1;color:#3b2a1e}
 #cultureCard .ci-sb img{animation-duration:6s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-delay:inherit}
 #cultureCard .ci-v-island .ci-row,#cultureCard .ci-v-island.ci-wrap[data-z] .ci-row{display:none}
 @media (prefers-reduced-motion:reduce){#cultureCard .ci-sb img{animation:none}#cultureCard .ci-scene,#cultureCard .ci-scol{transition:none}}
