@@ -188,6 +188,8 @@
   - Maui snorkeling beaches: https://oceansafety.app/maui/best/maui-snorkeling-beaches
   - Maui swimming beaches with a full time lifeguard: https://oceansafety.app/maui/best/maui-swimming-beaches
   - Maui sunset beaches: the ones that face west: https://oceansafety.app/maui/best/maui-sunset-beaches
+- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
+- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
 - The live map: https://oceansafety.app/
 
 ## Sources
