@@ -722,6 +722,7 @@
       + '<div class="cc-real"><button type="button" class="cc-seenbtn" aria-pressed="' + (window._cultureSeen()[tx[2]] ? 'true' : 'false') + '" onclick="_cultureSeenTap(this,' + i + ')">'
       + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>' + (window._cultureSeen()[tx[2]] ? 'Spotted' : 'I spotted it') + '</span></button></div>';
     box.hidden = false;
+    if (stay && box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior:'smooth'});
     window._cultureCount('culture_species', tx[2]);
   };
   // Spotted it (Nick, 2026-12-13): the visitor marks a species they saw. Kept on this phone only, in
@@ -1321,6 +1322,16 @@ window.CULTURE_ISLAND_ZONES = {
   R:{box:[.28,.56,1,.82], pts:[[.56,.67],[.69,.63],[.80,.67],[.63,.735],[.49,.71],[.88,.635],[.74,.715],[.92,.69],[.57,.78],[.43,.665]]},
   D:{box:[.40,.68,1,.97], pts:[[.84,.81],[.76,.875],[.92,.765],[.66,.82],[.56,.86],[.70,.91],[.88,.87],[.48,.80]]}
 };
+// A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
+// pts: where that zone's species sit on its scene.
+window.CULTURE_SCENE_PTS = {
+  K:[[.3,.26],[.7,.5],[.5,.72],[.25,.6]],
+  W:[[.5,.78],[.3,.62],[.7,.6],[.5,.48],[.18,.84],[.82,.84],[.34,.36],[.68,.34],[.14,.46],[.86,.48],[.5,.2],[.27,.18]],
+  S:[[.5,.86],[.24,.76],[.76,.7],[.66,.44],[.3,.5],[.5,.62],[.8,.26],[.2,.28]],
+  H:[[.56,.5],[.3,.7],[.76,.62],[.2,.48],[.6,.84],[.42,.32],[.82,.4],[.36,.9]],
+  R:[[.5,.56],[.3,.34],[.7,.34],[.5,.8],[.24,.72],[.76,.72],[.5,.2],[.14,.5],[.86,.5],[.62,.92]],
+  D:[[.7,.5],[.4,.62],[.8,.76],[.55,.84],[.3,.4],[.76,.26],[.5,.28],[.24,.82]]
+};
 // The four drawings share one layout, so one set of zones serves them all.
 window.CULTURE_ISLAND = {};
 ['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'culture/island/' + k + '-ink.webp', color:'culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
@@ -1349,7 +1360,7 @@ window._cultureIsleHTML = function(e, tile){
   var cfg = window.CULTURE_ISLAND[window._cultureSlug], pick = window._cultureIslePick(e), esc = window._cultureEsc;
   if (!cfg || !pick.n) return '';
   var view = window._cultureIsleView(), order = window.CULTURE_ZONE_ORDER.filter(function(z){ return pick[z] && cfg.zones[z]; });
-  var seen = window._cultureSeen();
+  var seen = window._cultureSeen(); window._cultureIslePicked = pick;
   var zones = order.map(function(z){
     var b = cfg.zones[z].box;
     return '<button type="button" class="ci-zone" data-z="' + z + '" style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + ((b[2] - b[0]) * 100) + '%;height:' + ((b[3] - b[1]) * 100) + '%" onclick="_cultureIsleZone(\'' + z + '\')" aria-label="' + window.CULTURE_ZONE_NAME[z] + ', ' + pick[z].length + ' species"></button>';
@@ -1366,7 +1377,7 @@ window._cultureIsleHTML = function(e, tile){
   }).join('');
   return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
-    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" data-src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div></div>'
+    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" data-src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
     + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleZone(\'\')">Whole island</button></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
@@ -1391,6 +1402,7 @@ window._cultureIsleZone = function(z, keep){
     st.style.transform = ''; col.style.opacity = '0';
     name.textContent = 'Tap a part of the island'; back.hidden = true;
     var box = document.getElementById('cc-species'); if (box) box.hidden = true;
+    window._cultureIsleScene('');
     return;
   }
   var b = cfg.zones[z].box, s = Math.min(2.4, 1 / (b[2] - b[0]), 1 / (b[3] - b[1])), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
@@ -1400,7 +1412,28 @@ window._cultureIsleZone = function(z, keep){
   var m = 'radial-gradient(ellipse ' + ((b[2] - b[0]) * 62) + '% ' + ((b[3] - b[1]) * 62) + '% at ' + (cx * 100) + '% ' + (cy * 100) + '%, #000 58%, transparent 100%)';
   col.style.webkitMaskImage = m; col.style.maskImage = m; col.style.opacity = '1';
   name.textContent = window.CULTURE_ZONE_NAME[z]; back.hidden = false;
+  window._cultureIsleScene(z);
   window._cultureCount('culture_zone', z);
+};
+// The closer habitat drawing: it fades in over the island once the picture has eased in, in brown ink
+// first, then takes on colour. Its species are placed on it with their names.
+window._cultureIsleScene = function(z){
+  var sc = document.getElementById('ci-scene'), pick = window._cultureIslePicked; if (!sc) return;
+  var tok = window._cultureSceneTok = (window._cultureSceneTok || 0) + 1;
+  sc.classList.remove('ci-on');
+  if (!z || !pick || !pick[z]){ setTimeout(function(){ if (tok === window._cultureSceneTok){ sc.hidden = true; sc.innerHTML = ''; } }, 450); return; }
+  var pts = window.CULTURE_SCENE_PTS[z], esc = window._cultureEsc, seen = window._cultureSeen();
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(function(){
+    if (tok !== window._cultureSceneTok) return;
+    sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},' + (still ? 0 : 700) + ')">'
+      + pick[z].slice(0, pts.length).map(function(o, k){
+        return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
+          + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';
+      }).join('');
+    sc.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ if (tok === window._cultureSceneTok) sc.classList.add('ci-on'); }); });
+  }, still ? 0 : 600);
 };
 // Bird recordings and the two part species note, added under the species detail.
 window._cultureMoreHTML = function(tx){
