@@ -663,7 +663,7 @@
   };
   window._cultureHead = function(title, sub){
     // The X comes first and sticks to the top, so it stays in reach after a scroll (Nick, 2026-12-15).
-    return '<button class="cc-x" aria-label="Close" onclick="_cultureCloseCard()">' + window.CULTURE_ICON.x + '</button><div class="cc-head"><span class="cc-mark">' + window._cultureIslandMark() + '</span><div><h2>' + window._cultureEsc(title) + '</h2><div class="cc-sub">' + window._cultureEsc(sub) + '</div></div></div><div class="cc-band" aria-hidden="true"></div>';
+    return '<button class="cc-x" aria-label="Close" onclick="_cultureCloseCard()">' + window.CULTURE_ICON.x + '</button><button class="cc-x cc-bk" id="cc-bk" hidden aria-label="Back one step" onclick="_cultureBack()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cc-head"><span class="cc-mark">' + window._cultureIslandMark() + '</span><div><h2>' + window._cultureEsc(title) + '</h2><div class="cc-sub">' + window._cultureEsc(sub) + '</div></div></div><div class="cc-band" aria-hidden="true"></div>';
   };
   // ── THE CARD'S PICTURE HEADER (Nick, 2026-12-13): flora and fauna lead. Two bands split by a shoreline:
   //    mauka, the plants, birds and insects seen on the land, and makai, the fish, shells and other sea
@@ -1511,3 +1511,22 @@ window._cultureHear = function(btn){
   lab.textContent = 'Stop'; a.play().catch(function(){ lab.textContent = 'Hear it'; });
   window._cultureCount('culture_sound', btn.getAttribute('data-src'));
 };
+
+// A back button beside the close X: one step back (habitat scene, then section, then whole island; or the
+// previous Start here step). It shows only when there is a step to go back to.
+window._cultureBackStep = function(){
+  var card = document.getElementById('cultureCard'), w = document.getElementById('ci-wrap'); if (!card) return '';
+  if (w && card.contains(w) && (w.getAttribute('data-z') || w.getAttribute('data-band'))) return 'isle';
+  if (card.classList.contains('cp-open') && window._culturePath && window._culturePath.step > 1) return 'path';
+  return '';
+};
+window._cultureBackSync = function(){ var b = document.getElementById('cc-bk'); if (b) b.hidden = !window._cultureBackStep(); };
+window._cultureBack = function(){
+  var k = window._cultureBackStep();
+  if (k === 'isle') window._cultureIsleBack(); else if (k === 'path') window._culturePathOpen(window._culturePath.step - 1);
+  window._cultureBackSync();
+};
+['_cultureIsleZone', '_cultureIsleBand', '_cultureIsleBack', '_culturePathOpen', '_cultureOpenAhupuaa', '_cultureIsleSwitch'].forEach(function(n){
+  var f = window[n]; if (typeof f !== 'function') return;
+  window[n] = function(){ var r = f.apply(this, arguments); window._cultureBackSync(); setTimeout(window._cultureBackSync, 60); return r; };
+});
