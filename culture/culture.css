@@ -313,3 +313,7 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-nbnote{display:flex;align-items:center;gap:8px;margin:2px 16px 0;font-size:11.5px;line-height:1.3;color:rgba(47,36,22,.8)}
 #cultureCard .ci-nbnote i{flex:none;width:14px;height:14px;border:1.5px dashed #8a5a12;border-radius:4px}
 #cultureCard .ci-v-scroll .ci-nbnote{display:none}
+
+/* Back button beside the close X */
+#cultureCard > .cc-bk[hidden]{display:none}
+#cultureCard > .cc-bk{margin-right:44px}

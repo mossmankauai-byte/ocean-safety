@@ -1347,6 +1347,10 @@ a{text-decoration:none;color:inherit}
 #sheetX{position:absolute;top:6px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(11,72,91,.16);background:#fff;color:#0b485b;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(11,72,91,.12);-webkit-tap-highlight-color:transparent}
 #sheetX:active{background:#fdf2d6}
 #sheetX svg{display:block}
+#sheetBk{position:absolute;top:6px;right:52px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(11,72,91,.16);background:#fff;color:#0b485b;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(11,72,91,.12);-webkit-tap-highlight-color:transparent}
+#sheetBk[hidden]{display:none}
+#sheetBk:active{background:#fdf2d6}
+#sheetBk svg{display:block}
 #sc{overflow-y:auto;flex:1;padding:0 16px 40px;-webkit-overflow-scrolling:touch}
 
 /* SHEET INNER */
@@ -1540,6 +1544,7 @@ a{text-decoration:none;color:inherit}
 .kbg-heart .h-saved{display:none}
 .kbg-heart.saved .h-default{display:none}
 .kbg-heart.saved .h-saved{display:block}
+.hero > .kbg-heart{top:auto;bottom:12px;right:12px}
 .card-heart{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:transparent;border:none;cursor:pointer;padding:0;border-radius:50%;flex-shrink:0;transition:background .15s,transform .15s}
 .card-heart:hover{background:rgba(15,76,92,.06)}
 .card-heart:active{transform:scale(.92)}
@@ -2337,6 +2342,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="overlay" onclick="closeSheet()"></div>
 <div id="sheet">
   <div id="drag"></div>
+  <button type="button" id="sheetBk" hidden onclick="sheetBack()" aria-label="Back one step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button type="button" id="sheetX" onclick="closeSheet()" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div id="sc"></div>
 </div>
@@ -8424,7 +8430,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '11';
+window.OS_CULTURE_V = '12';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -8653,6 +8659,50 @@ function closeSheet(){
   try{ if(window.rsStopScan) rsStopScan(); }catch(e){}
   clearItemRoute();
 }
+
+// Back button beside the close X. Every sheet opener is wrapped so that a sheet
+// opened from another sheet remembers the one before it. Opening from the map
+// starts a fresh trail.
+(function(){
+  var NAMES = ['openSheet','openHikeSheet','openActSheet','openStaySheet','openMarketSheet','openFoodSheet','openGrocerySheet','openGasSheet','openCraftSheet','openDrinkSheet','openVenueSheet','openChannelSheet','openPoiSheet','openToursSheet','openPlanSheet','openRoadmapSheet','openOutlookSheet','openClusterSheet','openTownList','openDistrictView','openSavedSheet'];
+  var trail = [], cur = null, closedAt = 0, depth = 0, replay = false;
+  function sync(){
+    var b = document.getElementById('sheetBk'); if(!b) return;
+    var on = document.getElementById('sheet').classList.contains('on');
+    b.hidden = !(on && trail.length);
+  }
+  NAMES.forEach(function(n){
+    var f = window[n]; if(typeof f !== 'function') return;
+    window[n] = function(){
+      var args = [].slice.call(arguments);
+      if(depth === 0 && !replay){
+        var on = document.getElementById('sheet').classList.contains('on');
+        var chained = cur && (on || Date.now() - closedAt < 700);
+        if(!chained) trail = [];
+        else if(cur.n !== n) trail.push(cur);
+        else if(typeof args[0] === 'string' && args[0] !== cur.a[0]) trail.push(cur);
+        if(trail.length > 12) trail.shift();
+      }
+      if(depth === 0) cur = {n:n, a:args};
+      depth++;
+      try{ return f.apply(this, args); }
+      finally{ depth--; if(depth === 0) sync(); }
+    };
+  });
+  var close0 = window.closeSheet;
+  window.closeSheet = function(){
+    closedAt = Date.now();
+    var r = close0.apply(this, arguments);
+    sync();
+    return r;
+  };
+  window.sheetBack = function(){
+    var p = trail.pop(); if(!p) return;
+    replay = true;
+    try{ close0(); window[p.n].apply(window, p.a); } finally{ replay = false; }
+    sync();
+  };
+})();
 
 // ── a11y: global Escape closes whichever modal/sheet is open ──
 document.addEventListener('keydown', (e) => {
