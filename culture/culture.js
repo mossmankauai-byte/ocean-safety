@@ -1324,10 +1324,12 @@ window.CULTURE_ISLAND_ZONES = {
 };
 // Three bands split the island for the first tap. Each band holds two of the six habitats.
 window.CULTURE_BANDS = [
-  {k:'U', name:'Uplands', y:[0,.47], z:['K','W'], lab:'left:3%;top:27%'},
-  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H'], lab:'right:2%;top:48.5%'},
-  {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:72%'}
+  {k:'U', name:'Uplands', y:[0,.47], z:['K','W'], lab:'left:2%;top:7.5%', shape:[[0,.12],[.12,.14],[.2,.135],[.31,.2],[.36,.265],[.41,.27],[.5,.4],[.6,.49],[.4,.5],[.2,.5],[0,.5]]},
+  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H'], lab:'left:50%;top:44%', shape:[[0,.5],[.2,.5],[.4,.5],[.6,.49],[.68,.55],[.5,.6],[.3,.665],[.22,.64],[.1,.58],[0,.52]]},
+  {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:58%', shape:[[.3,.665],[.5,.6],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[.3,.7]]}
 ];
+// An island whose skyline differs from the shared layout gets its own outline for that band.
+window.CULTURE_BAND_ISLE = {hawaii:{U:[[0,.13],[.1,.11],[.3,.12],[.45,.17],[.7,.25],[.93,.33],[.95,.375],[.8,.4],[.66,.44],[.6,.49],[.4,.5],[.2,.5],[0,.5]]}};
 window._cultureBandOf = function(z){ var r = ''; window.CULTURE_BANDS.forEach(function(b){ if (b.z.indexOf(z) >= 0) r = b.k; }); return r; };
 // A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
 // pts: where that zone's species sit on its scene.
@@ -1372,9 +1374,10 @@ window._cultureIsleHTML = function(e, tile){
     var n = 0; bd.z.forEach(function(z){ if (order.indexOf(z) >= 0) n += pick[z].length; });
     if (!n) return '';
     return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + bd.name + ', ' + n + ' species"></button>'
-      + (k ? '<span class="ci-line" style="top:' + (bd.y[0] * 100) + '%"></span>' : '')
       + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + bd.name + '</button>';
   }).join('');
+  var poly = function(bd, cls){ return '<polygon class="' + cls + ' ci-sh' + bd.k + '" points="' + ((window.CULTURE_BAND_ISLE[window._cultureSlug] || {})[bd.k] || bd.shape).map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '" onclick="_cultureIsleBand(\'' + bd.k + '\')"/>'; };
+  zones += '<svg class="ci-shapes" viewBox="0 0 1000 1345" preserveAspectRatio="none" aria-hidden="true">' + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-shc'); }).join('') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-sh'); }).join('') + '</svg>';
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
