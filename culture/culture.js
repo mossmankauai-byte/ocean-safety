@@ -1325,7 +1325,7 @@ window.CULTURE_ISLAND_ZONES = {
 // Three bands split the island for the first tap. Each band holds two of the six habitats.
 window.CULTURE_BANDS = [
   {k:'U', name:'Uplands', y:[0,.47], z:['K','W'], lab:'left:2%;top:7.5%', shape:[[0,.12],[.12,.14],[.2,.135],[.31,.2],[.36,.265],[.41,.27],[.5,.4],[.6,.49],[.4,.5],[.2,.5],[0,.5]]},
-  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H'], lab:'left:50%;top:44%', shape:[[0,.5],[.2,.5],[.4,.5],[.6,.49],[.68,.55],[.5,.6],[.3,.665],[.22,.64],[.1,.58],[0,.52]]},
+  {k:'L', name:'Lowlands and shore', y:[.47,.66], z:['S','H'], lab:'left:50%;top:44%', shape:[[0,.5],[.2,.5],[.4,.5],[.6,.49],[.68,.55],[.5,.6],[.3,.665],[.3,.7],[.42,.9],[0,.78]]},
   {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:58%', shape:[[.3,.665],[.5,.6],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[.3,.7]]}
 ];
 // An island whose skyline differs from the shared layout gets its own outline for that band.
