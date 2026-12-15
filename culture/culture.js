@@ -693,7 +693,6 @@
   };
   window._cultureBandsHTML = function(e){
     var pick = window._cultureBandPick(e), esc = window._cultureEsc;
-    if (!pick.total) return '';
     var tile = function(o){
       var main = window._cultureLifeName(o.tx);
       return '<button type="button" class="cc-tile' + (window._cultureSeen()[window._cultureLife.taxa[o.i][2]] ? ' cc-seen-on' : '') + '" onclick="_cultureSpecies(' + o.i + ',' + o.n + ')" aria-label="' + esc(main) + '">'
@@ -706,6 +705,7 @@
         + (list.length > 4 ? '<button type="button" class="cc-tile cc-moretile" onclick="_cultureShowTab(\'life\', true)"><span class="cc-pic cc-nopic">+' + (list.length - 4) + '</span><b>more</b></button>' : '') + '</div></div>';
     };
     var isle = window._cultureIsleHTML(e, tile); if (isle) return isle;
+    if (!pick.total) return '';
     var up = band('mauka', 'Mauka · on the land'), down = band('makai', 'Makai · shore and sea');
     return '<div class="cc-bands">' + up + (up && down ? '<div class="cc-shoreline" aria-hidden="true"></div>' : '') + down + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
   };
@@ -718,7 +718,7 @@
     box.setAttribute('data-i', String(i));
     box.innerHTML = (art ? '<img src="' + art + '" alt="" width="96" height="96">' : '<span class="cc-pic cc-nopic">' + window.CULTURE_GROUP_MARK[tx[3]] + '</span>')
       + '<div><b>' + esc(names[0] || tx[2]) + '</b>' + (names[1] && names[1] !== names[0] ? '<span>' + esc(names[1]) + '</span>' : '')
-      + '<i>' + esc(tx[2]) + '</i><small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist' + (art ? '' : ' · drawing to come') + '</small></div>'
+      + '<i>' + esc(tx[2]) + '</i><small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + (!seen && (window._cultureNearby || {})[i] ? 'not yet recorded in this ahupuaʻa · ' + window._cultureNearby[i][0] + ' checked sighting' + (window._cultureNearby[i][0] === 1 ? '' : 's') + ' elsewhere in the moku of ' + esc(window._cultureNearby[i][1]) + ' on iNaturalist' : seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist') + (art ? '' : ' · drawing to come') + '</small></div>'
       + window._cultureRealHTML(tx) + window._cultureMoreHTML(tx)
       + '<div class="cc-real"><button type="button" class="cc-seenbtn" aria-pressed="' + (window._cultureSeen()[tx[2]] ? 'true' : 'false') + '" onclick="_cultureSeenTap(this,' + i + ')">'
       + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>' + (window._cultureSeen()[tx[2]] ? 'Spotted' : 'I spotted it') + '</span></button></div>';
@@ -1356,13 +1356,27 @@ window._cultureLoadIsle = function(){
   }).catch(function(){});
 };
 window._cultureIslePick = function(e){
-  var L = window._cultureLife, lr = L && L.ahupuaa[e.id], Z = (window._cultureIsle || {}).zones || {}, out = {n:0};
-  if (!lr) return out;
-  lr.t.forEach(function(x){
+  var L = window._cultureLife, lr = L && L.ahupuaa[e.id], Z = (window._cultureIsle || {}).zones || {}, out = {n:0, nb:0};
+  if (!L) return out;
+  var have = {};
+  ((lr && lr.t) || []).forEach(function(x){
     var tx = L.taxa[x[0]], z = Z[tx[2]]; if (!z) return;
+    have[x[0]] = 1;
     (out[z] = out[z] || []).push({i:x[0], n:x[1], tx:tx, art:window._cultureLifeArt(tx)}); out.n++;
   });
-  window.CULTURE_ZONE_ORDER.forEach(function(z){ if (out[z]) out[z].sort(function(a, b){ return (b.art ? 1 : 0) - (a.art ? 1 : 0) || b.n - a.n; }); });
+  // A place with few checked sightings of its own borrows from the rest of its moku, up to four a habitat.
+  // Borrowed species are marked (nb) and are never counted as seen in this ahupuaʻa.
+  var near = window._cultureNearby = {}, idx = window._cultureIdx, mates = (idx && e.moku && idx.byMoku[e.moku]) || [], tally = {};
+  mates.forEach(function(m){
+    var r = m.id !== e.id && L.ahupuaa[m.id]; if (!r) return;
+    r.t.forEach(function(x){ if (!have[x[0]]) tally[x[0]] = (tally[x[0]] || 0) + x[1]; });
+  });
+  Object.keys(tally).map(Number).sort(function(a, b){ return (L.taxa[a][3] === 'P' ? 1 : 0) - (L.taxa[b][3] === 'P' ? 1 : 0) || tally[b] - tally[a]; }).forEach(function(i){
+    var tx = L.taxa[i], z = Z[tx[2]], art = window._cultureLifeArt(tx); if (!z || !art) return;
+    if ((out[z] || []).length >= 4) return;
+    (out[z] = out[z] || []).push({i:i, n:0, nb:tally[i], tx:tx, art:art}); near[i] = [tally[i], e.moku]; out.n++; out.nb++;
+  });
+  window.CULTURE_ZONE_ORDER.forEach(function(z){ if (out[z]) out[z].sort(function(a, b){ return (a.nb ? 1 : 0) - (b.nb ? 1 : 0) || (b.art ? 1 : 0) - (a.art ? 1 : 0) || b.n - a.n; }); });
   return out;
 };
 window._cultureIsleView = function(){ try { return localStorage.getItem('os_culture_view') === 'scroll' ? 'scroll' : 'island'; } catch(e){ return 'island'; } };
@@ -1383,7 +1397,7 @@ window._cultureIsleHTML = function(e, tile){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
       if (!o.art) return '';
-      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" data-bd="' + window._cultureBandOf(z) + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
+      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" data-bd="' + window._cultureBandOf(z) + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
     }).join('');
   }).join('');
   var strips = order.map(function(z){
@@ -1392,7 +1406,7 @@ window._cultureIsleHTML = function(e, tile){
   return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
     + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
-    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div><div class="ci-choose" id="ci-choose" hidden></div>'
+    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
@@ -1468,7 +1482,7 @@ window._cultureIsleScene = function(z){
     if (tok !== window._cultureSceneTok) return;
     sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
       + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
-        return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
+        return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';
       }).join('');
     sc.hidden = false;
