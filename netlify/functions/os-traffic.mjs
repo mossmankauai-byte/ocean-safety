@@ -31,7 +31,10 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 // Boardman, Oregon is an AWS data centre whose crawlers were about one in seven
 // "visitors" in the 90 days to 2026-12-01. Same filter as os-growth, so the tab agrees.
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
+// The line above drops our own browsers: each one opened the app once with ?team=1, which sent
+// team_device before it stopped counting, so its earlier visits leave every panel too.
 const HST = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 // Hawaii calendar windows, never rolling 24h: a rolling window slides its start
 // with the clock, so "today" counts down through the afternoon.

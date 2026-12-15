@@ -41,7 +41,10 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
+// The line above drops our own browsers: each one opened the app once with ?team=1, which sent
+// team_device before it stopped counting, so its earlier visits leave every panel too.
 const HDAY = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 const CUR = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${n - 1}`;
 const PRI = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${2 * n - 1} AND ${HDAY('timestamp')} < ${HDAY('now()')} - ${n - 1}`;

@@ -90,7 +90,19 @@
   var DNT = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1';
   // Never inside the operator Dashboard's desk frame (?desk=1): the desk tapping around is not a guest.
   var DESK_FRAME = (function(){ try { return window.parent !== window && new URLSearchParams(location.search).get('desk') === '1'; } catch(e){ return false; } })();
-  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && !DESK_FRAME && /(^|\.)oceansafety\.app$/i.test(location.hostname);
+  // Team devices and robots are not visitors (Nick, 2026-12-15). Open any page once with ?team=1 on each of
+  // our own phones and computers (?team=0 undoes it); headless and automated browsers are skipped on their own.
+  var TEAM_NEW = false;
+  var TEAM = (function(){
+    try {
+      var tq = new URLSearchParams(location.search).get('team');
+      if(tq === '1' && localStorage.getItem('os_team') !== '1'){ localStorage.setItem('os_team', '1'); TEAM_NEW = true; }
+      if(tq === '0') localStorage.removeItem('os_team');
+      return localStorage.getItem('os_team') === '1' || navigator.webdriver === true ||
+        /HeadlessChrome|Playwright|Puppeteer|Lighthouse|PhantomJS|Electron/i.test(navigator.userAgent || '');
+    } catch(e){ return navigator.webdriver === true; }
+  })();
+  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && !DESK_FRAME && (!TEAM || TEAM_NEW) && /(^|\.)oceansafety\.app$/i.test(location.hostname);
 
   // ── Visibility-aware view timer (a "view" = a tab map OR an open POI sheet) ──
   var view = null, startedAt = null, activeMs = 0;
@@ -212,6 +224,12 @@
     var v = qp2.get(k); if(v) supers[k] = v;
   });
   posthog.register(supers);
+  // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
+  if(TEAM){
+    posthog.capture('team_device', {}, { transport: 'sendBeacon' });
+    posthog.opt_out_capturing();
+    window.OSA.enabled = false;
+  }
 })();
 </script>
 

@@ -90,7 +90,19 @@
   // ▲▲▲ ───────────────────────────────────────── ▲▲▲
 
   var DNT = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1';
-  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && /(^|\.)oceansafety\.app$/i.test(location.hostname);
+  // Team devices and robots are not visitors (Nick, 2026-12-15). Open any page once with ?team=1 on each of
+  // our own phones and computers (?team=0 undoes it); headless and automated browsers are skipped on their own.
+  var TEAM_NEW = false;
+  var TEAM = (function(){
+    try {
+      var tq = new URLSearchParams(location.search).get('team');
+      if(tq === '1' && localStorage.getItem('os_team') !== '1'){ localStorage.setItem('os_team', '1'); TEAM_NEW = true; }
+      if(tq === '0') localStorage.removeItem('os_team');
+      return localStorage.getItem('os_team') === '1' || navigator.webdriver === true ||
+        /HeadlessChrome|Playwright|Puppeteer|Lighthouse|PhantomJS|Electron/i.test(navigator.userAgent || '');
+    } catch(e){ return navigator.webdriver === true; }
+  })();
+  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && !TEAM && /(^|\.)oceansafety\.app$/i.test(location.hostname);
 
   // ── Visibility-aware view timer (a "view" = a tab map OR an open POI sheet) ──
   var view = null, startedAt = null, activeMs = 0;
