@@ -662,7 +662,8 @@
         + '<p>A law carried since the Kingdom’s Civil Code of 1859 keeps the right of people on a land to take firewood, house timber, aho cord, thatch and kī leaf from the land where they live, for their own use.' + C('hrs7') + '</p>');
   };
   window._cultureHead = function(title, sub){
-    return '<div class="cc-head"><span class="cc-mark">' + window._cultureIslandMark() + '</span><div><h2>' + window._cultureEsc(title) + '</h2><div class="cc-sub">' + window._cultureEsc(sub) + '</div></div><button class="cc-x" aria-label="Close" onclick="_cultureCloseCard()">' + window.CULTURE_ICON.x + '</button></div><div class="cc-band" aria-hidden="true"></div>';
+    // The X comes first and sticks to the top, so it stays in reach after a scroll (Nick, 2026-12-15).
+    return '<button class="cc-x" aria-label="Close" onclick="_cultureCloseCard()">' + window.CULTURE_ICON.x + '</button><div class="cc-head"><span class="cc-mark">' + window._cultureIslandMark() + '</span><div><h2>' + window._cultureEsc(title) + '</h2><div class="cc-sub">' + window._cultureEsc(sub) + '</div></div></div><div class="cc-band" aria-hidden="true"></div>';
   };
   // ── THE CARD'S PICTURE HEADER (Nick, 2026-12-13): flora and fauna lead. Two bands split by a shoreline:
   //    mauka, the plants, birds and insects seen on the land, and makai, the fish, shells and other sea
