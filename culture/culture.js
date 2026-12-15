@@ -1377,7 +1377,7 @@ window._cultureIsleHTML = function(e, tile){
   }).join('');
   return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
-    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" data-src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
+    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
     + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleZone(\'\')">Whole island</button></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
@@ -1399,7 +1399,7 @@ window._cultureIsleZone = function(z, keep){
   w.setAttribute('data-z', z);
   var name = document.getElementById('ci-zname'), back = document.getElementById('ci-back');
   if (!z){
-    st.style.transform = ''; col.style.opacity = '0';
+    st.style.transform = '';
     name.textContent = 'Tap a part of the island'; back.hidden = true;
     var box = document.getElementById('cc-species'); if (box) box.hidden = true;
     window._cultureIsleScene('');
@@ -1408,9 +1408,6 @@ window._cultureIsleZone = function(z, keep){
   var b = cfg.zones[z].box, s = Math.min(2.4, 1 / (b[2] - b[0]), 1 / (b[3] - b[1])), cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   var tx = Math.max(1 - s, Math.min(0, .5 - cx * s)), ty = Math.max(1 - s, Math.min(0, .5 - cy * s));
   st.style.transform = 'translate(' + (tx * 100) + '%,' + (ty * 100) + '%) scale(' + s + ')';
-  if (!col.getAttribute('src')) col.src = col.getAttribute('data-src');
-  var m = 'radial-gradient(ellipse ' + ((b[2] - b[0]) * 62) + '% ' + ((b[3] - b[1]) * 62) + '% at ' + (cx * 100) + '% ' + (cy * 100) + '%, #000 58%, transparent 100%)';
-  col.style.webkitMaskImage = m; col.style.maskImage = m; col.style.opacity = '1';
   name.textContent = window.CULTURE_ZONE_NAME[z]; back.hidden = false;
   window._cultureIsleScene(z);
   window._cultureCount('culture_zone', z);
@@ -1426,7 +1423,7 @@ window._cultureIsleScene = function(z){
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(function(){
     if (tok !== window._cultureSceneTok) return;
-    sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},' + (still ? 0 : 700) + ')">'
+    sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
       + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
         return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';
