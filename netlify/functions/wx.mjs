@@ -118,10 +118,13 @@ export default async (req) => {
   const smUrl = `${MARINE}?latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
     + `&current=${MAR_CUR}&models=best_match&length_unit=imperial&timezone=${TZ}`;
 
+  // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
+  // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
+  // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
   const [w, s, td, usgs, smRaw] = await Promise.all([
-    getJSON(fUrl), getJSON(sUrl), getJSON(tidesUrl(isl.tide)),
-    sites ? getJSON(usgsUrl(sites)) : Promise.resolve(null),
-    getJSON(smUrl),
+    getJSON(fUrl, 6000), getJSON(sUrl, 6000), getJSON(tidesUrl(isl.tide), 4000),
+    sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
+    getJSON(smUrl, 5000),
   ]);
   if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
