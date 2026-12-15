@@ -165,7 +165,7 @@ p.cc-credit .cc-link{font-size:12.5px}
 .os-moku-label{font-size:var(--os-moku-fs,14px);font-weight:600;letter-spacing:.16em;text-transform:uppercase}
 /* MAIN BUILD (2026-12-13). The card on oceansafety.app: brand cream and teal, Fraunces title, a picture
    header of the species seen here (mauka over makai), a cared-for band, then five tabs. */
-#cultureCard{background:#fdf2d6}
+#cultureCard{background:#fdf2d6;max-width:432px;margin:0 auto}
 #cultureCard h2{font-family:'Fraunces',Georgia,serif;color:#0b485b}
 #cultureCard .cc-head .cc-mark{color:#0b485b}
 #cultureCard .cc-bands{margin:10px -16px 0}
