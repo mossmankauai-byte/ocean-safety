@@ -1309,8 +1309,6 @@ a{text-decoration:none;color:inherit}
 .mkw.mk-pulse .mkpin{animation:mkPulse .9s ease 2}
 /* ParcelSheet style pins (2026-12-02): white Material Symbols icon in the teardrop, gold lifeguard badge, and the toggle hop (crouch, hop, land) */
 .os-pin .os-pin-ico{position:absolute;left:8px;top:7px;width:20px;height:20px;display:block;pointer-events:none}
-.os-pin .os-pin-disc{position:absolute;left:5px;top:4px;width:26px;height:26px;border-radius:50%;background:#fdf6e6;display:grid;place-items:center;pointer-events:none}
-.os-pin .os-pin-img{width:19px;height:19px;display:block}
 .os-pin .os-lg{position:absolute;right:-7px;top:17px;width:16px;height:16px;border-radius:50%;background:#e2a332;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .os-pin .os-lg svg{width:10px;height:10px;display:block}
 /* Night: one beach pin per beach with a small moon badge top right (Nick 2026-12-03), not a separate navy moon pin. The rip dot moves to the top left to make room. */
@@ -3428,11 +3426,9 @@ const OS_PIN_COL = {
   trail:'#3949ab', family:'#7b4bc4', tour:'#0e8fb8', stay:'#0b485b',
   food:'#c2185b', shop:'#1a73e8', gas:'#5f6368'
 };
-// Drawn (fal) glyph for each pin icon key. The pin shows it on a cream disc in the teardrop head.
+// Drawn (fal) icon for each pin icon key, used by tour cards, Plan and Family bands. Map pins keep their own glyphs.
 const OS_PIN_DRAWN = {cruelty_free:'pin-wildlife',temple_buddhist:'pin-cultural',agriculture:'pin-farmers',palette:'pin-crafts',family_restroom:'pin-family',waves:'cond-rough',surfing:'pin-surf',child_friendly:'pin-stroller',savings:'pin-budget',diamond:'pin-luxury',beach_access:'tab-beaches',do_not_disturb_on:'pin-nogo',water_drop:'pin-drop',nightlight:'cond-moon',health_and_safety:'pin-lifeguard',hiking:'tab-hikes',playground:'tab-acts',pets:'pin-pets',landscape:'pin-scenic',location_city:'pin-town',museum:'pin-museum',attractions:'pin-attractions',sailing:'tab-tours',scuba_diving:'pin-scuba',kayaking:'pin-kayak',flight:'pin-flight',helicopter:'pin-helicopter',camping:'pin-camping',local_florist:'pin-flower',hotel:'pin-hotel',restaurant:'pin-food',local_cafe:'pin-coffee',local_bar:'pin-bar',shopping_cart:'pin-grocery',shopping_bag:'pin-shopping',storefront:'tab-shop',local_gas_station:'pin-gas',local_mall:'pin-mall',calendar_month:'tab-plan'};
 function osPinSvg(icon, iconCol){
-  const f = OS_PIN_DRAWN[icon];
-  if(f) return `<span class="os-pin-disc"><img class="os-pin-img" src="icons/drawn/${f}.webp" alt=""></span>`;
   const d = OS_PIN_ICONS[icon] || OS_PIN_ICONS.attractions;
   return `<svg class="os-pin-ico" viewBox="0 -960 960 960" aria-hidden="true"><path fill="${iconCol || '#fff'}" d="${d}"/></svg>`;
 }
