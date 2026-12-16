@@ -10,7 +10,7 @@
    window.osVideoOpen(id, seconds) opens the drawer on one video, for links from other parts of the app. */
 (function () {
   'use strict';
-  var TOUR = { id: 'tour', t: 'How to use OceanSafe', s: 225, file: 'assets/video/how-to-use', cc: true,
+  var TOUR = { id: 'tour', t: 'How to use OceanSafe', s: 224, file: 'assets/video/how-to-use', cc: true,
     d: 'A short tour of the app: pick your island, read the pins, open a beach and plan a day.',
     ch: [[0, "Welcome", "Start"], [10, "Lifeguards first", "Start"], [20, "Pick your island", "Start"], [31, "Read the notice once", "Start"], [42, "Today's weather", "Beaches"], [54, "Choose your activity", "Beaches"], [63, "Read the pins", "Beaches"], [72, "Brown water", "Beaches"], [87, "Open a beach", "Beaches"], [99, "The beach card", "Beaches"], [106, "Quick answers", "Beaches"], [114, "Escape a rip", "Safety"], [125, "See the hazards", "Safety"], [130, "Current spots", "Safety"], [138, "Map layers", "Safety"], [147, "Trails, family and town", "Tabs"], [161, "Tours", "Tabs"], [167, "Pick a day", "Plan"], [172, "Your kind of day", "Plan"], [180, "The day it builds", "Plan"], [190, "Save places", "Plan"], [199, "Save and switch", "Save"], [205, "Before you go in", "End"], [212, "See you there", "End"]] };
   var SAFE = [

@@ -8437,7 +8437,7 @@ function cultureLoad(done){
 }
 // Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
 // the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
-window.OS_VIDEOS_V = '2';
+window.OS_VIDEOS_V = '3';
 function videoTap(id, at){
   if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
   if(window._videosWait) return; window._videosWait = 1;
@@ -8451,22 +8451,22 @@ addEventListener('DOMContentLoaded', function(){ const i = document.querySelecto
 // hazard that is active today always beats the filler. A guest can hide it for the rest of the day. It sits under
 // the condition chips and above the beach picks, never beside a tour offer. Ids are the ones in videos/videos.js.
 function outlookVideoPick(c, region, rows){
-  const r = region && region.r, isl = (function(){ try{ return localStorage.getItem('os_island') || ''; }catch(e){ return ''; } })();
+  const r = region && region.r, isl = (typeof ACTIVE !== 'undefined' && ACTIVE && ACTIVE.slug) || '';
   if(c.brown) return {id:'brown-water', at:132, t:'Brown water: how long to wait after rain', k:'Safety video, 3:37'};
   const w = (typeof jellyWindow === 'function') ? jellyWindow() : null;
   if(w && w.influx && (!r || JELLY.regions[r])) return w.peak
     ? {id:'box-jellyfish', at:130, t:'Box jellyfish: what to put on a sting', k:'Safety video, 4:30'}
     : {id:'box-jellyfish', at:29, t:'Box jellyfish: when they come close to shore', k:'Safety video, 4:30'};
-  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
-    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
   if(isl === 'kauai' && (!r || r === 'North Shore')){
     const m = new Date().getMonth(), n = (typeof getRegionConditions === 'function') ? getRegionConditions('North Shore') : null;
     if(m >= 9 || m <= 3 || (n && !n.surf_unknown && n.es >= 4)) return {id:'short-queens-bath', at:0, t:'Why Queen\'s Bath is locked every winter', k:'Short video, under a minute'};
   }
+  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
+    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
   const sn = (rows || []).find(x => x.id === 'snorkel');
   if(sn && sn.level === 'good') return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
   let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
-  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:45'};
+  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:44'};
   return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
 }
 function outlookVideoHtml(c, region, rows){
