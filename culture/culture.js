@@ -1332,6 +1332,8 @@ window.CULTURE_BANDS = [
   {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:58%', shape:[[.3,.665],[.5,.6],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[.3,.7]]}
 ];
 // An island whose skyline differs from the shared layout gets its own outline for that band.
+// The sea part of the picture, veiled on an inland ahupuaʻa.
+window.CULTURE_INLAND_VEIL = [[.3,.665],[.5,.6],[.68,.55],[1,.5],[1,1],[0,1],[0,.78],[.42,.9],[.3,.7]];
 window.CULTURE_BAND_ISLE = {hawaii:{U:[[0,.13],[.1,.11],[.3,.12],[.45,.17],[.7,.25],[.93,.33],[.95,.375],[.8,.4],[.66,.44],[.6,.49],[.4,.5],[.2,.5],[0,.5]]}};
 window._cultureBandOf = function(z){ var r = ''; window.CULTURE_BANDS.forEach(function(b){ if (b.z.indexOf(z) >= 0) r = b.k; }); return r; };
 // A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
@@ -1357,13 +1359,18 @@ window._cultureLoadIsle = function(){
     if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
   }).catch(function(){});
 };
+// An ahupuaʻa whose lowest ground is 20 ft or more above the sea does not reach the shore (same rule as
+// the Inland fact tile). Its island shows land only: no shore, reef or reef slope species, own or borrowed.
+window._cultureInland = function(e){ var r = window._cultureSrc && window._cultureSrc.ahupuaa[e.id]; return !!(r && r.ft && r.ft[0] >= 20); };
 window._cultureIslePick = function(e){
   var L = window._cultureLife, lr = L && L.ahupuaa[e.id], Z = (window._cultureIsle || {}).zones || {}, out = {n:0, nb:0};
   if (!L) return out;
+  var inland = out.inland = window._cultureInland(e), wet = {H:1, R:1, D:1};
   var have = {};
   ((lr && lr.t) || []).forEach(function(x){
     var tx = L.taxa[x[0]], z = Z[tx[2]]; if (!z) return;
     have[x[0]] = 1;
+    if (inland && wet[z]) return;
     (out[z] = out[z] || []).push({i:x[0], n:x[1], tx:tx, art:window._cultureLifeArt(tx)}); out.n++;
   });
   // A place with few checked sightings of its own borrows from the rest of its moku, up to four a habitat.
@@ -1374,7 +1381,7 @@ window._cultureIslePick = function(e){
     r.t.forEach(function(x){ if (!have[x[0]]) tally[x[0]] = (tally[x[0]] || 0) + x[1]; });
   });
   Object.keys(tally).map(Number).sort(function(a, b){ return (L.taxa[a][3] === 'P' ? 1 : 0) - (L.taxa[b][3] === 'P' ? 1 : 0) || tally[b] - tally[a]; }).forEach(function(i){
-    var tx = L.taxa[i], z = Z[tx[2]], art = window._cultureLifeArt(tx); if (!z || !art) return;
+    var tx = L.taxa[i], z = Z[tx[2]], art = window._cultureLifeArt(tx); if (!z || !art || (inland && wet[z])) return;
     if ((out[z] || []).length >= 4) return;
     (out[z] = out[z] || []).push({i:i, n:0, nb:tally[i], tx:tx, art:art}); near[i] = [tally[i], e.moku]; out.n++; out.nb++;
   });
@@ -1390,11 +1397,11 @@ window._cultureIsleHTML = function(e, tile){
   var zones = window.CULTURE_BANDS.map(function(bd, k){
     var n = 0; bd.z.forEach(function(z){ if (order.indexOf(z) >= 0) n += pick[z].length; });
     if (!n) return '';
-    return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + bd.name + ', ' + n + ' species"></button>'
-      + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + bd.name + '</button>';
+    return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + (pick.inland && bd.k === 'L' ? 'Lowlands' : bd.name) + ', ' + n + ' species"></button>'
+      + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + (pick.inland && bd.k === 'L' ? 'Lowlands' : bd.name) + '</button>';
   }).join('');
   var poly = function(bd, cls){ return '<polygon class="' + cls + ' ci-sh' + bd.k + '" points="' + ((window.CULTURE_BAND_ISLE[window._cultureSlug] || {})[bd.k] || bd.shape).map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '" onclick="_cultureIsleBand(\'' + bd.k + '\')"/>'; };
-  zones += '<svg class="ci-shapes" viewBox="0 0 1000 1345" preserveAspectRatio="none" aria-hidden="true">' + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-shc'); }).join('') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-sh'); }).join('') + '</svg>';
+  zones += '<svg class="ci-shapes" viewBox="0 0 1000 1345" preserveAspectRatio="none" aria-hidden="true">' + (pick.inland ? '<polygon class="ci-veil" points="' + window.CULTURE_INLAND_VEIL.map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '"/>' : '') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-shc'); }).join('') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-sh'); }).join('') + '</svg>';
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
@@ -1405,10 +1412,10 @@ window._cultureIsleHTML = function(e, tile){
   var strips = order.map(function(z){
     return '<div class="ci-row" data-z="' + z + '"><em>' + window.CULTURE_ZONE_NAME[z] + '</em><div class="cc-strip">' + pick[z].map(tile).join('') + '</div></div>';
   }).join('');
-  return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
+  return '<div class="cc-bands ci-wrap ci-v-' + view + (pick.inland ? ' ci-inland' : '') + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
     + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
-    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
+    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.inland ? '<p class="ci-nbnote ci-inote">' + esc(e.name) + ' lies inland and does not reach the sea, so only its land is shown.</p>' : '') + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
