@@ -2021,7 +2021,13 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .pc-near-h:after{content:"";flex:1;height:1px;background:#eadfc4}
 .pc-near{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
 .pc-near::-webkit-scrollbar{display:none}
-.pc-nc{flex:none;width:142px;background:#fff;border-radius:12px;padding:10px;border:1px solid rgba(11,72,91,.08);text-align:left;font:inherit;cursor:pointer}
+.pc-nc{flex:none;width:150px;background:#fff;border-radius:12px;padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(11,72,91,.08);text-align:left;font:inherit;cursor:pointer}
+.pc-nc-ph{display:block;height:92px;background:#0b485b center/cover no-repeat;margin-bottom:8px}
+.pc-nc-ph.np{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b485b,#17656f)}
+.pc-nc-ph.np img{width:48px;height:48px;border-radius:50%;background:#fdf2d6;padding:5px;object-fit:contain}
+.pc-nc b,.pc-nc>span{padding:0 10px}
+.pc-nc-cr{display:block;padding:3px 10px 0;font-style:normal;font-size:9px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-near{scroll-snap-type:x mandatory;scroll-padding-left:16px}.pc-nc{scroll-snap-align:start}
 .pc-nc b{display:block;font-size:13px;line-height:1.25;color:var(--ink);margin-bottom:3px}
 .pc-nc span{font-size:11.5px;color:var(--mute)}
 .pc-hb{background:#fff;border-radius:14px;padding:11px 13px 9px;border:1px solid rgba(11,72,91,.08)}
@@ -5821,17 +5827,28 @@ function pcShare(btn){
 // so no verdict is repeated here.
 function pcNearby(it){
   if(typeof milesBetween!=='function' || it.lat==null) return '';
+  const ACT_ICON = {playground:'tab-acts', wildlife:'pin-wildlife', scenic:'pin-scenic', town:'pin-town', cultural:'pin-cultural'};
   const pools = [
-    {arr:(typeof B!=='undefined'?B:[]).filter(b=>!b.warning_only), open:'openSheet', label:()=> 'beach'},
-    {arr:(typeof ACTS!=='undefined'?ACTS:[]), open:'openActSheet', label:x=>x.type||'family'},
-    {arr:(typeof FOODS!=='undefined'?FOODS:[]).filter(x=>!x.venue), open:'openFoodSheet', label:x=>x.type||'food'}
+    {arr:(typeof B!=='undefined'?B:[]).filter(b=>!b.warning_only), open:'openSheet', label:()=> 'beach', icon:()=>'tab-beaches'},
+    {arr:(typeof ACTS!=='undefined'?ACTS:[]), open:'openActSheet', label:x=>x.type||'family', icon:x=>ACT_ICON[x.type]||'pin-family'},
+    {arr:(typeof FOODS!=='undefined'?FOODS:[]).filter(x=>!x.venue), open:'openFoodSheet', label:x=>x.type||'food', icon:x=>(x.tags||[]).includes('coffee')?'pin-coffee':'pin-food'}
   ];
   const all=[];
   pools.forEach(p=>p.arr.forEach(x=>{ if(x.id===it.id || x.lat==null) return; const d=milesBetween(it.lat,it.lon,x.lat,x.lon); if(d<=5) all.push({x,d,p}); }));
   all.sort((a,b)=>a.d-b.d);
-  const pick = all.slice(0,3);
+  // Nick 2026-12-16: pictures on these tiles, and a row you scroll through. Up to eight, nearest
+  // first. A tile shows the place's own credited photo (same licence gate as every hero, with
+  // its credit on the tile); a place with no credited photo gets its drawn category icon on teal.
+  const pick = all.slice(0,8);
   if(!pick.length) return '';
-  return `<div class="pc-near-h">Close by</div><div class="pc-near">${pick.map(n=>`<button type="button" class="pc-nc" onclick="${n.p.open}('${n.x.id}')"><b>${n.x.n||n.x.name}</b><span>${n.d<0.1?'next door':n.d.toFixed(1)+' mi'} &middot; ${String(n.p.label(n.x)).split('/')[0].trim()}</span></button>`).join('')}</div>`;
+  return `<div class="pc-near-h">Close by</div><div class="pc-near">${pick.map(n=>{
+    const ph = heroPhoto(n.x);
+    const pic = ph
+      ? `<span class="pc-nc-ph" style="background-image:url('${ph}')"></span>`
+      : `<span class="pc-nc-ph np"><img src="${pcIcon(n.p.icon(n.x))}" alt=""></span>`;
+    const credit = ph ? `<em class="pc-nc-cr">Photo: ${String(n.x.photo_credit).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</em>` : '';
+    return `<button type="button" class="pc-nc" onclick="${n.p.open}('${n.x.id}')">${pic}<b>${n.x.n||n.x.name}</b><span>${n.d<0.1?'next door':n.d.toFixed(1)+' mi'} &middot; ${String(n.p.label(n.x)).split('/')[0].trim()}</span>${credit}</button>`;
+  }).join('')}</div>`;
 }
 // HOURS BAR (from mockup C, Nick 2026-12-16): a 24 hour track with the open stretch filled and
 // a marker at the current Hawaiʻi time. Drawn only when the hours are one plain daily range
