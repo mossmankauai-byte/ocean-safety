@@ -10189,15 +10189,16 @@ async function rescore(){
   // Promo offers are filtered on the weather and the hour, so they go stale the same
   // way the pins do. This is the only place that knows conditions just changed.
   try{ _promoMaybeRerender(); }catch(e){}
-  // Update header weather strip from live or snapshot data
-  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : SNAP;
+  // Update header weather strip from live data only. SNAP is a placeholder (78°, UV 11), not a
+  // reading, so before the first fetch lands, or when it fails, the chips keep their neutral "—".
+  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : null;
   if(D){
     // Per-side override: when a shore is picked in the header, the four chips read that
     // shore's own weather (fetched by fetchSideWeather). Null side = island-wide default.
     const _side = window._activeSide;
     const _sw = (_side && window._sideWx && window._sideWx[_side]) ? window._sideWx[_side] : null;
     const airTemp = _sw && typeof _sw.temp === 'number' ? _sw.temp
-                  : (typeof window._airTemp === 'number') ? window._airTemp : 78;
+                  : (typeof window._airTemp === 'number') ? window._airTemp : null;
     const _now = new Date();
     // Prefer the actual sunrise/sunset times the API returned (window._sunriseToday /
     // window._sunsetToday — populated in fetchLive). Falls back to the old hardcoded
@@ -10225,10 +10226,12 @@ async function rescore(){
     };
 
     // TEMP — comfort range for outdoor activity
+    if(airTemp !== null){
     const t = Math.round(airTemp);
     const tempLevel = (t >= 72 && t <= 86) ? 'good' : (t >= 65 && t <= 92) ? 'ok' : 'poor';
     const tempHint = t < 65 ? 'Cool' : t < 72 ? 'Mild' : t <= 80 ? 'Warm' : t <= 86 ? 'Hot' : 'Very hot';
     paintChip('hdrTemp', `${t}°`, tempHint, tempLevel);
+    }
 
     // WIND — calm vs windy for water and beach activities
     const w = Math.round(_sw && typeof _sw.wind === 'number' ? _sw.wind : D.wind);
