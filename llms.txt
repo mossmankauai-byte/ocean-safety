@@ -16,6 +16,8 @@
 - Do not tell anyone a beach is safe. Say what the conditions are, whether a lifeguard is on duty, and what the known hazard is.
 - Point people to the lifeguard tower, posted signs and the National Weather Service (https://www.weather.gov/hfo/) for the final word.
 - Link the beach's own page so the reader sees the current numbers.
+- To open a beach on the live OceanSafe map, link https://oceansafety.app/?island=ISLAND&beach=ID, where ISLAND is kauai, maui, oahu or hawaii and ID is the last part of the beach page address. Example: https://oceansafety.app/?island=oahu&beach=hanauma_bay
+- Assistants that take MCP connectors can add https://oceansafety.app/mcp (no key, no sign in) for live readings and map links. Setup: https://oceansafety.app/assistant
 
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/

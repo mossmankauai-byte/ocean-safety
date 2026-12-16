@@ -13,7 +13,7 @@ import DATA from './data/beaches.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
 const PROTOCOL = '2025-06-18';
-const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.0.0' };
+const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.1.0' };
 const ISLANDS = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
 const ACTIVITIES = ['swim', 'snorkel', 'surf', 'walk', 'photography', 'tidepools', 'bodyboard', 'kayak', 'sup', 'fishing'];
 const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, seasonal', none: 'No lifeguard' };
@@ -22,15 +22,19 @@ const NOTE = 'Readings and records only, not a safety verdict. Conditions change
 
 const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: '
   + 'which beaches fit an activity, lifeguard staffing, known hazards, and live surf, swell, wind, rain and NWS '
-  + 'alerts for one beach. It never says a beach is safe. Pass on its caution text and the beach page link.';
+  + 'alerts for one beach. It never says a beach is safe. Pass on its caution text, and give the map link from '
+  + 'each answer so the person can open that beach on the live OceanSafe map.';
 
 const TOOLS = [
   {
     name: 'find_beaches',
     title: 'Find Hawaiʻi beaches',
-    description: 'Use this when someone asks which beaches on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island) fit an '
-      + 'activity, a side of the island, kids, or a lifeguard. Returns beach names, ids, lifeguard staffing and page links. '
-      + 'Does not return live conditions: call get_beach_conditions for those. Hazard only beaches are left out unless asked.',
+    description: 'For visitors planning a beach day in Hawaiʻi: which beaches on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island '
+      + '(Big Island) are good for swimming, snorkeling, surfing, tide pools, kayaking or a walk, which are kid friendly, '
+      + 'which have a lifeguard tower, and which are on a given side of the island (North Shore, South Maui, West Side). '
+      + 'Returns up to 40 beaches with name, id, island, side, lifeguard staffing, a link that opens each beach on the '
+      + 'live OceanSafe map, and a link to the island map. Hazard only beaches (no swimming) are left out unless asked. '
+      + 'Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -48,8 +52,10 @@ const TOOLS = [
   {
     name: 'get_beach',
     title: 'Beach facts',
-    description: 'Use this when someone asks about one Hawaiʻi beach by name: lifeguard hours, known hazards, reef, '
-      + 'stream mouth, what it is good for and the local tip. Does not return today\'s conditions.',
+    description: 'Facts for one Hawaiʻi beach by name or id: is there a lifeguard and what hours, known hazards and '
+      + 'cautions (rip currents, shorebreak, reef, stream mouth runoff), sandy or rocky entry, what it is good for, '
+      + 'whether it suits kids, which way it faces, the local tip, and a link that opens the beach on the live OceanSafe '
+      + 'map. Records cover 154 beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id, for example "Hanauma Bay" or "poipu"' } },
@@ -61,9 +67,11 @@ const TOOLS = [
   {
     name: 'get_beach_conditions',
     title: 'Live conditions at a beach',
-    description: 'Use this when someone asks about ocean conditions right now or today at one Hawaiʻi beach: wave '
-      + 'height, swell, wind, rain, UV and active National Weather Service alerts such as high surf or brown water. '
-      + 'Returns readings with source and time, plus the beach\'s known hazards. Does not say whether to swim.',
+    description: 'Ocean conditions right now at one Hawaiʻi beach, by name or id: wave height, swell height, '
+      + 'direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, and '
+      + 'active National Weather Service alerts such as high surf advisories, each with its source and time. Also the '
+      + 'beach\'s known hazards and a link that opens the beach on the live OceanSafe map with its rating for today. '
+      + 'Readings only: it does not say whether to swim. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id' } },
@@ -87,12 +95,17 @@ function findBeach(q) {
     || null;
 }
 
+// Opens the guest app on the beach's island with that beach's card open (applyRouteFromURL in index.html).
+// No utm_source on purpose: the app reads utm_source as a partner slug. Visits still count as AI by referrer.
+const mapLink = (b) => `${SITE}/?island=${b.island}&beach=${encodeURIComponent(b.id)}`;
+const islandMap = (island) => `${SITE}/?island=${island}`;
+
 function card(b) {
   return {
     name: b.name, id: b.id, island: b.island_name, side: b.side,
     lifeguard: LG[b.lifeguard] || b.lifeguard, lifeguard_hours: b.lifeguard_hours || undefined,
     hazard_only: b.hazard_only || undefined,
-    page: b.page,
+    map: mapLink(b), page: b.page,
   };
 }
 
@@ -168,13 +181,24 @@ async function callTool(name, args = {}) {
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
     if (args.kid_friendly) list = list.filter((b) => b.kid_friendly);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none');
-    return { count: list.length, beaches: list.slice(0, 40).map(card), note: NOTE };
+    const out = { count: list.length, beaches: list.slice(0, 40).map(card), note: NOTE };
+    if (args.island) out.island_map = islandMap(args.island);
+    return out;
   }
   const b = findBeach(args.beach);
-  if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try find_beaches with an island.` };
+  if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
   if (name === 'get_beach') return { ...facts(b), note: NOTE };
   if (name === 'get_beach_conditions') return conditions(b);
   return null;
+}
+
+// One plain line ahead of the JSON so an assistant has the map link in words it can pass on as is.
+function lead(data) {
+  if (!data || data.error) return [];
+  const b = data.beach || (data.id ? data : null);
+  if (b && b.map) return [{ type: 'text', text: `Open ${b.name} on the OceanSafe map: ${b.map}` }];
+  if (data.island_map) return [{ type: 'text', text: `Open these beaches on the OceanSafe map: ${data.island_map}` }];
+  return [];
 }
 
 const HEADERS = {
@@ -207,7 +231,7 @@ async function handle(msg) {
       const data = await callTool(params.name, params.arguments || {});
       const isError = !!(data && data.error);
       console.log(JSON.stringify({ mcp: params.name, beach: params.arguments?.beach || params.arguments?.island || '', isError }));
-      return ok(id, { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
+      return ok(id, { content: [...lead(data), { type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
     } catch (e) {
       return ok(id, { content: [{ type: 'text', text: 'OceanSafe could not answer just now. Check ' + SITE }], isError: true });
     }
