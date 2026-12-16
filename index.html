@@ -2016,8 +2016,7 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .pc-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.72);border:1px solid #eadfc4;border-radius:20px;padding:5px 10px 5px 8px;font-size:12px;font-weight:500;color:var(--ink)}
 .pc-chip.plain{padding-left:10px;text-transform:capitalize}
 .pc-i{display:inline-block;width:15px;height:15px;border-radius:50%;background:#e2a332;color:#fff;font:italic 700 10.5px/15px Georgia,serif;text-align:center;flex:none}
-.pc-tip{margin-top:12px;padding:11px 14px;border-left:3px solid #e2a332;background:rgba(226,163,50,.09);border-radius:0 10px 10px 0;font-size:13px;line-height:1.5;color:#4a3a1c}
-.pc-tip b{display:block;font:700 13px Fraunces,Georgia,serif;color:var(--ocean);margin-bottom:2px}
+.pc-tip{border-left:3px solid #e2a332;padding:2px 0 2px 12px;font:italic 600 15px/1.45 Fraunces,Georgia,serif;color:#4a3a1c}
 .pc-near-h{font:700 15px Fraunces,Georgia,serif;color:var(--ocean);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .pc-near-h:after{content:"";flex:1;height:1px;background:#eadfc4}
 .pc-near{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
@@ -5777,7 +5776,7 @@ function pcShare(btn){
   if(navigator.share){ navigator.share({title:name, url:url}).catch(function(){}); return; }
   if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ btn.setAttribute('aria-label','Link copied'); btn.style.borderColor='#16a34a'; setTimeout(function(){ btn.setAttribute('aria-label','Share'); btn.style.borderColor=''; },1600); }).catch(function(){}); }
 }
-// "Close by" strip (the part of mockup B Nick liked): the three nearest beaches, family spots and
+// "Close by" strip (from mockup B; Nick wants A's top with B's lower half): the three nearest beaches, family spots and
 // food places within 5 miles, each opening its own card. Beaches open their full safety card,
 // so no verdict is repeated here.
 function pcNearby(it){
@@ -5816,7 +5815,7 @@ function placeCard(o){
   const chipsHTML = chips.length
     ? `<div class="pc-chips">${chips.map(c=>`<span class="pc-chip${c.type==='plain'?' plain':''}">${c.type==='ok'?PC_SVG.check:c.type==='info'?'<span class="pc-i">i</span>':''}${c.label}</span>`).join('')}</div>`
     : '';
-  const tipHTML = it.tip ? `<div class="pc-tip"><b>Local tip</b>${it.tip}</div>` : '';
+  const tipHTML = it.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${it.tip}</div>` : '';
   const tel = it.phone ? String(it.phone).replace(/[^0-9+]/g,'') : '';
   const bar = `<div class="pc-bar">
       <a href="${dirUrl(it.name, it.lat, it.lon)}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>
@@ -5825,7 +5824,7 @@ function placeCard(o){
       ${o.share ? `<button type="button" class="sec" aria-label="Share" data-name="${String(it.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>` : ''}
     </div>`;
   const _sc=document.getElementById('sc');_sc.style.display='';
-  _sc.innerHTML = `${_placementBadge(it)}${hero}${status}${tilesHTML}${chipsHTML}${tipHTML}${o.extra||''}${pcNearby(it)}${bar}`;
+  _sc.innerHTML = `${_placementBadge(it)}${hero}${status}${tilesHTML}${chipsHTML}${pcNearby(it)}${tipHTML}${o.extra||''}${bar}`;
   document.getElementById('sheet').classList.add('on', 'sheet-poi');
   document.getElementById('overlay').classList.add('on');
 }
