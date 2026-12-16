@@ -4396,6 +4396,39 @@ function reefFactor(dir,T,cosOn,b){
   const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));
   return REEF.base+r*(REEF.max-REEF.base);
 }
+// SHELTER (2026-12-16). Nick at Kalapakī: the app read the open ocean swell when the bay only
+// lets part of it in. SHELTER_ARCS holds, per beach id, the bearings (2 degree steps) along which
+// open water runs 12 km from the beach without crossing land, ray cast against the ahupuaʻa
+// coastline by scripts/build_shelter.mjs (re-run it after adding or moving a beach).
+// shelter() is the height share of a swell that arrives through those open bearings, using a
+// cos^2s directional spread (s 4 wind chop, 6 total sea, 6 to 25 as swell period runs 8 to 14 s).
+// Caution built in: the best of the swell direction and 15 degrees either side (model direction
+// error); never below 0.3 (waves bend around headlands); a swell within 30 degrees of the way the
+// beach faces keeps at least 0.7, easing to 0.3 at 60 degrees, so a head on swell into a small
+// cove is not talked down; a beach with no entry keeps the full reading (factor 1).
+const SHELTER_ARCS={anini:'294-72',poipu:'104-280',hanalei:'290-22',kee:'238-70',haena:'294-56',queens_bath:'276-86',brennecke:'102-280',lumahai:'328-64',kalihiwai:'306-52',polihale:'228-28',tunnels:'270-54',kealia:'26-192',anahola:'344-78',kalapaki:'84-108 112-114 118-118 122-128',mahaulepu:'46-260',wailua:'52-160',shipwreck:'50-282',baby_beach_poipu:'164-272',lawai_beach:'120-272',hideaways:'274-56',wainiha:'314-78',kapaa_beach_park:'34-178',waipouli:'24-186',baby_beach_kapaa:'30-192',moloaa:'40-98',hanamaulu:'20-162',kaanapali:'188-338',blackrock_puukekaa:'186-12',kahekili_airport:'196-4',kapalua_bay:'204-16',napili_bay:'204-10',dt_fleming:'306-28',olowalu:'116-264',honolua_bay:'260-334',slaughterhouse_mokuleia:'290-4',kamaole_i:'186-306',kamaole_ii:'184-308',kamaole_iii:'186-314 324-334',charley_young:'184-306',keawakapu:'192-340',mokapu_ulua:'190-342',wailea:'194-346',polo:'192-348',maluaka:'212-352',makena_landing:'216-306',big_beach_makena:'166-300',little_beach_puu_olai:'234-354',kanaha:'312-60',kahului_harbor:'18-34 332-334 338-10',hookipa:'256-42',hana_bay:'52-122',hamoa:'74-186',koki:'12-130',waianapanapa:'42-122',kaihalulu_red_sand:'72-184',hanakaoo:'176-328',wahikuli:'188-330',kahana_pohaku:'212-16',oneloa_ironwoods:'240-52',kihei_cove_park:'182-298',sugar_beach_kihei:'170-262',palauea_white_rock:'196-348',ahihi_laperouse:'148-236',waimea_bay:'236-14',ehukai_pipeline:'220-44',sunset_beach:'226-30',haleiwa_alii:'264-8',sharks_cove:'228-30',laniakea:'252-42',three_tables:'232-30',chuns_reef:'244-42',lanikai:'356-142',kailua_beach_park:'4-114',kalama_beach:'10-132',waimanalo_bay:'348-122',makapuu:'340-88',waikiki:'160-290',ala_moana:'140-284',kaimana:'206-294 300-302',hanauma_bay:'82-152',sandy_beach:'58-220',china_walls:'176-252',ko_olina_lagoon:'168-324',pokai_bay:'164-308',makaha:'154-316',nanakuli:'156-300',electric_beach:'166-320',yokohama_bay:'170-306',duke_kahanamoku:'142-288',fort_derussy:'144-290',grays_beach:'152-290',kuhio_beach:'168-290',queens_surf:'192-292',magic_island:'136-286',diamond_head_beach:'88-280',waialae_kahala:'100-222',kuilima_cove:'236-72',haleiwa_beach_park:'262-332',pounders:'24-140',white_plains:'86-252',kahaluu:'218-320',magic_sands:'174-316',kua_bay:'234-20',makalawena:'256-38',mahaiula:'264-352',honaunau_two_step:'240-298',kamakahonu:'162-172 194-198',kekaha_kai:'258-42',hapuna:'224-334',kaunaoa:'220-332',spencer:'214-316',waialea:'236-330',mauumae:'258-326',kiholo:'270-14',pololu:'0-114',richardson:'320-78',carlsmith:'332-68',leleiwi:'322-50',onekahakaha:'338-78',honolii:'10-102',pohoiki:'64-216',kehena:'96-210',punaluu:'96-200',papakolea:'104-184',south_point:'74-312',kaalualu:'88-212',whittington:'92-184',honuapo:'90-184',a_bay:'232-350',mauna_lani_makaiwa:'218-20',kukio_kikaua:'232-236 240-22',puako:'252-352',mahukona:'242-316',kealakekua_manini:'222-294',old_kona_airport:'156-286',kohanaiki:'162-336',hookena:'178-312'};
+const SHELTER={step:2,floor:.3,headOn:.7,headA:30,headB:60,dirErr:15};
+const _shelterOpen={};
+function shelterOpen(id){
+  if(id in _shelterOpen)return _shelterOpen[id];
+  const w=SHELTER_ARCS[id];let o=null;
+  if(w){o=new Uint8Array(360/SHELTER.step);for(const r of w.split(' ')){const [a,b]=r.split('-').map(Number);for(let d=a;;d=(d+SHELTER.step)%360){o[d/SHELTER.step]=1;if(d===b)break;}}}
+  return(_shelterOpen[id]=o);
+}
+function shelter(b,dir,T,s){
+  const o=shelterOpen(b.id);
+  if(!o||!Number.isFinite(dir))return 1;
+  if(!s)s=Number.isFinite(T)?6+Math.max(0,Math.min(1,(T-8)/6))*19:6;
+  let f=0;
+  for(const e of [-SHELTER.dirErr,0,SHELTER.dirErr]){
+    let num=0,den=0;
+    for(let i=0;i<o.length;i++){const d=((i*SHELTER.step-dir-e+540)%360)-180,w=Math.pow(Math.cos(d*Math.PI/360),2*s);den+=w;if(o[i])num+=w;}
+    f=Math.max(f,num/den);
+  }
+  const off=Math.abs(((dir-b.facing+540)%360)-180);
+  const min=SHELTER.floor+(SHELTER.headOn-SHELTER.floor)*Math.max(0,Math.min(1,(SHELTER.headB-off)/(SHELTER.headB-SHELTER.headA)));
+  return Math.min(1,Math.max(min,Math.sqrt(f)));
+}
 // eff(surf,sd,b,pt): effective on-beach surf. STARTS at the legacy value surf×proj(dominant)
 // — byte-identical to the old eff — then credits each ON-FACING sea-state PARTITION (Bug 1: the
 // single dominant-direction collapse discarded the head-on south swell the model already has).
@@ -4404,15 +4437,17 @@ function reefFactor(dir,T,cosOn,b){
 // under-warn vs today, can never lower a reading). pt is OPTIONAL: absent (SNAP/offline/old cached
 // proxy without partitions) ⇒ branches skipped ⇒ returns exactly the legacy value. NO period
 // amplifier on top — that rejected knob tripped winter 'Surf Too High' (see MAG-MEMO).
+// Since 2026-12-16 each term is also cut by shelter() (see SHELTER above): the one step here
+// that can lower a reading, bounded by the floors listed there.
 function eff(surf,sd,b,pt){
-  let v=surf*proj(sd,b);
+  let v=surf*proj(sd,b)*shelter(b,sd,pt&&pt.period,6);
   if(pt){
     if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
       const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
-      v=Math.max(v,hCal(pt.sw_h)*Math.max(EXPOSURE_FLOOR,cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+      v=Math.max(v,hCal(pt.sw_h)*Math.max(EXPOSURE_FLOOR,cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b)*shelter(b,pt.sw_d,pt.sw_t,0));
     }
     if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
-      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));
+      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b)*shelter(b,pt.ww_d,NaN,4));
   }
   return v;
 }
