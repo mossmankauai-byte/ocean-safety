@@ -175,7 +175,7 @@
     }
     if (window._cultureRoadsLoading) return;
     window._cultureRoadsLoading = true;
-    fetch('culture/roads/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
+    fetch('/culture/roads/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
       if (!g || !window._isCulture()) return;
       window._cultureBuildRoads(g);
       window._cultureRoadsOn();
@@ -206,7 +206,7 @@
         layer.on('click', function(ev){ L.DomEvent.stop(ev); window._cultureOpenAhupuaa(id); });
         var m = L.marker(s.center, {pane:'cultureLabels', interactive:true, keyboard:false, icon:L.divIcon({className:'os-culture-label-anchor', iconSize:null, html:'<span class="os-ahu-label">' + esc(name) + '<small>' + esc(moku) + '</small></span>'})});
         m.on('click', function(ev){ L.DomEvent.stop(ev); window._cultureOpenAhupuaa(id); });
-        ahu.push({area:s.area, len:name.length, mlen:moku.length, m:m});
+        ahu.push({area:s.area, len:name.length, mlen:moku.length, m:m, key:name + '|' + moku});
         if (moku){ var e = mk[moku] || (mk[moku] = {a:0, x:0, y:0}); e.a += s.area; e.x += s.center[1]*s.area; e.y += s.center[0]*s.area; }
       }});
     window._cultureIdx = idx;
@@ -236,10 +236,12 @@
     };
     var moku = z < 11, list = moku ? (window._cultureMokuLabels || []) : (window._cultureAhuLabels || []);
     var gain = Math.pow(4, z - (moku ? 9 : 11)), cut = moku ? 0.006 : 0.00055;
+    // An ahupuaʻa drawn as two pieces (Kauaʻi's Niumalu) is named once, on its larger piece.
+    var named = {};
     list.slice().sort(function(a, b){ return b.area - a.area; }).forEach(function(o){
-      if (o.area * gain <= cut) return;
+      if (o.area * gain <= cut || (o.key && named[o.key])) return;
       var w = moku ? o.len * fs * 0.95 : Math.max(o.len * 7, o.mlen * 6.5), h = moku ? fs * 1.4 : 24;
-      if (fits(o.m.getLatLng(), w + 6, h + 4)) grp.addLayer(o.m);
+      if (fits(o.m.getLatLng(), w + 6, h + 4)){ grp.addLayer(o.m); if (o.key) named[o.key] = 1; }
     });
   };
   window._cultureLabelsOn = function(on){
@@ -310,7 +312,7 @@
   window._cultureLoadExtra = function(slug){
     window._cultureLoadPhotos(); window._cultureSlug = slug; window._cultureLoadIsle();
     [['life', '_cultureLife']].forEach(function(x){
-      fetch('culture/' + x[0] + '/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      fetch('/culture/' + x[0] + '/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
         window[x[1]] = (d && d.ahupuaa) ? d : {ahupuaa:{}};
         var el = document.getElementById('cultureCard');
         if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
@@ -322,7 +324,7 @@
   window._cultureLoadPhotos = function(){
     if (window._culturePhotos) return;
     window._culturePhotos = {};
-    fetch('culture/life/photos.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window._culturePhotos = d; }).catch(function(){});
+    fetch('/culture/life/photos.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window._culturePhotos = d; }).catch(function(){});
   };
   window.CULTURE_LIC = {'cc0':'CC0', 'cc-by':'CC BY', 'cc-by-sa':'CC BY-SA'};
   window._cultureRealHTML = function(tx){
@@ -344,7 +346,7 @@
   window._cultureLoadSources = function(slug){
     if (window._cultureSrc || window._cultureSrcLoading) return;
     window._cultureSrcLoading = true;
-    fetch('culture/sources/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch('/culture/sources/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       window._cultureSrc = (d && d.ahupuaa) ? d : {ahupuaa:{}};
       var el = document.getElementById('cultureCard');
       if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
@@ -380,8 +382,8 @@
   window.CULTURE_LIFE_GROUP = {P:'Plants', B:'Birds', F:'Fish', S:'Snails and shells', I:'Insects and spiders', O:'Other life'};
   window._cultureLifeName = function(x){ return x[0] || x[1] || x[2]; };
   // Field guide drawings, one per species, named by scientific name. Only species listed here have one so far.
-  window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus apogon-erythrinus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator carex-wahuensis cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirrhitops-fasciatus cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy mauritia-maculifera megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
-  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? 'culture/life/art/' + k + '.webp' : ''; };
+  window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata-sandvicensis halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus-knudseni huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
+  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? '/culture/life/art/' + k + '.webp' : ''; };
   window._cultureAboutHTML = function(ctx, e){
     var S = window._cultureSrc, row = S && S.ahupuaa[e.id], esc = window._cultureEsc, C = function(k){ return window._cultureCite(ctx, k); }, ok = function(k){ return window._cultureOk(e.id, k); };
     var L = window._cultureLife, lr = L && L.ahupuaa[e.id], out = [], nm = esc(e.name), r10 = function(x){ return window._cultureNum(Math.round(x / 10) * 10); };
@@ -886,7 +888,7 @@
     // carries SAMPLE text, and every field passes the lint. Anything else stays invisible and is logged.
     if (window._culturePlaces || window._culturePlacesLoading) return;
     window._culturePlacesLoading = true;
-    fetch('culture/places/' + slug + '.csv').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+    fetch('/culture/places/' + slug + '.csv').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
       var byId = {}, dropped = 0;
       window._cultureParseCSV(t).forEach(function(row){
         if (!row.place_id) return;
@@ -1129,7 +1131,7 @@
           return '<span' + (i + 1 === P.step ? ' class="on"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div></div>';
     var nav = '<div class="cp-nav">' + (P.step > 1 ? '<button class="cc-say" onclick="_culturePathOpen(' + (P.step - 1) + ')">Back</button>' : '<span></span>')
       + (P.step < 4 ? '<button class="cc-say cp-next" onclick="_culturePathOpen(' + (P.step + 1) + ')">Next</button>'
-                    : '<button class="cc-say cp-next" onclick="_cultureOpenAhupuaa(' + esc(JSON.stringify(ahu.id)) + ')">Open the card</button>') + '</div>';
+                    : '<button class="cc-say cp-next" onclick="_culturePath.step=0;_cultureOpenAhupuaa(' + esc(JSON.stringify(ahu.id)) + ')">Open the card</button>') + '</div>';
 
     var el = window._cultureCardEl();
     el.classList.add('cp-open');
@@ -1272,7 +1274,7 @@
         if (window._cultureLines){ window._culturePlateOn(); window._cultureLines.addTo(map); window._cultureLabelsOn(true); }
         else if (!window._cultureLinesLoading){
           window._cultureLinesLoading = true;
-          fetch('culture/ahupuaa/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
+          fetch('/culture/ahupuaa/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
             if (!g) return;
             window._cultureBuildPlate(g);
             window._cultureBuildSections(g);
@@ -1344,11 +1346,11 @@ window.CULTURE_SCENE_PTS = {
 };
 // The four drawings share one layout, so one set of zones serves them all.
 window.CULTURE_ISLAND = {};
-['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'culture/island/' + k + '-ink.webp', color:'culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
+['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'/culture/island/' + k + '-ink.webp', color:'/culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
 window._cultureLoadIsle = function(){
   if (window._cultureIsle) return;
   window._cultureIsle = {zones:{}, sound:{}, notes:{}};
-  fetch('culture/life/island.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+  fetch('/culture/life/island.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     if (!d) return;
     window._cultureIsle = d;
     var el = document.getElementById('cultureCard');
@@ -1457,7 +1459,7 @@ window._cultureIsleBand = function(k){
   document.getElementById('ci-zname').textContent = bd.name; document.getElementById('ci-back').hidden = false;
   var ch = document.getElementById('ci-choose');
   ch.innerHTML = zs.map(function(z){
-    return '<button type="button" onclick="_cultureIsleZone(\'' + z + '\', true)"><img src="culture/island/scene-' + z + '-color.webp" alt="" loading="lazy"><b>' + window.CULTURE_ZONE_NAME[z] + '</b><small>' + pick[z].length + ' species</small></button>';
+    return '<button type="button" onclick="_cultureIsleZone(\'' + z + '\', true)"><img src="/culture/island/scene-' + z + '-color.webp" alt="" loading="lazy"><b>' + window.CULTURE_ZONE_NAME[z] + '</b><small>' + pick[z].length + ' species</small></button>';
   }).join('');
   ch.hidden = false;
   window._cultureCount('culture_band', k);
@@ -1480,7 +1482,7 @@ window._cultureIsleScene = function(z){
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(function(){
     if (tok !== window._cultureSceneTok) return;
-    sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
+    sc.innerHTML = '<img class="ci-sink" src="/culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="/culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
       + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
         return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';

@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v451-2026-12-15-drawn-icons';   // Culture layer in the Layers menu (culture/culture.js, loaded on demand), on top of v435.
+const CACHE_VERSION = 'v454-2026-12-15-culture-fixes';   // Culture: Start here opens its card, root paths for /go/, Niumalu named once, endemic list corrected, on top of v451 (v452 PR 103, v453 PR 109).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
