@@ -74,6 +74,8 @@
       + '#osRank .tr-axis:before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--line,rgba(255,255,255,.1));border-radius:2px}'
       + '#osRank .tr-dot{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ocean,#338ced)}'
       + '#osRank .tr-row.us .tr-dot{background:var(--gold,#e2a332)}'
+      + '#osRank .tr-goal{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--gold,#e2a332);background:rgba(226,163,50,.08);border-radius:6px;font-size:13px;line-height:1.5}'
+      + '#osRank .tr-gt{position:absolute;top:0;width:2px;height:16px;margin-left:-1px;background:var(--gold,#e2a332);opacity:.55}'
       + '#osRank .tr-old{position:absolute;top:7px;height:2px;background:var(--ocean,#338ced);opacity:.5}'
       + '#osRank .tr-scale{display:grid;grid-template-columns:150px 1fr 110px 70px;gap:10px;font-size:10.5px;color:var(--mute,#9fb7bf)}'
       + '#osRank .tr-scale div{display:flex;justify-content:space-between}'
@@ -131,21 +133,28 @@
       ['lovebigisland.com', 'Love Big Island'], ['kauai.com', 'Kauai.com']]],
     ['Travel sites, for scale', [['alltrails.com', 'AllTrails'], ['tripadvisor.com', 'Tripadvisor']]],
   ];
+  // The goal Nick chose on 16 Dec 2026: pass Safe Beach Day on Tranco. Their rank
+  // is read live from Tranco; the numbers here are the 15 Dec research and the plan
+  // in seo-research/tranco-10k-report-2026-12-15.md. Edit them when re-measured.
+  var GOAL = { site: 'safebeachday.com', name: 'Safe Beach Day', rankThen: 1056154, networks: 308,
+    linksNow: 3, linksOn: '15 Dec 2026', marker: 'On the Tranco list by 15 Jan 2027', due: 'in 6 to 12 months' };
   var TR_KEY = 'cm:tranco', TR_TTL = 12 * 3600e3;
   function trCache() { try { var c = JSON.parse(localStorage.getItem(TR_KEY) || '{}'); return c && c.sites ? c : { sites: {} }; } catch (e) { return { sites: {} }; } }
   function trSave(c) { try { localStorage.setItem(TR_KEY, JSON.stringify(c)); } catch (e) {} }
   // Position on a log scale from rank 100 (right) to 10 million (left): further right is more visited.
   function trX(rank) { var lo = 2, hi = 7, v = Math.log10(Math.max(100, Math.min(1e7, rank))); return Math.round(100 * (hi - v) / (hi - lo)); }
+  var goalAt = GOAL.rankThen;
+  function goalTick() { return '<span class="tr-gt" style="left:' + trX(goalAt) + '%" title="Goal: ' + esc(GOAL.name) + '"></span>'; }
   function trRow(site, data) {
     var rk = (data && data.ranks) || [], now = rk[0], old = rk[rk.length - 1];
     var cls = 'tr-row' + (site[2] ? ' us' : '');
-    if (!data) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis"></div><b>Loading</b><i></i></div>';
-    if (!now) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis"></div><b style="opacity:.6">Not ranked yet</b><i></i></div>';
+    if (!data) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis">' + goalTick() + '</div><b>Loading</b><i></i></div>';
+    if (!now) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis">' + goalTick() + '</div><b style="opacity:.6">Not ranked yet</b><i></i></div>';
     var x = trX(now.rank), x0 = old ? trX(old.rank) : x, ch = old ? old.rank - now.rank : 0;
     var pct = old && old.rank ? Math.round(100 * ch / old.rank) : 0;
     var move = !old || old === now || !pct ? '<i class="eq">steady</i>' : '<i class="' + (ch > 0 ? 'up' : 'dn') + '">' + (ch > 0 ? 'up ' : 'down ') + Math.abs(pct) + '%</i>';
     return '<div class="' + cls + '" title="' + esc(site[0]) + ': ' + (old ? '#' + fmt(old.rank) + ' on ' + old.date + ', ' : '') + '#' + fmt(now.rank) + ' on ' + now.date + '"><span>' + esc(site[1]) + '</span>'
-      + '<div class="tr-axis"><span class="tr-old" style="left:' + Math.min(x, x0) + '%;width:' + Math.abs(x - x0) + '%"></span><span class="tr-dot" style="left:' + x + '%"></span></div>'
+      + '<div class="tr-axis">' + goalTick() + '<span class="tr-old" style="left:' + Math.min(x, x0) + '%;width:' + Math.abs(x - x0) + '%"></span><span class="tr-dot" style="left:' + x + '%"></span></div>'
       + '<b>#' + fmt(now.rank) + '</b>' + move + '</div>';
   }
   function drawRivals(c) {
@@ -155,7 +164,13 @@
       var rk = (c.sites[s[0]] || {}).ranks || [];
       if (rk.length > 1) days = Math.max(days, Math.round((Date.parse(rk[0].date) - Date.parse(rk[rk.length - 1].date)) / 864e5));
     }); });
-    el.innerHTML = '<div class="tr-scale"><span></span><div><span>10M</span><span>1M</span><span>100k</span><span>10k</span><span>1k</span><span>100</span></div><span>Rank today</span><span>' + (days ? 'vs ' + days + ' days ago' : '') + '</span></div>'
+    var tg = ((c.sites[GOAL.site] || {}).ranks || [])[0], us = ((c.sites['oceansafety.app'] || {}).ranks || [])[0];
+    var target = tg ? tg.rank : GOAL.rankThen;
+    goalAt = target;
+    var where = us ? (us.rank <= target ? 'Passed: OceanSafe #' + fmt(us.rank) + ', ' + GOAL.name + ' #' + fmt(target) + '.' : 'OceanSafe #' + fmt(us.rank) + ', ' + fmt(us.rank - target) + ' places to go.') : 'OceanSafe is not on the list yet. First marker: ' + GOAL.marker.charAt(0).toLowerCase() + GOAL.marker.slice(1) + '.';
+    var goalHtml = '<div class="tr-goal"><b>Goal: pass ' + esc(GOAL.name) + ' (#' + fmt(target) + ' today) ' + esc(GOAL.due) + '.</b> ' + esc(where)
+      + ' It takes links from about ' + GOAL.networks + ' separate networks. We had ' + GOAL.linksNow + ' linking sites on ' + esc(GOAL.linksOn) + ' (Bing Webmaster Tools).</div>';
+    el.innerHTML = goalHtml + '<div class="tr-scale"><span></span><div><span>10M</span><span>1M</span><span>100k</span><span>10k</span><span>1k</span><span>100</span></div><span>Rank today</span><span>' + (days ? 'vs ' + days + ' days ago' : '') + '</span></div>'
       + RIVALS.map(function (g) { return '<div class="tr-grp">' + esc(g[0].toUpperCase()) + '</div>' + g[1].map(function (s) { return trRow(s, c.sites[s[0]]); }).join(''); }).join('');
   }
   function loadRivals() {
@@ -184,7 +199,7 @@
     var box = document.createElement('section');
     box.id = 'osRank'; box.setAttribute('aria-labelledby', 'osRkHead');
     box.innerHTML = '<h3 id="osRkHead">OceanSafe and rival sites</h3>'
-      + '<p class="sub">How popular each website is on the whole web, from the free Tranco ranking (tranco-list.eu, built from Chrome, Cloudflare, Cisco and Majestic data). Further right is more visited. The faint line runs from the oldest day Tranco gives, about a month back, to today. A rank, not a visit count. A new site shows Not ranked yet until it is on the list.</p>'
+      + '<p class="sub">How popular each website is on the whole web, from the free Tranco ranking (tranco-list.eu, built from Chrome, Cloudflare, Cisco and Majestic data). Further right is more visited. The gold tick is the goal. The faint line runs from the oldest day Tranco gives, about a month back, to today. A rank, not a visit count. A new site shows Not ranked yet until it is on the list.</p>'
       + '<div id="osRkTranco"><div class="msg">Loading.</div></div>'
       + '<h3 style="margin-top:22px">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
     after.parentNode.insertBefore(box, after.nextSibling);
