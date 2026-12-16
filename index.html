@@ -49,7 +49,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="shortcut icon" href="icons/favicon.ico">
+<link rel="shortcut icon" href="/icons/favicon.ico">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide">
@@ -1662,6 +1662,10 @@ a{text-decoration:none;color:inherit}
 #cultureToggle.spin img{animation:cultureSpin .9s cubic-bezier(.45,0,.25,1) 1}
 @media (prefers-reduced-motion: reduce){#cultureToggle.spin img{animation:none}}
 #layersBtn:active{transform:scale(.94)}
+#videoBtn{position:absolute;top:332px;left:12px;z-index:701;width:40px;height:40px;border-radius:12px;background:rgba(253,242,214,.96);border:1px solid rgba(15,76,92,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:0;transition:transform .2s var(--spring,ease)}
+#videoBtn img{width:26px;height:26px;border-radius:7px;display:block}
+#videoBtn svg{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#e2a332;color:#0b485b;border:2px solid #fdf2d6;box-sizing:border-box;padding:2px}
+#videoBtn:active{transform:scale(.94)}
 #layersBtn.has-on::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2a332;border:1.5px solid #fdf2d6}
 #layersMenu{position:absolute;left:12px;z-index:702;width:232px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-family:'DM Sans',sans-serif;transform-origin:20px 0;opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .18s ease,transform .32s var(--spring,ease)}
 #layersMenu.on{opacity:1;transform:none;pointer-events:auto}
@@ -1680,7 +1684,7 @@ a{text-decoration:none;color:inherit}
 #layersMenu .lm-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .3s var(--spring,ease)}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw{background:#0b485b}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw::after{transform:translateX(14px)}
-@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn{transition:none}}
+@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn,#videoBtn{transition:none}}
 #fcBar{position:absolute;bottom:127px;left:50%;transform:translateX(-50%);z-index:700;display:none;flex-direction:column;align-items:center;gap:5px;background:rgba(8,40,50,.9);color:#eaf6f8;padding:6px 11px 7px;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif;font-size:12px;max-width:calc(100% - 120px)}.fcBar-row{display:flex;align-items:center;gap:8px}.fc-legend{display:flex;align-items:center;gap:6px;line-height:1}.fc-lg-lbl{font-size:9px;font-weight:700;letter-spacing:.03em;opacity:.9;text-transform:uppercase}.fc-lg-end{font-weight:600;opacity:.6}.fc-lg-grad{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#a0e77b,#34c759,#ffcc00,#ff9500,#ff3b30);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.fc-lg-drop{color:#eaf6f8;opacity:.92;flex-shrink:0;margin-right:1px}
 #fcBar #fcTime{font-weight:600;min-width:56px;white-space:nowrap;flex-shrink:0}
 #fcBar input[type=range]{width:140px;min-width:64px;max-width:42vw;accent-color:#ff9500;cursor:pointer}
@@ -1764,9 +1768,9 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .dis-hdr{padding:20px 24px;background:linear-gradient(135deg,#0f4c5c,#1a7a8a);color:#fff;display:flex;align-items:center;gap:12px;flex-shrink:0}
 .dis-icon{font-size:24px;line-height:1;width:40px;height:40px;border-radius:10px;background:#fdf6e6;display:flex;align-items:center;justify-content:center;flex:none}
 .dis-icon img{display:block}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(assets/fonts/fraunces-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/fraunces-latin-700-normal.woff2) format('woff2')}
 .dis-title{font:700 20px Fraunces,serif;letter-spacing:.01em}
 .dis-body{padding:18px 24px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .dis-body h4{font:700 13px DM Sans,sans-serif;color:#0f4c5c;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em}
@@ -2116,7 +2120,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="disclaimerModal" class="dis-modal">
   <div class="dis-card">
     <div class="dis-hdr">
-      <div class="dis-icon"><img src="icons/drawn/hazard.webp" alt="" width="30" height="30"></div>
+      <div class="dis-icon"><img src="/icons/drawn/hazard.webp" alt="" width="30" height="30"></div>
       <div class="dis-title">Important Notice</div>
     </div>
     <div class="dis-body" tabindex="0" role="region" aria-label="Disclaimer content">
@@ -2197,17 +2201,17 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <div class="brand-lockup" onclick="openIslandGate()" role="button" aria-label="Switch island" style="cursor:pointer"><img class="brand-icon" alt="Ocean Safe" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAMAAAAOusbgAAADAFBMVEX9zCf+0C39xRj8/P39vBEBeNAChtoCSJAAa8UAAADr17ABjOEBZLoBV6cEUZoDkeL922sAO4j99dPmzJTsx2j////Q5vX56cf76LL82FWw1vAJkN3K2uv+5ZBvuOksh9InWY6PxuxQeKv+0xapyujQti7k7PMAR6UAN3suWHf+4nX1xk6Ih0sxZqg0pObizqZup9lMl9f98tRQot30vScwltyIueS3pTjy2I6Ulk7989f66cT56cejttNIp+RIZ2n//6zJqSj66smKpsszZJMsm+NqdVarmDJrms736sf87c53glj46Mb46siyxdhbsupTcWyWstL+8dBri7X/9LK84fUvcrJ3lLt2wu0qe8lsq+T147z+8dL/qqr/+9JGiMr//3+qpET98M42Y3RxgWUORnz98NKc0vIBW8FhcmFbZ1h8s97/6r3//wAAKIP/AP84od9jbVYlXKH/AAAAPqhCaYJZhrrashwubcPz4r0hT3j99+z89eZslHT89OKpjy4mTI7Dnx//5rxKkJ/c8Prd0qKAfT0kj+AdUX7dwCVckOBke7FDXmn/f3//75//4VreyqKAncLUw2ainUYdcKj/359EX5pUf40AKXjv37/Qz5gAHW7/1H9Uh4nJpBry3rq9vHH88+X/9uEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACbUZE0AAABAHRSTlP+/v7+/v////8A/v///////v/8/v8B//v+/v////7////////////////+/v////7//5b///////7/0VGU////A/92////////KBb/zqv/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"><div class="brand-text"><div class="bname">Kauaʻi</div></div></div>
       <div class="hdr-wx" id="hdrWx">
         <div class="hdr-wx-item" id="hdrTemp" aria-label="Temperature outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-temp.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-temp.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item" id="hdrWind" aria-label="Wind outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-wind.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-wind.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item" id="hdrSurf" aria-label="Surf outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/cond-big-surf.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/cond-big-surf.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
@@ -2217,7 +2221,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item hdr-uv" id="hdrUv" aria-label="UV outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-uv.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-uv.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
@@ -2232,8 +2236,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <button id="satToggle" onclick="toggleSat()" aria-label="Toggle satellite view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
 <button id="rainToggle" onclick="toggleRain()" aria-label="Toggle 12-hour rain forecast" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 0 1-.5-7.97 5.5 5.5 0 0 1 10.7-1.3A4.5 4.5 0 0 1 17 16"/><line x1="8" y1="18.5" x2="7.2" y2="21"/><line x1="12" y1="18.5" x2="11.2" y2="22"/><line x1="16" y1="18.5" x2="15.2" y2="21"/></svg></button>
 <div id="fcBar" role="group" aria-label="Rain forecast time"><div class="fcBar-row"><button id="fcPlay" onclick="fcPlayToggle()" aria-label="Pause forecast animation"></button><span id="fcTime">Now</span><input id="fcSlider" type="range" min="0" max="12" step="1" value="0" oninput="fcSlide(this.value)" aria-label="Forecast hours ahead"><span class="fc-cap">12&#8209;hr rain</span></div><div class="fc-legend"><svg class="fc-lg-drop" viewBox="0 0 24 24" width="9" height="11" aria-hidden="true"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z" fill="currentColor"/></svg><span class="fc-lg-lbl">Rain</span><span class="fc-lg-lbl fc-lg-end">Light</span><span class="fc-lg-grad"></span><span class="fc-lg-lbl fc-lg-end">Heavy</span></div></div>
-<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><img src="icons/drawn/layers.webp" alt="" width="28" height="28"></button>
-<button id="cultureToggle" type="button" onclick="cultureTap()" aria-pressed="false" aria-label="Culture layer: ahupuaʻa and native life"><img src="culture/kalo-btn.webp" alt="" width="28" height="28"></button>
+<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><img src="/icons/drawn/layers.webp" alt="" width="28" height="28"></button>
+<button id="cultureToggle" type="button" onclick="cultureTap()" aria-pressed="false" aria-label="Culture layer: ahupuaʻa and native life"><img src="/culture/kalo-btn.webp" alt="" width="28" height="28"></button>
 <script>
 // The Culture button turns once at random intervals of about 15 seconds while the layer is off, as a nudge to tap it.
 (function(){
@@ -2248,12 +2252,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
   setTimeout(turn, 11000 + Math.random() * 8000);
 })();
 </script>
-<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><img src="icons/drawn/lyr-satellite.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><img src="icons/drawn/lyr-radar.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><img src="icons/drawn/lyr-swell.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><img src="icons/drawn/lyr-rip.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="culture" onclick="layerTap('culture')"><span class="lm-ico"><img src="culture/kalo-btn.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Culture</span><span class="lm-s">Ahupuaʻa and native life</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
+<button id="videoBtn" type="button" onclick="videoTap()" aria-label="Videos: how to use the app, safety, stories and native life" aria-haspopup="dialog"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><img src="/icons/drawn/lyr-satellite.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><img src="/icons/drawn/lyr-radar.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><img src="/icons/drawn/lyr-swell.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><img src="/icons/drawn/lyr-rip.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="culture" onclick="layerTap('culture')"><span class="lm-ico"><img src="/culture/kalo-btn.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Culture</span><span class="lm-s">Ahupuaʻa and native life</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
 <button id="savedChip" class="saved-chip" onclick="openSavedSheet()" aria-label="View saved">
   <svg viewBox="0 0 24 24" fill="#c9a84c" stroke="#c9a84c" stroke-width="1.5" stroke-linejoin="round" width="14" height="14"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
   <span class="saved-chip-count" id="savedCount">0</span>
 </button>
-<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><img class="tab-ico-drawn" src="icons/drawn/tab-beaches.webp" alt="" width="30" height="30">Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><img class="tab-ico-drawn" src="icons/drawn/tab-hikes.webp" alt="" width="30" height="30">Trails</button><div class="tab active" data-tab="acts"><img class="tab-ico-drawn" src="icons/drawn/tab-acts.webp" alt="" width="30" height="30">Family</div><button type="button" class="tab" role="tab" data-tab="tours"><img class="tab-ico-drawn" src="icons/drawn/tab-tours.webp" alt="" width="30" height="30">Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><img class="tab-ico-drawn" src="icons/drawn/tab-plan.webp" alt="" width="30" height="30"><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><img class="tab-ico-drawn" src="icons/drawn/tab-shop.webp" alt="" width="30" height="30">Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z"/></svg>Stays</button></div>
+<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><img class="tab-ico-drawn" src="/icons/drawn/tab-beaches.webp" alt="" width="30" height="30">Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><img class="tab-ico-drawn" src="/icons/drawn/tab-hikes.webp" alt="" width="30" height="30">Trails</button><div class="tab active" data-tab="acts"><img class="tab-ico-drawn" src="/icons/drawn/tab-acts.webp" alt="" width="30" height="30">Family</div><button type="button" class="tab" role="tab" data-tab="tours"><img class="tab-ico-drawn" src="/icons/drawn/tab-tours.webp" alt="" width="30" height="30">Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><img class="tab-ico-drawn" src="/icons/drawn/tab-plan.webp" alt="" width="30" height="30"><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><img class="tab-ico-drawn" src="/icons/drawn/tab-shop.webp" alt="" width="30" height="30">Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z"/></svg>Stays</button></div>
 <div id="subtabs"></div>
 <button id="liveNow" class="live-now-chip" onclick="liveNowTap()" aria-label="Tap to open the list">
   <svg class="live-now-listic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="3.5" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r=".9" fill="currentColor" stroke="none"/></svg>
@@ -4597,7 +4602,7 @@ function pcTop(item, typeLabel, bandBg, bandCol, iconPrefix){
   }
   const dk = (typeof OS_ACT_ICON !== 'undefined' && OS_ACT_ICON[typeLabel]) || '';
   const df = dk && typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[dk];
-  const pre = df ? `<img src="icons/drawn/${df}.webp" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:4px">` : (iconPrefix?iconPrefix+' ':'');
+  const pre = df ? `<img src="/icons/drawn/${df}.webp" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:4px">` : (iconPrefix?iconPrefix+' ':'');
   return `<div class="pc-band" style="background:${bandBg};color:${bandCol}">${pre}${typeLabel}</div>`;
 }
 function pcCredit(item){
@@ -4696,20 +4701,20 @@ const SNAP={wind:14, wd:75, cloud:30, uv:11, rain:6, precip_chance:15, surf:2.5,
 
 // Inlined condition icons — base64 data URIs so they render in the preview without needing the assets folder served.
 const COND_ICONS = {
-  'cond-calm':'icons/drawn/cond-calm.webp',
-  'cond-rough':'icons/drawn/cond-rough.webp',
-  'cond-big-surf':'icons/drawn/cond-big-surf.webp',
-  'cond-clear':'icons/drawn/cond-clear.webp',
-  'cond-cloudy':'icons/drawn/cond-cloudy.webp',
-  'cond-low-tide':'icons/drawn/cond-low-tide.webp',
-  'cond-high-tide':'icons/drawn/cond-high-tide.webp',
-  'cond-brown-water':'icons/drawn/cond-brown-water.webp',
-  'cond-light-wind':'icons/drawn/cond-light-wind.webp',
-  'cond-strong-wind':'icons/drawn/cond-strong-wind.webp',
-  'cond-rain':'icons/drawn/cond-rain.webp',
-  'cond-rain-chance':'icons/drawn/cond-rain-chance.webp',
-  'cond-rain-likely':'icons/drawn/cond-rain-likely.webp',
-  'cond-moon':'icons/drawn/cond-moon.webp'
+  'cond-calm':'/icons/drawn/cond-calm.webp',
+  'cond-rough':'/icons/drawn/cond-rough.webp',
+  'cond-big-surf':'/icons/drawn/cond-big-surf.webp',
+  'cond-clear':'/icons/drawn/cond-clear.webp',
+  'cond-cloudy':'/icons/drawn/cond-cloudy.webp',
+  'cond-low-tide':'/icons/drawn/cond-low-tide.webp',
+  'cond-high-tide':'/icons/drawn/cond-high-tide.webp',
+  'cond-brown-water':'/icons/drawn/cond-brown-water.webp',
+  'cond-light-wind':'/icons/drawn/cond-light-wind.webp',
+  'cond-strong-wind':'/icons/drawn/cond-strong-wind.webp',
+  'cond-rain':'/icons/drawn/cond-rain.webp',
+  'cond-rain-chance':'/icons/drawn/cond-rain-chance.webp',
+  'cond-rain-likely':'/icons/drawn/cond-rain-likely.webp',
+  'cond-moon':'/icons/drawn/cond-moon.webp'
 };
 
 // POI map marker icons — base64-inlined for offline / preview use. Used by mkActIcon
@@ -5603,7 +5608,7 @@ const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
 function osTourImg(t, px){
   const k = OS_TOUR_ICON[t && t.g] || OS_TOUR_ICON_BY_CAT[t && t.category] || 'sailing';
   const f = (typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[k]) || 'tab-tours';
-  return `<img src="icons/drawn/${f}.webp" alt="" width="${px}" height="${px}" style="display:block">`;
+  return `<img src="/icons/drawn/${f}.webp" alt="" width="${px}" height="${px}" style="display:block">`;
 }
 function mkTourIcon(t){
   // ParcelSheet style teardrop in tour blue, icon from the tour's own glyph key or its category.
@@ -6044,6 +6049,9 @@ function getIslandConditions(){
 function getRegionConditions(region){
   let beaches = B.filter(b => !b.warning_only);
   if(region) beaches = beaches.filter(b => b.r === region);
+  // A shore with only hazard listings (Hawaiʻi's Kaʻū) still has real readings on those beaches.
+  // Read them rather than fall through to the SNAP placeholder, which painted 2.5 ft as live.
+  if(region && !beaches.length) beaches = B.filter(b => b.r === region);
   const conds = beaches.map(b => scored[b.id]?._c).filter(Boolean);
   // Stale or never-fetched data fails to "unavailable" even in the zero-beach fallback, so the
   // region/outlook panel can't surface a calm SNAP surf as current. Mirrors getCond's gate.
@@ -6085,6 +6093,27 @@ function getRegionConditions(region){
     tt:   (typeof LIVE !== 'undefined' && LIVE) ? LIVE.tt   : (SNAP && SNAP.tt),
     h: new Date().getHours()
   };
+}
+
+// One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
+// getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
+// take the forecast and push its surf through the same eff() facing math, averaged over the
+// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
+// day's island flag too, so this can only add a brown call, never drop one.
+function getShoreConditions(region, dayIdx){
+  dayIdx = dayIdx || 0;
+  const day = getDayConditions(dayIdx);
+  if(dayIdx === 0 || !Array.isArray(FORECAST) || !FORECAST[dayIdx]){
+    const r = getRegionConditions(region);
+    return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  }
+  if(day.surf_unknown || !Number.isFinite(day.es)) return day;
+  const f = FORECAST[dayIdx];
+  let beaches = B.filter(b => !b.warning_only);
+  if(region) beaches = beaches.filter(b => b.r === region);
+  if(!beaches.length) return day;
+  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
+  return Object.assign({}, day, {es: es});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
@@ -6144,6 +6173,7 @@ function layoutOutlookChip(){
   // Layers button sits under the list chip on the left; its menu drops from the button.
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
   if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + 48) + 'px'; }
+  var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + 56) + 'px';
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
@@ -6268,7 +6298,7 @@ function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warnin
 // es/surf_unknown/brown for any forecast day; we never feed it to score() (it lacks the per-beach
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
-  var c=getDayConditions(_planDay);
+  var c=getShoreConditions(_planArea,_planDay);
   if(c.surf_unknown) return 'unknown';
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
@@ -6310,7 +6340,7 @@ function _planAfternoon(slots){
   return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
 }
 function buildPlanDay(){
-  var area=_planArea, c=getDayConditions(_planDay), slots=[];
+  var area=_planArea, c=getShoreConditions(_planArea,_planDay), slots=[];
   // Plan schedules a day, so it draws only from places whose hours are known. Venue vendors
   // (Coconut Marketplace) have no sourced per-tenant hours, and _planOpenFor's deliberate
   // "unknown hours → true" fallback would let all of them clear every daypart — putting a
@@ -6380,7 +6410,7 @@ var PLAN_ICONS={
   unknown:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
 };
 var PLAN_DRAWN={beach:'tab-beaches',drink:'pin-coffee',food:'pin-food',walk:'int-walk',bike:'int-walk',hike:'tab-hikes',act:'tab-acts',tour:'tab-tours'};
-function _planIco(kind){ if(PLAN_DRAWN[kind]) return '<img src="icons/drawn/'+PLAN_DRAWN[kind]+'.webp" alt="" width="24" height="24" style="display:block">'; return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
+function _planIco(kind){ if(PLAN_DRAWN[kind]) return '<img src="/icons/drawn/'+PLAN_DRAWN[kind]+'.webp" alt="" width="24" height="24" style="display:block">'; return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
 function _planHasLL(s){ return s && s.ref && typeof s.ref.lat==='number' && typeof s.ref.lon==='number'; }
 // Rough drive estimate between two stops: straight line km x 1.35 for roads, at about 40 km/h.
 function _planDriveMin(a,b){
@@ -6418,11 +6448,11 @@ function _planDayLabel(i){ return (typeof FORECAST!=='undefined'&&FORECAST&&FORE
 // The water check: one card above the plan that carries the ocean call for the day.
 function _planWhyTone(){ var h=_planWhy(); var m=/plan-why (\w+)/.exec(h); return m?m[1]:'none'; }
 function _planWhy(){
-  var outlook=_planDayOutlook(), c=getDayConditions(_planDay), area=_planArea;
+  var outlook=_planDayOutlook(), c=getShoreConditions(_planArea,_planDay), area=_planArea;
   var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
   var tone, title, sub;
   var nums=[];
-  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+Math.round(c.es)+' ft');
+  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+c.es.toFixed(1)+' ft');
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
@@ -6481,7 +6511,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getDayConditions(i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
     var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
@@ -7030,7 +7060,7 @@ function openVenueSheet(id){
   const total = groups.reduce((n,g)=>n+g.items.length,0);
   const _sc=document.getElementById('sc'); _sc.style.display=''; _sc.innerHTML=`
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       ${heartButton('venue', v.id)}
       <div>
         <div class="poi-hero-name" style="color:#fff">${v.name}</div>
@@ -7986,7 +8016,7 @@ function nearbyActCard(a,dist){
   </div>`;
 }
 
-const INTENT_PNG = {"snorkel":"icons/drawn/int-snorkel.webp","swim":"icons/drawn/int-swim.webp","walk":"icons/drawn/int-walk.webp","sunset":"icons/drawn/int-sunset.webp","photo":"icons/drawn/int-photo.webp","tide":"icons/drawn/int-tide.webp"};
+const INTENT_PNG = {"snorkel":"/icons/drawn/int-snorkel.webp","swim":"/icons/drawn/int-swim.webp","walk":"/icons/drawn/int-walk.webp","sunset":"/icons/drawn/int-sunset.webp","photo":"/icons/drawn/int-photo.webp","tide":"/icons/drawn/int-tide.webp"};
 // WATER-QUALITY / BACTERIA note — additive + informational only. Shows for beaches we've
 // grounded against State DOH enterococcus monitoring near a chronically-elevated stream/canal
 // (WQ_NOTES). Firms up when today's runoff flag (brown, same bw() trigger as the amber pill)
@@ -8453,17 +8483,69 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '14';
+window.OS_CULTURE_V = '15';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
   if(window._cultureWait.length > 1) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'culture/culture.css?v=' + window.OS_CULTURE_V; document.head.appendChild(css);
-  const js = document.createElement('script'); js.src = 'culture/culture.js?v=' + window.OS_CULTURE_V;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/culture/culture.css?v=' + window.OS_CULTURE_V; document.head.appendChild(css);
+  const js = document.createElement('script'); js.src = '/culture/culture.js?v=' + window.OS_CULTURE_V;
   js.onload = function(){ const w = window._cultureWait || []; window._cultureWait = null; w.forEach(function(f){ try{ f && f(); }catch(e){} }); };
   js.onerror = function(){ window._cultureWait = null; };
   document.head.appendChild(js);
 }
+// Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
+// the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
+window.OS_VIDEOS_V = '3';
+function videoTap(id, at){
+  if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
+  if(window._videosWait) return; window._videosWait = 1;
+  const js = document.createElement('script'); js.src = 'videos/videos.js?v=' + window.OS_VIDEOS_V;
+  js.onload = function(){ window._videosWait = 0; if(window.osVideoOpen) window.osVideoOpen(id, at); };
+  js.onerror = function(){ window._videosWait = 0; location.href = '/how-to-use'; };
+  document.head.appendChild(js);
+}
+addEventListener('DOMContentLoaded', function(){ const i = document.querySelector('#videoBtn img'), l = document.querySelector('.brand-icon'); if(i && l) i.src = l.src; });
+// One safety video suggestion in Today's outlook, picked from the conditions on screen. Top of the list wins, so a
+// hazard that is active today always beats the filler. A guest can hide it for the rest of the day. It sits under
+// the condition chips and above the beach picks, never beside a tour offer. Ids are the ones in videos/videos.js.
+function outlookVideoPick(c, region, rows){
+  const r = region && region.r, isl = (typeof ACTIVE !== 'undefined' && ACTIVE && ACTIVE.slug) || '';
+  if(c.brown) return {id:'brown-water', at:132, t:'Brown water: how long to wait after rain', k:'Safety video, 3:37'};
+  const w = (typeof jellyWindow === 'function') ? jellyWindow() : null;
+  if(w && w.influx && (!r || JELLY.regions[r])) return w.peak
+    ? {id:'box-jellyfish', at:130, t:'Box jellyfish: what to put on a sting', k:'Safety video, 4:30'}
+    : {id:'box-jellyfish', at:29, t:'Box jellyfish: when they come close to shore', k:'Safety video, 4:30'};
+  if(isl === 'kauai' && (!r || r === 'North Shore')){
+    const m = new Date().getMonth(), n = (typeof getRegionConditions === 'function') ? getRegionConditions('North Shore') : null;
+    if(m >= 9 || m <= 3 || (n && !n.surf_unknown && n.es >= 4)) return {id:'short-queens-bath', at:0, t:'Why Queen\'s Bath is locked every winter', k:'Short video, under a minute'};
+  }
+  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
+    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
+  const sn = (rows || []).find(x => x.id === 'snorkel');
+  if(sn && sn.level === 'good') return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
+  let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
+  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:44'};
+  return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
+}
+function outlookVideoHtml(c, region, rows){
+  const day = new Date().toDateString();
+  try{ if(localStorage.getItem('os_vid_hide') === day) return ''; }catch(e){}
+  let p = null; try{ p = outlookVideoPick(c, region, rows); }catch(e){}
+  if(!p) return '';
+  return `<div id="outlookVid" style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 6px 10px 10px;background:#fdf2d6;border:1px solid rgba(11,72,91,.16);border-radius:12px">
+    <button type="button" onclick="videoTap('${p.id}',${p.at})" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;color:#0b485b;cursor:pointer">
+      <span style="flex:none;width:38px;height:38px;border-radius:50%;background:#0b485b;color:#fdf2d6;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+      <span style="min-width:0"><span style="display:block;font-weight:700;font-size:14px;line-height:1.3">${p.t}</span><span style="display:block;font-size:11.5px;color:#5b7c86;margin-top:2px">${p.k}</span></span>
+    </button>
+    <button type="button" aria-label="Hide video suggestions for today" onclick="outlookVideoHide()" style="flex:none;width:36px;height:36px;border:0;background:none;color:#5b7c86;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`;
+}
+function outlookVideoHide(){
+  try{ localStorage.setItem('os_vid_hide', new Date().toDateString()); }catch(e){}
+  const el = document.getElementById('outlookVid'); if(el) el.remove();
+}
+try{ if(!sessionStorage.getItem('os_visit_counted')){ sessionStorage.setItem('os_visit_counted', '1'); localStorage.setItem('os_visits', String((+localStorage.getItem('os_visits') || 0) + 1)); } }catch(e){}
 function cultureTap(){ cultureLoad(function(){ if(window.toggleCulture) window.toggleCulture(); try{ syncLayersMenu(); }catch(e){} }); }
 addEventListener('load', function(){
   try {
@@ -9420,7 +9502,7 @@ function openTownList(){
   _sc.style.display = '';
   _sc.innerHTML = `
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       <div>
         <div class="poi-hero-name" style="color:#fff">${cfg.label}</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${rows.length} ${rows.length === 1 ? 'place' : 'places'} on the map</div>
@@ -9608,7 +9690,7 @@ function renderOutlookSheet(){
   _sc.style.display = '';
   _sc.innerHTML = `
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       <div>
         <div class="poi-hero-name" style="color:#fff">Today's Outlook</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${subtitle}</div>
@@ -9617,6 +9699,7 @@ function renderOutlookSheet(){
     ${regionTabs}
     ${focus === 'precip' ? rainStripHtml() : ''}
     ${condChips}
+    ${outlookVideoHtml(c, region, rows)}
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
@@ -10189,15 +10272,16 @@ async function rescore(){
   // Promo offers are filtered on the weather and the hour, so they go stale the same
   // way the pins do. This is the only place that knows conditions just changed.
   try{ _promoMaybeRerender(); }catch(e){}
-  // Update header weather strip from live or snapshot data
-  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : SNAP;
+  // Update header weather strip from live data only. SNAP is a placeholder (78°, UV 11), not a
+  // reading, so before the first fetch lands, or when it fails, the chips keep their neutral "—".
+  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : null;
   if(D){
     // Per-side override: when a shore is picked in the header, the four chips read that
     // shore's own weather (fetched by fetchSideWeather). Null side = island-wide default.
     const _side = window._activeSide;
     const _sw = (_side && window._sideWx && window._sideWx[_side]) ? window._sideWx[_side] : null;
     const airTemp = _sw && typeof _sw.temp === 'number' ? _sw.temp
-                  : (typeof window._airTemp === 'number') ? window._airTemp : 78;
+                  : (typeof window._airTemp === 'number') ? window._airTemp : null;
     const _now = new Date();
     // Prefer the actual sunrise/sunset times the API returned (window._sunriseToday /
     // window._sunsetToday — populated in fetchLive). Falls back to the old hardcoded
@@ -10225,10 +10309,12 @@ async function rescore(){
     };
 
     // TEMP — comfort range for outdoor activity
+    if(airTemp !== null){
     const t = Math.round(airTemp);
     const tempLevel = (t >= 72 && t <= 86) ? 'good' : (t >= 65 && t <= 92) ? 'ok' : 'poor';
     const tempHint = t < 65 ? 'Cool' : t < 72 ? 'Mild' : t <= 80 ? 'Warm' : t <= 86 ? 'Hot' : 'Very hot';
     paintChip('hdrTemp', `${t}°`, tempHint, tempLevel);
+    }
 
     // WIND — calm vs windy for water and beach activities
     const w = Math.round(_sw && typeof _sw.wind === 'number' ? _sw.wind : D.wind);
@@ -12592,9 +12678,23 @@ const SHORE_CHIP_REGIONS = (ACTIVE.regions||[]).map(rg => ({key:rg.key, label:rg
 // Build the shore-outlook chips dynamically into #shoreChips. Positional CSS class is assigned
 // by region index (0→top-center, 1→right, 2→bottom-center, 3→left) matching the existing
 // .shore-n/.shore-e/.shore-s/.shore-w slots, while the id + click region come from config.
+// Slot each chip on the side of the map its own centroid sits on, not by list order. Maui lists
+// West first and Hawaiʻi lists Kona first, so list order put them at the top. Each slot goes to the
+// region pushed furthest that way from the centroids' middle; falls back to list order.
+function _shoreChipSlots(rs){
+  var fall=['shore-n','shore-e','shore-s','shore-w'];
+  if(rs.length!==4 || rs.some(function(r){return !r.centroid;})) return fall.slice(0,rs.length);
+  var mLat=0,mLon=0; rs.forEach(function(r){mLat+=r.centroid.lat/4; mLon+=r.centroid.lon/4;});
+  var k=Math.cos(mLat*Math.PI/180);
+  var dirs={'shore-n':[1,0],'shore-e':[0,1],'shore-s':[-1,0],'shore-w':[0,-1]}, out=[], used={};
+  var pairs=[]; rs.forEach(function(r,i){ fall.forEach(function(sl){ var d=dirs[sl]; pairs.push([d[0]*(r.centroid.lat-mLat)+d[1]*(r.centroid.lon-mLon)*k, i, sl]); }); });
+  pairs.sort(function(a,b){return b[0]-a[0];});
+  pairs.forEach(function(p){ if(out[p[1]]===undefined && !used[p[2]]){ out[p[1]]=p[2]; used[p[2]]=1; } });
+  return out;
+}
 function buildShoreChips(){
   var wrap=document.getElementById('shoreChips'); if(!wrap) return;
-  var pos=['shore-n','shore-e','shore-s','shore-w'];
+  var pos=_shoreChipSlots(ACTIVE.regions||[]);
   var drop='<svg class="shore-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7c3.4 4.2 6.3 7.9 6.3 11.4a6.3 6.3 0 1 1-12.6 0C5.7 10.6 8.6 6.9 12 2.7z"/></svg>';
   wrap.innerHTML=(ACTIVE.regions||[]).map(function(rg,i){
     return '<button id="shore-'+rg.key+'" class="shore-chip '+(pos[i]||'')+'" onclick="window._outlookRegion=\''+rg.key+'\';openOutlookSheet(\'surf\')" aria-label="'+rg.r+' conditions"><span class="shore-dot"></span><span class="shore-l">'+rg.label+'</span><span class="shore-v">—</span>'+drop+'</button>';
@@ -12605,7 +12705,7 @@ function updateShoreChips(){
     const el = document.getElementById('shore-' + rg.key);
     if(!el) return;
     let c = null, st = 'ok';
-    try { c = getRegionConditions(rg.r); st = regionStatus(rg.r); } catch(e) { c = null; }
+    try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
     el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
@@ -14001,7 +14101,7 @@ if('serviceWorker' in navigator){
     try{ if(window.rsStopScan) rsStopScan(); }catch(e){}
     var hint=hasCam?'Point the camera at the barcode &mdash; OceanSafe looks the product up on <b>Open Beauty Facts</b> (needs a connection). The camera image stays on your phone; only the number is looked up.':'Type the barcode number, or paste the ingredients below.';
     var scanBtn=hasCam?'<button class="rs-btn" id="rsScanBtn" onclick="rsToggleScan()">'+camIcon+'Scan a barcode</button>':'';
-    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle — is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b> — not the marketing — for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b> — a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
+    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="/icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle — is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b> — not the marketing — for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b> — a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
   };
 })();
 </script>
