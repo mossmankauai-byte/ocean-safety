@@ -83,6 +83,23 @@ KINDS = {"water": "Streams, springs and ponds", "coast": "Along the shore", "hil
          "valley": "Valleys", "ili": "ʻIli, the smaller land sections inside it"}
 HOLD = re.compile(r"^ke ?ana|^ana|heiau|luakini|ko[ʻ']?a\b|burial|ilina|grave|cave|\bana\b|shrine|altar|temple|kapu|pohaku|pōhaku|birth", re.I)
 
+# Maui Forest Bird Recovery Project asked (Jessica Eden, 2026-12-15) to be linked from the Maui pages, with this line in their own words.
+MFB = dict(
+    name="Maui Forest Bird Recovery Project", url="https://www.mauiforestbirds.org/",
+    line="Maui Forest Bird Recovery Project works to prevent native forest bird extinction, and to promote biodiversity and healthy ecosystem function.",
+    birds={"Himatione sanguinea": "https://www.mauiforestbirds.org/apapane",
+           "Drepanis coccinea": "https://www.mauiforestbirds.org/iiwi",
+           "Chlorodrepanis virens": "https://www.mauiforestbirds.org/hawaii-amakihi/"})
+
+
+def mfb_box(names=()):
+    """Their line, quoted and credited, with a link to their site and to their page on each bird named here."""
+    birds = "".join(f'<a class="chip" href="{u}" rel="noopener">{e(n)}</a>' for n, u in names)
+    return (f'<div class="steward">\n  <div class="lbl">Helping Maui\'s forest birds</div>\n'
+            f'  <p>&ldquo;{e(MFB["line"])}&rdquo;</p>\n  <p class="cite">{e(MFB["name"])}, in their words</p>\n'
+            f'  <div class="chips"><a class="chip" href="{MFB["url"]}" rel="noopener">{e(MFB["name"])}</a>{birds}</div>\n</div>\n')
+
+
 CSS = """
 .cite{font-size:11.5px;color:var(--mute)}.cite a{color:var(--mute)}
 .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:10px}
@@ -98,6 +115,9 @@ table.rd{width:100%;border-collapse:collapse;font-size:14px;background:#fff;bord
 table.rd th,table.rd td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--border)}
 table.rd th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .care{background:#fff;border:1px solid var(--border);border-left:4px solid #e2a332;border-radius:12px;padding:12px 14px;font-size:14px;color:#33403f;margin-top:12px}
+.steward{background:#fdf2d6;border:1px solid var(--border);border-left:4px solid #0b485b;border-radius:12px;padding:12px 14px;margin-top:14px}
+.steward .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#0b485b}
+.steward p{font-size:14.5px;color:#33403f;margin-top:6px}.steward .chips{margin-top:8px}
 """
 
 
@@ -365,6 +385,9 @@ def ahu_page(a, species, kw, peers, fetched, style):
                        f'  <p style="font-size:14.5px;color:#33403f">Some of the names the Soehren catalog lists here, by kind. Sacred sites are not listed on this page.{cite("soe")}</p>\n'
                        + "".join(f'<div class="fact"><b>{e(KINDS[g])}</b><span>{e(", ".join(n for n, _ in v))}</span></div>' for g, v in a["places"].items())
                        + "\n</section>\n")
+    mfb_html = ""
+    if a["island"] == "maui":
+        mfb_html = mfb_box([(species[sci]["name"], MFB["birds"][sci]) for sci, _ in a["life"] if sci in MFB["birds"]])
     beach_html = ""
     if a["beaches"]:
         used.append("os")
@@ -416,7 +439,7 @@ def ahu_page(a, species, kw, peers, fetched, style):
   {facts_html}
 </section>
 
-{life_html}{places_html}{beach_html}{faq_html}
+{life_html}{mfb_html}{places_html}{beach_html}{faq_html}
 <div class="care">Names follow the State of Hawaiʻi boundary layer. This page lists land, water and living things only. Sacred sites are not listed, and place name meanings are left to the published dictionaries.</div>
 {src_list(dict.fromkeys(used))}
 <div class="crosslinks">
@@ -472,6 +495,8 @@ def sp_page(s, kw, peers, fetched, style):
                       f'Sightings with hidden locations are left out.{cite("inat")}</p>\n'
                       f'  <table class="rd"><tr><th>Island</th><th>Ahupuaʻa</th></tr>{rows}</table>\n</section>\n')
 
+    mfb_html = mfb_box([(name, MFB["birds"][s["sci"]])]) if s["sci"] in MFB["birds"] and "maui" in s["where"] else ""
+
     qa = []
     if s["hw"] and s["en"] and has(kw, "hawaiian name for"):
         qa.append((f"What is the Hawaiian name for the {s['en']}?", f"{s['hw']}. Its scientific name is {s['sci']}. Names are as iNaturalist lists them."))
@@ -507,7 +532,7 @@ def sp_page(s, kw, peers, fetched, style):
   {facts_html}
 </section>
 
-{note_html}{where_html}
+{note_html}{where_html}{mfb_html}
 <a class="cta" href="/">See which native species have been recorded where you are standing →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
 
 {faq_html}
@@ -546,7 +571,7 @@ def ahu_island_hub(key, ahus, style):
 <h1>Ahupuaʻa of {e(isl['label'])}</h1>
 <p class="intro">{e(isl['label'])} has {len(mine)} ahupuaʻa in {len(moku)} moku in the State boundary layer. Pick one to see its size, ridge to shore, rain, streams, the 1848 Māhele and the native species recorded there.{cite("gis")}</p>
 <a class="cta" href="/?island={key}">Find the ahupuaʻa you are standing in →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
-{secs}{src_list(["gis", "dar", "inat"])}
+{secs}{mfb_box() if key == "maui" else ""}{src_list(["gis", "dar", "inat"])}
 <div class="crosslinks"><div class="lbl">Other islands</div><div class="chips">{"".join(f'<a class="chip" href="/ahupuaa/{v["dir"]}/">{e(v["label"])}</a>' for k, v in ISLANDS.items() if k != key)}<a class="chip" href="/native-species/{isl['dir']}/">Native species on {e(isl['label'])}</a></div></div>
 """
     crumbs = [("Home", "/"), ("Ahupuaʻa", "/ahupuaa/"), (isl["label"], None)]
@@ -601,7 +626,7 @@ def sp_hub(species, key, fetched, style):
 <h1>{e(h1)}</h1>
 <p class="intro">{len(pool)} species found only in Hawaiʻi have checked sightings inside mapped ahupuaʻa {e(where)}, as of {fetched}. Most recorded first in each group. This shows what people have recorded, not everything that lives here.{cite("inat")}</p>
 <a class="cta" href="/{'?island=' + key if isl else ''}">See what has been recorded where you are standing →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
-{secs}
+{secs}{mfb_box([(species[k]["name"], u) for k, u in MFB["birds"].items() if k in species]) if key == "maui" else ""}
 <div class="care">Please look without picking or touching.</div>
 {src_list(["inat"])}
 <div class="crosslinks"><div class="lbl">{'Other islands' if isl else 'By island'}</div><div class="chips">{other}{'<a class="chip" href="/native-species/">All islands</a><a class="chip" href="/ahupuaa/' + isl['dir'] + '/">Ahupuaʻa of ' + e(isl['label']) + '</a>' if isl else '<a class="chip" href="/ahupuaa/">Ahupuaʻa of Hawaiʻi</a>'}</div></div>
