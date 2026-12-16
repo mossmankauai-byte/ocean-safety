@@ -334,3 +334,17 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .cp-nav em{font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(11,72,91,.7)}
 #cultureCard .cp-nav .cp-gap{width:64px}
 #cultureCard .cp-nav .cp-next{background:#0b485b;border-color:#0b485b;color:#fdf2d6}
+/* Toggles match the place card section row: a tinted track with a white pill on the one that is on. */
+#cultureCard .cc-tabs{gap:2px;padding:8px 14px}
+#cultureCard .cc-tabs button{flex:1 0 auto;min-height:34px;border:0;border-radius:9px;background:rgba(11,72,91,.08);padding:7px 10px;margin:0}
+#cultureCard .cc-tabs button:first-child{border-radius:11px 9px 9px 11px}
+#cultureCard .cc-tabs button:last-child{border-radius:9px 11px 11px 9px}
+#cultureCard .cc-tabs button[aria-selected="true"]{background:#fff;color:#0b485b;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+#cultureCard .ci-sw{border:0;border-radius:11px;background:rgba(11,72,91,.08);padding:3px;gap:2px;overflow:visible}
+#cultureCard .ci-sw button{border-radius:9px;padding:7px 16px}
+#cultureCard .ci-sw button[aria-pressed="true"]{background:#fff;color:#0b485b;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+/* Inland ahupuaʻa: land only. The sea section is veiled and its outline and label are not drawn. */
+#cultureCard .ci-inland .ci-shM{display:none}
+#cultureCard .ci-veil{fill:#fdf2d6;fill-opacity:.86;stroke:none;pointer-events:none}
+#cultureCard .ci-inote{font-style:italic}
