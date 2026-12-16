@@ -987,10 +987,11 @@
     var key = here ? here.id : 'start';
     if (el.getAttribute('data-key') !== key){
       el.setAttribute('data-key', key);
-      el.innerHTML = '<button type="button" class="cr-pill" onclick="' + (here ? '_culturePathHere()' : '_culturePathOpen(1)') + '">' + (here ? window._cultureAhuIcon(here.id) : window._cultureIslandMark())
-        + (here ? '<span>You are in <b>' + esc(here.name) + '</b></span>' : '<span><b>Start here</b></span>')
-        + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
-        + (here ? '' : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
+      // Start here stays put. Once the phone knows where you are, the second pill names the place in
+      // place of asking.
+      el.innerHTML = '<button type="button" class="cr-pill" onclick="_culturePathOpen(1)">' + window._cultureIslandMark() + '<span><b>Start here</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+        + (here ? '<button type="button" class="cr-pill cr-where" onclick="_culturePathHere()">' + window._cultureAhuIcon(here.id) + '<span>You are in <b>' + esc(here.name) + '</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+          : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
     }
     // Asked by the pill above: once the phone has a fix inside an ahupuaʻa, open its card.
     if (here && window._cultureWantHere){ window._cultureWantHere = false; window._cultureOpenAhupuaa(here.id); }
