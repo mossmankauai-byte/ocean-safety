@@ -6044,6 +6044,9 @@ function getIslandConditions(){
 function getRegionConditions(region){
   let beaches = B.filter(b => !b.warning_only);
   if(region) beaches = beaches.filter(b => b.r === region);
+  // A shore with only hazard listings (Hawaiʻi's Kaʻū) still has real readings on those beaches.
+  // Read them rather than fall through to the SNAP placeholder, which painted 2.5 ft as live.
+  if(region && !beaches.length) beaches = B.filter(b => b.r === region);
   const conds = beaches.map(b => scored[b.id]?._c).filter(Boolean);
   // Stale or never-fetched data fails to "unavailable" even in the zero-beach fallback, so the
   // region/outlook panel can't surface a calm SNAP surf as current. Mirrors getCond's gate.
@@ -6085,6 +6088,27 @@ function getRegionConditions(region){
     tt:   (typeof LIVE !== 'undefined' && LIVE) ? LIVE.tt   : (SNAP && SNAP.tt),
     h: new Date().getHours()
   };
+}
+
+// One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
+// getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
+// take the forecast and push its surf through the same eff() facing math, averaged over the
+// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
+// day's island flag too, so this can only add a brown call, never drop one.
+function getShoreConditions(region, dayIdx){
+  dayIdx = dayIdx || 0;
+  const day = getDayConditions(dayIdx);
+  if(dayIdx === 0 || !Array.isArray(FORECAST) || !FORECAST[dayIdx]){
+    const r = getRegionConditions(region);
+    return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  }
+  if(day.surf_unknown || !Number.isFinite(day.es)) return day;
+  const f = FORECAST[dayIdx];
+  let beaches = B.filter(b => !b.warning_only);
+  if(region) beaches = beaches.filter(b => b.r === region);
+  if(!beaches.length) return day;
+  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
+  return Object.assign({}, day, {es: es});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
@@ -6268,7 +6292,7 @@ function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warnin
 // es/surf_unknown/brown for any forecast day; we never feed it to score() (it lacks the per-beach
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
-  var c=getDayConditions(_planDay);
+  var c=getShoreConditions(_planArea,_planDay);
   if(c.surf_unknown) return 'unknown';
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
@@ -6310,7 +6334,7 @@ function _planAfternoon(slots){
   return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
 }
 function buildPlanDay(){
-  var area=_planArea, c=getDayConditions(_planDay), slots=[];
+  var area=_planArea, c=getShoreConditions(_planArea,_planDay), slots=[];
   // Plan schedules a day, so it draws only from places whose hours are known. Venue vendors
   // (Coconut Marketplace) have no sourced per-tenant hours, and _planOpenFor's deliberate
   // "unknown hours → true" fallback would let all of them clear every daypart — putting a
@@ -6418,11 +6442,11 @@ function _planDayLabel(i){ return (typeof FORECAST!=='undefined'&&FORECAST&&FORE
 // The water check: one card above the plan that carries the ocean call for the day.
 function _planWhyTone(){ var h=_planWhy(); var m=/plan-why (\w+)/.exec(h); return m?m[1]:'none'; }
 function _planWhy(){
-  var outlook=_planDayOutlook(), c=getDayConditions(_planDay), area=_planArea;
+  var outlook=_planDayOutlook(), c=getShoreConditions(_planArea,_planDay), area=_planArea;
   var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
   var tone, title, sub;
   var nums=[];
-  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+Math.round(c.es)+' ft');
+  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+c.es.toFixed(1)+' ft');
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
@@ -6481,7 +6505,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getDayConditions(i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
     var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
@@ -8453,7 +8477,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '13';
+window.OS_CULTURE_V = '15';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -12592,9 +12616,23 @@ const SHORE_CHIP_REGIONS = (ACTIVE.regions||[]).map(rg => ({key:rg.key, label:rg
 // Build the shore-outlook chips dynamically into #shoreChips. Positional CSS class is assigned
 // by region index (0→top-center, 1→right, 2→bottom-center, 3→left) matching the existing
 // .shore-n/.shore-e/.shore-s/.shore-w slots, while the id + click region come from config.
+// Slot each chip on the side of the map its own centroid sits on, not by list order. Maui lists
+// West first and Hawaiʻi lists Kona first, so list order put them at the top. Each slot goes to the
+// region pushed furthest that way from the centroids' middle; falls back to list order.
+function _shoreChipSlots(rs){
+  var fall=['shore-n','shore-e','shore-s','shore-w'];
+  if(rs.length!==4 || rs.some(function(r){return !r.centroid;})) return fall.slice(0,rs.length);
+  var mLat=0,mLon=0; rs.forEach(function(r){mLat+=r.centroid.lat/4; mLon+=r.centroid.lon/4;});
+  var k=Math.cos(mLat*Math.PI/180);
+  var dirs={'shore-n':[1,0],'shore-e':[0,1],'shore-s':[-1,0],'shore-w':[0,-1]}, out=[], used={};
+  var pairs=[]; rs.forEach(function(r,i){ fall.forEach(function(sl){ var d=dirs[sl]; pairs.push([d[0]*(r.centroid.lat-mLat)+d[1]*(r.centroid.lon-mLon)*k, i, sl]); }); });
+  pairs.sort(function(a,b){return b[0]-a[0];});
+  pairs.forEach(function(p){ if(out[p[1]]===undefined && !used[p[2]]){ out[p[1]]=p[2]; used[p[2]]=1; } });
+  return out;
+}
 function buildShoreChips(){
   var wrap=document.getElementById('shoreChips'); if(!wrap) return;
-  var pos=['shore-n','shore-e','shore-s','shore-w'];
+  var pos=_shoreChipSlots(ACTIVE.regions||[]);
   var drop='<svg class="shore-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7c3.4 4.2 6.3 7.9 6.3 11.4a6.3 6.3 0 1 1-12.6 0C5.7 10.6 8.6 6.9 12 2.7z"/></svg>';
   wrap.innerHTML=(ACTIVE.regions||[]).map(function(rg,i){
     return '<button id="shore-'+rg.key+'" class="shore-chip '+(pos[i]||'')+'" onclick="window._outlookRegion=\''+rg.key+'\';openOutlookSheet(\'surf\')" aria-label="'+rg.r+' conditions"><span class="shore-dot"></span><span class="shore-l">'+rg.label+'</span><span class="shore-v">—</span>'+drop+'</button>';
@@ -12605,7 +12643,7 @@ function updateShoreChips(){
     const el = document.getElementById('shore-' + rg.key);
     if(!el) return;
     let c = null, st = 'ok';
-    try { c = getRegionConditions(rg.r); st = regionStatus(rg.r); } catch(e) { c = null; }
+    try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
     el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
