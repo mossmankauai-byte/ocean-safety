@@ -68,7 +68,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <nav class="crumb">${crumb}</nav>
 ${bodyInner}
 <footer><p><strong>Ocean Safe</strong> is a free, no-login ${LABEL} visitor guide. We score ocean conditions from public data and never certify a beach as safe. Always check posted signs and county lifeguards before you get in the water.</p>
-<p style="margin-top:8px"><a href="/${PATH}/today/">Beach conditions</a> &middot; <a href="/${PATH}-travel-guide">Travel guide</a> &middot; <a href="/${PATH}/guide/">${LABEL} guides</a> &middot; <a href="/${PATH}/today/dangerous-beaches">Dangerous beaches</a> &middot; <a href="/?island=${island}">App</a></p></footer>
+<p style="margin-top:8px"><a href="/${PATH}/today/">Beach conditions</a> &middot; ${existsSync(`${PATH}-travel-guide.html`) ? `<a href="/${PATH}-travel-guide">Travel guide</a> &middot; ` : ''}<a href="/${PATH}/guide/">${LABEL} guides</a>${existsSync(`${PATH}/today/dangerous-beaches.html`) ? ` &middot; <a href="/${PATH}/today/dangerous-beaches">Dangerous beaches</a>` : ''} &middot; <a href="/?island=${island}">App</a></p></footer>
 </div>
 </body>
 </html>
@@ -138,7 +138,8 @@ urls.push(idxCanonical);
 console.log('wrote', `${PATH}/guide/index.html`);
 
 // sitemap append (idempotent)
-const smFile = `sitemap-${PATH}.xml`;
+// Maui and Oʻahu have no island sitemap, so their guides go in the main one.
+const smFile = existsSync(`sitemap-${PATH}.xml`) ? `sitemap-${PATH}.xml` : 'sitemap.xml';
 if (existsSync(smFile)) {
   let sm = readFileSync(smFile, 'utf8');
   let added = 0;
@@ -146,6 +147,6 @@ if (existsSync(smFile)) {
     if (!sm.includes(`<loc>${u}</loc>`)) { sm = sm.replace('</urlset>', `<url><loc>${u}</loc><lastmod>${BUILD_DATE}</lastmod></url>\n</urlset>`); added++; }
   }
   writeFileSync(smFile, sm);
-  console.log(`sitemap-${PATH}.xml: +${added} URLs`);
+  console.log(`${smFile}: +${added} URLs`);
 }
 console.log(`DONE ${island}: ${PAGES.length} pages + index`);
