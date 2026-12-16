@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v458-2026-12-16-place-cards';   // Place and beach cards: A top, B lower half, hours bar and toggle row from C (placeCard, pcHoursBar, pcNav in index.html), on top of v457.
+const CACHE_VERSION = 'v459-2026-12-16-culture-toggles';   // Place and beach cards: A top, B lower half, hours bar and toggle row from C (placeCard, pcHoursBar, pcNav in index.html), on top of v457.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
