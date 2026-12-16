@@ -439,7 +439,12 @@ def sp_page(s, kw, peers, fetched, style):
     facts += [("Scientific name", s["sci"]), ("Kind", f"{GROUP_ONE[s['grp']]} found only in Hawaiʻi")]
     if s["seen"]: facts.append(("Checked sightings", f"{s['seen']:,} inside mapped ahupuaʻa on {len(s['where'])} island{'' if len(s['where']) == 1 else 's'}, as of {fetched}"))
     facts_html = "".join(f'<div class="fact"><b>{e(k)}</b><span>{e(v)}{cite("inat")}</span></div>' for k, v in facts)
-    art = f'<img src="/culture/life/art/{s["art"]}.webp" alt="Drawing of {e(name)}" width="120" height="120">' if s["art"] else ""
+    art = f'<img src="/culture/life/art/{s["art"]}.webp" alt="Drawing of {e(name)} ({e(s["sci"])})" width="120" height="120">' if s["art"] else ""
+    kind = GROUP_ONE[s["grp"]].lower()
+    lead = f"{name} ({s['sci']}) is {'an' if kind[0] in 'aeiou' else 'a'} {kind} found only in Hawaiʻi."
+    if s["seen"]:
+        lead += (f" iNaturalist holds {s['seen']:,} checked sightings of it inside mapped ahupuaʻa on "
+                 f"{len(s['where'])} island{'' if len(s['where']) == 1 else 's'}, as of {fetched}.")
     photo = ""
     ph = s["photo"]
     if ph and len(ph) >= 4 and ph[1] and ph[2] in ("cc0", "cc-by", "cc-by-sa"):
@@ -447,6 +452,11 @@ def sp_page(s, kw, peers, fetched, style):
                  f'<p class="cite">Photo: {e(ph[3])}, {e(ph[2].upper())}, via <a href="https://www.inaturalist.org/taxa/{ph[0]}" rel="noopener">iNaturalist</a></p></div>')
     elif ph:
         photo = f'<p class="cite" style="margin-top:8px"><a href="https://www.inaturalist.org/taxa/{ph[0]}" rel="noopener">See photos of {e(name)} on iNaturalist</a></p>'
+
+    art_note = ""
+    if s["art"]:
+        art_note = ('<p class="cite">The drawing is an illustration made with AI.'
+                    + (" Use the photo to identify it." if "<img" in photo else "") + "</p>")
 
     note_html = ""
     n = s["note"]
@@ -501,7 +511,8 @@ def sp_page(s, kw, peers, fetched, style):
     body = f"""
 <span class="shore-tag">{e(GROUP_ONE[s['grp']])} found only in Hawaiʻi</span>
 <div class="hero">{art}<div><h1>{e(name)}</h1><p class="intro" style="margin-top:4px">{sub}<i>{e(s['sci'])}</i></p></div></div>
-{photo}
+<p class="intro">{e(lead)}</p>
+{art_note}{photo}
 <section>
   <h2 class="sh">{e(name)} at a glance</h2>
   {facts_html}
