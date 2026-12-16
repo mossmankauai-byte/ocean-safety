@@ -185,6 +185,29 @@ def has(kw, *parts):
     return any(all(p in k for p in parts) for k in kw)
 
 
+# "Is it open today" is what visitors type most (Search Console, Sept to Dec 2026).
+# Ocean Safe has no closure feed, so the answer says so, then says what the page does show.
+# A place with a gate, set hours or reservations gets one line from the agency that runs it.
+OPEN_NOTES = {
+    "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
+                   "hazardous ocean conditions, and announces it in press releases at kauai.gov. A locked gate means do not go around it.",
+    "kee": "Keʻe Beach is inside Hāʻena State Park. Visitors who are not Hawaiʻi residents need an advance reservation from the "
+           "State (dlnr.hawaii.gov/dsp/haena), and the park can close after heavy rain.",
+    "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
+                   "and reservations on this page.",
+}
+
+
+def open_qa(bid, name, agency):
+    note = OPEN_NOTES.get(bid, "")
+    return (f"Is {name} open today?",
+            (note + " " if note else "")
+            + f"Ocean Safe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "
+            "What it shows is the ocean: today's wave height, wind and any National Weather Service alerts are at the top of this page. "
+            "Lifeguards and park staff post warning signs, or close the water, for high surf, strong currents, sharks or brown water. "
+            f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
+
+
 def faqs(b, kw, chans, isl):
     """The questions in this beach's grid row, each answered from this beach's own record."""
     name, short, out = b["name"], b["n"], []
@@ -198,6 +221,7 @@ def faqs(b, kw, chans, isl):
                     f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
+    out.append(open_qa(b["id"], name, isl["agency"]))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
         a = (f"{end(lg)} Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."

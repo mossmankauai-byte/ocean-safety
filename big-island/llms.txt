@@ -20,7 +20,7 @@
   - Makalawena Beach (Kona (West)): Remote, unguarded white-sand beach reached only on foot (~20–30 min hike over lava) or rough 4WD. https://oceansafety.app/big-island/today/makalawena
   - Mahaiʻula Beach (Kekaha Kai State Park) (Kona (West)): No lifeguard anywhere in Kekaha Kai State Park. https://oceansafety.app/big-island/today/mahaiula
   - Hōnaunau Bay (Two Step) (Kona (West)): No sand and NO lifeguard — entry/exit is off two lava ledges directly into deep water. https://oceansafety.app/big-island/today/honaunau_two_step
-  - Kekaha Kai State Park (Mahaiʻula–Makalawena area; draft 'Manini Beach' label is incorrect) (Kona (West)): No lifeguard anywhere in Kekaha Kai State Park. https://oceansafety.app/big-island/today/kekaha_kai
+  - Kekaha Kai State Park (Kona (West)): No lifeguard anywhere in Kekaha Kai State Park. https://oceansafety.app/big-island/today/kekaha_kai
   - Kīholo Bay (Kohala (North)): No lifeguard, remote, and no cell service — emergency help is far away. https://oceansafety.app/big-island/today/kiholo
   - Pololū Valley Beach (Kohala (North)): Powerful shorebreak and strong year-round rip currents on an exposed, unsheltered black-sand beach at the bottom of a steep cliff trail. https://oceansafety.app/big-island/today/pololu
   - Honoliʻi Beach Park (Hilo & Puna (East)): Premier Hilo surf break, not a swimming beach. https://oceansafety.app/big-island/today/honolii
