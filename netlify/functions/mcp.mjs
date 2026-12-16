@@ -7,13 +7,17 @@
 // OceanSafe's own rating stays on the beach page each answer links to.
 // If live data cannot be read, the answer says so and gives no numbers (fails closed).
 //
-// Beach records come from data/beaches.json, built by scripts/build_assistant_data.mjs.
+// Beach records, rip channels and trails come from data/beaches.json, and the in chat card from
+// data/card.json (source: card/beach-card.html). Both are built by scripts/build_assistant_data.mjs.
+// The card follows the MCP Apps extension (spec 2026-01-26): a ui:// resource the beach tools point to.
+// Hosts without card support get the same text and structuredContent as before.
 
 import DATA from './data/beaches.json' with { type: 'json' };
+import CARD from './data/card.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
 const PROTOCOL = '2025-06-18';
-const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.0.0' };
+const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.2.0' };
 const ISLANDS = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
 const ACTIVITIES = ['swim', 'snorkel', 'surf', 'walk', 'photography', 'tidepools', 'bodyboard', 'kayak', 'sup', 'fishing'];
 const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, seasonal', none: 'No lifeguard' };
@@ -21,16 +25,52 @@ const NOTE = 'Readings and records only, not a safety verdict. Conditions change
   + 'Swim near a lifeguard, and if in doubt, stay out. OceanSafe rates each beach on its page.';
 
 const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: '
-  + 'which beaches fit an activity, lifeguard staffing, known hazards, and live surf, swell, wind, rain and NWS '
-  + 'alerts for one beach. It never says a beach is safe. Pass on its caution text and the beach page link.';
+  + 'which beaches fit an activity, lifeguard staffing, parking, known hazards, mapped rip currents, tide times, '
+  + 'box jellyfish days, coastal trails, and live surf, swell, wind, rain and NWS alerts for one beach. '
+  + 'It never says a beach is safe. Pass on its caution text, and give the map link from '
+  + 'each answer so the person can open that place on the live OceanSafe map.';
+
+// In chat card (MCP Apps). The card loads no script and calls no network; the map tiles are its only outside load.
+const CARD_URI = 'ui://oceansafe/beach-card.html';
+const CARD_MIME = 'text/html;profile=mcp-app';
+const CARD_LOADS = ['https://server.arcgisonline.com']; // map tile images, nothing else
+const CARD_META = {
+  ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
+  // ChatGPT still reads its own keys for these.
+  'openai/widgetCSP': { connect_domains: [], resource_domains: CARD_LOADS, redirect_domains: [SITE] },
+  'openai/widgetDomain': SITE,
+  'openai/widgetPrefersBorder': true,
+  'openai/widgetDescription': 'A card for one Hawaiʻi beach: map pin, latest readings with their time, lifeguard hours, '
+    + 'known hazard, parking, and a button that opens the beach on the live OceanSafe map. Readings only, no verdict.',
+};
+const CARD_RESOURCE = {
+  uri: CARD_URI, name: 'beach_card', title: 'OceanSafe beach card', mimeType: CARD_MIME,
+  description: 'Card for one beach: map pin, latest readings with their time, lifeguard hours, known hazard and parking.',
+  _meta: CARD_META,
+};
+const SHOWS_CARD = { ui: { resourceUri: CARD_URI }, 'openai/outputTemplate': CARD_URI };
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+
+// NOAA tide prediction stations. Same stations the app uses, plus Hilo for the east side of Hawaiʻi Island.
+const TIDE = {
+  kauai: [{ id: '1611400', name: 'Nāwiliwili', covers: 'Kauaʻi' }],
+  maui: [{ id: '1615680', name: 'Kahului', covers: 'Maui' }],
+  oahu: [{ id: '1612340', name: 'Honolulu', covers: 'Oʻahu' }],
+  hawaii: [{ id: '1617433', name: 'Kawaihae', covers: 'Kona, Kohala and Kaʻū side' }, { id: '1617760', name: 'Hilo', covers: 'Hilo and Puna side' }],
+};
+// Sides where box jellyfish come in after a full moon. Same list as JELLY.regions in index.html.
+const JELLY_SIDES = ['South Shore', 'West Side', 'Honolulu', 'Leeward', 'South Maui', 'West Maui', 'Kona', 'Kohala', 'Kaʻū'];
 
 const TOOLS = [
   {
     name: 'find_beaches',
     title: 'Find Hawaiʻi beaches',
-    description: 'Use this when someone asks which beaches on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island) fit an '
-      + 'activity, a side of the island, kids, or a lifeguard. Returns beach names, ids, lifeguard staffing and page links. '
-      + 'Does not return live conditions: call get_beach_conditions for those. Hazard only beaches are left out unless asked.',
+    description: 'For visitors planning a beach day in Hawaiʻi: which beaches on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island '
+      + '(Big Island) are good for swimming, snorkeling, surfing, tide pools, kayaking or a walk, which are kid friendly, '
+      + 'which have a lifeguard tower, and which are on a given side of the island (North Shore, South Maui, West Side). '
+      + 'Returns up to 40 beaches with name, id, island, side, lifeguard staffing, a link that opens each beach on the '
+      + 'live OceanSafe map, and a link to the island map. Hazard only beaches (no swimming) are left out unless asked. '
+      + 'Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -43,34 +83,113 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: false },
   },
   {
     name: 'get_beach',
     title: 'Beach facts',
-    description: 'Use this when someone asks about one Hawaiʻi beach by name: lifeguard hours, known hazards, reef, '
-      + 'stream mouth, what it is good for and the local tip. Does not return today\'s conditions.',
+    description: 'Facts for one Hawaiʻi beach by name or id: is there a lifeguard and what hours, known hazards and '
+      + 'cautions (rip currents, shorebreak, reef, stream mouth runoff), where to park, sandy or rocky entry, what it is '
+      + 'good for, whether it suits kids, which way it faces, mapped rip currents, the local tip, and a link that opens '
+      + 'the beach on the live OceanSafe map. Records cover 154 beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. '
+      + 'Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id, for example "Hanauma Bay" or "poipu"' } },
       required: ['beach'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
   },
   {
     name: 'get_beach_conditions',
     title: 'Live conditions at a beach',
-    description: 'Use this when someone asks about ocean conditions right now or today at one Hawaiʻi beach: wave '
-      + 'height, swell, wind, rain, UV and active National Weather Service alerts such as high surf or brown water. '
-      + 'Returns readings with source and time, plus the beach\'s known hazards. Does not say whether to swim.',
+    description: 'Ocean conditions right now at one Hawaiʻi beach, by name or id: wave height, swell height, '
+      + 'direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, and '
+      + 'active National Weather Service alerts such as high surf advisories, each with its source and time. Also the '
+      + 'beach\'s known hazards and a link that opens the beach on the live OceanSafe map with its rating for today. '
+      + 'Readings only: it does not say whether to swim. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id' } },
       required: ['beach'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: { ...READ_ONLY, openWorldHint: true },
+    _meta: SHOWS_CARD,
+  },
+  {
+    name: 'get_tides',
+    title: 'Tide times today',
+    description: 'For visitors timing a snorkel, tide pool walk or reef entry in Hawaiʻi: when are high and low tide today '
+      + 'and tomorrow, and how high? Returns NOAA tide predictions in Hawaiʻi time for the station nearest a beach, or for '
+      + 'an island (Kauaʻi, Maui, Oʻahu, Hawaiʻi Island), with the station name, each high and low with its height in '
+      + 'feet, and a link to the live OceanSafe map. Predictions for the station, not a measurement at the beach. '
+      + 'Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        beach: { type: 'string', description: 'Beach name or OceanSafe id' },
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island). Not needed when a beach is given' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: true },
+  },
+  {
+    name: 'get_rip_channels',
+    title: 'Mapped rip currents',
+    description: 'For visitors asking where the rip currents are at a Hawaiʻi beach: the rip currents, reef exit channels '
+      + 'and point currents OceanSafe has mapped, for one beach or a whole island. Returns each one with its name, kind, '
+      + 'what the water does there, the rule locals follow, and a link that opens it on the live OceanSafe map. A beach '
+      + 'with none mapped can still have currents. Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        beach: { type: 'string', description: 'Beach name or OceanSafe id' },
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island). Not needed when a beach is given' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+  },
+  {
+    name: 'get_box_jellyfish_days',
+    title: 'Box jellyfish days',
+    description: 'For visitors asking when box jellyfish show up in Hawaiʻi (Waikīkī, Ala Moana, Hanauma Bay, Kona, south '
+      + 'Maui): the dates they usually arrive, 8 to 12 days after each full moon, on south and leeward shores. Returns '
+      + 'the next three full moons in Hawaiʻi time, the date range after each, the 8 to 10 day peak, whether today falls '
+      + 'inside a range, and which sides of the island the pattern covers. A moon pattern, not a forecast or a sighting. '
+      + 'Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
+        beach: { type: 'string', description: 'Beach name or OceanSafe id, to learn whether its side is one the pattern covers' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+  },
+  {
+    name: 'find_trails',
+    title: 'Find Hawaiʻi trails',
+    description: 'For visitors picking a hike on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island): which trails are easy, '
+      + 'moderate or strenuous, how long, how much climbing, where to park, and what to watch for (mud, flash floods, '
+      + 'heat, cliff edges). Returns up to 20 trails with name, side of the island, difficulty, miles, feet of climb, hours, '
+      + 'the warning, parking, the local tip, and a link that opens each trail on the live OceanSafe map. '
+      + 'Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
+        difficulty: { type: 'string', enum: ['easy', 'moderate', 'strenuous'] },
+        side: { type: 'string', description: 'Part of the island, for example "North Shore" or "Kona"' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
   },
 ];
 
@@ -87,12 +206,25 @@ function findBeach(q) {
     || null;
 }
 
+// Opens the guest app on the beach's island with that beach's card open (applyRouteFromURL in index.html).
+// No utm_source on purpose: the app reads utm_source as a partner slug. Visits still count as AI by referrer.
+const mapLink = (b) => `${SITE}/?island=${b.island}&beach=${encodeURIComponent(b.id)}`;
+const islandMap = (island) => `${SITE}/?island=${island}`;
+// Same router, other card kinds: &channel=<id> opens a rip current, &hike=<id> a trail.
+const placeLink = (kind, x) => `${SITE}/?island=${x.island}&${kind}=${encodeURIComponent(x.id)}`;
+const channelsAt = (b) => DATA.channels.filter((c) => c.island === b.island && c.beach_id === b.id);
+const channelCard = (c) => ({
+  name: c.name, id: c.id, island: c.island_name, kind: c.kind, what_happens: c.what_happens, rule: c.rule,
+  stronger_on_falling_tide: c.stronger_on_falling_tide || undefined, map: placeLink('channel', c),
+});
+
 function card(b) {
   return {
     name: b.name, id: b.id, island: b.island_name, side: b.side,
     lifeguard: LG[b.lifeguard] || b.lifeguard, lifeguard_hours: b.lifeguard_hours || undefined,
     hazard_only: b.hazard_only || undefined,
-    page: b.page,
+    lat: b.lat, lon: b.lon,
+    map: mapLink(b), page: b.page,
   };
 }
 
@@ -100,9 +232,11 @@ function facts(b) {
   return {
     ...card(b),
     hazard: b.hazard || undefined, caution: b.caution || undefined,
+    parking: b.parking || undefined,
+    rip_channels: channelsAt(b).map((c) => ({ name: c.name, rule: c.rule, map: placeLink('channel', c) })),
     reef: b.reef, sandy_entry: b.sandy_entry, stream_mouth: b.stream_mouth,
     good_for: b.good_for, kid_friendly: b.kid_friendly, local_tip: b.tip || undefined,
-    lat: b.lat, lon: b.lon, faces_deg: b.facing_deg,
+    faces_deg: b.facing_deg,
     source: `OceanSafe beach records (updated ${DATA.built})`,
   };
 }
@@ -159,6 +293,75 @@ async function conditions(b) {
   return out;
 }
 
+// Today's date in Hawaiʻi (UTC minus 10, no daylight saving).
+const hstDay = (ms = Date.now()) => new Date(ms - 36e5 * 10).toISOString().slice(0, 10);
+const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+
+async function tides(island, b) {
+  const east = b && /Hilo|Puna/.test(b.side);
+  const stations = island === 'hawaii' && b ? [TIDE.hawaii[east ? 1 : 0]] : TIDE[island];
+  const out = { island: ISLANDS[island], stations: [], unavailable: [], map: b ? mapLink(b) : islandMap(island) };
+  if (b) out.beach = card(b);
+  const got = await Promise.allSettled(stations.map((s) => getJson(
+    `https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=oceansafety.app`
+    + `&begin_date=${hstDay().replace(/-/g, '')}&range=48&datum=MLLW&station=${s.id}&time_zone=lst&units=english&interval=hilo&format=json`)));
+  stations.forEach((s, i) => {
+    const p = got[i].status === 'fulfilled' ? got[i].value.predictions : null;
+    if (!Array.isArray(p) || !p.length) { out.unavailable.push(`tides at ${s.name}`); return; }
+    out.stations.push({
+      station: s.name, station_id: s.id, covers: s.covers,
+      tides: p.map((x) => ({ time: x.t, kind: x.type === 'H' ? 'high' : 'low', height_ft: Math.round(parseFloat(x.v) * 10) / 10 })),
+      time_zone: 'Hawaiʻi Standard Time', height_above: 'mean lower low water',
+      source: 'NOAA tide predictions',
+    });
+  });
+  out.note = out.unavailable.length
+    ? `Tide times could not be read (${out.unavailable.join(', ')}). Do not guess them; check tidesandcurrents.noaa.gov or the lifeguard on duty.`
+    : 'Predicted tides for the station, not a measurement at the beach. Times at a beach can differ by some minutes. ' + NOTE;
+  return out;
+}
+
+// Full moon times from Meeus, Astronomical Algorithms, chapter 49 (good to a few minutes).
+function fullMoonMs(k) {
+  const T = k / 1236.85, rad = Math.PI / 180;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * rad;
+  const Mp = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * rad;
+  const F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * rad;
+  const Om = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * rad;
+  const jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T
+    - 0.40614 * Math.sin(Mp) + 0.17302 * E * Math.sin(M) + 0.01614 * Math.sin(2 * Mp) + 0.01043 * Math.sin(2 * F)
+    + 0.00734 * E * Math.sin(Mp - M) - 0.00515 * E * Math.sin(Mp + M) + 0.00209 * E * E * Math.sin(2 * M)
+    - 0.00111 * Math.sin(Mp - 2 * F) - 0.00057 * Math.sin(Mp + 2 * F) + 0.00056 * E * Math.sin(2 * Mp + M)
+    - 0.00042 * Math.sin(3 * Mp) + 0.00042 * E * Math.sin(M + 2 * F) + 0.00038 * E * Math.sin(M - 2 * F)
+    - 0.00024 * E * Math.sin(2 * Mp - M) - 0.00017 * Math.sin(Om);
+  return (jde - 2440587.5) * 864e5 - 72e3; // Julian day to Unix time, less about 72 s between clock time and ephemeris time
+}
+
+function jellyDays(island, b, nowMs = Date.now()) {
+  const today = hstDay(nowMs);
+  const k0 = Math.floor((nowMs / 864e5 + 2440587.5 - 2451550.09766) / 29.530588861) - 1.5;
+  const windows = [];
+  for (let k = k0; windows.length < 3; k++) {
+    const moon = hstDay(fullMoonMs(k));
+    const w = { full_moon: moon, likely_from: addDays(moon, 8), likely_to: addDays(moon, 12), peak_from: addDays(moon, 8), peak_to: addDays(moon, 10) };
+    if (w.likely_to >= today) windows.push({ ...w, today_is_inside: today >= w.likely_from && today <= w.likely_to });
+  }
+  const sides = (i) => [...new Set(DATA.beaches.filter((x) => x.island === i && JELLY_SIDES.includes(x.side)).map((x) => x.side))];
+  const out = {
+    today, windows,
+    pattern: 'Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. '
+      + 'Dates are in Hawaiʻi time. This is a moon pattern, not a forecast or a sighting: they can come a day early or late, '
+      + 'or on other days. Look for posted signs and ask the lifeguard.',
+    sides_covered: island ? { [ISLANDS[island]]: sides(island) } : Object.fromEntries(Object.keys(ISLANDS).map((i) => [ISLANDS[i], sides(i)])),
+    source: 'OceanSafe, from full moon times. The Waikīkī Aquarium publishes a calendar on the same pattern.',
+    map: b ? mapLink(b) : island ? islandMap(island) : SITE,
+    note: NOTE,
+  };
+  if (b) { out.beach = card(b); out.beach_side_is_covered = JELLY_SIDES.includes(b.side); }
+  return out;
+}
+
 async function callTool(name, args = {}) {
   if (name === 'find_beaches') {
     let list = DATA.beaches;
@@ -168,13 +371,67 @@ async function callTool(name, args = {}) {
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
     if (args.kid_friendly) list = list.filter((b) => b.kid_friendly);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none');
-    return { count: list.length, beaches: list.slice(0, 40).map(card), note: NOTE };
+    const out = { count: list.length, beaches: list.slice(0, 40).map(card), note: NOTE };
+    if (args.island) out.island_map = islandMap(args.island);
+    return out;
+  }
+  if (name === 'find_trails') {
+    let list = DATA.trails;
+    if (args.island) list = list.filter((t) => t.island === args.island);
+    if (args.side) { const s = fold(args.side); list = list.filter((t) => fold(t.side).includes(s)); }
+    if (args.difficulty) list = list.filter((t) => t.difficulty === args.difficulty);
+    const out = {
+      count: list.length,
+      trails: list.slice(0, 20).map((t) => ({
+        name: t.name, id: t.id, island: t.island_name, side: t.side, difficulty: t.difficulty,
+        length_miles: t.length_miles, climb_feet: t.climb_feet, hours: t.hours,
+        warning: t.warning || undefined, parking: t.parking || undefined, local_tip: t.tip || undefined,
+        official_site: t.official_site || undefined, map: placeLink('hike', t),
+      })),
+      source: `OceanSafe trail records (updated ${DATA.built})`,
+      note: 'Records only, not a trail report. Weather, mud and closures change by the day. Check the official site or the trailhead signs before you go.',
+    };
+    if (args.island) out.island_map = islandMap(args.island);
+    return out;
+  }
+  if (!args.beach && (name === 'get_tides' || name === 'get_rip_channels' || name === 'get_box_jellyfish_days')) {
+    if (name === 'get_box_jellyfish_days') return jellyDays(args.island, null);
+    if (!args.island) return { error: 'Name a beach, or an island: kauai, maui, oahu or hawaii.', map: SITE };
+    if (name === 'get_tides') return tides(args.island, null);
+    const list = DATA.channels.filter((c) => c.island === args.island);
+    return {
+      island: ISLANDS[args.island], count: list.length,
+      channels: list.map((c) => ({ ...channelCard(c), beach: DATA.beaches.find((x) => x.island === c.island && x.id === c.beach_id)?.name })),
+      island_map: islandMap(args.island),
+      note: 'These are the currents OceanSafe has mapped. A beach with none mapped can still have rip currents. ' + NOTE,
+    };
   }
   const b = findBeach(args.beach);
-  if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try find_beaches with an island.` };
+  if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
   if (name === 'get_beach') return { ...facts(b), note: NOTE };
   if (name === 'get_beach_conditions') return conditions(b);
+  if (name === 'get_tides') return tides(b.island, b);
+  if (name === 'get_box_jellyfish_days') return jellyDays(b.island, b);
+  if (name === 'get_rip_channels') {
+    const list = channelsAt(b);
+    return {
+      beach: card(b), count: list.length, channels: list.map(channelCard),
+      known_hazards: b.hazard || b.caution || undefined,
+      note: (list.length ? '' : 'OceanSafe has no mapped rip current for this beach. That does not mean there is none. ')
+        + 'Rip currents move with swell and tide. ' + NOTE,
+    };
+  }
   return null;
+}
+
+// One plain line ahead of the JSON so an assistant has the map link in words it can pass on as is.
+function lead(data) {
+  if (!data || data.error) return [];
+  const b = data.beach || (data.id ? data : null);
+  if (b && b.map) return [{ type: 'text', text: `Open ${b.name} on the OceanSafe map: ${b.map}` }];
+  if (data.island_map) return [{ type: 'text', text: `Open these on the OceanSafe map: ${data.island_map}` }];
+  if (data.map) return [{ type: 'text', text: `Open the OceanSafe map: ${data.map}` }];
+  return [];
 }
 
 const HEADERS = {
@@ -194,20 +451,26 @@ async function handle(msg) {
   if (method === 'initialize') {
     return ok(id, {
       protocolVersion: params.protocolVersion || PROTOCOL,
-      capabilities: { tools: { listChanged: false } },
+      capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
       serverInfo: SERVER,
       instructions: INSTRUCTIONS,
     });
   }
   if (method === 'ping') return ok(id, {});
   if (method === 'tools/list') return ok(id, { tools: TOOLS });
+  if (method === 'resources/list') return ok(id, { resources: [CARD_RESOURCE] });
+  if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
+  if (method === 'resources/read') {
+    if (params.uri !== CARD_URI) return fail(id, -32002, `Resource not found: ${params.uri}`);
+    return ok(id, { contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: CARD.html, _meta: CARD_META }] });
+  }
   if (method === 'tools/call') {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(id, -32602, `Unknown tool: ${params.name}`);
     try {
       const data = await callTool(params.name, params.arguments || {});
       const isError = !!(data && data.error);
       console.log(JSON.stringify({ mcp: params.name, beach: params.arguments?.beach || params.arguments?.island || '', isError }));
-      return ok(id, { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
+      return ok(id, { content: [...lead(data), { type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
     } catch (e) {
       return ok(id, { content: [{ type: 'text', text: 'OceanSafe could not answer just now. Check ' + SITE }], isError: true });
     }

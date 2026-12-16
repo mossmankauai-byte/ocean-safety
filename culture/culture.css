@@ -343,3 +343,8 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-sw{border:0;border-radius:11px;background:rgba(11,72,91,.08);padding:3px;gap:2px;overflow:visible}
 #cultureCard .ci-sw button{border-radius:9px;padding:7px 16px}
 #cultureCard .ci-sw button[aria-pressed="true"]{background:#fff;color:#0b485b;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+
+/* Inland ahupuaʻa: land only. The sea section is veiled and its outline and label are not drawn. */
+#cultureCard .ci-inland .ci-shM{display:none}
+#cultureCard .ci-veil{fill:#fdf2d6;fill-opacity:.86;stroke:none;pointer-events:none}
+#cultureCard .ci-inote{font-style:italic}
