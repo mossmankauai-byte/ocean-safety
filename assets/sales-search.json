@@ -1,0 +1,58 @@
+{
+  "note": "Snapshot read by hand from Google Search Console, Bing Webmaster Tools and Google results. Refresh by editing this file. Shown in the /sales usage section by assets/sales-detail.js.",
+  "readOn": "2026-12-15",
+  "google": {
+    "range": "Sep 15 to Dec 14, 2026",
+    "clicks": 397, "impressions": 16000, "ctrPct": 2.5, "position": 9.3,
+    "ai": { "clicks": 136, "impressions": 2410, "ctrPct": 5.6 },
+    "topQueries": [
+      ["is it safe to swim at poipu beach today", 4, 29],
+      ["is hanalei bay open for swimming", 3, 90],
+      ["poipu beach today", 3, 39],
+      ["is queens bath open today", 2, 29],
+      ["best fish tacos kauai", 1, 86],
+      ["is poipu beach open", 1, 59],
+      ["two step beach conditions today", 1, 26]
+    ],
+    "topAiPages": [
+      ["/today/hanalei", 24], ["Home page", 19], ["/today/queens_bath", 14],
+      ["/today/poipu", 12], ["/today/anini", 12], ["Two Step, Hawaiʻi Island", 11]
+    ],
+    "openToday": { "queries": 32, "impressions": 625, "clicks": 11, "position": 8 }
+  },
+  "bing": {
+    "range": "Oct 25 to Dec 14, 2026",
+    "clicks": 39, "impressions": 3100, "copilotCitations": 13500,
+    "topCited": ["/guide/see-sea-turtles-kauai", 12700],
+    "trend": "Copilot citations fell from about 300 a day to about 50 a day after Dec 5, with no change to the page."
+  },
+  "rivals": {
+    "checkedOn": "2026-12-15",
+    "how": "Google search in a US browser, first page. Rank is the site's first result among the sites on the page, so a site with two results counts once. Results vary by place and person, so read this as a rough picture.",
+    "sites": [
+      ["oceansafety.app", "OceanSafe"],
+      ["safebeachday.com", "Safe Beach Day"],
+      ["safetoswimhawaii.com", "Safe to Swim Hawaii"],
+      ["snorkelbob.com", "Snorkel Bob"],
+      ["oceansafety.hawaii.gov", "State lifeguards (Hawaii Beach Safety)"],
+      ["surfline.com", "Surfline"]
+    ],
+    "queries": [
+      ["is it safe to swim at poipu beach today", [3, 1, 2, 4, null, null]],
+      ["is hanalei bay open for swimming", [3, 1, 5, null, null, null]],
+      ["poipu beach today", [4, 1, 5, 6, null, 3]],
+      ["is queens bath open today", [7, null, null, null, null, null]],
+      ["two step beach conditions today", [6, null, null, 2, null, null]],
+      ["kauai ocean safety", [9, 3, null, null, 6, null]],
+      ["kauai beach conditions today", [null, 1, null, 2, null, 7]],
+      ["hawaii beach safety", [null, 2, 7, null, 1, null]],
+      ["maui beach conditions today", [null, 1, null, 2, null, null]],
+      ["oahu beach conditions today", [null, 1, 2, 3, 5, 6]],
+      ["big island beach conditions today", [null, 1, null, 2, 6, null]],
+      ["hanauma bay conditions today", [null, null, null, 1, null, null]],
+      ["hawaii rip currents", [null, null, 2, null, 5, null]],
+      ["is it safe to swim in hawaii today", [null, 2, 1, null, null, null]],
+      ["sea turtles kauai", [null, null, null, null, null, null]]
+    ]
+  }
+}
