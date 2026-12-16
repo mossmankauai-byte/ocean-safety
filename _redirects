@@ -4,6 +4,18 @@
 # The pretty-URL twin served the old paid-only form at 200 while /join offered free
 # (caught 2026-08-18). Retiring the .html spelling alone left two doors disagreeing.
 /hotel-signup        /join   301!
+# Species pages fixed 2026-12-15 (Andy's list): three now name the endemic subspecies, six were not
+# found only in Hawaiʻi and were dropped from the native species list.
+/native-species/argiope-trifasciata   /native-species/argiope-trifasciata-kauaiensis   301
+/native-species/himantopus-mexicanus  /native-species/himantopus-mexicanus-knudseni    301
+/native-species/gallinula-galeata     /native-species/gallinula-galeata-sandvicensis   301
+/native-species/acalypha-arvensis     /native-species/   301
+/native-species/eucalyptus-grandis    /native-species/   301
+/native-species/carex-wahuensis       /native-species/   301
+/native-species/mauritia-maculifera   /native-species/   301
+/native-species/apogon-erythrinus     /native-species/   301
+/native-species/cirrhitops-fasciatus  /native-species/   301
+
 # OceanSafe shop co-brand pages — clean URLs (rewrite, address bar stays /p/<shop>)
 /p/demo         /p/demo.html           200
 
