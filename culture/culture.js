@@ -1350,7 +1350,7 @@ window.CULTURE_SCENE_PTS = {
 window.CULTURE_ISLAND = {};
 ['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'/culture/island/' + k + '-ink.webp', color:'/culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
 // Islands that have a land only drawing for inland ahupuaʻa. Without one, the sea is veiled.
-window.CULTURE_ISLAND_INLAND = {maui:1};
+window.CULTURE_ISLAND_INLAND = {maui:1, hawaii:1, kauai:1};
 window.CULTURE_INLAND_L = [[0,.5],[.2,.5],[.4,.5],[.6,.49],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[0,.78]];
 window._cultureLoadIsle = function(){
   if (window._cultureIsle) return;
