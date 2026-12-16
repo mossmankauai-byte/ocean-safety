@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v461-2026-12-16-closeby-photos';   // Close by tiles get photos and scroll (pcNearby in index.html), on top of v460 inland islands.
+const CACHE_VERSION = 'v462-2026-12-16-closeby-photos';   // Close by tiles get photos and scroll (pcNearby in index.html), on top of v461 sales rankings.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
@@ -219,6 +219,9 @@ if (workbox) {
       url.pathname === '/assets/sales-growth.js' ||
       // Usage detail on /sales, laid out like ParcelSheet's usage page. Same reason as the pages above.
       url.pathname === '/assets/sales-detail.js' ||
+      // Search, AI and rivals rankings on /sales and their snapshot. Same reason as the pages above.
+      url.pathname === '/assets/sales-rankings.js' ||
+      url.pathname === '/assets/sales-search.json' ||
       // Motion layer and hover previews on /sales. Same reason as the pages above.
       url.pathname === '/assets/sales-flow.js' ||
       (/^\/(jade[a-z-]*|sales|sales-pipeline|hotel-signup|car-signup|stay-close-signup|timeshare-signup|dashboard|setup|townad-demo|set-password|creators|creator-dash|creator-print)\.html$/.test(url.pathname)
