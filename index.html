@@ -1991,6 +1991,45 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .poi-cta-row{display:flex;gap:8px;margin-top:16px}
 .poi-cta-main{flex:1;padding:14px;border-radius:14px;background:var(--ocean);color:#fff;font-size:13px;font-weight:600;text-align:center;display:block}
 .poi-cta-dir{padding:14px 16px;border-radius:14px;background:var(--warm);border:1px solid var(--border);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+/* Place card, layout A "Answers first" (Nick picked 2026-12-16). One renderer, placeCard(),
+   for the food, drink, grocery, craft, gas, market and family sheets: hero, hours line, up to
+   four answer tiles, good to know chips, local tip, then a Directions bar pinned to the bottom. */
+.pc-hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:10px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 14px}
+.pc-hero.ph{height:190px;background-color:#0b485b;background-size:cover;background-position:center}
+.pc-hero.np{min-height:112px;flex-direction:row;align-items:center;gap:13px;padding:14px 60px 14px 14px;background:linear-gradient(135deg,#0b485b 0%,#17656f 100%)}
+.pc-disc{width:62px;height:62px;border-radius:50%;background:#fdf2d6;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(253,242,214,.35)}
+.pc-disc img{width:46px;height:46px;object-fit:contain}
+.pc-kind{font:600 10.5px/1.2 Inter,'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.pc-name{font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:700;line-height:1.1;margin-top:3px;padding-right:44px}
+.pc-hero.np .pc-name{padding-right:0}
+.pc-hero .housepick-badge{top:12px;left:12px;bottom:auto;right:auto}
+.pc-status{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:#fff;border-radius:12px;font-size:13px;line-height:1.4;font-weight:600;color:var(--ink);border:1px solid rgba(11,72,91,.08)}
+.pc-status svg{flex:none;margin-top:1px}
+.pc-status .m{font-weight:500;color:var(--mute)}
+.pc-status .od{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
+.pc-tiles{display:grid;gap:7px;margin-top:8px}
+.pc-tile{background:#fff;border-radius:12px;padding:10px 6px 9px;text-align:center;border:1px solid rgba(11,72,91,.08);min-width:0}
+.pc-tile img,.pc-tile .pc-ti{width:34px;height:34px;display:block;margin:0 auto 4px;object-fit:contain}
+.pc-tile b{display:block;font-size:13px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.pc-tile i{display:block;font-style:normal;font-size:10.5px;line-height:1.25;color:var(--mute);margin-top:2px}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.72);border:1px solid #eadfc4;border-radius:20px;padding:5px 10px 5px 8px;font-size:12px;font-weight:500;color:var(--ink)}
+.pc-chip.plain{padding-left:10px;text-transform:capitalize}
+.pc-i{display:inline-block;width:15px;height:15px;border-radius:50%;background:#e2a332;color:#fff;font:italic 700 10.5px/15px Georgia,serif;text-align:center;flex:none}
+.pc-tip{margin-top:12px;padding:11px 14px;border-left:3px solid #e2a332;background:rgba(226,163,50,.09);border-radius:0 10px 10px 0;font-size:13px;line-height:1.5;color:#4a3a1c}
+.pc-tip b{display:block;font:700 13px Fraunces,Georgia,serif;color:var(--ocean);margin-bottom:2px}
+.pc-near-h{font:700 15px Fraunces,Georgia,serif;color:var(--ocean);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.pc-near-h:after{content:"";flex:1;height:1px;background:#eadfc4}
+.pc-near{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.pc-near::-webkit-scrollbar{display:none}
+.pc-nc{flex:none;width:142px;background:#fff;border-radius:12px;padding:10px;border:1px solid rgba(11,72,91,.08);text-align:left;font:inherit;cursor:pointer}
+.pc-nc b{display:block;font-size:13px;line-height:1.25;color:var(--ink);margin-bottom:3px}
+.pc-nc span{font-size:11.5px;color:var(--mute)}
+.pc-bar{position:sticky;bottom:-40px;margin:16px -16px -40px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(251,246,234,.97);border-top:1px solid #eadfc4;display:flex;gap:8px;z-index:4}
+.pc-bar a,.pc-bar button{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px Inter,'DM Sans',sans-serif;text-decoration:none;cursor:pointer}
+.pc-bar .pri{flex:1;background:var(--ocean);color:#fff;border:none}
+.pc-bar .sec{width:48px;flex:none;background:#fff;color:var(--ocean);border:1.5px solid #d7e3e2;padding:0}
+.pc-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── a11y: visible focus + scrollable region focusable + zoom-friendly ── */
 :focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:4px}
@@ -5703,28 +5742,105 @@ function renderMarkets(){
   });
 }
 
+// PLACE CARD, layout A "Answers first" (Nick picked it 2026-12-16 from three mockups).
+// One renderer for every simple place sheet so they all read the same way: hero (photo when
+// credited, else the drawn icon on teal), an hours line, up to four answer tiles, good to know
+// chips from tags, the local tip, any extra block, then Directions/Call/Website/Share pinned.
+const PC_SVG = {
+  clock:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#0b485b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  time:'<svg class="pc-ti" viewBox="0 0 24 24" fill="none" stroke="#0b485b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#1f7a5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>',
+  dir:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+  call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'
+};
+// Tags that mean something to a guest. ok = a check, info = the amber "i". Anything not listed
+// still shows as a plain chip, as the old tag pills did.
+const PC_TAGS = {
+  ada:['ok','Wheelchair access'], stroller:['ok','Stroller OK'], restrooms:['ok','Restrooms'],
+  parking_easy:['ok','Easy parking'], shaded:['ok','Shade'], indoor:['ok','Indoor'], rain_ok:['ok','Rain OK'],
+  sheltered:['ok','Sheltered'], takeout:['ok','Takeout'], wifi:['ok','Wifi'], free:['ok','Free'],
+  cash_only:['info','Cash only'], reservations:['info','Reservations'], reservation:['info','Reservation needed'],
+  reservation_required:['info','Reservation needed']
+};
+// Hours come in as free text. Read the dashes and hyphens as "to" so the card never shows one.
+function pcHours(h){
+  if(!h) return '';
+  return String(h).replace(/\s*[–—]\s*/g,' to ').replace(/(\w)-(\w)/g,'$1 to $2');
+}
+function pcIcon(name){ return 'icons/drawn/' + name + '.webp'; }
+function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p==='$$$'||p==='$$$$') ? 'splurge' : ''; }
+function pcShare(btn){
+  const name = btn.getAttribute('data-name') || document.title;
+  const url = location.href;
+  if(navigator.share){ navigator.share({title:name, url:url}).catch(function(){}); return; }
+  if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ btn.setAttribute('aria-label','Link copied'); btn.style.borderColor='#16a34a'; setTimeout(function(){ btn.setAttribute('aria-label','Share'); btn.style.borderColor=''; },1600); }).catch(function(){}); }
+}
+// "Close by" strip (the part of mockup B Nick liked): the three nearest beaches, family spots and
+// food places within 5 miles, each opening its own card. Beaches open their full safety card,
+// so no verdict is repeated here.
+function pcNearby(it){
+  if(typeof milesBetween!=='function' || it.lat==null) return '';
+  const pools = [
+    {arr:(typeof B!=='undefined'?B:[]).filter(b=>!b.warning_only), open:'openSheet', label:()=> 'beach'},
+    {arr:(typeof ACTS!=='undefined'?ACTS:[]), open:'openActSheet', label:x=>x.type||'family'},
+    {arr:(typeof FOODS!=='undefined'?FOODS:[]).filter(x=>!x.venue), open:'openFoodSheet', label:x=>x.type||'food'}
+  ];
+  const all=[];
+  pools.forEach(p=>p.arr.forEach(x=>{ if(x.id===it.id || x.lat==null) return; const d=milesBetween(it.lat,it.lon,x.lat,x.lon); if(d<=5) all.push({x,d,p}); }));
+  all.sort((a,b)=>a.d-b.d);
+  const pick = all.slice(0,3);
+  if(!pick.length) return '';
+  return `<div class="pc-near-h">Close by</div><div class="pc-near">${pick.map(n=>`<button type="button" class="pc-nc" onclick="${n.p.open}('${n.x.id}')"><b>${n.x.n||n.x.name}</b><span>${n.d<0.1?'next door':n.d.toFixed(1)+' mi'} &middot; ${String(n.p.label(n.x)).split('/')[0].trim()}</span></button>`).join('')}</div>`;
+}
+function placeCard(o){
+  const it = o.item;
+  const ph = heroPhoto(it);
+  const kind = [it.r, o.typeLabel].filter(Boolean).join(' &middot; ');
+  const hero = ph
+    ? `<div class="pc-hero ph" style="background-image:linear-gradient(0deg,rgba(8,40,50,.74),rgba(8,40,50,0) 62%),url('${ph}')">${o.badge||''}${heartButton(o.kind, it.id)}<div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div>${photoCreditLine(it)}`
+    : `<div class="pc-hero np">${o.badge||''}<div class="pc-disc"><img src="${pcIcon(o.icon)}" alt=""></div>${heartButton(o.kind, it.id)}<div><div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div></div>`;
+  const status = o.status
+    ? `<div class="pc-status">${o.status.dot ? `<span class="od" style="background:${o.status.dot}"></span>` : PC_SVG.clock}<span>${o.status.html}</span></div>`
+    : '';
+  const tiles = (o.tiles||[]).filter(t=>t && t.v).slice(0,4);
+  const tilesHTML = tiles.length
+    ? `<div class="pc-tiles" style="grid-template-columns:repeat(${tiles.length},1fr)">${tiles.map(t=>`<div class="pc-tile">${t.svg ? PC_SVG[t.svg] : `<img src="${pcIcon(t.img)}" alt="">`}<b>${t.v}</b>${t.s?`<i>${t.s}</i>`:''}</div>`).join('')}</div>`
+    : '';
+  const skip = o.skipTags || [];
+  const chips = (o.chips||[]).concat((it.tags||[]).filter(t=>!skip.includes(t)).map(t=>{
+    const k = PC_TAGS[t];
+    return k ? {type:k[0], label:k[1]} : (o.plainTags ? {type:'plain', label:t.replace(/_/g,' ')} : null);
+  })).filter(Boolean);
+  const chipsHTML = chips.length
+    ? `<div class="pc-chips">${chips.map(c=>`<span class="pc-chip${c.type==='plain'?' plain':''}">${c.type==='ok'?PC_SVG.check:c.type==='info'?'<span class="pc-i">i</span>':''}${c.label}</span>`).join('')}</div>`
+    : '';
+  const tipHTML = it.tip ? `<div class="pc-tip"><b>Local tip</b>${it.tip}</div>` : '';
+  const tel = it.phone ? String(it.phone).replace(/[^0-9+]/g,'') : '';
+  const bar = `<div class="pc-bar">
+      <a href="${dirUrl(it.name, it.lat, it.lon)}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>
+      ${tel ? `<a href="tel:${tel}" class="sec" aria-label="Call ${it.phone}">${PC_SVG.call}</a>` : ''}
+      ${it.website ? `<a href="${it.website}" target="_blank" rel="noopener" class="sec" aria-label="Website">${PC_SVG.web}</a>` : ''}
+      ${o.share ? `<button type="button" class="sec" aria-label="Share" data-name="${String(it.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>` : ''}
+    </div>`;
+  const _sc=document.getElementById('sc');_sc.style.display='';
+  _sc.innerHTML = `${_placementBadge(it)}${hero}${status}${tilesHTML}${chipsHTML}${tipHTML}${o.extra||''}${pcNearby(it)}${bar}`;
+  document.getElementById('sheet').classList.add('on', 'sheet-poi');
+  document.getElementById('overlay').classList.add('on');
+}
+
 function openMarketSheet(id){
   const m=FMARKETS.find(x=>x.id===id);if(!m)return;
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const fmtTime=(mins)=>{const h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'PM':'AM';const h12=h%12||12;return `${h12}:${mm.toString().padStart(2,'0')} ${ap}`;};
+  const fmtTime=(mins)=>{const h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'pm':'am';const h12=h%12||12;return mm?`${h12}:${mm.toString().padStart(2,'0')} ${ap}`:`${h12} ${ap}`;};
   const now=new Date();
   // Most markets run one day a week (`day`); a few run several (`days`). Both the Open-now
-  // badge and the Day cell read this, so the sheet can't claim closed on a day it lists.
+  // line and the Day tile read this, so the sheet can't claim closed on a day it lists.
   const marketDays = m.days || [m.day];
   const isOpen = marketDays.includes(now.getDay()) && (now.getHours()*60+now.getMinutes()) >= m.start_min && (now.getHours()*60+now.getMinutes()) <= m.end_min;
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(m)}<div class="poi-hero" style="background:${heroBg(heroPhoto(m), 'linear-gradient(135deg,#16a34a,#84cc16)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🧺</div>${heartButton('market', m.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${m.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${m.r} • Farmers market</div></div>
-    </div>
-    ${isOpen ? '<div style="background:#dcfce7;border-left:3px solid #16a34a;padding:10px 14px;margin-bottom:12px;border-radius:8px;color:#15803d;font-weight:600;font-size:14px"><span class="open-dot" style="margin-right:6px"></span>Open now until '+fmtTime(m.end_min)+'</div>' : ''}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Day</div><div class="poi-cell-v">${marketDays.map(d=>days[d]).join(' & ')}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v">${fmtTime(m.start_min)} – ${fmtTime(m.end_min)}</div></div>
-      <div class="poi-cell" style="grid-column:1/-1"><div class="poi-cell-l">Address</div><div class="poi-cell-v" style="font-size:12px">${m.address}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${m.tip}</span></div>
-    ${contactRow(m)}
+  const dayStr = marketDays.map(d=>days[d]).join(' and ');
+  const extra = `
     ${m.story ? `<div style="margin-top:14px;padding:12px 14px;background:var(--ocean-lt);border-radius:10px;font-size:13.5px;line-height:1.55;color:var(--ink)">${m.story}</div>` : ''}
     ${m.look_for && m.look_for.length ? `
       <div style="margin-top:14px">
@@ -5745,12 +5861,12 @@ function openMarketSheet(id){
           }).join('')}
         </div>
       </div>` : ''}
-    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(m.name, m.lat, m.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>`;
+  placeCard({kind:'market', item:m, typeLabel:'Farmers market', icon:'pin-farmers', share:true, plainTags:true,
+    status: isOpen ? {dot:'#16a34a', html:`Open now <span class="m">until ${fmtTime(m.end_min)}</span>`} : {html:`${dayStr}, ${fmtTime(m.start_min)} to ${fmtTime(m.end_min)}`},
+    tiles:[ {img:'tab-plan', v:dayStr, s:'market day'}, {svg:'time', v:fmtTime(m.start_min), s:'to '+fmtTime(m.end_min)} ],
+    chips: m.address ? [{type:'plain', label:m.address}] : [],
+    extra: extra});
   pushItemRoute('market', m.id, m.name);
 }
 
@@ -6850,39 +6966,20 @@ function renderToursSheetContent(){
 
 function openActSheet(id){
   const a=ACTS.find(x=>x.id===id);if(!a)return;
-  const ages = a.tags.filter(t=>['toddler','little_kid','school_age','teen'].includes(t)).map(t=>t.replace('_',' ')).join(', ')||'all ages';
-  const acc = [];
-  if(a.tags.includes('ada')) acc.push('Wheelchair');
-  if(a.tags.includes('stroller')) acc.push('Stroller');
-  if(a.tags.includes('restrooms')) acc.push('Restrooms');
-  if(a.tags.includes('parking_easy')) acc.push('Easy parking');
-  const accStr = acc.length ? acc.join(' • ') : '—';
-  const weather = [];
-  if(a.tags.includes('indoor')) weather.push('Indoor');
-  if(a.tags.includes('rain_ok')) weather.push('Rain OK');
-  if(a.tags.includes('shaded')) weather.push('Shaded');
-  if(a.tags.includes('sheltered')) weather.push('Sheltered');
-  const weatherStr = weather.length ? weather.join(' • ') : 'Outdoor';
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    <div class="poi-hero" style="background:${heroBg(heroPhoto(a), 'linear-gradient(135deg,#c9a84c,#e07856)')};color:#fff">${_housePickBadge(a.id)}
-      <div class="poi-hero-icon" style="color:#fff">★</div>${heartButton('act', a.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${a.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${a.r} • ${a.type}</div></div>
-    </div>
-    ${photoCreditLine(a)}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${a.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${a.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Duration</div><div class="poi-cell-v">~${a.duration_min} min</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Best for</div><div class="poi-cell-v" style="font-size:11px;text-transform:capitalize">${ages}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Access</div><div class="poi-cell-v" style="font-size:11px">${accStr}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Weather</div><div class="poi-cell-v" style="font-size:11px">${weatherStr}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${a.tip}</span></div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(a.name, a.lat, a.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  const tags = a.tags||[];
+  const AGE = {toddler:'toddlers', little_kid:'little kids', school_age:'school age', teen:'teens'};
+  const ages = tags.filter(t=>AGE[t]).map(t=>AGE[t]);
+  const indoor = tags.includes('indoor'), rainOk = tags.includes('rain_ok');
+  const ACT_ICON = {playground:'tab-acts', wildlife:'pin-wildlife', scenic:'pin-scenic', town:'pin-town', cultural:'pin-cultural'};
+  placeCard({kind:'act', item:a, typeLabel:a.type, icon:ACT_ICON[a.type]||'pin-family', badge:_housePickBadge(a.id), share:true,
+    status: a.hours ? {html: pcHours(a.hours)} : null,
+    tiles:[
+      {img:'pin-budget', v:a.price},
+      a.duration_min ? {svg:'time', v: a.duration_min>=60 ? `${Math.round(a.duration_min/30)/2} hr` : `${a.duration_min} min`, s:'to see it'} : null,
+      ages.length ? {img:'pin-family', v:'Kids', s: ages.length>2 ? `${ages[0]} to ${ages[ages.length-1]}` : ages.join(' and ')} : null,
+      {img:'wx-rain', v: indoor ? 'Indoor' : rainOk ? 'Rain OK' : 'Outdoor', s: indoor||rainOk ? 'good in rain' : 'skip in rain'}
+    ],
+    skipTags:['indoor','rain_ok','free']});
   pushItemRoute('act', a.id, a.name);
 }
 
@@ -7086,64 +7183,21 @@ function openVenueSheet(id){
 }
 function openCraftSheet(id){
   const c = LOCAL_CRAFTS.find(x=>x.id===id); if(!c) return;
-  const tagPills = (c.tags||[]).map(t=>`<span style="background:#f5e6f5;color:#581c87;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(c)}<div class="poi-hero" style="background:${heroBg(heroPhoto(c), 'linear-gradient(135deg,#7e22ce,#a855f7)')};color:#fff">${_housePickBadge(c.id)}
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">◆</div>${heartButton('craft', c.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${c.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${c.r} • ${c.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${c.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Type</div><div class="poi-cell-v" style="font-size:11px">${c.type}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${c.tip}</span></div>
-    ${contactRow(c)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(c.name, c.lat, c.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'craft', item:c, typeLabel:c.type, icon:'pin-crafts', badge:_housePickBadge(c.id), plainTags:true,
+    status: c.hours ? {html: pcHours(c.hours)} : null,
+    tiles:[ c.price ? {img:'pin-budget', v:c.price, s:pcPriceSub(c.price)} : null ]});
 }
 function openDrinkSheet(id){
   const d = DRINKS.find(x=>x.id===id); if(!d) return;
-  const tagPills = (d.tags||[]).map(t=>`<span style="background:#eef0fe;color:#3730a3;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(d)}<div class="poi-hero" style="background:${heroBg(heroPhoto(d), 'linear-gradient(135deg,#4f46e5,#6366f1)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.15 13.07a1 1 0 0 1-1 .93H9.15a1 1 0 0 1-1-.93L7 7z"/><line x1="5.5" y1="7" x2="18.5" y2="7"/><line x1="14.5" y1="3" x2="13.4" y2="7"/></svg></div>${heartButton('drink', d.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${d.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${d.r} • ${d.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${d.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${d.price||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${d.tip}</span></div>
-    ${contactRow(d)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(d.name, d.lat, d.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'drink', item:d, typeLabel:d.type, icon:'pin-bar', plainTags:true,
+    status: d.hours ? {html: pcHours(d.hours)} : null,
+    tiles:[ {img:'pin-budget', v:d.price, s:pcPriceSub(d.price)} ]});
 }
 function openGasSheet(id){
   const s = GAS_STATIONS.find(x=>x.id===id); if(!s) return;
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(s)}<div class="poi-hero" style="background:${heroBg(heroPhoto(s), 'linear-gradient(135deg,#b45309,#d97706)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">⛽</div>${heartButton('gas', s.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${s.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${s.r} • ${s.brand}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${s.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Brand</div><div class="poi-cell-v">${s.brand}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${s.tip}</span></div>
-    ${contactRow(s)}
-    <div class="poi-cta-row">
-      <a href="${dirUrl(s.name, s.lat, s.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'gas', item:s, typeLabel:s.brand, icon:'pin-gas', plainTags:true,
+    status: s.hours ? {html: pcHours(s.hours)} : null,
+    tiles:[]});
 }
 
 // BRAND SHEET — opens when the user taps the Kauaʻi Beach Guide title in the header.
@@ -7193,50 +7247,21 @@ function openRoadmapSheet(){
 
 function openFoodSheet(id){
   const f = FOODS.find(x=>x.id===id); if(!f) return;
-  const tagPills = (f.tags||[]).map(t=>`<span style="background:#fef3c7;color:#78530a;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-
-
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(f)}<div class="poi-hero" style="background:${heroBg(heroPhoto(f), 'linear-gradient(135deg,#e07856,#c9a84c)')};color:#fff">${_housePickBadge(f.id)}
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🍽</div>${heartButton('food', f.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${f.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${f.r} • ${f.type}</div></div>
-    </div>
-    ${photoCreditLine(f)}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${f.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${f.hours||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${f.tip}</span></div>
-    ${contactRow(f)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(f.name, f.lat, f.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  const coffee = (f.tags||[]).includes('coffee');
+  placeCard({kind:'food', item:f, typeLabel:f.type, icon: coffee ? 'pin-coffee' : 'pin-food', badge:_housePickBadge(f.id), share:true, plainTags:true,
+    status: f.hours ? {html: pcHours(f.hours)} : null,
+    tiles:[
+      {img:'pin-budget', v:f.price, s:pcPriceSub(f.price)},
+      f.reservations===false ? {img:'tab-plan', v:'Walk in', s:'no booking'} : f.reservations===true ? {img:'tab-plan', v:'Book ahead', s:'reservations'} : null
+    ]});
   pushItemRoute('food', f.id, f.name);
 }
 
 function openGrocerySheet(id){
   const g = GROCERIES.find(x=>x.id===id); if(!g) return;
-  const tagPills = (g.tags||[]).map(t=>`<span style="background:#e0f2f7;color:#0f4c5c;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(g)}<div class="poi-hero" style="background:${heroBg(heroPhoto(g), 'linear-gradient(135deg,#0f4c5c,#1a7a8a)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🛒</div>${heartButton('grocery', g.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${g.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${g.r} • ${g.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${g.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${g.hours||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${g.tip}</span></div>
-    ${contactRow(g)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(g.name, g.lat, g.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'grocery', item:g, typeLabel:g.type, icon:'pin-grocery', plainTags:true,
+    status: g.hours ? {html: pcHours(g.hours)} : null,
+    tiles:[ {img:'pin-budget', v:g.price, s:pcPriceSub(g.price)} ]});
 }
 
 
