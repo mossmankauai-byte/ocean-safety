@@ -317,3 +317,20 @@ p.cc-credit .cc-link{font-size:12.5px}
 /* Back button beside the close X */
 #cultureCard > .cc-bk[hidden]{display:none}
 #cultureCard > .cc-bk{margin-right:44px}
+
+/* Start here, reorganized: step tabs on top, one picture, choices in a grid, one footer bar */
+#cultureCard .cp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 12px}
+#cultureCard .cp-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border:1.5px solid rgba(11,72,91,.22);border-radius:12px;background:#fffaf0;color:#0b485b;font:600 11.5px/1.1 inherit;cursor:pointer}
+#cultureCard .cp-tabs i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(11,72,91,.12);font-style:normal;font-size:11px}
+#cultureCard .cp-tabs .done{border-color:#e2a332;background:#fdf2d6}
+#cultureCard .cp-tabs .done i{background:#e2a332;color:#0b485b}
+#cultureCard .cp-tabs .on{border-color:#0b485b;background:#0b485b;color:#fdf2d6}
+#cultureCard .cp-tabs .on i{background:#fdf2d6;color:#0b485b}
+#cultureCard .cd-path{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border:0;border-radius:14px;margin:0 0 12px}
+#cultureCard.cp-open .cp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;margin:10px 0 4px;padding:0}
+#cultureCard.cp-open .cp-row .cc-say{width:100%;justify-content:flex-start;margin:0;border-radius:12px;white-space:normal;text-align:left}
+#cultureCard.cp-open .cp-row .cc-say.on{background:#0b485b;border-color:#0b485b;color:#fdf2d6}
+#cultureCard.cp-open .cp-nav{background:#fdf2d6;border-top:1px solid rgba(11,72,91,.15)}
+#cultureCard .cp-nav em{font-style:normal;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(11,72,91,.7)}
+#cultureCard .cp-nav .cp-gap{width:64px}
+#cultureCard .cp-nav .cp-next{background:#0b485b;border-color:#0b485b;color:#fdf2d6}
