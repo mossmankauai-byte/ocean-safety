@@ -1662,6 +1662,10 @@ a{text-decoration:none;color:inherit}
 #cultureToggle.spin img{animation:cultureSpin .9s cubic-bezier(.45,0,.25,1) 1}
 @media (prefers-reduced-motion: reduce){#cultureToggle.spin img{animation:none}}
 #layersBtn:active{transform:scale(.94)}
+#videoBtn{position:absolute;top:332px;left:12px;z-index:701;width:40px;height:40px;border-radius:12px;background:rgba(253,242,214,.96);border:1px solid rgba(15,76,92,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:0;transition:transform .2s var(--spring,ease)}
+#videoBtn img{width:26px;height:26px;border-radius:7px;display:block}
+#videoBtn svg{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#e2a332;color:#0b485b;border:2px solid #fdf2d6;box-sizing:border-box;padding:2px}
+#videoBtn:active{transform:scale(.94)}
 #layersBtn.has-on::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2a332;border:1.5px solid #fdf2d6}
 #layersMenu{position:absolute;left:12px;z-index:702;width:232px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-family:'DM Sans',sans-serif;transform-origin:20px 0;opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .18s ease,transform .32s var(--spring,ease)}
 #layersMenu.on{opacity:1;transform:none;pointer-events:auto}
@@ -1680,7 +1684,7 @@ a{text-decoration:none;color:inherit}
 #layersMenu .lm-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .3s var(--spring,ease)}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw{background:#0b485b}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw::after{transform:translateX(14px)}
-@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn{transition:none}}
+@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn,#videoBtn{transition:none}}
 #fcBar{position:absolute;bottom:127px;left:50%;transform:translateX(-50%);z-index:700;display:none;flex-direction:column;align-items:center;gap:5px;background:rgba(8,40,50,.9);color:#eaf6f8;padding:6px 11px 7px;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif;font-size:12px;max-width:calc(100% - 120px)}.fcBar-row{display:flex;align-items:center;gap:8px}.fc-legend{display:flex;align-items:center;gap:6px;line-height:1}.fc-lg-lbl{font-size:9px;font-weight:700;letter-spacing:.03em;opacity:.9;text-transform:uppercase}.fc-lg-end{font-weight:600;opacity:.6}.fc-lg-grad{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#a0e77b,#34c759,#ffcc00,#ff9500,#ff3b30);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.fc-lg-drop{color:#eaf6f8;opacity:.92;flex-shrink:0;margin-right:1px}
 #fcBar #fcTime{font-weight:600;min-width:56px;white-space:nowrap;flex-shrink:0}
 #fcBar input[type=range]{width:140px;min-width:64px;max-width:42vw;accent-color:#ff9500;cursor:pointer}
@@ -2248,6 +2252,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
   setTimeout(turn, 11000 + Math.random() * 8000);
 })();
 </script>
+<button id="videoBtn" type="button" onclick="videoTap()" aria-label="Videos: how to use the app, safety, stories and native life" aria-haspopup="dialog"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
 <div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><img src="/icons/drawn/lyr-satellite.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><img src="/icons/drawn/lyr-radar.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><img src="/icons/drawn/lyr-swell.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><img src="/icons/drawn/lyr-rip.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="culture" onclick="layerTap('culture')"><span class="lm-ico"><img src="/culture/kalo-btn.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Culture</span><span class="lm-s">Ahupuaʻa and native life</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
 <button id="savedChip" class="saved-chip" onclick="openSavedSheet()" aria-label="View saved">
   <svg viewBox="0 0 24 24" fill="#c9a84c" stroke="#c9a84c" stroke-width="1.5" stroke-linejoin="round" width="14" height="14"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -6168,6 +6173,7 @@ function layoutOutlookChip(){
   // Layers button sits under the list chip on the left; its menu drops from the button.
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
   if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + 48) + 'px'; }
+  var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + 56) + 'px';
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
@@ -8488,6 +8494,58 @@ function cultureLoad(done){
   js.onerror = function(){ window._cultureWait = null; };
   document.head.appendChild(js);
 }
+// Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
+// the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
+window.OS_VIDEOS_V = '3';
+function videoTap(id, at){
+  if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
+  if(window._videosWait) return; window._videosWait = 1;
+  const js = document.createElement('script'); js.src = 'videos/videos.js?v=' + window.OS_VIDEOS_V;
+  js.onload = function(){ window._videosWait = 0; if(window.osVideoOpen) window.osVideoOpen(id, at); };
+  js.onerror = function(){ window._videosWait = 0; location.href = '/how-to-use'; };
+  document.head.appendChild(js);
+}
+addEventListener('DOMContentLoaded', function(){ const i = document.querySelector('#videoBtn img'), l = document.querySelector('.brand-icon'); if(i && l) i.src = l.src; });
+// One safety video suggestion in Today's outlook, picked from the conditions on screen. Top of the list wins, so a
+// hazard that is active today always beats the filler. A guest can hide it for the rest of the day. It sits under
+// the condition chips and above the beach picks, never beside a tour offer. Ids are the ones in videos/videos.js.
+function outlookVideoPick(c, region, rows){
+  const r = region && region.r, isl = (typeof ACTIVE !== 'undefined' && ACTIVE && ACTIVE.slug) || '';
+  if(c.brown) return {id:'brown-water', at:132, t:'Brown water: how long to wait after rain', k:'Safety video, 3:37'};
+  const w = (typeof jellyWindow === 'function') ? jellyWindow() : null;
+  if(w && w.influx && (!r || JELLY.regions[r])) return w.peak
+    ? {id:'box-jellyfish', at:130, t:'Box jellyfish: what to put on a sting', k:'Safety video, 4:30'}
+    : {id:'box-jellyfish', at:29, t:'Box jellyfish: when they come close to shore', k:'Safety video, 4:30'};
+  if(isl === 'kauai' && (!r || r === 'North Shore')){
+    const m = new Date().getMonth(), n = (typeof getRegionConditions === 'function') ? getRegionConditions('North Shore') : null;
+    if(m >= 9 || m <= 3 || (n && !n.surf_unknown && n.es >= 4)) return {id:'short-queens-bath', at:0, t:'Why Queen\'s Bath is locked every winter', k:'Short video, under a minute'};
+  }
+  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
+    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
+  const sn = (rows || []).find(x => x.id === 'snorkel');
+  if(sn && sn.level === 'good') return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
+  let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
+  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:44'};
+  return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
+}
+function outlookVideoHtml(c, region, rows){
+  const day = new Date().toDateString();
+  try{ if(localStorage.getItem('os_vid_hide') === day) return ''; }catch(e){}
+  let p = null; try{ p = outlookVideoPick(c, region, rows); }catch(e){}
+  if(!p) return '';
+  return `<div id="outlookVid" style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 6px 10px 10px;background:#fdf2d6;border:1px solid rgba(11,72,91,.16);border-radius:12px">
+    <button type="button" onclick="videoTap('${p.id}',${p.at})" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;color:#0b485b;cursor:pointer">
+      <span style="flex:none;width:38px;height:38px;border-radius:50%;background:#0b485b;color:#fdf2d6;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+      <span style="min-width:0"><span style="display:block;font-weight:700;font-size:14px;line-height:1.3">${p.t}</span><span style="display:block;font-size:11.5px;color:#5b7c86;margin-top:2px">${p.k}</span></span>
+    </button>
+    <button type="button" aria-label="Hide video suggestions for today" onclick="outlookVideoHide()" style="flex:none;width:36px;height:36px;border:0;background:none;color:#5b7c86;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`;
+}
+function outlookVideoHide(){
+  try{ localStorage.setItem('os_vid_hide', new Date().toDateString()); }catch(e){}
+  const el = document.getElementById('outlookVid'); if(el) el.remove();
+}
+try{ if(!sessionStorage.getItem('os_visit_counted')){ sessionStorage.setItem('os_visit_counted', '1'); localStorage.setItem('os_visits', String((+localStorage.getItem('os_visits') || 0) + 1)); } }catch(e){}
 function cultureTap(){ cultureLoad(function(){ if(window.toggleCulture) window.toggleCulture(); try{ syncLayersMenu(); }catch(e){} }); }
 addEventListener('load', function(){
   try {
@@ -9641,6 +9699,7 @@ function renderOutlookSheet(){
     ${regionTabs}
     ${focus === 'precip' ? rainStripHtml() : ''}
     ${condChips}
+    ${outlookVideoHtml(c, region, rows)}
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
