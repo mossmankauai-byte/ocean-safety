@@ -65,6 +65,19 @@
       + '#osRank .msg{color:var(--mute,#9fb7bf);font-size:13px;padding:8px 0}'
       + '#osRank td.us{font-weight:700;color:var(--ink,#EAF5F8)}#osRank td.top{color:var(--good,#5fd39a);font-weight:700}#osRank th.us{color:var(--ink,#EAF5F8)}'
       + '#osRank h3{margin-top:0}'
+      + '#osRank .tr-grp{margin:12px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--mute,#9fb7bf)}'
+      + '#osRank .tr-row{display:grid;grid-template-columns:150px 1fr 110px 70px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.06))}'
+      + '#osRank .tr-row.us{font-weight:700}'
+      + '#osRank .tr-row b{font-weight:600;text-align:right}'
+      + '#osRank .tr-row i{font-style:normal;font-size:11.5px;text-align:right}'
+      + '#osRank .tr-axis{position:relative;height:16px}'
+      + '#osRank .tr-axis:before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--line,rgba(255,255,255,.1));border-radius:2px}'
+      + '#osRank .tr-dot{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ocean,#338ced)}'
+      + '#osRank .tr-row.us .tr-dot{background:var(--gold,#e2a332)}'
+      + '#osRank .tr-old{position:absolute;top:7px;height:2px;background:var(--ocean,#338ced);opacity:.5}'
+      + '#osRank .tr-scale{display:grid;grid-template-columns:150px 1fr 110px 70px;gap:10px;font-size:10.5px;color:var(--mute,#9fb7bf)}'
+      + '#osRank .tr-scale div{display:flex;justify-content:space-between}'
+      + '@media(max-width:620px){#osRank .tr-row,#osRank .tr-scale{grid-template-columns:96px 1fr 70px}#osRank .tr-row i,#osRank .tr-scale>span:last-child{display:none}}'
       + '@media(max-width:860px){#osRank .grid2{grid-template-columns:1fr}}'
       + '@media(max-width:780px){#osRank{margin:0 16px 96px}}';
   }
@@ -105,6 +118,64 @@
     document.getElementById('osRkBody').innerHTML = html;
   }
 
+  // Rival sites on the whole web, like ParcelSheet's usage page: the free Tranco
+  // ranking (tranco-list.eu), built from Chrome, Cloudflare, Cisco and Majestic data.
+  // A rank, not a visit count: 1 is the most visited site. Read straight from
+  // Tranco by the browser, one site a second as Tranco asks, kept 12 hours.
+  var RIVALS = [
+    ['Beach safety and conditions', [
+      ['oceansafety.app', 'OceanSafe', true], ['safebeachday.com', 'Safe Beach Day'], ['safetoswimhawaii.com', 'Safe to Swim Hawaii'],
+      ['hawaiibeachsafety.com', 'Hawaii Beach Safety'], ['snorkelbob.com', 'Snorkel Bob'], ['surfline.com', 'Surfline']]],
+    ['Hawaiʻi visitor guides', [
+      ['gohawaii.com', 'Go Hawaii'], ['hawaii-guide.com', 'Hawaii Guide'], ['to-hawaii.com', 'To Hawaii'],
+      ['lovebigisland.com', 'Love Big Island'], ['kauai.com', 'Kauai.com']]],
+    ['Travel sites, for scale', [['alltrails.com', 'AllTrails'], ['tripadvisor.com', 'Tripadvisor']]],
+  ];
+  var TR_KEY = 'cm:tranco', TR_TTL = 12 * 3600e3;
+  function trCache() { try { var c = JSON.parse(localStorage.getItem(TR_KEY) || '{}'); return c && c.sites ? c : { sites: {} }; } catch (e) { return { sites: {} }; } }
+  function trSave(c) { try { localStorage.setItem(TR_KEY, JSON.stringify(c)); } catch (e) {} }
+  // Position on a log scale from rank 100 (right) to 10 million (left): further right is more visited.
+  function trX(rank) { var lo = 2, hi = 7, v = Math.log10(Math.max(100, Math.min(1e7, rank))); return Math.round(100 * (hi - v) / (hi - lo)); }
+  function trRow(site, data) {
+    var rk = (data && data.ranks) || [], now = rk[0], old = rk[rk.length - 1];
+    var cls = 'tr-row' + (site[2] ? ' us' : '');
+    if (!data) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis"></div><b>Loading</b><i></i></div>';
+    if (!now) return '<div class="' + cls + '"><span>' + esc(site[1]) + '</span><div class="tr-axis"></div><b style="opacity:.6">Not ranked yet</b><i></i></div>';
+    var x = trX(now.rank), x0 = old ? trX(old.rank) : x, ch = old ? old.rank - now.rank : 0;
+    var pct = old && old.rank ? Math.round(100 * ch / old.rank) : 0;
+    var move = !old || old === now || !pct ? '<i class="eq">steady</i>' : '<i class="' + (ch > 0 ? 'up' : 'dn') + '">' + (ch > 0 ? 'up ' : 'down ') + Math.abs(pct) + '%</i>';
+    return '<div class="' + cls + '" title="' + esc(site[0]) + ': ' + (old ? '#' + fmt(old.rank) + ' on ' + old.date + ', ' : '') + '#' + fmt(now.rank) + ' on ' + now.date + '"><span>' + esc(site[1]) + '</span>'
+      + '<div class="tr-axis"><span class="tr-old" style="left:' + Math.min(x, x0) + '%;width:' + Math.abs(x - x0) + '%"></span><span class="tr-dot" style="left:' + x + '%"></span></div>'
+      + '<b>#' + fmt(now.rank) + '</b>' + move + '</div>';
+  }
+  function drawRivals(c) {
+    var el = document.getElementById('osRkTranco'); if (!el) return;
+    var days = 0;
+    RIVALS.forEach(function (g) { g[1].forEach(function (s) {
+      var rk = (c.sites[s[0]] || {}).ranks || [];
+      if (rk.length > 1) days = Math.max(days, Math.round((Date.parse(rk[0].date) - Date.parse(rk[rk.length - 1].date)) / 864e5));
+    }); });
+    el.innerHTML = '<div class="tr-scale"><span></span><div><span>10M</span><span>1M</span><span>100k</span><span>10k</span><span>1k</span><span>100</span></div><span>Rank today</span><span>' + (days ? 'vs ' + days + ' days ago' : '') + '</span></div>'
+      + RIVALS.map(function (g) { return '<div class="tr-grp">' + esc(g[0].toUpperCase()) + '</div>' + g[1].map(function (s) { return trRow(s, c.sites[s[0]]); }).join(''); }).join('');
+  }
+  function loadRivals() {
+    var c = trCache(), now = Date.now();
+    drawRivals(c);
+    var due = [];
+    RIVALS.forEach(function (g) { g[1].forEach(function (s) { var d = c.sites[s[0]]; if (!d || now - d.at > TR_TTL) due.push(s[0]); }); });
+    (function next(i) {
+      if (i >= due.length) return;
+      fetch('https://tranco-list.eu/api/ranks/domain/' + encodeURIComponent(due[i])).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+        if (o) {
+          var rk = ((o && o.ranks) || []).filter(function (x) { return x && x.rank > 0 && /^\d{4}-\d{2}-\d{2}$/.test(x.date); })
+            .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+          c.sites[due[i]] = { at: Date.now(), ranks: rk };
+          trSave(c); drawRivals(c);
+        }
+      }).catch(function () {}).then(function () { setTimeout(function () { next(i + 1); }, 1100); });
+    })(0);
+  }
+
   function mount() {
     if (!document.getElementById('tree')) return false;
     var after = document.getElementById('osDetail') || document.getElementById('os-growth') || document.getElementById('osTraffic') || document.querySelector('main');
@@ -112,9 +183,13 @@
     var st = document.createElement('style'); st.textContent = css(); document.head.appendChild(st);
     var box = document.createElement('section');
     box.id = 'osRank'; box.setAttribute('aria-labelledby', 'osRkHead');
-    box.innerHTML = '<h3 id="osRkHead">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
+    box.innerHTML = '<h3 id="osRkHead">OceanSafe and rival sites</h3>'
+      + '<p class="sub">How popular each website is on the whole web, from the free Tranco ranking (tranco-list.eu, built from Chrome, Cloudflare, Cisco and Majestic data). Further right is more visited. The faint line runs from the oldest day Tranco gives, about a month back, to today. A rank, not a visit count. A new site shows Not ranked yet until it is on the list.</p>'
+      + '<div id="osRkTranco"><div class="msg">Loading.</div></div>'
+      + '<h3 style="margin-top:22px">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
     after.parentNode.insertBefore(box, after.nextSibling);
     if (after.tagName !== 'MAIN') after.style.marginBottom = '14px';
+    loadRivals();
     fetch(DATA, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(drawSearch).catch(function () {
       document.getElementById('osRkBody').innerHTML = '<div class="msg">Rankings could not load right now.</div>';
     });
