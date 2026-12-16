@@ -595,6 +595,8 @@ def llms_txt(built):
         L.append(f"- {lab} beach lists, each defined by one fact from the beach records, not a ranking: {SITE}/{k}/best/")
         L += [f"  - {x['h1']}: {SITE}/{k}/best/{x['slug']}" for x in lists]
     L += [
+          "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
+          "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
           "- The live map: https://oceansafety.app/", "",
           "## Sources",
           "- Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)",
