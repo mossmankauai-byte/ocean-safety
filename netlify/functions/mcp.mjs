@@ -192,6 +192,8 @@ const TOOLS = [
     annotations: { ...READ_ONLY, openWorldHint: false },
   },
 ];
+// The Claude directory reads the display name from annotations.title.
+for (const t of TOOLS) t.annotations = { title: t.title, ...t.annotations };
 
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯʻ‘’']/g, '').toLowerCase().trim();
 
