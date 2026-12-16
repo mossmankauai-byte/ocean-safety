@@ -62,7 +62,6 @@
       + '#osDetail .hours div{background:var(--ocean,#338ced);opacity:.7;border-radius:3px 3px 0 0;min-height:2px}'
       + '#osDetail .hlab{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;padding:2px 10px 8px;color:var(--mute,#9fb7bf);font-size:10.5px;text-align:center}'
       + '#osDetail .note{color:var(--mute,#9fb7bf);font-size:12px;margin:16px 0 0;line-height:1.5}'
-      + '#osDetail td.us{font-weight:700;color:var(--ink,#EAF5F8)}#osDetail td.top{color:var(--good,#5fd39a);font-weight:700}#osDetail th.us{color:var(--ink,#EAF5F8)}'
       + '@media(max-width:860px){#osDetail .grid2{grid-template-columns:1fr}}'
       + '@media(max-width:780px){#osDetail{margin:0 16px 96px}}';
   }
@@ -189,42 +188,6 @@
       (d.events || []).map(function (r) { return '<tr><td>' + esc(EVENTS[r[0]] || r[0]) + '</td><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
   }
 
-  // Search and AI rankings: a dated snapshot read by hand from Search Console,
-  // Bing Webmaster Tools and Google results, kept in assets/sales-search.json.
-  function drawSearch(x) {
-    var g = x.google || {}, b = x.bing || {}, r = x.rivals || {};
-    var tile = function (v, lab, small) { return '<div class="tile"><b>' + v + '</b><span>' + esc(lab) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; };
-    var gai = g.ai || {}, ot = g.openToday || {};
-    var html = '<p class="sub">Read by hand on ' + esc(x.readOn) + ' from Google Search Console and Bing Webmaster Tools. This block does not update by itself. Google covers ' + esc(g.range) + '; Bing covers ' + esc(b.range) + '.</p>'
-      + '<div class="tiles">'
-      + tile(fmt(g.clicks), 'Google clicks', fmt(g.impressions) + ' times shown, ' + g.ctrPct + '% clicked')
-      + tile(g.position, 'Average Google position', 'across every search we showed up in')
-      + tile(fmt(gai.clicks), 'Clicks from Google AI answers', fmt(gai.impressions) + ' times shown, ' + gai.ctrPct + '% clicked')
-      + tile('#' + ot.position, '"Is it open today" searches', ot.queries + ' questions, ' + fmt(ot.impressions) + ' times shown, ' + ot.clicks + ' clicks')
-      + tile(fmt(b.copilotCitations), 'Times Bing Copilot cited us', (b.topCited ? fmt(b.topCited[1]) + ' of them for ' + b.topCited[0] : ''))
-      + tile(fmt(b.clicks), 'Bing clicks', fmt(b.impressions) + ' times shown')
-      + '</div>'
-      + (b.trend ? '<p class="sub">Bing: ' + esc(b.trend) + '</p>' : '')
-      + '<div class="grid2"><div><h4>Top Google searches</h4>'
-      + table(['Search', 'Clicks', 'Shown'], (g.topQueries || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + cell(q[2]) + '</tr>'; }))
-      + '</div><div><h4>Pages Google AI answers sent people to</h4>'
-      + table(['Page', 'Clicks'], (g.topAiPages || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + '</tr>'; }))
-      + '</div></div>';
-    if (r.queries && r.sites) {
-      html += '<h4>Rivals on Google, checked ' + esc(r.checkedOn) + '</h4><p class="sub">' + esc(r.how) + ' A dash means not on the first page. Green marks who is first among these sites.</p>'
-        + table(['Search'].concat(r.sites.map(function (s) { return s[1]; })), r.queries.map(function (q) {
-          var ranks = q[1], best = Math.min.apply(null, ranks.filter(function (n) { return n; }).concat([99]));
-          return '<tr><td class="l">' + esc(q[0]) + '</td>' + ranks.map(function (n, i) {
-            var cls = (i === 0 ? 'us' : '') + (n && n === best ? ' top' : '');
-            return '<td class="' + cls + '">' + (n ? '#' + n : '<span style="opacity:.35">-</span>') + '</td>';
-          }).join('') + '</tr>';
-        }));
-      var wins = r.queries.filter(function (q) { return q[1][0]; }).length;
-      html += '<p class="sub">OceanSafe is on the first page for ' + wins + ' of these ' + r.queries.length + ' searches.</p>';
-    }
-    document.getElementById('osDtSearch').innerHTML = html;
-  }
-
   // ---------- frame ----------
   function frame(box) {
     var ph = function (id) { return '<div id="' + id + '"><div class="msg">Loading.</div></div>'; };
@@ -234,7 +197,6 @@
       + '</div></div>'
       + '<p class="sub">Every number is counted in PostHog for oceansafety.app, with known crawlers removed. Arrows compare with the same length of time just before. Days are Hawaiʻi time.</p>'
       + '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>'
-      + '<h3>Search and AI rankings</h3><div id="osDtSearch"><div class="msg">Loading.</div></div>'
       + '<h3>Where people came from</h3><p class="sub">Each person is counted once, by how they first arrived in this range.</p>' + ph('osDtChannels')
       + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>'
       + '<h3>By island</h3><p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both.</p>' + ph('osDtIslands')
@@ -266,9 +228,6 @@
       days = Number(b.dataset.days);
       try { localStorage.setItem(KEY, String(days)); } catch (err) {}
       load(box);
-    });
-    fetch('/assets/sales-search.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(drawSearch).catch(function () {
-      var el = document.getElementById('osDtSearch'); if (el) el.innerHTML = '<div class="msg">Rankings could not load right now.</div>';
     });
     load(box);
     return true;

@@ -1,0 +1,129 @@
+/* Search, AI and rivals rankings for the /sales Company Map.
+ *
+ * sales.html decrypts the map, document.write()s it, then appends this script.
+ * It draws one section under the usage detail (sales-detail.js) from a dated
+ * snapshot in assets/sales-search.json, read by hand from Google Search Console,
+ * Bing Webmaster Tools and Google's first page. Refresh by editing that file.
+ * Read only; nothing leaves the page but the GET.
+ */
+(function () {
+  'use strict';
+  if (document.getElementById('osRank')) return;
+  var DATA = window.OS_RANK_DATA || '/assets/sales-search.json';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) { return n === null || n === undefined || isNaN(n) ? '0' : Number(n).toLocaleString('en-US'); }
+  function secs(s) {
+    if (s === null || s === undefined || isNaN(s)) return 'none';
+    s = Math.round(s);
+    return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + (s % 60 ? (s % 60) + ' s' : '');
+  }
+  function rangeWord() { return days === 1 ? 'yesterday' : 'prior ' + days + ' days'; }
+  function delta(cur, prev, lowerIsBetter) {
+    cur = Number(cur) || 0; prev = Number(prev) || 0;
+    if (!prev) return cur ? '<i class="up">new vs ' + rangeWord() + '</i>' : '<i class="eq">none in either</i>';
+    var p = Math.round((cur - prev) / prev * 100);
+    if (p === 0) return '<i class="eq">same as ' + rangeWord() + '</i>';
+    var good = lowerIsBetter ? p < 0 : p > 0;
+    return '<i class="' + (good ? 'up' : 'dn') + '">' + (p > 0 ? '+' : '') + p + '% vs ' + rangeWord() + '</i>';
+  }
+  function cell(n, f) { return '<td' + (Number(n) ? '' : ' class="z"') + '>' + (f ? f(n) : fmt(n)) + '</td>'; }
+  function table(head, rows, empty) {
+    if (!rows.length) return '<div class="wrap"><table><tbody><tr><td>' + esc(empty || 'None in this range.') + '</td></tr></tbody></table></div>';
+    return '<div class="wrap"><table><thead><tr>' + head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+  function barred(n, max) { return fmt(n) + '<span class="bar" style="width:' + Math.max(2, Math.round(60 * (Number(n) || 0) / (max || 1))) + 'px"></span>'; }
+  function maxOf(rows, i) { return Math.max.apply(null, rows.map(function (r) { return Number(r[i]) || 0; }).concat([1])); }
+
+  function css() {
+    return ''
+      + '#osRank{margin:0 24px 96px;background:var(--card,#103543);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:16px;padding:14px 16px 18px;font-variant-numeric:tabular-nums;color:var(--ink,#EAF5F8);font-size:13px}'
+      + '#osRank .sub{color:var(--mute,#9fb7bf);margin:0 0 12px;font-size:12.5px;line-height:1.45}'
+      + '#osRank .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 6px}'
+      + '#osRank .tile{background:rgba(255,255,255,.03);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;padding:9px 12px}'
+      + '#osRank .tile b{display:block;font:500 22px/1.15 Fraunces,Georgia,serif}'
+      + '#osRank .tile span{display:block;font-size:12.5px;color:var(--ink,#EAF5F8)}'
+      + '#osRank .tile small{display:block;font-size:11.5px;color:var(--mute,#9fb7bf);margin-top:2px}'
+      + '#osRank .tile i{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:2px}'
+      + '#osRank .up{color:var(--good,#5fd39a)}#osRank .dn{color:#e88e7b}#osRank .eq{color:var(--mute,#9fb7bf)}'
+      + '#osRank h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:16px;margin:18px 0 6px}'
+      + '#osRank h4{font-size:12.5px;font-weight:600;color:var(--mute,#9fb7bf);letter-spacing:.02em;margin:12px 0 6px}'
+      + '#osRank .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+      + '#osRank .wrap{overflow-x:auto;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:12px;background:rgba(255,255,255,.02)}'
+      + '#osRank table{border-collapse:collapse;width:100%;font-size:12.5px}'
+      + '#osRank th,#osRank td{padding:6px 10px;border-bottom:1px solid var(--line,rgba(255,255,255,.08));text-align:right;white-space:nowrap}'
+      + '#osRank th:first-child,#osRank td:first-child{text-align:left}'
+      + '#osRank td.l{text-align:left;white-space:normal}'
+      + '#osRank thead th{font-weight:600;color:var(--mute,#9fb7bf);position:sticky;top:0;background:var(--card,#103543)}'
+      + '#osRank tr:last-child td{border-bottom:0}'
+      + '#osRank td.z{opacity:.35}'
+      + '#osRank .msg{color:var(--mute,#9fb7bf);font-size:13px;padding:8px 0}'
+      + '#osRank td.us{font-weight:700;color:var(--ink,#EAF5F8)}#osRank td.top{color:var(--good,#5fd39a);font-weight:700}#osRank th.us{color:var(--ink,#EAF5F8)}'
+      + '#osRank h3{margin-top:0}'
+      + '@media(max-width:860px){#osRank .grid2{grid-template-columns:1fr}}'
+      + '@media(max-width:780px){#osRank{margin:0 16px 96px}}';
+  }
+
+  // Search and AI rankings: a dated snapshot read by hand from Search Console,
+  // Bing Webmaster Tools and Google results, kept in assets/sales-search.json.
+  function drawSearch(x) {
+    var g = x.google || {}, b = x.bing || {}, r = x.rivals || {};
+    var tile = function (v, lab, small) { return '<div class="tile"><b>' + v + '</b><span>' + esc(lab) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; };
+    var gai = g.ai || {}, ot = g.openToday || {};
+    var html = '<p class="sub">Read by hand on ' + esc(x.readOn) + ' from Google Search Console and Bing Webmaster Tools. This block does not update by itself. Google covers ' + esc(g.range) + '; Bing covers ' + esc(b.range) + '.</p>'
+      + '<div class="tiles">'
+      + tile(fmt(g.clicks), 'Google clicks', fmt(g.impressions) + ' times shown, ' + g.ctrPct + '% clicked')
+      + tile(g.position, 'Average Google position', 'across every search we showed up in')
+      + tile(fmt(gai.clicks), 'Clicks from Google AI answers', fmt(gai.impressions) + ' times shown, ' + gai.ctrPct + '% clicked')
+      + tile('#' + ot.position, '"Is it open today" searches', ot.queries + ' questions, ' + fmt(ot.impressions) + ' times shown, ' + ot.clicks + ' clicks')
+      + tile(fmt(b.copilotCitations), 'Times Bing Copilot cited us', (b.topCited ? fmt(b.topCited[1]) + ' of them for ' + b.topCited[0] : ''))
+      + tile(fmt(b.clicks), 'Bing clicks', fmt(b.impressions) + ' times shown')
+      + '</div>'
+      + (b.trend ? '<p class="sub">Bing: ' + esc(b.trend) + '</p>' : '')
+      + '<div class="grid2"><div><h4>Top Google searches</h4>'
+      + table(['Search', 'Clicks', 'Shown'], (g.topQueries || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + cell(q[2]) + '</tr>'; }))
+      + '</div><div><h4>Pages Google AI answers sent people to</h4>'
+      + table(['Page', 'Clicks'], (g.topAiPages || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + '</tr>'; }))
+      + '</div></div>';
+    if (r.queries && r.sites) {
+      html += '<h4>Rivals on Google, checked ' + esc(r.checkedOn) + '</h4><p class="sub">' + esc(r.how) + ' A dash means not on the first page. Green marks who is first among these sites.</p>'
+        + table(['Search'].concat(r.sites.map(function (s) { return s[1]; })), r.queries.map(function (q) {
+          var ranks = q[1], best = Math.min.apply(null, ranks.filter(function (n) { return n; }).concat([99]));
+          return '<tr><td class="l">' + esc(q[0]) + '</td>' + ranks.map(function (n, i) {
+            var cls = (i === 0 ? 'us' : '') + (n && n === best ? ' top' : '');
+            return '<td class="' + cls + '">' + (n ? '#' + n : '<span style="opacity:.35">-</span>') + '</td>';
+          }).join('') + '</tr>';
+        }));
+      var wins = r.queries.filter(function (q) { return q[1][0]; }).length;
+      html += '<p class="sub">OceanSafe is on the first page for ' + wins + ' of these ' + r.queries.length + ' searches.</p>';
+    }
+    document.getElementById('osRkBody').innerHTML = html;
+  }
+
+  function mount() {
+    if (!document.getElementById('tree')) return false;
+    var after = document.getElementById('osDetail') || document.getElementById('os-growth') || document.getElementById('osTraffic') || document.querySelector('main');
+    if (!after) return false;
+    var st = document.createElement('style'); st.textContent = css(); document.head.appendChild(st);
+    var box = document.createElement('section');
+    box.id = 'osRank'; box.setAttribute('aria-labelledby', 'osRkHead');
+    box.innerHTML = '<h3 id="osRkHead">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
+    after.parentNode.insertBefore(box, after.nextSibling);
+    if (after.tagName !== 'MAIN') after.style.marginBottom = '14px';
+    fetch(DATA, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(drawSearch).catch(function () {
+      document.getElementById('osRkBody').innerHTML = '<div class="msg">Rankings could not load right now.</div>';
+    });
+    return true;
+  }
+  // Wait a moment for the usage detail to mount so this sits under it.
+  function init() { if (!document.getElementById('osRank') && (document.getElementById('osDetail') || waited) && mount() && obs) obs.disconnect(); }
+  var waited = false, obs = window.MutationObserver ? new MutationObserver(init) : null;
+  setTimeout(function () { waited = true; init(); }, 1500);
+  if (obs) obs.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
