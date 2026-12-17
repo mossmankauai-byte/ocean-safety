@@ -8980,6 +8980,7 @@ function acceptDisclaimer(){
 // Show the safety disclaimer on the user's first navigation action (a main-tab tap),
 // not on page load, so the map is visible first. Once accepted it never reappears.
 function disclaimerOnFirstNav(){
+  if(window._routeNav) return;   // a link opened this view, not a tap: the map shows first, the notice waits for the first tap
   if(window._disclaimerNavChecked) return;
   window._disclaimerNavChecked = true;
   try {
@@ -11239,7 +11240,8 @@ function applyViewFromURL(params){
   try {
     const show = params.get('show'), side = params.get('side');
     if(show && SUBTABS.beaches.items.some(it => it.sub === show)){
-      const tab = document.querySelector('#tabs .tab[data-tab="beaches"]'); if(tab) tab.click();
+      const tab = document.querySelector('#tabs .tab[data-tab="beaches"]');
+      if(tab){ window._routeNav = true; try { tab.click(); } finally { window._routeNav = false; } }
       const st = document.querySelector('#subtabs .subtab[data-sub="' + show + '"]'); if(st) st.click();
     }
     const rg = side && ((window.ACTIVE && ACTIVE.regions) || []).find(r => r.key === side);
