@@ -237,7 +237,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     var clat = (Math.min.apply(0, la) + Math.max.apply(0, la)) / 2, clon = (Math.min.apply(0, lo) + Math.max.apply(0, lo)) / 2;
     for (var z = 15; z >= 7; z--) {
       var a = proj(Math.max.apply(0, la), Math.min.apply(0, lo), z), b = proj(Math.min.apply(0, la), Math.max.apply(0, lo), z);
-      if (b.x - a.x < W - 60 && b.y - a.y < H - 70) break;
+      if (b.x - a.x < W - 40 && b.y - a.y < H - 50) break;
     }
     setView(clat, clon, z);
   }
