@@ -213,8 +213,8 @@
       + tile(fmt(t.aiMapVisits), 'Map opens from AI assistants', aiDelta(t.aiMapVisits, p.aiMapVisits), fmt(t.aiMapPeople) + ' people landed on a beach, trail or island map')
       + tile(fmt(t.aiVisits), 'Visits from AI assistants', aiDelta(t.aiVisits, p.aiVisits), fmt(t.aiPeople) + ' people')
       + tile(share, 'Of AI visits opened a map', '', 'the rest landed on a page')
-      + tile(fmt(t.mapVisits), 'Map link opens, any source', aiDelta(t.mapVisits, p.mapVisits), 'visits that arrived on a map link')
-      + tile(fmt(t.mapNoRef), 'Map links opened with no referrer', '', 'many assistant apps hide where a visit came from, so some of these are AI too')
+      + tile(fmt(t.mapVisits), 'Place link opens, any source', aiDelta(t.mapVisits, p.mapVisits), 'arrived on a beach, rip current or trail link')
+      + tile(fmt(t.mapNoRef), 'Place links opened with no referrer', '', 'many assistant apps hide where a visit came from, so some of these are AI too')
       + '</div><div class="grid2"><div><h4>By assistant</h4>'
       + table(['Assistant', 'Visits', 'Map opens', 'People'], (d.byAssistant || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '</tr>'; }), 'No visits from an AI assistant in this range.')
       + '</div><div><h4>What the map opened on</h4>'

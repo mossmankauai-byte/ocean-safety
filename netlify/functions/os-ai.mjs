@@ -3,6 +3,7 @@
 // GET /api/os-ai?days=7|30|90
 //   -> { ok, days, asOf, totals: { aiVisits, aiPeople, aiMapVisits, aiMapPeople, mapVisits, mapNoRef },
 //        prev: { same keys, the equal window before }, byAssistant: [[name, visits, mapVisits, people]],
+//        (mapVisits and mapNoRef count place links only: the app writes ?island= itself on load)
 //        byKind: [[kind, visits]], daily: [[day, aiVisits, aiMapVisits]] }
 //
 // A "map open" is a visit that landed on a map link (seen within 20 seconds of arriving): the app with ?island=, ?beach=, ?channel=,
@@ -68,7 +69,7 @@ const visits = (w) => `SELECT properties.$session_id sid, any(distinct_id) who,
 const totals = (w) => `SELECT
     countIf(ai != ''), count(DISTINCT if(ai != '', who, NULL)),
     countIf(ai != '' AND kind != ''), count(DISTINCT if(ai != '' AND kind != '', who, NULL)),
-    countIf(kind != ''), countIf(kind != '' AND ai = '' AND noref = 1)
+    countIf(kind NOT IN ('', 'Island map')), countIf(kind NOT IN ('', 'Island map') AND ai = '' AND noref = 1)
   FROM (${visits(w)})`;
 const KEYS = ['aiVisits', 'aiPeople', 'aiMapVisits', 'aiMapPeople', 'mapVisits', 'mapNoRef'];
 
