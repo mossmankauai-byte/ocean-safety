@@ -8115,13 +8115,18 @@ function bestTime(b,r,c){
   const h=new Date().getHours();
   const top=r.top[0];
   let window='';
+  // Same amber test as the beach card verdict, so this line never sounds calmer than the banner.
+  const caution=r.status==='yellow'||((c && typeof c.es==='number'?c.es:0)>=4 && noLifeguard(b));
   // Fail closed: no fresh surf reading means no water verdict. Sunset, photo and walk advice is
   // about light and heat, not the ocean, so it stays.
   if(c && c.surf_unknown && top!=='sunset' && top!=='photography' && top!=='walk'){
     window='Conditions unavailable. Ask a lifeguard before you go in';
+  } else if(r.status==='hidden'||r.status==='warning'||(c && c.nws)){
+    // The verdict above says stay out (surf, an NWS alert or a warning only beach), so no window today.
+    window='No good time to go in today. Check again tomorrow';
   } else if(top==='snorkel'||top==='swim'){
-    if(h<10) window='Now through 11am — light winds, rising tide';
-    else if(h<14) window='Early morning was best — still good now';
+    if(h<10) window=caution?'Now through 11am is best. Use caution today':'Now through 11am — light winds, rising tide';
+    else if(h<14) window=caution?'Early morning was best. Use caution now':'Early morning was best — still good now';
     else window='Morning visits are best — try before 10am tomorrow';
   } else if(top==='sunset'){
     const sh=19;
@@ -8132,7 +8137,7 @@ function bestTime(b,r,c){
   } else if(top==='walk'){
     window='Morning walks cooler — UV peaks 11am–3pm, bring sunscreen';
   } else {
-    window='Conditions are good now';
+    window=caution?'Use caution today. Ask a lifeguard before you go in':'Conditions are good now';
   }
   return`<div class="best-time"><svg class="best-time-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f4c5c" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><polyline points="8,4.5 8,8 10.5,10"/></svg><div class="best-time-txt">Best window — ${window}</div></div>`;
 }

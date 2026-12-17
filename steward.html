@@ -6707,9 +6707,12 @@ function bestTime(b,r,c){
   const h=new Date().getHours();
   const top=r.top[0];
   let window='';
-  if(top==='snorkel'||top==='swim'){
-    if(h<10) window='Now through 11am — light winds, rising tide';
-    else if(h<14) window='Early morning was best — still good now';
+  if(r.status==='hidden'||r.status==='warning'||(c && c.nws)){
+    // The verdict above says stay out, so no window today.
+    window='No good time to go in today. Check again tomorrow';
+  } else if(top==='snorkel'||top==='swim'){
+    if(h<10) window=r.status==='yellow'?'Now through 11am is best. Use caution today':'Now through 11am — light winds, rising tide';
+    else if(h<14) window=r.status==='yellow'?'Early morning was best. Use caution now':'Early morning was best — still good now';
     else window='Morning visits are best — try before 10am tomorrow';
   } else if(top==='sunset'){
     const sh=19;
@@ -6720,7 +6723,7 @@ function bestTime(b,r,c){
   } else if(top==='walk'){
     window='Morning walks cooler — UV peaks 11am–3pm, bring sunscreen';
   } else {
-    window='Conditions are good now';
+    window=r.status==='yellow'?'Use caution today. Ask a lifeguard before you go in':'Conditions are good now';
   }
   return`<div class="best-time"><svg class="best-time-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f4c5c" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><polyline points="8,4.5 8,8 10.5,10"/></svg><div class="best-time-txt">Best window — ${window}</div></div>`;
 }
