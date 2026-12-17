@@ -219,8 +219,8 @@
     "morph": "reef_shielded",
     "sb": 4,
     "sandy": true,
-    "lg": "none",
-    "lg_hours": "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30B at Laniākea, but multiple sources say there is no dependable on-site guard and the nearest reliable tower is Haleʻiwa Aliʻi — do not count on a lifeguard",
+    "lg": "full_time",
+    "lg_hours": "8am to 6:30pm daily per the State list of guarded beaches (Honolulu Ocean Safety Tower 30B, read 2026-12-16). The tower is not always staffed, so check it is open before you go in. Nearest other tower is Haleʻiwa Aliʻi.",
     "sq": 6,
     "scenic": 8,
     "len": 400,
@@ -238,13 +238,13 @@
       "photography",
       "snorkel"
     ],
-    "tip": "Famous ‘Turtle Beach’ where green sea turtles (honu) bask on the sand — keep at least 10 feet back and never touch them. Treat it as having no lifeguard, the reef has sharp rocks, and winter brings strong currents, so this is mainly a turtle-viewing and photo stop.",
+    "tip": "Famous ‘Turtle Beach’ where green sea turtles (honu) bask on the sand — keep at least 10 feet back and never touch them. Check the lifeguard tower is open before you swim, the reef has sharp rocks, and winter brings strong currents, so this is mainly a turtle-viewing and photo stop.",
     "photo": "",
     "pois": [],
     "warning_only": true,
     "access_level": "easy",
-    "danger": "Treat as no lifeguard. Reef and rock bottom plus strong winter currents (a strong rip forms in the west-side channel on swells) make swimming hazardous; it is a turtle-viewing beach, not a safe swim beach. Stay well back from basking honu (state and federal law) and beware fast traffic when crossing the highway from parking.",
-    "source_notes": "Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30B at Laniākea, but secondary sources state there is no dedicated/dependable guard and direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy for human verification — do NOT upgrade to guarded without confirming the tower is actually staffed. Facing ~315 (NW). Danger: unguarded reef/current, west-channel rip; turtle-protection guidance from NOAA/DLNR. NEEDS-HUMAN-VERIFY"
+    "danger": "The State lists a lifeguard tower here, but it is not always staffed, so check it is open. Reef and rock bottom plus strong winter currents (a strong rip forms in the west-side channel on swells) make swimming hazardous; it is a turtle-viewing beach, not a safe swim beach. Stay well back from basking honu (state and federal law) and beware fast traffic when crossing the highway from parking.",
+    "source_notes": "2026-12-16: Nick chose to follow the State list of guarded beaches (lg full_time) with a note that the tower is not always staffed. Earlier note: Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30B at Laniākea, but secondary sources state there is no dedicated/dependable guard and direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy for human verification — do NOT upgrade to guarded without confirming the tower is actually staffed. Facing ~315 (NW). Danger: unguarded reef/current, west-channel rip; turtle-protection guidance from NOAA/DLNR. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "three_tables",
@@ -297,8 +297,8 @@
     "morph": "reef_shielded",
     "sb": 4,
     "sandy": true,
-    "lg": "none",
-    "lg_hours": "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30A at Kawailoa/Chun's Reef, but coverage is not dependable — do not count on a lifeguard; nearest reliable tower is Haleʻiwa Aliʻi",
+    "lg": "full_time",
+    "lg_hours": "8am to 6:30pm daily per the State list of guarded beaches (Honolulu Ocean Safety Tower 30A, Kawailoa/Chun's Reef, read 2026-12-16). The tower is not always staffed, so check it is open before you go in. Nearest other tower is Haleʻiwa Aliʻi.",
     "sq": 6,
     "scenic": 7,
     "len": 400,
@@ -316,13 +316,13 @@
       "snorkel",
       "photography"
     ],
-    "tip": "A gentler, mellow reef break popular with longboarders and learning surfers, and an OK summer snorkel at low surf — but treat it as having no lifeguard and the reef is shallow, so it still demands respect when waves are up.",
+    "tip": "A gentler, mellow reef break popular with longboarders and learning surfers, and an OK summer snorkel at low surf — but check the lifeguard tower is open, and the reef is shallow, so it still demands respect when waves are up.",
     "photo": "",
     "pois": [],
     "warning_only": true,
     "access_level": "easy",
-    "danger": "Treat as no lifeguard and a shallow reef bottom. Often the ‘mellow’ North Shore option, but winter swell still produces strong currents and the reef causes injuries. Only suitable for confident swimmers/surfers in small, calm conditions.",
-    "source_notes": "Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30A at Kawailoa Beach Park (Chun's Reef), but coverage is not dependable and sources direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy — do NOT upgrade to guarded without confirming the tower is staffed. Facing ~315 (NW). Danger: shallow reef, winter currents. NEEDS-HUMAN-VERIFY"
+    "danger": "The State lists a lifeguard tower here, but it is not always staffed, so check it is open. Shallow reef bottom. Often the ‘mellow’ North Shore option, but winter swell still produces strong currents and the reef causes injuries. Only suitable for confident swimmers/surfers in small, calm conditions.",
+    "source_notes": "2026-12-16: Nick chose to follow the State list of guarded beaches (lg full_time) with a note that the tower is not always staffed. Earlier note: Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30A at Kawailoa Beach Park (Chun's Reef), but coverage is not dependable and sources direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy — do NOT upgrade to guarded without confirming the tower is staffed. Facing ~315 (NW). Danger: shallow reef, winter currents. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "lanikai",
@@ -1061,8 +1061,8 @@
     "morph": "open_beach",
     "sb": 8,
     "sandy": true,
-    "lg": "seasonal_active",
-    "lg_hours": "Tower 50 listed 8am–6:30pm but remote and often unstaffed — do not rely on it",
+    "lg": "full_time",
+    "lg_hours": "8am to 6:30pm daily per the State list of guarded beaches (Honolulu Ocean Safety Tower 50, read 2026-12-16). It is remote and the tower is not always staffed, so check it is open before you go in.",
     "sq": 5,
     "scenic": 9,
     "len": 1400,

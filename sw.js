@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v462-2026-12-16-closeby-photos';   // Close by tiles get photos and scroll (pcNearby in index.html), on top of v461 sales rankings.
+const CACHE_VERSION = 'v468-2026-12-16-oahu-state-lifeguards';   // NWS High Surf Warning and Advisory on beach cards, surf tile and shore chips (nwsFor, BEACH_NWS_ZONE in index.html, al from wx.mjs), sheltered beaches (v464), on top of v462; PR 123 holds v463.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

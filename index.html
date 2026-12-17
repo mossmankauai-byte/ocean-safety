@@ -4396,6 +4396,40 @@ function reefFactor(dir,T,cosOn,b){
   const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));
   return REEF.base+r*(REEF.max-REEF.base);
 }
+// SHELTER (2026-12-16). Nick at Kalapakī: the app read the open ocean swell when the bay only
+// lets part of it in. SHELTER_ARCS holds, per beach id, the bearings (2 degree steps) along which
+// open water runs 12 km from the beach without crossing land, ray cast against the ahupuaʻa
+// coastline by scripts/build_shelter.mjs (re-run it after adding or moving a beach).
+// shelter() is the height share of a swell that arrives through those open bearings, using a
+// cos^2s directional spread (s 4 wind chop; 6 to 25 as the period runs 8 to 14 s; 6 with no period).
+// Caution built in: the best of the swell direction and 20 degrees either side (model direction
+// error); never below 0.3 (waves bend around headlands); eff() never lets the cut go below the
+// far side of the island floor it already used (EXPOSURE_FLOOR, times the reef damp); a swell within 30 degrees of the way the
+// beach faces keeps at least 0.7, easing to 0.3 at 60 degrees, so a head on swell into a small
+// cove is not talked down; a beach with no entry keeps the full reading (factor 1).
+const SHELTER_ARCS={anini:'294-72',poipu:'104-280',hanalei:'290-22',kee:'238-70',haena:'294-56',queens_bath:'276-86',brennecke:'102-280',lumahai:'328-64',kalihiwai:'306-52',polihale:'228-28',tunnels:'270-54',kealia:'26-192',anahola:'344-78',kalapaki:'84-108 112-114 118-118 122-128',mahaulepu:'46-260',wailua:'52-160',shipwreck:'50-282',baby_beach_poipu:'164-272',lawai_beach:'120-272',hideaways:'274-56',wainiha:'314-78',kapaa_beach_park:'34-178',waipouli:'24-186',baby_beach_kapaa:'30-192',moloaa:'40-98',hanamaulu:'20-162',kaanapali:'188-338',blackrock_puukekaa:'186-12',kahekili_airport:'196-4',kapalua_bay:'204-16',napili_bay:'204-10',dt_fleming:'306-28',olowalu:'116-264',honolua_bay:'260-334',slaughterhouse_mokuleia:'290-4',kamaole_i:'186-306',kamaole_ii:'184-308',kamaole_iii:'186-314 324-334',charley_young:'184-306',keawakapu:'192-340',mokapu_ulua:'190-342',wailea:'194-346',polo:'192-348',maluaka:'212-352',makena_landing:'216-306',big_beach_makena:'166-300',little_beach_puu_olai:'234-354',kanaha:'312-60',kahului_harbor:'18-34 332-334 338-10',hookipa:'256-42',hana_bay:'52-122',hamoa:'74-186',koki:'12-130',waianapanapa:'42-122',kaihalulu_red_sand:'72-184',hanakaoo:'176-328',wahikuli:'188-330',kahana_pohaku:'212-16',oneloa_ironwoods:'240-52',kihei_cove_park:'182-298',sugar_beach_kihei:'170-262',palauea_white_rock:'196-348',ahihi_laperouse:'148-236',waimea_bay:'236-14',ehukai_pipeline:'220-44',sunset_beach:'226-30',haleiwa_alii:'264-8',sharks_cove:'228-30',laniakea:'252-42',three_tables:'232-30',chuns_reef:'244-42',lanikai:'356-142',kailua_beach_park:'4-114',kalama_beach:'10-132',waimanalo_bay:'348-122',makapuu:'340-88',waikiki:'160-290',ala_moana:'140-284',kaimana:'206-294 300-302',hanauma_bay:'82-152',sandy_beach:'58-220',china_walls:'176-252',ko_olina_lagoon:'168-324',pokai_bay:'164-308',makaha:'154-316',nanakuli:'156-300',electric_beach:'166-320',yokohama_bay:'170-306',duke_kahanamoku:'142-288',fort_derussy:'144-290',grays_beach:'152-290',kuhio_beach:'168-290',queens_surf:'192-292',magic_island:'136-286',diamond_head_beach:'88-280',waialae_kahala:'100-222',kuilima_cove:'236-72',haleiwa_beach_park:'262-332',pounders:'24-140',white_plains:'86-252',kahaluu:'218-320',magic_sands:'174-316',kua_bay:'234-20',makalawena:'256-38',mahaiula:'264-352',honaunau_two_step:'240-298',kamakahonu:'162-172 194-198',kekaha_kai:'258-42',hapuna:'224-334',kaunaoa:'220-332',spencer:'214-316',waialea:'236-330',mauumae:'258-326',kiholo:'270-14',pololu:'0-114',richardson:'320-78',carlsmith:'332-68',leleiwi:'322-50',onekahakaha:'338-78',honolii:'10-102',pohoiki:'64-216',kehena:'96-210',punaluu:'96-200',papakolea:'104-184',south_point:'74-312',kaalualu:'88-212',whittington:'92-184',honuapo:'90-184',a_bay:'232-350',mauna_lani_makaiwa:'218-20',kukio_kikaua:'232-236 240-22',puako:'252-352',mahukona:'242-316',kealakekua_manini:'222-294',old_kona_airport:'156-286',kohanaiki:'162-336',hookena:'178-312'};
+const SHELTER={step:2,floor:.3,headOn:.7,headA:30,headB:60,dirErr:20};
+const _shelterOpen={};
+function shelterOpen(id){
+  if(id in _shelterOpen)return _shelterOpen[id];
+  const w=SHELTER_ARCS[id];let o=null;
+  if(w){o=new Uint8Array(360/SHELTER.step);for(const r of w.split(' ')){const [a,b]=r.split('-').map(Number);for(let d=a;;d=(d+SHELTER.step)%360){o[d/SHELTER.step]=1;if(d===b)break;}}}
+  return(_shelterOpen[id]=o);
+}
+function shelter(b,dir,T,s){
+  const o=shelterOpen(b.id);
+  if(!o||!Number.isFinite(dir))return 1;
+  if(!s)s=Number.isFinite(T)?6+Math.max(0,Math.min(1,(T-8)/6))*19:6;
+  let f=0;
+  for(const e of [-SHELTER.dirErr,0,SHELTER.dirErr]){
+    let num=0,den=0;
+    for(let i=0;i<o.length;i++){const d=((i*SHELTER.step-dir-e+540)%360)-180,w=Math.pow(Math.cos(d*Math.PI/360),2*s);den+=w;if(o[i])num+=w;}
+    f=Math.max(f,num/den);
+  }
+  const off=Math.abs(((dir-b.facing+540)%360)-180);
+  const min=SHELTER.floor+(SHELTER.headOn-SHELTER.floor)*Math.max(0,Math.min(1,(SHELTER.headB-off)/(SHELTER.headB-SHELTER.headA)));
+  return Math.min(1,Math.max(min,Math.sqrt(f)));
+}
 // eff(surf,sd,b,pt): effective on-beach surf. STARTS at the legacy value surf×proj(dominant)
 // — byte-identical to the old eff — then credits each ON-FACING sea-state PARTITION (Bug 1: the
 // single dominant-direction collapse discarded the head-on south swell the model already has).
@@ -4404,15 +4438,18 @@ function reefFactor(dir,T,cosOn,b){
 // under-warn vs today, can never lower a reading). pt is OPTIONAL: absent (SNAP/offline/old cached
 // proxy without partitions) ⇒ branches skipped ⇒ returns exactly the legacy value. NO period
 // amplifier on top — that rejected knob tripped winter 'Surf Too High' (see MAG-MEMO).
+// Since 2026-12-16 each term is also cut by shelter() (see SHELTER above): the one step here
+// that can lower a reading, never below EXPOSURE_FLOOR times the reef damp.
 function eff(surf,sd,b,pt){
-  let v=surf*proj(sd,b);
+  const low=EXPOSURE_FLOOR*(b.reef?REEF.base:1); // the far side of the island floor; shelter never cuts below it
+  let v=surf*Math.max(low,proj(sd,b)*shelter(b,sd,pt&&pt.period,0));
   if(pt){
     if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
       const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
-      v=Math.max(v,hCal(pt.sw_h)*Math.max(EXPOSURE_FLOOR,cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+      v=Math.max(v,hCal(pt.sw_h)*Math.max(low,Math.max(EXPOSURE_FLOOR,cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b)*shelter(b,pt.sw_d,pt.sw_t,0)));
     }
     if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
-      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));
+      v=Math.max(v,hCal(pt.ww_h)*Math.max(low,proj(pt.ww_d,b)*shelter(b,pt.ww_d,NaN,4)));
   }
   return v;
 }
@@ -4487,12 +4524,35 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 // (usgsEnabled:true); on a USGS/proxy outage c.streamQ is null so the airport leg governs alone.
 function bw(b,c){return b.stream && ( c.rain>=(b.rain_mm||30) || (c.streamQ!=null && c.streamQ>=(FEED_CAL.brown.Q[b.r]?.cfs ?? Infinity)) || (typeof c.rain72==='number' && c.rain72>=(FEED_CAL.brown.rain72_mm ?? 10)) )}
 function crowd(d,h){const we=d===0||d===6,am=h<10;const k=!we&&am?1:!we?.8:am?.7:h<13?.5:.6;return k}
+// NWS forecast zone for each beach, from api.weather.gov/points (Dec 2026). A beach point in
+// the water returns a marine zone, so those were looked up a few hundred metres inland.
+const BEACH_NWS_ZONE={anini:'HIZ029',hanalei:'HIZ029',poipu:'HIZ031',salt_pond:'HIZ003',lydgate:'HIZ030',queens_bath:'HIZ029',haena:'HIZ029',kee:'HIZ029',brennecke:'HIZ031',lumahai:'HIZ029',secret:'HIZ029',polihale:'HIZ029',kalihiwai:'HIZ029',tunnels:'HIZ029',kealia:'HIZ030',anahola:'HIZ030',wailua:'HIZ030',kalapaki:'HIZ030',mahaulepu:'HIZ031',kekaha:'HIZ003',shipwreck:'HIZ031',pakala:'HIZ003',donkey:'HIZ030',lawai_beach:'HIZ031',baby_beach_poipu:'HIZ031',wainiha:'HIZ029',hideaways:'HIZ029',kapaa_beach_park:'HIZ030',waipouli:'HIZ030',baby_beach_kapaa:'HIZ030',hanamaulu:'HIZ030',moloaa:'HIZ030',kaanapali:'HIZ018',blackrock_puukekaa:'HIZ018',kahekili_airport:'HIZ018',kapalua_bay:'HIZ018',dt_fleming:'HIZ017',napili_bay:'HIZ018',launiupoko:'HIZ018',honokowai:'HIZ018',olowalu:'HIZ018',ukumehame:'HIZ018',honolua_bay:'HIZ017',slaughterhouse_mokuleia:'HIZ017',kamaole_i:'HIZ049',kamaole_ii:'HIZ049',kamaole_iii:'HIZ049',charley_young:'HIZ049',keawakapu:'HIZ049',mokapu_ulua:'HIZ049',wailea:'HIZ049',polo:'HIZ049',maluaka:'HIZ049',makena_landing:'HIZ049',big_beach_makena:'HIZ049',little_beach_puu_olai:'HIZ049',kanaha:'HIZ045',baldwin:'HIZ045',spreckelsville:'HIZ045',baby_beach_paia:'HIZ045',sugar_cove:'HIZ045',tavares:'HIZ045',kahului_harbor:'HIZ045',hookipa:'HIZ047',hamoa:'HIZ048',hana_bay:'HIZ047',koki:'HIZ047',waianapanapa:'HIZ047',kaihalulu_red_sand:'HIZ047',hanakaoo:'HIZ018',wahikuli:'HIZ018',kahana_pohaku:'HIZ018',oneloa_ironwoods:'HIZ017',kihei_cove_park:'HIZ049',sugar_beach_kihei:'HIZ046',palauea_white_rock:'HIZ049',ahihi_laperouse:'HIZ049',waimea_bay:'HIZ007',ehukai_pipeline:'HIZ007',sunset_beach:'HIZ007',haleiwa_alii:'HIZ007',sharks_cove:'HIZ007',laniakea:'HIZ007',three_tables:'HIZ007',lanikai:'HIZ009',chuns_reef:'HIZ007',kailua_beach_park:'HIZ009',kalama_beach:'HIZ009',waimanalo_bay:'HIZ009',bellows:'HIZ009',kualoa:'HIZ035',makapuu:'HIZ009',waikiki:'HIZ033',ala_moana:'HIZ033',kaimana:'HIZ033',hanauma_bay:'HIZ032',sandy_beach:'HIZ032',china_walls:'HIZ032',ko_olina_lagoon:'HIZ006',makaha:'HIZ006',nanakuli:'HIZ006',maili:'HIZ006',pokai_bay:'HIZ006',electric_beach:'HIZ006',yokohama_bay:'HIZ006',duke_kahanamoku:'HIZ033',fort_derussy:'HIZ033',grays_beach:'HIZ033',kuhio_beach:'HIZ033',queens_surf:'HIZ033',magic_island:'HIZ033',diamond_head_beach:'HIZ033',waialae_kahala:'HIZ032',haleiwa_beach_park:'HIZ007',kuilima_cove:'HIZ007',pounders:'HIZ035',white_plains:'HIZ034',kahaluu:'HIZ023',kua_bay:'HIZ026',magic_sands:'HIZ023',mahaiula:'HIZ026',makalawena:'HIZ026',honaunau_two_step:'HIZ023',kaunaoa:'HIZ026',kekaha_kai:'HIZ026',hapuna:'HIZ026',kamakahonu:'HIZ023',spencer:'HIZ026',waialea:'HIZ026',kiholo:'HIZ026',mauumae:'HIZ026',pololu:'HIZ054',carlsmith:'HIZ053',richardson:'HIZ053',leleiwi:'HIZ053',onekahakaha:'HIZ053',honolii:'HIZ053',pohoiki:'HIZ052',punaluu:'HIZ052',kehena:'HIZ052',papakolea:'HIZ052',south_point:'HIZ051',whittington:'HIZ052',kaalualu:'HIZ052',honuapo:'HIZ052',a_bay:'HIZ026',mauna_lani_makaiwa:'HIZ026',kukio_kikaua:'HIZ026',puako:'HIZ026',mahukona:'HIZ026',kealakekua_manini:'HIZ023',old_kona_airport:'HIZ023',kohanaiki:'HIZ023',hookena:'HIZ023'};
+// nwsFor(b,D): the active NWS High Surf alert that covers this beach, or null. Covers = the
+// beach's zone is listed and, when the headline names shores ("NORTH AND WEST FACING"), the
+// beach faces within 67.5 degrees of one of them. No zone on record, or alerts unknown: null,
+// and the model reading decides as before. Expired alerts are skipped.
+function nwsFor(b,D){
+  const al=D&&D.nws, z=BEACH_NWS_ZONE[b.id];
+  if(!Array.isArray(al)||!z)return null;
+  const now=Date.now(), deg={N:0,E:90,S:180,W:270};
+  let hit=null;
+  for(const a of al){
+    if(!a||!Array.isArray(a.zones)||a.zones.indexOf(z)<0)continue;
+    if(a.ends&&Date.parse(a.ends)<now)continue;
+    if(Array.isArray(a.sectors)&&a.sectors.length&&!a.sectors.some(k=>Math.abs(((b.facing-deg[k]+540)%360)-180)<=67.5))continue;
+    if(!hit||(a.warn&&!hit.warn))hit=a;
+  }
+  return hit;
+}
 function gate(b,c){
   // Hard fail-safe: if live surf is unknown (fetch failure / null marine payload), no
   // beach can show a "go". This returns a non-null reason → score() yields status:'hidden'
   // with this reason, the map pin falls through to teal ("no live data"), and the detail
   // sheet shows the reason on the same rail as 'Surf Too High'. Never render a verdict on
   // surf we do not have.
+  // A National Weather Service High Surf Warning or Advisory for this shore outranks every
+  // model number: the forecasters see the swell the open ocean model under reads.
+  if(c.nws)return 'Surf Too High';
   if(c.surf_unknown)return 'Conditions Unavailable';
   if(c.rating>=C.th.rb2)return 'High hazard, use extreme caution';
   if(bw(b,c))return 'Brown water likely after heavy rain';
@@ -5080,6 +5140,9 @@ async function fetchLive(){
         };
       }
     }
+    // NWS SURF ALERTS: High Surf Warning or Advisory from the proxy (_px.al). null = the NWS
+    // call failed or an old cached proxy; [] = none active. nwsFor(b) matches beaches to them.
+    LIVE.nws = Array.isArray(_px.al) ? _px.al : null;
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
     // Open-Meteo returns hourly times in the requested timezone (HST); we pick the most
@@ -5313,6 +5376,8 @@ async function getCond(b){
   // Never changes a pin color, never fails gate(); only feeds the chip + advisory banner
   // and the kidOK() peak-days term. Outage-irrelevant (lunar math, no feed dependency).
   c.jelly = jellyForBeach(b);
+  // NWS High Surf Warning or Advisory covering this beach's zone and shore (null when none).
+  c.nws = nwsFor(b, D);
   return c;
 }
 
@@ -8598,7 +8663,9 @@ function openSheet(id){
   const _bcStale = (typeof surfDataStale === 'function' && surfDataStale());
   const _bcSurf = (c && typeof c.es === 'number' && !c.surf_unknown) ? c.es : null;
   const _bcWhy = [];
-  if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
+  // An NWS surf alert replaces the model number here: the two disagree most when it matters.
+  if(c && c.nws) _bcWhy.push(`National Weather Service ${c.nws.ev} in effect`);
+  else if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
   if(c && !c.wx_snap && typeof c.wind === 'number') _bcWhy.push(`wind ${Math.round(c.wind)} mph`);
   if(c && c.tt === 'falling') _bcWhy.push('falling tide');
   if(noLifeguard(b)) _bcWhy.push('no lifeguard');
@@ -8614,6 +8681,7 @@ function openSheet(id){
   const _bcIco = {green:'<path d="M5 12l4 4 10-10"/>', amber:'<path d="M12 7v6"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>', red:'<path d="M7 7l10 10M17 7L7 17"/>', grey:'<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>'};
   const _bcVerdict = `<div class="bc-verdict ${_bcV.k}" role="status"><span class="bc-vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${_bcIco[_bcV.k]}</svg></span><div><b>${_bcV.t}</b><span>${_bcV.s}</span></div></div>`;
   const _bcTiles = [
+    (c && c.nws) ? {img:'cond-big-surf', v: c.nws.warn ? 'Warning' : 'Advisory', s:'NWS high surf'} :
     {img: _bcSurf == null ? 'cond-calm' : _bcSurf >= 4 ? 'cond-big-surf' : _bcSurf >= 2 ? 'cond-rough' : 'cond-calm', v: _bcSurf == null ? 'No data' : _bcSurf.toFixed(1) + ' ft', s:'surf'},
     {img: (c && c.wind >= 18) ? 'cond-strong-wind' : 'cond-light-wind', v: (!c || c.wx_snap) ? 'No data' : Math.round(c.wind) + ' mph', s:'wind'},
     {img:'int-swim', v:(b.water_temp||78) + '&deg;F', s:'water'},
@@ -12939,12 +13007,16 @@ function updateShoreChips(){
     try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
-    el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
-    el.querySelector('.shore-dot').style.background = unknown ? '#475569'
+    // An NWS High Surf alert on any beach of this shore replaces the averaged model number.
+    let nws = null;
+    try { for(const b of B){ if(b.r !== rg.r) continue; const a = nwsFor(b, LIVE); if(a && (!nws || (a.warn && !nws.warn))) nws = a; } } catch(e) { nws = null; }
+    const nwsTxt = nws ? (nws.warn ? 'Warning' : 'Advisory') : '';
+    el.querySelector('.shore-v').textContent = nws ? nwsTxt : unknown ? '—' : c.es.toFixed(1) + ' ft';
+    el.querySelector('.shore-dot').style.background = nws ? (nws.warn ? '#b91c1c' : '#d97706') : unknown ? '#475569'
       : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706';
     el.classList.toggle('has-brown', brown);
     el.setAttribute('aria-label', rg.r + ': ' +
-      (unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
+      (nws ? 'National Weather Service ' + nws.ev : unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
       (brown ? ', brown water likely' : '') + '. Opens outlook.');
   });
 }
