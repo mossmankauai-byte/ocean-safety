@@ -77,7 +77,7 @@ const TOOLS = [
       + 'which have a lifeguard tower, and which are on a given side of the island (North Shore, South Maui, West Side). '
       + 'Returns up to 40 beaches with name, id, island, side, lifeguard staffing, a link that opens each beach on the '
       + 'live OceanSafe map, and a link to the island map. Hazard only beaches (no swimming) are left out unless asked. '
-      + 'Free, no sign in.',
+      + 'Answers questions such as: best snorkel beaches on Maui, kid friendly beaches on Oʻahu, which Kauaʻi beaches have a lifeguard, where to swim on the Big Island in winter, calm beaches on the North Shore. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -91,6 +91,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
   },
   {
     name: 'get_beach',
@@ -99,7 +100,7 @@ const TOOLS = [
       + 'cautions (rip currents, shorebreak, reef, stream mouth runoff), where to park, sandy or rocky entry, what it is '
       + 'good for, whether it suits kids, which way it faces, mapped rip currents, the local tip, and a link that opens '
       + 'the beach on the live OceanSafe map. Records cover 154 beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. '
-      + 'Free, no sign in.',
+      + 'Answers questions such as: is there a lifeguard at Hanauma Bay, where do I park for Kapalua Bay, is Poʻipū good for kids, what should I watch out for at Hanalei. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id, for example "Hanauma Bay" or "poipu"' } },
@@ -116,7 +117,7 @@ const TOOLS = [
       + 'direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, and '
       + 'active National Weather Service alerts such as high surf advisories, each with its source and time. Also the '
       + 'beach\'s known hazards and a link that opens the beach on the live OceanSafe map with its rating for today. '
-      + 'Readings only: it does not say whether to swim. Free, no sign in.',
+      + 'Readings only: it does not say whether to swim. Answers questions such as: can I swim at Waikīkī today, how big are the waves at Hanalei right now, is there a high surf advisory at Sunset Beach, is the water brown at Kalapakī after the rain. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id' } },
@@ -133,7 +134,7 @@ const TOOLS = [
       + 'and tomorrow, and how high? Returns NOAA tide predictions in Hawaiʻi time for the station nearest a beach, or for '
       + 'an island (Kauaʻi, Maui, Oʻahu, Hawaiʻi Island), with the station name, each high and low with its height in '
       + 'feet, and a link to the live OceanSafe map. Predictions for the station, not a measurement at the beach. '
-      + 'Free, no sign in.',
+      + 'Answers questions such as: when is low tide at Queen\'s Bath, best time to snorkel at Two Step today, tide times on Maui tomorrow. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -151,7 +152,7 @@ const TOOLS = [
     description: 'For visitors asking where the rip currents are at a Hawaiʻi beach: the rip currents, reef exit channels '
       + 'and point currents OceanSafe has mapped, for one beach or a whole island. Returns each one with its name, kind, '
       + 'what the water does there, the rule locals follow, and a link that opens it on the live OceanSafe map. A beach '
-      + 'with none mapped can still have currents. Free, no sign in.',
+      + 'with none mapped can still have currents. Answers questions such as: are there rip currents at Lumahaʻi, where is the rip at Hanalei, how do I avoid rips on Kauaʻi. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -170,7 +171,7 @@ const TOOLS = [
       + 'Maui): the dates they usually arrive, 8 to 12 days after each full moon, on south and leeward shores. Returns '
       + 'the next three full moons in Hawaiʻi time, the date range after each, the 8 to 10 day peak, whether today falls '
       + 'inside a range, and which sides of the island the pattern covers. A moon pattern, not a forecast or a sighting. '
-      + 'Free, no sign in.',
+      + 'Answers questions such as: when are box jellyfish at Waikīkī this month, are there jellyfish at Hanauma Bay now, jellyfish calendar for Kona. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -189,7 +190,7 @@ const TOOLS = [
       + 'moderate or strenuous, how long, how much climbing, where to park, and what to watch for (mud, flash floods, '
       + 'heat, cliff edges). Returns up to 20 trails with name, side of the island, difficulty, miles, feet of climb, hours, '
       + 'the warning, parking, the local tip, and a link that opens each trail on the live OceanSafe map. '
-      + 'Free, no sign in.',
+      + 'Answers questions such as: easy hikes on Kauaʻi, is the Kalalau Trail hard, best short hike on Maui with kids, where to park for Mānoa Falls. Free, no sign in.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -401,7 +402,7 @@ async function callTool(name, args = {}) {
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
     if (args.kid_friendly) list = list.filter((b) => b.kid_friendly);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none');
-    const out = { count: list.length, beaches: list.slice(0, 40).map(card), note: NOTE };
+    const out = { count: list.length, beaches: list.slice(0, 40).map(card), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
     return out;
   }
@@ -413,7 +414,7 @@ async function callTool(name, args = {}) {
     const out = {
       count: list.length,
       trails: list.slice(0, 20).map((t) => ({
-        name: t.name, id: t.id, island: t.island_name, side: t.side, difficulty: t.difficulty,
+        name: t.name, id: t.id, island: t.island_name, side: t.side, difficulty: t.difficulty, lat: t.lat, lon: t.lon,
         length_miles: t.length_miles, climb_feet: t.climb_feet, hours: t.hours,
         warning: t.warning || undefined, parking: t.parking || undefined, local_tip: t.tip || undefined,
         official_site: t.official_site || undefined, map: placeLink('hike', t),
