@@ -5,7 +5,7 @@
   // and the same polygons ride above it (pane culture, z210) as the tappable sections whose shared
   // boundaries are the ridge lines. Above the basemap (200), below the rain blobs (250), swell waves
   // and every marker. Nothing here touches hazard rules, verdicts or flags. Off: no asset is requested.
-  // Preference: ?theme=culture on the URL wins, else localStorage os_theme.
+  // Culture is off at every start. ?theme=culture on the URL is the only thing that opens it without a tap.
   // Short on purpose: it joins the CARTO credit control, which must stay one line on a phone. The
   // boundaries drawn on the plate are the State GIS ahupuaʻa layer; no survey sheet is drawn any more,
   // so no sheet is credited.
@@ -1303,8 +1303,9 @@
   window.toggleCulture = function(){ var on = !window._isCulture(); window._cultureApply(on); if (on) window._cultureCount('culture_on', (window.ACTIVE && ACTIVE.slug) || ''); };
   (function(){
     try {
-      var q = new URLSearchParams(location.search).get('theme'), s = localStorage.getItem('os_theme');
-      if (q === 'culture' || (q === null && s === 'culture')) window._cultureApply(true);
+      // Only a link that asks for it opens in Culture. A saved choice from an earlier visit does not.
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'culture') window._cultureApply(true);
     } catch(e){}
   })();
 
