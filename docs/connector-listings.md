@@ -92,7 +92,7 @@ Copy:
 - **Website URL**: https://oceansafety.app
 - **Support URL**: https://oceansafety.app/about
 - **Privacy policy URL**: https://oceansafety.app/privacy
-- **Terms of service URL**: the site has no general terms page yet (only partner and creator terms). One is needed before this listing can go in.
+- **Terms of service URL**: https://oceansafety.app/terms
 - **MCP server URL**: https://oceansafety.app/mcp, authentication: none
 - **Default prompts** (up to 3):
   1. What are the waves like at Hanalei Bay right now?
@@ -115,6 +115,8 @@ Review information the form asks for:
   2. "What is the surf at Bondi Beach?" It says no OceanSafe beach matches. Hawaiʻi only.
   3. "Book me a snorkel tour on Maui." It has no booking tool and no paid links.
 - A short video walkthrough link and release notes ("First release: seven read only tools and a beach card").
+- Tool annotations, for the justification boxes: every tool is read only (readOnlyHint true, destructiveHint false, idempotentHint true). It never writes, books or changes anything. openWorldHint is true on the two tools that fetch live public feeds (beach conditions: Open-Meteo and NWS; tides: NOAA) and false on the five that only read our own beach, rip channel, jellyfish and trail records.
+- Personal data: none is asked for or returned. Requests carry a beach or island name only.
 - The card: one inline card, no nested frames. It loads map tile images from https://server.arcgisonline.com and nothing else. It makes no network calls.
 
 What only Nick can do: verification, upload, the domain token, the video walkthrough, the policy boxes, submit, and publish after approval.
