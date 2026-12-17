@@ -190,6 +190,18 @@
   - Maui snorkeling beaches: https://oceansafety.app/maui/best/maui-snorkeling-beaches
   - Maui swimming beaches with a full time lifeguard: https://oceansafety.app/maui/best/maui-swimming-beaches
   - Maui sunset beaches: the ones that face west: https://oceansafety.app/maui/best/maui-sunset-beaches
+- Kauaʻi beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/kauai/best/
+  - Kauaʻi beaches with lifeguards: https://oceansafety.app/kauai/best/kauai-beaches-with-lifeguards
+  - Kauaʻi beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/kauai/best/kauai-beaches-for-kids-and-toddlers
+  - Kauaʻi snorkeling beaches: https://oceansafety.app/kauai/best/kauai-snorkeling-beaches
+  - Kauaʻi swimming beaches with a full time lifeguard: https://oceansafety.app/kauai/best/kauai-swimming-beaches
+  - Kauaʻi sunset beaches: the ones that face west: https://oceansafety.app/kauai/best/kauai-sunset-beaches
+- Hawaiʻi Island beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/big-island/best/
+  - Hawaiʻi Island beaches with lifeguards: https://oceansafety.app/big-island/best/big-island-beaches-with-lifeguards
+  - Hawaiʻi Island beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/big-island/best/big-island-beaches-for-kids-and-toddlers
+  - Hawaiʻi Island snorkeling beaches: https://oceansafety.app/big-island/best/big-island-snorkeling-beaches
+  - Hawaiʻi Island swimming beaches with a full time lifeguard: https://oceansafety.app/big-island/best/big-island-swimming-beaches
+  - Hawaiʻi Island sunset beaches: the ones that face west: https://oceansafety.app/big-island/best/big-island-sunset-beaches
 - Kauaʻi beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/kauai/beaches/
   - Kauaʻi rip currents: https://oceansafety.app/kauai/beaches/kauai-rip-currents
   - Box jellyfish calendar, Kauaʻi: https://oceansafety.app/kauai/beaches/box-jellyfish-calendar-kauai
