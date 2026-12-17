@@ -300,7 +300,7 @@ def main():
     if write:
         out.mkdir(exist_ok=True)
         for p, page in pages.items():
-            (ROOT / p).write_text(page, encoding="utf-8")
+            T.write_page(ROOT / p, page)   # dateModified moves only when the text does
         added = T.update_sitemap(urls)
         print(f"built {n} season pages; {added} new sitemap entries")
     else:

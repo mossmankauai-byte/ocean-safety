@@ -185,6 +185,37 @@ def has(kw, *parts):
     return any(all(p in k for p in parts) for k in kw)
 
 
+# "Is it open today" is what visitors type most (Search Console, Sept to Dec 2026).
+# Ocean Safe has no closure feed, so the answer says so, then says what the page does show.
+# A place with a gate, set hours or reservations gets one line from the agency that runs it.
+OPEN_NOTES = {
+    "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
+                   "hazardous ocean conditions, and announces it in press releases at kauai.gov. A locked gate means do not go around it.",
+    "kee": "Keʻe Beach is inside Hāʻena State Park. Visitors who are not Hawaiʻi residents need an advance reservation from the "
+           "State (dlnr.hawaii.gov/dsp/haena), and the park can close after heavy rain.",
+    "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
+                   "and reservations on this page.",
+}
+
+
+def open_qa(bid, name, agency):
+    note = OPEN_NOTES.get(bid, "")
+    return (f"Is {name} open today?",
+            (note + " " if note else "")
+            + f"Ocean Safe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "
+            "What it shows is the ocean: today's wave height, wind and any National Weather Service alerts are at the top of this page. "
+            "Lifeguards and park staff post warning signs, or close the water, for high surf, strong currents, sharks or brown water. "
+            f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
+
+
+def map_qa(name, app):
+    """The question that puts the live map link in the text an assistant reads. `app` opens this beach on the map."""
+    return (f"Is there a live map for {name}?",
+            f"Yes. {name} is on the free Ocean Safe live map, with today's wave height and wind, lifeguard hours, "
+            f"any mapped rip currents and the beaches nearby: {app} . It opens in any browser with no sign in and no download. "
+            "The map shows conditions and hazards. It does not call a beach safe.")
+
+
 def faqs(b, kw, chans, isl):
     """The questions in this beach's grid row, each answered from this beach's own record."""
     name, short, out = b["name"], b["n"], []
@@ -198,6 +229,7 @@ def faqs(b, kw, chans, isl):
                     f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
+    out.append(open_qa(b["id"], name, isl["agency"]))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
         a = (f"{end(lg)} Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
@@ -340,7 +372,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
-    qa = faqs(b, kw, chans, isl)
+    qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
     title = f"{name}, {isl['label']}: conditions today, surf report and lifeguard hours | Ocean Safe"
     desc = (f"Today's wave height, wind, UV and rain for {name} on {isl['label']}, with lifeguard hours, known hazards and parking. "
             "Conditions and facts, not a verdict.")
@@ -348,7 +380,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     miss = needs(b)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": og, "url": url, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
-         "about": {"@type": "Place", "name": name}, "dateModified": TODAY},
+         "about": {"@type": "Place", "name": name, "hasMap": app}, "dateModified": TODAY},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": f"{isl['label']} beaches today", "item": f"{SITE}/{key}/today/"},
@@ -594,6 +626,14 @@ def llms_txt(built):
         lab = BP.ISLANDS[k]["label"]
         L.append(f"- {lab} beach lists, each defined by one fact from the beach records, not a ranking: {SITE}/{k}/best/")
         L += [f"  - {x['h1']}: {SITE}/{k}/best/{x['slug']}" for x in lists]
+    import build_shore_pages as SP
+    for k in SP.SIDES:
+        lab = SP.S.ISLANDS[k]["label"]
+        L.append(f"- {lab} beaches by shore, rip currents and the box jellyfish calendar: {SITE}/{k}/beaches/")
+        L += [f"  - {t}: {SITE}{u}" for t, u in SP.links(k)]
+        L.append(f"- {lab} trails, one page each with length, climb, parking and a link that opens the live map on that trail: {SITE}/{k}/trails/")
+        L.append(f"- {lab} farmers markets by day and time, one page each with a link that opens the live map on that market: {SITE}/{k}/markets/")
+        L.append(f"- {lab} family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: {SITE}/{k}/activities/")
     L += [
           "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
           "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
@@ -648,3 +688,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def with_jump(page, app):
+    """A person who opens the page lands in the app on that place: the page jumps to `app`
+    before it paints. Readers that don't run scripts (assistant fetchers) still get the text.
+    Query params such as utm_source ride along so the app's referral note still shows."""
+    js = ("<script>(function(){try{var u=new URL(" + json.dumps(app) + ",location.origin);"
+          "new URLSearchParams(location.search).forEach(function(v,k){if(!u.searchParams.has(k))u.searchParams.set(k,v)});"
+          "location.replace(u.toString())}catch(e){}})();</script>")
+    return page.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + js, 1)

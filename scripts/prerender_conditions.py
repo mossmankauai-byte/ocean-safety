@@ -247,6 +247,41 @@ def nearby_html(me, others, pick, guarded):
     return out
 
 
+DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
+LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
+
+
+def surf_events(alerts, words):
+    """Names of NWS surf alerts whose zones name this island. None when the alerts were not read."""
+    if alerts is None:
+        return None
+    out = []
+    for a in alerts:
+        if "surf" not in a["event"].lower():
+            continue
+        if any(re.search(r"\b" + w + r"\b", z.lower().replace("ʻ", "").replace("'", "")) for z in a["areas"] for w in words):
+            if a["event"] not in out: out.append(a["event"])
+    return out
+
+
+def desc_lead(name, island, c, surf):
+    """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict."""
+    try:
+        t = datetime.datetime.fromisoformat(c.get("at"))
+    except (TypeError, ValueError):
+        return ""                    # no time from the feed, so no dated line
+    day = f"{t.strftime('%b')} {t.day}, {t.year}"
+    s = f"{name} on {day}: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
+    if surf is not None:
+        s += f". NWS surf alerts for {island}: {', '.join(surf) if surf else 'none'}"
+    return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "
+
+
+def with_desc(h, lead):
+    """Put the dated sentence in front of the page's own description, or take an old one off when lead is empty."""
+    return DESC_RE.sub(lambda m: m.group(1) + e(lead, quote=True) + LEAD_RE.sub("", m.group(2), count=1) + m.group(3), h)
+
+
 def block(name, c, alert, near=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
@@ -328,10 +363,11 @@ def main():
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
-            new = COND_RE.sub(lambda _: missing_block(name, asked), h, count=1)
+            new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near), h, count=1)
+            new = with_desc(new, desc_lead(name, island, c, surf_events(alerts, words)))
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))

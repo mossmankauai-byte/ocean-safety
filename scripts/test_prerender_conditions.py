@@ -104,6 +104,25 @@ def test_date_moves_only_with_text():
         shutil.rmtree(tmp)
 
 
+def test_dated_description():
+    base = "Today's wave height for X. Conditions and facts, not a verdict."
+    h = f'<meta name="description" content="{base}"><meta property="og:description" content="{base}">'
+    surf = P.surf_events([{"event": "High Surf Advisory", "areas": ["Oahu North Shore"], "ends": None},
+                          {"event": "Wind Advisory", "areas": ["Oahu North Shore"], "ends": None},
+                          {"event": "High Surf Warning", "areas": ["Kauai North"], "ends": None}], P.TREES["oahu/today"][1])
+    assert surf == ["High Surf Advisory"], surf
+    lead = P.desc_lead("Waimea Bay", "Oʻahu", FULL, surf)
+    assert lead.startswith("Waimea Bay on Dec 1, 2026: waves near 2.3 ft, wind 12 mph. NWS surf alerts for Oʻahu: High Surf Advisory (read 5:00 AM HST). "), lead
+    h1 = P.with_desc(h, lead)
+    assert h1.count("Dec 1, 2026") == 2 and h1.count(base) == 2
+    h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", dict(FULL, at="2026-12-02T05:00"), []))   # next day replaces, never stacks
+    assert "Dec 1, 2026" not in h2 and h2.count("Dec 2, 2026") == 2 and "alerts for Oʻahu: none" in h2 and h2.count(base) == 2
+    assert P.with_desc(h2, "") == h                                   # no reading: the page's own description comes back
+    assert "alerts" not in P.desc_lead("X", "Maui", FULL, None)       # alerts not read: say nothing about them
+    assert P.desc_lead("X", "Maui", dict(FULL, at=None), []) == ""    # no time from the feed: no dated line
+    house_rules(h1, "dated description")
+
+
 def _spots():
     r = lambda w: dict(FULL, wave=w)
     return [("hanalei", "Hanalei", "/today/hanalei", (22.2097, -159.5033), r(3.0)),

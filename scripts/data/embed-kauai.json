@@ -1,0 +1,178 @@
+{
+ "lydgate": {
+  "name": "Lydgate Beach Park",
+  "lat": 22.0388,
+  "lon": -159.3406,
+  "sheltered": true,
+  "category": "swim",
+  "r": "East Side"
+ },
+ "poipu": {
+  "name": "Poʻipū Beach Park",
+  "lat": 21.8726,
+  "lon": -159.4598,
+  "sheltered": true,
+  "category": "swim",
+  "r": "South Shore"
+ },
+ "anini": {
+  "name": "ʻAnini Beach",
+  "lat": 22.2255,
+  "lon": -159.5012,
+  "sheltered": true,
+  "category": "swim",
+  "r": "North Shore"
+ },
+ "salt_pond": {
+  "name": "Salt Pond Beach",
+  "lat": 21.9077,
+  "lon": -159.5985,
+  "sheltered": true,
+  "category": "swim",
+  "r": "West Side"
+ },
+ "kalapaki": {
+  "name": "Kalapakī Beach",
+  "lat": 21.954,
+  "lon": -159.353,
+  "sheltered": true,
+  "category": "swim",
+  "r": "East Side"
+ },
+ "hanalei": {
+  "name": "Hanalei Bay",
+  "lat": 22.2097,
+  "lon": -159.5033,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "North Shore"
+ },
+ "kee": {
+  "name": "Keʻe Beach",
+  "lat": 22.2244,
+  "lon": -159.5827,
+  "sheltered": true,
+  "category": "conditional",
+  "r": "North Shore"
+ },
+ "tunnels": {
+  "name": "Tunnels (Mākua)",
+  "lat": 22.2247,
+  "lon": -159.5675,
+  "sheltered": true,
+  "category": "conditional",
+  "r": "North Shore"
+ },
+ "kealia": {
+  "name": "Keālia Beach",
+  "lat": 22.0936,
+  "lon": -159.3033,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "East Side"
+ },
+ "wailua": {
+  "name": "Wailua Beach",
+  "lat": 22.0445,
+  "lon": -159.336,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "East Side"
+ },
+ "mahaulepu": {
+  "name": "Māhāʻulepu Beach",
+  "lat": 21.8731,
+  "lon": -159.415,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "South Shore"
+ },
+ "kekaha": {
+  "name": "Kekaha Beach Park",
+  "lat": 21.9711,
+  "lon": -159.7106,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "West Side"
+ },
+ "shipwreck": {
+  "name": "Shipwreck Beach (Keoneloa)",
+  "lat": 21.8651,
+  "lon": -159.4357,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "South Shore"
+ },
+ "donkey": {
+  "name": "Donkey Beach (Paliku)",
+  "lat": 22.1119,
+  "lon": -159.3092,
+  "sheltered": false,
+  "category": "conditional",
+  "r": "East Side"
+ },
+ "queens_bath": {
+  "name": "Queen's Bath",
+  "lat": 22.2272,
+  "lon": -159.4808,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "North Shore"
+ },
+ "brennecke": {
+  "name": "Brennecke Beach",
+  "lat": 21.8719,
+  "lon": -159.4583,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "South Shore"
+ },
+ "lumahai": {
+  "name": "Lumahaʻi Beach",
+  "lat": 22.2128,
+  "lon": -159.5395,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "North Shore"
+ },
+ "secret": {
+  "name": "Secret Beach (Kauapea)",
+  "lat": 22.2197,
+  "lon": -159.4076,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "North Shore"
+ },
+ "kalihiwai": {
+  "name": "Kalihiwai Bay",
+  "lat": 22.2185,
+  "lon": -159.4302,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "North Shore"
+ },
+ "polihale": {
+  "name": "Polihale State Park",
+  "lat": 22.081,
+  "lon": -159.7625,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "West Side"
+ },
+ "koloa_landing": {
+  "name": "Kōloa Landing",
+  "lat": 21.8775,
+  "lon": -159.4748,
+  "sheltered": true,
+  "category": "noswim",
+  "r": "South Shore"
+ },
+ "pakala": {
+  "name": "Pakalā (Infinities)",
+  "lat": 21.9305,
+  "lon": -159.6028,
+  "sheltered": false,
+  "category": "noswim",
+  "r": "West Side"
+ }
+}

@@ -49,7 +49,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="shortcut icon" href="icons/favicon.ico">
+<link rel="shortcut icon" href="/icons/favicon.ico">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="OceanSafe: Hawaiʻi Beach Conditions and Ocean Safety Guide">
@@ -1705,6 +1705,10 @@ a{text-decoration:none;color:inherit}
 #cultureToggle.spin img{animation:cultureSpin .9s cubic-bezier(.45,0,.25,1) 1}
 @media (prefers-reduced-motion: reduce){#cultureToggle.spin img{animation:none}}
 #layersBtn:active{transform:scale(.94)}
+#videoBtn{position:absolute;top:332px;left:12px;z-index:701;width:40px;height:40px;border-radius:12px;background:rgba(253,242,214,.96);border:1px solid rgba(15,76,92,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12);padding:0;transition:transform .2s var(--spring,ease)}
+#videoBtn img{width:26px;height:26px;border-radius:7px;display:block}
+#videoBtn svg{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#e2a332;color:#0b485b;border:2px solid #fdf2d6;box-sizing:border-box;padding:2px}
+#videoBtn:active{transform:scale(.94)}
 #layersBtn.has-on::after{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2a332;border:1.5px solid #fdf2d6}
 #layersMenu{position:absolute;left:12px;z-index:702;width:232px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;font-family:'DM Sans',sans-serif;transform-origin:20px 0;opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .18s ease,transform .32s var(--spring,ease)}
 #layersMenu.on{opacity:1;transform:none;pointer-events:auto}
@@ -1723,7 +1727,7 @@ a{text-decoration:none;color:inherit}
 #layersMenu .lm-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .3s var(--spring,ease)}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw{background:#0b485b}
 #layersMenu .lm-row[aria-checked="true"] .lm-sw::after{transform:translateX(14px)}
-@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn{transition:none}}
+@media (prefers-reduced-motion: reduce){#layersMenu,#layersMenu .lm-sw::after,#layersBtn,#videoBtn{transition:none}}
 #fcBar{position:absolute;bottom:127px;left:50%;transform:translateX(-50%);z-index:700;display:none;flex-direction:column;align-items:center;gap:5px;background:rgba(8,40,50,.9);color:#eaf6f8;padding:6px 11px 7px;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.32);font-family:'DM Sans',sans-serif;font-size:12px;max-width:calc(100% - 120px)}.fcBar-row{display:flex;align-items:center;gap:8px}.fc-legend{display:flex;align-items:center;gap:6px;line-height:1}.fc-lg-lbl{font-size:9px;font-weight:700;letter-spacing:.03em;opacity:.9;text-transform:uppercase}.fc-lg-end{font-weight:600;opacity:.6}.fc-lg-grad{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#a0e77b,#34c759,#ffcc00,#ff9500,#ff3b30);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.fc-lg-drop{color:#eaf6f8;opacity:.92;flex-shrink:0;margin-right:1px}
 #fcBar #fcTime{font-weight:600;min-width:56px;white-space:nowrap;flex-shrink:0}
 #fcBar input[type=range]{width:140px;min-width:64px;max-width:42vw;accent-color:#ff9500;cursor:pointer}
@@ -1807,9 +1811,9 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .dis-hdr{padding:20px 24px;background:linear-gradient(135deg,#0f4c5c,#1a7a8a);color:#fff;display:flex;align-items:center;gap:12px;flex-shrink:0}
 .dis-icon{font-size:24px;line-height:1;width:40px;height:40px;border-radius:10px;background:#fdf6e6;display:flex;align-items:center;justify-content:center;flex:none}
 .dis-icon img{display:block}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(assets/fonts/fraunces-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(assets/fonts/fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 600;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/fraunces-latin-700-normal.woff2) format('woff2')}
 .dis-title{font:700 20px Fraunces,serif;letter-spacing:.01em}
 .dis-body{padding:18px 24px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .dis-body h4{font:700 13px DM Sans,sans-serif;color:#0f4c5c;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.06em}
@@ -2030,6 +2034,89 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .poi-cta-row{display:flex;gap:8px;margin-top:16px}
 .poi-cta-main{flex:1;padding:14px;border-radius:14px;background:var(--ocean);color:#fff;font-size:13px;font-weight:600;text-align:center;display:block}
 .poi-cta-dir{padding:14px 16px;border-radius:14px;background:var(--warm);border:1px solid var(--border);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+/* Place card, layout A "Answers first" (Nick picked 2026-12-16). One renderer, placeCard(),
+   for the food, drink, grocery, craft, gas, market and family sheets: hero, hours line, up to
+   four answer tiles, good to know chips, local tip, then a Directions bar pinned to the bottom. */
+.pc-hero{position:relative;border-radius:18px;overflow:hidden;margin-bottom:10px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 14px}
+.pc-hero.ph{height:190px;background-color:#0b485b;background-size:cover;background-position:center}
+.pc-hero.np{min-height:112px;flex-direction:row;align-items:center;gap:13px;padding:14px 60px 14px 14px;background:linear-gradient(135deg,#0b485b 0%,#17656f 100%)}
+.pc-disc{width:62px;height:62px;border-radius:50%;background:#fdf2d6;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(253,242,214,.35)}
+.pc-disc img{width:46px;height:46px;object-fit:contain}
+.pc-kind{font:600 10.5px/1.2 Inter,'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.pc-name{font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:700;line-height:1.1;margin-top:3px;padding-right:44px}
+.pc-hero.np .pc-name{padding-right:0}
+.pc-hero .housepick-badge{top:12px;left:12px;bottom:auto;right:auto}
+.pc-status{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:#fff;border-radius:12px;font-size:13px;line-height:1.4;font-weight:600;color:var(--ink);border:1px solid rgba(11,72,91,.08)}
+.pc-status svg{flex:none;margin-top:1px}
+.pc-status .m{font-weight:500;color:var(--mute)}
+.pc-status .od{width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px}
+.pc-tiles{display:grid;gap:7px;margin-top:8px}
+.pc-tile{background:#fff;border-radius:12px;padding:10px 6px 9px;text-align:center;border:1px solid rgba(11,72,91,.08);min-width:0}
+.pc-tile img,.pc-tile .pc-ti{width:34px;height:34px;display:block;margin:0 auto 4px;object-fit:contain}
+.pc-tile b{display:block;font-size:13px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.pc-tile i{display:block;font-style:normal;font-size:10.5px;line-height:1.25;color:var(--mute);margin-top:2px}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.72);border:1px solid #eadfc4;border-radius:20px;padding:5px 10px 5px 8px;font-size:12px;font-weight:500;color:var(--ink)}
+.pc-chip.plain{padding-left:10px;text-transform:capitalize}
+.pc-i{display:inline-block;width:15px;height:15px;border-radius:50%;background:#e2a332;color:#fff;font:italic 700 10.5px/15px Georgia,serif;text-align:center;flex:none}
+.pc-tip{border-left:3px solid #e2a332;padding:2px 0 2px 12px;font:italic 600 15px/1.45 Fraunces,Georgia,serif;color:#4a3a1c}
+.pc-near-h{font:700 15px Fraunces,Georgia,serif;color:var(--ocean);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.pc-near-h:after{content:"";flex:1;height:1px;background:#eadfc4}
+.pc-near{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.pc-near::-webkit-scrollbar{display:none}
+.pc-nc{flex:none;width:150px;background:#fff;border-radius:12px;padding:0 0 9px;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(11,72,91,.08);text-align:left;font:inherit;cursor:pointer}
+.pc-nc-ph{display:block;height:92px;background:#0b485b center/cover no-repeat;margin-bottom:8px}
+.pc-nc-ph.np{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b485b,#17656f)}
+.pc-nc-ph.np img{width:48px;height:48px;border-radius:50%;background:#fdf2d6;padding:5px;object-fit:contain}
+.pc-nc b,.pc-nc>span{padding:0 10px}
+.pc-nc-cr{display:block;padding:3px 10px 0;font-style:normal;font-size:9px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-near{scroll-snap-type:x mandatory;scroll-padding-left:16px}.pc-nc{scroll-snap-align:start}
+.pc-nc b{display:block;font-size:13px;line-height:1.25;color:var(--ink);margin-bottom:3px}
+.pc-nc span{font-size:11.5px;color:var(--mute)}
+.pc-hb{background:#fff;border-radius:14px;padding:11px 13px 9px;border:1px solid rgba(11,72,91,.08)}
+.pc-hb-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.pc-hb-t b{font-weight:600;color:var(--ink)}
+.pc-hb-t span{font-weight:600;white-space:nowrap}
+.pc-hb.ok .pc-hb-t span{color:#15803d}.pc-hb.wait .pc-hb-t span{color:#a36a08}.pc-hb.off .pc-hb-t span{color:var(--mute)}
+.pc-hb-track{position:relative;height:12px;border-radius:6px;background:#ece6d6;margin:10px 0 4px}
+.pc-hb-open{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#1b7f86,#0b485b)}
+.pc-hb-now{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;border-radius:2px;background:#1c2a30;box-shadow:0 0 0 2px #fff}
+.pc-hb-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.pc-hb-note{font-size:11.5px;color:var(--mute);margin-top:5px}
+.pc-tile{font:inherit;cursor:default}
+button.pc-tile{cursor:pointer;width:100%}
+.pc-bar .sec.wide{width:auto;flex:1;padding:0 12px;gap:7px}
+.bc-verdict{display:flex;gap:11px;align-items:center;border-radius:14px;padding:11px 13px;margin-bottom:8px;border:1.5px solid}
+.bc-verdict b{display:block;font:700 16px/1.2 Fraunces,Georgia,serif}
+.bc-verdict span{font-size:12.5px;line-height:1.4}
+.bc-vi{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.bc-vi svg{width:20px;height:20px}
+.bc-verdict.green{background:#e7f5ec;border-color:#a7d8b6;color:#14532d}.bc-verdict.green .bc-vi{background:#16a34a}
+.bc-verdict.amber{background:#fdf3dc;border-color:#f0cf87;color:#78450a}.bc-verdict.amber .bc-vi{background:#d97706}
+.bc-verdict.red{background:#fde8e8;border-color:#f3b4b4;color:#7f1d1d}.bc-verdict.red .bc-vi{background:#dc2626}
+.bc-verdict.grey{background:#f1f3f4;border-color:#d3d9dc;color:#374151}.bc-verdict.grey .bc-vi{background:#94a3b8}
+.bc-tiles{margin-top:8px}
+.bc-verdict + .pc-hb{margin-bottom:0}
+.pc-nav{position:sticky;top:0;z-index:6;margin:12px -16px 0;padding:6px 16px 8px;background:linear-gradient(180deg,rgba(251,242,216,.98),rgba(250,241,222,.96))}
+.pc-nav.stuck{border-bottom:1px solid #eadfc4;box-shadow:0 4px 10px rgba(11,72,91,.06)}
+.pc-nav-id{display:none;align-items:center;gap:9px;padding:4px 44px 8px 0}
+.pc-nav.stuck .pc-nav-id{display:flex}
+.pc-nav-id b{font:700 17px Fraunces,Georgia,serif;color:var(--ocean);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bc-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink);background:#fff;border-radius:20px;padding:3px 9px;white-space:nowrap;flex:none}
+.bc-pill span{width:8px;height:8px;border-radius:50%}
+.pc-seg{display:flex;background:rgba(11,72,91,.08);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.pc-seg::-webkit-scrollbar{display:none}
+.pc-seg button{flex:1 0 auto;border:none;background:transparent;font:600 12.5px Inter,'DM Sans',sans-serif;color:var(--ocean);padding:7px 10px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.pc-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pc-sec{scroll-margin-top:60px}
+.bc-detail{margin-top:16px;background:#fff;border-radius:12px;border:1px solid rgba(11,72,91,.08);padding:0 12px}
+.bc-detail>summary{font:700 14px Fraunces,Georgia,serif;color:var(--ocean);padding:12px 0;cursor:pointer}
+.bc-detail[open]{padding-bottom:12px}
+.pc-bar{position:sticky;bottom:-40px;margin:16px -16px -40px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(251,246,234,.97);border-top:1px solid #eadfc4;display:flex;gap:8px;z-index:7}
+.pc-bar a,.pc-bar button{height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px Inter,'DM Sans',sans-serif;text-decoration:none;cursor:pointer}
+.pc-bar .pri{flex:1;background:var(--ocean);color:#fff;border:none}
+.pc-bar .sec{width:48px;flex:none;background:#fff;color:var(--ocean);border:1.5px solid #d7e3e2;padding:0}
+.pc-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── a11y: visible focus + scrollable region focusable + zoom-friendly ── */
 :focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:4px}
@@ -2159,7 +2246,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="disclaimerModal" class="dis-modal">
   <div class="dis-card">
     <div class="dis-hdr">
-      <div class="dis-icon"><img src="icons/drawn/hazard.webp" alt="" width="30" height="30"></div>
+      <div class="dis-icon"><img src="/icons/drawn/hazard.webp" alt="" width="30" height="30"></div>
       <div class="dis-title">Important Notice</div>
     </div>
     <div class="dis-body" tabindex="0" role="region" aria-label="Disclaimer content">
@@ -2240,17 +2327,17 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <div class="brand-lockup" onclick="openIslandGate()" role="button" aria-label="Switch island" style="cursor:pointer"><img class="brand-icon" alt="Ocean Safe" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAB4CAMAAAAOusbgAAADAFBMVEX9zCf+0C39xRj8/P39vBEBeNAChtoCSJAAa8UAAADr17ABjOEBZLoBV6cEUZoDkeL922sAO4j99dPmzJTsx2j////Q5vX56cf76LL82FWw1vAJkN3K2uv+5ZBvuOksh9InWY6PxuxQeKv+0xapyujQti7k7PMAR6UAN3suWHf+4nX1xk6Ih0sxZqg0pObizqZup9lMl9f98tRQot30vScwltyIueS3pTjy2I6Ulk7989f66cT56cejttNIp+RIZ2n//6zJqSj66smKpsszZJMsm+NqdVarmDJrms736sf87c53glj46Mb46siyxdhbsupTcWyWstL+8dBri7X/9LK84fUvcrJ3lLt2wu0qe8lsq+T147z+8dL/qqr/+9JGiMr//3+qpET98M42Y3RxgWUORnz98NKc0vIBW8FhcmFbZ1h8s97/6r3//wAAKIP/AP84od9jbVYlXKH/AAAAPqhCaYJZhrrashwubcPz4r0hT3j99+z89eZslHT89OKpjy4mTI7Dnx//5rxKkJ/c8Prd0qKAfT0kj+AdUX7dwCVckOBke7FDXmn/f3//75//4VreyqKAncLUw2ainUYdcKj/359EX5pUf40AKXjv37/Qz5gAHW7/1H9Uh4nJpBry3rq9vHH88+X/9uEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACbUZE0AAABAHRSTlP+/v7+/v////8A/v///////v/8/v8B//v+/v////7////////////////+/v////7//5b///////7/0VGU////A/92////////KBb/zqv/////Jv//////////0HUDDv8C/0v///+0//////8YAf8B////Af//////l/9cl//P////Kv////////////8CEP///////xD///8Q//8G///f/3C+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAk8VrBAAADqVJREFUeNq1m4V/28gSx9crtGXJtlJzHHYbapukaaiQS1Nur1fmVzhmxnf0mJmZ/tI3syDtyrJjp735hCTH+mpmfjO7K0skq1q5DD+ufv7Fxr1aa7ZYrNeLkdWZFXFPnX2JvcVe1mrVqhsbS89flceOjajYZ7LZN+//L7ze+nUmQxTL6JsDWabYCo3w5fvns9lnyulgwH5vKQxnM4QyWEwVFh+M/8h0nFEmZYMCu2YY4dI5hugEl7N/XAqvFzOUH44dkv9OYOPj9hUI9tY6ur10PlvuAEMGjmyExchBxdFOj0nnHu2Molcz8t8JrdfCcOP57KOyDgbuCeN6hsZv0ZEavPNU8D+Uv7Q3iujQTKsahvezb5VVcLn8jyVjNs3LLkaUk9DE1xmq6JRIHchLD4S6Cec+etmo035gidDHcuiQYjIu8Ee9Vg1fLnMyB2efDesD+Kv5kklKKZ3NfwP52WwELmfvG7vgZjQNid9ddBkZkO8zMoC/lT0SFulAnmaIfnzSuSv9jZP1ajV8HpAALpd/tdEiA4a4S7ntEBn4B1qshhvnIc0Azi6FAwc3tZSTwiOpWlyrhkcBSsrvnBtYWPwIlEKTw4FjdhaHkPh0lMbRJc1Xs2UCDl8ng+uJZurFFjQjI7aw1qpnKI2QqWQebHCZZN8cxGHRK6Dtq0jFarMZ2qu6MBq5avUB5Pi/1wf1FQebHlYr8uGN9HD5RJY8+mqgVknqvak86HWa6rGsuFx4sUyuhoPU0Wxo9GW1evfmnaFr1epV8nnf0qJ9Y9GKXfMMUctVj5AvWv01LUoHwYK1lMFSx5NMrnqUbPSVYhjIB8MynxWy1tagiVwkG/0UE8m0jMFNJeouFwFc7SfMxdDYDZh2GznquRqpkZ3drRm7shZOHFMPj+Cu2pKVsIvsxlWVoeldJJcjvURNWJi1Qw1fuTI1kMJoakX1AnNlUE1Vx/Y7YCcV9PD2xMT23l5Op7awtRxR5h4kOZ6CqendO+E4QQDk0iW565YzDZtjw736Z0rXJkMS3LFYEfWnyepkyRE2Jtzdz/YEzvupyL3HKpzcuRiS4JTuwtiarCamX5ouBXkrD6wJjO52AEzHh+/SsVTy8M/Z/hrVj044mEQjNunJPYbeWZ7nFWwfcBMTY+ht3rbt/EvT17rE+U/XYoWpaAnumCKx/9O4ezG5VsHzbNuzZMgdC7i2F5RE7C/d2q7o5O9MyB6WSQm1TKk2faN625goob82M8/Cs3D8vMd2eBD8iQqk9OT09HQi6sN/QZ9bVB+TBTh1HRzVUaUBmq1cm3ZKvi0Nwm1ZGHZOtiHLzthYiUmtpEv81t/xTORqSzZtFUxSudtYue/vhwOXAiR6ghYxmVn4OosBgM/q0nacvTzLGTlaJcFEWRyTOs/ZWFRBClfA7MNxBOy8v8/3IQa2Mz2hZ/nW279FYevLtyQ4JrP3XJuOuAHmU+OOjvxYYtkrbKdl56eDRE05wV7sIupqupvHGd44UE9OYIE/ll0oeAUltrZ1vHHK9vSAY94tiDrIafjWxFnZSPeXrmCStckIA2sLTbYsorMRN89dgjIaOeXFObZGKgXbVrGAzOfzPrYTZ+ymUypFjXSiBMHP6NMRxWM5ELK/I66L3jJrPIdeS/CI0cTMxlhkRtXtQIq+7ZQmJHhMgEkaWKGzCr6G3T+PWWNWGfea0t+CN2KcstUQuxJbcmZe2JxxnM02PSMLa6IUxP1aGA918vpVUTRIxuW96cYPvEJUSvZx4zm7GYeZxZhhZ+a3cCnXbk9OkskLb2+LHAfG9d5g0deYFDG/nuDaDeOAIOH3KeMVr9AsiLOIsM4Lq1QaHurx27eYqksAnqWZ3mAMNLYObBu+TK91G0lRSr2KARJHQ3DMvRAx8XIemVwtjaGwoY/u5/O+3mCmrO1SgHXEtGpbhw2joDStcWPEbkqwC1zWuJ3fTzKe7PSEtmGGcOwSDNnT27M0cckxBYwOD+NEg40IWJh2xbjN+jOHHTAq4D7nem7k7+NJQvVDTZ4uwQAOWvHXOq7+pXkMg+EEDPC+bEXWOHPYLghroLJ4ry7EslqfTF7BhB+bgIWv/2SSF6VSwDipvIQTC4v3IRbocSAVFIdFCTNunvl7mRKaclFzfmZm5kK785U0cA2VFaCyhDUMlLT012tghlnPatpRoGdMStOv3Ha51t0BpjAqXWFzHEs4fMowbngS27QPQNy9Ju7wCpbrCofXaTq4q3WC10QpcSwkGRwekbqC7dtGQ0bdBq7LHH6BpkV6MHAVMow9WoKbUFynJNjDGpa1BBmWDs9T8oQeUyjijyOHMdIjBlaP9BikJRKOpeRKaW3RJw01aHqvD9LKS0nbN5imRWxt77ZRKTRZt1QijdJ6UnDNuAIz9CByGGoJylYUMfx+xWh4DGwzaXHwa3RgckeOQ+OmE/hapCG2om01m82KMe7xqCPY5eB5DqZPAjYq4K+fj4oYulbctqCLgMTtAlaT93TBdR7pGFyRYI+F+hQGvtnEucBTBYO2Pt4Hs6Yo0jZO6O2mmHXZ2D6es8WYiGBLA9Pdg9ewXUpt2VxbjXjyjGDZTRTwZVMZ/3cHbuGAGMTaeleCvRhsF+w4x/m4nJ4IXJtSwZZ1CMA3OJjNASACr2DkEWxHYN5ABiIrYMrA27rHx1mO7Wgm24xSDhtupK4X6aDkCCxmSq2zWMWxxxFYGqi8yRctOBpLl4PlQcmxxxzfeqiDMdSMJA3GquO23JGP5HWa0sHQEixGNTp7x/E7wIVobVaAURFadzyfjrK8SjU07Q8cnWkHGMsJXBRcDyc+aujjLI8RSvvwmnYDFz/1NTA2ECggZTFaiU4Er0gwMpvdXsbDJuH8O46DOCP4mQTX9+tg1jIb6vp/nBc2r2tPCfblJLeXdYDJfhRX4FrKTA8mAspy9F02XEXbOBcQs4FNslswauLkPlR1PgLjsGgcUFffN7ClxDsicuCcbE+S3YHBAByoYCbrcbWSj4upgUpmCoNFzzzdNfgyAyfUpbUQdFlbHVsIdsUy9cwgYGV78sUEmCXZOG4poAOoN0sn53ESxC7UnFxv08k0VrvdC0zXOTgRa42DwjamtD0MzdYUUFrB5fV2kmquXggeK6XVASZth4ETBWUcthMN27htJa5FYMDFgrXkvHB6fbUtD7k6v/kT2NfuCaaIDfwgctkd6XSZ9bMRbZdA5/1AXI6DuAdjaIHYOkl7gicvw9RHG5KZvOJuxSCnmNZ1MkzTWGkpF39K3OAU/Lz7pSriJBjUhUlGi3vIeKeweeanLE1ijJ0X5vvSd2j+qHr3cS9Vo/iwHlNc1iPLyZVRfafMDpuacMOBk838/0B7gwn9iHEDP3Z5gZEP6xCWZ+NQ5LTVwxD8JV3uDcZY+0xgiVquJDI6yuTeGGWz0R3MzVs/1QPbGWpKfJ9VFAhbOj1qpIjJsqdEDqyduYt/ozuBefNi6CjY7l2ZZiuWEXzx3ZW7O2Dd0SmDmDuCSRu7D5CVYLtTIqO2LuRRvr+yMtoVClgoi5q5s8dwDZI1Pi3YFr8cumhxV6Ppr7UoLg03Dt1hAk6EOG8davAPdOnOOabL/JI8K2ZX65ycrNsh+XlP443FUVFLLjsJe/GNBo/I72gfYMjyPAOjsuM0c4Fh/STdEk5xxNT4ytnFxcWFuytT8oQqd79vmv2AweexfQ4bLIAs4yfJqSIeXal0+0izsmD5bdoneHJV9M2AkRHuRuTxdBktjjQ6P8ytrCzCm9epySwaI0UDMVPIUFI8z44f5czlLYP1jFT9WqMLEOBKZS9YZXjqjUWmN/efnIZgDhfglpk2XxgTH/pEZPTZEslc6FE8btQlWaN23ZumGmiTnwL/xDzNtiRYI/PBGZw+7Fq94JHBCP1JMsESXEvjmvBRhgD7AR/WGFuG2xgfdXeCcvIW1fLLXaZzAA5T58LLdL4kqxkuxiiHWhHCWelAd1Jdty2CazJXYcNkX3sQPGemT0FPS4FhuBX0qLw1YfywxVIat4wOdFxIpogyP4chAH9VTAdDH9kXJ1pVt7soO8bwwh10KyW3aK/mV/X8Cq5pkoO5e2SjZnabdl/4MP7sLHZajDeyUS6MpuXWhdFt/1ZCV6a0uVztHlkKiUm7sOfjD1NZpq34sDcXhuM+ubJ4x8r7keHZPbx7ifCEqtIS7D252mfkiFHsBpbadmQDzSuh9N2HaqOEjnFlYeEs2MLKeKNSafwwo3qpebx8MFc7ArfO1bp6bNKtMdVnvMypzuHc0YWplHtPKlM/+3S9I8pxpEHTtXOkfNGYkypPIZunlTwzlakKh/jmbz4EJ6eGmU2Njyw8vOl/OLYVH46XEhW6wuoaylXhZkG407gmT6XTc9hxJv64XpsoK1NoXG1Ff/mv5tcVIfGDmopB96jC7ZHZB2E4ZyYGkO5Os+IKBCnN3Ff/3FarVrSN2JahiKvns3gLbOxymtewvfWak2IpeNjz0SpNisnUDr/nINwqiPfefnA1DNfiF2KwDAD+3jrtlNLgvmb7nM0zZiov5s4dBIfPfVDG25yPhuGexMt62HHjk/mZVLSyRHNe2wFrsqaV47c5w43d5y+GVZJydlTNDmyceW/G6QKHewJe/3pHqkjwxfOPyvxW9ufDVHLnmcDKHu4A4GtPZSn60uaFVZPujGVcuAuV38qON++fCKvVOdPsi23+68z86dc3N+GD0plfvP7e6R99/V2zLyo1CXLhTuNn1McVdiB39L+05r+DzTGu8rgCpPmZl4G8RnqfcN+EdIM6Qq76gAaQHywBOTdnfmO2PMS4Rx+8U9YewnkL8oxOf0Nosuc3wK1Bq9QfwgHyI3zsqJrLrc0t9yGTwZydGzrI3L14JPvLcsqDVm8uVcMa/MOendgDgJeX5/ZwbLV69K8pD1rxR8vOARq8zh0cGtrzNGxoiGUWqdWj57BldH2Y7vyJZ6u1Wi33FK1Wq1afPdHjYTr5iN+5I0fv3Xt63H/f++zIuWwCm83+H3tH5QfC2RSaAAAAAElFTkSuQmCC"><div class="brand-text"><div class="bname">Kauaʻi</div></div></div>
       <div class="hdr-wx" id="hdrWx">
         <div class="hdr-wx-item" id="hdrTemp" aria-label="Temperature outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-temp.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-temp.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item" id="hdrWind" aria-label="Wind outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-wind.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-wind.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item" id="hdrSurf" aria-label="Surf outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/cond-big-surf.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/cond-big-surf.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
@@ -2260,7 +2347,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
           <span class="hdr-wx-hint"></span>
         </div>
         <div class="hdr-wx-item hdr-uv" id="hdrUv" aria-label="UV outlook">
-          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="icons/drawn/wx-uv.webp"></span>
+          <span class="hdr-wx-ic"><img class="hdr-wx-png" alt="" src="/icons/drawn/wx-uv.webp"></span>
           <span class="hdr-wx-v">—</span>
           <span class="hdr-wx-hint"></span>
         </div>
@@ -2275,8 +2362,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <button id="satToggle" onclick="toggleSat()" aria-label="Toggle satellite view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
 <button id="rainToggle" onclick="toggleRain()" aria-label="Toggle 12-hour rain forecast" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 0 1-.5-7.97 5.5 5.5 0 0 1 10.7-1.3A4.5 4.5 0 0 1 17 16"/><line x1="8" y1="18.5" x2="7.2" y2="21"/><line x1="12" y1="18.5" x2="11.2" y2="22"/><line x1="16" y1="18.5" x2="15.2" y2="21"/></svg></button>
 <div id="fcBar" role="group" aria-label="Rain forecast time"><div class="fcBar-row"><button id="fcPlay" onclick="fcPlayToggle()" aria-label="Pause forecast animation"></button><span id="fcTime">Now</span><input id="fcSlider" type="range" min="0" max="12" step="1" value="0" oninput="fcSlide(this.value)" aria-label="Forecast hours ahead"><span class="fc-cap">12&#8209;hr rain</span></div><div class="fc-legend"><svg class="fc-lg-drop" viewBox="0 0 24 24" width="9" height="11" aria-hidden="true"><path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z" fill="currentColor"/></svg><span class="fc-lg-lbl">Rain</span><span class="fc-lg-lbl fc-lg-end">Light</span><span class="fc-lg-grad"></span><span class="fc-lg-lbl fc-lg-end">Heavy</span></div></div>
-<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><img src="icons/drawn/layers.webp" alt="" width="28" height="28"></button>
-<button id="cultureToggle" type="button" onclick="cultureTap()" aria-pressed="false" aria-label="Culture layer: ahupuaʻa and native life"><img src="culture/kalo-btn.webp" alt="" width="28" height="28"></button>
+<button id="layersBtn" type="button" onclick="toggleLayersMenu()" aria-label="Map layers" aria-haspopup="true" aria-expanded="false"><img src="/icons/drawn/layers.webp" alt="" width="28" height="28"></button>
+<button id="cultureToggle" type="button" onclick="cultureTap()" aria-pressed="false" aria-label="Culture layer: ahupuaʻa and native life"><img src="/culture/kalo-btn.webp" alt="" width="28" height="28"></button>
 <script>
 // The Culture button turns once at random intervals of about 15 seconds while the layer is off, as a nudge to tap it.
 (function(){
@@ -2291,12 +2378,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
   setTimeout(turn, 11000 + Math.random() * 8000);
 })();
 </script>
-<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><img src="icons/drawn/lyr-satellite.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><img src="icons/drawn/lyr-radar.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><img src="icons/drawn/lyr-swell.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><img src="icons/drawn/lyr-rip.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="culture" onclick="layerTap('culture')"><span class="lm-ico"><img src="culture/kalo-btn.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Culture</span><span class="lm-s">Ahupuaʻa and native life</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
+<button id="videoBtn" type="button" onclick="videoTap()" aria-label="Videos: how to use the app, safety, stories and native life" aria-haspopup="dialog"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+<div id="layersMenu" role="menu" aria-label="Map layers"><div class="lm-h">Map layers</div><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="sat" onclick="layerTap('sat')"><span class="lm-ico"><img src="/icons/drawn/lyr-satellite.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Satellite</span><span class="lm-s">Photo map instead of streets</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rain" onclick="layerTap('rain')"><span class="lm-ico"><img src="/icons/drawn/lyr-radar.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rain radar</span><span class="lm-s">Next 12 hours</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="swell" onclick="layerTap('swell')"><span class="lm-ico"><img src="/icons/drawn/lyr-swell.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Swell direction</span><span class="lm-s">With live surf data</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="rip" onclick="layerTap('rip')"><span class="lm-ico"><img src="/icons/drawn/lyr-rip.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Rip channels</span><span class="lm-s">Beaches tab</span></span><span class="lm-sw" aria-hidden="true"></span></button><button type="button" class="lm-row" role="menuitemcheckbox" aria-checked="false" data-layer="culture" onclick="layerTap('culture')"><span class="lm-ico"><img src="/culture/kalo-btn.webp" alt=""></span><span class="lm-txt"><span class="lm-t">Culture</span><span class="lm-s">Ahupuaʻa and native life</span></span><span class="lm-sw" aria-hidden="true"></span></button></div>
 <button id="savedChip" class="saved-chip" onclick="openSavedSheet()" aria-label="View saved">
   <svg viewBox="0 0 24 24" fill="#c9a84c" stroke="#c9a84c" stroke-width="1.5" stroke-linejoin="round" width="14" height="14"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
   <span class="saved-chip-count" id="savedCount">0</span>
 </button>
-<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><img class="tab-ico-drawn" src="icons/drawn/tab-beaches.webp" alt="" width="30" height="30">Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><img class="tab-ico-drawn" src="icons/drawn/tab-hikes.webp" alt="" width="30" height="30">Trails</button><div class="tab active" data-tab="acts"><img class="tab-ico-drawn" src="icons/drawn/tab-acts.webp" alt="" width="30" height="30">Family</div><button type="button" class="tab" role="tab" data-tab="tours"><img class="tab-ico-drawn" src="icons/drawn/tab-tours.webp" alt="" width="30" height="30">Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><img class="tab-ico-drawn" src="icons/drawn/tab-plan.webp" alt="" width="30" height="30"><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><img class="tab-ico-drawn" src="icons/drawn/tab-shop.webp" alt="" width="30" height="30">Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z"/></svg>Stays</button></div>
+<div id="tabs" role="tablist" aria-label="Main sections"><button type="button" class="tab" role="tab" data-tab="beaches"><img class="tab-ico-drawn" src="/icons/drawn/tab-beaches.webp" alt="" width="30" height="30">Beaches</button><button type="button" class="tab" role="tab" data-tab="hikes"><img class="tab-ico-drawn" src="/icons/drawn/tab-hikes.webp" alt="" width="30" height="30">Trails</button><div class="tab active" data-tab="acts"><img class="tab-ico-drawn" src="/icons/drawn/tab-acts.webp" alt="" width="30" height="30">Family</div><button type="button" class="tab" role="tab" data-tab="tours"><img class="tab-ico-drawn" src="/icons/drawn/tab-tours.webp" alt="" width="30" height="30">Tours</button><button type="button" class="tab" role="tab" data-tab="activities"><img class="tab-ico-drawn" src="/icons/drawn/tab-plan.webp" alt="" width="30" height="30"><span class="tab-lab">Plan</span></button><button type="button" class="tab" role="tab" data-tab="shop" style="display:none"><img src="" alt="" class="tab-ico"><span class="tab-lab">Shop</span></button><button type="button" class="tab" role="tab" data-tab="shopping"><img class="tab-ico-drawn" src="/icons/drawn/tab-shop.webp" alt="" width="30" height="30">Town</button><button type="button" class="tab" role="tab" data-tab="stays" style="display:none"><svg class="tab-ico-svg" viewBox="0 -960 960 960" aria-hidden="true"><path fill="currentColor" d="M69.82-200Q57-200 48.5-208.63 40-217.25 40-230v-525q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v364h353v-249q0-24.75 17.63-42.38Q488.25-700 513-700h262q59.81 0 102.41 42.59Q920-614.81 920-555v325q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-101H100v101q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63ZM194.5-479.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5Z"/></svg>Stays</button></div>
 <div id="subtabs"></div>
 <button id="liveNow" class="live-now-chip" onclick="liveNowTap()" aria-label="Tap to open the list">
   <svg class="live-now-listic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="3.5" cy="6" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="3.5" cy="18" r=".9" fill="currentColor" stroke="none"/></svg>
@@ -2755,7 +2843,7 @@ window.openIslandGate = function(){ _gateShow(true); };
   try {
     if(location.pathname !== '/' && location.pathname !== '/index.html') return;
     var q = new URLSearchParams(location.search);
-    var skip = ['island','ref','mode','demo','lang','u','beach','hike','act','stay','food','market','tour','channel'];
+    var skip = ['island','ref','mode','demo','lang','u','beach','hike','act','stay','food','market','tour','channel','show','side'];
     for(var i=0;i<skip.length;i++){ if(q.has(skip[i])) return; }
     var s = null; try { s = localStorage.getItem('os_island'); } catch(e){}
     if(s && ISLANDS[s] && ISLANDS[s].live) return;
@@ -4642,7 +4730,7 @@ function pcTop(item, typeLabel, bandBg, bandCol, iconPrefix){
   }
   const dk = (typeof OS_ACT_ICON !== 'undefined' && OS_ACT_ICON[typeLabel]) || '';
   const df = dk && typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[dk];
-  const pre = df ? `<img src="icons/drawn/${df}.webp" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:4px">` : (iconPrefix?iconPrefix+' ':'');
+  const pre = df ? `<img src="/icons/drawn/${df}.webp" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:4px">` : (iconPrefix?iconPrefix+' ':'');
   return `<div class="pc-band" style="background:${bandBg};color:${bandCol}">${pre}${typeLabel}</div>`;
 }
 function pcCredit(item){
@@ -4741,20 +4829,20 @@ const SNAP={wind:14, wd:75, cloud:30, uv:11, rain:6, precip_chance:15, surf:2.5,
 
 // Inlined condition icons — base64 data URIs so they render in the preview without needing the assets folder served.
 const COND_ICONS = {
-  'cond-calm':'icons/drawn/cond-calm.webp',
-  'cond-rough':'icons/drawn/cond-rough.webp',
-  'cond-big-surf':'icons/drawn/cond-big-surf.webp',
-  'cond-clear':'icons/drawn/cond-clear.webp',
-  'cond-cloudy':'icons/drawn/cond-cloudy.webp',
-  'cond-low-tide':'icons/drawn/cond-low-tide.webp',
-  'cond-high-tide':'icons/drawn/cond-high-tide.webp',
-  'cond-brown-water':'icons/drawn/cond-brown-water.webp',
-  'cond-light-wind':'icons/drawn/cond-light-wind.webp',
-  'cond-strong-wind':'icons/drawn/cond-strong-wind.webp',
-  'cond-rain':'icons/drawn/cond-rain.webp',
-  'cond-rain-chance':'icons/drawn/cond-rain-chance.webp',
-  'cond-rain-likely':'icons/drawn/cond-rain-likely.webp',
-  'cond-moon':'icons/drawn/cond-moon.webp'
+  'cond-calm':'/icons/drawn/cond-calm.webp',
+  'cond-rough':'/icons/drawn/cond-rough.webp',
+  'cond-big-surf':'/icons/drawn/cond-big-surf.webp',
+  'cond-clear':'/icons/drawn/cond-clear.webp',
+  'cond-cloudy':'/icons/drawn/cond-cloudy.webp',
+  'cond-low-tide':'/icons/drawn/cond-low-tide.webp',
+  'cond-high-tide':'/icons/drawn/cond-high-tide.webp',
+  'cond-brown-water':'/icons/drawn/cond-brown-water.webp',
+  'cond-light-wind':'/icons/drawn/cond-light-wind.webp',
+  'cond-strong-wind':'/icons/drawn/cond-strong-wind.webp',
+  'cond-rain':'/icons/drawn/cond-rain.webp',
+  'cond-rain-chance':'/icons/drawn/cond-rain-chance.webp',
+  'cond-rain-likely':'/icons/drawn/cond-rain-likely.webp',
+  'cond-moon':'/icons/drawn/cond-moon.webp'
 };
 
 // POI map marker icons — base64-inlined for offline / preview use. Used by mkActIcon
@@ -5648,7 +5736,7 @@ const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
 function osTourImg(t, px){
   const k = OS_TOUR_ICON[t && t.g] || OS_TOUR_ICON_BY_CAT[t && t.category] || 'sailing';
   const f = (typeof OS_PIN_DRAWN !== 'undefined' && OS_PIN_DRAWN[k]) || 'tab-tours';
-  return `<img src="icons/drawn/${f}.webp" alt="" width="${px}" height="${px}" style="display:block">`;
+  return `<img src="/icons/drawn/${f}.webp" alt="" width="${px}" height="${px}" style="display:block">`;
 }
 function mkTourIcon(t){
   // ParcelSheet style teardrop in tour blue, icon from the tour's own glyph key or its category.
@@ -5743,28 +5831,201 @@ function renderMarkets(){
   });
 }
 
+// PLACE CARD, layout A "Answers first" (Nick picked it 2026-12-16 from three mockups).
+// One renderer for every simple place sheet so they all read the same way: hero (photo when
+// credited, else the drawn icon on teal), an hours line, up to four answer tiles, good to know
+// chips from tags, the local tip, any extra block, then Directions/Call/Website/Share pinned.
+const PC_SVG = {
+  clock:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#0b485b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  time:'<svg class="pc-ti" viewBox="0 0 24 24" fill="none" stroke="#0b485b" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#1f7a5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>',
+  dir:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+  call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>'
+};
+// Tags that mean something to a guest. ok = a check, info = the amber "i". Anything not listed
+// still shows as a plain chip, as the old tag pills did.
+const PC_TAGS = {
+  ada:['ok','Wheelchair access'], stroller:['ok','Stroller OK'], restrooms:['ok','Restrooms'],
+  parking_easy:['ok','Easy parking'], shaded:['ok','Shade'], indoor:['ok','Indoor'], rain_ok:['ok','Rain OK'],
+  sheltered:['ok','Sheltered'], takeout:['ok','Takeout'], wifi:['ok','Wifi'], free:['ok','Free'],
+  cash_only:['info','Cash only'], reservations:['info','Reservations'], reservation:['info','Reservation needed'],
+  reservation_required:['info','Reservation needed']
+};
+// Hours come in as free text. Read the dashes and hyphens as "to" so the card never shows one.
+function pcHours(h){
+  if(!h) return '';
+  return String(h).replace(/\s*[–—]\s*/g,' to ').replace(/(\w)-(\w)/g,'$1 to $2');
+}
+function pcIcon(name){ return 'icons/drawn/' + name + '.webp'; }
+function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p==='$$$'||p==='$$$$') ? 'splurge' : ''; }
+function pcShare(btn){
+  const name = btn.getAttribute('data-name') || document.title;
+  const url = location.href;
+  if(navigator.share){ navigator.share({title:name, url:url}).catch(function(){}); return; }
+  if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ btn.setAttribute('aria-label','Link copied'); btn.style.borderColor='#16a34a'; setTimeout(function(){ btn.setAttribute('aria-label','Share'); btn.style.borderColor=''; },1600); }).catch(function(){}); }
+}
+// "Close by" strip (from mockup B; Nick wants A's top with B's lower half): the three nearest beaches, family spots and
+// food places within 5 miles, each opening its own card. Beaches open their full safety card,
+// so no verdict is repeated here.
+function pcNearby(it){
+  if(typeof milesBetween!=='function' || it.lat==null) return '';
+  const ACT_ICON = {playground:'tab-acts', wildlife:'pin-wildlife', scenic:'pin-scenic', town:'pin-town', cultural:'pin-cultural'};
+  const pools = [
+    {arr:(typeof B!=='undefined'?B:[]).filter(b=>!b.warning_only), open:'openSheet', label:()=> 'beach', icon:()=>'tab-beaches'},
+    {arr:(typeof ACTS!=='undefined'?ACTS:[]), open:'openActSheet', label:x=>x.type||'family', icon:x=>ACT_ICON[x.type]||'pin-family'},
+    {arr:(typeof FOODS!=='undefined'?FOODS:[]).filter(x=>!x.venue), open:'openFoodSheet', label:x=>x.type||'food', icon:x=>(x.tags||[]).includes('coffee')?'pin-coffee':'pin-food'}
+  ];
+  const all=[];
+  pools.forEach(p=>p.arr.forEach(x=>{ if(x.id===it.id || x.lat==null) return; const d=milesBetween(it.lat,it.lon,x.lat,x.lon); if(d<=5) all.push({x,d,p}); }));
+  all.sort((a,b)=>a.d-b.d);
+  // Nick 2026-12-16: pictures on these tiles, and a row you scroll through. Up to eight, nearest
+  // first. A tile shows the place's own credited photo (same licence gate as every hero, with
+  // its credit on the tile); a place with no credited photo gets its drawn category icon on teal.
+  const pick = all.slice(0,8);
+  if(!pick.length) return '';
+  return `<div class="pc-near-h">Close by</div><div class="pc-near">${pick.map(n=>{
+    const ph = heroPhoto(n.x);
+    const pic = ph
+      ? `<span class="pc-nc-ph" style="background-image:url('${ph}')"></span>`
+      : `<span class="pc-nc-ph np"><img src="${pcIcon(n.p.icon(n.x))}" alt=""></span>`;
+    const credit = ph ? `<em class="pc-nc-cr">Photo: ${String(n.x.photo_credit).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</em>` : '';
+    return `<button type="button" class="pc-nc" onclick="${n.p.open}('${n.x.id}')">${pic}<b>${n.x.n||n.x.name}</b><span>${n.d<0.1?'next door':n.d.toFixed(1)+' mi'} &middot; ${String(n.p.label(n.x)).split('/')[0].trim()}</span>${credit}</button>`;
+  }).join('')}</div>`;
+}
+// HOURS BAR (from mockup C, Nick 2026-12-16): a 24 hour track with the open stretch filled and
+// a marker at the current Hawaiʻi time. Drawn only when the hours are one plain daily range
+// ("6am to 9pm daily", "24/7"); anything with weekdays or split shifts keeps the text line,
+// because guessing which day a range belongs to would show a wrong "open now".
+function pcHnow(){
+  try{ const p=new Intl.DateTimeFormat('en-US',{timeZone:'Pacific/Honolulu',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());
+    const h=+p.find(x=>x.type==='hour').value, m=+p.find(x=>x.type==='minute').value; return h+m/60; }
+  catch(e){ const d=new Date(); return d.getHours()+d.getMinutes()/60; }
+}
+function pcFmtH(h){ const hh=Math.floor(h)%24, mm=Math.round((h-Math.floor(h))*60), ap=hh>=12?'pm':'am', h12=hh%12||12; return mm?`${h12}:${String(mm).padStart(2,'0')} ${ap}`:`${h12} ${ap}`; }
+function pcDailyRange(txt){
+  if(!txt) return null;
+  const t=String(txt).toLowerCase();
+  if(/24\s*\/\s*7|24 hours/.test(t)) return {open:0, close:24};
+  if(/\b(mon|tue|wed|thu|fri|sat|sun|closed|weekend|weekday|seasonal|summer|winter|except|varies|call)/.test(t)) return null;
+  const re=/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/g; let m; const v=[];
+  while((m=re.exec(t))){ let h=parseInt(m[1],10)%12; if(m[3]==='p') h+=12; v.push(h+(m[2]?parseInt(m[2],10)/60:0)); }
+  if(v.length!==2) return null;
+  const close = v[1]===0 ? 24 : v[1];
+  return close>v[0] ? {open:v[0], close:close} : null;
+}
+// who: 'Open' for a place, 'Lifeguard' for a beach tower. Returns '' when it cannot draw.
+function pcHoursBar(range, who, note){
+  if(!range) return '';
+  const now=pcHnow(), lo=Math.min(5,Math.floor(range.open)), hi=Math.max(23,Math.ceil(range.close));
+  const pct=h=>((h-lo)/(hi-lo)*100).toFixed(1);
+  const isOpen = now>=range.open && now<range.close;
+  const guard = who==='Lifeguard';
+  let head, right, tone;
+  if(range.open===0 && range.close===24){ head = guard?'Lifeguard on duty':'Open 24 hours'; right=''; tone='ok'; }
+  else if(isOpen){ head = guard?'Lifeguard on duty now':'Open now'; right=`until ${pcFmtH(range.close)}`; tone='ok'; }
+  else if(now<range.open){ const d=range.open-now, hrs=Math.floor(d), mins=Math.round((d-hrs)*60);
+    head = guard?`Lifeguard starts at ${pcFmtH(range.open)}`:`Opens at ${pcFmtH(range.open)}`; right = 'in ' + (hrs?`${hrs} hr `:'') + (mins?`${mins} min`:''); tone='wait'; }
+  else { head = guard?'No lifeguard now':'Closed for today'; right = `${guard?'on duty':'opens'} ${pcFmtH(range.open)} tomorrow`; tone='off'; }
+  const ticks=[lo, Math.round(lo+(hi-lo)/3), Math.round(lo+2*(hi-lo)/3), hi];
+  return `<div class="pc-hb ${tone}"><div class="pc-hb-t"><b>${head}</b><span>${right.trim()}</span></div>
+    <div class="pc-hb-track"><div class="pc-hb-open" style="left:${pct(range.open)}%;width:${(pct(range.close)-pct(range.open)).toFixed(1)}%"></div><div class="pc-hb-now" style="left:${pct(Math.max(lo,Math.min(hi,now)))}%" title="Now in Hawaiʻi"></div></div>
+    <div class="pc-hb-ticks">${ticks.map(h=>`<span>${pcFmtH(h).replace(' ',' ')}</span>`).join('')}</div>${note?`<div class="pc-hb-note">${note}</div>`:''}</div>`;
+}
+// Beach card helpers: tiles open the conditions detail, the pinned Rip escape button opens the
+// how-to, and the name plus verdict pin to the top once the hero scrolls away.
+function bcOpenDetail(){ const d=document.getElementById('bcDetail'); if(!d) return; d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); }
+function bcOpenRip(){ const w=document.getElementById('bcRipEsc'); if(!w) return; const d=w.querySelector('details'); if(d) d.open=true; w.scrollIntoView({behavior:'smooth',block:'center'}); }
+// TOGGLE ROW (from mockup C, Nick 2026-12-16): a pinned row of section buttons under the top of
+// the card. Tapping jumps to that part; scrolling lights up the part you are in. Nothing is
+// hidden behind a tab, so the safety blocks on a beach card are always in the scroll.
+// idHTML is shown inside the pinned row only once it sticks (the beach name and verdict).
+function pcNav(tabs, idHTML){
+  if(!tabs || tabs.length < 2) return '';
+  return `<div class="pc-nav" id="pcNav">${idHTML?`<div class="pc-nav-id">${idHTML}</div>`:''}<div class="pc-seg">${tabs.map((t,i)=>`<button type="button" data-t="${t.id}"${i===0?' class="on"':''} onclick="pcJump('${t.id}')">${t.label}</button>`).join('')}</div></div>`;
+}
+function pcJump(id){
+  const el=document.getElementById(id); if(!el) return;
+  if(el.tagName==='DETAILS') el.open=true;
+  const sc=document.getElementById('sc'), nav=document.getElementById('pcNav');
+  if(id==='pcsTop'){ sc.scrollTo({top:0,behavior:'smooth'}); return; }
+  const off = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - (nav ? nav.offsetHeight + 6 : 0);
+  sc.scrollTo({top:off, behavior:'smooth'});
+}
+function pcWireNav(){
+  const sc=document.getElementById('sc'); if(!sc) return;
+  sc.scrollTop=0;
+  if(sc._pcNav) return; sc._pcNav=true;
+  sc.addEventListener('scroll',function(){
+    const nav=document.getElementById('pcNav'); if(!nav) return;
+    const top=sc.getBoundingClientRect().top;
+    nav.classList.toggle('stuck', nav.getBoundingClientRect().top <= top + 1 && sc.scrollTop > 40);
+    const line = nav.getBoundingClientRect().bottom + 12;
+    let cur = null;
+    nav.querySelectorAll('.pc-seg button').forEach(b=>{ const el=document.getElementById(b.dataset.t); if(el && (b.dataset.t==='pcsTop' || el.getBoundingClientRect().top <= line)) cur=b; });
+    if(sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4){ const all=nav.querySelectorAll('.pc-seg button'); cur = all[all.length-1]; }
+    nav.querySelectorAll('.pc-seg button').forEach(b=>b.classList.toggle('on', b===cur));
+  },{passive:true});
+}
+function placeCard(o){
+  const it = o.item;
+  const ph = heroPhoto(it);
+  const kind = [it.r, o.typeLabel].filter(Boolean).join(' &middot; ');
+  const hero = ph
+    ? `<div class="pc-hero ph" style="background-image:linear-gradient(0deg,rgba(8,40,50,.74),rgba(8,40,50,0) 62%),url('${ph}')">${o.badge||''}${heartButton(o.kind, it.id)}<div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div>${photoCreditLine(it)}`
+    : `<div class="pc-hero np">${o.badge||''}<div class="pc-disc"><img src="${pcIcon(o.icon)}" alt=""></div>${heartButton(o.kind, it.id)}<div><div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div></div>`;
+  const status = (o.hoursBar) ? o.hoursBar : o.status
+    ? `<div class="pc-status">${o.status.dot ? `<span class="od" style="background:${o.status.dot}"></span>` : PC_SVG.clock}<span>${o.status.html}</span></div>`
+    : '';
+  const tiles = (o.tiles||[]).filter(t=>t && t.v).slice(0,4);
+  const tilesHTML = tiles.length
+    ? `<div class="pc-tiles" style="grid-template-columns:repeat(${tiles.length},1fr)">${tiles.map(t=>`<div class="pc-tile">${t.svg ? PC_SVG[t.svg] : `<img src="${pcIcon(t.img)}" alt="">`}<b>${t.v}</b>${t.s?`<i>${t.s}</i>`:''}</div>`).join('')}</div>`
+    : '';
+  const skip = o.skipTags || [];
+  const chips = (o.chips||[]).concat((it.tags||[]).filter(t=>!skip.includes(t)).map(t=>{
+    const k = PC_TAGS[t];
+    return k ? {type:k[0], label:k[1]} : (o.plainTags ? {type:'plain', label:t.replace(/_/g,' ')} : null);
+  })).filter(Boolean);
+  const chipsHTML = chips.length
+    ? `<div class="pc-chips">${chips.map(c=>`<span class="pc-chip${c.type==='plain'?' plain':''}">${c.type==='ok'?PC_SVG.check:c.type==='info'?'<span class="pc-i">i</span>':''}${c.label}</span>`).join('')}</div>`
+    : '';
+  const tipHTML = it.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${it.tip}</div>` : '';
+  const tel = it.phone ? String(it.phone).replace(/[^0-9+]/g,'') : '';
+  const bar = `<div class="pc-bar">
+      <a href="${dirUrl(it.name, it.lat, it.lon)}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>
+      ${tel ? `<a href="tel:${tel}" class="sec" aria-label="Call ${it.phone}">${PC_SVG.call}</a>` : ''}
+      ${it.website ? `<a href="${it.website}" target="_blank" rel="noopener" class="sec" aria-label="Website">${PC_SVG.web}</a>` : ''}
+      ${o.share ? `<button type="button" class="sec" aria-label="Share" data-name="${String(it.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>` : ''}
+    </div>`;
+  const _sc=document.getElementById('sc');_sc.style.display='';
+  const nearHTML = pcNearby(it);
+  const tabs = [{id:'pcsTop', label:'Info'}];
+  if(nearHTML) tabs.push({id:'pcsNear', label:'Close by'});
+  if(tipHTML) tabs.push({id:'pcsTip', label:'Local tip'});
+  if(o.extra) tabs.push({id:'pcsMore', label:o.extraLabel||'More'});
+  _sc.innerHTML = `<div id="pcsTop"></div>${_placementBadge(it)}${hero}${status}${tilesHTML}${chipsHTML}${pcNav(tabs)}`
+    + (nearHTML?`<div class="pc-sec" id="pcsNear">${nearHTML}</div>`:'')
+    + (tipHTML?`<div class="pc-sec" id="pcsTip">${tipHTML}</div>`:'')
+    + (o.extra?`<div class="pc-sec" id="pcsMore">${o.extra}</div>`:'')
+    + bar;
+  document.getElementById('sheet').classList.add('on', 'sheet-poi');
+  document.getElementById('overlay').classList.add('on');
+  pcWireNav();
+}
+
 function openMarketSheet(id){
   const m=FMARKETS.find(x=>x.id===id);if(!m)return;
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const fmtTime=(mins)=>{const h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'PM':'AM';const h12=h%12||12;return `${h12}:${mm.toString().padStart(2,'0')} ${ap}`;};
+  const fmtTime=(mins)=>{const h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'pm':'am';const h12=h%12||12;return mm?`${h12}:${mm.toString().padStart(2,'0')} ${ap}`:`${h12} ${ap}`;};
   const now=new Date();
   // Most markets run one day a week (`day`); a few run several (`days`). Both the Open-now
-  // badge and the Day cell read this, so the sheet can't claim closed on a day it lists.
+  // line and the Day tile read this, so the sheet can't claim closed on a day it lists.
   const marketDays = m.days || [m.day];
   const isOpen = marketDays.includes(now.getDay()) && (now.getHours()*60+now.getMinutes()) >= m.start_min && (now.getHours()*60+now.getMinutes()) <= m.end_min;
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(m)}<div class="poi-hero" style="background:${heroBg(heroPhoto(m), 'linear-gradient(135deg,#16a34a,#84cc16)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🧺</div>${heartButton('market', m.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${m.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${m.r} • Farmers market</div></div>
-    </div>
-    ${isOpen ? '<div style="background:#dcfce7;border-left:3px solid #16a34a;padding:10px 14px;margin-bottom:12px;border-radius:8px;color:#15803d;font-weight:600;font-size:14px"><span class="open-dot" style="margin-right:6px"></span>Open now until '+fmtTime(m.end_min)+'</div>' : ''}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Day</div><div class="poi-cell-v">${marketDays.map(d=>days[d]).join(' & ')}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v">${fmtTime(m.start_min)} – ${fmtTime(m.end_min)}</div></div>
-      <div class="poi-cell" style="grid-column:1/-1"><div class="poi-cell-l">Address</div><div class="poi-cell-v" style="font-size:12px">${m.address}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${m.tip}</span></div>
-    ${contactRow(m)}
+  const dayStr = marketDays.map(d=>days[d]).join(' and ');
+  const extra = `
     ${m.story ? `<div style="margin-top:14px;padding:12px 14px;background:var(--ocean-lt);border-radius:10px;font-size:13.5px;line-height:1.55;color:var(--ink)">${m.story}</div>` : ''}
     ${m.look_for && m.look_for.length ? `
       <div style="margin-top:14px">
@@ -5785,12 +6046,13 @@ function openMarketSheet(id){
           }).join('')}
         </div>
       </div>` : ''}
-    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(m.name, m.lat, m.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>`;
+  placeCard({kind:'market', item:m, typeLabel:'Farmers market', icon:'pin-farmers', share:true, plainTags:true,
+    hoursBar: marketDays.includes(now.getDay()) ? pcHoursBar({open:m.start_min/60, close:m.end_min/60}, 'Open', 'Market day today') : '',
+    status: isOpen ? {dot:'#16a34a', html:`Open now <span class="m">until ${fmtTime(m.end_min)}</span>`} : {html:`${dayStr}, ${fmtTime(m.start_min)} to ${fmtTime(m.end_min)}`},
+    tiles:[ {img:'tab-plan', v:dayStr, s:'market day'}, {svg:'time', v:fmtTime(m.start_min), s:'to '+fmtTime(m.end_min)} ],
+    chips: m.address ? [{type:'plain', label:m.address}] : [],
+    extra: extra, extraLabel:'Market'});
   pushItemRoute('market', m.id, m.name);
 }
 
@@ -6089,6 +6351,9 @@ function getIslandConditions(){
 function getRegionConditions(region){
   let beaches = B.filter(b => !b.warning_only);
   if(region) beaches = beaches.filter(b => b.r === region);
+  // A shore with only hazard listings (Hawaiʻi's Kaʻū) still has real readings on those beaches.
+  // Read them rather than fall through to the SNAP placeholder, which painted 2.5 ft as live.
+  if(region && !beaches.length) beaches = B.filter(b => b.r === region);
   const conds = beaches.map(b => scored[b.id]?._c).filter(Boolean);
   // Stale or never-fetched data fails to "unavailable" even in the zero-beach fallback, so the
   // region/outlook panel can't surface a calm SNAP surf as current. Mirrors getCond's gate.
@@ -6130,6 +6395,27 @@ function getRegionConditions(region){
     tt:   (typeof LIVE !== 'undefined' && LIVE) ? LIVE.tt   : (SNAP && SNAP.tt),
     h: new Date().getHours()
   };
+}
+
+// One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
+// getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
+// take the forecast and push its surf through the same eff() facing math, averaged over the
+// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
+// day's island flag too, so this can only add a brown call, never drop one.
+function getShoreConditions(region, dayIdx){
+  dayIdx = dayIdx || 0;
+  const day = getDayConditions(dayIdx);
+  if(dayIdx === 0 || !Array.isArray(FORECAST) || !FORECAST[dayIdx]){
+    const r = getRegionConditions(region);
+    return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  }
+  if(day.surf_unknown || !Number.isFinite(day.es)) return day;
+  const f = FORECAST[dayIdx];
+  let beaches = B.filter(b => !b.warning_only);
+  if(region) beaches = beaches.filter(b => b.r === region);
+  if(!beaches.length) return day;
+  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
+  return Object.assign({}, day, {es: es});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
@@ -6189,6 +6475,7 @@ function layoutOutlookChip(){
   // Layers button sits under the list chip on the left; its menu drops from the button.
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
   if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + 48) + 'px'; }
+  var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + 56) + 'px';
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
@@ -6313,7 +6600,7 @@ function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warnin
 // es/surf_unknown/brown for any forecast day; we never feed it to score() (it lacks the per-beach
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
-  var c=getDayConditions(_planDay);
+  var c=getShoreConditions(_planArea,_planDay);
   if(c.surf_unknown) return 'unknown';
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
@@ -6355,7 +6642,7 @@ function _planAfternoon(slots){
   return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
 }
 function buildPlanDay(){
-  var area=_planArea, c=getDayConditions(_planDay), slots=[];
+  var area=_planArea, c=getShoreConditions(_planArea,_planDay), slots=[];
   // Plan schedules a day, so it draws only from places whose hours are known. Venue vendors
   // (Coconut Marketplace) have no sourced per-tenant hours, and _planOpenFor's deliberate
   // "unknown hours → true" fallback would let all of them clear every daypart — putting a
@@ -6425,7 +6712,7 @@ var PLAN_ICONS={
   unknown:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
 };
 var PLAN_DRAWN={beach:'tab-beaches',drink:'pin-coffee',food:'pin-food',walk:'int-walk',bike:'int-walk',hike:'tab-hikes',act:'tab-acts',tour:'tab-tours'};
-function _planIco(kind){ if(PLAN_DRAWN[kind]) return '<img src="icons/drawn/'+PLAN_DRAWN[kind]+'.webp" alt="" width="24" height="24" style="display:block">'; return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
+function _planIco(kind){ if(PLAN_DRAWN[kind]) return '<img src="/icons/drawn/'+PLAN_DRAWN[kind]+'.webp" alt="" width="24" height="24" style="display:block">'; return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PLAN_ICONS[kind]||PLAN_ICONS.beach)+'</svg>'; }
 function _planHasLL(s){ return s && s.ref && typeof s.ref.lat==='number' && typeof s.ref.lon==='number'; }
 // Rough drive estimate between two stops: straight line km x 1.35 for roads, at about 40 km/h.
 function _planDriveMin(a,b){
@@ -6463,11 +6750,11 @@ function _planDayLabel(i){ return (typeof FORECAST!=='undefined'&&FORECAST&&FORE
 // The water check: one card above the plan that carries the ocean call for the day.
 function _planWhyTone(){ var h=_planWhy(); var m=/plan-why (\w+)/.exec(h); return m?m[1]:'none'; }
 function _planWhy(){
-  var outlook=_planDayOutlook(), c=getDayConditions(_planDay), area=_planArea;
+  var outlook=_planDayOutlook(), c=getShoreConditions(_planArea,_planDay), area=_planArea;
   var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
   var tone, title, sub;
   var nums=[];
-  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+Math.round(c.es)+' ft');
+  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+c.es.toFixed(1)+' ft');
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
@@ -6526,7 +6813,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getDayConditions(i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
     var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
@@ -6865,39 +7152,21 @@ function renderToursSheetContent(){
 
 function openActSheet(id){
   const a=ACTS.find(x=>x.id===id);if(!a)return;
-  const ages = a.tags.filter(t=>['toddler','little_kid','school_age','teen'].includes(t)).map(t=>t.replace('_',' ')).join(', ')||'all ages';
-  const acc = [];
-  if(a.tags.includes('ada')) acc.push('Wheelchair');
-  if(a.tags.includes('stroller')) acc.push('Stroller');
-  if(a.tags.includes('restrooms')) acc.push('Restrooms');
-  if(a.tags.includes('parking_easy')) acc.push('Easy parking');
-  const accStr = acc.length ? acc.join(' • ') : '—';
-  const weather = [];
-  if(a.tags.includes('indoor')) weather.push('Indoor');
-  if(a.tags.includes('rain_ok')) weather.push('Rain OK');
-  if(a.tags.includes('shaded')) weather.push('Shaded');
-  if(a.tags.includes('sheltered')) weather.push('Sheltered');
-  const weatherStr = weather.length ? weather.join(' • ') : 'Outdoor';
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    <div class="poi-hero" style="background:${heroBg(heroPhoto(a), 'linear-gradient(135deg,#c9a84c,#e07856)')};color:#fff">${_housePickBadge(a.id)}
-      <div class="poi-hero-icon" style="color:#fff">★</div>${heartButton('act', a.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${a.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${a.r} • ${a.type}</div></div>
-    </div>
-    ${photoCreditLine(a)}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${a.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${a.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Duration</div><div class="poi-cell-v">~${a.duration_min} min</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Best for</div><div class="poi-cell-v" style="font-size:11px;text-transform:capitalize">${ages}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Access</div><div class="poi-cell-v" style="font-size:11px">${accStr}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Weather</div><div class="poi-cell-v" style="font-size:11px">${weatherStr}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${a.tip}</span></div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(a.name, a.lat, a.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  const tags = a.tags||[];
+  const AGE = {toddler:'toddlers', little_kid:'little kids', school_age:'school age', teen:'teens'};
+  const ages = tags.filter(t=>AGE[t]).map(t=>AGE[t]);
+  const indoor = tags.includes('indoor'), rainOk = tags.includes('rain_ok');
+  const ACT_ICON = {playground:'tab-acts', wildlife:'pin-wildlife', scenic:'pin-scenic', town:'pin-town', cultural:'pin-cultural'};
+  placeCard({kind:'act', item:a, typeLabel:a.type, icon:ACT_ICON[a.type]||'pin-family', badge:_housePickBadge(a.id), share:true,
+    hoursBar: pcHoursBar(pcDailyRange(a.hours), 'Open'),
+    status: a.hours ? {html: pcHours(a.hours)} : null,
+    tiles:[
+      {img:'pin-budget', v:a.price},
+      a.duration_min ? {svg:'time', v: a.duration_min>=60 ? `${Math.round(a.duration_min/30)/2} hr` : `${a.duration_min} min`, s:'to see it'} : null,
+      ages.length ? {img:'pin-family', v:'Kids', s: ages.length>2 ? `${ages[0]} to ${ages[ages.length-1]}` : ages.join(' and ')} : null,
+      {img:'wx-rain', v: indoor ? 'Indoor' : rainOk ? 'Rain OK' : 'Outdoor', s: indoor||rainOk ? 'good in rain' : 'skip in rain'}
+    ],
+    skipTags:['indoor','rain_ok','free']});
   pushItemRoute('act', a.id, a.name);
 }
 
@@ -7075,7 +7344,7 @@ function openVenueSheet(id){
   const total = groups.reduce((n,g)=>n+g.items.length,0);
   const _sc=document.getElementById('sc'); _sc.style.display=''; _sc.innerHTML=`
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       ${heartButton('venue', v.id)}
       <div>
         <div class="poi-hero-name" style="color:#fff">${v.name}</div>
@@ -7101,64 +7370,24 @@ function openVenueSheet(id){
 }
 function openCraftSheet(id){
   const c = LOCAL_CRAFTS.find(x=>x.id===id); if(!c) return;
-  const tagPills = (c.tags||[]).map(t=>`<span style="background:#f5e6f5;color:#581c87;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(c)}<div class="poi-hero" style="background:${heroBg(heroPhoto(c), 'linear-gradient(135deg,#7e22ce,#a855f7)')};color:#fff">${_housePickBadge(c.id)}
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">◆</div>${heartButton('craft', c.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${c.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${c.r} • ${c.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${c.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Type</div><div class="poi-cell-v" style="font-size:11px">${c.type}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${c.tip}</span></div>
-    ${contactRow(c)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(c.name, c.lat, c.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'craft', item:c, typeLabel:c.type, icon:'pin-crafts', badge:_housePickBadge(c.id), plainTags:true,
+    hoursBar: pcHoursBar(pcDailyRange(c.hours), 'Open'),
+    status: c.hours ? {html: pcHours(c.hours)} : null,
+    tiles:[ c.price ? {img:'pin-budget', v:c.price, s:pcPriceSub(c.price)} : null ]});
 }
 function openDrinkSheet(id){
   const d = DRINKS.find(x=>x.id===id); if(!d) return;
-  const tagPills = (d.tags||[]).map(t=>`<span style="background:#eef0fe;color:#3730a3;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(d)}<div class="poi-hero" style="background:${heroBg(heroPhoto(d), 'linear-gradient(135deg,#4f46e5,#6366f1)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-1.15 13.07a1 1 0 0 1-1 .93H9.15a1 1 0 0 1-1-.93L7 7z"/><line x1="5.5" y1="7" x2="18.5" y2="7"/><line x1="14.5" y1="3" x2="13.4" y2="7"/></svg></div>${heartButton('drink', d.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${d.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${d.r} • ${d.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${d.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${d.price||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${d.tip}</span></div>
-    ${contactRow(d)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(d.name, d.lat, d.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'drink', item:d, typeLabel:d.type, icon:'pin-bar', plainTags:true,
+    hoursBar: pcHoursBar(pcDailyRange(d.hours), 'Open'),
+    status: d.hours ? {html: pcHours(d.hours)} : null,
+    tiles:[ {img:'pin-budget', v:d.price, s:pcPriceSub(d.price)} ]});
 }
 function openGasSheet(id){
   const s = GAS_STATIONS.find(x=>x.id===id); if(!s) return;
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(s)}<div class="poi-hero" style="background:${heroBg(heroPhoto(s), 'linear-gradient(135deg,#b45309,#d97706)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">⛽</div>${heartButton('gas', s.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${s.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${s.r} • ${s.brand}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${s.hours||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Brand</div><div class="poi-cell-v">${s.brand}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${s.tip}</span></div>
-    ${contactRow(s)}
-    <div class="poi-cta-row">
-      <a href="${dirUrl(s.name, s.lat, s.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'gas', item:s, typeLabel:s.brand, icon:'pin-gas', plainTags:true,
+    hoursBar: pcHoursBar(pcDailyRange(s.hours), 'Open'),
+    status: s.hours ? {html: pcHours(s.hours)} : null,
+    tiles:[]});
 }
 
 // BRAND SHEET — opens when the user taps the Kauaʻi Beach Guide title in the header.
@@ -7208,50 +7437,23 @@ function openRoadmapSheet(){
 
 function openFoodSheet(id){
   const f = FOODS.find(x=>x.id===id); if(!f) return;
-  const tagPills = (f.tags||[]).map(t=>`<span style="background:#fef3c7;color:#78530a;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-
-
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(f)}<div class="poi-hero" style="background:${heroBg(heroPhoto(f), 'linear-gradient(135deg,#e07856,#c9a84c)')};color:#fff">${_housePickBadge(f.id)}
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🍽</div>${heartButton('food', f.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${f.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${f.r} • ${f.type}</div></div>
-    </div>
-    ${photoCreditLine(f)}
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${f.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${f.hours||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${f.tip}</span></div>
-    ${contactRow(f)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(f.name, f.lat, f.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  const coffee = (f.tags||[]).includes('coffee');
+  placeCard({kind:'food', item:f, typeLabel:f.type, icon: coffee ? 'pin-coffee' : 'pin-food', badge:_housePickBadge(f.id), share:true, plainTags:true,
+    hoursBar: pcHoursBar(pcDailyRange(f.hours), 'Open'),
+    status: f.hours ? {html: pcHours(f.hours)} : null,
+    tiles:[
+      {img:'pin-budget', v:f.price, s:pcPriceSub(f.price)},
+      f.reservations===false ? {img:'tab-plan', v:'Walk in', s:'no booking'} : f.reservations===true ? {img:'tab-plan', v:'Book ahead', s:'reservations'} : null
+    ]});
   pushItemRoute('food', f.id, f.name);
 }
 
 function openGrocerySheet(id){
   const g = GROCERIES.find(x=>x.id===id); if(!g) return;
-  const tagPills = (g.tags||[]).map(t=>`<span style="background:#e0f2f7;color:#0f4c5c;padding:3px 9px;border-radius:10px;font-size:11px">${t.replace(/_/g,' ')}</span>`).join('');
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    ${_placementBadge(g)}<div class="poi-hero" style="background:${heroBg(heroPhoto(g), 'linear-gradient(135deg,#0f4c5c,#1a7a8a)')};color:#fff">
-      <div class="poi-hero-icon" style="color:#fff;font-size:24px">🛒</div>${heartButton('grocery', g.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${g.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${g.r} • ${g.type}</div></div>
-    </div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${g.price||'—'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v" style="font-size:11px">${g.hours||'—'}</div></div>
-    </div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${g.tip}</span></div>
-    ${contactRow(g)}
-    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:12px">${tagPills}</div>
-    <div class="poi-cta-row">
-      <a href="${dirUrl(g.name, g.lat, g.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Get Directions</a>
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  placeCard({kind:'grocery', item:g, typeLabel:g.type, icon:'pin-grocery', plainTags:true,
+    hoursBar: pcHoursBar(pcDailyRange(g.hours), 'Open'),
+    status: g.hours ? {html: pcHours(g.hours)} : null,
+    tiles:[ {img:'pin-budget', v:g.price, s:pcPriceSub(g.price)} ]});
 }
 
 
@@ -8031,7 +8233,7 @@ function nearbyActCard(a,dist){
   </div>`;
 }
 
-const INTENT_PNG = {"snorkel":"icons/drawn/int-snorkel.webp","swim":"icons/drawn/int-swim.webp","walk":"icons/drawn/int-walk.webp","sunset":"icons/drawn/int-sunset.webp","photo":"icons/drawn/int-photo.webp","tide":"icons/drawn/int-tide.webp"};
+const INTENT_PNG = {"snorkel":"/icons/drawn/int-snorkel.webp","swim":"/icons/drawn/int-swim.webp","walk":"/icons/drawn/int-walk.webp","sunset":"/icons/drawn/int-sunset.webp","photo":"/icons/drawn/int-photo.webp","tide":"/icons/drawn/int-tide.webp"};
 // WATER-QUALITY / BACTERIA note — additive + informational only. Shows for beaches we've
 // grounded against State DOH enterococcus monitoring near a chronically-elevated stream/canal
 // (WQ_NOTES). Firms up when today's runoff flag (brown, same bw() trigger as the amber pill)
@@ -8433,15 +8635,57 @@ function openSheet(id){
   // back to its generative gradient. Most beach photos are Wikimedia/Flickr CC-BY(-SA),
   // where attribution is a licence condition, not a courtesy.
   const _bphoto=heroPhoto(b);
+  // BEACH CARD, top of A + bottom of B (Nick 2026-12-16). Opens on the photo, today's verdict,
+  // four numbers and hazard chips; scrolling becomes the guide: before you go in, close by, the
+  // local tip, quick answers, conditions detail, and tours last with their disclosure. Every
+  // safety block from before is still here, only regrouped. The verdict bar replaces the hero's
+  // stbadge and caution band so the call is stated once, in words.
+  const _bcStale = (typeof surfDataStale === 'function' && surfDataStale());
+  const _bcSurf = (c && typeof c.es === 'number' && !c.surf_unknown) ? c.es : null;
+  const _bcWhy = [];
+  if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
+  if(c && !c.wx_snap && typeof c.wind === 'number') _bcWhy.push(`wind ${Math.round(c.wind)} mph`);
+  if(c && c.tt === 'falling') _bcWhy.push('falling tide');
+  if(noLifeguard(b)) _bcWhy.push('no lifeguard');
+  let _bcV;
+  if(c && c.surf_unknown || _bcStale || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
+    _bcV = {k:'grey', t:'Conditions unavailable', s:'We do not have current surf data. Ask a lifeguard before you go in.'};
+  else if(r.status === 'hidden')
+    _bcV = {k:'red', t:'Stay out of the water today', s:({'Surf Too High':'Surf is too high','Strong Currents':'Strong currents','No Safe Activities':'No safe way in today'}[r.reason] || r.reason || 'Rough conditions') + (_bcWhy.length ? '. ' + _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : '.')};
+  else if(_isAmberDanger)
+    _bcV = {k:'amber', t:'Use caution today', s:_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : 'Conditions can change quickly.'};
+  else
+    _bcV = {k:'green', t:'Calm conditions today', s:(_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '. ' : '') + 'Conditions can change, so swim near a lifeguard when one is on duty.'};
+  const _bcIco = {green:'<path d="M5 12l4 4 10-10"/>', amber:'<path d="M12 7v6"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>', red:'<path d="M7 7l10 10M17 7L7 17"/>', grey:'<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>'};
+  const _bcVerdict = `<div class="bc-verdict ${_bcV.k}" role="status"><span class="bc-vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${_bcIco[_bcV.k]}</svg></span><div><b>${_bcV.t}</b><span>${_bcV.s}</span></div></div>`;
+  const _bcTiles = [
+    {img: _bcSurf == null ? 'cond-calm' : _bcSurf >= 4 ? 'cond-big-surf' : _bcSurf >= 2 ? 'cond-rough' : 'cond-calm', v: _bcSurf == null ? 'No data' : _bcSurf.toFixed(1) + ' ft', s:'surf'},
+    {img: (c && c.wind >= 18) ? 'cond-strong-wind' : 'cond-light-wind', v: (!c || c.wx_snap) ? 'No data' : Math.round(c.wind) + ' mph', s:'wind'},
+    {img:'int-swim', v:(b.water_temp||78) + '&deg;F', s:'water'},
+    {img: (c && c.tt === 'falling') ? 'cond-low-tide' : 'cond-high-tide', v: (!c || c.tide_snap) ? 'No data' : (c.tt==='rising'?'Rising':c.tt==='falling'?'Falling':'Slack'), s:'tide'}
+  ];
+  const _bcTilesHTML = `<div class="pc-tiles bc-tiles" style="grid-template-columns:repeat(4,1fr)">${_bcTiles.map(t=>`<button type="button" class="pc-tile" onclick="bcOpenDetail()"><img src="${pcIcon(t.img)}" alt=""><b>${t.v}</b><i>${t.s}</i></button>`).join('')}</div>`;
+  const _bcRipV = (c && !b.warning_only && typeof rip === 'function') ? (c.surf_unknown ? 'Rip risk unknown' : rip(b,c) >= 0.55 ? 'Rip risk high' : rip(b,c) >= 0.30 ? 'Rip risk elevated' : '') : '';
+  const _bcChips = [];
+  if(_bcRipV) _bcChips.push(['info', _bcRipV]);
+  if(b.channels && b.channels.length) _bcChips.push(['info', b.channels.length === 1 ? 'Known rip channel' : b.channels.length + ' known rip channels']);
+  if(c && c.brown) _bcChips.push(['info', 'Brown water likely']);
+  if(c && c.jelly && c.jelly.active) _bcChips.push(['info', 'Box jellyfish likely']);
+  if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
+  if(r.kid) _bcChips.push(['ok', 'Family friendly']);
+  const _bcChipsHTML = `<div class="pc-chips">${_bcChips.map(([t,l])=>`<span class="pc-chip">${t==='ok'?PC_SVG.check:'<span class="pc-i">i</span>'}${l}</span>`).join('')}</div>`;
+  const _bcRipEsc = (c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):'';
+  const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
+  const _bcName = (window._isCulture&&window._isCulture()&&window._cultureShortName)?_cultureEsc(_cultureShortName(b)):b.name;
+  const _bcTip = b.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${b.tip}</div>` : '';
+  const _bcTours = (pois || viatorBlock) ? `<div class="pc-near-h">Tours and offers nearby</div>${pois?`<div class="prow">${pois}</div>`:''}${viatorBlock.replace('<div class="slbl">Nearby Tours</div>','')}` : '';
   document.getElementById('sc').innerHTML=`
     <div class="hero">
       <img src="${_bphoto||''}" onerror="this.style.display='none'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;display:${_bphoto?'block':'none'}"><div style="position:absolute;inset:0;background:${generativeBg(b)};z-index:-1"></div>
       <div class="hero-grad"></div>
-      <div class="stbadge ${r.status}">${stlbl}</div>
       ${kid}
       ${lgBadge}
       ${heartButton('beach', b.id)}
-      ${_heroCaution}
       ${_housePickBadge(b.id)}
       ${ibsHero}
       <div class="hero-text">
@@ -8451,23 +8695,34 @@ function openSheet(id){
     </div>
     ${photoCreditLine(b)}
     ${window._cultureLandLine?_cultureLandLine(b):''}
-    <div class="dir-pill-row"><a class="dir-pill" href="${murl}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Get Directions</a></div>
-    ${window._cultureSheetBlock?_cultureSheetBlock(b,'about'):''}
+    ${_bcVerdict}
+    ${b.lg==='full_time' ? pcHoursBar(pcDailyRange(b.lg_hours), 'Lifeguard') : ''}
+    ${_bcTilesHTML}
+    ${_bcChipsHTML}
     ${weatherBar(c)}
+    ${window._cultureSheetBlock?_cultureSheetBlock(b,'about'):''}
+    ${pcNav([{id:'bcsSafe',label:'Safety'},{id:'bcsNear',label:'Close by'},{id:'bcsAns',label:'Answers'},{id:'bcDetail',label:'Conditions'}].concat(_bcTours?[{id:'bcsTours',label:'Tours'}]:[]), `<b>${_bcName}</b><span class="bc-pill"><span style="background:${_bcDot}"></span>${_bcV.t}</span>`)}
+    <div class="pc-sec" id="bcsSafe"><div class="pc-near-h">Before you go in</div>
+    ${caut}${dgr}
     ${_bigSurfNotice}
     ${_jellyNotice}
     ${_brownNotice}
     ${_reefNotice}
     ${_bacteriaNotice}
-    ${_windTideChips}
     ${_ripRow}
-    ${(c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):''}
+    <div id="bcRipEsc">${_bcRipEsc}</div>
+    ${rope}${cs}</div>
+    <div class="pc-sec" id="bcsNear">${pcNearby(b)}
+    ${_bcTip}
+    ${parkRow}</div>
+    <div class="pc-sec" id="bcsAns">
     ${beachQA(b, c, r, _intentV)}
-    ${_amenityPanel(_amenityCondStates(b, r, c))}
+    ${bestTime(b,r,c)}
+    ${_amenityPanel(_amenityCondStates(b, r, c))}</div>
+    <details class="bc-detail pc-sec" id="bcDetail"><summary>Conditions detail</summary>
     ${(typeof outlookChipsHtml === 'function') ? outlookChipsHtml(c) : ''}
     ${condIcons(c,b)}
-    ${parkRow}
-    ${bestTime(b,r,c)}
+    ${_windTideChips}
     <div class="tapa"></div>
     <div class="vis-section">
       <div class="vis-row"><div class="vis-icon-lbl">Surf</div>${c.surf_unknown ? '<div class="vis-text"><span class="vis-lbl">No data</span><span class="vis-num">—</span></div>' : waveLevel(c.es)}</div>
@@ -8476,10 +8731,16 @@ function openSheet(id){
       <div class="vis-row"><div class="vis-icon-lbl">UV</div>${c.wx_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : uvBar(c.uv)}</div>
       <div class="vis-row" style="border-top:1px dashed var(--border);padding-top:10px"><div class="vis-icon-lbl">Tide</div>${c.tide_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : `<div class="vis-text"><span class="vis-lbl">${c.tt==='rising'?'Rising':c.tt==='falling'?'Falling':'Slack'}</span><span class="vis-num">${c.tide.toFixed(1)} ft</span></div>`}</div>
     </div>
-    ${caut}${dgr}${tp}${rope}${cs}${(typeof rsSheetHtml==='function')?rsSheetHtml(b):''}${ps}${nas}
     ${c.tide_snap ? '' : `<details style="margin-top:12px"><summary style="font-size:10px;color:var(--mute);cursor:pointer;text-transform:uppercase;letter-spacing:.06em">Tide today</summary>${tideGraph(c)}</details>`}
-    <a href="${murl}" target="_blank" rel="noopener" class="dirbtn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="1,8 15,1 9,8 15,15"/></svg>Get Directions</a>
-    ${viatorBlock}`;
+    </details>
+    ${(typeof rsSheetHtml==='function')?rsSheetHtml(b):''}
+    ${_bcTours?`<div class="pc-sec" id="bcsTours">${_bcTours}</div>`:''}
+    <div class="pc-bar">
+      <a href="${murl}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>
+      ${_bcRipEsc ? `<button type="button" class="sec wide" onclick="bcOpenRip()">${PC_SVG.play}Rip escape</button>` : ''}
+      <button type="button" class="sec" aria-label="Share" data-name="${String(b.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>
+    </div>`;
+  pcWireNav();
   document.getElementById('sheet').classList.add('on', 'sheet-poi');
   document.getElementById('overlay').classList.add('on');
   pushItemRoute('beach', b.id, b.name);
@@ -8498,22 +8759,77 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '14';
+window.OS_CULTURE_V = '19';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
   if(window._cultureWait.length > 1) return;
-  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'culture/culture.css?v=' + window.OS_CULTURE_V; document.head.appendChild(css);
-  const js = document.createElement('script'); js.src = 'culture/culture.js?v=' + window.OS_CULTURE_V;
+  const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/culture/culture.css?v=' + window.OS_CULTURE_V; document.head.appendChild(css);
+  const js = document.createElement('script'); js.src = '/culture/culture.js?v=' + window.OS_CULTURE_V;
   js.onload = function(){ const w = window._cultureWait || []; window._cultureWait = null; w.forEach(function(f){ try{ f && f(); }catch(e){} }); };
   js.onerror = function(){ window._cultureWait = null; };
   document.head.appendChild(js);
 }
+// Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
+// the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
+window.OS_VIDEOS_V = '3';
+function videoTap(id, at){
+  if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
+  if(window._videosWait) return; window._videosWait = 1;
+  const js = document.createElement('script'); js.src = 'videos/videos.js?v=' + window.OS_VIDEOS_V;
+  js.onload = function(){ window._videosWait = 0; if(window.osVideoOpen) window.osVideoOpen(id, at); };
+  js.onerror = function(){ window._videosWait = 0; location.href = '/how-to-use'; };
+  document.head.appendChild(js);
+}
+addEventListener('DOMContentLoaded', function(){ const i = document.querySelector('#videoBtn img'), l = document.querySelector('.brand-icon'); if(i && l) i.src = l.src; });
+// One safety video suggestion in Today's outlook, picked from the conditions on screen. Top of the list wins, so a
+// hazard that is active today always beats the filler. A guest can hide it for the rest of the day. It sits under
+// the condition chips and above the beach picks, never beside a tour offer. Ids are the ones in videos/videos.js.
+function outlookVideoPick(c, region, rows){
+  const r = region && region.r, isl = (typeof ACTIVE !== 'undefined' && ACTIVE && ACTIVE.slug) || '';
+  if(c.brown) return {id:'brown-water', at:132, t:'Brown water: how long to wait after rain', k:'Safety video, 3:37'};
+  const w = (typeof jellyWindow === 'function') ? jellyWindow() : null;
+  if(w && w.influx && (!r || JELLY.regions[r])) return w.peak
+    ? {id:'box-jellyfish', at:130, t:'Box jellyfish: what to put on a sting', k:'Safety video, 4:30'}
+    : {id:'box-jellyfish', at:29, t:'Box jellyfish: when they come close to shore', k:'Safety video, 4:30'};
+  if(isl === 'kauai' && (!r || r === 'North Shore')){
+    const m = new Date().getMonth(), n = (typeof getRegionConditions === 'function') ? getRegionConditions('North Shore') : null;
+    if(m >= 9 || m <= 3 || (n && !n.surf_unknown && n.es >= 4)) return {id:'short-queens-bath', at:0, t:'Why Queen\'s Bath is locked every winter', k:'Short video, under a minute'};
+  }
+  if(!c.surf_unknown && c.es >= 3 && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
+    return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
+  const sn = (rows || []).find(x => x.id === 'snorkel');
+  if(sn && sn.level === 'good') return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
+  let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
+  if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:44'};
+  return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
+}
+function outlookVideoHtml(c, region, rows){
+  const day = new Date().toDateString();
+  try{ if(localStorage.getItem('os_vid_hide') === day) return ''; }catch(e){}
+  let p = null; try{ p = outlookVideoPick(c, region, rows); }catch(e){}
+  if(!p) return '';
+  return `<div id="outlookVid" style="display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 6px 10px 10px;background:#fdf2d6;border:1px solid rgba(11,72,91,.16);border-radius:12px">
+    <button type="button" onclick="videoTap('${p.id}',${p.at})" style="flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;font:inherit;color:#0b485b;cursor:pointer">
+      <span style="flex:none;width:38px;height:38px;border-radius:50%;background:#0b485b;color:#fdf2d6;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+      <span style="min-width:0"><span style="display:block;font-weight:700;font-size:14px;line-height:1.3">${p.t}</span><span style="display:block;font-size:11.5px;color:#5b7c86;margin-top:2px">${p.k}</span></span>
+    </button>
+    <button type="button" aria-label="Hide video suggestions for today" onclick="outlookVideoHide()" style="flex:none;width:36px;height:36px;border:0;background:none;color:#5b7c86;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>`;
+}
+function outlookVideoHide(){
+  try{ localStorage.setItem('os_vid_hide', new Date().toDateString()); }catch(e){}
+  const el = document.getElementById('outlookVid'); if(el) el.remove();
+}
+try{ if(!sessionStorage.getItem('os_visit_counted')){ sessionStorage.setItem('os_visit_counted', '1'); localStorage.setItem('os_visits', String((+localStorage.getItem('os_visits') || 0) + 1)); } }catch(e){}
 function cultureTap(){ cultureLoad(function(){ if(window.toggleCulture) window.toggleCulture(); try{ syncLayersMenu(); }catch(e){} }); }
 addEventListener('load', function(){
   try {
-    const q = new URLSearchParams(location.search).get('theme'), st = localStorage.getItem('os_theme');
-    if(q === 'culture' || (q === null && st === 'culture')) setTimeout(function(){ cultureLoad(function(){ try{ syncLayersMenu(); }catch(e){} }); }, 600);
+    // The app always opens on the normal map. Culture comes on only when someone taps it, or from a
+    // link that asks for it with ?theme=culture. A saved choice from an earlier visit is not restored.
+    const q = new URLSearchParams(location.search).get('theme');
+    try{ localStorage.removeItem('os_theme'); }catch(e){}
+    if(q === 'culture') setTimeout(function(){ cultureLoad(function(){ try{ syncLayersMenu(); }catch(e){} }); }, 600);
   } catch(e){}
 });
 
@@ -8710,6 +9026,7 @@ function acceptDisclaimer(){
 // Show the safety disclaimer on the user's first navigation action (a main-tab tap),
 // not on page load, so the map is visible first. Once accepted it never reappears.
 function disclaimerOnFirstNav(){
+  if(window._routeNav) return;   // a link opened this view, not a tap: the map shows first, the notice waits for the first tap
   if(window._disclaimerNavChecked) return;
   window._disclaimerNavChecked = true;
   try {
@@ -9468,7 +9785,7 @@ function openTownList(){
   _sc.style.display = '';
   _sc.innerHTML = `
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       <div>
         <div class="poi-hero-name" style="color:#fff">${cfg.label}</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${rows.length} ${rows.length === 1 ? 'place' : 'places'} on the map</div>
@@ -9656,7 +9973,7 @@ function renderOutlookSheet(){
   _sc.style.display = '';
   _sc.innerHTML = `
     <div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">
-      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
+      <div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center"><img src="/icons/favicon-32.png" alt="" style="width:26px;height:26px;display:block;border-radius:7px"></div>
       <div>
         <div class="poi-hero-name" style="color:#fff">Today's Outlook</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${subtitle}</div>
@@ -9665,6 +9982,7 @@ function renderOutlookSheet(){
     ${regionTabs}
     ${focus === 'precip' ? rainStripHtml() : ''}
     ${condChips}
+    ${outlookVideoHtml(c, region, rows)}
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
@@ -10237,15 +10555,16 @@ async function rescore(){
   // Promo offers are filtered on the weather and the hour, so they go stale the same
   // way the pins do. This is the only place that knows conditions just changed.
   try{ _promoMaybeRerender(); }catch(e){}
-  // Update header weather strip from live or snapshot data
-  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : SNAP;
+  // Update header weather strip from live data only. SNAP is a placeholder (78°, UV 11), not a
+  // reading, so before the first fetch lands, or when it fails, the chips keep their neutral "—".
+  const D = (typeof LIVE !== 'undefined' && LIVE) ? LIVE : null;
   if(D){
     // Per-side override: when a shore is picked in the header, the four chips read that
     // shore's own weather (fetched by fetchSideWeather). Null side = island-wide default.
     const _side = window._activeSide;
     const _sw = (_side && window._sideWx && window._sideWx[_side]) ? window._sideWx[_side] : null;
     const airTemp = _sw && typeof _sw.temp === 'number' ? _sw.temp
-                  : (typeof window._airTemp === 'number') ? window._airTemp : 78;
+                  : (typeof window._airTemp === 'number') ? window._airTemp : null;
     const _now = new Date();
     // Prefer the actual sunrise/sunset times the API returned (window._sunriseToday /
     // window._sunsetToday — populated in fetchLive). Falls back to the old hardcoded
@@ -10273,10 +10592,12 @@ async function rescore(){
     };
 
     // TEMP — comfort range for outdoor activity
+    if(airTemp !== null){
     const t = Math.round(airTemp);
     const tempLevel = (t >= 72 && t <= 86) ? 'good' : (t >= 65 && t <= 92) ? 'ok' : 'poor';
     const tempHint = t < 65 ? 'Cool' : t < 72 ? 'Mild' : t <= 80 ? 'Warm' : t <= 86 ? 'Hot' : 'Very hot';
     paintChip('hdrTemp', `${t}°`, tempHint, tempLevel);
+    }
 
     // WIND — calm vs windy for water and beach activities
     const w = Math.round(_sw && typeof _sw.wind === 'number' ? _sw.wind : D.wind);
@@ -10961,9 +11282,27 @@ window.addEventListener('popstate', () => {
   if(document.getElementById('privacyModal')?.classList.contains('on')) closePrivacy();
 });
 // Read ?beach=/?hike=/etc. on boot and auto-open the matching sheet.
+// ?show=snorkel (any Beaches filter) opens the Beaches tab on that filter. ?side=north
+// (a region key of the active island) picks that side and moves the map there.
+function applyViewFromURL(params){
+  try {
+    const show = params.get('show'), side = params.get('side');
+    if(show && SUBTABS.beaches.items.some(it => it.sub === show)){
+      const tab = document.querySelector('#tabs .tab[data-tab="beaches"]');
+      if(tab){ window._routeNav = true; try { tab.click(); } finally { window._routeNav = false; } }
+      const st = document.querySelector('#subtabs .subtab[data-sub="' + show + '"]'); if(st) st.click();
+    }
+    const rg = side && ((window.ACTIVE && ACTIVE.regions) || []).find(r => r.key === side);
+    if(rg){
+      if(typeof selectSide === 'function') selectSide(side);
+      if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
+    }
+  } catch(e){}
+}
 function applyRouteFromURL(){
   try {
     const params = new URLSearchParams(location.search);
+    if(params.has('show') || params.has('side')) setTimeout(() => applyViewFromURL(params), 250);
     for(const [kind, cfg] of Object.entries(_routeKinds)){
       const id = params.get(kind);
       if(!id) continue;
@@ -10971,6 +11310,19 @@ function applyRouteFromURL(){
       if(typeof fn === 'function'){
         // Delay slightly so the rest of boot() finishes painting first
         setTimeout(() => fn(id), 250);
+        // A link opened card can paint before live readings land and show "Conditions
+        // unavailable". Once LIVE arrives, repaint the same card in place (no new history entry).
+        let tries = 0;
+        const wait = setInterval(() => {
+          if(++tries > 60){ clearInterval(wait); return; }
+          if(!LIVE) return;
+          clearInterval(wait);
+          if(!document.getElementById('sheet')?.classList.contains('on')) return;
+          if(new URLSearchParams(location.search).get(kind) !== id) return;
+          const push = history.pushState;
+          history.pushState = history.replaceState;
+          try { fn(id); } finally { history.pushState = push; }
+        }, 250);
         return; // first match wins
       }
     }
@@ -12640,9 +12992,23 @@ const SHORE_CHIP_REGIONS = (ACTIVE.regions||[]).map(rg => ({key:rg.key, label:rg
 // Build the shore-outlook chips dynamically into #shoreChips. Positional CSS class is assigned
 // by region index (0→top-center, 1→right, 2→bottom-center, 3→left) matching the existing
 // .shore-n/.shore-e/.shore-s/.shore-w slots, while the id + click region come from config.
+// Slot each chip on the side of the map its own centroid sits on, not by list order. Maui lists
+// West first and Hawaiʻi lists Kona first, so list order put them at the top. Each slot goes to the
+// region pushed furthest that way from the centroids' middle; falls back to list order.
+function _shoreChipSlots(rs){
+  var fall=['shore-n','shore-e','shore-s','shore-w'];
+  if(rs.length!==4 || rs.some(function(r){return !r.centroid;})) return fall.slice(0,rs.length);
+  var mLat=0,mLon=0; rs.forEach(function(r){mLat+=r.centroid.lat/4; mLon+=r.centroid.lon/4;});
+  var k=Math.cos(mLat*Math.PI/180);
+  var dirs={'shore-n':[1,0],'shore-e':[0,1],'shore-s':[-1,0],'shore-w':[0,-1]}, out=[], used={};
+  var pairs=[]; rs.forEach(function(r,i){ fall.forEach(function(sl){ var d=dirs[sl]; pairs.push([d[0]*(r.centroid.lat-mLat)+d[1]*(r.centroid.lon-mLon)*k, i, sl]); }); });
+  pairs.sort(function(a,b){return b[0]-a[0];});
+  pairs.forEach(function(p){ if(out[p[1]]===undefined && !used[p[2]]){ out[p[1]]=p[2]; used[p[2]]=1; } });
+  return out;
+}
 function buildShoreChips(){
   var wrap=document.getElementById('shoreChips'); if(!wrap) return;
-  var pos=['shore-n','shore-e','shore-s','shore-w'];
+  var pos=_shoreChipSlots(ACTIVE.regions||[]);
   var drop='<svg class="shore-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7c3.4 4.2 6.3 7.9 6.3 11.4a6.3 6.3 0 1 1-12.6 0C5.7 10.6 8.6 6.9 12 2.7z"/></svg>';
   wrap.innerHTML=(ACTIVE.regions||[]).map(function(rg,i){
     return '<button id="shore-'+rg.key+'" class="shore-chip '+(pos[i]||'')+'" onclick="window._outlookRegion=\''+rg.key+'\';openOutlookSheet(\'surf\')" aria-label="'+rg.r+' conditions"><span class="shore-dot"></span><span class="shore-l">'+rg.label+'</span><span class="shore-v">—</span>'+drop+'</button>';
@@ -12653,7 +13019,7 @@ function updateShoreChips(){
     const el = document.getElementById('shore-' + rg.key);
     if(!el) return;
     let c = null, st = 'ok';
-    try { c = getRegionConditions(rg.r); st = regionStatus(rg.r); } catch(e) { c = null; }
+    try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
     el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
@@ -14049,7 +14415,7 @@ if('serviceWorker' in navigator){
     try{ if(window.rsStopScan) rsStopScan(); }catch(e){}
     var hint=hasCam?'Point the camera at the barcode &mdash; OceanSafe looks the product up on <b>Open Beauty Facts</b> (needs a connection). The camera image stays on your phone; only the number is looked up.':'Type the barcode number, or paste the ingredients below.';
     var scanBtn=hasCam?'<button class="rs-btn" id="rsScanBtn" onclick="rsToggleScan()">'+camIcon+'Scan a barcode</button>':'';
-    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle — is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b> — not the marketing — for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b> — a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
+    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="/icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle — is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b> — not the marketing — for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b> — a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
   };
 })();
 </script>

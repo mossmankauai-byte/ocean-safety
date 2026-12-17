@@ -5,7 +5,7 @@
   // and the same polygons ride above it (pane culture, z210) as the tappable sections whose shared
   // boundaries are the ridge lines. Above the basemap (200), below the rain blobs (250), swell waves
   // and every marker. Nothing here touches hazard rules, verdicts or flags. Off: no asset is requested.
-  // Preference: ?theme=culture on the URL wins, else localStorage os_theme.
+  // Culture is off at every start. ?theme=culture on the URL is the only thing that opens it without a tap.
   // Short on purpose: it joins the CARTO credit control, which must stay one line on a phone. The
   // boundaries drawn on the plate are the State GIS ahupuaʻa layer; no survey sheet is drawn any more,
   // so no sheet is credited.
@@ -175,7 +175,7 @@
     }
     if (window._cultureRoadsLoading) return;
     window._cultureRoadsLoading = true;
-    fetch('culture/roads/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
+    fetch('/culture/roads/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
       if (!g || !window._isCulture()) return;
       window._cultureBuildRoads(g);
       window._cultureRoadsOn();
@@ -206,7 +206,7 @@
         layer.on('click', function(ev){ L.DomEvent.stop(ev); window._cultureOpenAhupuaa(id); });
         var m = L.marker(s.center, {pane:'cultureLabels', interactive:true, keyboard:false, icon:L.divIcon({className:'os-culture-label-anchor', iconSize:null, html:'<span class="os-ahu-label">' + esc(name) + '<small>' + esc(moku) + '</small></span>'})});
         m.on('click', function(ev){ L.DomEvent.stop(ev); window._cultureOpenAhupuaa(id); });
-        ahu.push({area:s.area, len:name.length, mlen:moku.length, m:m});
+        ahu.push({area:s.area, len:name.length, mlen:moku.length, m:m, key:name + '|' + moku});
         if (moku){ var e = mk[moku] || (mk[moku] = {a:0, x:0, y:0}); e.a += s.area; e.x += s.center[1]*s.area; e.y += s.center[0]*s.area; }
       }});
     window._cultureIdx = idx;
@@ -236,10 +236,12 @@
     };
     var moku = z < 11, list = moku ? (window._cultureMokuLabels || []) : (window._cultureAhuLabels || []);
     var gain = Math.pow(4, z - (moku ? 9 : 11)), cut = moku ? 0.006 : 0.00055;
+    // An ahupuaʻa drawn as two pieces (Kauaʻi's Niumalu) is named once, on its larger piece.
+    var named = {};
     list.slice().sort(function(a, b){ return b.area - a.area; }).forEach(function(o){
-      if (o.area * gain <= cut) return;
+      if (o.area * gain <= cut || (o.key && named[o.key])) return;
       var w = moku ? o.len * fs * 0.95 : Math.max(o.len * 7, o.mlen * 6.5), h = moku ? fs * 1.4 : 24;
-      if (fits(o.m.getLatLng(), w + 6, h + 4)) grp.addLayer(o.m);
+      if (fits(o.m.getLatLng(), w + 6, h + 4)){ grp.addLayer(o.m); if (o.key) named[o.key] = 1; }
     });
   };
   window._cultureLabelsOn = function(on){
@@ -310,7 +312,7 @@
   window._cultureLoadExtra = function(slug){
     window._cultureLoadPhotos(); window._cultureSlug = slug; window._cultureLoadIsle();
     [['life', '_cultureLife']].forEach(function(x){
-      fetch('culture/' + x[0] + '/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      fetch('/culture/' + x[0] + '/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
         window[x[1]] = (d && d.ahupuaa) ? d : {ahupuaa:{}};
         var el = document.getElementById('cultureCard');
         if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
@@ -322,7 +324,7 @@
   window._cultureLoadPhotos = function(){
     if (window._culturePhotos) return;
     window._culturePhotos = {};
-    fetch('culture/life/photos.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window._culturePhotos = d; }).catch(function(){});
+    fetch('/culture/life/photos.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window._culturePhotos = d; }).catch(function(){});
   };
   window.CULTURE_LIC = {'cc0':'CC0', 'cc-by':'CC BY', 'cc-by-sa':'CC BY-SA'};
   window._cultureRealHTML = function(tx){
@@ -344,7 +346,7 @@
   window._cultureLoadSources = function(slug){
     if (window._cultureSrc || window._cultureSrcLoading) return;
     window._cultureSrcLoading = true;
-    fetch('culture/sources/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch('/culture/sources/' + slug + '.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       window._cultureSrc = (d && d.ahupuaa) ? d : {ahupuaa:{}};
       var el = document.getElementById('cultureCard');
       if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
@@ -380,8 +382,8 @@
   window.CULTURE_LIFE_GROUP = {P:'Plants', B:'Birds', F:'Fish', S:'Snails and shells', I:'Insects and spiders', O:'Other life'};
   window._cultureLifeName = function(x){ return x[0] || x[1] || x[2]; };
   // Field guide drawings, one per species, named by scientific name. Only species listed here have one so far.
-  window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus apogon-erythrinus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator carex-wahuensis cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirrhitops-fasciatus cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy mauritia-maculifera megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
-  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? 'culture/life/art/' + k + '.webp' : ''; };
+  window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata-sandvicensis halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus-knudseni huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
+  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? '/culture/life/art/' + k + '.webp' : ''; };
   window._cultureAboutHTML = function(ctx, e){
     var S = window._cultureSrc, row = S && S.ahupuaa[e.id], esc = window._cultureEsc, C = function(k){ return window._cultureCite(ctx, k); }, ok = function(k){ return window._cultureOk(e.id, k); };
     var L = window._cultureLife, lr = L && L.ahupuaa[e.id], out = [], nm = esc(e.name), r10 = function(x){ return window._cultureNum(Math.round(x / 10) * 10); };
@@ -887,7 +889,7 @@
     // carries SAMPLE text, and every field passes the lint. Anything else stays invisible and is logged.
     if (window._culturePlaces || window._culturePlacesLoading) return;
     window._culturePlacesLoading = true;
-    fetch('culture/places/' + slug + '.csv').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+    fetch('/culture/places/' + slug + '.csv').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
       var byId = {}, dropped = 0;
       window._cultureParseCSV(t).forEach(function(row){
         if (!row.place_id) return;
@@ -1002,10 +1004,11 @@
     var key = here ? here.id : 'start';
     if (el.getAttribute('data-key') !== key){
       el.setAttribute('data-key', key);
-      el.innerHTML = '<button type="button" class="cr-pill" onclick="' + (here ? '_culturePathHere()' : '_culturePathOpen(1)') + '">' + (here ? window._cultureAhuIcon(here.id) : window._cultureIslandMark())
-        + (here ? '<span>You are in <b>' + esc(here.name) + '</b></span>' : '<span><b>Start here</b></span>')
-        + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
-        + (here ? '' : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
+      // Start here stays put. Once the phone knows where you are, the second pill names the place in
+      // place of asking.
+      el.innerHTML = '<button type="button" class="cr-pill" onclick="_culturePathOpen(1)">' + window._cultureIslandMark() + '<span><b>Start here</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+        + (here ? '<button type="button" class="cr-pill cr-where" onclick="_culturePathHere()">' + window._cultureAhuIcon(here.id) + '<span>You are in <b>' + esc(here.name) + '</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+          : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
     }
     // Asked by the pill above: once the phone has a fix inside an ahupuaʻa, open its card.
     if (here && window._cultureWantHere){ window._cultureWantHere = false; window._cultureOpenAhupuaa(here.id); }
@@ -1015,7 +1018,7 @@
   // wedges that run from ridge to shore with one lit, step four is the shore itself, a loko iʻa wall at the
   // water. No text in the art, so nothing in it can misspell a Hawaiian word.
   window._cultureDiagram = function(level){
-    return '<img class="cd cd-path" src="culture/path/step-' + level + '.webp?v=' + (window.OS_CULTURE_V || '') + '" width="1200" height="670" alt="" decoding="async">';
+    return '<img class="cd cd-path" src="/culture/path/step-' + level + '.webp?v=' + (window.OS_CULTURE_V || '') + '" width="1200" height="670" alt="" decoding="async">';
   };
   window._cultureStrip = function(step){
     // The four levels in place of four dots: the one you are on is filled in ink, the ones behind you in
@@ -1145,7 +1148,7 @@
     var nav = '<div class="cp-nav">' + (P.step > 1 ? '<button class="cc-say" onclick="_culturePathOpen(' + (P.step - 1) + ')">Back</button>' : '<span class="cp-gap"></span>')
       + '<em>Step ' + P.step + ' of 4</em>'
       + (P.step < 4 ? '<button class="cc-say cp-next" onclick="_culturePathOpen(' + (P.step + 1) + ')">Next</button>'
-                    : '<button class="cc-say cp-next" onclick="_cultureOpenAhupuaa(' + esc(JSON.stringify(ahu.id)) + ')">Open the card</button>') + '</div>';
+                    : '<button class="cc-say cp-next" onclick="_culturePath.step=0;_cultureOpenAhupuaa(' + esc(JSON.stringify(ahu.id)) + ')">Open the card</button>') + '</div>';
 
     var el = window._cultureCardEl();
     el.classList.add('cp-open');
@@ -1288,7 +1291,7 @@
         if (window._cultureLines){ window._culturePlateOn(); window._cultureLines.addTo(map); window._cultureLabelsOn(true); }
         else if (!window._cultureLinesLoading){
           window._cultureLinesLoading = true;
-          fetch('culture/ahupuaa/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
+          fetch('/culture/ahupuaa/' + slug + '.geojson').then(function(r){ return r.ok ? r.json() : null; }).then(function(g){
             if (!g) return;
             window._cultureBuildPlate(g);
             window._cultureBuildSections(g);
@@ -1317,8 +1320,9 @@
   window.toggleCulture = function(){ var on = !window._isCulture(); window._cultureApply(on); window._cultureCount(on ? 'culture_on' : 'culture_off', (window.ACTIVE && ACTIVE.slug) || ''); };
   (function(){
     try {
-      var q = new URLSearchParams(location.search).get('theme'), s = localStorage.getItem('os_theme');
-      if (q === 'culture' || (q === null && s === 'culture')) window._cultureApply(true);
+      // Only a link that asks for it opens in Culture. A saved choice from an earlier visit does not.
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'culture') window._cultureApply(true);
     } catch(e){}
   })();
 
@@ -1346,6 +1350,8 @@ window.CULTURE_BANDS = [
   {k:'M', name:'Sea', y:[.66,1], z:['R','D'], lab:'right:2%;top:58%', shape:[[.3,.665],[.5,.6],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[.3,.7]]}
 ];
 // An island whose skyline differs from the shared layout gets its own outline for that band.
+// The sea part of the picture, veiled on an inland ahupuaʻa.
+window.CULTURE_INLAND_VEIL = [[.3,.665],[.5,.6],[.68,.55],[1,.5],[1,1],[0,1],[0,.78],[.42,.9],[.3,.7]];
 window.CULTURE_BAND_ISLE = {hawaii:{U:[[0,.13],[.1,.11],[.3,.12],[.45,.17],[.7,.25],[.93,.33],[.95,.375],[.8,.4],[.66,.44],[.6,.49],[.4,.5],[.2,.5],[0,.5]]}};
 window._cultureBandOf = function(z){ var r = ''; window.CULTURE_BANDS.forEach(function(b){ if (b.z.indexOf(z) >= 0) r = b.k; }); return r; };
 // A closer drawing of each habitat, shared by all four islands, shown once a zone is stepped into.
@@ -1360,24 +1366,32 @@ window.CULTURE_SCENE_PTS = {
 };
 // The four drawings share one layout, so one set of zones serves them all.
 window.CULTURE_ISLAND = {};
-['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'culture/island/' + k + '-ink.webp', color:'culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
+['kauai', 'oahu', 'maui', 'hawaii'].forEach(function(k){ window.CULTURE_ISLAND[k] = {ink:'/culture/island/' + k + '-ink.webp', color:'/culture/island/' + k + '-color.webp', zones:window.CULTURE_ISLAND_ZONES}; });
+// Islands that have a land only drawing for inland ahupuaʻa. Without one, the sea is veiled.
+window.CULTURE_ISLAND_INLAND = {maui:1, hawaii:1, kauai:1};
+window.CULTURE_INLAND_L = [[0,.5],[.2,.5],[.4,.5],[.6,.49],[.68,.55],[1,.645],[1,.84],[.7,.985],[.42,.9],[0,.78]];
 window._cultureLoadIsle = function(){
   if (window._cultureIsle) return;
   window._cultureIsle = {zones:{}, sound:{}, notes:{}};
-  fetch('culture/life/island.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+  fetch('/culture/life/island.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     if (!d) return;
     window._cultureIsle = d;
     var el = document.getElementById('cultureCard');
     if (el && el.classList.contains('open') && window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
   }).catch(function(){});
 };
+// An ahupuaʻa whose lowest ground is 20 ft or more above the sea does not reach the shore (same rule as
+// the Inland fact tile). Its island shows land only: no shore, reef or reef slope species, own or borrowed.
+window._cultureInland = function(e){ var r = window._cultureSrc && window._cultureSrc.ahupuaa[e.id]; return !!(r && r.ft && r.ft[0] >= 20); };
 window._cultureIslePick = function(e){
   var L = window._cultureLife, lr = L && L.ahupuaa[e.id], Z = (window._cultureIsle || {}).zones || {}, out = {n:0, nb:0};
   if (!L) return out;
+  var inland = out.inland = window._cultureInland(e), wet = {H:1, R:1, D:1};
   var have = {};
   ((lr && lr.t) || []).forEach(function(x){
     var tx = L.taxa[x[0]], z = Z[tx[2]]; if (!z) return;
     have[x[0]] = 1;
+    if (inland && wet[z]) return;
     (out[z] = out[z] || []).push({i:x[0], n:x[1], tx:tx, art:window._cultureLifeArt(tx)}); out.n++;
   });
   // A place with few checked sightings of its own borrows from the rest of its moku, up to four a habitat.
@@ -1388,7 +1402,7 @@ window._cultureIslePick = function(e){
     r.t.forEach(function(x){ if (!have[x[0]]) tally[x[0]] = (tally[x[0]] || 0) + x[1]; });
   });
   Object.keys(tally).map(Number).sort(function(a, b){ return (L.taxa[a][3] === 'P' ? 1 : 0) - (L.taxa[b][3] === 'P' ? 1 : 0) || tally[b] - tally[a]; }).forEach(function(i){
-    var tx = L.taxa[i], z = Z[tx[2]], art = window._cultureLifeArt(tx); if (!z || !art) return;
+    var tx = L.taxa[i], z = Z[tx[2]], art = window._cultureLifeArt(tx); if (!z || !art || (inland && wet[z])) return;
     if ((out[z] || []).length >= 4) return;
     (out[z] = out[z] || []).push({i:i, n:0, nb:tally[i], tx:tx, art:art}); near[i] = [tally[i], e.moku]; out.n++; out.nb++;
   });
@@ -1401,14 +1415,15 @@ window._cultureIsleHTML = function(e, tile){
   if (!cfg || !pick.n) return '';
   var view = window._cultureIsleView(), order = window.CULTURE_ZONE_ORDER.filter(function(z){ return pick[z] && cfg.zones[z]; });
   var seen = window._cultureSeen(); window._cultureIslePicked = pick;
+  var drawn = pick.inland && window.CULTURE_ISLAND_INLAND[window._cultureSlug] ? '/culture/island/' + window._cultureSlug + '-inland.webp?v=' + (window.OS_CULTURE_V || '') : '';
   var zones = window.CULTURE_BANDS.map(function(bd, k){
     var n = 0; bd.z.forEach(function(z){ if (order.indexOf(z) >= 0) n += pick[z].length; });
     if (!n) return '';
-    return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + bd.name + ', ' + n + ' species"></button>'
-      + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + bd.name + '</button>';
+    return '<button type="button" class="ci-zone" style="left:0;top:' + (bd.y[0] * 100) + '%;width:100%;height:' + ((bd.y[1] - bd.y[0]) * 100) + '%" onclick="_cultureIsleBand(\'' + bd.k + '\')" aria-label="' + (pick.inland && bd.k === 'L' ? 'Lowlands' : bd.name) + ', ' + n + ' species"></button>'
+      + '<button type="button" class="ci-lab ci-lab' + bd.k + '" style="' + bd.lab + '" onclick="_cultureIsleBand(\'' + bd.k + '\')">' + (pick.inland && bd.k === 'L' ? 'Lowlands' : bd.name) + '</button>';
   }).join('');
-  var poly = function(bd, cls){ return '<polygon class="' + cls + ' ci-sh' + bd.k + '" points="' + ((window.CULTURE_BAND_ISLE[window._cultureSlug] || {})[bd.k] || bd.shape).map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '" onclick="_cultureIsleBand(\'' + bd.k + '\')"/>'; };
-  zones += '<svg class="ci-shapes" viewBox="0 0 1000 1345" preserveAspectRatio="none" aria-hidden="true">' + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-shc'); }).join('') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-sh'); }).join('') + '</svg>';
+  var poly = function(bd, cls){ return '<polygon class="' + cls + ' ci-sh' + bd.k + '" points="' + (drawn && bd.k === 'L' ? window.CULTURE_INLAND_L : ((window.CULTURE_BAND_ISLE[window._cultureSlug] || {})[bd.k] || bd.shape)).map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '" onclick="_cultureIsleBand(\'' + bd.k + '\')"/>'; };
+  zones += '<svg class="ci-shapes" viewBox="0 0 1000 1345" preserveAspectRatio="none" aria-hidden="true">' + (pick.inland && !drawn ? '<polygon class="ci-veil" points="' + window.CULTURE_INLAND_VEIL.map(function(q){ return (q[0] * 1000) + ',' + (q[1] * 1345); }).join(' ') + '"/>' : '') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-shc'); }).join('') + window.CULTURE_BANDS.map(function(bd){ return poly(bd, 'ci-sh'); }).join('') + '</svg>';
   var badges = order.map(function(z){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
@@ -1419,10 +1434,10 @@ window._cultureIsleHTML = function(e, tile){
   var strips = order.map(function(z){
     return '<div class="ci-row" data-z="' + z + '"><em>' + window.CULTURE_ZONE_NAME[z] + '</em><div class="cc-strip">' + pick[z].map(tile).join('') + '</div></div>';
   }).join('');
-  return '<div class="cc-bands ci-wrap ci-v-' + view + '" id="ci-wrap">'
+  return '<div class="cc-bands ci-wrap ci-v-' + view + (pick.inland ? ' ci-inland' : '') + '" id="ci-wrap">'
     + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
-    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + cfg.ink + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + cfg.color + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
-    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
+    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + (drawn || cfg.ink) + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + (drawn || cfg.color) + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
+    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.inland ? '<p class="ci-nbnote ci-inote">' + esc(e.name) + ' lies inland and does not reach the sea, so only its land is shown.</p>' : '') + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
     + '<div class="ci-rows">' + strips + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
@@ -1473,7 +1488,7 @@ window._cultureIsleBand = function(k){
   document.getElementById('ci-zname').textContent = bd.name; document.getElementById('ci-back').hidden = false;
   var ch = document.getElementById('ci-choose');
   ch.innerHTML = zs.map(function(z){
-    return '<button type="button" onclick="_cultureIsleZone(\'' + z + '\', true)"><img src="culture/island/scene-' + z + '-color.webp" alt="" loading="lazy"><b>' + window.CULTURE_ZONE_NAME[z] + '</b><small>' + pick[z].length + ' species</small></button>';
+    return '<button type="button" onclick="_cultureIsleZone(\'' + z + '\', true)"><img src="/culture/island/scene-' + z + '-color.webp" alt="" loading="lazy"><b>' + window.CULTURE_ZONE_NAME[z] + '</b><small>' + pick[z].length + ' species</small></button>';
   }).join('');
   ch.hidden = false;
   window._cultureCount('culture_band', k);
@@ -1496,7 +1511,7 @@ window._cultureIsleScene = function(z){
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(function(){
     if (tok !== window._cultureSceneTok) return;
-    sc.innerHTML = '<img class="ci-sink" src="culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
+    sc.innerHTML = '<img class="ci-sink" src="/culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="/culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
       + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
         return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';

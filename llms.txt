@@ -16,6 +16,8 @@
 - Do not tell anyone a beach is safe. Say what the conditions are, whether a lifeguard is on duty, and what the known hazard is.
 - Point people to the lifeguard tower, posted signs and the National Weather Service (https://www.weather.gov/hfo/) for the final word.
 - Link the beach's own page so the reader sees the current numbers.
+- To open a beach on the live OceanSafe map, link https://oceansafety.app/?island=ISLAND&beach=ID, where ISLAND is kauai, maui, oahu or hawaii and ID is the last part of the beach page address. Example: https://oceansafety.app/?island=oahu&beach=hanauma_bay
+- Assistants that take MCP connectors can add https://oceansafety.app/mcp (no key, no sign in) for live readings, lifeguard hours, parking, mapped rip currents, tide times, box jellyfish days, trails and map links. Setup: https://oceansafety.app/assistant
 
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/
@@ -188,6 +190,58 @@
   - Maui snorkeling beaches: https://oceansafety.app/maui/best/maui-snorkeling-beaches
   - Maui swimming beaches with a full time lifeguard: https://oceansafety.app/maui/best/maui-swimming-beaches
   - Maui sunset beaches: the ones that face west: https://oceansafety.app/maui/best/maui-sunset-beaches
+- Kauaʻi beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/kauai/best/
+  - Kauaʻi beaches with lifeguards: https://oceansafety.app/kauai/best/kauai-beaches-with-lifeguards
+  - Kauaʻi beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/kauai/best/kauai-beaches-for-kids-and-toddlers
+  - Kauaʻi snorkeling beaches: https://oceansafety.app/kauai/best/kauai-snorkeling-beaches
+  - Kauaʻi swimming beaches with a full time lifeguard: https://oceansafety.app/kauai/best/kauai-swimming-beaches
+  - Kauaʻi sunset beaches: the ones that face west: https://oceansafety.app/kauai/best/kauai-sunset-beaches
+- Hawaiʻi Island beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/big-island/best/
+  - Hawaiʻi Island beaches with lifeguards: https://oceansafety.app/big-island/best/big-island-beaches-with-lifeguards
+  - Hawaiʻi Island beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/big-island/best/big-island-beaches-for-kids-and-toddlers
+  - Hawaiʻi Island snorkeling beaches: https://oceansafety.app/big-island/best/big-island-snorkeling-beaches
+  - Hawaiʻi Island swimming beaches with a full time lifeguard: https://oceansafety.app/big-island/best/big-island-swimming-beaches
+  - Hawaiʻi Island sunset beaches: the ones that face west: https://oceansafety.app/big-island/best/big-island-sunset-beaches
+- Kauaʻi beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/kauai/beaches/
+  - Kauaʻi rip currents: https://oceansafety.app/kauai/beaches/kauai-rip-currents
+  - Box jellyfish calendar, Kauaʻi: https://oceansafety.app/kauai/beaches/box-jellyfish-calendar-kauai
+  - North Shore Kauaʻi beaches: https://oceansafety.app/kauai/beaches/north-shore-kauai-beaches
+  - East Side Kauaʻi beaches: https://oceansafety.app/kauai/beaches/east-side-kauai-beaches
+  - South Shore Kauaʻi, Poʻipū beaches: https://oceansafety.app/kauai/beaches/poipu-south-shore-kauai-beaches
+  - West Side Kauaʻi beaches: https://oceansafety.app/kauai/beaches/west-side-kauai-beaches
+- Maui beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/maui/beaches/
+  - Maui rip currents: https://oceansafety.app/maui/beaches/maui-rip-currents
+  - Box jellyfish calendar, Maui: https://oceansafety.app/maui/beaches/box-jellyfish-calendar-maui
+  - West Maui, Kāʻanapali to Kapalua beaches: https://oceansafety.app/maui/beaches/west-maui-beaches
+  - South Maui, Kīhei to Mākena beaches: https://oceansafety.app/maui/beaches/south-maui-beaches
+  - North Shore Maui, Pāʻia beaches: https://oceansafety.app/maui/beaches/north-shore-maui-beaches
+  - East Maui and Hāna beaches: https://oceansafety.app/maui/beaches/east-maui-hana-beaches
+- Oʻahu beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/oahu/beaches/
+  - Oʻahu rip currents: https://oceansafety.app/oahu/beaches/oahu-rip-currents
+  - Box jellyfish calendar, Oʻahu: https://oceansafety.app/oahu/beaches/box-jellyfish-calendar-oahu
+  - South Shore Oʻahu, Waikīkī to Hanauma beaches: https://oceansafety.app/oahu/beaches/south-shore-oahu-beaches
+  - North Shore Oʻahu beaches: https://oceansafety.app/oahu/beaches/north-shore-oahu-beaches
+  - Windward Oʻahu, Kailua and Lanikai beaches: https://oceansafety.app/oahu/beaches/windward-oahu-beaches
+  - Leeward Oʻahu, Waiʻanae Coast beaches: https://oceansafety.app/oahu/beaches/leeward-oahu-beaches
+- Hawaiʻi Island beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/big-island/beaches/
+  - Hawaiʻi Island rip currents: https://oceansafety.app/big-island/beaches/big-island-rip-currents
+  - Box jellyfish calendar, Hawaiʻi Island: https://oceansafety.app/big-island/beaches/box-jellyfish-calendar-big-island
+  - Kona beaches: https://oceansafety.app/big-island/beaches/kona-beaches
+  - Kohala Coast beaches: https://oceansafety.app/big-island/beaches/kohala-coast-beaches
+  - Hilo and Puna beaches: https://oceansafety.app/big-island/beaches/hilo-puna-beaches
+  - Kaʻū beaches: https://oceansafety.app/big-island/beaches/kau-beaches
+- Kauaʻi trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/kauai/trails/
+- Kauaʻi farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/kauai/markets/
+- Kauaʻi family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/kauai/activities/
+- Maui trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/maui/trails/
+- Maui farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/maui/markets/
+- Maui family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/maui/activities/
+- Oʻahu trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/oahu/trails/
+- Oʻahu farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/oahu/markets/
+- Oʻahu family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/oahu/activities/
+- Hawaiʻi Island trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/big-island/trails/
+- Hawaiʻi Island farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/big-island/markets/
+- Hawaiʻi Island family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/big-island/activities/
 - Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
 - Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
 - The live map: https://oceansafety.app/
