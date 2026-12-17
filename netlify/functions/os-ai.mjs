@@ -5,7 +5,7 @@
 //        prev: { same keys, the equal window before }, byAssistant: [[name, visits, mapVisits, people]],
 //        byKind: [[kind, visits]], daily: [[day, aiVisits, aiMapVisits]] }
 //
-// A "map open" is a visit that landed on a map link: the app with ?island=, ?beach=, ?channel=,
+// A "map open" is a visit that landed on a map link (seen within 20 seconds of arriving): the app with ?island=, ?beach=, ?channel=,
 // ?hike= or another place parameter, which is what the connector (/mcp) and the beach pages hand
 // to assistants. A visit counts as from an assistant when its referrer or utm_source names one,
 // or the app tagged it AI / LLM. Many assistant apps send no referrer at all, so those visits land
@@ -55,10 +55,13 @@ const KIND = `multiIf(
   match(${CU}, '[?&]island='), 'Island map', '')`;
 const NOREF = `(coalesce(properties.$referring_domain, '') IN ('', '$direct') AND coalesce(properties.utm_source, '') = '')`;
 
+// In app taps also put ?beach= in the address, so only a map link seen within the first
+// 20 seconds of the visit counts as where the visit landed.
 // One row per visit: which assistant (if any), what kind of map link it landed on (if any).
 const visits = (w) => `SELECT properties.$session_id sid, any(distinct_id) who,
     argMinIf(${ASSISTANT}, timestamp, ${ASSISTANT} != '') ai,
-    argMinIf(${KIND}, timestamp, ${KIND} != '') kind,
+    if(dateDiff('second', min(timestamp), minIf(timestamp, ${KIND} != '')) <= 20,
+      argMinIf(${KIND}, timestamp, ${KIND} != ''), '') kind,
     max(${NOREF}) noref, min(${HDAY('timestamp')}) d
   FROM events WHERE ${w} AND ${PROD} AND properties.$session_id IS NOT NULL GROUP BY sid`;
 

@@ -213,7 +213,7 @@
       + tile(fmt(t.aiMapVisits), 'Map opens from AI assistants', aiDelta(t.aiMapVisits, p.aiMapVisits), fmt(t.aiMapPeople) + ' people landed on a beach, trail or island map')
       + tile(fmt(t.aiVisits), 'Visits from AI assistants', aiDelta(t.aiVisits, p.aiVisits), fmt(t.aiPeople) + ' people')
       + tile(share, 'Of AI visits opened a map', '', 'the rest landed on a page')
-      + tile(fmt(t.mapVisits), 'Map link opens, any source', aiDelta(t.mapVisits, p.mapVisits), 'visits that landed on a map link')
+      + tile(fmt(t.mapVisits), 'Map link opens, any source', aiDelta(t.mapVisits, p.mapVisits), 'visits that arrived on a map link')
       + tile(fmt(t.mapNoRef), 'Map links opened with no referrer', '', 'many assistant apps hide where a visit came from, so some of these are AI too')
       + '</div><div class="grid2"><div><h4>By assistant</h4>'
       + table(['Assistant', 'Visits', 'Map opens', 'People'], (d.byAssistant || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '</tr>'; }), 'No visits from an AI assistant in this range.')
@@ -240,7 +240,7 @@
       + '<div id="osRkTranco"><div class="msg">Loading.</div></div>'
       + '<h3 style="margin-top:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">AI assistants opening our map'
       + '<span class="rng" id="osRkAiRng" role="group" aria-label="Date range" style="margin-left:auto">' + [7, 30, 90].map(function (n) { return '<button type="button" data-days="' + n + '">' + n + ' days</button>'; }).join('') + '</span></h3>'
-      + '<p class="sub">Counted in PostHog: a visit is from an assistant when ChatGPT, Perplexity, Claude, Copilot, Gemini or another assistant is named as where it came from. A map open is a visit that landed on a map link, the kind the OceanSafe connector and the beach pages hand to assistants. Questions answered inside the assistant without a tap are not counted here.</p>'
+      + '<p class="sub">Counted in PostHog: a visit is from an assistant when ChatGPT, Perplexity, Claude, Copilot, Gemini or another assistant is named as where it came from. A map open is a visit that landed on a map link within its first 20 seconds, the kind the OceanSafe connector and the beach pages hand to assistants. Questions answered inside the assistant without a tap are not counted here.</p>'
       + '<div id="osRkAi"><div class="msg">Loading.</div></div>'
       + '<h3 style="margin-top:22px">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
     after.parentNode.insertBefore(box, after.nextSibling);
