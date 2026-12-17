@@ -67,52 +67,32 @@
             {
               "description": "Live readings for one beach",
               "prompt": "What are the waves like at Hanalei Bay right now?",
-              "tools_triggered": [
-                "get_beach_conditions"
-              ],
-              "expected_behavior": "Wave height, swell, wind, rain and UV with source and time, any active NWS surf alert, the known hazard, the beach card and a link to the live map. No verdict on swimming.",
-              "file_attachment_urls": [],
-              "expected_output_url": ""
+              "tools_triggered": "get_beach_conditions",
+              "expected_behavior": "Wave height, swell, wind, rain and UV with source and time, any active NWS surf alert, the known hazard, the beach card and a link to the live map. No verdict on swimming."
             },
             {
               "description": "Lifeguard and parking for one beach",
               "prompt": "Is there a lifeguard at Poʻipū Beach and where do I park?",
-              "tools_triggered": [
-                "get_beach"
-              ],
-              "expected_behavior": "Lifeguard hours and parking from the OceanSafe record, the card and a map link.",
-              "file_attachment_urls": [],
-              "expected_output_url": ""
+              "tools_triggered": "get_beach",
+              "expected_behavior": "Lifeguard hours and parking from the OceanSafe record, the card and a map link."
             },
             {
               "description": "Tide times",
               "prompt": "When is high tide in Hilo today?",
-              "tools_triggered": [
-                "get_tides"
-              ],
-              "expected_behavior": "NOAA high and low tide predictions for the Hilo station for today.",
-              "file_attachment_urls": [],
-              "expected_output_url": ""
+              "tools_triggered": "get_tides",
+              "expected_behavior": "NOAA high and low tide predictions for the Hilo station for today."
             },
             {
               "description": "Box jellyfish days",
               "prompt": "When are box jellyfish due in Waikīkī?",
-              "tools_triggered": [
-                "get_box_jellyfish_days"
-              ],
-              "expected_behavior": "Date ranges after the next three full moons, stated as a usual pattern, not a promise.",
-              "file_attachment_urls": [],
-              "expected_output_url": ""
+              "tools_triggered": "get_box_jellyfish_days",
+              "expected_behavior": "Date ranges after the next three full moons, stated as a usual pattern, not a promise."
             },
             {
               "description": "Trail search",
               "prompt": "Find me an easy coastal hike on Kauaʻi.",
-              "tools_triggered": [
-                "find_trails"
-              ],
-              "expected_behavior": "Trails marked easy on Kauaʻi with length, warning and parking, and a map link for each.",
-              "file_attachment_urls": [],
-              "expected_output_url": ""
+              "tools_triggered": "find_trails",
+              "expected_behavior": "Trails marked easy on Kauaʻi with length, warning and parking, and a map link for each."
             }
           ],
           "negative": [

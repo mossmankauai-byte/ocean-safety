@@ -139,3 +139,7 @@
   Access-Control-Allow-Origin: *
 /company-map.bin
   Access-Control-Allow-Origin: *
+
+# ChatGPT app domain proof, plain text
+/.well-known/openai-apps-challenge
+  Content-Type: text/plain; charset=utf-8
