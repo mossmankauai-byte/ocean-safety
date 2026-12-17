@@ -230,6 +230,10 @@
   - Kohala Coast beaches: https://oceansafety.app/big-island/beaches/kohala-coast-beaches
   - Hilo and Puna beaches: https://oceansafety.app/big-island/beaches/hilo-puna-beaches
   - Kaʻū beaches: https://oceansafety.app/big-island/beaches/kau-beaches
+- Kauaʻi trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/kauai/trails/
+- Maui trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/maui/trails/
+- Oʻahu trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/oahu/trails/
+- Hawaiʻi Island trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/big-island/trails/
 - Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
 - Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
 - The live map: https://oceansafety.app/
