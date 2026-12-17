@@ -74,6 +74,64 @@ def when(p):
     return w + (f" to {hm(p['end_min'])}" if p.get("end_min") else "")
 
 
+# ── close by: the nearest beaches, trails, markets and activities from our own records ──
+import math  # noqa: E402
+
+TRAILS = None
+
+
+def miles(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (float(a["lat"]), float(a["lon"]), float(b["lat"]), float(b["lon"])))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 3958.8 * 2 * math.asin(math.sqrt(h))
+
+
+def near(p, items, n, skip=None):
+    rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip]
+    return sorted(rows, key=lambda r: r[0])[:n]
+
+
+def dist(d):
+    return "under half a mile" if d < 0.5 else f"{d:.1f} miles"
+
+
+def close_by(key, p, ctx):
+    """HTML block and one FAQ answer: the nearest beaches (with lifeguard hours), trails,
+    markets and activities, each linked to its page. Facts and distances come from the records."""
+    beaches = near(p, ctx["beaches"], 3)
+    groups = []
+    if beaches:
+        li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(SH.lg(b))}</li>' for d, b in beaches)
+        groups.append(("Beaches close by", li))
+    for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: ""),
+                                    ("Farmers markets close by", ctx["markets"], "markets", when),
+                                    ("Family activities close by", ctx["acts"], "activities", lambda x: field(x, "hours"))):
+        rows = [(d, x) for d, x in near(p, items, 2, skip=p.get("id")) if d < 15]
+        if rows:
+            li = "".join(f'<li><a href="/{key}/{kind}/{slug(x)}">{e(T.clean(x["name"]))}</a>, {dist(d)}'
+                         + (f". {e(sub(x))}" if sub(x) else "") + "</li>" for d, x in rows)
+            groups.append((label, li))
+    html_ = "".join(f'<div class="grp"><h2>{e(h)}</h2><ul class="list">{li}</ul></div>' for h, li in groups)
+    qa = None
+    if beaches:
+        name = T.clean(p["name"])
+        qa = (f"What beaches are close to {name}?",
+              " ".join(f"{S.nm(b)}, {dist(d)} away: {SH.lg(b)}." for d, b in beaches)
+              + " Each beach has its own page with today's wave height and wind.")
+    return html_, qa
+
+
+def context(key, data):
+    global TRAILS
+    if TRAILS is None:
+        TRAILS = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["trails"]
+    d = data[DATA_KEY[key]]
+    return {"beaches": [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float)) and SH.has_page(key, b)],
+            "trails": [t for t in TRAILS if t["island"] == DATA_KEY[key]],
+            "markets": [x for x in d["markets"] if x.get("lat")],
+            "acts": [x for x in d["acts"] if x.get("lat") and "beach" not in (x.get("tags") or [])]}
+
+
 def shell(key, kind, title, desc, url, og, ld, style, crumb, body, cta):
     isl = S.ISLANDS[key]
     lab = isl["label"]
@@ -130,7 +188,7 @@ def updated():
     return f'<p class="upd">Updated {SH.human(datetime.date.fromisoformat(TODAY))}</p>'
 
 
-def market_page(key, p, style):
+def market_page(key, p, style, ctx):
     lab = S.ISLANDS[key]["label"]
     name = T.clean(p["name"])
     url = f"{SITE}/{key}/markets/{slug(p)}"
@@ -144,6 +202,8 @@ def market_page(key, p, style):
     if w: qa.append((f"When is {name}?", f"{w}, by Ocean Safe's record. Times can change on holidays, so check before you go."))
     if addr: qa.append((f"Where is {name}?", addr.rstrip(".") + "." + (f" Parking: {park}" if park else "")))
     if look: qa.append((f"What should I look for at {name}?", (lambda t: t[:1].upper() + t[1:])(", ".join(look[:8])) + "."))
+    near_html, near_qa = close_by(key, p, ctx)
+    if near_qa: qa.append(near_qa)
     qa.append(map_answer(name, full, "its day, hours and parking"))
     body = f"""<h1>{e(name)}: day, hours, parking and what to buy</h1>
 <p class="lede">{e(name)} is a farmers market on {e(lab)}{", " + e(w) if w else ""}. {e(tip)}</p>
@@ -151,6 +211,7 @@ def market_page(key, p, style):
 <table class="rd">{rows}</table>
 {f'<div class="grp"><h2>About this market</h2><p class="note">{e(story)}</p></div>' if story else ''}
 {f'<div class="grp"><h2>Look for</h2><ul class="list">' + "".join(f"<li>{e(x)}</li>" for x in look) + '</ul></div>' if look else ''}
+{near_html}
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Day, hours, address and parking: Ocean Safe's own market record, the same one the app shows.</li>
@@ -164,7 +225,7 @@ def market_page(key, p, style):
                       style, name, body, cta), link)
 
 
-def act_page(key, p, style):
+def act_page(key, p, style, ctx):
     lab = S.ISLANDS[key]["label"]
     name = T.clean(p["name"])
     url = f"{SITE}/{key}/activities/{slug(p)}"
@@ -185,11 +246,14 @@ def act_page(key, p, style):
                                   " ".join(x for x in [f"Hours: {hours}." if hours else "", f"Price: {price}." if price else ""] if x)
                                   + " These change, so check with them before you go."))
     if good: qa.append((f"Is {name} good for kids?", f"Ocean Safe's record lists it for {', '.join(good)}" + (f", with {', '.join(has)}." if has else ".")))
+    near_html, near_qa = close_by(key, p, ctx)
+    if near_qa: qa.append(near_qa)
     qa.append(map_answer(name, full, "its hours and price"))
     body = f"""<h1>{e(name)}: hours, price and what to know with kids</h1>
 <p class="lede">{e(name)} is on {e(lab)}. {e(tip)}</p>
 {updated()}
 <table class="rd">{rows}</table>
+{near_html}
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Hours, price and what it has: Ocean Safe's own record, the same one the app shows.</li>
@@ -257,12 +321,13 @@ def build():
     pages, urls = {}, []
     for key in S.ISLANDS:
         d = data[DATA_KEY[key]]
+        ctx = context(key, data)
         markets = [p for p in d["markets"] if p.get("lat") and p.get("lon")]
         acts = [p for p in d["acts"] if p.get("lat") and p.get("lon") and "beach" not in (p.get("tags") or [])]
         for p in markets:
-            url, h = market_page(key, p, style); pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
+            url, h = market_page(key, p, style, ctx); pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
         for p in acts:
-            url, h = act_page(key, p, style); pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
+            url, h = act_page(key, p, style, ctx); pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
         for kind, items in (("markets", markets), ("activities", acts)):
             url, h = hub(key, kind, items, style); pages[f"{key}/{kind}/index.html"] = h; urls.append(url)
     return pages, urls
