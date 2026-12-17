@@ -163,6 +163,15 @@ def row(key, b, extra=""):
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}</span><span class="rarrow">→</span></a>')
 
 
+def map_qa(key, what):
+    """The live map link, in the text an assistant reads."""
+    isl = S.ISLANDS[key]
+    return (f"Is there a live map of {what}?",
+            f"Yes. The free Ocean Safe live map shows every {isl['label']} beach with today's wave height and wind, lifeguard hours "
+            f"and the mapped rip currents: {SITE}/?island={isl['app']} . It opens in any browser with no sign in and no download. "
+            "The map shows conditions and hazards. It does not call a beach safe.")
+
+
 def faq_block(qa):
     return ('<section class="faq grp"><h2>Questions visitors ask</h2><dl>'
             + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
@@ -254,6 +263,7 @@ def rip_page(key, beaches, chans, style):
     qa.append((f"Do {lab} lifeguards warn about rip currents?",
                "Yes. Guards post signs and flags for the day's conditions. Swim in front of a staffed tower and ask the guard where "
                "the current is running before you go in."))
+    qa.append(map_qa(key, f"{lab} rip currents"))
     body = f"""<h1>{e(lab)} rip currents: where they run, beach by beach</h1>
 <p class="lede">{len(rows)} {e(lab)} beaches in Ocean Safe's records name a rip or a current: {e(names(rows))}. Each row gives the record's own line and links to the beach's page with today's wave height, wind and any NWS surf advisory.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
@@ -306,6 +316,7 @@ def jelly_page(key, beaches, style):
           ("Where does this calendar come from?",
            "Ocean Safe works out the full moon times and adds 8 to 12 days. The Waikīkī Aquarium publishes a calendar on the "
            "same pattern. Look for posted signs and ask the lifeguard on the day.")]
+    qa.append(map_qa(key, f"{lab} beaches"))
     srows = "".join(row(key, b) for b in rows)
     body = f"""<h1>Box jellyfish calendar {e(span)}: {e(lab)}</h1>
 <p class="lede">Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. On {e(lab)} that means {e(side_names)}. {e(when)}.</p>
@@ -369,6 +380,7 @@ def side_page(key, side, beaches, chans, style):
     if side in JELLY_SIDES:
         qa.append((f"Do box jellyfish come to {the(short)}?",
                    "This side is one where they usually come in 8 to 12 days after a full moon. The dates are on the box jellyfish calendar page."))
+    qa.append(map_qa(key, f"{short} beaches"))
     body = f"""<h1>{e(sname)} beaches today: surf, lifeguards and the hazard at each</h1>
 <p class="lede">{len(rows)} beaches on {e(the(short))} in Ocean Safe's records: {e(names(rows))}. Each one links to its page with today's wave height, wind, lifeguard hours and any NWS surf advisory.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
