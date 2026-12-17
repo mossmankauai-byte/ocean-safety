@@ -360,7 +360,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     missing(data);
     alerts(arr(data.alerts));
-    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
+    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), !/none|No lifeguard/i.test(str(b.lifeguard)) && str(b.lifeguard_hours).length < 60 && str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));
