@@ -12,7 +12,7 @@
 // or the app tagged it AI / LLM. Many assistant apps send no referrer at all, so those visits land
 // in mapNoRef, shown on its own and never added to the assistant count.
 //
-// Same filters as os-detail and os-growth: production hosts, Boardman crawlers out, Hawaii days.
+// Same filters as os-detail and os-growth: production hosts, Boardman crawlers out, our own ?team=1 browsers out, Hawaii days.
 // Same key rule: POSTHOG_API_KEY is server-side only. Aggregates only.
 
 const env = (k, d = '') => globalThis.Netlify?.env?.get?.(k) || process.env[k] || d;
@@ -31,7 +31,8 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
 const HDAY = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 const CUR = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${n - 1}`;
 const PRI = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${2 * n - 1} AND ${HDAY('timestamp')} < ${HDAY('now()')} - ${n - 1}`;

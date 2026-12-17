@@ -5,7 +5,7 @@
   // and the same polygons ride above it (pane culture, z210) as the tappable sections whose shared
   // boundaries are the ridge lines. Above the basemap (200), below the rain blobs (250), swell waves
   // and every marker. Nothing here touches hazard rules, verdicts or flags. Off: no asset is requested.
-  // Preference: ?theme=culture on the URL wins, else localStorage os_theme.
+  // Culture is off at every start. ?theme=culture on the URL is the only thing that opens it without a tap.
   // Short on purpose: it joins the CARTO credit control, which must stay one line on a phone. The
   // boundaries drawn on the plate are the State GIS ahupuaʻa layer; no survey sheet is drawn any more,
   // so no sheet is credited.
@@ -639,7 +639,7 @@
     window._cultureLit = entries || [];
     window._cultureLit.forEach(function(e){ e.layer.setStyle({weight:2.4, color:'#7a2f12', fillOpacity:.34}); if (e.layer.bringToFront) e.layer.bringToFront(); });
   };
-  window._cultureCloseCard = function(){ window._cultureCardAhu = null; var el = document.getElementById('cultureCard'); if (el){ el.classList.remove('open'); el.classList.remove('cp-open'); } window._culturePath.step = 0; window._cultureHighlight([]); try { window._cultureRibbon(!!window._isCulture()); } catch(e){} };
+  window._cultureCloseCard = function(){ window._cultureDwellEnd(); window._cultureCardAhu = null; var el = document.getElementById('cultureCard'); if (el){ el.classList.remove('open'); el.classList.remove('cp-open'); } window._culturePath.step = 0; window._cultureHighlight([]); try { window._cultureRibbon(!!window._isCulture()); } catch(e){} };
   window._cultureLearnHTML = function(ctx){
     ctx = ctx || window._cultureCtx();
     var Lr = window.CULTURE_LEARN, C = function(k){ return window._cultureCite(ctx, k); };
@@ -748,6 +748,7 @@
   };
   window._cultureShowTab = function(t, scroll){
     var card = document.getElementById('cultureCard'); if (!card) return;
+    if (window._cultureTab !== t) window._cultureCount('culture_tab', t);
     window._cultureTab = t;
     Array.prototype.forEach.call(card.querySelectorAll('[data-cc-tab]'), function(b){ b.setAttribute('aria-selected', b.getAttribute('data-cc-tab') === t ? 'true' : 'false'); });
     Array.prototype.forEach.call(card.querySelectorAll('[data-cc-pane]'), function(p){ p.hidden = p.getAttribute('data-cc-pane') !== t; });
@@ -906,9 +907,25 @@
   window._cultureCount = function(ev, label){
     // The HTA number: theme on, cards read, protocol taps, voice taps. Rides whichever counter this load already
     // has (PostHog on the apex, the partner collector on a ?ref link). Both are inert on the public ref by design.
-    try { if (window.posthog && typeof posthog.capture === 'function') posthog.capture(ev, {label:String(label || '')}); } catch(e){}
-    try { if (typeof _partnerTrack === 'function') _partnerTrack(ev, String(label || '')); } catch(e){}
+    // _partnerTrack already sends to PostHog through OSA.track, so calling posthog here as well counted every
+    // culture event twice (seen in PostHog 2026-12-15). One path only: _partnerTrack when the app has it.
+    if (ev === 'culture_card'){ window._cultureDwellEnd(); window._cultureDwell = {label:String(label || ''), t:Date.now()}; }
+    try {
+      if (typeof _partnerTrack === 'function') _partnerTrack(ev, String(label || ''));
+      else if (window.posthog && typeof posthog.capture === 'function') posthog.capture(ev, {label:String(label || '')});
+    } catch(e){}
   };
+  // Time spent on one ahupuaʻa or moku card, sent when the card closes, another card opens, or the page goes away.
+  // Same event shape as the app's poi_dwell (engaged_seconds), capped at 30 minutes so a phone left open does not skew it.
+  window._cultureDwell = null;
+  window._cultureDwellEnd = function(){
+    var d = window._cultureDwell; window._cultureDwell = null;
+    if (!d) return;
+    var secs = Math.min(1800, Math.round((Date.now() - d.t) / 1000));
+    if (secs < 1) return;
+    try { if (window.OSA && typeof OSA.track === 'function') OSA.track('culture_card_dwell', {label:d.label, engaged_seconds:secs}); } catch(e){}
+  };
+  window.addEventListener('pagehide', function(){ window._cultureDwellEnd(); });
   window._cultureSheetBlock = function(b, pos){
     // pos 'protocol': the guest-protocol lines, shown above Get Directions for a wahi pana. pos 'about': the
     // About block (meaning, moʻolelo, protocol for other places, pronunciation, credit) or its empty state.
@@ -1300,11 +1317,12 @@
     if (document.readyState === 'complete') window._cultureChrome(on);
     else window.addEventListener('load', function(){ setTimeout(function(){ window._cultureChrome(window._isCulture()); }, 400); }, {once:true});
   };
-  window.toggleCulture = function(){ var on = !window._isCulture(); window._cultureApply(on); if (on) window._cultureCount('culture_on', (window.ACTIVE && ACTIVE.slug) || ''); };
+  window.toggleCulture = function(){ var on = !window._isCulture(); window._cultureApply(on); window._cultureCount(on ? 'culture_on' : 'culture_off', (window.ACTIVE && ACTIVE.slug) || ''); };
   (function(){
     try {
-      var q = new URLSearchParams(location.search).get('theme'), s = localStorage.getItem('os_theme');
-      if (q === 'culture' || (q === null && s === 'culture')) window._cultureApply(true);
+      // Only a link that asks for it opens in Culture. A saved choice from an earlier visit does not.
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'culture') window._cultureApply(true);
     } catch(e){}
   })();
 

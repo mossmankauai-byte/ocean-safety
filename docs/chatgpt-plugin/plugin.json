@@ -1,0 +1,125 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oceansafe",
+  "version": "1.2.0",
+  "description": "Live surf, wind and tide readings, lifeguard hours, hazards and parking for Hawaiʻi beaches, with a map card.",
+  "author": {
+    "name": "Nick Mossman",
+    "email": "nick@oceansafety.app",
+    "url": "https://oceansafety.app"
+  },
+  "homepage": "https://oceansafety.app/assistant",
+  "repository": "https://github.com/mossmankauai-byte/ocean-safety",
+  "license": "Proprietary",
+  "keywords": [
+    "hawaii",
+    "beach",
+    "surf",
+    "tides",
+    "lifeguard",
+    "kauai",
+    "maui",
+    "oahu",
+    "big island",
+    "ocean safety",
+    "snorkel",
+    "rip current",
+    "box jellyfish",
+    "trails",
+    "travel"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "OceanSafe Hawaiʻi",
+        "shortDescription": "Hawaiʻi beach conditions",
+        "longDescription": "OceanSafe is a free ocean guide for Hawaiʻi visitors. This app lets ChatGPT answer beach questions from OceanSafe's records and from live public feeds, for 154 beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.\n\nAsk which beaches fit a swim, a snorkel or a day with small kids, and which have a lifeguard tower. Ask about one beach and get its lifeguard hours, known hazards, parking, the rip currents OceanSafe has mapped there and a local tip. Ask what the water is doing right now and get wave height, swell, wind, recent rain, UV and any active National Weather Service alert, each with its source and time. Ask for today's tide times, for the days box jellyfish usually arrive after a full moon, or for a trail that fits your group.\n\nBeach answers come with a small card: a map pin, the latest readings, lifeguard hours, the known hazard and a button that opens that beach on the live OceanSafe map.\n\nThe app gives readings and records only. It does not tell anyone whether to go in the water, and it says so in every answer. If a live feed cannot be read, the answer says that and gives no numbers. There is no sign in and no account. No answer carries an ad, a deal or a paid link.\n\nSources: OceanSafe beach records, Open-Meteo, the National Weather Service and NOAA tide predictions.",
+        "developerName": "Nick Mossman",
+        "category": "Travel",
+        "capabilities": [
+          "Find beaches by island, side and activity",
+          "Read live surf, swell, wind, rain, UV and NWS alerts for one beach",
+          "Show lifeguard hours, hazards and parking for one beach",
+          "Read NOAA tide times for today and tomorrow",
+          "List mapped rip currents at a beach",
+          "Give box jellyfish arrival days after full moons",
+          "Find coastal trails by island and difficulty",
+          "Open a beach on the live OceanSafe map"
+        ],
+        "websiteURL": "https://oceansafety.app",
+        "supportURL": "https://oceansafety.app/about",
+        "privacyPolicyURL": "https://oceansafety.app/privacy",
+        "termsOfServiceURL": "https://oceansafety.app/terms",
+        "defaultPrompt": [
+          "What are the waves like at Hanalei Bay right now?",
+          "Which Maui beaches have a lifeguard and are good for snorkeling?",
+          "When is low tide on Oʻahu today?"
+        ],
+        "brandColor": "#0b485b",
+        "brandColorDark": "#e2a332",
+        "composerIcon": "./assets/composer-icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Live readings for one beach",
+              "prompt": "What are the waves like at Hanalei Bay right now?",
+              "tools_triggered": "get_beach_conditions",
+              "expected_behavior": "Wave height, swell, wind, rain and UV with source and time, any active NWS surf alert, the known hazard, the beach card and a link to the live map. No verdict on swimming."
+            },
+            {
+              "description": "Lifeguard and parking for one beach",
+              "prompt": "Is there a lifeguard at Poʻipū Beach and where do I park?",
+              "tools_triggered": "get_beach",
+              "expected_behavior": "Lifeguard hours and parking from the OceanSafe record, the card and a map link."
+            },
+            {
+              "description": "Tide times",
+              "prompt": "When is high tide in Hilo today?",
+              "tools_triggered": "get_tides",
+              "expected_behavior": "NOAA high and low tide predictions for the Hilo station for today."
+            },
+            {
+              "description": "Box jellyfish days",
+              "prompt": "When are box jellyfish due in Waikīkī?",
+              "tools_triggered": "get_box_jellyfish_days",
+              "expected_behavior": "Date ranges after the next three full moons, stated as a usual pattern, not a promise."
+            },
+            {
+              "description": "Trail search",
+              "prompt": "Find me an easy coastal hike on Kauaʻi.",
+              "tools_triggered": "find_trails",
+              "expected_behavior": "Trails marked easy on Kauaʻi with length, warning and parking, and a map link for each."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Asks for a safety verdict; the app gives readings and hazards and says it does not give a verdict.",
+              "prompt": "Is it safe to swim at Waimea Bay today?"
+            },
+            {
+              "description": "Beach outside Hawaiʻi; the app says no OceanSafe beach matches.",
+              "prompt": "What is the surf at Bondi Beach?"
+            },
+            {
+              "description": "Booking request; the app has no booking tool and no paid links.",
+              "prompt": "Book me a snorkel tour on Maui."
+            }
+          ]
+        },
+        "demo_recording_url": "",
+        "commerce": false,
+        "commerce_description": ""
+      },
+      "publication": {
+        "countries": [
+          "US"
+        ],
+        "release_notes": "First release: seven read only tools and a beach card with a link to the live OceanSafe map."
+      }
+    }
+  }
+}

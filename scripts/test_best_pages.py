@@ -35,7 +35,12 @@ def built():
 
 
 def beaches(key):
-    return [b for b in BP.S.beaches_for(key) if isinstance(b.get("lat"), (int, float))]
+    return [b for b in BP.S.beaches_for(key) if isinstance(b.get("lat"), (int, float)) and BP.has_page(key, b)]
+
+
+def today_dir(key):
+    """Where an island's beach pages live: /today/ for Kauaʻi, /<island>/today/ for the rest."""
+    return BP.S.ISLANDS[key]["hub"].strip("/")
 
 
 def test_pages_exist():
@@ -73,19 +78,19 @@ def test_counts_match_records():
             rows = BP.members(key, bs, L)
             page = (ROOT / key / "best" / f"{L['slug']}.html").read_text()
             assert f"{len(rows)} " in visible(page), L["slug"]
-            linked = re.findall(rf'<a class="row" href="/{key}/today/([a-z0-9_]+)"', page)
+            linked = re.findall(rf'<a class="row" href="/{today_dir(key)}/([a-z0-9_]+)"', page)
             assert sorted(linked) == sorted(b["id"] for b in rows), L["slug"]
 
 
 def test_rows_link_to_real_today_pages():
     for f, page in built().items():
         key = f.parent.parent.name
-        for bid in re.findall(rf'href="/{key}/today/([a-z0-9_]+)"', page):
-            assert (ROOT / key / "today" / f"{bid}.html").exists(), f"{f.name} -> {bid}"
+        for bid in re.findall(rf'href="/{today_dir(key)}/([a-z0-9_]+)"', page):
+            assert (ROOT / today_dir(key) / f"{bid}.html").exists(), f"{f.name} -> {bid}"
 
 
 def test_today_pages_link_back():
-    for key in BP.LISTS:
+    for key in T.ISLANDS:            # the builder's own pages; Kauaʻi and Hawaiʻi Island pages are kept by hand and link the hub in their footer
         on = BP.lists_for(key, beaches(key))
         for bid, links in on.items():
             page = (ROOT / key / "today" / f"{bid}.html").read_text()

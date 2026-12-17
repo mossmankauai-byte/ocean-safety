@@ -631,6 +631,9 @@ def llms_txt(built):
         lab = SP.S.ISLANDS[k]["label"]
         L.append(f"- {lab} beaches by shore, rip currents and the box jellyfish calendar: {SITE}/{k}/beaches/")
         L += [f"  - {t}: {SITE}{u}" for t, u in SP.links(k)]
+        L.append(f"- {lab} trails, one page each with length, climb, parking and a link that opens the live map on that trail: {SITE}/{k}/trails/")
+        L.append(f"- {lab} farmers markets by day and time, one page each with a link that opens the live map on that market: {SITE}/{k}/markets/")
+        L.append(f"- {lab} family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: {SITE}/{k}/activities/")
     L += [
           "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
           "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
@@ -685,3 +688,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def with_jump(page, app):
+    """A person who opens the page lands in the app on that place: the page jumps to `app`
+    before it paints. Readers that don't run scripts (assistant fetchers) still get the text.
+    Query params such as utm_source ride along so the app's referral note still shows."""
+    js = ("<script>(function(){try{var u=new URL(" + json.dumps(app) + ",location.origin);"
+          "new URLSearchParams(location.search).forEach(function(v,k){if(!u.searchParams.has(k))u.searchParams.set(k,v)});"
+          "location.replace(u.toString())}catch(e){}})();</script>")
+    return page.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + js, 1)

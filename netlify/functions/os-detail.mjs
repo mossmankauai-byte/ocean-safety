@@ -2,10 +2,18 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
-//   what  -> { beaches, pages, tabs, clicks, events }
+//   what  -> { beaches, pages, landing, tabs, clicks, events }
+//   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
+//
+// Optional filters narrow every number in a part to one slice of visits:
+//   ch  = youtube|qr|partner|ai|search|social|other_site|direct  (how the visit arrived)
+//   isl = kauai|oahu|maui|hawaii                                  (visit touched that island)
+//   dev = Mobile|Desktop|Tablet                                   (device of the event)
+//   rg  = hawaii|mainland|abroad|unknown                          (where the person is)
+// Channel and island are decided per visit (session), so a whole visit stays in or out.
 //
 // Three parts so each stays well inside one function's time budget and the page
 // can draw each block as soon as it lands. Every number is counted, not
@@ -33,7 +41,10 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'`;
+  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
+// The line above drops our own browsers: each one opened the app once with ?team=1, which sent
+// team_device before it stopped counting, so its earlier visits leave every panel too.
 const HDAY = (t) => `toDate(toTimeZone(${t}, 'Pacific/Honolulu'))`;
 const CUR = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${n - 1}`;
 const PRI = (n) => `${HDAY('timestamp')} >= ${HDAY('now()')} - ${2 * n - 1} AND ${HDAY('timestamp')} < ${HDAY('now()')} - ${n - 1}`;
@@ -69,6 +80,35 @@ const REGION = `multiIf(
 
 const OUT = `event IN ('outbound_click', 'affiliate_click')`;
 
+// Named in-app actions the guest app and the Culture layer send (PR 96 and before), counted by label.
+const ACTIONS = ['culture_on', 'culture_off', 'culture_card', 'culture_card_dwell', 'culture_tab', 'culture_species',
+  'culture_spotted', 'culture_real_photo', 'culture_voice', 'culture_protocol', 'culture_where', 'culture_path',
+  'layer_tap', 'subtab_tap', 'island_switch', 'island_pick', 'outlook_open', 'video_play', 'video_watch',
+  'tour_lead', 'promo_tap', 'promo_request', 'amenity_tap', 'amenity_request'];
+
+const FILTERS = {
+  ch: ['youtube', 'qr', 'partner', 'ai', 'search', 'social', 'other_site', 'direct'],
+  isl: ['kauai', 'oahu', 'maui', 'hawaii'],
+  dev: ['Mobile', 'Desktop', 'Tablet'],
+  rg: ['hawaii', 'mainland', 'abroad', 'unknown'],
+};
+// One SQL condition for the picked slice, or '' for everyone. Values are only ever
+// taken from the allow lists above, never pasted from the request.
+export function filterSql(q, days) {
+  const pick = (k) => { const v = q.get(k); return FILTERS[k].includes(v) ? v : null; };
+  const ch = pick('ch'), isl = pick('isl'), dev = pick('dev'), rg = pick('rg');
+  const back = Math.max(2 * days, 92);   // wide enough for the prior window and the 13 week table
+  const win = `timestamp >= now() - INTERVAL ${back + 1} DAY AND ${PROD}`;
+  const parts = [];
+  if (ch) parts.push(`properties.$session_id IN (SELECT properties.$session_id FROM events WHERE ${win}
+      AND properties.$session_id IS NOT NULL GROUP BY properties.$session_id HAVING argMin(${CHANNEL}, timestamp) = '${ch}')`);
+  if (isl) parts.push(`properties.$session_id IN (SELECT DISTINCT properties.$session_id FROM events WHERE ${win}
+      AND properties.$session_id IS NOT NULL AND ${ISLAND} = '${isl}')`);
+  if (dev) parts.push(`properties.$device_type = '${dev}'`);
+  if (rg) parts.push(`${REGION} = '${rg}'`);
+  return { sql: parts.join(' AND '), used: { ch, isl, dev, rg } };
+}
+
 // The headline numbers for one window. Called for the current and the prior one.
 const totals = (w) => `SELECT
     count(DISTINCT distinct_id),
@@ -96,9 +136,12 @@ const visitShape = (w) => `SELECT round(avg(pv), 1), quantile(0.5)(dur), round(1
 
 // First time versus came back: first event ever (all time) inside the window,
 // and people in the window who were seen on two or more Hawaii days in it.
+// The all time first day is never sliced; the people counted are those in the (sliced) window.
 const fresh = (n) => `SELECT
-    countIf(f >= ${HDAY('now()')} - ${n - 1}),
-    countIf(f >= ${HDAY('now()')} - ${2 * n - 1} AND f < ${HDAY('now()')} - ${n - 1})
+    countIf(f >= ${HDAY('now()')} - ${n - 1}
+      AND distinct_id IN (SELECT distinct_id FROM events WHERE ${CUR(n)} AND ${PROD})),
+    countIf(f >= ${HDAY('now()')} - ${2 * n - 1} AND f < ${HDAY('now()')} - ${n - 1}
+      AND distinct_id IN (SELECT distinct_id FROM events WHERE ${PRI(n)} AND ${PROD}))
   FROM (SELECT distinct_id, min(${HDAY('timestamp')}) f FROM events WHERE ${PROD} GROUP BY distinct_id)`;
 const multiDay = (w) => `SELECT countIf(d > 1) FROM (
     SELECT distinct_id, count(DISTINCT ${HDAY('timestamp')}) d FROM events WHERE ${w} AND ${PROD} GROUP BY distinct_id)`;
@@ -167,7 +210,7 @@ const PARTS = {
         coalesce(properties.kind, '') k, count() opens, count(DISTINCT distinct_id) people,
         quantile(0.5)(toFloat(properties.engaged_seconds)) sec
       FROM events WHERE event = 'poi_dwell' AND ${CUR(n)} AND ${PROD}
-      GROUP BY nm, k ORDER BY opens DESC LIMIT 30`,
+      GROUP BY nm, k ORDER BY opens DESC LIMIT 200`,
     pages: `SELECT coalesce(nullIf(properties.$pathname, ''), '/') p, count() views, count(DISTINCT distinct_id) people
       FROM events WHERE event = '$pageview' AND ${CUR(n)} AND ${PROD}
       GROUP BY p ORDER BY views DESC LIMIT 20`,
@@ -175,12 +218,25 @@ const PARTS = {
         quantile(0.5)(toFloat(properties.engaged_seconds)) sec
       FROM events WHERE event = 'tab_dwell' AND ${CUR(n)} AND ${PROD}
       GROUP BY t ORDER BY views DESC LIMIT 15`,
+    // The first page of each visit: where people land, app or search page.
+    landing: `SELECT p, count() visits, count(DISTINCT d) people FROM (
+        SELECT properties.$session_id sid, argMin(coalesce(nullIf(properties.$pathname, ''), '/'), timestamp) p,
+          any(distinct_id) d
+        FROM events WHERE event = '$pageview' AND ${CUR(n)} AND ${PROD} AND properties.$session_id IS NOT NULL GROUP BY sid)
+      GROUP BY p ORDER BY visits DESC LIMIT 25`,
     clicks: `SELECT event e, coalesce(nullIf(properties.partner, ''), 'Unknown') pt,
         coalesce(nullIf(properties.context, ''), '') cx, count() n, count(DISTINCT distinct_id) people
       FROM events WHERE ${OUT} AND ${CUR(n)} AND ${PROD}
       GROUP BY e, pt, cx ORDER BY n DESC LIMIT 30`,
     events: `SELECT event e, count() n, count(DISTINCT distinct_id) people
       FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY e ORDER BY n DESC LIMIT 60`,
+  }),
+
+  did: (n) => ({
+    actions: `SELECT event e, coalesce(nullIf(toString(properties.label), ''), '') lb, count() n, count(DISTINCT distinct_id) people,
+        quantile(0.5)(toFloat(properties.engaged_seconds)) sec
+      FROM events WHERE event IN (${ACTIONS.map((a) => `'${a}'`).join(', ')}) AND ${CUR(n)} AND ${PROD}
+      GROUP BY e, lb ORDER BY n DESC LIMIT 300`,
   }),
 };
 
@@ -228,11 +284,14 @@ export default async (req) => {
   const part = PARTS[q.get('part')] ? q.get('part') : 'core';
 
   try {
+    const F = filterSql(q, days);
     const Q = PARTS[part](days);
+    // Every query in every part is scoped by "AND ${PROD}", so the slice rides along with it.
+    if (F.sql) for (const k of Object.keys(Q)) Q[k] = Q[k].split(`AND ${PROD}`).join(`AND ${PROD} AND ${F.sql}`);
     const keys = Object.keys(Q);
     const res = await Promise.all(keys.map((k) => hog(Q[k])));
     const rows = Object.fromEntries(keys.map((k, i) => [k, res[i]]));
-    return json({ ok: true, days, part, asOf: new Date().toISOString(), ...shape(part, rows) });
+    return json({ ok: true, days, part, filter: F.used, asOf: new Date().toISOString(), ...shape(part, rows) });
   } catch (e) {
     return json({ ok: false, reason: String(e.message || 'unreachable') }, 502);
   }

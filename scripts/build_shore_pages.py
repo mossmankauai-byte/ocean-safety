@@ -163,6 +163,27 @@ def row(key, b, extra=""):
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}</span><span class="rarrow">→</span></a>')
 
 
+# The app's own key for each side (ACTIVE.regions in index.html), for ?side= links.
+SIDE_KEY = {"kauai": {"North Shore": "north", "East Side": "east", "South Shore": "south", "West Side": "west"},
+            "maui": {"West Maui": "west", "South Maui": "south", "North Shore": "north", "East/Hāna": "east"},
+            "oahu": {"North Shore": "north", "Windward": "windward", "South Shore": "south", "Leeward": "leeward"},
+            "big-island": {"Kona": "kona", "Kohala": "kohala", "Hilo/Puna": "hilo", "Kaʻū": "kau"}}
+
+
+def map_list(key, rows, chans=(), top=None):
+    """One link per place that opens the live map on that exact beach or rip channel.
+    `top` is (label, query) for a first link that opens the map on a whole view."""
+    app = S.ISLANDS[key]["app"]
+    li = f'<li><a href="/?island={app}&amp;{top[1]}">{e(top[0])}</a></li>' if top else ""
+    li += "".join(f'<li><a href="/?island={app}&amp;channel={c["id"]}">{e(T.clean(c["name"]))}, mapped {e(c["kind"])}, on the live map</a></li>'
+                 for c in chans)
+    li += "".join(f'<li><a href="/?island={app}&amp;beach={b["id"]}">{e(S.nm(b))} on the live map</a></li>' for b in rows)
+    if not li: return ""
+    return ('<div class="grp"><h2>Open each one on the live map</h2>'
+            '<p class="note">Each link opens the free Ocean Safe map on that exact spot, with today\'s readings. No sign in.</p>'
+            f'<ul class="list">{li}</ul></div>')
+
+
 def map_qa(key, what):
     """The live map link, in the text an assistant reads."""
     isl = S.ISLANDS[key]
@@ -220,6 +241,7 @@ def links(key):
     out = [(f"{lab} rip currents", f"/{key}/beaches/{key}-rip-currents"),
            (f"Box jellyfish calendar, {lab}", f"/{key}/beaches/box-jellyfish-calendar-{key}")]
     out += [(f"{name} beaches", f"/{key}/beaches/{slug}") for _, (name, slug) in SIDES[key].items()]
+    out.append((f"{lab} beach lists: lifeguards, kids, snorkeling", f"/{key}/best/"))
     return out
 
 
@@ -274,6 +296,7 @@ def rip_page(key, beaches, chans, style):
 <li>If someone else is caught, tell a lifeguard and call 911. Throw them something that floats.</li>
 </ul><p class="note">Steps from <a href="{NOAA_RIP}" rel="noopener">NOAA, How to survive a rip current</a>.</p></div>
 {groups}
+{map_list(key, rows, chans)}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Rip lines and mapped channels: Ocean Safe's own beach records, which name their sources in the app.</li>
@@ -324,6 +347,7 @@ def jelly_page(key, beaches, style):
 <table class="rd"><tr><th>Full moon</th><th>Most often</th><th>Can come</th></tr>{trs}</table>
 <p class="note">A moon pattern, not a forecast or a sighting. They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p>
 <div class="grp"><h2>{e(lab)} beaches on these sides</h2>{srows}</div>
+{map_list(key, rows)}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Full moon times: computed by Ocean Safe (Meeus, Astronomical Algorithms), the same as the app and the Ocean Safe assistant connector.</li>
@@ -387,6 +411,7 @@ def side_page(key, side, beaches, chans, style):
 <div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span><span><span class="sw a"></span> Carries a hazard warning in the app</span></div>
 <div class="grp">{items}</div>
 {seas}
+{map_list(key, rows, top=(f"All {sname} beaches on the live map", "show=all&amp;side=" + SIDE_KEY[key][side]))}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, State of Hawaiʻi. Advisory sizes: <a href="{S.NWS_SURF}" rel="noopener">NWS Honolulu</a>.</li>
@@ -434,7 +459,8 @@ def hub_links(key):
 
 
 EXTRA_STYLE = S.EXTRA_STYLE + (".upd{font-size:13px;font-weight:600;color:#0f4c5c;margin-top:8px}"
-                               ".rd.hz{display:block;color:#92400e;margin-top:3px}\n")
+                               ".rd.hz{display:block;color:#92400e;margin-top:3px}"
+                               "table.rd{display:table}\n")
 
 
 def build():
