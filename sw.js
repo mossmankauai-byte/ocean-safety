@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v466-2026-12-17-link-card-live';   // A card opened from a link repaints once live readings arrive, on top of v465. Map links that open on a Beaches filter (?show=) or one side of an island (?side=), on top of v464. Partner widget for all four islands (embed/), Safe Beach Day goal on /sales rankings, on top of v462 close by photos.
+const CACHE_VERSION = 'v467-2026-12-17-usage-events';   // Culture events counted once, plus card time, tab, layer, island, outlook and video events; team visits left out. On top of v466 link card live.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
