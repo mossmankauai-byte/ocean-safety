@@ -688,3 +688,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def with_jump(page, app):
+    """A person who opens the page lands in the app on that place: the page jumps to `app`
+    before it paints. Readers that don't run scripts (assistant fetchers) still get the text.
+    Query params such as utm_source ride along so the app's referral note still shows."""
+    js = ("<script>(function(){try{var u=new URL(" + json.dumps(app) + ",location.origin);"
+          "new URLSearchParams(location.search).forEach(function(v,k){if(!u.searchParams.has(k))u.searchParams.set(k,v)});"
+          "location.replace(u.toString())}catch(e){}})();</script>")
+    return page.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + js, 1)

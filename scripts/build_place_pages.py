@@ -142,8 +142,8 @@ def market_page(key, p, style):
                    [("When", w), ("Where", addr), ("Side of the island", T.clean(p.get("r", ""))), ("Parking", park)] if v)
     qa = []
     if w: qa.append((f"When is {name}?", f"{w}, by Ocean Safe's record. Times can change on holidays, so check before you go."))
-    if addr: qa.append((f"Where is {name}?", addr + (f" Parking: {park}" if park else "")))
-    if look: qa.append((f"What should I look for at {name}?", ", ".join(look[:8]) + "."))
+    if addr: qa.append((f"Where is {name}?", addr.rstrip(".") + "." + (f" Parking: {park}" if park else "")))
+    if look: qa.append((f"What should I look for at {name}?", (lambda t: t[:1].upper() + t[1:])(", ".join(look[:8])) + "."))
     qa.append(map_answer(name, full, "its day, hours and parking"))
     body = f"""<h1>{e(name)}: day, hours, parking and what to buy</h1>
 <p class="lede">{e(name)} is a farmers market on {e(lab)}{", " + e(w) if w else ""}. {e(tip)}</p>
@@ -160,8 +160,8 @@ def market_page(key, p, style):
            f'<small>The map opens on this market, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: {w or 'day and hours'}, parking and map | Ocean Safe"
     desc = f"{name} on {lab}: {w + '. ' if w else ''}Where it is, parking, what to look for, and a link that opens the live map on it."
-    return url, shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
-                      style, name, body, cta)
+    return url, T.with_jump(shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
+                      style, name, body, cta), link)
 
 
 def act_page(key, p, style):
@@ -199,8 +199,8 @@ def act_page(key, p, style):
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: hours, price and map | Ocean Safe"
     desc = f"{name} on {lab}: {hours + '. ' if hours else ''}Price, who it suits, and a link that opens the live map on it."
-    return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
-                      style, name, body, cta)
+    return url, T.with_jump(shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
+                      style, name, body, cta), link)
 
 
 def hub(key, kind, items, style):
@@ -247,8 +247,8 @@ def hub(key, kind, items, style):
     desc = f"{len(items)} {lab} {what} from Ocean Safe's records, each with a link that opens the live map on that place."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in Ocean Safe →'
            f'<small>{e(what.capitalize())}, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
-                      style, "", body, cta)
+    return url, T.with_jump(shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
+                      style, "", body, cta), f"/?island={isl['app']}")
 
 
 def build():

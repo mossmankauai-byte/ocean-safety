@@ -127,7 +127,7 @@ def trail_page(key, t, style):
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
     title = f"{name}, {lab}: length, climb, parking and trail map | Ocean Safe"
     desc = f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
-    return url, shell(key, title, desc, url, name, ld, style, name, body, cta)
+    return url, T.with_jump(shell(key, title, desc, url, name, ld, style, name, body, cta), app_link(key, t))
 
 
 def hub(key, trails, style):
@@ -163,7 +163,7 @@ def hub(key, trails, style):
     desc = f"{len(trails)} {lab} trails with length, climb, time and parking from Ocean Safe's records, each with a link that opens the live map on that trail."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in Ocean Safe →'
            f'<small>Trails, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta)
+    return url, T.with_jump(shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta), f"/?island={isl['app']}")
 
 
 def build():

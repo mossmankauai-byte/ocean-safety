@@ -459,7 +459,8 @@ def hub_links(key):
 
 
 EXTRA_STYLE = S.EXTRA_STYLE + (".upd{font-size:13px;font-weight:600;color:#0f4c5c;margin-top:8px}"
-                               ".rd.hz{display:block;color:#92400e;margin-top:3px}\n")
+                               ".rd.hz{display:block;color:#92400e;margin-top:3px}"
+                               "table.rd{display:table}\n")
 
 
 def build():
