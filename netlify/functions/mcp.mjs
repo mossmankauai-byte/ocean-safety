@@ -76,7 +76,9 @@ const TOOLS = [
       + '(Big Island) are good for swimming, snorkeling, surfing, tide pools, kayaking or a walk, which are kid friendly, '
       + 'which have a lifeguard tower, and which are on a given side of the island (North Shore, South Maui, West Side). '
       + 'Returns up to 40 beaches with name, id, island, side, lifeguard staffing, a link that opens each beach on the '
-      + 'live OceanSafe map, and a link to the island map. Hazard only beaches (no swimming) are left out unless asked. '
+      + 'live OceanSafe map, and a link to the island map, plus each beach\'s known hazard, parking and what it is good for, '
+      + 'so one call answers a list question and the card maps every beach, with no need to look up each beach one by one. '
+      + 'Hazard only beaches (no swimming) are left out unless asked. '
       + 'Answers questions such as: best snorkel beaches on Maui, kid friendly beaches on Oʻahu, which Kauaʻi beaches have a lifeguard, where to swim on the Big Island in winter, calm beaches on the North Shore. Free, no sign in.',
     inputSchema: {
       type: 'object',
@@ -402,7 +404,7 @@ async function callTool(name, args = {}) {
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
     if (args.kid_friendly) list = list.filter((b) => b.kid_friendly);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none');
-    const out = { count: list.length, beaches: list.slice(0, 40).map(card), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
+    const out = { count: list.length, beaches: list.slice(0, 40).map((b) => ({ ...card(b), good_for: b.good_for, kid_friendly: b.kid_friendly || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
     return out;
   }
