@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v470-2026-12-17-wildlife-bird-pin';   // Family wildlife pins show a bird instead of a bunny, on top of v465.
+const CACHE_VERSION = 'v470-2026-12-17-wildlife-bird-pin';   // Family wildlife pins show a bird instead of a bunny, farmers market pins a pineapple, on top of v465.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
