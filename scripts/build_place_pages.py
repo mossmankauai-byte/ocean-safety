@@ -142,8 +142,8 @@ def market_page(key, p, style):
                    [("When", w), ("Where", addr), ("Side of the island", T.clean(p.get("r", ""))), ("Parking", park)] if v)
     qa = []
     if w: qa.append((f"When is {name}?", f"{w}, by Ocean Safe's record. Times can change on holidays, so check before you go."))
-    if addr: qa.append((f"Where is {name}?", addr + (f" Parking: {park}" if park else "")))
-    if look: qa.append((f"What should I look for at {name}?", ", ".join(look[:8]) + "."))
+    if addr: qa.append((f"Where is {name}?", addr.rstrip(".") + "." + (f" Parking: {park}" if park else "")))
+    if look: qa.append((f"What should I look for at {name}?", (lambda t: t[:1].upper() + t[1:])(", ".join(look[:8])) + "."))
     qa.append(map_answer(name, full, "its day, hours and parking"))
     body = f"""<h1>{e(name)}: day, hours, parking and what to buy</h1>
 <p class="lede">{e(name)} is a farmers market on {e(lab)}{", " + e(w) if w else ""}. {e(tip)}</p>
