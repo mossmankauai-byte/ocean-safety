@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v467-2026-12-17-usage-events';   // Culture events counted once, plus card time, tab, layer, island, outlook and video events; team visits left out. On top of v466 link card live.
+const CACHE_VERSION = 'v468-2026-12-17-team-mark';   // ?team=1 mark now actually leaves the browser before opting out, on top of v467 usage events.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

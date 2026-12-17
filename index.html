@@ -225,10 +225,12 @@
   });
   posthog.register(supers);
   // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
+  // send_instantly skips the batch queue, which opting out would drop before it ever went out. Opt out a
+  // moment later so the mark has left the browser; anything sent in between carries the same id and is dropped too.
   if(TEAM){
-    posthog.capture('team_device', {}, { transport: 'sendBeacon' });
-    posthog.opt_out_capturing();
     window.OSA.enabled = false;
+    posthog.capture('team_device', {}, { send_instantly: true });
+    setTimeout(function(){ try { posthog.opt_out_capturing(); } catch(e){} }, 2500);
   }
 })();
 </script>
