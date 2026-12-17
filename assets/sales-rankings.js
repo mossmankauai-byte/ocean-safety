@@ -65,6 +65,10 @@
       + '#osRank .msg{color:var(--mute,#9fb7bf);font-size:13px;padding:8px 0}'
       + '#osRank td.us{font-weight:700;color:var(--ink,#EAF5F8)}#osRank td.top{color:var(--good,#5fd39a);font-weight:700}#osRank th.us{color:var(--ink,#EAF5F8)}'
       + '#osRank h3{margin-top:0}'
+      + '#osRank .rng{display:inline-flex;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:999px;padding:3px}'
+      + '#osRank .rng button{font:12.5px/1.5 Inter,-apple-system,system-ui,sans-serif;color:var(--mute,#9fb7bf);padding:4px 11px;border-radius:999px;background:none;border:0;cursor:pointer}'
+      + '#osRank .rng button[aria-pressed="true"]{background:var(--surf2,rgba(255,255,255,.1));color:var(--ink,#EAF5F8)}'
+      + '#osRank .tile i{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:2px}'
       + '#osRank .tr-grp{margin:12px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--mute,#9fb7bf)}'
       + '#osRank .tr-row{display:grid;grid-template-columns:150px 1fr 110px 70px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.06))}'
       + '#osRank .tr-row.us{font-weight:700}'
@@ -191,6 +195,39 @@
     })(0);
   }
 
+  // AI assistants sending people to the map, live from /api/os-ai (PostHog).
+  var aiDays = 30;
+  function aiDelta(c, p) {
+    c = Number(c) || 0; p = Number(p) || 0;
+    if (!p) return c ? '<i class="up">new vs prior ' + aiDays + ' days</i>' : '';
+    var x = Math.round(100 * (c - p) / p);
+    return x ? '<i class="' + (x > 0 ? 'up' : 'dn') + '">' + (x > 0 ? '+' : '') + x + '% vs prior ' + aiDays + ' days</i>' : '<i class="eq">same as prior ' + aiDays + ' days</i>';
+  }
+  function drawAi(d) {
+    var el = document.getElementById('osRkAi'); if (!el) return;
+    if (!d || !d.ok) { el.innerHTML = '<div class="msg">These numbers could not load right now. Try again in a minute.</div>'; return; }
+    var t = d.totals || {}, p = d.prev || {};
+    var share = t.aiVisits ? Math.round(100 * t.aiMapVisits / t.aiVisits) + '%' : '0%';
+    var tile = function (v, lab, dl, small) { return '<div class="tile"><b>' + v + '</b><span>' + esc(lab) + '</span>' + (dl || '') + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; };
+    el.innerHTML = '<div class="tiles">'
+      + tile(fmt(t.aiMapVisits), 'Map opens from AI assistants', aiDelta(t.aiMapVisits, p.aiMapVisits), fmt(t.aiMapPeople) + ' people landed on a beach, trail or island map')
+      + tile(fmt(t.aiVisits), 'Visits from AI assistants', aiDelta(t.aiVisits, p.aiVisits), fmt(t.aiPeople) + ' people')
+      + tile(share, 'Of AI visits opened a map', '', 'the rest landed on a page')
+      + tile(fmt(t.mapVisits), 'Place link opens, any source', aiDelta(t.mapVisits, p.mapVisits), 'arrived on a beach, rip current or trail link')
+      + tile(fmt(t.mapNoRef), 'Place links opened with no referrer', '', 'many assistant apps hide where a visit came from, so some of these are AI too')
+      + '</div><div class="grid2"><div><h4>By assistant</h4>'
+      + table(['Assistant', 'Visits', 'Map opens', 'People'], (d.byAssistant || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '</tr>'; }), 'No visits from an AI assistant in this range.')
+      + '</div><div><h4>What the map opened on</h4>'
+      + table(['Map link', 'Opens from AI'], (d.byKind || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + '</tr>'; }), 'No AI map opens in this range.')
+      + '</div></div>';
+  }
+  function loadAi() {
+    var el = document.getElementById('osRkAi'); if (el) el.style.opacity = '.55';
+    document.querySelectorAll('#osRkAiRng [data-days]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.days) === aiDays)); });
+    fetch('/api/os-ai?days=' + aiDays).then(function (r) { return r.json(); }).then(function (d) { if (el) el.style.opacity = ''; drawAi(d); })
+      .catch(function () { if (el) el.style.opacity = ''; drawAi(null); });
+  }
+
   function mount() {
     if (!document.getElementById('tree')) return false;
     var after = document.getElementById('osDetail') || document.getElementById('os-growth') || document.getElementById('osTraffic') || document.querySelector('main');
@@ -201,10 +238,16 @@
     box.innerHTML = '<h3 id="osRkHead">OceanSafe and rival sites</h3>'
       + '<p class="sub">How popular each website is on the whole web, from the free Tranco ranking (tranco-list.eu, built from Chrome, Cloudflare, Cisco and Majestic data). Further right is more visited. The gold tick is the goal. The faint line runs from the oldest day Tranco gives, about a month back, to today. A rank, not a visit count. A new site shows Not ranked yet until it is on the list.</p>'
       + '<div id="osRkTranco"><div class="msg">Loading.</div></div>'
+      + '<h3 style="margin-top:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">AI assistants opening our map'
+      + '<span class="rng" id="osRkAiRng" role="group" aria-label="Date range" style="margin-left:auto">' + [7, 30, 90].map(function (n) { return '<button type="button" data-days="' + n + '">' + n + ' days</button>'; }).join('') + '</span></h3>'
+      + '<p class="sub">Counted in PostHog: a visit is from an assistant when ChatGPT, Perplexity, Claude, Copilot, Gemini or another assistant is named as where it came from. A map open is a visit that landed on a map link within its first 20 seconds, the kind the OceanSafe connector and the beach pages hand to assistants. Questions answered inside the assistant without a tap are not counted here.</p>'
+      + '<div id="osRkAi"><div class="msg">Loading.</div></div>'
       + '<h3 style="margin-top:22px">Search and AI rankings</h3><div id="osRkBody"><div class="msg">Loading.</div></div>';
     after.parentNode.insertBefore(box, after.nextSibling);
     if (after.tagName !== 'MAIN') after.style.marginBottom = '14px';
     loadRivals();
+    loadAi();
+    box.querySelector('#osRkAiRng').addEventListener('click', function (e) { var b = e.target.closest('[data-days]'); if (b) { aiDays = Number(b.dataset.days); loadAi(); } });
     fetch(DATA, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(drawSearch).catch(function () {
       document.getElementById('osRkBody').innerHTML = '<div class="msg">Rankings could not load right now.</div>';
     });
