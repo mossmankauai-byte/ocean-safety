@@ -632,6 +632,8 @@ def llms_txt(built):
         L.append(f"- {lab} beaches by shore, rip currents and the box jellyfish calendar: {SITE}/{k}/beaches/")
         L += [f"  - {t}: {SITE}{u}" for t, u in SP.links(k)]
         L.append(f"- {lab} trails, one page each with length, climb, parking and a link that opens the live map on that trail: {SITE}/{k}/trails/")
+        L.append(f"- {lab} farmers markets by day and time, one page each with a link that opens the live map on that market: {SITE}/{k}/markets/")
+        L.append(f"- {lab} family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: {SITE}/{k}/activities/")
     L += [
           "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
           "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
