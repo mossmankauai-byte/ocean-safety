@@ -11262,6 +11262,19 @@ function applyRouteFromURL(){
       if(typeof fn === 'function'){
         // Delay slightly so the rest of boot() finishes painting first
         setTimeout(() => fn(id), 250);
+        // A link opened card can paint before live readings land and show "Conditions
+        // unavailable". Once LIVE arrives, repaint the same card in place (no new history entry).
+        let tries = 0;
+        const wait = setInterval(() => {
+          if(++tries > 60){ clearInterval(wait); return; }
+          if(!LIVE) return;
+          clearInterval(wait);
+          if(!document.getElementById('sheet')?.classList.contains('on')) return;
+          if(new URLSearchParams(location.search).get(kind) !== id) return;
+          const push = history.pushState;
+          history.pushState = history.replaceState;
+          try { fn(id); } finally { history.pushState = push; }
+        }, 250);
         return; // first match wins
       }
     }
