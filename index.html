@@ -13006,12 +13006,16 @@ function updateShoreChips(){
     try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
-    el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
-    el.querySelector('.shore-dot').style.background = unknown ? '#475569'
+    // An NWS High Surf alert on any beach of this shore replaces the averaged model number.
+    let nws = null;
+    try { for(const b of B){ if(b.r !== rg.r) continue; const a = nwsFor(b, LIVE); if(a && (!nws || (a.warn && !nws.warn))) nws = a; } } catch(e) { nws = null; }
+    const nwsTxt = nws ? (nws.warn ? 'Warning' : 'Advisory') : '';
+    el.querySelector('.shore-v').textContent = nws ? nwsTxt : unknown ? '—' : c.es.toFixed(1) + ' ft';
+    el.querySelector('.shore-dot').style.background = nws ? (nws.warn ? '#b91c1c' : '#d97706') : unknown ? '#475569'
       : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706';
     el.classList.toggle('has-brown', brown);
     el.setAttribute('aria-label', rg.r + ': ' +
-      (unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
+      (nws ? 'National Weather Service ' + nws.ev : unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
       (brown ? ', brown water likely' : '') + '. Opens outlook.');
   });
 }
