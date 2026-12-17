@@ -160,8 +160,8 @@ def market_page(key, p, style):
            f'<small>The map opens on this market, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: {w or 'day and hours'}, parking and map | Ocean Safe"
     desc = f"{name} on {lab}: {w + '. ' if w else ''}Where it is, parking, what to look for, and a link that opens the live map on it."
-    return url, shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
-                      style, name, body, cta)
+    return url, T.with_jump(shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
+                      style, name, body, cta), link)
 
 
 def act_page(key, p, style):
@@ -199,8 +199,8 @@ def act_page(key, p, style):
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: hours, price and map | Ocean Safe"
     desc = f"{name} on {lab}: {hours + '. ' if hours else ''}Price, who it suits, and a link that opens the live map on it."
-    return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
-                      style, name, body, cta)
+    return url, T.with_jump(shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
+                      style, name, body, cta), link)
 
 
 def hub(key, kind, items, style):
@@ -247,8 +247,8 @@ def hub(key, kind, items, style):
     desc = f"{len(items)} {lab} {what} from Ocean Safe's records, each with a link that opens the live map on that place."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in Ocean Safe →'
            f'<small>{e(what.capitalize())}, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
-                      style, "", body, cta)
+    return url, T.with_jump(shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
+                      style, "", body, cta), f"/?island={isl['app']}")
 
 
 def build():
