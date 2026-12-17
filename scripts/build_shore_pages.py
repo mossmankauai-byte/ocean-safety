@@ -220,6 +220,7 @@ def links(key):
     out = [(f"{lab} rip currents", f"/{key}/beaches/{key}-rip-currents"),
            (f"Box jellyfish calendar, {lab}", f"/{key}/beaches/box-jellyfish-calendar-{key}")]
     out += [(f"{name} beaches", f"/{key}/beaches/{slug}") for _, (name, slug) in SIDES[key].items()]
+    out.append((f"{lab} beach lists: lifeguards, kids, snorkeling", f"/{key}/best/"))
     return out
 
 
