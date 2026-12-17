@@ -31,17 +31,24 @@ const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kaua
   + 'each answer so the person can open that place on the live OceanSafe map.';
 
 // In chat card (MCP Apps). The card loads no script and calls no network; the map tiles are its only outside load.
-const CARD_URI = 'ui://oceansafe/beach-card.html';
+// The URI carries a hash of the card, because ChatGPT keeps a card by its URI: a changed card
+// needs a new URI or people keep seeing the old one.
+const CARD_HASH = [...CARD.html].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const CARD_URI = `ui://oceansafe/beach-card-${CARD_HASH}.html`;
 const CARD_MIME = 'text/html;profile=mcp-app';
-const CARD_LOADS = ['https://server.arcgisonline.com']; // map tile images, nothing else
+// Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
+const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
 const CARD_META = {
   ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
   // ChatGPT still reads its own keys for these.
   'openai/widgetCSP': { connect_domains: [], resource_domains: CARD_LOADS, redirect_domains: [SITE] },
   'openai/widgetDomain': SITE,
   'openai/widgetPrefersBorder': true,
-  'openai/widgetDescription': 'A card for one Hawaiʻi beach: map pin, latest readings with their time, lifeguard hours, '
-    + 'known hazard, parking, and a button that opens the beach on the live OceanSafe map. Readings only, no verdict.',
+  'openai/widgetDescription': 'An OceanSafe card: for a beach, its photo, a map the person can pan and open full screen with '
+    + 'nearby beaches, mapped rip currents and the swell direction, the latest readings with their time, NWS alerts, lifeguard '
+    + 'hours, known hazard and parking; for box jellyfish, a month calendar; for rip currents, trails and tides, a list. '
+    + 'The card already shows all of this, so answer in one or two sentences, pass on the caution, and do not repeat the '
+    + 'numbers or draw a calendar or map of your own. Readings only, no verdict.',
 };
 const CARD_RESOURCE = {
   uri: CARD_URI, name: 'beach_card', title: 'OceanSafe beach card', mimeType: CARD_MIME,
@@ -136,6 +143,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: true },
+    _meta: SHOWS_CARD,
   },
   {
     name: 'get_rip_channels',
@@ -153,6 +161,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
   },
   {
     name: 'get_box_jellyfish_days',
@@ -171,6 +180,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
   },
   {
     name: 'find_trails',
@@ -190,6 +200,7 @@ const TOOLS = [
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
   },
 ];
 // The Claude directory reads the display name from annotations.title.
@@ -216,7 +227,7 @@ const islandMap = (island) => `${SITE}/?island=${island}`;
 const placeLink = (kind, x) => `${SITE}/?island=${x.island}&${kind}=${encodeURIComponent(x.id)}`;
 const channelsAt = (b) => DATA.channels.filter((c) => c.island === b.island && c.beach_id === b.id);
 const channelCard = (c) => ({
-  name: c.name, id: c.id, island: c.island_name, kind: c.kind, what_happens: c.what_happens, rule: c.rule,
+  name: c.name, id: c.id, island: c.island_name, kind: c.kind, what_happens: c.what_happens, rule: c.rule, lat: c.lat, lon: c.lon,
   stronger_on_falling_tide: c.stronger_on_falling_tide || undefined, map: placeLink('channel', c),
 });
 
@@ -227,6 +238,21 @@ function card(b) {
     hazard_only: b.hazard_only || undefined,
     lat: b.lat, lon: b.lon,
     map: mapLink(b), page: b.page,
+    photo: b.photo || undefined, photo_credit: b.photo_credit || undefined,
+  };
+}
+
+// What the card draws around a beach: other beaches and mapped rip currents close by, same island.
+const km = (a, b) => {
+  const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
+  return Math.sqrt(x * x + y * y) * 6371;
+};
+function around(b) {
+  const near = (list, maxKm, n) => list.filter((x) => x.island === b.island && x.id !== b.id && km(b, x) <= maxKm)
+    .sort((p, q) => km(b, p) - km(b, q)).slice(0, n);
+  return {
+    beaches: near(DATA.beaches.filter((x) => !x.hazard_only), 12, 8).map((x) => ({ name: x.name, id: x.id, lat: x.lat, lon: x.lon, map: mapLink(x) })),
+    rip_channels: [...new Set([...channelsAt(b), ...near(DATA.channels, 4, 6)])].map((c) => ({ name: c.name, lat: c.lat, lon: c.lon, rule: c.rule, map: placeLink('channel', c) })),
   };
 }
 
@@ -265,7 +291,7 @@ async function conditions(b) {
     const c = marine.value.current;
     out.readings.surf = {
       wave_height_ft: ft(c.wave_height), wave_from: dir(c.wave_direction), wave_period_s: c.wave_period,
-      swell_height_ft: ft(c.swell_wave_height), swell_from: dir(c.swell_wave_direction), swell_period_s: c.swell_wave_period,
+      swell_height_ft: ft(c.swell_wave_height), swell_from: dir(c.swell_wave_direction), swell_from_deg: c.swell_wave_direction, swell_period_s: c.swell_wave_period,
       beach_faces: dir(b.facing_deg),
       note: 'Open ocean model readings near the beach. Swell from the direction the beach faces hits it hardest.',
       time: c.time, source: 'Open-Meteo Marine',
@@ -289,6 +315,8 @@ async function conditions(b) {
     }));
   } else out.unavailable.push('alerts');
   if (b.hazard || b.caution) out.known_hazards = b.hazard || b.caution;
+  out.parking = b.parking || undefined;
+  out.around = around(b);
   out.note = out.unavailable.length
     ? `Some live data could not be read (${out.unavailable.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
     : NOTE;
@@ -410,7 +438,7 @@ async function callTool(name, args = {}) {
   }
   const b = findBeach(args.beach);
   if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
-  if (name === 'get_beach') return { ...facts(b), note: NOTE };
+  if (name === 'get_beach') return { ...facts(b), around: around(b), note: NOTE };
   if (name === 'get_beach_conditions') return conditions(b);
   if (name === 'get_tides') return tides(b.island, b);
   if (name === 'get_box_jellyfish_days') return jellyDays(b.island, b);
@@ -463,8 +491,9 @@ async function handle(msg) {
   if (method === 'resources/list') return ok(id, { resources: [CARD_RESOURCE] });
   if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
   if (method === 'resources/read') {
-    if (params.uri !== CARD_URI) return fail(id, -32002, `Resource not found: ${params.uri}`);
-    return ok(id, { contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: CARD.html, _meta: CARD_META }] });
+    // Older chats ask for an older card URI; they get today's card.
+    if (!/^ui:\/\/oceansafe\/beach-card(-[a-z0-9]+)?\.html$/.test(String(params.uri))) return fail(id, -32002, `Resource not found: ${params.uri}`);
+    return ok(id, { contents: [{ uri: params.uri, mimeType: CARD_MIME, text: CARD.html, _meta: CARD_META }] });
   }
   if (method === 'tools/call') {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(id, -32602, `Unknown tool: ${params.name}`);
