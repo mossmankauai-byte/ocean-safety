@@ -2800,7 +2800,7 @@ window.openIslandGate = function(){ _gateShow(true); };
   try {
     if(location.pathname !== '/' && location.pathname !== '/index.html') return;
     var q = new URLSearchParams(location.search);
-    var skip = ['island','ref','mode','demo','lang','u','beach','hike','act','stay','food','market','tour','channel'];
+    var skip = ['island','ref','mode','demo','lang','u','beach','hike','act','stay','food','market','tour','channel','show','side'];
     for(var i=0;i<skip.length;i++){ if(q.has(skip[i])) return; }
     var s = null; try { s = localStorage.getItem('os_island'); } catch(e){}
     if(s && ISLANDS[s] && ISLANDS[s].live) return;
@@ -11233,9 +11233,26 @@ window.addEventListener('popstate', () => {
   if(document.getElementById('privacyModal')?.classList.contains('on')) closePrivacy();
 });
 // Read ?beach=/?hike=/etc. on boot and auto-open the matching sheet.
+// ?show=snorkel (any Beaches filter) opens the Beaches tab on that filter. ?side=north
+// (a region key of the active island) picks that side and moves the map there.
+function applyViewFromURL(params){
+  try {
+    const show = params.get('show'), side = params.get('side');
+    if(show && SUBTABS.beaches.items.some(it => it.sub === show)){
+      const tab = document.querySelector('#tabs .tab[data-tab="beaches"]'); if(tab) tab.click();
+      const st = document.querySelector('#subtabs .subtab[data-sub="' + show + '"]'); if(st) st.click();
+    }
+    const rg = side && ((window.ACTIVE && ACTIVE.regions) || []).find(r => r.key === side);
+    if(rg){
+      if(typeof selectSide === 'function') selectSide(side);
+      if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
+    }
+  } catch(e){}
+}
 function applyRouteFromURL(){
   try {
     const params = new URLSearchParams(location.search);
+    if(params.has('show') || params.has('side')) setTimeout(() => applyViewFromURL(params), 250);
     for(const [kind, cfg] of Object.entries(_routeKinds)){
       const id = params.get(kind);
       if(!id) continue;

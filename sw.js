@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v464-2026-12-16-culture-off-at-start';   // Partner widget for all four islands (embed/), Safe Beach Day goal on /sales rankings, on top of v462 close by photos.
+const CACHE_VERSION = 'v465-2026-12-16-map-view-links';   // Map links that open on a Beaches filter (?show=) or one side of an island (?side=), on top of v464. Partner widget for all four islands (embed/), Safe Beach Day goal on /sales rankings, on top of v462 close by photos.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
