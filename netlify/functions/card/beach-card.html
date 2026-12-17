@@ -346,7 +346,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
         [str(s.swell_from) ? 'from the ' + str(s.swell_from) : '', num(s.swell_period_s) != null ? Math.round(s.swell_period_s) + ' s apart' : ''].filter(Boolean).join(', ')));
       if (w && num(w.wind_mph) != null) grid.appendChild(cell('wx-wind', 'Wind', String(Math.round(w.wind_mph)), 'mph',
         [str(w.wind_from) ? 'from the ' + str(w.wind_from) : '', num(w.gusts_mph) != null ? 'gusts ' + Math.round(w.gusts_mph) : ''].filter(Boolean).join(', ')));
-      if (w && num(w.rain_yesterday_mm) != null) grid.appendChild(cell('wx-rain', 'Rain yesterday', String(w.rain_yesterday_mm), 'mm', num(w.uv_index) != null ? 'UV now ' + w.uv_index : ''));
+      if (w && num(w.rain_yesterday_mm) != null) grid.appendChild(cell('wx-rain', 'Rain yesterday', String(w.rain_yesterday_mm), 'mm', num(w.uv_index) != null ? 'UV now ' + Math.round(w.uv_index) : ''));
       if (s && when(s.time)) stamp.push('Surf read ' + when(s.time) + ' (' + str(s.source) + ')');
       if (w && when(w.time)) stamp.push('weather read ' + when(w.time) + ' (' + str(w.source) + ')');
       if (s && num(s.swell_from_deg) != null && num(s.swell_height_ft) != null) {
@@ -360,7 +360,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     missing(data);
     alerts(arr(data.alerts));
-    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours)].filter(Boolean).join('. '));
+    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));

@@ -128,8 +128,8 @@ check(csp && Array.isArray(csp.connectDomains) && csp.connectDomains.length === 
 check(oai && JSON.stringify(oai.resource_domains) === JSON.stringify(csp?.resourceDomains), 'card', 'ChatGPT CSP keys must match the standard ones');
 const hosts = new Set([...card.text.matchAll(/https:\/\/[a-z0-9.-]+/g)].map((m) => m[0]));
 // The card loads its drawn icons from SITE, so SITE stays in the CSP. Commons photo links
-// redirect to upload.wikimedia.org, which the CSP has to allow too.
-if (hosts.has('https://commons.wikimedia.org')) hosts.add('https://upload.wikimedia.org');
+// redirect to thumb.wikimedia.org or upload.wikimedia.org, which the CSP has to allow too.
+if (hosts.has('https://commons.wikimedia.org')) { hosts.add('https://thumb.wikimedia.org'); hosts.add('https://upload.wikimedia.org'); }
 for (const h of hosts) check(csp.resourceDomains.includes(h), 'card', `${h} is loaded but not declared in the CSP`);
 check(csp.resourceDomains.length === hosts.size, 'card', 'the CSP declares a host the card does not load');
 check(JSON.stringify(resources[0]._meta) === JSON.stringify(card._meta), 'card', 'the CSP on resources/list and resources/read must match');

@@ -34,7 +34,7 @@ const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kaua
 const CARD_URI = 'ui://oceansafe/beach-card.html';
 const CARD_MIME = 'text/html;profile=mcp-app';
 // Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
-const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://upload.wikimedia.org'];
+const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
 const CARD_META = {
   ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
   // ChatGPT still reads its own keys for these.
