@@ -92,6 +92,9 @@ function lead(s, limit = 420) {
 // Trail tips carry star ratings from review sites. Those are not ours to pass on.
 const noRatings = (s) => s.split(/(?<=[.!?])\s+/).filter((x) => !/AllTrails|Yelp|TripAdvisor|Google review|\bstars?\b/i.test(x)).join(' ');
 
+// A beach photo goes out only with its credit, and only from Wikimedia Commons (the card's CSP allows no other host).
+const okPhoto = (b) => typeof b.photo === 'string' && b.photo.startsWith('https://commons.wikimedia.org/') && !!b.photo_credit;
+
 const KAUAI = { beaches: 'let B=[', channels: 'let CHANNELS=[', hikes: 'let HIKES=[' };
 let indexHtml = null;
 function load(island, what = 'beaches') {
@@ -121,6 +124,8 @@ for (const island of Object.keys(ISLAND)) {
       reef: !!b.reef, sandy_entry: !!b.sandy, stream_mouth: !!b.stream,
       good_for: Array.isArray(b.intents) ? b.intents : [], kid_friendly: !!b.kid,
       tip: clean(b.tip || ''), parking: clean(b.parking || ''), page,
+      // Same licence gate as heroPhoto() in index.html: no credit, no photo.
+      ...(okPhoto(b) ? { photo: b.photo, photo_credit: String(b.photo_credit).replace(/[\u2012-\u2015\u2212]/g, ',') } : {}),
     });
   }
 }
