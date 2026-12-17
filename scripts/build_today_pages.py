@@ -618,6 +618,11 @@ def llms_txt(built):
         lab = BP.ISLANDS[k]["label"]
         L.append(f"- {lab} beach lists, each defined by one fact from the beach records, not a ranking: {SITE}/{k}/best/")
         L += [f"  - {x['h1']}: {SITE}/{k}/best/{x['slug']}" for x in lists]
+    import build_shore_pages as SP
+    for k in SP.SIDES:
+        lab = SP.S.ISLANDS[k]["label"]
+        L.append(f"- {lab} beaches by shore, rip currents and the box jellyfish calendar: {SITE}/{k}/beaches/")
+        L += [f"  - {t}: {SITE}{u}" for t, u in SP.links(k)]
     L += [
           "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
           "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
