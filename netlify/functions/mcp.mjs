@@ -31,7 +31,10 @@ const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kaua
   + 'each answer so the person can open that place on the live OceanSafe map.';
 
 // In chat card (MCP Apps). The card loads no script and calls no network; the map tiles are its only outside load.
-const CARD_URI = 'ui://oceansafe/beach-card.html';
+// The URI carries a hash of the card, because ChatGPT keeps a card by its URI: a changed card
+// needs a new URI or people keep seeing the old one.
+const CARD_HASH = [...CARD.html].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
+const CARD_URI = `ui://oceansafe/beach-card-${CARD_HASH}.html`;
 const CARD_MIME = 'text/html;profile=mcp-app';
 // Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
 const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
@@ -488,8 +491,9 @@ async function handle(msg) {
   if (method === 'resources/list') return ok(id, { resources: [CARD_RESOURCE] });
   if (method === 'resources/templates/list') return ok(id, { resourceTemplates: [] });
   if (method === 'resources/read') {
-    if (params.uri !== CARD_URI) return fail(id, -32002, `Resource not found: ${params.uri}`);
-    return ok(id, { contents: [{ uri: CARD_URI, mimeType: CARD_MIME, text: CARD.html, _meta: CARD_META }] });
+    // Older chats ask for an older card URI; they get today's card.
+    if (!/^ui:\/\/oceansafe\/beach-card(-[a-z0-9]+)?\.html$/.test(String(params.uri))) return fail(id, -32002, `Resource not found: ${params.uri}`);
+    return ok(id, { contents: [{ uri: params.uri, mimeType: CARD_MIME, text: CARD.html, _meta: CARD_META }] });
   }
   if (method === 'tools/call') {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(id, -32602, `Unknown tool: ${params.name}`);
