@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v464-2026-12-16-beach-shelter';   // Sheltered beaches read the swell that reaches them (SHELTER_ARCS, shelter() in index.html), on top of v462; PR 123 holds v463.
+const CACHE_VERSION = 'v465-2026-12-16-nws-surf-alerts';   // NWS High Surf Warning and Advisory on beach cards (nwsFor, BEACH_NWS_ZONE in index.html, al from wx.mjs), sheltered beaches (v464), on top of v462; PR 123 holds v463.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

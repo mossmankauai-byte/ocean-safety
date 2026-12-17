@@ -216,7 +216,7 @@
     "sb": 6,
     "sandy": true,
     "lg": "full_time",
-    "lg_hours": "Approx 8:00am–4:30pm daily (Maui County Ocean Safety)",
+    "lg_hours": "8am to 4:45pm daily (Maui County Ocean Safety, State list of guarded beaches, read 2026-12-16)",
     "sq": 3,
     "scenic": 9,
     "len": 900,

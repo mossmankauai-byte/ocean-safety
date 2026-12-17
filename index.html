@@ -4524,12 +4524,35 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 // (usgsEnabled:true); on a USGS/proxy outage c.streamQ is null so the airport leg governs alone.
 function bw(b,c){return b.stream && ( c.rain>=(b.rain_mm||30) || (c.streamQ!=null && c.streamQ>=(FEED_CAL.brown.Q[b.r]?.cfs ?? Infinity)) || (typeof c.rain72==='number' && c.rain72>=(FEED_CAL.brown.rain72_mm ?? 10)) )}
 function crowd(d,h){const we=d===0||d===6,am=h<10;const k=!we&&am?1:!we?.8:am?.7:h<13?.5:.6;return k}
+// NWS forecast zone for each beach, from api.weather.gov/points (Dec 2026). A beach point in
+// the water returns a marine zone, so those were looked up a few hundred metres inland.
+const BEACH_NWS_ZONE={anini:'HIZ029',hanalei:'HIZ029',poipu:'HIZ031',salt_pond:'HIZ003',lydgate:'HIZ030',queens_bath:'HIZ029',haena:'HIZ029',kee:'HIZ029',brennecke:'HIZ031',lumahai:'HIZ029',secret:'HIZ029',polihale:'HIZ029',kalihiwai:'HIZ029',tunnels:'HIZ029',kealia:'HIZ030',anahola:'HIZ030',wailua:'HIZ030',kalapaki:'HIZ030',mahaulepu:'HIZ031',kekaha:'HIZ003',shipwreck:'HIZ031',pakala:'HIZ003',donkey:'HIZ030',lawai_beach:'HIZ031',baby_beach_poipu:'HIZ031',wainiha:'HIZ029',hideaways:'HIZ029',kapaa_beach_park:'HIZ030',waipouli:'HIZ030',baby_beach_kapaa:'HIZ030',hanamaulu:'HIZ030',moloaa:'HIZ030',kaanapali:'HIZ018',blackrock_puukekaa:'HIZ018',kahekili_airport:'HIZ018',kapalua_bay:'HIZ018',dt_fleming:'HIZ017',napili_bay:'HIZ018',launiupoko:'HIZ018',honokowai:'HIZ018',olowalu:'HIZ018',ukumehame:'HIZ018',honolua_bay:'HIZ017',slaughterhouse_mokuleia:'HIZ017',kamaole_i:'HIZ049',kamaole_ii:'HIZ049',kamaole_iii:'HIZ049',charley_young:'HIZ049',keawakapu:'HIZ049',mokapu_ulua:'HIZ049',wailea:'HIZ049',polo:'HIZ049',maluaka:'HIZ049',makena_landing:'HIZ049',big_beach_makena:'HIZ049',little_beach_puu_olai:'HIZ049',kanaha:'HIZ045',baldwin:'HIZ045',spreckelsville:'HIZ045',baby_beach_paia:'HIZ045',sugar_cove:'HIZ045',tavares:'HIZ045',kahului_harbor:'HIZ045',hookipa:'HIZ047',hamoa:'HIZ048',hana_bay:'HIZ047',koki:'HIZ047',waianapanapa:'HIZ047',kaihalulu_red_sand:'HIZ047',hanakaoo:'HIZ018',wahikuli:'HIZ018',kahana_pohaku:'HIZ018',oneloa_ironwoods:'HIZ017',kihei_cove_park:'HIZ049',sugar_beach_kihei:'HIZ046',palauea_white_rock:'HIZ049',ahihi_laperouse:'HIZ049',waimea_bay:'HIZ007',ehukai_pipeline:'HIZ007',sunset_beach:'HIZ007',haleiwa_alii:'HIZ007',sharks_cove:'HIZ007',laniakea:'HIZ007',three_tables:'HIZ007',lanikai:'HIZ009',chuns_reef:'HIZ007',kailua_beach_park:'HIZ009',kalama_beach:'HIZ009',waimanalo_bay:'HIZ009',bellows:'HIZ009',kualoa:'HIZ035',makapuu:'HIZ009',waikiki:'HIZ033',ala_moana:'HIZ033',kaimana:'HIZ033',hanauma_bay:'HIZ032',sandy_beach:'HIZ032',china_walls:'HIZ032',ko_olina_lagoon:'HIZ006',makaha:'HIZ006',nanakuli:'HIZ006',maili:'HIZ006',pokai_bay:'HIZ006',electric_beach:'HIZ006',yokohama_bay:'HIZ006',duke_kahanamoku:'HIZ033',fort_derussy:'HIZ033',grays_beach:'HIZ033',kuhio_beach:'HIZ033',queens_surf:'HIZ033',magic_island:'HIZ033',diamond_head_beach:'HIZ033',waialae_kahala:'HIZ032',haleiwa_beach_park:'HIZ007',kuilima_cove:'HIZ007',pounders:'HIZ035',white_plains:'HIZ034',kahaluu:'HIZ023',kua_bay:'HIZ026',magic_sands:'HIZ023',mahaiula:'HIZ026',makalawena:'HIZ026',honaunau_two_step:'HIZ023',kaunaoa:'HIZ026',kekaha_kai:'HIZ026',hapuna:'HIZ026',kamakahonu:'HIZ023',spencer:'HIZ026',waialea:'HIZ026',kiholo:'HIZ026',mauumae:'HIZ026',pololu:'HIZ054',carlsmith:'HIZ053',richardson:'HIZ053',leleiwi:'HIZ053',onekahakaha:'HIZ053',honolii:'HIZ053',pohoiki:'HIZ052',punaluu:'HIZ052',kehena:'HIZ052',papakolea:'HIZ052',south_point:'HIZ051',whittington:'HIZ052',kaalualu:'HIZ052',honuapo:'HIZ052',a_bay:'HIZ026',mauna_lani_makaiwa:'HIZ026',kukio_kikaua:'HIZ026',puako:'HIZ026',mahukona:'HIZ026',kealakekua_manini:'HIZ023',old_kona_airport:'HIZ023',kohanaiki:'HIZ023',hookena:'HIZ023'};
+// nwsFor(b,D): the active NWS High Surf alert that covers this beach, or null. Covers = the
+// beach's zone is listed and, when the headline names shores ("NORTH AND WEST FACING"), the
+// beach faces within 67.5 degrees of one of them. No zone on record, or alerts unknown: null,
+// and the model reading decides as before. Expired alerts are skipped.
+function nwsFor(b,D){
+  const al=D&&D.nws, z=BEACH_NWS_ZONE[b.id];
+  if(!Array.isArray(al)||!z)return null;
+  const now=Date.now(), deg={N:0,E:90,S:180,W:270};
+  let hit=null;
+  for(const a of al){
+    if(!a||!Array.isArray(a.zones)||a.zones.indexOf(z)<0)continue;
+    if(a.ends&&Date.parse(a.ends)<now)continue;
+    if(Array.isArray(a.sectors)&&a.sectors.length&&!a.sectors.some(k=>Math.abs(((b.facing-deg[k]+540)%360)-180)<=67.5))continue;
+    if(!hit||(a.warn&&!hit.warn))hit=a;
+  }
+  return hit;
+}
 function gate(b,c){
   // Hard fail-safe: if live surf is unknown (fetch failure / null marine payload), no
   // beach can show a "go". This returns a non-null reason → score() yields status:'hidden'
   // with this reason, the map pin falls through to teal ("no live data"), and the detail
   // sheet shows the reason on the same rail as 'Surf Too High'. Never render a verdict on
   // surf we do not have.
+  // A National Weather Service High Surf Warning or Advisory for this shore outranks every
+  // model number: the forecasters see the swell the open ocean model under reads.
+  if(c.nws)return 'Surf Too High';
   if(c.surf_unknown)return 'Conditions Unavailable';
   if(c.rating>=C.th.rb2)return 'High hazard, use extreme caution';
   if(bw(b,c))return 'Brown water likely after heavy rain';
@@ -5117,6 +5140,9 @@ async function fetchLive(){
         };
       }
     }
+    // NWS SURF ALERTS: High Surf Warning or Advisory from the proxy (_px.al). null = the NWS
+    // call failed or an old cached proxy; [] = none active. nwsFor(b) matches beaches to them.
+    LIVE.nws = Array.isArray(_px.al) ? _px.al : null;
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
     // Open-Meteo returns hourly times in the requested timezone (HST); we pick the most
@@ -5350,6 +5376,8 @@ async function getCond(b){
   // Never changes a pin color, never fails gate(); only feeds the chip + advisory banner
   // and the kidOK() peak-days term. Outage-irrelevant (lunar math, no feed dependency).
   c.jelly = jellyForBeach(b);
+  // NWS High Surf Warning or Advisory covering this beach's zone and shore (null when none).
+  c.nws = nwsFor(b, D);
   return c;
 }
 
@@ -8635,7 +8663,9 @@ function openSheet(id){
   const _bcStale = (typeof surfDataStale === 'function' && surfDataStale());
   const _bcSurf = (c && typeof c.es === 'number' && !c.surf_unknown) ? c.es : null;
   const _bcWhy = [];
-  if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
+  // An NWS surf alert replaces the model number here: the two disagree most when it matters.
+  if(c && c.nws) _bcWhy.push(`National Weather Service ${c.nws.ev} in effect`);
+  else if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
   if(c && !c.wx_snap && typeof c.wind === 'number') _bcWhy.push(`wind ${Math.round(c.wind)} mph`);
   if(c && c.tt === 'falling') _bcWhy.push('falling tide');
   if(noLifeguard(b)) _bcWhy.push('no lifeguard');
