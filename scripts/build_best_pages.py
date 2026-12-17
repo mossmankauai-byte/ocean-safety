@@ -219,6 +219,10 @@ def faqs(key, isl, L, rows, all_b):
 
 
 def page(key, isl, L, rows, all_b, style):
+    map_li = "".join(f'<li><a href="/?island={isl["app"]}&amp;beach={b["id"]}">{e(S.nm(b))} on the live map</a></li>' for b in rows)
+    map_html = ('<div class="grp"><h2>Open each one on the live map</h2>'
+                '<p class="note">Each link opens the free Ocean Safe map on that exact beach, with today\'s readings. No sign in.</p>'
+                f'<ul class="list">{map_li}</ul></div>') if map_li else ""
     lab = isl["label"]
     url = f"{SITE}/{key}/best/{L['slug']}"
     qa = faqs(key, isl, L, rows, all_b)
@@ -285,6 +289,7 @@ def page(key, isl, L, rows, all_b, style):
 <li>Swim near a lifeguard tower and ask the guards where to get in.</li>
 <li>Watch the water for a few full minutes before you go in.</li>
 </ul></div>
+{map_html}
 {faq_html}
 <a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in Ocean Safe →<small>Today's conditions for all {len(all_b)} {e(lab)} beaches in the app. Free, no signup</small></a>
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
