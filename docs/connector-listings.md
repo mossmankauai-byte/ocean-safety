@@ -21,8 +21,12 @@ Wait until the pull request that adds the card and the new tools is merged and l
 | get_rip_channels | Mapped rip currents | Where the mapped currents are and the rule locals follow |
 | get_box_jellyfish_days | Box jellyfish days | The days after each full moon when box jellyfish usually arrive |
 | find_trails | Find Hawaiʻi trails | Trails by island and difficulty, with length, climb, warning and parking |
+| find_farmers_markets | Find farmers markets | Markets by island, side and day, with hours, address, parking and what to look for |
+| find_things_to_do | Find things to do | Playgrounds, museums, gardens, wildlife stops and towns, with filters for rain, free and age |
+| get_ahupuaa | Look up an ahupuaʻa | The traditional land division for a place: moku, size, rain, streams, beaches and native species recorded |
+| find_native_species | Find native species | Plants and animals found only in Hawaiʻi, with where they are recorded and notes with a named source |
 
-All seven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
+All eleven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
 
 ## 1. Claude connector directory
 

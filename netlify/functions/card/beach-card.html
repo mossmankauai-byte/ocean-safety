@@ -9,8 +9,9 @@
   Served by netlify/functions/mcp.mjs as ui://oceansafe/beach-card-<hash>.html (the hash changes with the card). After any edit here run
   node scripts/build_assistant_data.mjs, which copies this file into netlify/functions/data/card.json.
 
-  One card, five shapes, picked from the tool result: a beach (get_beach, get_beach_conditions),
-  box jellyfish days, rip currents, trails, tides and a list of beaches (find_beaches).
+  One card, many shapes, picked from the tool result: a beach (get_beach, get_beach_conditions),
+  box jellyfish days, rip currents, trails, tides, a list of beaches (find_beaches, or several beaches
+  read today), farmers markets, things to do, an ahupuaʻa and native species.
   It loads no script and calls no network. Everything it shows comes from the tool result the host
   posts to it. Outside loads are images only, all declared in the resource CSP: map tiles (Esri),
   the drawn icons from oceansafety.app, and credited beach photos from Wikimedia Commons.
@@ -90,6 +91,8 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
 .row .nb.no{background:#fdf2d6;color:#0b485b;border:2px solid #0b485b;box-sizing:border-box}
 .row .ln{font-weight:700;font-size:14px;color:#0b485b}
 .row .ls{font-size:12px;color:#5b7480}
+.row .ls.now{color:#234;font-size:12.5px;margin-top:2px}
+.row .ls.warn{color:#8a4b00;font-weight:600}
 .row .lg{margin-top:4px}
 .row .lg .hrs{display:inline;font-size:12.5px;color:#234}
 .row .chip.no{background:transparent;color:#0b485b;box-shadow:inset 0 0 0 1.5px #0b485b}
@@ -452,7 +455,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
   function beachList(data) {
     var list = arr(data.beaches), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
     var isl = str(q.island) || (list.length ? str(list[0].island) : '');
-    var title = q.activity && ACT[str(q.activity)] ? 'Beaches for ' + ACT[str(q.activity)] : q.kid_friendly ? 'Beaches for kids' : q.lifeguard_only ? 'Beaches with a lifeguard' : 'Beaches';
+    var title = data.read_today ? 'Beaches today' : q.activity && ACT[str(q.activity)] ? 'Beaches for ' + ACT[str(q.activity)] : q.kid_friendly ? 'Beaches for kids' : q.lifeguard_only ? 'Beaches with a lifeguard' : 'Beaches';
     hero(title, [str(q.side), isl].filter(Boolean).join(', ') + (num(data.count) != null ? ', ' + data.count + ' from OceanSafe' : ''), null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
     $('opentext').textContent = 'Open them on the OceanSafe map';
@@ -467,11 +470,121 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
       line.appendChild(el('span', 'chip' + (noLg(b) ? ' no' : ''), noLg(b) ? 'No lifeguard' : 'Lifeguard'));
       var hrs = noLg(b) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
       if (hrs && hrs.length < 48) line.appendChild(el('span', 'hrs', hrs));
-      d.appendChild(line); r.appendChild(d);
+      d.appendChild(line);
+      if (str(b.now)) d.appendChild(el('div', 'ls now', str(b.now)));
+      if (str(b.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(b.alert)));
+      r.appendChild(d);
       if (b.map) { var a = el('a', 'mapbtn', 'Map'); a.href = ownLink(b.map); a.addEventListener('click', go); r.appendChild(a); }
       $('rows').appendChild(r);
     });
     if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
+    if (data.read_today) { missing(data); $('note').textContent = str(data.note) || $('note').textContent; }
+  }
+
+  // A numbered list of places with a pin for each: farmers markets and things to do.
+  function places(list, title, where, mapLink, keyName, each) {
+    hero(title, where, null, null);
+    $('open').href = ownLink(mapLink || (list[0] && list[0].map));
+    $('opentext').textContent = 'Open them on the OceanSafe map';
+    var shown = list.slice(0, 12);
+    var marks = shown.map(function (p, i) { return num(p.lat) == null ? null : { lat: p.lat, lon: p.lon, kind: 'num', n: i + 1, name: str(p.name), href: p.map }; }).filter(Boolean);
+    if (marks.length) { showMap(marks, [['#0b485b', keyName]]); fit(marks); $('full').hidden = !canFull(); }
+    shown.forEach(function (p, i) {
+      var r = el('div', 'row lrow'), d = el('div'), line = el('div', 'lg'), got = each(p);
+      r.appendChild(el('span', 'nb', String(i + 1)));
+      d.appendChild(el('div', 'ln', str(p.name)));
+      if (str(p.side)) d.appendChild(el('div', 'ls', str(p.side)));
+      if (got[0]) line.appendChild(el('span', 'chip' + (got[2] ? ' no' : ''), got[0]));
+      if (got[1]) line.appendChild(el('span', 'hrs', got[1]));
+      d.appendChild(line);
+      if (got[3]) d.appendChild(el('div', 'ls', got[3]));
+      r.appendChild(d);
+      if (p.map) { var a = el('a', 'mapbtn', 'Map'); a.href = ownLink(p.map); a.addEventListener('click', go); r.appendChild(a); }
+      $('rows').appendChild(r);
+    });
+    if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
+  }
+  function where(q, list, count) {
+    var isl = str(q.island) || (list.length ? str(list[0].island) : '');
+    return [str(q.side), isl].filter(Boolean).join(', ') + (num(count) != null ? (isl || str(q.side) ? ', ' : '') + count + ' from OceanSafe' : '');
+  }
+  var hm = function (t) { return str(t).replace(/:00/, '').replace(/\s*(AM|PM)$/, function (m0, ap) { return ' ' + ap.toLowerCase(); }); };
+  function marketList(data) {
+    var list = arr(data.markets), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
+    var title = str(q.day) ? (str(q.day) === str(data.today) ? 'Farmers markets today' : str(q.day) + ' farmers markets') : 'Farmers markets';
+    places(list, title, where(q, list, data.count), data.island_map, 'Farmers market', function (m) {
+      return [m.open_today ? 'Open today' : str(m.day), [hm(m.opens), hm(m.closes)].filter(Boolean).join(' to '), !m.open_today, str(m.address).slice(0, 70)];
+    });
+    $('note').textContent = str(data.note) || $('note').textContent;
+  }
+  var KIND = { playground: 'Playground', wildlife: 'Wildlife', scenic: 'Scenic stop', town: 'Town', cultural: 'Culture', museum: 'Museum', garden: 'Garden' };
+  function actList(data) {
+    var list = arr(data.activities), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
+    var title = q.rainy_day ? 'Rainy day ideas' : q.free ? 'Free things to do' : 'Things to do';
+    places(list, title, where(q, list, data.count), data.island_map, 'Place', function (a) {
+      return [KIND[str(a.kind)] || str(a.kind), [str(a.price), str(a.hours)].filter(function (x) { return x && x.length < 40; }).join(', '), false, a.indoors ? 'Indoors' : ''];
+    });
+    $('note').textContent = str(data.note) || $('note').textContent;
+  }
+
+  function ahuCard(data, a) {
+    hero(str(a.name), ['Ahupuaʻa', str(a.moku) ? 'moku of ' + str(a.moku) : '', str(a.island)].filter(Boolean).join(', '), null, null);
+    $('open').href = ownLink(a.map || data.map);
+    $('opentext').textContent = 'Open the Culture layer on the map';
+    if (num(a.lat) != null) { showMap([{ lat: a.lat, lon: a.lon, kind: 'main', name: str(a.name), href: a.map }], []); setView(a.lat, a.lon, 12); $('full').hidden = !canFull(); }
+    row('pin-cultural', 'What an ahupuaʻa is', str(data.what_is_an_ahupuaa));
+    row('pin-scenic', 'The land', [str(a.acres) ? str(a.acres) + ' acres' : '', str(a.runs)].filter(Boolean).join(', '));
+    row('wx-rain', 'Rain in a year', str(a.yearly_rain_inches) ? str(a.yearly_rain_inches) + ' inches' : '');
+    row('pin-drop', 'Streams', Array.isArray(a.streams) ? a.streams.filter(function (x) { return typeof x === 'string'; }).join(', ') : '');
+    row('tab-beaches', 'Beaches', arr(a.beaches).map(function (x) { return str(x.name); }).filter(Boolean).join(', '));
+    row('pin-flower', 'Native species recorded here', Array.isArray(a.native_species_recorded) ? a.native_species_recorded.filter(function (x) { return typeof x === 'string'; }).join(', ') : '');
+    $('note').textContent = str(data.note) || $('note').textContent;
+  }
+  function ahuList(data) {
+    var list = arr(data.ahupuaa_list);
+    hero('Ahupuaʻa', list.length + ' with that name, from OceanSafe', null, null);
+    $('open').href = ownLink(data.map);
+    $('opentext').textContent = 'Open the Culture layer on the map';
+    var marks = list.filter(function (a) { return num(a.lat) != null; }).map(function (a, i) { return { lat: a.lat, lon: a.lon, kind: 'num', n: i + 1, name: str(a.name), href: a.map }; });
+    if (marks.length) { showMap(marks, [['#0b485b', 'Ahupuaʻa']]); fit(marks); $('full').hidden = !canFull(); }
+    list.forEach(function (a, i) {
+      var r = el('div', 'row lrow'), d = el('div');
+      r.appendChild(el('span', 'nb', String(i + 1)));
+      d.appendChild(el('div', 'ln', str(a.name)));
+      d.appendChild(el('div', 'ls', [str(a.moku) ? 'Moku of ' + str(a.moku) : '', str(a.island)].filter(Boolean).join(', ')));
+      r.appendChild(d); $('rows').appendChild(r);
+    });
+    $('note').textContent = str(data.note) || $('note').textContent;
+  }
+  var sicon = function (s) { var g = str(s.group); return /bird/i.test(g) ? 'pin-wildlife' : /fish|reef|marine|sea/i.test(g) ? 'int-snorkel' : /plant|tree|fern|flower/i.test(g) ? 'pin-flower' : 'pin-wildlife'; };
+  function speciesCard(data, s) {
+    var names = [str(s.english_name), str(s.scientific_name)].filter(function (x) { return x && x !== str(s.name); });
+    hero(str(s.name), [names.join(', '), 'found only in Hawaiʻi'].filter(Boolean).join(', '), null, null);
+    $('open').href = ownLink(s.map || data.map);
+    $('opentext').textContent = 'Open the Culture layer on the map';
+    var w = s.recorded_most_in_ahupuaa && typeof s.recorded_most_in_ahupuaa === 'object' ? s.recorded_most_in_ahupuaa : {};
+    Object.keys(w).slice(0, 4).forEach(function (k) { if (Array.isArray(w[k])) row('pin-cultural', 'Recorded most on ' + k.slice(0, 40), w[k].filter(function (x) { return typeof x === 'string'; }).join(', ')); });
+    row(sicon(s), 'Sightings on record', num(s.sightings_on_record) != null ? s.sightings_on_record.toLocaleString('en-US') : '');
+    row('pin-crafts', 'Traditional uses', Array.isArray(s.traditional_uses) ? s.traditional_uses.filter(function (x) { return typeof x === 'string'; }).join(' ').slice(0, 600) : str(s.traditional_uses));
+    row('pin-museum', 'Natural history', Array.isArray(s.natural_history) ? s.natural_history.filter(function (x) { return typeof x === 'string'; }).join(' ').slice(0, 600) : str(s.natural_history));
+    if (str(s.notes_source) && (s.traditional_uses || s.natural_history)) $('rows').appendChild(el('p', 'stamp', 'Notes: ' + str(s.notes_source)));
+    $('note').textContent = str(data.note) || $('note').textContent;
+  }
+  function speciesList(data) {
+    var list = arr(data.species_list), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
+    hero('Native species', [str(q.island), num(data.count) != null ? data.count + ' found only in Hawaiʻi' : ''].filter(Boolean).join(', '), null, null);
+    $('open').href = ownLink(data.map);
+    $('opentext').textContent = 'Open the Culture layer on the map';
+    list.slice(0, 12).forEach(function (s) {
+      var r = el('div', 'row'), d = el('div');
+      r.appendChild(art(sicon(s)));
+      d.appendChild(el('b', '', str(s.name)));
+      d.appendChild(el('span', '', [str(s.english_name) !== str(s.name) ? str(s.english_name) : '', str(s.scientific_name)].filter(Boolean).join(', ')));
+      if (num(s.sightings_on_record) != null) { var c = el('span', '', s.sightings_on_record.toLocaleString('en-US') + ' sightings on record'); c.style.display = 'block'; d.appendChild(c); }
+      r.appendChild(d); $('rows').appendChild(r);
+    });
+    if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the Culture layer.'));
+    $('note').textContent = str(data.note) || $('note').textContent;
   }
 
   function trails(data) {
@@ -514,6 +627,12 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     var b = data.beach && typeof data.beach === 'object' ? data.beach : (str(data.name) && data.id ? data : null);
     if (Array.isArray(data.windows)) jelly(data);
     else if (Array.isArray(data.trails)) trails(data);
+    else if (Array.isArray(data.markets)) marketList(data);
+    else if (Array.isArray(data.activities)) actList(data);
+    else if (data.ahupuaa && typeof data.ahupuaa === 'object') ahuCard(data, data.ahupuaa);
+    else if (Array.isArray(data.ahupuaa_list)) ahuList(data);
+    else if (data.species && typeof data.species === 'object') speciesCard(data, data.species);
+    else if (Array.isArray(data.species_list)) speciesList(data);
     else if (Array.isArray(data.beaches)) beachList(data);
     else if (Array.isArray(data.stations)) tides(data);
     else if (Array.isArray(data.channels)) rips(data);

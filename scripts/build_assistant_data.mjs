@@ -6,6 +6,7 @@
 // Run after any beach data change:  node scripts/build_assistant_data.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://oceansafety.app';
@@ -151,10 +152,48 @@ for (const island of Object.keys(ISLAND)) {
   }
 }
 
+// Farmers markets and family activities: the same records scripts/build_place_pages.py reads, with the
+// same holds. No ratings from review sites, nothing still marked verify, no verdict wording, and
+// activities tagged as a beach are left out because the beach records cover them.
+const PLACES = JSON.parse(execFileSync('node', [path.join(ROOT, 'scripts/export_places.mjs')], { encoding: 'utf8', maxBuffer: 64e6 }));
+const RATING = /yelp|google|tripadvisor|alltrails|stars?\b|\u2605|reviews?\b|travelers' choice/i;
+const plain = (v) => {
+  if (!v || /\bverify\b/i.test(String(v))) return '';
+  return clean(String(v)).replace(/~/g, 'about ').split(/(?<=[.!?])\s+/)
+    .filter((x) => !RATING.test(x) && !/\bsafe/i.test(x)).join(' ').trim();
+};
+const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const hm = (m) => `${(Math.floor(m / 60) % 12) || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
+const site = (u) => (typeof u === 'string' && /^https:\/\//.test(u) && !/[?&](ref|aid|partner_id|adid)=/i.test(u) ? u : '');
+const markets = [], activities = [];
+for (const island of Object.keys(ISLAND)) {
+  for (const m of PLACES[island].markets) {
+    if (!m.lat || m.day == null || m.start_min == null) continue;
+    markets.push({
+      id: m.id, island, island_name: ISLAND[island], name: plain(m.name), side: m.r, lat: m.lat, lon: m.lon,
+      address: plain(m.address || ''), day: +m.day, day_name: DAY[+m.day], opens: hm(+m.start_min), closes: m.end_min != null ? hm(+m.end_min) : '',
+      tip: plain(m.tip || ''), parking: plain(m.parking || ''),
+      look_for: (Array.isArray(m.look_for) ? m.look_for : []).map(plain).filter(Boolean), website: site(m.website),
+    });
+  }
+  for (const a of PLACES[island].acts) {
+    const tags = Array.isArray(a.tags) ? a.tags : [];
+    if (!a.lat || !a.lon || tags.includes('beach')) continue;
+    activities.push({
+      id: a.id, island, island_name: ISLAND[island], name: plain(a.name), side: a.r, lat: a.lat, lon: a.lon,
+      kind: a.type || '', price: plain(a.price || ''), hours: plain(a.hours || ''), minutes: a.duration_min || null,
+      tip: plain(a.tip || ''), indoor: tags.includes('indoor'), rain_ok: tags.includes('indoor') || tags.includes('rain_ok'),
+      free: tags.includes('free'), stroller: tags.includes('stroller'),
+      ages: ['toddler', 'little_kid', 'school_age', 'teen'].filter((t) => tags.includes(t)).map((t) => t.replace('_', ' ')),
+      website: site(a.website),
+    });
+  }
+}
+
 // The in chat card: one HTML file, shipped as JSON because that is the import the function bundler takes.
 const cardHtml = fs.readFileSync(path.join(ROOT, 'netlify/functions/card/beach-card.html'), 'utf8');
 
-const all = { beaches: out, channels, trails };
+const all = { beaches: out, channels, trails, markets, activities };
 const bad = /[\u2012-\u2015\u2212]/.test(JSON.stringify(all) + cardHtml);
 const dir = path.join(ROOT, 'netlify/functions/data');
 fs.mkdirSync(dir, { recursive: true });
@@ -166,5 +205,5 @@ fs.mkdirSync(target, { recursive: true });
 fs.writeFileSync(path.join(target, 'beaches.json'), JSON.stringify({ built, ...all }));
 fs.writeFileSync(path.join(target, 'card.json'), JSON.stringify({ html: cardHtml }));
 console.log(out.length, 'beaches;', Object.fromEntries(Object.keys(ISLAND).map((k) => [k, out.filter((b) => b.island === k).length])),
-  channels.length, 'channels;', trails.length, 'trails;', bad ? 'DASHES LEFT IN DATA' : 'no dashes');
+  channels.length, 'channels;', trails.length, 'trails;', markets.length, 'markets;', activities.length, 'activities;', bad ? 'DASHES LEFT IN DATA' : 'no dashes');
 if (bad) process.exit(1);

@@ -83,7 +83,7 @@ function answerRules(result, where) {
     if (typeof o.island === 'string') check(ISLANDS.includes(o.island), where, `island "${o.island}" is not one of the four`);
     if (typeof o.name === 'string' && typeof o.id === 'string') {
       places++;
-      check(typeof o.map === 'string' && /^https:\/\/oceansafety\.app\/\?island=(kauai|maui|oahu|hawaii)&(beach|channel|hike)=[\w%.-]+$/.test(o.map), where, `${o.name} has no map link`);
+      check(typeof o.map === 'string' && /^https:\/\/oceansafety\.app\/\?island=(kauai|maui|oahu|hawaii)&(beach|channel|hike|market|act)=[\w%.-]+$/.test(o.map), where, `${o.name} has no map link`);
     }
   });
   return { text, places };
@@ -146,7 +146,7 @@ check(DATA.beaches.length === 154 && DATA.beaches.every((b) => b.parking), 'reco
 
 // ── the 30 visitor questions ──
 const { prompts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/mcp/prompts.json'), 'utf8'));
-check(prompts.length === 30, 'prompts', 'expected 30 questions');
+check(prompts.length === 42, 'prompts', 'expected 42 questions');
 for (const i of ['kauai', 'maui', 'oahu', 'hawaii']) check(prompts.filter((p) => p.island === i).length >= 6, 'prompts', `fewer than 6 questions for ${i}`);
 for (const n of names) check(prompts.some((p) => p.tool === n), 'prompts', `no question uses ${n}`);
 let sample = null;
@@ -157,7 +157,9 @@ for (const p of prompts) {
   check(!r.isError, where, `error: ${r.content[0].text}`);
   const { text, places } = answerRules(r, where);
   const islandWide = !p.arguments.beach && (p.tool === 'get_tides' || p.tool === 'get_box_jellyfish_days');
-  check(places > 0 || islandWide, where, 'no beach, channel or trail came back');
+  const culture = p.tool === 'get_ahupuaa' || p.tool === 'find_native_species';
+  check(places > 0 || islandWide || culture, where, 'no beach, channel, trail or place came back');
+  if (culture) check(/\?island=(kauai|maui|oahu|hawaii)&theme=culture/.test(text), where, 'no link to the Culture layer');
   for (const e of p.expect) check(text.includes(e), where, `answer lacks "${e}"`);
   if (p.tool === 'get_beach_conditions' && !sample) sample = r.structuredContent;
 }
@@ -170,9 +172,30 @@ for (const n of names) {
   houseRules(r2.content.map((c) => c.text).join('\n'), `${n} off the map`);
 }
 
+// ── several beaches in one call end on one list, each with today's line ──
+const many = (await rpc('tools/call', { name: 'get_beach_conditions', arguments: { beaches: ['Lydgate', 'Poipu', 'Bondi Beach'] } })).structuredContent;
+check(many.read_today === true && many.beaches.length === 2, 'several beaches', 'expected two beaches read today');
+check(many.beaches.every((b) => typeof b.now === 'string' && b.now.length > 0 && b.readings), 'several beaches', 'a beach has no line for today');
+check(Array.isArray(many.not_found) && many.not_found[0] === 'Bondi Beach', 'several beaches', 'does not say which name was not found');
+
+// ── markets: "today" follows the Hawaiʻi day (the test clock is a Wednesday morning there) ──
+const mk = (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island: 'kauai', day: 'today' } })).structuredContent;
+check(mk.today === 'Wednesday' && mk.markets.length > 0 && mk.markets.every((m) => m.day === 'Wednesday' && m.open_today), 'markets today', 'today is not the Hawaiʻi weekday');
+const rainy = (await rpc('tools/call', { name: 'find_things_to_do', arguments: { island: 'oahu', rainy_day: true } })).structuredContent;
+check(rainy.activities.length > 0 && rainy.activities.every((a) => a.fine_in_rain), 'rainy day', 'a place that is not marked fine in rain came back');
+
+// ── culture: a name that only matches by name must say so ──
+const ah = (await rpc('tools/call', { name: 'get_ahupuaa', arguments: { place: 'Waikiki' } })).structuredContent;
+check(ah.ahupuaa && ah.ahupuaa.island === 'Oʻahu' && ah.matched_by === 'ahupuaʻa name', 'ahupuaʻa', 'Waikīkī was not found by its own name');
+const ah2 = (await rpc('tools/call', { name: 'get_ahupuaa', arguments: { place: 'Hanalei Bay', island: 'kauai' } })).structuredContent;
+check(!ah2.ahupuaa || ah2.matched_by !== 'name only' || /name only/.test(ah2.note), 'ahupuaʻa', 'a name only match is not flagged');
+check(!/burial site|heiau at/i.test(JSON.stringify(ah) + JSON.stringify(ah2)), 'ahupuaʻa', 'a sacred or burial place is named');
+const sp = (await rpc('tools/call', { name: 'find_native_species', arguments: { name: 'nene' } })).structuredContent;
+check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, or no caution');
+
 // ── fail closed: with every feed down, no reading may be left in the answer ──
 feedsUp = false;
-for (const [tool, args] of [['get_beach_conditions', { beach: 'Hanalei Bay' }], ['get_tides', { beach: 'Hanalei Bay' }], ['get_tides', { island: 'hawaii' }]]) {
+for (const [tool, args] of [['get_beach_conditions', { beach: 'Hanalei Bay' }], ['get_tides', { beach: 'Hanalei Bay' }], ['get_tides', { island: 'hawaii' }], ['get_beach_conditions', { beaches: ['Hanalei Bay', 'Poipu'] }]]) {
   const r = await rpc('tools/call', { name: tool, arguments: args });
   const s = r.structuredContent, where = `${tool} with feeds down`;
   answerRules(r, where);
