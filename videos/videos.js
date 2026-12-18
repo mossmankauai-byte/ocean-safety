@@ -5,14 +5,14 @@
    youtube-nocookie.com and nothing is fetched from YouTube until a guest taps one. "Stories" is for videos about
    Hawaiian heroes and shows a coming soon note while its list is empty. "Flora and fauna" is for native plants and
    animals. To add a video, add a line to SAFE, STORIES or LIFE: yt for a YouTube id, or file for a site hosted one.
-   ch = chapter marks: [seconds, title, group]. Tour marks come from the v4 build timing, guide marks from each
+   ch = chapter marks: [seconds, title, group]. Tour marks are each step's first caption time in assets/video/how-to-use.vtt, in the order the video plays, guide marks from each
    video's own YouTube description.
    window.osVideoOpen(id, seconds) opens the drawer on one video, for links from other parts of the app. */
 (function () {
   'use strict';
   var TOUR = { id: 'tour', t: 'How to use OceanSafe', s: 224, file: 'assets/video/how-to-use', cc: true,
     d: 'A short tour of the app: pick your island, read the pins, open a beach and plan a day.',
-    ch: [[0, "Welcome", "Start"], [10, "Lifeguards first", "Start"], [20, "Pick your island", "Start"], [31, "Read the notice once", "Start"], [42, "Today's weather", "Beaches"], [54, "Choose your activity", "Beaches"], [63, "Read the pins", "Beaches"], [72, "Brown water", "Beaches"], [87, "Open a beach", "Beaches"], [99, "The beach card", "Beaches"], [106, "Quick answers", "Beaches"], [114, "Escape a rip", "Safety"], [125, "See the hazards", "Safety"], [130, "Current spots", "Safety"], [138, "Map layers", "Safety"], [147, "Trails, family and town", "Tabs"], [161, "Tours", "Tabs"], [167, "Pick a day", "Plan"], [172, "Your kind of day", "Plan"], [180, "The day it builds", "Plan"], [190, "Save places", "Plan"], [199, "Save and switch", "Save"], [205, "Before you go in", "End"], [212, "See you there", "End"]] };
+    ch: [[0, "Welcome", "Start"], [10, "Lifeguards first", "Start"], [20, "Pick your island", "Start"], [31, "Read the notice once", "Start"], [42, "Today's weather", "Beaches"], [54, "Choose your activity", "Beaches"], [63, "Read the pins", "Beaches"], [73, "Brown water", "Beaches"], [87, "Pick a day", "Plan"], [99, "Your kind of day", "Plan"], [106, "The day it builds", "Plan"], [114, "Save places", "Plan"], [125, "Open a beach", "Beach card"], [130, "The beach card", "Beach card"], [138, "Quick answers", "Beach card"], [147, "Escape a rip", "Safety"], [161, "See the hazards", "Safety"], [167, "Current spots", "Safety"], [172, "Map layers", "Safety"], [180, "Trails, family and town", "More"], [190, "Tours", "More"], [199, "Save and switch", "More"], [205, "Before you go in", "End"], [212, "See you there", "End"]] };
   var SAFE = [
     { id: 'shorebreak', yt: 'v7m-XXVersU', t: 'Shorebreak: why 3 foot waves cause neck injuries', s: 227, th: 'videos/thumbs/v6.jpg',
       ch: [[0, 'The short answer'], [18, 'What is shorebreak?'], [62, 'Who gets hurt in shorebreak?'], [149, 'How do you stay safe in shorebreak?'], [194, 'How to check for shorebreak today'], [209, 'Recap']] },
