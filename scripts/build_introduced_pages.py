@@ -43,7 +43,10 @@ def page(s, peers, style):
                    f'<span class="rd">{e(v)}</span></span></div>' for k, v in facts)
     srcs = "".join(f'<li><a href="{e(u)}" rel="noopener">{e(t)}</a></li>' for t, u in s["src"])
     others = "".join(f'<li><a href="/introduced-species/{p["slug"]}">{e(p["q"])}</a></li>' for p in peers if p["slug"] != s["slug"])
-    body = (f'<h1>{e(h1)}</h1>\n<p class="lede">{e(s["a"])}</p>\n'
+    art = ROOT / "culture/life/intro" / f"{s['slug']}.webp"
+    pic = (f'<img src="/culture/life/intro/{s["slug"]}.webp" alt="Drawing of the {e(s["name"].lower())}" width="160" height="160" '
+           'style="display:block;margin:8px auto 0">' if art.exists() else "")
+    body = (f'<h1>{e(h1)}</h1>\n{pic}\n<p class="lede">{e(s["a"])}</p>\n'
             f'<div class="grp"><h2>{e(name)}</h2>{rows}</div>\n'
             f'<div class="grp"><h2>Why it matters</h2><p class="note">{e(s["why"])}</p></div>\n'
             f'<div class="grp"><h2>What to do</h2><p class="note">{e(s["do"])}</p></div>\n')

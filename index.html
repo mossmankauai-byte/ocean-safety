@@ -8761,7 +8761,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '19';
+window.OS_CULTURE_V = '20';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
