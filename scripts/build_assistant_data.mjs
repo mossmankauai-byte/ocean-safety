@@ -171,7 +171,7 @@ for (const island of Object.keys(ISLAND)) {
     if (!m.lat || m.day == null || m.start_min == null) continue;
     markets.push({
       id: m.id, island, island_name: ISLAND[island], name: plain(m.name), side: m.r, lat: m.lat, lon: m.lon,
-      address: plain(m.address || ''), day: +m.day, day_name: DAY[+m.day], opens: hm(+m.start_min), closes: m.end_min != null ? hm(+m.end_min) : '',
+      address: String(m.address || '').replace(/[\u2012-\u2015]/g, '-').replace(/\s+/g, ' ').trim(), day: +m.day, day_name: DAY[+m.day], opens: hm(+m.start_min), closes: m.end_min != null ? hm(+m.end_min) : '',
       tip: plain(m.tip || ''), parking: plain(m.parking || ''),
       look_for: (Array.isArray(m.look_for) ? m.look_for : []).map(plain).filter(Boolean), website: site(m.website),
     });

@@ -294,9 +294,12 @@ def hub(key, kind, items, style):
         qa = [(f"What can kids do on {lab} besides the beach?", f"{len(items)} places in Ocean Safe's records: {names}."),
               (f"Is there a map of {lab} family activities?",
                f"Yes. The free Ocean Safe map shows them next to the beaches: {SITE}/?island={isl['app']} . Each page has a link that opens the map on that place.")]
+    day_link = (f'<a href="/{key}/markets/today">Which {e(lab)} farmers markets are open today</a>' if kind == "markets"
+                else f'<a href="/{key}/activities/rainy-day">What to do on {e(lab)} when it rains</a>')
     body = f"""<h1>{e(h1)}</h1>
 <p class="lede">{len(items)} {e(lab)} {what} in Ocean Safe's records. Each one links to its page, and to the live map opened on that place.</p>
 {updated()}
+<p class="note">{day_link}</p>
 <div class="grp">{rows}</div>
 <div class="grp"><h2>Open each one on the live map</h2><p class="note">Each link opens the free Ocean Safe map on that exact place. No sign in.</p><ul class="list">{maps}</ul></div>
 {SH.faq_block(qa)}"""
