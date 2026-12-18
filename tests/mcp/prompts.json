@@ -1,5 +1,5 @@
 {
- "about": "Thirty questions visitors ask, each with the connector call that answers it. tests/mcp/run.mjs runs every one against mocked feeds. expect lists text the answer must hold.",
+ "about": "Forty two questions visitors ask, each with the connector call that answers it. tests/mcp/run.mjs runs every one against mocked feeds. expect lists text the answer must hold.",
  "prompts": [
   {
    "island": "kauai",
@@ -341,6 +341,153 @@
    },
    "expect": [
     "Lifeguard"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Which Kauaʻi farmers markets are open today?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "kauai",
+    "day": "today"
+   },
+   "expect": [
+    "Wednesday",
+    "open_today"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Where can I find a farmers market on Maui on Saturday?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "maui",
+    "day": "saturday"
+   },
+   "expect": [
+    "Saturday"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What farmers markets are there on Hawaiʻi Island?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "hawaii"
+   },
+   "expect": [
+    "Hawaiʻi Island"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "What can we do on Kauaʻi with kids when it rains?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "kauai",
+    "rainy_day": true
+   },
+   "expect": [
+    "fine_in_rain"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What is free to do on Oʻahu?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "oahu",
+    "free": true
+   },
+   "expect": [
+    "Oʻahu"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Are there playgrounds on Maui for a toddler?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "maui",
+    "kind": "playground"
+   },
+   "expect": [
+    "playground"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What ahupuaʻa is Waikīkī in?",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Waikiki"
+   },
+   "expect": [
+    "Oʻahu",
+    "moku"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Tell me about the ahupuaʻa of Hanalei on Kauaʻi.",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Hanalei",
+    "island": "kauai"
+   },
+   "expect": [
+    "Kauaʻi"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What land division is Hāpuna Beach part of?",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Hapuna Beach"
+   },
+   "expect": [
+    "Hawaiʻi Island"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Which native birds have been recorded on Kauaʻi?",
+   "tool": "find_native_species",
+   "arguments": {
+    "island": "kauai",
+    "group": "birds"
+   },
+   "expect": [
+    "Kauaʻi"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "What is a nēnē and where on Maui is it seen?",
+   "tool": "find_native_species",
+   "arguments": {
+    "name": "nene",
+    "island": "maui"
+   },
+   "expect": [
+    "Nēnē"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What are the waves like today at Waikīkī, Ala Moana and Kailua?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beaches": [
+     "Waikiki",
+     "Ala Moana",
+     "Kailua Beach"
+    ]
+   },
+   "expect": [
+    "read_today",
+    "wave_height_ft"
    ]
   }
  ]

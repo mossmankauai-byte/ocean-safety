@@ -7,26 +7,34 @@
 // OceanSafe's own rating stays on the beach page each answer links to.
 // If live data cannot be read, the answer says so and gives no numbers (fails closed).
 //
-// Beach records, rip channels and trails come from data/beaches.json, and the in chat card from
-// data/card.json (source: card/beach-card.html). Both are built by scripts/build_assistant_data.mjs.
+// Beach records, rip channels, trails, farmers markets and family activities come from data/beaches.json,
+// and the in chat card from data/card.json (source: card/beach-card.html). Both are built by
+// scripts/build_assistant_data.mjs. Ahupuaʻa and native species come from data/culture.json, built by
+// python3 scripts/build_culture_pages.py --assistant. No stays, tours or other paid listings are served.
 // The card follows the MCP Apps extension (spec 2026-01-26): a ui:// resource the beach tools point to.
 // Hosts without card support get the same text and structuredContent as before.
 
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
+import CULTURE from './data/culture.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
 const PROTOCOL = '2025-06-18';
-const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.2.0' };
+const SERVER = { name: 'oceansafe', title: 'OceanSafe Hawaiʻi beach conditions', version: '1.3.0' };
 const ISLANDS = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
 const ACTIVITIES = ['swim', 'snorkel', 'surf', 'walk', 'photography', 'tidepools', 'bodyboard', 'kayak', 'sup', 'fishing'];
+const ACT_KINDS = ['playground', 'wildlife', 'scenic', 'town', 'cultural', 'museum', 'garden', 'farm', 'hike'];
+const SPECIES_GROUPS = { plant: 'P', bird: 'B', fish: 'F', 'shell or snail': 'S', 'insect or spider': 'I', 'sea life': 'O' };
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, seasonal', none: 'No lifeguard' };
 const NOTE = 'Readings and records only, not a safety verdict. Conditions change by the hour. '
   + 'Swim near a lifeguard, and if in doubt, stay out. OceanSafe rates each beach on its page.';
 
 const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: '
   + 'which beaches fit an activity, lifeguard staffing, parking, known hazards, mapped rip currents, tide times, '
-  + 'box jellyfish days, coastal trails, and live surf, swell, wind, rain and NWS alerts for one beach. '
+  + 'box jellyfish days, coastal trails, and live surf, swell, wind, rain and NWS alerts for one beach or several at once. '
+  + 'It also answers what else is on the same map: farmers markets by day, things to do with kids and on a rainy day, '
+  + 'the ahupuaʻa (traditional land division) a place sits in, and native plants and animals recorded there. '
   + 'It never says a beach is safe. Pass on its caution text, and give the map link from '
   + 'each answer so the person can open that place on the live OceanSafe map.';
 
@@ -119,11 +127,15 @@ const TOOLS = [
       + 'direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, and '
       + 'active National Weather Service alerts such as high surf advisories, each with its source and time. Also the '
       + 'beach\'s known hazards and a link that opens the beach on the live OceanSafe map with its rating for today. '
-      + 'Readings only: it does not say whether to swim. Answers questions such as: can I swim at Waikīkī today, how big are the waves at Hanalei right now, is there a high surf advisory at Sunset Beach, is the water brown at Kalapakī after the rain. Free, no sign in.',
+      + 'Readings only: it does not say whether to swim. For a question about several beaches today, pass two to six '
+      + 'of them in beaches: one call reads them all and the card maps them together, numbered. '
+      + 'Answers questions such as: can I swim at Waikīkī today, how big are the waves at Hanalei right now, is there a high surf advisory at Sunset Beach, is the water brown at Kalapakī after the rain, which of Lydgate and Poʻipū is calmer today. Free, no sign in.',
     inputSchema: {
       type: 'object',
-      properties: { beach: { type: 'string', description: 'Beach name or OceanSafe id' } },
-      required: ['beach'],
+      properties: {
+        beach: { type: 'string', description: 'Beach name or OceanSafe id' },
+        beaches: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 6, description: 'Two to six beach names or ids, to read them all in one call' },
+      },
       additionalProperties: false,
     },
     annotations: { ...READ_ONLY, openWorldHint: true },
@@ -199,6 +211,95 @@ const TOOLS = [
         island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
         difficulty: { type: 'string', enum: ['easy', 'moderate', 'strenuous'] },
         side: { type: 'string', description: 'Part of the island, for example "North Shore" or "Kona"' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
+  },
+  {
+    name: 'find_farmers_markets',
+    title: 'Farmers markets by day',
+    description: 'For visitors asking which farmers markets are open in Hawaiʻi today or on a given day: the markets on '
+      + 'Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island) that OceanSafe has on its map, by day of the week and side of '
+      + 'the island. Returns each market with its day, opening and closing time in Hawaiʻi time, address, parking, what to '
+      + 'look for, whether it is open today, and a link that opens it on the live OceanSafe map. Days and hours are from '
+      + 'OceanSafe records and can change on holidays. '
+      + 'Answers questions such as: farmers markets on Kauaʻi today, is there a market in Hanalei on Saturday, where to buy local fruit on Maui tomorrow. Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
+        day: { type: 'string', enum: ['today', 'tomorrow', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], description: 'Leave out for every day of the week' },
+        side: { type: 'string', description: 'Part of the island, for example "North Shore" or "Kona"' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
+  },
+  {
+    name: 'find_things_to_do',
+    title: 'Things to do on land',
+    description: 'For visitors asking what to do in Hawaiʻi besides the beach, with kids, for free, or when it rains: the '
+      + 'playgrounds, gardens, museums, cultural sites, wildlife viewing, lookouts and small towns OceanSafe has on its map '
+      + 'for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island (Big Island). Returns up to 20 places with name, kind, side of the '
+      + 'island, price, hours, how long a visit takes, which ages it suits, whether it is indoors or fine in rain, the '
+      + 'local tip, and a link that opens each on the live OceanSafe map. Prices and hours are from OceanSafe records '
+      + 'and can change. No tours or paid listings. '
+      + 'Answers questions such as: things to do on Kauaʻi when it rains, free things to do with kids on Oʻahu, playgrounds on Maui, where to see wildlife on the Big Island. Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
+        kind: { type: 'string', enum: ACT_KINDS },
+        rainy_day: { type: 'boolean', description: 'Only places that are indoors or fine in rain' },
+        free: { type: 'boolean', description: 'Only places with no entry fee' },
+        age: { type: 'string', enum: ['toddler', 'little kid', 'school age', 'teen'] },
+        side: { type: 'string', description: 'Part of the island, for example "North Shore" or "Kona"' },
+      },
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
+  },
+  {
+    name: 'get_ahupuaa',
+    title: 'Ahupuaʻa of a place',
+    description: 'For visitors asking which ahupuaʻa (traditional Hawaiian land division, running from the mountains to '
+      + 'the sea) a beach or place is in, or what a named ahupuaʻa is: its moku (district), size, how high it runs, yearly '
+      + 'rain, named streams, the beaches inside it, native plants and animals recorded there, its OceanSafe page with '
+      + 'sources, and a link that opens the Culture layer on the live OceanSafe map. Covers 618 ahupuaʻa on Kauaʻi, Maui, '
+      + 'Oʻahu and Hawaiʻi Island. Boundaries are from the State of Hawaiʻi GIS layer. Sacred and burial places are not listed. '
+      + 'Answers questions such as: what ahupuaʻa is Hanalei Bay in, what moku is Waikīkī in, what is an ahupuaʻa, which ahupuaʻa am I in at Poʻipū. Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        place: { type: 'string', description: 'An ahupuaʻa name, or a beach name or OceanSafe beach id' },
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island). Needed when a name is used on more than one island' },
+      },
+      required: ['place'],
+      additionalProperties: false,
+    },
+    annotations: { ...READ_ONLY, openWorldHint: false },
+    _meta: SHOWS_CARD,
+  },
+  {
+    name: 'find_native_species',
+    title: 'Native plants and animals',
+    description: 'For visitors asking which plants, birds, fish and other animals are found only in Hawaiʻi and where they '
+      + 'have been recorded: 146 native species on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, by island, by group, or one by '
+      + 'name. Returns each with its Hawaiian, English and scientific name, group, how many research grade sightings '
+      + 'are on record, the ahupuaʻa where it has been recorded most, traditional uses and natural history where a named '
+      + 'source gives them, its OceanSafe page, and a link that opens the Culture layer on the live OceanSafe map. '
+      + 'Sightings are past records from iNaturalist, not a promise of seeing one. '
+      + 'Answers questions such as: what native birds can I see on Kauaʻi, where does koa grow, what is a nēnē, native plants on Maui. Free, no sign in.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: 'Hawaiian, English or scientific name, for example "nēnē", "koa" or "Acacia koa"' },
+        island: { type: 'string', enum: Object.keys(ISLANDS), description: 'kauai, maui, oahu or hawaii (Big Island)' },
+        group: { type: 'string', enum: Object.keys(SPECIES_GROUPS) },
       },
       additionalProperties: false,
     },
@@ -395,7 +496,189 @@ function jellyDays(island, b, nowMs = Date.now()) {
   return out;
 }
 
+// One short line of readings for a list row. Only what was read; nothing is guessed.
+function nowLine(c) {
+  const s = c.readings.surf, w = c.readings.weather, out = [];
+  if (s && s.wave_height_ft != null) out.push(`Waves ${s.wave_height_ft} ft${s.wave_from ? ' from the ' + s.wave_from : ''}`);
+  if (w && w.wind_mph != null) out.push(`wind ${Math.round(w.wind_mph)} mph`);
+  if (w && w.rain_yesterday_mm != null && w.rain_yesterday_mm >= 10) out.push(`${Math.round(w.rain_yesterday_mm)} mm of rain yesterday`);
+  const a = [...new Set(c.alerts.map((x) => x.event))].slice(0, 2);
+  return { now: out.join(', '), alert: a.join(', ') };
+}
+
+// Several beaches read in one call, so a list question ends on one card that maps them all.
+async function conditionsFor(names) {
+  const found = [], missing = [];
+  for (const n of names.slice(0, 6)) {
+    const b = findBeach(n);
+    if (b && !found.includes(b)) found.push(b); else if (!b) missing.push(String(n));
+  }
+  if (!found.length) return { error: `No OceanSafe beach matches ${missing.map((m) => `"${m}"`).join(', ')}. Try full names, or list beaches by island.`, map: SITE };
+  const got = await Promise.all(found.map(conditions));
+  const unavailable = [...new Set(got.flatMap((c) => c.unavailable))];
+  const islands = [...new Set(found.map((b) => b.island))];
+  const out = {
+    count: found.length, read_today: true,
+    beaches: got.map((c, i) => ({
+      ...c.beach, ...nowLine(c), readings: c.readings, alerts: c.alerts,
+      known_hazards: c.known_hazards, parking: c.parking, kid_friendly: found[i].kid_friendly || undefined,
+    })),
+    asked: { island: islands.length === 1 ? ISLANDS[islands[0]] : undefined },
+    not_found: missing.length ? missing : undefined, unavailable,
+    note: unavailable.length
+      ? `Some live data could not be read (${unavailable.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
+      : NOTE,
+  };
+  out.island_map = islands.length === 1 ? islandMap(islands[0]) : SITE;
+  return out;
+}
+
+const cultureMap = (island) => `${SITE}/?island=${island}&theme=culture`;
+const placeAt = (list, args) => {
+  if (args.island) list = list.filter((x) => x.island === args.island);
+  if (args.side) { const s = fold(args.side); list = list.filter((x) => fold(x.side).includes(s)); }
+  return list;
+};
+
+// "3:00 PM" as minutes after midnight, or null.
+const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(t || ''); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
+function markets(args, nowMs = Date.now()) {
+  const hst = new Date(nowMs - 36e5 * 10), todayIdx = hst.getUTCDay(), nowMin = hst.getUTCHours() * 60 + hst.getUTCMinutes();
+  // Where a market stands today by the Hawaiʻi clock, so a market that has shut is never called open.
+  const status = (m) => {
+    if (m.day !== todayIdx) return undefined;
+    const o = clockMin(m.opens), c = clockMin(m.closes);
+    if (o != null && nowMin < o) return 'opens later today';
+    if (c != null && nowMin >= c) return 'closed for today';
+    return c != null ? 'open now' : 'on today';
+  };
+  let list = placeAt(DATA.markets, args), want = null;
+  if (args.day === 'today') want = todayIdx;
+  else if (args.day === 'tomorrow') want = (todayIdx + 1) % 7;
+  else if (args.day) want = WEEK.findIndex((d) => d.toLowerCase() === args.day);
+  if (want != null && want >= 0) list = list.filter((m) => m.day === want);
+  // Soonest first: today's markets, then the days that follow.
+  list = [...list].sort((a, b) => ((a.day - todayIdx + 7) % 7) - ((b.day - todayIdx + 7) % 7) || a.opens.localeCompare(b.opens));
+  const out = {
+    today: WEEK[todayIdx], time_in_hawaii: `${(hst.getUTCHours() % 12) || 12}:${String(hst.getUTCMinutes()).padStart(2, '0')} ${hst.getUTCHours() < 12 ? 'AM' : 'PM'}`, count: list.length,
+    markets: list.slice(0, 20).map((m) => ({
+      name: m.name, id: m.id, island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
+      day: m.day_name, opens: m.opens, closes: m.closes || undefined, open_today: m.day === todayIdx, today_status: status(m),
+      address: m.address || undefined, parking: m.parking || undefined, look_for: m.look_for.length ? m.look_for : undefined,
+      local_tip: m.tip || undefined, website: m.website || undefined, map: placeLink('market', m),
+    })),
+    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, day: want != null && want >= 0 ? WEEK[want] : undefined },
+    source: `OceanSafe market records (updated ${DATA.built})`,
+    note: 'Days and hours are from OceanSafe records. Markets close on some holidays and in bad weather, so check with the market before you drive.',
+  };
+  const shut = out.markets.filter((m) => m.today_status === 'closed for today').length;
+  if (shut) out.note = `${shut === 1 ? 'One market on this list has' : shut + ' markets on this list have'} already closed for today (see today_status). Say so, and do not call a closed market open. ` + out.note;
+  out.island_map = args.island ? islandMap(args.island) : SITE;
+  return out;
+}
+
+function thingsToDo(args) {
+  let list = placeAt(DATA.activities, args);
+  if (args.kind) list = list.filter((a) => a.kind === args.kind);
+  if (args.rainy_day) list = list.filter((a) => a.rain_ok);
+  if (args.free) list = list.filter((a) => a.free);
+  if (args.age) list = list.filter((a) => a.ages.includes(args.age));
+  const out = {
+    count: list.length,
+    activities: list.slice(0, 20).map((a) => ({
+      name: a.name, id: a.id, island: a.island_name, side: a.side, kind: a.kind, lat: a.lat, lon: a.lon,
+      price: a.price || undefined, hours: a.hours || undefined, visit_minutes: a.minutes || undefined,
+      ages: a.ages.length ? a.ages : undefined, indoors: a.indoor || undefined, fine_in_rain: a.rain_ok || undefined,
+      free: a.free || undefined, stroller: a.stroller || undefined,
+      local_tip: a.tip || undefined, website: a.website || undefined, map: placeLink('act', a),
+    })),
+    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, kind: args.kind, rainy_day: args.rainy_day || undefined, free: args.free || undefined, age: args.age },
+    source: `OceanSafe place records (updated ${DATA.built})`,
+    note: 'Prices and hours are from OceanSafe records and can change. Check with the place before you go.',
+  };
+  out.island_map = args.island ? islandMap(args.island) : SITE;
+  return out;
+}
+
+const AHU_SOURCE = 'Boundaries: Hawaiʻi Statewide GIS Program, Ahupuaa layer. Elevation: U.S. Geological Survey. Rain: Rainfall Atlas of Hawaiʻi. '
+  + 'Streams: DLNR Division of Aquatic Resources. Species: iNaturalist research grade observations.';
+const feet = (n) => (Math.round(n / 10) * 10).toLocaleString('en-US');
+function ahupuaa(args) {
+  const f = fold(args.place);
+  if (!f) return { error: 'Name an ahupuaʻa, or a beach.', map: SITE };
+  let all = CULTURE.ahupuaa;
+  if (args.island) all = all.filter((a) => a.island === args.island);
+  let hits = all.filter((a) => fold(a.name) === f);
+  let via = null;
+  if (!hits.length) {
+    const b = findBeach(args.place);
+    if (b && (!args.island || b.island === args.island)) { hits = CULTURE.ahupuaa.filter((a) => a.island === b.island && a.beaches.some((x) => x.id === b.id)); if (hits.length) via = b; }
+  }
+  // A name match only: the place shares a name with an ahupuaʻa, which does not prove it sits inside it.
+  let loose = false;
+  if (!hits.length) { hits = all.filter((a) => fold(a.name).includes(f) || f.includes(fold(a.name))).slice(0, 8); loose = hits.length > 0; }
+  if (!hits.length) return { error: `No ahupuaʻa in OceanSafe records matches "${args.place}". Try the ahupuaʻa name, a beach name, or add the island.`, map: SITE };
+  const one = (a) => ({
+    name: a.name, island: ISLANDS[a.island], moku: a.moku, lat: a.lat, lon: a.lon,
+    acres: a.acres ? `about ${a.acres}` : undefined,
+    runs: a.ft ? (a.ft[0] < 20 ? `from the shore up to about ${feet(a.ft[1])} ft` : `inland, from about ${feet(a.ft[0])} to ${feet(a.ft[1])} ft`) : undefined,
+    yearly_rain_inches: a.rain ? (a.rain[0] === a.rain[1] ? `about ${a.rain[0]}` : `${a.rain[0]} to ${a.rain[1]}`) : undefined,
+    streams: a.streams.length ? a.streams : undefined,
+    beaches: a.beaches.length ? a.beaches.map((x) => ({ name: x.name, map: `${SITE}/?island=${a.island}&beach=${encodeURIComponent(x.id)}` })) : undefined,
+    native_species_recorded: a.species.length ? a.species : undefined,
+    page: a.page, map: cultureMap(a.island),
+  });
+  const what = 'An ahupuaʻa is a traditional Hawaiian land division, most often running from the mountains to the sea, inside a larger district called a moku.';
+  if (hits.length === 1) {
+    return { ahupuaa: one(hits[0]), found_by_beach: via ? via.name : undefined, matched_by: via ? 'beach location' : loose ? 'name only' : 'ahupuaʻa name',
+      what_is_an_ahupuaa: what, map: cultureMap(hits[0].island), source: AHU_SOURCE,
+      note: (loose ? `Matched on the name only. OceanSafe has no boundary record that places "${args.place}" inside this ahupuaʻa, so say it shares the name, not that it sits there. ` : '')
+        + 'Land records only. Sacred and burial places are not listed. Many ahupuaʻa include private land, so stay on public ways.' };
+  }
+  return { count: hits.length, ahupuaa_list: hits.slice(0, 8).map(one), found_by_beach: via ? via.name : undefined, what_is_an_ahupuaa: what,
+    map: args.island ? cultureMap(args.island) : cultureMap(hits[0].island), source: AHU_SOURCE,
+    note: 'More than one ahupuaʻa matches. Name the island or the moku to pick one. Sacred and burial places are not listed.' };
+}
+
+function nativeSpecies(args) {
+  const grp = args.group ? SPECIES_GROUPS[args.group] : null;
+  const row = (s) => ({
+    name: s.name, hawaiian_name: s.hawaiian || undefined, english_name: s.english || undefined, scientific_name: s.scientific, group: s.group,
+    sightings_on_record: s.sightings, islands: Object.keys(s.where).map((k) => ISLANDS[k]), page: s.page,
+  });
+  const note = 'Past records, not a promise of seeing one. Keep your distance from wildlife, stay on the trail, and take nothing.';
+  const source = `Sightings: iNaturalist research grade observations of species found only in Hawaiʻi (read ${CULTURE.fetched}).`;
+  if (args.name) {
+    const f = fold(args.name);
+    const all = CULTURE.species, names = (s) => [s.name, s.hawaiian, s.english, s.scientific].filter(Boolean).map(fold);
+    const s = all.find((x) => names(x).includes(f)) || all.find((x) => names(x).some((n) => n.includes(f) || f.includes(n)));
+    if (!s) return { error: `No native species in OceanSafe records matches "${args.name}". Try the Hawaiian, English or scientific name.`, map: SITE };
+    const where = Object.fromEntries(Object.entries(s.where).filter(([k]) => !args.island || k === args.island).map(([k, v]) => [ISLANDS[k], v]));
+    const island = args.island && s.where[args.island] ? args.island : Object.keys(s.where)[0];
+    return { species: { ...row(s), recorded_most_in_ahupuaa: where, traditional_uses: s.uses || undefined, natural_history: s.about || undefined,
+      notes_source: s.notes_source || undefined, notes_link: s.notes_link || undefined, map: cultureMap(island) },
+      map: cultureMap(island), source, note };
+  }
+  let list = CULTURE.species;
+  if (args.island) list = list.filter((s) => s.where[args.island]);
+  if (grp) list = list.filter((s) => s.grp === grp);
+  list = [...list].sort((a, b) => b.sightings - a.sightings);
+  const out = { count: list.length, species_list: list.slice(0, 30).map(row), asked: { island: args.island ? ISLANDS[args.island] : undefined, group: args.group }, source, note };
+  out.map = cultureMap(args.island || 'kauai');
+  return out;
+}
+
 async function callTool(name, args = {}) {
+  if (name === 'find_farmers_markets') return markets(args);
+  if (name === 'find_things_to_do') return thingsToDo(args);
+  if (name === 'get_ahupuaa') return ahupuaa(args);
+  if (name === 'find_native_species') return nativeSpecies(args);
+  if (name === 'get_beach_conditions' && Array.isArray(args.beaches) && args.beaches.length) {
+    const names = args.beach ? [args.beach, ...args.beaches] : args.beaches;
+    if (names.length > 1) return conditionsFor(names);
+    args = { beach: names[0] };
+  }
+  if (name === 'get_beach_conditions' && !args.beach) return { error: 'Name a beach, or two to six beaches.', map: SITE };
   if (name === 'find_beaches') {
     let list = DATA.beaches;
     if (args.island) list = list.filter((b) => b.island === args.island);
@@ -503,7 +786,7 @@ async function handle(msg) {
     try {
       const data = await callTool(params.name, params.arguments || {});
       const isError = !!(data && data.error);
-      console.log(JSON.stringify({ mcp: params.name, beach: params.arguments?.beach || params.arguments?.island || '', isError }));
+      console.log(JSON.stringify({ mcp: params.name, beach: params.arguments?.beach || params.arguments?.place || params.arguments?.name || params.arguments?.island || '', isError }));
       return ok(id, { content: [...lead(data), { type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
     } catch (e) {
       return ok(id, { content: [{ type: 'text', text: 'OceanSafe could not answer just now. Check ' + SITE }], isError: true });

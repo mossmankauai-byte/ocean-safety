@@ -22,12 +22,14 @@ jobs:
         run: python3 scripts/prerender_conditions.py --urls-out "$RUNNER_TEMP/changed-urls.txt"
       - name: Roll the shore pages forward (box jellyfish dates)
         run: python3 scripts/build_shore_pages.py
+      - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
+        run: python3 scripts/build_map_pages.py
       - name: Commit and push if changed
         id: push
         run: |
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/
+          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
           if git diff --staged --quiet; then
             echo "Nothing to refresh."
           else
