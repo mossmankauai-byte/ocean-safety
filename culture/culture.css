@@ -348,3 +348,18 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-inland .ci-shM{display:none}
 #cultureCard .ci-veil{fill:#fdf2d6;fill-opacity:.86;stroke:none;pointer-events:none}
 #cultureCard .ci-inote{font-style:italic}
+/* Introduced animals: hidden until the Introduced toggle is on; ink bordered squares, natives fade back. */
+#cultureCard .ci-intro-tg{display:inline-flex;align-items:center;gap:6px;margin:0 16px 8px;border:1.5px solid rgba(59,42,30,.35);border-radius:11px;background:none;color:#3b2a1e;font:600 12.5px/1 inherit;padding:8px 12px;cursor:pointer}
+#cultureCard .ci-intro-tg i{width:12px;height:12px;border:2px solid #3b2a1e;border-radius:3px;background:#efe3c8}
+#cultureCard .ci-intro-tg[aria-pressed="true"]{background:#3b2a1e;color:#fdf2d6;border-color:#3b2a1e}
+#cultureCard .ci-intro-tg[aria-pressed="true"] i{border-color:#fdf2d6}
+#cultureCard .ci-intro-tg:focus-visible{outline:2px solid #e2a332;outline-offset:2px}
+#cultureCard .ci-b.ci-in{display:none;border:2px solid #3b2a1e;background:#efe3c8}
+#cultureCard .ci-intro-on .ci-b.ci-in{display:block}
+#cultureCard .ci-intro-on .ci-b:not(.ci-in){opacity:.45}
+#cultureCard .ci-introrow{display:none}
+#cultureCard .ci-v-scroll.ci-intro-on .ci-introrow{display:block}
+#cultureCard .ci-intile .cc-pic{border-color:#3b2a1e;background:#efe3c8}
+#cultureCard .ci-insm{display:block;color:#3b2a1e;font-weight:600}
+#cultureCard .ci-ina{margin:6px 0 4px;font-size:13px;line-height:1.4}
+#cultureCard .ci-inlink{font-size:13px;font-weight:600;color:#0b485b}
