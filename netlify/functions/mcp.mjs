@@ -540,8 +540,18 @@ const placeAt = (list, args) => {
   return list;
 };
 
+// "3:00 PM" as minutes after midnight, or null.
+const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(t || ''); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
 function markets(args, nowMs = Date.now()) {
-  const todayIdx = new Date(nowMs - 36e5 * 10).getUTCDay();
+  const hst = new Date(nowMs - 36e5 * 10), todayIdx = hst.getUTCDay(), nowMin = hst.getUTCHours() * 60 + hst.getUTCMinutes();
+  // Where a market stands today by the Hawaiʻi clock, so a market that has shut is never called open.
+  const status = (m) => {
+    if (m.day !== todayIdx) return undefined;
+    const o = clockMin(m.opens), c = clockMin(m.closes);
+    if (o != null && nowMin < o) return 'opens later today';
+    if (c != null && nowMin >= c) return 'closed for today';
+    return c != null ? 'open now' : 'on today';
+  };
   let list = placeAt(DATA.markets, args), want = null;
   if (args.day === 'today') want = todayIdx;
   else if (args.day === 'tomorrow') want = (todayIdx + 1) % 7;
@@ -550,10 +560,10 @@ function markets(args, nowMs = Date.now()) {
   // Soonest first: today's markets, then the days that follow.
   list = [...list].sort((a, b) => ((a.day - todayIdx + 7) % 7) - ((b.day - todayIdx + 7) % 7) || a.opens.localeCompare(b.opens));
   const out = {
-    today: WEEK[todayIdx], count: list.length,
+    today: WEEK[todayIdx], time_in_hawaii: `${(hst.getUTCHours() % 12) || 12}:${String(hst.getUTCMinutes()).padStart(2, '0')} ${hst.getUTCHours() < 12 ? 'AM' : 'PM'}`, count: list.length,
     markets: list.slice(0, 20).map((m) => ({
       name: m.name, id: m.id, island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
-      day: m.day_name, opens: m.opens, closes: m.closes || undefined, open_today: m.day === todayIdx,
+      day: m.day_name, opens: m.opens, closes: m.closes || undefined, open_today: m.day === todayIdx, today_status: status(m),
       address: m.address || undefined, parking: m.parking || undefined, look_for: m.look_for.length ? m.look_for : undefined,
       local_tip: m.tip || undefined, website: m.website || undefined, map: placeLink('market', m),
     })),
@@ -561,6 +571,8 @@ function markets(args, nowMs = Date.now()) {
     source: `OceanSafe market records (updated ${DATA.built})`,
     note: 'Days and hours are from OceanSafe records. Markets close on some holidays and in bad weather, so check with the market before you drive.',
   };
+  const shut = out.markets.filter((m) => m.today_status === 'closed for today').length;
+  if (shut) out.note = `${shut === 1 ? 'One market on this list has' : shut + ' markets on this list have'} already closed for today (see today_status). Say so, and do not call a closed market open. ` + out.note;
   out.island_map = args.island ? islandMap(args.island) : SITE;
   return out;
 }

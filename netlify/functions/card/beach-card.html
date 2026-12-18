@@ -513,7 +513,9 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     var list = arr(data.markets), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
     var title = str(q.day) ? (str(q.day) === str(data.today) ? 'Farmers markets today' : str(q.day) + ' farmers markets') : 'Farmers markets';
     places(list, title, where(q, list, data.count), data.island_map, 'Farmers market', function (m) {
-      return [m.open_today ? 'Open today' : str(m.day), [hm(m.opens), hm(m.closes)].filter(Boolean).join(' to '), !m.open_today, str(m.address).slice(0, 70)];
+      var st = str(m.today_status), shut = st === 'closed for today';
+      var chip = !m.open_today ? str(m.day) : shut ? 'Closed for today' : st === 'open now' ? 'Open now' : st === 'opens later today' ? 'Opens today' : 'Today';
+      return [chip, [hm(m.opens), hm(m.closes)].filter(Boolean).join(' to '), !m.open_today || shut, str(m.address).slice(0, 70)];
     });
     $('note').textContent = str(data.note) || $('note').textContent;
   }

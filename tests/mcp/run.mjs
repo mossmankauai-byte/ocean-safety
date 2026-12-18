@@ -181,6 +181,13 @@ check(Array.isArray(many.not_found) && many.not_found[0] === 'Bondi Beach', 'sev
 // ── markets: "today" follows the Hawaiʻi day (the test clock is a Wednesday morning there) ──
 const mk = (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island: 'kauai', day: 'today' } })).structuredContent;
 check(mk.today === 'Wednesday' && mk.markets.length > 0 && mk.markets.every((m) => m.day === 'Wednesday' && m.open_today), 'markets today', 'today is not the Hawaiʻi weekday');
+check(mk.markets.every((m) => m.today_status === 'opens later today'), 'markets today', 'at 8 AM a market that opens later is not marked so');
+// The same question at 8:45 PM in Hawaiʻi: every one of today's markets has shut, and the answer must say so.
+Date.now = () => NOW + 12.75 * 36e5;
+const late = (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island: 'kauai', day: 'today' } })).structuredContent;
+Date.now = () => NOW;
+check(late.today === 'Wednesday' && late.markets.length > 0 && late.markets.every((m) => m.today_status === 'closed for today'), 'markets late', 'a market that has shut is not marked closed for today');
+check(/already closed for today/.test(late.note), 'markets late', 'the note does not say the markets have closed');
 const rainy = (await rpc('tools/call', { name: 'find_things_to_do', arguments: { island: 'oahu', rainy_day: true } })).structuredContent;
 check(rainy.activities.length > 0 && rainy.activities.every((a) => a.fine_in_rain), 'rainy day', 'a place that is not marked fine in rain came back');
 
