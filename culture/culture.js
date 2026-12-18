@@ -1434,11 +1434,11 @@ window._cultureIsleHTML = function(e, tile){
   var strips = order.map(function(z){
     return '<div class="ci-row" data-z="' + z + '"><em>' + window.CULTURE_ZONE_NAME[z] + '</em><div class="cc-strip">' + pick[z].map(tile).join('') + '</div></div>';
   }).join('');
-  return '<div class="cc-bands ci-wrap ci-v-' + view + (pick.inland ? ' ci-inland' : '') + '" id="ci-wrap">'
-    + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>'
-    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + (drawn || cfg.ink) + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + (drawn || cfg.color) + '" alt="" width="1000" height="1345">' + zones + badges + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
+  return '<div class="cc-bands ci-wrap ci-v-' + view + (pick.inland ? ' ci-inland' : '') + (window._cultureIntroOn() ? ' ci-intro-on' : '') + '" id="ci-wrap">'
+    + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>' + window._cultureIntroTg()
+    + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + (drawn || cfg.ink) + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + (drawn || cfg.color) + '" alt="" width="1000" height="1345">' + zones + badges + window._cultureIntroBadges(pick) + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
     + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.inland ? '<p class="ci-nbnote ci-inote">' + esc(e.name) + ' lies inland and does not reach the sea, so only its land is shown.</p>' : '') + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
-    + '<div class="ci-rows">' + strips + '</div>'
+    + '<div class="ci-rows">' + strips + window._cultureIntroRow(pick) + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
 window._cultureIsleSwitch = function(v){
@@ -1561,3 +1561,64 @@ window._cultureBack = function(){
   var f = window[n]; if (typeof f !== 'function') return;
   window[n] = function(){ var r = f.apply(this, arguments); window._cultureBackSync(); setTimeout(window._cultureBackSync, 60); return r; };
 });
+
+// Introduced animals (Nick, 2026-12-17): the animals visitors ask about that people brought to Hawaiʻi,
+// drawn on fal in the same engraving style and placed in their habitat on the island view. Off by default;
+// the Introduced toggle beside Island and Scroll shows them, and the choice is kept on this phone.
+// Each links to its page at /introduced-species/, where every fact names its State or federal source.
+window.CULTURE_INTRO = [
+  {s:'feral-chickens-kauai', n:'Feral chicken', hw:'moa', z:'H', isl:['kauai'], a:'Wild junglefowl brought by early Polynesians, mixed with farm chickens that got loose.'},
+  {s:'mongoose', n:'Small Indian mongoose', z:'S', isl:['hawaii', 'oahu', 'maui'], a:'Brought from India in 1883 to fight rats in cane fields. It eats bird eggs and sea turtle hatchlings.'},
+  {s:'coqui-frog', n:'Coquí frog', z:'W', isl:['hawaii', 'oahu', 'maui'], a:'A tiny frog from Puerto Rico that came in nursery plants. Its call can reach 95 decibels at night.'},
+  {s:'little-fire-ant', n:'Little fire ant', z:'W', isl:['hawaii', 'oahu', 'maui'], a:'A South American ant that drops from trees and stings. Welts can last for weeks.'},
+  {s:'jacksons-chameleon', n:"Jackson's chameleon", z:'W', isl:['hawaii', 'maui', 'oahu'], a:'Let go as pets in 1972. Moving one between islands or off island is illegal.'},
+  {s:'rose-ringed-parakeet', n:'Rose-ringed parakeet', z:'K', isl:['kauai', 'oahu'], a:'Escaped or released pets from the 1980s and 1990s, now in large flocks that eat crops.'},
+  {s:'mosquitoes', n:'Mosquito', hw:'makika', z:'S', isl:['kauai', 'oahu', 'maui', 'hawaii'], a:'Arrived on ships. It spreads avian malaria, which kills native forest birds.'},
+  {s:'axis-deer', n:'Axis deer', z:'S', isl:['maui'], a:'Spotted deer from India, on Maui since 1959. About 26,000 on Maui Nui in 2025.'},
+  {s:'roi-peacock-grouper', n:'Roi, peacock grouper', z:'R', isl:['kauai', 'oahu', 'maui', 'hawaii'], a:'Stocked as a sport fish in 1956, now a top predator on the reef.'},
+  {s:'taape-bluestripe-snapper', n:'Taʻape, bluestripe snapper', z:'D', isl:['kauai', 'oahu', 'maui', 'hawaii'], a:'Stocked from French Polynesia, first found here in 1955. Large schools crowd native fish.'}
+];
+window._cultureIntroOn = function(){ try { return localStorage.getItem('os_culture_intro') === '1'; } catch(e){ return false; } };
+window._cultureIntroHere = function(pick){
+  var slug = window._cultureSlug, wet = {H:1, R:1, D:1};
+  return window.CULTURE_INTRO.filter(function(o){ return o.isl.indexOf(slug) >= 0 && !(pick && pick.inland && wet[o.z]); });
+};
+window._cultureIntroArt = function(o){ return '/culture/life/intro/' + o.s + '.webp?v=' + (window.OS_CULTURE_V || ''); };
+window._cultureIntroTg = function(){
+  return '<button type="button" class="ci-intro-tg" aria-pressed="' + window._cultureIntroOn() + '" onclick="_cultureIntroToggle()"><i aria-hidden="true"></i>Introduced</button>';
+};
+// Introduced animals take the last points of their habitat, away from the native ones that fill it from the first.
+window._cultureIntroBadges = function(pick){
+  var cfg = window.CULTURE_ISLAND[window._cultureSlug], esc = window._cultureEsc, used = {};
+  if (!cfg) return '';
+  return window._cultureIntroHere(pick).map(function(o){
+    var pts = cfg.zones[o.z] && cfg.zones[o.z].pts; if (!pts) return '';
+    var k = used[o.z] = (used[o.z] || 0) + 1, p = pts[Math.max(0, pts.length - k)];
+    return '<button type="button" class="ci-b ci-in" data-z="' + o.z + '" data-bd="' + window._cultureBandOf(o.z) + '" style="left:' + (p[0] * 100) + '%;top:' + (p[1] * 100) + '%" onclick="_cultureIsleZone(\'' + o.z + '\', true);_cultureIntroCard(\'' + o.s + '\')" aria-label="' + esc(o.n) + ', introduced"><img src="' + window._cultureIntroArt(o) + '" alt="" loading="lazy"></button>';
+  }).join('');
+};
+window._cultureIntroRow = function(pick){
+  var here = window._cultureIntroHere(pick), esc = window._cultureEsc; if (!here.length) return '';
+  return '<div class="ci-row ci-introrow"><em>Introduced, not native</em><div class="cc-strip">' + here.map(function(o){
+    return '<button type="button" class="cc-tile ci-intile" onclick="_cultureIntroCard(\'' + o.s + '\')"><span class="cc-pic"><img src="' + window._cultureIntroArt(o) + '" alt="" width="72" height="72" loading="lazy"></span><b>' + esc(o.n) + '</b></button>';
+  }).join('') + '</div></div>';
+};
+window._cultureIntroToggle = function(){
+  var on = !window._cultureIntroOn(), w = document.getElementById('ci-wrap');
+  try { localStorage.setItem('os_culture_intro', on ? '1' : '0'); } catch(e){}
+  if (w){ w.classList.toggle('ci-intro-on', on); var b = w.querySelector('.ci-intro-tg'); if (b) b.setAttribute('aria-pressed', String(on)); }
+  var box = document.getElementById('cc-species'); if (!on && box && (box.getAttribute('data-i') || '').indexOf('in:') === 0) box.hidden = true;
+  window._cultureCount('culture_intro', on ? 'on' : 'off');
+};
+window._cultureIntroCard = function(s){
+  var o = null, box = document.getElementById('cc-species'), esc = window._cultureEsc;
+  window.CULTURE_INTRO.forEach(function(x){ if (x.s === s) o = x; }); if (!o || !box) return;
+  if (!box.hidden && box.getAttribute('data-i') === 'in:' + s){ box.hidden = true; return; }
+  box.setAttribute('data-i', 'in:' + s);
+  box.innerHTML = '<img src="' + window._cultureIntroArt(o) + '" alt="" width="96" height="96">'
+    + '<div><b>' + esc(o.n) + '</b>' + (o.hw ? '<span>' + esc(o.hw) + '</span>' : '') + '<small class="ci-insm">Introduced, not native to Hawaiʻi</small><p class="ci-ina">' + esc(o.a) + '</p>'
+    + '<a class="ci-inlink" href="/introduced-species/' + o.s + '" target="_blank" rel="noopener">Why it is here and what to do</a></div>';
+  box.hidden = false;
+  if (box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior:'smooth'});
+  window._cultureCount('culture_intro_card', s);
+};
