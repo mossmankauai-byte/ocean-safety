@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v468-2026-12-17-team-mark';   // ?team=1 mark now actually leaves the browser before opting out, on top of v467 usage events.
+const CACHE_VERSION = 'v469-2026-12-17-tour-chapters';   // Tour chapter list in the Videos drawer now follows the order the video plays (videos/videos.js), on top of v468.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
