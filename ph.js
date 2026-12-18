@@ -1,6 +1,6 @@
 /* ph.js: visit counting for every OceanSafe page that is not the app itself.
  *
- * index.html (and jp.html, privacy.html, steward.html, p/demo.html) carry their
+ * index.html (and privacy.html, steward.html, p/demo.html) carry their
  * own inline PostHog block, which sends manual pageviews per tab and sheet. Every
  * other page (the /today beach pages, /best, /guide, the island guides, partner
  * and creator pages) loads this one file instead, so a visit there is counted too.
