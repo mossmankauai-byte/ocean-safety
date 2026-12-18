@@ -124,6 +124,10 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
 .ask .opts{display:flex;flex-wrap:wrap;gap:8px}
 .ask a.opt{background:#fff;color:#0b485b;border:1.5px solid #0b485b;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;text-decoration:none}
 .ask a.opt:focus-visible{outline:3px solid #c9a84c;outline-offset:2px}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f9f0dc;z-index:5}
+#appx{position:fixed;top:10px;right:10px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:#0b485b;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+#appx svg{width:18px;height:18px}
+.live .card{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -159,6 +163,8 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
     <p class="note" id="note">Readings and records only, not a verdict. Conditions change by the hour. Swim near a lifeguard, and if in doubt, stay out.</p>
   </div>
 </main>
+<iframe id="app" title="OceanSafe live map" hidden></iframe>
+<button type="button" id="appx" aria-label="Back to the card" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <script>
 (function () {
   'use strict';
@@ -533,6 +539,7 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
     if (!data || typeof data !== 'object' || data.error) return;
     reset();
     var b = data.beach && typeof data.beach === 'object' ? data.beach : (str(data.name) && data.id ? data : null);
+    appHref = (b && str(b.map)) || str(data.island_map) || str(data.map) || '';
     if (Array.isArray(data.windows)) jelly(data);
     else if (Array.isArray(data.trails)) trails(data);
     else if (Array.isArray(data.beaches)) beachList(data);
@@ -554,8 +561,28 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
     var b = document.documentElement.getBoundingClientRect();
     post({ method: 'ui/notifications/size-changed', params: { width: Math.ceil(b.width), height: Math.ceil(b.height) } });
   }
+  // Full screen opens the live OceanSafe app itself, on the same place. If the host does not
+  // let it load (no ready message within 8 s), the card's own full screen map stays.
+  // A tap on a place's Map link opens that place the same way; if the app cannot load, the
+  // link opens outside the chat as before.
+  var appHref = '', appOk = false, appFail = false, appTimer = 0, appThen = '', app = $('app');
+  function embedUrl(h) { return h + (h.indexOf('?') < 0 ? '?' : '&') + 'embed=chat'; }
+  function showApp(on) {
+    if (on && appHref && !appFail && !app.src) {
+      app.src = embedUrl(appHref);
+      appTimer = setTimeout(function () {
+        if (appOk) return;
+        appFail = true; app.hidden = true; $('appx').hidden = true; document.body.classList.remove('live');
+        if (appThen) { var h = appThen; appThen = ''; openUrl(h); }
+      }, 8000);
+    }
+    var vis = on && !!app.src && !appFail;
+    app.hidden = !vis; $('appx').hidden = !vis;
+    document.body.classList.toggle('live', vis);
+  }
   function setMode(mode) {
     var full = mode === 'fullscreen';
+    showApp(full);
     document.body.classList.toggle('full', full);
     $('full').setAttribute('aria-label', full ? 'Close full screen' : 'Open the map full screen');
     requestAnimationFrame(function () { paint(); size(); });
@@ -565,7 +592,14 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
     if (oa() && typeof oa().requestDisplayMode === 'function') { Promise.resolve(oa().requestDisplayMode({ mode: want })).then(function (r) { setMode((r && r.mode) || want); }, function () {}); }
     else if (ready) post({ id: nextId++, method: 'ui/request-display-mode', params: { mode: want } });
   });
+  $('appx').addEventListener('click', function () { $('full').click(); });
   window.addEventListener('message', function (e) {
+    if (app.src && e.source === app.contentWindow) {
+      var d = e.data || {};
+      if (d.type === 'os-embed-ready') { appOk = true; appThen = ''; clearTimeout(appTimer); }
+      else if (d.type === 'os-open' && typeof d.url === 'string' && /^(https?|tel|mailto|sms):/.test(d.url)) openUrl(d.url);
+      return;
+    }
     if (e.source !== window.parent) return;
     var m = e.data;
     if (!m || m.jsonrpc !== '2.0') return;
@@ -592,10 +626,21 @@ h1{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,s
     if (o.toolOutput) render(o.toolOutput);
   });
 
+  function openUrl(href) {
+    if (oa() && typeof oa().openExternal === 'function') { oa().openExternal({ href: href }); return true; }
+    if (ready) { post({ id: nextId++, method: 'ui/open-link', params: { url: href } }); return true; }
+    return false;
+  }
   function go(e) {
     var href = ownLink(this.href);
-    if (oa() && typeof oa().openExternal === 'function') { e.preventDefault(); oa().openExternal({ href: href }); }
-    else if (ready) { e.preventDefault(); post({ id: nextId++, method: 'ui/open-link', params: { url: href } }); }
+    if (canFull() && !appFail && this.id !== 'open') {
+      e.preventDefault();
+      appHref = href; appThen = appOk ? '' : href;
+      if (app.src) app.src = embedUrl(href);
+      if (document.body.classList.contains('full')) showApp(true); else $('full').click();
+      return;
+    }
+    if (openUrl(href)) e.preventDefault();
   }
   $('open').addEventListener('click', go);
 

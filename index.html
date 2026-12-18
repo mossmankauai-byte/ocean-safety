@@ -9,6 +9,33 @@
 <meta name="description" content="Free ocean safety guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Live surf, wind, tide and brown water readings and hazard warnings for every major beach.">
 <!-- Google Search Console: paste your verification token into content="" (GSC → add property oceansafety.app → HTML tag method), then redeploy. Sitemap is already at /sitemap.xml. -->
 <meta name="google-site-verification" content="">
+<!-- Chat embed: ChatGPT and Claude open this app inside their full screen view with ?embed=chat.
+     Offers and booking tabs are hidden there, and any link that leaves the app opens outside the chat. -->
+<script>
+(function(){
+  try {
+    if (new URLSearchParams(location.search).get('embed') !== 'chat' || window.parent === window) return;
+    window.OS_EMBED = true;
+    document.documentElement.classList.add('os-embed');
+    var send = function (m) { try { window.parent.postMessage(m, '*'); } catch (e) {} };
+    var out = function (u) { try { send({ type: 'os-open', url: new URL(u, location.href).href }); } catch (e) {} };
+    window.open = function (u) { if (u) out(u); return null; };
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+      if (!/^https?:$/.test(u.protocol) && !/^(tel|mailto|sms):$/.test(u.protocol)) return;
+      if (u.origin === location.origin && a.target !== '_blank') return;
+      e.preventDefault(); e.stopPropagation(); out(u.href);
+    }, true);
+    window.addEventListener('load', function () { send({ type: 'os-embed-ready' }); });
+  } catch (e) {}
+})();
+</script>
+<style>
+.os-embed #tabs .tab[data-tab="tours"],.os-embed #tabs .tab[data-tab="shop"],.os-embed #tabs .tab[data-tab="stays"],
+.os-embed a[rel~="sponsored"],.os-embed .os-store-promo,.os-embed .plan-offer{display:none!important}
+</style>
 <!-- Sentry error monitoring (loader key from the Sentry project). Loads async, NEVER blocks or
      breaks the app (safety app), and sends NO guest PII: Do-Not-Track respected, no IP/user/cookies,
      query strings stripped, errors-only (under the 5k/mo free tier), only on oceansafety.app. -->
@@ -8614,7 +8641,7 @@ function openSheet(id){
   // Per-beach affiliate tours via Viator — scoped to the beach region so results stay contextual.
   // GetYourGuide is reserved for the top-level Tours tab so the same tour never appears twice on screen.
   const viatorTerm = (b.r || 'Kauai').replace(/[^a-zA-Z0-9 ]/g,'').trim() || 'Kauai';
-  const viatorBlock = `<div class="slbl">Nearby Tours</div>
+  const viatorBlock = window.OS_EMBED ? '' : `<div class="slbl">Nearby Tours</div>
     <div style="margin-top:4px;min-height:180px">
       <div data-vi-partner-id="${_viatorPid()}" data-vi-widget-ref="W-b5f9d263-bba4-410a-b17f-cd8196b9857e" data-vi-search-term="${viatorTerm}"></div>
     </div>

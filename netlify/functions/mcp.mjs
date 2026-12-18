@@ -39,9 +39,10 @@ const CARD_MIME = 'text/html;profile=mcp-app';
 // Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
 const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
 const CARD_META = {
-  ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
+  // frameDomains: full screen opens the live OceanSafe app itself (our own site, nothing else).
+  ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS, frameDomains: [SITE] }, prefersBorder: true },
   // ChatGPT still reads its own keys for these.
-  'openai/widgetCSP': { connect_domains: [], resource_domains: CARD_LOADS, redirect_domains: [SITE] },
+  'openai/widgetCSP': { connect_domains: [], resource_domains: CARD_LOADS, frame_domains: [SITE], redirect_domains: [SITE] },
   'openai/widgetDomain': SITE,
   'openai/widgetPrefersBorder': true,
   'openai/widgetDescription': 'An OceanSafe card: for a beach, its photo, a map the person can pan and open full screen with '
