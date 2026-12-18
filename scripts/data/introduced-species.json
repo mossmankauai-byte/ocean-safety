@@ -1,0 +1,273 @@
+[
+ {
+  "slug": "feral-chickens-kauai",
+  "name": "Feral chickens",
+  "hawaiian": "moa",
+  "kind": "Bird",
+  "islands": [
+   "kauai"
+  ],
+  "q": "Why are there so many chickens on Kauaʻi?",
+  "a": "Kauaʻi's wild chickens are a mix of red junglefowl, which ancient Polynesians are believed to have brought to Hawaiʻi, and farm chickens that got loose. Some of the birds match genetic data from Kauaʻi cave bones older than 1778. Their numbers rose over the last few decades, which locals tie to storms that let farm birds go.",
+  "from": "Red junglefowl from Southeast Asia, carried by Polynesian voyagers, mixed with farm chickens",
+  "when": "With the first Polynesians, then farm birds in recent decades",
+  "why": "They wake people at dawn and dig in gardens and farms. They are a part of daily life on Kauaʻi, not a native bird.",
+  "do": "Do not feed them. Keep food covered at beach parks and picnic tables.",
+  "src": [
+   [
+    "Study of Kauaʻi's feral chickens, reported by EurekAlert",
+    "https://www.eurekalert.org/news-releases/627675"
+   ]
+  ],
+  "nq": "Are Kauaʻi's chickens native to Hawaiʻi?"
+ },
+ {
+  "slug": "mongoose",
+  "name": "Small Indian mongoose",
+  "hawaiian": "",
+  "kind": "Mammal",
+  "islands": [
+   "big-island",
+   "oahu",
+   "maui"
+  ],
+  "q": "Why are there mongoose in Hawaiʻi?",
+  "a": "The sugar industry brought the mongoose from India in 1883 to control rats in the cane fields. It now eats the eggs and chicks of ground nesting birds and sea turtles. It is widespread on Hawaiʻi Island, Oʻahu, Maui and Molokaʻi. There are no known populations on Kauaʻi or Lānaʻi.",
+  "from": "India",
+  "when": "1883, brought by the sugar industry to control rats",
+  "why": "It eats birds and their eggs, sea turtle hatchlings, insects and fruit, and preys on eight federally listed endangered Hawaiian birds.",
+  "do": "On Kauaʻi, a mongoose sighting is an emergency for wildlife: report it at 643pest.org or call 808-643-7378.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: mongoose",
+    "https://dlnr.hawaii.gov/hisc/mongoose-urva-auropunctata/"
+   ]
+  ],
+  "nq": "Is the mongoose native to Hawaiʻi?"
+ },
+ {
+  "slug": "coqui-frog",
+  "name": "Coquí frog",
+  "hawaiian": "",
+  "kind": "Frog",
+  "islands": [
+   "big-island",
+   "oahu",
+   "maui",
+   "kauai"
+  ],
+  "q": "What is the loud chirping frog at night in Hawaiʻi?",
+  "a": "That is most likely the coquí, a tiny frog from Puerto Rico that arrived hidden in plants around or before 1988. Its two note call can reach 95 decibels, close to a motorcycle engine, from dusk until dawn. It is widespread on Hawaiʻi Island. On Oʻahu, Maui, Molokaʻi, Lānaʻi and Kauaʻi the State asks people to report it.",
+  "from": "Puerto Rico",
+  "when": "Around or before 1988, hidden in nursery plants",
+  "why": "It can reach 91,000 frogs a hectare, eats large numbers of insects and keeps people awake.",
+  "do": "If you hear one on Oʻahu, Maui, Molokaʻi, Lānaʻi or Kauaʻi, report it at 643pest.org or 808-643-7378.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: coquí frog",
+    "https://dlnr.hawaii.gov/hisc/coqui-frog/"
+   ]
+  ],
+  "nq": "Is the coquí frog native to Hawaiʻi?"
+ },
+ {
+  "slug": "snakes-in-hawaii",
+  "name": "Snakes, and the brown tree snake",
+  "hawaiian": "",
+  "kind": "Reptile",
+  "islands": [
+   "kauai",
+   "maui",
+   "oahu",
+   "big-island"
+  ],
+  "q": "Are there snakes in Hawaiʻi?",
+  "a": "Hawaiʻi has no large snakes living in the wild. The only land snake established here is the Brahminy blind snake, a tiny burrowing snake about the size of an earthworm that came in potted plants. The brown tree snake is not known to be established. Eight were found live or dead between 1981 and 1998, all tied to cargo or vehicles from Guam, where the snake wiped out 9 of 13 forest bird species.",
+  "from": "The brown tree snake is from the western Pacific and reached Guam in cargo",
+  "when": "Not established in Hawaiʻi",
+  "why": "One established snake could do to Hawaiʻi's birds what it did on Guam. The USDA puts the cost of an introduction at $1.7 billion a year.",
+  "do": "If you see a snake, call 911 or 808-643-7378 right away.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: brown tree snake",
+    "https://dlnr.hawaii.gov/hisc/info/species/brown-tree-snake/"
+   ]
+  ],
+  "nq": "Is any land snake native to Hawaiʻi?",
+  "seen": "Not established in Hawaiʻi",
+  "na": "No. Hawaiʻi has no native land snakes. The brown tree snake would be one of the most harmful arrivals: the USDA puts the cost of an introduction at $1.7 billion a year."
+ },
+ {
+  "slug": "little-fire-ant",
+  "name": "Little fire ant",
+  "hawaiian": "",
+  "kind": "Insect",
+  "islands": [
+   "big-island",
+   "oahu",
+   "maui",
+   "kauai"
+  ],
+  "q": "What bit me? Are there fire ants in Hawaiʻi?",
+  "a": "The little fire ant from South America likely came to Hawaiʻi Island in nursery plants in the 1990s and is widespread there. It often drops onto people from trees and stings the neck, arms and body. The welts can last for weeks, and it can blind cats and dogs.",
+  "from": "South America",
+  "when": "The 1990s, in plant shipments to Puna nurseries",
+  "why": "It stings people and pets, gets into houses and beds and stings farm workers.",
+  "do": "Brush ants off and move away from the tree. Report ants on Oʻahu, Maui or Kauaʻi to the island's invasive species committee or 808-643-7378.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: little fire ant",
+    "https://dlnr.hawaii.gov/hisc/little-fire-ant-lfa/"
+   ]
+  ],
+  "nq": "Is the little fire ant native to Hawaiʻi?"
+ },
+ {
+  "slug": "jacksons-chameleon",
+  "name": "Jackson's chameleon",
+  "hawaiian": "",
+  "kind": "Reptile",
+  "islands": [
+   "big-island",
+   "maui",
+   "oahu"
+  ],
+  "q": "Are there chameleons in Hawaiʻi?",
+  "a": "Yes. Jackson's chameleon, with three horns on the males, came from Kenya and Tanzania as a pet and was let go in Kāneʻohe in 1972. It now lives wild on Hawaiʻi Island, Maui and Oʻahu, not on Kauaʻi or Lānaʻi. It eats native insects, spiders and snails.",
+  "from": "Kenya and Tanzania",
+  "when": "1972, released in Kāneʻohe, Oʻahu",
+  "why": "It eats native insects, spiders and snails.",
+  "do": "Do not take one to another island or home: moving them between islands or exporting them is illegal, with fines up to $200,000. Report one on Kauaʻi or Lānaʻi at 808-643-7378.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: Jackson's chameleon",
+    "https://dlnr.hawaii.gov/hisc/info/species/jacksons-chameleon/"
+   ]
+  ],
+  "nq": "Is Jackson's chameleon native to Hawaiʻi?"
+ },
+ {
+  "slug": "rose-ringed-parakeet",
+  "name": "Rose-ringed parakeet",
+  "hawaiian": "",
+  "kind": "Bird",
+  "islands": [
+   "kauai",
+   "oahu"
+  ],
+  "q": "Why are there green parrots on Kauaʻi?",
+  "a": "The bright green birds in flocks on Kauaʻi and Oʻahu are rose-ringed parakeets from India and Africa. They came as pets and escaped or were let go in the 1980s and 1990s. The State says the flocks have grown so much that removing them is no longer possible.",
+  "from": "The Indian subcontinent and central Africa",
+  "when": "The 1980s and 1990s, escaped or released pets",
+  "why": "They eat crops and fruit, about 10 percent of the harvest on small Kauaʻi farms, and spread the seeds of invasive plants such as miconia.",
+  "do": "Do not feed them.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: rose-ringed parakeet",
+    "https://dlnr.hawaii.gov/hisc/rose-ringed-parakeet-rrpa/"
+   ]
+  ],
+  "nq": "Are the green parakeets native to Hawaiʻi?"
+ },
+ {
+  "slug": "mosquitoes",
+  "name": "Mosquitoes",
+  "hawaiian": "makika",
+  "kind": "Insect",
+  "islands": [
+   "kauai",
+   "maui",
+   "oahu",
+   "big-island"
+  ],
+  "q": "Why do mosquitoes matter so much in Hawaiʻi?",
+  "a": "Mosquitoes reached Hawaiʻi on ships, the southern house mosquito first. It is the only mosquito here that spreads avian malaria, and one bite from an infected mosquito can kill a native forest bird. Federal biologists say several honeycreepers could be gone within one to 10 years without action.",
+  "from": "Brought in on ships",
+  "when": "The southern house mosquito was the first to arrive",
+  "why": "They spread avian malaria and avian pox to native forest birds, and two kinds here can carry dengue to people.",
+  "do": "Use repellent, and do not leave standing water in buckets or containers where you stay.",
+  "src": [
+   [
+    "Hawaiʻi Invasive Species Council: mosquitoes",
+    "https://dlnr.hawaii.gov/hisc/mosquitos/"
+   ]
+  ],
+  "nq": "Are mosquitoes native to Hawaiʻi?"
+ },
+ {
+  "slug": "axis-deer",
+  "name": "Axis deer",
+  "hawaiian": "",
+  "kind": "Mammal",
+  "islands": [
+   "maui"
+  ],
+  "q": "Why are there so many deer on Maui?",
+  "a": "The spotted deer on Maui, Molokaʻi and Lānaʻi are axis deer from India. They were brought to Molokaʻi in 1868 as a gift to King Kamehameha V, then to Lānaʻi, and reached Maui in 1959. The State estimated 26,000 on Maui Nui in 2025. They eat crops and native plants and cross roads at dusk.",
+  "from": "India",
+  "when": "Molokaʻi in 1868, Maui in 1959",
+  "why": "They eat crops and native plants, strip ground cover and cause collisions on the road.",
+  "do": "Drive slower at dusk and at night on Upcountry and West Maui roads.",
+  "src": [
+   [
+    "DLNR axis deer survey for Maui, Molokaʻi and Lānaʻi",
+    "https://dlnr.hawaii.gov/?p=38634"
+   ],
+   [
+    "USGS: modeling axis deer on Maui, 1959 to 2014",
+    "https://www.usgs.gov/data/maui-island-modeling-scenarios-management-axis-deer-1959-2014"
+   ]
+  ],
+  "nq": "Are axis deer native to Hawaiʻi?"
+ },
+ {
+  "slug": "roi-peacock-grouper",
+  "name": "Roi, peacock grouper",
+  "hawaiian": "roi",
+  "kind": "Fish",
+  "islands": [
+   "kauai",
+   "maui",
+   "oahu",
+   "big-island"
+  ],
+  "q": "What is the blue spotted fish I saw snorkeling in Hawaiʻi?",
+  "a": "A brown fish covered in bright blue spots is likely roi, the peacock grouper. It is not native. The State stocked it as a sport fish in 1956, and it has spread through the main islands to become a top predator on the reef.",
+  "from": "The Indo Pacific",
+  "when": "1956, stocked as a sport fish",
+  "why": "It eats large numbers of native reef fish.",
+  "do": "Look, do not touch or feed. Fish feeding changes reef behavior.",
+  "src": [
+   [
+    "Division of Aquatic Resources: peacock grouper",
+    "https://dar.hawaii.gov/?p=21884"
+   ]
+  ],
+  "nq": "Is roi native to Hawaiʻi?"
+ },
+ {
+  "slug": "taape-bluestripe-snapper",
+  "name": "Taʻape, bluestripe snapper",
+  "hawaiian": "taʻape",
+  "kind": "Fish",
+  "islands": [
+   "kauai",
+   "maui",
+   "oahu",
+   "big-island"
+  ],
+  "q": "What are the yellow fish with blue stripes in Hawaiʻi?",
+  "a": "Schools of yellow fish with blue stripes are taʻape, the bluestripe snapper. The State stocked it from French Polynesia and it was first found here in 1955. Fishers do not want it much and nothing here prefers to eat it, so it has spread through the islands.",
+  "from": "French Polynesia",
+  "when": "First found in Hawaiʻi in 1955",
+  "why": "Large schools take space on the reef from native fish.",
+  "do": "Look, do not touch or feed.",
+  "src": [
+   [
+    "DLNR aquatic invasive species: taʻape",
+    "https://dlnr.hawaii.gov/ais/taape/"
+   ]
+  ],
+  "nq": "Is taʻape native to Hawaiʻi?"
+ }
+]

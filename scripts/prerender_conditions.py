@@ -31,6 +31,7 @@ import json
 import pathlib
 import re
 import sys
+import tempfile
 import time
 import urllib.parse
 import urllib.request
@@ -319,6 +320,28 @@ def hub_block(island, rows, alert):
             f"{body}</table></div><!--/hub-readings-->")
 
 
+RAIN_OUT = pathlib.Path(tempfile.gettempdir()) / "oceansafe-rain-by-side.json"   # same machine, next step of the daily job
+
+
+def write_rain_by_side(pages, readings, today):
+    """Today's forecast rain on each side of each island, averaged over its beaches.
+    build_map_pages.py reads it for the rainy day pages and uses it only when the date is today."""
+    src = ROOT / "netlify/functions/data/beaches.json"
+    if not src.exists():
+        return
+    sides = {b["page"]: (b["island"], b["side"]) for b in json.loads(src.read_text(encoding="utf-8"))["beaches"] if b.get("page")}
+    acc = {}
+    for (tree, p, _h, _B, _n), c in zip(pages, readings):
+        where = sides.get(f"{SITE}/{tree}/{p.stem}")
+        if not where or not c or c.get("rain_sum") is None:
+            continue
+        acc.setdefault(where[0], {}).setdefault(where[1], []).append(c["rain_sum"])
+    out = {"date": today, "unit": "inch", "source": "Open-Meteo forecast, daily precipitation sum at each beach",
+           "islands": {isl: {side: {"rain": round(sum(v) / len(v), 2), "beaches": len(v)} for side, v in s.items()}
+                       for isl, s in acc.items()}}
+    RAIN_OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -392,6 +415,9 @@ def main():
             changed_urls.append(f"{SITE}/{tree}/")
             if not args.dry_run:
                 hub.write_text(new, encoding="utf-8")
+
+    if not args.dry_run:
+        write_rain_by_side(pages, readings, today)
 
     sm = ROOT / "sitemap.xml"
     if changed_urls and sm.exists() and not args.dry_run:

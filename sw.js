@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v469-2026-12-17-tour-chapters';   // Tour chapter list in the Videos drawer now follows the order the video plays (videos/videos.js), on top of v468.
+const CACHE_VERSION = 'v471-2026-12-17-nene-pineapple-pins';   // Family wildlife pins show a nene instead of a bunny, farmers market pins a pineapple, on top of v470.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
