@@ -227,6 +227,19 @@ function findBeach(q) {
 const mapLink = (b) => `${SITE}/?island=${b.island}&beach=${encodeURIComponent(b.id)}`;
 const islandMap = (island) => `${SITE}/?island=${island}`;
 // Same router, other card kinds: &channel=<id> opens a rip current, &hike=<id> a trail.
+// One map link per side of the island, opened on the app's beach filter for what was asked.
+const SIDE_KEY = {
+  kauai: { 'North Shore': 'north', 'East Side': 'east', 'South Shore': 'south', 'West Side': 'west' },
+  maui: { 'West Maui': 'west', 'South Maui': 'south', 'North Shore': 'north', 'East/Hāna': 'east' },
+  oahu: { 'North Shore': 'north', Windward: 'windward', 'South Shore': 'south', Leeward: 'leeward' },
+  hawaii: { Kona: 'kona', Kohala: 'kohala', 'Hilo/Puna': 'hilo', 'Kaʻū': 'kau' },
+};
+const SHOW = ['swim', 'snorkel', 'walk', 'photography', 'tidepools', 'surf'];
+const sideMap = (island, side, activity, kids) => {
+  const k = (SIDE_KEY[island] || {})[side]; if (!k) return undefined;
+  const show = kids ? 'family' : SHOW.includes(activity) ? activity : 'all';
+  return `${SITE}/?island=${island}&show=${show}&side=${k}`;
+};
 const placeLink = (kind, x) => `${SITE}/?island=${x.island}&${kind}=${encodeURIComponent(x.id)}`;
 const channelsAt = (b) => DATA.channels.filter((c) => c.island === b.island && c.beach_id === b.id);
 const channelCard = (c) => ({
@@ -319,7 +332,7 @@ async function conditions(b) {
   } else out.unavailable.push('alerts');
   if (b.hazard || b.caution) out.known_hazards = b.hazard || b.caution;
   out.parking = b.parking || undefined;
-  out.around = around(b);
+  out.around = around(b); out.side_map = sideMap(b.island, b.side);
   out.note = out.unavailable.length
     ? `Some live data could not be read (${out.unavailable.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
     : NOTE;
@@ -406,6 +419,8 @@ async function callTool(name, args = {}) {
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none');
     const out = { count: list.length, beaches: list.slice(0, 40).map((b) => ({ ...card(b), good_for: b.good_for, kid_friendly: b.kid_friendly || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
+    const sides = [...new Set(list.map((b) => b.island + '|' + b.side))];
+    out.side_maps = sides.map((x) => { const [isl, side] = x.split('|'); return { side, map: sideMap(isl, side, args.activity, args.kid_friendly) }; }).filter((x) => x.map);
     return out;
   }
   if (name === 'find_trails') {
@@ -441,7 +456,7 @@ async function callTool(name, args = {}) {
   }
   const b = findBeach(args.beach);
   if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
-  if (name === 'get_beach') return { ...facts(b), around: around(b), note: NOTE };
+  if (name === 'get_beach') return { ...facts(b), around: around(b), side_map: sideMap(b.island, b.side), note: NOTE };
   if (name === 'get_beach_conditions') return conditions(b);
   if (name === 'get_tides') return tides(b.island, b);
   if (name === 'get_box_jellyfish_days') return jellyDays(b.island, b);
