@@ -14012,9 +14012,10 @@ if('serviceWorker' in navigator){
           'letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s;-webkit-tap-highlight-color:transparent}'+
         '.hdr-side:active{transform:scale(.97)}'+
         '.hdr-side.on{background:#fdf6e6;border-color:rgba(59,42,30,.22);color:#0b485b;box-shadow:inset 0 -3px 0 #0b485b}'+
-        '#hdrFcCol{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 auto}'+
-        '#hdrLangRow{position:relative;display:flex;align-items:center;gap:2px;flex-shrink:0;padding:2px 4px 2px 5px;border-radius:999px;background:#fff;border:1px solid rgba(15,76,92,.28);color:#0b485b;font:700 9.5px/1 \'DM Sans\',sans-serif;white-space:nowrap}'+
-        '#hdrLangRow svg{width:11px;height:11px;flex-shrink:0}'+
+        '#hdrLangRow{position:relative;display:flex;align-self:center;align-items:center;gap:3px;flex-shrink:0;margin-left:4px;padding:6px;border-radius:999px;background:#fff;border:1px solid rgba(15,76,92,.28);color:#0b485b;font:700 11px/1 \'DM Sans\',sans-serif}'+
+        '#hdrLangRow svg{width:16px;height:16px;flex-shrink:0}'+
+        '#hdrLangRow span{display:none}'+
+        '@media (min-width:430px){#hdrLangRow span{display:inline}}'+
         '#hdrLangSel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}';
       document.head.appendChild(st);
     }
@@ -14052,14 +14053,9 @@ if('serviceWorker' in navigator){
         // A globe plus the current language, with the real select laid invisibly on top so the
         // phone's own picker opens. The globe reads as "language" to someone who cannot read EN.
         var _cur={en:'EN',ja:'日本語',hi:'हिन्दी'}[(window.ACTIVE_LANG)||'en']||'EN';
-        lrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>'+_cur+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+        lrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>'+_cur+'</span>';
         lrow.appendChild(lsel);
-        // Sits as a small dropdown right under the 7-DAY toggle (owner's pick, 2026-12-18).
-        var _fcT=document.getElementById('hdrFcToggle');
-        if(_fcT && _fcT.parentNode){
-          var _col=document.createElement('div'); _col.id='hdrFcCol';
-          _fcT.parentNode.insertBefore(_col,_fcT); _col.appendChild(_fcT); _col.appendChild(lrow);
-        } else if(host) host.appendChild(lrow); else if(row && row.parentNode) row.parentNode.insertBefore(lrow, row);
+        if(host) host.appendChild(lrow); else if(row && row.parentNode) row.parentNode.insertBefore(lrow, row);
       }
     } catch(e){}
     // Layer 12/15: reflect the ACTIVE island's name in the header brand + document title.
