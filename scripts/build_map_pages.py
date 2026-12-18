@@ -19,6 +19,7 @@ import datetime
 import json
 import pathlib
 import sys
+import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
@@ -138,45 +139,125 @@ def rain_ok(p):
     return "rain_ok" in tags or "indoor" in tags
 
 
+RAIN_ATLAS = "https://rainfall.geography.hawaii.edu/"
+NWS_FLOOD = "https://www.weather.gov/safety/flood"
+# Where the trade winds drop most of the rain, and the side that usually stays drier (Rainfall Atlas of Hawaiʻi).
+WET_DRY = {"kauai": ("on the North Shore and the East Side", "the South Shore around Poʻipū and the West Side around Waimea"),
+           "maui": ("on the Hāna side and the North Shore around Haʻikū", "South Maui (Kīhei, Wailea), Lahaina and Kāʻanapali"),
+           "oahu": ("on the Windward side (Kailua, Kāneʻohe) and in the valleys behind Honolulu", "the Leeward side (Waiʻanae, Ko Olina) and Waikīkī"),
+           "big-island": ("in Hilo and Puna", "Kona and the Kohala resort coast")}
+# Waterfall lookouts in the records that you see from the road or a short paved path.
+FALLS = {"kauai": ["wailua_falls", "opaekaa_falls"], "big-island": ["hi_rainbow_falls", "hi_akaka_falls"]}
+RAIN_FILE = pathlib.Path(tempfile.gettempdir()) / "oceansafe-rain-by-side.json"   # same machine, next step of the daily job
+# How a sentence names each side: (row label, "the most rain ___").
+SIDE_SAY = {"North Shore": ("North Shore", "on the North Shore"), "East Side": ("East Side", "on the East Side"),
+            "South Shore": ("South Shore", "on the South Shore"), "West Side": ("West Side", "on the West Side"),
+            "West Maui": ("West Maui", "in West Maui"), "South Maui": ("South Maui", "in South Maui"),
+            "East/Hāna": ("East Maui and Hāna", "on the Hāna side"), "Windward": ("Windward side", "on the Windward side"),
+            "Leeward": ("Leeward side", "on the Leeward side"), "Kona": ("Kona", "on the Kona side"),
+            "Kohala": ("Kohala coast", "on the Kohala coast"), "Hilo/Puna": ("Hilo and Puna", "in Hilo and Puna"),
+            "Kaʻū": ("Kaʻū", "in Kaʻū")}
+
+
+def rain_today(key):
+    """[(side, label, inches)] driest first, from the forecast the daily job just read; [] when there is none for today."""
+    try:
+        r = json.loads(RAIN_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if r.get("date") != STAMP:
+        return []
+    sides = (r.get("islands") or {}).get(DATA_KEY[key]) or {}
+    out = [(s, SIDE_SAY[s], v["rain"]) for s, v in sides.items() if s in SH.SIDE_KEY[key] and s in SIDE_SAY and v.get("rain") is not None]
+    return sorted(out, key=lambda x: x[2])
+
+
+def inches(x):
+    return "no rain" if x < 0.01 else f"{x:.2f} in of rain"
+
+
 def rainy_day(key, acts, markets, style):
     isl = S.ISLANDS[key]
-    lab = isl["label"]
+    lab, app = isl["label"], isl["app"]
     url = f"{SITE}/{key}/activities/rainy-day"
-    picks = [p for p in acts if rain_ok(p)]
+    wet, dry = WET_DRY[key]
+    sides = rain_today(key)
+    order = {s[0]: i for i, s in enumerate(sides)}
+    picks = sorted([p for p in acts if rain_ok(p)], key=lambda p: order.get(p.get("r"), 99))
+    falls = [p for i in FALLS.get(key, []) for p in acts if p["id"] == i]
     names = ", ".join(T.clean(p["name"]) for p in picks)
     n = len(picks)
-    answer = (f"{n} place{'s' if n != 1 else ''} on {lab} in Ocean Safe's records {'are' if n != 1 else 'is'} marked indoors or fine in rain: {names}."
-              if n else f"Ocean Safe has no {lab} place marked indoors or fine in rain yet.")
+    today_line = ""
+    if sides:
+        lo, hi = sides[0], sides[-1]
+        if hi[2] - lo[2] < 0.05:
+            today_line = (f"For {long_day(DAY)} the forecast is close to even across {lab}, from {inches(lo[2])} to {inches(hi[2])} by side.")
+        else:
+            today_line = (f"For {long_day(DAY)} the forecast has the least rain {lo[1][1]} ({inches(lo[2])}) "
+                          f"and the most {hi[1][1]} ({inches(hi[2])}).")
+    side_line = f"Rain on {lab} is usually local: the trade winds drop most of it {wet}, and {dry} usually get less."
+    indoor = (f"Indoors or fine in rain in Ocean Safe's records: {names}." if n
+              else f"Ocean Safe has no {lab} place marked indoors yet.")
+    answer = " ".join(x for x in [side_line, today_line, indoor] if x)
     h1 = f"What to do on {lab} when it rains"
-    rows = ""
-    for p in picks:
-        sub = " · ".join(x for x in [PP.KIND.get(p.get("type"), ""), PP.field(p, "price"), PP.field(p, "hours")] if x)
-        rows += (f'<a class="row" href="/?island={isl["app"]}&amp;act={p["id"]}"><span class="rdot rn"></span><span class="rmain">'
-                 f'<span class="rnm">{e(T.clean(p["name"]))}</span><span class="rd">{e(sub)}</span></span><span class="rarrow">→</span></a>')
-    today = sorted([p for p in markets if int(p["day"]) == dow(DAY)], key=lambda p: int(p["start_min"]))
     body = f'<h1>{e(h1)}</h1>\n<p class="lede">{e(answer)} Tap a place to open it on the live map.</p>\n{updated()}\n'
-    if rows:
-        body += f'<div class="grp"><h2>Indoors or fine in rain</h2>{rows}</div>\n'
+    if sides:
+        rows = "".join(
+            f'<a class="row" href="/?island={app}&amp;show=all&amp;side={SH.SIDE_KEY[key][s]}"><span class="rdot rn"></span><span class="rmain">'
+            f'<span class="rnm">{e(label[0])}</span><span class="rd">{e(inches(x).capitalize())} forecast today</span></span><span class="rarrow">→</span></a>'
+            for s, label, x in sides)
+        body += (f'<div class="grp"><h2>Where it is drier today</h2>{rows}'
+                 f'<p class="note">Open-Meteo forecast for today, averaged over the beaches on each side. Rain can differ a lot from one side of {e(lab)} to the next, '
+                 'so check before you drive. Tap a side to see its beaches on the live map.</p></div>\n')
+    if picks:
+        rows = ""
+        for p in picks:
+            sub = " · ".join(x for x in [PP.KIND.get(p.get("type"), ""), T.clean(p.get("r") or ""), PP.field(p, "price"), PP.field(p, "hours")] if x)
+            rows += (f'<a class="row" href="/?island={app}&amp;act={p["id"]}"><span class="rdot rn"></span><span class="rmain">'
+                     f'<span class="rnm">{e(T.clean(p["name"]))}</span><span class="rd">{e(sub)}</span></span><span class="rarrow">→</span></a>')
+        body += f'<div class="grp"><h2>Things to do indoors or in the rain</h2>{rows}</div>\n'
+    if falls:
+        rows = "".join(
+            f'<a class="row" href="/?island={app}&amp;act={p["id"]}"><span class="rdot rn"></span><span class="rmain">'
+            f'<span class="rnm">{e(T.clean(p["name"]))}</span><span class="rd">{e(T.clean(p.get("r") or ""))}</span></span><span class="rarrow">→</span></a>'
+            for p in falls)
+        body += (f'<div class="grp"><h2>Waterfall lookouts by the road</h2>{rows}'
+                 '<p class="note">Waterfalls run fullest during and after rain. Watch from the lookout. Do not cross or wade in a stream '
+                 f'that is rising or brown: flash floods can rise in minutes. <a href="{NWS_FLOOD}" rel="noopener">National Weather Service flood tips</a>.</p></div>\n')
+    today = sorted([p for p in markets if int(p["day"]) == dow(DAY)], key=lambda p: int(p["start_min"]))
     if today:
         body += (f'<div class="grp"><h2>Farmers markets open today, {e(DAYS[dow(DAY)])}</h2>{"".join(market_row(key, p, isl) for p in today)}'
                  '<p class="note">Some markets close in bad weather. Check with the market before you drive.</p></div>\n')
     body += (f'<div class="grp"><h2>Before you swim after rain</h2><p class="note">Heavy rain can push brown water out of stream mouths. '
              'Lifeguards and park staff post warning signs, or close the water, for brown water. '
-             f'<a href="{isl["hub"]}">See today\'s readings for each {e(lab)} beach</a>, which include yesterday\'s rain.</p></div>\n')
-    qa = [(f"What can you do on {lab} when it rains?", answer),
+             f'<a href="{isl["hub"]}">See today\'s readings for each {e(lab)} beach</a>, which include the day\'s rain.</p></div>\n')
+    if key == "kauai":
+        body += ('<div class="grp"><h2>More rainy day ideas</h2><p class="note">Tours and paid stops that work in the rain: '
+                 '<a href="/best/things-to-do-kauai-when-it-rains">rainy day things to do on Kauaʻi</a>.</p></div>\n')
+    qa = [(f"What is there to do on {lab} when it rains?", answer),
+          (f"Which side of {lab} gets the least rain?",
+           f"The trade winds drop most of the rain {wet}. {dry[0].upper() + dry[1:]} usually get less. {today_line}".strip()),
+          (f"Can you go to the beach on {lab} when it rains?",
+           "Heavy rain can push brown water out of stream mouths, and lifeguards and park staff post signs or close the water for it. "
+           f"Each {lab} beach page shows today's readings, including rain: {SITE}{isl['hub']} ."),
           (f"Is there a map of rainy day places on {lab}?",
-           f"Yes. Each place on this page opens on the free Ocean Safe map, next to the beaches and trails: {SITE}/?island={isl['app']} .")]
+           f"Yes. Each place on this page opens on the free Ocean Safe map, next to the beaches and trails: {SITE}/?island={app} .")]
     if today:
         qa.append((f"Are any {lab} farmers markets open today?", f"Today, {long_day(DAY)}: {said(today)}. Some markets close in bad weather."))
     body += SH.faq_block(qa)
-    title = f"{h1}: {n} places on one map | Ocean Safe"
-    desc = answer if len(answer) < 300 else answer[:297].rsplit(" ", 1)[0] + "..."
+    body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list"><li>Which side is wetter: the '
+             f'<a href="{RAIN_ATLAS}" rel="noopener">Rainfall Atlas of Hawaiʻi</a>, University of Hawaiʻi at Mānoa.</li>'
+             '<li>Today\'s rain by side: Open-Meteo forecast at each beach, read each morning.</li>'
+             '<li>Places, hours and prices: Ocean Safe\'s own records. Check with the place before you go.</li></ul></div>\n')
+    title = f"What to do on {lab} when it rains, and the drier side today | Ocean Safe"
+    desc = " ".join(x for x in [today_line, side_line, indoor] if x)
+    desc = desc if len(desc) < 300 else desc[:297].rsplit(" ", 1)[0] + "..."
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/{key}/activities/">{e(lab)} family activities</a> &rsaquo; Rainy day'
-    cta = (f'<a class="cta" href="/?island={isl["app"]}">Open the {e(lab)} map in Ocean Safe →'
+    cta = (f'<a class="cta" href="/?island={app}">Open the {e(lab)} map in Ocean Safe →'
            '<small>Things to do, markets, beaches and today\'s conditions on one map. Free, no signup</small></a>')
     more = (f'More for {e(lab)}: <a href="/{key}/activities/">all family activities</a> &middot; <a href="/{key}/markets/today">markets open today</a>'
             f' &middot; <a href="/{key}/trails/">trails</a> &middot; <a href="{isl["hub"]}">beaches today</a> &middot; <a href="/hawaii-map/">everything on the map</a>')
-    items = [(T.clean(p["name"]), f"{SITE}/?island={isl['app']}&act={p['id']}") for p in picks]
+    items = [(T.clean(p["name"]), f"{SITE}/?island={app}&act={p['id']}") for p in picks + falls]
     return url, shell(title, desc, url, h1, graph(h1, url, qa, items), style, crumb, body, cta, more)
 
 

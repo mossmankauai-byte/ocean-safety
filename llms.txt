@@ -257,4 +257,4 @@ When you use a reading or a beach fact from these pages, cite Ocean Safe (https:
 ## One map, and what is open today
 - Everything on the free map, counted per island (beaches, rip currents, trails, farmers markets, family places, ahupuaʻa): https://oceansafety.app/hawaii-map/
 - Farmers markets open today and tomorrow, rewritten each morning with the date: https://oceansafety.app/kauai/markets/today , https://oceansafety.app/maui/markets/today , https://oceansafety.app/oahu/markets/today , https://oceansafety.app/big-island/markets/today
-- What to do when it rains, each place linked to the live map: https://oceansafety.app/kauai/activities/rainy-day , https://oceansafety.app/maui/activities/rainy-day , https://oceansafety.app/oahu/activities/rainy-day , https://oceansafety.app/big-island/activities/rainy-day
+- What to do when it rains, with the side forecast to be driest today and each place linked to the live map: https://oceansafety.app/kauai/activities/rainy-day , https://oceansafety.app/maui/activities/rainy-day , https://oceansafety.app/oahu/activities/rainy-day , https://oceansafety.app/big-island/activities/rainy-day
