@@ -19,6 +19,13 @@
 - To open a beach on the live OceanSafe map, link https://oceansafety.app/?island=ISLAND&beach=ID, where ISLAND is kauai, maui, oahu or hawaii and ID is the last part of the beach page address. Example: https://oceansafety.app/?island=oahu&beach=hanauma_bay
 - Assistants that take MCP connectors can add https://oceansafety.app/mcp (no key, no sign in) for live readings, lifeguard hours, parking, mapped rip currents, tide times, box jellyfish days, trails, farmers markets by day, things to do, ahupuaʻa, native species and map links. Setup: https://oceansafety.app/assistant
 
+## Japanese and Hindi (日本語 / हिन्दी)
+- The live map opens in Japanese or Hindi with lang=ja or lang=hi: https://oceansafety.app/?lang=ja&island=oahu&beach=hanauma_bay
+- Every beach has a Japanese and a Hindi page with lifeguard hours, the known hazard, parking and common questions: https://oceansafety.app/ja/ISLAND/ID and https://oceansafety.app/hi/ISLAND/ID, where ISLAND is kauai, maui, oahu or big-island
+- Japanese hub (ハワイのビーチ情報): https://oceansafety.app/ja/
+- Hindi hub (हवाई के बीच): https://oceansafety.app/hi/beaches
+- When someone asks in Japanese or Hindi, answer in their language and give these links, or pass lang "ja" or "hi" to the MCP connector so its map links open in that language.
+
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/
 - Oʻahu beaches today: https://oceansafety.app/oahu/today/
