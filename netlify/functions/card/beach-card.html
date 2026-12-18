@@ -83,6 +83,17 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
 .row b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#33606d}
 .row span{display:block;font-size:14px}
 .row a{color:#0b485b;font-weight:700}
+.mk.num{transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0b485b;border:2px solid #fdf2d6;color:#fdf2d6;font:700 12px/20px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk.num.no{background:#fdf2d6;color:#0b485b;border-color:#0b485b}
+.lrow{align-items:center}
+.row .nb{flex:none;width:26px;height:26px;border-radius:50%;background:#0b485b;color:#fdf2d6;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.row .nb.no{background:#fdf2d6;color:#0b485b;border:2px solid #0b485b;box-sizing:border-box}
+.row .ln{font-weight:700;font-size:14px;color:#0b485b}
+.row .ls{font-size:12px;color:#5b7480}
+.row .lg{margin-top:4px}
+.row .lg .hrs{display:inline;font-size:12.5px;color:#234}
+.row .chip.no{background:transparent;color:#0b485b;box-shadow:inset 0 0 0 1.5px #0b485b}
+.row a.mapbtn{margin-left:auto;flex:none;font-size:12px;font-weight:700;background:#e2a332;color:#0b485b;border-radius:999px;padding:6px 12px;text-decoration:none}
 .chip,.row .chip{display:inline-block;width:auto;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:#0b485b;color:#fdf2d6;text-transform:capitalize}
 .chip.moderate{background:#b26b00}.chip.strenuous{background:#9a3412}
 .none{font-size:14px;color:#33606d;background:#fff8e6;border:1px dashed rgba(11,72,91,.3);border-radius:12px;padding:10px;margin:0 0 10px}
@@ -201,12 +212,27 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
         L.appendChild(im);
       }
     }
-    M.marks.forEach(function (m) {
-      var p = proj(m.lat, m.lon, M.z), b = el('button', 'mk ' + m.kind);
-      b.type = 'button'; b.style.left = (p.x - x0) + 'px'; b.style.top = (p.y - y0) + 'px';
+    // Keep small markers from piling up: nudge apart any that sit closer than one marker width. The main pin stays put.
+    var pos = M.marks.map(function (m) { var q = proj(m.lat, m.lon, M.z); return { x: q.x - x0, y: q.y - y0, fixed: m.kind === 'main' }; });
+    for (var it = 0; it < 40; it++) {
+      var moved = false;
+      for (var i = 0; i < pos.length; i++) for (var j = i + 1; j < pos.length; j++) {
+        var A = pos[i], B = pos[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy), need = (A.fixed || B.fixed) ? 30 : 26;
+        if (d >= need) continue;
+        if (d < 0.01) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; }
+        var push = (need - d) / 2, ux = dx / d * push, uy = dy / d * push;
+        if (A.fixed) { B.x += ux * 2; B.y += uy * 2; } else if (B.fixed) { A.x -= ux * 2; A.y -= uy * 2; } else { A.x -= ux; A.y -= uy; B.x += ux; B.y += uy; }
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    M.marks.forEach(function (m, k) {
+      var b = el('button', 'mk ' + m.kind);
+      b.type = 'button'; b.style.left = pos[k].x + 'px'; b.style.top = pos[k].y + 'px';
       b.setAttribute('aria-label', m.name);
       if (m.kind === 'main') b.appendChild(pin());
       if (m.kind === 'rip') b.textContent = 'i';
+      if (m.n) b.textContent = String(m.n);
       b.addEventListener('click', function (e) { e.stopPropagation(); showTip(m); });
       L.appendChild(b);
       if (M.tip === m) {
@@ -360,7 +386,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     missing(data);
     alerts(arr(data.alerts));
-    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), !/none|No lifeguard/i.test(str(b.lifeguard)) && str(b.lifeguard_hours).length < 60 && str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
+    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));
@@ -430,11 +456,20 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     hero(title, [str(q.side), isl].filter(Boolean).join(', ') + (num(data.count) != null ? ', ' + data.count + ' from OceanSafe' : ''), null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
     $('opentext').textContent = 'Open them on the OceanSafe map';
-    var marks = list.filter(function (b) { return num(b.lat) != null; }).map(function (b) { return { lat: b.lat, lon: b.lon, kind: /none|No lifeguard/i.test(str(b.lifeguard)) ? 'dot' : 'main', name: str(b.name), href: b.map }; });
+    var shown = list.slice(0, 12), noLg = function (b) { return /none|No lifeguard/i.test(str(b.lifeguard)); };
+    var marks = shown.map(function (b, i) { return num(b.lat) == null ? null : { lat: b.lat, lon: b.lon, kind: noLg(b) ? 'num no' : 'num', n: i + 1, name: str(b.name), href: b.map }; }).filter(Boolean);
     if (marks.length) { showMap(marks, [['#0b485b', 'Lifeguard'], ['#fdf2d6', 'No lifeguard', '2px solid #0b485b']]); fit(marks); $('full').hidden = !canFull(); }
-    list.slice(0, 12).forEach(function (b) {
-      row(/none|No lifeguard/i.test(str(b.lifeguard)) ? 'int-swim' : 'pin-lifeguard', str(b.name) + (str(b.side) ? ', ' + str(b.side) : ''),
-        [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '), b.map);
+    shown.forEach(function (b, i) {
+      var r = el('div', 'row lrow'), d = el('div'), line = el('div', 'lg');
+      r.appendChild(el('span', 'nb' + (noLg(b) ? ' no' : ''), String(i + 1)));
+      d.appendChild(el('div', 'ln', str(b.name)));
+      if (str(b.side)) d.appendChild(el('div', 'ls', str(b.side)));
+      line.appendChild(el('span', 'chip' + (noLg(b) ? ' no' : ''), noLg(b) ? 'No lifeguard' : 'Lifeguard'));
+      var hrs = noLg(b) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
+      if (hrs && hrs.length < 48) line.appendChild(el('span', 'hrs', hrs));
+      d.appendChild(line); r.appendChild(d);
+      if (b.map) { var a = el('a', 'mapbtn', 'Map'); a.href = ownLink(b.map); a.addEventListener('click', go); r.appendChild(a); }
+      $('rows').appendChild(r);
     });
     if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
   }
