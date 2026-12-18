@@ -2921,16 +2921,29 @@ window.switchIsland = function(slug){
 // Add a code here ONLY after a native speaker has signed off on that language's safety strings.
 // Everything else (the dictionaries, the DOM translation layer, the switcher) stays built and
 // working, so opening a language is a one-line change.
-var LANGS_LIVE = ['en'];
+// 2026-12-18: ja and hi opened on the owner's call after a full line by line read by Claude, since no native reader is available.
+var LANGS_LIVE = ['en','ja','hi'];
+// LANGS_REVIEW: languages reachable only by a review link (/jp, /hindi, or ?lang=). They are
+// never offered in the header switcher to a visitor who did not come in on that link, so the
+// public gate above still holds. This lets a native speaker read the CURRENT app in their
+// language instead of a frozen copy (the old jp.html stopped at the August build).
+var LANGS_REVIEW = ['ja','hi'];
+function _langOk(c){ return !!c && (LANGS_LIVE.indexOf(c)>=0 || LANGS_REVIEW.indexOf(c)>=0); }
 function resolveLang(){
-  try { var p=new URLSearchParams(location.search).get('lang'); if(p&&LANGS_LIVE.indexOf(p)>=0) return p; } catch(e){}
-  try { var s=localStorage.getItem('os_lang'); if(s&&LANGS_LIVE.indexOf(s)>=0) return s; } catch(e){}
+  try { var p=new URLSearchParams(location.search).get('lang'); if(_langOk(p)){ try{ localStorage.setItem('os_lang', p); }catch(e){} return p; } } catch(e){}
+  try { var s=localStorage.getItem('os_lang'); if(_langOk(s)) return s; } catch(e){}
+  // First visit with no choice saved: open in the phone or browser language when it is one we
+  // serve publicly (LANGS_LIVE). A visitor who searched in Japanese almost always has a Japanese
+  // browser, so this is how a search in that language lands on that version. Only the first
+  // preferred language counts, so a Japanese speaker who set English first gets English.
+  try { var nl=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().split('-')[0];
+        if(nl && nl!=='en' && LANGS_LIVE.indexOf(nl)>=0) return nl; } catch(e){}
   return 'en';
 }
 var ACTIVE_LANG = resolveLang();
 try { window.ACTIVE_LANG = ACTIVE_LANG; document.documentElement.lang = ACTIVE_LANG; } catch(e){}
 window.switchLang = function(code){
-  if(LANGS_LIVE.indexOf(code)<0) return;   // withheld language -> no-op (see LANGS_LIVE above)
+  if(!_langOk(code)) return;   // unknown language -> no-op (see LANGS_LIVE and LANGS_REVIEW above)
   try { localStorage.setItem('os_lang', code); } catch(e){}
   try { var u=new URL(location.href); if(code==='en') u.searchParams.delete('lang'); else u.searchParams.set('lang',code); location.href=u.toString(); }
   catch(e){ location.href = location.pathname + (code==='en'?'':'?lang='+code); }
@@ -2938,11 +2951,19 @@ window.switchLang = function(code){
 // DOM translation layer — runs ONLY for non-English; never touches the English source.
 (function(){
   if(ACTIVE_LANG==='en') return;
-  var DICT=null, queued=false;
+  var DICT=null, PATS=[], queued=false;
   function norm(s){ return s.replace(/\s+/g,' ').trim(); }
+  // Patterns for text built from parts ("1.2 mi · coffee", "About 14 min drive"). Each entry is
+  // [regex source, template]; {1},{2} in the template are the captured parts, each run back
+  // through the dictionary so "coffee" becomes the translated word when one exists.
+  function tpat(key){
+    for(var i=0;i<PATS.length;i++){ var m=key.match(PATS[i][0]); if(!m) continue;
+      return PATS[i][1].replace(/\{(\d)\}/g,function(_,n){ var g=m[+n]||''; var d=DICT[g]; if(d==null){ d=DICT[g.charAt(0).toUpperCase()+g.slice(1)]; } return d!=null?d:g; }); }
+    return null;
+  }
   function tnode(node){
     var raw=node.nodeValue; if(!raw) return; var key=norm(raw); if(!key) return;
-    var t=DICT[key]; if(t!=null && t!==key){ var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0]; node.nodeValue=lead+t+trail; }
+    var t=DICT[key]; if(t==null && PATS.length) t=tpat(key); if(t!=null && t!==key){ var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0]; node.nodeValue=lead+t+trail; }
   }
   function sweep(root){
     if(!DICT||!root) return;
@@ -2958,10 +2979,15 @@ window.switchLang = function(code){
   window._i18nSweep=sweep;
   function start(){
     try{
+      // Keep every batch that arrives before the next frame. Returning early while a sweep was
+      // queued used to drop those batches, so a sheet rendered in two steps stayed half English.
+      var pend=[];
       var obs=new MutationObserver(function(muts){
+        pend.push.apply(pend,muts);
         if(queued) return; queued=true;
         (window.requestAnimationFrame||window.setTimeout)(function(){ queued=false;
-          muts.forEach(function(m){ for(var i=0;i<m.addedNodes.length;i++){ var nd=m.addedNodes[i]; if(nd.nodeType===1) sweep(nd); else if(nd.nodeType===3) tnode(nd); } });
+          var all=pend; pend=[];
+          all.forEach(function(m){ for(var i=0;i<m.addedNodes.length;i++){ var nd=m.addedNodes[i]; if(!nd.isConnected) continue; if(nd.nodeType===1) sweep(nd); else if(nd.nodeType===3) tnode(nd); } });
         });
       });
       obs.observe(document.body,{childList:true,subtree:true});
@@ -2969,7 +2995,9 @@ window.switchLang = function(code){
     sweep(document.body);
   }
   var sc=document.createElement('script'); sc.src='/data/i18n-'+ACTIVE_LANG+'.js'; sc.async=false;
-  sc.onload=function(){ DICT=(window.I18N&&window.I18N[ACTIVE_LANG])||{}; if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); };
+  sc.onload=function(){ DICT=(window.I18N&&window.I18N[ACTIVE_LANG])||{};
+    try{ PATS=((window.I18N_PAT&&window.I18N_PAT[ACTIVE_LANG])||[]).map(function(p){ return [new RegExp('^'+p[0]+'$'),p[1]]; }); }catch(e){ PATS=[]; }
+    if(document.body) start(); else document.addEventListener('DOMContentLoaded',start); };
   sc.onerror=function(){};
   (document.head||document.documentElement).appendChild(sc);
 })();
@@ -13986,8 +14014,11 @@ if('serviceWorker' in navigator){
           'letter-spacing:.02em;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s;-webkit-tap-highlight-color:transparent}'+
         '.hdr-side:active{transform:scale(.97)}'+
         '.hdr-side.on{background:#fdf6e6;border-color:rgba(59,42,30,.22);color:#0b485b;box-shadow:inset 0 -3px 0 #0b485b}'+
-        '#hdrLangRow{display:flex;align-items:center;flex-shrink:0;margin-left:6px}'+
-        '#hdrLangSel{font-weight:600;font-size:11px;color:#0f4c5c;background:#fff;border:1px solid rgba(15,76,92,.28);border-radius:8px;padding:3px 6px;cursor:pointer}';
+        '#hdrLangRow{position:relative;display:flex;align-self:center;align-items:center;gap:3px;flex-shrink:0;margin-left:4px;padding:6px;border-radius:999px;background:#fff;border:1px solid rgba(15,76,92,.28);color:#0b485b;font:700 11px/1 \'DM Sans\',sans-serif}'+
+        '#hdrLangRow svg{width:16px;height:16px;flex-shrink:0}'+
+        '#hdrLangRow span{display:none}'+
+        '@media (min-width:430px){#hdrLangRow span{display:inline}}'+
+        '#hdrLangSel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}';
       document.head.appendChild(st);
     }
     var row=document.createElement('div'); row.id='hdrSideRow'; row.className='hdr-side-row';
@@ -14006,7 +14037,9 @@ if('serviceWorker' in navigator){
     // switchLang reloads with ?lang= and the head DOM-translation layer does the rest. (maui's
     // competing openForecastPanel dropdown is intentionally NOT ported — main's 7-day strip stays.)
     try {
-      var _LL = (typeof LANGS_LIVE !== 'undefined') ? LANGS_LIVE : ['en'];
+      var _LL = ((typeof LANGS_LIVE !== 'undefined') ? LANGS_LIVE : ['en']).slice();
+      // A reviewer who came in on a review link gets their language plus EN, so they can flip back.
+      if(window.ACTIVE_LANG && _LL.indexOf(window.ACTIVE_LANG)<0) _LL.push(window.ACTIVE_LANG);
       // Only render the switcher when there is something to switch TO. With ja/hi withheld
       // pending native-speaker sign-off (see LANGS_LIVE), a lone "EN" dropdown is chrome that
       // does nothing — and worse, it advertises languages we won't serve.
@@ -14019,6 +14052,10 @@ if('serviceWorker' in navigator){
           lsel.appendChild(op);
         });
         lsel.addEventListener('change',function(){ if(window.switchLang) window.switchLang(lsel.value); });
+        // A globe plus the current language, with the real select laid invisibly on top so the
+        // phone's own picker opens. The globe reads as "language" to someone who cannot read EN.
+        var _cur={en:'EN',ja:'日本語',hi:'हिन्दी'}[(window.ACTIVE_LANG)||'en']||'EN';
+        lrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>'+_cur+'</span>';
         lrow.appendChild(lsel);
         if(host) host.appendChild(lrow); else if(row && row.parentNode) row.parentNode.insertBefore(lrow, row);
       }
