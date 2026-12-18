@@ -25,6 +25,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
+import build_place_pages as P  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 DATA = ROOT / "netlify/functions/data/beaches.json"
@@ -77,7 +78,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body, cta):
 """
 
 
-def trail_page(key, t, style):
+def trail_page(key, t, style, ctx):
     isl = S.ISLANDS[key]
     lab = isl["label"]
     name = T.clean(t["name"])
@@ -94,6 +95,8 @@ def trail_page(key, t, style):
         qa.append((f"Where do I park for {name}?", park))
     if warn:
         qa.append((f"What should I watch for on {name}?", warn + " Check for closures and the weather before you go."))
+    near_html, near_qa = P.close_by(key, t, ctx)
+    if near_qa: qa.append(near_qa)
     qa.append((f"Is there a live map for {name}?",
                f"Yes. {name} is on the free Ocean Safe live map, with its length, climb, parking and the beaches nearby: {full} . "
                "The link opens the map on this trail. It opens in any browser with no sign in and no download. "
@@ -106,6 +109,7 @@ def trail_page(key, t, style):
 <table class="rd">{rows}</table>
 {f'<div class="grp"><h2>What to watch for</h2><p class="note">{e(warn)}</p></div>' if warn else ''}
 {f'<div class="grp"><h2>Parking</h2><p class="note">{e(park)}</p></div>' if park else ''}
+{near_html}
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Length, climb, time, parking and the warning: Ocean Safe's own trail record, the same one the app shows.</li>
@@ -127,7 +131,7 @@ def trail_page(key, t, style):
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
     title = f"{name}, {lab}: length, climb, parking and trail map | Ocean Safe"
     desc = f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
-    return url, shell(key, title, desc, url, name, ld, style, name, body, cta)
+    return url, T.with_jump(shell(key, title, desc, url, name, ld, style, name, body, cta), app_link(key, t))
 
 
 def hub(key, trails, style):
@@ -163,18 +167,20 @@ def hub(key, trails, style):
     desc = f"{len(trails)} {lab} trails with length, climb, time and parking from Ocean Safe's records, each with a link that opens the live map on that trail."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in Ocean Safe →'
            f'<small>Trails, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta)
+    return url, T.with_jump(shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta), f"/?island={isl['app']}")
 
 
 def build():
     style = T.hub_style() + SH.EXTRA_STYLE
     trails = json.loads(DATA.read_text(encoding="utf-8"))["trails"]
+    data = P.places()
     pages, urls = {}, []
     for key in S.ISLANDS:
         mine = [t for t in trails if KEY_FOR.get(t["island"]) == key]
         if not mine: sys.exit(f"{key}: no trails in the records")
+        ctx = P.context(key, data)
         for t in mine:
-            url, h = trail_page(key, t, style)
+            url, h = trail_page(key, t, style, ctx)
             pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
         url, h = hub(key, mine, style)
         pages[f"{key}/trails/index.html"] = h; urls.append(url)

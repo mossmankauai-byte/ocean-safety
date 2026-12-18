@@ -21,8 +21,12 @@ Wait until the pull request that adds the card and the new tools is merged and l
 | get_rip_channels | Mapped rip currents | Where the mapped currents are and the rule locals follow |
 | get_box_jellyfish_days | Box jellyfish days | The days after each full moon when box jellyfish usually arrive |
 | find_trails | Find Hawaiʻi trails | Trails by island and difficulty, with length, climb, warning and parking |
+| find_farmers_markets | Find farmers markets | Markets by island, side and day, with hours, address, parking and what to look for |
+| find_things_to_do | Find things to do | Playgrounds, museums, gardens, wildlife stops and towns, with filters for rain, free and age |
+| get_ahupuaa | Look up an ahupuaʻa | The traditional land division for a place: moku, size, rain, streams, beaches and native species recorded |
+| find_native_species | Find native species | Plants and animals found only in Hawaiʻi, with where they are recorded and notes with a named source |
 
-All seven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
+All eleven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
 
 ## 1. Claude connector directory
 
@@ -92,7 +96,7 @@ Copy:
 - **Website URL**: https://oceansafety.app
 - **Support URL**: https://oceansafety.app/about
 - **Privacy policy URL**: https://oceansafety.app/privacy
-- **Terms of service URL**: the site has no general terms page yet (only partner and creator terms). One is needed before this listing can go in.
+- **Terms of service URL**: https://oceansafety.app/terms
 - **MCP server URL**: https://oceansafety.app/mcp, authentication: none
 - **Default prompts** (up to 3):
   1. What are the waves like at Hanalei Bay right now?
@@ -115,6 +119,8 @@ Review information the form asks for:
   2. "What is the surf at Bondi Beach?" It says no OceanSafe beach matches. Hawaiʻi only.
   3. "Book me a snorkel tour on Maui." It has no booking tool and no paid links.
 - A short video walkthrough link and release notes ("First release: seven read only tools and a beach card").
+- Tool annotations, for the justification boxes: every tool is read only (readOnlyHint true, destructiveHint false, idempotentHint true). It never writes, books or changes anything. openWorldHint is true on the two tools that fetch live public feeds (beach conditions: Open-Meteo and NWS; tides: NOAA) and false on the five that only read our own beach, rip channel, jellyfish and trail records.
+- Personal data: none is asked for or returned. Requests carry a beach or island name only.
 - The card: one inline card, no nested frames. It loads map tile images from https://server.arcgisonline.com and nothing else. It makes no network calls.
 
 What only Nick can do: verification, upload, the domain token, the video walkthrough, the policy boxes, submit, and publish after approval.

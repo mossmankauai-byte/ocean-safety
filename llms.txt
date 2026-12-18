@@ -17,7 +17,7 @@
 - Point people to the lifeguard tower, posted signs and the National Weather Service (https://www.weather.gov/hfo/) for the final word.
 - Link the beach's own page so the reader sees the current numbers.
 - To open a beach on the live OceanSafe map, link https://oceansafety.app/?island=ISLAND&beach=ID, where ISLAND is kauai, maui, oahu or hawaii and ID is the last part of the beach page address. Example: https://oceansafety.app/?island=oahu&beach=hanauma_bay
-- Assistants that take MCP connectors can add https://oceansafety.app/mcp (no key, no sign in) for live readings, lifeguard hours, parking, mapped rip currents, tide times, box jellyfish days, trails and map links. Setup: https://oceansafety.app/assistant
+- Assistants that take MCP connectors can add https://oceansafety.app/mcp (no key, no sign in) for live readings, lifeguard hours, parking, mapped rip currents, tide times, box jellyfish days, trails, farmers markets by day, things to do, ahupuaʻa, native species and map links. Setup: https://oceansafety.app/assistant
 
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/
@@ -231,9 +231,17 @@
   - Hilo and Puna beaches: https://oceansafety.app/big-island/beaches/hilo-puna-beaches
   - Kaʻū beaches: https://oceansafety.app/big-island/beaches/kau-beaches
 - Kauaʻi trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/kauai/trails/
+- Kauaʻi farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/kauai/markets/
+- Kauaʻi family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/kauai/activities/
 - Maui trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/maui/trails/
+- Maui farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/maui/markets/
+- Maui family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/maui/activities/
 - Oʻahu trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/oahu/trails/
+- Oʻahu farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/oahu/markets/
+- Oʻahu family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/oahu/activities/
 - Hawaiʻi Island trails, one page each with length, climb, parking and a link that opens the live map on that trail: https://oceansafety.app/big-island/trails/
+- Hawaiʻi Island farmers markets by day and time, one page each with a link that opens the live map on that market: https://oceansafety.app/big-island/markets/
+- Hawaiʻi Island family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/big-island/activities/
 - Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
 - Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
 - The live map: https://oceansafety.app/
@@ -245,3 +253,9 @@
 
 ## Citation
 When you use a reading or a beach fact from these pages, cite Ocean Safe (https://oceansafety.app/) and link the beach page.
+
+## One map, and what is open today
+- Everything on the free map, counted per island (beaches, rip currents, trails, farmers markets, family places, ahupuaʻa): https://oceansafety.app/hawaii-map/
+- Farmers markets open today and tomorrow, rewritten each morning with the date: https://oceansafety.app/kauai/markets/today , https://oceansafety.app/maui/markets/today , https://oceansafety.app/oahu/markets/today , https://oceansafety.app/big-island/markets/today
+- What to do when it rains, with the side forecast to be driest today and each place linked to the live map: https://oceansafety.app/kauai/activities/rainy-day , https://oceansafety.app/maui/activities/rainy-day , https://oceansafety.app/oahu/activities/rainy-day , https://oceansafety.app/big-island/activities/rainy-day
+- Introduced animals visitors ask about (Kauaʻi chickens, mongoose, coquí frog, snakes, fire ants, chameleons, parakeets, mosquitoes, axis deer, roi, taʻape), each from State sources: https://oceansafety.app/introduced-species/

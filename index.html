@@ -90,7 +90,19 @@
   var DNT = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1';
   // Never inside the operator Dashboard's desk frame (?desk=1): the desk tapping around is not a guest.
   var DESK_FRAME = (function(){ try { return window.parent !== window && new URLSearchParams(location.search).get('desk') === '1'; } catch(e){ return false; } })();
-  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && !DESK_FRAME && /(^|\.)oceansafety\.app$/i.test(location.hostname);
+  // Team devices and robots are not visitors (Nick, 2026-12-15). Open any page once with ?team=1 on each of
+  // our own phones and computers (?team=0 undoes it); headless and automated browsers are skipped on their own.
+  var TEAM_NEW = false;
+  var TEAM = (function(){
+    try {
+      var tq = new URLSearchParams(location.search).get('team');
+      if(tq === '1' && localStorage.getItem('os_team') !== '1'){ localStorage.setItem('os_team', '1'); TEAM_NEW = true; }
+      if(tq === '0') localStorage.removeItem('os_team');
+      return localStorage.getItem('os_team') === '1' || navigator.webdriver === true ||
+        /HeadlessChrome|Playwright|Puppeteer|Lighthouse|PhantomJS|Electron/i.test(navigator.userAgent || '');
+    } catch(e){ return navigator.webdriver === true; }
+  })();
+  var ENABLED = !!OS_PH_KEY && OS_PH_KEY.indexOf('YOUR_') === -1 && !DNT && !DESK_FRAME && (!TEAM || TEAM_NEW) && /(^|\.)oceansafety\.app$/i.test(location.hostname);
 
   // ── Visibility-aware view timer (a "view" = a tab map OR an open POI sheet) ──
   var view = null, startedAt = null, activeMs = 0;
@@ -122,8 +134,33 @@
     tab:  function(name){ startView('tab', name, { tab: name }); },
     item: function(kind, id, name){ startView('poi', name || id, { kind: kind, id: id, name: name }); },
     endView: endView,
-    track: function(ev, props){ var p = ph(); if(p) p.capture(ev, props || {}); }
+    track: function(ev, props, opts){ var p = ph(); if(p) p.capture(ev, props || {}, opts); }
   };
+
+  // ── Video plays (any <video> on the page, e.g. the videos drawer) ──
+  // Media events do not bubble, so listen in the capture phase. video_play on each start,
+  // video_watch with the seconds actually played when it pauses, ends or the page goes away.
+  var vids = [];
+  function vidLabel(v){ return v.getAttribute('data-label') || v.getAttribute('aria-label') || v.title || String(v.currentSrc || v.src || '').split('/').pop().split('?')[0]; }
+  function vidFlush(v){
+    var w = v._osWatch; if(!w || w.at == null) return;
+    w.secs += Math.max(0, v.currentTime - w.at); w.at = null;
+    var secs = Math.round(w.secs), p = ph();
+    if(p && secs >= 1) p.capture('video_watch', { label: w.label, engaged_seconds: secs, duration: Math.round(v.duration || 0), context: view ? view.name : null });
+    w.secs = 0;
+  }
+  document.addEventListener('play', function(e){
+    var v = e.target; if(!v || v.tagName !== 'VIDEO') return;
+    if(!v._osWatch){ v._osWatch = { secs: 0, at: null }; vids.push(v); }
+    v._osWatch.label = vidLabel(v); v._osWatch.at = v._osWatch.last = v.currentTime;
+    var p = ph(); if(p) p.capture('video_play', { label: v._osWatch.label, at: Math.round(v.currentTime), context: view ? view.name : null });
+  }, true);
+  document.addEventListener('pause', function(e){ if(e.target && e.target._osWatch) vidFlush(e.target); }, true);
+  document.addEventListener('ended', function(e){ if(e.target && e.target._osWatch) vidFlush(e.target); }, true);
+  document.addEventListener('seeking', function(e){ var v = e.target, w = v && v._osWatch; if(w && w.at != null){ w.secs += Math.max(0, (w.last || w.at) - w.at); w.at = null; } }, true);
+  document.addEventListener('seeked', function(e){ var v = e.target, w = v && v._osWatch; if(w && !v.paused) w.at = v.currentTime; }, true);
+  document.addEventListener('timeupdate', function(e){ var w = e.target && e.target._osWatch; if(w && !e.target.seeking) w.last = e.target.currentTime; }, true);
+  window.addEventListener('pagehide', function(){ vids.forEach(vidFlush); });
 
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'hidden'){
@@ -187,6 +224,14 @@
     var v = qp2.get(k); if(v) supers[k] = v;
   });
   posthog.register(supers);
+  // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
+  // send_instantly skips the batch queue, which opting out would drop before it ever went out. Opt out a
+  // moment later so the mark has left the browser; anything sent in between carries the same id and is dropped too.
+  if(TEAM){
+    window.OSA.enabled = false;
+    posthog.capture('team_device', {}, { send_instantly: true });
+    setTimeout(function(){ try { posthog.opt_out_capturing(); } catch(e){} }, 2500);
+  }
 })();
 </script>
 
@@ -2809,6 +2854,7 @@ window.openIslandGate = function(){ _gateShow(true); };
 })();
 window._gatePick = function(slug){
   if(!ISLANDS[slug] || !ISLANDS[slug].live) return;
+  try { if(window.OSA) OSA.track('island_pick', { label: slug }, { transport: 'sendBeacon' }); } catch(e){}
   try { localStorage.setItem('os_island', slug); } catch(e){}
   if(ACTIVE && ACTIVE.slug === slug){
     // Already showing this island underneath — lift the gate; clean the URL only when there
@@ -2858,6 +2904,7 @@ window.ensureIsland = function(slug){
 window.switchIsland = function(slug){
   if(!ISLANDS[slug] || !ISLANDS[slug].live) return;
   if(ACTIVE && slug === ACTIVE.slug) return;
+  try { if(window.OSA) OSA.track('island_switch', { label: slug, from: (ACTIVE && ACTIVE.slug) || '' }, { transport: 'sendBeacon' }); } catch(e){}
   try { localStorage.setItem('os_island', slug); } catch(e){}
   try { var u = new URL(location.href); u.searchParams.set('island', slug); location.href = u.toString(); }
   catch(e){ location.href = location.pathname + '?island=' + slug; }
@@ -8716,7 +8763,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '18';
+window.OS_CULTURE_V = '19';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -8729,7 +8776,7 @@ function cultureLoad(done){
 }
 // Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
 // the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
-window.OS_VIDEOS_V = '3';
+window.OS_VIDEOS_V = '4';
 function videoTap(id, at){
   if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
   if(window._videosWait) return; window._videosWait = 1;
@@ -8819,6 +8866,7 @@ function toggleLayersMenu(force){
   m.classList.toggle('on', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 async function layerTap(k){
+  try { if(window.OSA) OSA.track('layer_tap', { label: k }); } catch(e){}
   if(k === 'sat') toggleSat();
   else if(k === 'rain'){ toggleLayersMenu(false); await toggleRain(); }
   else if(k === 'swell'){ const bd = document.getElementById('os-swell-badge'); if(bd) bd.click(); }
@@ -9348,10 +9396,11 @@ function buildSubtabs(tabName){
   if(tabName === 'beaches') applyBeachSub(cfg.default);
   appendSubtabMenuTrigger(subbar, tabName);
   subbar.querySelectorAll('.subtab').forEach(el=>{
-    el.addEventListener('click',()=>{
+    el.addEventListener('click',(ev)=>{
       subbar.querySelectorAll('.subtab').forEach(t=>t.classList.remove('active'));
       el.classList.add('active');
       window._activeSub = el.dataset.sub;
+      try { if(ev.isTrusted && window.OSA) OSA.track('subtab_tap', { label: el.dataset.sub, tab: tabName }); } catch(e){}
       closeSheet();
       if(window._activeTab === 'beaches'){
         applyBeachSub(window._activeSub);
@@ -9610,6 +9659,7 @@ window._outlookFocus  = window._outlookFocus  || null;
 
 function openOutlookSheet(focus){
   if(focus !== undefined) window._outlookFocus = focus;
+  try { if(window.OSA) OSA.track('outlook_open', { label: String(window._outlookFocus == null ? '' : window._outlookFocus) }); } catch(e){}
   renderOutlookSheet();
   document.getElementById('sheet').classList.add('on', 'sheet-outlook');
   document.getElementById('overlay').classList.add('on');
@@ -11264,6 +11314,19 @@ function applyRouteFromURL(){
       if(typeof fn === 'function'){
         // Delay slightly so the rest of boot() finishes painting first
         setTimeout(() => fn(id), 250);
+        // A link opened card can paint before live readings land and show "Conditions
+        // unavailable". Once LIVE arrives, repaint the same card in place (no new history entry).
+        let tries = 0;
+        const wait = setInterval(() => {
+          if(++tries > 60){ clearInterval(wait); return; }
+          if(!LIVE) return;
+          clearInterval(wait);
+          if(!document.getElementById('sheet')?.classList.contains('on')) return;
+          if(new URLSearchParams(location.search).get(kind) !== id) return;
+          const push = history.pushState;
+          history.pushState = history.replaceState;
+          try { fn(id); } finally { history.pushState = push; }
+        }, 250);
         return; // first match wins
       }
     }

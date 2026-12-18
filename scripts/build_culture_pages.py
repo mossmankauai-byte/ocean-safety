@@ -623,11 +623,45 @@ def sp_hub(species, key, fetched, style):
 
 
 # ── main ────────────────────────────────────────────────────────────────────
+# ── the assistant connector's copy ──────────────────────────────────────────
+def write_assistant(ahus, species, fetched):
+    """Compact ahupuaʻa and species records for netlify/functions/mcp.mjs (data/culture.json).
+    Same records and the same holds as the pages: nothing the pages leave out goes out here."""
+    def ring_box(g):
+        pts = [pt for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]) for pt in poly[0]]
+        return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+    A = []
+    for a in ahus:
+        boxes = [ring_box(g) for g in a["geoms"]]
+        lon = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
+        lat = (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2
+        A.append(dict(
+            island=a["island"], name=a["name"], moku=a["moku"], slug=a["slug"], acres=r10(a["acres"]) if a["acres"] else None,
+            lat=round(lat, 4), lon=round(lon, 4), ft=a["ft"], rain=a["rain"],
+            streams=[w["n"] for w in a["wai"]][:8], beaches=[dict(id=b[0], name=b[1]) for b in a["beaches"]][:12],
+            species=[species[sci]["name"] for sci, _ in a["life"][:8]], page=SITE + ahu_url(a)))
+    S = []
+    for s in sorted(species.values(), key=lambda x: x["slug"]):
+        if not s["where"]: continue
+        S.append(dict(
+            name=s["name"], hawaiian=s["hw"] or None, english=s["en"] or None, scientific=s["sci"], group=GROUP_ONE[s["grp"]], grp=s["grp"], slug=s["slug"],
+            uses=[T.clean(x) for x in (s["note"] or {}).get("hk", [])] or None, about=[T.clean(x) for x in (s["note"] or {}).get("wild", [])] or None,
+            notes_source=(s["note"] or {}).get("src"), notes_link=(s["note"] or {}).get("url"), sightings=s["seen"],
+            where={k: [a["name"] for _, a in w[:5]] for k, w in s["where"].items()}, page=SITE + sp_url(s)))
+    out = dict(fetched=fetched, ahupuaa=A, species=S)
+    text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    T.check("netlify/functions/data/culture.json", text)
+    (ROOT / "netlify/functions/data/culture.json").write_text(text, encoding="utf-8")
+    return f"{len(A)} ahupuaʻa, {len(S)} species"
+
+
 def main():
     write = "--check" not in sys.argv
     ahus, species, fetched = load()
     if "--grid" in sys.argv:
         print(f"word grid rewritten: {write_grid(ahus, species)} rows"); return
+    if "--assistant" in sys.argv:
+        print(f"assistant culture data written: {write_assistant(ahus, species, fetched)}"); return
     grid = load_grid()
     style = ""
     sheet = T.kauai_style() + CSS
