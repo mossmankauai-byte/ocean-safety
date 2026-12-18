@@ -10,7 +10,7 @@
   node scripts/build_assistant_data.mjs, which copies this file into netlify/functions/data/card.json.
 
   One card, five shapes, picked from the tool result: a beach (get_beach, get_beach_conditions),
-  box jellyfish days, rip currents, trails and tides.
+  box jellyfish days, rip currents, trails, tides and a list of beaches (find_beaches).
   It loads no script and calls no network. Everything it shows comes from the tool result the host
   posts to it. Outside loads are images only, all declared in the resource CSP: map tiles (Esri),
   the drawn icons from oceansafety.app, and credited beach photos from Wikimedia Commons.
@@ -83,7 +83,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
 .row b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#33606d}
 .row span{display:block;font-size:14px}
 .row a{color:#0b485b;font-weight:700}
-.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:#0b485b;color:#fdf2d6;text-transform:capitalize}
+.chip,.row .chip{display:inline-block;width:auto;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;background:#0b485b;color:#fdf2d6;text-transform:capitalize}
 .chip.moderate{background:#b26b00}.chip.strenuous{background:#9a3412}
 .none{font-size:14px;color:#33606d;background:#fff8e6;border:1px dashed rgba(11,72,91,.3);border-radius:12px;padding:10px;margin:0 0 10px}
 
@@ -360,7 +360,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     missing(data);
     alerts(arr(data.alerts));
-    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
+    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), !/none|No lifeguard/i.test(str(b.lifeguard)) && str(b.lifeguard_hours).length < 60 && str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));
@@ -422,11 +422,30 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     if (b) row('hazard', 'Known hazard', str(data.known_hazards));
   }
 
+  var ACT = { swim: 'swimming', snorkel: 'snorkeling', surf: 'surfing', walk: 'a walk', photography: 'photos', tidepools: 'tide pools', bodyboard: 'bodyboarding', kayak: 'kayaking', sup: 'paddleboarding', fishing: 'fishing' };
+  function beachList(data) {
+    var list = arr(data.beaches), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
+    var isl = str(q.island) || (list.length ? str(list[0].island) : '');
+    var title = q.activity && ACT[str(q.activity)] ? 'Beaches for ' + ACT[str(q.activity)] : q.kid_friendly ? 'Beaches for kids' : q.lifeguard_only ? 'Beaches with a lifeguard' : 'Beaches';
+    hero(title, [str(q.side), isl].filter(Boolean).join(', ') + (num(data.count) != null ? ', ' + data.count + ' from OceanSafe' : ''), null, null);
+    $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
+    $('opentext').textContent = 'Open them on the OceanSafe map';
+    var marks = list.filter(function (b) { return num(b.lat) != null; }).map(function (b) { return { lat: b.lat, lon: b.lon, kind: /none|No lifeguard/i.test(str(b.lifeguard)) ? 'dot' : 'main', name: str(b.name), href: b.map }; });
+    if (marks.length) { showMap(marks, [['#0b485b', 'Lifeguard'], ['#fdf2d6', 'No lifeguard', '2px solid #0b485b']]); fit(marks); $('full').hidden = !canFull(); }
+    list.slice(0, 12).forEach(function (b) {
+      row(/none|No lifeguard/i.test(str(b.lifeguard)) ? 'int-swim' : 'pin-lifeguard', str(b.name) + (str(b.side) ? ', ' + str(b.side) : ''),
+        [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '), b.map);
+    });
+    if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
+  }
+
   function trails(data) {
     var list = arr(data.trails);
     var isl = list.length ? str(list[0].island) : '';
     hero('Trails', (isl ? isl + ', ' : '') + list.length + ' from OceanSafe', null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
+    var marks = list.filter(function (t) { return num(t.lat) != null; }).map(function (t) { return { lat: t.lat, lon: t.lon, kind: 'trail', name: str(t.name), href: t.map }; });
+    if (marks.length) { showMap(marks, [['#3949ab', 'Trailhead']]); fit(marks); $('full').hidden = !canFull(); }
     list.slice(0, 12).forEach(function (t) {
       var r = el('div', 'row'), d = el('div'), s = el('span');
       r.appendChild(art('tab-hikes'));
@@ -460,6 +479,7 @@ h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 3px;color:#fff;letter-spa
     var b = data.beach && typeof data.beach === 'object' ? data.beach : (str(data.name) && data.id ? data : null);
     if (Array.isArray(data.windows)) jelly(data);
     else if (Array.isArray(data.trails)) trails(data);
+    else if (Array.isArray(data.beaches)) beachList(data);
     else if (Array.isArray(data.stations)) tides(data);
     else if (Array.isArray(data.channels)) rips(data);
     else if (b && str(b.name)) beach(data, b);
