@@ -36,7 +36,9 @@ const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kaua
   + 'It also answers what else is on the same map: farmers markets by day, things to do with kids and on a rainy day, '
   + 'the ahupuaʻa (traditional land division) a place sits in, and native plants and animals recorded there. '
   + 'It never says a beach is safe. Pass on its caution text, and give the map link from '
-  + 'each answer so the person can open that place on the live OceanSafe map.';
+  + 'each answer so the person can open that place on the live OceanSafe map. '
+  + 'When the person writes in Japanese or Hindi, pass lang "ja" or "hi" to any tool: every map link then opens the app '
+  + 'in that language, and beach page links point to the Japanese or Hindi page. Answer them in their language.';
 
 // In chat card (MCP Apps). The card loads no script and calls no network; the map tiles are its only outside load.
 // The URI carries a hash of the card, because ChatGPT keeps a card by its URI: a changed card
@@ -307,6 +309,33 @@ const TOOLS = [
     _meta: SHOWS_CARD,
   },
 ];
+
+// Every tool takes an optional lang. The app and the beach pages exist in English, Japanese and Hindi.
+const LANGS = ['en', 'ja', 'hi'];
+for (const t of TOOLS) {
+  t.inputSchema.properties.lang = { type: 'string', enum: LANGS, description: 'Language of the person asking: en (default), ja for Japanese, hi for Hindi. Map links open the app in that language.' };
+}
+// Beach page in Japanese or Hindi: /ja/<island folder>/<id> and /hi/<island folder>/<id> (scripts/build_lang_pages.py).
+const LANG_IDS = new Set(DATA.beaches.map((b) => b.id));
+function localize(data, lang) {
+  if (!LANGS.includes(lang) || lang === 'en' || !data || typeof data !== 'object') return data;
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const [k, x] of Object.entries(v)) o[k] = walk(x);
+      // English beach pages live at /today/<id> (Kauaʻi) and /<maui|oahu|big-island>/today/<id>.
+      const m = typeof o.page === 'string' && o.page.match(/^https:\/\/oceansafety\.app\/(?:(maui|oahu|big-island)\/)?today\/([a-z0-9_-]+)$/);
+      if (m && LANG_IDS.has(m[2])) o.page = `${SITE}/${lang}/${m[1] || 'kauai'}/${m[2]}`;
+      return o;
+    }
+    if (typeof v === 'string' && (v === SITE || v.startsWith(SITE + '/?'))) {
+      return v === SITE ? `${SITE}/?lang=${lang}` : `${v}&lang=${lang}`;
+    }
+    return v;
+  };
+  return walk(data);
+}
 // The Claude directory reads the display name from annotations.title.
 for (const t of TOOLS) t.annotations = { title: t.title, ...t.annotations };
 
@@ -784,7 +813,7 @@ async function handle(msg) {
   if (method === 'tools/call') {
     if (!TOOLS.some((t) => t.name === params.name)) return fail(id, -32602, `Unknown tool: ${params.name}`);
     try {
-      const data = await callTool(params.name, params.arguments || {});
+      const data = localize(await callTool(params.name, params.arguments || {}), (params.arguments || {}).lang);
       const isError = !!(data && data.error);
       console.log(JSON.stringify({ mcp: params.name, beach: params.arguments?.beach || params.arguments?.place || params.arguments?.name || params.arguments?.island || '', isError }));
       return ok(id, { content: [...lead(data), { type: 'text', text: JSON.stringify(data) }], structuredContent: data, isError });
