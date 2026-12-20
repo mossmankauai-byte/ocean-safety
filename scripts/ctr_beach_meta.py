@@ -36,6 +36,21 @@ HAZARD = {
     "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach"},
     "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo"},
 }
+# Places visitors ask "is it open today" about. ChatGPT read our pages for these on 19 Dec 2026 but
+# cited the County and City pages, whose titles answer the question. These titles ask it, and the
+# description answers it from the official source before anything else.
+OPEN_Q = {
+    ("today", "queens_bath"): (
+        "Is Queen's Bath Open Today? Gate, Surf and Hazard Check",
+        "Is Queen's Bath open today? The County of Kauaʻi locks the access gate through winter and on high surf days, "
+        "and a locked gate means stay out. Live waves, wind and NWS alerts for this lava ledge in Princeville, North Shore, "
+        "Kauaʻi. Readings, not a safety verdict."),
+    ("oahu/today", "hanauma_bay"): (
+        "Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions",
+        "Is Hanauma Bay open today? Open Wednesday to Sunday, entry 6:45 a.m. to 1:30 p.m.; closed Mondays, Tuesdays, "
+        "Christmas and New Year's Day (City and County of Honolulu). Live waves, wind and lifeguard hours, South Shore, "
+        "Oʻahu. Readings, not a safety verdict."),
+}
 LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
 TITLE_RE = re.compile(r"<title>[^<]*</title>")
@@ -110,12 +125,17 @@ def fix(path, tree, isl):
     name, shore = html.unescape(name), html.unescape(tag.group(1)).strip()
     hazard = path.stem in HAZARD[tree]
     title = title_for(name, isl, hazard)
+    oq = OPEN_Q.get((tree, path.stem))
+    if oq:
+        title = oq[0]
     m = DESC_RE.search(h)
     cur = html.unescape(m.group(2))
     lm = LEAD_RE.match(cur)
     lead = lm.group(0) if lm else ""
     tail = cur[len(lead):]
-    if not (tail.startswith("Open for swimming today?") or " is not a swimming beach. Live waves" in tail):
+    if oq:
+        tail = oq[1]
+    elif not (tail.startswith("Open for swimming today?") or " is not a swimming beach. Live waves" in tail):
         tail = tail_for(name, isl, shore, hazard, tail)
     desc = new_lead(lead) + tail
     out = TITLE_RE.sub(lambda _: f"<title>{e(title)}</title>", h, count=1)

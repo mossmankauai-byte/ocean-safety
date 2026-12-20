@@ -120,6 +120,10 @@ def test_dated_description():
     assert P.with_desc(h2, "") == h                                   # no reading: the page's own description comes back
     assert "NWS" not in P.desc_lead("X", "Maui", FULL, None)       # alerts not read: say nothing about them
     assert P.desc_lead("X", "Maui", dict(FULL, at=None), []) == ""    # no time from the feed: no dated line
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-20T05:00"), []).startswith("Dec 20 (Sun, open today, entry 6:45 a.m. to 1:30 p.m.): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-22T05:00"), []).startswith("Dec 22 (Tue, closed today): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-25T05:00"), []).startswith("Dec 25 (Fri, closed today)")
+    assert P.LEAD_RE.match(P.desc_lead("Hanauma Bay", "Oʻahu", FULL, []))   # still replaced, never stacked, the next day
     house_rules(h1, "dated description")
 
 
@@ -166,3 +170,20 @@ if __name__ == "__main__":
                 print(f"FAIL {name}: {err}")
     print("all passed" if not fails else f"{fails} failed")
     sys.exit(1 if fails else 0)
+
+
+def test_tldr_box():
+    h = (ROOT / "oahu/today/waikiki.html").read_text()
+    c = dict(FULL, at="2026-12-20T05:00")
+    box = P.tldr("Waikīkī Beach (Beach Center)", h, c, ["High Surf Advisory"])
+    assert "Today at a glance" in box and "Sun, Dec 20, read 5:00 AM HST" in box and "NWS: High Surf Advisory in effect" in box
+    assert "Lifeguard: 8am to 6:30pm daily." in box
+    h1 = P.with_tldr(h, box)
+    assert h1.count('id="tldr"') == 1 and h1.index('id="tldr"') > h1.index("</h1>")
+    assert P.with_tldr(h1, box) == h1                                 # same box again: nothing moves
+    assert P.with_tldr(h1, P.tldr("X", h, dict(c, at="2026-12-21T05:00"), [])).count('id="tldr"') == 1   # next day replaces
+    assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
+    hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
+    assert "Hanauma Bay: closed today." in hb
+    assert "No reading this morning" in P.tldr("X", h, None, None, "5:00 AM HST")
+    house_rules(box, "tldr box")
