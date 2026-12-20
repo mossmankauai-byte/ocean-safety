@@ -26,6 +26,11 @@
 - Hindi hub (हवाई के बीच): https://oceansafety.app/hi/beaches
 - When someone asks in Japanese or Hindi, answer in their language and give these links, or pass lang "ja" or "hi" to the MCP connector so its map links open in that language.
 
+## All four islands on one page
+- Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
+- Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
+- How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
+
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/
 - Oʻahu beaches today: https://oceansafety.app/oahu/today/

@@ -11300,7 +11300,7 @@ function clearItemRoute(){
       deskPost({ type:'os:poi-close' });
       const qs = params.toString();
       history.replaceState({}, '', qs ? '?' + qs : location.pathname);
-      document.title = ((window.ACTIVE&&ACTIVE.name)||'Kauaʻi') + ' Beach Guide — Free Ocean Safety App';  // Layer 15: island-aware title reset
+      document.title = ((window.ACTIVE&&ACTIVE.name)||'Kauaʻi') + ' Beach Conditions Map: Free Ocean Safety App';  // Layer 15: island-aware title reset
       // Analytics: POI sheet closed — log its read-time, resume timing the tab
       if(window.OSA) OSA.tab(window._activeTab || 'acts');
     }
@@ -14063,7 +14063,7 @@ if('serviceWorker' in navigator){
     // Layer 12/15: reflect the ACTIVE island's name in the header brand + document title.
     // Kauaʻi's .bname is already "Kauaʻi" and title already "Kauaʻi Beach Guide…" → unchanged.
     try{ var _bn=document.querySelector('.bname'); if(_bn && window.ACTIVE) _bn.textContent=ACTIVE.name; }catch(_e){}
-    try{ if(window.ACTIVE) document.title=ACTIVE.name+' Beach Guide — Free Ocean Safety App'; }catch(_e){}
+    try{ if(window.ACTIVE) document.title=ACTIVE.name+' Beach Conditions Map: Free Ocean Safety App'; }catch(_e){}
   }
 
   function init(){ build(); window.fetchSideWeather(); }

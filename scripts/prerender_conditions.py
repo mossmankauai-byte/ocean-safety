@@ -265,6 +265,21 @@ def surf_events(alerts, words):
     return out
 
 
+# Places with fixed open days, from the agency that runs them. The dated lead says open or closed for
+# that date, because "is <place> open today" is the question visitors ask about them.
+# Hanauma Bay: City and County of Honolulu DPR, read 19 Dec 2026 (Wed to Sun, entry 6:45 a.m. to 1:30 p.m.,
+# closed Mon, Tue, Christmas Day and New Year's Day).
+OPEN_DAYS = {"Hanauma Bay": dict(closed_weekdays={0, 1}, closed_dates={(12, 25), (1, 1)}, hours="entry 6:45 a.m. to 1:30 p.m.")}
+
+
+def open_bit(name, t):
+    o = OPEN_DAYS.get(name)
+    if not o:
+        return ""
+    shut = t.weekday() in o["closed_weekdays"] or (t.month, t.day) in o["closed_dates"]
+    return f"{t.strftime('%a')}, closed today" if shut else f"{t.strftime('%a')}, open today, {o['hours']}"
+
+
 def desc_lead(name, island, c, surf):
     """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict.
     The beach name is left out on purpose: the title already carries it, so the readings show first."""
@@ -272,7 +287,8 @@ def desc_lead(name, island, c, surf):
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
         return ""                    # no time from the feed, so no dated line
-    s = f"{t.strftime('%b')} {t.day}: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
+    ob = open_bit(name, t)
+    s = f"{t.strftime('%b')} {t.day}" + (f" ({ob})" if ob else "") + f": waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
     if surf is not None:
         s += f", NWS {', '.join(surf)}" if surf else ", no NWS surf alert"
     return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "

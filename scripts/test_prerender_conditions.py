@@ -120,6 +120,10 @@ def test_dated_description():
     assert P.with_desc(h2, "") == h                                   # no reading: the page's own description comes back
     assert "NWS" not in P.desc_lead("X", "Maui", FULL, None)       # alerts not read: say nothing about them
     assert P.desc_lead("X", "Maui", dict(FULL, at=None), []) == ""    # no time from the feed: no dated line
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-20T05:00"), []).startswith("Dec 20 (Sun, open today, entry 6:45 a.m. to 1:30 p.m.): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-22T05:00"), []).startswith("Dec 22 (Tue, closed today): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-25T05:00"), []).startswith("Dec 25 (Fri, closed today)")
+    assert P.LEAD_RE.match(P.desc_lead("Hanauma Bay", "Oʻahu", FULL, []))   # still replaced, never stacked, the next day
     house_rules(h1, "dated description")
 
 
