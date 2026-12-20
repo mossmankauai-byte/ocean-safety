@@ -1605,8 +1605,9 @@ window._cultureIntroRow = function(pick){
   }).join('') + '</div></div>';
 };
 window._cultureIntroToggle = function(){
-  var on = !window._cultureIntroOn(), w = document.getElementById('ci-wrap');
-  try { localStorage.setItem('os_culture_intro', on ? '1' : '0'); } catch(e){}
+  var on = !window._cultureIntroOn(), w = document.getElementById('ci-wrap'), cm = window._cultureCommonOn();
+  try { localStorage.setItem('os_culture_intro', on ? '1' : '0'); if (on) localStorage.setItem('os_culture_common', '0'); } catch(e){}
+  if (on && cm && window._cultureCardAhu != null){ window._cultureCount('culture_intro', 'on'); window._cultureOpenAhupuaa(window._cultureCardAhu, true); return; }
   if (w){ w.classList.toggle('ci-intro-on', on); var b = w.querySelector('.ci-intro-tg'); if (b) b.setAttribute('aria-pressed', String(on)); }
   var box = document.getElementById('cc-species'); if (!on && box && (box.getAttribute('data-i') || '').indexOf('in:') === 0) box.hidden = true;
   window._cultureCount('culture_intro', on ? 'on' : 'off');
@@ -1658,7 +1659,7 @@ window.CULTURE_COMMON = [
   {sci:'Paroaria coronata', n:'Red-crested cardinal', g:'B', z:'K', isl:['kauai', 'oahu', 'maui'], a:'From South America, released on Oʻahu around 1930. A red head on a grey and white bird.'}
 ];
 window._cultureCommonSlug = function(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
-window._cultureCommonOn = function(){ try { return localStorage.getItem('os_culture_common') === '1'; } catch(e){ return false; } };
+window._cultureCommonOn = function(){ try { return localStorage.getItem('os_culture_common') === '1' && localStorage.getItem('os_culture_intro') !== '1'; } catch(e){ return false; } };
 // The species join the island's taxa list once per load, so every native code path can open them by index.
 window._cultureCommonInit = function(L){
   if (!L || L._cm) return;
@@ -1695,7 +1696,7 @@ window._cultureCommonTg = function(){
 };
 window._cultureCommonToggle = function(){
   var on = !window._cultureCommonOn();
-  try { localStorage.setItem('os_culture_common', on ? '1' : '0'); } catch(e){}
+  try { localStorage.setItem('os_culture_common', on ? '1' : '0'); if (on) localStorage.setItem('os_culture_intro', '0'); } catch(e){}
   window._cultureCount('culture_common', on ? 'on' : 'off');
   if (window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
 };
