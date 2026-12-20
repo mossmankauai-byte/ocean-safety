@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v474-2026-12-19-common-species';   // Culture island: Non-native toggle with 25 common introduced species drawn on fal, on top of v473.
+const CACHE_VERSION = 'v475-2026-12-19-one-species-toggle';   // Culture island: Introduced and Non-native toggles show one set at a time, on top of v474.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
