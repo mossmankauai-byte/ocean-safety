@@ -363,3 +363,9 @@ p.cc-credit .cc-link{font-size:12.5px}
 #cultureCard .ci-insm{display:block;color:#3b2a1e;font-weight:600}
 #cultureCard .ci-ina{margin:6px 0 4px;font-size:13px;line-height:1.4}
 #cultureCard .ci-inlink{font-size:13px;font-weight:600;color:#0b485b}
+/* Common non-native species (2026-12-19): same badges and tiles as native ones, ringed with a dotted line. */
+#cultureCard .ci-cm-tg{margin-left:0}
+#cultureCard .ci-b.ci-cm,#cultureCard .ci-sb.ci-cm img{outline:2px dotted #3b2a1e;outline-offset:1px}
+#cultureCard .cc-tile.cc-cm .cc-pic{outline:2px dotted #3b2a1e;outline-offset:-3px}
+#cultureCard .ci-cmnote i{border:2px dotted #3b2a1e;border-radius:4px}
+#cultureCard .ci-v-scroll .ci-cmnote{display:flex}
