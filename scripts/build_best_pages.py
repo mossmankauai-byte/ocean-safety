@@ -103,9 +103,26 @@ LISTS = {
              order=lambda b: WAIKIKI.index(b["id"])),
     ],
     "maui": island_lists("maui", "Maui"),
+    "kauai": island_lists("kauai", "Kauaʻi"),
+    "big-island": island_lists("big-island", "Hawaiʻi Island"),
 }
 
 ISLANDS = {k: S.ISLANDS[k] for k in LISTS}
+AGENCY = {**{k: (v["agency"], v["agency_url"]) for k, v in T.ISLANDS.items()},
+          "kauai": ("Kauaʻi Ocean Safety Bureau", "https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"),
+          "big-island": ("Hawaiʻi County Ocean Safety", "")}
+# Kauaʻi records are kept by hand on island. The others carry the note until someone local has gone through them.
+REVIEWED = {"kauai"}
+NOTE = re.compile(r"\s*\([^()]*\b(?:draft|WRONG|verify)\b[^()]*\)", re.I)
+
+
+def lg(b):
+    """Lifeguard hours from the record, minus the editing notes some hand kept records carry."""
+    return re.sub(r"~\s*", "about ", NOTE.sub("", T.lg_text(b))).strip()
+
+
+def has_page(key, b):
+    return (ROOT / (S.ISLANDS[key]["page"](b["id"]).lstrip("/") + ".html")).exists()
 
 
 def members(key, beaches, L):
@@ -126,12 +143,12 @@ def names(rows):
     return ", ".join(out[:-1]) + " and " + out[-1] if len(out) > 1 else (out[0] if out else "")
 
 
-DEATHS = re.compile(r"\b(drown\w*|die[sd]?|death\w*|fatal\w*|killed)\b", re.I)
+DEATHS = re.compile(r"\b(drown\w*|die[sd]?|death\w*|fatal\w*|killed|rescue\w*)\b", re.I)
 
 
 def hazard(b):
     """The record's hazard line through T.clean, minus any sentence about deaths: a list row states the hazard, not a toll."""
-    text = " ".join(x for x in T.SENT.split(T.clean(b.get("danger") or b.get("tip"))) if not DEATHS.search(x))
+    text = " ".join(x for x in T.SENT.split(T.clean(b.get("danger") or b.get("tip"))) if not DEATHS.search(x) and not re.search(r"\bsafe", x, re.I))
     return T.end(T.sentences(text, 170)) if text.strip() else "See the beach page."
 
 
@@ -141,14 +158,14 @@ def human(iso):
 
 
 def hours_summary(rows):
-    n = collections.Counter(T.lg_text(b) for b in rows)
+    n = collections.Counter(lg(b) for b in rows)
     common = max(n, key=lambda t: (n[t], t == "8am to 6:30pm daily"))   # a tie keeps the City's standard hours first
-    same = [b for b in rows if T.lg_text(b) == common]
-    other = [b for b in rows if T.lg_text(b) != common]
+    same = [b for b in rows if lg(b) == common]
+    other = [b for b in rows if lg(b) != common]
     s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
          else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
     if other:
-        s += " The others: " + "; ".join(f"{S.nm(b)}, {T.lg_text(b).rstrip('.')}" for b in other) + "."
+        s += " The others: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in other) + "."
     return s
 
 
@@ -161,7 +178,7 @@ def faqs(key, isl, L, rows, all_b):
     guarded = [b for b in rows if T.guarded(b)]
     if guarded:
         out.append((f"What are the lifeguard hours at these beaches?",
-                    hours_summary(guarded) + f" Hours come from {T.ISLANDS[key]['agency']} and the State list, and can change. "
+                    hours_summary(guarded) + f" Hours come from {AGENCY[key][0]} and the State list, and can change. "
                     "Check the tower when you arrive."))
     north = [b for b in rows if S.shore(b) == "north"]
     west = [b for b in rows if S.shore(b) == "west"]
@@ -186,8 +203,8 @@ def faqs(key, isl, L, rows, all_b):
         sc = [b for b in rows if b["id"] == "sharks_cove"]
         if hb and sc:
             out.append(("Hanauma Bay or Sharks Cove?",
-                        f"The records differ on three facts. Hanauma Bay: {T.lg_text(hb[0]).rstrip('.')}; it faces south. "
-                        f"Sharks Cove: {T.lg_text(sc[0]).rstrip('.')}; it faces north, so the State's winter surf line applies. "
+                        f"The records differ on three facts. Hanauma Bay: {lg(hb[0]).rstrip('.')}; it faces south. "
+                        f"Sharks Cove: {lg(sc[0]).rstrip('.')}; it faces north, so the State's winter surf line applies. "
                         "Both carry a hazard warning in the app. Read today's wave height for each before you choose."))
     if L["slug"] == "waikiki-beaches":
         out.append(("What are Waikīkī water conditions today?",
@@ -202,6 +219,12 @@ def faqs(key, isl, L, rows, all_b):
 
 
 def page(key, isl, L, rows, all_b, style):
+    show = "snorkel" if L["slug"].endswith("snorkeling-beaches") else "swim" if L["slug"].endswith("swimming-beaches") else ""
+    map_li = (f'<li><a href="/?island={isl["app"]}&amp;show={show}">{e(isl["label"])} map with the {show} filter on</a></li>' if show else "")
+    map_li += "".join(f'<li><a href="/?island={isl["app"]}&amp;beach={b["id"]}">{e(S.nm(b))} on the live map</a></li>' for b in rows)
+    map_html = ('<div class="grp"><h2>Open each one on the live map</h2>'
+                '<p class="note">Each link opens the free Ocean Safe map on that exact beach, with today\'s readings. No sign in.</p>'
+                f'<ul class="list">{map_li}</ul></div>') if map_li else ""
     lab = isl["label"]
     url = f"{SITE}/{key}/best/{L['slug']}"
     qa = faqs(key, isl, L, rows, all_b)
@@ -226,7 +249,7 @@ def page(key, isl, L, rows, all_b, style):
     items = ""
     for b in rows:
         sh = S.shore(b)
-        bits = [T.clean(b["r"]), T.lg_text(b)]
+        bits = [T.clean(b["r"]), lg(b)]
         if T.sheltered(b): bits.append("Reef or breakwater in front")
         if sh in ("north", "west"): bits.append(f"{sh.capitalize()} facing: big surf is common in winter")
         line = f'<span class="rd">{e(" · ".join(bits))}</span>'
@@ -242,6 +265,9 @@ def page(key, isl, L, rows, all_b, style):
                   + f'<p class="note">More in <a href="/seasons/{key}-beaches-in-winter">{e(lab)} beaches in winter</a>.</p></div>')
     faq_html = ('<section class="faq grp"><h2>Questions visitors ask</h2><dl>'
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
+    agency_html = (f'<a href="{AGENCY[key][1]}" rel="noopener">{e(AGENCY[key][0])}</a>' if AGENCY[key][1] else e(AGENCY[key][0]))
+    review_note = ("Check the lifeguard tower and posted signs when you arrive." if key in REVIEWED else
+                   f"{e(lab)} records have not had a local human review yet, so check the lifeguard tower and posted signs when you arrive.")
     others = " &middot; ".join(f'<a href="/{key}/best/{o["slug"]}">{e(o["h1"].split(":")[0])}</a>'
                                for o in LISTS[key] if o["slug"] != L["slug"])
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
@@ -252,7 +278,7 @@ def page(key, isl, L, rows, all_b, style):
 <h1>{e(L['h1'])}</h1>
 <p class="lede">{len(rows)} {e(lab)} beaches in Ocean Safe's records {e(L['fact'])}: {e(names(rows))}. Each one links to its page with today's wave height, wind and lifeguard hours.</p>
 <p class="upd">Updated {human(TODAY)}</p>
-<p class="note">These are facts from the beach records, not a recommendation or a ranking. {e(lab)} records have not had a local human review yet, so check the lifeguard tower and posted signs when you arrive.</p>
+<p class="note">These are facts from the beach records, not a recommendation or a ranking. {review_note}</p>
 <div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
@@ -265,10 +291,11 @@ def page(key, isl, L, rows, all_b, style):
 <li>Swim near a lifeguard tower and ask the guards where to get in.</li>
 <li>Watch the water for a few full minutes before you go in.</li>
 </ul></div>
+{map_html}
 {faq_html}
 <a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in Ocean Safe →<small>Today's conditions for all {len(all_b)} {e(lab)} beaches in the app. Free, no signup</small></a>
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
-<li>Lifeguard towers and hours: <a href="{T.ISLANDS[key]['agency_url']}" rel="noopener">{e(T.ISLANDS[key]['agency'])}</a> and the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>
+<li>Lifeguard towers and hours: {agency_html} and the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>
 <li>Winter surf lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
 <li>Activities, the direction a beach faces, reefs in front and hazard warnings: Ocean Safe's own beach records.</li>
 </ul></div>
@@ -321,7 +348,7 @@ def build():
     style = T.hub_style() + EXTRA_STYLE
     pages, urls = {}, []
     for key, isl in ISLANDS.items():
-        beaches = [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float))]
+        beaches = [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float)) and has_page(key, b)]
         made = []
         for L in LISTS[key]:
             rows = members(key, beaches, L)

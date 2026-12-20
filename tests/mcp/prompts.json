@@ -1,0 +1,494 @@
+{
+ "about": "Forty two questions visitors ask, each with the connector call that answers it. tests/mcp/run.mjs runs every one against mocked feeds. expect lists text the answer must hold.",
+ "prompts": [
+  {
+   "island": "kauai",
+   "question": "Is there a lifeguard at Poʻipū Beach and what hours?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Poipu"
+   },
+   "expect": [
+    "Lifeguard"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "What are the waves like at Hanalei Bay right now?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beach": "Hanalei Bay"
+   },
+   "expect": [
+    "wave_height_ft"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Which Kauaʻi beaches are good for little kids?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "kauai",
+    "kid_friendly": true
+   },
+   "expect": [
+    "Kauaʻi"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Where do I park at ʻAnini Beach?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "ʻAnini Beach"
+   },
+   "expect": [
+    "parking"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Where is the rip current at Keʻe Beach?",
+   "tool": "get_rip_channels",
+   "arguments": {
+    "beach": "kee"
+   },
+   "expect": [
+    "channel="
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "When is low tide on Kauaʻi today? We want to see the tide pools.",
+   "tool": "get_tides",
+   "arguments": {
+    "island": "kauai"
+   },
+   "expect": [
+    "Nāwiliwili"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "What is an easy hike on Kauaʻi?",
+   "tool": "find_trails",
+   "arguments": {
+    "island": "kauai",
+    "difficulty": "easy"
+   },
+   "expect": [
+    "hike="
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Can you swim at Queen's Bath?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Queen's Bath"
+   },
+   "expect": [
+    "no swimming"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Is it rough at Kāʻanapali today?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beach": "Kaanapali"
+   },
+   "expect": [
+    "wind_mph"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Which beaches in South Maui have lifeguards?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "maui",
+    "side": "South Maui",
+    "lifeguard_only": true
+   },
+   "expect": [
+    "South Maui"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Is Black Rock OK for snorkeling? I heard about a current.",
+   "tool": "get_rip_channels",
+   "arguments": {
+    "beach": "Black Rock"
+   },
+   "expect": [
+    "Black Rock"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Best Maui beaches for snorkeling?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "maui",
+    "activity": "snorkel"
+   },
+   "expect": [
+    "Maui"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "What should I know before going in at Big Beach in Mākena?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Big Beach"
+   },
+   "expect": [
+    "hazard"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "High tide time in Maui tomorrow?",
+   "tool": "get_tides",
+   "arguments": {
+    "island": "maui"
+   },
+   "expect": [
+    "Kahului"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Do box jellyfish come to Wailea?",
+   "tool": "get_box_jellyfish_days",
+   "arguments": {
+    "beach": "Wailea"
+   },
+   "expect": [
+    "beach_side_is_covered"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Is there a strenuous hike on Maui worth doing?",
+   "tool": "find_trails",
+   "arguments": {
+    "island": "maui",
+    "difficulty": "strenuous"
+   },
+   "expect": [
+    "strenuous"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "When are the box jellyfish in Waikīkī this month?",
+   "tool": "get_box_jellyfish_days",
+   "arguments": {
+    "island": "oahu"
+   },
+   "expect": [
+    "full_moon"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "Is Hanauma Bay open, and where do the currents pull?",
+   "tool": "get_rip_channels",
+   "arguments": {
+    "beach": "Hanauma Bay"
+   },
+   "expect": [
+    "rule"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "How big is the surf at Waimea Bay today?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beach": "Waimea Bay"
+   },
+   "expect": [
+    "swell_height_ft"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What Oʻahu beaches are calm for kids with a lifeguard?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "oahu",
+    "kid_friendly": true,
+    "lifeguard_only": true
+   },
+   "expect": [
+    "Oʻahu"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "Is Sandy Beach dangerous?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Sandy Beach"
+   },
+   "expect": [
+    "hazard"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "Tide times for Ala Moana today?",
+   "tool": "get_tides",
+   "arguments": {
+    "beach": "Ala Moana"
+   },
+   "expect": [
+    "Honolulu"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "Where do I park for Lanikai Beach?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Lanikai"
+   },
+   "expect": [
+    "parking"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "Windward Oʻahu beaches for a morning walk?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "oahu",
+    "side": "Windward",
+    "activity": "walk"
+   },
+   "expect": [
+    "Windward"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "Is Hāpuna Beach rough today? Any advisories?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beach": "Hapuna"
+   },
+   "expect": [
+    "alerts"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "Best snorkeling beaches near Kona?",
+   "tool": "find_beaches",
+   "arguments": {
+    "island": "hawaii",
+    "side": "Kona",
+    "activity": "snorkel"
+   },
+   "expect": [
+    "Kona"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "When is high tide in Hilo today? Going to Richardson.",
+   "tool": "get_tides",
+   "arguments": {
+    "beach": "Richardson"
+   },
+   "expect": [
+    "Hilo"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "Is there a rip current at Punaluʻu black sand beach?",
+   "tool": "get_rip_channels",
+   "arguments": {
+    "beach": "Punaluu"
+   },
+   "expect": [
+    "channel="
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What trails are there on the Big Island?",
+   "tool": "find_trails",
+   "arguments": {
+    "island": "hawaii"
+   },
+   "expect": [
+    "Hawaiʻi Island"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "Does Kahaluʻu Beach Park have a lifeguard and parking?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Kahaluu"
+   },
+   "expect": [
+    "Lifeguard"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Which Kauaʻi farmers markets are open today?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "kauai",
+    "day": "today"
+   },
+   "expect": [
+    "Wednesday",
+    "open_today"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Where can I find a farmers market on Maui on Saturday?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "maui",
+    "day": "saturday"
+   },
+   "expect": [
+    "Saturday"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What farmers markets are there on Hawaiʻi Island?",
+   "tool": "find_farmers_markets",
+   "arguments": {
+    "island": "hawaii"
+   },
+   "expect": [
+    "Hawaiʻi Island"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "What can we do on Kauaʻi with kids when it rains?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "kauai",
+    "rainy_day": true
+   },
+   "expect": [
+    "fine_in_rain"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What is free to do on Oʻahu?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "oahu",
+    "free": true
+   },
+   "expect": [
+    "Oʻahu"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "Are there playgrounds on Maui for a toddler?",
+   "tool": "find_things_to_do",
+   "arguments": {
+    "island": "maui",
+    "kind": "playground"
+   },
+   "expect": [
+    "playground"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What ahupuaʻa is Waikīkī in?",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Waikiki"
+   },
+   "expect": [
+    "Oʻahu",
+    "moku"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Tell me about the ahupuaʻa of Hanalei on Kauaʻi.",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Hanalei",
+    "island": "kauai"
+   },
+   "expect": [
+    "Kauaʻi"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What land division is Hāpuna Beach part of?",
+   "tool": "get_ahupuaa",
+   "arguments": {
+    "place": "Hapuna Beach"
+   },
+   "expect": [
+    "Hawaiʻi Island"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "Which native birds have been recorded on Kauaʻi?",
+   "tool": "find_native_species",
+   "arguments": {
+    "island": "kauai",
+    "group": "birds"
+   },
+   "expect": [
+    "Kauaʻi"
+   ]
+  },
+  {
+   "island": "maui",
+   "question": "What is a nēnē and where on Maui is it seen?",
+   "tool": "find_native_species",
+   "arguments": {
+    "name": "nene",
+    "island": "maui"
+   },
+   "expect": [
+    "Nēnē"
+   ]
+  },
+  {
+   "island": "oahu",
+   "question": "What are the waves like today at Waikīkī, Ala Moana and Kailua?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beaches": [
+     "Waikiki",
+     "Ala Moana",
+     "Kailua Beach"
+    ]
+   },
+   "expect": [
+    "read_today",
+    "wave_height_ft"
+   ]
+  }
+ ]
+}

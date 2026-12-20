@@ -1,9 +1,29 @@
+# Japanese and Hindi review links open the CURRENT app in that language (2026-12-18).
+# jp.html was a frozen August copy with its own July island data; it is retired. Oʻahu first
+# for Japanese because most Japanese visitors stay in Waikīkī. Languages stay off the public
+# switcher until a native speaker signs off (LANGS_LIVE in index.html).
+/jp          /?lang=ja&island=oahu   302!
+/jp.html     /?lang=ja&island=oahu   302!
+/hindi       /?lang=hi               302!
+
 # One signup page: hotel-signup.html is retired into /join (2026-08-09).
 # force (!) because the .html file still exists in the repo; ?type= is forwarded.
 /hotel-signup.html   /join   301!
 # The pretty-URL twin served the old paid-only form at 200 while /join offered free
 # (caught 2026-08-18). Retiring the .html spelling alone left two doors disagreeing.
 /hotel-signup        /join   301!
+# Species pages fixed 2026-12-15 (Andy's list): three now name the endemic subspecies, six were not
+# found only in Hawaiʻi and were dropped from the native species list.
+/native-species/argiope-trifasciata   /native-species/argiope-trifasciata-kauaiensis   301
+/native-species/himantopus-mexicanus  /native-species/himantopus-mexicanus-knudseni    301
+/native-species/gallinula-galeata     /native-species/gallinula-galeata-sandvicensis   301
+/native-species/acalypha-arvensis     /native-species/   301
+/native-species/eucalyptus-grandis    /native-species/   301
+/native-species/carex-wahuensis       /native-species/   301
+/native-species/mauritia-maculifera   /native-species/   301
+/native-species/apogon-erythrinus     /native-species/   301
+/native-species/cirrhitops-fasciatus  /native-species/   301
+
 # OceanSafe shop co-brand pages — clean URLs (rewrite, address bar stays /p/<shop>)
 /p/demo         /p/demo.html           200
 
