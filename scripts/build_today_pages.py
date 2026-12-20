@@ -30,6 +30,8 @@ import pathlib
 import re
 import sys
 
+from ctr_beach_meta import HAZARD, tail_for, title_for
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
 TODAY = datetime.date.today().isoformat()
@@ -373,9 +375,9 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
     qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
-    title = f"{name}, {isl['label']}: conditions today, surf report and lifeguard hours | Ocean Safe"
-    desc = (f"Today's wave height, wind, UV and rain for {name} on {isl['label']}, with lifeguard hours, known hazards and parking. "
-            "Conditions and facts, not a verdict.")
+    hazard = b["id"] in HAZARD.get(f"{key}/today", ())
+    title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
+    desc = tail_for(name, isl["label"], region, hazard, "Today")
     og = f"{name}, {isl['label']}: conditions today"
     miss = needs(b)
     ld = {"@context": "https://schema.org", "@graph": [
@@ -424,7 +426,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
-    page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False), style=style,
+    page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(title), ld=json.dumps(ld, ensure_ascii=False), style=style,
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
 <header class="top">
