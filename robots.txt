@@ -4,3 +4,4 @@ Disallow: /review
 Disallow: /review.html
 
 Sitemap: https://oceansafety.app/sitemap.xml
+Sitemap: https://oceansafety.app/sitemap-images.xml

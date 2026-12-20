@@ -687,6 +687,10 @@ def main():
     else:
         print(f"check passed: {len(report)} beach pages and {len(ISLANDS)} hubs")
     print(f"held back from search (noindex): {held or 'none'}")
+    if write:   # the rebuilt pages lose their locator picture, search title and description; put them back
+        import subprocess
+        for step in ("build_beach_cards.py", "ctr_beach_meta.py"):
+            subprocess.run([sys.executable, str(ROOT / "scripts" / step)], check=True)
 
 
 if __name__ == "__main__":
