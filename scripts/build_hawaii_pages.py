@@ -142,7 +142,18 @@ def calm_side(data):
         isl = ISL[key]
         rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b)],
                       key=lambda b: (not B.full(b), not T.sheltered(b), S.nm(b)))
-        if not rows: continue
+        if not rows:
+            # Hawaiʻi Island's guarded beaches face west (the Kona and Kohala coast). Show those with a reef in front,
+            # under the State's west line, instead of leaving the island out.
+            rows = sorted([b for b in data[key] if S.shore(b) == "west" and T.guarded(b) and not B.warn(b)],
+                          key=lambda b: (not T.sheltered(b), S.nm(b)))
+            if not rows: continue
+            items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
+            body += (f'<div class="grp"><h2>{e(isl["label"])}: no south facing beach has a tower; these face west</h2>'
+                     f'<p class="note">The State\'s winter line for west facing shores: "{e(W["west"])}" Read the NWS surf forecast for the day.</p>'
+                     + "".join(row(isl, b) for b in rows)
+                     + f'<p class="note">More in <a href="/seasons/{key}-beaches-in-winter">{e(isl["label"])} beaches in winter</a>.</p></div>')
+            continue
         per.append((isl["label"], rows))
         items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
         body += (f'<div class="grp"><h2>{e(isl["label"])}: south facing beaches with a lifeguard tower</h2>'
@@ -158,7 +169,7 @@ def calm_side(data):
           ("Do west facing beaches get big surf in winter?",
            f"Sometimes. The State's winter line for west facing shores is \"{W['west']}\" Read the NWS surf forecast for the day."),
           ("Does the calm side change in summer?",
-           "Yes. From May through September the State describes south facing shores as \"" + S.SEASONS["summer"]["lines"]["south"]
+           "Yes. From May through October the State describes south facing shores as \"" + S.SEASONS["summer"]["lines"]["south"]
            + "\" and north facing shores as \"" + S.SEASONS["summer"]["lines"]["north"] + "\""),
           ("Anything else to watch on south shores?",
            "Box jellyfish come in on some south and leeward shores about 8 to 12 days after each full moon. "
@@ -168,8 +179,8 @@ def calm_side(data):
             + "".join(f'<li><a href="/{k}/beaches/box-jellyfish-calendar-{k}">Box jellyfish calendar, {e(ISL[k]["label"])}</a></li>'
                       for k in ORDER if (ROOT / f"{k}/beaches/box-jellyfish-calendar-{k}.html").exists()) + "</ul></div>")
     lede = ("In January the calmer water on every Hawaiian island is on its south facing shores. North facing shores take the big "
-            "winter swells. That is the State of Hawaiʻi's surf season pattern, quoted below, and it holds on Kauaʻi, Maui, Oʻahu "
-            "and Hawaiʻi Island alike. Below it, the south facing beaches on each island that have a lifeguard tower.")
+            "winter swells. That is the State of Hawaiʻi's surf season pattern, quoted below. Below it, the south facing beaches "
+            "with a lifeguard tower on Kauaʻi, Maui and Oʻahu. On Hawaiʻi Island the towers are on the west facing Kona and Kohala coast.")
     return shell("calm-beaches-in-winter", "Calmest Hawaiʻi beaches in January and winter: the south side of each island | Ocean Safe",
                  "Which Hawaiian island has the calmest beaches in January? The south facing shore of each one. The State's winter surf lines "
                  "and the south facing beaches with a lifeguard tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
