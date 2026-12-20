@@ -175,15 +175,21 @@ if __name__ == "__main__":
 def test_tldr_box():
     h = (ROOT / "oahu/today/waikiki.html").read_text()
     c = dict(FULL, at="2026-12-20T05:00")
-    box = P.tldr("Waikīkī Beach (Beach Center)", h, c, ["High Surf Advisory"])
-    assert "Today at a glance" in box and "Sun, Dec 20, read 5:00 AM HST" in box and "NWS: High Surf Advisory in effect" in box
-    assert "Lifeguard: 8am to 6:30pm daily." in box
+    box = P.tldr("Waikīkī Beach (Beach Center)", h, c, ["High Surf Advisory"], tree="oahu/today")
+    assert "Today at a glance" in box and "Sun, Dec 20, read 5:00 AM HST" in box and "NWS surf alert: High Surf Advisory in effect (official: " in box
+    assert "Lifeguard: 8am to 6:30pm daily (official: " in box and "City and County of Honolulu Ocean Safety" in box
+    assert "Official sources: " in box and "a forecast model" in box and "official: <a href=\"https://open-meteo" not in box
     h1 = P.with_tldr(h, box)
     assert h1.count('id="tldr"') == 1 and h1.index('id="tldr"') > h1.index("</h1>")
     assert P.with_tldr(h1, box) == h1                                 # same box again: nothing moves
     assert P.with_tldr(h1, P.tldr("X", h, dict(c, at="2026-12-21T05:00"), [])).count('id="tldr"') == 1   # next day replaces
     assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
     hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
-    assert "Hanauma Bay: closed today." in hb
+    assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
     assert "No reading this morning" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
+    l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
+    assert P.with_sources_ld(l1, "oahu/today", "Waikīkī Beach (Beach Center)") == l1   # running again changes nothing
+    ld = json.loads(P.LD_BLOCK.search(l1).group(2))
+    page = [n for n in ld.get("@graph", [ld]) if n.get("@type") == "WebPage"][0]
+    assert any("weather.gov/hfo" in s.get("url", "") for s in page["isBasedOn"]) and page["citation"]

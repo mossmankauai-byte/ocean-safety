@@ -309,6 +309,49 @@ ONE_RE = re.compile(r'The one thing to know</h2>\s*<p[^>]*>(.*?)</p>', re.S)
 TOLL = re.compile(r"\b(drown\w*|die[sd]?|death\w*|deaths|fatal\w*|killed|rescue\w*|injur\w*|paraly\w*)\b|\bsafe", re.I)
 
 
+# The official source behind each fact in the glance box (Nick, 19 Dec 2026: ChatGPT adds "official" to
+# safety searches, and every fact here comes from an official source, so say which one beside the fact).
+NWS_HFO = ("National Weather Service Honolulu", "https://www.weather.gov/hfo/")
+STATE_LG = ("State of Hawaiʻi lifeguarded beaches list", "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/")
+OPEN_METEO = ("Open-Meteo marine model", "https://open-meteo.com/")
+AGENCY = {"today": ("Kauaʻi Ocean Safety Bureau", "https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"),
+          "oahu/today": ("City and County of Honolulu Ocean Safety", "https://emergencyservices.honolulu.gov/staying-safe-on-oahu/"),
+          "maui/today": ("Maui County Ocean Safety", "https://www.mauicounty.gov/463/Ocean-Safety"),
+          "big-island/today": ("Hawaiʻi County Ocean Safety", "")}
+OPEN_SOURCE = {"Hanauma Bay": ("City and County of Honolulu Parks and Recreation", "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/")}
+
+
+def link(src):
+    return f'<a href="{src[1]}" rel="noopener">{e(src[0])}</a>' if src[1] else e(src[0])
+
+
+def sources_ld(tree, name):
+    """isBasedOn and citation entries for the page's WebPage node: the same official sources the box names."""
+    out = [NWS_HFO, AGENCY.get(tree, ("", "")), STATE_LG] + ([OPEN_SOURCE[name]] if name in OPEN_SOURCE else []) + [OPEN_METEO]
+    return [{"@type": "WebPage", "name": n, "url": u} if u else {"@type": "Organization", "name": n} for n, u in out if n]
+
+
+LD_BLOCK = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+
+
+def with_sources_ld(h, tree, name):
+    m = LD_BLOCK.search(h)
+    if not m:
+        return h
+    try:
+        ld = json.loads(m.group(2))
+    except ValueError:
+        return h
+    nodes = ld.get("@graph", [ld])
+    page = next((n for n in nodes if n.get("@type") == "WebPage"), None)
+    if page is None:
+        return h
+    src = sources_ld(tree, name)
+    page["isBasedOn"] = src
+    page["citation"] = src
+    return h[:m.start(2)] + json.dumps(ld, ensure_ascii=False) + h[m.end(2):]
+
+
 def one_thing(h):
     m = ONE_RE.search(h)
     if not m:
@@ -320,7 +363,7 @@ def one_thing(h):
     return ""
 
 
-def tldr(name, h, c, surf, when=""):
+def tldr(name, h, c, surf, when="", tree=""):
     """The summary box. c None means the feed gave nothing: say so, with the time it was asked."""
     lg = LG_RE.search(h)
     rows = []
@@ -331,21 +374,32 @@ def tldr(name, h, c, surf, when=""):
         ob = open_bit(name, t) if t else ""
         head = (f"{t.strftime('%a')}, {t.strftime('%b')} {t.day}, read {t.strftime('%I:%M %p').lstrip('0')} HST" if t else "Today")
         w = f"Waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+        rows.append(e(w + f" ({OPEN_METEO[0]})."))
         if surf is not None:
-            w += f". NWS: {', '.join(surf)} in effect" if surf else ". No NWS surf alert"
-        rows.append(w + ".")
+            rows.append((f"NWS surf alert: {e(', '.join(surf))} in effect" if surf else "No NWS surf alert in effect")
+                         + f" (official: {link(NWS_HFO)}).")
         if ob:
-            rows.append(f"{name}: {ob.split(', ', 1)[1]}.")
+            os_ = OPEN_SOURCE.get(name)
+            rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
     if lg:
-        rows.append(f"Lifeguard: {html.unescape(lg.group(1)).rstrip('.')}.")
+        txt = html.unescape(lg.group(1)).rstrip(".")
+        ag = AGENCY.get(tree)
+        if ag and not re.search(r"\bno lifeguard\b", txt, re.I) and ag[0].split()[0] not in txt:
+            rows.append(e(f"Lifeguard: {txt}") + f" (official: {link(ag)}).")
+        else:
+            rows.append(e(f"Lifeguard: {txt}."))
     one = one_thing(h)
     if one:
-        rows.append(f"Know: {one}")
+        rows.append(e(f"Know: {one}"))
     p = 'style="margin:0 0 4px"'
+    ag = AGENCY.get(tree)
+    srcs = [link(NWS_HFO) + " for surf alerts"] + ([link(ag) + " and the " + link(STATE_LG) + " for lifeguard towers and hours"] if ag else []) \
+        + ([link(OPEN_SOURCE[name]) + " for open days"] if name in OPEN_SOURCE else []) 
     return ('<div class="tldr" id="tldr" style="background:#fdf2d6;border-left:4px solid #0b485b;border-radius:8px;'
             'padding:10px 14px;margin:10px 0 12px;font-size:14.5px;color:#1c2b2a">'
             f'<p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
-            + "".join(f"<p {p}>{e(r)}</p>" for r in rows)
+            + "".join(f"<p {p}>{r}</p>" for r in rows)
+            + f'<p style="margin:4px 0 0;font-size:12.5px;color:#5b6b6a">Official sources: {"; ".join(srcs)}. Waves and wind: {link(OPEN_METEO)}, a forecast model.</p>'
             + '<p style="margin:0;font-size:12.5px;color:#5b6b6a">Readings, not a verdict. Check the lifeguard and posted signs.</p>'
             "</div><!--/tldr-->")
 
@@ -460,12 +514,12 @@ def main():
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
             new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
-            new = with_tldr(new, tldr(name, h, None, None, asked))
+            new = with_sources_ld(with_tldr(new, tldr(name, h, None, None, asked, tree)), tree, name)
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near), h, count=1)
             new = with_desc(new, desc_lead(name, island, c, surf_events(alerts, words)))
-            new = with_tldr(new, tldr(name, h, c, surf_events(alerts, words)))
+            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf_events(alerts, words), tree=tree)), tree, name)
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
