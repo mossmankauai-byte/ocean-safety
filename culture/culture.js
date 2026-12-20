@@ -383,7 +383,7 @@
   window._cultureLifeName = function(x){ return x[0] || x[1] || x[2]; };
   // Field guide drawings, one per species, named by scientific name. Only species listed here have one so far.
   window.CULTURE_LIFE_ART = 'abudefduf-abdominalis acacia-koa acanthurus-sandvicensis adenophorus-tamariscinus adenophorus-tenellus aegolipton-reflexum amphioctopus-arenicola anampses-cuvier anax-strenuus argemone-glauca astelia-argyrocoma astelia-menziesiana bidens-wailele bobea-elatior bodianus-albotaeniatus branta-sandvicensis buteo-solitarius caconemobius-fori calcinus-pictus canthigaster-jactator cellana-exarata cellana-sandwicensis cellana-talcosa centropyge-potteri chaetodon-fremblii chaetodon-miliaris chaetodon-multicinctus cheirodendron-platyphyllum cheirodendron-trigynum chenopodium-oahuense chlorodrepanis-virens chromis-ovalis cibotium-chamissoi cibotium-glaucum cibotium-menziesii cirripectes-vanderbilti coleotichus-blackburniae conger-marginatus coprosma-ernodeoides coprosma-menziesii coprosma-montana coprosma-rhynchocarpa cribrarula-gaskoini cryptophlebia-illepida ctenochaetus-strigosus cyclograpsus-henshawi cyrtandra-platyphylla dascyllus-albisella diplopterygium-pinnatum doodia-kunthiana doryopteris-decora drepanis-coccinea dubautia-laxa dubautia-menziesii dubautia-scabra elaeocarpus-bifidus eragrostis-variabilis erythrina-sandwicensis euphorbia-celastroides fulica-alai gahnia-beecheyi gallinula-galeata-sandvicensis halgerda-terramtuentis halobates-hawaiiensis halocaridina-rubra himantopus-mexicanus-knudseni huperzia-erosa hyalopeplus-pellucidus hydrangea-arguta hyles-calida hyles-perkinsi hyles-wilsoni hymenophyllum-lanceolatum hymenophyllum-obtusum istiblennius-zebra jacquemontia-sandwicensis kadua-affinis korthalsella-complanata kuhlia-xenura labroides-phthirophagus ligia-hawaiensis ligia-kamehameha ligia-mauinuiensis ligia-rolliensis luzula-hawaiiensis lybia-edmondsoni macropharyngodon-geoffroy megalagrion-calliphya megalagrion-hawaiiense melicope-clusiifolia metrosideros-polymorpha metrosideros-tremuloides microvelia-vagans mithrodia-fisheri morelotia-gahniiformis myadestes-obscurus myoporum-sandwicense myrsine-lessertiana myrsine-sandwicensis neripteron-cariosum neripteron-neglectum omiodes-blackburni peperomia-leptostachya perrottetia-sandwicensis pervagor-spilosoma phytolacca-sandwicensis pipturus-albidus pittosporum-glabrum plectroglyphidodon-marginatus polypodium-pellucidum psychotria-mariniana pycnochromis-hanui rubus-hawaiensis rumex-skottsbergii sadleria-cyatheoides sadleria-pallida sapindus-thurstonii sargocentron-xantherythrum scaevola-chamissoniana scaevola-gaudichaudiana scaevola-glabra scleria-testacea scorpaenopsis-cacopsis scotorythra-paludicola sicyos-pachycarpus smilax-melastomifolia sophora-chrysophylla stethojulis-balteata sticherus-owhyhensis syzygium-sandwicense thalassoma-duperrey theridion-grallator trisetum-glomeratum udara-blackburni vaccinium-calycinum vaccinium-dentatum vaccinium-reticulatum vandenboschia-cyrtotheca vandenboschia-davallioides wikstroemia-oahuensis wikstroemia-uva-ursi wilkesia-gymnoxiphium'.split(' ');
-  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? '/culture/life/art/' + k + '.webp' : ''; };
+  window._cultureLifeArt = function(x){ var k = String(x[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return window.CULTURE_LIFE_ART.indexOf(k) > -1 ? '/culture/life/art/' + k + '.webp' : (window._cultureCommonArt ? window._cultureCommonArt(x[2]) : ''); };
   window._cultureAboutHTML = function(ctx, e){
     var S = window._cultureSrc, row = S && S.ahupuaa[e.id], esc = window._cultureEsc, C = function(k){ return window._cultureCite(ctx, k); }, ok = function(k){ return window._cultureOk(e.id, k); };
     var L = window._cultureLife, lr = L && L.ahupuaa[e.id], out = [], nm = esc(e.name), r10 = function(x){ return window._cultureNum(Math.round(x / 10) * 10); };
@@ -697,7 +697,7 @@
     var pick = window._cultureBandPick(e), esc = window._cultureEsc;
     var tile = function(o){
       var main = window._cultureLifeName(o.tx);
-      return '<button type="button" class="cc-tile' + (window._cultureSeen()[window._cultureLife.taxa[o.i][2]] ? ' cc-seen-on' : '') + '" onclick="_cultureSpecies(' + o.i + ',' + o.n + ')" aria-label="' + esc(main) + '">'
+      return '<button type="button" class="cc-tile' + (o.cm ? ' cc-cm' : '') + (window._cultureSeen()[window._cultureLife.taxa[o.i][2]] ? ' cc-seen-on' : '') + '" onclick="_cultureSpecies(' + o.i + ',' + o.n + ')" aria-label="' + esc(main) + '">'
         + '<span class="cc-pic' + (o.art ? '' : ' cc-nopic') + '">' + (o.art ? '<img src="' + o.art + '" alt="" width="72" height="72" loading="lazy">' : window.CULTURE_GROUP_MARK[o.tx[3]]) + '</span>'
         + '<b>' + esc(main) + '</b></button>';
     };
@@ -716,11 +716,11 @@
   window._cultureSpecies = function(i, seen, stay){
     var L = window._cultureLife, tx = L && L.taxa[i], box = document.getElementById('cc-species'); if (!tx || !box) return;
     if (!stay && !box.hidden && box.getAttribute('data-i') === String(i)){ box.hidden = true; return; }
-    var esc = window._cultureEsc, art = window._cultureLifeArt(tx), names = [tx[0], tx[1]].filter(Boolean);
+    var esc = window._cultureEsc, art = window._cultureLifeArt(tx), names = [tx[0], tx[1]].filter(Boolean), cm = window._cultureCommonOf && window._cultureCommonOf(i);
     box.setAttribute('data-i', String(i));
     box.innerHTML = (art ? '<img src="' + art + '" alt="" width="96" height="96">' : '<span class="cc-pic cc-nopic">' + window.CULTURE_GROUP_MARK[tx[3]] + '</span>')
       + '<div><b>' + esc(names[0] || tx[2]) + '</b>' + (names[1] && names[1] !== names[0] ? '<span>' + esc(names[1]) + '</span>' : '')
-      + '<i>' + esc(tx[2]) + '</i><small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + (!seen && (window._cultureNearby || {})[i] ? 'not yet recorded in this ahupuaʻa · ' + window._cultureNearby[i][0] + ' checked sighting' + (window._cultureNearby[i][0] === 1 ? '' : 's') + ' elsewhere in the moku of ' + esc(window._cultureNearby[i][1]) + ' on iNaturalist' : seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist') + (art ? '' : ' · drawing to come') + '</small></div>'
+      + '<i>' + esc(tx[2]) + '</i>' + (cm ? window._cultureCommonLine(cm) + '</div>' : '<small>' + window.CULTURE_GROUP_ONE[tx[3]] + ' found only in Hawaiʻi · ' + (!seen && (window._cultureNearby || {})[i] ? 'not yet recorded in this ahupuaʻa · ' + window._cultureNearby[i][0] + ' checked sighting' + (window._cultureNearby[i][0] === 1 ? '' : 's') + ' elsewhere in the moku of ' + esc(window._cultureNearby[i][1]) + ' on iNaturalist' : seen + ' checked sighting' + (seen === 1 ? '' : 's') + ' here on iNaturalist') + (art ? '' : ' · drawing to come') + '</small></div>')
       + window._cultureRealHTML(tx) + window._cultureMoreHTML(tx)
       + '<div class="cc-real"><button type="button" class="cc-seenbtn" aria-pressed="' + (window._cultureSeen()[tx[2]] ? 'true' : 'false') + '" onclick="_cultureSeenTap(this,' + i + ')">'
       + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>' + (window._cultureSeen()[tx[2]] ? 'Spotted' : 'I spotted it') + '</span></button></div>';
@@ -1407,6 +1407,7 @@ window._cultureIslePick = function(e){
     (out[z] = out[z] || []).push({i:i, n:0, nb:tally[i], tx:tx, art:art}); near[i] = [tally[i], e.moku]; out.n++; out.nb++;
   });
   window.CULTURE_ZONE_ORDER.forEach(function(z){ if (out[z]) out[z].sort(function(a, b){ return (a.nb ? 1 : 0) - (b.nb ? 1 : 0) || (b.art ? 1 : 0) - (a.art ? 1 : 0) || b.n - a.n; }); });
+  if (window._cultureCommonAdd) window._cultureCommonAdd(out);
   return out;
 };
 window._cultureIsleView = function(){ try { return localStorage.getItem('os_culture_view') === 'scroll' ? 'scroll' : 'island'; } catch(e){ return 'island'; } };
@@ -1428,16 +1429,16 @@ window._cultureIsleHTML = function(e, tile){
     var pts = cfg.zones[z].pts;
     return pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
       if (!o.art) return '';
-      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" data-bd="' + window._cultureBandOf(z) + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
+      return '<button type="button" class="ci-b ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (o.cm ? ' ci-cm' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" data-z="' + z + '" data-bd="' + window._cultureBandOf(z) + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureIsleZone(\'' + z + '\', true);_cultureSpecies(' + o.i + ',' + o.n + ', true)" aria-label="' + esc(window._cultureLifeName(o.tx)) + '"><img src="' + o.art + '" alt="" loading="lazy"></button>';
     }).join('');
   }).join('');
   var strips = order.map(function(z){
     return '<div class="ci-row" data-z="' + z + '"><em>' + window.CULTURE_ZONE_NAME[z] + '</em><div class="cc-strip">' + pick[z].map(tile).join('') + '</div></div>';
   }).join('');
   return '<div class="cc-bands ci-wrap ci-v-' + view + (pick.inland ? ' ci-inland' : '') + (window._cultureIntroOn() ? ' ci-intro-on' : '') + '" id="ci-wrap">'
-    + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>' + window._cultureIntroTg()
+    + '<div class="ci-sw" role="group" aria-label="How to show what lives here"><button type="button" aria-pressed="' + (view === 'island') + '" onclick="_cultureIsleSwitch(\'island\')">Island</button><button type="button" aria-pressed="' + (view === 'scroll') + '" onclick="_cultureIsleSwitch(\'scroll\')">Scroll</button></div>' + window._cultureIntroTg() + window._cultureCommonTg()
     + '<div class="ci-frame"><div class="ci-stage" id="ci-stage"><img class="ci-ink" src="' + (drawn || cfg.ink) + '" alt="Drawing of the island from the sky down to the sea" width="1000" height="1345"><img class="ci-color" id="ci-color" src="' + (drawn || cfg.color) + '" alt="" width="1000" height="1345">' + zones + badges + window._cultureIntroBadges(pick) + '</div><div class="ci-scene" id="ci-scene" hidden></div></div>'
-    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.inland ? '<p class="ci-nbnote ci-inote">' + esc(e.name) + ' lies inland and does not reach the sea, so only its land is shown.</p>' : '') + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
+    + '<div class="ci-bar"><b id="ci-zname">Tap a part of the island</b><button type="button" id="ci-back" hidden onclick="_cultureIsleBack()">Back</button></div>' + (pick.inland ? '<p class="ci-nbnote ci-inote">' + esc(e.name) + ' lies inland and does not reach the sea, so only its land is shown.</p>' : '') + (pick.nb ? '<p class="ci-nbnote"><i></i>Dashed squares are recorded elsewhere in the moku of ' + esc(e.moku) + ', not yet in ' + esc(e.name) + '.</p>' : '') + (pick.cm ? '<p class="ci-nbnote ci-cmnote"><i></i>Dotted rings are common plants and animals people brought to Hawaiʻi.</p>' : '') + '<div class="ci-choose" id="ci-choose" hidden></div>'
     + '<div class="ci-rows">' + strips + window._cultureIntroRow(pick) + '</div>'
     + '<div id="cc-species" class="cc-species" hidden></div><div id="cc-seen" class="cc-seen">' + window._cultureSeenLine(e.id) + '</div></div>';
 };
@@ -1513,7 +1514,7 @@ window._cultureIsleScene = function(z){
     if (tok !== window._cultureSceneTok) return;
     sc.innerHTML = '<img class="ci-sink" src="/culture/island/scene-' + z + '-ink.webp" alt="' + window.CULTURE_ZONE_NAME[z] + ', drawn close up" width="1000" height="1345"><img class="ci-scol" src="/culture/island/scene-' + z + '-color.webp" alt="" width="1000" height="1345" onload="var t=this;setTimeout(function(){t.classList.add(\'ci-on\')},0)">'
       + pick[z].slice(0, Math.min(pts.length, 8)).map(function(o, k){
-        return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
+        return '<button type="button" class="ci-sb ci-g' + o.tx[3] + (o.nb ? ' ci-nb' : '') + (o.cm ? ' ci-cm' : '') + (seen[o.tx[2]] ? ' ci-seen' : '') + '" style="left:' + (pts[k][0] * 100) + '%;top:' + (pts[k][1] * 100) + '%;animation-delay:-' + ((k * 1.7) % 6) + 's" onclick="_cultureSpecies(' + o.i + ',' + o.n + ', true)">'
           + (o.art ? '<img src="' + o.art + '" alt="" loading="lazy">' : '<span>' + window.CULTURE_GROUP_MARK[o.tx[3]] + '</span>') + '<b>' + esc(window._cultureLifeName(o.tx)) + '</b></button>';
       }).join('');
     sc.hidden = false;
@@ -1621,4 +1622,84 @@ window._cultureIntroCard = function(s){
   box.hidden = false;
   if (box.scrollIntoView) box.scrollIntoView({block:'nearest', behavior:'smooth'});
   window._cultureCount('culture_intro_card', s);
+};
+
+// Common non-native plants and animals (Nick, 2026-12-19): the ones visitors see every day, drawn on fal in
+// the same engraving style. They work like the native species: a place on the island and in the habitat
+// scene, a tile in Scroll, the same card with its real photo, and I spotted it. Off by default; the
+// Non-native toggle beside Introduced shows them, and the choice is kept on this phone. They are placed by
+// island and habitat, not by checked sightings in each ahupuaʻa, and the card says so.
+// v:1 marks a canoe plant or animal, brought by the first voyagers.
+window.CULTURE_COMMON = [
+  {sci:'Cocos nucifera', hw:'Niu', n:'Coconut palm', g:'P', z:'H', v:1, a:'A canoe plant. Falling nuts and fronds can hurt, so sit away from palms heavy with coconuts.'},
+  {sci:'Plumeria rubra', hw:'Melia', n:'Plumeria', g:'P', z:'H', a:'From tropical America, brought in 1860. One of the flowers most used in lei.'},
+  {sci:'Hibiscus × rosa-sinensis', n:'Chinese hibiscus', g:'P', z:'H', a:'The big garden hibiscus is not the State flower. That is the native yellow maʻo hau hele.'},
+  {sci:'Neltuma pallida', hw:'Kiawe', n:'Kiawe, mesquite', g:'P', z:'H', a:'A thorny tree of dry coasts, first planted in 1828. Wear shoes: its thorns hide in the sand under it.'},
+  {sci:'Casuarina equisetifolia', n:'Ironwood', g:'P', z:'H', a:'Planted as windbreaks along beaches. Its fallen needles carpet the sand under the trees.'},
+  {sci:'Samanea saman', n:'Monkeypod tree', g:'P', z:'H', a:'An umbrella shaped shade tree from Central and South America, first brought in 1847.'},
+  {sci:'Ficus benghalensis', n:'Indian banyan', g:'P', z:'H', a:'Its branches drop roots that grow into new trunks. The Lahaina banyan was planted in 1873.'},
+  {sci:'Bougainvillea spectabilis', n:'Bougainvillea', g:'P', z:'H', a:'From Brazil. The color comes from papery leaves around tiny white flowers.'},
+  {sci:'Colocasia esculenta', hw:'Kalo', n:'Taro', g:'P', z:'S', v:1, a:'A canoe plant grown in wet loʻi. Its corm is cooked and pounded into poi.'},
+  {sci:'Musa × paradisiaca', hw:'Maiʻa', n:'Banana', g:'P', z:'S', v:1, a:'A canoe plant, with many Hawaiian kinds grown long before other bananas arrived.'},
+  {sci:'Cordyline fruticosa', hw:'Kī', n:'Ti plant', g:'P', z:'S', v:1, a:'A canoe plant. Its leaves wrap food, make hula skirts, and it is often planted near homes.'},
+  {sci:'Artocarpus altilis', hw:'ʻUlu', n:'Breadfruit', g:'P', z:'S', v:1, a:'A canoe plant grown for its large starchy fruit, cooked like a potato.'},
+  {sci:'Mangifera indica', hw:'Manakō', n:'Mango', g:'P', z:'S', a:'Brought in the early 1800s. Trees fruit in late spring and summer.'},
+  {sci:'Ardea ibis', n:'Cattle egret', g:'B', z:'S', a:'Brought in 1959 to eat flies and other pests around cattle. It now follows mowers in parks.'},
+  {sci:'Rhinella marina', hw:'Poloka', n:'Cane toad', g:'O', z:'S', a:'Brought in 1932 to eat pests in cane fields. Its skin is poisonous to dogs.'},
+  {sci:'Aleurites moluccanus', hw:'Kukui', n:'Candlenut', g:'P', z:'W', v:1, a:'A canoe plant and the State tree. Its oily nuts were burned for light.'},
+  {sci:'Eucalyptus deglupta', n:'Rainbow eucalyptus', g:'P', z:'W', a:'Planted for timber and its bark, which peels in streaks of green, orange and purple.'},
+  {sci:'Psidium cattleyanum', hw:'Waiawī ʻulaʻula', n:'Strawberry guava', g:'P', z:'W', a:'From Brazil, brought in 1825. It forms thickets that crowd out native forest.'},
+  {sci:'Spathodea campanulata', n:'African tulip tree', g:'P', z:'W', a:'Orange flowers high in the canopy. From tropical Africa, now spreading through wet valleys.'},
+  {sci:'Hedychium gardnerianum', n:'Kāhili ginger', g:'P', z:'W', a:'Yellow flower spikes from the Himalaya. One of the worst weeds in native rain forest.'},
+  {sci:'Sus scrofa', hw:'Puaʻa', n:'Wild pig', g:'O', z:'W', v:1, a:'Polynesians brought small pigs; larger European pigs came later. They dig up native forest.'},
+  {sci:'Zosterops japonicus', n:'Japanese white-eye', g:'B', z:'W', a:'Released on Oʻahu in 1929. Now the most common land bird in Hawaiʻi.'},
+  {sci:'Acridotheres tristis', hw:'Piha ʻekelo', n:'Common myna', g:'B', z:'K', a:'Brought from India in 1865 to eat cutworms. Loud and bold around parks and parking lots.'},
+  {sci:'Geopelia striata', n:'Zebra dove', g:'B', z:'K', a:'A small barred dove from Southeast Asia, brought in 1922. Often walks right up to picnic tables.'},
+  {sci:'Paroaria coronata', n:'Red-crested cardinal', g:'B', z:'K', isl:['kauai', 'oahu', 'maui'], a:'From South America, released on Oʻahu around 1930. A red head on a grey and white bird.'}
+];
+window._cultureCommonSlug = function(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+window._cultureCommonOn = function(){ try { return localStorage.getItem('os_culture_common') === '1'; } catch(e){ return false; } };
+// The species join the island's taxa list once per load, so every native code path can open them by index.
+window._cultureCommonInit = function(L){
+  if (!L || L._cm) return;
+  L._cm = {};
+  window.CULTURE_COMMON.forEach(function(o){ L._cm[L.taxa.length] = o; L.taxa.push([o.hw || '', o.n, o.sci, o.g]); });
+};
+window._cultureCommonOf = function(i){ var L = window._cultureLife; return (L && L._cm && L._cm[i]) || null; };
+window._cultureCommonArt = function(sci){
+  var k = window._cultureCommonSlug(sci), ok = false;
+  window.CULTURE_COMMON.forEach(function(o){ if (window._cultureCommonSlug(o.sci) === k) ok = true; });
+  return ok ? '/culture/life/common/' + k + '.webp?v=' + (window.OS_CULTURE_V || '') : '';
+};
+// Up to three a habitat on the island and in the scene, after the native ones; all of them in Scroll.
+window._cultureCommonAdd = function(out){
+  var L = window._cultureLife, cfg = window.CULTURE_ISLAND[window._cultureSlug], slug = window._cultureSlug, wet = {H:1, R:1, D:1};
+  if (!L || !cfg || !window._cultureCommonOn()) return;
+  window._cultureCommonInit(L);
+  var add = {};
+  Object.keys(L._cm).forEach(function(i){
+    var o = L._cm[i]; if (o.isl && o.isl.indexOf(slug) < 0) return;
+    if (out.inland && wet[o.z]) return;
+    (add[o.z] = add[o.z] || []).push({i:+i, n:0, cm:1, tx:L.taxa[i], art:window._cultureCommonArt(o.sci)});
+  });
+  Object.keys(add).forEach(function(z){
+    var list = out[z] = out[z] || [], cap = Math.min(cfg.zones[z] ? cfg.zones[z].pts.length : 8, (window.CULTURE_SCENE_PTS[z] || []).length || 8, 8);
+    var show = Math.min(3, add[z].length), at = Math.max(0, Math.min(list.length, cap - show));
+    list.splice.apply(list, [at, 0].concat(add[z].slice(0, show)));
+    add[z].slice(show).forEach(function(o){ list.push(o); });
+    out.n += add[z].length; out.cm = (out.cm || 0) + add[z].length;
+  });
+};
+window._cultureCommonTg = function(){
+  return '<button type="button" class="ci-intro-tg ci-cm-tg" aria-pressed="' + window._cultureCommonOn() + '" onclick="_cultureCommonToggle()"><i aria-hidden="true"></i>Non-native</button>';
+};
+window._cultureCommonToggle = function(){
+  var on = !window._cultureCommonOn();
+  try { localStorage.setItem('os_culture_common', on ? '1' : '0'); } catch(e){}
+  window._cultureCount('culture_common', on ? 'on' : 'off');
+  if (window._cultureCardAhu != null) window._cultureOpenAhupuaa(window._cultureCardAhu, true);
+};
+window._cultureCommonLine = function(o){
+  return '<small>' + (o.v ? 'Canoe plant or animal, brought by the first voyagers' : 'Not native, brought to Hawaiʻi') + ' · placed by island and habitat, not by sightings here</small>'
+    + '<p class="ci-ina">' + window._cultureEsc(o.a) + '</p>';
 };
