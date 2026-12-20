@@ -299,6 +299,63 @@ def with_desc(h, lead):
     return DESC_RE.sub(lambda m: m.group(1) + e(lead, quote=True) + LEAD_RE.sub("", m.group(2), count=1) + m.group(3), h)
 
 
+# "Today at a glance": a dated summary right under the title, rewritten every morning (Nick, 19 Dec 2026,
+# from the TLDR at the top idea). Readings, the NWS surf alert, the lifeguard hours and the page's own
+# one thing to know. Never a verdict; a sentence about deaths or rescues is left out of the summary.
+TLDR_RE = re.compile(r'<div class="tldr" id="tldr"[^>]*>.*?</div><!--/tldr-->', re.S)
+H1_END = "</h1>"
+LG_RE = re.compile(r'<b>Lifeguard</b><span>([^<]*)</span>')
+ONE_RE = re.compile(r'The one thing to know</h2>\s*<p[^>]*>(.*?)</p>', re.S)
+TOLL = re.compile(r"\b(drown\w*|die[sd]?|death\w*|deaths|fatal\w*|killed|rescue\w*|injur\w*|paraly\w*)\b|\bsafe", re.I)
+
+
+def one_thing(h):
+    m = ONE_RE.search(h)
+    if not m:
+        return ""
+    text = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+    for sent in re.split(r"(?<=[.!?])\s+", text):
+        if sent and not TOLL.search(sent) and len(sent) <= 220:
+            return sent
+    return ""
+
+
+def tldr(name, h, c, surf, when=""):
+    """The summary box. c None means the feed gave nothing: say so, with the time it was asked."""
+    lg = LG_RE.search(h)
+    rows = []
+    if c is None:
+        head = f"No reading this morning (asked {when})."
+    else:
+        t = datetime.datetime.fromisoformat(c["at"]) if c.get("at") else None
+        ob = open_bit(name, t) if t else ""
+        head = (f"{t.strftime('%a')}, {t.strftime('%b')} {t.day}, read {t.strftime('%I:%M %p').lstrip('0')} HST" if t else "Today")
+        w = f"Waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+        if surf is not None:
+            w += f". NWS: {', '.join(surf)} in effect" if surf else ". No NWS surf alert"
+        rows.append(w + ".")
+        if ob:
+            rows.append(f"{name}: {ob.split(', ', 1)[1]}.")
+    if lg:
+        rows.append(f"Lifeguard: {html.unescape(lg.group(1)).rstrip('.')}.")
+    one = one_thing(h)
+    if one:
+        rows.append(f"Know: {one}")
+    p = 'style="margin:0 0 4px"'
+    return ('<div class="tldr" id="tldr" style="background:#fdf2d6;border-left:4px solid #0b485b;border-radius:8px;'
+            'padding:10px 14px;margin:10px 0 12px;font-size:14.5px;color:#1c2b2a">'
+            f'<p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
+            + "".join(f"<p {p}>{e(r)}</p>" for r in rows)
+            + '<p style="margin:0;font-size:12.5px;color:#5b6b6a">Readings, not a verdict. Check the lifeguard and posted signs.</p>'
+            "</div><!--/tldr-->")
+
+
+def with_tldr(h, box):
+    if TLDR_RE.search(h):
+        return TLDR_RE.sub(lambda _: box, h, count=1)
+    return h.replace(H1_END, H1_END + "\n" + box, 1) if H1_END in h else h
+
+
 def block(name, c, alert, near=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
@@ -403,10 +460,12 @@ def main():
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
             new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
+            new = with_tldr(new, tldr(name, h, None, None, asked))
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near), h, count=1)
             new = with_desc(new, desc_lead(name, island, c, surf_events(alerts, words)))
+            new = with_tldr(new, tldr(name, h, c, surf_events(alerts, words)))
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
