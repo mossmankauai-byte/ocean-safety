@@ -11,6 +11,10 @@ already on the page.
 Sets <title>, og:title, twitter:title and the three description tags. Runs
 after any generator that rewrites these pages. Idempotent.
 
+Second pass: guide pages whose description is the intro cut mid sentence get
+whole sentences from the intro instead (up to about 160 characters), so the
+search listing never ends on a half sentence.
+
 Usage: python3 scripts/ctr_page_meta.py [--dry-run]
 """
 import argparse
@@ -24,7 +28,32 @@ DATA = ROOT / "scripts/data/ctr_meta_overrides.json"
 TITLE_RE = re.compile(r"<title>[^<]*</title>")
 OGT_RE = re.compile(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")')
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*(")')
+INTRO_RE = re.compile(r'<p class="intro">(.*?)</p>', re.S)
+CUT_DIRS = ("guide", "big-island/guide", "maui/guide", "oahu/guide")
+CUT_ROOT = ("big-island-travel-guide", "kauai-travel-guide")
+SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9ʻ])")
 e = lambda s: html.escape(s, quote=True)
+
+
+def whole_sentences(text, limit=160):
+    """Whole sentences from the front of `text`, as many as fit in `limit` characters (always at least one)."""
+    out = ""
+    for s in SENT.split(text):
+        if out and len(out) + 1 + len(s) > limit:
+            break
+        out = f"{out} {s}".strip()
+    return out
+
+
+def finish_cut(h):
+    m = DESC_RE.search(h)
+    cur = html.unescape(re.search(r'content="([^"]*)"', m.group(0)).group(1)).strip()
+    intro = INTRO_RE.search(h)
+    if not cur or cur[-1] in '.?!)"' or not intro:
+        return h
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", intro.group(1)))).strip()
+    d = whole_sentences(text)
+    return DESC_RE.sub(lambda mm: mm.group(1) + e(d) + mm.group(2), h) if d else h
 
 
 def page(path):
@@ -55,6 +84,19 @@ def main():
             if not a.dry_run:
                 p.write_text(out, encoding="utf-8")
     print(f"{changed} of {len(over)} pages {'would change' if a.dry_run else 'changed'}")
+    cut = 0
+    pages = [q for d in CUT_DIRS for q in sorted((ROOT / d).glob("*.html"))] + [ROOT / f"{r}.html" for r in CUT_ROOT]
+    for p in pages:
+        rel = str(p.relative_to(ROOT))[:-5]
+        if rel in over or not p.exists():
+            continue
+        h = p.read_text(encoding="utf-8")
+        out = finish_cut(h)
+        if out != h:
+            cut += 1
+            if not a.dry_run:
+                p.write_text(out, encoding="utf-8")
+    print(f"{cut} cut descriptions {'would be rebuilt' if a.dry_run else 'rebuilt'} from whole intro sentences")
 
 
 if __name__ == "__main__":
