@@ -393,7 +393,8 @@ def ahu_page(a, species, kw, peers, fetched, style):
         used.append("nps")
     faq_html, faq_ld = faq_parts(qa)
 
-    title = f"{name} ahupuaʻa, {isl['label']}: moku, size, streams and native species | Ocean Safe"
+    where = f"{a['moku']}, {isl['label']}" if (name, a["island"]) in SAME_NAME else isl["label"]   # two ʻĀpua on Hawaiʻi Island
+    title = f"{name} ahupuaʻa, {where}: moku, size, streams and native species | Ocean Safe"
     desc = (f"{name} is an ahupuaʻa in the moku of {a['moku']} on {isl['label']}. Size, ridge to shore, rain, streams, the 1848 Māhele and the native "
             "species recorded there, each from a named public source.")
     crumbs = [("Home", "/"), ("Ahupuaʻa", "/ahupuaa/"), (isl["label"], f"/ahupuaa/{isl['dir']}/"), (name, None)]
@@ -426,6 +427,9 @@ def ahu_page(a, species, kw, peers, fetched, style):
 """
     miss = ahu_missing(a)
     return shell(title, desc, url, f"{name} ahupuaʻa, {isl['label']}", ld, crumbs, body, miss, style), miss
+
+
+SAME_NAME = set()
 
 
 # ── species page ────────────────────────────────────────────────────────────
@@ -497,7 +501,8 @@ def sp_page(s, kw, peers, fetched, style):
         qa.append((f"What did Hawaiians use {name} for?", " ".join(n["hk"][:2]) + f" This is from the {n['src']}."))
     faq_html, faq_ld = faq_parts(qa)
 
-    title = f"{both}: where it has been seen in Hawaiʻi and what it is | Ocean Safe"
+    shown = f"{both}, {s['sci']}" if both in SAME_NAME else both   # several species share a Hawaiian name
+    title = f"{shown}: where it has been seen in Hawaiʻi and what it is | Ocean Safe"
     desc = (f"{both}, {s['sci']}: a {GROUP_ONE[s['grp']].lower()} found only in Hawaiʻi. The ahupuaʻa where it has been recorded on each island"
             + (", Hawaiian knowledge and natural history" if n else "") + ", each from a named source.")
     crumbs = [("Home", "/"), ("Native species", "/native-species/"), (name, None)]
@@ -663,6 +668,9 @@ def main():
     if "--assistant" in sys.argv:
         print(f"assistant culture data written: {write_assistant(ahus, species, fetched)}"); return
     grid = load_grid()
+    names = collections.Counter([(a["name"], a["island"]) for a in ahus]
+                                + [f"{x['hw']} ({x['en']})" if x["hw"] and x["en"] else x["name"] for x in species.values()])
+    SAME_NAME.update(n for n, c in names.items() if c > 1)   # titles must differ, so these get the moku or the scientific name
     style = ""
     sheet = T.kauai_style() + CSS
     T.check(STYLE_FILE, sheet)

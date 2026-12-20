@@ -266,15 +266,15 @@ def surf_events(alerts, words):
 
 
 def desc_lead(name, island, c, surf):
-    """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict."""
+    """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict.
+    The beach name is left out on purpose: the title already carries it, so the readings show first."""
     try:
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
         return ""                    # no time from the feed, so no dated line
-    day = f"{t.strftime('%b')} {t.day}, {t.year}"
-    s = f"{name} on {day}: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
+    s = f"{t.strftime('%b')} {t.day}: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
     if surf is not None:
-        s += f". NWS surf alerts for {island}: {', '.join(surf) if surf else 'none'}"
+        s += f", NWS {', '.join(surf)}" if surf else ", no NWS surf alert"
     return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "
 
 

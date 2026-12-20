@@ -30,6 +30,8 @@ import pathlib
 import re
 import sys
 
+from ctr_beach_meta import HAZARD, tail_for, title_for
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
 TODAY = datetime.date.today().isoformat()
@@ -373,9 +375,9 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
     qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
-    title = f"{name}, {isl['label']}: conditions today, surf report and lifeguard hours | Ocean Safe"
-    desc = (f"Today's wave height, wind, UV and rain for {name} on {isl['label']}, with lifeguard hours, known hazards and parking. "
-            "Conditions and facts, not a verdict.")
+    hazard = b["id"] in HAZARD.get(f"{key}/today", ())
+    title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
+    desc = tail_for(name, isl["label"], region, hazard, "Today")
     og = f"{name}, {isl['label']}: conditions today"
     miss = needs(b)
     ld = {"@context": "https://schema.org", "@graph": [
@@ -424,7 +426,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
-    page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False), style=style,
+    page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(title), ld=json.dumps(ld, ensure_ascii=False), style=style,
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
 <header class="top">
@@ -476,9 +478,10 @@ def hub_page(key, isl, beaches, style):
     url = f"{SITE}/{key}/today/"
     guarded_b = [b for b in beaches if guarded(b)]
     hazard_b = [b for b in beaches if b.get("warning_only")]
-    title = f"{label} beach conditions today: surf, wind and lifeguards by beach | Ocean Safe"
-    desc = (f"Today's wave height and wind for {len(beaches)} {label} beaches, which ones have a county lifeguard tower, "
-            "and which carry a hazard warning. Conditions and facts, not a verdict.")
+    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Beaches"   # kept in step with scripts/data/ctr_meta_overrides.json
+    alias = f" ({label.replace('ʻ', '')})" if "ʻ" in label else ""
+    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} beaches "
+            "on every shore, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
@@ -684,6 +687,10 @@ def main():
     else:
         print(f"check passed: {len(report)} beach pages and {len(ISLANDS)} hubs")
     print(f"held back from search (noindex): {held or 'none'}")
+    if write:   # the rebuilt pages lose their locator picture, search title and description; put them back
+        import subprocess
+        for step in ("build_beach_cards.py", "ctr_beach_meta.py"):
+            subprocess.run([sys.executable, str(ROOT / "scripts" / step)], check=True)
 
 
 if __name__ == "__main__":
