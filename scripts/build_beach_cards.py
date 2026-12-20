@@ -10,7 +10,7 @@ with a gold dot, and writes the beach name beside it. No photo rights involved.
 Then, on each beach page (idempotent):
   * og:image and twitter:image point at the beach's own picture
   * the Beach node in the JSON-LD gets "image", the WebPage gets "primaryImageOfPage"
-  * a small figure goes under the intro, so the picture is on the page Google reads
+  * a figure goes after the live conditions card (conditions stay first), so the picture is on the page Google reads
 And it writes sitemap-images.xml, listed in robots.txt.
 
 Usage: python3 scripts/build_beach_cards.py [--check]
@@ -38,7 +38,6 @@ FIG_START, FIG_END = "<!-- beach-card -->", "<!-- /beach-card -->"
 LD_RE = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 IMG_META = re.compile(r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")')
 TAG_RE = re.compile(r'class="shore-tag">([^<]+)<')
-INTRO_RE = re.compile(r'(<p class="intro">.*?</p>\n?)', re.S)
 FIG_RE = re.compile(re.escape(FIG_START) + r".*?" + re.escape(FIG_END) + r"\n?", re.S)
 e = lambda s: html.escape(s, quote=True)
 
@@ -220,7 +219,10 @@ def main():
             fig = (f'{FIG_START}<figure class="beach-card" style="margin:0 0 20px"><img src="/{rel}" width="600" height="315" '
                    f'alt="{e(alt)}" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border)" loading="lazy" decoding="async"></figure>{FIG_END}\n')
             out = FIG_RE.sub("", out)
-            out = INTRO_RE.sub(lambda m: m.group(1) + fig, out, count=1)
+            at = out.find("<section", out.find('<div class="cond">'))
+            if at < 0:
+                raise SystemExit(f"{p.relative_to(ROOT)}: no section after the conditions card")
+            out = out[:at] + fig + out[at:]
             if out != h:
                 pages += 1
                 if not check:
