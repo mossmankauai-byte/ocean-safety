@@ -464,6 +464,8 @@ def hub_links(key):
     root = isl["hub"].strip("/").split("/")[0]
     if root != "today" and (ROOT / root / "food" / "index.html").exists():
         more.append((f"Where to eat on {isl['label']}", f"/{root}/food/"))
+    if root != "today" and (ROOT / root / "near" / "index.html").exists():
+        more.append((f"{isl['label']} by town, resort and airport", f"/{root}/near/"))
     line = ('<p class="shore-links" style="margin-top:8px">By shore: '
             + " &middot; ".join(f'<a href="{u}">{e(t)}</a>' for t, u in more + links(key))
             + ' &middot; <a href="/hawaii/">All four islands: lifeguarded beaches, calm side in winter, check before you go</a></p>')

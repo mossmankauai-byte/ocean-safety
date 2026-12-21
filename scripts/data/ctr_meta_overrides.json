@@ -259,5 +259,13 @@
   "big-island/guide/kona-vs-hilo": {
     "title": "Kona vs Hilo: Which Side of the Big Island to Stay On",
     "desc": "Kona is dry with the beaches. Hilo gets 120 inches of rain a year and is 45 minutes from the volcano. They are about two hours apart over Saddle Road."
+  },
+  "maui/guide/where-to-stay-on-maui": {
+    "title": "Where to Stay on Maui: West, South, North Shore or Hāna",
+    "desc": "Each side of Maui by drive time from the airport, which season the water is calmer, and which beaches have lifeguards. Resort beaches at Kāʻanapali and Wailea have none."
+  },
+  "oahu/guide/where-to-stay-on-oahu": {
+    "title": "Where to Stay on Oʻahu: Waikīkī, Ko Olina, North Shore, Kailua",
+    "desc": "Each side of Oʻahu by drive time, the water in each season, and where the lifeguard towers are. Waikīkī suits a first trip. Ko Olina lagoons have no county lifeguard."
   }
 }

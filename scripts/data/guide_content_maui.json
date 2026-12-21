@@ -2197,5 +2197,68 @@
    "https://hawaiihumpbackwhale.noaa.gov/",
    "https://www.nhc.noaa.gov/climo/"
   ]
+ },
+ {
+  "title": "Where to Stay on Maui: Each Side, Honestly",
+  "targetQuery": "where to stay on maui",
+  "slug": "where-to-stay-on-maui",
+  "set": "logistics",
+  "intro": "Maui has four places a visitor can base: West Maui, South Maui, the north shore around Pāʻia, and Hāna. Most people pick one of the first two. This page goes side by side on drive times, which season the water is calmer, and where the lifeguards are, so you can choose by what your trip is for.",
+  "sections": [
+   {
+    "h2": "South Maui: Kīhei, Wailea, Mākena",
+    "body": "<p>The dry side and the closest resort coast to the airport: about 20 to 25 minutes to Kīhei and 30 to 35 to Wailea. It is usually the calmer coast in winter. South swells arrive from May through October, and the trade wind fills in most afternoons, so mornings are the time for the water.</p><p>The three Kamaʻole beach parks in Kīhei have county lifeguard towers. The Wailea resort beaches do not. Kīhei is condos and food trucks, Wailea is resorts. See <a href=\"/maui/near/kihei\">what is near Kīhei</a>, <a href=\"/maui/near/wailea\">what is near Wailea</a> and <a href=\"/maui/beaches/south-maui-beaches\">South Maui beaches</a>.</p>"
+   },
+   {
+    "h2": "West Maui: Lahaina, Kāʻanapali, Nāpili, Kapalua",
+    "body": "<p>About 45 minutes from the airport to Lahaina and about an hour to Kapalua, on the one practical road in. West Maui snorkel spots are usually calmest in summer. In winter, north and northwest swells reach this coast, most at the Nāpili and Kapalua end.</p><p>Hanakaʻōʻō Beach Park, just south of Kāʻanapali, and D.T. Fleming Beach Park at Kapalua have lifeguard towers. Kāʻanapali Beach itself does not. Lahaina burned in August 2023 and is rebuilding, so follow posted closures. See <a href=\"/maui/near/kaanapali\">what is near Kāʻanapali</a>, <a href=\"/maui/near/kapalua\">what is near Kapalua</a> and <a href=\"/maui/guide/kaanapali-vs-wailea\">Kāʻanapali vs Wailea</a>.</p>"
+   },
+   {
+    "h2": "North shore: Pāʻia and Haʻikū",
+    "body": "<p>Closest to the airport and to the start of the Road to Hāna, with small inns and rentals rather than resorts. This is trade wind and winter surf country. Kanahā Beach Park has a lifeguard tower. Hoʻokipa is for watching. See <a href=\"/maui/near/paia\">what is near Pāʻia</a>.</p>"
+   },
+   {
+    "h2": "Hāna",
+    "body": "<p>Hāna is about 52 miles and 2.5 to 3 hours from Kahului. Staying a night or two turns the Road to Hāna from a long day into an easy one and puts Kīpahulu within reach. Hāna Bay has a lifeguard tower. Most other beaches on this coast are open ocean with none. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
+   },
+   {
+    "h2": "How to choose",
+    "body": "<p>Winter, small children, or the shortest drives: South Maui. Summer snorkeling: West Maui. Windsurfing, a quieter town or an early start for Hāna: the north shore. A week or more: split West and South, or add a night in Hāna.</p><p>Whichever side you pick, check the exact beach each morning at <a href=\"/maui/today/\">Maui beach conditions today</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "South Maui is about 20 to 35 minutes from Kahului Airport. West Maui is about 45 minutes to an hour.",
+   "South Maui is usually the calmer coast in winter. West Maui snorkel spots are usually calmest in summer.",
+   "The Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming, Kanahā and Hāna Bay have county lifeguard towers.",
+   "Kāʻanapali Beach and the Wailea resort beaches have no county lifeguard tower.",
+   "Hāna is about 52 miles and 2.5 to 3 hours from Kahului."
+  ],
+  "cautions": [
+   "A resort beach is not a lifeguarded beach.",
+   "One road serves West Maui. A closure can add an hour or more."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/near/",
+    "label": "Maui by place"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-driving-times-between-towns",
+    "label": "Maui driving times"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
+  ]
  }
 ]
