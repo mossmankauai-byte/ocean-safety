@@ -2119,6 +2119,36 @@ button.pc-tile{cursor:pointer;width:100%}
 .pc-bar .pri{flex:1;background:var(--ocean);color:#fff;border:none}
 .pc-bar .sec{width:48px;flex:none;background:#fff;color:var(--ocean);border:1.5px solid #d7e3e2;padding:0}
 .pc-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* Share sheet, host link pin and host panel (2026-12-21) */
+#shBack{position:fixed;inset:0;z-index:1400;background:rgba(11,72,91,.32);display:none}
+#shBack.on{display:block}
+#shSheet{position:fixed;left:0;right:0;bottom:0;z-index:1401;background:#fbf6ea;border-radius:20px 20px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.2);padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.16,1,.3,1);max-width:560px;margin:0 auto}
+#shSheet.on{transform:translateY(0)}
+.sh-grip{width:38px;height:4px;border-radius:2px;background:#d9cfb4;margin:2px auto 12px}
+.sh-h{font:600 19px Fraunces,Georgia,serif;color:var(--ocean);margin-bottom:10px}
+.sh-msg{background:#fff;border:1px solid #eadfc4;border-radius:14px;padding:12px 14px;font:400 14px/1.5 Inter,'DM Sans',sans-serif;color:var(--ink);margin-bottom:12px;overflow-wrap:anywhere}
+.sh-msg u{color:var(--ocean);text-decoration:none;font-weight:600}
+.sh-btns{display:flex;flex-wrap:wrap;gap:8px}
+.sh-btns button{flex:1 1 auto;min-width:0;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px Inter,'DM Sans',sans-serif;cursor:pointer;background:#fff;color:var(--ocean);border:1.5px solid #d7e3e2;padding:0 10px;white-space:nowrap}
+.sh-btns button.pri{flex:1 1 100%;background:var(--ocean);color:#fff;border-color:var(--ocean)}
+.sh-btns svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.sh-note,.sh-near-note{font:400 12px/1.45 Inter,'DM Sans',sans-serif;color:var(--mute);margin-top:10px}
+.sh-near-note{margin:10px 2px 4px}
+.sh-dot{width:12px;height:12px;border-radius:50%;flex:none;margin:0 4px 0 2px;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.town-row-t span i{font-style:normal}
+.sh-home{width:36px;height:36px;border-radius:50%;background:#e2a332;color:#0b485b;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.sh-home svg{width:19px;height:19px}
+#shHost{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1200;background:#fbf6ea;border:1px solid #eadfc4;border-radius:18px;box-shadow:0 6px 28px rgba(0,0,0,.22);padding:14px 16px;max-width:460px;margin:0 auto}
+.sh-host-h{font:600 18px Fraunces,Georgia,serif;color:var(--ocean)}
+.sh-host-s{font:400 12.5px/1.45 Inter,'DM Sans',sans-serif;color:var(--mute);margin-top:4px}
+.sh-host-isl{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.sh-host-isl a{font:600 12.5px Inter,'DM Sans',sans-serif;color:var(--ocean);text-decoration:none;border:1.5px solid #d7e3e2;background:#fff;border-radius:999px;padding:6px 12px}
+.sh-host-isl a.on{background:var(--ocean);color:#fff;border-color:var(--ocean)}
+.sh-host-step{font:600 14px Inter,'DM Sans',sans-serif;color:var(--ink);background:#fff;border:1.5px dashed #e2a332;border-radius:12px;padding:11px 12px}
+#shHostMade label{display:block;font:600 12px Inter,'DM Sans',sans-serif;color:var(--ink);margin-bottom:4px}
+#shHostName{width:100%;box-sizing:border-box;height:42px;border-radius:11px;border:1.5px solid #d7e3e2;padding:0 12px;font:400 16px Inter,'DM Sans',sans-serif;color:var(--ink);background:#fff}
+.sh-host-link{font:600 12.5px/1.4 Inter,'DM Sans',sans-serif;color:var(--ocean);background:#fff;border:1px solid #eadfc4;border-radius:11px;padding:9px 12px;margin:8px 0;overflow-wrap:anywhere}
+.sh-host-prev{display:inline-block;font:600 13px Inter,'DM Sans',sans-serif;color:var(--ocean);margin-top:10px}
 
 /* ── a11y: visible focus + scrollable region focusable + zoom-friendly ── */
 :focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:4px}
@@ -5893,11 +5923,218 @@ function pcHours(h){
 }
 function pcIcon(name){ return 'icons/drawn/' + name + '.webp'; }
 function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p==='$$$'||p==='$$$$') ? 'splurge' : ''; }
+// SHARING (2026-12-21). The Share button opens a small sheet with a ready message, so one
+// person can send what they found to the group they travel with. A beach message carries
+// the card's own call, the readings and the time they were read, and never more than the
+// card says. Every link is tagged with how it was sent (?via=) so a share that brings a new
+// visitor can be counted. LINE shows in Japanese, WhatsApp everywhere.
+function shT(s){ try { var d = window.I18N && window.I18N[window.ACTIVE_LANG]; return (d && d[s] != null) ? d[s] : s; } catch(e){ return s; } }
+function shEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+function shOrigin(){ return /(^localhost$|^127\.|netlify\.app$)/.test(location.hostname) ? location.origin : 'https://oceansafety.app'; }
+function shLink(kind, id, via, extra){
+  var p = new URLSearchParams();
+  p.set('island', (window.ACTIVE && ACTIVE.slug) || 'kauai');
+  if(kind && id) p.set(kind, id);
+  if(extra) Object.keys(extra).forEach(function(k){ if(extra[k]) p.set(k, extra[k]); });
+  try { var ref = new URLSearchParams(location.search).get('ref'); if(ref && /^[a-z0-9_-]{1,40}$/i.test(ref)) p.set('ref', ref); } catch(e){}
+  if(window.ACTIVE_LANG && ACTIVE_LANG !== 'en') p.set('lang', ACTIVE_LANG);
+  p.set('via', via);
+  return shOrigin() + '/?' + p.toString().replace(/%2C/g, ',');
+}
+function shNow(){
+  try { return new Date().toLocaleTimeString(window.ACTIVE_LANG === 'ja' ? 'ja-JP' : window.ACTIVE_LANG === 'hi' ? 'hi-IN' : 'en-US', { hour:'numeric', minute:'2-digit', timeZone:'Pacific/Honolulu' }) + ' ' + shT('Hawaiʻi time'); }
+  catch(e){ return ''; }
+}
+// The call a beach card shows, for places that list beaches without opening the card.
+function shBeachCall(b, r){
+  var c = r && r._c;
+  if(!b || !r) return {k:'grey', t:'Conditions unavailable'};
+  if(b.warning_only) return {k:'amber', t:'Caution beach'};
+  if((c && c.surf_unknown) || (typeof surfDataStale === 'function' && surfDataStale()) || (r.status === 'hidden' && r.reason === 'Conditions Unavailable')) return {k:'grey', t:'Conditions unavailable'};
+  if(r.status === 'hidden') return {k:'red', t:'Stay out of the water today'};
+  if(r.status === 'yellow' || (c && typeof c.es === 'number' && c.es >= 4 && noLifeguard(b))) return {k:'amber', t:'Use caution today'};
+  return {k:'green', t:'Calm conditions today'};
+}
+function shBeachMessage(ctx){
+  var bits = [];
+  if(ctx.surf != null) bits.push(shT('surf') + ' ' + ctx.surf.toFixed(1) + ' ft');
+  if(ctx.wind != null) bits.push(shT('wind') + ' ' + Math.round(ctx.wind) + ' mph');
+  (ctx.flags || []).forEach(function(f){ bits.push(shT(/known rip channels$/.test(f) ? 'Known rip channel' : f)); });
+  var isl = (window.ACTIVE && ACTIVE.name) || '';
+  if(!window.ACTIVE_LANG || ACTIVE_LANG === 'en') bits = bits.map(function(x, i){ return i ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1); });
+  var P = window.ACTIVE_LANG === 'ja' ? ['。', '、'] : window.ACTIVE_LANG === 'hi' ? ['। ', ', '] : ['. ', ', '];
+  return ctx.name + ', ' + isl + ' (' + shNow() + '): ' + shT(ctx.call) + P[0] + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
+}
+function shPlaceMessage(name){ return name + ', ' + ((window.ACTIVE && ACTIVE.name) || '') + '. ' + shT('On the free Ocean Safe map:'); }
+var SH_ICO = {
+  msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5"/></svg>',
+  line:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="4"/><path d="M9 17.5V21l4-3.5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
+};
+var _shCur = null;
+function shTrack(ev, props){ try { if(window.OSA) OSA.track(ev, Object.assign({ island: (window.ACTIVE && ACTIVE.slug) || '', lang: window.ACTIVE_LANG || 'en' }, props || {})); } catch(e){} }
+// o: {kind, id, name, text, extra}. Opens the sheet over whatever is showing.
+function shOpen(o){
+  _shCur = o;
+  var el = document.getElementById('shSheet');
+  if(!el){
+    var back = document.createElement('div'); back.id = 'shBack'; back.addEventListener('click', shClose); document.body.appendChild(back);
+    el = document.createElement('div'); el.id = 'shSheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Share');
+    document.body.appendChild(el);
+  }
+  var order = window.ACTIVE_LANG === 'ja' ? ['line','msg','wa','copy'] : window.ACTIVE_LANG === 'hi' ? ['wa','msg','copy'] : ['msg','wa','copy'];
+  var LBL = { msg:'Text your group', wa:'WhatsApp', line:'LINE', copy:'Copy link' };
+  el.innerHTML = '<div class="sh-grip"></div><div class="sh-h">Send this to your group</div>'
+    + '<div class="sh-msg"><span>' + shEsc(o.text) + '</span> <u>' + shEsc(shLink(o.kind, o.id, 'msg', o.extra).replace(/^https?:\/\//, '').replace(/[?&]via=msg/, '')) + '</u></div>'
+    + '<div class="sh-btns">' + order.map(function(ch, i){ return '<button type="button" class="' + (i === 0 ? 'pri' : '') + '" data-ch="' + ch + '">' + SH_ICO[ch] + '<span>' + LBL[ch] + '</span></button>'; }).join('') + '</div>'
+    + (o.kind === 'beach' || o.near ? '<div class="sh-note">The message shows the time it was read. The link always opens the live reading.</div>' : '');
+  Array.prototype.forEach.call(el.querySelectorAll('button[data-ch]'), function(b){ b.addEventListener('click', function(){ shSend(b.getAttribute('data-ch'), b); }); });
+  document.getElementById('shBack').classList.add('on'); el.classList.add('on');
+  shTrack('share_menu', { kind: o.kind || '', id: o.id || '' });
+}
+function shClose(){ var el = document.getElementById('shSheet'), bk = document.getElementById('shBack'); if(el) el.classList.remove('on'); if(bk) bk.classList.remove('on'); }
+function shCopy(text, btn){
+  var done = function(){ if(!btn) return; var sp = btn.querySelector('span'); if(!sp) return; var was = sp.textContent; sp.textContent = shT('Link copied'); setTimeout(function(){ sp.textContent = was; }, 1600); };
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){}); return; } } catch(e){}
+  try { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); } catch(e){}
+}
+function shSend(ch, btn){
+  var o = _shCur; if(!o) return;
+  var link = shLink(o.kind, o.id, ch, o.extra), full = o.text + ' ' + link;
+  shTrack('share_tap', { channel: ch, kind: o.kind || '', id: o.id || '' });
+  if(ch === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
+  if(ch === 'line'){ window.open('https://line.me/R/share?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
+  if(ch === 'copy'){ shCopy(link, btn); return; }
+  if(navigator.share){ navigator.share({ title: o.name, text: o.text, url: link }).catch(function(){}); return; }
+  // No share sheet here (a desktop browser): copy the whole message so it can be pasted.
+  shCopy(full, btn);
+}
 function pcShare(btn){
-  const name = btn.getAttribute('data-name') || document.title;
-  const url = location.href;
-  if(navigator.share){ navigator.share({title:name, url:url}).catch(function(){}); return; }
-  if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){ btn.setAttribute('aria-label','Link copied'); btn.style.borderColor='#16a34a'; setTimeout(function(){ btn.setAttribute('aria-label','Share'); btn.style.borderColor=''; },1600); }).catch(function(){}); }
+  var name = btn.getAttribute('data-name') || document.title, kind = '', id = '';
+  try { var q = new URLSearchParams(location.search); Object.keys(_routeKinds).some(function(k){ if(q.get(k)){ kind = k; id = q.get(k); return true; } return false; }); } catch(e){}
+  var bc = window._shBeach;
+  if(kind === 'beach' && bc && bc.id === id){ shOpen({ kind:'beach', id:id, name:bc.name, text:shBeachMessage(bc) }); return; }
+  shOpen({ kind:kind, id:id, name:name, text:shPlaceMessage(name) });
+}
+// Count a visit that came from a shared link, once per page load (called after boot).
+function shLanding(){
+  try {
+    var q = new URLSearchParams(location.search), via = q.get('via');
+    if(!via || !/^[a-z]{2,8}$/.test(via)) return;
+    var kind = '', id = '';
+    Object.keys(_routeKinds).some(function(k){ if(q.get(k)){ kind = k; id = q.get(k); return true; } return false; });
+    if(q.get('near')) kind = 'near';
+    if(window.OSA && OSA.enabled && window.posthog && posthog.register) posthog.register({ arrived_via: via });
+    shTrack('share_landing', { via: via, kind: kind, id: id });
+  } catch(e){}
+}
+
+// HOST LINK (2026-12-21). /?near=22.201,-159.499&home=Hale+Kai puts a pin on the stay and
+// lists the closest beaches with today's call. No sign up and nothing stored: the place is
+// only in the link. /host (?host=1) is where a host makes one by tapping the map.
+var SH_HOME = (function(){
+  try {
+    var q = new URLSearchParams(location.search), m = (q.get('near') || '').match(/^(-?\d{1,2}(?:\.\d{1,5})?),(-?\d{1,3}(?:\.\d{1,5})?)$/);
+    if(!m) return null;
+    var lat = +m[1], lon = +m[2];
+    if(!(lat > 18.5 && lat < 22.6 && lon > -160.4 && lon < -154.5)) return null;
+    return { lat: lat, lon: lon, label: String(q.get('home') || '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+  } catch(e){ return null; }
+})();
+var SH_HOST = (function(){ try { return new URLSearchParams(location.search).get('host') === '1'; } catch(e){ return false; } })();
+var SH_HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>';
+function shHomeIcon(){ return L.divIcon({ className:'', iconSize:[36,36], iconAnchor:[18,18], html:'<div class="sh-home">' + SH_HOUSE + '</div>' }); }
+function shNearList(){
+  var h = SH_HOME; if(!h) return [];
+  var all = B.map(function(b){ return { b:b, mi: milesBetween(h.lat, h.lon, b.lat, b.lon) }; }).sort(function(a, z){ return a.mi - z.mi; });
+  var out = all.filter(function(x){ return x.mi <= 12; }).slice(0, 7);
+  return out.length >= 3 ? out : all.slice(0, 4);
+}
+function shNearText(){ return shT('Beaches near') + ' ' + (SH_HOME.label || shT('our stay')) + ', ' + ((window.ACTIVE && ACTIVE.name) || '') + ': ' + shT('today\'s surf, wind and lifeguard hours. Conditions change, so check before you go in:'); }
+function shNearExtra(){ return { near: SH_HOME.lat + ',' + SH_HOME.lon, home: SH_HOME.label }; }
+function openNearSheet(){
+  var h = SH_HOME; if(!h) return;
+  var DOT = { green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8' };
+  var rows = shNearList().map(function(x){
+    var b = x.b, r = scored[b.id], v = shBeachCall(b, r), c = r && r._c;
+    var surf = (c && typeof c.es === 'number' && !c.surf_unknown && !b.warning_only) ? ' · <i>' + shT('surf') + '</i> ' + c.es.toFixed(1) + ' ft' : '';
+    return '<div class="town-row" data-near-beach="' + shEsc(b.id) + '"><span class="sh-dot" style="background:' + DOT[v.k] + '"></span>'
+      + '<span class="town-row-t"><b>' + shEsc(b.name) + '</b><span>' + (x.mi < 10 ? x.mi.toFixed(1) : Math.round(x.mi)) + ' mi · <i>' + v.t + '</i>' + surf + '</span></span>'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" style="color:var(--mute);flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg></div>';
+  }).join('');
+  var sc = document.getElementById('sc'); sc.style.display = '';
+  sc.innerHTML = '<div class="poi-hero" style="background:linear-gradient(135deg,var(--ocean),#1a7a8a)">'
+    + '<div class="poi-hero-icon" style="display:flex;align-items:center;justify-content:center;color:#fff">' + SH_HOUSE.replace('<svg ', '<svg width="24" height="24" ') + '</div>'
+    + '<div><div class="poi-hero-name" style="color:#fff"><span>Beaches near</span> ' + (h.label ? shEsc(h.label) : '<span>your stay</span>') + '</div>'
+    + '<div class="poi-hero-type" style="color:rgba(255,255,255,.85)">Today\'s readings, closest first</div></div></div>'
+    + '<div style="height:12px"></div>' + rows
+    + '<div class="sh-near-note">Readings change through the day. Open a beach for its hazards and lifeguard hours before you go in.</div>'
+    + '<div class="poi-cta-row"><button type="button" class="poi-cta-main" id="shNearSend" style="border:none;cursor:pointer;width:100%">Send this to your group</button></div>'
+    + OS_DISCLAIMER;
+  Array.prototype.forEach.call(sc.querySelectorAll('[data-near-beach]'), function(el){ el.addEventListener('click', function(){ var id = el.getAttribute('data-near-beach'); closeSheet(); setTimeout(function(){ openSheet(id); }, 320); }); });
+  var sb = document.getElementById('shNearSend'); if(sb) sb.addEventListener('click', function(){ shOpen({ kind:'', id:'', near:true, name: h.label || 'Beaches near our stay', text: shNearText(), extra: shNearExtra() }); });
+  document.getElementById('sheet').classList.add('on', 'sheet-town');
+  document.getElementById('overlay').classList.add('on');
+}
+function shHomeBoot(){
+  if(SH_HOST){ shHostBoot(); return; }
+  if(!SH_HOME || typeof map === 'undefined' || !map) return;
+  try {
+    L.marker([SH_HOME.lat, SH_HOME.lon], { zIndexOffset: 3000, icon: shHomeIcon(), title: SH_HOME.label || 'Your stay' }).addTo(map).on('click', openNearSheet);
+    map.setView([SH_HOME.lat, SH_HOME.lon], Math.max(map.getZoom(), 12));
+  } catch(e){}
+  // A place card in the link wins. Otherwise open the list once the readings are in.
+  try { var q = new URLSearchParams(location.search); if(Object.keys(_routeKinds).some(function(k){ return q.get(k); })) return; } catch(e){}
+  var tries = 0, wait = setInterval(function(){
+    if(++tries > 80){ clearInterval(wait); return; }
+    // Wait for readings, but not for ever: with none, the list still opens and says so.
+    if(!Object.keys(scored).length || (!LIVE && tries < 24)) return;
+    clearInterval(wait);
+    if(!document.getElementById('sheet').classList.contains('on')) openNearSheet();
+  }, 250);
+}
+// The host's side: tap the map, name the place, copy the link or a welcome message.
+function shHostBoot(){
+  if(typeof map === 'undefined' || !map) return;
+  var isl = (window.ACTIVE && ACTIVE.slug) || 'kauai', pin = null, pos = null;
+  var box = document.createElement('div'); box.id = 'shHost';
+  var chips = Object.keys(ISLANDS).filter(function(k){ return ISLANDS[k].live; }).map(function(k){ return '<a class="' + (k === isl ? 'on' : '') + '" href="/?host=1&island=' + k + '">' + ISLANDS[k].name + '</a>'; }).join('');
+  box.innerHTML = '<div class="sh-host-h">A beach link for your guests</div>'
+    + '<div class="sh-host-s">Free, no sign up. Guests open it and see the beaches closest to your place with today\'s readings.</div>'
+    + '<div class="sh-host-isl">' + chips + '</div>'
+    + '<div class="sh-host-step" id="shHostStep">Tap the map where your place is.</div>'
+    + '<div id="shHostMade" hidden><label for="shHostName">Name guests will see (optional)</label>'
+    + '<input id="shHostName" type="text" maxlength="40" placeholder="Hale Kai" autocomplete="off">'
+    + '<div class="sh-host-link" id="shHostLink"></div>'
+    + '<div class="sh-btns"><button type="button" class="pri" id="shHostCopy">' + SH_ICO.copy + '<span>Copy link</span></button><button type="button" id="shHostMsg">' + SH_ICO.msg + '<span>Copy welcome message</span></button></div>'
+    + '<a class="sh-host-prev" id="shHostPrev" target="_blank" rel="noopener">See what guests see</a>'
+    + '<div class="sh-host-s">The pin is rounded to about a block and lives only in the link. Drag it to adjust.</div></div>';
+  document.body.appendChild(box);
+  var nameEl = box.querySelector('#shHostName');
+  function link(via){
+    var label = nameEl.value.replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    var p = new URLSearchParams(); p.set('island', isl); p.set('near', pos.lat.toFixed(3) + ',' + pos.lng.toFixed(3)); if(label) p.set('home', label); p.set('via', via);
+    return shOrigin() + '/?' + p.toString().replace(/%2C/g, ',');
+  }
+  function paint(){
+    box.querySelector('#shHostStep').hidden = true; box.querySelector('#shHostMade').hidden = false;
+    box.querySelector('#shHostLink').textContent = link('host').replace(/^https?:\/\//, '');
+    box.querySelector('#shHostPrev').href = link('hostprev');
+  }
+  map.on('click', function(e){
+    pos = e.latlng;
+    if(pin) pin.setLatLng(pos);
+    else { pin = L.marker(pos, { draggable: true, zIndexOffset: 3000, icon: shHomeIcon() }).addTo(map); pin.on('dragend', function(){ pos = pin.getLatLng(); paint(); }); shTrack('host_pin', {}); }
+    paint();
+  });
+  nameEl.addEventListener('input', paint);
+  box.querySelector('#shHostCopy').addEventListener('click', function(){ shTrack('host_copy', { what: 'link' }); shCopy(link('host'), this); });
+  box.querySelector('#shHostMsg').addEventListener('click', function(){
+    var label = nameEl.value.replace(/\s+/g, ' ').trim();
+    shTrack('host_copy', { what: 'message' });
+    shCopy('Aloha! Here are the beaches closest to ' + (label || 'your stay') + ', with today\'s surf, wind and lifeguard hours. Conditions change through the day, so check before you go in: ' + link('host'), this);
+  });
 }
 // "Close by" strip (from mockup B; Nick wants A's top with B's lower half): the three nearest beaches, family spots and
 // food places within 5 miles, each opening its own card. Beaches open their full safety card,
@@ -8705,6 +8942,8 @@ function openSheet(id){
   if(c && c.jelly && c.jelly.active) _bcChips.push(['info', 'Box jellyfish likely']);
   if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
+  // What the Share button sends for this beach: the same call, readings and hazard chips as above.
+  window._shBeach = {id:b.id, name:b.name, call:_bcV.t, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
   const _bcChipsHTML = `<div class="pc-chips">${_bcChips.map(([t,l])=>`<span class="pc-chip">${t==='ok'?PC_SVG.check:'<span class="pc-i">i</span>'}${l}</span>`).join('')}</div>`;
   const _bcRipEsc = (c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):'';
   const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
@@ -13964,7 +14203,7 @@ function updateFreshnessIndicator(){
 // Apply ?beach=/?hike=/etc. once boot has painted, otherwise the sheet
 // opens against an empty scored map and races the loader.
 const _origBoot = boot;
-boot = async function(){ await _origBoot(); applyRouteFromURL(); };
+boot = async function(){ await _origBoot(); applyRouteFromURL(); try { shLanding(); shHomeBoot(); } catch(e){} };
 boot().catch(e=>{console.error(e);document.getElementById('loader').classList.add('hide')});
 </script>
 <script>
