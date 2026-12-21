@@ -203,6 +203,8 @@
   - Haleakalā Sunrise Reservations: How to Book and What to Expect: https://oceansafety.app/maui/guide/haleakala-sunrise-reservations
   - Road to Hāna Reservations: Waiʻānapanapa, ʻĪao Valley and What to Book: https://oceansafety.app/maui/guide/road-to-hana-and-waianapanapa-reservations
   - First Time on Maui: What to Know Before You Go: https://oceansafety.app/maui/guide/first-time-on-maui-what-to-know
+  - 3 Days on Maui: A First Timer Itinerary That Fits: https://oceansafety.app/maui/guide/3-days-on-maui
+  - 5 Days on Maui: Both Big Drives and Real Beach Time: https://oceansafety.app/maui/guide/5-days-on-maui
 - Oʻahu beaches that are not for swimming, and why: https://oceansafety.app/oahu/today/dangerous-beaches
 - Oʻahu travel guides: https://oceansafety.app/oahu/guide/
   - Where to See Sea Turtles on Oʻahu (Respectfully): https://oceansafety.app/oahu/guide/see-sea-turtles-oahu
@@ -217,6 +219,11 @@
   - Oʻahu Sunscreen Law: What Is Banned and What to Pack: https://oceansafety.app/oahu/guide/reef-safe-sunscreen-oahu-hawaii-law
   - Snorkel Safety on Oʻahu: Where People Get in Trouble: https://oceansafety.app/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble
   - First Time on Oʻahu: What to Know Before You Go: https://oceansafety.app/oahu/guide/first-time-on-oahu-what-to-know
+  - 3 Days on Oʻahu: Waikīkī, Pearl Harbor and One Day Out of Town: https://oceansafety.app/oahu/guide/3-days-on-oahu
+  - 5 Days on Oʻahu: Town, North Shore, Windward and Leeward: https://oceansafety.app/oahu/guide/5-days-on-oahu
+- Where to eat on Maui, by kind of food and by side of the island: https://oceansafety.app/maui/food/
+- Where to eat on Oʻahu, by kind of food and by side of the island: https://oceansafety.app/oahu/food/
+- Where to eat on Hawaiʻi Island, by kind of food and by side of the island: https://oceansafety.app/big-island/food/
 - Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/
 - Oʻahu beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/oahu/best/
   - Oʻahu beaches with lifeguards: https://oceansafety.app/oahu/best/oahu-beaches-with-lifeguards
