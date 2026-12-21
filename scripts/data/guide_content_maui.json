@@ -956,5 +956,149 @@
    "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/",
    "https://www.fisheries.noaa.gov/pacific-islands/marine-life-viewing-guidelines/viewing-marine-wildlife-hawaii"
   ]
+ },
+ {
+  "title": "3 Days on Maui: A First Timer Itinerary That Fits",
+  "targetQuery": "3 days on maui itinerary",
+  "slug": "3-days-on-maui",
+  "set": "itinerary",
+  "intro": "Three days on Maui is enough for one big drive, not two. The summit of Haleakalā and the Road to Hāna each take most of a day, and the National Park Service puts the summit 2.5 hours from Kahului. This plan picks one of them, keeps two days near the water, and tells you what to book before you land.",
+  "sections": [
+   {
+    "h2": "Before you land: what to book",
+    "body": "<p>Haleakalā sunrise needs a $1 vehicle reservation on recreation.gov for entry between 3 and 7 a.m. It is released 60 days ahead, with a second batch 2 days ahead. Park entry is a separate $30 per vehicle. Details are in <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a>.</p><p>If you choose Hāna instead, Waiʻānapanapa State Park needs a visitor reservation: $5 per person and $10 parking, released 30 days ahead. See <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p><p>Pack mineral sunscreen. Maui County allows only zinc oxide or titanium dioxide as active ingredients.</p>"
+   },
+   {
+    "h2": "Day 1: Settle in and swim where there is a lifeguard",
+    "body": "<p>Kahului Airport to Kīhei is about 20 to 25 minutes, to Wailea 30 to 35, and to Lahaina about 45. Do not plan a long drive on arrival day.</p><p>For a first swim, pick a beach with a county lifeguard tower. In South Maui that means <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">II</a> or <a href=\"/maui/today/kamaole_iii\">III</a> in Kīhei. In West Maui it means <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park</a> just south of Kāʻanapali. The big resort beaches at Kāʻanapali and Wailea have no tower.</p><p>Go in the morning before the trade wind builds, and check <a href=\"/maui/today/\">today's Maui conditions</a> first. Dinner ideas by area are in <a href=\"/maui/food/\">where to eat on Maui</a>.</p>"
+   },
+   {
+    "h2": "Day 2: Haleakalā or Hāna, not both",
+    "body": "<p><strong>Haleakalā.</strong> The summit is at 10,023 feet and is regularly below freezing before dawn. The Park Service gives the drive as 2.5 hours from Kahului, 3 from Wailea and 3.5 from Lahaina. There is no gas in the park, and the last gas is Pukalani. If you miss a sunrise reservation, a daytime or sunset visit needs none.</p><p><strong>Hāna.</strong> Hāna is about 52 miles from Kahului and takes 2.5 to 3 hours each way without stops. Fill up in Pāʻia. Cell service drops for long stretches, so download your map first. The black sand beach at Waiʻānapanapa has no lifeguard and a strong shorebreak. Most people look from the sand. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> has a lifeguard tower.</p><p>Either way you will be back late. Keep the evening open.</p>"
+   },
+   {
+    "h2": "Day 3: Snorkel in the morning, then an easy afternoon",
+    "body": "<p>Snorkel early, with a buddy, and only where the water is flat. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi, and it is often in calm looking water. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a> before you go.</p><p>In winter, South Maui is usually the calmer coast and the north end of West Maui takes more swell. In summer that pattern flips for south swells. <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">The surf season guide</a> shows which shore is calm when.</p><p>From December to April, watch for humpback whales from shore. Stay 10 feet from sea turtles and 50 feet from monk seals.</p>"
+   },
+   {
+    "h2": "What three days leaves out",
+    "body": "<p>You will see one of the two big drives. You will not see ʻĪao Valley unless you trade a beach morning for it, and it also needs a visitor reservation. If you have five days, see <a href=\"/maui/guide/5-days-on-maui\">5 days on Maui</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Three days on Maui fits one of the two big drives: the Haleakalā summit or the Road to Hāna.",
+   "The National Park Service gives the drive to the Haleakalā summit as 2.5 hours from Kahului, 3 from Wailea and 3.5 from Lahaina.",
+   "Haleakalā sunrise needs a $1 vehicle reservation for entry between 3 and 7 a.m., released 60 days ahead and again 2 days ahead.",
+   "Hāna is about 52 miles from Kahului and takes 2.5 to 3 hours each way without stops.",
+   "Waiʻānapanapa State Park requires a visitor reservation: $5 per person and $10 parking, released 30 days ahead.",
+   "The Kamaʻole beach parks in Kīhei and Hanakaʻōʻō Beach Park near Kāʻanapali have county lifeguard towers."
+  ],
+  "cautions": [
+   "The resort beaches at Kāʻanapali and Wailea have no lifeguard tower.",
+   "The summit is regularly below freezing before dawn. Bring real layers.",
+   "Waiʻānapanapa's black sand beach has no lifeguard and a strong shorebreak."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/5-days-on-maui",
+    "label": "5 days on Maui"
+   },
+   {
+    "href": "/maui/guide/maui-driving-times-between-towns",
+    "label": "Maui driving times"
+   },
+   {
+    "href": "/maui/food/",
+    "label": "Where to eat on Maui"
+   },
+   {
+    "href": "/maui/today/dangerous-beaches",
+    "label": "Maui beaches to watch from shore"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://www.recreation.gov/timed-entry/10088426",
+   "https://gostateparks.hawaii.gov/waianapanapa",
+   "https://www.mauicounty.gov/2488/Mineral-Only-Sunscreen"
+  ]
+ },
+ {
+  "title": "5 Days on Maui: Both Big Drives and Real Beach Time",
+  "targetQuery": "5 days on maui itinerary",
+  "slug": "5-days-on-maui",
+  "set": "itinerary",
+  "intro": "Five days is the first trip length where Maui stops feeling rushed. You can do the Haleakalā summit and the Road to Hāna on separate days, keep three days for the water, and still not spend the whole trip in the car. The order below puts a rest day between the two long drives.",
+  "sections": [
+   {
+    "h2": "Book these three things first",
+    "body": "<p>Haleakalā sunrise: $1 per vehicle on recreation.gov for entry between 3 and 7 a.m., released 60 days ahead and again 2 days ahead. One sunrise reservation per visitor per three day period.</p><p>Waiʻānapanapa State Park on the Road to Hāna: $5 per person and $10 parking, released 30 days ahead at midnight Hawaiʻi time. You must arrive within the first 30 minutes of your slot.</p><p>ʻĪao Valley State Monument: same fees, same state booking site. Links and steps are in <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   },
+   {
+    "h2": "Day 1: Arrive, first swim at a lifeguarded beach",
+    "body": "<p>Keep it short. Kahului Airport to Kīhei is 20 to 25 minutes, Wailea 30 to 35, Lahaina about 45 and Kapalua about an hour.</p><p>Swim where there is a tower: <a href=\"/maui/today/kamaole_i\">Kamaʻole I</a>, <a href=\"/maui/today/kamaole_ii\">II</a> or <a href=\"/maui/today/kamaole_iii\">III</a> in Kīhei, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō</a> near Kāʻanapali, or <a href=\"/maui/today/dt_fleming\">D.T. Fleming</a> at Kapalua when the surf is down. Check <a href=\"/maui/today/\">today's conditions</a> before you pick.</p>"
+   },
+   {
+    "h2": "Day 2: Haleakalā",
+    "body": "<p>Many visitors do sunrise on the first morning because jet lag has them awake anyway. From Wailea the Park Service says 3 hours, from Lahaina 3.5. The summit is at 10,023 feet and regularly below freezing before dawn. No gas in the park, last gas in Pukalani, and the park does not take cash.</p><p>No sunrise slot? Go mid morning or for sunset. Neither needs a reservation. <a href=\"/maui/trails/sliding-sands\">Sliding Sands</a> drops into the crater from the summit. Every step down is a step back up at altitude.</p>"
+   },
+   {
+    "h2": "Day 3: Rest day on the water",
+    "body": "<p>Snorkel in the morning with a buddy and only in flat water. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a> first. In winter South Maui is usually calmer. In summer West Maui usually is. See <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p><p>December to April is whale season. <a href=\"/maui/guide/whale-watching-maui\">Whale watching on Maui</a> covers shore lookouts and the 100 yard rule.</p><p>For lunch and dinner by area, see <a href=\"/maui/food/\">where to eat on Maui</a>.</p>"
+   },
+   {
+    "h2": "Day 4: Road to Hāna",
+    "body": "<p>Leave early and fill up in Pāʻia. Hāna is about 52 miles from Kahului and 2.5 to 3 hours each way without stops, on a narrow road with one lane bridges. Download your map, because <a href=\"/maui/guide/cell-service-connectivity-maui\">cell service drops</a> for long stretches.</p><p><a href=\"/maui/trails/twin-falls\">Twin Falls</a> is the first easy stop. Waiʻānapanapa needs the reservation above. Its black sand beach has no lifeguard and a strong shorebreak. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> has a tower. If you continue to Kīpahulu for the <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail</a>, the Park Service puts that district about 4 hours from Kahului, so start very early or stay the night in Hāna.</p><p>Streams on this coast rise fast in rain. Stay out of stream beds and pools when it is raining upslope.</p>"
+   },
+   {
+    "h2": "Day 5: ʻĪao Valley or the north shore, then pack",
+    "body": "<p>With a late flight, ʻĪao Valley in Wailuku is a short drive from the airport and needs a reservation. Or watch windsurfers at <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, which has a lifeguard tower and is next to the airport. Hoʻokipa is a place to watch from the lookout, not to swim. See <a href=\"/maui/today/dangerous-beaches\">Maui beaches to watch from shore</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Five days on Maui fits both the Haleakalā summit and the Road to Hāna on separate days.",
+   "Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley all need advance reservations for visitors.",
+   "The Park Service gives the Haleakalā summit drive as 3 hours from Wailea and 3.5 from Lahaina.",
+   "Hāna is about 52 miles from Kahului, 2.5 to 3 hours each way without stops.",
+   "The Park Service puts the Kīpahulu District about 4 hours from Kahului.",
+   "Maui beaches with county lifeguard towers include the three Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming, Kanahā and Hāna Bay."
+  ],
+  "cautions": [
+   "Do not do Haleakalā sunrise and the Road to Hāna on back to back days if you can avoid it.",
+   "Streams on the Hāna coast can flash flood. Stay out when it is raining upslope.",
+   "Hoʻokipa and other north shore breaks are for watching, not swimming, in winter surf."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/3-days-on-maui",
+    "label": "3 days on Maui"
+   },
+   {
+    "href": "/maui/guide/maui-driving-times-between-towns",
+    "label": "Maui driving times"
+   },
+   {
+    "href": "/maui/food/",
+    "label": "Where to eat on Maui"
+   },
+   {
+    "href": "/maui/trails/",
+    "label": "Maui trails"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://www.recreation.gov/timed-entry/10088426",
+   "https://gostateparks.hawaii.gov/waianapanapa",
+   "https://dlnr.hawaii.gov/dsp/parks/maui/iao-valley-state-monument/"
+  ]
  }
 ]

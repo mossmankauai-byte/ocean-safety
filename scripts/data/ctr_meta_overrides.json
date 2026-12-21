@@ -199,5 +199,21 @@
   "big-island/guide/reef-safe-sunscreen-big-island-law": {
     "title": "Big Island Sunscreen Law: What Is Banned, What to Pack",
     "desc": "Hawaiʻi County has banned the sale of non mineral sunscreen since December 1, 2022. The state bans oxybenzone and octinoxate. Mineral sunscreen complies with both."
+  },
+  "maui/guide/3-days-on-maui": {
+    "title": "3 Days on Maui Itinerary: What Fits and What to Book",
+    "desc": "Three days fits one big drive: the Haleakalā summit or the Road to Hāna. A day by day plan with drive times, reservations and lifeguarded beaches."
+  },
+  "maui/guide/5-days-on-maui": {
+    "title": "5 Days on Maui Itinerary: Haleakalā, Hāna and Beach Days",
+    "desc": "Five days fits both big drives on separate days. Day by day plan with Park Service drive times, the three reservations to book and beaches with lifeguards."
+  },
+  "oahu/guide/3-days-on-oahu": {
+    "title": "3 Days on Oʻahu Itinerary: Waikīkī, Pearl Harbor, One Day Out",
+    "desc": "A three day plan from Waikīkī: Diamond Head, Pearl Harbor and one day on the North Shore or windward side, with what to reserve and where lifeguards are."
+  },
+  "oahu/guide/5-days-on-oahu": {
+    "title": "5 Days on Oʻahu Itinerary: All Four Sides of the Island",
+    "desc": "Five days, one coast per day. Built around Hanauma Bay closing Monday and Tuesday, with Pearl Harbor and Diamond Head booking rules and drive times."
   }
 }
