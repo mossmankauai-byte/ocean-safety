@@ -1100,5 +1100,1102 @@
    "https://gostateparks.hawaii.gov/waianapanapa",
    "https://dlnr.hawaii.gov/dsp/parks/maui/iao-valley-state-monument/"
   ]
+ },
+ {
+  "title": "Maui Travel Guide: Everything for a First Trip",
+  "targetQuery": "maui travel guide",
+  "slug": "maui-travel-guide",
+  "set": "pillar",
+  "intro": "Maui is two resort coasts, one 10,023 foot volcano, one long famous road and a lot of ocean that looks calmer than it is. This page is the short version of every Maui guide on Ocean Safe, with a link to the detail behind each point and to live conditions for every beach.",
+  "sections": [
+   {
+    "h2": "When to go",
+    "body": "<p>Kahului averages under 1 inch of rain a month from May through October. Winter is wetter and cooler by a few degrees, and it is whale season: NOAA's sanctuary gives November through April.</p><p>Surf follows the calendar. North and northwest shores get their biggest surf from November through April, when South Maui is calmer. South shores get more surf from May through October. Hurricane season in the Central Pacific runs June 1 through November 30.</p><p>More: <a href=\"/maui/guide/best-time-to-visit-maui\">best time to visit Maui</a>, <a href=\"/maui/guide/maui-weather-month-by-month\">weather month by month</a> and <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Where to base",
+    "body": "<p>West Maui (Kāʻanapali to Kapalua) and South Maui (Kīhei, Wailea, Mākena) are the two resort coasts, about an hour apart. South Maui is closer to the airport and to Haleakalā. <a href=\"/maui/guide/kaanapali-vs-wailea\">Kāʻanapali vs Wailea</a> compares them.</p>"
+   },
+   {
+    "h2": "Getting around",
+    "body": "<p>You need a car. From Kahului Airport plan about 20 to 25 minutes to Kīhei, 30 to 35 to Wailea, 45 to Lahaina and about an hour to Kapalua in light traffic. Hāna is about 52 miles and 2.5 to 3 hours each way. The Park Service gives the Haleakalā summit as 2.5 hours from Kahului.</p><p>More: <a href=\"/maui/guide/maui-driving-times-between-towns\">Maui driving times</a> and <a href=\"/maui/guide/cell-service-connectivity-maui\">where cell service drops</a>.</p>"
+   },
+   {
+    "h2": "What to book before you land",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle, released 60 days and 2 days ahead), Waiʻānapanapa State Park ($5 per person, $10 parking, released 30 days ahead) and ʻĪao Valley all need visitor reservations.</p><p>More: <a href=\"/maui/guide/haleakala-sunrise-reservations\">Haleakalā sunrise reservations</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">Road to Hāna reservations</a>.</p>"
+   },
+   {
+    "h2": "The ocean, read this first",
+    "body": "<p>Of the 45 Maui beaches Ocean Safe tracks, 10 have a lifeguard tower, and the big resort beaches at Kāʻanapali and Wailea are not among them. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi.</p><p>Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>, and see <a href=\"/maui-beaches\">the guide to every Maui shore</a> and <a href=\"/maui/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
+   },
+   {
+    "h2": "What to do and where to eat",
+    "body": "<p><a href=\"/things-to-do-maui\">Things to do on Maui</a> lists every place on our map by area. <a href=\"/maui/food/\">Where to eat on Maui</a> has lists by kind of food and by side. For a day by day plan see <a href=\"/maui/guide/3-days-on-maui\">3 days on Maui</a> or <a href=\"/maui/guide/5-days-on-maui\">5 days on Maui</a>.</p>"
+   },
+   {
+    "h2": "Practical things",
+    "body": "<p>Maui County allows only mineral sunscreen: zinc oxide or titanium dioxide. Stay 10 feet from sea turtles, 50 feet from monk seals and 100 yards from humpback whales. Lahaina burned in August 2023 and is still rebuilding, so follow posted closures.</p><p>More: <a href=\"/maui/guide/reef-safe-sunscreen-maui-mineral-only-law\">the sunscreen law</a>, <a href=\"/maui/guide/what-to-pack-for-maui\">what to pack</a> and <a href=\"/maui/guide/first-time-on-maui-what-to-know\">first time on Maui</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "West Maui and South Maui are the two main resort coasts, about an hour apart.",
+   "Kahului averages under 1 inch of rain a month from May through October.",
+   "Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley require advance reservations for visitors.",
+   "Of the 45 Maui beaches Ocean Safe tracks, 10 have a lifeguard tower.",
+   "Maui County allows only mineral sunscreen.",
+   "Hāna is about 52 miles from Kahului, 2.5 to 3 hours each way."
+  ],
+  "cautions": [
+   "Resort beaches at Kāʻanapali and Wailea have no county lifeguard tower.",
+   "Do not do Haleakalā sunrise and the Road to Hāna back to back.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/",
+    "label": "All Maui guides"
+   },
+   {
+    "href": "/maui/food/",
+    "label": "Where to eat on Maui"
+   },
+   {
+    "href": "/maui/trails/",
+    "label": "Maui trails"
+   },
+   {
+    "href": "/maui/best/",
+    "label": "Maui beach lists"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/",
+   "https://www.mauicounty.gov/2488/Mineral-Only-Sunscreen",
+   "https://hawaiihumpbackwhale.noaa.gov/"
+  ]
+ },
+ {
+  "title": "What to Pack for Maui (Including the Cold Part)",
+  "targetQuery": "what to pack for maui",
+  "slug": "what-to-pack-for-maui",
+  "set": "logistics",
+  "intro": "Most of a Maui bag is swimsuits and sandals. The part people get wrong is the rest: a summit that is below freezing before dawn, a sunscreen law that rules out most bottles sold on the mainland, and a long road with no signal.",
+  "sections": [
+   {
+    "h2": "Sunscreen that is legal here",
+    "body": "<p>Maui County allows only mineral sunscreen, meaning zinc oxide or titanium dioxide as the only active ingredients. The rule covers use as well as sale. Read the active ingredients on the back before you pack a bottle. A long sleeve rash guard does more than any lotion. See <a href=\"/maui/guide/reef-safe-sunscreen-maui-mineral-only-law\">the Maui sunscreen law</a>.</p>"
+   },
+   {
+    "h2": "Real layers for Haleakalā",
+    "body": "<p>The summit is at 10,023 feet and is regularly below freezing before dawn, with wind. Bring a warm jacket, long pants, closed shoes, a hat and gloves if you are going for sunrise. Hotel towels and a hoodie are not enough. The park does not take cash and has no gas or food. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a>.</p>"
+   },
+   {
+    "h2": "For the Road to Hāna",
+    "body": "<p>A downloaded offline map, because signal drops for long stretches. A full tank from Pāʻia, water, snacks, a light rain shell and shoes that can get muddy. Your Waiʻānapanapa reservation on your phone as a screenshot.</p>"
+   },
+   {
+    "h2": "For the water",
+    "body": "<p>Your own mask and snorkel if you have ones that fit, since a leaking rental mask is how a lot of trouble starts. Fins if you plan to snorkel past standing depth. Water shoes for rocky entries. Leave the full face snorkel mask at home if you have never used one in open water. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>.</p>"
+   },
+   {
+    "h2": "Small things people forget",
+    "body": "<p>A reusable water bottle. A dry bag for the car key. A credit card for parks that do not take cash. Binoculars from December to April for whales. Nothing you would mind losing from a parked car.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Maui County allows only mineral sunscreen: zinc oxide or titanium dioxide.",
+   "The Haleakalā summit is at 10,023 feet and is regularly below freezing before dawn.",
+   "Haleakalā National Park does not accept cash and has no gas.",
+   "Cell service drops for long stretches of the Road to Hāna, so download maps first.",
+   "Waiʻānapanapa State Park requires a visitor reservation."
+  ],
+  "cautions": [
+   "A hoodie is not enough for a Haleakalā sunrise.",
+   "Do not leave valuables in a parked car."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/cell-service-connectivity-maui",
+    "label": "Cell service on Maui"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://www.mauicounty.gov/2488/Mineral-Only-Sunscreen",
+   "https://www.nps.gov/hale/planyourvisit/sunrise.htm",
+   "https://www.nps.gov/hale/planyourvisit/fees.htm",
+   "https://gostateparks.hawaii.gov/waianapanapa"
+  ]
+ },
+ {
+  "title": "Kāʻanapali vs Wailea: Which Side of Maui to Stay On",
+  "targetQuery": "kaanapali vs wailea",
+  "slug": "kaanapali-vs-wailea",
+  "set": "logistics",
+  "intro": "Kāʻanapali is the West Maui resort coast and Wailea is the South Maui one. Both are on the dry side and both have long sandy beaches with no county lifeguard tower. The real differences are drive times, which season the water is calmer, and what is nearby.",
+  "sections": [
+   {
+    "h2": "Drive times",
+    "body": "<p>From Kahului Airport, Wailea is about 30 to 35 minutes and Lahaina about 45 in light traffic, with Kāʻanapali a few minutes past Lahaina. The Park Service gives the Haleakalā summit as 3 hours from Wailea and 3.5 from Lahaina. Honoapiʻilani Highway is the only practical road into West Maui, so a crash or closure there can add an hour or more.</p>"
+   },
+   {
+    "h2": "The water, by season",
+    "body": "<p>In winter, from about November through April, north and northwest swells reach West Maui, most at the north end toward Nāpili and Kapalua. South Maui is usually the calmer coast then. In summer, from May through October, south swells reach Wailea and Mākena and the West Maui snorkel spots are usually calmest.</p><p>Trade winds make Māʻalaea and north Kīhei windy most afternoons. Mornings are calmer on both coasts. See <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Lifeguards",
+    "body": "<p>Neither resort beach has a county tower. Near Kāʻanapali the nearest is <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park</a> just to the south, and <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a> at Kapalua also has one. Near Wailea the nearest are the three Kamaʻole parks in Kīhei: <a href=\"/maui/today/kamaole_i\">I</a>, <a href=\"/maui/today/kamaole_ii\">II</a> and <a href=\"/maui/today/kamaole_iii\">III</a>.</p><p>Black Rock at the north end of <a href=\"/maui/today/kaanapali\">Kāʻanapali Beach</a> is a popular snorkel and cliff jump spot with current around the point. Big Beach in Mākena, south of Wailea, has a powerful shorebreak right at the sand.</p>"
+   },
+   {
+    "h2": "What is nearby",
+    "body": "<p>From Kāʻanapali: Lahaina, which burned in August 2023 and is rebuilding, plus Nāpili, Kapalua and the <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail</a>. See <a href=\"/maui/food/where-to-eat-west-maui\">where to eat in West Maui</a>.</p><p>From Wailea: Kīhei's food trucks and beach parks, Mākena, and a shorter drive to the summit and the airport. See <a href=\"/maui/food/where-to-eat-south-maui\">where to eat in South Maui</a>.</p>"
+   },
+   {
+    "h2": "So which one",
+    "body": "<p>Winter trip, or want the shortest drives: South Maui. Summer trip, or want the snorkeling at Kapalua and Kahekili: West Maui. With a week, splitting the stay works well, since the two coasts are about an hour apart.</p>"
+   }
+  ],
+  "keyFacts": [
+   "From Kahului Airport, Wailea is about 30 to 35 minutes and Lahaina about 45 in light traffic.",
+   "The Park Service gives the Haleakalā summit as 3 hours from Wailea and 3.5 from Lahaina.",
+   "Neither Kāʻanapali Beach nor Wailea Beach has a county lifeguard tower.",
+   "South Maui is usually calmer in winter. West Maui snorkel spots are usually calmest in summer.",
+   "Honoapiʻilani Highway is the only practical road into West Maui."
+  ],
+  "cautions": [
+   "Black Rock has current around the point.",
+   "Big Beach in Mākena has a dangerous shorebreak."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/beaches/west-maui-beaches",
+    "label": "West Maui beaches"
+   },
+   {
+    "href": "/maui/beaches/south-maui-beaches",
+    "label": "South Maui beaches"
+   },
+   {
+    "href": "/maui/guide/maui-driving-times-between-towns",
+    "label": "Maui driving times"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
+  ]
+ },
+ {
+  "title": "Maui Beaches: A Guide to Every Shore, with Live Conditions",
+  "targetQuery": "maui beaches",
+  "slug": "maui-beaches",
+  "set": "pillar",
+  "intro": "Ocean Safe tracks 45 beaches and shoreline spots on Maui. 23 are places people swim, snorkel or walk, and 22 are places to watch from shore. 10 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
+  "sections": [
+   {
+    "h2": "West Maui beaches",
+    "body": "<p>The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/kaanapali\">Kāʻanapali Beach</a>: no lifeguard. Long, calm leeward beach in summer; the gentlest swimming is at the south/central stretch.</li><li><a href=\"/maui/today/kahekili_airport\">Kahekili Beach Park (Airport Beach)</a>: no lifeguard. One of West Maui's best easy-entry snorkel reefs (part of the Kahekili Herbivore Fisheries Reserve); enter from the sandy patches and float over the reef, calmest in the morning.</li><li><a href=\"/maui/today/kapalua_bay\">Kapalua Bay</a>: no lifeguard. Two rocky points shelter this C-shaped crescent into one of Maui's calmest, most family-friendly swim and snorkel bays; reef and turtles are right off the sand.</li><li><a href=\"/maui/today/napili_bay\">Nāpili Bay</a>: no lifeguard. A sandy pocket bay with good morning snorkeling at the points and frequent green sea turtles; small shorebreak can form at the center when a south or west swell runs, so enter near the rocks.</li><li><a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>: county lifeguard tower. Beautiful guarded beach (one of only two lifeguarded beaches in West Maui), but it faces more north and catches winter and NW swell that build a powerful shorebreak and rip currents, swim near the lifeguard tower and heed the flags.</li><li><a href=\"/maui/today/honokowai\">Honokōwai Beach Park</a>: no lifeguard. A shallow, reef-sheltered wading pool that is very calm and good for small children at higher tides; it gets rocky and bottoms out at low tide, so time your visit to the tide.</li><li><a href=\"/maui/today/launiupoko\">Launiupoko Beach Park</a>: no lifeguard. A lava-rock-walled wading pool keeps the water flat and warm for toddlers, while a gentle outside break draws beginner surfers; the West Maui Mountains backdrop makes for great sunset photos.</li><li><a href=\"/maui/today/olowalu\">Olowalu Beach</a>: no lifeguard. Shallow, calm reef known as a turtle-cleaning station, with easy entry, but Olowalu is the ONLY Maui beach with permanent shark-warning signs (a reef-shark pupping ground).</li><li><a href=\"/maui/today/ukumehame\">Ukumehame Beach Park</a>: no lifeguard. A long, shaded sand-and-pebble beach with a beginner surf break offshore (Thousand Peaks); swimming is reasonable on calm days but the bottom drops off and south swells bring shorebreak, so watch conditions.</li><li><a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>: county lifeguard tower. The one guarded tower on the Kāʻanapali coast, at the south end past the Hyatt.</li><li><a href=\"/maui/today/wahikuli\">Wahikuli Wayside Park</a>: no lifeguard. Small sandy pockets with a shallow reef just offshore between Lahaina and Kāʻanapali.</li><li><a href=\"/maui/today/kahana_pohaku\">Pōhaku Beach Park (S-Turns)</a>: no lifeguard. Kahana's small beach park, best known as the S-Turns surf spot.</li></ul><p><a href=\"/maui/beaches/west-maui-beaches\">More on West Maui beaches, with rip currents and today's readings</a>.</p>"
+   },
+   {
+    "h2": "South Maui beaches",
+    "body": "<p>Kīhei, Wailea and Mākena. The dry side, usually the calmer coast in winter, with afternoon wind most days. 9 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>: county lifeguard tower. The northernmost and most protected of the three Kamaʻole parks.</li><li><a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>: county lifeguard tower. Steeper drop-off than Kam I means slightly stronger shorebreak, fine for swimming when calm, but watch small kids at the waterline.</li><li><a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>: county lifeguard tower. Grassy park with shade, playground and lifeguards makes this the family pick of the Kamaʻole trio.</li><li><a href=\"/maui/today/charley_young\">Charley Young Beach</a>: no lifeguard. A quieter pocket just north of Kamaʻole I with soft golden sand and turtles on the north reef.</li><li><a href=\"/maui/today/kihei_cove_park\">Cove Park and Kalama Park</a>: no lifeguard. Kīhei's surf school cove.</li><li><a href=\"/maui/today/sugar_beach_kihei\">Sugar Beach (Kīhei)</a>: no lifeguard. Miles of flat sand from north Kīhei toward Māʻalaea, with Haleakalā behind and whales offshore in winter.</li><li><a href=\"/maui/today/palauea_white_rock\">Palauea Beach (White Rock)</a>: no lifeguard. Quieter beach just south of Wailea with snorkeling along the rocks at each end on calm mornings.</li></ul><p><a href=\"/maui/beaches/south-maui-beaches\">More on South Maui beaches, with rip currents and today's readings</a>.</p>"
+   },
+   {
+    "h2": "North Shore beaches",
+    "body": "<p>Pāʻia to Kahului. Trade wind and winter surf country, known for windsurfing more than swimming. 5 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>: county lifeguard tower. World-class kite/windsurf launch with a guarded swim section inside the reef.</li><li><a href=\"/maui/today/baby_beach_paia\">Baby Beach (Pāʻia)</a>: no lifeguard. A long offshore reef makes a shallow, flat lagoon, a popular North Shore spot for toddlers.</li><li><a href=\"/maui/today/spreckelsville\">Spreckelsville Beach</a>: no lifeguard. A long, windy reef-fringed strand popular with windsurfers and kiters.</li></ul><p><a href=\"/maui/beaches/north-shore-maui-beaches\">More on North Shore beaches, with rip currents and today's readings</a>.</p>"
+   },
+   {
+    "h2": "East/Hāna beaches",
+    "body": "<p>The Road to Hāna coast. Open ocean, few lifeguards and a long way from help. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/hana_bay\">Hāna Bay</a>: county lifeguard tower. The most protected, family-friendly water in the Hāna region, the breakwater and Kaʻuiki Head shelter the bay.</li></ul><p><a href=\"/maui/beaches/east-maui-hana-beaches\">More on East/Hāna beaches, with rip currents and today's readings</a>.</p>"
+   },
+   {
+    "h2": "Lifeguards, and where they are",
+    "body": "<p>Of the 45 Maui beaches and shoreline spots Ocean Safe tracks, 10 have a full time county lifeguard tower: <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>, <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>, <a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>, <a href=\"/maui/today/big_beach_makena\">Big Beach (Oneloa, Mākena State Park)</a>, <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, <a href=\"/maui/today/baldwin\">H.A. Baldwin Beach Park</a>, <a href=\"/maui/today/hookipa\">Hoʻokipa Beach Park</a>, <a href=\"/maui/today/hana_bay\">Hāna Bay</a>, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/maui/best/maui-beaches-with-lifeguards\">Maui beaches with lifeguards</a>.</p>"
+   },
+   {
+    "h2": "How to choose, and what to check",
+    "body": "<p>Pick the side by season first. <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">The surf season guide</a> shows which shore is usually calm in each part of the year.</p><p>Then check the exact beach on the morning you go. Each beach page shows wave height, wind, rain and any National Weather Service surf alert, with the time it was read. Start at <a href=\"/maui/today/\">Maui beach conditions today</a> or open <a href=\"https://oceansafety.app/?island=maui\">the live map</a>.</p><p>Go early, before the wind. Watch the water for ten minutes before you get in. If in doubt, stay out.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Ocean Safe tracks 45 Maui beaches and shoreline spots.",
+   "10 Maui beaches on the map have a full time county lifeguard tower.",
+   "22 Maui spots are listed as places to watch from shore, not to swim.",
+   "West Maui: The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell.",
+   "South Maui: Kīhei, Wailea and Mākena. The dry side, usually the calmer coast in winter, with afternoon wind most days.",
+   "North Shore: Pāʻia to Kahului. Trade wind and winter surf country, known for windsurfing more than swimming."
+  ],
+  "cautions": [
+   "Ocean Safe never calls a beach safe. Conditions change by the hour.",
+   "A lifeguard tower is not a promise of calm water. Ask the lifeguard where to swim.",
+   "Resort beaches often have no county lifeguard."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/best/",
+    "label": "Maui beach lists"
+   },
+   {
+    "href": "/maui/today/dangerous-beaches",
+    "label": "Maui beaches to watch from shore"
+   },
+   {
+    "href": "/maui/beaches/",
+    "label": "Maui beaches by shore"
+   },
+   {
+    "href": "/maui/guide/maui-snorkel-safety-where-people-get-in-trouble",
+    "label": "Snorkel safety on Maui"
+   }
+  ],
+  "sources": [
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://www.weather.gov/hfo/SRF"
+  ]
+ },
+ {
+  "title": "Things to Do on Maui: 33 Places by Area, Plus Trails",
+  "targetQuery": "things to do maui",
+  "slug": "things-to-do-maui",
+  "set": "pillar",
+  "intro": "These are the 33 places and 10 trails on the Ocean Safe map for Maui, grouped by area so you can plan a day without crossing the island twice. Prices and hours come from our map and can change, so check before you drive. Each name opens that place on the live map.",
+  "sections": [
+   {
+    "h2": "South Maui",
+    "body": "<ul><li><a href=\"/maui/activities/maui-ocean-center\">Maui Ocean Center</a>: Maalaea. Largest living tropical-reef aquarium in the Western Hemisphere, sharks, rays, sea turtles, a walk-through ocean tunnel, and a 3D Sphere show.</li><li><a href=\"/maui/activities/maui-tropical-plantation\">Maui Tropical Plantation</a>: Waikapu (Central Maui). 60-acre working farm with a 40-min narrated tram tour (coconut-husking demo, tropical fruit), country market, cafe, and ziplines.</li><li><a href=\"/maui/activities/wailea-coastal-walk\">Wailea Beach Path (Coastal Walk)</a>: Wailea (South Maui). A paved ~1.3-mile oceanfront path linking the resort beaches (Mokapu to Polo), with lava points, native plantings, and prime winter whale-watching from shore.</li><li><a href=\"/maui/activities/big-beach-makena\">Big Beach (Oneloa), Makena State Park</a>: Makena (South Maui). A vast, undeveloped golden-sand beach in Makena State Park, stunning for walking, sunset, and photos.</li><li><a href=\"/maui/activities/la-perouse-bay\">La Perouse Bay (ʻAhihi-Kīnaʻu Reserve)</a>: Makena (South Maui, end of Makena Alanui Rd). Maui's most recent lava flow (~1790) meets the sea at a stark, otherworldly bay inside the ʻAhihi-Kīnaʻu Natural Area Reserve.</li><li><a href=\"/maui/activities/kalama-park\">Kalama Park</a>: Kīhei (South Maui). Large county park with a keiki playground, skate park, ballfields, big shade trees, and picnic pavilions right across from the water.</li><li><a href=\"/maui/activities/kealia-pond\">Keālia Pond National Wildlife Refuge</a>: North Kīhei (South Maui). Free coastal wetland refuge with a flat ~2,200-ft boardwalk over the ponds, easy, gentle wildlife viewing of native Hawaiian stilt (aeʻo), coots, and migratory waterbirds.</li></ul>"
+   },
+   {
+    "h2": "Central Maui",
+    "body": "<ul><li><a href=\"/maui/activities/iao-valley\">Iao Valley State Monument</a>: Wailuku (Central Maui). Iconic 1,200-ft Iao Needle green spire with short paved trails and a stream.</li><li><a href=\"/maui/activities/maui-nui-garden\">Maui Nui Botanical Gardens</a>: Kahului (Central Maui). Only Hawaii garden focused on native Maui Nui and Polynesian-introduced plants, taro, sugarcane, sweet potato varieties, in a coastal dune setting.</li><li><a href=\"/maui/activities/haleakala-summit\">Haleakalā National Park (Summit)</a>: Kula (Upcountry). Drive to the 10,023-ft summit for an above-the-clouds crater view; the famous sunrise (3-7am window) requires an advance reservation at recreation.gov plus the park fee.</li><li><a href=\"/maui/activities/maui-wine-ulupalakua\">Maui Wine at Ulupalakua Ranch</a>: Ulupalakua (Upcountry, ~45 min past Kula on the back side of Haleakalā). Maui's only winery, on a historic cattle ranch, known for its pineapple wine and estate reds; shaded grounds with huge old trees and ranch-country views.</li><li><a href=\"/maui/activities/makawao-town\">Makawao Town</a>: Makawao (Upcountry). Historic paniolo (cowboy) town with false-front buildings, art galleries, boutiques, and Komoda Store &amp; Bakery's famous cream puffs.</li><li><a href=\"/maui/activities/bailey-house-museum\">Bailey House Museum (Hale Hōʻikeʻike)</a>: Wailuku (Central Maui). 1830s missionary home, now the Maui Historical Society museum, with Hawaiian artifacts, Bailey's landscape paintings, a koa-wood collection, and gardens at the mouth of ʻĪao Valley.</li></ul>"
+   },
+   {
+    "h2": "West Maui",
+    "body": "<ul><li><a href=\"/?island=maui&act=kaanapali_beach\">Kaanapali Beach (Black Rock)</a>: Lahaina/Kaanapali. Three-mile golden beach with a beachfront boardwalk of shops and dining; Black Rock at the north end is a famous snorkel and cliff-dive spot.</li><li><a href=\"/?island=maui&act=napili_bay\">Napili Bay</a>: Napili (West Maui). Calm, well-protected crescent bay, one of the best family snorkel/beginner beaches on the west side, with green sea turtles near Honokeana Cove.</li><li><a href=\"/?island=maui&act=honokowai_beach_park\">Honokōwai Beach Park</a>: Honokōwai (West Maui). Small county park with a playground, grassy lawn, and a shallow reef-protected pool that is one of the calmest keiki wading spots on the west side.</li></ul>"
+   },
+   {
+    "h2": "North Shore",
+    "body": "<ul><li><a href=\"/?island=maui&act=hookipa_beach\">Hookipa Beach Park</a>: Paia (North Shore). World-class windsurf/surf break and a top spot to watch green sea turtles hauled out on the sand late afternoon, view from the overlook, never touch (it's illegal).</li><li><a href=\"/maui/activities/maui-pineapple-tour\">Maui Pineapple Tour</a>: Haliimaile (Upcountry). Ride through working Maui Gold pineapple fields, taste fruit picked fresh, tour the packing facility, and take home a boxed pineapple.</li><li><a href=\"/maui/activities/surfing-goat-dairy\">Surfing Goat Dairy</a>: Kula (Upcountry). Family goat farm on Haleakala's slopes, pet and feed goats, sample award-winning chevre, browse the cheese/soap shop.</li><li><a href=\"/maui/activities/alii-kula-lavender\">Alii Kula Lavender</a>: Kula (Upcountry). 13-acre hillside lavender farm with self-guided garden walk, sweeping central-valley views, gift shop, and lavender tea &amp; scones.</li><li><a href=\"/maui/activities/kula-botanical-garden\">Kula Botanical Garden</a>: Kula (Upcountry). 8-acre garden on Haleakala's slopes with tropical flowers, a koi pond, waterfall, covered bridge, native nene geese, and chameleons.</li><li><a href=\"/maui/activities/paia-town\">Pāʻia Town</a>: Pāʻia (North Shore). Former sugar-plantation town turned bohemian surf hub, colorful storefronts, boutiques, art, and well-known eats (Paia Fish Market, Mana Foods).</li><li><a href=\"/maui/activities/keopuolani-park\">Keōpūolani Regional Park</a>: Kahului (Central Maui). Sprawling 110-acre regional park with multiple keiki playgrounds, wide flat lawns, walking loops around ponds, a skate park, and ballfields.</li><li><a href=\"/?island=maui&act=baldwin_beach_park\">Baldwin Beach Park</a>: Near Pāʻia (North Shore). Broad county beach park with a big lawn, restrooms, and county lifeguards.</li><li><a href=\"/maui/activities/wailuku-town\">Wailuku Town (Market Street)</a>: Wailuku (Central Maui). Historic Market Street district with restored plantation-era storefronts, local shops and galleries, cafes, shave ice, and a monthly First Friday street party.</li><li><a href=\"/maui/activities/haiku-town\">Haʻikū Town (Haʻikū Marketplace)</a>: Haʻikū (North Shore). Laid-back upcountry-edge town centered on the old Haʻikū Cannery and Marketplace, cafes, a bakery, small shops, and food spots in a green, cooler setting.</li></ul>"
+   },
+   {
+    "h2": "East/Hāna",
+    "body": "<ul><li><a href=\"/?island=maui&act=waianapanapa\">Waianapanapa State Park</a>: Hana. Honokalani black-sand beach with sea caves, lava arches, blowholes, and a coastal trail.</li><li><a href=\"/maui/activities/garden-of-eden\">Garden of Eden Arboretum</a>: Haiku, Road to Hana mile ~10.5. 30-acre arboretum with ~2 miles of trails, 700+ labeled plants, waterfall and ocean overlooks, plus the 'Jurassic Park' opening-shot rock.</li><li><a href=\"/maui/activities/twin-falls-maui\">Twin Falls (Road to Hāna)</a>: Hāʻikū (East/Hāna, mile-marker ~2 on Hāna Hwy, the first major stop). Easy short trails to waterfalls and pools on private land, with a popular farm stand at the trailhead (smoothies, banana bread).</li><li><a href=\"/maui/activities/keanae-arboretum\">Keʻanae Arboretum &amp; Peninsula</a>: Keʻanae (East/Hāna, mile-marker ~16-17 on Hāna Hwy). A free state arboretum with a flat shaded trail past rainbow eucalyptus and taro, plus a short drive out to the dramatic lava-rock peninsula where surf explodes on black rock (do not enter the water).</li><li><a href=\"/maui/activities/oheo-gulch-kipahulu\">ʻŌheo Gulch (Kīpahulu, Haleakalā NP)</a>: Kīpahulu (East/Hāna, ~10 mi past Hāna town). The Kīpahulu coastal district of Haleakalā NP, with the tiered 'Seven Sacred Pools' and the Pīpīwai Trail to 400-ft Waimoku Falls through a bamboo forest.</li><li><a href=\"/?island=maui&act=hana_bay_beach_park\">Hāna Bay Beach Park</a>: Hāna (East/Hāna). Sheltered black-sand bay that is the calmest, most protected swimming in the Hāna area, gentle for young kids on settled days.</li><li><a href=\"/maui/activities/hana-town\">Hāna Town</a>: Hāna (East/Hāna). Tiny, timeless rural town at the end of the Road to Hāna, the historic Hasegawa General Store, Hāna Ranch store, a cultural center, and a small church.</li></ul>"
+   },
+   {
+    "h2": "Trails and walks",
+    "body": "<p>Ocean Safe maps 10 trails on Maui: <a href=\"/maui/trails/hoapili-kings-hwy\">Hoapili Trail (King&#x27;s Highway): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/honomanu-jaw-view\">Garden of Eden Arboretum (Keʻanae Overlook walk): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/iao-needle\">ʻĪao Needle Lookout &amp; Ethnobotanical Loop: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/lahaina-pali-west\">Lahaina Pali Trail (West / Ukumehame): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail (Bamboo Forest / Waimoku Falls): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/sliding-sands\">Keoneheʻeheʻe (Sliding Sands) Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/twin-falls\">Twin Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-coastal-dunes\">Waiheʻe Coastal Dunes &amp; Wetlands Refuge: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-ridge\">Waiheʻe Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/maui/trails/\">all Maui trails</a>.</p>"
+   },
+   {
+    "h2": "Free days and rainy days",
+    "body": "<p>Free on the map: Kaanapali Beach (Black Rock), Napili Bay, Hookipa Beach Park, Wailea Beach Path (Coastal Walk), Big Beach (Oneloa), Makena State Park, La Perouse Bay (ʻAhihi-Kīnaʻu Reserve), Keʻanae Arboretum &amp; Peninsula, Kalama Park, Keōpūolani Regional Park, Honokōwai Beach Park, Baldwin Beach Park, Hāna Bay Beach Park.</p><p>Good when it rains: Maui Ocean Center, Bailey House Museum (Hale Hōʻikeʻike).</p><p>After heavy rain the ocean near stream mouths turns brown. Stay out of brown water and check <a href=\"/maui/today/\">today's conditions</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "The Ocean Safe map lists 33 things to do and 10 trails on Maui.",
+   "16 of them are free.",
+   "2 work on a rainy day."
+  ],
+  "cautions": [
+   "Hours and prices change. Check with the place before you go.",
+   "Stay out of streams and pools when it is raining upslope.",
+   "Leave nothing visible in a parked car at trailheads and lookouts."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/activities/",
+    "label": "All Maui activities"
+   },
+   {
+    "href": "/maui/trails/",
+    "label": "Maui trails"
+   },
+   {
+    "href": "/maui/markets/",
+    "label": "Maui farmers markets"
+   },
+   {
+    "href": "/maui/food/",
+    "label": "Where to eat on Maui"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://health.hawaii.gov/cwb/clean-water-branch-home-page/general-health-advisory/"
+  ]
+ },
+ {
+  "title": "Maui in January: Weather, Surf and What to Know",
+  "targetQuery": "Maui in january",
+  "slug": "maui-in-january",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 82°F and a low of 64°F in January, with about 2.4 inches of rain. The state's ocean safety guidance puts January in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in January",
+    "body": "<p>Kahului averages a high of 82°F and a low of 64°F in January, with about 2.4 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in January",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. January is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so January is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in January: average high 82°F, low 64°F, about 2.4 inches of rain (NOAA 1991 to 2020 normals).",
+   "January is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-february",
+    "label": "Maui in February"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in February: Weather, Surf and What to Know",
+  "targetQuery": "Maui in february",
+  "slug": "maui-in-february",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 82°F and a low of 64°F in February, with about 2.0 inches of rain. The state's ocean safety guidance puts February in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in February",
+    "body": "<p>Kahului averages a high of 82°F and a low of 64°F in February, with about 2.0 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in February",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. February is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so February is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in February: average high 82°F, low 64°F, about 2.0 inches of rain (NOAA 1991 to 2020 normals).",
+   "February is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-march",
+    "label": "Maui in March"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in March: Weather, Surf and What to Know",
+  "targetQuery": "Maui in march",
+  "slug": "maui-in-march",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 83°F and a low of 65°F in March, with about 2.6 inches of rain. The state's ocean safety guidance puts March in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in March",
+    "body": "<p>Kahului averages a high of 83°F and a low of 65°F in March, with about 2.6 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in March",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. March is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so March is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in March: average high 83°F, low 65°F, about 2.6 inches of rain (NOAA 1991 to 2020 normals).",
+   "March is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-april",
+    "label": "Maui in April"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in April: Weather, Surf and What to Know",
+  "targetQuery": "Maui in april",
+  "slug": "maui-in-april",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 84°F and a low of 67°F in April, with about 1.3 inches of rain. The state's ocean safety guidance puts April in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in April",
+    "body": "<p>Kahului averages a high of 84°F and a low of 67°F in April, with about 1.3 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in April",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. April is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so April is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in April: average high 84°F, low 67°F, about 1.3 inches of rain (NOAA 1991 to 2020 normals).",
+   "April is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-may",
+    "label": "Maui in May"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in May: Weather, Surf and What to Know",
+  "targetQuery": "Maui in may",
+  "slug": "maui-in-may",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 86°F and a low of 68°F in May, with about 0.7 inches of rain. The state's ocean safety guidance puts May in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in May",
+    "body": "<p>Kahului averages a high of 86°F and a low of 68°F in May, with about 0.7 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in May",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. May is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so May is outside it.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in May: average high 86°F, low 68°F, about 0.7 inches of rain (NOAA 1991 to 2020 normals).",
+   "May is in the state's summer surf season (May through October).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-june",
+    "label": "Maui in June"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in June: Weather, Surf and What to Know",
+  "targetQuery": "Maui in june",
+  "slug": "maui-in-june",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 88°F and a low of 70°F in June, with about 0.2 inches of rain. That makes it the driest month of the year there. The state's ocean safety guidance puts June in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in June",
+    "body": "<p>Kahului averages a high of 88°F and a low of 70°F in June, with about 0.2 inches of rain. That makes it the driest month of the year there.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in June",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. June is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so June is outside it. June is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in June: average high 88°F, low 70°F, about 0.2 inches of rain (NOAA 1991 to 2020 normals).",
+   "June is in the state's summer surf season (May through October).",
+   "Central Pacific hurricane season runs June 1 through November 30."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-july",
+    "label": "Maui in July"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in July: Weather, Surf and What to Know",
+  "targetQuery": "Maui in july",
+  "slug": "maui-in-july",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 89°F and a low of 72°F in July, with about 0.5 inches of rain. The state's ocean safety guidance puts July in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in July",
+    "body": "<p>Kahului averages a high of 89°F and a low of 72°F in July, with about 0.5 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in July",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. July is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so July is outside it. July is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in July: average high 89°F, low 72°F, about 0.5 inches of rain (NOAA 1991 to 2020 normals).",
+   "July is in the state's summer surf season (May through October).",
+   "Central Pacific hurricane season runs June 1 through November 30."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-august",
+    "label": "Maui in August"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in August: Weather, Surf and What to Know",
+  "targetQuery": "Maui in august",
+  "slug": "maui-in-august",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 90°F and a low of 72°F in August, with about 0.5 inches of rain. The state's ocean safety guidance puts August in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in August",
+    "body": "<p>Kahului averages a high of 90°F and a low of 72°F in August, with about 0.5 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in August",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. August is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so August is outside it. August is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in August: average high 90°F, low 72°F, about 0.5 inches of rain (NOAA 1991 to 2020 normals).",
+   "August is in the state's summer surf season (May through October).",
+   "Central Pacific hurricane season runs June 1 through November 30."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-september",
+    "label": "Maui in September"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in September: Weather, Surf and What to Know",
+  "targetQuery": "Maui in september",
+  "slug": "maui-in-september",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 90°F and a low of 71°F in September, with about 0.5 inches of rain. The state's ocean safety guidance puts September in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in September",
+    "body": "<p>Kahului averages a high of 90°F and a low of 71°F in September, with about 0.5 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in September",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. September is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so September is outside it. September is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in September: average high 90°F, low 71°F, about 0.5 inches of rain (NOAA 1991 to 2020 normals).",
+   "September is in the state's summer surf season (May through October).",
+   "Central Pacific hurricane season runs June 1 through November 30."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-october",
+    "label": "Maui in October"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in October: Weather, Surf and What to Know",
+  "targetQuery": "Maui in october",
+  "slug": "maui-in-october",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 89°F and a low of 70°F in October, with about 0.8 inches of rain. The state's ocean safety guidance puts October in the summer surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in October",
+    "body": "<p>Kahului averages a high of 89°F and a low of 70°F in October, with about 0.8 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in October",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. October is in the summer season.</p><p>South shores from Kīhei to Mākena get south swells. West Maui snorkel spots such as Kapalua Bay and Kahekili are usually at their calmest.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, so October is outside it. October is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in October: average high 89°F, low 70°F, about 0.8 inches of rain (NOAA 1991 to 2020 normals).",
+   "October is in the state's summer surf season (May through October).",
+   "Central Pacific hurricane season runs June 1 through November 30."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-november",
+    "label": "Maui in November"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in November: Weather, Surf and What to Know",
+  "targetQuery": "Maui in november",
+  "slug": "maui-in-november",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 86°F and a low of 68°F in November, with about 1.8 inches of rain. The state's ocean safety guidance puts November in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in November",
+    "body": "<p>Kahului averages a high of 86°F and a low of 68°F in November, with about 1.8 inches of rain.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in November",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. November is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so November is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>. November is inside the Central Pacific hurricane season, which runs June 1 through November 30. A passing storm can bring high surf and heavy rain, so watch the forecast.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in November: average high 86°F, low 68°F, about 1.8 inches of rain (NOAA 1991 to 2020 normals).",
+   "November is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-december",
+    "label": "Maui in December"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
+ },
+ {
+  "title": "Maui in December: Weather, Surf and What to Know",
+  "targetQuery": "Maui in december",
+  "slug": "maui-in-december",
+  "set": "seasonal",
+  "intro": "Kahului averages a high of 83°F and a low of 66°F in December, with about 2.8 inches of rain. That makes it the wettest month of the year there. The state's ocean safety guidance puts December in the winter surf season. Here is what that means for the weather, the water and what to book.",
+  "sections": [
+   {
+    "h2": "Weather in December",
+    "body": "<p>Kahului averages a high of 83°F and a low of 66°F in December, with about 2.8 inches of rain. That makes it the wettest month of the year there.</p><p>These are 30 year averages from NOAA for the airport stations, which sit on the dry side. Windward and mountain areas are wetter and cooler. The Haleakalā summit, at 10,023 feet, is regularly below freezing before dawn in any month.</p><p>See <a href=\"/maui/guide/maui-weather-month-by-month\">Maui weather month by month</a> for the other sides of the island.</p>"
+   },
+   {
+    "h2": "The ocean in December",
+    "body": "<p>The state runs a winter surf season from November through April and a summer season from May through October. December is in the winter season.</p><p>North and northwest shores, from Hoʻokipa around to Kapalua, get their biggest surf of the year. South Maui, from Kīhei to Mākena, is usually the calmer coast.</p><p>That is the pattern, not a forecast. Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>, and see <a href=\"/maui/guide/maui-surf-season-when-each-shore-is-calm\">which shore is calm when</a>.</p>"
+   },
+   {
+    "h2": "Whales and storms",
+    "body": "<p>Humpback whale season runs November through April, per NOAA's sanctuary, so December is in season. <a href=\"/maui/guide/whale-watching-maui\">Where and how to watch</a>.</p>"
+   },
+   {
+    "h2": "What to book",
+    "body": "<p>Haleakalā sunrise ($1 per vehicle on recreation.gov, released 60 days and 2 days ahead), Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations in every month. See <a href=\"/maui/guide/haleakala-sunrise-reservations\">the sunrise guide</a> and <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna guide</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Kahului in December: average high 83°F, low 66°F, about 2.8 inches of rain (NOAA 1991 to 2020 normals).",
+   "December is in the state's winter surf season (November through April).",
+   "Humpback whale season runs November through April."
+  ],
+  "cautions": [
+   "Averages are not a forecast. Check the day's conditions for the exact beach.",
+   "Stay out of brown water after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/maui/guide/maui-weather-month-by-month",
+    "label": "Maui weather month by month"
+   },
+   {
+    "href": "/maui/guide/maui-surf-season-when-each-shore-is-calm",
+    "label": "Maui surf season"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/guide/maui-in-january",
+    "label": "Maui in January"
+   }
+  ],
+  "sources": [
+   "https://www.ncei.noaa.gov/access/us-climate-normals/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://hawaiihumpbackwhale.noaa.gov/",
+   "https://www.nhc.noaa.gov/climo/"
+  ]
  }
 ]

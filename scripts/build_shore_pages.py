@@ -458,6 +458,8 @@ def hub_links(key):
             more.append((f"{isl['label']} beaches to watch from shore", f"/{key}/today/dangerous-beaches"))
         if (ROOT / key / "guide" / "index.html").exists():
             more.append((f"{isl['label']} guides: weather, surf season, driving times, reservations", f"/{key}/guide/"))
+        if (ROOT / f"{key}-travel-guide.html").exists():
+            more.append((f"{isl['label']} travel guide", f"/{key}-travel-guide"))
     # Every island with food lists gets a link to them.
     root = isl["hub"].strip("/").split("/")[0]
     if root != "today" and (ROOT / root / "food" / "index.html").exists():
