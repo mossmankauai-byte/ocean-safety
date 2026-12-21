@@ -2157,5 +2157,122 @@
    "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
    "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
   ]
+ },
+ {
+  "title": "Is Diamond Head Open Today? Hours, Reservations and Closures",
+  "targetQuery": "is diamond head open today",
+  "slug": "is-diamond-head-open-today",
+  "set": "itinerary",
+  "intro": "Diamond Head State Monument is open daily from 6:00 a.m. to 6:00 p.m., with last entry at 4:30 p.m. It is closed on Christmas and New Year's Day. Visitors from out of state need an advance reservation for entry and for parking.",
+  "sections": [
+   {
+    "h2": "Hours and fees",
+    "body": "<p>Hours are 6:00 a.m. to 6:00 p.m. daily. Last entry is 4:30 p.m. Entry is $5 per person for non residents and parking is $10 per vehicle, credit card only. Hawaiʻi residents enter free with state ID and do not need a reservation.</p>"
+   },
+   {
+    "h2": "Reservations",
+    "body": "<p>Non residents book entry and parking in advance on the state parks reservation site. Walk in visitors still need an entry reservation. Steps and release times are in <a href=\"/oahu/guide/diamond-head-reservations\">Diamond Head reservations</a>.</p>"
+   },
+   {
+    "h2": "How to check for a closure today",
+    "body": "<p>Apart from the two holidays, the park sometimes closes for trail or tunnel work and for high wind or storms. State Parks posts closures in the notices box on the park page. Check it the morning you go.</p>"
+   },
+   {
+    "h2": "The hike",
+    "body": "<p>The trail is 0.8 miles one way with 560 feet of climb, on uneven ground with stairs and a tunnel. Allow 1.5 to 2 hours, bring water and go early, since there is little shade. Afterward, <a href=\"/oahu/today/kaimana\">Kaimana Beach</a> and <a href=\"/oahu/today/queens_surf\">Queen's Surf</a> are close and both have lifeguard towers. See <a href=\"/oahu/near/waikiki\">what is near Waikīkī</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Diamond Head State Monument is open 6:00 a.m. to 6:00 p.m. daily. Last entry is 4:30 p.m.",
+   "It is closed on Christmas and New Year's Day.",
+   "Non residents need an advance reservation: $5 per person and $10 per vehicle, credit card only.",
+   "The trail is 0.8 miles one way with 560 feet of climb."
+  ],
+  "cautions": [
+   "Little shade on the trail. Bring water and go early.",
+   "A reservation does not mean the park is open. Check notices that morning."
+  ],
+  "internalLinks": [
+   {
+    "href": "/oahu/guide/diamond-head-reservations",
+    "label": "Diamond Head reservations"
+   },
+   {
+    "href": "/oahu/guide/hanauma-bay-reservations",
+    "label": "Hanauma Bay reservations"
+   },
+   {
+    "href": "/oahu/trails/diamond-head",
+    "label": "Diamond Head trail"
+   },
+   {
+    "href": "/oahu/today/",
+    "label": "Oʻahu beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/",
+   "https://gostateparks.hawaii.gov/diamondhead/faq",
+   "https://dlnr.hawaii.gov/dsp/"
+  ]
+ },
+ {
+  "title": "1 Day on Oʻahu from the Honolulu Cruise Port",
+  "targetQuery": "honolulu cruise port one day",
+  "slug": "1-day-on-oahu-cruise-port",
+  "set": "itinerary",
+  "intro": "Cruise ships dock at Honolulu Harbor, in town, between the airport and Waikīkī. That makes Oʻahu the easiest port day in Hawaiʻi: the best known sights are close, and two of them need a reservation you should make before the ship arrives.",
+  "sections": [
+   {
+    "h2": "Plan A: Pearl Harbor",
+    "body": "<p>The USS Arizona Memorial program is free with a $1 ticket fee on recreation.gov. Tickets are released daily at 3 p.m. Hawaiʻi time, 8 weeks ahead and again 24 hours ahead. Boats run every 15 minutes from 8 a.m. to noon and 1 to 3:30 p.m. The visitor center is open 7 a.m. to 5 p.m. and bags are not allowed, so bring only what fits in your pockets.</p>"
+   },
+   {
+    "h2": "Plan B: Diamond Head and Waikīkī",
+    "body": "<p>Diamond Head needs a visitor reservation ($5 per person). The trail is 0.8 miles one way and takes 1.5 to 2 hours. Then swim in front of a lifeguard tower at <a href=\"/oahu/today/waikiki\">Waikīkī Beach</a>, <a href=\"/oahu/today/kuhio_beach\">Kūhiō Beach</a> or <a href=\"/oahu/today/kaimana\">Kaimana Beach</a>. See <a href=\"/oahu/guide/is-diamond-head-open-today\">Diamond Head hours</a>.</p>"
+   },
+   {
+    "h2": "Plan C: a short beach stop",
+    "body": "<p><a href=\"/oahu/today/ala_moana\">Ala Moana Beach Park</a> and <a href=\"/oahu/today/magic_island\">Magic Island Lagoon</a> are the closest lifeguarded beaches to the harbor on our map. See <a href=\"/oahu/near/honolulu-harbor-cruise-port\">beaches near the cruise port</a>. Box jellyfish reach south shore beaches about 8 to 10 days after each full moon, so check <a href=\"/oahu/beaches/box-jellyfish-calendar-oahu\">the calendar</a>.</p>"
+   },
+   {
+    "h2": "What does not fit well",
+    "body": "<p>The North Shore is about an hour each way from town in light traffic, and H-1 is slow out of town on weekday afternoons. Hanauma Bay is closed Monday and Tuesday and takes reservations two days ahead. Either can work on a long port day, but not both, and not with Pearl Harbor.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Cruise ships on Oʻahu dock at Honolulu Harbor, between the airport and Waikīkī.",
+   "USS Arizona Memorial tickets carry a $1 fee and are released 8 weeks ahead and 24 hours ahead at 3 p.m. Hawaiʻi time.",
+   "Bags are not allowed at Pearl Harbor.",
+   "Ala Moana Beach Park and Magic Island Lagoon are the closest lifeguarded beaches to the harbor on the Ocean Safe map.",
+   "Hanauma Bay is closed Monday and Tuesday."
+  ],
+  "cautions": [
+   "Leave a wide margin for traffic on the way back to the ship.",
+   "Box jellyfish arrive on south shore beaches about 8 to 10 days after each full moon."
+  ],
+  "internalLinks": [
+   {
+    "href": "/oahu/near/honolulu-harbor-cruise-port",
+    "label": "Beaches near the Honolulu cruise port"
+   },
+   {
+    "href": "/oahu/guide/3-days-on-oahu",
+    "label": "3 days on Oʻahu"
+   },
+   {
+    "href": "/oahu/guide/oahu-driving-times-between-towns",
+    "label": "Oʻahu driving times"
+   },
+   {
+    "href": "/oahu/today/",
+    "label": "Oʻahu beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/perl/uss-arizona-memorial-programs.htm",
+   "https://www.nps.gov/perl/planyourvisit/basicinfo.htm",
+   "https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/"
+  ]
  }
 ]

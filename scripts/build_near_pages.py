@@ -74,7 +74,9 @@ def dist(d):
 
 
 def first(s, limit=170):
-    return T.sentences(T.clean(s), limit)
+    """The start of a beach tip, without any clause about a death."""
+    parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
+    return T.sentences(" ".join(parts).rstrip(";") , limit)
 
 
 def plain(s, limit=150):
@@ -164,7 +166,15 @@ def page(k, place, data, all_places):
     title = f"{head}, {isl.get('short', lab)}" if kind in ("airport", "port") else f"{name}, {isl.get('short', lab)}: Beaches, Lifeguards, Food and Things to Do"
     desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the Ocean Safe map."
     others = "".join(f'<a class="chip" href="/{path}/near/{F.slugify(p[0])}">{e(p[0])}</a>' for p in all_places if p[0] != name)
-    body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(secs)
+    # a locator picture of the nearest beach, when the beach card for it exists
+    pic, fig = None, ""
+    for _, b in (guarded or close)[:1]:
+        if (ROOT / "og" / "beaches" / path / f"{b['id']}.jpg").exists():
+            pic = f"{SITE}/og/beaches/{path}/{b['id']}.jpg"
+            fig = (f'<figure style="margin:0 0 18px"><img src="/og/beaches/{path}/{b["id"]}.jpg" width="1200" height="630" loading="lazy" '
+                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest beach to {e(name)} on the Ocean Safe map">'
+                   f'<figcaption style="font-size:13px;color:#6b7280;margin-top:6px">Where {e(b["name"])} is on {e(lab)}. It is the closest {"lifeguarded " if guarded else ""}beach to {e(name)} on our map.</figcaption></figure>')
+    body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n{fig}\n' + "\n".join(secs)
             + f'\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map &amp; conditions →<small>Today\'s ocean conditions for every {e(lab)} beach, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">Other places on {e(lab)}</div><div class="chips">{others}'
             + f'<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
@@ -176,7 +186,10 @@ def page(k, place, data, all_places):
             {"@type": "ListItem", "position": 2, "name": f"{lab} by place", "item": f"{SITE}/{path}/near/"},
             {"@type": "ListItem", "position": 3, "name": name, "item": url}]}]}, ensure_ascii=False)
     crumb = f'<a href="/?island={k}">Home</a> &rsaquo; <a href="/{path}/near/">{e(lab)} by place</a> &rsaquo; {e(name)}'
-    return slug, url, F.shell(k, title, desc, url, crumb, body, ld)
+    pg = F.shell(k, title, desc, url, crumb, body, ld)
+    if pic:
+        pg = pg.replace(f'<meta property="og:image" content="{SITE}/icons/og-image.png">', f'<meta property="og:image" content="{pic}">', 1)
+    return slug, url, pg
 
 
 def hub(k, places):
