@@ -21,6 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LABEL = {"kauai": "Kauaʻi", "maui": "Maui", "oahu": "Oʻahu", "big-island": "Hawaiʻi Island"}
 # topic: the page for each island, as a site path with no extension
 TOPICS = {
+    "Luaus compared": {"kauai": "best/best-luau-kauai-smith-s-vs-kalamaku", "maui": "maui/guide/maui-luaus-compared",
+                       "oahu": "oahu/guide/oahu-luaus-compared"},
     "Driving times": {"kauai": "guide/kauai-driving-times-between-towns", "maui": "maui/guide/maui-driving-times-between-towns",
                       "oahu": "oahu/guide/oahu-driving-times-between-towns", "big-island": "big-island/guide/big-island-driving-times-between-towns"},
     "Weather month by month": {"kauai": "guide/kauai-weather-month-by-month", "maui": "maui/guide/maui-weather-month-by-month",

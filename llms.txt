@@ -225,6 +225,7 @@
   - Maui in November: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-november
   - Maui in December: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-december
   - Where to Stay on Maui: Each Side, Honestly: https://oceansafety.app/maui/guide/where-to-stay-on-maui
+  - Maui Luaus Compared: Lāhainā, Kāʻanapali and Wailea: https://oceansafety.app/maui/guide/maui-luaus-compared
   - Is ʻĪao Valley Open Today? Hours, Reservations and Closures: https://oceansafety.app/maui/guide/is-iao-valley-open-today
   - Is Waiʻānapanapa State Park Open Today? Hours and Reservations: https://oceansafety.app/maui/guide/is-waianapanapa-state-park-open-today
   - 1 Day on Maui from the Kahului Cruise Port: https://oceansafety.app/maui/guide/1-day-on-maui-cruise-port
@@ -263,6 +264,7 @@
   - Oʻahu in December: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-december
   - Where to Stay on Oʻahu: Each Side, Honestly: https://oceansafety.app/oahu/guide/where-to-stay-on-oahu
   - Is Diamond Head Open Today? Hours, Reservations and Closures: https://oceansafety.app/oahu/guide/is-diamond-head-open-today
+  - Oʻahu Luaus Compared: Waikīkī, Kapolei, North Shore and Lāʻie: https://oceansafety.app/oahu/guide/oahu-luaus-compared
   - 1 Day on Oʻahu from the Honolulu Cruise Port: https://oceansafety.app/oahu/guide/1-day-on-oahu-cruise-port
 - Where to eat on Maui, by kind of food and by side of the island: https://oceansafety.app/maui/food/
 - Maui by place, closest lifeguarded beaches, food and things to do near each town, resort and airport: https://oceansafety.app/maui/near/
