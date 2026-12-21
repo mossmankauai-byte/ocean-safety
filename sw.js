@@ -273,6 +273,7 @@ if (workbox) {
   workbox.routing.registerRoute(
     ({ request, url }) =>
       url.origin === self.location.origin &&
+      !url.pathname.startsWith('/api/') &&   // a tapped calendar file is a 'document' too; never keep it
       ['document', 'script', 'style', 'image', 'font'].includes(request.destination),
     new workbox.strategies.StaleWhileRevalidate({
       cacheName: 'app-shell',
