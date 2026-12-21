@@ -188,6 +188,8 @@
 - Hawaiʻi Island beaches that are not for swimming, and why: https://oceansafety.app/big-island/today/dangerous-beaches
 - Kauaʻi travel guides: https://oceansafety.app/guide/
 - Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/
+  - Kona vs Hilo: Which Side of the Big Island to Stay On: https://oceansafety.app/big-island/guide/kona-vs-hilo
+  - The Big Island month by month, one page per month: https://oceansafety.app/big-island/guide/big-island-in-january (and -in-february through -in-december)
 - Maui beaches that are not for swimming, and why: https://oceansafety.app/maui/today/dangerous-beaches
 - Maui travel guides: https://oceansafety.app/maui/guide/
   - Where to See Sea Turtles on Maui (Respectfully): https://oceansafety.app/maui/guide/see-sea-turtles-maui
@@ -205,6 +207,23 @@
   - First Time on Maui: What to Know Before You Go: https://oceansafety.app/maui/guide/first-time-on-maui-what-to-know
   - 3 Days on Maui: A First Timer Itinerary That Fits: https://oceansafety.app/maui/guide/3-days-on-maui
   - 5 Days on Maui: Both Big Drives and Real Beach Time: https://oceansafety.app/maui/guide/5-days-on-maui
+  - Maui Travel Guide: Everything for a First Trip: https://oceansafety.app/maui-travel-guide
+  - What to Pack for Maui (Including the Cold Part): https://oceansafety.app/maui/guide/what-to-pack-for-maui
+  - Kāʻanapali vs Wailea: Which Side of Maui to Stay On: https://oceansafety.app/maui/guide/kaanapali-vs-wailea
+  - Maui Beaches: A Guide to Every Shore, with Live Conditions: https://oceansafety.app/maui-beaches
+  - Things to Do on Maui: 33 Places by Area, Plus Trails: https://oceansafety.app/things-to-do-maui
+  - Maui in January: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-january
+  - Maui in February: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-february
+  - Maui in March: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-march
+  - Maui in April: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-april
+  - Maui in May: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-may
+  - Maui in June: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-june
+  - Maui in July: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-july
+  - Maui in August: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-august
+  - Maui in September: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-september
+  - Maui in October: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-october
+  - Maui in November: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-november
+  - Maui in December: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-december
 - Oʻahu beaches that are not for swimming, and why: https://oceansafety.app/oahu/today/dangerous-beaches
 - Oʻahu travel guides: https://oceansafety.app/oahu/guide/
   - Where to See Sea Turtles on Oʻahu (Respectfully): https://oceansafety.app/oahu/guide/see-sea-turtles-oahu
@@ -221,6 +240,23 @@
   - First Time on Oʻahu: What to Know Before You Go: https://oceansafety.app/oahu/guide/first-time-on-oahu-what-to-know
   - 3 Days on Oʻahu: Waikīkī, Pearl Harbor and One Day Out of Town: https://oceansafety.app/oahu/guide/3-days-on-oahu
   - 5 Days on Oʻahu: Town, North Shore, Windward and Leeward: https://oceansafety.app/oahu/guide/5-days-on-oahu
+  - Oʻahu Travel Guide: Everything for a First Trip: https://oceansafety.app/oahu-travel-guide
+  - What to Pack for Oʻahu: The Short, Useful List: https://oceansafety.app/oahu/guide/what-to-pack-for-oahu
+  - Waikīkī vs Ko Olina: Where to Stay on Oʻahu: https://oceansafety.app/oahu/guide/waikiki-vs-ko-olina
+  - Oʻahu Beaches: A Guide to Every Shore, with Live Conditions: https://oceansafety.app/oahu-beaches
+  - Things to Do on Oʻahu: 33 Places by Area, Plus Trails: https://oceansafety.app/things-to-do-oahu
+  - Oʻahu in January: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-january
+  - Oʻahu in February: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-february
+  - Oʻahu in March: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-march
+  - Oʻahu in April: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-april
+  - Oʻahu in May: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-may
+  - Oʻahu in June: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-june
+  - Oʻahu in July: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-july
+  - Oʻahu in August: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-august
+  - Oʻahu in September: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-september
+  - Oʻahu in October: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-october
+  - Oʻahu in November: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-november
+  - Oʻahu in December: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-december
 - Where to eat on Maui, by kind of food and by side of the island: https://oceansafety.app/maui/food/
 - Where to eat on Oʻahu, by kind of food and by side of the island: https://oceansafety.app/oahu/food/
 - Where to eat on Hawaiʻi Island, by kind of food and by side of the island: https://oceansafety.app/big-island/food/

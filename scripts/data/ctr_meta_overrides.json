@@ -215,5 +215,49 @@
   "oahu/guide/5-days-on-oahu": {
     "title": "5 Days on Oʻahu Itinerary: All Four Sides of the Island",
     "desc": "Five days, one coast per day. Built around Hanauma Bay closing Monday and Tuesday, with Pearl Harbor and Diamond Head booking rules and drive times."
+  },
+  "maui-travel-guide": {
+    "title": "Maui Travel Guide: When to Go, Where to Stay, What to Book",
+    "desc": "The short version of a first Maui trip: seasons, the two resort coasts, drive times, the three reservations to book, and which beaches have lifeguards."
+  },
+  "oahu-travel-guide": {
+    "title": "Oʻahu Travel Guide: When to Go, Where to Stay, What to Book",
+    "desc": "A first Oʻahu trip in one page: seasons, Waikīkī or Ko Olina, real drive times, Pearl Harbor, Diamond Head and Hanauma Bay booking rules, and lifeguarded beaches."
+  },
+  "maui-beaches": {
+    "title": "Maui Beaches: Every Shore, Lifeguards and Live Conditions",
+    "desc": "45 Maui beaches and shoreline spots by side of the island, which 10 have a county lifeguard tower, and a link to today's conditions for each one."
+  },
+  "oahu-beaches": {
+    "title": "Oʻahu Beaches: Every Shore, Lifeguards and Live Conditions",
+    "desc": "40 Oʻahu beaches and shoreline spots by side of the island, which have a county lifeguard tower, and a link to today's conditions for each one."
+  },
+  "things-to-do-maui": {
+    "title": "Things to Do on Maui: Places by Area, Trails, Free and Rainy Day",
+    "desc": "Every place and trail on the Ocean Safe map for Maui, grouped by area, with what is free and what works when it rains. Each one opens on the live map."
+  },
+  "things-to-do-oahu": {
+    "title": "Things to Do on Oʻahu: Places by Area, Trails, Free and Rainy Day",
+    "desc": "Every place and trail on the Ocean Safe map for Oʻahu, grouped by area, with what is free and what works when it rains. Each one opens on the live map."
+  },
+  "maui/guide/what-to-pack-for-maui": {
+    "title": "What to Pack for Maui: Sunscreen Law, Summit Layers, Hāna",
+    "desc": "Maui allows only mineral sunscreen, the Haleakalā summit is below freezing before dawn, and the Road to Hāna has no signal. Pack for those three and the rest is easy."
+  },
+  "oahu/guide/what-to-pack-for-oahu": {
+    "title": "What to Pack for Oʻahu: Sunscreen, Pearl Harbor Bag Rule, Hikes",
+    "desc": "What Hawaiʻi's sunscreen law allows, what you can carry into Pearl Harbor (no bags), and what to bring for Diamond Head and Hanauma Bay."
+  },
+  "maui/guide/kaanapali-vs-wailea": {
+    "title": "Kāʻanapali vs Wailea: Drive Times, Calm Season, Lifeguards",
+    "desc": "Wailea is 30 to 35 minutes from the airport and usually calmer in winter. Kāʻanapali is about 50 and has the calmer snorkeling in summer. Neither has a lifeguard tower."
+  },
+  "oahu/guide/waikiki-vs-ko-olina": {
+    "title": "Waikīkī vs Ko Olina: Where to Stay on Oʻahu",
+    "desc": "Waikīkī has lifeguard towers and everything in walking distance. Ko Olina has sheltered lagoons with no county lifeguard and an H-1 commute to the sights."
+  },
+  "big-island/guide/kona-vs-hilo": {
+    "title": "Kona vs Hilo: Which Side of the Big Island to Stay On",
+    "desc": "Kona is dry with the beaches. Hilo gets 120 inches of rain a year and is 45 minutes from the volcano. They are about two hours apart over Saddle Road."
   }
 }

@@ -595,8 +595,9 @@ def island_guide_lines():
         src = ROOT / "scripts" / "data" / f"guide_content_{key}.json"
         if src.exists():
             out.append(f"- {lab} travel guides: {SITE}/{key}/guide/")
-            out += [f"  - {g['title']}: {SITE}/{key}/guide/{g['slug']}"
-                    for g in json.loads(src.read_text(encoding="utf-8")) if g.get("set") != "pillar"]
+            out += [f"  - {g['title']}: {SITE}/{key}/guide/{g['slug']}" if g.get("set") != "pillar"
+                    else f"  - {g['title']}: {SITE}/{g['slug']}"
+                    for g in json.loads(src.read_text(encoding="utf-8"))]
     for path, lab in (("maui", "Maui"), ("oahu", "Oʻahu"), ("big-island", "Hawaiʻi Island")):
         if (ROOT / path / "food" / "index.html").exists():
             out.append(f"- Where to eat on {lab}, by kind of food and by side of the island: {SITE}/{path}/food/")
