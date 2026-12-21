@@ -115,5 +115,89 @@
   "oahu/today/index": {
     "title": "Oʻahu Beach Conditions Today: Live Surf at 40 Beaches",
     "desc": "Which Oʻahu (Oahu) beaches are calm today? Live wave height, wind and lifeguard towers for 40 beaches on every shore, with NWS surf alerts. Readings, not a safety verdict."
+  },
+  "maui/guide/maui-driving-times-between-towns": {
+    "title": "Maui Driving Times: Airport to Lahaina, Wailea, Hāna, Haleakalā",
+    "desc": "Kahului Airport to Wailea is about 30 minutes, to Lahaina 45, to Kapalua an hour. Hāna is 2.5 to 3 hours each way. The Park Service gives 2.5 hours to the Haleakalā summit."
+  },
+  "maui/guide/maui-weather-month-by-month": {
+    "title": "Maui Weather by Month: Rain and Temperatures, Dry Side vs Hāna",
+    "desc": "Kahului averages about 16 inches of rain a year and Hāna about 72. Highs run 82°F in January to 90°F in September. Month by month from NOAA's 1991 to 2020 normals."
+  },
+  "maui/guide/maui-surf-season-when-each-shore-is-calm": {
+    "title": "Maui Surf Season: Which Shore Is Calm, and When",
+    "desc": "North shore and northwest Maui get big surf November through April. South Maui gets swell May through October. West Maui can get wrapped swell in both. Shore by shore."
+  },
+  "maui/guide/best-time-to-visit-maui": {
+    "title": "Best Time to Visit Maui: Weather, Whales and Calm Water by Month",
+    "desc": "Whales November through April. Driest May through October. Calm north and west side snorkeling in summer, calm south side in winter. What each season is good for."
+  },
+  "maui/guide/cell-service-connectivity-maui": {
+    "title": "Maui Cell Service: Where You Lose Signal (Road to Hāna Dead Zones)",
+    "desc": "Signal is good in Kahului, Kīhei, Wailea, Lahaina and Kāʻanapali. It drops out on most of the Road to Hāna, in Kīpahulu, in the Haleakalā crater and north of Kapalua."
+  },
+  "maui/guide/reef-safe-sunscreen-maui-mineral-only-law": {
+    "title": "Maui Sunscreen Law: Mineral Only (What Is Banned, What to Pack)",
+    "desc": "Since October 1, 2022, Maui County bans the sale, distribution and use of non mineral sunscreen. Only zinc oxide or titanium dioxide actives comply. How to read the label."
+  },
+  "maui/guide/maui-snorkel-safety-where-people-get-in-trouble": {
+    "title": "Maui Snorkeling Safety: Where and Why People Get in Trouble",
+    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. What the state study found, the Maui spots to know, and what to do."
+  },
+  "maui/guide/haleakala-sunrise-reservations": {
+    "title": "Haleakalā Sunrise Reservation: $1, 60 Days Ahead, How to Book",
+    "desc": "Entry from 3 to 7 a.m. needs a $1 per vehicle reservation on recreation.gov, released 60 days ahead and again 2 days ahead at 7 a.m. Hawaiʻi time. Park entry is $30 more."
+  },
+  "maui/guide/road-to-hana-and-waianapanapa-reservations": {
+    "title": "Waiʻānapanapa Reservations and Road to Hāna: What to Book",
+    "desc": "Waiʻānapanapa State Park needs a reservation: $5 per person, $10 parking, released 30 days ahead. No walk ins. ʻĪao Valley has the same fees. Timing, gas and the water."
+  },
+  "maui/guide/first-time-on-maui-what-to-know": {
+    "title": "First Time on Maui: 6 Things to Know Before You Go",
+    "desc": "Where to stay, real drive times, the three reservations to book, the mineral only sunscreen law, and why most resort beaches have no lifeguard. The short version."
+  },
+  "oahu/guide/oahu-driving-times-between-towns": {
+    "title": "Oʻahu Driving Times: Waikīkī to North Shore, Kailua, Hanauma",
+    "desc": "Waikīkī to Haleʻiwa is about 33 miles and 50 to 60 minutes in light traffic. Airport to Waikīkī is 20 to 30. Hanauma Bay 25 to 30. Rush hours, and why there is no full loop."
+  },
+  "oahu/guide/oahu-weather-month-by-month": {
+    "title": "Oʻahu Weather by Month: Rain and Temperatures, Waikīkī vs Windward",
+    "desc": "Honolulu averages about 16 inches of rain a year, Waikīkī about 21, Kāneʻohe Bay about 28. Highs run 80°F in January to 89°F in August. From NOAA's 1991 to 2020 normals."
+  },
+  "oahu/guide/oahu-surf-season-when-each-shore-is-calm": {
+    "title": "Oʻahu Surf Season: Which Shore Is Calm, and When",
+    "desc": "The North Shore gets huge surf November through April and is flat to small in summer. The south shore is the reverse. Windward depends on the trade winds. Shore by shore."
+  },
+  "oahu/guide/best-time-to-visit-oahu": {
+    "title": "Best Time to Visit Oʻahu: Weather and Calm Water by Month",
+    "desc": "Winter: watch North Shore surf, swim in Waikīkī. Summer: the North Shore opens to snorkelers. Driest April through September. What each season is good for."
+  },
+  "oahu/guide/hanauma-bay-reservations": {
+    "title": "Hanauma Bay Reservations: Open Days, Hours, $25 Fee, How to Book",
+    "desc": "Open Wednesday to Sunday, closed Monday and Tuesday. Entry 6:45 a.m. to 1:30 p.m. Visitors pay $25. Reservations open 2 days ahead at 7 a.m. Hawaiʻi time. Walk in tickets too."
+  },
+  "oahu/guide/diamond-head-reservations": {
+    "title": "Diamond Head Reservations: $5 Entry, $10 Parking, Hours, the Hike",
+    "desc": "Visitors need a reservation: $5 per person, $10 to park. Open 6 a.m. to 6 p.m., last entry 4:30. The trail is 0.8 miles with 560 feet of climb. Allow 1.5 to 2 hours."
+  },
+  "oahu/guide/reef-safe-sunscreen-oahu-hawaii-law": {
+    "title": "Oʻahu Sunscreen Law (Act 104): What Is Banned, What to Pack",
+    "desc": "Hawaiʻi bans the sale of sunscreens with oxybenzone or octinoxate. That is the law on Oʻahu. Maui and Hawaiʻi counties go further. Mineral sunscreen complies on every island."
+  },
+  "oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble": {
+    "title": "Oʻahu Snorkeling Safety: Hanauma Bay, Sharks Cove and More",
+    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. What the state study found, the Oʻahu spots to know, and what to do."
+  },
+  "oahu/guide/first-time-on-oahu-what-to-know": {
+    "title": "First Time on Oʻahu: 5 Things to Know Before You Go",
+    "desc": "Where to stay, how traffic shapes the day, what to book for Hanauma Bay and Diamond Head, which shore is calm in which season, and box jellyfish days."
+  },
+  "big-island/guide/cell-service-connectivity-big-island": {
+    "title": "Big Island Cell Service: Where You Lose Signal (Dead Zones)",
+    "desc": "Signal is good in Kona, the Kohala resorts, Waimea and Hilo. It is patchy on Saddle Road, in Kaʻū, in parts of the national park and at remote beaches like Kīholo."
+  },
+  "big-island/guide/reef-safe-sunscreen-big-island-law": {
+    "title": "Big Island Sunscreen Law: What Is Banned, What to Pack",
+    "desc": "Hawaiʻi County has banned the sale of non mineral sunscreen since December 1, 2022. The state bans oxybenzone and octinoxate. Mineral sunscreen complies with both."
   }
 }

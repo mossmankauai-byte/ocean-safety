@@ -451,8 +451,15 @@ def hub_links(key):
     isl = S.ISLANDS[key]
     p = ROOT / isl["hub"].strip("/") / "index.html"
     h = p.read_text(encoding="utf-8")
+    # Maui and Oʻahu hubs also point at their dangerous beaches page and guides, when those exist.
+    more = []
+    if key in ("maui", "oahu"):
+        if (ROOT / key / "today" / "dangerous-beaches.html").exists():
+            more.append((f"{isl['label']} beaches to watch from shore", f"/{key}/today/dangerous-beaches"))
+        if (ROOT / key / "guide" / "index.html").exists():
+            more.append((f"{isl['label']} guides: weather, surf season, driving times, reservations", f"/{key}/guide/"))
     line = ('<p class="shore-links" style="margin-top:8px">By shore: '
-            + " &middot; ".join(f'<a href="{u}">{e(t)}</a>' for t, u in links(key))
+            + " &middot; ".join(f'<a href="{u}">{e(t)}</a>' for t, u in more + links(key))
             + ' &middot; <a href="/hawaii/">All four islands: lifeguarded beaches, calm side in winter, check before you go</a></p>')
     new = MARK.sub(lambda _: line, h, count=1) if MARK.search(h) else h.replace("</footer>", line + "</footer>", 1)
     if "</footer>" not in h: sys.exit(f"{p}: no footer to add the shore links to")
