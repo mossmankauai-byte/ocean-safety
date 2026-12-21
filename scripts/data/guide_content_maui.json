@@ -2260,5 +2260,178 @@
    "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
    "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
   ]
+ },
+ {
+  "title": "Is ʻĪao Valley Open Today? Hours, Reservations and Closures",
+  "targetQuery": "is iao valley open today",
+  "slug": "is-iao-valley-open-today",
+  "set": "itinerary",
+  "intro": "ʻĪao Valley State Monument is open daily from 7:00 a.m. to 6:00 p.m. Visitors from out of state need an advance reservation for entry and for parking. The park closes on short notice for flooding and for repair work, so check State Parks notices on the morning you go.",
+  "sections": [
+   {
+    "h2": "Hours and fees",
+    "body": "<p>State Parks lists the hours as 7:00 a.m. to 6:00 p.m. daily. Entry is $5 per person for non residents, with children 3 and under free. Parking is $10 per non commercial vehicle. Hawaiʻi residents with state ID do not pay.</p>"
+   },
+   {
+    "h2": "Reservations",
+    "body": "<p>Entry and parking reservations are required for non residents and are made on gostateparks.hawaii.gov. There are no walk in tickets for visitors. Book before you drive up, since signal in the valley is weak.</p>"
+   },
+   {
+    "h2": "How to check for a closure today",
+    "body": "<p>ʻĪao Stream floods fast in heavy rain, and the park has closed for flood damage and for slope and parking work in past years. State Parks posts closures in the notices box at the top of the park page and on its park notices site. If the notice names ʻĪao Valley, it is closed, whatever your reservation says.</p><p>Stay out of the stream when it is raining in the mountains above, even if the sky over the parking lot is clear.</p>"
+   },
+   {
+    "h2": "Getting there",
+    "body": "<p>The park is at the end of ʻĪao Valley Road above Wailuku, a short drive from Kahului. See <a href=\"/maui/trails/iao-needle\">the ʻĪao Needle walk</a> and <a href=\"/maui/near/kahului-airport-ogg\">what else is near Kahului</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "ʻĪao Valley State Monument is open 7:00 a.m. to 6:00 p.m. daily.",
+   "Non residents need an advance reservation for entry and parking, made on gostateparks.hawaii.gov.",
+   "Entry is $5 per person for non residents and parking is $10 per vehicle.",
+   "State Parks posts closures on the park page and its park notices site."
+  ],
+  "cautions": [
+   "ʻĪao Stream rises fast in rain. Stay out of the water when it is raining upslope.",
+   "A reservation does not mean the park is open. Check notices that morning."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/guide/road-to-hana-and-waianapanapa-reservations",
+    "label": "Maui reservations guide"
+   },
+   {
+    "href": "/maui/guide/is-waianapanapa-state-park-open-today",
+    "label": "Is Waiʻānapanapa open today"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://dlnr.hawaii.gov/dsp/parks/maui/iao-valley-state-monument/",
+   "https://dlnr.hawaii.gov/dsp/"
+  ]
+ },
+ {
+  "title": "Is Waiʻānapanapa State Park Open Today? Hours and Reservations",
+  "targetQuery": "is waianapanapa state park open today",
+  "slug": "is-waianapanapa-state-park-open-today",
+  "set": "itinerary",
+  "intro": "Waiʻānapanapa State Park, the black sand beach stop on the Road to Hāna, is open daily from 7:00 a.m. to 6:00 p.m. Every visitor from out of state needs a reservation for entry and parking, booked in advance for a set time slot. Without one you will be turned around at the gate.",
+  "sections": [
+   {
+    "h2": "Hours and fees",
+    "body": "<p>State Parks lists the hours as 7:00 a.m. to 6:00 p.m. daily. Entry is $5 per person for non residents, with children 3 and under free, and parking is $10 per vehicle for each time slot.</p>"
+   },
+   {
+    "h2": "Reservations",
+    "body": "<p>Reservations are required and are made at gostateparks.hawaii.gov/waianapanapa. They are released 30 days ahead at midnight Hawaiʻi time. You must arrive within the first 30 minutes of your slot, so work back from the drive: Hāna is 2.5 to 3 hours from Kahului without stops. Details are in <a href=\"/maui/guide/road-to-hana-and-waianapanapa-reservations\">the Road to Hāna reservations guide</a>.</p>"
+   },
+   {
+    "h2": "How to check for a closure today",
+    "body": "<p>State Parks posts closures in the notices box on the park page. Hāna Highway itself can close for landslides or flooding after heavy rain, which closes the park to you even when the gate is open. Check county road notices before you leave.</p>"
+   },
+   {
+    "h2": "The beach",
+    "body": "<p>The black sand beach at Paʻiloa has no lifeguard and a strong shorebreak, and the bottom drops off quickly. Most people look from the sand. The nearest lifeguard tower is at <a href=\"/maui/today/hana_bay\">Hāna Bay</a>. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Waiʻānapanapa State Park is open 7:00 a.m. to 6:00 p.m. daily.",
+   "Reservations are required for all non residents: $5 per person and $10 parking per time slot.",
+   "Reservations are released 30 days ahead, and you must arrive within the first 30 minutes of your slot.",
+   "The black sand beach has no lifeguard and a strong shorebreak."
+  ],
+  "cautions": [
+   "No reservation means no entry. There are no walk ins.",
+   "Hāna Highway can close after heavy rain."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/guide/road-to-hana-and-waianapanapa-reservations",
+    "label": "Road to Hāna reservations"
+   },
+   {
+    "href": "/maui/guide/is-iao-valley-open-today",
+    "label": "Is ʻĪao Valley open today"
+   },
+   {
+    "href": "/maui/beaches/east-maui-hana-beaches",
+    "label": "East Maui and Hāna beaches"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://dlnr.hawaii.gov/dsp/parks/maui/waianapanapa-state-park/",
+   "https://gostateparks.hawaii.gov/waianapanapa",
+   "https://dlnr.hawaii.gov/dsp/"
+  ]
+ },
+ {
+  "title": "1 Day on Maui from the Kahului Cruise Port",
+  "targetQuery": "maui cruise port one day",
+  "slug": "1-day-on-maui-cruise-port",
+  "set": "itinerary",
+  "intro": "Cruise ships that dock on Maui tie up at Kahului Harbor, on the north side a few miles from the airport. One day from there is enough for one plan done well. Pick by how many hours you really have ashore, and be honest about the drive back.",
+  "sections": [
+   {
+    "h2": "If you have about 4 hours",
+    "body": "<p>Stay close. <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a> is about 3 miles from the harbor, beside the airport, and has a county lifeguard tower, with windsurfers and kiters to watch in the afternoon. ʻĪao Valley is a short drive above Wailuku and needs a visitor reservation. See <a href=\"/maui/guide/is-iao-valley-open-today\">ʻĪao Valley hours and reservations</a> and <a href=\"/maui/near/kahului-harbor-cruise-port\">beaches near the cruise port</a>.</p>"
+   },
+   {
+    "h2": "If you have 6 to 8 hours",
+    "body": "<p>South Maui is the easy beach day. Kīhei is about 20 to 25 minutes from the Kahului airport area and Wailea 30 to 35. The three Kamaʻole beach parks in Kīhei have lifeguard towers: <a href=\"/maui/today/kamaole_i\">I</a>, <a href=\"/maui/today/kamaole_ii\">II</a> and <a href=\"/maui/today/kamaole_iii\">III</a>. Go in the morning before the wind. Lunch ideas are in <a href=\"/maui/food/where-to-eat-south-maui\">where to eat in South Maui</a>.</p><p>Lahaina and Kāʻanapali are about 45 to 50 minutes each way on one road that backs up, so leave a wide margin.</p>"
+   },
+   {
+    "h2": "What does not fit in a port day",
+    "body": "<p>The Park Service gives the Haleakalā summit as 2.5 hours from Kahului each way. Hāna is 2.5 to 3 hours each way. Neither works on a single port day unless your ship stays overnight, and even then only one of them.</p>"
+   },
+   {
+    "h2": "Before you get in the water",
+    "body": "<p>You will not know these beaches, so pick one with a lifeguard and ask at the tower. Check <a href=\"/maui/today/\">Maui beach conditions today</a> from the ship in the morning. Maui County allows only mineral sunscreen.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Cruise ships on Maui dock at Kahului Harbor, a few miles from the airport.",
+   "Kanahā Beach Park, about 3 miles from the harbor, has a county lifeguard tower.",
+   "Kīhei is about 20 to 25 minutes from the Kahului airport area and Wailea 30 to 35.",
+   "The Haleakalā summit is 2.5 hours from Kahului each way, per the Park Service. Hāna is 2.5 to 3."
+  ],
+  "cautions": [
+   "Leave a wide margin for the drive back. The ship will not wait.",
+   "Maui County allows only mineral sunscreen."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/near/kahului-harbor-cruise-port",
+    "label": "Beaches near the Kahului cruise port"
+   },
+   {
+    "href": "/maui/guide/3-days-on-maui",
+    "label": "3 days on Maui"
+   },
+   {
+    "href": "/maui/guide/maui-driving-times-between-towns",
+    "label": "Maui driving times"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/directions.htm",
+   "https://dlnr.hawaii.gov/dsp/parks/maui/iao-valley-state-monument/",
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
+  ]
  }
 ]

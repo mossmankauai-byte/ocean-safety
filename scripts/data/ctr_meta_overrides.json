@@ -267,5 +267,25 @@
   "oahu/guide/where-to-stay-on-oahu": {
     "title": "Where to Stay on Oʻahu: Waikīkī, Ko Olina, North Shore, Kailua",
     "desc": "Each side of Oʻahu by drive time, the water in each season, and where the lifeguard towers are. Waikīkī suits a first trip. Ko Olina lagoons have no county lifeguard."
+  },
+  "maui/guide/is-iao-valley-open-today": {
+    "title": "Is ʻĪao Valley Open Today? Hours, Reservations, Closures",
+    "desc": "ʻĪao Valley State Monument is open 7 a.m. to 6 p.m. daily. Visitors need a reservation: $5 per person, $10 parking. How to check for a flood or repair closure today."
+  },
+  "maui/guide/is-waianapanapa-state-park-open-today": {
+    "title": "Is Waiʻānapanapa Open Today? Hours and Reservations",
+    "desc": "Waiʻānapanapa State Park is open 7 a.m. to 6 p.m. daily. Every visitor needs a timed reservation, released 30 days ahead: $5 per person and $10 parking. No walk ins."
+  },
+  "oahu/guide/is-diamond-head-open-today": {
+    "title": "Is Diamond Head Open Today? Hours, Reservations, Closures",
+    "desc": "Diamond Head is open 6 a.m. to 6 p.m. daily, last entry 4:30 p.m., closed Christmas and New Year's Day. Visitors need a reservation: $5 per person, $10 parking."
+  },
+  "maui/guide/1-day-on-maui-cruise-port": {
+    "title": "Maui Cruise Port Day: What Fits from Kahului Harbor",
+    "desc": "Ships dock at Kahului Harbor. With 4 hours, stay near Kanahā and ʻĪao Valley. With 6 to 8, South Maui beaches with lifeguards. Haleakalā and Hāna do not fit."
+  },
+  "oahu/guide/1-day-on-oahu-cruise-port": {
+    "title": "Honolulu Cruise Port Day: Pearl Harbor, Diamond Head or the Beach",
+    "desc": "Ships dock at Honolulu Harbor in town. Three one day plans, the two reservations to make before you arrive, and the closest lifeguarded beaches to the pier."
   }
 }
