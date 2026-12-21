@@ -117,6 +117,7 @@ footer a{color:var(--mute)}
 <li>Which beach or place you tapped</li>
 <li>Where you came from — an AI assistant, a Google search, a social post, a campaign link, or nothing at all — including any tracking parameters in the URL you arrived on</li>
 <li>When you tap a link that leaves our app, the full address of where you went</li>
+<li>If you set a landing day reminder, the date and island you picked, and whether that reminder's link gets opened</li>
 </ul>
 <p>That last one deserves a plain statement: if you tap a tour listing, we record which tour on which site. We use it to see whether the recommendations are any good. We do not follow you to that site or watch what you do there.</p>
 <p>What PostHog does <b>not</b> do here: no session recording (off in our config), no person profiles (we never call identify, so no profile is ever built), no cookies. It keeps a random id in your browser's local storage instead of a cookie. That is not a meaningful privacy win and we're not going to pretend it is — it's a durable id either way. The reason it matters is that we never attach a name to it, because we never have one.</p>

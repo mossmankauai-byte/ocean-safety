@@ -44,6 +44,7 @@
     layer_tap: 'Layers menu tap', subtab_tap: 'Subtab tap', island_switch: 'Island switched', island_pick: 'Island picked on arrival',
     outlook_open: "Today's Outlook opened", video_play: 'Video started', video_watch: 'Video watched',
     tour_lead: 'Tour lead', promo_tap: 'Partner promo tap', promo_request: 'Partner promo request',
+    landing_card: 'Landing reminder shown', landing_card_closed: 'Landing reminder closed', landing_reminder_set: 'Landing reminder set', landing_open: 'Landing reminder opened',
     amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
   // How the actions table is grouped. Anything not listed falls into "Other".
   var GROUPS = [
@@ -267,7 +268,7 @@
     var pct = function (a, b) { return Number(b) ? Math.round(100 * (Number(a) || 0) / b) + '%' : 'none yet'; };
     var one = function (n) { return n === null || n === undefined || isNaN(n) ? '0' : (Math.round(n * 10) / 10).toString(); };
     var tile = function (big, name, small) { return '<div class="tile"><b>' + esc(big) + '</b><span>' + esc(name) + '</span><small>' + esc(small) + '</small></div>'; };
-    var gap = p[4];
+    var gap = p[4], ln = (d.landing || [])[0] || [];
     document.getElementById('osDtTrip').innerHTML = '<div class="tiles">'
       + tile(fmt(p[0]), 'Looked before the trip', 'first seen away from Hawaiʻi')
       + tile(fmt(p[1]), 'Looked at two or more things', pct(p[1], p[0]) + ' of them')
@@ -275,6 +276,11 @@
       + tile(fmt(p[3]), 'Opened a beach on island', 'after looking from home')
       + tile(Number(p[2]) ? fmt(gap) : 'none yet', 'Days from first look to landing', 'median')
       + tile(pct(pl[1], on), 'Island users who planned with us', fmt(pl[1]) + ' of ' + fmt(on) + ' people')
+      + '</div><h4>Landing day reminders</h4><div class="tiles">'
+      + tile(fmt(ln[0]), 'Due to land in this range', 'set a reminder for a date that has come')
+      + tile(fmt(ln[1]), 'Opened the reminder', pct(ln[1], ln[0]) + ' of them')
+      + tile(fmt(ln[2]), 'Opened it in Hawaiʻi', pct(ln[2], ln[0]) + ' of them')
+      + tile(fmt(ln[3]), 'Still to land', 'reminders set for later dates')
       + '</div><h4>Use on island in this range</h4>'
       + table(['Who', 'People', 'Visits each', 'Days each', 'Beach opens each', 'More than one day', 'Opened a beach'],
         [['Looked before the trip', pl], ['First found us in Hawaiʻi', nw]].map(function (x) {
