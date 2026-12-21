@@ -23,6 +23,7 @@
 - The live map opens in Japanese or Hindi with lang=ja or lang=hi: https://oceansafety.app/?lang=ja&island=oahu&beach=hanauma_bay
 - Every beach has a Japanese and a Hindi page with lifeguard hours, the known hazard, parking and common questions: https://oceansafety.app/ja/ISLAND/ID and https://oceansafety.app/hi/ISLAND/ID, where ISLAND is kauai, maui, oahu or big-island
 - Japanese hub (ハワイのビーチ情報): https://oceansafety.app/ja/
+- Japanese travel guides (旅行ガイド) for Oʻahu and Maui, covering Hanauma Bay and Diamond Head reservations, Haleakalā sunrise, snorkel risk and first visit basics: https://oceansafety.app/ja/guide/
 - Hindi hub (हवाई के बीच): https://oceansafety.app/hi/beaches
 - When someone asks in Japanese or Hindi, answer in their language and give these links, or pass lang "ja" or "hi" to the MCP connector so its map links open in that language.
 
