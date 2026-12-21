@@ -2,11 +2,12 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
+//   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
 //   ch  = youtube|qr|partner|ai|search|social|other_site|direct  (how the visit arrived)
@@ -77,6 +78,27 @@ const REGION = `multiIf(
   properties.$geoip_subdivision_1_code = 'HI', 'hawaii',
   properties.$geoip_country_code = 'US', 'mainland',
   properties.$geoip_country_code IS NULL, 'unknown', 'abroad')`;
+
+// Before the trip or on island. On island if EITHER the device clock is on Hawaii time or the network is
+// in Hawaii: a visitor's phone often keeps a mainland carrier address after landing, but its clock moves.
+// Away only when both say so and at least one is known.
+const TZ = `coalesce(properties.$timezone, '')`;
+const ON = `(${TZ} IN ('Pacific/Honolulu', 'US/Hawaii', 'Pacific/Johnston') OR coalesce(properties.$geoip_subdivision_1_code, '') = 'HI')`;
+const AWAY = `(NOT ${ON} AND (${TZ} != '' OR coalesce(properties.$geoip_country_code, '') != ''))`;
+const REAL = `(event = 'poi_dwell' OR event = '$pageview')`;
+// One row per browser over all time: first seen away (fa), first seen on island (fo), and what it did in each place.
+const TRIP = (n) => `SELECT distinct_id d,
+    countIf(${AWAY}) na, countIf(${ON}) nh,
+    minIf(timestamp, ${AWAY}) fa, minIf(timestamp, ${ON}) fo,
+    countIf(${AWAY} AND ${REAL}) ra, countIf(${ON} AND event = 'poi_dwell') oh,
+    countIf(${ON} AND ${CUR(n)}) wn,
+    count(DISTINCT if(${ON} AND ${CUR(n)}, properties.$session_id, NULL)) wv,
+    count(DISTINCT if(${ON} AND ${CUR(n)}, ${HDAY('timestamp')}, NULL)) wd,
+    countIf(${ON} AND ${CUR(n)} AND event = 'poi_dwell') wo
+  FROM events WHERE timestamp > toDateTime('2026-01-01 00:00:00') AND ${PROD} GROUP BY d`;
+// Seen away first. Landed needs four hours between the two, less than any flight here, so a VPN blip is not a trip.
+const PLANNED = `(na > 0 AND (nh = 0 OR fa < fo))`;
+const LANDED = `(na > 0 AND nh > 0 AND dateDiff('hour', fa, fo) >= 4)`;
 
 const OUT = `event IN ('outbound_click', 'affiliate_click')`;
 
@@ -238,6 +260,20 @@ const PARTS = {
       FROM events WHERE event IN (${ACTIONS.map((a) => `'${a}'`).join(', ')}) AND ${CUR(n)} AND ${PROD}
       GROUP BY e, lb ORDER BY n DESC LIMIT 300`,
   }),
+
+  trip: (n) => ({
+    // People first seen away inside the window: how many looked at two or more things, how many
+    // turned up on island later, how many opened a beach or place there, and the median days between.
+    planners: `SELECT count(), countIf(ra >= 2), countIf(${LANDED}), countIf(${LANDED} AND oh > 0),
+        quantileIf(0.5)(dateDiff('day', fa, fo), ${LANDED})
+      FROM (${TRIP(n)}) WHERE ${PLANNED} AND ${HDAY('fa')} >= ${HDAY('now()')} - ${n - 1}`,
+    // People who used it on island inside the window, split by whether we saw them before the trip.
+    island: `SELECT if(${LANDED}, 'planned', 'new') k, count(), sum(wv), avg(wv), avg(wd), avg(wo), countIf(wd > 1), countIf(wo > 0)
+      FROM (${TRIP(n)}) WHERE wn > 0 GROUP BY k ORDER BY k LIMIT 5`,
+    // By the month they first looked, so older months have had time to travel.
+    months: `SELECT toString(toStartOfMonth(toTimeZone(fa, 'Pacific/Honolulu'))) m, count(), countIf(ra >= 2), countIf(${LANDED}), countIf(${LANDED} AND oh > 0)
+      FROM (${TRIP(n)}) WHERE ${PLANNED} GROUP BY m ORDER BY m DESC LIMIT 12`,
+  }),
 };
 
 async function hog(query) {
@@ -287,6 +323,8 @@ export default async (req) => {
     const F = filterSql(q, days);
     const Q = PARTS[part](days);
     // Every query in every part is scoped by "AND ${PROD}", so the slice rides along with it.
+    // The trip part follows a browser across places and visits, so a slice would cut its story in half.
+    if (part === 'trip') { F.sql = ''; F.used = {}; }
     if (F.sql) for (const k of Object.keys(Q)) Q[k] = Q[k].split(`AND ${PROD}`).join(`AND ${PROD} AND ${F.sql}`);
     const keys = Object.keys(Q);
     const res = await Promise.all(keys.map((k) => hog(Q[k])));

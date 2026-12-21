@@ -2,7 +2,7 @@
  *
  * sales.html decrypts the map and document.write()s it, then appends this script,
  * so the encrypted map never needs re-encrypting. It reads /api/os-detail (the
- * PostHog proxy, key stays server side) in four parts and draws each block as it
+ * PostHog proxy, key stays server side) in five parts and draws each block as it
  * lands, under the growth panels (sales-growth.js) or the Traffic strip.
  *
  * Navigating it (Nick, 2026-12-14: "more granular and easier to navigate"): a toolbar
@@ -59,7 +59,7 @@
     ['rg', 'Where they are', REGIONS]
   ];
   var SECTIONS = [
-    ['top', 'Headline'], ['where', 'Where from'], ['islands', 'Islands'], ['opened', 'What they opened'],
+    ['top', 'Headline'], ['where', 'Where from'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
     ['did', 'What they did'], ['clicks', 'Clicks out'], ['who', 'Who and when'], ['days', 'By day'],
     ['weeks', 'By week'], ['all', 'Every count']
   ];
@@ -258,6 +258,36 @@
       (d.events || []).map(function (r) { return '<tr><td>' + esc(EVENTS[r[0]] || r[0]) + '</td><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
   }
 
+  // Before the trip and after landing. Same browser only, so every "came back" number is a floor.
+  function drawTrip(d) {
+    var p = (d.planners || [])[0] || [], by = {};
+    (d.island || []).forEach(function (r) { by[r[0]] = r; });
+    var pl = by.planned || [], nw = by['new'] || [];
+    var on = (Number(pl[1]) || 0) + (Number(nw[1]) || 0);
+    var pct = function (a, b) { return Number(b) ? Math.round(100 * (Number(a) || 0) / b) + '%' : 'none yet'; };
+    var one = function (n) { return n === null || n === undefined || isNaN(n) ? '0' : (Math.round(n * 10) / 10).toString(); };
+    var tile = function (big, name, small) { return '<div class="tile"><b>' + esc(big) + '</b><span>' + esc(name) + '</span><small>' + esc(small) + '</small></div>'; };
+    var gap = p[4];
+    document.getElementById('osDtTrip').innerHTML = '<div class="tiles">'
+      + tile(fmt(p[0]), 'Looked before the trip', 'first seen away from Hawaiʻi')
+      + tile(fmt(p[1]), 'Looked at two or more things', pct(p[1], p[0]) + ' of them')
+      + tile(fmt(p[2]), 'Used it after landing', pct(p[2], p[0]) + ' of them so far, at least')
+      + tile(fmt(p[3]), 'Opened a beach on island', 'after looking from home')
+      + tile(Number(p[2]) ? fmt(gap) : 'none yet', 'Days from first look to landing', 'median')
+      + tile(pct(pl[1], on), 'Island users who planned with us', fmt(pl[1]) + ' of ' + fmt(on) + ' people')
+      + '</div><h4>Use on island in this range</h4>'
+      + table(['Who', 'People', 'Visits each', 'Days each', 'Beach opens each', 'More than one day', 'Opened a beach'],
+        [['Looked before the trip', pl], ['First found us in Hawaiʻi', nw]].map(function (x) {
+          var r = x[1];
+          return '<tr><td>' + x[0] + '</td>' + cell(r[1]) + cell(r[3], one) + cell(r[4], one) + cell(r[5], one) + '<td>' + pct(r[6], r[1]) + '</td><td>' + pct(r[7], r[1]) + '</td></tr>';
+        }))
+      + '<h4>By the month they first looked</h4>'
+      + table(['Month', 'Looked before the trip', 'Two or more things', 'Used after landing', 'Rate', 'Opened a beach on island'],
+        (d.months || []).map(function (r) {
+          return '<tr><td>' + esc(String(r[0]).slice(0, 7)) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '<td>' + pct(r[3], r[1]) + '</td>' + cell(r[4]) + '</tr>';
+        }));
+  }
+
   // Named actions, grouped, then by label (which card, which tab, which layer, which video).
   function drawDid(d) {
     var rows = d.actions || [], by = {};
@@ -310,6 +340,7 @@
       + sec('top', 'Headline', '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>')
       + sec('where', 'Where people came from', '<p class="sub">Each person is counted once, by how they first arrived in this range. Tap a row to see only those visits.</p>' + ph('osDtChannels')
         + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>')
+      + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
       + sec('islands', 'By island', '<p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
       + sec('opened', 'What they opened', ph('osDtBeaches')
         + '<div class="grid2"><div><h4>Where visits start</h4>' + ph('osDtLanding') + '</div><div><h4>Pages</h4>' + ph('osDtPages') + '</div></div>'
@@ -413,7 +444,8 @@
     [['core', drawCore, ['osDtTiles', 'osDtDaily', 'osDtWeekly']],
      ['where', drawWhere, ['osDtChannels', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
      ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
-     ['did', drawDid, ['osDtDid']]].forEach(function (p) {
+     ['did', drawDid, ['osDtDid']],
+     ['trip', drawTrip, ['osDtTrip']]].forEach(function (p) {
       p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '.5'; });
       var fail = function () {
         if (mine !== seq) return;
