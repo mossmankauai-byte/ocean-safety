@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v476-2026-12-21-open-on-beaches';   // The app opens on the Beaches tab; links to a trail, food, market, tour or activity open on that tab, on top of v475 (Japanese and Hindi grammar pass).
+const CACHE_VERSION = 'v477-2026-12-21-open-on-beaches';   // The app opens on the Beaches tab; links to a trail, food, market, tour or activity open on that tab, on top of v476 (beach conditions today title).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
