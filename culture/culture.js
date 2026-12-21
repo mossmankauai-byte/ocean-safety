@@ -671,7 +671,7 @@
   //    mauka, the plants, birds and insects seen on the land, and makai, the fish, shells and other sea
   //    life. Up to four each, drawn species first, then the most seen. A species with no drawing yet
   //    shows its group mark, never a stand-in picture. Same iNaturalist record as the Life tab.
-  window.CULTURE_TABS = [['life','Life'],['land','Land'],['names','Names'],['customs','Customs'],['sources','Sources']];
+  window.CULTURE_TABS = [['life','Life'],['land','Land'],['names','Names'],['customs','Customs'],['stories','Stories'],['sources','Sources']];
   window.CULTURE_BAND = {P:'mauka', B:'mauka', I:'mauka', F:'makai', S:'makai', O:'makai'};
   window.CULTURE_GROUP_ONE = {P:'Plant', B:'Bird', F:'Fish', S:'Shell or snail', I:'Insect or spider', O:'Sea life'};
   window.CULTURE_GROUP_MARK = (function(){
@@ -773,6 +773,17 @@
     if (now) steps.push('<div class="cc-care"><small>Today</small><b>' + esc(now.n) + '</b><span><a href="' + esc(now.u) + '" target="_blank" rel="noopener">In their own words</a></span></div>');
     return '<div class="cc-carewrap"><em>Cared for by</em><div class="cc-cares">' + steps.join('') + '</div></div>';
   };
+  // ── STORIES: the story Shorts, the same on every card. The list is OS_STORIES in index.html and a tap opens
+  //    the videos drawer on that Short, so nothing plays from YouTube until then.
+  window._cultureStoriesHTML = function(){
+    var esc = window._cultureEsc, list = window.OS_STORIES || [];
+    if (!list.length) return '<div class="cc-empty">The first stories are being made now.</div>';
+    return '<p class="cc-story-d">Short videos about the people who shaped these islands.</p>' + list.map(function(v){
+      return '<button type="button" class="cc-story" onclick="_cultureStory(\'' + v.id + '\')"><span class="cc-story-t"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.yt + '/mqdefault.jpg" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>'
+        + '<span><b>' + esc(v.t) + '</b><small>' + esc(v.d) + '</small></span></button>';
+    }).join('');
+  };
+  window._cultureStory = function(id){ window._cultureCount('culture_story', id); if (typeof videoTap === 'function') videoTap(id); };
   window._cultureOpenAhupuaa = function(id, again){
     var idx = window._cultureIdx, e = idx && idx.byId[id]; if (!e) return;
     if (!again && window._cultureTourTap('ahu', id)) return;   // the tour is open: this tap is the answer to its step
@@ -792,7 +803,8 @@
       life: life || '<div class="cc-empty">No checked sightings of species found only in Hawaiʻi are on record inside ' + esc(e.name) + ' yet.</div>',
       land: window._cultureTilesHTML(ctx, e, rank, sibs, beaches) + beachHTML + window._cultureAboutHTML(ctx, e),
       names: window._cultureSourcedHTML(ctx, e) || '<div class="cc-empty">Loading the published record for ' + esc(e.name) + '.</div>',
-      customs: window._cultureLearnHTML(ctx)
+      customs: window._cultureLearnHTML(ctx),
+      stories: window._cultureStoriesHTML()
     };
     panels.sources = window._cultureAggHTML(e.id) + window._cultureSourcesHTML(ctx);
     var tab = again && window._cultureTab ? window._cultureTab : (life ? 'life' : 'land'); window._cultureTab = tab;

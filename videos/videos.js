@@ -3,8 +3,8 @@
    Four tabs. "How to use" plays the site hosted tour (assets/video/how-to-use.mp4) with a chapter list that seeks the
    video. "Safety" lists the long guides and the Shorts from the OceanSafe YouTube channel. Those play from
    youtube-nocookie.com and nothing is fetched from YouTube until a guest taps one. "Stories" is for videos about
-   Hawaiian heroes and shows a coming soon note while its list is empty. "Flora and fauna" is for native plants and
-   animals. To add a video, add a line to SAFE, STORIES or LIFE: yt for a YouTube id, or file for a site hosted one.
+   Hawaiian heroes. Its list is window.OS_STORIES in index.html. "Flora and fauna" is for native plants and
+   animals. To add a video, add a line to SAFE, OS_STORIES or LIFE: yt for a YouTube id, or file for a site hosted one.
    ch = chapter marks: [seconds, title, group]. Tour marks are each step's first caption time in assets/video/how-to-use.vtt, in the order the video plays, guide marks from each
    video's own YouTube description.
    window.osVideoOpen(id, seconds) opens the drawer on one video, for links from other parts of the app. */
@@ -29,7 +29,7 @@
     { id: 'short-box-jellyfish', yt: 'cHbiRqCiIsQ', short: true, t: 'When do box jellyfish come?' },
     { id: 'short-sand', yt: 'HQJx8jPYUWE', short: true, t: 'Can you take sand home from Hawaiʻi?' }
   ];
-  var STORIES = [];
+  var STORIES = window.OS_STORIES || [];   /* the list lives in index.html, the Culture card shows it too */
   var LIFE = [
     { id: 'culture-how-to', file: 'assets/video/culture-how-to', short: true, s: 39, t: 'How to use the Culture layer: native plants and animals by ahupuaʻa' },
     SAFE[4]
@@ -149,7 +149,7 @@
   function card(v) {
     return '<button type="button" class="ov-v" data-ovv="' + v.id + '"' + (cur === v ? ' aria-current="true"' : '') + '><span class="ov-t">'
       + '<img loading="lazy" alt="" src="' + (v.th || (v.file ? v.file + '-poster.jpg' : 'https://i.ytimg.com/vi/' + v.yt + '/mqdefault.jpg')) + '" onerror="this.remove()">' + PLAY + (v.s ? '<em>' + len(v.s) + '</em>' : '') + '</span>'
-      + '<span class="ov-n">' + esc(v.t) + '<span class="ov-k">' + (v.short ? 'Short, under a minute' : 'Guide with chapters') + '</span></span></button>';
+      + '<span class="ov-n">' + esc(v.t) + '<span class="ov-k">' + (v.short ? (v.s >= 60 ? 'Short, about a minute' : 'Short, under a minute') : 'Guide with chapters') + '</span></span></button>';
   }
   var FOOT = '<p class="ov-f">Videos help you plan. Lifeguards and posted signs always come first. In an emergency call 911.</p>';
   function body() {

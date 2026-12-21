@@ -39,7 +39,7 @@
     $web_vitals: 'Speed reading', $exception: 'Script error', $set: 'Profile update', $identify: 'Identify', $rageclick: 'Repeated tap',
     culture_on: 'Culture turned on', culture_off: 'Culture turned off', culture_card: 'Culture card opened',
     culture_card_dwell: 'Time on a Culture card', culture_tab: 'Culture card tab', culture_species: 'Species tapped',
-    culture_spotted: 'Species marked seen', culture_real_photo: 'Real photo shown', culture_voice: 'Name read aloud',
+    culture_spotted: 'Species marked seen', culture_story: 'Story video opened', culture_real_photo: 'Real photo shown', culture_voice: 'Name read aloud',
     culture_protocol: 'Visitor protocol opened', culture_where: 'Where am I tapped', culture_path: 'Culture tour step',
     layer_tap: 'Layers menu tap', subtab_tap: 'Subtab tap', island_switch: 'Island switched', island_pick: 'Island picked on arrival',
     outlook_open: "Today's Outlook opened", video_play: 'Video started', video_watch: 'Video watched',
