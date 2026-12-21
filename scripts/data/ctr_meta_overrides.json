@@ -287,5 +287,13 @@
   "oahu/guide/1-day-on-oahu-cruise-port": {
     "title": "Honolulu Cruise Port Day: Pearl Harbor, Diamond Head or the Beach",
     "desc": "Ships dock at Honolulu Harbor in town. Three one day plans, the two reservations to make before you arrive, and the closest lifeguarded beaches to the pier."
+  },
+  "maui/guide/maui-luaus-compared": {
+    "title": "Best Luau on Maui? Old Lāhainā, Myths of Maui, Mōkapu Compared",
+    "desc": "Four Maui luaus side by side from their own sites: where each is, table service or buffet, which have a fire knife dance, seating and rain policy. Feast at Lele is still closed."
+  },
+  "oahu/guide/oahu-luaus-compared": {
+    "title": "Best Luau on Oʻahu? 8 Compared by Place, Days and Show",
+    "desc": "Eight Oʻahu luaus side by side from their own sites: Waikīkī, Kapolei, North Shore and Lāʻie, the days each runs, buffet or served, and the show. Paradise Cove has closed."
   }
 }
