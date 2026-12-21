@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v475-2026-12-21-ja-hi-grammar';   // Japanese and Hindi grammar pass: app strings, beach page text and the Hindi landing page, on top of v474.
+const CACHE_VERSION = 'v476-2026-12-21-conditions-today-title';   // Home title and description lead with "beach conditions today" and "live map", the words visitors and assistants search. On top of v475.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
