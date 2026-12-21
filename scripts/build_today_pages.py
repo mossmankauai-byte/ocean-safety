@@ -586,6 +586,20 @@ def existing_pages(tree):
     return out
 
 
+def island_guide_lines():
+    """llms.txt lines for the Maui and Oʻahu dangerous beaches pages and travel guides."""
+    out = []
+    for key, lab in (("maui", "Maui"), ("oahu", "Oʻahu")):
+        if (ROOT / key / "today" / "dangerous-beaches.html").exists():
+            out.append(f"- {lab} beaches that are not for swimming, and why: {SITE}/{key}/today/dangerous-beaches")
+        src = ROOT / "scripts" / "data" / f"guide_content_{key}.json"
+        if src.exists():
+            out.append(f"- {lab} travel guides: {SITE}/{key}/guide/")
+            out += [f"  - {g['title']}: {SITE}/{key}/guide/{g['slug']}"
+                    for g in json.loads(src.read_text(encoding="utf-8")) if g.get("set") != "pillar"]
+    return out
+
+
 def llms_txt(built):
     L = ["# Ocean Safe: Hawaiʻi beach conditions and ocean hazards", "",
          "> Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and",
@@ -622,6 +636,7 @@ def llms_txt(built):
           "- Hawaiʻi Island beaches that are not for swimming, and why: https://oceansafety.app/big-island/today/dangerous-beaches",
           "- Kauaʻi travel guides: https://oceansafety.app/guide/",
           "- Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/",
+          ] + island_guide_lines() + [
           "- Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/",
           ]
     import build_best_pages as BP          # here, not at the top: it imports this module

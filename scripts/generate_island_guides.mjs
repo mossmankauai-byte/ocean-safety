@@ -4,13 +4,17 @@
  * /<island>/guide/ index, and the 3 root pillar pages from
  * scripts/data/guide_content_<island>.json, faithful to the Kauaʻi guide template.
  *
- * Usage: node scripts/generate_island_guides.mjs <maui|oahu>
+ * Usage: node scripts/generate_island_guides.mjs <maui|oahu|hawaii> [--new-only]
+ * --new-only writes only guide pages that do not exist yet, so pages that later
+ * scripts have touched (titles, top beaches row) keep their edits. The index is
+ * always rebuilt; run scripts/ctr_internal_links.py after to restore its row.
  * Idempotent; also appends any missing URLs to sitemap-<island>.xml.
  * Kauaʻi pages are never touched.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 
 const island = process.argv[2];
+const NEW_ONLY = process.argv.includes('--new-only');
 // slug -> { label, path }. `island` is the ISLANDS.<slug> key used by ?island=; `PATH` is the
 // URL directory. They differ for Hawaiʻi Island: the app slug is 'hawaii' but the public tree is
 // /big-island/ — /hawaii/ is reserved for a state hub, so it must never be used here.
@@ -124,8 +128,9 @@ for (const p of PAGES) {
     : [['Home', SITE + '/'], [`${LABEL} Guides`, `${SITE}/${PATH}/guide/`], [stripTags(p.title).split(':')[0], canonical]];
   const html = chrome(p.title, descOf(p), canonical, crumb, renderBody(p), jsonldFor(p, canonical, crumbItems));
   const out = isPillar ? `${p.slug}.html` : `${PATH}/guide/${p.slug}.html`;
-  writeFileSync(out, html);
   urls.push(canonical);
+  if (NEW_ONLY && existsSync(out)) continue;
+  writeFileSync(out, html);
   console.log('wrote', out);
 }
 

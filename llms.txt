@@ -188,6 +188,35 @@
 - Hawaiʻi Island beaches that are not for swimming, and why: https://oceansafety.app/big-island/today/dangerous-beaches
 - Kauaʻi travel guides: https://oceansafety.app/guide/
 - Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/
+- Maui beaches that are not for swimming, and why: https://oceansafety.app/maui/today/dangerous-beaches
+- Maui travel guides: https://oceansafety.app/maui/guide/
+  - Where to See Sea Turtles on Maui (Respectfully): https://oceansafety.app/maui/guide/see-sea-turtles-maui
+  - Whale Watching on Maui: When, Where, and the 100 Yard Rule: https://oceansafety.app/maui/guide/whale-watching-maui
+  - Hawaiian Monk Seals on Maui: What to Do When You Find One: https://oceansafety.app/maui/guide/hawaiian-monk-seals-maui
+  - Maui Driving Times: Between Towns, the Road to Hāna and Haleakalā: https://oceansafety.app/maui/guide/maui-driving-times-between-towns
+  - Maui Weather Month by Month: Kahului, Hāna and the Summit: https://oceansafety.app/maui/guide/maui-weather-month-by-month
+  - Maui Surf Season: When Each Shore Is Calm: https://oceansafety.app/maui/guide/maui-surf-season-when-each-shore-is-calm
+  - Best Time to Visit Maui: Weather, Surf, Whales and Crowds: https://oceansafety.app/maui/guide/best-time-to-visit-maui
+  - Cell Service on Maui: Where You Lose Signal: https://oceansafety.app/maui/guide/cell-service-connectivity-maui
+  - Maui Sunscreen Law: Mineral Only Since October 2022: https://oceansafety.app/maui/guide/reef-safe-sunscreen-maui-mineral-only-law
+  - Snorkel Safety on Maui: Where People Get in Trouble: https://oceansafety.app/maui/guide/maui-snorkel-safety-where-people-get-in-trouble
+  - Haleakalā Sunrise Reservations: How to Book and What to Expect: https://oceansafety.app/maui/guide/haleakala-sunrise-reservations
+  - Road to Hāna Reservations: Waiʻānapanapa, ʻĪao Valley and What to Book: https://oceansafety.app/maui/guide/road-to-hana-and-waianapanapa-reservations
+  - First Time on Maui: What to Know Before You Go: https://oceansafety.app/maui/guide/first-time-on-maui-what-to-know
+- Oʻahu beaches that are not for swimming, and why: https://oceansafety.app/oahu/today/dangerous-beaches
+- Oʻahu travel guides: https://oceansafety.app/oahu/guide/
+  - Where to See Sea Turtles on Oʻahu (Respectfully): https://oceansafety.app/oahu/guide/see-sea-turtles-oahu
+  - Whale Watching on Oʻahu: When, Where, and the 100 Yard Rule: https://oceansafety.app/oahu/guide/whale-watching-oahu
+  - Hawaiian Monk Seals on Oʻahu: What to Do When You Find One: https://oceansafety.app/oahu/guide/hawaiian-monk-seals-oahu
+  - Oʻahu Driving Times: Waikīkī to the North Shore, Kailua and Beyond: https://oceansafety.app/oahu/guide/oahu-driving-times-between-towns
+  - Oʻahu Weather Month by Month: Honolulu, Waikīkī and the Windward Side: https://oceansafety.app/oahu/guide/oahu-weather-month-by-month
+  - Oʻahu Surf Season: When Each Shore Is Calm: https://oceansafety.app/oahu/guide/oahu-surf-season-when-each-shore-is-calm
+  - Best Time to Visit Oʻahu: Weather, Surf and Crowds by Season: https://oceansafety.app/oahu/guide/best-time-to-visit-oahu
+  - Hanauma Bay Reservations: Hours, Fees and How to Get In: https://oceansafety.app/oahu/guide/hanauma-bay-reservations
+  - Diamond Head Reservations: Fees, Hours and the Hike: https://oceansafety.app/oahu/guide/diamond-head-reservations
+  - Oʻahu Sunscreen Law: What Is Banned and What to Pack: https://oceansafety.app/oahu/guide/reef-safe-sunscreen-oahu-hawaii-law
+  - Snorkel Safety on Oʻahu: Where People Get in Trouble: https://oceansafety.app/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble
+  - First Time on Oʻahu: What to Know Before You Go: https://oceansafety.app/oahu/guide/first-time-on-oahu-what-to-know
 - Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/
 - Oʻahu beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/oahu/best/
   - Oʻahu beaches with lifeguards: https://oceansafety.app/oahu/best/oahu-beaches-with-lifeguards
