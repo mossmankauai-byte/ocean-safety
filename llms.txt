@@ -351,7 +351,7 @@
 - Hawaiʻi Island family activities (playgrounds, gardens, wildlife, towns), one page each with a link that opens the live map on that place: https://oceansafety.app/big-island/activities/
 - Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
 - Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
-- The live map: https://oceansafety.app/
+- Beach conditions today on the live map: https://oceansafety.app/
 
 ## Sources
 - Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)

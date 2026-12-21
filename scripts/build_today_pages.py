@@ -447,7 +447,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
   <p class="cond-disclaimer">{DISCLAIMER}</p>
 </div>
 
-<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: live map &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
 {park_html(key, b)}<section>
@@ -517,7 +517,7 @@ def hub_page(key, isl, beaches, style):
 <p class="note">Hours from <a href="{isl['agency_url']}" rel="noopener">{e(isl['agency'])}</a> and the State <a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>. They can change, so check the tower.</p></div>
 <div class="grp"><h2>{e(label)} beaches that carry a hazard warning</h2>
 <ul class="list">{hz_list}</ul></div>
-<a class="cta" href="/{key}">Open the live Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
+<a class="cta" href="/{key}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
 <footer>
 <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We score conditions from Open-Meteo and NOAA data and don't certify beaches as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/{key}">App</a></p>
@@ -663,7 +663,7 @@ def llms_txt(built):
     L += [
           "- Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/",
           "- Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/",
-          "- The live map: https://oceansafety.app/", "",
+          "- Beach conditions today on the live map: https://oceansafety.app/", "",
           "## Sources",
           "- Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)",
           "- Warnings: National Weather Service Honolulu (https://www.weather.gov/hfo/)",

@@ -175,7 +175,7 @@ def page(k, place, data, all_places):
                    f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest beach to {e(name)} on the Ocean Safe map">'
                    f'<figcaption style="font-size:13px;color:#6b7280;margin-top:6px">Where {e(b["name"])} is on {e(lab)}. It is the closest {"lifeguarded " if guarded else ""}beach to {e(name)} on our map.</figcaption></figure>')
     body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n{fig}\n' + "\n".join(secs)
-            + f'\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map &amp; conditions →<small>Today\'s ocean conditions for every {e(lab)} beach, free and no signup</small></a>'
+            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Today\'s ocean conditions for every {e(lab)} beach, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">Other places on {e(lab)}</div><div class="chips">{others}'
             + f'<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
     ld = json.dumps({"@context": "https://schema.org", "@graph": [
@@ -199,7 +199,7 @@ def hub(k, places):
     title = f"{lab} by Place: Beaches and Things to Do Near Each Town and Airport"
     desc = f"Pick a town, resort area, airport or cruise port on {lab} to see the closest lifeguarded beaches, food, things to do and trails on the Ocean Safe map."
     rows = "".join(f'<a class="row" href="/{path}/near/{F.slugify(p[0])}"><span class="nm">{e(p[0])}</span><span class="ar">→</span></a>' for p in places)
-    body = f'<h1>{e(lab)} by place</h1>\n<p class="intro">{e(desc)}</p>\n{rows}\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map →<small>Every place on these pages is on the map</small></a>'
+    body = f'<h1>{e(lab)} by place</h1>\n<p class="intro">{e(desc)}</p>\n{rows}\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on these pages is on the map</small></a>'
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, F.shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} by place', body, ld)
 
@@ -243,7 +243,7 @@ def topic_pages(k, acts):
         if exists(root):
             more += f'<a class="chip" href="/{root}">All things to do on {e(short)}</a>'
         body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(cards)
-                + f'\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map &amp; conditions →<small>Every place on this list is on the map, free and no signup</small></a>'
+                + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on this list is on the map, free and no signup</small></a>'
                 + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
         ld = json.dumps({"@context": "https://schema.org", "@graph": [
             {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},

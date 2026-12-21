@@ -184,7 +184,7 @@ def page(k, lst, others):
              f"Hours come from our map and can change, so call or check the website first.")
     more = "".join(f'<a class="chip" href="/{isl["path"]}/food/{o["slug"]}">{e(o["h1"])}</a>' for o in others if o["slug"] != lst["slug"])
     body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(k, p) for p in lst["rows"])
-            + f'\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map &amp; conditions →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
+            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">More {e(lab)} food lists</div><div class="chips">{more}</div></div>')
     items = []
     for i, p in enumerate(lst["rows"], 1):
@@ -211,7 +211,7 @@ def hub(k, lists, total):
     desc = f"{total} {lab} places to eat and drink from the Ocean Safe map, sorted into {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
     rows = "".join(f'<a class="row" href="/{isl["path"]}/food/{l["slug"]}"><span class="nm">{e(l["h1"])} ({len(l["rows"])})</span><span class="ar">→</span></a>' for l in lists)
     body = (f'<h1>Where to eat on {e(lab)}</h1>\n<p class="intro">{e(desc)} They are lists, not rankings.</p>\n{rows}'
-            f'\n<a class="cta" href="/?island={k}">Open the live Ocean Safe map →<small>Every place on these lists is on the map</small></a>')
+            f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on these lists is on the map</small></a>')
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} food', body, ld)
 

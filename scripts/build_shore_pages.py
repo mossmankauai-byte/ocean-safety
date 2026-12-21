@@ -177,9 +177,9 @@ def map_list(key, rows, chans=(), top=None):
     li = f'<li><a href="/?island={app}&amp;{top[1]}">{e(top[0])}</a></li>' if top else ""
     li += "".join(f'<li><a href="/?island={app}&amp;channel={c["id"]}">{e(T.clean(c["name"]))}, mapped {e(c["kind"])}, on the live map</a></li>'
                  for c in chans)
-    li += "".join(f'<li><a href="/?island={app}&amp;beach={b["id"]}">{e(S.nm(b))} on the live map</a></li>' for b in rows)
+    li += "".join(f'<li><a href="/?island={app}&amp;beach={b["id"]}">{e(S.nm(b))}: conditions today</a></li>' for b in rows)
     if not li: return ""
-    return ('<div class="grp"><h2>Open each one on the live map</h2>'
+    return ('<div class="grp"><h2>Beach conditions today for each one</h2>'
             '<p class="note">Each link opens the free Ocean Safe map on that exact spot, with today\'s readings. No sign in.</p>'
             f'<ul class="list">{li}</ul></div>')
 
@@ -411,7 +411,7 @@ def side_page(key, side, beaches, chans, style):
 <div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span><span><span class="sw a"></span> Carries a hazard warning in the app</span></div>
 <div class="grp">{items}</div>
 {seas}
-{map_list(key, rows, top=(f"All {sname} beaches on the live map", "show=all&amp;side=" + SIDE_KEY[key][side]))}
+{map_list(key, rows, top=(f"All {sname} beaches: conditions today", "show=all&amp;side=" + SIDE_KEY[key][side]))}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, State of Hawaiʻi. Advisory sizes: <a href="{S.NWS_SURF}" rel="noopener">NWS Honolulu</a>.</li>
