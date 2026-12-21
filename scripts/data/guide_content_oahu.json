@@ -2094,5 +2094,68 @@
    "https://hawaiihumpbackwhale.noaa.gov/",
    "https://www.nhc.noaa.gov/climo/"
   ]
+ },
+ {
+  "title": "Where to Stay on Oʻahu: Each Side, Honestly",
+  "targetQuery": "where to stay on oahu",
+  "slug": "where-to-stay-on-oahu",
+  "set": "logistics",
+  "intro": "Most Oʻahu visitors stay in Waikīkī, and for a first trip that is usually right. The other choices are Ko Olina on the leeward coast, the North Shore, and the windward side around Kailua. This page goes side by side on drive times, the water in each season, and where the lifeguards are.",
+  "sections": [
+   {
+    "h2": "Waikīkī and Honolulu",
+    "body": "<p>About 9 miles from the airport, 20 to 30 minutes in light traffic. Almost all of the island's hotels are here, and you can walk to the beach, food and Diamond Head. Waikīkī, Kūhiō, Queen's Surf and Kaimana beaches have lifeguard towers. Surf is small most of the winter and bigger on summer south swells. Box jellyfish arrive about 8 to 10 days after each full moon. See <a href=\"/oahu/near/waikiki\">what is near Waikīkī</a> and <a href=\"/oahu/best/waikiki-beaches\">Waikīkī beaches</a>.</p>"
+   },
+   {
+    "h2": "Ko Olina and the leeward coast",
+    "body": "<p>Resorts around four man made lagoons, sheltered by rock walls, with no county lifeguard. It is dry and sunny, and it sits on the far side of the H-1 commute from Honolulu's sights. The Waiʻanae coast beyond it gets strong surf on winter west swells. See <a href=\"/oahu/near/ko-olina\">what is near Ko Olina</a> and <a href=\"/oahu/guide/waikiki-vs-ko-olina\">Waikīkī vs Ko Olina</a>.</p>"
+   },
+   {
+    "h2": "North Shore",
+    "body": "<p>Haleʻiwa is about 33 miles and usually 50 to 60 minutes from Waikīkī. There are few hotels and many rentals. From about November through April this coast has very large surf and is for watching, not swimming. From May through October it is usually flat to small. Haleʻiwa Aliʻi Beach Park has a lifeguard tower. See <a href=\"/oahu/near/haleiwa\">what is near Haleʻiwa</a>.</p>"
+   },
+   {
+    "h2": "Windward side: Kailua and Waimānalo",
+    "body": "<p>About 30 to 40 minutes from Waikīkī. Kailua has no resort hotels, so stays are small and limited. The beaches are long and sandy and face the trade wind, which brings chop and sometimes Portuguese man o' war. Kailua Beach Park and Waimānalo Bay Beach Park have lifeguard towers. See <a href=\"/oahu/near/kailua\">what is near Kailua</a>.</p>"
+   },
+   {
+    "h2": "How to choose",
+    "body": "<p>First trip, short trip or no car: Waikīkī. A quiet resort week with small children: Ko Olina, with a car. Summer snorkeling and a country pace: the North Shore. Many visitors stay in Waikīkī and take one day each for the North Shore and the windward side.</p><p>Whichever side you pick, check the exact beach each morning at <a href=\"/oahu/today/\">Oʻahu beach conditions today</a>.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Waikīkī is about 9 miles from the airport, 20 to 30 minutes in light traffic.",
+   "Waikīkī to Haleʻiwa is about 33 miles, usually 50 to 60 minutes. Waikīkī to Kailua is 30 to 40.",
+   "The Ko Olina Lagoons have no county lifeguard.",
+   "North Shore surf season runs roughly November through April.",
+   "Waikīkī, Kūhiō, Queen's Surf, Kaimana, Kailua and Waimānalo Bay beaches have county lifeguard towers."
+  ],
+  "cautions": [
+   "North Shore winter surf is for watching from well back on the sand.",
+   "H-1 is slow into town on weekday mornings and out of town on weekday afternoons."
+  ],
+  "internalLinks": [
+   {
+    "href": "/oahu/near/",
+    "label": "Oʻahu by place"
+   },
+   {
+    "href": "/oahu-travel-guide",
+    "label": "Oʻahu travel guide"
+   },
+   {
+    "href": "/oahu/guide/oahu-driving-times-between-towns",
+    "label": "Oʻahu driving times"
+   },
+   {
+    "href": "/oahu/guide/oahu-surf-season-when-each-shore-is-calm",
+    "label": "Oʻahu surf season"
+   }
+  ],
+  "sources": [
+   "https://hidot.hawaii.gov/highways/",
+   "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
+   "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
+  ]
  }
 ]

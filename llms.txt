@@ -224,6 +224,7 @@
   - Maui in October: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-october
   - Maui in November: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-november
   - Maui in December: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-december
+  - Where to Stay on Maui: Each Side, Honestly: https://oceansafety.app/maui/guide/where-to-stay-on-maui
 - Oʻahu beaches that are not for swimming, and why: https://oceansafety.app/oahu/today/dangerous-beaches
 - Oʻahu travel guides: https://oceansafety.app/oahu/guide/
   - Where to See Sea Turtles on Oʻahu (Respectfully): https://oceansafety.app/oahu/guide/see-sea-turtles-oahu
@@ -257,9 +258,24 @@
   - Oʻahu in October: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-october
   - Oʻahu in November: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-november
   - Oʻahu in December: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-december
+  - Where to Stay on Oʻahu: Each Side, Honestly: https://oceansafety.app/oahu/guide/where-to-stay-on-oahu
 - Where to eat on Maui, by kind of food and by side of the island: https://oceansafety.app/maui/food/
+- Maui by place, closest lifeguarded beaches, food and things to do near each town, resort and airport: https://oceansafety.app/maui/near/
+  - Free things to do maui: https://oceansafety.app/maui/things-to-do/free-things-to-do-maui
+  - Stroller and wheelchair accessible things to do maui: https://oceansafety.app/maui/things-to-do/stroller-and-wheelchair-accessible-things-to-do-maui
+  - Things to do maui with kids: https://oceansafety.app/maui/things-to-do/things-to-do-maui-with-kids
 - Where to eat on Oʻahu, by kind of food and by side of the island: https://oceansafety.app/oahu/food/
+- Oʻahu by place, closest lifeguarded beaches, food and things to do near each town, resort and airport: https://oceansafety.app/oahu/near/
+  - Free things to do oahu: https://oceansafety.app/oahu/things-to-do/free-things-to-do-oahu
+  - Stroller and wheelchair accessible things to do oahu: https://oceansafety.app/oahu/things-to-do/stroller-and-wheelchair-accessible-things-to-do-oahu
+  - Things to do oahu when it rains: https://oceansafety.app/oahu/things-to-do/things-to-do-oahu-when-it-rains
+  - Things to do oahu with kids: https://oceansafety.app/oahu/things-to-do/things-to-do-oahu-with-kids
 - Where to eat on Hawaiʻi Island, by kind of food and by side of the island: https://oceansafety.app/big-island/food/
+- Hawaiʻi Island by place, closest lifeguarded beaches, food and things to do near each town, resort and airport: https://oceansafety.app/big-island/near/
+  - Free things to do big island: https://oceansafety.app/big-island/things-to-do/free-things-to-do-big-island
+  - Stroller and wheelchair accessible things to do big island: https://oceansafety.app/big-island/things-to-do/stroller-and-wheelchair-accessible-things-to-do-big-island
+  - Things to do big island when it rains: https://oceansafety.app/big-island/things-to-do/things-to-do-big-island-when-it-rains
+  - Things to do big island with kids: https://oceansafety.app/big-island/things-to-do/things-to-do-big-island-with-kids
 - Beaches by season, what each shore of each island usually does in winter and summer: https://oceansafety.app/seasons/
 - Oʻahu beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/oahu/best/
   - Oʻahu beaches with lifeguards: https://oceansafety.app/oahu/best/oahu-beaches-with-lifeguards

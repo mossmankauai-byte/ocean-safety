@@ -601,6 +601,10 @@ def island_guide_lines():
     for path, lab in (("maui", "Maui"), ("oahu", "Oʻahu"), ("big-island", "Hawaiʻi Island")):
         if (ROOT / path / "food" / "index.html").exists():
             out.append(f"- Where to eat on {lab}, by kind of food and by side of the island: {SITE}/{path}/food/")
+        if (ROOT / path / "near" / "index.html").exists():
+            out.append(f"- {lab} by place, closest lifeguarded beaches, food and things to do near each town, resort and airport: {SITE}/{path}/near/")
+        for f in sorted((ROOT / path / "things-to-do").glob("*.html")):
+            out.append(f"  - {f.stem.replace('-', ' ').capitalize()}: {SITE}/{path}/things-to-do/{f.stem}")
     return out
 
 
