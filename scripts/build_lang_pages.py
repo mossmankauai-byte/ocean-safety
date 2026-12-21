@@ -267,6 +267,8 @@ def hub_page(lang, beaches, D):
     alts = [(lang, url), (other, SITE + HUB_PATH[other]), ("x-default", SITE + HUB_PATH["ja"])]
     parts = [f"<h1>{esc(t['hub_h1'])}</h1>", f'<p class="sub">{esc(t["hub_lead"].format(n=n))}</p>',
              f'<a class="cta" href="{SITE}/?lang={lang}">{esc(t["hub_cta"])}<small>{esc(t["cta_sub"])}</small></a>']
+    if lang == "ja" and (ROOT / "scripts" / "data" / "guide_content_ja.json").exists():
+        parts.append(f'<section><h2>旅行ガイド</h2><p><a href="{SITE}/ja/guide/">予約、シュノーケルの注意点、初めての島：日本語の旅行ガイド</a></p></section>')
     items = []
     for isl in ISLAND_ORDER:
         rows = [b for b in beaches if b["island"] == isl]
