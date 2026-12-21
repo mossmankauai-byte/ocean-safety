@@ -8791,7 +8791,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '21';
+window.OS_CULTURE_V = '22';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -8804,7 +8804,13 @@ function cultureLoad(done){
 }
 // Videos drawer: the logo play button on the map. videos/videos.js holds the how to use tour with its chapters and
 // the safety videos list, and is fetched on the first tap only. Bump OS_VIDEOS_V when that file changes.
-window.OS_VIDEOS_V = '4';
+window.OS_VIDEOS_V = '5';
+// Story Shorts from the OceanSafe YouTube channel. One list, shown in the Stories tab of the videos drawer and the
+// Stories tab of the Culture card. To add one: id, yt = YouTube id, s = seconds, t = title, d = one line about it.
+window.OS_STORIES = [
+  { id: 'story-queens-hospital', yt: 'W6k23kaGJBQ', short: true, s: 61, t: 'A king went door to door for a hospital. Honolulu, 1859', d: 'Queen Emma and Kamehameha IV, and how The Queen\'s Hospital began.' },
+  { id: 'story-duke', yt: 'JiCojY62pHY', short: true, s: 41, t: '17 men in the water. One surfboard. Duke Kahanamoku, 1925', d: 'The day Duke paddled out to a capsized boat, again and again.' }
+];
 function videoTap(id, at){
   if(window.osVideoOpen){ window.osVideoOpen(id, at); return; }
   if(window._videosWait) return; window._videosWait = 1;
