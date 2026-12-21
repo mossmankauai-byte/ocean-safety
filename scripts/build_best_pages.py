@@ -221,8 +221,8 @@ def faqs(key, isl, L, rows, all_b):
 def page(key, isl, L, rows, all_b, style):
     show = "snorkel" if L["slug"].endswith("snorkeling-beaches") else "swim" if L["slug"].endswith("swimming-beaches") else ""
     map_li = (f'<li><a href="/?island={isl["app"]}&amp;show={show}">{e(isl["label"])} map with the {show} filter on</a></li>' if show else "")
-    map_li += "".join(f'<li><a href="/?island={isl["app"]}&amp;beach={b["id"]}">{e(S.nm(b))} on the live map</a></li>' for b in rows)
-    map_html = ('<div class="grp"><h2>Open each one on the live map</h2>'
+    map_li += "".join(f'<li><a href="/?island={isl["app"]}&amp;beach={b["id"]}">{e(S.nm(b))}: conditions today</a></li>' for b in rows)
+    map_html = ('<div class="grp"><h2>Beach conditions today for each one</h2>'
                 '<p class="note">Each link opens the free Ocean Safe map on that exact beach, with today\'s readings. No sign in.</p>'
                 f'<ul class="list">{map_li}</ul></div>') if map_li else ""
     lab = isl["label"]

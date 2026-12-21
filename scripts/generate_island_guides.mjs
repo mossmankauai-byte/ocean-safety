@@ -107,7 +107,7 @@ function renderBody(p) {
     return `<section class="sec"><h2>${s.h2}</h2>${body}</section>`;
   }).join('');
   const notes = p.cautions && p.cautions.length ? `<div class="notes"><h2>Before you go</h2><ul>${p.cautions.map(c => `<li>${c}</li>`).join('')}</ul></div>` : '';
-  const cta = `<a class="cta" href="/?island=${island}">Open the live Ocean Safe map &amp; conditions →<small>Today's ocean conditions for every ${LABEL} beach, free and no signup</small></a>`;
+  const cta = `<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free and no signup</small></a>`;
   const chips = (p.internalLinks || []).map(l => `<a class="chip" href="${l.href}">${l.label}</a>`).join('');
   const cross = chips ? `<div class="crosslinks"><div class="lbl">Related guides &amp; conditions</div><div class="chips">${chips}</div></div>` : '';
   const srcs = (p.sources || []).filter(s => /^https?:/.test(s));
@@ -143,7 +143,7 @@ const grps = SET_ORDER.map(set => {
 const idxTitle = `${LABEL} Travel Guides: Itineraries, Seasons, Wildlife & Logistics`;
 const idxDesc = `Plain, honest guides to planning a ${LABEL} trip: itineraries, when to come, wildlife rules, and the practical things nobody tells you. Free, no ads, no signup.`;
 const idxCanonical = `${SITE}/${PATH}/guide/`;
-const idxBody = `<h1>${LABEL} Travel Guides</h1>\n<p class="intro">${idxDesc}</p>\n<style>.grp{margin:0 0 22px}.grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0f4c5c;margin:0 0 8px}.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}.row .nm{font-size:14.5px;font-weight:600;color:#1c1c1c}.row .ar{color:#0f4c5c}</style>\n${grps}\n<a class="cta" href="/?island=${island}">Open the live Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free</small></a>`;
+const idxBody = `<h1>${LABEL} Travel Guides</h1>\n<p class="intro">${idxDesc}</p>\n<style>.grp{margin:0 0 22px}.grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0f4c5c;margin:0 0 8px}.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}.row .nm{font-size:14.5px;font-weight:600;color:#1c1c1c}.row .ar{color:#0f4c5c}</style>\n${grps}\n<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free</small></a>`;
 writeFileSync(`${PATH}/guide/index.html`, chrome(idxTitle, idxDesc, idxCanonical,
   `<a href="/?island=${island}">Home</a> &rsaquo; ${LABEL} Guides`, idxBody,
   jsonldFor({ title: idxTitle, intro: idxDesc, sections: [] }, idxCanonical, [['Home', SITE + '/'], [`${LABEL} Guides`, idxCanonical]])));
