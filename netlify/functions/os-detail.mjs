@@ -7,7 +7,7 @@
 //   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
-//   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
+//   trip  -> { planners, island, months, landing }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
 //   ch  = youtube|qr|partner|ai|search|social|other_site|direct  (how the visit arrived)
@@ -96,6 +96,8 @@ const TRIP = (n) => `SELECT distinct_id d,
     count(DISTINCT if(${ON} AND ${CUR(n)}, ${HDAY('timestamp')}, NULL)) wd,
     countIf(${ON} AND ${CUR(n)} AND event = 'poi_dwell') wo
   FROM events WHERE timestamp > toDateTime('2026-01-01 00:00:00') AND ${PROD} GROUP BY d`;
+// A landing date that falls inside the window and has already come.
+const DUE = (n) => `toString(properties.label) >= toString(${HDAY('now()')} - ${n - 1}) AND toString(properties.label) <= toString(${HDAY('now()')})`;
 // Seen away first. Landed needs four hours between the two, less than any flight here, so a VPN blip is not a trip.
 const PLANNED = `(na > 0 AND (nh = 0 OR fa < fo))`;
 const LANDED = `(na > 0 AND nh > 0 AND dateDiff('hour', fa, fo) >= 4)`;
@@ -273,6 +275,15 @@ const PARTS = {
     // By the month they first looked, so older months have had time to travel.
     months: `SELECT toString(toStartOfMonth(toTimeZone(fa, 'Pacific/Honolulu'))) m, count(), countIf(ra >= 2), countIf(${LANDED}), countIf(${LANDED} AND oh > 0)
       FROM (${TRIP(n)}) WHERE ${PLANNED} GROUP BY m ORDER BY m DESC LIMIT 12`,
+    // The landing reminder: people who set one for a date inside the window that has come, people who
+    // opened that reminder's link, how many of those were on island, and reminders still ahead.
+    // Counted by the date, not by browser, so a different phone on arrival still counts.
+    landing: `SELECT
+        count(DISTINCT if(event = 'landing_reminder_set' AND ${DUE(n)}, distinct_id, NULL)),
+        count(DISTINCT if(event = 'landing_open' AND ${DUE(n)}, distinct_id, NULL)),
+        count(DISTINCT if(event = 'landing_open' AND ${DUE(n)} AND ${ON}, distinct_id, NULL)),
+        count(DISTINCT if(event = 'landing_reminder_set' AND toString(properties.label) > toString(${HDAY('now()')}), distinct_id, NULL))
+      FROM events WHERE event IN ('landing_reminder_set', 'landing_open') AND ${PROD}`,
   }),
 };
 
