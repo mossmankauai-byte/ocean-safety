@@ -2,11 +2,12 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
+//   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
@@ -178,6 +179,11 @@ const series = (bucket, w) => `SELECT toString(${bucket}) b,
   FROM events WHERE ${w} AND ${PROD} GROUP BY b ORDER BY b DESC LIMIT 400`;
 const SERIES_KEYS = ['people', 'visits', 'pageviews', 'opens', 'outbound', 'affiliate', 'qr', 'youtube', 'search', 'ai'];
 
+const WTAG = `coalesce(toString(properties.embed_ref), '')`;
+const FRAMED = `(coalesce(toString(properties.embedded), '') = 'true')`;
+const EMBED_PV = `(event = '$pageview' AND properties.$pathname IN ('/embed', '/embed/', '/embed/index.html'))`;
+const PREV_OPEN = `(event = '$pageview' AND properties.kind = 'beach' AND ${WTAG} = 'w-preview')`;
+
 const PARTS = {
   core: (n) => ({
     cur: totals(CUR(n)),
@@ -259,6 +265,27 @@ const PARTS = {
         quantile(0.5)(toFloat(properties.engaged_seconds)) sec
       FROM events WHERE event IN (${ACTIONS.map((a) => `'${a}'`).join(', ')}) AND ${CUR(n)} AND ${PROD}
       GROUP BY e, lb ORDER BY n DESC LIMIT 300`,
+  }),
+
+  // embed_ref is the site tag (w-...). w-preview is the live preview on our own /embed/ page, never a real site.
+  // embedded is only set inside a frame, so a tagged visit without it is someone who clicked through to the full map.
+  widget: (n) => ({
+    funnel: `SELECT countIf(${EMBED_PV}), count(DISTINCT if(${EMBED_PV}, distinct_id, NULL)),
+        countIf(${PREV_OPEN}), count(DISTINCT if(${PREV_OPEN}, distinct_id, NULL)),
+        countIf(event = 'embed_copy' AND properties.label = 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label = 'map', distinct_id, NULL)),
+        countIf(event = 'embed_copy' AND properties.label != 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label != 'map', distinct_id, NULL)),
+        countIf(event = 'embed_email'), count(DISTINCT if(event = 'embed_email', distinct_id, NULL))
+      FROM events WHERE ${CUR(n)} AND ${PROD}`,
+    sites: `SELECT ${WTAG} tag, max(if(${FRAMED} AND ${RD} != '$direct', ${RD}, '')) site,
+        countIf(event = 'embed_loaded') loads, count(DISTINCT if(${FRAMED}, distinct_id, NULL)) people,
+        countIf(event = '$pageview' AND properties.kind = 'beach' AND ${FRAMED}) opens,
+        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks
+      FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card') AND ${CUR(n)} AND ${PROD}
+      GROUP BY tag ORDER BY loads DESC, clicks DESC LIMIT 100`,
+    // The small card sends nothing from the site it sits on. Only a click through to our page is counted.
+    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count() clicks, count(DISTINCT distinct_id) people
+      FROM events WHERE event = '$pageview' AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
+      GROUP BY site ORDER BY clicks DESC LIMIT 50`,
   }),
 
   trip: (n) => ({

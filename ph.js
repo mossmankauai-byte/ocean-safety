@@ -53,6 +53,8 @@
     disable_session_recording: true,
     before_send: function (ev) {
       if (ev && ev.properties) {
+        // The /embed/ preview is the app in a frame on this same site. Its widget marks belong to that frame only.
+        delete ev.properties.embed_ref; delete ev.properties.embedded;
         ['$current_url', '$referrer', 'url'].forEach(function (k) {
           if (typeof ev.properties[k] === 'string' && /^https?:/.test(ev.properties[k])) ev.properties[k] = trimUrl(ev.properties[k]);
         });
