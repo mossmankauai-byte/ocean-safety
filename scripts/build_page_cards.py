@@ -13,7 +13,8 @@ looked the same. This gives each page a picture and lists it in sitemap-images.x
     too long, or uses "safe" as a verdict keeps the default picture and is printed.
 
 Only the default picture is replaced, so a page with a picture of its own is left alone.
-Run it after build_beach_cards.py. Idempotent.
+Run it after build_beach_cards.py. Idempotent. The daily job runs it with
+--no-draw after the page builders, which write the default picture back.
 
 Usage: python3 scripts/build_page_cards.py [--check] [--redraw]
 """
@@ -51,6 +52,7 @@ def set_image(h, url):
 
 def main():
     check, redraw = "--check" in sys.argv, "--redraw" in sys.argv
+    nodraw = "--no-draw" in sys.argv  # the daily job: point pages at cards that exist, draw none
     entries, pages, made, kept = {}, 0, 0, []
 
     def page(p, h, url):
@@ -82,6 +84,8 @@ def main():
                 continue
             rel = f"og/pages/{tree}/{p.stem}.jpg"
             jpg = ROOT / rel
+            if nodraw and not jpg.exists():
+                continue
             if redraw or not jpg.exists():
                 if cards is None:
                     sys.path.insert(0, str(ROOT / "scripts"))

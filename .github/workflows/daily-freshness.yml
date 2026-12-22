@@ -24,6 +24,8 @@ jobs:
         run: python3 scripts/build_shore_pages.py
       - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
         run: python3 scripts/build_map_pages.py
+      - name: Put each page's own share picture back (the builders write the default)
+        run: python3 scripts/build_page_cards.py --no-draw
       - name: Commit and push if changed
         id: push
         run: |
