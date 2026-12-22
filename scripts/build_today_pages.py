@@ -482,10 +482,10 @@ def hub_page(key, isl, beaches, style):
     url = f"{SITE}/{key}/today/"
     guarded_b = [b for b in beaches if guarded(b)]
     hazard_b = [b for b in beaches if b.get("warning_only")]
-    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Beaches"   # kept in step with scripts/data/ctr_meta_overrides.json
+    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Spots"   # kept in step with scripts/data/ctr_meta_overrides.json
     alias = f" ({label.replace('ʻ', '')})" if "ʻ" in label else ""
-    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} beaches "
-            "on every shore, with NWS surf alerts. Readings, not a safety verdict.")
+    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} spots "
+            "around the island, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
