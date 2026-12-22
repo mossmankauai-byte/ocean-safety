@@ -98,6 +98,8 @@ REWORD = [
     ("waist-deep water — that shallow", "waist-deep water. That shallow"),
     ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
     ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
+    ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
+    ("for walking and photos only — the water has", "for walking and photos only. The water has"),
     ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
     (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
     ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
