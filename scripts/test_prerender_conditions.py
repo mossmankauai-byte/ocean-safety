@@ -43,7 +43,7 @@ def test_full_reading():
     assert "5:00 AM HST on Tuesday, December 1, 2026" in t
     assert "waves near 2.3 ft" in t and "wind 12 mph from the east" in t
     assert "Missing from this reading" not in t
-    assert "once a day, near 5 AM HST" in t
+    assert "rewritten a few times a day, not live" in t
     assert not re.search(r"\bright now\b|\bnow\b", t, re.I)
     house_rules(b, "full")
 
@@ -172,6 +172,39 @@ def test_nearby_no_pick_when_close():
     sp = [x[:4] + (dict(FULL, wave=2.0 + i * 0.1),) for i, x in enumerate(_spots())]
     assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
 
+def test_tide_line():
+    st = ("1611400", "Nāwiliwili")
+    preds = [("2026-12-21 03:12", 1.94, "H"), ("2026-12-21 09:40", 0.31, "L")]
+    t = P.tide_line(st, preds, "2026-12-21")
+    assert t.startswith("NOAA tide predictions for Monday, December 21 at the Nāwiliwili station"), t
+    assert "high 1.9 ft at 3:12 AM, low 0.3 ft at 9:40 AM" in t, t
+    assert t.endswith("Predicted for the station, not measured at the beach."), t
+    assert P.tide_line(st, [], "2026-12-21") == "" and P.tide_line(None, preds, "2026-12-21") == ""
+    assert "\u2014" not in t and "\u2013" not in t
+
+
+def test_near_now_box_and_titles():
+    me = ("a", "A Beach", "", (21.0, -157.0), FULL)
+    others = [("b", "B Beach", "/oahu/today/b", (21.01, -157.0), FULL), ("c", "C Beach", "/oahu/today/c", (21.3, -157.0), dict(FULL, wave=0.5)),
+              ("d", "D Beach", "/oahu/today/d", (21.1, -157.0), None)]
+    box = P.near_now(me, others)
+    assert P.NEAR_RE.fullmatch(box), "the box must match its own marker so the next run can replace it"
+    t = text(box)
+    assert "Readings at nearby beaches" in t and "5:00 AM HST" in t and "not a ranking" in t
+    assert t.index("B Beach") < t.index("C Beach") and "D Beach" not in t        # nearest first, no reading no row
+    assert "calmer" not in t.lower() and "right now" not in t.lower()
+    assert box.count('data-ev="nearby_click"') == 2
+    house_rules(box, "near-now")
+    assert P.near_now(me, []) == P.NEAR_EMPTY
+    assert P.beach_title("Hanalei Bay", FULL) == "Hanalei Bay swimming conditions today: Dec 1 reading"
+    assert P.beach_title("Two Step", FULL, noswim=True) == "Two Step today: Dec 1 waves and wind reading"
+    assert P.beach_title("Hanalei Bay", None) == "Hanalei Bay today: live waves and wind reading"       # no reading, no date
+    hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
+    once = P.hub_title(hub, [("x", "/x", FULL)])
+    assert "<title>Maui Beach Conditions Today, Dec 1: Live Surf at 45 Beaches</title>" == once
+    assert P.hub_title(once, [("x", "/x", dict(FULL, at="2026-12-02T05:00"))]).count("Dec 2:") == 1
+    assert P.hub_title(once, []) == hub
+
 
 if __name__ == "__main__":
     fails = 0
@@ -201,7 +234,7 @@ def test_tldr_box():
     assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
     hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
     assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
-    assert "No reading this morning" in P.tldr("X", h, None, None, "5:00 AM HST")
+    assert "No reading this time" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
     l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
     assert P.with_sources_ld(l1, "oahu/today", "Waikīkī Beach (Beach Center)") == l1   # running again changes nothing
