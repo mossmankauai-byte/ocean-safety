@@ -2,7 +2,7 @@
 
 Free beach conditions guide for visitors to Hawaiʻi. Live at **[oceansafety.app](https://oceansafety.app/)**.
 
-Ocean Safe shows what the ocean is doing today at 121 beaches on four islands: Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Each beach page puts wave height, wind, rain, tide and UV beside lifeguard hours, known hazards and any National Weather Service alert in force. It never calls a beach safe. There is no signup and no login.
+Ocean Safe shows what the ocean is doing today at beaches on four islands: Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. A beach page puts wave height, wind, rain and UV beside lifeguard hours, known hazards and any National Weather Service alert in force. It never calls a beach safe. There is no signup and no login.
 
 ## Start here
 
