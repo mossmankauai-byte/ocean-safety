@@ -44,6 +44,16 @@ h2{font-size:20px;line-height:1.2;margin:30px 0 6px;color:var(--ocean)}
 .appbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(15,76,92,.06)}
 iframe.appprev{display:block;width:100%;max-width:432px;margin:0 auto 16px;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)}
 #snipApp{height:132px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
+@media(max-width:640px){.ways{grid-template-columns:1fr}}
+.way{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--warm)}
+.way h3{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ocean);margin-bottom:6px}
+.way .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ocean);color:#fff;font-size:13px;line-height:24px;text-align:center}
+.way .note{margin:0 0 12px}
+.way .code{margin-bottom:12px}
+.cta{display:block;width:100%;margin-top:auto;padding:13px 14px;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;background:var(--gold);color:#3a2e08}
+.cta.alt{background:var(--ocean);color:#fff}
+.cta:active{transform:scale(.98)}
 .facts{margin:14px 0 0 18px;font-size:13.5px;color:#33403f}
 .facts li{margin-bottom:5px}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--mute)}
@@ -56,7 +66,7 @@ footer a{color:var(--mute)}
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi beach guide</small></span></a></header>
 <h1>Put the Hawaiʻi beach guide on your site</h1>
-<p class="lede">Two free widgets for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The full guide is the OceanSafe map itself, running inside your page. The conditions card is a small box for one beach. Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs. No signup and nothing to pay. Pick, copy, paste.</p>
+<p class="lede">Two free widgets for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The full guide is the OceanSafe map itself, running inside your page. The conditions card is a small box for one beach. Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs. No signup and nothing to pay. Pick, then copy the code or email it to whoever runs your site.</p>
 <div class="pick">
   <div><label for="isel">Island</label>
     <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select></div>
@@ -72,8 +82,19 @@ footer a{color:var(--mute)}
 <div class="appbox">
   <iframe class="appprev" id="appPrev" title="Hawaiʻi beach guide by OceanSafe" loading="lazy"></iframe>
   <div class="snip">
-    <h3>Embed code</h3>
-    <div class="code"><textarea id="snipApp" readonly></textarea><button class="copy" data-t="snipApp">Copy</button></div>
+    <div class="ways">
+      <div class="way">
+        <h3><span class="n">1</span>You edit your own site</h3>
+        <p class="note">Copy the code, then paste it into an HTML or embed block on your page.</p>
+        <div class="code"><textarea id="snipApp" readonly></textarea></div>
+        <button class="cta" type="button" data-t="snipApp">Copy the code</button>
+      </div>
+      <div class="way">
+        <h3><span class="n">2</span>Someone else runs your site</h3>
+        <p class="note">Send it to them. This opens your own email with the code and a short note already written. Add their address and press send.</p>
+        <a class="cta alt" id="mailApp" href="mailto:">Email it to my web person</a>
+      </div>
+    </div>
     <p class="note">Fits any column from 320 pixels wide. Works on most websites, including Wix, Squarespace and WordPress. The line under the frame credits OceanSafe and opens the guide full screen. Please keep it.</p>
   </div>
   <ul class="facts">
@@ -105,7 +126,7 @@ var SITE="https://oceansafety.app";
 var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 var isel=document.getElementById('isel'),sel=document.getElementById('bsel'),prev=document.getElementById('prev');
 var sS=document.getElementById('snipScript'),sF=document.getElementById('snipFrame');
-var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),anyIsl=document.getElementById('anyIsl');
+var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),mailApp=document.getElementById('mailApp'),anyIsl=document.getElementById('anyIsl');
 var LIST={};
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function fill(){
@@ -136,6 +157,7 @@ function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(sel
 var appT=null;
 function updApp(){
   sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tag()))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  mailApp.href='mailto:?subject='+encodeURIComponent('Free beach guide for our website')+'&body='+encodeURIComponent('Hi,\r\n\r\nPlease add the free OceanSafe beach guide to our website. Paste the code below into an HTML or embed block on the page where visitors plan their day. It is free and needs no account.\r\n\r\n'+sA.value+'\r\n\r\nPreview and options: '+SITE+'/embed/\r\n\r\nThank you');
   clearTimeout(appT);
   appT=setTimeout(function(){var u=appQs('preview');if(appPrev.getAttribute('src')!==u)appPrev.setAttribute('src',u);},400);
 }
@@ -143,7 +165,7 @@ tsel.addEventListener('input',updApp);
 anyIsl.addEventListener('change',updApp);
 isel.addEventListener('change',fill);
 sel.addEventListener('change',upd);
-document.querySelectorAll('.copy').forEach(function(btn){
+document.querySelectorAll('.copy,button.cta').forEach(function(btn){
   btn.addEventListener('click',function(){
     var t=document.getElementById(btn.getAttribute('data-t'));t.select();
     try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
