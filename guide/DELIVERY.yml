@@ -1,0 +1,9 @@
+# Delivery spec for the Kauai guide pages (/guide/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static planning guides: seasons, weather, itineraries and how to read conditions.
+must_be_true_after: >
+  Seasonal statements are general and point to the day's readings, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

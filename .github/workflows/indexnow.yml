@@ -1,0 +1,48 @@
+name: IndexNow
+
+# Every push to main: tell IndexNow (Bing and others) which sitemap pages were added or
+# changed, once Netlify has deployed them. The daily freshness job sends its own list,
+# and its bot push does not start this workflow, so no page is sent twice.
+# Run by hand with "all" ticked for a backfill of the whole sitemap.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Send every URL in sitemap.xml"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Send the changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+          ALL: ${{ inputs.all }}
+        run: |
+          if [ "$ALL" = "true" ]; then
+            python3 scripts/indexnow_new_urls.py --all --sample 50 --send
+            exit 0
+          fi
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "No earlier commit to compare with. Nothing sent."
+            exit 0
+          fi
+          python3 scripts/indexnow_new_urls.py --base "$BEFORE" --files > "$RUNNER_TEMP/urls.txt"
+          tail -1 "$RUNNER_TEMP/urls.txt"
+          if [ "$(wc -l < "$RUNNER_TEMP/urls.txt")" -le 1 ]; then
+            echo "No sitemap page changed. Nothing sent."
+            exit 0
+          fi
+          sleep 180   # let Netlify finish the deploy first
+          python3 scripts/indexnow_new_urls.py --base "$BEFORE" --files --sample 25 --send | tail -1
