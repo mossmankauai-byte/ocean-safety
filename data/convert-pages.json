@@ -1,0 +1,25 @@
+{
+  "note": "Phase 3b, convert the visit. The 20 landing pages that carry the live map button, the nearby readings block and the click counts. Picked by proxy (the four island hubs and four well known beaches per island) because Search Console access was not in hand on 2026-12-21. Replace with the top 20 by clicks once it is. Read by scripts/build_convert.py and scripts/prerender_conditions.py.",
+  "pages": [
+    {"tree": "today", "stem": "index", "label": "Kauaʻi"},
+    {"tree": "today", "stem": "hanalei"},
+    {"tree": "today", "stem": "poipu"},
+    {"tree": "today", "stem": "kee"},
+    {"tree": "today", "stem": "lydgate"},
+    {"tree": "oahu/today", "stem": "index", "label": "Oʻahu"},
+    {"tree": "oahu/today", "stem": "waikiki", "label": "Waikīkī Beach"},
+    {"tree": "oahu/today", "stem": "hanauma_bay"},
+    {"tree": "oahu/today", "stem": "lanikai"},
+    {"tree": "oahu/today", "stem": "waimea_bay"},
+    {"tree": "maui/today", "stem": "index", "label": "Maui"},
+    {"tree": "maui/today", "stem": "kaanapali"},
+    {"tree": "maui/today", "stem": "kapalua_bay"},
+    {"tree": "maui/today", "stem": "napili_bay"},
+    {"tree": "maui/today", "stem": "wailea"},
+    {"tree": "big-island/today", "stem": "index", "label": "Hawaiʻi Island"},
+    {"tree": "big-island/today", "stem": "hapuna"},
+    {"tree": "big-island/today", "stem": "kahaluu"},
+    {"tree": "big-island/today", "stem": "honaunau_two_step", "label": "Two Step"},
+    {"tree": "big-island/today", "stem": "kaunaoa", "label": "Kaunaʻoa Beach"}
+  ]
+}
