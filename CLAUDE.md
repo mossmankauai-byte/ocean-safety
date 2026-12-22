@@ -20,8 +20,11 @@ read at an offset around the hit.
   place link (`/?island=kauai&beach=hanalei`) on the way out, so a share shows that
   place. It reads only the first 16 KB of `index.html`: keep the `og:` and `twitter:`
   meta tags there, in the shape they have now (`<meta property="og:title" content="...">`).
-  After a change to those tags, to that file, or to the dated sentence in
-  `scripts/prerender_conditions.py`, run `node tests/share-preview/run.mjs`.
+  It also reads the place's own page (`today/`, `trails/`, `activities/`, `markets/`): the
+  `name` and `hasMap` in its JSON-LD, and for a beach the description, which is the dated
+  sentence from `scripts/prerender_conditions.py`, then either the stock line ("Open for
+  swimming today?") or the page's own warning ("... is not a swimming beach."). After a
+  change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
