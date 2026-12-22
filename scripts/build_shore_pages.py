@@ -9,6 +9,9 @@ For each of the four islands, at /<island>/beaches/:
   * one page per side of the island (North Shore Oʻahu, Kona, South Maui and so on):
     each beach on that side, its lifeguard hours and hazard, the State season lines
     for that shore and the surf advisory sizes.
+  * <island>-snorkel-conditions-today: this morning's wave height and wind at every beach
+    listed for snorkeling, taken from the readings prerender_conditions.py wrote into the
+    island's today hub, with a script that refreshes them in the browser.
   * a hub listing the above.
 
 Why these: in December 2026 ChatGPT was asked 28 visitor questions across all four
@@ -238,7 +241,8 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
 
 def links(key):
     lab = S.ISLANDS[key]["label"]
-    out = [(f"{lab} rip currents", f"/{key}/beaches/{key}-rip-currents"),
+    out = [(f"{lab} snorkel conditions today", f"/{key}/beaches/{key}-snorkel-conditions-today"),
+           (f"{lab} rip currents", f"/{key}/beaches/{key}-rip-currents"),
            (f"Box jellyfish calendar, {lab}", f"/{key}/beaches/box-jellyfish-calendar-{key}")]
     out += [(f"{name} beaches", f"/{key}/beaches/{slug}") for _, (name, slug) in SIDES[key].items()]
     out.append((f"{lab} beach lists: lifeguards, kids, snorkeling", f"/{key}/best/"))
@@ -427,6 +431,113 @@ def side_page(key, side, beaches, chans, style):
                             ld_for(f"{sname} beaches", url, lab, rows, qa, key, short), style, short, body)
 
 
+# ── snorkel conditions today ────────────────────────────────────────────────
+SNORK = re.compile(r"snorkel|reef|visib|turtle|coral|\bfish\b|entry|entries", re.I)
+HUB_ROW = re.compile(r'<tr><td[^>]*><a href="([^"]+)">[^<]*</a></td><td[^>]*>([\d.]+) ft</td><td[^>]*>([\d.]*)(?: ft)?</td><td[^>]*>(\d+) mph</td></tr>')
+HUB_AT = re.compile(r"Model readings from Open-Meteo at ([^<]*?), written once a day")
+HUB_ALERT = re.compile(r">(National Weather Service alerts naming [^<]*)<")
+SNORKEL_NAME = {"kauai": ("Kauaʻi", "Kauai", "the north, south and east shores"), "maui": ("Maui", "Maui", "Kāʻanapali, Kīhei and Wailea"),
+                "oahu": ("Oʻahu", "Oahu", "Hanauma Bay, the North Shore and Waikīkī"),
+                "big-island": ("Big Island", "Big Island", "Kona, Kohala and Hilo")}
+SNORKEL_JS = """(function(){var R=%s;var q=function(k){return R.map(function(r){return r[k]}).join(',')};
+var a='latitude='+q(1)+'&longitude='+q(2)+'&timezone=Pacific%%2FHonolulu&forecast_days=1';
+Promise.all([fetch('https://api.open-meteo.com/v1/forecast?'+a+'&current=wind_speed_10m&wind_speed_unit=mph').then(function(r){return r.json()}),
+fetch('https://marine-api.open-meteo.com/v1/marine?'+a+'&current=wave_height&daily=wave_height_max&length_unit=imperial').then(function(r){return r.json()})])
+.then(function(d){var f=[].concat(d[0]),m=[].concat(d[1]);if(f.length!==R.length||m.length!==R.length)return;var tb=document.getElementById('snk'),n=0;
+R.forEach(function(r,i){var w=m[i].current&&m[i].current.wave_height,v=f[i].current&&f[i].current.wind_speed_10m,x=m[i].daily&&m[i].daily.wave_height_max&&m[i].daily.wave_height_max[0];
+if(w==null||v==null)return;var t=document.getElementById('s-'+r[0]);if(!t)return;var c=t.children;c[1].textContent=w.toFixed(1)+' ft';c[2].textContent=x==null?'n/a':x.toFixed(1)+' ft';c[3].textContent=Math.round(v)+' mph';t.dataset.w=w;n++});
+if(!n)return;[].slice.call(tb.children).sort(function(p,q){return (p.dataset.w||99)-(q.dataset.w||99)}).forEach(function(t){tb.appendChild(t)});
+var z=f[0].current.time.split('T')[1].split(':'),h=+z[0];document.getElementById('snk-at').textContent='Live model reading, '+((h+11)%%12+1)+':'+z[1]+(h<12?' AM':' PM')+' HST today'}).catch(function(){})})();"""
+
+
+def hub_readings(key):
+    """{page path: (wave, day high, wind)}, the time they were read, and any NWS alert line, from the today hub."""
+    h = (ROOT / S.ISLANDS[key]["hub"].strip("/") / "index.html").read_text(encoding="utf-8")
+    at, alert = HUB_AT.search(h), HUB_ALERT.search(h)
+    return ({m[0]: (float(m[1]), float(m[2]) if m[2] else None, int(m[3])) for m in HUB_ROW.findall(h)},
+            at.group(1) if at else "", T.html.unescape(alert.group(1)) if alert else "")
+
+
+def snorkel_page(key, beaches, style):
+    isl = S.ISLANDS[key]
+    lab, ascii_name, spots = SNORKEL_NAME[key]
+    island = isl["label"]
+    slug = f"{key}-snorkel-conditions-today"
+    url = f"{SITE}/{key}/beaches/{slug}"
+    rows = [b for b in beaches if "snorkel" in b.get("intents", [])]
+    got, at, alert = hub_readings(key)
+    rd = {b["id"]: got.get(isl["page"](b["id"])) for b in rows}
+    rows.sort(key=lambda b: (rd[b["id"]] is None, rd[b["id"]][0] if rd[b["id"]] else 0, S.nm(b)))
+    have = [b for b in rows if rd[b["id"]]]
+    guarded = [b for b in rows if T.guarded(b)]
+    if have:
+        lo, hi = have[0], have[-1]
+        winds = [rd[b["id"]][2] for b in have]
+        by_side = {}
+        for b in have: by_side.setdefault(b["r"], []).append(rd[b["id"]][0])
+        side_line = "; ".join(f"{SIDES[key][s][0].split(',')[0]} {min(v):.1f} to {max(v):.1f} ft" if max(v) - min(v) >= .1
+                              else f"{SIDES[key][s][0].split(',')[0]} {v[0]:.1f} ft"
+                              for s, v in sorted(by_side.items(), key=lambda x: sum(x[1]) / len(x[1])))
+        now = (f"At {at}, model wave heights at {len(have)} {lab} snorkel beaches ran from {rd[lo['id']][0]:.1f} ft at {S.nm(lo)} "
+               f"to {rd[hi['id']][0]:.1f} ft at {S.nm(hi)}, with wind from {min(winds)} to {max(winds)} mph. By side: {side_line}.")
+    else:
+        now = f"This morning's readings for {lab} have not come in yet. The table fills in when the live feed answers."
+
+    def cell(v, u): return "n/a" if v is None else f"{v:.1f} {u}" if u == "ft" else f"{v} {u}"
+    trs = ""
+    for b in rows:
+        r = rd[b["id"]] or (None, None, None)
+        trs += (f'<tr id="s-{b["id"]}"{"" if r[0] is None else f" data-w={r[0]}"}><td><a href="{isl["page"](b["id"])}">{e(S.nm(b))}</a>'
+                f'<br><small>{e(T.clean(b["r"]))}{", lifeguard tower" if T.guarded(b) else ""}{", hazard warning" if b.get("warning_only") else ""}</small></td>'
+                f'<td>{cell(r[0], "ft")}</td><td>{cell(r[1], "ft")}</td><td>{cell(r[2], "mph")}</td></tr>')
+
+    def note(b):
+        text = plain(b.get("tip")) + " " + plain(b.get("danger"))
+        out = " ".join(x for x in T.SENT.split(text) if SNORK.search(x)) or text
+        return T.end(T.sentences(out.strip(), 230)) if out.strip() else ""
+    cards = ""
+    for s, (sname, sslug) in SIDES[key].items():
+        here = [b for b in rows if b["r"] == s]
+        if not here: continue
+        cards += (f'<div class="grp"><h2>{e(sname)}</h2>' + "".join(row(key, b, note(b)) for b in here)
+                  + f'<p class="note">Surf season lines and advisory sizes for this side: <a href="/{key}/beaches/{sslug}">{e(sname)} beaches</a>.</p></div>')
+    clear = ("Ocean Safe does not measure water clarity, so this page does not say how clear the water is. What stirs it up is on the page: "
+             "waves lift sand off the bottom, wind chops the surface, and rain sends brown runoff out of streams. "
+             "Look at the water from the sand before you gear up, and stay out if it is brown.")
+    qa = [(f"What are the snorkel conditions on {lab} today?", now + (f" {alert}" if alert else "") + " These are model readings, not a verdict on any beach."),
+          (f"Which {lab} snorkel beach has the lowest waves today?",
+           (f"In that reading, {names(have[:3])} had the lowest model wave heights. Low waves are one number: currents, entries and lifeguards differ, "
+            "so open the beach's page and read its hazard line first." if have else "The table on this page sorts by wave height as soon as the readings arrive.")),
+          (f"How clear is the water on {lab} today?", clear),
+          (f"Which {lab} snorkel beaches have lifeguards?",
+           (f"{len(guarded)} of the {len(rows)} here: {names(guarded)}. Hours are on each row." if guarded else f"None of the {len(rows)} here has a tower in Ocean Safe's records.")),
+          map_qa(key, f"{lab} snorkel conditions")]
+    safety = next((f"/{p}" for p in (f"{key}/guide/{key}-snorkel-safety-where-people-get-in-trouble",) if (ROOT / f"{p}.html").exists()), "")
+    body = f"""<h1>{e(lab)} snorkel conditions today: waves and wind at {len(rows)} beaches</h1>
+<p class="lede">{e(now)}</p>
+{f'<p class="lede">{e(alert)}</p>' if alert else ''}
+<p class="upd" id="snk-at">{e('Read at ' + at if at else 'Updated ' + human(datetime.date.fromisoformat(TODAY)))}</p>
+<div class="grp"><h2>Waves and wind today, lowest waves first</h2>
+<table class="rd snk"><thead><tr><th>Snorkel beach</th><th>Waves</th><th>Day high</th><th>Wind</th></tr></thead><tbody id="snk">{trs}</tbody></table>
+<p class="note">Model readings from <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> for the water off each beach. A reef can break waves down before they reach the sand, and surge can still run through a channel. The order is by wave height only. It is not a ranking and not a safety verdict.</p></div>
+<div class="grp"><h2>Is the water clear?</h2><p class="note">{e(clear)}</p></div>
+{cards}
+<div class="grp"><h2>Before you get in</h2><ul class="list">
+<li>Check for a High Surf Advisory from the <a href="{T.NWS}" rel="noopener">National Weather Service Honolulu</a>.</li>
+<li>Go with a buddy, stay close to shore, and pick your way out before you go in.</li>
+<li>Ask the lifeguard where to enter if there is a tower.{f' <a href="{safety}">Where snorkelers get in trouble on {e(lab)}</a>.' if safety else ''}</li>
+<li>Do not stand on or touch coral, and give turtles room.</li></ul></div>
+{map_list(key, rows, top=(f"{island} map with the snorkel filter on", "show=snorkel"))}
+{faq_block(qa)}
+<script>{SNORKEL_JS % json.dumps([[b["id"], b["lat"], b["lon"]] for b in rows])}</script>"""
+    title = f"{lab} Snorkel Conditions Today: Waves and Wind at {len(rows)} Beaches"
+    lead = (f"{at.split(', ', 1)[1].rsplit(',', 1)[0] if ', ' in at else 'Today'}: waves {rd[have[0]['id']][0]:.1f} to {rd[have[-1]['id']][0]:.1f} ft, wind "
+            f"{min(winds)} to {max(winds)} mph. " if have else "")
+    desc = lead + f"{ascii_name} snorkel conditions today for {spots}: live waves and wind, lifeguard hours and the hazard at each. Readings, not a verdict."
+    ld = ld_for(f"{lab} snorkel conditions today", url, island, rows, qa, key, "Snorkel conditions today")
+    return url, rows, shell(key, title, desc, url, f"{lab} snorkel conditions today", ld, style, "Snorkel conditions today", body)
+
+
 def hub(key, made, style):
     lab = S.ISLANDS[key]["label"]
     url = f"{SITE}/{key}/beaches/"
@@ -466,6 +577,10 @@ def hub_links(key):
         more.append((f"Where to eat on {isl['label']}", f"/{root}/food/"))
     if root != "today" and (ROOT / root / "near" / "index.html").exists():
         more.append((f"{isl['label']} by town, resort and airport", f"/{root}/near/"))
+    if root == "today":          # Kauaʻi: the hub is /today/, the rest of its pages sit elsewhere
+        more += [(t, u) for t, u, f in (("Kauaʻi by town, resort and airport", "/kauai/near/", "kauai/near/index.html"),
+                                        ("Where to stay on Kauaʻi", "/guide/where-to-stay-on-kauai", "guide/where-to-stay-on-kauai.html"))
+                 if (ROOT / f).exists()]
     line = ('<p class="shore-links" style="margin-top:8px">By shore: '
             + " &middot; ".join(f'<a href="{u}">{e(t)}</a>' for t, u in more + links(key))
             + ' &middot; <a href="/hawaii/">All four islands: lifeguarded beaches, calm side in winter, check before you go</a></p>')
@@ -476,7 +591,8 @@ def hub_links(key):
 
 EXTRA_STYLE = S.EXTRA_STYLE + (".upd{font-size:13px;font-weight:600;color:#0f4c5c;margin-top:8px}"
                                ".rd.hz{display:block;color:#92400e;margin-top:3px}"
-                               "table.rd{display:table}\n")
+                               "table.rd{display:table}"
+                               ".snk td{vertical-align:top}.snk td:nth-child(n+2),.snk th:nth-child(n+2){white-space:nowrap;font-variant-numeric:tabular-nums}.snk small{color:#6b7280}\n")
 
 
 def build():
@@ -489,6 +605,8 @@ def build():
         if unknown: sys.exit(f"{key}: side not named in SIDES: {unknown}")
         chans = [c for c in chans_all if c["island"] == DATA_KEY[key] and any(b["id"] == c["beach_id"] for b in beaches)]
         made = []
+        url, rows, h = snorkel_page(key, beaches, style)
+        pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url); made.append((f"{S.ISLANDS[key]['label']} snorkel conditions today", url[len(SITE):], len(rows)))
         url, rows, h = rip_page(key, beaches, chans, style)
         pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url); made.append((f"{S.ISLANDS[key]['label']} rip currents", url[len(SITE):], len(rows)))
         url, rows, h = jelly_page(key, beaches, style)
