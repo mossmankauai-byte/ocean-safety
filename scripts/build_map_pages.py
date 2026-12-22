@@ -248,7 +248,7 @@ def rainy_day(key, acts, markets, style):
     body += SH.faq_block(qa)
     body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list"><li>Which side is wetter: the '
              f'<a href="{RAIN_ATLAS}" rel="noopener">Rainfall Atlas of Hawaiʻi</a>, University of Hawaiʻi at Mānoa.</li>'
-             '<li>Today\'s rain by side: Open-Meteo forecast at each beach, read each morning.</li>'
+             '<li>Today\'s rain by side: Open-Meteo forecast at the beaches Ocean Safe lists, read a few times a day.</li>'
              '<li>Places, hours and prices: Ocean Safe\'s own records. Check with the place before you go.</li></ul></div>\n')
     title = f"What to do on {lab} when it rains, and the drier side today | Ocean Safe"
     desc = " ".join(x for x in [today_line, side_line, indoor] if x)
