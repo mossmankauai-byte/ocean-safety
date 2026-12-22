@@ -6633,7 +6633,11 @@ function selectTourDate(idx){
 }
 function openToursSheet(){
   if(window.OS_WIDGET) return;   // nothing is sold inside the widget
-  if(_noTours()) return;  // no_tours partner: blocks a deep link once the config is in. One that lands first is closed by the _partnerCfgReady handler.
+  if(_noTours()){   // no_tours partner. While the config is still loading, open once it lands if tours are allowed.
+    if(_partnerCfgPending() && window._partnerCfgReady && window._partnerCfgReady.then)
+      window._partnerCfgReady.then(function(){ if(!_noTours()) openToursSheet(); });
+    return;
+  }
   _selectedDayIdx = 0;
   renderToursSheetContent();
   document.getElementById('sheet').classList.add('on');
@@ -11622,7 +11626,16 @@ function _planPaid(){ var c = window._partnerCfg; return !c || c.plan !== 'free'
 // picks, the Plan's tour slot and offer, the per-beach Viator block and paid (Sponsored) Town
 // pins. Beach data, safety content and the partner's own tour desk card are untouched.
 // Missing or false: nothing changes for anyone.
-function _noTours(){ var c = window._partnerCfg; return !!(c && c.no_tours === true); }
+function _noTours(){ var c = window._partnerCfg; if(c && c.no_tours === true) return true;
+  return _partnerCfgPending(); }
+// A ?ref= config still loading counts as no_tours (fail closed), so a no_tours partner's deep
+// link loads no tour widget in the second before its config lands. Creator refs are exempt:
+// Tours is their whole funnel and a creator config never sets no_tours.
+function _partnerCfgPending(){
+  if(window._partnerCfgSettled === true || typeof _activeRefSlug !== 'function') return false;
+  var r = String(_activeRefSlug() || '');
+  return !!r && r !== 'creators' && r.indexOf('cr-') !== 0;
+}
 // ── Trip stage ──────────────────────────────────────────────────────────────
 // Where the guest is in their trip, read from the device clock alone. No
 // geolocation prompt, no coordinates stored, nothing sent anywhere. Background
@@ -12805,12 +12818,23 @@ if(window._partnerCfgReady && window._partnerCfgReady.then){
   window._partnerCfgReady.then(function(){ try { _applyDemoBrand(); } catch(e){} });
 } else { try { _applyDemoBrand(); } catch(e){} }
 // no_tours: the config lands after the tab bar is wired and possibly after the Town pins,
-// so re-run the tab gate and re-inject the pins without the paid ones. No flag: returns at once.
+// so re-run the tab gate and re-inject the pins without the paid ones. While it was loading
+// _noTours() was true for any partner link, so a partner without the flag gets its Tours tab,
+// tour pins and paid Town pins back here.
 if(window._partnerCfgReady && window._partnerCfgReady.then){
-  window._partnerCfgReady.then(function(){ if(!_noTours()) return;
+  var _ntSettle = function(){
+    var wasPending = _partnerCfgPending();
+    window._partnerCfgSettled = true;
+    if(!_noTours()){
+      if(!wasPending) return;
+      try { applyPartnerMode(); } catch(e){}
+      try { if(window._activeTab === 'tours') renderTours(); } catch(e){}
+      try { if(window._townListings && window._townListings.some(function(r){ return r && r.placement === 'paid'; })) _townInject(window._townListings); } catch(e){}
+      return;
+    }
     try { applyPartnerMode(); } catch(e){}
-    // A ?tour= link opens the Tours tab and sheet about 1s before the config lands. Leave
-    // both for Beaches (closes the sheet, repaints without tour pins), then clear any pins left.
+    // A ?tour= link boots on the Tours tab. Leave it, or any tours sheet still up, for Beaches
+    // (closes the sheet, repaints without tour pins), then clear any tour pins left.
     try {
       var sh = document.getElementById('sheet');
       var toursOpen = sh && sh.classList.contains('on') && document.querySelector('#sc [id^="tourcard-"]');
@@ -12820,8 +12844,10 @@ if(window._partnerCfgReady && window._partnerCfgReady.then){
       }
       if(typeof tourMkrs !== 'undefined'){ Object.values(tourMkrs).forEach(function(m){ m.remove(); }); tourMkrs = {}; }
     } catch(e){}
-    try { if(window._townListings && window._townListings.length) _townInject(window._townListings); } catch(e){} });
-}
+    try { if(window._townListings && window._townListings.length) _townInject(window._townListings); } catch(e){}
+  };
+  window._partnerCfgReady.then(_ntSettle, _ntSettle);
+} else { window._partnerCfgSettled = true; }
 
 // ── Dynamic per-beach og:image injection ──
 // When the URL has ?beach=<id> for one of the 6 photographed beaches, swap the
