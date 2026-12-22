@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v479-2026-12-21-app-update';   // Two story Shorts in the Stories tab of the videos drawer and a Stories tab on the Culture card, on top of v477 (app opens on Beaches).
+const CACHE_VERSION = 'v480-2026-12-21-island-landings';   // /kauai, /maui, /oahu are landing pages and the app moves to /go/<island>, on top of v479 (manifest: four islands).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

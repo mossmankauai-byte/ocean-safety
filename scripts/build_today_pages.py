@@ -46,8 +46,11 @@ ISLANDS = {
 # Hawaiʻi Island: the record file is data/hawaii.js and the app key is "hawaii", but the pages live at /big-island/
 # (/hawaii/ is kept for a state hub). Kept apart from ISLANDS because other builders read ISLANDS for Maui and Oʻahu only.
 # Only beaches that already have a page are rebuilt; the rest wait for their own pass.
+# "elsewhere" pages are written by build_new_beach_pages.py (it sets their short names); they are listed on the hub and as peers here.
 MORE = {
-    "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True,
+    "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True,
+                   elsewhere=("a_bay", "mauna_lani_makaiwa", "kukio_kikaua", "puako", "mahukona", "kealakekua_manini", "old_kona_airport",
+                              "kohanaiki", "hookena"),
                    regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety", agency_url=""),
 }
 
@@ -107,6 +110,9 @@ REWORD = [
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),
     (" Visitor drowning/distress reports exist.", ""),
+    # Pololū: the record's own summary says to stay out of the ocean entirely, so the rip note must not invite wading.
+    ("not a swimming beach \u2014 wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
+    ("not a swimming beach, wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
     ("do not treat Hāpuna as the safe alternative", "do not treat Hāpuna as the fallback"),
     (", the named Halaʻea Current, called after a chief carried off to his death, meeting", ", the named Halaʻea Current, meeting"),
 ]
@@ -462,6 +468,10 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
             f'  <div class="rip"><h3>{e(clean(c["name"]))}</h3><p>{e(end(clean(c["desc"])))}</p>'
             + (f'<p><b>What to do:</b> {e(end(clean(c["rule"])))}</p>' if c.get("rule") else "") + "</div>\n" for c in chans) + "</section>\n"
 
+    # The banner these pages carried before they moved to this template. Owner's call, 21 Dec 2026: keep the warning.
+    # It reads from the record (warning_only), so a rebuild keeps it. Other islands show it once the owner says so.
+    noswim_html = (f'<div class="noswim">\n  <h2>⚠ Not a swimming beach</h2>\n  <p>{e(one)}</p>\n</div>\n'
+                   if isl.get("noswim_banner") and b.get("warning_only") and one else "")
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
@@ -500,7 +510,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
   <p class="cond-disclaimer">{DISCLAIMER}</p>
 </div>
 
-<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+{noswim_html}<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
 {park_html(key, b)}<section>
@@ -748,6 +758,7 @@ def main():
             beaches = [{**b, "name": clean(b["name"])} for b in beaches]      # editing notes sit in some names
         if write: out.mkdir(parents=True, exist_ok=True)
         for b in beaches:
+            if b["id"] in isl.get("elsewhere", ()): continue
             kw = grid.get((isl["grid"], b["id"]))
             if kw is None: sys.exit(f"{key}/{b['id']}: no row in the word grid")
             peers = [p for p in beaches if p["r"] == b["r"] and p["id"] != b["id"]]
