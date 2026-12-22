@@ -85,7 +85,7 @@ function upd(){
   if(k!=='kauai')q.push('island='+k);
   if(v)q.push('beach='+v);
   var qs=q.length?'?'+q.join('&'):'';
-  sS.value='<script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
+  sS.value='<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
   sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="250" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   prev.src='/embed/badge.html'+qs;
 }

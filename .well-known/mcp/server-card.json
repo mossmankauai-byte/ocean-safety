@@ -1,0 +1,17 @@
+{
+  "name": "io.github.mossmankauai-byte/oceansafe",
+  "title": "OceanSafe Hawaiʻi beach conditions",
+  "description": "Hawaiʻi beach facts and live ocean readings: lifeguards, hazards, surf, tides, map links.",
+  "version": "1.3.0",
+  "websiteUrl": "https://oceansafety.app/assistant",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://oceansafety.app/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/mossmankauai-byte/ocean-safety",
+    "source": "github"
+  }
+}
