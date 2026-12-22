@@ -16,6 +16,12 @@ read at an offset around the hit.
   near the top is the only place a segment differs. A change outside that object
   hits all five.
 - `d.html` is partner home, not a dashboard. `p.html` is the public partner page.
+- `netlify/edge-functions/share-preview.js` rewrites the link preview tags of a shared
+  place link (`/?island=kauai&beach=hanalei`) on the way out, so a share shows that
+  place. It reads only the first 16 KB of `index.html`: keep the `og:` and `twitter:`
+  meta tags there, in the shape they have now (`<meta property="og:title" content="...">`).
+  After a change to those tags, to that file, or to the dated sentence in
+  `scripts/prerender_conditions.py`, run `node tests/share-preview/run.mjs`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
