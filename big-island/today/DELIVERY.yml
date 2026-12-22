@@ -1,0 +1,9 @@
+# Delivery spec for the Hawaii Island beach today pages (/big-island/today/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static pages with a dated model reading, refreshed by scripts/prerender_conditions.py.
+must_be_true_after: >
+  Every reading names its time and its source and a missing value is named as missing, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

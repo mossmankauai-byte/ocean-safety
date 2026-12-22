@@ -300,6 +300,9 @@ def cond_script(B):
     return js.replace("metric('Surf','—')", "metric('Surf','n/a')")
 
 
+# Every page counts its visit through /ph.js (aggregate, no cookie). The tag lives in this shared
+# head, and scripts/check_ph_coverage.py fails the build when a sitemap page lacks it.
+PH_TAG = '<script src="/ph.js" defer></script>'
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +329,7 @@ HEAD = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 <style>{style}</style>
+<script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 """
@@ -479,10 +483,10 @@ def hub_page(key, isl, beaches, style):
     url = f"{SITE}/{key}/today/"
     guarded_b = [b for b in beaches if guarded(b)]
     hazard_b = [b for b in beaches if b.get("warning_only")]
-    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Beaches"   # kept in step with scripts/data/ctr_meta_overrides.json
+    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Spots"   # kept in step with scripts/data/ctr_meta_overrides.json
     alias = f" ({label.replace('ʻ', '')})" if "ʻ" in label else ""
-    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} beaches "
-            "on every shore, with NWS surf alerts. Readings, not a safety verdict.")
+    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} spots "
+            "around the island, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
@@ -613,7 +617,7 @@ def llms_txt(built):
     L = ["# Ocean Safe: Hawaiʻi beach conditions and ocean hazards", "",
          "> Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and",
          "> Hawaiʻi Island. Each beach has a plain page with today's wave height, wind, UV and rain, lifeguard hours, known hazards and",
-         "> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call any beach safe.", "",
+         "> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call a beach safe.", "",
          "## What each beach page gives you",
          "- Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts",
          "- Whether the beach has a county lifeguard tower, and the hours",
