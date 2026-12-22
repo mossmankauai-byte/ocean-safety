@@ -21,7 +21,7 @@ header.top a{display:flex;align-items:center;gap:9px;text-decoration:none;color:
 .hband{grid-column:1/-1;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;background:var(--ocean);border-radius:24px;padding:40px 40px 34px;margin-top:8px}
 .hband>*{position:relative;z-index:1}
 .hero{color:#fff}
-.hero h1{color:#fff}.hero .lede{color:rgba(255,255,255,.9)}.hero .eyebrow{color:#f3cd7a}
+.hband .hero h1{color:#fff}.hero .lede{color:rgba(255,255,255,.9)}.hero .eyebrow{color:#f3cd7a}
 .hero .cta.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
 .hero .chips li{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5f0a;margin-bottom:10px}
@@ -237,6 +237,8 @@ var SITE="https://oceansafety.app";
 var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 var isel=document.getElementById('isel'),sel=document.getElementById('bsel'),prev=document.getElementById('prev');
 var sS=document.getElementById('snipScript'),sF=document.getElementById('snipFrame');
+function fitPhone(){var f=document.getElementById('appPrev'),p=f&&f.parentNode;if(!p)return;var w=p.clientWidth;if(w<320){var k=w/320;f.style.width='320px';f.style.maxWidth='none';f.style.transformOrigin='0 0';f.style.transform='scale('+k+')';p.style.height=Math.round(f.offsetHeight*k)+'px';}else{f.style.width='';f.style.maxWidth='';f.style.transform='';p.style.height='';}}
+fitPhone();window.addEventListener('resize',fitPhone);
 var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),mailApp=document.getElementById('mailApp'),anyIsl=document.getElementById('anyIsl');
 var LIST={};
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
