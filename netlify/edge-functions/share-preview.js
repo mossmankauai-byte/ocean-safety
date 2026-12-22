@@ -3,35 +3,35 @@
 // A link the app shares looks like /?island=kauai&beach=hanalei. The apps that draw link
 // previews (Messages, WhatsApp, LINE, Facebook) do not run the app, so every share used to
 // show the same generic picture and title. This reads the beach's own page, which the daily
-// job keeps current, and copies its picture and its dated reading into the preview tags at
-// the top of the app page. Nothing a visitor sees in the app changes.
+// job keeps current, and copies its picture, its name for the place and any notice for the
+// day into the preview tags at the top of the app page. Nothing a visitor sees in the app
+// changes.
 //
-// Safety: a preview is a snapshot that stays in a chat for days. So the reading is used only
-// when the beach page was read today in Hawaii, and the date and time it was read come
-// first in the title, where a cut off preview still shows them. An NWS surf alert comes
-// next. Otherwise the preview names the place and what the link shows. It never states a
-// verdict. In a title the word "open" appears only as a page's own dated open days note
-// (Hanauma Bay), never as an instruction: next to a place name that reads as the beach
-// being open.
+// Safety: a preview is a snapshot that stays in a chat for days. So it names the place and
+// what the link shows, and never states a verdict. An NWS surf alert or a page's open days
+// note is added only while the beach page is dated today in Hawaii, behind that date. In a
+// title the word "open" appears only as a page's own dated open days note (Hanauma Bay),
+// never as an instruction: next to a place name that reads as the beach being open.
 //
 // A page's own warning: most beach pages follow the dated sentence with one stock line. The
 // pages for places that are not swimming beaches say so there, with the reason (Polihale,
 // Lumahaʻi), and two say when a gate is open (Queen's Bath, Hanauma Bay). That text is
 // standing, with no reading in it, and it is the page's safety message. So the preview keeps
 // it as the description, and a place that is not a swimming beach says so in the title,
-// ahead of any numbers.
+// right after its name.
 //
 // Which page counts: a place page carries, in its structured data (JSON-LD), the name of the
 // place and the map link for it (hasMap). A preview is made only when that map link is the
 // link being shared, and the name comes from there. Index pages, list pages and anything
 // else in the same folders say nothing of the kind and keep the generic preview.
 //
-// One reading per message: a link the app sends with its ready message (?via=msg, wa or
-// line) already has the app's live call and numbers in the text. The beach page's reading is
-// taken once a day from the raw feed, so its numbers differ from the app's. For those links
-// the preview leaves the reading out: it names the place, keeps the page's own warning, and
-// adds an NWS alert or an open days note with its date. A link sent on its own keeps the
-// dated reading.
+// No wave or wind numbers: the beach page's dated sentence gives the open water wave height
+// at the beach's coordinates, read once a day (scripts/prerender_conditions.py). The app
+// gives surf at the beach itself, worked out live from the swell, the way the beach faces it
+// and its reef (eff in index.html). For a sheltered beach the two can be several feet apart
+// on the same afternoon, so the page's number under a link reads as a second, different
+// call on the beach. The numbers stay in the app and in its ready message, where they are
+// one measure, and the preview is the same however the link was sent (?via=).
 //
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
 // streams through untouched, and the lookup of the beach page never holds the app page
@@ -52,8 +52,6 @@ const KINDS = ['beach'].concat(Object.keys(PLACE_DIR));
 const ID_OK = /^[a-z0-9_-]{1,80}$/i;
 const HEAD_BYTES = 16384;   // every preview tag sits in the first 5 KB of the app page
 const LOOKUP_MS = 1200;
-// The ?via= values the app puts on a link that travels with its ready message (shSend in index.html).
-const WITH_MESSAGE = ['msg', 'wa', 'line'];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -215,13 +213,6 @@ export async function previewFor(url, origin, now) {
       const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
       const own = ownWords(t.desc, lead);
       const noSwim = NO_SWIM.test(own) ? 'not a swimming beach' : '';
-      if (fresh && !WITH_MESSAGE.includes(q.get('via'))) {
-        return {
-          title: name + ', ' + lead.date + ', ' + lead.time + ': ' + [noSwim, lead.open, lead.alert, lead.readings].filter(Boolean).join(', '),
-          desc: own ? t.desc : lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
-          image
-        };
-      }
       const place = name + ', ' + ISLAND_NAME[isl];
       const note = fresh ? [lead.open, lead.alert].filter(Boolean).join(', ') : '';
       return {

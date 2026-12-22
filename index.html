@@ -5920,9 +5920,8 @@ function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p=
 // card says. A card with no live call, or one read longer ago than MAX_DATA_AGE_MS, sends
 // the place and the link with no reading. Every link is tagged with how it was sent
 // (?via=) so a share that brings a new visitor can be counted. LINE shows in Japanese,
-// WhatsApp everywhere. The link preview reads ?via= too: msg, wa and line mean the link
-// travels with this message, so the preview adds no second reading (WITH_MESSAGE in
-// netlify/edge-functions/share-preview.js).
+// WhatsApp everywhere. The link preview carries no wave or wind number of its own, so no
+// second reading rides under this message (netlify/edge-functions/share-preview.js).
 // A message says "calm" or "calmer" only while the app's own swim and snorkel scoring is green
 // for that beach (shWater), whatever Beaches filter is showing. A card's green call can rest
 // on walking or photography alone, and a text carries no chips to say so. Today's Outlook
