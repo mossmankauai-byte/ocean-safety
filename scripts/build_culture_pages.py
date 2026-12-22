@@ -274,7 +274,7 @@ def shell(title, desc, url, og, ld, crumbs, body, miss, style):
     return head + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/"><span class="logo">≈</span><span class="brand">Ocean Safe<small>Hawaiʻi land and native life</small></span></a>
+  <a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi land and native life</small></span></a>
 </header>
 <nav class="crumb">{nav}</nav>
 {body}

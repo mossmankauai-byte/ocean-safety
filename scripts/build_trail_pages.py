@@ -64,7 +64,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body, cta):
     nav = f'<a href="/">Home</a> &rsaquo; {trail} &rsaquo; {e(crumb)}' if crumb else f'<a href="/">Home</a> &rsaquo; {e(lab)} trails'
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(lab)} Trails</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Trails</small></span></a></header>
 <nav class="crumb">{nav}</nav>
 {body}
 {cta}
