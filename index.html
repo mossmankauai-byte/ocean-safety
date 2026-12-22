@@ -8043,7 +8043,7 @@ function openChannelSheet(id){
   const heroCol={high:'#fee2e2',mod:'#fef3c7',low:'#e0f2f7'}[sev];
   const b=B.find(x=>x.id===ch.beach_id);
   const cond=b&&scored[b.id]?scored[b.id]._c:null;
-  const tideInfo=cond?`${cond.tt==='falling'?PC_SVG.warn+' Falling tide — current is stronger now':'Tide is '+cond.tt}`:'';
+  const tideInfo=cond?`${cond.tt==='falling'?PC_SVG.warn+' Falling tide: current is stronger now':'Tide is '+cond.tt}`:'';
   document.getElementById('sc').innerHTML=`
     <div class="ch-hero" style="background:${heroCol}">
       <div class="ch-icon-lg">${typeIcon}</div>
