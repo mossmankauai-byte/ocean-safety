@@ -1,0 +1,9 @@
+# Delivery spec for the Oahu things to do pages (/oahu/activities/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static pages for one place or one list of places: hours, the place's own posted prices, parking and a map link.
+must_be_true_after: >
+  Hours and prices are the place's own and the page says to check with the place before going, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

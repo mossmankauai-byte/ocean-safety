@@ -1,0 +1,9 @@
+# Delivery spec for terms.html, the public terms of use.
+recipient: any visitor to the free guide; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. The page sells nothing and opens no account. It states the terms for the free guide.
+must_be_true_after: >
+  The page promises no signup, account or paid plan, names no price, and says paid listings are
+  disclosed beside the listing and never change a beach reading.
