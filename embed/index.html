@@ -139,6 +139,9 @@ textarea{display:block;width:100%;height:74px;padding:11px 12px;border:0;font-fa
 .snip h3{font-size:15px;color:var(--ocean);margin-bottom:7px}
 video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--warm)}
 .how-h{margin:clamp(32px,4.4vw,48px) 0 14px}
+.watch{margin-top:clamp(40px,6vw,64px)}
+.watch .how-h{margin-top:0}
+.watch .note{max-width:760px}
 .steps{margin:16px 0 0 20px;font-size:15.5px;color:#33403f;max-width:68ch}.steps li{margin-bottom:9px}
 iframe.prev{border:0;width:340px;height:310px}
 @media(max-width:560px){.preview{flex:1 1 100%;min-width:0}.controls{min-width:0}iframe.prev{width:100%}}
@@ -224,6 +227,11 @@ footer a{color:var(--mute)}
   </ul>
 </section>
 </div>
+<section class="watch">
+<h2 class="how-h" id="watch">Watch how to add the full guide</h2>
+<video class="how" controls playsinline preload="none" poster="/assets/video/widget-how-to-full-poster.jpg" width="1280" height="720" aria-label="75 second narrated video. The captions are part of the picture and there is no separate caption track. It shows the full guide: pick your island and starting beach, type your site tag, copy the code or email it to your web person, then paste it on your page. The same steps are written in the two cards above."><source src="/assets/video/widget-how-to-full.mp4" type="video/mp4"></video>
+<p class="note">75 seconds, with sound. The captions are on screen, and the same steps are written in the two cards above.</p>
+</section>
 <section class="lite">
 <h2>The conditions card</h2>
 <p class="sub">A lighter option: today's surf, wind and UV for one beach, with a link to the full beach report. It follows the island and beach you picked above.</p>
