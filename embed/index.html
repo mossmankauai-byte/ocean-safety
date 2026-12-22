@@ -76,7 +76,7 @@ textarea{display:block;width:100%;height:74px;padding:11px 12px;border:0;font-fa
 .controls{flex:1;min-width:240px}
 .snip{margin-bottom:14px}
 .snip h3{font-size:13.5px;color:var(--ocean);margin-bottom:7px}
-iframe.prev{border:0;width:340px;height:250px}
+iframe.prev{border:0;width:340px;height:310px}
 @media(max-width:560px){iframe.prev{width:100%}}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);max-width:760px}
 footer a{color:var(--mute)}
@@ -142,7 +142,7 @@ footer a{color:var(--mute)}
 <h2>The conditions card</h2>
 <p class="sub">A lighter option: today's surf, wind and UV for one beach, with a link to the full beach report. It follows the island and beach you picked above.</p>
 <div class="card panel">
-  <div class="preview"><iframe class="prev" id="prev" src="/embed/badge.html" title="Live beach conditions by OceanSafe" loading="lazy"></iframe></div>
+  <div class="preview"><iframe class="prev" id="prev" title="Live beach conditions by OceanSafe"></iframe></div>
   <div class="controls">
     <div class="snip">
       <h3>Embed code (recommended)</h3>
@@ -181,7 +181,7 @@ function upd(){
   if(v)q.push('beach='+v);
   var qs=q.length?'?'+q.join('&'):'';
   sS.value='<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
-  sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="250" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
+  sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="310" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   prev.src='/embed/badge.html'+qs;
   updApp();
 }
@@ -209,7 +209,15 @@ document.querySelectorAll('.copy,button.cta').forEach(function(btn){
     var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);
   });
 });
-fetch('/embed/beaches.json').then(function(r){return r.json();}).then(function(d){LIST=d;fill();}).catch(function(){fill();});
+// A link can open this page on one beach: /embed/?island=oahu&beach=waikiki
+var ask=new URLSearchParams(location.search);
+fetch('/embed/beaches.json').then(function(r){return r.json();}).then(function(d){
+  LIST=d;
+  var k=ask.get('island'),v=ask.get('beach');
+  if(NAMES[k])isel.value=k;
+  fill();
+  if((LIST[isel.value]||[]).some(function(b){return b.id===v;})){sel.value=v;upd();}
+}).catch(function(){fill();});
 </script>
 </body>
 </html>
