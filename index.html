@@ -5951,7 +5951,7 @@ function pcHours(h){
   if(!h) return '';
   return String(h).replace(/\s*[–—]\s*/g,' to ').replace(/(\w)-(\w)/g,'$1 to $2');
 }
-function pcIcon(name){ return 'icons/drawn/' + name + '.webp'; }
+function pcIcon(name){ return '/icons/drawn/' + name + '.webp'; }
 function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p==='$$$'||p==='$$$$') ? 'splurge' : ''; }
 function pcShare(btn){
   const name = btn.getAttribute('data-name') || document.title;

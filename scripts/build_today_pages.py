@@ -33,6 +33,11 @@ import sys
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# The warning mark on the "Not a swimming beach" banner: inline SVG, the same triangle index.html uses
+# (PC_SVG.warn), so no page carries an emoji as an icon.
+WARN_SVG = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>')
 SITE = "https://oceansafety.app"
 TODAY = datetime.date.today().isoformat()
 e = html.escape
@@ -493,7 +498,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 
     # The banner these pages carried before they moved to this template. Owner's call, 21 Dec 2026: keep the warning.
     # It reads from the record (warning_only), so a rebuild keeps it. Other islands show it once the owner says so.
-    noswim_html = (f'<div class="noswim">\n  <h2>⚠ Not a swimming beach</h2>\n  <p>{e(one)}</p>\n</div>\n'
+    noswim_html = (f'<div class="noswim">\n  <h2>{WARN_SVG} Not a swimming beach</h2>\n  <p>{e(one)}</p>\n</div>\n'
                    if isl.get("noswim_banner") and b.get("warning_only") and one else "")
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
