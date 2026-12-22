@@ -2599,14 +2599,14 @@
    },
    {
     "h2": "How to check for a closure today",
-    "body": "<p>The park posts alerts in a banner at the top of its conditions page. It names closures and delays from construction at the summit, volcanic gas, and parking lots that can fill by 10:00 a.m. On the day this page was written, the alerts listed one overlook, one trail and a bridge as closed, with the rest of the park open.</p><p>The whole park rarely closes. What changes from day to day is which road or overlook is shut, so read the list for the stop you care about.</p>"
+    "body": "<p>The park posts alerts in a banner at the top of its conditions page. It names closures and delays from construction at the summit, volcanic gas, and parking lots that can fill by 10:00 a.m. On December 21, 2026, the alerts listed one overlook, one trail and a bridge as closed, with the rest of the park open.</p><p>The whole park rarely closes. What changes from day to day is which road or overlook is shut, so read the list for the stop you care about.</p>"
    },
    {
     "h2": "Is there lava to see today?",
     "body": "<p>Eruptions at Kīlauea start and pause with little notice. The park keeps an eruption viewing page that says whether lava is visible, from where, and which areas are closed because of it. Check it on the day. A photo from last week is not a forecast.</p>"
    },
    {
-    "h2": "Before you go",
+    "h2": "Volcanic gas and closed areas",
     "body": "<p>Volcanic gas is a hazard for anyone with heart or breathing problems, for infants and for pregnant visitors, and the park closes areas when levels rise. Stay on marked trails and behind barriers. See <a href=\"/big-island/trails/kilauea-iki\">the Kīlauea Iki trail</a> for the crater walk.</p>"
    }
   ],
@@ -2655,7 +2655,7 @@
   "targetQuery": "is waipio valley road open today",
   "slug": "is-waipio-valley-road-open-today",
   "set": "itinerary",
-  "intro": "Waipiʻo Valley Road is closed to most visitors under a Hawaiʻi County emergency rule. The rule, continued on October 30, 2026, does not allow anyone to walk down, and lets only county residents and permitted tour operators drive it. The lookout at the top is a separate stop. The county reissues the rule every few months, so check its news page for the current one.",
+  "intro": "Hawaiʻi County's emergency rule, continued on October 30, 2026, closes Waipiʻo Valley Road to most visitors. It does not allow anyone to walk down, and lets only county residents and permitted tour operators drive it. The lookout at the top is a separate stop. The county reissues the rule every few months, so check its news page for the current one.",
   "sections": [
    {
     "h2": "Who can go down the road",

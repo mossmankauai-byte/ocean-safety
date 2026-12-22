@@ -50,11 +50,11 @@ def beaches(key):
     return [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float)) and B.has_page(key, b)]
 
 
-def row(isl, b, extra=""):
+def row(isl, b, extra="", hz=True):
     bits = [T.clean(b["r"]), B.lg(b)] if T.guarded(b) else [T.clean(b["r"])]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
     line = f'<span class="rd">{e(" · ".join(x for x in bits if x))}</span>'
-    if B.warn(b): line += f'<span class="rd hz">Hazard warning: {e(B.hazard(b))}</span>'
+    if hz and B.warn(b): line += f'<span class="rd hz">Hazard warning: {e(B.hazard(b))}</span>'
     return (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if B.warn(b) else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}{extra}</span><span class="rarrow">→</span></a>')
 
@@ -511,7 +511,7 @@ def high_surf(data):
     return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Which Shores | Ocean Safe",
                  "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
                  "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
-                 "High surf warning today in Hawaiʻi: which shores", "High surf warning today", lede, body, qa, [])
+                 "High surf warning today in Hawaiʻi: where to check", "High surf warning today", lede, body, qa, [])
 
 
 def jellyfish():
@@ -568,14 +568,14 @@ def brown_water(data, key):
             f'<a href="{CWB_LIST}" rel="noopener">water quality advisories page</a>, by beach, with the date it was posted and the date it closed. '
             f'Some advisories cover a whole island. Filter the list by island to see {e(lab)}. Ocean Safe does not copy that list to this page, so read today\'s there.</p></div>'
             '<div class="grp"><h2>What the advisory says</h2>'
-            f'<p class="note">The Department\'s advisory text reads: "If the water is brown, turn around." It says to stay out of water that looks brown or murky, '
+            f'<p class="note">The Department\'s advisories say to stay out of water that looks brown or murky, '
             'especially after storms or heavy rain, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine. '
             'It also warns about leptospirosis in streams and other fresh water. '
             f'The Department\'s <a href="{CWB_GEN}" rel="noopener">general advisory page</a> says storm runoff can carry sewage, micro-organisms and chemicals into coastal water.</p></div>'
             f'<div class="grp"><h2>{len(rows)} {e(lab)} beaches with a stream in the record</h2>'
             '<p class="note">Runoff reaches the ocean at stream and river mouths. These are the beaches whose Ocean Safe record notes a stream. '
-            'A beach that is not here can still be under an advisory, so the State list is the one to read.</p>'
-            + "".join(row(isl, b) for b in rows) + "</div>"
+            'A beach that is not here can still be under an advisory, so the State list is the one to read. Hazard warnings are on the beach pages.</p>'
+            + "".join(row(isl, b, hz=False) for b in rows) + "</div>"
             f'<div class="grp"><h2>Rain and readings today</h2><p class="note">A beach page shows today\'s rain along with waves and wind: '
             f'<a href="{isl["hub"]}">{e(lab)} beaches today</a>. For the other checks, see <a href="/hawaii/check-a-beach-before-you-go">how to check a beach before you go</a>. '
             f'Brown water on the other islands: {other}.</p></div>')
@@ -583,7 +583,7 @@ def brown_water(data, key):
            "The State Department of Health Clean Water Branch posts every open advisory on its water quality advisories page, by beach and by island. "
            "Ocean Safe does not copy the list, so read today's there."),
           ("How long should I stay out after heavy rain?",
-           "The Department's advisory text says to stay out of brown or murky water, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine."),
+           "The Department's advisories say to stay out of brown or murky water, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine."),
           ("What is in brown water?",
            "The Department of Health says storm runoff can carry sewage, micro-organisms and chemicals. Its advisories also warn about leptospirosis in fresh water."),
           (f"Which {lab} beaches have a stream?",
@@ -690,7 +690,7 @@ def tide_hub():
 
 
 # Pages whose answer changes by the day. Listed in their own group on the hub.
-DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
+DAILY = ([("high-surf-warning-today", "High surf warning today: where to check"),
           ("box-jellyfish-calendar", "Box jellyfish calendar, four islands")]
          + [(brown_slug(k), f'Brown water advisory, {ISL[k]["label"]}') for k in ORDER]
          + ([("tide-times", "Tide times by station")] if TIDES else []))
@@ -724,7 +724,7 @@ def hub():
     return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | Ocean Safe",
                  "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and each island compared with the others.",
                  "Hawaiʻi beaches, all four islands", "", "Pages that answer the same question for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island at once.",
-                 f'<div class="grp">{rows}</div><div class="grp"><h2>Checked today</h2>{daily}</div>'
+                 f'<div class="grp">{rows}</div><div class="grp"><h2>Check today</h2>{daily}</div>'
                  f'<div class="grp"><h2>One island at a time</h2>{isl}</div>', [], [])
 
 
