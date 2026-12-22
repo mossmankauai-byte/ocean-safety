@@ -509,7 +509,7 @@ def high_surf(data):
            "A warning names shores, not whole islands. Read which shores are named, pick a beach on a shore that is not, choose one with a lifeguard tower and ask the lifeguard.")]
     lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. This page shows where the National Weather Service posts today's, "
             "how big the surf has to be by shore, and which beaches face which way.")
-    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Which Shores | Ocean Safe",
+    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Where to Check | Ocean Safe",
                  "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
                  "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
                  "High surf warning today in Hawaiʻi: where to check", "High surf warning today", lede, body, qa, [])
@@ -627,17 +627,20 @@ def tide_page(st):
     lab = ISL[s["island"]]["label"]
     fetched = datetime.date.fromisoformat(TIDES["fetched"])
     start = datetime.date.fromisoformat(TODAY)
-    days = [(start + datetime.timedelta(days=n)).isoformat() for n in range(TIDE_DAYS)]
     by = {}
     for t, v, kind in s["hilo"]:
         by.setdefault(t[:10], []).append((t, v, kind))
-    if days[-1] not in by:
-        raise ValueError(f"tides.json ends before {days[-1]} for {s['name']}: run scripts/fetch_tides.py")
+    # Every day NOAA has given us goes into the page. The script below shows the next
+    # TIDE_DAYS from the reader's today, so the table stays full between rebuilds.
+    days = sorted(d for d in by if d >= start.isoformat())
+    if len(days) < TIDE_DAYS:
+        raise ValueError(f"tides.json has under {TIDE_DAYS} days left for {s['name']}: run scripts/fetch_tides.py")
+    ft = lambda v: f"{v:.1f}".replace("-0.0", "0.0")
     trs = ""
     for day in days:
         dd = datetime.date.fromisoformat(day)
-        hi = ", ".join(f"{clock(t)} ({v:.1f} ft)" for t, v, kind in by[day] if kind == "H") or "none"
-        lo = ", ".join(f"{clock(t)} ({v:.1f} ft)" for t, v, kind in by[day] if kind == "L") or "none"
+        hi = ", ".join(f"{clock(t)} ({ft(v)} ft)" for t, v, kind in by[day] if kind == "H") or "none"
+        lo = ", ".join(f"{clock(t)} ({ft(v)} ft)" for t, v, kind in by[day] if kind == "L") or "none"
         trs += f'<tr data-d="{day}"><td>{SH.fmt(dd)}</td><td>{hi}</td><td>{lo}</td></tr>'
     span = [v for day in days for _, v, _ in by[day]]
     kind = ("NOAA works these out from a reference station and applies a time and height offset for this spot."
@@ -647,8 +650,12 @@ def tide_page(st):
             f'<table class="rd" id="tides"><tr><th>Day</th><th>High tide</th><th>Low tide</th></tr>{trs}</table>'
             f'<p class="note">Predictions from <a href="{NOAA_ST}{st}" rel="noopener">NOAA station {st}, {e(s["name"])}</a>, fetched {SH.human(fetched)}. '
             'Times are Hawaiʻi Standard Time. Heights are in feet above mean lower low water, the average of the lower low tide each day.</p></div>'
-            '<script>(function(){var t=new Date(Date.now()-36e6).toISOString().slice(0,10);'
-            'document.querySelectorAll("#tides tr[data-d]").forEach(function(r){if(r.getAttribute("data-d")<t)r.hidden=true})})()</script>'
+            f'<p class="note" id="tides-none" hidden>This table has run out of days. NOAA has today\'s predictions for <a href="{NOAA_ST}{st}" rel="noopener">station {st}</a>.</p>'
+            '<script>(function(){var n=Date.now()-36e6,t=new Date(n).toISOString().slice(0,10),'
+            f'z=new Date(n+{TIDE_DAYS - 1}*864e5).toISOString().slice(0,10),c=0;'
+            'document.querySelectorAll("#tides tr[data-d]").forEach(function(r){var d=r.getAttribute("data-d");'
+            'if(d<t||d>z)r.hidden=true;else c++});'
+            'if(!c){document.getElementById("tides").hidden=true;document.getElementById("tides-none").hidden=false}})()</script>'
             '<div class="grp"><h2>What these numbers are</h2>'
             f'<p class="note">The station is {e(TIDE_WHERE[st])}. {kind} They are predictions, not measurements. '
             'Wind, swell and rain move the real water level up or down, and a tide table says nothing about waves or currents. '
@@ -657,7 +664,7 @@ def tide_page(st):
     qa = [(f"What time is high tide at {s['name']} today?",
            f"The table on this page lists each day's high and low tides for {s['name']}, {lab}, from NOAA's predictions. NOAA's own page for station {st} has the same predictions and a tide curve."),
           ("How big are the tides here?",
-           f"Small. Over the {TIDE_DAYS} days on this page, NOAA's predicted highs and lows for {s['name']} run from {min(span):.1f} to {max(span):.1f} feet above mean lower low water."),
+           f"Small. From {SH.human(datetime.date.fromisoformat(days[0]))} to {SH.human(datetime.date.fromisoformat(days[-1]))}, NOAA's predicted highs and lows for {s['name']} run from {min(span):.1f} to {max(span):.1f} feet above mean lower low water."),
           ("Does low tide mean calm water?",
            "No. Tide is the height of the water. Waves, wind and currents are separate from the tide. Ask the lifeguard about the water that day.")]
     lede = (f"Predicted high and low tides for {e(s['name'])}, {e(lab)}, for the next {TIDE_DAYS} days, from the NOAA tide station there.")
