@@ -3,8 +3,8 @@
   "pages": [
     {"tree": "today", "stem": "index", "label": "Kauaʻi"},
     {"tree": "today", "stem": "hanalei"},
-    {"tree": "today", "stem": "poipu"},
-    {"tree": "today", "stem": "kee"},
+    {"tree": "today", "stem": "poipu", "label": "Poʻipū"},
+    {"tree": "today", "stem": "kee", "label": "Keʻe"},
     {"tree": "today", "stem": "lydgate"},
     {"tree": "oahu/today", "stem": "index", "label": "Oʻahu"},
     {"tree": "oahu/today", "stem": "waikiki", "label": "Waikīkī Beach"},
@@ -12,13 +12,13 @@
     {"tree": "oahu/today", "stem": "lanikai"},
     {"tree": "oahu/today", "stem": "waimea_bay"},
     {"tree": "maui/today", "stem": "index", "label": "Maui"},
-    {"tree": "maui/today", "stem": "kaanapali"},
+    {"tree": "maui/today", "stem": "kaanapali", "label": "Kāʻanapali"},
     {"tree": "maui/today", "stem": "kapalua_bay"},
-    {"tree": "maui/today", "stem": "napili_bay"},
+    {"tree": "maui/today", "stem": "napili_bay", "label": "Nāpili"},
     {"tree": "maui/today", "stem": "wailea"},
     {"tree": "big-island/today", "stem": "index", "label": "Hawaiʻi Island"},
-    {"tree": "big-island/today", "stem": "hapuna"},
-    {"tree": "big-island/today", "stem": "kahaluu"},
+    {"tree": "big-island/today", "stem": "hapuna", "label": "Hāpuna"},
+    {"tree": "big-island/today", "stem": "kahaluu", "label": "Kahaluʻu"},
     {"tree": "big-island/today", "stem": "honaunau_two_step", "label": "Two Step"},
     {"tree": "big-island/today", "stem": "kaunaoa", "label": "Kaunaʻoa Beach"}
   ]
