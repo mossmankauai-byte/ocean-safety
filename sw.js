@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v495-2026-12-21-app-update';   // index.html: drawn and inline SVG icons in place of emoji (absolute /icons/drawn/ path), beach coverage wording, saved list and tide line colons in place of dashes, on top of v488 (widget header). v486 is held by PR 185, v488 also by PR 183.
+const CACHE_VERSION = 'v495-2026-12-21-gate-clean';   // index.html: drawn and inline SVG icons in place of emoji (absolute /icons/drawn/ path), beach coverage wording, saved list and tide line colons in place of dashes, Japanese and Hindi keys for the changed strings, on top of v488 (widget header). v486 is held by PR 185, v488 also by PR 183.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
