@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v491-2026-12-21-no-tours-partner';   // Per-partner no_tours flag: a partner config with no_tours:true drops the Tours tab and every commissioned listing, and a partner link fails closed until its config lands. On top of v488 (widget header, PR 194). v489 is claimed by PR 183, v490 by PR 184, v494 by PR 192.
+const CACHE_VERSION = 'v491-2026-12-21-no-tours-partner';   // Per-partner no_tours flag: a partner config with no_tours:true drops the Tours tab and every commissioned listing, and a partner link fails closed until its config lands. On top of v489 (phase 6 pages, PR 183). v490 is claimed by PR 184, v494 by PR 192.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
