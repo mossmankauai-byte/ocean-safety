@@ -30,3 +30,15 @@ dissolve loop). Additional Pexels-License sources beyond the three aerials above
 - https://www.pexels.com/video/x-10493906/ (family splashing, finale)
 
 `bg-land.mp4` (desktop) is unchanged — still the three-aerial loop documented above.
+
+
+## Widget page hero loop (2026-12-21)
+
+`widget-hero-loop.mp4` (1280x720, 24 fps, 12 s, no audio) and `widget-hero-poster.jpg` are cut
+from one clip: "Kualoa Mountains and Turquoise Ocean Aerial Video" by Key2Create on Pixabay.
+
+- Source: https://pixabay.com/videos/ocean-turquoise-coastline-mountain-223023/
+- License line on that page, read 2026-12-21: "Free for use under the Pixabay Content License"
+- Downloaded file: `223023_small.mp4` (1920x1080, 30,925,915 bytes)
+- Edit: seconds 15 to 27 of the source, scaled to 720p, audio removed. No color change.
+- Used on `/embed/` behind the hero band, under a dark overlay.
