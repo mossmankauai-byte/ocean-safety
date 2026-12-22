@@ -113,7 +113,7 @@ function renderBody(p) {
     return `<section class="sec"><h2>${s.h2}</h2>${body}</section>`;
   }).join('');
   const notes = p.cautions && p.cautions.length ? `<div class="notes"><h2>Before you go</h2><ul>${p.cautions.map(c => `<li>${c}</li>`).join('')}</ul></div>` : '';
-  const cta = `<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free and no signup</small></a>`;
+  const cta = `<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for ${/-open-today$/.test(p.slug) ? `the ${LABEL} beaches Ocean Safe lists` : `every ${LABEL} beach`}, free and no signup</small></a>`;
   const chips = (p.internalLinks || []).map(l => `<a class="chip" href="${l.href}">${l.label}</a>`).join('');
   const cross = chips ? `<div class="crosslinks"><div class="lbl">Related guides &amp; conditions</div><div class="chips">${chips}</div></div>` : '';
   const srcs = (p.sources || []).filter(s => /^https?:/.test(s));

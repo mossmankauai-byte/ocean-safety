@@ -3,7 +3,7 @@ recipient: any visitor who lands on the page from search or an AI answer; no nam
 segment: public
 tier: free
 fulfillment: >
-  None from OceanSafe. No OceanSafe price, pay link or signup. Static planning guides: seasons, weather, itineraries and how to read conditions.
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static planning guides: seasons, weather, itineraries and how to read conditions. Where a page gives hours, a rule or a reservation step, it names the agency that sets it and links that agency's page.
 must_be_true_after: >
-  Seasonal statements are general and point to the day's readings, no beach is called safe, and the only counting is the
+  Seasonal statements are general and point to the day's readings. No page says a park, road or trail is open today on its own authority: it sends the reader to the agency notice. No beach is called safe, and the only counting is the
   site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).
