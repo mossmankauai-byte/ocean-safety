@@ -6621,7 +6621,7 @@ function selectTourDate(idx){
 }
 function openToursSheet(){
   if(window.OS_WIDGET) return;   // nothing is sold inside the widget
-  if(_noTours()) return;  // no_tours partner: every entry point is hidden, this catches deep links
+  if(_noTours()) return;  // no_tours partner: blocks a deep link once the config is in. One that lands first is closed by the _partnerCfgReady handler.
   _selectedDayIdx = 0;
   renderToursSheetContent();
   document.getElementById('sheet').classList.add('on');
@@ -12797,6 +12797,17 @@ if(window._partnerCfgReady && window._partnerCfgReady.then){
 if(window._partnerCfgReady && window._partnerCfgReady.then){
   window._partnerCfgReady.then(function(){ if(!_noTours()) return;
     try { applyPartnerMode(); } catch(e){}
+    // A ?tour= link opens the Tours tab and sheet about 1s before the config lands. Leave
+    // both for Beaches (closes the sheet, repaints without tour pins), then clear any pins left.
+    try {
+      var sh = document.getElementById('sheet');
+      var toursOpen = sh && sh.classList.contains('on') && document.querySelector('#sc [id^="tourcard-"]');
+      if(window._activeTab === 'tours' || toursOpen){
+        var bt = document.querySelector('#tabs .tab[data-tab="beaches"]');
+        if(bt){ window._routeNav = true; try { bt.click(); } finally { window._routeNav = false; } }
+      }
+      if(typeof tourMkrs !== 'undefined'){ Object.values(tourMkrs).forEach(function(m){ m.remove(); }); tourMkrs = {}; }
+    } catch(e){}
     try { if(window._townListings && window._townListings.length) _townInject(window._townListings); } catch(e){} });
 }
 
