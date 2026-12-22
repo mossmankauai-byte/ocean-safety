@@ -2499,5 +2499,69 @@
    "https://feastatmokapu.com/faq/",
    "https://www.feastatlele.com/"
   ]
+ },
+ {
+  "title": "Is Haleakalā Summit Open Today? Hours, Sunrise Reservations and Closures",
+  "targetQuery": "is haleakala open today",
+  "slug": "is-haleakala-summit-open-today",
+  "set": "itinerary",
+  "intro": "The National Park Service lists the Summit District of Haleakalā National Park as open 24 hours a day, as read on December 21, 2026. A reservation is needed only for vehicles entering between 3:00 a.m. and 7:00 a.m., for sunrise. The park posts road, weather and facility alerts at the top of its conditions page, so read it before the drive up.",
+  "sections": [
+   {
+    "h2": "Hours and fees",
+    "body": "<p>The National Park Service lists the Summit and Kīpahulu districts as open 24 hours a day, with no closed days. The park charges an entrance fee by vehicle, by motorcycle or by person, and the pass is valid for 3 days. The gate takes cards only. The park fees page lists the current amounts. Hours were read on December 21, 2026.</p>"
+   },
+   {
+    "h2": "Sunrise reservations",
+    "body": "<p>Each vehicle entering between 3:00 a.m. and 7:00 a.m. needs a sunrise reservation, made only on recreation.gov. None are issued at the gate. The reservation carries a small fee on top of the entrance fee. Dates are released up to 60 days ahead at 7:00 a.m. Hawaiʻi time, with a second batch 2 days ahead at the same hour. There is no refund or exchange for weather.</p><p>Sunset needs no reservation. The park says summit lots close when full and suggests arriving well before sunset. More in <a href=\"/maui/guide/haleakala-sunrise-reservations\">the Haleakalā sunrise guide</a>.</p>"
+   },
+   {
+    "h2": "How to check for a closure today",
+    "body": "<p>The park posts alerts in a banner at the top of its conditions page: road closures, a closed visitor center, water outages, long waits at the entrance. It is the page to read on the morning you go. On December 21, 2026, the alerts included a one day closure of the summit visitor center for an exhibit project and park phone lines that were not working.</p>"
+   },
+   {
+    "h2": "Before you drive up",
+    "body": "<p>The summit is above 10,000 feet. It is cold and windy before dawn and the weather turns fast. The park says the drive from the entrance gate to the summit takes about 30 minutes. Nēnē walk on the road, so drive slowly.</p>"
+   }
+  ],
+  "keyFacts": [
+   "The National Park Service lists the Summit District as open 24 hours a day.",
+   "Vehicles entering between 3:00 a.m. and 7:00 a.m. need a sunrise reservation from recreation.gov.",
+   "The entrance pass is valid for 3 days. The gate takes cards only.",
+   "The park posts closures and alerts at the top of its conditions page."
+  ],
+  "cautions": [
+   "A sunrise reservation is not refunded for cloud or rain.",
+   "It is cold and windy at the summit before dawn. Bring warm layers.",
+   "Nēnē walk on the road. Drive slowly."
+  ],
+  "internalLinks": [
+   {
+    "href": "/maui/guide/haleakala-sunrise-reservations",
+    "label": "Haleakalā sunrise reservations"
+   },
+   {
+    "href": "/maui/guide/is-iao-valley-open-today",
+    "label": "Is ʻĪao Valley open today"
+   },
+   {
+    "href": "/maui/guide/is-waianapanapa-state-park-open-today",
+    "label": "Is Waiʻānapanapa open today"
+   },
+   {
+    "href": "/maui-travel-guide",
+    "label": "Maui travel guide"
+   },
+   {
+    "href": "/maui/today/",
+    "label": "Maui beach conditions today"
+   }
+  ],
+  "sources": [
+   "https://www.nps.gov/hale/planyourvisit/hours.htm",
+   "https://www.nps.gov/hale/planyourvisit/sunrise.htm",
+   "https://www.nps.gov/hale/planyourvisit/fees.htm",
+   "https://www.nps.gov/hale/planyourvisit/conditions.htm"
+  ]
  }
 ]
