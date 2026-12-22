@@ -420,7 +420,7 @@ def block(name, c, alert, near=""):
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body"><div class="cond-static" data-prerendered="1">'
             f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "") + near
-            + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call any beach safe. '
+            + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call a beach safe. '
             'This text is written once a day, near 5 AM HST, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
 

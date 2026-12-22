@@ -141,6 +141,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 .pl p{{font-size:14.5px;margin:0 0 6px}}.pl .a{{font-size:13.5px}}.pl .a a{{margin-right:12px}}
 .row{{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}}
 .row .nm{{font-size:14.5px;font-weight:600;color:#1c1c1c}}.row .ar{{color:#0f4c5c}}</style>
+<script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>

@@ -1,3 +1,7 @@
+# Internal measurement notes (organic baseline and rank log) stay in the repo but are not served.
+# There is no 404.html, so the target does not exist and Netlify answers 404. force (!) because the files exist.
+/docs/organic-*   /404.html   404!
+
 # Japanese and Hindi review links open the CURRENT app in that language (2026-12-18).
 # jp.html was a frozen August copy with its own July island data; it is retired. Oʻahu first
 # for Japanese because most Japanese visitors stay in Waikīkī. Languages stay off the public
