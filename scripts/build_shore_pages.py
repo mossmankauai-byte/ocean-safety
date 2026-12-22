@@ -225,7 +225,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
     more = " &middot; ".join(f'<a href="{h}">{e(t)}</a>' for t, h in links(key) if not url.endswith(h))
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(lab)} Beaches by Shore</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beaches by Shore</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/beaches/">{e(lab)} beaches by shore</a> &rsaquo; {e(crumb)}</nav>
 {body}
 <a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in Ocean Safe →<small>Today's wave height, wind and alerts for every {e(lab)} beach. Free, no signup</small></a>

@@ -1,0 +1,18 @@
+/* Ocean Safe look for every public page: the app logo in a bar that stays on screen, brand cream, Fraunces headings.
+   Linked last in <head> so it wins over each page's own styles. scripts/brand_header.py puts it on a page. */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212}
+:root{--ocean:#0b485b;--warm:#fdf2d6;--cream:#fdf2d6;--gold:#e2a332}
+html{scroll-padding-top:76px}
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 14px;padding:8px 0 11px;background:none;border:0;
+  /* full width teal bar with a gold line, painted past the text column without adding sideways scroll */
+  border-image:linear-gradient(#0b485b calc(100% - 3px),#e2a332 0) fill 0//0 100vmax}
+header.top a{display:flex;align-items:center;gap:11px;min-width:0;color:#fdf2d6;text-decoration:none}
+header.top a:focus-visible{outline:2px solid #e2a332;outline-offset:3px;border-radius:10px}
+header.top img.logo{width:42px;height:42px;flex:0 0 auto;display:block;border-radius:0;background:none}
+header.top .brand,header.top .brand>span{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;line-height:1.1;letter-spacing:-.01em;color:#fdf2d6}
+header.top .brand small{font-family:'DM Sans',system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:none;color:#cfe0e2;margin-top:3px}
+header.top .langs a{display:inline;color:#fdf2d6}
+html:lang(en) h1,html:lang(en) h2{font-family:Fraunces,Georgia,serif;font-weight:600;color:#0b485b}
+@media print{header.top{position:static}}
