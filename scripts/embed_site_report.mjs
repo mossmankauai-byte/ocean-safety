@@ -243,15 +243,16 @@ ${table('Time of day', 'When the widget loaded, Hawaiʻi time.', s.dayparts, min
 <meta name="theme-color" content="#0f4c5c">
 <title>${sample ? 'Sample widget report' : 'Widget report, ' + esc(who) + ', ' + w.label} | OceanSafe</title>
 <link rel="icon" type="image/png" sizes="32x32" href="${FAVICON}">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
 <style>
-:root{--ocean:#0f4c5c;--gold:#e2a332;--warm:#fdf2d6;--ink:#1c1c1c;--mute:#6b7280;--border:#e5e7eb}
+:root{--ocean:#0b485b;--gold:#e2a332;--warm:#fdf2d6;--surface:#fffdf7;--ink:#16211f;--mute:#566463;--border:#e3e0d3}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--warm);line-height:1.45;-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding:0 18px 40px}
-header.top{display:flex;align-items:center;gap:9px;padding:16px 0 10px;color:var(--ocean);font-weight:700}
-.logo{width:42px;height:42px;border-radius:10px}
-.brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+header.top{display:flex;align-items:center;gap:11px;margin:0 -18px;padding:10px 18px;background:var(--ocean);color:var(--warm);font-weight:600}
+.logo{width:42px;height:42px}
+.brand{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.1;letter-spacing:-.01em}.brand small{display:block;font-family:'DM Sans',system-ui,sans-serif;font-size:10.5px;font-weight:600;color:var(--warm);opacity:.8;letter-spacing:.04em;text-transform:uppercase}
+h1,h2{font-family:Fraunces,Georgia,serif}
 .sample{background:var(--gold);color:#3a2e08;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;margin:6px 0 4px}
 h1{font-size:25px;line-height:1.18;margin:12px 0 4px;letter-spacing:-.01em}
 .sub{color:#33403f;font-size:14.5px;margin-bottom:14px}
@@ -260,7 +261,7 @@ h1{font-size:25px;line-height:1.18;margin:12px 0 4px;letter-spacing:-.01em}
 .stat b{display:block;font-size:24px;line-height:1.1}
 .stat span{font-size:12px;opacity:.85}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-section{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;break-inside:avoid}
+section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;break-inside:avoid}
 h2{font-size:14px;color:var(--ocean)}
 .note{font-size:11.5px;color:var(--mute);margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -270,13 +271,13 @@ td.bar i{display:block;height:8px;border-radius:4px;background:var(--gold)}
 td.n{text-align:right;padding-left:8px;font-variant-numeric:tabular-nums;font-weight:600;width:1%;white-space:nowrap}
 td.none,.foot{font-size:11.5px;color:var(--mute)}
 .foot{margin-top:4px}
-.empty{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;font-size:14.5px}
-.fine{font-size:11.5px;color:#4b5563;margin-top:12px}
+.empty{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;font-size:14.5px}
+.fine{font-size:11.5px;color:#566463;margin-top:12px}
 .fine p{margin-bottom:4px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
-.pfoot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(15,76,92,.18);font-size:12px;color:#5b6b6a;text-align:center}.pfoot b{color:#0f4c5c}
+.pfoot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(11,72,91,.18);font-size:12px;color:#566463;text-align:center}.pfoot b{color:#0b485b}
 @page{size:letter;margin:.4in}
-@media print{body{background:#fff}.wrap{max-width:none;padding:0}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat,.sample,td.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}header.top{margin:0}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat,.sample,td.bar i,header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -287,9 +288,9 @@ ${sample ? '<p class="sample">Sample report. Every number on this page is made u
 <p class="sub">${esc(who)}, ${w.label}. Counts from the OceanSafe widget on your site.</p>
 ${body}
 <div class="fine">
-<p><b>What this is.</b> Counts of what visitors opened inside the widget on your site this month. It is not a forecast, it does not show where anyone went, and it says nothing about whether a beach was safe.</p>
+<p><b>What this is.</b> Counts of what visitors opened inside the widget on your site in the month you asked for. It is not a forecast, it does not show where anyone went, and it says nothing about whether a beach was safe.</p>
 <p><b>How it is counted.</b> No cookies, no names, and nothing from visitors with Do Not Track on. Totals only: any row under ${min} is left out, and we never report on one visitor. "Browsers" is a ceiling, since one person on two devices counts twice.</p>
-<p><b>Not counted yet.</b> Which forecast day a visitor looked at. Times are Hawaiʻi time and show when the widget was used, not when a visit was planned.</p>
+<p><b>Not counted.</b> Which forecast day a visitor looked at. Times are Hawaiʻi time and show when the widget was used, not when a visit was planned.</p>
 </div>
 <p class="pfoot"><b>OceanSafe</b> Hawaiʻi beach guide. oceansafety.app</p>
 </div>

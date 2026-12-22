@@ -9275,7 +9275,7 @@ function bootView(){
   try {
     const q = new URLSearchParams(location.search);
     if(q.get('beach')) return {tab:'beaches'};
-    for(const kind in BOOT_TAB_FOR_LINK) if(q.get(kind)) return BOOT_TAB_FOR_LINK[kind];
+    for(const kind in BOOT_TAB_FOR_LINK) if(q.get(kind) && !(kind==='tour' && window.OS_WIDGET)) return BOOT_TAB_FOR_LINK[kind];
   } catch(e){}
   return {tab:'beaches'};
 }
