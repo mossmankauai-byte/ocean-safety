@@ -8545,7 +8545,7 @@ function beachQA(b, c, r, intentV){
   // Kids
   if(b.kid && !b.warning_only){
     const why = [_qaGuarded(b) && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
-    const st = (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' ? 'Conditions are calm today.' : r && r.status === 'yellow' ? 'Use caution today.' : 'It is rough here today.';
+    const st = (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && shWater(b, c) > 0 ? 'Conditions are calm today.' : r && (r.status === 'green' || r.status === 'yellow') ? 'Use caution today.' : 'It is rough here today.';
     qa.push(['Good for kids?', `Ocean Safe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${st} The tag describes the beach, not the day, so keep children within arm's reach.`]);
   } else {
     const n = _qaNearest(b, x => x.kid);
@@ -8878,12 +8878,15 @@ function openSheet(id){
   if(c && !c.wx_snap && typeof c.wind === 'number') _bcWhy.push(`wind ${Math.round(c.wind)} mph`);
   if(c && c.tt === 'falling') _bcWhy.push('falling tide');
   if(noLifeguard(b)) _bcWhy.push('no lifeguard');
+  // The green call talks about getting in the water, so it needs green swim or snorkel scoring.
+  // r is scored on the active filter, where walking or photography alone can be green.
+  const _bcWet = shWater(b, c) > 0;
   let _bcV;
   if(c && c.surf_unknown || _bcStale || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
     _bcV = {k:'grey', t:'Conditions unavailable', s:'We do not have current surf data. Ask a lifeguard before you go in.'};
   else if(r.status === 'hidden')
     _bcV = {k:'red', t:'Stay out of the water today', s:({'Surf Too High':'Surf is too high','Strong Currents':'Strong currents','No Safe Activities':'No safe way in today'}[r.reason] || r.reason || 'Rough conditions') + (_bcWhy.length ? '. ' + _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : '.')};
-  else if(_isAmberDanger)
+  else if(_isAmberDanger || !_bcWet)
     _bcV = {k:'amber', t:'Use caution today', s:_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : 'Conditions can change quickly.'};
   else
     _bcV = {k:'green', t:'Calm conditions today', s:(_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '. ' : '') + 'Conditions can change, so swim near a lifeguard when one is on duty.'};
@@ -8906,7 +8909,7 @@ function openSheet(id){
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
   // What the Share button sends for this beach: the same call, readings and hazard chips as above.
   // wet says whether swim and snorkel scoring is green, which the green call needs to travel.
-  window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, wet:shWater(b, c) > 0, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
+  window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, wet:_bcWet, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
   const _bcChipsHTML = `<div class="pc-chips">${_bcChips.map(([t,l])=>`<span class="pc-chip">${t==='ok'?PC_SVG.check:'<span class="pc-i">i</span>'}${l}</span>`).join('')}</div>`;
   const _bcRipEsc = (c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):'';
   const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
