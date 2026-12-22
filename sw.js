@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v489-2026-12-21-app-update';   // phase 7 pages and app update, on top of v487 (smaller icons in widget mode). v488 is held by PR 183; v486 and v482 are held by PR 185; v484 was never shipped.
+const CACHE_VERSION = 'v490-2026-12-21-app-update';   // phase 7 pages and app update, on top of v488 (widget header fits at 320px). v489 is held by PR 183; v486 and v482 are held by PR 185; v484 was never shipped.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
