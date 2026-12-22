@@ -173,6 +173,29 @@ def test_nearby_no_pick_when_close():
     assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
 
 
+def test_near_now_box_and_titles():
+    me = ("a", "A Beach", "", (21.0, -157.0), FULL)
+    others = [("b", "B Beach", "/oahu/today/b", (21.01, -157.0), FULL), ("c", "C Beach", "/oahu/today/c", (21.3, -157.0), dict(FULL, wave=0.5)),
+              ("d", "D Beach", "/oahu/today/d", (21.1, -157.0), None)]
+    box = P.near_now(me, others)
+    assert P.NEAR_RE.fullmatch(box), "the box must match its own marker so the next run can replace it"
+    t = text(box)
+    assert "Readings at nearby beaches" in t and "5:00 AM HST" in t and "not a ranking" in t
+    assert t.index("B Beach") < t.index("C Beach") and "D Beach" not in t        # nearest first, no reading no row
+    assert "calmer" not in t.lower() and "right now" not in t.lower()
+    assert box.count('data-ev="nearby_click"') == 2
+    house_rules(box, "near-now")
+    assert P.near_now(me, []) == P.NEAR_EMPTY
+    assert P.beach_title("Hanalei Bay", FULL) == "Hanalei Bay swimming conditions today: Dec 1 reading"
+    assert P.beach_title("Two Step", FULL, noswim=True) == "Two Step today: Dec 1 waves and wind reading"
+    assert P.beach_title("Hanalei Bay", None) == "Hanalei Bay today: live waves and wind reading"       # no reading, no date
+    hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
+    once = P.hub_title(hub, [("x", "/x", FULL)])
+    assert "<title>Maui Beach Conditions Today, Dec 1: Live Surf at 45 Beaches</title>" == once
+    assert P.hub_title(once, [("x", "/x", dict(FULL, at="2026-12-02T05:00"))]).count("Dec 2:") == 1
+    assert P.hub_title(once, []) == hub
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):
