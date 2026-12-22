@@ -473,7 +473,7 @@ def side_page(key, side, beaches, chans, style):
 # ── snorkel conditions today ────────────────────────────────────────────────
 SNORK = re.compile(r"snorkel|reef|visib|turtle|coral|\bfish\b|entry|entries", re.I)
 HUB_ROW = re.compile(r'<tr><td[^>]*><a href="([^"]+)">[^<]*</a></td><td[^>]*>([\d.]+) ft</td><td[^>]*>([\d.]*)(?: ft)?</td><td[^>]*>(\d+) mph</td></tr>')
-HUB_AT = re.compile(r"Model readings from Open-Meteo at ([^<]*?), written once a day")
+HUB_AT = re.compile(r"Model readings from Open-Meteo at ([^<]*?), (?:written once a day|rewritten a few times a day)")
 HUB_ALERT = re.compile(r">(National Weather Service alerts naming [^<]*)<")
 SNORKEL_NAME = {"kauai": ("Kauaʻi", "Kauai", "the north, south and east shores"), "maui": ("Maui", "Maui", "Kāʻanapali, Kīhei and Wailea"),
                 "oahu": ("Oʻahu", "Oahu", "Hanauma Bay, the North Shore and Waikīkī"),
