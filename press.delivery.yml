@@ -1,0 +1,6 @@
+# Delivery spec for press.html, the public press kit. Required by oscheck.py.
+recipient: any writer, guidebook editor, hotel or partner who opens /press. Not sent to a named person.
+segment: public
+tier: free
+fulfillment: A static page. Nothing is sold, promised or provisioned from it.
+must_be_true_after: The reader has a two-sentence description, a fact sheet, the app icon, three screenshots and the list of what Ocean Safe will not claim, and every link on the page opens.
