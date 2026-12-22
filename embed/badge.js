@@ -42,9 +42,11 @@
     '<div class="osb-bd"><div class="osb-nm">'+(b?b.name:I[0]+' today')+'</div>'+
     '<div class="osb-m">Loading</div>'+
     '<p class="osb-note"></p>'+
-    '<a class="osb-cta" href="'+link+'" target="_blank" rel="noopener">Full safety report</a></div>'+
+    '<a class="osb-cta" href="'+link+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>'+
     '<div class="osb-ft">Conditions by <a href="'+SITE+'/" target="_blank" rel="noopener">OceanSafe</a>, free Hawai\u02bbi beach guide</div>';
   if(S&&S.parentNode){S.parentNode.insertBefore(card,S.nextSibling);}else{(document.body||document.documentElement).appendChild(card);}
+  // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
+  var fb=S&&S.previousElementSibling;if(fb&&fb.className==='osb-fallback'&&fb.parentNode)fb.parentNode.removeChild(fb);
   var m=card.querySelector('.osb-m'),note=card.querySelector('.osb-note');
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
   var lat=b?b.lat:I[2],lon=b?b.lon:I[3],tz='Pacific/Honolulu';

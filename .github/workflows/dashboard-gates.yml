@@ -16,7 +16,7 @@ on:
   push:
     branches: ["work/**"]
   schedule:
-    # 16:00 UTC = 6:00am HST, an hour after the freshness job. This is the synthetic
+    # 16:00 UTC = 6:00am HST, after the morning freshness window. This is the synthetic
     # monitor: it walks the DEPLOYED Dashboard every morning, so a segment serving the
     # wrong console, a stale clean route, or a partner config that stopped validating
     # shows up as a failed run here rather than as a customer telling us.
