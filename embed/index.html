@@ -32,6 +32,9 @@ textarea{width:100%;height:74px;padding:11px 12px;border:1px solid var(--border)
 .copy{position:absolute;top:8px;right:8px;background:var(--gold);color:#3a2e08;border:none;border-radius:7px;padding:5px 10px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .copy:active{transform:scale(.95)}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
+h2{font-size:21px;line-height:1.2;margin:30px 0 10px}
+video.how{display:block;width:100%;aspect-ratio:16/9;height:auto;border:1px solid var(--border);border-radius:16px;background:var(--warm)}
+.steps{margin:14px 0 0 20px;font-size:15px;color:#33403f}.steps li{margin-bottom:7px}
 iframe.prev{border:0;width:340px;height:310px}
 @media(max-width:560px){iframe.prev{width:100%}}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--mute)}
@@ -63,6 +66,14 @@ footer a{color:var(--mute)}
     </div>
   </div>
 </div>
+<h2 id="how">How to add it</h2>
+<video class="how" controls muted playsinline preload="none" poster="/assets/video/widget-how-to.webp" width="1280" height="720" aria-label="Silent 21 second video with captions: pick your beach, copy the line of code, paste it into a code block on your site. The steps are written below."><source src="/assets/video/widget-how-to.mp4" type="video/mp4"></video>
+<ol class="steps">
+<li>Pick your island and beach above, then copy the line of code.</li>
+<li>On your site, add a code block. <strong>Wix:</strong> Add Elements, Embed Code, Popular Embeds, Embed HTML. <strong>Squarespace:</strong> Add Block, Code. <strong>WordPress:</strong> Custom HTML block.</li>
+<li>Paste the line and save. The card shows fresh readings each time someone opens your page.</li>
+</ol>
+<p class="note">Some website plans do not allow custom code. On Squarespace it needs the Core plan or higher.</p>
 <footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The widget is free to use with the credit line kept in place. It shows modeled readings, not a safety verdict, and always points to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
 </div>
 <script>
