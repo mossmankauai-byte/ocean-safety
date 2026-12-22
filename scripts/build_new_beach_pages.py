@@ -77,6 +77,8 @@ def hub_row(key, b):
 
 def add_to_hub(key, h, rows):
     for region, items in rows.items():
+        items = [(href, r) for href, r in items if f'href="{href}"' not in h]     # build_today_pages.py lists these on its own hub
+        if not items: continue
         mark = f"<h2>{region}</h2>" if key == "kauai" else f'<h2 class="sh" id="{region.lower()}">'
         at = h.index(mark) + len(mark)
         last = max(h.rfind('<a class="row', 0, n) for n in [next((x for x in (h.find("<h2", at), h.find('<a class="cta"', at), h.find("<footer", at)) if x > 0), len(h))])

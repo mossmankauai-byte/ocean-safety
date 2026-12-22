@@ -1,3 +1,7 @@
+# Internal measurement notes (organic baseline and rank log) stay in the repo but are not served.
+# There is no 404.html, so the target does not exist and Netlify answers 404. force (!) because the files exist.
+/docs/organic-*   /404.html   404!
+
 # Japanese and Hindi review links open the CURRENT app in that language (2026-12-18).
 # jp.html was a frozen August copy with its own July island data; it is retired. Oʻahu first
 # for Japanese because most Japanese visitors stay in Waikīkī. Languages stay off the public
@@ -47,18 +51,14 @@
 /p/*  /p.html  200
 /d/*  /d.html  200
 
-# Clean island launch URLs for QR codes, cards, email — rewrite (not redirect) so the
+# Clean island launch URLs for QR codes, cards, email: rewrite (not redirect) so the
 # path survives and index.html's resolveIsland() can read the /go/<slug>
 /go/*  /index.html  200
 
-# Top-level island URLs (2026-07-18) — oceansafety.app/kauai|oahu|maui. Same rewrite
-# mechanism as /go/*: exact paths only, so nothing else at root is shadowed.
-/kauai  /index.html  200
-/oahu   /index.html  200
-/maui   /index.html  200
-# hawaii OPENED 2026-07-28. Required by the island gate: _gatePick() rewrites the URL to
-# /<slug>, so without this the Big Island card produced a URL that 404s on reload. This is
-# the exact-path app launcher — the public page tree stays at /big-island/, never /hawaii/.
+# /kauai, /oahu and /maui are static island pages (kauai/index.html and so on) since 2026-12-21.
+# The app opens at /go/<island>. The island gate and every "open the map" link use that.
+# /hawaii has a static file too (hawaii/index.html, the statewide pages), and a rule with no ! never
+# shadows a file, so this line only applies if that file is removed. Hawaii Island pages are at /big-island/.
 /hawaii /index.html  200
 
 # Creator ambassador program (2026-07-18)

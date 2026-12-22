@@ -1,2 +1,2 @@
 # ocean-safety
-Free ocean safety app for Kauai visitors
+Free beach conditions app for visitors to Kauaʻi, Oʻahu, Maui and Hawaiʻi Island
