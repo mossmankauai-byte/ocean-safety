@@ -2521,13 +2521,13 @@ window._gatePick = function(slug){
     // Already showing this island underneath — lift the gate; clean the URL only when there
     // are no params to preserve.
     _gateClose();
-    if(!location.search){ try { history.replaceState(null, '', '/' + slug); } catch(e){} }
+    if(!location.search){ try { history.replaceState(null, '', '/go/' + slug); } catch(e){} }
   } else if(location.search){
     // Keep partner/deep-link params (?ref etc.) — same mechanism as switchIsland().
     try { var u = new URL(location.href); u.searchParams.set('island', slug); location.href = u.toString(); }
-    catch(e){ location.href = '/' + slug; }
+    catch(e){ location.href = '/go/' + slug; }
   } else {
-    location.href = '/' + slug;   // clean reload; resolveIsland() reads the path slug
+    location.href = '/go/' + slug;   // clean reload; resolveIsland() reads the path slug
   }
 };
 // Per-island safety contacts for the disclaimer + emergency footer (carbon-copy parity).

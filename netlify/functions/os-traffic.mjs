@@ -81,9 +81,9 @@ const buildQueries = (n) => ({
     GROUP BY s ORDER BY u DESC LIMIT 6`,
 
   islands: `SELECT multiIf(
-      properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu','Oahu',
-      properties.$current_url ILIKE '%island=maui%' OR properties.$pathname='/maui','Maui',
-      properties.$current_url ILIKE '%island=hawaii%' OR properties.$pathname='/hawaii'
+      properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu' OR properties.$pathname='/go/oahu','Oahu',
+      properties.$current_url ILIKE '%island=maui%' OR properties.$pathname='/maui' OR properties.$pathname='/go/maui','Maui',
+      properties.$current_url ILIKE '%island=hawaii%' OR properties.$pathname='/hawaii' OR properties.$pathname='/go/hawaii'
         OR properties.$pathname LIKE '/big-island%','Hawaii Island','Kauai') i,
       count(DISTINCT distinct_id) u
     FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY i ORDER BY u DESC`,
