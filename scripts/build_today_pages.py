@@ -73,6 +73,7 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
 # Wording in the beach records that reads as a verdict. The records are left alone
 # (the app uses them); the pages get these words instead.
 REWORD = [
+    ("centre", "center"),          # US spelling in page copy; the record is left as written
     ("a safe default for families", "a common first pick for families"),
     ("for a safe scenic stroll", "for a scenic stroll"),
     ("is the safe place to be", "is where to swim"),
@@ -544,8 +545,8 @@ def hub_page(key, isl, beaches, style):
     hazard_b = [b for b in beaches if b.get("warning_only")]
     title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Beaches"   # kept in step with scripts/data/ctr_meta_overrides.json
     alias = f" ({label.replace('ʻ', '')})" if "ʻ" in label else ""
-    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} beaches "
-            "on every shore, with NWS surf alerts. Readings, not a safety verdict.")
+    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} spots "
+            "around the island, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
