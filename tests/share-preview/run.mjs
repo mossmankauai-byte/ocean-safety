@@ -22,7 +22,7 @@ const failures = [];
 let checks = 0;
 function check(ok, where, msg) { checks++; if (!ok) failures.push(`${where}: ${msg}`); }
 
-const { default: handler, previewFor, parseLead, hawaiiToday, rewrite, rewriteHead, config } =
+const { default: handler, previewFor, parseLead, hawaiiToday, rewrite, rewriteHead, cleanLink, config } =
   await import(path.join(ROOT, 'netlify/edge-functions/share-preview.js'));
 
 // ── mocked beach and place pages ──
@@ -140,25 +140,28 @@ check(want.includes(`content="${SITE}/?island=kauai&amp;beach=hanalei"`), 'rewri
 const streamOf = (buf, n) => new ReadableStream({ start(c) { for (let i = 0; i < buf.length; i += (i < 40000 ? n : 65536)) c.enqueue(new Uint8Array(buf.subarray(i, i + (i < 40000 ? n : 65536)))); c.close(); } });
 const readAll = async (stream) => { const parts = []; for await (const c of stream) parts.push(Buffer.from(c)); return Buffer.concat(parts); };
 for (const n of [1, 7, 1000, 16383, 16384, 16385, 65536, app.length]) {
-  const got = await readAll(await rewriteHead(streamOf(app, n), tags));
+  const out = await rewriteHead(streamOf(app, n), tags);
+  const got = await readAll(out.body);
   check(got.equals(want), 'stream', `page fed in pieces of ${n} bytes came out different (${got.length} bytes, expected ${want.length})`);
+  check(out.grew === want.length - app.length, 'stream', `pieces of ${n} bytes: grew says ${out.grew}, the page grew by ${want.length - app.length}`);
 }
 const small = Buffer.from('<html><head><meta property="og:title" content="x"></head><body>é</body></html>');
-check((await readAll(await rewriteHead(streamOf(small, 5), { 'og:title': 'y' }))).toString() === small.toString().replace('"x"', '"y"'), 'stream', 'a page shorter than the head window came out wrong');
-check((await readAll(await rewriteHead(streamOf(Buffer.alloc(0), 5), tags))).length === 0, 'stream', 'an empty page must stay empty');
+check((await readAll((await rewriteHead(streamOf(small, 5), { 'og:title': 'y' })).body)).toString() === small.toString().replace('"x"', '"y"'), 'stream', 'a page shorter than the head window came out wrong');
+check((await readAll((await rewriteHead(streamOf(Buffer.alloc(0), 5), tags)).body)).length === 0, 'stream', 'an empty page must stay empty');
+check((await rewriteHead(streamOf(small, 5), { 'og:title': '' })).grew === 0, 'stream', 'nothing to write must change no bytes');
 // A two byte letter lying across the end of the head window must come out whole.
 const startTag = '<html><head><meta property="og:title" content="x">';
 const split = Buffer.from(startTag + 'a'.repeat(16383 - startTag.length) + 'é'.repeat(50) + '</head></html>');
-check((await readAll(await rewriteHead(streamOf(split, 4096), { 'og:title': 'y' }))).equals(Buffer.from(split.toString().replace('"x"', '"y"'))), 'stream', 'a letter was split at the end of the head window');
+check((await readAll((await rewriteHead(streamOf(split, 4096), { 'og:title': 'y' })).body)).equals(Buffer.from(split.toString().replace('"x"', '"y"'))), 'stream', 'a letter was split at the end of the head window');
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const cutAt = want.indexOf('</head>');
 check(cutAt > 0 && sha(want.subarray(cutAt)) === sha(app.subarray(app.indexOf('</head>'))), 'app page', 'everything from </head> on must be byte for byte the same');
 
 // ── the function as Netlify calls it ──
-const originHeaders = { 'content-type': 'text/html; charset=UTF-8', 'content-length': String(app.length), etag: '"abc"', 'cache-control': 'public,max-age=0,must-revalidate', 'x-content-type-options': 'nosniff' };
-let nexts = 0;
-const ctx = (body = app, headers = originHeaders, status = 200) => ({ next: async () => { nexts++; return new Response(body, { status, headers }); } });
-const call = async (link, c = ctx(), method = 'GET') => { nexts = 0; asked = []; return handler(new Request(SITE + link, { method }), c); };
+const originHeaders = { 'content-type': 'text/html; charset=UTF-8', 'content-length': String(app.length), etag: '"abc"', 'accept-ranges': 'bytes', 'cache-control': 'public,max-age=0,must-revalidate', 'x-content-type-options': 'nosniff' };
+let nexts = 0, nextArgs = [];
+const ctx = (body = app, headers = originHeaders, status = 200) => ({ next: async (...args) => { nexts++; nextArgs = args; return new Response(body, { status, headers }); } });
+const call = async (link, c = ctx(), method = 'GET', headers = {}) => { nexts = 0; nextArgs = []; asked = []; return handler(new Request(SITE + link, { method, headers }), c); };
 
 check(await call('/') === undefined && nexts === 0 && asked.length === 0, 'handler', 'a plain app link must pass straight through');
 check(await call('/?island=maui&show=snorkel&via=msg') === undefined && nexts === 0, 'handler', 'a link with no place must pass straight through');
@@ -171,11 +174,13 @@ feed = 'up';
 const ok = await call('/?island=kauai&beach=hanalei&via=wa');
 const okText = ok ? await ok.text() : '';
 check(ok && ok.status === 200 && nexts === 1, 'handler', 'a shared beach link must answer 200 from one read of the app page');
+check(nextArgs.length === 0, 'handler', 'with no byte range the app page must be asked for exactly as Netlify documents it, with no arguments');
 check(okText.includes(`<meta property="og:title" content="Hanalei Bay, ${TODAY}, 12:15 PM HST: waves near 7.7 ft, wind 9 mph">`), 'handler', 'og:title not rewritten');
 check(okText.includes(`<meta property="og:image" content="${SITE}/og/beaches/kauai/hanalei.jpg">`), 'handler', 'og:image not rewritten');
-check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei&amp;via=wa">`), 'handler', 'og:url not rewritten');
+check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'og:url must be the place link without the via counter');
 check(okText.includes('<link rel="canonical" href="https://oceansafety.app/">'), 'handler', 'the canonical link must stay as it was');
 check(ok && !ok.headers.has('content-length') && !ok.headers.has('etag'), 'handler', 'content-length and etag describe the old bytes and must go');
+check(ok && !ok.headers.has('accept-ranges') && !ok.headers.has('content-range'), 'handler', 'a rewritten page must not offer byte ranges');
 check(ok && ok.headers.get('cache-control') === originHeaders['cache-control'] && ok.headers.get('x-content-type-options') === 'nosniff', 'handler', 'other headers must be kept');
 check(Buffer.byteLength(okText) > app.length - 2000 && okText.endsWith(appText.slice(-200)), 'handler', 'the whole app page must come through');
 
@@ -193,6 +198,35 @@ check(json && await json.text() === '{}', 'handler', 'a reply that is not HTML m
 const gone = await call('/?island=kauai&beach=hanalei', ctx(Buffer.from('<html>missing</html>'), { 'content-type': 'text/html' }, 404));
 check(gone && gone.status === 404 && await gone.text() === '<html>missing</html>', 'handler', 'a reply that is not 200 must pass through unchanged');
 check(await handler(new Request(SITE + '/?island=kauai&beach=hanalei'), { next: async () => { throw new Error('origin down'); } }) === undefined, 'handler', 'an error must fall through to the untouched page');
+
+// ── the link a preview points back to ──
+const link = (q) => cleanLink(new URL(SITE + q));
+check(link('/?island=kauai&beach=hanalei&via=wa') === `${SITE}/?island=kauai&beach=hanalei`, 'clean link', 'the via counter must go: ' + link('/?island=kauai&beach=hanalei&via=wa'));
+check(link('/?via=line&lang=ja&beach=waikiki&island=oahu&ref=hotel-x&utm_source=a&fbclid=b') === `${SITE}/?island=oahu&beach=waikiki&lang=ja&ref=hotel-x`, 'clean link', 'language and partner tag stay, counters and strangers go: ' + link('/?via=line&lang=ja&beach=waikiki&island=oahu&ref=hotel-x&utm_source=a&fbclid=b'));
+check(link('/maui?hike=waihee_ridge&beach=') === `${SITE}/maui?hike=waihee_ridge`, 'clean link', 'the path stays and an empty place is skipped: ' + link('/maui?hike=waihee_ridge&beach='));
+check(link('/?island=kauai&beach=hanalei&food=x') === `${SITE}/?island=kauai&beach=hanalei`, 'clean link', 'only the place the preview is about is kept');
+check(link('/?island=ka"uai&beach=hanalei&lang=<b>&ref=a b') === `${SITE}/?beach=hanalei`, 'clean link', 'values with odd characters must be dropped: ' + link('/?island=ka"uai&beach=hanalei&lang=<b>&ref=a b'));
+
+// ── byte ranges, which Facebook's crawler sends ──
+const ranged = await call('/?island=kauai&beach=hanalei&via=copy', ctx(), 'GET', { range: 'bytes=0-524287', 'if-range': '"abc"', 'user-agent': 'facebookexternalhit/1.1', 'accept-language': 'ja' });
+const sent = nextArgs[0];
+check(nextArgs.length === 1 && sent instanceof Request, 'range', 'a ranged request must hand Netlify a request of its own');
+check(sent && !sent.headers.has('range') && !sent.headers.has('if-range'), 'range', 'the byte range must not reach the app page');
+check(sent && sent.url === SITE + '/?island=kauai&beach=hanalei&via=copy' && sent.method === 'GET' && sent.headers.get('user-agent') === 'facebookexternalhit/1.1' && sent.headers.get('accept-language') === 'ja', 'range', 'everything else about the request must stay');
+const rangedText = ranged ? await ranged.text() : '';
+check(ranged && ranged.status === 200 && rangedText === okText, 'range', 'a ranged request must get the same whole rewritten page');
+// If a range comes back anyway, one from byte 0 is rewritten and its Content-Range corrected.
+const END = 524287, headOf = app.subarray(0, END + 1);
+const partHeaders = Object.assign({}, originHeaders, { 'content-length': String(headOf.length), 'content-range': `bytes 0-${END}/${app.length}` });
+const part = await call('/?island=kauai&beach=hanalei', ctx(headOf, partHeaders, 206), 'GET', { range: `bytes=0-${END}` });
+const partBody = part ? Buffer.from(await part.arrayBuffer()) : Buffer.alloc(0);
+const grewBy = partBody.length - headOf.length;
+check(part && part.status === 206 && partBody.toString().includes(`content="Hanalei Bay, ${TODAY}, 12:15 PM HST: waves near 7.7 ft, wind 9 mph"`), 'range', 'a 206 from byte 0 must be rewritten and stay a 206');
+check(grewBy !== 0 && part.headers.get('content-range') === `bytes 0-${END + grewBy}/${app.length + grewBy}`, 'range', `Content-Range must match the bytes sent: ${part && part.headers.get('content-range')} for ${partBody.length} bytes`);
+check(partBody.subarray(partBody.length - 4096).equals(headOf.subarray(headOf.length - 4096)) && !part.headers.has('content-length') && !part.headers.has('accept-ranges'), 'range', 'the rest of the range must come through untouched, with no stale length');
+const tailHeaders = Object.assign({}, originHeaders, { 'content-range': `bytes 524288-${app.length - 1}/${app.length}` });
+const tailPart = await call('/?island=kauai&beach=hanalei', ctx(app.subarray(524288), tailHeaders, 206), 'GET', { range: 'bytes=524288-' });
+check(tailPart && tailPart.status === 206 && tailPart.headers.get('content-range') === tailHeaders['content-range'] && Buffer.from(await tailPart.arrayBuffer()).equals(app.subarray(524288)), 'range', 'a range that does not start at byte 0 must pass through unchanged');
 
 // ── how it is wired ──
 check(Array.isArray(config.path) && config.path.includes('/') && config.path.every((p) => p.startsWith('/')), 'config', 'paths must start with / and include the app root');

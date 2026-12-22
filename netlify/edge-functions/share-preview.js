@@ -15,6 +15,11 @@
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
 // streams through untouched, and the lookup of the beach page never holds the app page
 // longer than LOOKUP_MS. Any failure serves the page as it was.
+//
+// Byte ranges: Facebook's crawler asks for the first 512 KB with a Range header. A range of
+// the stored page no longer lines up once the head is rewritten, so the whole page is asked
+// for and sent. If a range that starts at byte 0 comes back anyway, its head is rewritten
+// and its Content-Range is corrected by the bytes the head grew.
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
 const OG_DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
@@ -71,7 +76,8 @@ export function rewrite(html, tags) {
 }
 
 // Rewrites the preview tags in the first HEAD_BYTES of a page and passes the rest through
-// byte for byte. Takes the page as a stream and gives a stream back.
+// byte for byte. Takes the page as a stream and gives back the new stream as body, with
+// grew, the number of bytes the rewrite added (negative when the page got shorter).
 export async function rewriteHead(body, tags) {
   const reader = body.getReader();
   const chunks = [];
@@ -89,7 +95,7 @@ export async function rewriteHead(body, tags) {
   while (cut > 0 && buf[cut - 1] !== 0x3e) cut--;
   const head = new TextEncoder().encode(rewrite(new TextDecoder().decode(buf.subarray(0, cut)), tags));
   const rest = buf.subarray(cut);
-  return new ReadableStream({
+  const out = new ReadableStream({
     start(controller) {
       controller.enqueue(head);
       if (rest.length) controller.enqueue(rest);
@@ -101,6 +107,29 @@ export async function rewriteHead(body, tags) {
     },
     cancel(reason) { return reader.cancel(reason); }
   });
+  return { body: out, grew: head.length - cut };
+}
+
+// The link a preview points back to: the place, the language and a partner tag, and nothing
+// that only counts a visit. Meta asks for og:url without counters, and building it from
+// known parts keeps stray query text out of the page.
+export function cleanLink(url) {
+  const q = url.searchParams, out = new URLSearchParams();
+  const keep = (k) => { const v = q.get(k); if (v && ID_OK.test(v)) out.set(k, v); };
+  keep('island');
+  const kind = KINDS.find((k) => q.get(k));
+  if (kind) keep(kind);
+  keep('lang');
+  keep('ref');
+  return url.origin + url.pathname + '?' + out.toString();
+}
+
+// The same request without its byte range, so the whole page comes back.
+function wholePage(request) {
+  const headers = new Headers(request.headers);
+  headers.delete('range');
+  headers.delete('if-range');
+  return new Request(request, { headers });
 }
 
 async function pageTags(origin, path) {
@@ -159,20 +188,23 @@ export default async function handler(request, context) {
     const url = new URL(request.url);
     if (!KINDS.some((k) => url.searchParams.has(k))) return;
     const lookup = capped(previewFor(url, url.origin), LOOKUP_MS);
-    const res = await context.next();
-    if (res.status !== 200 || !res.body || !/text\/html/i.test(res.headers.get('content-type') || '')) return res;
+    const res = request.headers.has('range') ? await context.next(wholePage(request)) : await context.next();
+    const part = res.status === 206 ? /^bytes 0-(\d+)\/(\d+)$/.exec(res.headers.get('content-range') || '') : null;
+    if ((res.status !== 200 && !part) || !res.body || !/text\/html/i.test(res.headers.get('content-type') || '')) return res;
     const p = await lookup;
     if (!p) return res;
-    const body = await rewriteHead(res.body, {
+    const out = await rewriteHead(res.body, {
       'og:title': p.title, 'twitter:title': p.title,
       'og:description': p.desc, 'twitter:description': p.desc,
       'og:image': p.image, 'twitter:image': p.image,
-      'og:url': url.origin + url.pathname + url.search
+      'og:url': cleanLink(url)
     });
     const headers = new Headers(res.headers);
     headers.delete('content-length');
     headers.delete('etag');
-    return new Response(body, { status: 200, headers });
+    headers.delete('accept-ranges');
+    if (part) headers.set('content-range', 'bytes 0-' + (Number(part[1]) + out.grew) + '/' + (Number(part[2]) + out.grew));
+    return new Response(out.body, { status: res.status, headers });
   } catch (e) {
     return;
   }
