@@ -20,6 +20,7 @@
     });
   }
   function fmt(n) { return n === null || n === undefined || isNaN(n) ? '0' : Number(n).toLocaleString('en-US'); }
+  function day(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m[2] - 1] + ' ' + Number(m[3]) : String(s || ''); }
   function secs(s) {
     if (s === null || s === undefined || isNaN(s)) return 'none';
     s = Math.round(s);
@@ -77,6 +78,7 @@
       + '#osRank .rf[disabled]{opacity:.6;cursor:default}#osRank .rf[disabled] svg{animation:osRkSpin 1s linear infinite}'
       + '@keyframes osRkSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#osRank .rf[disabled] svg{animation:none}}'
       + '#osRank .bar2 span{color:var(--mute,#9fb7bf);font-size:12.5px}'
+      + '#osRank details{margin:12px 0}#osRank summary{font-size:12.5px;font-weight:600;color:var(--ink,#EAF5F8);cursor:pointer;padding:9px 0}#osRank summary:focus-visible{outline:2px solid var(--gold,#e2a332);outline-offset:2px}'
       + '#osRank td.yes{color:var(--good,#5fd39a);font-weight:700}'
       + '#osRank .tr-grp{margin:12px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--mute,#9fb7bf)}'
       + '#osRank .tr-row{display:grid;grid-template-columns:150px 1fr 110px 70px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.06))}'
@@ -105,11 +107,11 @@
     var vs = function (cur, prev) {
       if (!prev || cur === null || cur === undefined) return '';
       var d = Math.round((cur - prev) / prev * 100);
-      return d ? '<i class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '% since ' + esc(p.readOn) + '</i>' : '<i class="eq">same as ' + esc(p.readOn) + '</i>';
+      return d ? '<i class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '% since ' + day(p.readOn) + '</i>' : '<i class="eq">same as ' + day(p.readOn) + '</i>';
     };
     var tile = function (v, lab, small, dl) { return '<div class="tile"><b>' + v + '</b><span>' + esc(lab) + '</span>' + (dl || '') + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>'; };
     var gai = g.ai || {}, ot = g.openToday || {};
-    var html = '<p class="sub">Read by hand on ' + esc(x.readOn) + ' from Google Search Console, Bing Webmaster Tools and ChatGPT. These need a signed in reading, so the Refresh button does not re-measure this block. It shows a newer reading once one is saved. Google covers ' + esc(g.range) + '; Bing covers ' + esc(b.range) + '.</p>'
+    var html = '<p class="sub">Read by hand on ' + day(x.readOn) + ' from Google Search Console, Bing Webmaster Tools and ChatGPT. These need a signed in reading, so the Refresh button does not re-measure this block. It shows a newer reading once one is saved. Google covers ' + esc(g.range) + '; Bing covers ' + esc(b.range) + '.</p>'
       + '<div class="tiles">'
       + (cg ? tile(cg.linked + ' of ' + cg.asked, 'ChatGPT questions that linked us', cg.before) : '')
       + tile(fmt(g.clicks), 'Google clicks', fmt(g.impressions) + ' times shown, ' + g.ctrPct + '% clicked', vs(g.clicks, pg.clicks))
@@ -121,18 +123,18 @@
       + '</div>'
       + (gai.trend ? '<p class="sub">Google AI answers: ' + esc(gai.trend) + '</p>' : '')
       + (b.trend ? '<p class="sub">Bing: ' + esc(b.trend) + '</p>' : '')
-      + (cg ? '<h4>Which questions ChatGPT linked us for, asked ' + esc(cg.askedOn) + '</h4><p class="sub">' + esc(cg.how) + '</p>'
-        + table(['Question', 'Island', esc(cg.beforeOn), esc(cg.askedOn)], (cg.questions || []).map(function (q) {
+      + (cg ? '<details><summary>Which questions ChatGPT linked us for, asked ' + day(cg.askedOn) + '</summary><p class="sub">' + esc(cg.how) + '</p>'
+        + table(['Question', 'Island', day(cg.beforeOn), day(cg.askedOn)], (cg.questions || []).map(function (q) {
           var yn = function (v) { return '<td class="' + (v ? 'yes' : 'z') + '">' + (v ? 'Linked' : 'No') + '</td>'; };
           return '<tr><td class="l">' + esc(q[0]) + '</td><td>' + esc(q[1]) + '</td>' + yn(q[2]) + yn(q[3]) + '</tr>';
-        })) + '<div style="height:12px"></div>' : '')
+        })) + '</details>' : '')
       + '<div class="grid2"><div><h4>Top Google searches</h4>'
       + table(['Search', 'Clicks', 'Shown'], (g.topQueries || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + cell(q[2]) + '</tr>'; }))
       + '</div><div><h4>Pages Google AI answers sent people to</h4>'
       + table(['Page', 'Clicks'], (g.topAiPages || []).map(function (q) { return '<tr><td class="l">' + esc(q[0]) + '</td>' + cell(q[1]) + '</tr>'; }))
       + '</div></div>';
     if (r.queries && r.sites) {
-      html += '<h4>Rivals on Google, checked ' + esc(r.checkedOn) + '</h4><p class="sub">' + esc(r.how) + ' A dash means not on the first page. Green marks who is first among these sites.</p>'
+      html += '<h4>Rivals on Google, checked ' + day(r.checkedOn) + '</h4><p class="sub">' + esc(r.how) + ' A dash means not on the first page. Green marks who is first among these sites.</p>'
         + table(['Search'].concat(r.sites.map(function (s) { return s[1]; })), r.queries.map(function (q) {
           var ranks = q[1], best = Math.min.apply(null, ranks.filter(function (n) { return n; }).concat([99]));
           return '<tr><td class="l">' + esc(q[0]) + '</td>' + ranks.map(function (n, i) {
@@ -141,7 +143,7 @@
           }).join('') + '</tr>';
         }));
       var wins = r.queries.filter(function (q) { return q[1][0]; }).length;
-      html += '<p class="sub">OceanSafe is on the first page for ' + wins + ' of these ' + r.queries.length + ' searches' + (r.winsBefore ? '. It was ' + r.winsBefore + ' on ' + esc(p.readOn) : '') + '.</p>';
+      html += '<p class="sub">OceanSafe is on the first page for ' + wins + ' of these ' + r.queries.length + ' searches' + (r.winsBefore ? '. It was ' + r.winsBefore + ' on ' + day(p.readOn) : '') + '.</p>';
     }
     document.getElementById('osRkBody').innerHTML = html;
   }
@@ -274,7 +276,7 @@
       if (!r[2]) miss.push('the Google, Bing and ChatGPT reading');
       var t = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' });
       st.textContent = 'Checked ' + t + ' Hawaiʻi time.' + (miss.length ? ' Could not load: ' + miss.join(', ') + '.' : '')
-        + (r[2] ? ' Google, Bing and ChatGPT were last read ' + r[2].readOn + '.' : '');
+        + (r[2] ? ' Google, Bing and ChatGPT were last read ' + day(r[2].readOn) + '.' : '');
       btn.disabled = false; btn.lastChild.textContent = 'Refresh';
     });
   }
