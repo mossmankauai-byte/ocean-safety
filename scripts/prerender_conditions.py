@@ -288,12 +288,13 @@ def with_title(h, title):
 
 
 def beach_title(label, c, noswim=False):
-    """Phase 3b search title for a listed page: the searcher's question and the date of the reading.
-    A question, never an answer. No reading: no date. A page marked not a swimming beach never asks it."""
+    """Phase 3b search title for a listed page: what the page reads and the date of the reading.
+    Never "open" or "closed": the page has no official status to report. No reading: no date.
+    A page marked not a swimming beach never says swimming."""
     day = short_date(c.get("at")) if c else None
     if not day:
         return f"{label} today: live waves and wind reading"
-    return f"{label} today: {day} waves and wind reading" if noswim else f"Is {label} open for swimming today? {day} reading"
+    return f"{label} today: {day} waves and wind reading" if noswim else f"{label} swimming conditions today: {day} reading"
 
 
 def hub_title(h, rows):
