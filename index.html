@@ -100,14 +100,19 @@
   // A link that leaves the guide opens in a new tab, so the host page keeps its frame.
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if(!a || a.target) return;
+    if(!a) return;
     var h = a.getAttribute('href') || '';
     if(!h || h.charAt(0) === '#' || /^(javascript|tel|sms|mailto):/i.test(h)) return;
+    // Our own pages opened from inside the widget. Links to other sites are counted as outbound_click.
+    if(a.host === location.host && window.OSA && OSA.track) OSA.track('embed_open', { label: a.pathname });
+    if(a.target) return;
     a.target = '_blank'; a.rel = (a.rel ? a.rel + ' ' : '') + 'noopener';
   }, true);
 })();
 </script>
-<style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:74px}</style>
+<style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:68px}
+/* Smaller icons in the widget: the frame is about 340px wide, so full size pins and buttons crowd the map. */
+html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}</style>
 
 <!-- ════════════════════════════════════════════════════════════════════
      Product analytics (PostHog) — privacy-respecting, Do-Not-Track aware.
@@ -239,7 +244,17 @@
     persistence: 'localStorage',     // no tracking cookie
     person_profiles: 'identified_only',
     respect_dnt: true,
-    disable_session_recording: true  // privacy default; set false to enable replay
+    disable_session_recording: true, // privacy default; set false to enable replay
+    // Widget visits carry the site's tag, so they can be counted per site. Same anonymous counting, nothing new
+    // about the visitor. Set per page here and never registered: a registered value stays in the browser, so one
+    // look at the /embed/ preview would mark every later visit as a widget visit.
+    before_send: function(ev){
+      if(ev && ev.properties){
+        if(window.OS_WTAG) ev.properties.embed_ref = window.OS_WTAG; else delete ev.properties.embed_ref;
+        if(window.OS_WIDGET) ev.properties.embedded = true; else delete ev.properties.embedded;
+      }
+      return ev;
+    }
   });
 
   // ── Acquisition source ("how is it being found") — set once, sticks to every event ──
@@ -262,9 +277,6 @@
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
     var v = qp2.get(k); if(v) supers[k] = v;
   });
-  // Widget visits carry the site's tag, so they can be counted per site. Same anonymous counting, nothing new about the visitor.
-  if(window.OS_WTAG) supers.embed_ref = window.OS_WTAG;
-  if(window.OS_WIDGET) supers.embedded = true;
   posthog.register(supers);
   if(window.OS_WIDGET) posthog.capture('embed_loaded', { island: qp2.get('island') || '', beach: qp2.get('beach') || '' });
   // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
@@ -6566,8 +6578,8 @@ function layoutOutlookChip(){
   chip.style.top = Math.max(8, Math.round(base - hostTop + 8)) + 'px';
   // Layers button sits under the list chip on the left; its menu drops from the button.
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
-  if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; if(lmn) lmn.style.top = (lt + 48) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + 48) + 'px'; }
-  var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + 56) + 'px';
+  if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; var lh = lb.offsetHeight || 40; if(lmn) lmn.style.top = (lt + lh + 8) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + lh + 8) + 'px'; }
+  var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + (lb.offsetHeight || 40) + 16) + 'px';
   var n = document.querySelector('.shore-chip.shore-n');
   if(!n) return;
   n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
