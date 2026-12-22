@@ -90,6 +90,14 @@ REWORD = [
     # Owner's call, 21 Dec 2026: the Hawaiʻi Island pages keep the hazard history the record states
     # (dated drownings, rescue and injury rankings). Only verdict words and editing notes are reworded.
     ("Best beginner snorkel on the island — green sea turtles", "A beginner snorkel bay where green sea turtles"),
+    # Praise words dropped and dashes before a full clause turned into sentence breaks
+    ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
+    ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
+    ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
+    ("instead of on a reef — the wave plunges", "instead of on a reef. The wave plunges"),
+    ("waist-deep water — that shallow", "waist-deep water. That shallow"),
+    ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
+    ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
     ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
     (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
     ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
@@ -330,7 +338,9 @@ def faqs(b, kw, chans, isl):
                     "Brown water advisories are issued by the Hawaiʻi Department of Health Clean Water Branch, not by Ocean Safe. "
                     "If the water looks murky after rain, stay out."))
     if has(kw, "parking") and b.get("parking"):
-        out.append((f"Where do you park at {name}?", end(clean(b["parking"]))))
+        # the FAQ names the fee without the dollar figures; the Parking fact line carries the record as written
+        park = re.sub(r"\$\d+/person entry \+ \$\d+ parking fee for non-residents", "Entry and parking fees for non-residents", clean(b["parking"]))
+        out.append((f"Where do you park at {name}?", end(park)))
     return out
 
 
