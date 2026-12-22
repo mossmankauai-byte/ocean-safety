@@ -79,7 +79,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
                          style=STYLE, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><span class="logo">≈</span><span class="brand">Ocean Safe<small>All four islands</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>All four islands</small></span></a></header>
 {crumb}
 <h1>{e(h1)}</h1>
 <p class="lede">{lede}</p>

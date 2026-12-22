@@ -326,6 +326,7 @@ HEAD = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 <style>{style}</style>
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 """
 DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data. We don\'t certify any beach as safe or unsafe, '
@@ -430,7 +431,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/{key}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(isl['label'])} Beach Conditions</small></span></a>
+  <a href="/{key}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(isl['label'])} Beach Conditions</small></span></a>
 </header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/today/">{e(isl['label'])} beaches today</a> &rsaquo; {e(short)}</nav>
 
@@ -503,7 +504,7 @@ def hub_page(key, isl, beaches, style):
     return HEAD.format(title=e(title), desc=e(desc), url=url, og=e(f"{label} beach conditions today"),
                        ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/{key}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(label)} Beach Conditions</small></span></a></header>
+<header class="top"><a href="/{key}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(label)} Beach Conditions</small></span></a></header>
 <h1>{e(label)} beach conditions today</h1>
 <p class="lede">{len(beaches)} {e(label)} beaches, each with today's wave height, wind, UV and rain, lifeguard hours and known hazards. We report conditions and facts. We don't certify any beach as safe. <a href="/today/how-we-score">How we score</a>.</p>
 <div class="legend">

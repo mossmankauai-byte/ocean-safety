@@ -353,7 +353,7 @@ def page(key, isl, L, rows, all_b, style):
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/best/">{e(lab)} beach lists</a> &rsaquo; {e(L['short'])}</nav>
 <h1>{e(L['h1'])}</h1>
 <p class="lede">{len(rows)} {e(lab)} beaches in Ocean Safe's records {e(L['fact'])}: {e(names(rows))}. Each one links to its page with today's wave height, wind and lifeguard hours.</p>
@@ -406,7 +406,7 @@ def hub(key, isl, made, style):
                                 "snorkeling, swimming, which way they face. Not a ranking."),
                          url=url, og=e(f"{lab} beach lists"), ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
 <h1>{e(lab)} beach lists</h1>
 <p class="lede">Each list groups {e(lab)} beaches by one fact from their record, such as a lifeguard tower or a reef in front. They are not a ranking. Every row links to a page with today's conditions.</p>
 <p class="upd">Updated {human(TODAY)}</p>
