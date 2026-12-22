@@ -42,7 +42,7 @@
     '<div class="osb-bd"><div class="osb-nm">'+(b?b.name:I[0]+' today')+'</div>'+
     '<div class="osb-m">Loading</div>'+
     '<p class="osb-note"></p>'+
-    '<a class="osb-cta" href="'+link+'" target="_blank" rel="noopener">Full safety report</a></div>'+
+    '<a class="osb-cta" href="'+link+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>'+
     '<div class="osb-ft">Conditions by <a href="'+SITE+'/" target="_blank" rel="noopener">OceanSafe</a>, free Hawaiʻi beach guide</div>';
   if(S&&S.parentNode){S.parentNode.insertBefore(card,S.nextSibling);}else{(document.body||document.documentElement).appendChild(card);}
   // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
