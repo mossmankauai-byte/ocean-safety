@@ -1,23 +1,30 @@
 // Link previews for shared places.
 //
-// A link the app shares looks like /?island=kauai&beach=hanalei. Crawlers that draw link
+// A link the app shares looks like /?island=kauai&beach=hanalei. The apps that draw link
 // previews (Messages, WhatsApp, LINE, Facebook) do not run the app, so every share used to
 // show the same generic picture and title. This reads the beach's own page, which the daily
-// job keeps current, and copies its picture and its dated reading into the preview tags of
-// the app HTML. Nothing a visitor sees in the app changes.
+// job keeps current, and copies its picture and its dated reading into the preview tags at
+// the top of the app page. Nothing a visitor sees in the app changes.
 //
-// Safety: a preview is a snapshot. The reading is only used when the page says it was read
-// today (Hawaii time) and it always carries its read time. Otherwise the preview names the
-// place and says the link opens the live reading. It never states a verdict.
+// Safety: a preview is a snapshot that stays in a chat for days. So the reading is used only
+// when the beach page was read today in Hawaii, and the date and time it was read come
+// first in the title, where a cut off preview still shows them. An NWS surf alert comes
+// next. Otherwise the preview names the place and says the link opens the live reading.
+// It never states a verdict.
 //
-// Any failure falls through to the untouched page.
+// Cost: only the first few KB of the app page are read and changed. The rest of the page
+// streams through untouched, and the lookup of the beach page never holds the app page
+// longer than LOOKUP_MS. Any failure serves the page as it was.
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
 const OG_DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
 const ISLAND_NAME = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
 // Card kind in the link -> folder of that kind's place pages under /<island>/.
 const PLACE_DIR = { hike: 'trails', act: 'activities', market: 'markets', food: 'food' };
+const KINDS = ['beach'].concat(Object.keys(PLACE_DIR));
 const ID_OK = /^[a-z0-9_-]{1,80}$/i;
+const HEAD_BYTES = 16384;   // every preview tag sits in the first 5 KB of the app page
+const LOOKUP_MS = 1200;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -32,12 +39,16 @@ export function hawaiiToday(now) {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'Pacific/Honolulu', month: 'short', day: 'numeric' }).format(now || new Date());
 }
 
-// Pull "Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST)" off the
-// front of a beach page description. Returns '' unless it is dated today in Hawaii.
-export function todaysReading(desc, now) {
-  const m = String(desc || '').match(/^([A-Z][a-z]{2} \d{1,2}): ([^()]{4,160}\(read [^()]{3,24}\))/);
-  if (!m || m[1] !== hawaiiToday(now)) return '';
-  return m[2];
+// The dated first sentence of a beach page description, as scripts/prerender_conditions.py
+// (desc_lead) writes it:
+//   Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST).
+//   Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, NWS High Surf Advisory (read 5:02 AM HST).
+// Returns its parts, or null when the sentence is missing or has another shape.
+const LEAD = /^([A-Z][a-z]{2} \d{1,2})(?: \((?:[A-Z][a-z]{2}, )?([^()]{1,80})\))?: (waves near \d+(?:\.\d+)? ft, wind \d+ mph)(?:, (NWS [^()]{1,120}|no NWS surf alert))? \(read (\d{1,2}:\d{2} [AP]M HST)\)/;
+export function parseLead(desc) {
+  const m = String(desc || '').match(LEAD);
+  if (!m) return null;
+  return { sentence: m[0], date: m[1], open: m[2] || '', readings: m[3], alert: m[4] && m[4] !== 'no NWS surf alert' ? m[4] : '', time: m[5] };
 }
 
 function islandFrom(url) {
@@ -59,6 +70,39 @@ export function rewrite(html, tags) {
   return out;
 }
 
+// Rewrites the preview tags in the first HEAD_BYTES of a page and passes the rest through
+// byte for byte. Takes the page as a stream and gives a stream back.
+export async function rewriteHead(body, tags) {
+  const reader = body.getReader();
+  const chunks = [];
+  let size = 0, ended = false;
+  while (size < HEAD_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) { ended = true; break; }
+    if (value && value.length) { chunks.push(value); size += value.length; }
+  }
+  const buf = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { buf.set(c, at); at += c.length; }
+  // End the part that gets decoded on ">", so a character is never split in two.
+  let cut = Math.min(size, HEAD_BYTES);
+  while (cut > 0 && buf[cut - 1] !== 0x3e) cut--;
+  const head = new TextEncoder().encode(rewrite(new TextDecoder().decode(buf.subarray(0, cut)), tags));
+  const rest = buf.subarray(cut);
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(head);
+      if (rest.length) controller.enqueue(rest);
+      if (ended) controller.close();
+    },
+    async pull(controller) {
+      const { done, value } = await reader.read();
+      if (done) controller.close(); else controller.enqueue(value);
+    },
+    cancel(reason) { return reader.cancel(reason); }
+  });
+}
+
 async function pageTags(origin, path) {
   const r = await fetch(origin + path, { headers: { accept: 'text/html' } });
   if (!r.ok) return null;
@@ -69,27 +113,21 @@ async function pageTags(origin, path) {
 export async function previewFor(url, origin, now) {
   const q = url.searchParams;
   const island = islandFrom(url);
-  // Host link: beaches near a stay. The stay's name is never echoed into the preview.
-  if (/^-?\d{1,2}(\.\d{1,5})?,-?\d{1,3}(\.\d{1,5})?$/.test(q.get('near') || '')) {
-    return {
-      title: 'Beaches near your stay today: live surf, wind and lifeguard hours',
-      desc: 'The beaches closest to where you are staying, each with today\'s surf, wind, known hazards and lifeguard hours on the free Ocean Safe map. Readings, not a safety verdict.',
-      image: ''
-    };
-  }
   const beach = q.get('beach');
-  if (beach && ID_OK.test(beach)) {
+  if (beach) {
+    if (!ID_OK.test(beach)) return null;
     const order = island ? [island] : ['kauai', 'maui', 'oahu', 'hawaii'];
     for (const isl of order) {
       const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
       if (!t || !t.title) continue;
       const name = t.title.replace(/\s+Today:.*$/i, '').trim();
-      const reading = todaysReading(t.desc, now);
+      const lead = parseLead(t.desc);
+      const fresh = lead && lead.date === hawaiiToday(now);
       return {
-        title: reading ? name + ', ' + ISLAND_NAME[isl] + ': ' + reading
-                       : name + ', ' + ISLAND_NAME[isl] + ': open for today\'s live surf and wind reading',
-        desc: (reading ? 'Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. '
-                       : 'Live waves, wind, known hazards and lifeguard hours. ') + 'Readings, not a safety verdict. Free, no signup.',
+        title: fresh ? name + ', ' + lead.date + ', ' + lead.time + ': ' + [lead.open, lead.alert, lead.readings].filter(Boolean).join(', ')
+                     : name + ', ' + ISLAND_NAME[isl] + ': open for today\'s live surf and wind reading',
+        desc: (fresh ? lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. '
+                     : 'Live waves, wind, known hazards and lifeguard hours. ') + 'Readings, not a safety verdict. Free, no signup.',
         image: t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg')
       };
     }
@@ -97,27 +135,35 @@ export async function previewFor(url, origin, now) {
   }
   for (const kind of Object.keys(PLACE_DIR)) {
     const id = q.get(kind);
-    if (!id || !ID_OK.test(id)) continue;
+    if (!id) continue;
+    if (!ID_OK.test(id)) return null;
     const isl = island || 'kauai';
     // Place pages use hyphens where the app's ids use underscores.
     const t = await pageTags(origin, '/' + OG_DIR[isl] + '/' + PLACE_DIR[kind] + '/' + id.replace(/_/g, '-'));
     if (!t || !t.title) return null;
-    return { title: t.title, desc: t.desc, image: t.image };
+    return { title: /,/.test(t.title) ? t.title : t.title + ', ' + ISLAND_NAME[isl], desc: t.desc, image: t.image };
   }
   return null;
+}
+
+// Resolves to null when the lookup fails or takes longer than ms.
+function capped(promise, ms) {
+  let timer;
+  const cap = new Promise((resolve) => { timer = setTimeout(() => resolve(null), ms); });
+  return Promise.race([promise.catch(() => null), cap]).finally(() => clearTimeout(timer));
 }
 
 export default async function handler(request, context) {
   try {
     if (request.method !== 'GET') return;
     const url = new URL(request.url);
-    const q = url.searchParams;
-    if (!(q.has('beach') || q.has('near') || Object.keys(PLACE_DIR).some((k) => q.has(k)))) return;
+    if (!KINDS.some((k) => url.searchParams.has(k))) return;
+    const lookup = capped(previewFor(url, url.origin), LOOKUP_MS);
     const res = await context.next();
-    if (!res.ok || !/text\/html/i.test(res.headers.get('content-type') || '')) return res;
-    const p = await previewFor(url, url.origin);
+    if (res.status !== 200 || !res.body || !/text\/html/i.test(res.headers.get('content-type') || '')) return res;
+    const p = await lookup;
     if (!p) return res;
-    const html = rewrite(await res.text(), {
+    const body = await rewriteHead(res.body, {
       'og:title': p.title, 'twitter:title': p.title,
       'og:description': p.desc, 'twitter:description': p.desc,
       'og:image': p.image, 'twitter:image': p.image,
@@ -126,7 +172,7 @@ export default async function handler(request, context) {
     const headers = new Headers(res.headers);
     headers.delete('content-length');
     headers.delete('etag');
-    return new Response(html, { status: res.status, headers });
+    return new Response(body, { status: 200, headers });
   } catch (e) {
     return;
   }
@@ -134,5 +180,6 @@ export default async function handler(request, context) {
 
 export const config = {
   path: ['/', '/kauai', '/maui', '/oahu', '/hawaii', '/go/*'],
+  method: 'GET',
   onError: 'bypass'
 };

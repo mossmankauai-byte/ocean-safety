@@ -5,8 +5,6 @@
 /jp          /?lang=ja&island=oahu   302!
 /jp.html     /?lang=ja&island=oahu   302!
 /hindi       /?lang=hi               302!
-# Hosts make a "beaches near our rental" link here (tap the map, copy the link).
-/host        /?host=1                302!
 
 # One signup page: hotel-signup.html is retired into /join (2026-08-09).
 # force (!) because the .html file still exists in the repo; ?type= is forwarded.
