@@ -186,7 +186,7 @@ def test_near_now_box_and_titles():
     assert box.count('data-ev="nearby_click"') == 2
     house_rules(box, "near-now")
     assert P.near_now(me, []) == P.NEAR_EMPTY
-    assert P.beach_title("Hanalei Bay", FULL) == "Is Hanalei Bay open for swimming today? Dec 1 reading"
+    assert P.beach_title("Hanalei Bay", FULL) == "Hanalei Bay swimming conditions today: Dec 1 reading"
     assert P.beach_title("Two Step", FULL, noswim=True) == "Two Step today: Dec 1 waves and wind reading"
     assert P.beach_title("Hanalei Bay", None) == "Hanalei Bay today: live waves and wind reading"       # no reading, no date
     hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
