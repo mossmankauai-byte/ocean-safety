@@ -107,7 +107,7 @@ def cap1(t):
     return t[:1].upper() + t[1:]
 
 
-RANKED = re.compile(r"\b(best|calmest|safest|most (sheltered|protected|reliable|beginner-friendly))\b|injur|get hurt", re.I)
+RANKED = re.compile(r"\b(best|calmest|safest|most (sheltered|protected|reliable|beginner-friendly)|go-to|gentler)\b|injur|get hurt", re.I)
 
 
 def first(s, limit=170, ranked=True):
@@ -262,7 +262,7 @@ def page(k, place, data, all_places):
         if (ROOT / "og" / "beaches" / path / f"{b['id']}.jpg").exists():
             pic = f"{SITE}/og/beaches/{path}/{b['id']}.jpg"
             fig = (f'<figure style="margin:0 0 18px"><img src="/og/beaches/{path}/{b["id"]}.jpg" width="1200" height="630" loading="lazy" '
-                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest beach to {e(name)} on the Ocean Safe map">'
+                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest {'lifeguarded ' if strict and guarded else ''}beach to {e(name)} on the Ocean Safe map">'
                    f'<figcaption style="font-size:13px;color:#6b7280;margin-top:6px">Where {e(b["name"])} is on {e(lab)}. It is the closest {"lifeguarded " if guarded else ""}beach to {e(name)} on our map.</figcaption></figure>')
     body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n{fig}\n' + "\n".join(secs)
             + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Today\'s ocean conditions for {e(lab) + ' beaches' if strict else 'every ' + e(lab) + ' beach'}, free and no signup</small></a>'
