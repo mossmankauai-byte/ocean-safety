@@ -10,6 +10,9 @@ and the description answers the question the searcher typed, with the plain
 spelling (Poipu, Kaanapali) next to the Hawaiian one so both searches match.
 
 Rules
+  * Neither says a beach is "open" or "closed": the page has no official status to
+    report. The two pages in OPEN_Q are the exception, because they quote the
+    agency's own gate and hours.
   * The title never says a beach is safe. Spots that are not swimming beaches
     get "Hazard Check", never "Swim Conditions".
   * The dated reading the daily job writes (prerender_conditions.desc_lead) stays
@@ -112,7 +115,7 @@ def tail_for(name, isl, shore, hazard, old_tail):
             return old_tail
         return (f"{name}{alias} is not a swimming beach. Live waves, wind and NWS alerts for this spot, {where}. "
                 "Readings, not a safety verdict.")
-    return (f"Open for swimming today? Live waves, wind, known hazards and lifeguard hours for {name}{alias}, "
+    return (f"Swimming conditions today: live waves, wind, known hazards and lifeguard hours for {name}{alias}, "
             f"{where}, checked against NWS alerts. Readings, not a safety verdict.")
 
 
@@ -135,7 +138,7 @@ def fix(path, tree, isl):
     tail = cur[len(lead):]
     if oq:
         tail = oq[1]
-    elif not (tail.startswith("Open for swimming today?") or " is not a swimming beach. Live waves" in tail):
+    elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
         tail = tail_for(name, isl, shore, hazard, tail)
     desc = new_lead(lead) + tail
     out = TITLE_RE.sub(lambda _: f"<title>{e(title)}</title>", h, count=1)
