@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
 <title>Free Hawaiʻi beach conditions widget for your site | OceanSafe</title>
+<link rel="preload" as="image" href="/assets/video/widget-hero-poster.jpg" fetchpriority="high">
 <meta name="description" content="Put the OceanSafe beach guide on your own site, free: the live map with surf, wind, tide and lifeguard hours for Kauaʻi, Maui, Oʻahu or Hawaiʻi Island. Copy and paste, no signup. A small conditions card is here too.">
 <link rel="canonical" href="https://oceansafety.app/embed/">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -20,6 +21,10 @@ header.top a{display:flex;align-items:center;gap:9px;text-decoration:none;color:
 .brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute)}
 .hband{grid-column:1/-1;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;background:var(--ocean);border-radius:24px;padding:40px 40px 34px;margin-top:8px}
 .hband>*{position:relative;z-index:1}
+.hband .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hband::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(7,48,61,.9),rgba(7,48,61,.62))}
+.hband .hvb{position:absolute;left:14px;bottom:12px;z-index:2;font:inherit;font-size:12px;font-weight:600;color:#fff;background:rgba(7,48,61,.6);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;cursor:pointer}
+.hband .hvb:focus-visible{outline:2px solid #f3cd7a;outline-offset:2px}
 .hero{color:#fff}
 .hband .hero h1{color:#fff}.hero .lede{color:rgba(255,255,255,.9)}.hero .eyebrow{color:#f3cd7a}
 .hero .cta.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
@@ -51,6 +56,10 @@ select,input[type=text]{width:100%;padding:11px 12px;border:1px solid #d5d9d6;bo
 input[type=text]{margin-bottom:6px}
 select:focus,input[type=text]:focus,textarea:focus{outline:2px solid var(--ocean);outline-offset:1px;border-color:var(--ocean)}
 .hint{font-size:12.5px;color:var(--mute);margin-bottom:16px}
+.tagmsg{font-size:13px;font-weight:600;color:#a12a16;margin:6px 0 4px}
+#tsel.err{border-color:#a12a16;box-shadow:0 0 0 3px rgba(161,42,22,.16)}
+#snipApp::placeholder{color:rgba(255,255,255,.72)}
+.needtag [data-t="snipApp"],.needtag #mailApp{opacity:.5}
 .chk{display:flex;gap:9px;align-items:flex-start;font-weight:400;font-size:14px;color:#33403f;margin:0}
 .chk input{margin-top:4px;accent-color:var(--ocean)}
 .cap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px 4px}
@@ -128,6 +137,8 @@ footer a{color:var(--mute)}
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi beach guide</small></span></a></header>
 <div class="lay">
 <div class="hband">
+<video class="hv" id="heroVid" muted loop playsinline preload="none" poster="/assets/video/widget-hero-poster.jpg" aria-hidden="true" tabindex="-1"></video>
+<button class="hvb" id="heroVidBtn" type="button" hidden>Pause video</button>
 <div class="hero">
 <p class="eyebrow">Free widget for your website</p>
 <h1>Your visitors ask how the beach is today. Show them.</h1>
@@ -163,8 +174,9 @@ footer a{color:var(--mute)}
       <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select></div>
     <div><label for="bsel">Starting beach (optional)</label>
       <select id="bsel"></select></div>
-    <div class="full"><label for="tsel">Your site tag</label>
-      <input type="text" id="tsel" maxlength="30" autocomplete="off" spellcheck="false" placeholder="your-shop-name">
+    <div class="full"><label for="tsel">Your site tag (required)</label>
+      <input type="text" id="tsel" maxlength="30" autocomplete="off" spellcheck="false" placeholder="your-shop-name" required aria-describedby="tagMsg">
+      <p class="tagmsg" id="tagMsg" role="alert" hidden>Enter your site tag first. Then your code is ready to copy.</p>
       <p class="hint">A short name for your site: letters, numbers and hyphens. It lets us count visits that come through your page, as totals only.</p></div>
     <div class="full"><label class="chk"><input type="checkbox" id="anyIsl"> <span>My visitors are spread across the islands. Ask them which island first.</span></label></div>
   </div>
@@ -177,7 +189,7 @@ footer a{color:var(--mute)}
       <p class="tag">You edit your own site</p>
       <h3>Copy and paste the code</h3>
       <p class="note">Paste it into an HTML or embed block on your page.</p>
-      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipApp">Copy</button></div><textarea id="snipApp" readonly aria-label="Embed code for the full guide"></textarea></div>
+      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipApp">Copy</button></div><textarea id="snipApp" readonly aria-label="Embed code for the full guide" placeholder="Enter your site tag in step 1. Your code shows up here."></textarea></div>
       <button class="cta" type="button" data-t="snipApp">Copy the code</button>
     </div>
     <div class="way">
@@ -237,6 +249,7 @@ var SITE="https://oceansafety.app";
 var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 var isel=document.getElementById('isel'),sel=document.getElementById('bsel'),prev=document.getElementById('prev');
 var sS=document.getElementById('snipScript'),sF=document.getElementById('snipFrame');
+(function(){var v=document.getElementById('heroVid'),b=document.getElementById('heroVidBtn');if(!v||!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||window.innerWidth<700)return;var user=false,seen=true;v.src='/assets/video/widget-hero-loop.mp4';function go(){if(user||document.hidden||!seen)return;var p=v.play();if(p&&p.catch)p.catch(function(){});}b.hidden=false;b.addEventListener('click',function(){user=!user;if(user)v.pause();else go();b.textContent=user?'Play video':'Pause video';});document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else go();});if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)go();else v.pause();}).observe(v);go();})();
 function fitPhone(){var f=document.getElementById('appPrev'),p=f&&f.parentNode;if(!p)return;var w=p.clientWidth;if(w<320){var k=w/320;f.style.width='320px';f.style.maxWidth='none';f.style.transformOrigin='0 0';f.style.transform='scale('+k+')';p.style.height=(Math.round(f.offsetHeight*k)+p.offsetHeight-p.clientHeight)+'px';}else{f.style.width='';f.style.maxWidth='';f.style.transform='';p.style.height='';}}
 fitPhone();window.addEventListener('resize',fitPhone);
 var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),mailApp=document.getElementById('mailApp'),anyIsl=document.getElementById('anyIsl');
@@ -264,22 +277,31 @@ function upd(){
 // The full guide. The tag rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
 function tag(){
   var t=String(tsel.value||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28);
-  return t.length>=2?t:'site';
+  return t.length>=2?t:'';
 }
+var addBox=document.getElementById('add'),tagMsg=document.getElementById('tagMsg');
+function needTag(){tagMsg.hidden=false;tsel.classList.add('err');tsel.scrollIntoView({block:'center'});tsel.focus();}
 function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(sel.value?'&beach='+sel.value:'')+'&ref=w-'+t;}
 var appT=null;
 function updApp(){
-  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tag()))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  var tg=tag();
+  addBox.classList.toggle('needtag',!tg);
+  if(tg){tagMsg.hidden=true;tsel.classList.remove('err');}
+  if(!tg){sA.value='';mailApp.href='#pick';}else{
+  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
   mailApp.href='mailto:?subject='+encodeURIComponent('Free beach guide for our website')+'&body='+encodeURIComponent('Hi,\r\n\r\nPlease add the free OceanSafe beach guide to our website. Paste the code below into an HTML or embed block on the page where visitors plan their day. It is free and needs no account.\r\n\r\n'+sA.value+'\r\n\r\nPreview and options: '+SITE+'/embed/\r\n\r\nThank you');
+  }
   clearTimeout(appT);
   appT=setTimeout(function(){var u=appQs('preview');if(appPrev.getAttribute('src')!==u)appPrev.setAttribute('src',u);},400);
 }
 tsel.addEventListener('input',updApp);
+mailApp.addEventListener('click',function(e){if(!tag()){e.preventDefault();needTag();}});
 anyIsl.addEventListener('change',updApp);
 isel.addEventListener('change',fill);
 sel.addEventListener('change',upd);
 document.querySelectorAll('.copy,button.cta').forEach(function(btn){
   btn.addEventListener('click',function(){
+    if(btn.getAttribute('data-t')==='snipApp'&&!tag()){needTag();return;}
     var t=document.getElementById(btn.getAttribute('data-t'));t.select();
     try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
     var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);
