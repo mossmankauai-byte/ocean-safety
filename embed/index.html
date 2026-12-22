@@ -18,17 +18,26 @@ header.top{display:flex;align-items:center;gap:9px;padding:16px 0 10px}
 header.top a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ocean);font-weight:700}
 .logo{width:30px;height:30px;border-radius:8px}
 .brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute)}
-.hero{grid-column:1/-1;padding:38px 0 4px;text-align:center;max-width:780px;margin:0 auto}
+.hband{grid-column:1/-1;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;background:var(--ocean);border-radius:24px;padding:40px 40px 34px;margin-top:8px}
+.hband>*{position:relative;z-index:1}
+.hero{color:#fff}
+.hero h1{color:#fff}.hero .lede{color:rgba(255,255,255,.9)}.hero .eyebrow{color:#f3cd7a}
+.hero .cta.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.hero .chips li{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5f0a;margin-bottom:10px}
 h1{font-size:clamp(31px,4.3vw,46px);line-height:1.06;letter-spacing:-.02em;margin-bottom:14px}
 .lede{font-size:clamp(16px,1.9vw,19px);line-height:1.5;color:#33403f}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;list-style:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none}
 .chips li{font-size:13px;font-weight:600;color:var(--ocean);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 24px;align-items:start}
-.s1{grid-column:1}.s2{grid-column:2}.after{grid-column:1/-1;padding:6px 0 10px}
+.s1{grid-column:1}.s2{grid-column:2}.after{grid-column:1/-1;order:1;padding:14px 0 10px}
 .s1,.s2,.lite,.faq{scroll-margin-top:84px}
-.stage{grid-column:1/-1}.stage .cap{justify-content:center}
-@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.s1,.s2{grid-column:1}.hero{padding-top:26px}}
+.stage .cap{justify-content:center;color:rgba(255,255,255,.85);margin-left:0}.stage .try{color:rgba(255,255,255,.85)}
+.steps3{grid-column:1/-1;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px 0}
+.steps3 a{display:flex;gap:12px;align-items:center;height:100%;background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.steps3 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ocean);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps3 b{display:block;font-size:15.5px}.steps3 span{font-size:13.5px;color:#465352}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.s1,.s2{grid-column:1}.hband{grid-template-columns:minmax(0,1fr);padding:28px 18px 24px;text-align:center}.hero .hbtns,.hero .chips{justify-content:center}.steps3{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(15,60,70,.05),0 10px 28px rgba(15,60,70,.06)}
 h2{font-size:21px;line-height:1.2;letter-spacing:-.01em;color:var(--ocean)}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -46,11 +55,8 @@ select:focus,input[type=text]:focus,textarea:focus{outline:2px solid var(--ocean
 .chk input{margin-top:4px;accent-color:var(--ocean)}
 .cap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px 4px}
 .cap i{width:8px;height:8px;border-radius:50%;background:#2e9e6b}
-.browser{max-width:434px;margin:0 auto;border:1px solid rgba(15,60,70,.14);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 18px 44px rgba(15,60,70,.16)}
-.bbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#f3f1e8;border-bottom:1px solid var(--border)}
-.bbar i{flex:none;width:9px;height:9px;border-radius:50%;background:#d5d2c4}
-.bbar span{flex:1;margin-left:8px;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 12px;text-align:center}
-iframe.appprev{display:block;width:100%;height:620px;max-height:calc(100vh - 150px);min-height:440px;border:0;background:#fefbf3}
+.phone{max-width:340px;margin:0 auto;border:9px solid #0b2a31;border-radius:38px;overflow:hidden;background:#fefbf3;box-shadow:0 20px 46px rgba(0,0,0,.32)}
+iframe.appprev{display:block;width:100%;height:580px;max-height:calc(100vh - 170px);min-height:440px;border:0;background:#fefbf3}
 .try{font-size:12.5px;color:var(--mute);text-align:center;margin-top:10px}
 @media(max-width:900px){iframe.appprev{max-height:80vh}}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -62,7 +68,7 @@ iframe.appprev{display:block;width:100%;height:620px;max-height:calc(100vh - 150
 .way .code{margin-bottom:12px}
 .cta{display:block;width:100%;margin-top:auto;padding:13px 14px;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;background:var(--gold);color:#3a2e08;transition:filter .15s,transform .1s}
 .cta.alt{background:var(--ocean);color:#fff}
-.hbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.hbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .hbtns .cta{width:auto;margin:0;padding:13px 24px;font-size:16px}
 .cta.ghost{background:transparent;color:var(--ocean);box-shadow:inset 0 0 0 1.5px var(--ocean)}
 .wins{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -121,6 +127,7 @@ footer a{color:var(--mute)}
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi beach guide</small></span></a></header>
 <div class="lay">
+<div class="hband">
 <div class="hero">
 <p class="eyebrow">Free widget for your website</p>
 <h1>Your visitors ask how the beach is today. Show them.</h1>
@@ -130,10 +137,16 @@ footer a{color:var(--mute)}
 </div>
 <aside class="stage">
   <p class="cap"><i></i>Live preview</p>
-  <div class="browser"><div class="bbar"><i></i><i></i><i></i><span>your website</span></div>
+  <div class="phone">
   <iframe class="appprev" id="appPrev" title="Hawaiʻi beach guide by OceanSafe" loading="lazy"></iframe></div>
   <p class="try">This is the working guide. Tap a beach.</p>
 </aside>
+</div>
+<ol class="steps3">
+<li><a href="#pick"><i>1</i><div><b>Pick your island</b><span>Choose where the map opens.</span></div></a></li>
+<li><a href="#add"><i>2</i><div><b>Copy the code</b><span>One block, ready to paste.</span></div></a></li>
+<li><a href="#add"><i>3</i><div><b>Paste it on your page</b><span>The live map shows up there.</span></div></a></li>
+</ol>
 <div class="after">
 <ul class="wins">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg><div><b>The real map, not a screenshot</b><span>Visitors tap a beach and see today's conditions without leaving your page.</span></div></li>
