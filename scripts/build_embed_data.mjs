@@ -20,11 +20,11 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? 'noswim' : (sh && b.kid ? 'swim' : 'conditional'), r: b.r };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r };
   }
   all[k] = out;
 }
-const code = { swim: 's', conditional: 'c', noswim: 'n' };
+const code = { swim: 's', conditional: 'c', noswim: 'n', hazard: 'h' };
 const compact = {};
 for (const [k, beaches] of Object.entries(all)) {
   compact[k] = {};
