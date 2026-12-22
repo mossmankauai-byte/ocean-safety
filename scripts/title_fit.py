@@ -84,6 +84,8 @@ def main():
     done, still = 0, []
     for u in locs:
         u = u.rstrip("/")
+        if not u:
+            continue  # the home page keeps its title, brand name included
         p = next((c for c in (ROOT / (u[1:] + ".html"), ROOT / u[1:] / "index.html") if c.is_file()), None)
         if not p:
             continue
