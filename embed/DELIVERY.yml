@@ -6,7 +6,7 @@ fulfillment: >
   Two free embeds and their copy and paste code: the full guide (the real app in a frame, opened on the island,
   beach and site tag picked on the page) and the small conditions card. No OceanSafe price, pay link or signup.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their site tag, the owner
-  of OceanSafe runs scripts/embed_partner_report.mjs for that tag and month, reads the page and sends it by hand.
+  of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
   Nothing is generated or sent automatically. embed/sample-report.html shows the layout with made-up numbers.
 must_be_true_after: >
   Both embeds are free and neither the page nor the framed guide offers anything for sale: with a site tag in a

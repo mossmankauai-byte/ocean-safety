@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Monthly widget report for one partner site.
+// Monthly widget report for one site.
 //
-//   node scripts/embed_partner_report.mjs --tag your-shop --month 2026-12
-//   node scripts/embed_partner_report.mjs --sample
+//   node scripts/embed_site_report.mjs --tag your-shop --month 2026-12
+//   node scripts/embed_site_report.mjs --sample
 //
 // Writes one branded single-file HTML page (print it to PDF from the browser) to
-// partner-reports/, which is git-ignored so a real report is never published.
+// site-reports/, which is git-ignored so a real report is never published.
 //
-// What it is: counts of what visitors opened inside the widget on one partner's
+// What it is: counts of what visitors opened inside the widget on one site owner's
 // site, for one calendar month in Hawaii time. Usage counts only. It is not a
 // forecast, not proof that anyone went anywhere, and not a safety statement.
 //
@@ -45,7 +45,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
   'September', 'October', 'November', 'December'];
 
 function args(argv) {
-  const o = { min: 10, out: join(ROOT, 'partner-reports'), sample: false };
+  const o = { min: 10, out: join(ROOT, 'site-reports'), sample: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--sample') o.sample = true;
@@ -92,7 +92,7 @@ function beachIndex() {
 async function collect(tag, month) {
   const w = monthWindow(month);
   const HST = `toTimeZone(timestamp, 'Pacific/Honolulu')`;
-  // Same production filter as os-traffic.mjs, narrowed to this partner's framed widget.
+  // Same production filter as os-traffic.mjs, narrowed to this site's framed widget.
   const BASE = `properties.embed_ref = 'w-${tag}' AND toString(properties.embedded) = 'true'
     AND properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
     AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
