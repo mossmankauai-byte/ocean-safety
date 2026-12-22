@@ -23,6 +23,10 @@ How a page is made
 Usage:
     python3 scripts/build_hawaii_pages.py            # write pages and sitemap
     python3 scripts/build_hawaii_pages.py --check    # build in memory, write nothing
+    python3 scripts/build_hawaii_pages.py --only=tide-times --only=index    # write only pages whose file name starts so
+
+The tide pages print the next 30 days from scripts/data/tides.json (scripts/fetch_tides.py). Fetch again
+and rebuild them before the file runs out; the build stops if it has.
 """
 import json
 import pathlib
@@ -446,11 +450,266 @@ def learn(data):
          ("What waves are right for a first lesson?", "Small ones. Ask the instructor and the lifeguard, stay off the reef at low tide, and skip any day with a High Surf Advisory for that shore.")])
 
 
+# ── checked today: high surf, box jellyfish, brown water, tides ─────────────
+# Each page says where the agency posts today's answer and never states that answer itself.
+import datetime  # noqa: E402
+import build_shore_pages as SH  # noqa: E402
+
+SURF_INFO = "https://www.weather.gov/hfo/highsurfinfo"
+CFW = "https://forecast.weather.gov/product.php?site=NWS&issuedby=HFO&product=CFW&format=txt&version=1&glossary=0"
+CWB_LIST = "https://eha-cloud.doh.hawaii.gov/cwb/#!/landing"
+CWB_GEN = "https://health.hawaii.gov/cwb/clean-water-branch-home-page/general-health-advisory/"
+AQUARIUM = "https://www.waikikiaquarium.org/interact/box-jellyfish-calendar/"
+STATE_SIGNS = "https://oceansafety.hawaii.gov/understanding-beach-warning-signs/"
+# NWS Honolulu high surf criteria, full face heights in feet, read from SURF_INFO on 21 Dec 2026.
+SURF_ROWS = [("North facing shores", 15, 25), ("West facing shores, Hawaiʻi Island", 8, 12),
+             ("West facing shores, other islands", 12, 20), ("South facing shores", 10, 15), ("East facing shores", 10, 15)]
+
+
+def links(pairs):
+    return " &middot; ".join(f'<a href="{h}">{e(t)}</a>' for h, t in pairs)
+
+
+def island_hubs():
+    return links((ISL[k]["hub"], f'{ISL[k]["label"]} beaches today') for k in ORDER)
+
+
+def high_surf(data):
+    trs = "".join(f"<tr><td>{e(s)}</td><td>{a} feet</td><td>{w} feet</td></tr>" for s, a, w in SURF_ROWS)
+    facing = ""
+    for k in ORDER:
+        n = {s: sum(1 for b in data[k] if S.shore(b) == s) for s in ("north", "east", "south", "west")}
+        facing += (f'<li><strong>{e(ISL[k]["label"])}:</strong> {n["north"]} north facing, {n["east"]} east facing, '
+                   f'{n["south"]} south facing and {n["west"]} west facing beaches. <a href="{ISL[k]["hub"]}">Today\'s readings for each</a>.</li>')
+    body = (f'<div class="grp"><h2>Where today\'s advisory or warning is posted</h2><p class="note">The National Weather Service office in Honolulu '
+            f'issues every High Surf Advisory and High Surf Warning for Hawaiʻi. Its <a href="{CFW}" rel="noopener">Coastal Hazard Message</a> '
+            f'names the shores of each island that are under one and when it ends. The <a href="{NWS_SURF}" rel="noopener">surf forecast</a> '
+            'gives expected wave heights by shore for today and tomorrow. This page does not copy either one, so read today\'s there.</p>'
+            f'<p class="note">Each Ocean Safe beach page shows any National Weather Service alert in force for that beach: {island_hubs()}.</p></div>'
+            '<div class="grp"><h2>How big the surf has to be, by shore</h2>'
+            f'<table class="rd"><tr><th>Shore</th><th>Advisory at</th><th>Warning at</th></tr>{trs}</table>'
+            f'<p class="note">Wave face heights from the <a href="{SURF_INFO}" rel="noopener">National Weather Service Honolulu high surf criteria</a>, '
+            f'read {B.human(TODAY)}.</p></div>'
+            f'<div class="grp"><h2>Which beaches face which shore</h2><ul class="list">{facing}</ul>'
+            '<p class="note">North facing shores get the big swells from November through April, and south facing shores get them in summer. '
+            'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
+            '<div class="grp"><h2>If your shore is named</h2><p class="note">An advisory or warning for the shore you are going to means stay out of the water there. '
+            'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
+            '<a href="/hawaii/lifeguarded-beaches">Every lifeguarded beach on the four islands</a> is on one page.</p></div>')
+    qa = [("Is there a high surf warning in Hawaiʻi today?",
+           "The National Weather Service in Honolulu posts every High Surf Advisory and Warning in its Coastal Hazard Message at weather.gov/hfo, "
+           "naming the shores of each island. Ocean Safe does not copy it to this page. Each Ocean Safe beach page shows the alert in force for that beach."),
+          ("What is the difference between a High Surf Advisory and a High Surf Warning?",
+           "The size of the waves. On north facing shores the National Weather Service issues an advisory at 15 foot faces and a warning at 25. "
+           "On south and east facing shores it is 10 and 15. On west facing shores it is 12 and 20, or 8 and 12 on Hawaiʻi Island."),
+          ("Which shores get high surf in winter?",
+           "North facing shores, from November through April. South facing shores get their large swells in summer."),
+          ("Can I swim on another shore during a warning?",
+           "A warning names shores, not whole islands. Read which shores are named, pick a beach on a shore that is not, choose one with a lifeguard tower and ask the lifeguard.")]
+    lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. This page shows where the National Weather Service posts today's, "
+            "how big the surf has to be by shore, and which beaches face which way.")
+    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Which Shores | Ocean Safe",
+                 "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
+                 "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
+                 "High surf warning today in Hawaiʻi: which shores", "High surf warning today", lede, body, qa, [])
+
+
+def jellyfish():
+    moons = SH.jelly_windows(TODAY)
+    d = datetime.timedelta
+    trs = "".join(f"<tr><td>{SH.fmt(m)}</td><td>{SH.fmt(m + d(8))} to {SH.fmt(m + d(10))}</td><td>{SH.fmt(m + d(8))} to {SH.fmt(m + d(12))}</td></tr>" for m in moons)
+    y0, y1 = moons[0].year, moons[-1].year
+    span = f"{y0}" if y0 == y1 else f"{y0} and {y1}"
+    cal = [(f"/{k}/beaches/box-jellyfish-calendar-{k}", f'{ISL[k]["label"]} calendar and beaches') for k in ORDER
+           if (ROOT / f"{k}/beaches/box-jellyfish-calendar-{k}.html").exists()]
+    rows = "".join(f'<a class="row" href="{h}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
+                   '<span class="rarrow">→</span></a>' for h, t in cal)
+    body = (f'<div class="grp"><h2>Dates for {span}</h2>'
+            f'<table class="rd"><tr><th>Full moon</th><th>Most often</th><th>Can come</th></tr>{trs}</table>'
+            '<p class="note">Dates in Hawaiʻi time, worked out from the moon. A moon pattern, not a forecast or a sighting. '
+            'They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p></div>'
+            f'<div class="grp"><h2>Each island\'s calendar, with the beaches on those sides</h2>{rows}</div>'
+            '<div class="grp"><h2>Who publishes the dates</h2>'
+            f'<p class="note">The <a href="{AQUARIUM}" rel="noopener">Waikīkī Aquarium</a> publishes a box jellyfish calendar. It is watched from Waikīkī on Oʻahu '
+            'and marks days 8, 9 and 10 after the full moon as high probability, with days 7 and 11 as low. '
+            f'The State\'s <a href="{STATE_SIGNS}" rel="noopener">Hawaiʻi Ocean Safety</a> site says box jellyfish come to south and leeward shores 9 to 10 days after the full moon. '
+            f'We found no agency calendar for Kauaʻi, Maui or Hawaiʻi Island as of {B.human(TODAY)}, so the dates for those islands are the same moon pattern, not a local count.</p></div>'
+            '<div class="grp"><h2>On the day</h2><p class="note">Lifeguards post a sign when box jellyfish are in the water. '
+            'A sign at the beach outranks any calendar. '
+            f'Beaches on other sides of each island are listed by island: {island_hubs()}.</p></div>')
+    qa = [("When are box jellyfish in Hawaiʻi?",
+           "Usually 8 to 12 days after each full moon, most often days 8 to 10, on south and leeward shores. The table on this page lists each window for the next 12 months."),
+          ("Is there an official box jellyfish calendar?",
+           "The Waikīkī Aquarium publishes one for Oʻahu and marks days 8 to 10 after the full moon as high probability. The State's Hawaiʻi Ocean Safety site says 9 to 10 days. "
+           "We found no agency calendar for the other islands."),
+          ("Which shores get box jellyfish?",
+           "The State says south and leeward shores. On Oʻahu that includes Waikīkī, Ala Moana and the leeward coast. Each island's page lists its beaches on those sides."),
+          ("Are box jellyfish there on other days?",
+           "They can be. The Waikīkī Aquarium says its dates are estimates and that jellyfish may be present any day. Read the posted signs and ask the lifeguard.")]
+    lede = ("Box jellyfish come to Hawaiʻi's south and leeward shores on a moon cycle, usually 8 to 12 days after a full moon. "
+            "These are the windows for the next 12 months, who publishes them, and each island's own page.")
+    return shell("box-jellyfish-calendar", f"Box Jellyfish Calendar Hawaiʻi {span}: Four Islands | Ocean Safe",
+                 f"Box jellyfish dates for Hawaiʻi in {span}: each window after the full moon, who publishes the calendar, and the pages for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
+                 f"Box jellyfish calendar for Hawaiʻi, {span}", "Box jellyfish calendar", lede, body, qa, [])
+
+
+def brown_slug(k):
+    return f"brown-water-advisory-{k}"
+
+
+def brown_water(data, key):
+    isl = ISL[key]
+    lab = isl["label"]
+    rows = sorted([b for b in data[key] if b.get("stream")], key=lambda b: (b["r"], S.nm(b)))
+    items = [(f"{S.nm(b)}, {lab}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
+    other = links((f"/hawaii/{brown_slug(k)}", ISL[k]["label"]) for k in ORDER if k != key)
+    body = ('<div class="grp"><h2>Where today\'s advisories are posted</h2>'
+            f'<p class="note">The State Department of Health Clean Water Branch posts every open advisory on its '
+            f'<a href="{CWB_LIST}" rel="noopener">water quality advisories page</a>, by beach, with the date it was posted and the date it closed. '
+            f'Some advisories cover a whole island. Filter the list by island to see {e(lab)}. Ocean Safe does not copy that list to this page, so read today\'s there.</p></div>'
+            '<div class="grp"><h2>What the advisory says</h2>'
+            f'<p class="note">The Department\'s advisory text reads: "If the water is brown, turn around." It says to stay out of water that looks brown or murky, '
+            'especially after storms or heavy rain, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine. '
+            'It also warns about leptospirosis in streams and other fresh water. '
+            f'The Department\'s <a href="{CWB_GEN}" rel="noopener">general advisory page</a> says storm runoff can carry sewage, micro-organisms and chemicals into coastal water.</p></div>'
+            f'<div class="grp"><h2>{len(rows)} {e(lab)} beaches with a stream in the record</h2>'
+            '<p class="note">Runoff reaches the ocean at stream and river mouths. These are the beaches whose Ocean Safe record notes a stream. '
+            'A beach that is not here can still be under an advisory, so the State list is the one to read.</p>'
+            + "".join(row(isl, b) for b in rows) + "</div>"
+            f'<div class="grp"><h2>Rain and readings today</h2><p class="note">A beach page shows today\'s rain along with waves and wind: '
+            f'<a href="{isl["hub"]}">{e(lab)} beaches today</a>. For the other checks, see <a href="/hawaii/check-a-beach-before-you-go">how to check a beach before you go</a>. '
+            f'Brown water on the other islands: {other}.</p></div>')
+    qa = [(f"Is there a brown water advisory on {lab} today?",
+           "The State Department of Health Clean Water Branch posts every open advisory on its water quality advisories page, by beach and by island. "
+           "Ocean Safe does not copy the list, so read today's there."),
+          ("How long should I stay out after heavy rain?",
+           "The Department's advisory text says to stay out of brown or murky water, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine."),
+          ("What is in brown water?",
+           "The Department of Health says storm runoff can carry sewage, micro-organisms and chemicals. Its advisories also warn about leptospirosis in fresh water."),
+          (f"Which {lab} beaches have a stream?",
+           f"Ocean Safe's records note a stream at {len(rows)} {lab} beaches: {', '.join(S.nm(b) for b in rows)}.")]
+    lede = (f"After heavy rain, streams carry runoff into the ocean and the State posts brown water advisories by beach. "
+            f"This page shows where to read today's list for {e(lab)}, what the advisory tells you to do, and which {e(lab)} beaches have a stream.")
+    return shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Where to Check | Ocean Safe",
+                 f"Where the Hawaiʻi Department of Health posts today's brown water advisories for {lab}, what the advisory says to do after heavy rain, "
+                 f"and the {len(rows)} {lab} beaches with a stream in the record.",
+                 f"Brown water advisory on {lab} today: where to check", f"Brown water, {lab}", lede, body, qa, items)
+
+
+# ── tides ───────────────────────────────────────────────────────────────────
+TIDE_FILE = ROOT / "scripts/data/tides.json"
+TIDES = json.loads(TIDE_FILE.read_text(encoding="utf-8")) if TIDE_FILE.exists() else None
+TIDE_DAYS = 30
+NOAA_ST = "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id="
+# One line on where each station sits. Plain geography, nothing about any beach.
+TIDE_WHERE = {"1611400": "in Nāwiliwili Harbor at Līhuʻe, on Kauaʻi's east side",
+              "1611683": "in Hanalei Bay, on Kauaʻi's north shore",
+              "1612340": "in Honolulu Harbor, on Oʻahu's south shore",
+              "1612480": "on Moku o Loʻe in Kāneʻohe Bay, on Oʻahu's windward side",
+              "1615680": "in Kahului Harbor, on Maui's north shore",
+              "1615202": "at Mākena, in South Maui",
+              "1617760": "in Hilo Bay, on the east side of Hawaiʻi Island",
+              "1617433": "in Kawaihae Harbor, on the Kohala coast of Hawaiʻi Island"}
+
+
+def tide_slug(st):
+    return f"tide-times-{TIDES['stations'][st]['slug']}"
+
+
+def clock(t):
+    h, m = int(t[11:13]), t[14:16]
+    return f"{h % 12 or 12}:{m} {'am' if h < 12 else 'pm'}"
+
+
+def tide_page(st):
+    s = TIDES["stations"][st]
+    lab = ISL[s["island"]]["label"]
+    fetched = datetime.date.fromisoformat(TIDES["fetched"])
+    start = datetime.date.fromisoformat(TODAY)
+    days = [(start + datetime.timedelta(days=n)).isoformat() for n in range(TIDE_DAYS)]
+    by = {}
+    for t, v, kind in s["hilo"]:
+        by.setdefault(t[:10], []).append((t, v, kind))
+    if days[-1] not in by:
+        raise ValueError(f"tides.json ends before {days[-1]} for {s['name']}: run scripts/fetch_tides.py")
+    trs = ""
+    for day in days:
+        dd = datetime.date.fromisoformat(day)
+        hi = ", ".join(f"{clock(t)} ({v:.1f} ft)" for t, v, kind in by[day] if kind == "H") or "none"
+        lo = ", ".join(f"{clock(t)} ({v:.1f} ft)" for t, v, kind in by[day] if kind == "L") or "none"
+        trs += f'<tr data-d="{day}"><td>{SH.fmt(dd)}</td><td>{hi}</td><td>{lo}</td></tr>'
+    span = [v for day in days for _, v, _ in by[day]]
+    kind = ("NOAA works these out from a reference station and applies a time and height offset for this spot."
+            if s["kind"] == "S" else "NOAA works these out from the tide record at this station.")
+    same = links((f"/hawaii/{tide_slug(o)}", TIDES["stations"][o]["name"]) for o in TIDES["stations"] if o != st)
+    body = (f'<div class="grp"><h2>High and low tides, next {TIDE_DAYS} days</h2>'
+            f'<table class="rd" id="tides"><tr><th>Day</th><th>High tide</th><th>Low tide</th></tr>{trs}</table>'
+            f'<p class="note">Predictions from <a href="{NOAA_ST}{st}" rel="noopener">NOAA station {st}, {e(s["name"])}</a>, fetched {SH.human(fetched)}. '
+            'Times are Hawaiʻi Standard Time. Heights are in feet above mean lower low water, the average of the lower low tide each day.</p></div>'
+            '<script>(function(){var t=new Date(Date.now()-36e6).toISOString().slice(0,10);'
+            'document.querySelectorAll("#tides tr[data-d]").forEach(function(r){if(r.getAttribute("data-d")<t)r.hidden=true})})()</script>'
+            '<div class="grp"><h2>What these numbers are</h2>'
+            f'<p class="note">The station is {e(TIDE_WHERE[st])}. {kind} They are predictions, not measurements. '
+            'Wind, swell and rain move the real water level up or down, and a tide table says nothing about waves or currents. '
+            f'For those, see <a href="{ISL[s["island"]]["hub"]}">{e(lab)} beaches today</a>.</p></div>'
+            f'<div class="grp"><h2>Other stations</h2><p class="note">{same}. <a href="/hawaii/tide-times">All eight stations are listed on one page</a>.</p></div>')
+    qa = [(f"What time is high tide at {s['name']} today?",
+           f"The table on this page lists each day's high and low tides for {s['name']}, {lab}, from NOAA's predictions. NOAA's own page for station {st} has the same predictions and a tide curve."),
+          ("How big are the tides here?",
+           f"Small. Over the {TIDE_DAYS} days on this page, NOAA's predicted highs and lows for {s['name']} run from {min(span):.1f} to {max(span):.1f} feet above mean lower low water."),
+          ("Does low tide mean calm water?",
+           "No. Tide is the height of the water. Waves, wind and currents are separate from the tide. Ask the lifeguard about the water that day.")]
+    lede = (f"Predicted high and low tides for {e(s['name'])}, {e(lab)}, for the next {TIDE_DAYS} days, from the NOAA tide station there.")
+    return shell(tide_slug(st), f"{s['name'].split(',')[0]} Tide Times: {lab} High and Low Tides | Ocean Safe",
+                 f"High and low tide times for {s['name']}, {lab}, for the next {TIDE_DAYS} days. NOAA predictions in Hawaiʻi time, with heights in feet.",
+                 f"Tide times for {s['name']}, {lab}", f"Tides, {s['name'].split(',')[0]}", lede, body, qa, [])
+
+
+def tide_hub():
+    rows = ""
+    for k in ORDER:
+        for st, s in TIDES["stations"].items():
+            if s["island"] == k:
+                rows += (f'<a class="row" href="/hawaii/{tide_slug(st)}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(s["name"])}, {e(ISL[k]["label"])}</span>'
+                         f'<span class="rd">NOAA station {st}, {e(TIDE_WHERE[st])}</span></span><span class="rarrow">→</span></a>')
+    allv = [v for x in TIDES["stations"].values() for _, v, _ in x["hilo"]]
+    body = (f'<div class="grp"><h2>Eight stations, two per island</h2>{rows}</div>'
+            '<div class="grp"><h2>Reading a Hawaiʻi tide table</h2><p class="note">Most days have two high tides and two low tides of different heights. '
+            f'In the predictions NOAA gave on {SH.human(datetime.date.fromisoformat(TIDES["fetched"]))} for these eight stations, through {SH.human(datetime.date.fromisoformat(TIDES["through"]))}, '
+            f'every high and low falls between {min(allv):.1f} and {max(allv):.1f} feet. Heights are measured from mean lower low water. '
+            'A tide table gives the height of the water, not waves or currents, and wind and swell change the real level. '
+            f'For waves and wind at a beach: {island_hubs()}.</p></div>')
+    qa = [("Where do Hawaiʻi tide times come from?",
+           "NOAA's Center for Operational Oceanographic Products and Services publishes tide predictions for stations on each island. The pages here print its predicted highs and lows."),
+          ("Which tide station should I use?",
+           "The one nearest your beach on the same side of the island. NOAA's predicted times and heights are not the same from one station to the next, even on one island.")]
+    return shell("tide-times", "Hawaiʻi Tide Times: 8 NOAA Stations on Four Islands | Ocean Safe",
+                 "Tide times for Hawaiʻi from eight NOAA stations: Nāwiliwili and Hanalei on Kauaʻi, Honolulu and Kāneʻohe Bay on Oʻahu, Kahului and Mākena on Maui, Hilo and Kawaihae on Hawaiʻi Island.",
+                 "Hawaiʻi tide times by station", "Tide times",
+                 "High and low tide times for eight NOAA tide stations on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, each on its own page.", body, qa, [])
+
+
+# Pages whose answer changes by the day. Listed in their own group on the hub.
+DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
+          ("box-jellyfish-calendar", "Box jellyfish calendar, four islands")]
+         + [(brown_slug(k), f'Brown water advisory, {ISL[k]["label"]}') for k in ORDER]
+         + ([("tide-times", "Tide times by station")] if TIDES else []))
+
+
+def daily_pages(data):
+    pages = {"hawaii/high-surf-warning-today.html": high_surf(data), "hawaii/box-jellyfish-calendar.html": jellyfish(),
+             **{f"hawaii/{brown_slug(k)}.html": brown_water(data, k) for k in ORDER}}
+    if TIDES:
+        pages["hawaii/tide-times.html"] = tide_hub()
+        pages.update({f"hawaii/{tide_slug(st)}.html": tide_page(st) for st in TIDES["stations"]})
+    return pages
+
+
 VS = [(pair_slug(a, b), " vs ".join("Big Island" if k == "big-island" else SHORT[k] for k in (a, b))) for a, b in PAIRS]
-PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, all islands"),
+PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
-         ("waterfalls", "Waterfalls, all islands"),
+         ("waterfalls", "Waterfalls, four islands"),
          ("black-sand-beaches", "Black sand beaches"),
          ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
@@ -458,12 +717,15 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, all islands"),
 def hub():
     rows = "".join(f'<a class="row" href="/hawaii/{s}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
                    '<span class="rarrow">→</span></a>' for s, t in PAGES)
+    daily = "".join(f'<a class="row" href="/hawaii/{s}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
+                    '<span class="rarrow">→</span></a>' for s, t in DAILY)
     isl = "".join(f'<a class="row" href="{ISL[k]["hub"]}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(ISL[k]["label"])} beaches today</span></span>'
                   '<span class="rarrow">→</span></a>' for k in ORDER)
     return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | Ocean Safe",
                  "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and each island compared with the others.",
                  "Hawaiʻi beaches, all four islands", "", "Pages that answer the same question for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island at once.",
-                 f'<div class="grp">{rows}</div><div class="grp"><h2>One island at a time</h2>{isl}</div>', [], [])
+                 f'<div class="grp">{rows}</div><div class="grp"><h2>Checked today</h2>{daily}</div>'
+                 f'<div class="grp"><h2>One island at a time</h2>{isl}</div>', [], [])
 
 
 STYLE = T.hub_style() + B.EXTRA_STYLE + "table.rd{display:table}ol.list li{margin-bottom:8px}\n"
@@ -479,8 +741,10 @@ def build():
              "hawaii/black-sand-beaches.html": sand(data),
              "hawaii/beginner-surf-beaches.html": learn(data),
              **{f"hawaii/{pair_slug(a, b)}.html": versus(data, a, b) for a, b in PAIRS},
+             **daily_pages(data),
              "hawaii/index.html": hub()}
-    urls = [f"{SITE}/hawaii/{s}" for s, _ in PAGES] + [f"{SITE}/hawaii/"]
+    urls = ([f"{SITE}/hawaii/{s}" for s, _ in PAGES + DAILY]
+            + ([f"{SITE}/hawaii/{tide_slug(st)}" for st in TIDES["stations"]] if TIDES else []) + [f"{SITE}/hawaii/"])
     return pages, urls
 
 
@@ -490,6 +754,9 @@ def main():
     for p, h in pages.items():
         T.check(p, h)
     if write:
+        only = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")]
+        if only:
+            pages = {p: h for p, h in pages.items() if any(p.startswith(f"hawaii/{o}") for o in only)}
         for p, h in pages.items():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
