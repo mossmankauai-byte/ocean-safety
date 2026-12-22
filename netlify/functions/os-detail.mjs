@@ -216,7 +216,7 @@ const PARTS = {
       GROUP BY s, m, c ORDER BY people DESC LIMIT 15`,
     // Which partner tag, by name. A ref is a public label for a hotel, shop, creator or demo, never a person.
     partners: `SELECT extract(${CU}, '[?&]ref=([A-Za-z0-9_-]+)') tag, any(coalesce(properties.$pathname, '')) page,
-        count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits, max(${HDAY('timestamp')}) last
+        count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits, toString(max(${HDAY('timestamp')})) seen
       FROM events WHERE ${CUR(n)} AND ${PROD} AND ${PARTNER}
       GROUP BY tag ORDER BY people DESC, visits DESC LIMIT 50`,
     islands: `SELECT ${ISLAND} i, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
