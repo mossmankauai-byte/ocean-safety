@@ -285,7 +285,13 @@ def faqs(b, kw, chans, isl):
     lg = lg_text(b)
     lg_line = (f"{name} has a county lifeguard tower ({lg})." if guarded(b)
                else f"{name} has no county lifeguard on duty.")
-    if has(kw, "safe to swim today"):
+    # A hazard beach with the "Not a swimming beach" banner: nothing on the page may read as an invitation into the water.
+    shore_only = bool(isl.get("noswim_banner") and b.get("warning_only"))
+    if has(kw, "safe to swim today") and shore_only:
+        out.append((f"Is it safe to swim at {name} today?",
+                    f"Ocean Safe does not call a beach safe, and it flags {name} as a hazard beach. {lg_line} {end(sentences(danger or tip, 300))} "
+                    "No reading of today's surf changes that. Treat this as a watch-from-shore spot, not a swim."))
+    elif has(kw, "safe to swim today"):
         hazard = sentences(danger or tip, 300)
         out.append((f"Is it safe to swim at {name} today?",
                     f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
@@ -307,13 +313,13 @@ def faqs(b, kw, chans, isl):
         c = chans[0]
         out.append((f"Are there rip currents at {name}?",
                     f"Yes. Ocean Safe maps a known current here: {clean(c['name'])}. {end(clean(c['desc']))} {end(clean(c.get('rule', '')))}"))
-    if has(kw, "snorkel") and "snorkel" in b.get("intents", []):
+    if has(kw, "snorkel") and "snorkel" in b.get("intents", []) and not shore_only:
         about = " ".join(x for x in SENT.split(tip + " " + danger) if re.search(r"snorkel|reef|visib|turtle|coral|fish", x, re.I))
         out.append((f"How is snorkeling at {name} today?",
                     f"Visibility at {short} drops when surf, wind or runoff pick up, so read today's wave height and wind at the top of this page first. "
                     f"Water temperature runs about {b.get('water_temp')}°F."
                     + (f" {end(sentences(about, 260))}" if about else "")))
-    if has(kw, "good for kids") and b.get("kid"):
+    if has(kw, "good for kids") and b.get("kid") and not shore_only:
         why = [w for w, ok in (("a county lifeguard tower", guarded(b)),
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
@@ -457,6 +463,8 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 
     facts = [("Island", isl["label"]), ("Shore", region), ("Lifeguard", lg)]
     good = ", ".join(INTENT.get(i, i) for i in b.get("intents", []))
+    if isl.get("noswim_banner") and b.get("warning_only"):      # shore activities only on a "Not a swimming beach" page
+        good = ", ".join(["watching from shore"] + [INTENT[i] for i in b.get("intents", []) if i in ("walk", "sunset", "photography", "picnic")])
     if good: facts.append(("Known for", good[0].upper() + good[1:]))
     if MORPH.get(b.get("morph")): facts.append(("Shape", MORPH[b["morph"]]))
     if b.get("water_temp"): facts.append(("Water", f"About {b['water_temp']}°F"))
