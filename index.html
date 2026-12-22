@@ -5916,7 +5916,9 @@ function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p=
 // card says. A card with no live call, or one read longer ago than MAX_DATA_AGE_MS, sends
 // the place and the link with no reading. Every link is tagged with how it was sent
 // (?via=) so a share that brings a new visitor can be counted. LINE shows in Japanese,
-// WhatsApp everywhere.
+// WhatsApp everywhere. The link preview reads ?via= too: msg, wa and line mean the link
+// travels with this message, so the preview adds no second reading (WITH_MESSAGE in
+// netlify/edge-functions/share-preview.js).
 function shT(s){ try { var d = window.I18N && window.I18N[window.ACTIVE_LANG]; return (d && d[s] != null) ? d[s] : s; } catch(e){ return s; } }
 function shEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
 function shOrigin(){ return /(^localhost$|^127\.|netlify\.app$)/.test(location.hostname) ? location.origin : 'https://oceansafety.app'; }

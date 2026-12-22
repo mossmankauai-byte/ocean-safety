@@ -12,6 +12,12 @@
 // next. Otherwise the preview names the place and says the link opens the live reading.
 // It never states a verdict.
 //
+// One reading per message: a link the app sends with its ready message (?via=msg, wa or
+// line) already has the app's live call and numbers in the text. The beach page's reading is
+// taken once a day from the raw feed, so its numbers differ from the app's. For those links
+// the preview names the place and adds only what the text lacks: an NWS alert or an open
+// days note, with the date. A link sent on its own keeps the dated reading.
+//
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
 // streams through untouched, and the lookup of the beach page never holds the app page
 // longer than LOOKUP_MS. Any failure serves the page as it was.
@@ -30,6 +36,8 @@ const KINDS = ['beach'].concat(Object.keys(PLACE_DIR));
 const ID_OK = /^[a-z0-9_-]{1,80}$/i;
 const HEAD_BYTES = 16384;   // every preview tag sits in the first 5 KB of the app page
 const LOOKUP_MS = 1200;
+// The ?via= values the app puts on a link that travels with its ready message (shSend in index.html).
+const WITH_MESSAGE = ['msg', 'wa', 'line'];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -152,12 +160,19 @@ export async function previewFor(url, origin, now) {
       const name = t.title.replace(/\s+Today:.*$/i, '').trim();
       const lead = parseLead(t.desc);
       const fresh = lead && lead.date === hawaiiToday(now);
+      const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
+      if (fresh && !WITH_MESSAGE.includes(q.get('via'))) {
+        return {
+          title: name + ', ' + lead.date + ', ' + lead.time + ': ' + [lead.open, lead.alert, lead.readings].filter(Boolean).join(', '),
+          desc: lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
+          image
+        };
+      }
+      const note = fresh ? [lead.open, lead.alert].filter(Boolean).join(', ') : '';
       return {
-        title: fresh ? name + ', ' + lead.date + ', ' + lead.time + ': ' + [lead.open, lead.alert, lead.readings].filter(Boolean).join(', ')
-                     : name + ', ' + ISLAND_NAME[isl] + ': open for today\'s live surf and wind reading',
-        desc: (fresh ? lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. '
-                     : 'Live waves, wind, known hazards and lifeguard hours. ') + 'Readings, not a safety verdict. Free, no signup.',
-        image: t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg')
+        title: name + ', ' + ISLAND_NAME[isl] + (note ? ', ' + lead.date + ': ' + note : ': open for today\'s live surf and wind reading'),
+        desc: 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
+        image
       };
     }
     return null;

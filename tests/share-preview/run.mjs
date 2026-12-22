@@ -71,7 +71,7 @@ for (const bad of ['', 'Open for swimming today?', 'Dec 21: calm and lovely (rea
 
 // ── what a preview says ──
 const say = [];
-const fresh = await pv('/?island=kauai&beach=hanalei&via=wa');
+const fresh = await pv('/?island=kauai&beach=hanalei&via=copy');
 say.push(fresh);
 check(fresh && fresh.title === 'Hanalei Bay, Dec 21, 12:15 PM HST: waves near 7.7 ft, wind 9 mph', 'fresh', `title was "${fresh && fresh.title}"`);
 check(fresh && fresh.image === `${SITE}/og/beaches/kauai/hanalei.jpg`, 'fresh', 'picture is not the beach page picture');
@@ -86,6 +86,29 @@ check(alert && alert.title.indexOf('NWS') < alert.title.indexOf('waves'), 'alert
 const shut = await pv('/?island=oahu&beach=hanauma_bay');
 say.push(shut);
 check(shut && shut.title === 'Hanauma Bay, Dec 21, 12:15 PM HST: closed today, waves near 1.2 ft, wind 8 mph', 'closed', `title was "${shut && shut.title}"`);
+
+// A link sent with the app's ready message already has the live call and numbers in its text.
+// The preview must not put a second, different reading under it.
+for (const via of ['msg', 'wa', 'line']) {
+  const withText = await pv('/?island=kauai&beach=hanalei&via=' + via);
+  say.push(withText);
+  check(withText && withText.title === "Hanalei Bay, Kauaʻi: open for today's live surf and wind reading", 'with message', `via=${via}: title was "${withText && withText.title}"`);
+  check(withText && !/\d/.test(withText.title) && !/\d/.test(withText.desc), 'with message', `via=${via}: a number sits in the preview`);
+  check(withText && withText.image === `${SITE}/og/beaches/kauai/hanalei.jpg`, 'with message', `via=${via}: the place picture must stay`);
+}
+const alertText = await pv('/?island=kauai&beach=kee&via=msg');
+say.push(alertText);
+check(alertText && alertText.title === 'Keʻe Beach, Kauaʻi, Dec 21: NWS High Surf Warning, Small Craft Advisory', 'with message', `alert title was "${alertText && alertText.title}"`);
+check(alertText && !/waves near|\d ft\b|\bmph\b|\d/.test(alertText.title.replace('Dec 21', '') + alertText.desc), 'with message', 'the alert must come without the numbers');
+const shutText = await pv('/?island=oahu&beach=hanauma_bay&via=line');
+say.push(shutText);
+check(shutText && shutText.title === 'Hanauma Bay, Oʻahu, Dec 21: closed today', 'with message', `closed title was "${shutText && shutText.title}"`);
+const staleAlert = await pv('/?island=kauai&beach=kee&via=msg', new Date('2026-12-22T10:30:00Z'));
+check(staleAlert && !/NWS|\d/.test(staleAlert.title), 'with message', "yesterday's alert must drop out too");
+for (const via of ['copy', '', 'qr', 'MSG']) {
+  const alone = await pv('/?island=kauai&beach=hanalei' + (via ? '&via=' + via : ''));
+  check(alone && alone.title === 'Hanalei Bay, Dec 21, 12:15 PM HST: waves near 7.7 ft, wind 9 mph', 'alone', `via=${via || 'none'}: a link on its own must keep the dated reading, was "${alone && alone.title}"`);
+}
 
 const stale = await pv('/?island=kauai&beach=poipu');
 say.push(stale);
@@ -171,13 +194,16 @@ check(await call('/?island=kauai&beach=hanalei', ctx(), 'POST') === undefined &&
 const TODAY = hawaiiToday();
 PAGES['/today/hanalei'] = page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `${TODAY}: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`);
 feed = 'up';
-const ok = await call('/?island=kauai&beach=hanalei&via=wa');
+const ok = await call('/?island=kauai&beach=hanalei&utm_source=x');
 const okText = ok ? await ok.text() : '';
 check(ok && ok.status === 200 && nexts === 1, 'handler', 'a shared beach link must answer 200 from one read of the app page');
 check(nextArgs.length === 0, 'handler', 'with no byte range the app page must be asked for exactly as Netlify documents it, with no arguments');
 check(okText.includes(`<meta property="og:title" content="Hanalei Bay, ${TODAY}, 12:15 PM HST: waves near 7.7 ft, wind 9 mph">`), 'handler', 'og:title not rewritten');
 check(okText.includes(`<meta property="og:image" content="${SITE}/og/beaches/kauai/hanalei.jpg">`), 'handler', 'og:image not rewritten');
-check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'og:url must be the place link without the via counter');
+check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'og:url must be the place link with nothing else from the address');
+const sentWith = await call('/?island=kauai&beach=hanalei&via=wa');
+const sentWithText = sentWith ? await sentWith.text() : '';
+check(sentWithText.includes(`<meta property="og:title" content="Hanalei Bay, Kauaʻi: open for today's live surf and wind reading">`) && sentWithText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'a link sent with the ready message must name the place only, and og:url must drop the via counter');
 check(okText.includes('<link rel="canonical" href="https://oceansafety.app/">'), 'handler', 'the canonical link must stay as it was');
 check(ok && !ok.headers.has('content-length') && !ok.headers.has('etag'), 'handler', 'content-length and etag describe the old bytes and must go');
 check(ok && !ok.headers.has('accept-ranges') && !ok.headers.has('content-range'), 'handler', 'a rewritten page must not offer byte ranges');
