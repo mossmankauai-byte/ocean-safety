@@ -75,6 +75,21 @@ def test_hub_headers():
     house_rules(h, "hub")
 
 
+def test_island_summary_names_no_beach():
+    lo, hi = dict(FULL, wave=1.2, wind=4.0), dict(FULL, wave=6.8, wind=17.0)
+    rows = [("Waikīkī Beach", "/oahu/today/waikiki", lo), ("Sunset Beach", "/oahu/today/sunset", hi)]
+    coasts = [("South Shore", {"/oahu/today/waikiki"}), ("North Shore", {"/oahu/today/sunset"})]
+    h = P.summary_block("Oʻahu", rows, coasts, "")
+    t = text(h)
+    assert "1.2 to 6.8 ft" in t and "4 to 17 mph" in t and "South Shore, 1.2 ft; North Shore, 6.8 ft" in t
+    assert "Waikīkī" not in t and "Sunset" not in t, "the summary must not single out a beach"
+    assert re.search(r"\b20\d\d\b", t), "the summary carries the date of the reading"
+    assert P.summary_block("Oʻahu", [], coasts, "") == P.SUM_EMPTY
+    assert P.with_summary("<p>x</p>" + P.HUB_EMPTY, h, '<div id="hub-readings">').count('id="island-summary"') == 1
+    assert P.with_summary(P.with_summary(P.SUM_EMPTY, h), h) == h
+    house_rules(h, "summary")
+
+
 def test_date_moves_only_with_text():
     tmp = pathlib.Path(tempfile.mkdtemp())
     try:
@@ -166,6 +181,29 @@ def test_tide_line():
     assert t.endswith("Predicted for the station, not measured at the beach."), t
     assert P.tide_line(st, [], "2026-12-21") == "" and P.tide_line(None, preds, "2026-12-21") == ""
     assert "\u2014" not in t and "\u2013" not in t
+
+
+def test_near_now_box_and_titles():
+    me = ("a", "A Beach", "", (21.0, -157.0), FULL)
+    others = [("b", "B Beach", "/oahu/today/b", (21.01, -157.0), FULL), ("c", "C Beach", "/oahu/today/c", (21.3, -157.0), dict(FULL, wave=0.5)),
+              ("d", "D Beach", "/oahu/today/d", (21.1, -157.0), None)]
+    box = P.near_now(me, others)
+    assert P.NEAR_RE.fullmatch(box), "the box must match its own marker so the next run can replace it"
+    t = text(box)
+    assert "Readings at nearby beaches" in t and "5:00 AM HST" in t and "not a ranking" in t
+    assert t.index("B Beach") < t.index("C Beach") and "D Beach" not in t        # nearest first, no reading no row
+    assert "calmer" not in t.lower() and "right now" not in t.lower()
+    assert box.count('data-ev="nearby_click"') == 2
+    house_rules(box, "near-now")
+    assert P.near_now(me, []) == P.NEAR_EMPTY
+    assert P.beach_title("Hanalei Bay", FULL) == "Hanalei Bay swimming conditions today: Dec 1 reading"
+    assert P.beach_title("Two Step", FULL, noswim=True) == "Two Step today: Dec 1 waves and wind reading"
+    assert P.beach_title("Hanalei Bay", None) == "Hanalei Bay today: live waves and wind reading"       # no reading, no date
+    hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
+    once = P.hub_title(hub, [("x", "/x", FULL)])
+    assert "<title>Maui Beach Conditions Today, Dec 1: Live Surf at 45 Beaches</title>" == once
+    assert P.hub_title(once, [("x", "/x", dict(FULL, at="2026-12-02T05:00"))]).count("Dec 2:") == 1
+    assert P.hub_title(once, []) == hub
 
 
 if __name__ == "__main__":

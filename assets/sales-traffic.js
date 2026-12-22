@@ -87,6 +87,19 @@
         + '<span class="bar" style="width:' + Math.max(2, Math.round((Number(r[1]) || 0) / max * 100)) + '%"></span></li>';
     }).join('') + '</ol>';
   }
+  // Search landing funnel: one row per today page tree, counts only.
+  var TREES = { 'today': 'Kaua\u02bbi today pages', 'oahu/today': 'O\u02bbahu today pages', 'maui/today': 'Maui today pages', 'big-island/today': 'Hawai\u02bbi Island today pages' };
+  function funnel(rows) {
+    if (rows === null || rows === undefined) return '<div class="empty">The funnel counts could not load.</div>';
+    rows = rows.filter(function (r) { return TREES[r[0]]; });
+    if (!rows.length) return '<div class="empty">None in this range.</div>';
+    function pct(a, b) { return Number(b) ? ' (' + Math.round(Number(a) / Number(b) * 100) + '%)' : ''; }
+    return '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>Pages</th><th>Views</th><th>Opened map</th><th>Nearby</th><th>Shared</th><th>Installed</th><th>Operator line</th></tr>'
+      + rows.map(function (r) {
+        return '<tr><td>' + esc(TREES[r[0]]) + '</td><td>' + fmt(r[1]) + '</td><td>' + fmt(r[2]) + pct(r[2], r[1]) + '</td><td>' + fmt(r[3])
+          + '</td><td>' + fmt(r[4]) + '</td><td>' + fmt(r[5]) + '</td><td>' + fmt(r[6]) + '</td></tr>';
+      }).join('') + '</table>';
+  }
   function spark(pts) {
     if (!pts || pts.length < 2) return '<div class="empty">Not enough days yet.</div>';
     var W = 600, H = 96, max = Math.max.apply(null, pts.map(function (p) { return Number(p[1]) || 0; }).concat([1]));
@@ -117,7 +130,8 @@
       + '</div><div class="row">'
       + '<div class="box spark"><h3>People per day</h3>' + spark(t.daily) + '</div>'
       + '<div class="box"><h3>Where people came from, tagged links only</h3>' + list((t.sources || []).map(function (r) { return [NAMES[r[0]] || r[0], r[1]]; })) + '</div>'
-      + '</div>';
+      + '</div>'
+      + (t.funnel === undefined ? '' : '<div class="row"><div class="box" style="grid-column:1/-1;overflow-x:auto"><h3>Search landing pages: what people tapped</h3>' + funnel(t.funnel) + '</div></div>');
     if (t.asOf) {
       var d = new Date(t.asOf);
       asOf.textContent = 'Updated ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' }) + ' Hawai\u02bbi time';

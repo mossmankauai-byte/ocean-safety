@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
+          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
           if git diff --staged --quiet; then
             echo "Nothing to refresh."
           else

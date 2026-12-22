@@ -274,7 +274,7 @@ def shell(title, desc, url, og, ld, crumbs, body, miss, style):
     return head + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/"><span class="logo">≈</span><span class="brand">Ocean Safe<small>Hawaiʻi land and native life</small></span></a>
+  <a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi land and native life</small></span></a>
 </header>
 <nav class="crumb">{nav}</nav>
 {body}
@@ -283,7 +283,6 @@ def shell(title, desc, url, og, ld, crumbs, body, miss, style):
   <p style="margin-top:8px"><a href="/ahupuaa/">Ahupuaʻa</a> &middot; <a href="/native-species/">Native species</a> &middot; <a href="/today/">Kauaʻi beaches</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a></p>
 </footer>
 </div>
-<script src="/ph.js" defer></script>
 </body>
 </html>
 """

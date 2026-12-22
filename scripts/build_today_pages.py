@@ -43,6 +43,22 @@ ISLANDS = {
     "oahu": dict(label="Oʻahu", grid="Oʻahu", regions=["South Shore", "North Shore", "Windward", "Leeward"],
                  agency="Honolulu Ocean Safety", agency_url="https://emergencyservices.honolulu.gov/staying-safe-on-oahu/"),
 }
+# Hawaiʻi Island: the record file is data/hawaii.js and the app key is "hawaii", but the pages live at /big-island/
+# (/hawaii/ is kept for a state hub). Kept apart from ISLANDS because other builders read ISLANDS for Maui and Oʻahu only.
+# Only beaches that already have a page are rebuilt; the rest wait for their own pass.
+# "elsewhere" pages are written by build_new_beach_pages.py (it sets their short names); they are listed on the hub and as peers here.
+MORE = {
+    "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True, keep_history=True,
+                   elsewhere=("a_bay", "mauna_lani_makaiwa", "kukio_kikaua", "puako", "mahukona", "kealakekua_manini", "old_kona_airport",
+                              "kohanaiki", "hookena"),
+                   regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety", agency_url=""),
+}
+
+
+def agency_link(isl):
+    return (f'<a href="{isl["agency_url"]}" rel="noopener">{e(isl["agency"])}</a>' if isl.get("agency_url") else e(isl["agency"]))
+
+
 STATE_LIST = "https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/"
 NWS = "https://www.weather.gov/hfo/"
 NEEDS = ("lifeguard", "hazard", "place")   # a page is indexed only when all three were read from the record
@@ -57,6 +73,8 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
 # Wording in the beach records that reads as a verdict. The records are left alone
 # (the app uses them); the pages get these words instead.
 REWORD = [
+    ("centre", "center"),          # US spelling in page copy; the record is left as written
+    (' and both visitor guides list "no lifeguards"', ""),   # a research note, not a source a reader can check
     ("a safe default for families", "a common first pick for families"),
     ("for a safe scenic stroll", "for a scenic stroll"),
     ("is the safe place to be", "is where to swim"),
@@ -68,10 +86,59 @@ REWORD = [
     ("metres", "meters"),
     ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
     ("($5/person + $10/vehicle, gostateparks.hawaii.gov; no same-day)", "(gostateparks.hawaii.gov; no same-day)"),
+    # Hawaiʻi Island records: rankings, verdict words and editing notes reworded at render
+    # Owner's call, 21 Dec 2026: the Hawaiʻi Island pages keep the hazard history the record states
+    # (dated drownings, rescue and injury rankings). Only verdict words and editing notes are reworded.
+    ("Best beginner snorkel on the island — green sea turtles", "A beginner snorkel bay where green sea turtles"),
+    # Praise words dropped and dashes before a full clause turned into sentence breaks
+    ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
+    ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
+    ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
+    ("instead of on a reef — the wave plunges", "instead of on a reef. The wave plunges"),
+    ("waist-deep water — that shallow", "waist-deep water. That shallow"),
+    ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
+    ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
+    ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
+    ("for walking and photos only — the water has", "for walking and photos only. The water has"),
+    ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
+    (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
+    ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
+    ("; draft 'Manini Beach' label is incorrect)", ")"),
+    (" NOTE: this is a duplicate/umbrella entry that geographically overlaps the Mahaiʻula and Makalawena records.", ""),
+    ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but it leads Hawaiʻi in shorebreak spinal injuries. The southern end is gentler."),
+    ("The calmest, most protected swimming on the Kohala coast — an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
+    ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
+    ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
+    ("The calm brackish lagoon is the safest swim; do not", "The calm brackish lagoon is the sheltered water; do not"),
+    ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
+    ("makes this the safest spot for toddlers near Hilo", "makes this a sheltered spot for toddlers near Hilo"),
+    ("The walled keiki pool is the safest Hilo spot for small children, but", "The walled keiki pool is sheltered for small children, but"),
+    ("; safest treated as look-don't-touch", "; treat it as look-don't-touch"),
+    ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
+    ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
+     "but not risk-free: waves and current can overcome a swimmer, and the County"),
+    # Pololū: the record's own summary says to stay out of the ocean entirely, so the rip note must not invite wading.
+    ("not a swimming beach \u2014 wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
+    ("not a swimming beach, wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
+    ("do not treat Hāpuna as the safe alternative", "do not treat Hāpuna as the fallback"),
+    (", the named Halaʻea Current, called after a chief carried off to his death, meeting", ", the named Halaʻea Current, meeting"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
                    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\s+(?:\w+\s+){0,2}(?:drown|died|death|fatal|rescue)", re.I)
 SENT = re.compile(r"(?<=[.!?])\s+")
+KEEP_COUNTS = False      # main() sets this per island: True where the owner keeps the record's incident history on the page
+
+
+INCIDENT = re.compile(r"drown|\bdead\b|death|fatal|\bdied\b|unresponsive|injur|EMS call|rescue|recover|Registry|Police|firefighter|casualty|incident|honest limit|closed outright", re.I)
+SOURCED = re.compile(r"\s*\((?:[^()]|\([^()]*\))*(?:\.com|Wikipedia|DLNR|To-Hawaii|Safe |Guide|Big Island|evidence|derived|HFD|Hawaiʻi Ocean Safety|State Parks)(?:[^()]|\([^()]*\))*\)")
+
+
+def plain_channel(c):
+    """A current record written as an evidence note, cut down to what a visitor needs:
+    how the water moves and what to do. Incident history and source citations stay in the data."""
+    desc = SOURCED.sub("", c.get("desc") or "")
+    desc = " ".join(x for x in SENT.split(desc) if not INCIDENT.search(x))
+    return {**c, "desc": desc, "rule": SOURCED.sub("", c.get("rule") or "")}
 
 
 # ── reading the data ────────────────────────────────────────────────────────
@@ -109,7 +176,7 @@ def clean(s):
         s = s.replace(a, b)
     out = []
     for sent in SENT.split(s):
-        m = COUNT.search(sent)
+        m = None if KEEP_COUNTS else COUNT.search(sent)
         if m:
             cut = max(sent.rfind(" — ", 0, m.start()), sent.rfind(", ", 0, m.start()))
             head = sent[:cut] if cut > 0 else ""
@@ -225,7 +292,13 @@ def faqs(b, kw, chans, isl):
     lg = lg_text(b)
     lg_line = (f"{name} has a county lifeguard tower ({lg})." if guarded(b)
                else f"{name} has no county lifeguard on duty.")
-    if has(kw, "safe to swim today"):
+    # A hazard beach with the "Not a swimming beach" banner: nothing on the page may read as an invitation into the water.
+    shore_only = bool(isl.get("noswim_banner") and b.get("warning_only"))
+    if has(kw, "safe to swim today") and shore_only:
+        out.append((f"Is it safe to swim at {name} today?",
+                    f"Ocean Safe does not call a beach safe, and it flags {name} as a hazard beach. {lg_line} {end(sentences(danger or tip, 300))} "
+                    "No reading of today's surf changes that. Treat this as a watch-from-shore spot, not a swim."))
+    elif has(kw, "safe to swim today"):
         hazard = sentences(danger or tip, 300)
         out.append((f"Is it safe to swim at {name} today?",
                     f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
@@ -247,13 +320,13 @@ def faqs(b, kw, chans, isl):
         c = chans[0]
         out.append((f"Are there rip currents at {name}?",
                     f"Yes. Ocean Safe maps a known current here: {clean(c['name'])}. {end(clean(c['desc']))} {end(clean(c.get('rule', '')))}"))
-    if has(kw, "snorkel") and "snorkel" in b.get("intents", []):
+    if has(kw, "snorkel") and "snorkel" in b.get("intents", []) and not shore_only:
         about = " ".join(x for x in SENT.split(tip + " " + danger) if re.search(r"snorkel|reef|visib|turtle|coral|fish", x, re.I))
         out.append((f"How is snorkeling at {name} today?",
                     f"Visibility at {short} drops when surf, wind or runoff pick up, so read today's wave height and wind at the top of this page first. "
                     f"Water temperature runs about {b.get('water_temp')}°F."
                     + (f" {end(sentences(about, 260))}" if about else "")))
-    if has(kw, "good for kids") and b.get("kid"):
+    if has(kw, "good for kids") and b.get("kid") and not shore_only:
         why = [w for w, ok in (("a county lifeguard tower", guarded(b)),
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
@@ -267,7 +340,9 @@ def faqs(b, kw, chans, isl):
                     "Brown water advisories are issued by the Hawaiʻi Department of Health Clean Water Branch, not by Ocean Safe. "
                     "If the water looks murky after rain, stay out."))
     if has(kw, "parking") and b.get("parking"):
-        out.append((f"Where do you park at {name}?", end(clean(b["parking"]))))
+        # the FAQ names the fee without the dollar figures; the Parking fact line carries the record as written
+        park = re.sub(r"\$\d+/person entry \+ \$\d+ parking fee for non-residents", "Entry and parking fees for non-residents", clean(b["parking"]))
+        out.append((f"Where do you park at {name}?", end(park)))
     return out
 
 
@@ -292,14 +367,16 @@ def hub_style():
 
 
 def cond_script(B):
-    """The same client script the Kauai and Hawaii Island pages run, with this beach's values."""
-    h = (ROOT / "big-island/today/hapuna.html").read_text(encoding="utf-8")
-    js = h[h.rindex("<script>") + 8:h.rindex("</script>")]
+    """The same client script the Kauai pages run, with this beach's values."""
+    js = (ROOT / "scripts/data/today_cond_script.js").read_text(encoding="utf-8")
     js, n = re.subn(r"var B=\{.*?\};", lambda _: "var B=" + json.dumps(B, ensure_ascii=False) + ";", js, count=1)
-    if n != 1: sys.exit("could not find var B in the Hawaii Island page script")
-    return js.replace("metric('Surf','—')", "metric('Surf','n/a')")
+    if n != 1: sys.exit("could not find var B in scripts/data/today_cond_script.js")
+    return js
 
 
+# Every page counts its visit through /ph.js (aggregate, no cookie). The tag lives in this shared
+# head, and scripts/check_ph_coverage.py fails the build when a sitemap page lacks it.
+PH_TAG = '<script src="/ph.js" defer></script>'
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +403,8 @@ HEAD = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 <style>{style}</style>
+<script src="/ph.js" defer></script>
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 """
 DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data. We don\'t certify any beach as safe or unsafe, '
@@ -368,14 +447,15 @@ def park_html(key, b):
 
 def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     name, short, region = b["name"], b["n"], b["r"]
-    url = f"{SITE}/{key}/today/{b['id']}"
+    path = isl.get("path", key)        # the URL directory; the app key differs for Hawaiʻi Island
+    url = f"{SITE}/{path}/today/{b['id']}"
     app = f"{SITE}/?island={key}&beach={b['id']}"
     tip, danger = clean(b.get("tip")), clean(b.get("danger"))
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
     qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
-    hazard = b["id"] in HAZARD.get(f"{key}/today", ())
+    hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
     og = f"{name}, {isl['label']}: conditions today"
@@ -385,7 +465,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
          "about": {"@type": "Place", "name": name, "hasMap": app}, "dateModified": TODAY},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": f"{isl['label']} beaches today", "item": f"{SITE}/{key}/today/"},
+            {"@type": "ListItem", "position": 2, "name": f"{isl['label']} beaches today", "item": f"{SITE}/{path}/today/"},
             {"@type": "ListItem", "position": 3, "name": short, "item": url}]},
         {"@type": ["Beach", "TouristAttraction"], "name": name, "url": app, "description": intro,
          "geo": {"@type": "GeoCoordinates", "latitude": b["lat"], "longitude": b["lon"]},
@@ -396,6 +476,8 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 
     facts = [("Island", isl["label"]), ("Shore", region), ("Lifeguard", lg)]
     good = ", ".join(INTENT.get(i, i) for i in b.get("intents", []))
+    if isl.get("noswim_banner") and b.get("warning_only"):      # shore activities only on a "Not a swimming beach" page
+        good = ", ".join(["watching from shore"] + [INTENT[i] for i in b.get("intents", []) if i in ("walk", "sunset", "photography", "picnic")])
     if good: facts.append(("Known for", good[0].upper() + good[1:]))
     if MORPH.get(b.get("morph")): facts.append(("Shape", MORPH[b["morph"]]))
     if b.get("water_temp"): facts.append(("Water", f"About {b['water_temp']}°F"))
@@ -409,30 +491,41 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
             f'  <div class="rip"><h3>{e(clean(c["name"]))}</h3><p>{e(end(clean(c["desc"])))}</p>'
             + (f'<p><b>What to do:</b> {e(end(clean(c["rule"])))}</p>' if c.get("rule") else "") + "</div>\n" for c in chans) + "</section>\n"
 
+    # The banner these pages carried before they moved to this template. Owner's call, 21 Dec 2026: keep the warning.
+    # It reads from the record (warning_only), so a rebuild keeps it. Other islands show it once the owner says so.
+    noswim_html = (f'<div class="noswim">\n  <h2>⚠ Not a swimming beach</h2>\n  <p>{e(one)}</p>\n</div>\n'
+                   if isl.get("noswim_banner") and b.get("warning_only") and one else "")
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
     src = [f'Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.',
-           f'Lifeguard towers and hours: <a href="{isl["agency_url"]}" rel="noopener">{e(isl["agency"])}</a> and the State of Hawaiʻi '
+           f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',
            f'Official surf, wind and flood warnings: <a href="{NWS}" rel="noopener">National Weather Service Honolulu</a>.',
            "Hazard notes and parking: Ocean Safe's own beach record, written from county and State ocean safety pages."]
     src_html = '<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src">' + "".join(f"<li>{s}</li>" for s in src) + "</ul>\n</section>\n"
-    chips = "".join(f'<a class="chip" href="/{key}/today/{p["id"]}">{e(p["n"])}</a>' for p in peers[:6])
+    chips = "".join(f'<a class="chip" href="/{path}/today/{p["id"]}">{e(p["n"])}</a>' for p in peers[:6])
     lists_html = ("" if not lists else
                   f'<div class="crosslinks">\n  <div class="lbl">On these {e(isl["label"])} beach lists</div>\n  <div class="chips">'
                   + "".join(f'<a class="chip" href="{u}">{e(t)}</a>' for t, u in lists) + "</div>\n</div>\n")
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
+    if isl.get("path") == "big-island":
+        # These pages were hand set before they moved to this builder. Copy their live card inputs
+        # as they stood on main; deriving them here would change hazard inputs (category, facing, winter).
+        kept = json.loads((pathlib.Path(__file__).resolve().parent / "data" / "hawaii_today_card.json").read_text(encoding="utf-8"))["beaches"]
+        if b["id"] not in kept:
+            sys.exit(f"{b['id']}: no entry in scripts/data/hawaii_today_card.json. Add one with Nick's yes; do not derive it.")
+        B.update(kept[b["id"]])
     page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(title), ld=json.dumps(ld, ensure_ascii=False), style=style,
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/{key}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(isl['label'])} Beach Conditions</small></span></a>
+  <a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(isl['label'])} Beach Conditions</small></span></a>
 </header>
-<nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/today/">{e(isl['label'])} beaches today</a> &rsaquo; {e(short)}</nav>
+<nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{path}/today/">{e(isl['label'])} beaches today</a> &rsaquo; {e(short)}</nav>
 
 <span class="shore-tag">{e(region)}</span>
 <h1>{e(name)}, {e(isl['label'])}: conditions today</h1>
@@ -447,7 +540,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
   <p class="cond-disclaimer">{DISCLAIMER}</p>
 </div>
 
-<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+{noswim_html}<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
 {park_html(key, b)}<section>
@@ -458,12 +551,12 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 {rip_html}{faq_html}{src_html}
 <div class="crosslinks">
   <div class="lbl">More {e(region)} beaches today</div>
-  <div class="chips">{chips}<a class="chip" href="/{key}/today/">All {e(isl['label'])} beaches</a></div>
+  <div class="chips">{chips}<a class="chip" href="/{path}/today/">All {e(isl['label'])} beaches</a></div>
 </div>
 {lists_html}
 <footer>
   <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
-  <p style="margin-top:8px"><a href="/{key}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/{key}">App</a></p>
+  <p style="margin-top:8px"><a href="/{path}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
 <script>{cond_script(B)}</script>
@@ -475,52 +568,54 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 
 def hub_page(key, isl, beaches, style):
     label = isl["label"]
-    url = f"{SITE}/{key}/today/"
+    path = isl.get("path", key)
+    url = f"{SITE}/{path}/today/"
     guarded_b = [b for b in beaches if guarded(b)]
     hazard_b = [b for b in beaches if b.get("warning_only")]
-    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Beaches"   # kept in step with scripts/data/ctr_meta_overrides.json
+    title = f"{label} Beach Conditions Today: Live Surf at {len(beaches)} Spots"   # kept in step with scripts/data/ctr_meta_overrides.json
     alias = f" ({label.replace('ʻ', '')})" if "ʻ" in label else ""
-    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} beaches "
-            "on every shore, with NWS surf alerts. Readings, not a safety verdict.")
+    desc = (f"Which {label}{alias} beaches are calm today? Live wave height, wind and lifeguard towers for {len(beaches)} spots "
+            "around the island, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
         {"@type": "ItemList", "itemListElement": [
-            {"@type": "ListItem", "position": i + 1, "name": b["name"], "url": f"{SITE}/{key}/today/{b['id']}"}
+            {"@type": "ListItem", "position": i + 1, "name": b["name"], "url": f"{SITE}/{path}/today/{b['id']}"}
             for i, b in enumerate(beaches)]}]}
     groups = ""
     for r in isl["regions"] + sorted({b["r"] for b in beaches} - set(isl["regions"])):
         rows = [b for b in beaches if b["r"] == r]
         if not rows: continue
         groups += f'<div class="grp"><h2>{e(r)}</h2>' + "".join(
-            f'<a class="row" href="/{key}/today/{b["id"]}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
+            f'<a class="row" href="/{path}/today/{b["id"]}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(b["name"])}</span><span class="rd">'
             f'{"Lifeguard tower" if guarded(b) else "No lifeguard"}{" · Hazard warning" if b.get("warning_only") else ""}</span></span>'
             '<span class="rarrow">→</span></a>' for b in rows) + "</div>"
-    lg_list = "".join(f'<li><a href="/{key}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): {e(lg_text(b))}</li>' for b in guarded_b)
-    hz_list = "".join(f'<li><a href="/{key}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): '
+    lg_list = "".join(f'<li><a href="/{path}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): {e(lg_text(b))}</li>' for b in guarded_b)
+    hz_list = "".join(f'<li><a href="/{path}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): '
                       f'{e(end(sentences(clean(b.get("danger") or b.get("tip")), 170)))}</li>' for b in hazard_b)
     return HEAD.format(title=e(title), desc=e(desc), url=url, og=e(f"{label} beach conditions today"),
                        ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/{key}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(label)} Beach Conditions</small></span></a></header>
+<header class="top"><a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(label)} Beach Conditions</small></span></a></header>
 <h1>{e(label)} beach conditions today</h1>
 <p class="lede">{len(beaches)} {e(label)} beaches, each with today's wave height, wind, UV and rain, lifeguard hours and known hazards. We report conditions and facts. We don't certify any beach as safe. <a href="/today/how-we-score">How we score</a>.</p>
 <div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
 </div>
+<div id="island-summary"></div><!--/island-summary-->
 <div id="hub-readings"></div><!--/hub-readings-->
 {groups}
 <div class="grp"><h2>{e(label)} beaches with a county lifeguard tower</h2>
 <ul class="list">{lg_list}</ul>
-<p class="note">Hours from <a href="{isl['agency_url']}" rel="noopener">{e(isl['agency'])}</a> and the State <a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>. They can change, so check the tower.</p></div>
+<p class="note">Hours from {agency_link(isl)} and the State <a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>. They can change, so check the tower.</p></div>
 <div class="grp"><h2>{e(label)} beaches that carry a hazard warning</h2>
 <ul class="list">{hz_list}</ul></div>
-<a class="cta" href="/{key}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
+<a class="cta" href="/go/{key}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
 <footer>
 <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We score conditions from Open-Meteo and NOAA data and don't certify beaches as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
-<p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/{key}">App</a></p>
+<p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
 </body>
@@ -530,7 +625,8 @@ def hub_page(key, isl, beaches, style):
 
 # ── the banned word check ───────────────────────────────────────────────────
 ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"does not call a beach safe", r"certify any beach as safe or unsafe",
-           r"certify beaches as safe", r"certify any beach as safe", r"\b(?:not|no|never|isn't|aren't) (?:a |an |any |really )?safe\b", r"\bNO safe\b", r"Do not tell anyone a beach is safe"]
+           r"certify beaches as safe", r"certify any beach as safe", r"\b(?:not|no|never|isn't|aren't) (?:a |an |any |really )?safe\b", r"\bNO safe\b", r"Do not tell anyone a beach is safe",
+           r"reef-safe-sunscreen[\w-]*"]          # a guide URL slug, not a verdict
 
 
 def check(path, page):
@@ -541,7 +637,7 @@ def check(path, page):
     text = html.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page, flags=re.S))
     ld = " ".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, flags=re.S))
     text = re.sub(r"<[^>]+>", " ", text) + " " + ld
-    m = COUNT.search(text)
+    m = None if KEEP_COUNTS else COUNT.search(text)
     if m: raise ValueError(f"{path}: a death or rescue count made it into the page: {text[max(0, m.start() - 60):m.end() + 20]!r}")
     stripped = text
     for a in ALLOWED:
@@ -612,7 +708,7 @@ def llms_txt(built):
     L = ["# Ocean Safe: Hawaiʻi beach conditions and ocean hazards", "",
          "> Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and",
          "> Hawaiʻi Island. Each beach has a plain page with today's wave height, wind, UV and rain, lifeguard hours, known hazards and",
-         "> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call any beach safe.", "",
+         "> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call a beach safe.", "",
          "## What each beach page gives you",
          "- Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts",
          "- Whether the beach has a county lifeguard tower, and the hours",
@@ -674,41 +770,55 @@ def llms_txt(built):
 
 
 def main():
+    global KEEP_COUNTS
     write = "--check" not in sys.argv
     grid, style, hstyle = load_grid(), kauai_style(), hub_style()
     built, urls, report = {}, [], {}
     import build_best_pages as BP          # here, not at the top: it imports this module
-    for key, isl in ISLANDS.items():
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None      # one island, pages only
+    for key, isl in {**ISLANDS, **MORE}.items():
+        if only and key != only: continue
+        KEEP_COUNTS = bool(isl.get("keep_history"))
         beaches = load(key, "beaches")
         chans = load(key, "channels")
+        if isl.get("plain_channels"):
+            chans = [plain_channel(c) for c in chans]
         on_lists = BP.lists_for(key, [b for b in beaches if isinstance(b.get("lat"), (int, float))])
-        out = ROOT / key / "today"
+        out = ROOT / isl.get("path", key) / "today"
+        if isl.get("existing_only"):
+            beaches = [b for b in beaches if (out / f"{b['id']}.html").exists()]
+            beaches = [{**b, "name": clean(b["name"])} for b in beaches]      # editing notes sit in some names
         if write: out.mkdir(parents=True, exist_ok=True)
         for b in beaches:
+            if b["id"] in isl.get("elsewhere", ()): continue
             kw = grid.get((isl["grid"], b["id"]))
             if kw is None: sys.exit(f"{key}/{b['id']}: no row in the word grid")
             peers = [p for p in beaches if p["r"] == b["r"] and p["id"] != b["id"]]
             peers.sort(key=lambda p: (bool(p.get("warning_only")), not guarded(p)))
             page, miss = beach_page(key, isl, b, kw, [c for c in chans if c.get("beach_id") == b["id"]], peers, style,
                                     on_lists.get(b["id"], ()))
-            check(f"{key}/today/{b['id']}.html", page)
+            check(f"{out.parent.name}/today/{b['id']}.html", page)
             report[f"{key}/{b['id']}"] = miss
             if write: write_page(out / f"{b['id']}.html", page)
-            if not miss: urls.append(f"{SITE}/{key}/today/{b['id']}")
+            if not miss: urls.append(f"{SITE}/{out.parent.name}/today/{b['id']}")
         hub = hub_page(key, isl, beaches, hstyle)
-        check(f"{key}/today/index.html", hub)
+        check(f"{out.parent.name}/today/index.html", hub)
         if write: write_page(out / "index.html", hub)
-        urls.append(f"{SITE}/{key}/today/")
-        built[key] = beaches
-    txt = llms_txt(built)
-    check("llms.txt", txt)
+        urls.append(f"{SITE}/{out.parent.name}/today/")
+        if key in ISLANDS: built[key] = beaches
+    KEEP_COUNTS = False
+    if not only:
+        txt = llms_txt(built)
+        check("llms.txt", txt)
     held = {k: v for k, v in report.items() if v}
-    if write:
+    if write and not only:
         (ROOT / "llms.txt").write_text(txt, encoding="utf-8")
         added = update_sitemap(urls)
-        print(f"built {len(report)} beach pages and {len(ISLANDS)} hubs; {added} new sitemap entries; llms.txt rewritten")
+        print(f"built {len(report)} beach pages and {len(ISLANDS) + len(MORE)} hubs; {added} new sitemap entries; llms.txt rewritten")
+    elif write:
+        print(f"built {len(report)} beach pages for {only}; sitemap and llms.txt left alone")
     else:
-        print(f"check passed: {len(report)} beach pages and {len(ISLANDS)} hubs")
+        print(f"check passed: {len(report)} beach pages and {len(ISLANDS) + len(MORE)} hubs")
     print(f"held back from search (noindex): {held or 'none'}")
     if write:   # the rebuilt pages lose their locator picture, search title and description; put them back
         import subprocess

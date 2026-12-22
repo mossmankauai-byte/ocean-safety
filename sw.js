@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v478-2026-12-21-story-shorts';   // Two story Shorts in the Stories tab of the videos drawer and a Stories tab on the Culture card, on top of v477 (app opens on Beaches).
+const CACHE_VERSION = 'v483-2026-12-21-convert';   // today pages: live map button, share, nearby readings, dated titles; box jellyfish calendar files, on top of v481 (island landings). v482 is held by PR 185.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

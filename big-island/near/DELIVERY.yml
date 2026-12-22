@@ -1,0 +1,9 @@
+# Delivery spec for the Hawaii Island near pages (/big-island/near/), built by scripts/build_near_pages.py.
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. No price, link or signup. Static lists of what is on the map near one place; the call to action opens the free guide.
+must_be_true_after: >
+  Each list is ordered by straight line distance and says so, nothing is ranked, no beach is called
+  safe, and the only counting is the site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

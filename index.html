@@ -1866,6 +1866,12 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .ig-how{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;color:#fff;text-decoration:none;background:rgba(8,32,44,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .ig-how svg{width:16px;height:16px;flex-shrink:0}
 .ig-how:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ig-pages{width:100%;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.ig-phead{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.ig-prow{margin-top:6px}
+.ig-pages a{color:#fff;text-decoration:underline;text-underline-offset:2px;margin-right:8px;white-space:nowrap}
+.ig-pages a.ig-pisl{display:block;font-weight:700;font-size:13.5px;text-decoration:none}
+.ig-pages a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ig-card{position:relative;overflow:hidden;display:block;width:100%;text-align:left;padding:14px 108px 14px 20px;border-radius:16px;color:#fff;background:rgba(8,32,44,.38);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 26px rgba(0,0,0,.3);transition:transform .12s,background .2s}
 .ig-card:active{transform:scale(.97);background:rgba(8,32,44,.55)}
 .ig-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -2320,6 +2326,14 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       </button>
     </div>
     <a class="ig-how" href="/how-to-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>New here? Watch the video tour</a>
+    <nav class="ig-pages" aria-label="Pages for each island">
+      <div class="ig-phead">Or read it as a page</div>
+      <div class="ig-prow"><a class="ig-pisl" href="/kauai/">Kauaʻi beaches</a> <a href="/today/">Conditions today</a> <a href="/kauai/best/">Beach lists</a> <a href="/guide/">Guides</a> <a href="/kauai/beaches/">By coast</a> <a href="/kauai/trails/">Trails</a> <a href="/kauai/markets/">Markets</a> <a href="/kauai/activities/">Things to do</a></div>
+      <div class="ig-prow"><a class="ig-pisl" href="/oahu/">Oʻahu beaches</a> <a href="/oahu/today/">Conditions today</a> <a href="/oahu/best/">Beach lists</a> <a href="/oahu/guide/">Guides</a> <a href="/oahu/near/">Near your stay</a> <a href="/oahu/beaches/">By coast</a> <a href="/oahu/trails/">Trails</a> <a href="/oahu/markets/">Markets</a> <a href="/oahu/activities/">Things to do</a> <a href="/oahu/food/">Food</a></div>
+      <div class="ig-prow"><a class="ig-pisl" href="/maui/">Maui beaches</a> <a href="/maui/today/">Conditions today</a> <a href="/maui/best/">Beach lists</a> <a href="/maui/guide/">Guides</a> <a href="/maui/near/">Near your stay</a> <a href="/maui/beaches/">By coast</a> <a href="/maui/trails/">Trails</a> <a href="/maui/markets/">Markets</a> <a href="/maui/activities/">Things to do</a> <a href="/maui/food/">Food</a></div>
+      <div class="ig-prow"><a class="ig-pisl" href="/big-island/">Hawaiʻi Island beaches</a> <a href="/big-island/today/">Conditions today</a> <a href="/big-island/best/">Beach lists</a> <a href="/big-island/guide/">Guides</a> <a href="/big-island/near/">Near your stay</a> <a href="/big-island/beaches/">By coast</a> <a href="/big-island/trails/">Trails</a> <a href="/big-island/markets/">Markets</a> <a href="/big-island/activities/">Things to do</a> <a href="/big-island/food/">Food</a></div>
+      <div class="ig-prow"><a href="/seasons/">Beaches by season</a> <a href="/today/how-we-score">How the readings are scored</a></div>
+    </nav>
   </div>
 </div>
 
@@ -2860,13 +2874,13 @@ window._gatePick = function(slug){
     // Already showing this island underneath — lift the gate; clean the URL only when there
     // are no params to preserve.
     _gateClose();
-    if(!location.search){ try { history.replaceState(null, '', '/' + slug); } catch(e){} }
+    if(!location.search){ try { history.replaceState(null, '', '/go/' + slug); } catch(e){} }
   } else if(location.search){
     // Keep partner/deep-link params (?ref etc.) — same mechanism as switchIsland().
     try { var u = new URL(location.href); u.searchParams.set('island', slug); location.href = u.toString(); }
-    catch(e){ location.href = '/' + slug; }
+    catch(e){ location.href = '/go/' + slug; }
   } else {
-    location.href = '/' + slug;   // clean reload; resolveIsland() reads the path slug
+    location.href = '/go/' + slug;   // clean reload; resolveIsland() reads the path slug. /<slug> is now the island's own page
   }
 };
 // Per-island safety contacts for the disclaimer + emergency footer (carbon-copy parity).

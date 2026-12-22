@@ -31,30 +31,54 @@ import build_today_pages as T  # noqa: E402
 import build_food_pages as F  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
+# Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
+F.ISLANDS["kauai"] = dict(label="Kauaʻi", path="kauai")
 ISLANDS = F.ISLANDS
+TODAY_DIR = {"kauai": "today"}
+NOT_US = "Ocean Safe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
 DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 # kind: town (a place people stay or visit), airport, port (cruise), resort
 PLACES = {
+    "kauai": [
+        ("Poʻipū", "resort", 21.8765, -159.4600), ("Kōloa", "town", 21.9040, -159.4690),
+        ("Līhuʻe", "town", 21.9750, -159.3680), ("Wailua", "town", 22.0520, -159.3370),
+        ("Kapaʻa", "town", 22.0780, -159.3190), ("Kīlauea", "town", 22.2120, -159.4080),
+        ("Princeville", "resort", 22.2180, -159.4790), ("Hanalei", "town", 22.2040, -159.5000),
+        ("Hanapēpē", "town", 21.9110, -159.5930), ("Waimea", "town", 21.9560, -159.6690),
+        ("Līhuʻe Airport (LIH)", "airport", 21.9760, -159.3390), ("Nāwiliwili Harbor cruise port", "port", 21.9540, -159.3560),
+    ],
     "maui": [
         ("Kīhei", "town", 20.7644, -156.4450), ("Wailea", "resort", 20.6900, -156.4410),
         ("Lahaina", "town", 20.8783, -156.6825), ("Kāʻanapali", "resort", 20.9250, -156.6940),
         ("Kapalua", "resort", 21.0000, -156.6650), ("Pāʻia", "town", 20.9033, -156.3694),
         ("Hāna", "town", 20.7575, -155.9903), ("Kahului Airport (OGG)", "airport", 20.8987, -156.4305),
         ("Kahului Harbor cruise port", "port", 20.8950, -156.4760),
+        ("Kahului", "town", 20.8893, -156.4729), ("Wailuku", "town", 20.8911, -156.5047),
+        ("Makawao", "town", 20.8569, -156.3130),
     ],
     "oahu": [
         ("Waikīkī", "town", 21.2767, -157.8275), ("Haleʻiwa", "town", 21.5928, -158.1034),
         ("Kailua", "town", 21.4022, -157.7394), ("Ko Olina", "resort", 21.3360, -158.1220),
         ("Lāʻie", "town", 21.6455, -157.9250), ("Honolulu Airport (HNL)", "airport", 21.3245, -157.9251),
         ("Honolulu Harbor cruise port", "port", 21.3050, -157.8640),
+        ("Downtown Honolulu", "town", 21.3069, -157.8583), ("Kapolei", "town", 21.3355, -158.0580),
+        ("Kāneʻohe", "town", 21.4180, -157.8030), ("Waimānalo", "town", 21.3400, -157.7120),
+        ("Kahuku", "town", 21.6800, -157.9500),
     ],
     "hawaii": [
         ("Kailua-Kona", "town", 19.6400, -155.9969), ("Hilo", "town", 19.7074, -155.0885),
         ("Waikoloa", "resort", 19.9200, -155.8870), ("Kona Airport (KOA)", "airport", 19.7388, -156.0456),
         ("Hilo Airport (ITO)", "airport", 19.7203, -155.0485),
+        ("Waimea (Kamuela)", "town", 20.0230, -155.6720), ("Hāwī", "town", 20.2390, -155.8330),
+        ("Honokaʻa", "town", 20.0790, -155.4670), ("Captain Cook", "town", 19.4970, -155.9220),
+        ("Pāhoa", "town", 19.4950, -154.9450), ("Volcano Village", "town", 19.4260, -155.2370),
+        ("Pāhala and Punaluʻu", "town", 19.2030, -155.4790),
     ],
 }
+# Resorts people name in a search ("snorkeling near Westin Kāʻanapali"). Points from OpenStreetMap (see the note in the file).
+# (name, area it is in, lat, lon). One per stretch of coast, so no two pages carry the same list.
+RESORTS = json.loads((ROOT / "scripts/data/resort_points.json").read_text(encoding="utf-8"))
 LG = {"full_time": "county lifeguard tower", "seasonal_active": "lifeguard for part of the year"}
 
 
@@ -73,6 +97,15 @@ def dist(d):
     return "under half a mile" if d < 0.5 else f"about {d:.0f} mile{'s' if round(d) != 1 else ''}" if d >= 1.5 else "about 1 mile"
 
 
+def fine(d):
+    """A closer reading for resorts, where the beach is often at the door."""
+    return "a few steps" if d < 0.12 else f"about {d:.1f} miles" if d < 1.95 and f"{d:.1f}" != "1.0" else dist(d)
+
+
+def cap1(t):
+    return t[:1].upper() + t[1:]
+
+
 def first(s, limit=170):
     """The start of a beach tip, without any clause about a death."""
     parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
@@ -85,6 +118,17 @@ def plain(s, limit=150):
     return T.sentences(" ".join(keep), limit)
 
 
+def beach_dir(k):
+    return TODAY_DIR.get(k, f"{ISLANDS[k]['path']}/today")
+
+
+def fix_kauai(pg):
+    """The shared page shell writes /kauai/today/, /kauai/food/ and /kauai/guide/, which live elsewhere for Kauaʻi."""
+    return (pg.replace("/kauai/today/", "/today/").replace("/kauai/guide/", "/guide/")
+              .replace('<a href="/kauai/food/">Kauaʻi food lists</a>', '<a href="/best/">Best of Kauaʻi</a>')
+              .replace('<a href="/kauai/food/">All Kauaʻi food lists</a>', '<a href="/best/">Kauaʻi food and activity lists</a>'))
+
+
 def exists(rel):
     return (ROOT / f"{rel}.html").exists() or (ROOT / rel / "index.html").exists()
 
@@ -93,6 +137,7 @@ def load():
     d = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))
     places = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/export_places.mjs")]))
     food = F.load()
+    food["kauai"] = [dict(p, _kind="food", name=F.clean(p["name"])) for p in places["kauai"]["foods"] if p.get("name")]
     out = {}
     for k in ISLANDS:
         out[k] = dict(beaches=[b for b in d["beaches"] if b["island"] == k], trails=[t for t in d["trails"] if t["island"] == k],
@@ -107,12 +152,14 @@ def li(href, name, rest):
 def page(k, place, data, all_places):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
-    name, kind, lat, lon = place
+    name, kind, lat, lon = place[:4]
+    area = place[4] if len(place) > 4 else ""
     slug = F.slugify(name)
     url = f"{SITE}/{path}/near/{slug}"
     swim = [b for b in data["beaches"] if not b.get("hazard_only")]
-    guarded = near([b for b in swim if b["lifeguard"] in LG], lat, lon, 4)
-    close = near(swim, lat, lon, 10, cap=10)
+    # Towers count wherever they are: Kahaluʻu and Magic Sands in Kona have one and carry a hazard warning too.
+    guarded = near([b for b in data["beaches"] if b["lifeguard"] in LG], lat, lon, 4)
+    close = near(data["beaches"] if kind == "hotel" else swim, lat, lon, 10, cap=10)
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
     food = near(data["food"], lat, lon, 6, cap=8)
     acts = near(data["acts"], lat, lon, 6, cap=10)
@@ -120,22 +167,43 @@ def page(k, place, data, all_places):
     markets = near(data["markets"], lat, lon, 4, cap=10)
 
     def beach_li(d, b):
-        href = f"/{path}/today/{b['id']}" if exists(f"{path}/today/{b['id']}") else f"/?island={k}&amp;beach={b['id']}"
-        return li(href, b["name"], f"{dist(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}. {e(first(b.get('tip')))}")
+        href = f"/{beach_dir(k)}/{b['id']}" if exists(f"{beach_dir(k)}/{b['id']}") else f"/?island={k}&amp;beach={b['id']}"
+        return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'))))}")
 
     head = {"airport": f"Beaches near {name}", "port": f"Beaches near {name}",
+            "hotel": f"Beaches and snorkeling near {name}",
             "resort": f"{name}: beaches, lifeguards and things to do nearby", "town": f"{name}: beaches, lifeguards and things to do nearby"}[kind]
     secs = []
-    if guarded:
+    if kind == "hotel" and close:
+        d1, b1 = close[0]
+        d0, b0 = guarded[0]
+        same = b0["id"] == b1["id"]
+        lead = (f"The closest beach to {name} on the Ocean Safe map is {b1['name']}, {fine(d1)} away. "
+                + (f"It has a {LG[b1['lifeguard']]}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away.")
+                + (f" {b1['name']} carries a hazard warning in the app, so read its page first." if b1.get("hazard_only") else ""))
+        secs.append(f'<section class="sec"><h2>The closest beaches</h2><ul>{"".join(beach_li(d, b) for d, b in close[:4])}</ul></section>')
+        secs.append(f'<section class="sec"><h2>Closest lifeguard towers</h2><ul>{"".join(beach_li(d, b) for d, b in guarded[:3])}</ul></section>')
+    elif guarded:
         d0, b0 = guarded[0]
         lead = f"The closest beach to {name} with a lifeguard on the Ocean Safe map is {b0['name']}, {dist(d0)} away in a straight line."
+        if b0.get("hazard_only"): lead += " It also carries a hazard warning in the app, so read its page first."
         secs.append(f'<section class="sec"><h2>Closest beaches with a lifeguard</h2><ul>{"".join(beach_li(d, b) for d, b in guarded)}</ul></section>')
     else:
         lead = f"No beach near {name} on the Ocean Safe map has a lifeguard tower."
-    rest = [(d, b) for d, b in close if b["id"] not in {g["id"] for _, g in guarded}][:6]
+    rest = [] if kind == "hotel" else [(d, b) for d, b in close if b["id"] not in {g["id"] for _, g in guarded}][:6]
     if rest:
         secs.append(f'<section class="sec"><h2>Other beaches close by</h2><ul>{"".join(beach_li(d, b) for d, b in rest)}</ul></section>')
-    if watch and exists(f"{path}/today/dangerous-beaches"):
+    shown = {b["id"] for _, b in guarded} | {b["id"] for _, b in (close[:4] if kind == "hotel" else rest)}
+    snork = [(d, b) for d, b in near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 4, cap=12) if b["id"] not in shown]
+    if near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 1, cap=12):
+        close_s = near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 3, cap=12)
+        names_s = ", ".join(f"{e(b['name'])} ({dist(d)})" for d, b in close_s)
+        extra = f'<ul>{"".join(beach_li(d, b) for d, b in snork)}</ul>' if snork else ""
+        secs.append(f'<section class="sec"><h2>Snorkeling nearby</h2><p>The closest beaches listed for snorkeling on our map: {names_s}. '
+                    f'See <a href="/{path}/beaches/{path}-snorkel-conditions-today">{e(lab)} snorkel conditions today</a> for the waves and wind at each.</p>{extra}</section>')
+    shown |= {b["id"] for _, b in snork}
+    watch = [(d, b) for d, b in watch if b["id"] not in shown]
+    if watch and exists(f"{beach_dir(k)}/dangerous-beaches"):
         names = ", ".join(e(b["name"]) for _, b in watch)
         secs.append(f'<section class="sec"><h2>Places to watch from shore</h2><p>These spots near {e(name)} are on the map as places to look at, not to swim: {names}. '
                     f'See <a href="/{path}/today/dangerous-beaches">why each one is on the list</a>.</p></section>')
@@ -153,18 +221,26 @@ def page(k, place, data, all_places):
         def tr_href(t):
             s = t["id"].replace("_", "-")
             return f"/{path}/trails/{s}" if exists(f"{path}/trails/{s}") else f"/?island={k}&amp;hike={e(t['id'])}"
-        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} miles") for d, t in trails)
+        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}") for d, t in trails)
         secs.append(f'<section class="sec"><h2>Trails nearby</h2><ul>{rows}</ul></section>')
     if markets:
         rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {DAYS[m['day']]}s") for d, m in markets if isinstance(m.get("day"), int))
         if rows:
             secs.append(f'<section class="sec"><h2>Farmers markets nearby</h2><ul>{rows}</ul></section>')
-    n_g = len([1 for d, b in near([b for b in swim if b["lifeguard"] in LG], lat, lon, 50, cap=8)])
-    n_s = len(near(swim, lat, lon, 99, cap=8))
-    intro = (f"{lead} Within 8 miles the map has {n_s} swimming beach{'es' if n_s != 1 else ''}, {n_g} with a lifeguard. "
-             f"Distances on this page are straight lines from {name}, so the drive is longer. Check the exact beach on the morning you go.")
-    title = f"{head}, {isl.get('short', lab)}" if kind in ("airport", "port") else f"{name}, {isl.get('short', lab)}: Beaches, Lifeguards, Food and Things to Do"
+    n_g = len([1 for d, b in near([b for b in data["beaches"] if b["lifeguard"] in LG], lat, lon, 50, cap=8)])
+    n_s = len(near(data["beaches"], lat, lon, 99, cap=8))
+    count = f"Within 8 miles the map has {n_s} beach{'es' if n_s != 1 else ''}, {n_g} with a lifeguard." if n_s else "No beach on the map is within 8 miles."
+    intro = (f"{lead} {count} "
+             + (f"{NOT_US.format(n=name)} " if kind == "hotel" else "") + f"Distances on this page are straight lines from {name}, so the drive is longer. Check the exact beach on the morning you go.")
+    title = f"{head}, {isl.get('short', lab)}" if kind in ("airport", "port") else f"Beaches and Snorkeling Near {name}, {area}" if kind == "hotel" else f"{name}, {isl.get('short', lab)}: Beaches, Lifeguards, Food and Things to Do"
+    if kind == "town" and not n_s:          # an inland town: say what is there, beaches last
+        head = f"{name}: food, trails, things to do and the closest beaches"
+        title = f"{name}, {isl.get('short', lab)}: Food, Trails, Things to Do and the Closest Beaches"
     desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the Ocean Safe map."
+    if kind == "hotel":
+        all_places = [p for p in all_places if p[1] in ("hotel", "resort")]
+    else:
+        all_places = [p for p in all_places if p[1] != "hotel"]
     others = "".join(f'<a class="chip" href="/{path}/near/{F.slugify(p[0])}">{e(p[0])}</a>' for p in all_places if p[0] != name)
     # a locator picture of the nearest beach, when the beach card for it exists
     pic, fig = None, ""
@@ -198,7 +274,11 @@ def hub(k, places):
     url = f"{SITE}/{path}/near/"
     title = f"{lab} by Place: Beaches and Things to Do Near Each Town and Airport"
     desc = f"Pick a town, resort area, airport or cruise port on {lab} to see the closest lifeguarded beaches, food, things to do and trails on the Ocean Safe map."
-    rows = "".join(f'<a class="row" href="/{path}/near/{F.slugify(p[0])}"><span class="nm">{e(p[0])}</span><span class="ar">→</span></a>' for p in places)
+    def link(p): return f'<a class="row" href="/{path}/near/{F.slugify(p[0])}"><span class="nm">{e(p[0])}</span><span class="ar">→</span></a>'
+    rows = "".join(link(p) for p in places if p[1] != "hotel")
+    hotels = "".join(link(p) for p in places if p[1] == "hotel")
+    if hotels:
+        rows += f'\n<h2 style="font-size:17px;margin:20px 0 8px;color:#0f4c5c">Beaches near a resort</h2>\n{hotels}'
     body = f'<h1>{e(lab)} by place</h1>\n<p class="intro">{e(desc)}</p>\n{rows}\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on these pages is on the map</small></a>'
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, F.shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} by place', body, ld)
@@ -255,7 +335,7 @@ def topic_pages(k, acts):
 
 
 FOOT_OLD = re.compile(r"These lists come from the places on our map\. They are lists, not rankings\. Hours and menus change, so check with the place before you drive\.")
-FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and Ocean Safe does not call any beach safe. Check the day's conditions before you go."
+FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and Ocean Safe does not call a beach safe. Check the day's conditions before you go."
 
 
 def main():
@@ -267,13 +347,16 @@ def main():
     count = 0
     for k, places in PLACES.items():
         path = ISLANDS[k]["path"]
+        places = places + [(r["name"], "hotel", r["lat"], r["lon"], r["area"]) for r in RESORTS[k]]
         out = [(f"{path}/near/index.html",) + hub(k, places)]
         for pl in places:
             slug, url, pg = page(k, pl, data[k], places)
             out.append((f"{path}/near/{slug}.html", url, pg))
-        out += topic_pages(k, data[k]["acts"])
+        if k != "kauai":                # Kauaʻi's topic lists are the hand written ones under /best/
+            out += topic_pages(k, data[k]["acts"])
         for rel, url, pg in out:
             pg = FOOT_OLD.sub(FOOT_NEW, pg)
+            if k == "kauai": pg = fix_kauai(pg)
             T.check(rel, pg)
             if not check:
                 p = ROOT / rel

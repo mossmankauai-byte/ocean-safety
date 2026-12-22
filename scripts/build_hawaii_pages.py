@@ -14,6 +14,10 @@ How a page is made
     quoted, then the south facing beaches with a lifeguard tower on each island from the records.
     It names a side of each island, never a "calmest island" verdict.
   * Check a beach before you go: the steps, each pointing at the official source that answers it.
+  * Island vs island: six pages, one per pair. Counts come from the beach records, the weather table from
+    the NOAA normals in scripts/data/climate_normals.json, the season lines from the State page, and the
+    drive times and park facts from each island's guide pages. The "pick" lines are by trip, never a verdict on water.
+  * Waterfalls, black sand and beginner surf on all four islands, from the activity, trail and beach records.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
 
 Usage:
@@ -75,7 +79,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
                          style=STYLE, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><span class="logo">≈</span><span class="brand">Ocean Safe<small>All four islands</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>All four islands</small></span></a></header>
 {crumb}
 <h1>{e(h1)}</h1>
 <p class="lede">{lede}</p>
@@ -236,9 +240,219 @@ def check_page():
                  "How to check a Hawaiʻi beach before you go", "Check before you go", lede, body, qa, [])
 
 
+# ── island vs island ────────────────────────────────────────────────────────
+NORMALS = json.loads((ROOT / "scripts/data/climate_normals.json").read_text(encoding="utf-8"))["normals"]
+STATION = {"kauai": [("Līhuʻe", "USW00022536")], "maui": [("Kahului", "USW00022516")], "oahu": [("Honolulu", "USW00022521")],
+           "big-island": [("Kona", "USW00021510"), ("Hilo", "USW00021504")]}
+MONTHS = "January February March April May June July August September October November December".split()
+GDIR = {"kauai": "guide", "maui": "maui/guide", "oahu": "oahu/guide", "big-island": "big-island/guide"}
+SHORT = {"kauai": "Kauaʻi", "maui": "Maui", "oahu": "Oʻahu", "big-island": "the Big Island"}
+FACTS = {
+    "kauai": dict(calm_winter="the south shore around Poʻipū", calm_summer="the north shore around Hanalei and ʻAnini",
+        drive="There is no road around the island. Līhuʻe Airport to Poʻipū is about 25 to 30 minutes, to Princeville about 50 to 60, and to Waimea Canyon about 75. Every drive is out and back.",
+        only=[("Nā Pali Coast by boat", "/best/best-na-pali-coast-boat-tour-kauai"), ("Waimea Canyon lookouts", "/best/best-lookouts-in-waimea-canyon"), ("waterfalls you can drive to", "/best/kauai-waterfalls-you-can-drive-to")],
+        book="Hāʻena State Park (Keʻe Beach and the Kalalau Trail) needs a reservation, open 30 days out.", drives="kauai-driving-times-between-towns", stay="where-to-stay-on-kauai"),
+    "maui": dict(calm_winter="South Maui, from Kīhei to Mākena", calm_summer="West Maui, from Kāʻanapali to Kapalua",
+        drive="Kahului Airport to Kīhei is about 20 to 25 minutes, to Wailea 30 to 35, to Lahaina 45 and to Kapalua about an hour. Hāna is 2.5 to 3 hours each way, and the Haleakalā summit is 2.5 hours from Kahului by the Park Service's estimate.",
+        only=[("Haleakalā sunrise", "/maui/guide/haleakala-sunrise-reservations"), ("the Road to Hāna", "/maui/guide/road-to-hana-and-waianapanapa-reservations"), ("whales close to shore in winter", "/maui/guide/whale-watching-maui")],
+        book="Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley all need visitor reservations.", drives="maui-driving-times-between-towns", stay="where-to-stay-on-maui"),
+    "oahu": dict(calm_winter="the south shore, including Waikīkī", calm_summer="the North Shore",
+        drive="Waikīkī is about 9 miles from the airport and is the one place in the islands where many visitors do without a car for days. Waikīkī to the North Shore is 50 to 60 minutes in light traffic, and H-1 is slow at rush hour.",
+        only=[("Pearl Harbor", "/oahu/activities/pearl-harbor"), ("Hanauma Bay", "/oahu/guide/hanauma-bay-reservations"), ("Diamond Head", "/oahu/guide/diamond-head-reservations")],
+        book="Diamond Head and Hanauma Bay both use reservations for visitors from out of state.", drives="oahu-driving-times-between-towns", stay="where-to-stay-on-oahu"),
+    "big-island": dict(calm_winter="the Kona and Kohala coast, between west swells", calm_summer="the Kona and Kohala coast",
+        drive="It is by far the largest island. Kona to Hilo is about 1.5 to 2 hours over Saddle Road, and Hawaiʻi Volcanoes National Park is 45 minutes from Hilo but 2 to 2.5 hours from Kailua-Kona.",
+        only=[("the night manta ray snorkel", "/big-island/guide/manta-ray-night-snorkel-big-island"), ("Mauna Kea and the stars", "/big-island/guide/mauna-kea-summit-and-stargazing"), ("black sand beaches", "/big-island/best/big-island-black-sand-beaches")],
+        book="Manta ray trips and Mauna Kea tours sell out ahead. Hāpuna and other state parks charge visitors for entry and parking.", drives="big-island-driving-times-between-towns", stay="kona-vs-hilo"),
+}
+# (a, b): the pick lines, written for that pair
+PAIRS = {
+    ("maui", "kauai"): ("Maui is the better fit if you want resort beaches you can walk to and a choice of long day trips. Kauaʻi is the better fit if you want hikes, canyon views and small towns, and do not mind rain on one side.",
+        [("Whales from the beach in winter", "Maui. The shallow channel off West and South Maui is the heart of the humpback sanctuary."),
+         ("Hiking and scenery", "Kauaʻi. Waimea Canyon, Kōkeʻe and the Kalalau Trail are on one road system."),
+         ("A winter trip with swimming", "Either, on the right shore: Kīhei on Maui, Poʻipū on Kauaʻi."),
+         ("Dinner choices and nightlife", "Maui, though it is quiet by city standards."),
+         ("Fewest hours in the car", "Kauaʻi is smaller, but it has no loop road. On Maui, the time goes to Hāna and the summit.")]),
+    ("oahu", "maui"): ("Oʻahu is the better fit for a first trip, a short trip or a trip without a car. Maui is the better fit for a slower beach week with a rental car.",
+        [("A first trip with museums and history", "Oʻahu. Pearl Harbor, ʻIolani Palace and Bishop Museum are all near Honolulu."),
+         ("Beaches with lifeguards", "Oʻahu. It has more than twice as many towers in our records as Maui."),
+         ("A resort beach week", "Maui, in Wailea or Kāʻanapali. Neither of those beaches has a county tower."),
+         ("Food without a reservation", "Oʻahu, by sheer number of places."),
+         ("Sunrise above the clouds", "Maui, at Haleakalā, with a reservation.")]),
+    ("oahu", "kauai"): ("Oʻahu is a city island with a wild north shore. Kauaʻi is a small town island with a wild everything. Many visitors pick by whether they want to walk to dinner or drive to a trailhead.",
+        [("No rental car", "Oʻahu. Kauaʻi is hard without one."),
+         ("Quiet", "Kauaʻi. It has no city, and two highways that end."),
+         ("Big wave watching in winter", "Oʻahu. Waimea Bay, Pipeline and Sunset Beach are along one road, with lifeguards on the sand."),
+         ("Hikes with a view", "Kauaʻi for canyon and coast. Oʻahu for short climbs close to town, such as Diamond Head."),
+         ("Swimming with a lifeguard", "Oʻahu has more towers. Kauaʻi has at least one on every side.")]),
+    ("maui", "big-island"): ("Maui packs its beaches close together. The Big Island spreads volcano, snow capped summit and black sand across an island you cannot see in a few days.",
+        [("Volcanoes", "The Big Island, for Hawaiʻi Volcanoes National Park. Haleakalā on Maui is a summit and a crater view."),
+         ("Sandy beaches near the hotel", "Maui. On the Big Island most sand is on the Kohala coast, and much of Kona's shore is lava."),
+         ("Snorkeling", "Both are strong. The Big Island has long stretches of west facing reef. Maui's spots are closer together."),
+         ("A trip of five days or less", "Maui. The Big Island's drives take up a short trip."),
+         ("Night snorkel with manta rays", "The Big Island, off Kona.")]),
+    ("oahu", "big-island"): ("These two are the least alike. Oʻahu is the most built up island, and the Big Island is the emptiest and largest. Pick by whether the trip is about places people made or places a volcano made.",
+        [("City, food and history", "Oʻahu."),
+         ("Lava, craters and stars", "The Big Island."),
+         ("Learning to surf", "Oʻahu. Waikīkī is where most visitors take a first lesson."),
+         ("Room to yourself", "The Big Island, once you leave Kailua-Kona."),
+         ("One hotel for the whole trip", "Oʻahu. On the Big Island, a night or two near Hilo or Volcano saves a long drive.")]),
+    ("kauai", "big-island"): ("Kauaʻi is the oldest of the main islands, worn into canyons and cliffs. The Big Island is the youngest and still being built. Both are for people who would rather be outside than in town.",
+        [("Green valleys and sea cliffs", "Kauaʻi."),
+         ("Craters and lava fields", "The Big Island."),
+         ("A short trip", "Kauaʻi. You can base in one place for most of it."),
+         ("Reliable sun in winter", "The Big Island's Kona and Kohala coast. Kona is the driest airport on this page."),
+         ("Waterfalls", "Kauaʻi has two you can see from a lookout by the road. On the Big Island they are near Hilo.")]),
+}
+
+
+def pair_slug(a, b):
+    return f"{a}-vs-{b}"
+
+
+def versus(data, a, b):
+    la, lb = SHORT[a], SHORT[b]
+    ca, cb = la.replace("the ", "The ", 1), lb.replace("the ", "The ", 1)
+    pick, rows = PAIRS[(a, b)]
+    num = {}
+    for k in (a, b):
+        d = data[k]
+        num[k] = dict(n=len(d), lg=sum(1 for x in d if T.guarded(x)), sn=sum(1 for x in d if B.does(x, "snorkel")), hz=sum(1 for x in d if B.warn(x)))
+    st = STATION[a] + STATION[b]
+    th = "".join(f"<th>{e(n)}</th>" for n, _ in st)
+    trs = "".join(f"<tr><td>{m}</td>" + "".join(f"<td>{NORMALS[s][i][0]:.0f}°F, {NORMALS[s][i][2]:.1f} in</td>" for _, s in st) + "</tr>" for i, m in enumerate(MONTHS))
+    year = "; ".join(f"{n} about {sum(r[2] for r in NORMALS[s]):.0f} inches a year" for n, s in st)
+    cnt = "".join(f"<tr><td>{t}</td><td>{num[a][f]}</td><td>{num[b][f]}</td></tr>" for t, f in
+                  (("Beaches in our records", "n"), ("With a county lifeguard tower", "lg"), ("Listed for snorkeling", "sn"), ("With a hazard warning in the app", "hz")))
+
+    def side(k):
+        F = FACTS[k]
+        only = ", ".join(f'<a href="{u}">{e(t)}</a>' for t, u in F["only"])
+        return (f'<div class="grp"><h2>{e(ISL[k]["label"])}</h2><ul class="list"><li>Usually calmer in winter: {e(F["calm_winter"])}. In summer: {e(F["calm_summer"])}.</li>'
+                f'<li>{e(F["drive"])} <a href="/{GDIR[k]}/{F["drives"]}">Driving times</a>.</li><li>What people come here for: {only}.</li><li>{e(F["book"])}</li>'
+                f'<li><a href="/{GDIR[k]}/{F["stay"]}">{"Kona vs Hilo" if k == "big-island" else "Where to stay"}</a> &middot; '
+                f'<a href="/{k}/beaches/{k}-snorkel-conditions-today">Snorkel conditions today</a> &middot; <a href="{ISL[k]["hub"]}">Beaches today</a></li></ul></div>')
+    W, U = S.SEASONS["winter"]["lines"], S.SEASONS["summer"]["lines"]
+    body = ('<div class="grp"><h2>Pick by what the trip is for</h2><ul class="list">' + "".join(f"<li><strong>{e(q)}:</strong> {e(t)}</li>" for q, t in rows) + "</ul></div>"
+            + side(a) + side(b)
+            + f'<div class="grp"><h2>The beaches, by the numbers</h2><table class="rd"><tr><th></th><th>{e(ca)}</th><th>{e(cb)}</th></tr>{cnt}</table>'
+            f'<p class="note">Counted from the beaches on the Ocean Safe map, which does not hold every beach. Lifeguard lists: '
+            f'<a href="/{a}/best/{a}-beaches-with-lifeguards">{e(ISL[a]["label"])}</a>, <a href="/{b}/best/{b}-beaches-with-lifeguards">{e(ISL[b]["label"])}</a>.</p></div>'
+            + f'<div class="grp"><h2>Weather by month: average high and rain</h2><table class="rd"><tr><th>Month</th>{th}</tr>{trs}</table>'
+            f'<p class="note">NOAA 1991 to 2020 averages for each airport: {e(year)}. One airport does not stand for a whole island. Windward sides and mountains are wetter.</p></div>'
+            + '<div class="grp"><h2>Surf season is the same on both</h2>'
+            f'<blockquote class="q">North facing shores, November through April: {e(W["north"])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
+            f'<blockquote class="q">South facing shores, May through October: {e(U["south"])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
+            '<p class="note">So the side of the island you stay on matters more to your swimming than which island you pick.</p></div>')
+    wet = {k: sum(r[2] for r in NORMALS[STATION[k][0][1]]) for k in (a, b)}
+    more_lg = a if num[a]["lg"] > num[b]["lg"] else b if num[b]["lg"] > num[a]["lg"] else None
+    lg_a = (f"{SHORT[more_lg]} does, with {num[more_lg]['lg']} towers in Ocean Safe's records against {num[b if more_lg == a else a]['lg']}." if more_lg
+            else f"It is even: {num[a]['lg']} each in Ocean Safe's records.")
+    qa = [(f"Is {la} or {lb} better for a first trip?", pick),
+          (f"Which has more lifeguarded beaches, {la} or {lb}?", lg_a[0].upper() + lg_a[1:] + " Swim in front of a staffed tower on either island."),
+          (f"Is {la} or {lb} calmer in winter?",
+           f"Neither is calm all the way around. In winter the calmer side is usually {FACTS[a]['calm_winter']} on {la}, and {FACTS[b]['calm_winter']} on {lb}. Check the day's waves before you go in."),
+          (f"Which is rainier, {la} or {lb}?", f"By airport averages: {year}. Each island has a wet side and a dry side, so where you stay matters more.")]
+    slug = pair_slug(a, b)
+    na, nb = (("Big Island" if k == "big-island" else SHORT[k]) for k in (a, b))
+    return shell(slug, f"{na} vs {nb}: Beaches, Weather by Month and Which to Pick | Ocean Safe",
+                 f"{na} vs {nb}, compared on lifeguarded beaches, snorkeling, calm side by season, rain by month and drive times, with a pick for each kind of trip.",
+                 f"{na} vs {nb}: which island for your trip", f"{na} vs {nb}", e(pick), body, qa, [])
+
+
+# ── one thing on all four islands ───────────────────────────────────────────
+def places():
+    import subprocess
+    import build_near_pages as N
+    ex = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/export_places.mjs")]))
+    trails = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["trails"]
+    return N, {k: {a["id"]: a for a in v["acts"]} for k, v in ex.items()}, {t["id"]: t for t in trails}
+
+
+# Waterfalls named in the activity and trail records. Waipiʻo is left out: visitors may not go down that road.
+FALLS = {"kauai": [("act", "wailua_falls"), ("act", "opaekaa_falls"), ("trail", "canyon"), ("trail", "kalalau_2mi")],
+         "maui": [("act", "twin_falls_maui"), ("trail", "pipiwai_trail"), ("act", "garden_of_eden"), ("act", "oheo_gulch_kipahulu")],
+         "oahu": [("trail", "manoa_falls"), ("act", "waimea_valley")],
+         "big-island": [("act", "hi_rainbow_falls"), ("act", "hi_akaka_falls"), ("act", "hi_hawaii_tropical_garden")]}
+
+
+def waterfalls(data):
+    N, acts, trails = places()
+    body, items = "", []
+    for key in ORDER:
+        app = ISL[key]["app"]
+        rows = ""
+        for kind, i in FALLS[key]:
+            r = acts[app][i] if kind == "act" else trails[i]
+            nm = N.F.clean(r["name"])
+            s = i.replace("_", "-")
+            path = f"{key}/{'activities' if kind == 'act' else 'trails'}/{s}"
+            href = f"/{path}" if (ROOT / f"{path}.html").exists() else f"/?island={app}&amp;{'act' if kind == 'act' else 'hike'}={i}"
+            tip = " ".join(x for x in T.SENT.split(N.F.clean(r.get("tip", ""))) if not B.DEATHS.search(x) and not N.re.search(r"\bsafe", x, N.re.I))
+            meta = ([N.F.clean(r.get("price", "")), N.F.clean(r.get("hours", ""))] if kind == "act"
+                    else [f"{r['length_miles']} mile hike", str(r.get("difficulty", "")), f"about {r['hours']} hours".replace(" to ", " to ") if r.get("hours") else ""])
+            rows += (f'<a class="row" href="{href}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(nm)}</span>'
+                     f'<span class="rd">{e(" · ".join(x for x in meta if x))}</span><span class="rd" style="display:block;margin-top:3px">{e(T.sentences(tip, 300))}</span></span><span class="rarrow">→</span></a>')
+            items.append((f"{nm}, {ISL[key]['label']}", f"{SITE}/{path}"))
+        body += f'<div class="grp"><h2>{e(ISL[key]["label"])} waterfalls</h2>{rows}</div>'
+    body += ('<div class="grp"><h2>Before you go near the water</h2><ul class="list"><li>Streams can rise in minutes when it rains upstream, even under a blue sky. '
+             'If the water turns brown or gets louder, get to high ground.</li><li>Fresh water can carry leptospirosis. Stay out with an open cut, and do not drink it. The State Department of Health has the details.</li>'
+             '<li>Do not stand under a waterfall. Rocks and branches come over with the water.</li><li>Look for posted closures, and do not cross private land.</li></ul></div>')
+    qa = [("Which Hawaiʻi waterfalls can you see without hiking?",
+           "On Kauaʻi, Wailua Falls and ʻOpaekaʻa Falls have roadside lookouts. On Hawaiʻi Island, Rainbow Falls in Hilo has a paved lookout and ʻAkaka Falls is a short paved loop."),
+          ("Which Hawaiʻi waterfall can you swim at?",
+           "Waimea Valley on Oʻahu is a paid garden where staff decide each day if swimming is open, and it hands out life vests. At wild pools nobody is watching, so read the flash flood notes on this page first."),
+          ("Can you walk down to Waipiʻo Valley?",
+           "No. Hawaiʻi County limits the valley road to residents, permitted operators and Native Hawaiian practice. Visitors can use the lookout at the top.")]
+    return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | Ocean Safe",
+                 f"{len(items)} waterfalls and waterfall hikes on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: which have a roadside lookout, what they cost, hours and hike length.",
+                 "Hawaiʻi waterfalls, island by island", "Waterfalls",
+                 f"{len(items)} places to see a waterfall on the Ocean Safe map, on all four islands. Three have a lookout you can drive right up to. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
+                 body, qa, items)
+
+
+def by_activity(data, slug, title, desc, h1, short, lede, pick, kind, qa, order=lambda b: (B.warn(b), not T.guarded(b), S.nm(b))):
+    body, items = "", []
+    for key in ORDER:
+        rows = sorted([b for b in data[key] if pick(key, b)], key=order)
+        if not rows: continue
+        items += [(f"{S.nm(b)}, {ISL[key]['label']}", f"{SITE}{ISL[key]['page'](b['id'])}") for b in rows]
+        out = "".join(row(ISL[key], b, f'<span class="rd" style="display:block;margin-top:3px">{e(B.said(b, kind))}</span>' if B.said(b, kind) else "") for b in rows)
+        body += f'<div class="grp"><h2>{e(ISL[key]["label"])}</h2>{out}</div>'
+    return shell(slug, title + " | Ocean Safe", desc, h1, short, lede, body, qa, items)
+
+
+def sand(data):
+    ids = {"big-island": B.SAND, "maui": ("waianapanapa",)}
+    return by_activity(data, "black-sand-beaches", "Black Sand Beaches in Hawaiʻi: Where They Are and What to Know First",
+        "Hawaiʻi's black sand beaches on Hawaiʻi Island and Maui, plus the green sand beach: where each is, whether there is a lifeguard and the hazard at each.",
+        "Black sand beaches in Hawaiʻi", "Black sand beaches",
+        "Five of the six beaches here have black sand and one, Papakōlea, is green. Five are on Hawaiʻi Island and one, Waiʻānapanapa, is on Maui. Every one carries a hazard warning in the app, so they are places to see, not to swim.",
+        lambda k, b: b["id"] in ids.get(k, ()), "sand",
+        [("Which Hawaiian island has black sand beaches?", "Hawaiʻi Island has the most: Punaluʻu, Pohoiki, Kehena and Pololū. Maui has Waiʻānapanapa, near Hāna, which needs a visitor reservation."),
+         ("Can you swim at a black sand beach in Hawaiʻi?", "All six on this page carry a hazard warning for strong currents, shorebreak or both. Punaluʻu has a lifeguard tower in its record. Read the hazard line for each and plan to look, not swim."),
+         ("Can you take black sand home?", "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."),
+         ("How close can you get to the turtles at Punaluʻu?", "Stay at least 10 feet back, in and out of the water, and never touch or feed them.")])
+
+
+def learn(data):
+    return by_activity(data, "beginner-surf-beaches", "Beginner Surf Beaches in Hawaiʻi: Where People Learn on Oʻahu and Maui",
+        "Where beginners learn to surf in Hawaiʻi: the breaks our beach records name on Oʻahu and Maui, with lifeguard hours, the hazard at each and today's waves.",
+        "Beginner surf beaches in Hawaiʻi", "Beginner surf",
+        "Six beaches on Oʻahu and Maui have a record that names a beginner break. Each row says what the record says, whether there is a lifeguard, and links to today's wave height.",
+        lambda k, b: b["id"] in B.LEARN.get(k, ()), "surf",
+        [("Where is the easiest place to learn to surf in Hawaiʻi?", "Waikīkī on Oʻahu is where most visitors take a first lesson. Offshore reefs keep it gentle on most days and there are lifeguard towers. On Maui the busiest learning spot is Cove Park in Kīhei."),
+         ("What about Kauaʻi and the Big Island?", "Our beach records do not name a beginner break there yet, so they are not on this list. Surf schools on both islands pick the spot each morning by the waves."),
+         ("What waves are right for a first lesson?", "Small ones. Ask the instructor and the lifeguard, stay off the reef at low tide, and skip any day with a High Surf Advisory for that shore.")])
+
+
+VS = [(pair_slug(a, b), " vs ".join("Big Island" if k == "big-island" else SHORT[k] for k in (a, b))) for a, b in PAIRS]
 PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, all islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
-         ("check-a-beach-before-you-go", "Check a beach before you go")]
+         ("check-a-beach-before-you-go", "Check a beach before you go"),
+         ("waterfalls", "Waterfalls, all islands"),
+         ("black-sand-beaches", "Black sand beaches"),
+         ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
 
 def hub():
@@ -247,12 +461,12 @@ def hub():
     isl = "".join(f'<a class="row" href="{ISL[k]["hub"]}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(ISL[k]["label"])} beaches today</span></span>'
                   '<span class="rarrow">→</span></a>' for k in ORDER)
     return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | Ocean Safe",
-                 "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, and how to check a beach before you go.",
+                 "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and each island compared with the others.",
                  "Hawaiʻi beaches, all four islands", "", "Pages that answer the same question for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island at once.",
                  f'<div class="grp">{rows}</div><div class="grp"><h2>One island at a time</h2>{isl}</div>', [], [])
 
 
-STYLE = T.hub_style() + B.EXTRA_STYLE + "ol.list li{margin-bottom:8px}\n"
+STYLE = T.hub_style() + B.EXTRA_STYLE + "table.rd{display:table}ol.list li{margin-bottom:8px}\n"
 
 
 def build():
@@ -261,6 +475,10 @@ def build():
     pages = {"hawaii/lifeguarded-beaches.html": lg_html,
              "hawaii/calm-beaches-in-winter.html": calm_side(data),
              "hawaii/check-a-beach-before-you-go.html": check_page(),
+             "hawaii/waterfalls.html": waterfalls(data),
+             "hawaii/black-sand-beaches.html": sand(data),
+             "hawaii/beginner-surf-beaches.html": learn(data),
+             **{f"hawaii/{pair_slug(a, b)}.html": versus(data, a, b) for a, b in PAIRS},
              "hawaii/index.html": hub()}
     urls = [f"{SITE}/hawaii/{s}" for s, _ in PAGES] + [f"{SITE}/hawaii/"]
     return pages, urls
