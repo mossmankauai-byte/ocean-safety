@@ -1,0 +1,11 @@
+# Delivery spec for the Kauaʻi island page (/kauai/), written by scripts/build_island_landing.mjs.
+# The dated readings paragraph is refreshed daily by scripts/prerender_conditions.py.
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. No price, link or signup. A static page of links with a dated model reading; the call to action opens the free guide.
+must_be_true_after: >
+  The readings paragraph names its time and its source and gives ranges only, no beach is named as
+  calmer or ranked, no beach is called safe, every link resolves, and the only measurement is the
+  site visit count privacy.html describes.

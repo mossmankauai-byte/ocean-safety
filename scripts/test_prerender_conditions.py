@@ -75,6 +75,21 @@ def test_hub_headers():
     house_rules(h, "hub")
 
 
+def test_island_summary_names_no_beach():
+    lo, hi = dict(FULL, wave=1.2, wind=4.0), dict(FULL, wave=6.8, wind=17.0)
+    rows = [("Waikīkī Beach", "/oahu/today/waikiki", lo), ("Sunset Beach", "/oahu/today/sunset", hi)]
+    coasts = [("South Shore", {"/oahu/today/waikiki"}), ("North Shore", {"/oahu/today/sunset"})]
+    h = P.summary_block("Oʻahu", rows, coasts, "")
+    t = text(h)
+    assert "1.2 to 6.8 ft" in t and "4 to 17 mph" in t and "South Shore, 1.2 ft; North Shore, 6.8 ft" in t
+    assert "Waikīkī" not in t and "Sunset" not in t, "the summary must not single out a beach"
+    assert re.search(r"\b20\d\d\b", t), "the summary carries the date of the reading"
+    assert P.summary_block("Oʻahu", [], coasts, "") == P.SUM_EMPTY
+    assert P.with_summary("<p>x</p>" + P.HUB_EMPTY, h, '<div id="hub-readings">').count('id="island-summary"') == 1
+    assert P.with_summary(P.with_summary(P.SUM_EMPTY, h), h) == h
+    house_rules(h, "summary")
+
+
 def test_date_moves_only_with_text():
     tmp = pathlib.Path(tempfile.mkdtemp())
     try:
