@@ -45,6 +45,17 @@ def miles(a, b):
     return 3958.8 * 2 * math.asin(math.sqrt(h))
 
 
+H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+H1_TAIL = re.compile(r"(, [^,<]+: conditions today| today: live conditions.*)$")
+
+
+def shown_name(h, B):
+    """The beach name as the page's own heading shows it, not the short internal label."""
+    m = H1_RE.search(h)
+    name = H1_TAIL.sub("", m.group(1).strip()) if m else ""
+    return html.unescape(name) if name and "<" not in name and H1_TAIL.search(m.group(1).strip()) else B["short"]
+
+
 def island_links(tree):
     label, land, guide, name = TREES[tree]
     out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today")]
@@ -87,7 +98,7 @@ def main():
             m = B_RE.search(h)
             B = json.loads(m.group(1)) if m else None
             pages.append((p, h, B))
-        spots = [(p.stem, B["short"], (B["lat"], B["lon"])) for p, _h, B in pages if B]
+        spots = [(p.stem, shown_name(h, B), (B["lat"], B["lon"])) for p, h, B in pages if B]
         for p, h, B in pages:
             near = []
             if B:
