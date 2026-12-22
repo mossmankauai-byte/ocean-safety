@@ -72,6 +72,12 @@ ROW_RE = re.compile(r'<a class="row" href="([^"]+)"')
 LANDING = {"today": "kauai", "oahu/today": "oahu", "maui/today": "maui", "big-island/today": "big-island"}
 B_RE = re.compile(r"var B=(\{.*?\});")
 NAME_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
+NEAR_RE = re.compile(r'<div id="near-now">.*?</div><!--/near-now-->', re.S)   # placed by build_convert.py
+NEAR_EMPTY = '<div id="near-now"></div><!--/near-now-->'
+CONVERT = ROOT / "data" / "convert-pages.json"
+TITLE_RE = re.compile(r"<title>[^<]*</title>")
+OGT_RE = re.compile(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")')
+HUB_TITLE_RE = re.compile(r"Conditions Today(?:, [A-Z][a-z]{2} \d{1,2})?:")
 MOD_RE = re.compile(r'("dateModified"\s*:\s*")[0-9-]{10}(")')
 COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
 
@@ -251,6 +257,54 @@ def nearby_html(me, others, pick, guarded):
             out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the {len(w)} listed. "
                     "That is a model reading, not a verdict: the lifeguards and the National Weather Service have the final word.</p>")
     return out
+
+
+def near_now(me, others):
+    """Phase 3b: the readings at the three nearest beaches, in a box outside the live card so it
+    stays on the page after the live values load. Nearest first on every island. No ranking, no pick."""
+    near = sorted((o for o in others if o[0] != me[0] and o[4] is not None), key=lambda o: miles(me[3], o[3]))[:3]
+    if not near:
+        return NEAR_EMPTY
+    st = stamp(near[0][4].get("at"))
+    when = f"Read {st}." if st else "The feed did not give a read time."
+    items = "".join(f'<li><a data-ev="nearby_click" href="{e(href)}">{e(name)}</a>, {miles(me[3], ll):.0f} mi away: '
+                    f'waves {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph</li>' for stem, name, href, ll, c in near)
+    return ('<div id="near-now"><div class="near-now"><h2>Readings at nearby beaches</h2>'
+            f"<p>{e(when)} Model readings from Open-Meteo, nearest first. This is not a ranking.</p><ul>{items}</ul></div></div><!--/near-now-->")
+
+
+def short_date(iso):
+    """'2026-12-21T05:00' -> 'Dec 21'. None when the feed gave no time: never a made up date."""
+    try:
+        t = datetime.datetime.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return None
+    return f"{t.strftime('%b')} {t.day}"
+
+
+def with_title(h, title):
+    out = TITLE_RE.sub(lambda _: f"<title>{e(title)}</title>", h, count=1)
+    return OGT_RE.sub(lambda mm: mm.group(1) + e(title) + mm.group(2), out)
+
+
+def beach_title(label, c, noswim=False):
+    """Phase 3b search title for a listed page: what the page reads and the date of the reading.
+    Never "open" or "closed": the page has no official status to report. No reading: no date.
+    A page marked not a swimming beach never says swimming."""
+    day = short_date(c.get("at")) if c else None
+    if not day:
+        return f"{label} today: live waves and wind reading"
+    return f"{label} today: {day} waves and wind reading" if noswim else f"{label} swimming conditions today: {day} reading"
+
+
+def hub_title(h, rows):
+    day = next((d for d in (short_date(c.get("at")) for _, _, c in rows) if d), None)
+    m = TITLE_RE.search(h)
+    if not m:
+        return h
+    cur = html.unescape(m.group(0)[7:-8])
+    new = HUB_TITLE_RE.sub(f"Conditions Today, {day}:" if day else "Conditions Today:", cur, count=1)
+    return with_title(h, new) if new != cur else h
 
 
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
@@ -562,13 +616,18 @@ def main():
         readings = fetch_readings([(x[3]["lat"], x[3]["lon"]) for x in pages])
         alerts = fetch_alerts()
 
+    labels = {}                                      # phase 3b: display names for the listed landing pages
+    if CONVERT.exists():
+        labels = {(x["tree"], x["stem"]): x.get("label") for x in json.loads(CONVERT.read_text(encoding="utf-8"))["pages"]}
+
     changed_urls, done, reset, hub_rows = [], 0, 0, {t: [] for t in TREES}
     spots = {t: [(x[1].stem, x[4], f"/{t}/{x[1].stem}", (x[3]["lat"], x[3]["lon"]), c)
                  for x, c in zip(pages, readings) if x[0] == t] for t in TREES}
     guarded = kauai_guarded() if any(x[0] == "today" for x in pages) else None
     for (tree, p, h, B, name), c in zip(pages, readings):
         me = (p.stem, name, "", (B["lat"], B["lon"]), c)
-        near = nearby_html(me, spots[tree], tree == "today", guarded)
+        listed = bool(NEAR_RE.search(h))               # a phase 3b page: nearby readings live in their own box
+        near = "" if listed else nearby_html(me, spots[tree], tree == "today", guarded)
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         if c is None:
@@ -583,6 +642,12 @@ def main():
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
             done += 1
+        if listed:
+            new = NEAR_RE.sub(lambda _: near_now(me, spots[tree]), new, count=1)
+            label = labels.get((tree, p.stem)) or re.sub(r"\s*\([^)]*\)", "", name)
+            new = with_title(new, beach_title(label, c, B.get("category") == "noswim"))
+            if c is not None and new != h:
+                new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
         if new != h and not args.hubs_only:
             changed_urls.append(url)
             if not args.dry_run:
@@ -599,6 +664,8 @@ def main():
         alert = alert_line(alerts, island, words)
         box = summary_block(island, rows, hub_coasts(h), alert)
         new = HUB_RE.sub(lambda _: hub_block(island, rows, alert), with_summary(h, box, '<div id="hub-readings">'), count=1)
+        if "<!-- convert -->" in new:                  # phase 3b: the listed hubs carry the reading's date in the title
+            new = hub_title(new, rows)
         if rows and new != h:
             new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
         if new != h:
