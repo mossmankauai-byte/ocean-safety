@@ -2505,7 +2505,7 @@
   "targetQuery": "is haleakala open today",
   "slug": "is-haleakala-summit-open-today",
   "set": "itinerary",
-  "intro": "The Summit District of Haleakalā National Park is open 24 hours a day. A reservation is needed only for vehicles entering between 3:00 a.m. and 7:00 a.m., for sunrise. The park posts road, weather and facility alerts at the top of its conditions page, so read it before the drive up.",
+  "intro": "The National Park Service lists the Summit District of Haleakalā National Park as open 24 hours a day, as read on December 21, 2026. A reservation is needed only for vehicles entering between 3:00 a.m. and 7:00 a.m., for sunrise. The park posts road, weather and facility alerts at the top of its conditions page, so read it before the drive up.",
   "sections": [
    {
     "h2": "Hours and fees",
@@ -2525,7 +2525,7 @@
    }
   ],
   "keyFacts": [
-   "The Summit District of Haleakalā National Park is open 24 hours a day.",
+   "The National Park Service lists the Summit District as open 24 hours a day.",
    "Vehicles entering between 3:00 a.m. and 7:00 a.m. need a sunrise reservation from recreation.gov.",
    "The entrance pass is valid for 3 days. The gate takes cards only.",
    "The park posts closures and alerts at the top of its conditions page."
