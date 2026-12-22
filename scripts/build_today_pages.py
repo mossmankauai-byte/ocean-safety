@@ -46,8 +46,11 @@ ISLANDS = {
 # Hawaiʻi Island: the record file is data/hawaii.js and the app key is "hawaii", but the pages live at /big-island/
 # (/hawaii/ is kept for a state hub). Kept apart from ISLANDS because other builders read ISLANDS for Maui and Oʻahu only.
 # Only beaches that already have a page are rebuilt; the rest wait for their own pass.
+# "elsewhere" pages are written by build_new_beach_pages.py (it sets their short names); they are listed on the hub and as peers here.
 MORE = {
     "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True,
+                   elsewhere=("a_bay", "mauna_lani_makaiwa", "kukio_kikaua", "puako", "mahukona", "kealakekua_manini", "old_kona_airport",
+                              "kohanaiki", "hookena"),
                    regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety", agency_url=""),
 }
 
@@ -754,6 +757,7 @@ def main():
             beaches = [{**b, "name": clean(b["name"])} for b in beaches]      # editing notes sit in some names
         if write: out.mkdir(parents=True, exist_ok=True)
         for b in beaches:
+            if b["id"] in isl.get("elsewhere", ()): continue
             kw = grid.get((isl["grid"], b["id"]))
             if kw is None: sys.exit(f"{key}/{b['id']}: no row in the word grid")
             peers = [p for p in beaches if p["r"] == b["r"] and p["id"] != b["id"]]

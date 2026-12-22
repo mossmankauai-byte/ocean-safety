@@ -13,6 +13,18 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/today/baby_beach_kapaa</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/baby_beach_kapaa.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/baby_beach_poipu</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/baby_beach_poipu.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/today/brennecke</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/brennecke.jpg</image:loc>
@@ -37,6 +49,18 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/today/hanamaulu</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/hanamaulu.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/hideaways</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/hideaways.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/today/kalapaki</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/kalapaki.jpg</image:loc>
@@ -46,6 +70,12 @@
     <loc>https://oceansafety.app/today/kalihiwai</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/kalihiwai.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/kapaa_beach_park</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/kapaa_beach_park.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -67,6 +97,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/today/lawai_beach</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/lawai_beach.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/today/lumahai</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/lumahai.jpg</image:loc>
@@ -82,6 +118,12 @@
     <loc>https://oceansafety.app/today/mahaulepu</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/mahaulepu.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/moloaa</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/moloaa.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -136,6 +178,18 @@
     <loc>https://oceansafety.app/today/wailua</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/kauai/wailua.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/wainiha</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/wainiha.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/today/waipouli</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/kauai/waipouli.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -649,6 +703,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/a_bay</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/a_bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/carlsmith</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/carlsmith.jpg</image:loc>
@@ -679,6 +739,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/hookena</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/hookena.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/kaalualu</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/kaalualu.jpg</image:loc>
@@ -703,6 +769,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/kealakekua_manini</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/kealakekua_manini.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/kehena</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/kehena.jpg</image:loc>
@@ -721,9 +793,21 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/kohanaiki</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/kohanaiki.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/kua_bay</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/kua_bay.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/today/kukio_kikaua</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/kukio_kikaua.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -745,15 +829,33 @@
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/mahukona</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/mahukona.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/makalawena</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/makalawena.jpg</image:loc>
     </image:image>
   </url>
   <url>
+    <loc>https://oceansafety.app/big-island/today/mauna_lani_makaiwa</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/mauna_lani_makaiwa.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://oceansafety.app/big-island/today/mauumae</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/mauumae.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/today/old_kona_airport</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/old_kona_airport.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -778,6 +880,12 @@
     <loc>https://oceansafety.app/big-island/today/pololu</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/beaches/big-island/pololu.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/today/puako</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/beaches/big-island/puako.jpg</image:loc>
     </image:image>
   </url>
   <url>

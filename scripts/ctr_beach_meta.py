@@ -31,7 +31,7 @@ PLAIN_ISLAND = {"Hawaiʻi Island": "Big Island"}
 SKIP = {"index", "dangerous-beaches", "how-we-score"}
 # Spots whose own record says they are not a swimming beach.
 HAZARD = {
-    "today": {"brennecke", "kalihiwai", "lumahai", "pakala", "polihale", "queens_bath", "secret"},
+    "today": {"brennecke", "kalihiwai", "lumahai", "pakala", "polihale", "queens_bath", "secret", "wainiha", "hanamaulu"},
     "maui/today": {"tavares", "kahului_harbor", "koki", "kihei_cove_park"},
     "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach"},
     "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo"},
