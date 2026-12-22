@@ -4,7 +4,7 @@
 //
 // GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
-//   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
+//   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
@@ -61,7 +61,8 @@ const AI = `(match(${US}, 'chatgpt|perplexity|claude|gemini|copilot')
 const SEARCH = `match(${RD}, 'google|bing|yahoo|duckduckgo|ecosia|brave|baidu|yandex|startpage')`;
 const SOCIAL = `(match(${RD}, 'facebook|instagram|^t\\\\.co$|twitter|reddit|linkedin|threads|tiktok|pinterest')
   OR ${US} IN ('ig', 'fb', 'instagram', 'facebook', 'linkedin', 'tiktok'))`;
-const PARTNER = `match(${CU}, '[?&]ref=')`;
+// Widget tags (ref=w-...) are our own free map on another site, counted in the widget part, not partners.
+const PARTNER = `(match(${CU}, '[?&]ref=') AND NOT match(${CU}, '[?&]ref=w-'))`;
 // Same order as os-growth so a visitor lands in the same channel on both panels.
 // Partner links sit after QR: a partner QR is a scan first.
 const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', ${AI}, 'ai',
@@ -213,6 +214,11 @@ const PARTS = {
         count(DISTINCT distinct_id) people
       FROM events WHERE ${CUR(n)} AND ${PROD} AND ${US} != ''
       GROUP BY s, m, c ORDER BY people DESC LIMIT 15`,
+    // Which partner tag, by name. A ref is a public label for a hotel, shop, creator or demo, never a person.
+    partners: `SELECT extract(${CU}, '[?&]ref=([A-Za-z0-9_-]+)') tag, any(coalesce(properties.$pathname, '')) page,
+        count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits, max(${HDAY('timestamp')}) last
+      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${PARTNER}
+      GROUP BY tag ORDER BY people DESC, visits DESC LIMIT 50`,
     islands: `SELECT ${ISLAND} i, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
         countIf(event = 'poi_dwell') opens, countIf(${OUT}) clicks
       FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY i ORDER BY people DESC LIMIT 10`,
