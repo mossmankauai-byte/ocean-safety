@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b485b">
-<title>Free live Hawaiʻi beach conditions widget for your site | OceanSafe</title>
-<meta name="description" content="A free copy and paste widget that shows today's live surf, wind and UV for any beach on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island. For dive shops, snorkel boats, surf schools, rentals, hotels and blogs.">
+<title>Free Hawaiʻi beach conditions widget for your site | OceanSafe</title>
+<meta name="description" content="Put the OceanSafe beach guide on your own site, free: the live map with surf, wind, tide and lifeguard hours for Kauaʻi, Maui, Oʻahu or Hawaiʻi Island. Copy and paste, no signup. A small conditions card is here too.">
 <link rel="canonical" href="https://oceansafety.app/embed/">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +34,18 @@ textarea{width:100%;height:74px;padding:11px 12px;border:1px solid var(--border)
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 iframe.prev{border:0;width:340px;height:250px}
 @media(max-width:560px){iframe.prev{width:100%}}
+input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--warm);color:var(--ink);margin-bottom:6px}
+.hint{font-size:12px;color:var(--mute);margin-bottom:16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 18px 4px;box-shadow:0 6px 20px rgba(15,76,92,.06)}
+.pick .full{grid-column:1/-1}
+@media(max-width:560px){.pick{grid-template-columns:1fr}}
+h2{font-size:20px;line-height:1.2;margin:30px 0 6px;color:var(--ocean)}
+.sub{font-size:14.5px;color:#33403f;margin-bottom:12px}
+.appbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(15,76,92,.06)}
+iframe.appprev{display:block;width:100%;max-width:432px;margin:0 auto 16px;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)}
+#snipApp{height:132px}
+.facts{margin:14px 0 0 18px;font-size:13.5px;color:#33403f}
+.facts li{margin-bottom:5px}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--mute)}
 footer a{color:var(--mute)}
 </style>
@@ -43,15 +55,38 @@ footer a{color:var(--mute)}
 <body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi beach guide</small></span></a></header>
-<h1>Put live beach conditions on your site</h1>
-<p class="lede">A free widget that shows today's surf, wind and UV for any beach we cover on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, with a link to the full beach report. Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs. Pick an island and a beach, copy, paste.</p>
+<h1>Put the Hawaiʻi beach guide on your site</h1>
+<p class="lede">Two free widgets for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The full guide is the OceanSafe map itself, running inside your page. The conditions card is a small box for one beach. Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs. No signup and nothing to pay. Pick, copy, paste.</p>
+<div class="pick">
+  <div><label for="isel">Island</label>
+    <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select></div>
+  <div><label for="bsel">Starting beach (optional)</label>
+    <select id="bsel"></select></div>
+  <div class="full"><label for="tsel">Your site tag (for the full guide)</label>
+    <input type="text" id="tsel" maxlength="30" autocomplete="off" spellcheck="false" placeholder="hanalei-surf-school">
+    <p class="hint">A short name for your site: letters, numbers and hyphens. It lets us count visits that come through your page, as totals only.</p></div>
+  <div class="full"><label style="font-weight:400"><input type="checkbox" id="anyIsl"> My visitors are spread across the islands. Ask them which island first (full guide only).</label></div>
+</div>
+<h2>The full guide</h2>
+<p class="sub">The same live map visitors use at oceansafety.app: surf, wind, tide, lifeguard hours and known hazards for the beaches visitors actually go to, opening on the island and beach you pick.</p>
+<div class="appbox">
+  <iframe class="appprev" id="appPrev" title="Hawaiʻi beach guide by OceanSafe" loading="lazy"></iframe>
+  <div class="snip">
+    <h3>Embed code</h3>
+    <div class="code"><textarea id="snipApp" readonly></textarea><button class="copy" data-t="snipApp">Copy</button></div>
+    <p class="note">Fits any column from 320 pixels wide. Works on most websites, including Wix, Squarespace and WordPress. The line under the frame credits OceanSafe and opens the guide full screen. Please keep it.</p>
+  </div>
+  <ul class="facts">
+    <li>Nothing is sold in the guide on your site. Tour listings, offers and prices are left out.</li>
+    <li>Visits are counted without cookies or names, and not at all for a visitor who has Do Not Track on. See the <a href="/privacy">privacy page</a>.</li>
+    <li>Want to know what your visitors look at? Email <a href="mailto:aloha@oceansafety.app">aloha@oceansafety.app</a> with your site tag and we will send you a monthly summary: counts of the beaches and sections opened through your page. Totals only, never an individual visitor. <a href="/embed/sample-report.html">See a sample</a>.</li>
+  </ul>
+</div>
+<h2>The conditions card</h2>
+<p class="sub">A lighter option: today's surf, wind and UV for one beach, with a link to the full beach report.</p>
 <div class="panel">
   <div class="preview"><iframe class="prev" id="prev" src="/embed/badge.html" title="Live beach conditions by OceanSafe" loading="lazy"></iframe></div>
   <div class="controls">
-    <label for="isel">Island</label>
-    <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select>
-    <label for="bsel">Beach</label>
-    <select id="bsel"></select>
     <div class="snip">
       <h3>Embed code (recommended)</h3>
       <div class="code"><textarea id="snipScript" readonly></textarea><button class="copy" data-t="snipScript">Copy</button></div>
@@ -63,13 +98,14 @@ footer a{color:var(--mute)}
     </div>
   </div>
 </div>
-<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The widget is free to use with the credit line kept in place. It shows modeled readings, not a safety verdict, and always points to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
+<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Both widgets are free to use with the credit line kept in place. They show modeled readings, not a safety verdict, and always point to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
 </div>
 <script>
 var SITE="https://oceansafety.app";
 var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 var isel=document.getElementById('isel'),sel=document.getElementById('bsel'),prev=document.getElementById('prev');
 var sS=document.getElementById('snipScript'),sF=document.getElementById('snipFrame');
+var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),anyIsl=document.getElementById('anyIsl');
 var LIST={};
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function fill(){
@@ -86,10 +122,25 @@ function upd(){
   if(k!=='kauai')q.push('island='+k);
   if(v)q.push('beach='+v);
   var qs=q.length?'?'+q.join('&'):'';
-  sS.value='<script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
+  sS.value='<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
   sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="250" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   prev.src='/embed/badge.html'+qs;
+  updApp();
 }
+// The full guide. The tag rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
+function tag(){
+  var t=String(tsel.value||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28);
+  return t.length>=2?t:'site';
+}
+function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(sel.value?'&beach='+sel.value:'')+'&ref=w-'+t;}
+var appT=null;
+function updApp(){
+  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tag()))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  clearTimeout(appT);
+  appT=setTimeout(function(){var u=appQs('preview');if(appPrev.getAttribute('src')!==u)appPrev.setAttribute('src',u);},400);
+}
+tsel.addEventListener('input',updApp);
+anyIsl.addEventListener('change',updApp);
 isel.addEventListener('change',fill);
 sel.addEventListener('change',upd);
 document.querySelectorAll('.copy').forEach(function(btn){

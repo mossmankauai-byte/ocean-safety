@@ -69,6 +69,45 @@
 <link rel="alternate" hreflang="en" href="https://oceansafety.app/">
 <link rel="alternate" hreflang="hi" href="https://oceansafety.app/hi/">
 <link rel="alternate" hreflang="x-default" href="https://oceansafety.app/">
+<script>
+// WIDGET MODE (2026-12-21). The free /embed/ snippet frames this guide on another site and
+// tags the visit ?ref=w-<tag>. The w- prefix is reserved for it, the way cr- is for creators,
+// so a widget tag can never be read as a hotel or shop partner slug.
+// OS_WTAG: the tag, wherever the page runs. Keeps the partner surfaces and the partner
+//   visit counter inert for it. Widget visits are counted in PostHog only.
+// OS_WIDGET: the tag, only when the page is inside a frame. Nothing is sold there: tours,
+//   offers, prices, sponsored pins and the install prompt are left out. Beach, hazard and
+//   safety content is untouched.
+(function(){
+  var tag = '';
+  try { var r = (new URLSearchParams(location.search).get('ref') || '').toLowerCase(); if(/^w-[a-z0-9-]{2,30}$/.test(r)) tag = r; } catch(e){}
+  var framed = false; try { framed = window.parent !== window; } catch(e){ framed = true; }
+  window.OS_WTAG = tag;
+  window.OS_WIDGET = framed ? tag : '';
+  if(!window.OS_WIDGET) return;
+  document.documentElement.classList.add('os-widget');
+  // A browser that blocks third party storage throws on localStorage inside a frame. The
+  // guide reads it in many places, so give it a memory-only stand-in for this page view.
+  function mem(){ var m = {}; return {
+    getItem: function(k){ return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+    setItem: function(k, v){ m[k] = String(v); }, removeItem: function(k){ delete m[k]; },
+    clear: function(){ m = {}; }, key: function(i){ return Object.keys(m)[i] || null; },
+    get length(){ return Object.keys(m).length; } }; }
+  ['localStorage','sessionStorage'].forEach(function(n){
+    try { var st = window[n]; st.setItem('__os_w', '1'); st.removeItem('__os_w'); }
+    catch(e){ try { Object.defineProperty(window, n, { value: mem(), configurable: true }); } catch(e2){} }
+  });
+  // A link that leaves the guide opens in a new tab, so the host page keeps its frame.
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a || a.target) return;
+    var h = a.getAttribute('href') || '';
+    if(!h || h.charAt(0) === '#' || /^(javascript|tel|sms|mailto):/i.test(h)) return;
+    a.target = '_blank'; a.rel = (a.rel ? a.rel + ' ' : '') + 'noopener';
+  }, true);
+})();
+</script>
+<style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:74px}</style>
 
 <!-- ════════════════════════════════════════════════════════════════════
      Product analytics (PostHog) — privacy-respecting, Do-Not-Track aware.
@@ -223,7 +262,11 @@
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
     var v = qp2.get(k); if(v) supers[k] = v;
   });
+  // Widget visits carry the site's tag, so they can be counted per site. Same anonymous counting, nothing new about the visitor.
+  if(window.OS_WTAG) supers.embed_ref = window.OS_WTAG;
+  if(window.OS_WIDGET) supers.embedded = true;
   posthog.register(supers);
+  if(window.OS_WIDGET) posthog.capture('embed_loaded', { island: qp2.get('island') || '', beach: qp2.get('beach') || '' });
   // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
   // send_instantly skips the batch queue, which opting out would drop before it ever went out. Opt out a
   // moment later so the mark has left the browser; anything sent in between carries the same id and is dropped too.
@@ -8194,7 +8237,7 @@ function channelCard(cid){
 
 function poiCard(pid){
   const p=P[pid];if(!p)return'';
-  const priceChip=p.price_from?`<span class="pc-chip gold">${p.price_from.split('—')[0].trim()}</span>`:'';
+  const priceChip=(p.price_from&&!window.OS_WIDGET)?`<span class="pc-chip gold">${p.price_from.split('—')[0].trim()}</span>`:'';
   const hoursChip=p.hours?`<span class="pc-chip">${p.hours.split(',')[0]}</span>`:'';
   return`<div class="pc" onclick="openPoiSheet('${pid}');event.stopPropagation()">
     ${pcTop(p, p.type, p.hero_col||'#e0f2f7', 'var(--ocean)', p.icon||'+')}
@@ -8220,7 +8263,7 @@ function openPoiSheet(pid){
     <div style="font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:10px">${p.desc}</div>
     <div class="poi-grid">
       ${p.hours?`<div class="poi-cell"><div class="poi-cell-l">Hours</div><div class="poi-cell-v">${p.hours||'—'}</div></div>`:''}
-      ${p.price_from?`<div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${p.price_from}</div></div>`:''}
+      ${(p.price_from&&!window.OS_WIDGET)?`<div class="poi-cell"><div class="poi-cell-l">Price</div><div class="poi-cell-v">${p.price_from}</div></div>`:''}
       ${p.distance?`<div class="poi-cell"><div class="poi-cell-l">Location</div><div class="poi-cell-v">${p.distance}</div></div>`:''}
       ${p.phone?`<div class="poi-cell"><div class="poi-cell-l">Phone</div><div class="poi-cell-v"><a href="tel:${p.phone}" style="color:var(--ocean)">${p.phone}</a></div></div>`:''}
     </div>
@@ -8710,7 +8753,7 @@ function openSheet(id){
   const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
   const _bcName = (window._isCulture&&window._isCulture()&&window._cultureShortName)?_cultureEsc(_cultureShortName(b)):b.name;
   const _bcTip = b.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${b.tip}</div>` : '';
-  const _bcTours = (pois || viatorBlock) ? `<div class="pc-near-h">Tours and offers nearby</div>${pois?`<div class="prow">${pois}</div>`:''}${viatorBlock.replace('<div class="slbl">Nearby Tours</div>','')}` : '';
+  const _bcTours = (!window.OS_WIDGET && (pois || viatorBlock)) ? `<div class="pc-near-h">Tours and offers nearby</div>${pois?`<div class="prow">${pois}</div>`:''}${viatorBlock.replace('<div class="slbl">Nearby Tours</div>','')}` : '';
   document.getElementById('sc').innerHTML=`
     <div class="hero">
       <img src="${_bphoto||''}" onerror="this.style.display='none'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;display:${_bphoto?'block':'none'}"><div style="position:absolute;inset:0;background:${generativeBg(b)};z-index:-1"></div>
@@ -8779,6 +8822,7 @@ function openSheet(id){
   // Lazy-load Viator widget script. We re-append on every open so the widget rescans the freshly-injected divs.
   // Old tags are removed first to keep the document head tidy.
   document.querySelectorAll('script[data-vi-script]').forEach(s=>s.remove());
+  if(window.OS_WIDGET) return;   // no tour block in the widget, so no tour script
   const vs = document.createElement('script');
   vs.src = 'https://www.viator.com/orion/partner/widget.js';
   vs.async = true;
@@ -10014,7 +10058,7 @@ function renderOutlookSheet(){
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,
   // and the card opens the full tours sheet (with the GetYourGuide booking widget) on tap.
-  const featured = (typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
+  const featured = (!window.OS_WIDGET && typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
     ? pickFeaturedTour(c) : null;
   const featuredMatch = featured ? matchTour(featured, c) : null;
   const featuredColor = featured ? (featured.color || 'var(--ocean)') : 'var(--ocean)';
@@ -10206,6 +10250,7 @@ var WAIKIKI_PARTNERS={
     picks:['Duke','Royal Hawaiian Center','International Market','Marugame','Kona Coffee','Ala Moana Center','Honolulu Zoo','Waikīkī Aquarium','Luxury Row'] }
 };
 function _activePartner(){
+  if(window.OS_WTAG) return null;   // a widget tag is not a partner slug
   var slug=null;
   try{ slug=new URLSearchParams(location.search).get('ref')||new URLSearchParams(location.search).get('utm_source'); }catch(e){}
   if(!slug){ try{ slug=localStorage.getItem('referrer'); }catch(e){} }
@@ -11584,6 +11629,7 @@ function _tripStage(){
   } catch(e){ return 'on-island'; }   // unreadable clock → behave exactly as the app does today
 }
 function _activeRefSlug(){
+  if(window.OS_WTAG) return null;   // a widget tag is not a partner slug
   try {
     const params = new URLSearchParams(location.search);
     const raw = params.get('ref') || params.get('utm_source') || localStorage.getItem('referrer') || '';
@@ -11824,6 +11870,7 @@ function _partnerTrack(type, label){
   if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return;
   label = String(label || '').slice(0, 64);
   try { if(window.OSA && typeof OSA.track === 'function') OSA.track(type, { label: label }); } catch(e){}
+  if(window.OS_WTAG) return;   // widget visits stay out of the partner visit counter
   try {
     const slug = (new URLSearchParams(location.search).get('ref') || '').trim().toLowerCase();
     if(!slug || !/^[a-z0-9-]{2,64}$/.test(slug)) return;
@@ -12936,7 +12983,7 @@ async function boot(){
   // commercial garnish and must never delay — let alone block — the safety guide painting.
   // It injects and re-renders when it lands; if it never lands, the guide is exactly what it
   // was. Placed after the repoint so a non-Kauaʻi island's arrays already exist.
-  try { _townFetch(); } catch(e){}
+  try { if(!window.OS_WIDGET) _townFetch(); } catch(e){}
   // ── Partner referral capture (QR codes, partner links) ──
   // ?ref=marriott / ?utm_source=hyatt → persist to localStorage so subsequent
   // affiliate clicks can be tagged for partner-revenue attribution (read by
@@ -12945,7 +12992,7 @@ async function boot(){
   try {
     const params = new URLSearchParams(location.search);
     const ref = params.get('ref') || params.get('utm_source');
-    if(ref){
+    if(ref && !window.OS_WTAG){
       const slug = ref.toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0, 32);
       if(slug){
         localStorage.setItem('referrer', slug);
@@ -13971,7 +14018,7 @@ boot().catch(e=>{console.error(e);document.getElementById('loader').classList.ad
 // Register the Workbox service worker for offline support and PWA install.
 // On a new SW activation we show a small "Updated — tap to reload" toast so
 // the user isn't surprised by a silent map reset / scroll jump mid-session.
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install inside another site's page
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
       let refreshing = false;
@@ -14343,6 +14390,7 @@ if('serviceWorker' in navigator){
 (function(){
   try{
     if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.msDoNotTrack === '1') return;
+    if(window.OS_WTAG) return;   // widget visits stay out of the partner visit counter
     var slug = (new URLSearchParams(location.search).get('ref') || '').trim().toLowerCase();
     if(!slug || !/^[a-z0-9-]{2,64}$/.test(slug)) return;
     if(typeof DESK !== 'undefined' && DESK) return;   // the hotel desk tapping around is not a guest
