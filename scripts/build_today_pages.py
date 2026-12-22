@@ -516,7 +516,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 {lists_html}
 <footer>
   <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
-  <p style="margin-top:8px"><a href="/{path}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/{path}">App</a></p>
+  <p style="margin-top:8px"><a href="/{path}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
 <script>{cond_script(B)}</script>
@@ -564,6 +564,7 @@ def hub_page(key, isl, beaches, style):
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
 </div>
+<div id="island-summary"></div><!--/island-summary-->
 <div id="hub-readings"></div><!--/hub-readings-->
 {groups}
 <div class="grp"><h2>{e(label)} beaches with a county lifeguard tower</h2>
@@ -571,10 +572,10 @@ def hub_page(key, isl, beaches, style):
 <p class="note">Hours from {agency_link(isl)} and the State <a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>. They can change, so check the tower.</p></div>
 <div class="grp"><h2>{e(label)} beaches that carry a hazard warning</h2>
 <ul class="list">{hz_list}</ul></div>
-<a class="cta" href="/{path}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
+<a class="cta" href="/go/{key}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
 <footer>
 <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We score conditions from Open-Meteo and NOAA data and don't certify beaches as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
-<p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/{path}">App</a></p>
+<p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
 </body>

@@ -65,6 +65,11 @@ COND_RE = re.compile(r'<div id="cond-body"><div class="cond-(?:loading|static)"[
 LOADING = '<div id="cond-body"><div class="cond-loading">Reading today\'s ocean conditions…</div></div>'
 HUB_RE = re.compile(r'<div id="hub-readings">.*?</div><!--/hub-readings-->', re.S)
 HUB_EMPTY = '<div id="hub-readings"></div><!--/hub-readings-->'
+SUM_RE = re.compile(r'<div id="island-summary">.*?</div><!--/island-summary-->', re.S)
+SUM_EMPTY = '<div id="island-summary"></div><!--/island-summary-->'
+GRP_RE = re.compile(r'<div class="grp"><h2>([^<]+)</h2>')
+ROW_RE = re.compile(r'<a class="row" href="([^"]+)"')
+LANDING = {"today": "kauai", "oahu/today": "oahu", "maui/today": "maui", "big-island/today": "big-island"}
 B_RE = re.compile(r"var B=(\{.*?\});")
 NAME_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
 MOD_RE = re.compile(r'("dateModified"\s*:\s*")[0-9-]{10}(")')
@@ -447,6 +452,59 @@ def hub_block(island, rows, alert):
             f"{body}</table></div><!--/hub-readings-->")
 
 
+def hub_coasts(h):
+    """Coast name -> the beach links under it, read from the hub's own groups. Groups that are not rows of beaches are skipped."""
+    out, heads = [], list(GRP_RE.finditer(h))
+    for i, m in enumerate(heads):
+        seg = h[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(h)]
+        hrefs = ROW_RE.findall(seg)
+        if hrefs:
+            out.append((html.unescape(m.group(1)), set(hrefs)))
+    return out
+
+
+def span(vals, unit, fmt="%.1f"):
+    lo, hi = min(vals), max(vals)
+    return (fmt % lo if fmt % lo == fmt % hi else f"{fmt % lo} to {fmt % hi}") + " " + unit
+
+
+def summary_block(island, rows, coasts, alert):
+    """A dated paragraph of ranges for the island. Readings only: no beach is named, so nothing is ranked."""
+    if not rows:
+        return SUM_EMPTY
+    cs = [c for _, _, c in rows]
+    st = stamp(cs[0].get("at"))
+    when = f"Read at {st}" if st else "Read at a time the feed did not give"
+    n = len(cs)
+    text = (f"{when}: Open-Meteo model readings at {n} {island} beach{'es' if n != 1 else ''} show waves of "
+            f"{span([c['wave'] for c in cs], 'ft')} and wind of {span([c['wind'] for c in cs], 'mph', '%.0f')}.")
+    highs = [c["wave_max"] for c in cs if c.get("wave_max") is not None]
+    if highs:
+        text += f" The model's high for waves through the day is {span(highs, 'ft')}."
+    bits = []
+    for coast, hrefs in coasts:
+        w = [c["wave"] for _, href, c in rows if href in hrefs]
+        if w:
+            bits.append(f"{coast}, {span(w, 'ft')}")
+    if len(bits) > 1:
+        text += " Waves by coast: " + "; ".join(bits) + "."
+    text += " These are numbers from a model, written into this page once a day. They are readings, not a verdict."
+    return ('<div id="island-summary"><h2 style="font-size:18px;margin:22px 0 4px">'
+            f"{e(island)} ocean readings today</h2>"
+            f'<p style="font-size:15px;line-height:1.55;color:#33403f">{e(text)}</p>'
+            + (f'<p style="font-size:14px;color:#33403f;margin-top:6px">{e(alert)}</p>' if alert else "")
+            + "</div><!--/island-summary-->")
+
+
+def with_summary(h, box, before=None):
+    """Put the summary in its slot. A page with no slot gets one just above `before` (the hub table)."""
+    if SUM_RE.search(h):
+        return SUM_RE.sub(lambda _: box, h, count=1)
+    if before and before in h:
+        return h.replace(before, box + "\n" + before, 1)
+    return h
+
+
 RAIN_OUT = pathlib.Path(tempfile.gettempdir()) / "oceansafe-rain-by-side.json"   # same machine, next step of the daily job
 
 
@@ -473,6 +531,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--fixture", help="JSON file with readings and alerts, used in place of the network")
+    ap.add_argument("--hubs-only", action="store_true", help="write the island hubs and landing pages, leave the beach pages alone")
     ap.add_argument("--urls-out", help="write the URLs of pages that changed to this file, one per line")
     args = ap.parse_args()
     now = datetime.datetime.now(HST)
@@ -524,7 +583,7 @@ def main():
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
             done += 1
-        if new != h:
+        if new != h and not args.hubs_only:
             changed_urls.append(url)
             if not args.dry_run:
                 p.write_text(new, encoding="utf-8")
@@ -537,15 +596,27 @@ def main():
         if not HUB_RE.search(h):
             continue
         island, words = TREES[tree]
-        new = HUB_RE.sub(lambda _: hub_block(island, rows, alert_line(alerts, island, words)), h, count=1)
+        alert = alert_line(alerts, island, words)
+        box = summary_block(island, rows, hub_coasts(h), alert)
+        new = HUB_RE.sub(lambda _: hub_block(island, rows, alert), with_summary(h, box, '<div id="hub-readings">'), count=1)
         if rows and new != h:
             new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
         if new != h:
             changed_urls.append(f"{SITE}/{tree}/")
             if not args.dry_run:
                 hub.write_text(new, encoding="utf-8")
+        land = ROOT / LANDING.get(tree, "-") / "index.html"      # the island landing page carries the same paragraph
+        if land.exists():
+            l0 = land.read_text(encoding="utf-8")
+            l1 = with_summary(l0, box)
+            if rows and l1 != l0:
+                l1 = MOD_RE.sub(rf"\g<1>{today}\g<2>", l1)
+            if l1 != l0:
+                changed_urls.append(f"{SITE}/{LANDING[tree]}/")
+                if not args.dry_run:
+                    land.write_text(l1, encoding="utf-8")
 
-    if not args.dry_run:
+    if not args.dry_run and not args.hubs_only:
         write_rain_by_side(pages, readings, today)
 
     sm = ROOT / "sitemap.xml"

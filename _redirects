@@ -51,14 +51,9 @@
 # path survives and index.html's resolveIsland() can read the /go/<slug>
 /go/*  /index.html  200
 
-# Top-level island URLs (2026-07-18) — oceansafety.app/kauai|oahu|maui. Same rewrite
-# mechanism as /go/*: exact paths only, so nothing else at root is shadowed.
-/kauai  /index.html  200
-/oahu   /index.html  200
-/maui   /index.html  200
-# hawaii OPENED 2026-07-28. Required by the island gate: _gatePick() rewrites the URL to
-# /<slug>, so without this the Big Island card produced a URL that 404s on reload. This is
-# the exact-path app launcher — the public page tree stays at /big-island/, never /hawaii/.
+# /kauai, /oahu and /maui are static island pages (kauai/index.html and so on) since 2026-12-21.
+# The app opens at /go/<island>. The island gate and every "open the map" link use that.
+# /hawaii still opens the app: the Hawaii Island page tree lives at /big-island/.
 /hawaii /index.html  200
 
 # Creator ambassador program (2026-07-18)
