@@ -944,7 +944,7 @@
   "targetQuery": "is haena state park open today",
   "slug": "is-haena-state-park-open-today",
   "set": "itinerary",
-  "intro": "Hāʻena State Park, where Keʻe Beach and the Kalalau trailhead are, is open daily from 7:00 a.m. State Parks lists a 6:45 p.m. close in winter and 7:45 p.m. in summer. Every visitor from out of state needs a reservation made before arrival. The park closes on short notice for storms and flooding, so read State Parks notices on the morning you go.",
+  "intro": "State Parks lists Hāʻena State Park, where Keʻe Beach and the Kalalau trailhead are, as open daily from 7:00 a.m., as read on December 21, 2026. It lists a 6:45 p.m. close in winter and 7:45 p.m. in summer. Every visitor from out of state needs a reservation made before arrival. The park closes on short notice for storms and flooding, so read State Parks notices on the morning you go.",
   "sections": [
    {
     "h2": "Hours and fees",
@@ -964,7 +964,7 @@
    }
   ],
   "keyFacts": [
-   "Hāʻena State Park is open daily from 7:00 a.m., to 6:45 p.m. in winter and 7:45 p.m. in summer, per State Parks.",
+   "State Parks lists Hāʻena State Park as open daily from 7:00 a.m., to 6:45 p.m. in winter and 7:45 p.m. in summer.",
    "Every non resident needs an advance reservation from gohaena.com. None are sold at the gate.",
    "Non residents pay for entry, and parking is sold by time slot. The price at checkout on gohaena.com is the current one.",
    "Reservations open 30 days ahead at 12:00 a.m. Hawaiʻi time.",
@@ -1071,11 +1071,11 @@
   "targetQuery": "is waimea canyon open today",
   "slug": "is-waimea-canyon-open-today",
   "set": "itinerary",
-  "intro": "Waimea Canyon State Park and Kōkeʻe State Park are open daily during daylight hours, and day visits need no reservation. Non residents pay for entry and parking at the lots. The road and the lookouts close for storm damage and for construction, so read State Parks notices on the morning you drive up.",
+  "intro": "State Parks lists Waimea Canyon State Park and Kōkeʻe State Park as open daily during daylight hours, as read on December 21, 2026, and day visits need no reservation. Non residents pay for entry and parking at the lots. The road and the lookouts close for storm damage and for construction, so read State Parks notices on the morning you drive up.",
   "sections": [
    {
     "h2": "Hours and fees",
-    "body": "<p>State Parks lists both parks as open daily during daylight hours, with no closed days. Non residents pay an entry fee for each person, with children 3 and under free, and a parking fee for each vehicle. One parking ticket is valid at both the Waimea Canyon and Kōkeʻe lots. Hawaiʻi residents with a state driver license or ID do not pay. The park pages list the current amounts.</p>"
+    "body": "<p>State Parks lists both parks as open daily during daylight hours, with no closed days. Non residents pay an entry fee for each person, with children 3 and under free, and a parking fee for each vehicle. One parking ticket is valid at both the Waimea Canyon and Kōkeʻe lots. Hawaiʻi residents with a state driver license or ID do not pay. The park pages list the current amounts. Hours were read on December 21, 2026.</p>"
    },
    {
     "h2": "How to check for a closure today",
@@ -1087,7 +1087,7 @@
    }
   ],
   "keyFacts": [
-   "Waimea Canyon State Park and Kōkeʻe State Park are open daily during daylight hours.",
+   "State Parks lists both parks as open daily during daylight hours.",
    "Day visits need no reservation.",
    "Non residents pay for entry and parking. One parking ticket covers both parks.",
    "State Parks posts closures on its park notices page."
