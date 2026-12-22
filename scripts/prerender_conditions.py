@@ -282,7 +282,9 @@ def open_bit(name, t):
 
 def desc_lead(name, island, c, surf):
     """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict.
-    The beach name is left out on purpose: the title already carries it, so the readings show first."""
+    The beach name is left out on purpose: the title already carries it, so the readings show first.
+    Link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so after
+    changing its shape run: node tests/share-preview/run.mjs"""
     try:
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
