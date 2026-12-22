@@ -18,17 +18,17 @@ header.top{display:flex;align-items:center;gap:9px;padding:16px 0 10px}
 header.top a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ocean);font-weight:700}
 .logo{width:30px;height:30px;border-radius:8px}
 .brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute)}
-.hero{grid-column:1;grid-row:1;padding:34px 0 10px}
+.hero{grid-column:1/-1;padding:38px 0 4px;text-align:center;max-width:780px;margin:0 auto}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5f0a;margin-bottom:10px}
 h1{font-size:clamp(31px,4.3vw,46px);line-height:1.06;letter-spacing:-.02em;margin-bottom:14px}
 .lede{font-size:clamp(16px,1.9vw,19px);line-height:1.5;color:#33403f}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;list-style:none}
 .chips li{font-size:13px;font-weight:600;color:var(--ocean);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
-.lay{display:grid;grid-template-columns:minmax(0,1fr) 432px;gap:22px 32px;align-items:start}
-.s1{grid-column:1;grid-row:2}.s2{grid-column:1;grid-row:3}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 24px;align-items:start}
+.s1{grid-column:1}.s2{grid-column:2}.after{grid-column:1/-1;padding:6px 0 10px}
 .s1,.s2,.lite,.faq{scroll-margin-top:84px}
-.stage{grid-column:2;grid-row:1/span 3;position:sticky;top:88px;padding-top:34px}
-@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.hero,.s1,.s2,.stage{grid-column:1;grid-row:auto}.stage{position:static;padding-top:0}}
+.stage{grid-column:1/-1}.stage .cap{justify-content:center}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.s1,.s2{grid-column:1}.hero{padding-top:26px}}
 .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 1px 2px rgba(15,60,70,.05),0 10px 28px rgba(15,60,70,.06)}
 h2{font-size:21px;line-height:1.2;letter-spacing:-.01em;color:var(--ocean)}
 .step{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -46,11 +46,11 @@ select:focus,input[type=text]:focus,textarea:focus{outline:2px solid var(--ocean
 .chk input{margin-top:4px;accent-color:var(--ocean)}
 .cap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px 4px}
 .cap i{width:8px;height:8px;border-radius:50%;background:#2e9e6b}
-.browser{max-width:432px;margin:0 auto;border:1px solid rgba(15,60,70,.14);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 18px 44px rgba(15,60,70,.16)}
+.browser{max-width:1000px;margin:0 auto;border:1px solid rgba(15,60,70,.14);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 18px 44px rgba(15,60,70,.16)}
 .bbar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#f3f1e8;border-bottom:1px solid var(--border)}
 .bbar i{flex:none;width:9px;height:9px;border-radius:50%;background:#d5d2c4}
 .bbar span{flex:1;margin-left:8px;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 12px;text-align:center}
-iframe.appprev{display:block;width:100%;height:640px;max-height:calc(100vh - 220px);min-height:420px;border:0;background:#fefbf3}
+iframe.appprev{display:block;width:100%;height:620px;max-height:calc(100vh - 150px);min-height:440px;border:0;background:#fefbf3}
 .try{font-size:12.5px;color:var(--mute);text-align:center;margin-top:10px}
 @media(max-width:900px){iframe.appprev{max-height:80vh}}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -62,15 +62,16 @@ iframe.appprev{display:block;width:100%;height:640px;max-height:calc(100vh - 220
 .way .code{margin-bottom:12px}
 .cta{display:block;width:100%;margin-top:auto;padding:13px 14px;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;background:var(--gold);color:#3a2e08;transition:filter .15s,transform .1s}
 .cta.alt{background:var(--ocean);color:#fff}
-.hbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
 .hbtns .cta{width:auto;margin:0;padding:13px 24px;font-size:16px}
 .cta.ghost{background:transparent;color:var(--ocean);box-shadow:inset 0 0 0 1.5px var(--ocean)}
-.wins{list-style:none;display:grid;gap:14px;margin-top:28px}
+.wins{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.wins{grid-template-columns:1fr;gap:14px}}
 .wins li{display:flex;gap:13px;align-items:flex-start}
 .wins svg{flex:none;width:38px;height:38px;padding:9px;border-radius:11px;background:#fff;border:1px solid var(--line);color:var(--ocean)}
 .wins b{display:block;font-size:15.5px;color:var(--ink)}
 .wins span{font-size:14px;color:#465352}
-.for{font-size:13px;color:var(--mute);margin-top:22px}
+.for{font-size:13px;color:var(--mute);margin-top:20px;text-align:center}
 .faq{margin-top:44px;max-width:760px}
 .faq>h2{margin-bottom:12px}
 .faq details{background:#fff;border:1px solid var(--border);border-radius:13px;margin-bottom:9px}
@@ -126,12 +127,6 @@ footer a{color:var(--mute)}
 <p class="lede">Put the live OceanSafe map on your own page. Surf, wind, tide, lifeguard hours and known hazards for beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.</p>
 <div class="hbtns"><a class="cta" href="#add">Get the code</a><a class="cta ghost" href="#pick">Set it up for my island</a></div>
 <ul class="chips"><li>Nothing to pay</li><li>No account</li><li>One paste to add</li></ul>
-<ul class="wins">
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg><div><b>The real map, not a screenshot</b><span>Visitors tap a beach and see today's conditions without leaving your page.</span></div></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 7.500 4 12l4.500 4.500M15.500 7.500 20 12l-4.500 4.500"/></svg><div><b>One block of code</b><span>Paste it yourself, or email it to whoever runs your site.</span></div></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 5 6.300v5.200c0 4.300 2.900 7.400 7 9 4.100-1.600 7-4.700 7-9V6.300L12 3.500z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg><div><b>Nothing sold to your visitors</b><span>No tours, offers or prices in the widget on your page.</span></div></li>
-</ul>
-<p class="for">Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs.</p>
 </div>
 <aside class="stage">
   <p class="cap"><i></i>Live preview</p>
@@ -139,6 +134,14 @@ footer a{color:var(--mute)}
   <iframe class="appprev" id="appPrev" title="Hawaiʻi beach guide by OceanSafe" loading="lazy"></iframe></div>
   <p class="try">This is the working guide. Tap a beach.</p>
 </aside>
+<div class="after">
+<ul class="wins">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg><div><b>The real map, not a screenshot</b><span>Visitors tap a beach and see today's conditions without leaving your page.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 7.500 4 12l4.500 4.500M15.500 7.500 20 12l-4.500 4.500"/></svg><div><b>One block of code</b><span>Paste it yourself, or email it to whoever runs your site.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 5 6.300v5.200c0 4.300 2.900 7.400 7 9 4.100-1.600 7-4.700 7-9V6.300L12 3.500z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg><div><b>Nothing sold to your visitors</b><span>No tours, offers or prices in the widget on your page.</span></div></li>
+</ul>
+<p class="for">Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs.</p>
+</div>
 <section class="card s1" id="pick">
   <div class="step"><span class="n">1</span><h2>Pick what your visitors see</h2></div>
   <p class="sub">The preview updates as you choose.</p>
