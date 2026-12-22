@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v480-2026-12-21-app-update';   // manifest.webmanifest: four islands, no dash in the app name.
+const CACHE_VERSION = 'v481-2026-12-21-app-widget';   // index.html: widget mode for the free embed (framed with ref=w-tag). On top of v480: terms.html: "pay us a commission if you book", the same words as the privacy page. On top of v479 (manifest: four islands).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
