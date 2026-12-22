@@ -1,9 +1,9 @@
-# Delivery spec for the trip guide pages in this folder.
+# Delivery spec for the Maui guide pages (/maui/guide/).
 recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
 segment: public
 tier: free
 fulfillment: >
-  None from OceanSafe. No OceanSafe price, pay link or signup. Static guide pages. Where a page gives hours, a rule or a reservation step, it names the agency that sets it and links that agency's page.
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static planning guides: seasons, weather, itineraries and how to read conditions. Where a page gives hours, a rule or a reservation step, it names the agency that sets it and links that agency's page.
 must_be_true_after: >
-  No page says a park, road or trail is open today on its own authority: it sends the reader to the agency notice. No beach is called safe, and the only counting is the
+  Seasonal statements are general and point to the day's readings. No page says a park, road or trail is open today on its own authority: it sends the reader to the agency notice. No beach is called safe, and the only counting is the
   site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).
