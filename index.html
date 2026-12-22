@@ -5796,7 +5796,7 @@ function renderHikes(){
 let tourMkrs={};
 function renderTours(){
   Object.values(tourMkrs).forEach(m=>m.remove()); tourMkrs={};
-  if(window._activeTab !== 'tours') return;
+  if(window._activeTab !== 'tours' || _noTours()) return;
   (TOURS_LIBRARY||[]).forEach(t=>{
     if(typeof t.lat!=='number' || typeof t.lon!=='number') return;
     const mk=L.marker([t.lat,t.lon],{icon:mkTourIcon(t),zIndexOffset:200}).addTo(map);
@@ -6563,6 +6563,7 @@ function selectTourDate(idx){
   renderToursSheetContent();
 }
 function openToursSheet(){
+  if(_noTours()) return;  // no_tours partner: every entry point is hidden, this catches deep links
   _selectedDayIdx = 0;
   renderToursSheetContent();
   document.getElementById('sheet').classList.add('on');
@@ -6704,7 +6705,7 @@ function buildPlanDay(){
   }
   var lfList=PFOODS.filter(function(x){return x.r===area && _planOpenFor(x,'lunch');}); if(!lfList.length) lfList=PFOODS.filter(function(x){return x.r===area;});
   var lf=_planChoose(_planSavedFirst(lfList,'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
-  if(_planTours){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
+  if(_planTours && !_noTours()){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
   else slots.push(_planAfternoon(slots));
   var usedFood=slots.filter(function(s){return s.kind==='food';}).map(function(s){return s.ref.id;});
   var dfList=PFOODS.filter(function(x){return x.r===area && usedFood.indexOf(x.id)<0 && _planOpenFor(x,'dinner');});
@@ -6796,13 +6797,13 @@ function _planWhy(){
   else { tone='good'; title=area+' water looks calm'; sub=numTxt+' Planned around the forecast.'; }
   var anySaved=_planSlots&&_planSlots.some(function(s){return s.ref && isSaved(s.kind,s.ref.id);});
   if(anySaved) sub+=' Your saved spots come first.';
-  if(_planTours) sub+=' Tours woven in where they fit.';
+  if(_planTours && !_noTours()) sub+=' Tours woven in where they fit.';
   return '<div class="plan-why '+tone+'"><span class="plan-why-dot"></span><div><b>'+title+'</b><p>'+sub+'</p></div></div>';
 }
 // Optional guided pick, shown only after the plan and only when the tour itself rates a yes
 // for the day. Never on the water check card, always disclosed.
 function _planOffer(){
-  if(_planTours || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length) return '';
+  if(_planTours || _noTours() || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length) return '';
   if(_planDayOutlook()==='unknown') return '';
   // Follow the water call: when the card is not a calm green, only land or air tours qualify.
   var c=getDayConditions(_planDay), calm=_planWhyTone()==='good', t=null, m=null;
@@ -8644,7 +8645,8 @@ function openSheet(id){
   // Per-beach affiliate tours via Viator — scoped to the beach region so results stay contextual.
   // GetYourGuide is reserved for the top-level Tours tab so the same tour never appears twice on screen.
   const viatorTerm = (b.r || 'Kauai').replace(/[^a-zA-Z0-9 ]/g,'').trim() || 'Kauai';
-  const viatorBlock = `<div class="slbl">Nearby Tours</div>
+  // no_tours partner: no Viator listings, only the partner's own tour desk card (if configured).
+  const viatorBlock = _noTours() ? _tourDeskCard() : `<div class="slbl">Nearby Tours</div>
     <div style="margin-top:4px;min-height:180px">
       <div data-vi-partner-id="${_viatorPid()}" data-vi-widget-ref="W-b5f9d263-bba4-410a-b17f-cd8196b9857e" data-vi-search-term="${viatorTerm}"></div>
     </div>
@@ -8779,11 +8781,13 @@ function openSheet(id){
   // Lazy-load Viator widget script. We re-append on every open so the widget rescans the freshly-injected divs.
   // Old tags are removed first to keep the document head tidy.
   document.querySelectorAll('script[data-vi-script]').forEach(s=>s.remove());
+  if(!_noTours()){
   const vs = document.createElement('script');
   vs.src = 'https://www.viator.com/orion/partner/widget.js';
   vs.async = true;
   vs.dataset.viScript = '1';
   document.head.appendChild(vs);
+  }
   // count-up replaced by visual indicators
 }
 
@@ -9512,7 +9516,7 @@ function applyPartnerMode(){
   // Every mode (organic, affiliate, creator, non-sellable islands) shows both tabs:
   // Beaches · Trails · Family · Tours · Plan · Town. `_cr` still gates the Shop tab below.
   if(plan) plan.style.display = '';
-  if(toursTab) toursTab.style.display = '';
+  if(toursTab) toursTab.style.display = _noTours() ? 'none' : '';  // no_tours partner: see _noTours()
   var shopTab=document.querySelector('#tabs .tab[data-tab="shop"]');
   // Creator links drop the Shop tab entirely — creator traffic funnels to Tours (their commission),
   // not the Amazon shop. Organic loads DROP Shop too (2026-07-18): Tours owns the organic commerce
@@ -10014,7 +10018,7 @@ function renderOutlookSheet(){
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,
   // and the card opens the full tours sheet (with the GetYourGuide booking widget) on tap.
-  const featured = (typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
+  const featured = (!_noTours() && typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
     ? pickFeaturedTour(c) : null;
   const featuredMatch = featured ? matchTour(featured, c) : null;
   const featuredColor = featured ? (featured.color || 'var(--ocean)') : 'var(--ocean)';
@@ -11538,6 +11542,13 @@ window._partnerCfg = null;
 // the free tier; the worker stamps preview:true on every mint). Paid previews
 // simply omit the plan key.
 function _planPaid(){ var c = window._partnerCfg; return !c || c.plan !== 'free'; }
+// ── No-tours gate ── no_tours:true in a partner config is for a partner where commissioned
+// listings are a conflict of interest (a hotel with its own activity desk, a public agency).
+// It drops every listing that can earn OceanSafe a commission: the Tours tab, tour pins and
+// picks, the Plan's tour slot and offer, the per-beach Viator block and paid (Sponsored) Town
+// pins. Beach data, safety content and the partner's own tour desk card are untouched.
+// Missing or false: nothing changes for anyone.
+function _noTours(){ var c = window._partnerCfg; return !!(c && c.no_tours === true); }
 // ── Trip stage ──────────────────────────────────────────────────────────────
 // Where the guest is in their trip, read from the device clock alone. No
 // geolocation prompt, no coordinates stored, nothing sent anywhere. Background
@@ -12716,6 +12727,13 @@ window._partnerCfgReady = (function(){
 if(window._partnerCfgReady && window._partnerCfgReady.then){
   window._partnerCfgReady.then(function(){ try { _applyDemoBrand(); } catch(e){} });
 } else { try { _applyDemoBrand(); } catch(e){} }
+// no_tours: the config lands after the tab bar is wired and possibly after the Town pins,
+// so re-run the tab gate and re-inject the pins without the paid ones. No flag: returns at once.
+if(window._partnerCfgReady && window._partnerCfgReady.then){
+  window._partnerCfgReady.then(function(){ if(!_noTours()) return;
+    try { applyPartnerMode(); } catch(e){}
+    try { if(window._townListings && window._townListings.length) _townInject(window._townListings); } catch(e){} });
+}
 
 // ── Dynamic per-beach og:image injection ──
 // When the URL has ?beach=<id> for one of the 6 photographed beaches, swap the
@@ -12853,6 +12871,7 @@ function _townInject(rows){
     if(!row || !row.slug || !row.name) return;
     var lat=+row.lat, lon=+row.lon;
     if(!isFinite(lat) || !isFinite(lon) || (lat===0 && lon===0)) return;
+    if(row.placement === 'paid' && _noTours()) return;  // no_tours partner: no Sponsored pins
     var arr = _townTargetArray(row.category);
     if(!arr) return;
     arr.push(_townToPoi(row)); n++;

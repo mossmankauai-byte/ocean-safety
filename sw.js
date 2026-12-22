@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v478-2026-12-21-story-shorts';   // Two story Shorts in the Stories tab of the videos drawer and a Stories tab on the Culture card, on top of v477 (app opens on Beaches).
+const CACHE_VERSION = 'v479-2026-12-21-no-tours-partner';   // Per-partner no_tours flag: a partner config with no_tours:true drops the Tours tab and every commissioned listing, on top of v478 (story Shorts).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
