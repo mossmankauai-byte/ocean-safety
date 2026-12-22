@@ -3,42 +3,148 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b485b">
-<title>Free live Hawaiʻi beach conditions widget for your site | OceanSafe</title>
-<meta name="description" content="A free copy and paste widget that shows today's live surf, wind and UV for any beach on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island. For dive shops, snorkel boats, surf schools, rentals, hotels and blogs.">
+<meta name="theme-color" content="#0f4c5c">
+<title>Free Hawaiʻi beach conditions widget for your site | OceanSafe</title>
+<link rel="preload" as="image" href="/assets/video/widget-hero-poster.jpg" fetchpriority="high">
+<meta name="description" content="Put the OceanSafe beach guide on your own site, free: the live map with surf, wind, tide and lifeguard hours for Kauaʻi, Maui, Oʻahu or Hawaiʻi Island. Copy and paste. You do not need an account. A small conditions card is here too.">
 <link rel="canonical" href="https://oceansafety.app/embed/">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ocean:#0b485b;--gold:#e2a332;--warm:#fdf2d6;--ink:#1c1c1c;--mute:#6b7280;--border:#e5e7eb}
+:root{--ocean:#0b485b;--gold:#e2a332;--warm:#fdf2d6;--surface:#fffdf7;--ink:#16211f;--mute:#566463;--border:#e3e0d3;--line:rgba(11,72,91,.14);--r-lg:24px;--r:18px;--r-sm:12px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--warm);line-height:1.55;-webkit-font-smoothing:antialiased}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px 64px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
 header.top{display:flex;align-items:center;gap:9px;padding:16px 0 10px}
 header.top a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ocean);font-weight:700}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--ocean);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
-.brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
-h1{font-size:27px;line-height:1.16;margin:14px 0 8px;letter-spacing:-.01em}
-.lede{font-size:16px;color:#33403f;margin-bottom:18px}
-.panel{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(15,76,92,.06)}
+.logo{width:30px;height:30px;border-radius:8px}
+.brand{font-size:15px}.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--mute)}
+.hband{grid-column:1/-1;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;background:var(--ocean);border-radius:var(--r-lg);padding:clamp(28px,4.4vw,52px) clamp(18px,4vw,48px) clamp(26px,3.6vw,44px);margin-top:8px}
+.hband>*{position:relative;z-index:1}
+.hband .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hband::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(7,48,61,.9),rgba(7,48,61,.62))}
+.hband .hvb{position:absolute;left:14px;bottom:12px;z-index:2;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(7,48,61,.6);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .18s var(--ease)}
+.hband .hvb::before,.copy::before{content:"";position:absolute;inset:-9px}
+.hband .hvb:hover{background:rgba(7,48,61,.85)}
+.hband .hvb:focus-visible{outline:2px solid #f3cd7a;outline-offset:2px}
+.hero{color:#fff}
+.hband .hero h1{color:#fff}.hero .lede{color:rgba(255,255,255,.9)}.hero .eyebrow{color:#f3cd7a}
+.hero .cta.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.hero .chips li{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a5f0a;margin-bottom:10px}
+h1{font-size:clamp(32px,4.7vw,52px);line-height:1.05;letter-spacing:-.02em;margin-bottom:16px;text-wrap:balance}
+h2{text-wrap:balance}p,li{text-wrap:pretty}
+.lede{font-size:clamp(17px,1.9vw,20px);line-height:1.58;color:#33403f;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none}
+.chips li{font-size:14px;font-weight:600;color:var(--ocean);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 24px;align-items:start}
+.s1{grid-column:1}.s2{grid-column:2}.after{grid-column:1/-1;order:1;padding:clamp(22px,4vw,40px) 0 4px}
+.s1,.s2,.lite,.faq{scroll-margin-top:84px}
+.stage .cap{justify-content:center;color:rgba(255,255,255,.85);margin-left:0}.stage .try{color:rgba(255,255,255,.85)}
+.steps3{grid-column:1/-1;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px 0}
+.steps3 a{display:flex;gap:12px;align-items:center;height:100%;min-height:64px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;text-decoration:none;color:var(--ink);transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
+.steps3 a:hover{border-color:var(--ocean);box-shadow:0 8px 22px rgba(11,72,91,.1);transform:translateY(-1px)}
+.steps3 a:active{transform:none;box-shadow:none}
+.steps3 a:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+.steps3 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ocean);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps3 b{display:block;font-size:16px;line-height:1.3}.steps3 span{font-size:14px;color:#465352}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.s1,.s2{grid-column:1}.hband{grid-template-columns:minmax(0,1fr);padding:28px 18px 24px;text-align:center}.hero .hbtns,.hero .chips{justify-content:center}.steps3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:clamp(18px,2.6vw,28px);box-shadow:0 1px 2px rgba(15,60,70,.05),0 10px 28px rgba(15,60,70,.06)}
+h2{font-size:clamp(22px,2.5vw,27px);line-height:1.15;letter-spacing:-.012em;color:var(--ocean)}
+.step{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ocean);color:#fff;font:700 15px/30px 'DM Sans',system-ui,sans-serif;text-align:center}
+.sub{font-size:15.5px;color:#465352;margin-bottom:20px;max-width:68ch}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pick .full{grid-column:1/-1}
+@media(max-width:560px){.pick{grid-template-columns:1fr}}
+label{font-size:14px;font-weight:600;color:var(--ink);display:block;margin-bottom:6px}
+select,input[type=text]{width:100%;min-height:46px;padding:11px 12px;border:1px solid #cfd5d1;border-radius:var(--r-sm);font:inherit;font-size:16px;background:var(--surface);color:var(--ink);margin-bottom:16px;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+select:hover,input[type=text]:hover{border-color:#8fa6a8}
+input[type=text]{margin-bottom:6px}
+select:focus,input[type=text]:focus,textarea:focus{outline:2px solid var(--ocean);outline-offset:1px;border-color:var(--ocean)}
+.hint{font-size:13.5px;line-height:1.5;color:var(--mute);margin-bottom:16px}
+.tagmsg{font-size:14px;font-weight:600;color:#a12a16;margin:6px 0 4px}
+#tsel.err{border-color:#a12a16;box-shadow:0 0 0 3px rgba(161,42,22,.16)}
+#snipApp::placeholder{color:rgba(255,255,255,.72)}
+.needtag [data-t="snipApp"],.needtag #mailApp{opacity:.55;filter:saturate(.6)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer;color:#33403f;margin:0}
+.chk input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--ocean)}
+.cap{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 10px 4px}
+.cap i{width:8px;height:8px;border-radius:50%;background:#2e9e6b}
+.phone{max-width:340px;margin:0 auto;border:9px solid #0b2a31;border-radius:38px;overflow:hidden;background:#fefbf3;box-shadow:0 20px 46px rgba(0,0,0,.32)}
+iframe.appprev{display:block;width:100%;height:580px;max-height:calc(100vh - 170px);min-height:440px;border:0;background:#fefbf3}
+.try{font-size:13.5px;color:var(--mute);text-align:center;margin-top:12px}
+@media(max-width:900px){iframe.appprev{max-height:80vh}}
+.ways{display:grid;grid-template-columns:1fr 1fr}
+.way{display:flex;flex-direction:column;padding:2px 20px 2px 0}
+.way+.way{padding:2px 0 2px 20px;border-left:1px solid var(--border)}
+@media(min-width:901px){.s1{position:sticky;top:92px}}
+@media(max-width:480px){.hero .hbtns .cta{width:100%}}
+@media(max-width:640px),(min-width:901px){.ways{grid-template-columns:1fr}.way{padding:0 0 20px}.way+.way{padding:20px 0 0;border-left:0;border-top:1px solid var(--border)}}
+.way h3{font-size:17px;line-height:1.25;color:var(--ocean);margin-bottom:6px}
+.way .tag{font-size:13.5px;font-weight:600;color:#7a5408;margin-bottom:4px}
+.way .note{margin:0 0 14px}
+.way .code{margin-bottom:12px}
+.cta{display:block;width:100%;margin-top:auto;min-height:48px;padding:13px 16px;border:none;border-radius:var(--r-sm);font:inherit;font-size:16px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer;background:var(--gold);color:#3a2e08;transition:filter .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease)}
+.cta.alt{background:var(--ocean);color:#fff}
+.hbtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.hbtns .cta{width:auto;margin:0;padding:14px 26px;font-size:17px}
+.cta.ghost{background:transparent;color:var(--ocean);box-shadow:inset 0 0 0 1.5px var(--ocean)}
+.wins{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.wins{grid-template-columns:1fr;gap:14px}}
+.wins li{display:flex;gap:13px;align-items:flex-start}
+.wins svg{flex:none;width:40px;height:40px;padding:10px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ocean)}
+.wins b{display:block;font-size:17px;line-height:1.3;margin-bottom:2px;color:var(--ink)}
+.wins span{font-size:15px;color:#465352}
+.for{font-size:14.5px;color:var(--mute);margin-top:26px;text-align:center}
+.faq{margin-top:clamp(48px,7vw,84px);max-width:760px}
+.faq>h2{margin-bottom:16px}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:10px;transition:border-color .18s var(--ease)}
+.faq details:hover,.faq details[open]{border-color:#b9c6c4}
+.faq summary{cursor:pointer;list-style:none;padding:16px 46px 16px 18px;font-weight:700;font-size:16.5px;line-height:1.35;color:var(--ocean);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid var(--ocean);border-bottom:2px solid var(--ocean);transform:rotate(45deg);transition:transform .22s var(--ease)}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+.faq summary:focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:var(--r-sm)}
+.faq p{padding:0 18px 17px;font-size:15.5px;color:#33403f;max-width:68ch}
+.faq a{color:var(--ocean);font-weight:600}
+.band{margin-top:clamp(44px,6vw,72px);padding:clamp(24px,3.4vw,36px) clamp(20px,3.4vw,36px);border-radius:var(--r);background:var(--ocean);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.band h2{color:#fff;font-size:clamp(23px,2.8vw,30px)}
+.band p{font-size:16px;color:#d6e7e9;margin-top:6px}
+.band .cta{width:auto;margin:0;padding:14px 28px;font-size:17px}
+.cta:hover{filter:brightness(1.06);box-shadow:0 6px 18px rgba(11,72,91,.16)}.cta:active{transform:scale(.98);box-shadow:none}
+.cta:focus-visible{outline:2px solid var(--ocean);outline-offset:3px}
+.hband .cta:focus-visible,.band .cta:focus-visible,.copy:focus-visible{outline:2px solid #f3cd7a;outline-offset:3px}
+.code{border:1px solid #083642;border-radius:var(--r-sm);overflow:hidden;background:var(--ocean)}
+.codehd{display:flex;align-items:center;justify-content:space-between;padding:7px 8px 7px 14px;background:#083642;color:#b9d2d6;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em}
+.copy{position:relative;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.26);border-radius:8px;padding:8px 14px;font:600 13px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;transition:background .18s var(--ease)}
+.copy:hover{background:rgba(255,255,255,.22)}.copy:active{background:rgba(255,255,255,.3)}
+textarea{display:block;width:100%;height:74px;padding:11px 12px;border:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.55;background:var(--ocean);color:#e7f3f5;resize:none}
+#snipApp{height:120px}
+.note{font-size:14px;line-height:1.5;color:var(--mute);margin-top:12px}
+.facts{list-style:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:15px;color:#33403f}
+.facts li{position:relative;padding-left:28px;margin-bottom:11px}
+.facts li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:var(--ocean) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.3 8.3l2.4 2.4 5-5.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.facts a,.note a{color:var(--ocean);font-weight:600}
+.lite{margin-top:clamp(48px,7vw,84px)}
+.lite>h2{margin-bottom:6px}
+.panel{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .preview{flex:0 0 auto}
 .controls{flex:1;min-width:240px}
-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);display:block;margin-bottom:6px}
-select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--warm);color:var(--ink);margin-bottom:16px}
 .snip{margin-bottom:14px}
-.snip h3{font-size:13px;color:var(--ocean);margin-bottom:6px}
-.code{position:relative}
-textarea{width:100%;height:74px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#0b485b;color:#e7f3f5;resize:none}
-.copy{position:absolute;top:8px;right:8px;background:var(--gold);color:#3a2e08;border:none;border-radius:7px;padding:5px 10px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
-.copy:active{transform:scale(.95)}
-.note{font-size:13px;color:var(--mute);margin-top:8px}
-h2{font-size:21px;line-height:1.2;margin:30px 0 10px}
-video.how{display:block;width:100%;aspect-ratio:16/9;height:auto;border:1px solid var(--border);border-radius:16px;background:var(--warm)}
-.steps{margin:14px 0 0 20px;font-size:15px;color:#33403f}.steps li{margin-bottom:7px}
+.snip h3{font-size:15px;color:var(--ocean);margin-bottom:7px}
+video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--warm)}
+.how-h{margin:clamp(32px,4.4vw,48px) 0 14px}
+.steps{margin:16px 0 0 20px;font-size:15.5px;color:#33403f;max-width:68ch}.steps li{margin-bottom:9px}
 iframe.prev{border:0;width:340px;height:310px}
-@media(max-width:560px){iframe.prev{width:100%}}
-footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--mute)}
+@media(max-width:560px){.preview{flex:1 1 100%;min-width:0}.controls{min-width:0}iframe.prev{width:100%}}
+footer{margin-top:clamp(40px,5vw,64px);padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--mute);max-width:760px}
 footer a{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
@@ -46,27 +152,96 @@ footer a{color:var(--mute)}
 <body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi beach guide</small></span></a></header>
-<h1>Put live beach conditions on your site</h1>
-<p class="lede">A free widget that shows today's surf, wind and UV for any beach we cover on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, with a link to the full beach report. Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs. Pick an island and a beach, copy, paste.</p>
-<div class="panel">
+<div class="lay">
+<div class="hband">
+<video class="hv" id="heroVid" muted loop playsinline preload="none" poster="/assets/video/widget-hero-poster.jpg" aria-hidden="true" tabindex="-1"></video>
+<button class="hvb" id="heroVidBtn" type="button" hidden>Pause video</button>
+<div class="hero">
+<p class="eyebrow">Free widget for your website</p>
+<h1>Your visitors ask how the beach is today. Show them.</h1>
+<p class="lede">Put the live OceanSafe map on your own page. Surf, wind, tide, lifeguard hours and known hazards for beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.</p>
+<div class="hbtns"><a class="cta" href="#add">Get the code</a><a class="cta ghost" href="#pick">Set it up for my island</a></div>
+<ul class="chips"><li>Nothing to pay</li><li>No account</li><li>One paste to add</li></ul>
+</div>
+<aside class="stage">
+  <p class="cap"><i></i>Live preview</p>
+  <div class="phone">
+  <iframe class="appprev" id="appPrev" title="Hawaiʻi beach guide by OceanSafe" loading="lazy"></iframe></div>
+  <p class="try">This is the working guide. Tap a beach.</p>
+</aside>
+</div>
+<ol class="steps3">
+<li><a href="#pick"><i>1</i><div><b>Pick your island and tag</b><span>Choose where the map opens and name your site.</span></div></a></li>
+<li><a href="#add"><i>2</i><div><b>Copy the code</b><span>One block, ready to paste.</span></div></a></li>
+<li><a href="#add"><i>3</i><div><b>Paste it on your page</b><span>The live map shows up there.</span></div></a></li>
+</ol>
+<div class="after">
+<ul class="wins">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.300"/></svg><div><b>The working map</b><span>Visitors tap a beach and see today's conditions without leaving your page.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 7.500 4 12l4.500 4.500M15.500 7.500 20 12l-4.500 4.500"/></svg><div><b>One block of code</b><span>Paste it yourself, or email it to whoever runs your site.</span></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 5 6.300v5.200c0 4.300 2.900 7.400 7 9 4.100-1.600 7-4.700 7-9V6.300L12 3.500z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg><div><b>Nothing sold to your visitors</b><span>No tours, offers or tour prices in the widget on your page.</span></div></li>
+</ul>
+<p class="for">Made for dive shops, snorkel boats, surf schools, kayak outfits, vacation rentals, hotels and travel blogs.</p>
+</div>
+<section class="card s1" id="pick">
+  <div class="step"><span class="n">1</span><h2>Pick what your visitors see</h2></div>
+  <p class="sub">The preview updates as you choose.</p>
+  <div class="pick">
+    <div><label for="isel">Island</label>
+      <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select></div>
+    <div><label for="bsel">Starting beach (optional)</label>
+      <select id="bsel"></select></div>
+    <div class="full"><label for="tsel">Your site tag (required)</label>
+      <input type="text" id="tsel" maxlength="30" autocomplete="off" spellcheck="false" placeholder="your-shop-name" required aria-describedby="tagMsg">
+      <p class="tagmsg" id="tagMsg" role="alert" hidden>Enter your site tag first. Then your code is ready to copy.</p>
+      <p class="hint">A short name for your site: letters, numbers and hyphens. It lets us count visits that come through your page, as totals only.</p></div>
+    <div class="full"><label class="chk"><input type="checkbox" id="anyIsl"> <span>My visitors are spread across the islands. Ask them which island first.</span></label></div>
+  </div>
+</section>
+<section class="card s2" id="add">
+  <div class="step"><span class="n">2</span><h2>Add it to your site</h2></div>
+  <p class="sub">Two ways. Pick the one that fits.</p>
+  <div class="ways">
+    <div class="way">
+      <p class="tag">You edit your own site</p>
+      <h3>Copy and paste the code</h3>
+      <p class="note">Paste it into an HTML or embed block on your page.</p>
+      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipApp">Copy</button></div><textarea id="snipApp" readonly aria-label="Embed code for the full guide" placeholder="Enter your site tag in step 1. Your code shows up here."></textarea></div>
+      <button class="cta" type="button" data-t="snipApp">Copy the code</button>
+    </div>
+    <div class="way">
+      <p class="tag">Someone else runs your site</p>
+      <h3>Email it to them</h3>
+      <p class="note">This opens your own email with the code and a short note already written. Add their address and press send.</p>
+      <a class="cta alt" id="mailApp" href="mailto:">Email it to my web person</a>
+    </div>
+  </div>
+  <p class="note">Fits any column from 320 pixels wide. Works on most websites, including Wix, Squarespace and WordPress. The line under the frame credits OceanSafe and opens the guide full screen. Please keep it.</p>
+  <ul class="facts">
+    <li>Nothing is sold in the guide on your site. Tour listings, offers and tour prices are left out.</li>
+    <li>Visits are counted without cookies or names, and not at all for a visitor who has Do Not Track on. See the <a href="/privacy">privacy page</a>.</li>
+    <li>Want to know what your visitors look at? Email <a href="mailto:aloha@oceansafety.app">aloha@oceansafety.app</a> with your site tag and the month you want. A person here puts the summary together and emails it back: counts of the beaches and sections opened through your page. Totals only, never an individual visitor. <a href="/embed/sample-report.html">See a sample</a>.</li>
+  </ul>
+</section>
+</div>
+<section class="lite">
+<h2>The conditions card</h2>
+<p class="sub">A lighter option: today's surf, wind and UV for one beach, with a link to the full beach report. It follows the island and beach you picked above.</p>
+<div class="card panel">
   <div class="preview"><iframe class="prev" id="prev" title="Live beach conditions by OceanSafe"></iframe></div>
   <div class="controls">
-    <label for="isel">Island</label>
-    <select id="isel"><option value="kauai">Kauaʻi</option><option value="maui">Maui</option><option value="oahu">Oʻahu</option><option value="hawaii">Hawaiʻi Island</option></select>
-    <label for="bsel">Beach</label>
-    <select id="bsel"></select>
     <div class="snip">
       <h3>Embed code (recommended)</h3>
-      <div class="code"><textarea id="snipScript" readonly></textarea><button class="copy" data-t="snipScript">Copy</button></div>
+      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipScript">Copy</button></div><textarea id="snipScript" readonly aria-label="Embed code for the conditions card"></textarea></div>
       <p class="note">Works on most websites, including Wix, Squarespace and WordPress. The card ends with a "Conditions by OceanSafe" line. Please keep it: it is how other visitors find the free guide.</p>
     </div>
     <div class="snip">
       <h3>Or use an iframe</h3>
-      <div class="code"><textarea id="snipFrame" readonly></textarea><button class="copy" data-t="snipFrame">Copy</button></div>
+      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipFrame">Copy</button></div><textarea id="snipFrame" readonly aria-label="Iframe code for the conditions card"></textarea></div>
     </div>
   </div>
 </div>
-<h2 id="how">How to add it</h2>
+<h2 class="how-h" id="how">How to add the card</h2>
 <video class="how" controls muted playsinline preload="none" poster="/assets/video/widget-how-to.webp" width="1280" height="720" aria-label="Silent 21 second video with captions: pick your beach, copy the line of code, paste it into a code block on your site. The steps are written below."><source src="/assets/video/widget-how-to.mp4" type="video/mp4"></video>
 <ol class="steps">
 <li>Pick your island and beach above, then copy the line of code.</li>
@@ -74,13 +249,27 @@ footer a{color:var(--mute)}
 <li>Paste the line and save. The card shows fresh readings each time someone opens your page.</li>
 </ol>
 <p class="note">Some website plans do not allow custom code. On Squarespace it needs the Core plan or higher.</p>
-<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. The widget is free to use with the credit line kept in place. It shows modeled readings, not a safety verdict, and always points to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
+</section>
+<section class="faq">
+<h2>Questions site owners ask</h2>
+<details><summary>What does it cost?</summary><p>Nothing. The widget is free. We ask that the "Beach conditions by OceanSafe" line stays under the frame.</p></details>
+<details><summary>Do I need an account?</summary><p>No. Pick your island, type a short tag for your site, then copy the code and paste it into your page.</p></details>
+<details><summary>What will my visitors see?</summary><p>The OceanSafe map for your island: surf, wind, tide, lifeguard hours and known hazards for the beaches on the map, plus trails and family picks. Tour listings, offers and tour prices are left out.</p></details>
+<details><summary>Does it tell visitors a beach is safe?</summary><p>No. It shows modeled readings and known hazards, and it points to the full report and the lifeguard. The ocean changes fast, and the call is always made at the beach.</p></details>
+<details><summary>Will it work on my website?</summary><p>It works on most websites, including Wix, Squarespace and WordPress. If your page has an HTML or embed block, it fits. It sizes itself to any column from 320 pixels wide.</p></details>
+</section>
+<div class="band"><div><h2>Ready to add it?</h2><p>Pick your island, add your site tag and copy one block of code.</p></div><a class="cta" href="#pick">Get the code</a></div>
+<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Both widgets are free to use with the credit line kept in place. They show modeled readings, not a safety verdict, and always point to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
 </div>
 <script>
 var SITE="https://oceansafety.app";
 var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 var isel=document.getElementById('isel'),sel=document.getElementById('bsel'),prev=document.getElementById('prev');
 var sS=document.getElementById('snipScript'),sF=document.getElementById('snipFrame');
+(function(){var v=document.getElementById('heroVid'),b=document.getElementById('heroVidBtn');if(!v||!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||window.innerWidth<700)return;var user=false,seen=true;v.src='/assets/video/widget-hero-loop.mp4';function go(){if(user||document.hidden||!seen)return;var p=v.play();if(p&&p.catch)p.catch(function(){});}b.hidden=false;b.addEventListener('click',function(){user=!user;if(user)v.pause();else go();b.textContent=user?'Play video':'Pause video';});document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else go();});if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)go();else v.pause();}).observe(v);go();})();
+function fitPhone(){var f=document.getElementById('appPrev'),p=f&&f.parentNode;if(!p)return;var w=p.clientWidth;if(w<320){var k=w/320;f.style.width='320px';f.style.maxWidth='none';f.style.transformOrigin='0 0';f.style.transform='scale('+k+')';p.style.height=(Math.round(f.offsetHeight*k)+p.offsetHeight-p.clientHeight)+'px';}else{f.style.width='';f.style.maxWidth='';f.style.transform='';p.style.height='';}}
+fitPhone();window.addEventListener('resize',fitPhone);
+var tsel=document.getElementById('tsel'),sA=document.getElementById('snipApp'),appPrev=document.getElementById('appPrev'),mailApp=document.getElementById('mailApp'),anyIsl=document.getElementById('anyIsl');
 var LIST={};
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function fill(){
@@ -100,11 +289,36 @@ function upd(){
   sS.value='<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
   sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="310" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   prev.src='/embed/badge.html'+qs;
+  updApp();
 }
+// The full guide. The tag rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
+function tag(){
+  var t=String(tsel.value||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28);
+  return t.length>=2?t:'';
+}
+var addBox=document.getElementById('add'),tagMsg=document.getElementById('tagMsg');
+function needTag(){tagMsg.hidden=false;tsel.classList.add('err');tsel.scrollIntoView({block:'center'});tsel.focus();}
+function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(sel.value?'&beach='+sel.value:'')+'&ref=w-'+t;}
+var appT=null;
+function updApp(){
+  var tg=tag();
+  addBox.classList.toggle('needtag',!tg);
+  if(tg){tagMsg.hidden=true;tsel.classList.remove('err');}
+  if(!tg){sA.value='';mailApp.href='#pick';}else{
+  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  mailApp.href='mailto:?subject='+encodeURIComponent('Free beach guide for our website')+'&body='+encodeURIComponent('Hi,\r\n\r\nPlease add the free OceanSafe beach guide to our website. Paste the code below into an HTML or embed block on the page where visitors plan their day. It is free and needs no account.\r\n\r\n'+sA.value+'\r\n\r\nPreview and options: '+SITE+'/embed/\r\n\r\nThank you');
+  }
+  clearTimeout(appT);
+  appT=setTimeout(function(){var u=appQs('preview');if(appPrev.getAttribute('src')!==u)appPrev.setAttribute('src',u);},400);
+}
+tsel.addEventListener('input',updApp);
+mailApp.addEventListener('click',function(e){if(!tag()){e.preventDefault();needTag();}});
+anyIsl.addEventListener('change',updApp);
 isel.addEventListener('change',fill);
 sel.addEventListener('change',upd);
-document.querySelectorAll('.copy').forEach(function(btn){
+document.querySelectorAll('.copy,button.cta').forEach(function(btn){
   btn.addEventListener('click',function(){
+    if(btn.getAttribute('data-t')==='snipApp'&&!tag()){needTag();return;}
     var t=document.getElementById(btn.getAttribute('data-t'));t.select();
     try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
     var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);

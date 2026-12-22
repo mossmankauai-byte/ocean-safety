@@ -529,7 +529,7 @@ def high_surf(data):
             'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
             '<div class="grp"><h2>If your shore is named</h2><p class="note">An advisory or warning for the shore you are going to means stay out of the water there. '
             'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
-            '<a href="/hawaii/lifeguarded-beaches">Every lifeguarded beach on the four islands</a> is on one page.</p></div>')
+            '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches Ocean Safe lists on the four islands</a> are on one page.</p></div>')
     qa = [("Is there a high surf warning in Hawaiʻi today?",
            "The National Weather Service in Honolulu posts every High Surf Advisory and Warning in its Coastal Hazard Message at weather.gov/hfo, "
            "naming the shores of each island. Ocean Safe does not copy it to this page. Each Ocean Safe beach page shows the alert in force for that beach."),
