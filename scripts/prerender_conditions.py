@@ -14,7 +14,7 @@ Rules this script keeps
   * If a reading cannot be fetched, the page says there is no reading and when it
     was asked. A stale or made up number is never left in place.
   * A value the feed did not return is named as missing, never filled in.
-  * Cadence: once a day at 15:00 UTC (5 AM HST), so the page never says "right now".
+  * Cadence: early morning, near midday and early evening Hawaiʻi time, so the page never says "right now".
   * National Weather Service alerts are listed only when the service returns
     them. The page never says there are no alerts.
   * dateModified and the sitemap lastmod move only for pages that really changed.
@@ -60,6 +60,12 @@ MARINE = ("https://marine-api.open-meteo.com/v1/marine?latitude={lat}&longitude=
           "&current=wave_height,wave_period&daily=wave_height_max"
           "&length_unit=imperial&timezone=Pacific%2FHonolulu&forecast_days=1")
 ALERTS = "https://api.weather.gov/alerts/active?area=HI"
+# NOAA tide prediction stations, the same ones the app and the connector use. tree -> (station id, station name).
+TIDE_STATIONS = {"today": ("1611400", "Nāwiliwili"), "oahu/today": ("1612340", "Honolulu"),
+                 "maui/today": ("1615680", "Kahului"), "big-island/today": ("1617433", "Kawaihae")}
+TIDE_HILO = ("1617760", "Hilo")          # the east side of Hawaiʻi Island reads Hilo
+TIDES = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=oceansafety.app"
+         "&begin_date={day}&end_date={day}&datum=MLLW&station={id}&time_zone=lst&units=english&interval=hilo&format=json")
 
 COND_RE = re.compile(r'<div id="cond-body"><div class="cond-(?:loading|static)"[^>]*>.*?</div></div>', re.S)
 LOADING = '<div id="cond-body"><div class="cond-loading">Reading today\'s ocean conditions…</div></div>'
@@ -99,6 +105,42 @@ def fetch_readings(points):
             out[start + i] = reading(f, m)
         time.sleep(1)
     return out
+
+
+def tide_station(tree, B):
+    return TIDE_HILO if tree == "big-island/today" and (B or {}).get("shoreLow") == "east side" else TIDE_STATIONS.get(tree)
+
+
+def fetch_tides(day):
+    """day: 'YYYY-MM-DD' in Hawaiʻi. Returns {station id: [(time 'YYYY-MM-DD HH:MM', feet, 'H' or 'L'), ...]}.
+    A station that fails is left out, and its pages carry no tide line that day."""
+    out = {}
+    for sid, _ in list(TIDE_STATIONS.values()) + [TIDE_HILO]:
+        try:
+            rows = get(TIDES.format(day=day.replace("-", ""), id=sid)).get("predictions") or []
+            got = [(r["t"], float(r["v"]), r["type"]) for r in rows if r.get("type") in ("H", "L") and r.get("t", "").startswith(day)]
+        except Exception as ex:
+            print(f"  tide predictions failed for station {sid}: {ex.__class__.__name__}")
+            continue
+        if got:
+            out[sid] = got
+    return out
+
+
+def tide_line(station, preds, day):
+    """One dated sentence of NOAA highs and lows for the station, or '' when there is nothing to say."""
+    if not station or not preds:
+        return ""
+    try:
+        d = datetime.date.fromisoformat(day)
+        bits = []
+        for t, v, kind in preds:
+            hm = datetime.datetime.strptime(t, "%Y-%m-%d %H:%M")
+            bits.append(f"{'high' if kind == 'H' else 'low'} {v:.1f} ft at {hm.strftime('%I:%M %p').lstrip('0')}")
+    except (TypeError, ValueError):
+        return ""
+    return (f"NOAA tide predictions for {d.strftime('%A, %B')} {d.day} at the {station[1]} station, in Hawaiʻi time: "
+            + ", ".join(bits) + ". Predicted for the station, not measured at the beach.")
 
 
 def first(d, k):
@@ -410,13 +452,14 @@ def with_tldr(h, box):
     return h.replace(H1_END, H1_END + "\n" + box, 1) if H1_END in h else h
 
 
-def block(name, c, alert, near=""):
+def block(name, c, alert, near="", tide=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body"><div class="cond-static" data-prerendered="1">'
-            f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "") + near
+            f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
+            + (f'<p {p} id="tide-line">{e(tide)}</p>' if tide else "") + near
             + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call any beach safe. '
-            'This text is written once a day, near 5 AM HST, so check the time above. '
+            'This text is rewritten a few times a day, not live, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
 
 
@@ -440,7 +483,7 @@ def hub_block(island, rows, alert):
     body = body.replace("<td>", f"<td {cell}>")
     return ('<div id="hub-readings"><h2 style="font-size:18px;margin:22px 0 4px">'
             f"{e(island)} wave height and wind by beach</h2>"
-            f'<p style="font-size:13px;color:#6b7280">Model readings from Open-Meteo {e(at)}, written once a day near 5 AM HST. Readings, not a verdict.</p>'
+            f'<p style="font-size:13px;color:#6b7280">Model readings from Open-Meteo {e(at)}, rewritten a few times a day, not live. Readings, not a verdict.</p>'
             + (f'<p style="font-size:14px;color:#33403f;margin-top:6px">{e(alert)}</p>' if alert else "")
             + '<table style="width:100%;border-collapse:collapse;font-size:14px;background:#fff;margin-top:8px">'
             f"<tr><th {cell}>Beach</th><th {cell}>Waves at reading</th><th {cell}>Waves, day high</th><th {cell}>Wind at reading</th></tr>"
@@ -499,9 +542,11 @@ def main():
         fx = json.loads(pathlib.Path(args.fixture).read_text(encoding="utf-8"))
         readings = [reading(fx["forecast"], fx["marine"]) for _ in pages]
         alerts = fx.get("alerts")
+        tides = {k: [tuple(r) for r in v] for k, v in (fx.get("tides") or {}).items()}
     else:
         readings = fetch_readings([(x[3]["lat"], x[3]["lon"]) for x in pages])
         alerts = fetch_alerts()
+        tides = fetch_tides(today)
 
     changed_urls, done, reset, hub_rows = [], 0, 0, {t: [] for t in TREES}
     spots = {t: [(x[1].stem, x[4], f"/{t}/{x[1].stem}", (x[3]["lat"], x[3]["lon"]), c)
@@ -517,7 +562,9 @@ def main():
             new = with_sources_ld(with_tldr(new, tldr(name, h, None, None, asked, tree)), tree, name)
             reset += 1
         else:
-            new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near), h, count=1)
+            st = tide_station(tree, B)
+            tide = tide_line(st, tides.get(st[0]) if st else None, today)
+            new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near, tide), h, count=1)
             new = with_desc(new, desc_lead(name, island, c, surf_events(alerts, words)))
             new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf_events(alerts, words), tree=tree)), tree, name)
             if new != h:                         # dateModified moves only when the text moved
@@ -563,7 +610,7 @@ def main():
     if args.urls_out and not args.dry_run:
         pathlib.Path(args.urls_out).write_text("\n".join(changed_urls) + ("\n" if changed_urls else ""), encoding="utf-8")
     print(f"readings written on {done} pages | marked as no reading: {reset} | pages changed: {len(changed_urls)}"
-          f" | NWS alerts read: {'no' if alerts is None else len(alerts)}")
+          f" | NWS alerts read: {'no' if alerts is None else len(alerts)} | tide stations read: {len(tides)} of 5")
     if done == 0:
         sys.exit("no page got a reading. Check the Open-Meteo calls.")
 
