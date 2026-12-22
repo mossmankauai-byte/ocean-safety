@@ -70,6 +70,7 @@ PLACES = {
         ("Kailua-Kona", "town", 19.6400, -155.9969), ("Hilo", "town", 19.7074, -155.0885),
         ("Waikoloa", "resort", 19.9200, -155.8870), ("Kona Airport (KOA)", "airport", 19.7388, -156.0456),
         ("Hilo Airport (ITO)", "airport", 19.7203, -155.0485),
+        ("Hilo Harbor cruise port", "port", 19.7310, -155.0570), ("Kailua Pier cruise port (Kona)", "port", 19.6392, -155.9972),
         ("Waimea (Kamuela)", "town", 20.0230, -155.6720), ("Hāwī", "town", 20.2390, -155.8330),
         ("Honokaʻa", "town", 20.0790, -155.4670), ("Captain Cook", "town", 19.4970, -155.9220),
         ("Pāhoa", "town", 19.4950, -154.9450), ("Volcano Village", "town", 19.4260, -155.2370),
@@ -106,15 +107,33 @@ def cap1(t):
     return t[:1].upper() + t[1:]
 
 
-def first(s, limit=170):
-    """The start of a beach tip, without any clause about a death."""
-    parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
-    return T.sentences(" ".join(parts).rstrip(";") , limit)
+RANKED = re.compile(r"\b(best|calmest|safest|most (sheltered|protected|reliable|beginner-friendly)|go-to|gentler)\b", re.I)
+# A clause that states a beach's injury or rescue record. The hazard and what to do about it stay.
+RECORD = re.compile(r"\b(leads|busiest)\b|hurt here regularly|spine injur|drown|died|death|fatal", re.I)
 
 
-def plain(s, limit=150):
+def first(s, limit=170, ranked=True):
+    """The start of a beach tip, without any clause about a death.
+    With ranked=False the whole tip is kept, so no warning falls off the end, and only the clauses
+    that rank the beach or state its injury or rescue record are left out."""
+    if ranked:
+        parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
+        return T.sentences(" ".join(parts).rstrip(";"), limit)
+    kept = []
+    for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)):
+        bits = re.split(r"(, |: )", x.rstrip(".;"))
+        out = ""
+        for i in range(0, len(bits), 2):
+            if RANKED.search(bits[i]) or RECORD.search(bits[i]): continue
+            out += (bits[i - 1] if out and i else "") + bits[i]
+        out = re.sub(r"^(but|and|so) ", "", out.strip(), flags=re.I)
+        if out: kept.append(cap1(out) + ("" if out[-1] in "!?" else "."))
+    return " ".join(kept)
+
+
+def plain(s, limit=150, ranked=True):
     """Activity and food text: review scores out, and any sentence with a verdict word out."""
-    keep = [x for x in T.SENT.split(F.clean(s)) if not re.search(r"\bsafe", x, re.I)]
+    keep = [x for x in T.SENT.split(F.clean(s)) if not re.search(r"\bsafe", x, re.I) and (ranked or not RANKED.search(x))]
     return T.sentences(" ".join(keep), limit)
 
 
@@ -166,9 +185,12 @@ def page(k, place, data, all_places):
     trails = near(data["trails"], lat, lon, 4, cap=12)
     markets = near(data["markets"], lat, lon, 4, cap=10)
 
+    # The Hawaiʻi Island port pages are the first built under the no ranking rule. Older pages follow in their own pass.
+    strict = (k, kind) == ("hawaii", "port")
+
     def beach_li(d, b):
         href = f"/{beach_dir(k)}/{b['id']}" if exists(f"{beach_dir(k)}/{b['id']}") else f"/?island={k}&amp;beach={b['id']}"
-        return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'))))}")
+        return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'), ranked=not strict)))}".rstrip())
 
     head = {"airport": f"Beaches near {name}", "port": f"Beaches near {name}",
             "hotel": f"Beaches and snorkeling near {name}",
@@ -215,7 +237,7 @@ def page(k, place, data, all_places):
         def act_href(a):
             s = a["id"].replace("_", "-")
             return f"/{path}/activities/{s}" if exists(f"{path}/activities/{s}") else f"/?island={k}&amp;act={e(a['id'])}"
-        rows = "".join(li(act_href(a), a["name"], f"{dist(d)} away. {e(plain(a.get('tip', '')))}") for d, a in acts)
+        rows = "".join(li(act_href(a), a["name"], f"{dist(d)} away. {e(plain(a.get('tip', ''), ranked=not strict))}".rstrip()) for d, a in acts)
         secs.append(f'<section class="sec"><h2>Things to do nearby</h2><ul>{rows}</ul></section>')
     if trails:
         def tr_href(t):
@@ -248,10 +270,10 @@ def page(k, place, data, all_places):
         if (ROOT / "og" / "beaches" / path / f"{b['id']}.jpg").exists():
             pic = f"{SITE}/og/beaches/{path}/{b['id']}.jpg"
             fig = (f'<figure style="margin:0 0 18px"><img src="/og/beaches/{path}/{b["id"]}.jpg" width="1200" height="630" loading="lazy" '
-                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest beach to {e(name)} on the Ocean Safe map">'
+                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest {'lifeguarded ' if strict and guarded else ''}beach to {e(name)} on the Ocean Safe map">'
                    f'<figcaption style="font-size:13px;color:#6b7280;margin-top:6px">Where {e(b["name"])} is on {e(lab)}. It is the closest {"lifeguarded " if guarded else ""}beach to {e(name)} on our map.</figcaption></figure>')
     body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n{fig}\n' + "\n".join(secs)
-            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Today\'s ocean conditions for every {e(lab)} beach, free and no signup</small></a>'
+            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Today\'s ocean conditions for {e(lab) + ' beaches' if strict else 'every ' + e(lab) + ' beach'}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">Other places on {e(lab)}</div><div class="chips">{others}'
             + f'<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
     ld = json.dumps({"@context": "https://schema.org", "@graph": [
