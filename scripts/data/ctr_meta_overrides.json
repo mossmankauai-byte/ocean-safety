@@ -102,19 +102,19 @@
   },
   "today/index": {
     "title": "Kauaʻi Beach Conditions Today: Live Surf at 23 Beaches",
-    "desc": "Which Kauaʻi (Kauai) beaches are calm today? Live wave height, wind and lifeguard towers for 23 beaches on every shore, with NWS surf alerts. Readings, not a safety verdict."
+    "desc": "Which Kauaʻi (Kauai) beaches are calm today? Live wave height, wind and lifeguard towers for 23 beaches around the island, with NWS surf alerts. Readings, not a safety verdict."
   },
   "big-island/today/index": {
     "title": "Big Island Beach Conditions Today: Live Surf at 28 Beaches",
     "desc": "Which Hawaiʻi Island (Big Island) beaches are calm today? Live wave height, wind and lifeguard towers for 28 beaches on every coast, with NWS surf alerts. Readings, not a safety verdict."
   },
   "maui/today/index": {
-    "title": "Maui Beach Conditions Today: Live Surf at 45 Beaches",
-    "desc": "Which Maui beaches are calm today? Live wave height, wind and lifeguard towers for 45 beaches on every shore, with NWS surf alerts. Readings, not a safety verdict."
+    "title": "Maui Beach Conditions Today: Live Surf at 45 Spots",
+    "desc": "Which Maui beaches are calm today? Live wave height, wind and lifeguard towers for 45 spots around the island, with NWS surf alerts. Readings, not a safety verdict."
   },
   "oahu/today/index": {
-    "title": "Oʻahu Beach Conditions Today: Live Surf at 40 Beaches",
-    "desc": "Which Oʻahu (Oahu) beaches are calm today? Live wave height, wind and lifeguard towers for 40 beaches on every shore, with NWS surf alerts. Readings, not a safety verdict."
+    "title": "Oʻahu Beach Conditions Today: Live Surf at 40 Spots",
+    "desc": "Which Oʻahu (Oahu) beaches are calm today? Live wave height, wind and lifeguard towers for 40 spots around the island, with NWS surf alerts. Readings, not a safety verdict."
   },
   "maui/guide/maui-driving-times-between-towns": {
     "title": "Maui Driving Times: Airport to Lahaina, Wailea, Hāna, Haleakalā",

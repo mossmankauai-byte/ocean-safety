@@ -77,6 +77,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 <style>${CSS}</style>
+<script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
