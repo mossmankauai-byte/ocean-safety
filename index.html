@@ -10250,9 +10250,10 @@ var WAIKIKI_PARTNERS={
     picks:['Duke','Royal Hawaiian Center','International Market','Marugame','Kona Coffee','Ala Moana Center','Honolulu Zoo','Waikīkī Aquarium','Luxury Row'] }
 };
 function _activePartner(){
-  if(window.OS_WTAG) return null;   // a widget tag is not a partner slug
+  if(window.OS_WIDGET) return null;   // nothing partner branded inside a widget
   var slug=null;
   try{ slug=new URLSearchParams(location.search).get('ref')||new URLSearchParams(location.search).get('utm_source'); }catch(e){}
+  if(window.OS_WTAG) slug=null;   // a widget tag is not a partner slug, fall back to the stored one
   if(!slug){ try{ slug=localStorage.getItem('referrer'); }catch(e){} }
   if(!slug) return null;
   slug=slug.toLowerCase().replace(/[^a-z0-9-]/g,'');
@@ -11629,10 +11630,11 @@ function _tripStage(){
   } catch(e){ return 'on-island'; }   // unreadable clock → behave exactly as the app does today
 }
 function _activeRefSlug(){
-  if(window.OS_WTAG) return null;   // a widget tag is not a partner slug
+  if(window.OS_WIDGET) return null;   // nothing partner branded inside a widget
   try {
     const params = new URLSearchParams(location.search);
-    const raw = params.get('ref') || params.get('utm_source') || localStorage.getItem('referrer') || '';
+    // a widget tag is not a partner slug, fall back to the stored one
+    const raw = (window.OS_WTAG ? '' : (params.get('ref') || params.get('utm_source'))) || localStorage.getItem('referrer') || '';
     const slug = raw.toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0, 32);
     return slug || null;
   } catch(e){ return null; }

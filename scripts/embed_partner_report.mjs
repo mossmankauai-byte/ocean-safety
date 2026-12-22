@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Monthly widget report for one partner site.
 //
-//   node scripts/embed_partner_report.mjs --tag hanalei-surf --month 2026-12
+//   node scripts/embed_partner_report.mjs --tag your-shop --month 2026-12
 //   node scripts/embed_partner_report.mjs --sample
 //
 // Writes one branded single-file HTML page (print it to PDF from the browser) to
@@ -215,7 +215,7 @@ function table(title, note, set, min, limit) {
 
 function render({ tag, name, month, min, data, sample }) {
   const w = monthWindow(month);
-  const who = name || `w-${tag}`;
+  const who = name || `Site tag w-${tag}`;
   const enough = data.loads >= min;
   const s = enough ? shape(data, min) : null;
   const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${esc(l)}</span></div>`;
@@ -227,7 +227,7 @@ function render({ tag, name, month, min, data, sample }) {
 </div>
 <div class="grid">
 ${table('Beaches opened most', 'Times a beach page was opened in the widget.', s.beaches, min, 10)}
-${table('Areas', 'The same beach opens, grouped by shore.', s.areas, min, 8)}
+${table('Areas', 'The beach pages above, grouped by shore.', s.areas, min, 8)}
 ${table('Islands', 'Widget loads by starting island, plus island changes.', s.islands, min)}
 ${table('Activity filters used', 'Taps on a filter above the map.', s.activities, min)}
 ${table('Sections opened', 'Tabs opened along the bottom of the guide.', s.tabs, min)}
@@ -274,6 +274,7 @@ td.none,.foot{font-size:11.5px;color:var(--mute)}
 .fine{font-size:11.5px;color:#4b5563;margin-top:12px}
 .fine p{margin-bottom:4px}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+.pfoot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(15,76,92,.18);font-size:12px;color:#5b6b6a;text-align:center}.pfoot b{color:#0f4c5c}
 @page{size:letter;margin:.4in}
 @media print{body{background:#fff}.wrap{max-width:none;padding:0}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat,.sample,td.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
@@ -290,6 +291,7 @@ ${body}
 <p><b>How it is counted.</b> No cookies, no names, and nothing from visitors with Do Not Track on. Totals only: any row under ${min} is left out, and we never report on one visitor. "Browsers" is a ceiling, since one person on two devices counts twice.</p>
 <p><b>Not counted yet.</b> Which forecast day a visitor looked at. Times are Hawaiʻi time and show when the widget was used, not when a visit was planned.</p>
 </div>
+<p class="pfoot"><b>OceanSafe</b> Hawaiʻi beach guide. oceansafety.app</p>
 </div>
 </body>
 </html>
