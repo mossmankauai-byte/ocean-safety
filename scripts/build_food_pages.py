@@ -141,10 +141,11 @@ def shell(k, title, desc, url, crumb, body, ld):
 .pl p{{font-size:14.5px;margin:0 0 6px}}.pl .a{{font-size:13.5px}}.pl .a a{{margin-right:12px}}
 .row{{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}}
 .row .nm{{font-size:14.5px;font-weight:600;color:#1c1c1c}}.row .ar{{color:#0f4c5c}}</style>
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a href="/?island={k}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(isl['label'])} Visitor Guide</small></span></a></header>
+<header class="top"><a href="/?island={k}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(isl['label'])} Visitor Guide</small></span></a></header>
 <nav class="crumb">{crumb}</nav>
 {body}
 <footer><p><strong>Ocean Safe</strong> is a free, no-login {e(isl['label'])} visitor guide. These lists come from the places on our map. They are lists, not rankings. Hours and menus change, so check with the place before you drive.</p>

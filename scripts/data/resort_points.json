@@ -1,0 +1,149 @@
+{
+ "_note": "OpenStreetMap points read Dec 21 2026. 1 Hotel Hanalei Bay had no result, so its point was set by hand on the bluff by Hideaways.",
+ "kauai": [
+  {
+   "name": "Grand Hyatt Kauaʻi",
+   "area": "Poʻipū",
+   "lat": 21.8757,
+   "lon": -159.4398
+  },
+  {
+   "name": "Sheraton Kauaʻi",
+   "area": "Poʻipū",
+   "lat": 21.8771,
+   "lon": -159.4619
+  },
+  {
+   "name": "1 Hotel Hanalei Bay",
+   "area": "Princeville",
+   "lat": 22.2205,
+   "lon": -159.4976
+  },
+  {
+   "name": "Royal Sonesta Kauaʻi",
+   "area": "Līhuʻe",
+   "lat": 21.9616,
+   "lon": -159.3488
+  },
+  {
+   "name": "Waipouli Beach Resort",
+   "area": "Kapaʻa",
+   "lat": 22.0608,
+   "lon": -159.3199
+  },
+  {
+   "name": "Hilton Garden Inn Kauaʻi",
+   "area": "Wailua",
+   "lat": 22.0421,
+   "lon": -159.3368
+  }
+ ],
+ "maui": [
+  {
+   "name": "The Westin Maui",
+   "area": "Kāʻanapali",
+   "lat": 20.9197,
+   "lon": -156.695
+  },
+  {
+   "name": "Honua Kai Resort",
+   "area": "Kāʻanapali",
+   "lat": 20.9442,
+   "lon": -156.6904
+  },
+  {
+   "name": "Nāpili Kai Beach Resort",
+   "area": "Nāpili",
+   "lat": 20.9969,
+   "lon": -156.6655
+  },
+  {
+   "name": "The Ritz-Carlton Maui",
+   "area": "Kapalua",
+   "lat": 21.0,
+   "lon": -156.6541
+  },
+  {
+   "name": "Grand Wailea",
+   "area": "Wailea",
+   "lat": 20.6831,
+   "lon": -156.4413
+  },
+  {
+   "name": "Hāna-Maui Resort",
+   "area": "Hāna",
+   "lat": 20.754,
+   "lon": -155.9865
+  }
+ ],
+ "oahu": [
+  {
+   "name": "Hilton Hawaiian Village",
+   "area": "Waikīkī",
+   "lat": 21.283,
+   "lon": -157.837
+  },
+  {
+   "name": "The Kahala Hotel",
+   "area": "Honolulu",
+   "lat": 21.2718,
+   "lon": -157.7728
+  },
+  {
+   "name": "Aulani",
+   "area": "Ko Olina",
+   "lat": 21.3394,
+   "lon": -158.1234
+  },
+  {
+   "name": "Turtle Bay Resort",
+   "area": "North Shore Oʻahu",
+   "lat": 21.7044,
+   "lon": -157.9967
+  }
+ ],
+ "hawaii": [
+  {
+   "name": "Hilton Waikoloa Village",
+   "area": "Waikoloa",
+   "lat": 19.9248,
+   "lon": -155.8867
+  },
+  {
+   "name": "Fairmont Orchid",
+   "area": "Kohala Coast",
+   "lat": 19.9513,
+   "lon": -155.8594
+  },
+  {
+   "name": "Mauna Kea Beach Hotel",
+   "area": "Kohala Coast",
+   "lat": 20.0069,
+   "lon": -155.8262
+  },
+  {
+   "name": "Four Seasons Hualālai",
+   "area": "Kona",
+   "lat": 19.8278,
+   "lon": -155.9916
+  },
+  {
+   "name": "Royal Kona Resort",
+   "area": "Kailua-Kona",
+   "lat": 19.6321,
+   "lon": -155.9904
+  },
+  {
+   "name": "Outrigger Kona Resort",
+   "area": "Keauhou",
+   "lat": 19.5584,
+   "lon": -155.9647
+  },
+  {
+   "name": "Grand Naniloa Hotel",
+   "area": "Hilo",
+   "lat": 19.7296,
+   "lon": -155.0649
+  }
+ ]
+}

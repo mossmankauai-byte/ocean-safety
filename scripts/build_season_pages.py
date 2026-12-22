@@ -212,7 +212,7 @@ def season_page(key, isl, season, beaches, style):
     page = T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>{e(L)} Beaches by Season</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(L)} Beaches by Season</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/seasons/">Beaches by season</a> &rsaquo; {e(og)}</nav>
 <h1>{e(L)} beaches in {e(S['label'].lower())}: {e(S['months'])}</h1>
 <p class="lede">The State of Hawaiʻi says: "{e(S['intro'])}" Below is what that means for each shore of {e(L)}, with every beach on that shore. This is the usual pattern, not today's forecast. Tap a beach for today's wave height, wind and lifeguard hours.</p>
@@ -264,7 +264,7 @@ def hub(style):
                               "from the State of Hawaiʻi surf seasons.",
                          url=url, og="Hawaiʻi beaches by season", ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><span class="logo">≈</span><span class="brand">Ocean Safe<small>Beaches by Season</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Beaches by Season</small></span></a></header>
 <h1>Hawaiʻi beaches by season</h1>
 <p class="lede">The State of Hawaiʻi lists two surf seasons: winter, November through April, and summer, May through October. Each page shows what every shore of one island usually does that season, with every beach on it. <a href="{STATE_SEASONS}" rel="noopener">Source</a>.</p>
 <div class="grp">{rows}</div>
