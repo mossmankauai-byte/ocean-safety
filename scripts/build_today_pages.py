@@ -300,6 +300,9 @@ def cond_script(B):
     return js.replace("metric('Surf','—')", "metric('Surf','n/a')")
 
 
+# Every page counts its visit through /ph.js (aggregate, no cookie). The tag lives in this shared
+# head, and scripts/check_ph_coverage.py fails the build when a sitemap page lacks it.
+PH_TAG = '<script src="/ph.js" defer></script>'
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +329,7 @@ HEAD = """<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{ld}</script>
 <style>{style}</style>
+<script src="/ph.js" defer></script>
 </head>
 """
 DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data. We don\'t certify any beach as safe or unsafe, '
