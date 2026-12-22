@@ -255,7 +255,7 @@ def topic_pages(k, acts):
 
 
 FOOT_OLD = re.compile(r"These lists come from the places on our map\. They are lists, not rankings\. Hours and menus change, so check with the place before you drive\.")
-FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and Ocean Safe does not call any beach safe. Check the day's conditions before you go."
+FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and Ocean Safe does not call a beach safe. Check the day's conditions before you go."
 
 
 def main():
