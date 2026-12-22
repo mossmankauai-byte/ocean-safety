@@ -1,7 +1,7 @@
 name: Freshness watch
 
 # The alarm for the daily job. Reads the reading time off the four served island hubs and
-# fails when the newest one is over 14 hours old. A failed run is the alert: GitHub emails
+# fails when the newest one is over 12 hours old. A failed run is the alert: GitHub emails
 # the repository owner, and the red run shows on the Actions tab.
 # To test the alarm: Run workflow, with "force" ticked. That run must fail.
 
@@ -25,4 +25,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: How old is the newest reading on the served hubs?
-        run: python3 scripts/check_freshness.py --max-hours ${{ inputs.force && '0' || '14' }}
+        run: python3 scripts/check_freshness.py --max-hours ${{ inputs.force && '0' || '12' }}

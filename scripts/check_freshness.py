@@ -6,7 +6,7 @@ Each hub (/today/, /oahu/today/, /maui/today/, /big-island/today/) carries the l
 that time off the served pages (or off disk with --local) and exits 1 when the newest
 one is older than --max-hours. Run by .github/workflows/freshness-watch.yml.
 
-  python3 scripts/check_freshness.py                  # served pages, 14 hour limit
+  python3 scripts/check_freshness.py                  # served pages, 12 hour limit
   python3 scripts/check_freshness.py --local          # the files in this checkout
   python3 scripts/check_freshness.py --max-hours 0    # forced alert, to test the alarm
 """
@@ -32,7 +32,7 @@ def read_time(html):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-hours", type=float, default=14)
+    ap.add_argument("--max-hours", type=float, default=12)
     ap.add_argument("--base", default="https://oceansafety.app")
     ap.add_argument("--local", action="store_true", help="read the hub files in this checkout, not the served pages")
     ap.add_argument("--now", help="pretend it is this time, ISO with offset. For tests.")

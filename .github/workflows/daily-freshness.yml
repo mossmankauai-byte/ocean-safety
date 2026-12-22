@@ -16,11 +16,16 @@ on:
     - cron: "17 16 * * *"   # 6:17 AM HST
     - cron: "47 21 * * *"   # 11:47 AM HST, midday window
     - cron: "47 22 * * *"   # 12:47 PM HST
-    - cron: "17 4 * * *"    # 6:17 PM HST, evening, so the reading is never over 14 hours old at dawn
+    - cron: "17 4 * * *"    # 6:17 PM HST, evening, so the reading is never over 12 hours old at dawn
   workflow_dispatch: {}      # allow manual runs
 
 permissions:
   contents: write
+
+# One run at a time: a delayed start waits for the one before it, then finds the pages fresh and skips.
+concurrency:
+  group: daily-freshness
+  cancel-in-progress: false
 
 jobs:
   freshen:
