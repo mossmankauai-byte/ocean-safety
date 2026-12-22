@@ -6606,6 +6606,7 @@ function selectTourDate(idx){
   renderToursSheetContent();
 }
 function openToursSheet(){
+  if(window.OS_WIDGET) return;   // nothing is sold inside the widget
   _selectedDayIdx = 0;
   renderToursSheetContent();
   document.getElementById('sheet').classList.add('on');
@@ -6747,7 +6748,7 @@ function buildPlanDay(){
   }
   var lfList=PFOODS.filter(function(x){return x.r===area && _planOpenFor(x,'lunch');}); if(!lfList.length) lfList=PFOODS.filter(function(x){return x.r===area;});
   var lf=_planChoose(_planSavedFirst(lfList,'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
-  if(_planTours){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
+  if(_planTours && !window.OS_WIDGET){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
   else slots.push(_planAfternoon(slots));
   var usedFood=slots.filter(function(s){return s.kind==='food';}).map(function(s){return s.ref.id;});
   var dfList=PFOODS.filter(function(x){return x.r===area && usedFood.indexOf(x.id)<0 && _planOpenFor(x,'dinner');});
@@ -6839,12 +6840,13 @@ function _planWhy(){
   else { tone='good'; title=area+' water looks calm'; sub=numTxt+' Planned around the forecast.'; }
   var anySaved=_planSlots&&_planSlots.some(function(s){return s.ref && isSaved(s.kind,s.ref.id);});
   if(anySaved) sub+=' Your saved spots come first.';
-  if(_planTours) sub+=' Tours woven in where they fit.';
+  if(_planTours && !window.OS_WIDGET) sub+=' Tours woven in where they fit.';
   return '<div class="plan-why '+tone+'"><span class="plan-why-dot"></span><div><b>'+title+'</b><p>'+sub+'</p></div></div>';
 }
 // Optional guided pick, shown only after the plan and only when the tour itself rates a yes
 // for the day. Never on the water check card, always disclosed.
 function _planOffer(){
+  if(window.OS_WIDGET) return '';   // no tour offer or price inside the widget
   if(_planTours || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length) return '';
   if(_planDayOutlook()==='unknown') return '';
   // Follow the water call: when the card is not a calm green, only land or air tours qualify.
