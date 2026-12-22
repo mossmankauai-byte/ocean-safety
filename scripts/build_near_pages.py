@@ -70,6 +70,7 @@ PLACES = {
         ("Kailua-Kona", "town", 19.6400, -155.9969), ("Hilo", "town", 19.7074, -155.0885),
         ("Waikoloa", "resort", 19.9200, -155.8870), ("Kona Airport (KOA)", "airport", 19.7388, -156.0456),
         ("Hilo Airport (ITO)", "airport", 19.7203, -155.0485),
+        ("Hilo Harbor cruise port", "port", 19.7310, -155.0570), ("Kailua Pier cruise port (Kona)", "port", 19.6392, -155.9972),
         ("Waimea (Kamuela)", "town", 20.0230, -155.6720), ("Hāwī", "town", 20.2390, -155.8330),
         ("Honokaʻa", "town", 20.0790, -155.4670), ("Captain Cook", "town", 19.4970, -155.9220),
         ("Pāhoa", "town", 19.4950, -154.9450), ("Volcano Village", "town", 19.4260, -155.2370),
