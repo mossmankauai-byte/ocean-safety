@@ -77,10 +77,11 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 <style>${CSS}</style>
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a href="/?island=${island}"><span class="logo">≈</span><span class="brand">Ocean Safe<small>${LABEL} Visitor Guide</small></span></a></header>
+<header class="top"><a href="/?island=${island}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>${LABEL} Visitor Guide</small></span></a></header>
 <nav class="crumb">${crumb}</nav>
 ${bodyInner}
 <footer><p><strong>Ocean Safe</strong> is a free, no-login ${LABEL} visitor guide. We score ocean conditions from public data and never certify a beach as safe. Always check posted signs and county lifeguards before you get in the water.</p>

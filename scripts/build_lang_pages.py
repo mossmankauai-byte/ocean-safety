@@ -160,9 +160,7 @@ ul.list li:first-child{border-top:0}
 ul.list small{color:var(--mute)}
 h3{font-size:14px;color:var(--mute);margin:12px 0 4px}"""
 
-LOGO = ('<span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fdf2d6" stroke-width="2.2" '
-        'stroke-linecap="round" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/>'
-        '<path d="M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="16" cy="7" r="3"/></svg></span>')
+LOGO = '<img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt="">'
 
 
 def shell(lang, title, desc, url, alts, ld, body):
@@ -192,6 +190,7 @@ def shell(lang, title, desc, url, alts, ld, body):
 <style>
 {CSS.replace('FONT', t['font'])}
 </style>
+<link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
 <div class="wrap">
