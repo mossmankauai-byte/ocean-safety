@@ -32,6 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # the branch tip when the job starts, so a queued run sees the push before it
       - name: Already fresh?
         id: fresh
         if: github.event_name == 'schedule'
