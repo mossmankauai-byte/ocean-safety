@@ -72,7 +72,7 @@ Read 21 December 2026 in Google, in a real Chrome browser in the US, first resul
 | 29 | ハワイ ビーチ 安全 | 6 | new query | /ja/ |
 | 30 | ポイプビーチ 今日 | 4 | new query | /ja/kauai/poipu |
 
-On page 1 for 12 of 30 queries. Not on page 1 for any of the four island head terms. safebeachday.com holds position 1 for all four.
+On page 1 for 12 of 30 queries. Not on page 1 for any of the four island head terms. One other site holds position 1 for all four.
 
 ## Index check: four hubs and 20 sample pages
 
