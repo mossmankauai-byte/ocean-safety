@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Local test for the link preview edge function (netlify/edge-functions/share-preview.js).
-// No network: the beach pages it reads are mocked, the app page is the real index.html.
+// No network: the place pages it reads are mocked first, then every real beach, trail,
+// activity and market page in the repo is run through it. The app page is the real index.html.
 // Run from the repo root:  node tests/share-preview/run.mjs
 //
 // It fails when a preview could mislead or the function could hurt the app page:
 // a reading shown that was not read today in Hawaii, a title that does not lead with the
 // date and time, an NWS alert pushed behind the numbers, the word "safe" as a verdict,
-// a dash character, text from the link echoed into the page, any byte of the app page
-// changed outside the preview tags, or a slow or failing lookup holding the page back.
-// It also fails when the daily job's dated sentence changes shape, because the preview
-// reads that sentence (scripts/prerender_conditions.py, desc_lead).
+// "open" written as anything but a dated open days note, a dash character, text from the
+// link echoed into the page, any byte of the app page changed outside the preview tags, or
+// a slow or failing lookup holding the page back.
+// It also fails when the pages the preview reads change shape: the daily job's dated
+// sentence (scripts/prerender_conditions.py, desc_lead), or the name and map link each
+// place page gives for itself in its JSON-LD.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -22,34 +25,69 @@ const failures = [];
 let checks = 0;
 function check(ok, where, msg) { checks++; if (!ok) failures.push(`${where}: ${msg}`); }
 
-const { default: handler, previewFor, parseLead, hawaiiToday, rewrite, rewriteHead, cleanLink, config } =
+const { default: handler, previewFor, parseLead, placesIn, ownWords, hawaiiToday, rewrite, rewriteHead, cleanLink, config } =
   await import(path.join(ROOT, 'netlify/edge-functions/share-preview.js'));
 
-// ── mocked beach and place pages ──
-const page = (title, desc, image) => `<!DOCTYPE html><html><head><title>${title}</title>
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
-<meta property="og:image" content="${image}"></head><body></body></html>`;
+// ── mocked beach and place pages, in the shape the real ones have ──
+// place is [name, map link query] as the page's JSON-LD gives them. A page about no single
+// place (an index, a list) has none.
+const ldOf = (place) => place ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'A page name that is not the place', about: { '@type': 'Place', name: place[0], hasMap: `${SITE}/?${place[1]}` } }, { '@type': 'WebPage', name: 'National Weather Service Honolulu', url: 'https://www.weather.gov/hfo/' }] })}</script>` : '';
+const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+const page = (title, desc, image, place) => `<!DOCTYPE html><html><head><title>${attr(title)}</title>
+<meta property="og:title" content="${attr(title)}">
+<meta property="og:description" content="${attr(desc)}">
+<meta property="og:image" content="${image}">
+${ldOf(place)}</head><body></body></html>`;
+// What real pages say after the dated sentence. Swimming beaches all carry the stock line.
 const TAIL = 'Open for swimming today? Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict.';
+const HANAUMA_SAYS = "Is Hanauma Bay open today? Open Wednesday to Sunday, entry 6:45 a.m. to 1:30 p.m.; closed Mondays, Tuesdays, Christmas and New Year's Day (City and County of Honolulu). Live waves, wind and lifeguard hours, South Shore, Oʻahu. Readings, not a safety verdict.";
+const QUEENS_SAYS = "Is Queen's Bath open today? The County of Kauaʻi locks the access gate through winter and on high surf days, and a locked gate means stay out. Live waves, wind and NWS alerts for this lava ledge in Princeville, North Shore, Kauaʻi. Readings, not a safety verdict.";
+const POLIHALE_SAYS = "Polihale State Park is not a swimming beach. Brutal shorebreak, no lifeguard, no easy rescue, and multiple deaths. Sunset and stargazing only. Stay out of the water entirely. See today's live conditions, our score, and a calmer beach nearby.";
+const LUMAHAI_SAYS = "Lumahaʻi Beach is not a swimming beach. Strong shorebreak and currents with no safe entry and multiple drownings. It's a place to photograph from the sand, not to swim. See today's live conditions, our score, and a calmer beach nearby.";
 const PAGES = {
-  '/today/hanalei': page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`),
-  '/today/kee': page('Keʻe Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning, Small Craft Advisory (read 5:02 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/kee.jpg`),
-  '/today/poipu': page('Poʻipū Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 20: waves near 1.9 ft, wind 7 mph, no NWS surf alert (read 5:04 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/poipu.jpg`),
-  '/today/anini': page('ʻAnini Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 0.8 ft, wind 6 mph (read 5:02 AM HST). ${TAIL}`, ''),
-  '/today/lydgate': page('Lydgate Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', TAIL, `${SITE}/og/beaches/kauai/lydgate.jpg`),
-  '/oahu/today/hanauma_bay': page('Hanauma Bay Today: Live Surf and Swim Conditions, Oʻahu', `Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/oahu/hanauma_bay.jpg`),
-  '/maui/today/kapalua': page('Kapalua Bay Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 2.1 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/maui/kapalua.jpg`),
-  '/big-island/today/hapuna': page('Hāpuna Beach Today: Live Surf and Swim Conditions, Hawaiʻi Island', `Dec 21: waves near 1.8 ft, wind 5 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/big-island/hapuna.jpg`),
-  '/kauai/trails/sleeping-giant': page('Sleeping Giant Trail', 'Length, climb, parking and a trail map.', `${SITE}/icons/og-image.png`),
+  '/today/hanalei': page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`, ['Hanalei Bay', 'island=kauai&beach=hanalei']),
+  '/today/kee': page('Keʻe Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning, Small Craft Advisory (read 5:02 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/kee.jpg`, ['Keʻe Beach', 'island=kauai&beach=kee']),
+  '/today/poipu': page('Poʻipū Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 20: waves near 1.9 ft, wind 7 mph, no NWS surf alert (read 5:04 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/poipu.jpg`, ['Poʻipū Beach Park', 'island=kauai&beach=poipu']),
+  '/today/anini': page('ʻAnini Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 0.8 ft, wind 6 mph (read 5:02 AM HST). ${TAIL}`, '', ['ʻAnini Beach', 'island=kauai&beach=anini']),
+  '/today/lydgate': page('Lydgate Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', TAIL, `${SITE}/og/beaches/kauai/lydgate.jpg`, ['Lydgate Beach Park', 'island=kauai&beach=lydgate']),
+  // Two real pages carry a question as their search title. The preview must still say the place name.
+  '/oahu/today/hanauma_bay': page('Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions', `Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, no NWS surf alert (read 12:15 PM HST). ${HANAUMA_SAYS}`, `${SITE}/og/beaches/oahu/hanauma_bay.jpg`, ['Hanauma Bay', 'island=oahu&beach=hanauma_bay']),
+  '/today/queens_bath': page("Is Queen's Bath Open Today? Gate, Surf and Hazard Check", `Dec 21: waves near 7.9 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${QUEENS_SAYS}`, `${SITE}/og/beaches/kauai/queens_bath.jpg`, ["Queen's Bath", 'island=kauai&beach=queens_bath']),
+  // Places that are not swimming beaches say so, and why, where the others carry the stock line.
+  '/today/polihale': page('Polihale State Park Today: Live Surf and Hazard Check, Kauaʻi', `Dec 21: waves near 9.1 ft, wind 14 mph, no NWS surf alert (read 12:15 PM HST). ${POLIHALE_SAYS}`, `${SITE}/og/beaches/kauai/polihale.jpg`, ['Polihale State Park', 'island=kauai&beach=polihale']),
+  '/today/lumahai': page('Lumahaʻi Beach Today: Live Surf and Hazard Check, Kauaʻi', `Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning (read 5:02 AM HST). ${LUMAHAI_SAYS}`, `${SITE}/og/beaches/kauai/lumahai.jpg`, ['Lumahaʻi Beach', 'island=kauai&beach=lumahai']),
+  // A dated sentence in a shape the function does not know, ahead of a warning.
+  '/today/odd': page('Odd Beach Today: Live Surf and Hazard Check, Kauaʻi', '21 Dec: surf 7.7 ft, wind 9 mph (read 12:15 PM HST). Odd Beach is not a swimming beach. Stay out.', '', ['Odd Beach', 'island=kauai&beach=odd']),
+  '/maui/today/kapalua': page('Kapalua Bay Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 2.1 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/maui/kapalua.jpg`, ['Kapalua Bay', 'island=maui&beach=kapalua']),
+  '/maui/today/mokapu_ulua': page('Mokapu & Ulua Beach Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 1.4 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/maui/mokapu_ulua.jpg`, ['Mokapu & Ulua Beach', 'island=maui&beach=mokapu_ulua']),
+  '/big-island/today/hapuna': page('Hāpuna Beach Today: Live Surf and Swim Conditions, Hawaiʻi Island', `Dec 21: waves near 1.8 ft, wind 5 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/big-island/hapuna.jpg`, ['Hāpuna Beach', 'island=hawaii&beach=hapuna']),
+  '/kauai/trails/sleeping-giant': page('Sleeping Giant (Nounou East)', 'Length, climb, parking and a trail map.', `${SITE}/icons/og-image.png`, ['Sleeping Giant (Nounou East)', 'island=kauai&hike=sleeping_giant']),
+  '/kauai/markets/fm-hanalei-sat': page('Hanalei Farmers Market', 'Saturday morning market.', `${SITE}/icons/og-image.png`, ['Hanalei Farmers Market', 'island=kauai&market=fm_hanalei_sat']),
+  '/oahu/activities/tantalus': page('Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu', 'Lookout over Honolulu.', `${SITE}/icons/og-image.png`, ['Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu', 'island=oahu&act=tantalus']),
+  // Pages in the same folders that are about no single place.
+  '/today/index': page('Kauaʻi Beach Conditions Today: Live Surf and Swim Conditions', `Dec 21: waves near 3.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/icons/og-image.png`),
+  '/today/dangerous-beaches': page('Most Dangerous Beaches on Kauaʻi, and Where to Swim Instead', 'A list.', `${SITE}/icons/og-image.png`),
+  '/kauai/trails/index': page('Kauaʻi trails', 'Every trail.', `${SITE}/icons/og-image.png`),
+  '/maui/food/cheap-eats-maui': page('Cheap eats on Maui: 9 Places, Hours and Prices', 'A list.', `${SITE}/icons/og-image.png`),
+  // Pages whose own map link is another place, or the same place on another island.
+  '/today/twin': page('Twin Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, '', ['Hanalei Bay', 'island=kauai&beach=hanalei']),
+  '/maui/today/strayed': page('Strayed Beach Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, '', ['Strayed Beach', 'island=kauai&beach=strayed']),
+  '/kauai/trails/kind-mix': page('Kind Mix', 'A trail page that points at a beach.', '', ['Kind Mix', 'island=kauai&beach=kind_mix']),
+  // Structured data that cannot be read, alone and ahead of a block that can.
+  '/today/broken': `<!DOCTYPE html><html><head><meta property="og:title" content="Broken Beach Today: Live Surf and Swim Conditions"><script type="application/ld+json">{"@graph": [</script></head></html>`,
+  '/today/mended': `<!DOCTYPE html><html><head><meta property="og:description" content="Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}"><script type="application/ld+json">{oops</script><script type='application/ld+json' id="x">[{"@type":"Place","hasMap":"${SITE}/?island=kauai&beach=mended","name":" Mended Beach "}]</script></head></html>`,
 };
+// A page as the repo holds it: /today/hanalei is today/hanalei.html, the way Netlify serves it.
+const realPage = (p) => { const f = path.join(ROOT, p + '.html'); return /^\/[a-z0-9_\/-]+$/i.test(p) && fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; };
 let asked = [];
-let feed = 'up';   // up | down | slow
+let feed = 'up';   // up | down | slow | real
 globalThis.fetch = async (url) => {
   const p = new URL(url).pathname;
   asked.push(p);
   if (feed === 'down') throw new Error('page fetch failed');
   if (feed === 'slow') await new Promise((r) => setTimeout(r, 1700));
-  return PAGES[p] ? new Response(PAGES[p], { status: 200, headers: { 'content-type': 'text/html' } }) : new Response('Not found', { status: 404 });
+  const body = feed === 'real' ? realPage(p) : PAGES[p];
+  return body ? new Response(body, { status: 200, headers: { 'content-type': 'text/html' } }) : new Response('Not found', { status: 404 });
 };
 const pv = (link, now = NOW) => { asked = []; return previewFor(new URL(SITE + link), SITE, now); };
 
@@ -86,13 +124,50 @@ check(alert && alert.title.indexOf('NWS') < alert.title.indexOf('waves'), 'alert
 const shut = await pv('/?island=oahu&beach=hanauma_bay');
 say.push(shut);
 check(shut && shut.title === 'Hanauma Bay, Dec 21, 12:15 PM HST: closed today, waves near 1.2 ft, wind 8 mph', 'closed', `title was "${shut && shut.title}"`);
+const ledge = await pv('/?island=kauai&beach=queens_bath');
+say.push(ledge);
+check(ledge && ledge.title === "Queen's Bath, Dec 21, 12:15 PM HST: waves near 7.9 ft, wind 11 mph", 'name', `a page titled with a question must still give the place name, was "${ledge && ledge.title}"`);
+check(ledge && ledge.desc === `Dec 21: waves near 7.9 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${QUEENS_SAYS}`, 'own words', `the page's own gate warning must stay, description was "${ledge && ledge.desc}"`);
+const ledgeText = await pv('/?island=kauai&beach=queens_bath&via=msg');
+say.push(ledgeText);
+check(ledgeText && ledgeText.title === "Queen's Bath, Kauaʻi: live surf and wind reading" && ledgeText.desc === QUEENS_SAYS, 'own words', `with message: "${ledgeText && ledgeText.title}" / "${ledgeText && ledgeText.desc}"`);
+check(shut && shut.desc.endsWith(HANAUMA_SAYS), 'own words', 'the open days must stay in the description');
+
+// A place that is not a swimming beach says so in the title, ahead of any numbers, on any day.
+const noSwim = await pv('/?island=kauai&beach=polihale');
+say.push(noSwim);
+check(noSwim && noSwim.title === 'Polihale State Park, Dec 21, 12:15 PM HST: not a swimming beach, waves near 9.1 ft, wind 14 mph', 'not a swimming beach', `title was "${noSwim && noSwim.title}"`);
+check(noSwim && noSwim.desc === `Dec 21: waves near 9.1 ft, wind 14 mph, no NWS surf alert (read 12:15 PM HST). ${POLIHALE_SAYS}`, 'not a swimming beach', `description was "${noSwim && noSwim.desc}"`);
+for (const [link, when, why] of [['/?island=kauai&beach=polihale&via=wa', NOW, 'sent with the message'], ['/?island=kauai&beach=polihale', new Date('2026-12-22T10:30:00Z'), 'a day later'], ['/?island=kauai&beach=polihale&via=line', new Date('2026-12-22T10:30:00Z'), 'a day later, with the message']]) {
+  const r = await pv(link, when);
+  say.push(r);
+  check(r && r.title === 'Polihale State Park, Kauaʻi: not a swimming beach' && r.desc === POLIHALE_SAYS, 'not a swimming beach', `${why}: "${r && r.title}" / "${r && r.desc}"`);
+}
+const noSwimAlert = await pv('/?island=kauai&beach=lumahai&via=copy');
+say.push(noSwimAlert);
+check(noSwimAlert && noSwimAlert.title === 'Lumahaʻi Beach, Dec 21, 5:02 AM HST: not a swimming beach, NWS High Surf Warning, waves near 12.4 ft, wind 18 mph', 'not a swimming beach', `on an alert day the title was "${noSwimAlert && noSwimAlert.title}"`);
+const noSwimAlertText = await pv('/?island=kauai&beach=lumahai&via=msg');
+say.push(noSwimAlertText);
+check(noSwimAlertText && noSwimAlertText.title === 'Lumahaʻi Beach, Kauaʻi: not a swimming beach. Dec 21: NWS High Surf Warning' && noSwimAlertText.desc === LUMAHAI_SAYS, 'not a swimming beach', `on an alert day, with the message: "${noSwimAlertText && noSwimAlertText.title}"`);
+const noSwimLater = await pv('/?island=kauai&beach=lumahai&via=msg', new Date('2026-12-22T10:30:00Z'));
+check(noSwimLater && noSwimLater.title === 'Lumahaʻi Beach, Kauaʻi: not a swimming beach', 'not a swimming beach', `yesterday's alert must drop out and the standing line stay, was "${noSwimLater && noSwimLater.title}"`);
+// The page's own words are kept only behind a dated sentence this file can read, so a reading
+// written in another shape can never ride along with them.
+const odd = await pv('/?island=kauai&beach=odd');
+say.push(odd);
+check(odd && odd.title === 'Odd Beach, Kauaʻi: live surf and wind reading' && !/\d/.test(odd.desc), 'own words', `a reading in an unknown shape got through: "${odd && odd.title}" / "${odd && odd.desc}"`);
+check(ownWords('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).', parseLead('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).')) === '' && ownWords(POLIHALE_SAYS, null) === '', 'own words', 'nothing after the dated sentence, or no dated sentence, means no words of its own');
+
+const amp = await pv('/?island=maui&beach=mokapu_ulua&via=msg');
+say.push(amp);
+check(amp && amp.title === 'Mokapu & Ulua Beach, Maui: live surf and wind reading', 'name', `title was "${amp && amp.title}"`);
 
 // A link sent with the app's ready message already has the live call and numbers in its text.
 // The preview must not put a second, different reading under it.
 for (const via of ['msg', 'wa', 'line']) {
   const withText = await pv('/?island=kauai&beach=hanalei&via=' + via);
   say.push(withText);
-  check(withText && withText.title === "Hanalei Bay, Kauaʻi: open for today's live surf and wind reading", 'with message', `via=${via}: title was "${withText && withText.title}"`);
+  check(withText && withText.title === 'Hanalei Bay, Kauaʻi: live surf and wind reading', 'with message', `via=${via}: title was "${withText && withText.title}"`);
   check(withText && !/\d/.test(withText.title) && !/\d/.test(withText.desc), 'with message', `via=${via}: a number sits in the preview`);
   check(withText && withText.image === `${SITE}/og/beaches/kauai/hanalei.jpg`, 'with message', `via=${via}: the place picture must stay`);
 }
@@ -105,6 +180,22 @@ say.push(shutText);
 check(shutText && shutText.title === 'Hanauma Bay, Oʻahu, Dec 21: closed today', 'with message', `closed title was "${shutText && shutText.title}"`);
 const staleAlert = await pv('/?island=kauai&beach=kee&via=msg', new Date('2026-12-22T10:30:00Z'));
 check(staleAlert && !/NWS|\d/.test(staleAlert.title), 'with message', "yesterday's alert must drop out too");
+// An open day at Hanauma Bay. The note is the page's own and is true for its date only.
+const closedDay = PAGES['/oahu/today/hanauma_bay'];
+PAGES['/oahu/today/hanauma_bay'] = closedDay.replace(/Dec 21 \(Mon, closed today\)/g, 'Dec 23 (Wed, open today, entry 6:45 a.m. to 1:30 p.m.)');
+const DEC23 = new Date('2026-12-24T00:30:00Z'), DEC24 = new Date('2026-12-25T00:30:00Z');
+const openDay = await pv('/?island=oahu&beach=hanauma_bay', DEC23);
+say.push(openDay);
+check(openDay && openDay.title === 'Hanauma Bay, Dec 23, 12:15 PM HST: open today, entry 6:45 a.m. to 1:30 p.m., waves near 1.2 ft, wind 8 mph', 'open day', `title was "${openDay && openDay.title}"`);
+const openDayText = await pv('/?island=oahu&beach=hanauma_bay&via=wa', DEC23);
+say.push(openDayText);
+check(openDayText && openDayText.title === 'Hanauma Bay, Oʻahu, Dec 23: open today, entry 6:45 a.m. to 1:30 p.m.', 'open day', `with message, title was "${openDayText && openDayText.title}"`);
+for (const via of ['copy', 'wa']) {
+  const dayAfter = await pv('/?island=oahu&beach=hanauma_bay&via=' + via, DEC24);
+  say.push(dayAfter);
+  check(dayAfter && dayAfter.title === 'Hanauma Bay, Oʻahu: live surf and wind reading', 'open day', `via=${via}: yesterday's "open today" must drop out, was "${dayAfter && dayAfter.title}"`);
+}
+PAGES['/oahu/today/hanauma_bay'] = closedDay;
 for (const via of ['copy', '', 'qr', 'MSG']) {
   const alone = await pv('/?island=kauai&beach=hanalei' + (via ? '&via=' + via : ''));
   check(alone && alone.title === 'Hanalei Bay, Dec 21, 12:15 PM HST: waves near 7.7 ft, wind 9 mph', 'alone', `via=${via || 'none'}: a link on its own must keep the dated reading, was "${alone && alone.title}"`);
@@ -113,7 +204,7 @@ for (const via of ['copy', '', 'qr', 'MSG']) {
 const stale = await pv('/?island=kauai&beach=poipu');
 say.push(stale);
 check(stale && !/\d/.test(stale.title) && !/\d/.test(stale.desc), 'stale', `yesterday's reading shown: "${stale && stale.title}"`);
-check(stale && /live/.test(stale.title), 'stale', 'title must say the link opens the live reading');
+check(stale && stale.title === 'Poʻipū Beach Park, Kauaʻi: live surf and wind reading', 'stale', `title was "${stale && stale.title}"`);
 const tomorrow = await pv('/?island=kauai&beach=hanalei', new Date('2026-12-22T10:30:00Z'));
 check(tomorrow && !/\d/.test(tomorrow.title), 'stale', 'a Dec 21 reading must drop out once it is Dec 22 in Hawaii');
 
@@ -138,13 +229,49 @@ for (const bad of ['../../etc/passwd', 'a/b', 'x'.repeat(81), '<script>', 'hanal
 }
 const trail = await pv('/?island=kauai&hike=sleeping_giant');
 say.push(trail);
-check(trail && trail.title === 'Sleeping Giant Trail, Kauaʻi' && asked.join() === '/kauai/trails/sleeping-giant', 'place', `trail preview was "${trail && trail.title}" from ${asked.join(', ')}`);
+check(trail && trail.title === 'Sleeping Giant (Nounou East), Kauaʻi' && asked.join() === '/kauai/trails/sleeping-giant', 'place', `trail preview was "${trail && trail.title}" from ${asked.join(', ')}`);
+const market = await pv('/?island=kauai&market=fm_hanalei_sat&via=wa');
+say.push(market);
+check(market && market.title === 'Hanalei Farmers Market, Kauaʻi' && market.desc === 'Saturday morning market.' && asked.join() === '/kauai/markets/fm-hanalei-sat', 'place', `market preview was "${market && market.title}" from ${asked.join(', ')}`);
+const lookout = await pv('/?island=oahu&act=tantalus');
+say.push(lookout);
+check(lookout && lookout.title === 'Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu', 'place', `a name that already says where it is gets no island added, was "${lookout && lookout.title}"`);
+
+// ── which pages count as a place ──
+// A page gives a preview only when its own structured data names this link as its map link.
+for (const [link, why] of [
+  ['/?island=kauai&beach=index', 'the island index page'],
+  ['/?island=kauai&beach=dangerous-beaches', 'a list page in the beach folder'],
+  ['/?island=kauai&hike=index', 'the trail index page'],
+  ['/?island=kauai&beach=twin', "a page whose map link is another beach"],
+  ['/?island=maui&beach=strayed', 'a page whose map link is on another island'],
+  ['/?island=kauai&hike=kind_mix', 'a trail page whose map link is a beach'],
+  ['/?island=kauai&hike=sleeping-giant', 'an id the app never writes (hyphens)'],
+  ['/?island=kauai&beach=HANALEI', 'an id in capitals'],
+  ['/?island=kauai&beach=broken', 'a page whose structured data cannot be read'],
+]) {
+  check(await pv(link) === null, 'not a place', `${why} must give no preview (${link})`);
+}
+const mended = await pv('/?island=kauai&beach=mended');
+check(mended && mended.title === 'Mended Beach, Dec 21, 12:15 PM HST: waves near 2.0 ft, wind 9 mph', 'place data', `a block that cannot be read must not hide the next one, title was "${mended && mended.title}"`);
+check(await pv('/?island=maui&food=cheap_eats_maui') === null && asked.length === 0, 'not a place', 'food cards have no page of their own, so no page is read for one');
+check(placesIn('').length === 0 && placesIn(null).length === 0 && placesIn('<script type="application/ld+json">null</script>').length === 0, 'place data', 'a page with no structured data names no place');
+const deep = placesIn('<script type="application/ld+json">{"a":[{"b":{"name":"Deep","hasMap":"https://x.test/?island=kauai&beach=deep"}},{"name":7,"hasMap":"https://x.test/"},{"name":"No link"}]}</script>');
+check(deep.length === 1 && deep[0].name === 'Deep', 'place data', `only a thing with a name and a map link counts, found ${JSON.stringify(deep)}`);
 
 // ── house rules on every line a preview can say ──
-for (const p of say.filter(Boolean)) for (const s of [p.title, p.desc]) {
+// These hold for every line the function writes itself. A description in the page's own words
+// (a place page, or a beach page's warning) is the page's copy, checked word for word above.
+for (const p of say.filter(Boolean)) for (const s of [p.title].concat(/Free, no signup\.$/.test(p.desc || '') ? [p.desc] : [])) {
   check(!/[\u2013\u2014]/.test(s), 'words', `dash in "${s}"`);
   check(!/\bsafe\b/i.test(s.replace(/Ocean Safe/g, '')), 'words', `"safe" used as a verdict in "${s}"`);
   check(!/\b(drowning|rescue)s?\b/i.test(s), 'words', `drowning or rescue wording in "${s}"`);
+}
+// Next to a place name, "open" reads as the beach being open. A title may say it only as the
+// page's own open days note, behind that note's date.
+const OPEN_NOTE = /, [A-Z][a-z]{2} \d{1,2}(?:, \d{1,2}:\d{2} [AP]M HST)?: open today\b/;
+for (const p of say.filter(Boolean)) {
+  check(!/\bopen/i.test(p.title.replace(OPEN_NOTE, '')), 'words', `"open" outside a dated open days note in "${p.title}"`);
 }
 
 // ── the app page ──
@@ -192,7 +319,7 @@ check(await call('/?island=kauai&beach=hanalei', ctx(), 'POST') === undefined &&
 
 // The function reads the clock itself, so this page is dated today, whenever the test runs.
 const TODAY = hawaiiToday();
-PAGES['/today/hanalei'] = page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `${TODAY}: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`);
+PAGES['/today/hanalei'] = page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `${TODAY}: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`, ['Hanalei Bay', 'island=kauai&beach=hanalei']);
 feed = 'up';
 const ok = await call('/?island=kauai&beach=hanalei&utm_source=x');
 const okText = ok ? await ok.text() : '';
@@ -203,7 +330,7 @@ check(okText.includes(`<meta property="og:image" content="${SITE}/og/beaches/kau
 check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'og:url must be the place link with nothing else from the address');
 const sentWith = await call('/?island=kauai&beach=hanalei&via=wa');
 const sentWithText = sentWith ? await sentWith.text() : '';
-check(sentWithText.includes(`<meta property="og:title" content="Hanalei Bay, Kauaʻi: open for today's live surf and wind reading">`) && sentWithText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'a link sent with the ready message must name the place only, and og:url must drop the via counter');
+check(sentWithText.includes(`<meta property="og:title" content="Hanalei Bay, Kauaʻi: live surf and wind reading">`) && sentWithText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'a link sent with the ready message must name the place only, and og:url must drop the via counter');
 check(okText.includes('<link rel="canonical" href="https://oceansafety.app/">'), 'handler', 'the canonical link must stay as it was');
 check(ok && !ok.headers.has('content-length') && !ok.headers.has('etag'), 'handler', 'content-length and etag describe the old bytes and must go');
 check(ok && !ok.headers.has('accept-ranges') && !ok.headers.has('content-range'), 'handler', 'a rewritten page must not offer byte ranges');
@@ -212,6 +339,10 @@ check(Buffer.byteLength(okText) > app.length - 2000 && okText.endsWith(appText.s
 
 const same = async (res, why) => { const t = res ? Buffer.from(await res.arrayBuffer()) : null; check(t && t.equals(app), 'handler', why); };
 await same(await call('/?island=kauai&beach=nope'), 'an unknown beach must serve the app page unchanged');
+await same(await call('/?island=kauai&beach=dangerous-beaches'), 'a list page in the beach folder must serve the app page unchanged');
+check(await call('/?island=maui&food=cheap_eats_maui&via=wa') === undefined && nexts === 0 && asked.length === 0, 'handler', 'a food link must pass straight through');
+const ampRes = await call('/?island=maui&beach=mokapu_ulua&via=msg');
+check(ampRes && (await ampRes.text()).includes('<meta property="og:title" content="Mokapu &amp; Ulua Beach, Maui: live surf and wind reading">'), 'handler', 'a name with & must be written escaped');
 feed = 'down';
 await same(await call('/?island=kauai&beach=hanalei'), 'a failed lookup must serve the app page unchanged');
 feed = 'slow';
@@ -258,18 +389,94 @@ check(tailPart && tailPart.status === 206 && tailPart.headers.get('content-range
 check(Array.isArray(config.path) && config.path.includes('/') && config.path.every((p) => p.startsWith('/')), 'config', 'paths must start with / and include the app root');
 check(config.onError === 'bypass', 'config', 'an error in the function must never take the app page down');
 
-// ── the daily job and the preview must agree on the dated sentence ──
-let dated = 0, undatedPages = 0;
-for (const dir of ['today', 'maui/today', 'oahu/today', 'big-island/today']) {
-  for (const f of fs.readdirSync(path.join(ROOT, dir))) {
-    if (!f.endsWith('.html') || f === 'index.html') continue;
-    const m = fs.readFileSync(path.join(ROOT, dir, f), 'utf8').match(/<meta property="og:description" content="([^"]*)"/);
-    if (!m || !/^[A-Z][a-z]{2} \d{1,2}[ :(]/.test(m[1])) { undatedPages++; continue; }
+// ── every real place page in the repo ──
+// Each beach, trail, activity and market page must give a preview that carries the page's own
+// name for the place, and every other page in those folders must give none. This is where a
+// change to the pages (their titles, their JSON-LD, the daily job's dated sentence) shows up.
+const ISLANDS = [['kauai', 'today', 'kauai', 'Kauaʻi'], ['maui', 'maui/today', 'maui', 'Maui'], ['oahu', 'oahu/today', 'oahu', 'Oʻahu'], ['hawaii', 'big-island/today', 'big-island', 'Hawaiʻi Island']];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const noonOn = (date) => new Date(Date.UTC(2026, MONTHS.indexOf(date.split(' ')[0]), Number(date.split(' ')[1]), 22));   // noon that day in Hawaii
+const plainText = (t) => t.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const metaIn = (html, prop) => { const m = html.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`)); return m ? plainText(m[1]) : ''; };
+// The place a real page says it is about, read here on its own: { name, island, kind, id }.
+const ownPlace = (html) => {
+  for (const block of html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []) {
+    let own = null;
+    JSON.stringify(JSON.parse(block.replace(/^<script[^>]*>|<\/script>$/g, '')), (key, v) => {
+      const m = v && typeof v.hasMap === 'string' && v.hasMap.match(/^https:\/\/oceansafety\.app\/\?island=([a-z]+)&(beach|hike|act|market)=([a-z0-9_-]+)$/);
+      if (m && !own) own = { name: v.name, island: m[1], kind: m[2], id: m[3] };
+      return v;
+    });
+    if (own) return own;
+  }
+  return null;
+};
+const htmlIn = (dir) => fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.html')).sort() : [];
+const GENERIC = 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.';
+let beaches = 0, dated = 0, stockLine = 0, notSwimming = 0, places = 0, others = 0, longest = '';
+feed = 'real';
+for (const [isl, todayDir, dir, islandName] of ISLANDS) {
+  for (const f of htmlIn(todayDir)) {
+    const id = f.slice(0, -5), where = `${todayDir}/${f}`, html = fs.readFileSync(path.join(ROOT, todayDir, f), 'utf8'), own = ownPlace(html);
+    const link = `/?island=${isl}&beach=${id}`;
+    if (!own) { others++; check(await pv(link) === null, where, 'a page about no single place must give no preview'); continue; }
+    beaches++;
+    check(own.island === isl && own.kind === 'beach' && own.id === id, where, `the page's map link is ${own.island} ${own.kind} ${own.id}`);
+    check(own.name && own.name.length <= 60 && metaIn(html, 'og:title').includes(own.name), where, `the place name "${own.name}" is not in the page title "${metaIn(html, 'og:title')}"`);
+    const desc = metaIn(html, 'og:description'), lead = parseLead(desc);
+    if (!lead) {
+      check(!/^[A-Z][a-z]{2} \d{1,2}[ :(]/.test(desc), where, `dated sentence has a shape the preview cannot read: "${desc.slice(0, 90)}"`);
+      const bare = await pv(link);
+      check(bare && bare.title === `${own.name}, ${islandName}: live surf and wind reading` && bare.desc === GENERIC, where, `with no dated sentence the preview was "${bare && bare.title}" / "${bare && bare.desc}"`);
+      continue;
+    }
     dated++;
-    check(parseLead(m[1].replace(/&amp;/g, '&')) !== null, `${dir}/${f}`, `dated sentence has a shape the preview cannot read: "${m[1].slice(0, 90)}"`);
+    // What the page says after its dated sentence, cut here in another way than the function cuts it.
+    const after = desc.slice(desc.indexOf(' HST). ') + 7);
+    const says = after.startsWith('Open for swimming today?') ? '' : after;
+    const noSwim = says.split('. ')[0].endsWith(' is not a swimming beach');
+    if (!says) stockLine++;
+    if (noSwim) notSwimming++;
+    check(!/waves near|\d ?(?:ft|mph)\b|\(read |\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/.test(says), where, `the text after the dated sentence holds a reading or a date: "${says}"`);
+    const plain = `${own.name}, ${islandName}: ${noSwim ? 'not a swimming beach' : 'live surf and wind reading'}`;
+    const thatDay = noonOn(lead.date), nextDay = new Date(thatDay.getTime() + 36 * 3600e3);
+    check(hawaiiToday(thatDay) === lead.date && hawaiiToday(nextDay) !== lead.date, where, `could not build the day "${lead.date}"`);
+    const alone = await pv(link + '&via=copy', thatDay);
+    const note = [lead.open, lead.alert].filter(Boolean).join(', ');
+    check(alone && alone.title === `${own.name}, ${lead.date}, ${lead.time}: ${[noSwim ? 'not a swimming beach' : '', note, lead.readings].filter(Boolean).join(', ')}`, where, `on its day the title was "${alone && alone.title}"`);
+    check(alone && (says ? alone.desc === desc : alone.desc.startsWith(lead.sentence + '. Conditions change') && alone.desc.endsWith('Free, no signup.')), where, `on its day the description was "${alone && alone.desc}"`);
+    check(alone && alone.image === `${SITE}/og/beaches/${dir}/${id}.jpg` && fs.existsSync(path.join(ROOT, 'og/beaches', dir, id + '.jpg')), where, `the picture was ${alone && alone.image}`);
+    const withText = await pv(link + '&via=wa', thatDay);
+    check(withText && withText.title === (!note ? plain : noSwim ? `${plain}. ${lead.date}: ${note}` : `${own.name}, ${islandName}, ${lead.date}: ${note}`), where, `sent with the message on its day the title was "${withText && withText.title}"`);
+    const later = await pv(link + '&via=copy', nextDay);
+    check(later && later.title === plain, where, `a day later the title was "${later && later.title}"`);
+    for (const t of [withText, later]) check(t && t.desc === (says || GENERIC), where, `off its day, or with the message, the description was "${t && t.desc}"`);
+    for (const t of [alone, withText, later]) if (t && t.title.length > longest.length) longest = t.title;
+  }
+  for (const [kind, sub] of [['hike', 'trails'], ['act', 'activities'], ['market', 'markets']]) {
+    for (const f of htmlIn(`${dir}/${sub}`)) {
+      const slug = f.slice(0, -5), where = `${dir}/${sub}/${f}`, html = fs.readFileSync(path.join(ROOT, dir, sub, f), 'utf8'), own = ownPlace(html);
+      if (!own) {
+        others++;
+        check(await pv(`/?island=${isl}&${kind}=${slug}`) === null && await pv(`/?island=${isl}&${kind}=${slug.replace(/-/g, '_')}`) === null, where, 'a page about no single place must give no preview');
+        continue;
+      }
+      places++;
+      check(own.island === isl && own.kind === kind && own.id.replace(/_/g, '-') === slug, where, `the page's map link is ${own.island} ${own.kind} ${own.id}`);
+      const got = await pv(`/?island=${isl}&${kind}=${own.id}&via=msg`);
+      check(got && got.title === (own.name.includes(',') ? own.name : `${own.name}, ${islandName}`) && asked.join() === `/${dir}/${sub}/${slug}`, where, `the preview was "${got && got.title}" from ${asked.join(', ')}`);
+      check(got && got.desc === metaIn(html, 'og:description') && got.image === metaIn(html, 'og:image'), where, "the description and picture must be the page's own");
+    }
   }
 }
-check(dated >= 100, 'beach pages', `only ${dated} beach pages carry a dated sentence`);
+feed = 'up';
+check(beaches >= 100 && dated >= 100, 'real pages', `only ${beaches} beach pages found, ${dated} with a dated sentence`);
+check(places >= 100, 'real pages', `only ${places} trail, activity and market pages found`);
+// The two lines the function tells swimming beaches from the rest by. If the pages reword
+// either one, these fail and the function needs the new wording.
+check(stockLine >= 80, 'real pages', `only ${stockLine} beach pages carry the stock line "Open for swimming today?"`);
+check(notSwimming >= 10, 'real pages', `only ${notSwimming} beach pages say "is not a swimming beach"`);
+check(longest.length <= 220, 'real pages', `the longest title has ${longest.length} characters: "${longest}"`);
 
 // ── these files follow the dash rule too ──
 for (const f of ['netlify/edge-functions/share-preview.js', 'tests/share-preview/run.mjs']) {
@@ -283,4 +490,4 @@ if (failures.length) {
   for (const f of failures) console.error('  ' + f);
   process.exit(1);
 }
-console.log(`PASS: ${checks} checks. ${dated} beach pages with a dated sentence read, ${undatedPages} without one skipped, no network.`);
+console.log(`PASS: ${checks} checks. Real pages run through: ${beaches} beaches (${notSwimming} not swimming beaches), ${places} trails, activities and markets, ${others} other pages refused. No network.`);

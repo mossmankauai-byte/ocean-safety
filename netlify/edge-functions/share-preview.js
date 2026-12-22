@@ -9,14 +9,29 @@
 // Safety: a preview is a snapshot that stays in a chat for days. So the reading is used only
 // when the beach page was read today in Hawaii, and the date and time it was read come
 // first in the title, where a cut off preview still shows them. An NWS surf alert comes
-// next. Otherwise the preview names the place and says the link opens the live reading.
-// It never states a verdict.
+// next. Otherwise the preview names the place and what the link shows. It never states a
+// verdict. In a title the word "open" appears only as a page's own dated open days note
+// (Hanauma Bay), never as an instruction: next to a place name that reads as the beach
+// being open.
+//
+// A page's own warning: most beach pages follow the dated sentence with one stock line. The
+// pages for places that are not swimming beaches say so there, with the reason (Polihale,
+// Lumahaʻi), and two say when a gate is open (Queen's Bath, Hanauma Bay). That text is
+// standing, with no reading in it, and it is the page's safety message. So the preview keeps
+// it as the description, and a place that is not a swimming beach says so in the title,
+// ahead of any numbers.
+//
+// Which page counts: a place page carries, in its structured data (JSON-LD), the name of the
+// place and the map link for it (hasMap). A preview is made only when that map link is the
+// link being shared, and the name comes from there. Index pages, list pages and anything
+// else in the same folders say nothing of the kind and keep the generic preview.
 //
 // One reading per message: a link the app sends with its ready message (?via=msg, wa or
 // line) already has the app's live call and numbers in the text. The beach page's reading is
 // taken once a day from the raw feed, so its numbers differ from the app's. For those links
-// the preview names the place and adds only what the text lacks: an NWS alert or an open
-// days note, with the date. A link sent on its own keeps the dated reading.
+// the preview leaves the reading out: it names the place, keeps the page's own warning, and
+// adds an NWS alert or an open days note with its date. A link sent on its own keeps the
+// dated reading.
 //
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
 // streams through untouched, and the lookup of the beach page never holds the app page
@@ -30,8 +45,9 @@
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
 const OG_DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
 const ISLAND_NAME = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
-// Card kind in the link -> folder of that kind's place pages under /<island>/.
-const PLACE_DIR = { hike: 'trails', act: 'activities', market: 'markets', food: 'food' };
+// Card kind in the link -> folder of that kind's place pages under /<island>/. Food and stay
+// cards have no page of their own (the food folders hold lists), so they keep the generic preview.
+const PLACE_DIR = { hike: 'trails', act: 'activities', market: 'markets' };
 const KINDS = ['beach'].concat(Object.keys(PLACE_DIR));
 const ID_OK = /^[a-z0-9_-]{1,80}$/i;
 const HEAD_BYTES = 16384;   // every preview tag sits in the first 5 KB of the app page
@@ -140,11 +156,47 @@ function wholePage(request) {
   return new Request(request, { headers });
 }
 
+// Every named thing in a page's JSON-LD that carries a map link for itself, as { name, map }.
+const LD_JSON = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+export function placesIn(html) {
+  const out = [];
+  const walk = (n) => {
+    if (!n || typeof n !== 'object') return;
+    if (typeof n.name === 'string' && typeof n.hasMap === 'string') out.push({ name: n.name.trim(), map: n.hasMap });
+    for (const v of Array.isArray(n) ? n : Object.values(n)) walk(v);
+  };
+  for (const m of String(html).matchAll(LD_JSON)) {
+    try { walk(JSON.parse(m[1])); } catch (e) { /* a block that is not JSON says nothing */ }
+  }
+  return out;
+}
+
+// The page's own name for the place this link opens, or '' when the page is about anything else.
+function nameFor(places, isl, kind, id) {
+  for (const p of places) {
+    let q;
+    try { q = new URL(p.map).searchParams; } catch (e) { continue; }
+    if (p.name && q.get('island') === isl && q.get(kind) === id) return p.name;
+  }
+  return '';
+}
+
+// What a beach page says of its own after the dated sentence, or '' when that is only the
+// stock line every swimming beach carries. Needs the dated sentence to have been read, so
+// that a reading in a shape this file does not know can never ride along.
+const STOCK_LINE = /^Open for swimming today\?/;
+const NO_SWIM = /^[^.?!]{1,120} is not a swimming beach\./;
+export function ownWords(desc, lead) {
+  if (!lead) return '';
+  const rest = String(desc).slice(lead.sentence.length).replace(/^\.\s*/, '').trim();
+  return STOCK_LINE.test(rest) ? '' : rest;
+}
+
 async function pageTags(origin, path) {
   const r = await fetch(origin + path, { headers: { accept: 'text/html' } });
   if (!r.ok) return null;
   const h = await r.text();
-  return { title: metaOf(h, 'og:title'), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
+  return { places: placesIn(h), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
 }
 
 export async function previewFor(url, origin, now) {
@@ -156,22 +208,26 @@ export async function previewFor(url, origin, now) {
     const order = island ? [island] : ['kauai', 'maui', 'oahu', 'hawaii'];
     for (const isl of order) {
       const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
-      if (!t || !t.title) continue;
-      const name = t.title.replace(/\s+Today:.*$/i, '').trim();
+      const name = t ? nameFor(t.places, isl, 'beach', beach) : '';
+      if (!name) continue;
       const lead = parseLead(t.desc);
       const fresh = lead && lead.date === hawaiiToday(now);
       const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
+      const own = ownWords(t.desc, lead);
+      const noSwim = NO_SWIM.test(own) ? 'not a swimming beach' : '';
       if (fresh && !WITH_MESSAGE.includes(q.get('via'))) {
         return {
-          title: name + ', ' + lead.date + ', ' + lead.time + ': ' + [lead.open, lead.alert, lead.readings].filter(Boolean).join(', '),
-          desc: lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
+          title: name + ', ' + lead.date + ', ' + lead.time + ': ' + [noSwim, lead.open, lead.alert, lead.readings].filter(Boolean).join(', '),
+          desc: own ? t.desc : lead.sentence + '. Conditions change through the day. Open the link for the live reading, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
           image
         };
       }
+      const place = name + ', ' + ISLAND_NAME[isl];
       const note = fresh ? [lead.open, lead.alert].filter(Boolean).join(', ') : '';
       return {
-        title: name + ', ' + ISLAND_NAME[isl] + (note ? ', ' + lead.date + ': ' + note : ': open for today\'s live surf and wind reading'),
-        desc: 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
+        title: noSwim ? place + ': ' + noSwim + (note ? '. ' + lead.date + ': ' + note : '')
+          : place + (note ? ', ' + lead.date + ': ' + note : ': live surf and wind reading'),
+        desc: own || 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
         image
       };
     }
@@ -184,8 +240,9 @@ export async function previewFor(url, origin, now) {
     const isl = island || 'kauai';
     // Place pages use hyphens where the app's ids use underscores.
     const t = await pageTags(origin, '/' + OG_DIR[isl] + '/' + PLACE_DIR[kind] + '/' + id.replace(/_/g, '-'));
-    if (!t || !t.title) return null;
-    return { title: /,/.test(t.title) ? t.title : t.title + ', ' + ISLAND_NAME[isl], desc: t.desc, image: t.image };
+    const name = t ? nameFor(t.places, isl, kind, id) : '';
+    if (!name) return null;
+    return { title: /,/.test(name) ? name : name + ', ' + ISLAND_NAME[isl], desc: t.desc, image: t.image };
   }
   return null;
 }
