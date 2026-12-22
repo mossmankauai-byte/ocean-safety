@@ -52,11 +52,12 @@ def short_name(tree, bid):
     raise SystemExit(f"no beach name on {tree}/{bid}")
 
 
-def row(label, tree, ids, here):
+def row(key, label, tree, ids, here):
     chips = "".join(f'<a class="chip" href="/{tree}/{b}">{html.escape(short_name(tree, b))} today</a>'
                     for b in ids if f"/{tree}/{b}" != here)
     return (f'{START}<div class="crosslinks">\n  <div class="lbl">Live conditions at the {html.escape(label)} beaches visitors check most</div>\n'
-            f'  <div class="chips">{chips}<a class="chip" href="/{tree}/">All {html.escape(label)} beaches today</a></div>\n</div>{END}\n')
+            f'  <div class="chips">{chips}<a class="chip" href="/{key}/beaches/{key}-snorkel-conditions-today">{html.escape(label)} snorkel conditions today</a>'
+            f'<a class="chip" href="/{tree}/">All {html.escape(label)} beaches today</a></div>\n</div>{END}\n')
 
 
 def main():
@@ -73,7 +74,7 @@ def main():
             total += 1
             here = "/" + str(p.relative_to(ROOT))[:-5]
             out = BLOCK_RE.sub("", h)
-            out = out.replace("<footer>", row(label, tree, ids, here) + "<footer>", 1)
+            out = out.replace("<footer>", row(key, label, tree, ids, here) + "<footer>", 1)
             if out != h:
                 changed += 1
                 if not a.dry_run:

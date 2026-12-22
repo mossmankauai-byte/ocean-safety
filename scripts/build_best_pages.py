@@ -91,9 +91,69 @@ def island_lists(k, lab):
     ]
 
 
+def text(b):
+    return f"{b.get('tip') or ''} {b.get('danger') or ''}"
+
+
+def activity_lists(k, lab):
+    """Lists by what people want to do. A list is built only on an island with three or more beaches that meet the fact."""
+    ids = LEARN.get(k, ())
+    out = []
+    if len(ids) >= 3:
+        out.append(dict(slug=f"{k}-beginner-surf-beaches",
+                        h1=f"{lab} beginner surf beaches",
+                        title=f"{lab} beginner surf beaches: where people learn, lifeguard hours and the hazard at each",
+                        short="Beginner surf",
+                        fact="have a record that names a beginner or learn to surf break",
+                        pick=lambda b: b["id"] in ids,
+                        order=lambda b: (warn(b), not T.guarded(b), S.nm(b)), say="surf"))
+    if k != "big-island":
+        out.append(dict(slug=f"{k}-boogie-boarding-beaches",
+                        h1=f"{lab} boogie boarding beaches, and what the shorebreak does at each",
+                        title=f"{lab} boogie boarding beaches: the shorebreak, lifeguards and hazards at each",
+                        short="Boogie boarding and bodysurfing",
+                        fact="have a record that names boogie boarding or bodysurfing. Several of those records say it is for experienced riders only",
+                        pick=lambda b: bool(BOARD.search(text(b))),
+                        order=lambda b: (warn(b), not T.guarded(b), S.nm(b)), say="board"))
+    if k != "maui":
+        out.append(dict(slug=f"{k}-tide-pools",
+                        h1=f"{lab} tide pools: beaches with pools to look in",
+                        title=f"{lab} tide pools: which beaches have them, lifeguards and the hazard at each",
+                        short="Tide pools",
+                        fact="list tide pools in their record",
+                        pick=lambda b: does(b, "tidepools"),
+                        order=lambda b: (warn(b), not T.guarded(b), S.nm(b)), say="pools"))
+    if k == "big-island":
+        out.append(dict(slug="big-island-black-sand-beaches",
+                        h1="Big Island black sand beaches, and the green one",
+                        title="Big Island black sand beaches: Punaluʻu, Pohoiki, Kehena, Pololū and the green sand beach",
+                        short="Black and green sand",
+                        fact="have a record that names black or green sand. All of them carry a hazard warning, so these are places to see, not to swim",
+                        pick=lambda b: b["id"] in SAND,
+                        order=lambda b: (SAND.index(b["id"])), say="sand"))
+    return out
+
+
+# Beaches whose own record names a beginner or learn to surf break (read Dec 21 2026).
+LEARN = {"maui": ("launiupoko", "ukumehame", "kihei_cove_park"), "oahu": ("waikiki", "white_plains", "chuns_reef")}
+SAND = ("punaluu", "pohoiki", "kehena", "pololu", "papakolea")
+BOARD = re.compile(r"body ?board|boogie|body ?surf", re.I)
+SAY = {"surf": re.compile(r"beginner|learn|lesson|longboard", re.I), "board": BOARD,
+       "pools": re.compile(r"tide ?pool|\bpools?\b|ponds?", re.I), "sand": re.compile(r"black.sand|green.sand|youngest", re.I)}
+
+
+def said(b, kind):
+    """The record's own sentence about the activity, cleaned for a page. Empty when it has none fit to print."""
+    lines = [x for x in T.SENT.split(T.clean(b.get("tip") or "") + " " + T.clean(b.get("danger") or ""))
+             if SAY[kind].search(x) and not DEATHS.search(x) and not re.search(r"\bsafe|\bbest\b|injur|spin(?:e|al)|necks?\b", x, re.I)]
+    if not lines and kind == "pools":       # listed for tide pools, but no sentence says more: use the record's first line
+        lines = [x for x in T.SENT.split(T.clean(b.get("tip") or "")) if not DEATHS.search(x) and not re.search(r"\b(safe|best\b)", x, re.I)][:1]
+    return T.end(T.sentences(" ".join(lines), 230)) if lines else ""
+
+
 # One entry per page. `fact` is the sentence that defines the list; `pick` applies it.
 LISTS = {
-    "oahu": island_lists("oahu", "Oʻahu") + [
+    "oahu": island_lists("oahu", "Oʻahu") + activity_lists("oahu", "Oʻahu") + [
         dict(slug="waikiki-beaches",
              h1="Waikīkī beaches: conditions today and lifeguard hours",
              title="Waikīkī beach conditions today: each Waikīkī beach, its lifeguard hours and the hazard",
@@ -102,9 +162,9 @@ LISTS = {
              pick=lambda b: b["id"] in WAIKIKI,
              order=lambda b: WAIKIKI.index(b["id"])),
     ],
-    "maui": island_lists("maui", "Maui"),
-    "kauai": island_lists("kauai", "Kauaʻi"),
-    "big-island": island_lists("big-island", "Hawaiʻi Island"),
+    "maui": island_lists("maui", "Maui") + activity_lists("maui", "Maui"),
+    "kauai": island_lists("kauai", "Kauaʻi") + activity_lists("kauai", "Kauaʻi"),
+    "big-island": island_lists("big-island", "Hawaiʻi Island") + activity_lists("big-island", "Hawaiʻi Island"),
 }
 
 ISLANDS = {k: S.ISLANDS[k] for k in LISTS}
@@ -206,6 +266,24 @@ def faqs(key, isl, L, rows, all_b):
                         f"The records differ on three facts. Hanauma Bay: {lg(hb[0]).rstrip('.')}; it faces south. "
                         f"Sharks Cove: {lg(sc[0]).rstrip('.')}; it faces north, so the State's winter surf line applies. "
                         "Both carry a hazard warning in the app. Read today's wave height for each before you choose."))
+    if L.get("say") == "surf":
+        out.append((f"Where do beginners surf on {lab}?",
+                    " ".join(f"{S.nm(b)}: {said(b, 'surf')}" for b in rows if said(b, "surf"))
+                    + " Take a lesson, stay clear of swimmers and other boards, and check the wave height first."))
+    if L.get("say") == "board":
+        out.append((f"Is shorebreak a problem for boogie boarding on {lab}?",
+                    "Yes. Shorebreak is a wave that breaks right on the sand, and it can throw a rider onto the bottom even when it looks small. "
+                    f"{sum(1 for b in rows if warn(b))} of the {n} beaches here carry a hazard warning in the app. Ask the lifeguard before you go in."))
+    if L.get("say") == "pools":
+        out.append(("What tide is right for tide pools?",
+                    "Low tide, on a day with small surf. Check the tide time and the wave height the same morning. Waves can wash over the "
+                    "rocks without warning, so keep facing the ocean and stay off wet, dark rock. Look, and leave the animals where they are."))
+    if L.get("say") == "sand":
+        out.append(("Can you swim at the Big Island's black sand beaches?",
+                    "All five here carry a hazard warning in the app for strong currents, shorebreak or both. Punaluʻu is the one with a "
+                    "lifeguard tower in its record. Read each one's hazard line and go for the sand and the view."))
+        out.append(("Can you take black sand home?",
+                    "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."))
     if L["slug"] == "waikiki-beaches":
         out.append(("What are Waikīkī water conditions today?",
                     "Each Waikīkī beach has its own page with today's wave height, wind, UV and rain for that spot. "
@@ -253,6 +331,8 @@ def page(key, isl, L, rows, all_b, style):
         if T.sheltered(b): bits.append("Reef or breakwater in front")
         if sh in ("north", "west"): bits.append(f"{sh.capitalize()} facing: big surf is common in winter")
         line = f'<span class="rd">{e(" · ".join(bits))}</span>'
+        about = said(b, L["say"]) if L.get("say") else ""
+        if about: line += f'<span class="rd" style="display:block;margin-top:3px">{e(about)}</span>'
         if warn(b): line += f'<span class="rd hz">Hazard warning: {e(hazard(b))}</span>'
         items += (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if warn(b) else "rn"}"></span>'
                   f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}</span><span class="rarrow">→</span></a>')
@@ -361,6 +441,27 @@ def build():
     return pages, urls
 
 
+def link_today_pages():
+    """Rewrite the "On these lists" chips on each Maui and Oʻahu beach page, leaving the rest of the page alone."""
+    n = 0
+    for key, isl in T.ISLANDS.items():
+        for bid, links in lists_for(key, [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float))]).items():
+            p = ROOT / key / "today" / f"{bid}.html"
+            if not p.exists():
+                continue
+            old = p.read_text(encoding="utf-8")
+            block = (f'<div class="crosslinks">\n  <div class="lbl">On these {T.e(isl["label"])} beach lists</div>\n  <div class="chips">'
+                     + "".join(f'<a class="chip" href="{u}">{T.e(t)}</a>' for t, u in links) + "</div>\n</div>\n")
+            bare = re.sub(r'<div class="crosslinks">\n  <div class="lbl">On these [^<]*</div>\n.*?</div>\n</div>\n', "", old, flags=re.S)
+            new = re.sub(r'(<div class="crosslinks">\n  <div class="lbl">More [^<]*</div>\n.*?</div>\n</div>\n)',
+                         lambda m: m[1] + block, bare, count=1, flags=re.S)
+            assert block in new, f"{p}: no place for the list chips"
+            if new != old:
+                p.write_text(new, encoding="utf-8")
+                n += 1
+    return n
+
+
 def main():
     write = "--check" not in sys.argv
     pages, urls = build()
@@ -371,7 +472,7 @@ def main():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
         added = T.update_sitemap(urls)
-        print(f"built {len(pages)} list pages; {added} new sitemap entries")
+        print(f"built {len(pages)} list pages; {added} new sitemap entries; {link_today_pages()} beach pages relinked")
     else:
         print(f"check passed: {len(pages)} list pages")
 
