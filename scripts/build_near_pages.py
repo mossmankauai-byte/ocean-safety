@@ -107,20 +107,28 @@ def cap1(t):
     return t[:1].upper() + t[1:]
 
 
-RANKED = re.compile(r"\b(best|calmest|safest|most (sheltered|protected|reliable|beginner-friendly)|go-to|gentler)\b|injur|get hurt", re.I)
+RANKED = re.compile(r"\b(best|calmest|safest|most (sheltered|protected|reliable|beginner-friendly)|go-to|gentler)\b", re.I)
+# A clause that states a beach's injury or rescue record. The hazard and what to do about it stay.
+RECORD = re.compile(r"\b(leads|busiest)\b|hurt here regularly|spine injur|drown|died|death|fatal", re.I)
 
 
 def first(s, limit=170, ranked=True):
     """The start of a beach tip, without any clause about a death.
-    With ranked=False a clause that ranks a beach, or states an injury record, is left out too."""
-    parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
-    if not ranked:
-        kept = []
-        for x in parts:
-            c = [y for y in x.rstrip(".;").split(", ") if not RANKED.search(y)]
-            if c: kept.append(cap1(", ".join(c)) + ".")
-        parts = kept
-    return T.sentences(" ".join(parts).rstrip(";") , limit)
+    With ranked=False the whole tip is kept, so no warning falls off the end, and only the clauses
+    that rank the beach or state its injury or rescue record are left out."""
+    if ranked:
+        parts = [x for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)) if not re.search(r"drown|died|death|fatal", x, re.I)]
+        return T.sentences(" ".join(parts).rstrip(";"), limit)
+    kept = []
+    for x in re.split(r"(?<=[.!?;])\s+", T.clean(s)):
+        bits = re.split(r"(, |: )", x.rstrip(".;"))
+        out = ""
+        for i in range(0, len(bits), 2):
+            if RANKED.search(bits[i]) or RECORD.search(bits[i]): continue
+            out += (bits[i - 1] if out and i else "") + bits[i]
+        out = re.sub(r"^(but|and|so) ", "", out.strip(), flags=re.I)
+        if out: kept.append(cap1(out) + ("" if out[-1] in "!?" else "."))
+    return " ".join(kept)
 
 
 def plain(s, limit=150, ranked=True):
