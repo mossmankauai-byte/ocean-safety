@@ -48,7 +48,7 @@ ISLANDS = {
 # Only beaches that already have a page are rebuilt; the rest wait for their own pass.
 # "elsewhere" pages are written by build_new_beach_pages.py (it sets their short names); they are listed on the hub and as peers here.
 MORE = {
-    "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True,
+    "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True, keep_history=True,
                    elsewhere=("a_bay", "mauna_lani_makaiwa", "kukio_kikaua", "puako", "mahukona", "kealakekua_manini", "old_kona_airport",
                               "kohanaiki", "hookena"),
                    regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety", agency_url=""),
@@ -87,31 +87,36 @@ REWORD = [
     ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
     ("($5/person + $10/vehicle, gostateparks.hawaii.gov; no same-day)", "(gostateparks.hawaii.gov; no same-day)"),
     # Hawaiʻi Island records: rankings, verdict words and editing notes reworded at render
-    ("County lifeguards and Fire Dept. rescue personnel make MORE rescues here than at any other beach in Kona. A powerful", "A powerful"),
-    ("Best beginner snorkel on the island — green sea turtles graze the reef. But this is the busiest rescue beach in Kona: stay", "A beginner snorkel bay where green sea turtles graze the reef. Stay"),
+    # Owner's call, 21 Dec 2026: the Hawaiʻi Island pages keep the hazard history the record states
+    # (dated drownings, rescue and injury rankings). Only verdict words and editing notes are reworded.
+    ("Best beginner snorkel on the island — green sea turtles", "A beginner snorkel bay where green sea turtles"),
+    # Praise words dropped and dashes before a full clause turned into sentence breaks
+    ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
+    ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
+    ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
+    ("instead of on a reef — the wave plunges", "instead of on a reef. The wave plunges"),
+    ("waist-deep water — that shallow", "waist-deep water. That shallow"),
+    ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
+    ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
+    ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
+    ("for walking and photos only — the water has", "for walking and photos only. The water has"),
+    ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
     (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
-    (", one of Hawaiʻi's worst beaches for spinal/neck injuries", ""),
     ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
     ("; draft 'Manini Beach' label is incorrect)", ")"),
     (" NOTE: this is a duplicate/umbrella entry that geographically overlaps the Mahaiʻula and Makalawena records.", ""),
-    ("makes this the state's leading beach for spinal-cord/neck injuries (locally called 'Broke Neck Beach'; 18+ documented spinal injuries, DOH-flagged alongside Sandy Beach and Mākena)", "causes spinal-cord and neck injuries here (locally called 'Broke Neck Beach')"),
-    ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but its shorebreak causes spinal injuries. The southern end is gentler."),
+    ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but it leads Hawaiʻi in shorebreak spinal injuries. The southern end is gentler."),
     ("The calmest, most protected swimming on the Kohala coast — an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
     ("The calm brackish lagoon is the safest swim; do not", "The calm brackish lagoon is the sheltered water; do not"),
-    (", and multiple documented drownings; even", "; even"),
     ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
     ("makes this the safest spot for toddlers near Hilo", "makes this a sheltered spot for toddlers near Hilo"),
     ("The walled keiki pool is the safest Hilo spot for small children, but", "The walled keiki pool is sheltered for small children, but"),
-    ("that have caused MULTIPLE drownings (documented deaths 2017, 2019, 2022, 2024)", "that have caused drownings"),
     ("; safest treated as look-don't-touch", "; treat it as look-don't-touch"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
-    ("Rocky entry and exposed currents; a Nāʻālehu man drowned here in Dec 2014.", "Rocky entry and exposed currents."),
-    (" A swimmer drowned here (Puna man, Sept 2014).", ""),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),
-    (" Visitor drowning/distress reports exist.", ""),
     # Pololū: the record's own summary says to stay out of the ocean entirely, so the rip note must not invite wading.
     ("not a swimming beach \u2014 wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
     ("not a swimming beach, wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
@@ -121,6 +126,7 @@ REWORD = [
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
                    r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?)\s+(?:\w+\s+){0,2}(?:drown|died|death|fatal|rescue)", re.I)
 SENT = re.compile(r"(?<=[.!?])\s+")
+KEEP_COUNTS = False      # main() sets this per island: True where the owner keeps the record's incident history on the page
 
 
 INCIDENT = re.compile(r"drown|\bdead\b|death|fatal|\bdied\b|unresponsive|injur|EMS call|rescue|recover|Registry|Police|firefighter|casualty|incident|honest limit|closed outright", re.I)
@@ -170,7 +176,7 @@ def clean(s):
         s = s.replace(a, b)
     out = []
     for sent in SENT.split(s):
-        m = COUNT.search(sent)
+        m = None if KEEP_COUNTS else COUNT.search(sent)
         if m:
             cut = max(sent.rfind(" — ", 0, m.start()), sent.rfind(", ", 0, m.start()))
             head = sent[:cut] if cut > 0 else ""
@@ -334,7 +340,9 @@ def faqs(b, kw, chans, isl):
                     "Brown water advisories are issued by the Hawaiʻi Department of Health Clean Water Branch, not by Ocean Safe. "
                     "If the water looks murky after rain, stay out."))
     if has(kw, "parking") and b.get("parking"):
-        out.append((f"Where do you park at {name}?", end(clean(b["parking"]))))
+        # the FAQ names the fee without the dollar figures; the Parking fact line carries the record as written
+        park = re.sub(r"\$\d+/person entry \+ \$\d+ parking fee for non-residents", "Entry and parking fees for non-residents", clean(b["parking"]))
+        out.append((f"Where do you park at {name}?", end(park)))
     return out
 
 
@@ -629,7 +637,7 @@ def check(path, page):
     text = html.unescape(re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", page, flags=re.S))
     ld = " ".join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, flags=re.S))
     text = re.sub(r"<[^>]+>", " ", text) + " " + ld
-    m = COUNT.search(text)
+    m = None if KEEP_COUNTS else COUNT.search(text)
     if m: raise ValueError(f"{path}: a death or rescue count made it into the page: {text[max(0, m.start() - 60):m.end() + 20]!r}")
     stripped = text
     for a in ALLOWED:
@@ -762,6 +770,7 @@ def llms_txt(built):
 
 
 def main():
+    global KEEP_COUNTS
     write = "--check" not in sys.argv
     grid, style, hstyle = load_grid(), kauai_style(), hub_style()
     built, urls, report = {}, [], {}
@@ -769,6 +778,7 @@ def main():
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None      # one island, pages only
     for key, isl in {**ISLANDS, **MORE}.items():
         if only and key != only: continue
+        KEEP_COUNTS = bool(isl.get("keep_history"))
         beaches = load(key, "beaches")
         chans = load(key, "channels")
         if isl.get("plain_channels"):
@@ -796,6 +806,7 @@ def main():
         if write: write_page(out / "index.html", hub)
         urls.append(f"{SITE}/{out.parent.name}/today/")
         if key in ISLANDS: built[key] = beaches
+    KEEP_COUNTS = False
     if not only:
         txt = llms_txt(built)
         check("llms.txt", txt)
