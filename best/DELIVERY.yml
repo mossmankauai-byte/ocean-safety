@@ -1,0 +1,9 @@
+# Delivery spec for the Kauai list pages (/best/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static lists of places by activity or area. Kauai lists may name a pick; other islands list facts without ranking. Some pages carry labelled affiliate links to third party tours or stays; those open the third party's own site.
+must_be_true_after: >
+  Each list says what it is ordered by, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

@@ -1,0 +1,9 @@
+# Delivery spec for the Oahu food and drink pages (/oahu/food/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static lists of places to eat and drink with hours, the place's own posted prices and a map link.
+must_be_true_after: >
+  Hours and prices are the place's own and the page says to check with the place before going, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).
