@@ -29,6 +29,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 STATE_SEASONS = "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/"
@@ -209,7 +210,7 @@ def season_page(key, isl, season, beaches, style):
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
     other = "summer" if season == "winter" else "winter"
     more = " &middot; ".join(f'<a href="/seasons/{slug(k, season)}">{e(i["label"])}</a>' for k, i in ISLANDS.items() if k != key)
-    page = T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
+    page = T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(L)} Beaches by Season</small></span></a></header>
