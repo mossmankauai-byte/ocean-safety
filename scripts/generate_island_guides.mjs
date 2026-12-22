@@ -4,7 +4,7 @@
  * /<island>/guide/ index, and the 3 root pillar pages from
  * scripts/data/guide_content_<island>.json, faithful to the Kauaʻi guide template.
  *
- * Usage: node scripts/generate_island_guides.mjs <maui|oahu|hawaii> [--new-only]
+ * Usage: node scripts/generate_island_guides.mjs <kauai|maui|oahu|hawaii> [--new-only]
  * --new-only writes only guide pages that do not exist yet, so pages that later
  * scripts have touched (titles, top beaches row) keep their edits. The index is
  * always rebuilt; run scripts/ctr_internal_links.py after to restore its row.
@@ -19,13 +19,17 @@ const NEW_ONLY = process.argv.includes('--new-only');
 // URL directory. They differ for Hawaiʻi Island: the app slug is 'hawaii' but the public tree is
 // /big-island/ — /hawaii/ is reserved for a state hub, so it must never be used here.
 const ISLAND_META = {
+  // Kauaʻi's first guides were written by hand and live at /guide/, not /kauai/guide/. This only adds pages next to them.
+  kauai:  { label: 'Kauaʻi',         path: 'kauai', guide: 'guide', today: 'today' },
   maui:   { label: 'Maui',           path: 'maui' },
   oahu:   { label: 'Oʻahu',          path: 'oahu' },
   hawaii: { label: 'Hawaiʻi Island', path: 'big-island' },
 };
-if (!ISLAND_META[island]) { console.error('usage: generate_island_guides.mjs <maui|oahu|hawaii>'); process.exit(1); }
+if (!ISLAND_META[island]) { console.error('usage: generate_island_guides.mjs <kauai|maui|oahu|hawaii>'); process.exit(1); }
 const LABEL = ISLAND_META[island].label;
 const PATH  = ISLAND_META[island].path;
+const GUIDE = ISLAND_META[island].guide || `${PATH}/guide`;
+const BEACHES = ISLAND_META[island].today || `${PATH}/today`;
 const SITE = 'https://oceansafety.app';
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 const PAGES = JSON.parse(readFileSync(`scripts/data/guide_content_${island}.json`, 'utf8'));
@@ -81,7 +85,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <nav class="crumb">${crumb}</nav>
 ${bodyInner}
 <footer><p><strong>Ocean Safe</strong> is a free, no-login ${LABEL} visitor guide. We score ocean conditions from public data and never certify a beach as safe. Always check posted signs and county lifeguards before you get in the water.</p>
-<p style="margin-top:8px"><a href="/${PATH}/today/">Beach conditions</a> &middot; ${existsSync(`${PATH}-travel-guide.html`) ? `<a href="/${PATH}-travel-guide">Travel guide</a> &middot; ` : ''}<a href="/${PATH}/guide/">${LABEL} guides</a>${existsSync(`${PATH}/today/dangerous-beaches.html`) ? ` &middot; <a href="/${PATH}/today/dangerous-beaches">Dangerous beaches</a>` : ''} &middot; <a href="/?island=${island}">App</a></p></footer>
+<p style="margin-top:8px"><a href="/${BEACHES}/">Beach conditions</a> &middot; ${existsSync(`${PATH}-travel-guide.html`) ? `<a href="/${PATH}-travel-guide">Travel guide</a> &middot; ` : ''}<a href="/${GUIDE}/">${LABEL} guides</a>${existsSync(`${BEACHES}/dangerous-beaches.html`) ? ` &middot; <a href="/${BEACHES}/dangerous-beaches">Dangerous beaches</a>` : ''} &middot; <a href="/?island=${island}">App</a></p></footer>
 </div>
 </body>
 </html>
@@ -116,40 +120,55 @@ function renderBody(p) {
   return `<h1>${p.title}</h1>\n<p class="intro">${p.intro}</p>\n${facts}\n${secs}\n${notes}\n${cta}\n${cross}\n${src}`;
 }
 
-mkdirSync(`${PATH}/guide`, { recursive: true });
+mkdirSync(`${GUIDE}`, { recursive: true });
 const urls = [];
 for (const p of PAGES) {
   const isPillar = p.set === 'pillar';
-  const canonical = isPillar ? `${SITE}/${p.slug}` : `${SITE}/${PATH}/guide/${p.slug}`;
+  const canonical = isPillar ? `${SITE}/${p.slug}` : `${SITE}/${GUIDE}/${p.slug}`;
   const crumb = isPillar
     ? `<a href="/?island=${island}">Home</a> &rsaquo; ${stripTags(p.title).split(':')[0]}`
-    : `<a href="/?island=${island}">Home</a> &rsaquo; <a href="/${PATH}/guide/">${LABEL} Guides</a> &rsaquo; ${stripTags(p.title).split(':')[0]}`;
+    : `<a href="/?island=${island}">Home</a> &rsaquo; <a href="/${GUIDE}/">${LABEL} Guides</a> &rsaquo; ${stripTags(p.title).split(':')[0]}`;
   const crumbItems = isPillar
     ? [['Home', SITE + '/'], [stripTags(p.title).split(':')[0], canonical]]
-    : [['Home', SITE + '/'], [`${LABEL} Guides`, `${SITE}/${PATH}/guide/`], [stripTags(p.title).split(':')[0], canonical]];
+    : [['Home', SITE + '/'], [`${LABEL} Guides`, `${SITE}/${GUIDE}/`], [stripTags(p.title).split(':')[0], canonical]];
   const html = chrome(p.title, descOf(p), canonical, crumb, renderBody(p), jsonldFor(p, canonical, crumbItems));
-  const out = isPillar ? `${p.slug}.html` : `${PATH}/guide/${p.slug}.html`;
+  const out = isPillar ? `${p.slug}.html` : `${GUIDE}/${p.slug}.html`;
   urls.push(canonical);
   if (NEW_ONLY && existsSync(out)) continue;
   writeFileSync(out, html);
   console.log('wrote', out);
 }
 
+if (island === 'kauai') {
+  // The hand written index stays. Each new guide gets a row in its group.
+  const file = `${GUIDE}/index.html`;
+  let ix = readFileSync(file, 'utf8');
+  for (const p of PAGES) {
+    const href = `/${GUIDE}/${p.slug}`;
+    if (ix.includes(`href="${href}"`)) continue;
+    const at = ix.indexOf(`<h2>${SET_NAME[p.set].replace('&', '&amp;')}</h2>`);
+    const end = ix.indexOf('</div>', at);
+    if (at < 0) throw new Error(`no group for ${p.slug} on ${file}`);
+    ix = `${ix.slice(0, end)}<a class="row" href="${href}"><span class="nm">${p.title}</span><span class="ar">→</span></a>${ix.slice(end)}`;
+  }
+  writeFileSync(file, ix);
+} else {
 // guide index
 const guides = PAGES.filter(p => p.set !== 'pillar');
 const grps = SET_ORDER.map(set => {
-  const rows = guides.filter(p => p.set === set).map(p => `<a class="row" href="/${PATH}/guide/${p.slug}"><span class="nm">${p.title}</span><span class="ar">→</span></a>`).join('');
+  const rows = guides.filter(p => p.set === set).map(p => `<a class="row" href="/${GUIDE}/${p.slug}"><span class="nm">${p.title}</span><span class="ar">→</span></a>`).join('');
   return rows ? `<div class="grp"><h2>${SET_NAME[set].replace('&', '&amp;')}</h2>${rows}</div>` : '';
 }).join('');
 const idxTitle = `${LABEL} Travel Guides: Itineraries, Seasons, Wildlife & Logistics`;
 const idxDesc = `Plain, honest guides to planning a ${LABEL} trip: itineraries, when to come, wildlife rules, and the practical things nobody tells you. Free, no ads, no signup.`;
-const idxCanonical = `${SITE}/${PATH}/guide/`;
+const idxCanonical = `${SITE}/${GUIDE}/`;
 const idxBody = `<h1>${LABEL} Travel Guides</h1>\n<p class="intro">${idxDesc}</p>\n<style>.grp{margin:0 0 22px}.grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0f4c5c;margin:0 0 8px}.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}.row .nm{font-size:14.5px;font-weight:600;color:#1c1c1c}.row .ar{color:#0f4c5c}</style>\n${grps}\n<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free</small></a>`;
-writeFileSync(`${PATH}/guide/index.html`, chrome(idxTitle, idxDesc, idxCanonical,
+writeFileSync(`${GUIDE}/index.html`, chrome(idxTitle, idxDesc, idxCanonical,
   `<a href="/?island=${island}">Home</a> &rsaquo; ${LABEL} Guides`, idxBody,
   jsonldFor({ title: idxTitle, intro: idxDesc, sections: [] }, idxCanonical, [['Home', SITE + '/'], [`${LABEL} Guides`, idxCanonical]])));
 urls.push(idxCanonical);
-console.log('wrote', `${PATH}/guide/index.html`);
+console.log('wrote', `${GUIDE}/index.html`);
+}
 
 // sitemap append (idempotent)
 // Maui and Oʻahu have no island sitemap, so their guides go in the main one.

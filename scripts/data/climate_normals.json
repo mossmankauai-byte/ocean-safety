@@ -4,7 +4,8 @@
   "USW00022516": "Kahului Airport, Maui",
   "USW00022521": "Honolulu International Airport, Oʻahu",
   "USW00021504": "Hilo International Airport, Hawaiʻi Island",
-  "USW00021510": "Kona International Airport at Keāhole, Hawaiʻi Island"
+  "USW00021510": "Kona International Airport at Keāhole, Hawaiʻi Island",
+  "USW00022536": "Līhuʻe Airport, Kauaʻi"
  },
  "normals": {
   "USW00022516": [
@@ -253,6 +254,68 @@
     82.3,
     70.0,
     1.06
+   ]
+  ],
+  "USW00022536": [
+   [
+    78.6,
+    66.0,
+    2.78
+   ],
+   [
+    78.1,
+    66.2,
+    3.63
+   ],
+   [
+    78.5,
+    67.3,
+    5.61
+   ],
+   [
+    79.8,
+    69.5,
+    2.03
+   ],
+   [
+    81.6,
+    70.9,
+    2.18
+   ],
+   [
+    83.3,
+    73.4,
+    1.79
+   ],
+   [
+    84.6,
+    74.6,
+    1.75
+   ],
+   [
+    85.2,
+    75.2,
+    2.33
+   ],
+   [
+    85.3,
+    74.8,
+    2.18
+   ],
+   [
+    83.9,
+    73.6,
+    3.27
+   ],
+   [
+    81.2,
+    71.3,
+    4.03
+   ],
+   [
+    79.1,
+    68.6,
+    4.64
    ]
   ]
  }

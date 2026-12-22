@@ -54,6 +54,15 @@ TOPICS = {
     "Beaches": {"kauai": "kauai-beaches", "maui": "maui-beaches", "oahu": "oahu-beaches", "big-island": "big-island-beaches"},
     "Beaches to watch from shore": {"kauai": "today/dangerous-beaches", "maui": "maui/today/dangerous-beaches",
                                     "oahu": "oahu/today/dangerous-beaches", "big-island": "big-island/today/dangerous-beaches"},
+    "Snorkel conditions today": {k: f"{k}/beaches/{k}-snorkel-conditions-today" for k in ("kauai", "maui", "oahu", "big-island")},
+    "Where to stay": {"kauai": "guide/where-to-stay-on-kauai", "maui": "maui/guide/where-to-stay-on-maui",
+                      "oahu": "oahu/guide/where-to-stay-on-oahu", "big-island": "big-island/guide/kona-vs-hilo"},
+    "Tide pools": {k: f"{k}/best/{k}-tide-pools" for k in ("kauai", "oahu", "big-island")},
+    "Boogie boarding beaches": {k: f"{k}/best/{k}-boogie-boarding-beaches" for k in ("kauai", "maui", "oahu")},
+    "Beginner surf beaches": {k: f"{k}/best/{k}-beginner-surf-beaches" for k in ("maui", "oahu")},
+    **{m: {"kauai": f"guide/kauai-in-{m.lower()}", "maui": f"maui/guide/maui-in-{m.lower()}", "oahu": f"oahu/guide/oahu-in-{m.lower()}",
+           "big-island": f"big-island/guide/big-island-in-{m.lower()}"}
+       for m in "January February March April May June July August September October November December".split()},
     "Things to do": {"kauai": "things-to-do-kauai", "maui": "things-to-do-maui", "oahu": "things-to-do-oahu", "big-island": "things-to-do-big-island"},
 }
 MARK = re.compile(r"<!-- sister-islands -->.*?<!-- /sister-islands -->\n?", re.S)

@@ -20,5 +20,5 @@ const grab = name => {
   const j = ix.indexOf('\n];', i) + 2;
   return vm.runInNewContext('(' + ix.slice(i + name.length + 5, j) + ')');
 };
-out.kauai = { acts: grab('ACTS'), markets: grab('FMARKETS') };
+out.kauai = { acts: grab('ACTS'), markets: grab('FMARKETS'), foods: grab('FOODS') };
 process.stdout.write(JSON.stringify(out));

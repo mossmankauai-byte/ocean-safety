@@ -63,6 +63,15 @@
 - Shipwreck Beach (Keoneloa): https://oceansafety.app/today/shipwreck
 - Tunnels (Mākua): https://oceansafety.app/today/tunnels
 - Wailua Beach: https://oceansafety.app/today/wailua
+- Baby Beach (Poʻipū): https://oceansafety.app/today/baby_beach_poipu
+- Lāwaʻi Beach (Beach House): https://oceansafety.app/today/lawai_beach
+- Hideaways (Pali Ke Kua): https://oceansafety.app/today/hideaways
+- Wainiha Bay: https://oceansafety.app/today/wainiha
+- Kapaʻa Beach Park: https://oceansafety.app/today/kapaa_beach_park
+- Waipouli Beach: https://oceansafety.app/today/waipouli
+- Baby Beach (Kapaʻa): https://oceansafety.app/today/baby_beach_kapaa
+- Moloaʻa Bay: https://oceansafety.app/today/moloaa
+- Hanamāʻulu Beach Park: https://oceansafety.app/today/hanamaulu
 
 ## Maui beaches
 - Kāʻanapali Beach (West Maui; no lifeguard): https://oceansafety.app/maui/today/kaanapali
@@ -182,12 +191,47 @@
 - Samuel M. Spencer Beach Park: https://oceansafety.app/big-island/today/spencer
 - Waialea Bay (Beach 69): https://oceansafety.app/big-island/today/waialea
 - Whittington Beach Park (Honuʻapo): https://oceansafety.app/big-island/today/whittington
+- ʻAnaehoʻomalu Bay (A-Bay): https://oceansafety.app/big-island/today/a_bay
+- Makaiwa Bay (Mauna Lani): https://oceansafety.app/big-island/today/mauna_lani_makaiwa
+- Kīkaua Point Beach (Kūkiʻo): https://oceansafety.app/big-island/today/kukio_kikaua
+- Puakō: https://oceansafety.app/big-island/today/puako
+- Māhukona: https://oceansafety.app/big-island/today/mahukona
+- Kealakekua Bay (Manini Beach): https://oceansafety.app/big-island/today/kealakekua_manini
+- Pawai Bay and Old Kona Airport Park: https://oceansafety.app/big-island/today/old_kona_airport
+- Kohanaiki Beach Park (Pine Trees): https://oceansafety.app/big-island/today/kohanaiki
+- Hoʻokena Beach Park: https://oceansafety.app/big-island/today/hookena
 
 ## Guides
 - Kauaʻi beaches, every shore: https://oceansafety.app/kauai-beaches
 - Kauaʻi beaches that are not for swimming, and why: https://oceansafety.app/today/dangerous-beaches
 - Hawaiʻi Island beaches that are not for swimming, and why: https://oceansafety.app/big-island/today/dangerous-beaches
 - Kauaʻi travel guides: https://oceansafety.app/guide/
+- Kauaʻi snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/kauai/beaches/kauai-snorkel-conditions-today
+- Maui snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/maui/beaches/maui-snorkel-conditions-today
+- Oʻahu snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/oahu/beaches/oahu-snorkel-conditions-today
+- Hawaiʻi Island snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/big-island/beaches/big-island-snorkel-conditions-today
+- Kauaʻi by place, closest lifeguarded beaches, food and things to do near each town and resort: https://oceansafety.app/kauai/near/
+- Kauaʻi month by month, one page per month: https://oceansafety.app/guide/kauai-in-january (and -in-february through -in-december)
+- Where to Stay on Kauaʻi: Each Side, Honestly: https://oceansafety.app/guide/where-to-stay-on-kauai
+- Poʻipū vs Princeville: Which Side of Kauaʻi to Stay On: https://oceansafety.app/guide/poipu-vs-princeville
+- Big Island black sand beaches, and the green one: https://oceansafety.app/big-island/best/big-island-black-sand-beaches
+- Hawaiʻi Island tide pools: beaches with pools to look in: https://oceansafety.app/big-island/best/big-island-tide-pools
+- Beginner surf beaches in Hawaiʻi: https://oceansafety.app/hawaii/beginner-surf-beaches
+- Black sand beaches in Hawaiʻi: https://oceansafety.app/hawaii/black-sand-beaches
+- Kauaʻi vs Big Island: which island for your trip: https://oceansafety.app/hawaii/kauai-vs-big-island
+- Maui vs Big Island: which island for your trip: https://oceansafety.app/hawaii/maui-vs-big-island
+- Maui vs Kauaʻi: which island for your trip: https://oceansafety.app/hawaii/maui-vs-kauai
+- Oʻahu vs Big Island: which island for your trip: https://oceansafety.app/hawaii/oahu-vs-big-island
+- Oʻahu vs Kauaʻi: which island for your trip: https://oceansafety.app/hawaii/oahu-vs-kauai
+- Oʻahu vs Maui: which island for your trip: https://oceansafety.app/hawaii/oahu-vs-maui
+- Hawaiʻi waterfalls, island by island: https://oceansafety.app/hawaii/waterfalls
+- Kauaʻi boogie boarding beaches, and what the shorebreak does at each: https://oceansafety.app/kauai/best/kauai-boogie-boarding-beaches
+- Kauaʻi tide pools: beaches with pools to look in: https://oceansafety.app/kauai/best/kauai-tide-pools
+- Maui beginner surf beaches: https://oceansafety.app/maui/best/maui-beginner-surf-beaches
+- Maui boogie boarding beaches, and what the shorebreak does at each: https://oceansafety.app/maui/best/maui-boogie-boarding-beaches
+- Oʻahu beginner surf beaches: https://oceansafety.app/oahu/best/oahu-beginner-surf-beaches
+- Oʻahu boogie boarding beaches, and what the shorebreak does at each: https://oceansafety.app/oahu/best/oahu-boogie-boarding-beaches
+- Oʻahu tide pools: beaches with pools to look in: https://oceansafety.app/oahu/best/oahu-tide-pools
 - Hawaiʻi Island travel guides: https://oceansafety.app/big-island/guide/
   - Kona vs Hilo: Which Side of the Big Island to Stay On: https://oceansafety.app/big-island/guide/kona-vs-hilo
   - The Big Island month by month, one page per month: https://oceansafety.app/big-island/guide/big-island-in-january (and -in-february through -in-december)
