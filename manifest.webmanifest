@@ -1,7 +1,7 @@
 {
-  "name": "Ocean Safe — Kauaʻi Beach Guide",
+  "name": "Ocean Safe: Hawaiʻi Beach Guide",
   "short_name": "Ocean Safe",
-  "description": "Live ocean conditions, beaches, trails, and family picks across Kauaʻi. Built locally, ad-free, no signup.",
+  "description": "Live ocean conditions, beaches, trails, and family picks on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island. Built locally, ad-free, no signup.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
