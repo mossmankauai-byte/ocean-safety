@@ -122,6 +122,7 @@ footer a{color:var(--mute)}
 </ul>
 <p>That last one deserves a plain statement: if you tap a tour listing, we record which tour on which site. We use it to see whether the recommendations are any good. We do not follow you to that site or watch what you do there.</p>
 <p>What PostHog does <b>not</b> do here: no session recording (off in our config), no person profiles (we never call identify, so no profile is ever built), no cookies. It keeps a random id in your browser's local storage instead of a cookie. That is not a meaningful privacy win and we're not going to pretend it is — it's a durable id either way. The reason it matters is that we never attach a name to it, because we never have one.</p>
+<p><b>If you opened Ocean Safe inside another website.</b> Some Hawaiʻi sites show our map in a frame on their own pages. The address of that frame carries a short site tag the site owner chose, such as <code>?ref=w-their-site</code>. When the map loads there, PostHog records that tag with your visit, along with the island and beach the frame opened on, on top of everything in the list above. We use it to tell that site's owner how many visits came through their page. The owner gets totals only, never anything about one visitor. The visit counter in section 3 does not run for these visits.</p>
 
 <h3>2. Error monitoring — Sentry</h3>
 <p class="meta"><b>Runs on:</b> oceansafety.app only. &nbsp;·&nbsp; <b>Off if:</b> your browser sends Do Not Track.</p>
