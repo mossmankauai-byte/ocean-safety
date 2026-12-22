@@ -476,7 +476,7 @@ def summary_block(island, rows, coasts, alert):
     st = stamp(cs[0].get("at"))
     when = f"Read at {st}" if st else "Read at a time the feed did not give"
     n = len(cs)
-    text = (f"{when}: Open-Meteo model readings at {n} {island} beach{'es' if n != 1 else ''} show waves of "
+    text = (f"{when}: Open-Meteo model readings at {n} {island} spot{'s' if n != 1 else ''} show waves of "
             f"{span([c['wave'] for c in cs], 'ft')} and wind of {span([c['wind'] for c in cs], 'mph', '%.0f')}.")
     highs = [c["wave_max"] for c in cs if c.get("wave_max") is not None]
     if highs:

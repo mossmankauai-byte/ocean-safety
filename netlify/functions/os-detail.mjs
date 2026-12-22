@@ -69,9 +69,9 @@ const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', $
   'direct')`;
 
 const ISLAND = `multiIf(
-  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%', 'oahu',
-  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%', 'maui',
-  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%'
+  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%' OR properties.$pathname ILIKE '/go/oahu%', 'oahu',
+  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%' OR properties.$pathname ILIKE '/go/maui%', 'maui',
+  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%' OR properties.$pathname ILIKE '/go/hawaii%'
     OR properties.$pathname ILIKE '/big-island%', 'hawaii', 'kauai')`;
 
 const REGION = `multiIf(
