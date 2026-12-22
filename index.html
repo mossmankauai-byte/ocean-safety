@@ -2285,7 +2285,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <ul>
       <li><a href="/best/">Best of Kauaʻi — beaches, snorkeling, family &amp; more</a></li>
       <li><a href="/guide/">Kauaʻi travel guides &amp; itineraries</a></li>
-      <li><a href="/kauai-beaches">Kauaʻi beaches: a guide to every shore</a></li>
+      <li><a href="/kauai-beaches">Kauaʻi beaches: a guide by shore</a></li>
       <li><a href="/things-to-do-kauai">Things to do on Kauaʻi</a></li>
       <li><a href="/kauai-travel-guide">Kauaʻi travel guide</a></li>
       <li><a href="/about">About Ocean Safe</a></li>
@@ -2497,7 +2497,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="installModal" class="dis-modal">
   <div class="dis-card">
     <div class="dis-hdr" style="background:linear-gradient(135deg,#0f4c5c,#1a7a8a)">
-      <div class="dis-icon">📱</div>
+      <div class="dis-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0b485b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
       <div class="dis-title">Install on Phone</div>
     </div>
     <div class="dis-body">
@@ -2520,7 +2520,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="privacyModal" class="dis-modal">
   <div class="dis-card">
     <div class="dis-hdr" style="background:linear-gradient(135deg,#16a34a,#0f4c5c)">
-      <div class="dis-icon">🔒</div>
+      <div class="dis-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0b485b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
       <div class="dis-title">Privacy Policy</div>
     </div>
     <div class="dis-body">
@@ -3256,7 +3256,7 @@ let B=[
 const P={
   sunscreen:{
     name:'Longs Drugs — Koloa',type:'Reef-Safe Sunscreen',
-    icon:'☀️',
+    icon:'pin-shopping',
     hero_col:'#fef3c7',
     desc:'Hawaii Act 104 compliant sunscreen — in stock year round',
     address:'Kukui Grove Center area, Koloa',
@@ -3276,7 +3276,7 @@ const P={
   },
   holoholo:{
     name:'Holo Holo Charters',type:'Boat Tour',
-    icon:'⛵',
+    icon:'tab-tours',
     hero_col:'#e0f2f7',
     desc:"Voted Kauaʻi's best boat tour — 50ft catamaran built on island",
     address:'Port Allen Marina, Hanapepe',
@@ -3297,7 +3297,7 @@ const P={
   },
   captandys:{
     name:"Capt Andy's Sailing",type:'Boat Tour',
-    icon:'🚤',
+    icon:'tab-tours',
     hero_col:'#e0f2f7',
     desc:'Nā Pali raft expedition — sea caves, dolphins, snorkel',
     address:'Port Allen Marina, Hanapepe',
@@ -3317,7 +3317,7 @@ const P={
   },
   napali:{
     name:'Nā Pali Coast Tours',type:'Boat Tour',
-    icon:'⛵',
+    icon:'tab-tours',
     hero_col:'#e0f2f7',
     desc:'North shore departure — closest to Ke\'e and Hanalei',
     address:'Hanalei Bay / Kekaha (seasonal)',
@@ -3337,7 +3337,7 @@ const P={
   },
   kayakwailua:{
     name:'Kayak Wailua',type:'Kayak Tour',
-    icon:'🛶',
+    icon:'pin-kayak',
     hero_col:'#dcfce7',
     desc:'Secret Falls kayak + hike — best rain day activity on island',
     address:'Wailua River State Park, Kapaa',
@@ -3357,7 +3357,7 @@ const P={
   },
   kauaisea:{
     name:'Kauai Sea Tours',type:'Sunset Cruise',
-    icon:'🌅',
+    icon:'int-sunset',
     hero_col:'#fef3c7',
     desc:'Sunset dinner sail — cocktails, dinner, wildlife, west coast glow',
     address:'Port Allen Marina, Hanapepe',
@@ -5932,7 +5932,10 @@ const PC_SVG = {
   call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
-  play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>'
+  play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-.125em" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.125em" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-.125em" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>'
 };
 // Tags that mean something to a guest. ok = a check, info = the amber "i". Anything not listed
 // still shows as a plain chip, as the old tag pills did.
@@ -6205,10 +6208,10 @@ function openHikeSheet(id){
               : hk.difficulty==='moderate' ? '1.5L water, snacks, sturdy shoes, rain layer'
               : '1L water, comfortable shoes, sun hat';
   const bestTime = hk.id==='kalalau_2mi'||hk.id==='canyon'||hk.id==='awaawapuhi'?'Early morning':hk.id==='pihea'?'Mid-morning':'Anytime';
-  const family = hk.difficulty==='easy'?'✓ Family-friendly':hk.difficulty==='moderate'?'Older kids 8+':'Adults / teens';
+  const family = hk.difficulty==='easy'?PC_SVG.check+' Family-friendly':hk.difficulty==='moderate'?'Older kids 8+':'Adults / teens';
   const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
     <div class="poi-hero" style="background:${heroBg(heroPhoto(hk), heroCol)};color:#fff">${_housePickBadge(hk.id)}
-      <div class="poi-hero-icon" style="color:#fff">⛰</div>${heartButton('hike', hk.id)}
+      <div class="poi-hero-icon"><img src="${pcIcon('tab-hikes')}" alt="" width="28" height="28"></div>${heartButton('hike', hk.id)}
       <div><div class="poi-hero-name" style="color:#fff">${hk.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${hk.r} • Trail</div></div>
     </div>
     ${photoCreditLine(hk)}
@@ -6223,7 +6226,7 @@ function openHikeSheet(id){
       <div class="poi-cell"><div class="poi-cell-l">Bring</div><div class="poi-cell-v" style="font-size:11px">${bring}</div></div>
     </div>
     <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${hk.tip}</span></div>
-    <div class="poi-local-tip" style="background:#fef2e8;border-left-color:#e07856;color:#a83419"><span style="font-size:14px;flex-shrink:0">⚠</span><span><b>Warning:</b> ${hk.warning}</span></div>
+    <div class="poi-local-tip" style="background:#fef2e8;border-left-color:#e07856;color:#a83419"><span style="font-size:14px;flex-shrink:0">${PC_SVG.warn}</span><span><b>Warning:</b> ${hk.warning}</span></div>
     <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${hk.parking}</div>
     <div class="poi-cta-row">
       <a href="${dirUrl(hk.name, hk.lat, hk.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Directions to Trailhead</a>
@@ -6260,7 +6263,7 @@ let TOURS_LIBRARY = [
   {
     id: '951413', category: 'water',
     title: 'Na Pali Coast Snorkel Tour',
-    subtitle: '5 hours · From $215 · ★ 5.0',
+    subtitle: '5 hours · From $215 · 5.0 stars',
     icon: '◌',
     color: '#0f4c5c',
     g: 'scuba-mask',
@@ -6277,8 +6280,8 @@ let TOURS_LIBRARY = [
   {
     id: '408685', category: 'air',
     title: 'Waterfall Safari Helicopter Tour',
-    subtitle: '1 hour · From $336 · ★ 4.8 (433)',
-    icon: '✈',
+    subtitle: '1 hour · From $336 · 4.8 stars (433)',
+    icon: 'pin-helicopter',
     color: '#35657a',
     g: 'helicopter',
     n: 'Helicopter Tour', lat: 21.9760, lon: -159.3410, place: 'Departs Līhuʻe Airport heliport',
@@ -6296,7 +6299,7 @@ let TOURS_LIBRARY = [
   {
     id: '464641', category: 'land',
     title: 'Waimea Canyon & Waterfall Day Tour',
-    subtitle: '7 hours · From $190 · ★ 4.6',
+    subtitle: '7 hours · From $190 · 4.6 stars',
     icon: '△',
     color: '#a16207',
     g: 'mountain',
@@ -6312,8 +6315,8 @@ let TOURS_LIBRARY = [
   {
     id: '75874', category: 'land',
     title: 'Luau Kalamaku Dinner & Show',
-    subtitle: '3.5 hours · From $179 · ★ 4.5 (947)',
-    icon: '✦',
+    subtitle: '3.5 hours · From $179 · 4.5 stars (947)',
+    icon: 'pin-cultural',
     color: '#b7791f',
     g: 'campfire',
     n: 'Luau Kalamaku', lat: 21.9690, lon: -159.4032, place: 'Kilohana Plantation · Puhi',
@@ -6327,7 +6330,7 @@ let TOURS_LIBRARY = [
   {
     id: '726812', category: 'water',
     title: 'Wailua River Kayak & Secret Falls Hike',
-    subtitle: '4–5 hours · From $119 · ★ 4.9 (223)',
+    subtitle: '4 to 5 hours · From $119 · 4.9 stars (223)',
     icon: '~',
     color: '#16a34a',
     g: 'kayak',
@@ -6343,7 +6346,7 @@ let TOURS_LIBRARY = [
   {
     id: '507192', category: 'water',
     title: 'Catamaran Sunset Cruise',
-    subtitle: '1.5 hours · From $114 · ★ 4.9 (69)',
+    subtitle: '1.5 hours · From $114 · 4.9 stars (69)',
     icon: '⤳',
     color: '#e07856',
     g: 'sailboat',
@@ -6361,7 +6364,7 @@ let TOURS_LIBRARY = [
   {
     id: '1051894', category: 'land',
     title: 'Koloa 8-Line Zipline Tour',
-    subtitle: '3.5 hours · From $169 · ★ 5.0 (14)',
+    subtitle: '3.5 hours · From $169 · 5.0 stars (14)',
     icon: '⟶',
     color: '#7c3a05',
     g: 'aerial-lift',
@@ -6377,8 +6380,8 @@ let TOURS_LIBRARY = [
   {
     id: '264217', category: 'land',
     title: 'Allerton Garden Sunset Tour',
-    subtitle: '3 hours · From $106 · ★ 4.6 (60)',
-    icon: '❀',
+    subtitle: '3 hours · From $106 · 4.6 stars (60)',
+    icon: 'pin-flower',
     color: '#365314',
     g: 'flower',
     n: 'Allerton Garden', lat: 21.8990, lon: -159.5030, place: 'Lāwaʻi · South Shore',
@@ -7166,7 +7169,7 @@ function renderToursSheetContent(){
       </div>
     </div>
     <div class="poi-local-tip" style="background:#dcfce7;border-left:3px solid #16a34a;color:#14532d">
-      <span style="font-size:14px;flex-shrink:0">✓</span>
+      <span style="font-size:14px;flex-shrink:0">${PC_SVG.check}</span>
       <span><strong>Why ${useForecast && _selectedDayIdx > 0 ? 'this day' : 'now'}:</strong> ${featuredMatch.reason}</span>
     </div>
     ${_tourLocRow(featured)}
@@ -8028,7 +8031,7 @@ function openChannelSheet(id){
   const heroCol={high:'#fee2e2',mod:'#fef3c7',low:'#e0f2f7'}[sev];
   const b=B.find(x=>x.id===ch.beach_id);
   const cond=b&&scored[b.id]?scored[b.id]._c:null;
-  const tideInfo=cond?`${cond.tt==='falling'?'⚠ Falling tide — current is stronger now':'Tide is '+cond.tt}`:'';
+  const tideInfo=cond?`${cond.tt==='falling'?PC_SVG.warn+' Falling tide — current is stronger now':'Tide is '+cond.tt}`:'';
   document.getElementById('sc').innerHTML=`
     <div class="ch-hero" style="background:${heroCol}">
       <div class="ch-icon-lg">${typeIcon}</div>
@@ -8042,7 +8045,7 @@ function openChannelSheet(id){
       <div class="ch-stat"><div class="ch-stat-l">Tide effect</div><div class="ch-stat-v" style="font-size:12px">${tideInfo||'—'}</div></div>
     </div>
     <div class="tip" style="background:#fee2e2;color:#991b1b;margin-top:10px">
-      <span style="font-size:14px;flex-shrink:0">⚠</span>
+      <span style="font-size:14px;flex-shrink:0">${PC_SVG.warn}</span>
       <span><strong>What to do:</strong> ${ch.rule}</span>
     </div>
     ${ripEscapeHTML(/reef/.test(ch.type))}
@@ -8244,7 +8247,7 @@ function channelCard(cid){
   const sev=str>=.7?'Strong':str>=.4?'Moderate':'Mild';
   const col=str>=.7?'#dc2626':str>=.4?'#d97706':'#4db6ac';
   return`<div class="pc channel" onclick="openChannelSheet('${ch.id}');event.stopPropagation()" style="cursor:pointer">
-    <div class="pt" style="color:${col}">⚠ Current Hazard</div>
+    <div class="pt" style="color:${col}">${PC_SVG.warn} Current Hazard</div>
     <div class="pn">${ch.name}</div>
     <div class="pd">${sev} current · tap for details</div>
     <div style="margin-top:8px;padding:6px 8px;background:${str>=.7?'#fee2e2':str>=.4?'#fef3c7':'#e0f2f7'};border-radius:8px;font-size:11px;color:${col};font-weight:600">${ch.rule.split('.')[0]}.</div>
@@ -8256,7 +8259,7 @@ function poiCard(pid){
   const priceChip=(p.price_from&&!window.OS_WIDGET)?`<span class="pc-chip gold">${p.price_from.split('—')[0].trim()}</span>`:'';
   const hoursChip=p.hours?`<span class="pc-chip">${p.hours.split(',')[0]}</span>`:'';
   return`<div class="pc" onclick="openPoiSheet('${pid}');event.stopPropagation()">
-    ${pcTop(p, p.type, p.hero_col||'#e0f2f7', 'var(--ocean)', p.icon||'+')}
+    ${pcTop(p, p.type, p.hero_col||'#e0f2f7', 'var(--ocean)', `<img src="${pcIcon(p.icon||'pin-drop')}" alt="" width="18" height="18" style="vertical-align:-4px">`)}
     <div class="pn" style="margin-top:8px">${p.name}</div>
     <div class="pd">${p.desc}</div>
     <div class="pc-chips">${hoursChip}${priceChip}</div>
@@ -8273,7 +8276,7 @@ function openPoiSheet(pid){
   const dirURL=`https://maps.google.com/?q=${encodeURIComponent(p.address+', Kauai')}`;
   document.getElementById('sc').innerHTML=`
     <div class="poi-hero" style="background:${heroBg(heroPhoto(p), p.hero_col||'var(--ocean-lt)')}">
-      <div class="poi-hero-icon">${p.icon||'📍'}</div>
+      <div class="poi-hero-icon"><img src="${pcIcon(p.icon||'pin-drop')}" alt="" width="28" height="28"></div>
       <div><div class="poi-hero-name">${p.name}</div><div class="poi-hero-type">${p.type}</div></div>
     </div>
     <div style="font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:10px">${p.desc}</div>
@@ -8288,7 +8291,7 @@ function openPoiSheet(pid){
     ${codeHTML}
     <div class="poi-cta-row">
       ${p.url?`<a href="${p.url}" target="_blank" rel="noopener" class="poi-cta-main">${p.cta}</a>`:''}
-      <a href="${dirURL}" target="_blank" rel="noopener" class="poi-cta-dir">📍 Map</a>
+      <a href="${dirURL}" target="_blank" rel="noopener" class="poi-cta-dir"><img src="${pcIcon('pin-drop')}" alt="" width="16" height="16" style="vertical-align:-3px"> Map</a>
     </div>`;
   document.getElementById('sheet').classList.add('on', 'sheet-poi');
   document.getElementById('overlay').classList.add('on');
@@ -8315,7 +8318,7 @@ function nearbyActCard(a,dist){
   const distChip=`<span class="pc-chip">${dist.toFixed(1)} mi</span>`;
   const priceChip=a.price?`<span class="pc-chip gold">${a.price.split('—')[0].trim()}</span>`:'';
   return`<div class="pc" onclick="openActSheet('${a.id}');event.stopPropagation()">
-    ${pcTop(a, a.type, '#fef3c7', '#a16207', '★')}
+    ${pcTop(a, a.type, '#fef3c7', '#a16207', PC_SVG.star)}
     <div class="pn" style="margin-top:8px">${a.name}</div>
     <div class="pd">${(a.tip||'').slice(0,90)}${(a.tip||'').length>90?'…':''}</div>
     <div class="pc-chips">${distChip}${priceChip}</div>
@@ -8426,7 +8429,7 @@ function beachQA(b, c, r, intentV){
   const mo = +new Date().toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', month: 'numeric' });
   const sea = (mo >= 5 && mo <= 10) ? 'summer' : 'winter', oth = sea === 'winter' ? 'summer' : 'winter';
   const sh = _qaShore(b.facing), slug = ((window.ACTIVE && ACTIVE.slug) || 'kauai') === 'hawaii' ? 'big-island' : ((window.ACTIVE && ACTIVE.slug) || 'kauai');
-  qa.push(['Best time of year?', `This beach faces ${sh}. For ${sh} facing shores the State of Hawaiʻi says: in ${sea} (${QA_SEASON[sea].months}), "${QA_SEASON[sea].lines[sh]}" In ${oth} (${QA_SEASON[oth].months}), "${QA_SEASON[oth].lines[sh]}" <a href="/seasons/${slug}-beaches-in-${sea}" target="_blank" rel="noopener">Every shore in ${sea}</a>`]);
+  qa.push(['Best time of year?', `This beach faces ${sh}. For ${sh} facing shores the State of Hawaiʻi says: in ${sea} (${QA_SEASON[sea].months}), "${QA_SEASON[sea].lines[sh]}" In ${oth} (${QA_SEASON[oth].months}), "${QA_SEASON[oth].lines[sh]}" <a href="/seasons/${slug}-beaches-in-${sea}" target="_blank" rel="noopener">Shore by shore in ${sea}</a>`]);
   _QA_ANS = qa.map(x => x[1]);
   return `<div class="qa-wrap"><div class="qa-lbl">Quick answers</div><div class="qa-row">${qa.map((x, i) => `<button type="button" class="qa-chip" aria-expanded="false" onclick="_qaPick(this,${i})">${x[0]}</button>`).join('')}</div><div class="qa-ans" id="qa-ans" hidden></div></div>`;
 }
@@ -8472,7 +8475,7 @@ function openSheet(id){
       <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${_bw.parking||'See map.'}</div>
       <div class="poi-cta-row">
         <a href="${dirUrl(_bw.name, _bw.lat, _bw.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Directions</a>
-        <a href="tel:911" class="poi-cta-dir" style="background:#fef3c7;border-color:#d97706;color:#7c2d12;display:flex;align-items:center;gap:6px" aria-label="Call 911 in an emergency"><span aria-hidden="true">⚠</span>911</a>
+        <a href="tel:911" class="poi-cta-dir" style="background:#fef3c7;border-color:#d97706;color:#7c2d12;display:flex;align-items:center;gap:6px" aria-label="Call 911 in an emergency">${PC_SVG.warn}911</a>
       </div>
       <div style="font-size:11px;color:var(--mute);margin-top:10px;line-height:1.4;text-align:center"><b>Emergency:</b> dial 911${safetyFooterSuffix()}</div>`;
     document.getElementById('sheet').classList.add('on', 'sheet-poi');
@@ -8502,7 +8505,7 @@ function openSheet(id){
   // Letter fallback if a PNG lookup fails (defensive — keeps chip readable)
   const INTENT_LETTER = {
     snorkel:'S', swim:'~', walk:'W',
-    sunset:'☀', photography:'◌', tidepools:'≈'
+    sunset:'◐', photography:'◌', tidepools:'≈'
   };
   const _glyphFor = (i) => {
     const key = INTENT_PNG_KEY[i];
@@ -10401,7 +10404,7 @@ function _dvSelect(i){
   var mk=_dvMk[i]; if(mk){ if(mk._icon){ var el=mk._icon.querySelector('.dv-pin'); if(el) el.classList.add('sel'); } if(mk.setZIndexOffset) mk.setZIndexOffset(1000); }
   var row=document.querySelectorAll('#dvList .dv-row')[i]; if(row){ row.classList.add('sel'); row.scrollIntoView({block:'nearest'}); }
   m.setView([p.lat,p.lon], Math.max(m.getZoom(),16), {animate:false});
-  L.popup({closeButton:true,className:'ws-pop',autoPan:true,offset:[0,-6]}).setLatLng([p.lat,p.lon]).setContent('<div class="ws-pop">'+((p.photo&&p.photo_credit)?'<img class="ws-pop-img" src="'+p.photo+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<b>'+(_dvIsPick(p)?'★ ':'')+p.n+'</b><span>'+(p.tip||'')+'</span>'+((p.photo&&p.photo_credit)?'<span style="display:block;margin-top:5px;font:500 9.5px \'DM Sans\',sans-serif;color:#8a8078">Photo: '+p.photo_credit+'</span>':'')+'<a href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lon+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:7px;font:700 12px \'DM Sans\',sans-serif;color:#1f6fdd;text-decoration:none">▶ Directions</a>'+(p.id?heartButton('wspoi',p.id):'')+'</div>').openOn(m);
+  L.popup({closeButton:true,className:'ws-pop',autoPan:true,offset:[0,-6]}).setLatLng([p.lat,p.lon]).setContent('<div class="ws-pop">'+((p.photo&&p.photo_credit)?'<img class="ws-pop-img" src="'+p.photo+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<b>'+(_dvIsPick(p)?PC_SVG.star+' ':'')+p.n+'</b><span>'+(p.tip||'')+'</span>'+((p.photo&&p.photo_credit)?'<span style="display:block;margin-top:5px;font:500 9.5px \'DM Sans\',sans-serif;color:#8a8078">Photo: '+p.photo_credit+'</span>':'')+'<a href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lon+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:7px;font:700 12px \'DM Sans\',sans-serif;color:#1f6fdd;text-decoration:none">▶ Directions</a>'+(p.id?heartButton('wspoi',p.id):'')+'</div>').openOn(m);
 }
 function _dvRender(){
   var m=_dvMap, sec=_dvSec; if(!m||!sec) return;
@@ -10434,14 +10437,14 @@ function _dvRender(){
     var thumb='<span class="dv-thumb" style="background:'+_wsTint(col,.13)+';color:'+col+'">'+_wsIcon(p.cat)
       +(_ph?'<img src="'+_ph+'" alt="" loading="lazy" onerror="this.remove()"><span class="dv-badge" style="color:'+col+'">'+_wsIcon(p.cat)+'</span>':'')
       +'</span>';
-    row.innerHTML=thumb+'<span class="rt"><b>'+p.n+(pick?'<span class="dv-star">★</span>':'')+'</b><span>'+(p.tip||'')+'</span>'+dist+'</span>'+(p.id?heartButton('wspoi',p.id):'')+'<button class="dv-dir" type="button" aria-label="Directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg></button>';
+    row.innerHTML=thumb+'<span class="rt"><b>'+p.n+(pick?'<span class="dv-star">'+PC_SVG.star+'</span>':'')+'</b><span>'+(p.tip||'')+'</span>'+dist+'</span>'+(p.id?heartButton('wspoi',p.id):'')+'<button class="dv-dir" type="button" aria-label="Directions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg></button>';
     row.addEventListener('click',function(){ _dvSelect(i); });
     (function(pp){ var db=row.querySelector('.dv-dir'); if(db) db.addEventListener('click',function(e){ e.stopPropagation(); window.open('https://www.google.com/maps/dir/?api=1&destination='+pp.lat+','+pp.lon,'_blank','noopener'); }); })(p);
     list.appendChild(row);
   });
   if(_dvPartner && _dvPartner.homePin){ var hp=_dvPartner.homePin;
     if(hp.district===sec.name || hp.district===sec.label){
-      var hm=L.marker([hp.lat,hp.lon],{zIndexOffset:3000,icon:L.divIcon({className:'',iconSize:[0,0],iconAnchor:[0,0],html:'<div class="dv-home">★ '+(hp.label||'Your stay')+'</div>'})});
+      var hm=L.marker([hp.lat,hp.lon],{zIndexOffset:3000,icon:L.divIcon({className:'',iconSize:[0,0],iconAnchor:[0,0],html:'<div class="dv-home">'+PC_SVG.star+' '+(hp.label||'Your stay')+'</div>'})});
       hm.addTo(m); _dvLayers.push(hm);
     }
   }
@@ -10457,7 +10460,7 @@ function _dvBuildChips(sec){
     b.addEventListener('click',function(){ _dvCat=cat; [].forEach.call(chips.children,function(c){c.classList.remove('on');}); b.classList.add('on'); _dvRender(); });
     chips.appendChild(b); }
   mk('all','All');
-  if(_dvPartner) mk('__picks','★ Picks',true);
+  if(_dvPartner) mk('__picks',PC_SVG.star+' Picks',true);
   cats.forEach(function(c){ mk(c,_dvCatName(c)); });
 }
 function openDistrictView(sec){
@@ -11178,7 +11181,7 @@ function renderSavedSheetBody(){
   const stamp = document.getElementById('savedStamp'); if(stamp){ const d = new Date(); stamp.textContent = 'as of ' + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
   const tabsEl = document.getElementById('savedTabs'); if(tabsEl) tabsEl.innerHTML = cards.length ? renderSavedTabs() : '';
   if(!cards.length){
-    el.innerHTML = `<div style="padding:24px 16px;text-align:center;color:var(--mute);font-size:13px;line-height:1.5"><div style="font-size:28px;margin-bottom:10px">&#9825;</div><div style="font-weight:600;color:var(--ink);margin-bottom:4px">Nothing saved yet</div><div>Tap the heart on any beach or spot to save it. Your beaches then sort here by today&rsquo;s conditions &mdash; calmest first.</div></div>`;
+    el.innerHTML = `<div style="padding:24px 16px;text-align:center;color:var(--mute);font-size:13px;line-height:1.5"><div style="font-size:28px;margin-bottom:10px">&#9825;</div><div style="font-weight:600;color:var(--ink);margin-bottom:4px">Nothing saved yet</div><div>Tap the heart on a beach or spot to save it. Your beaches then sort here by today&rsquo;s conditions &mdash; calmest first.</div></div>`;
     return;
   }
   if(window._savedTab === 'plan'){
@@ -12994,7 +12997,7 @@ async function boot(){
     } catch(e){
       try { console.error('[island] failed to load ' + ACTIVE.slug + ' — refusing to fall back to Kauaʻi', e); } catch(_){}
       showIslandLoadError(ACTIVE);
-      return;   // hard stop: do not paint ANY beach / hazard / rain / wx data
+      return;   // hard stop: do not paint beach, hazard, rain or wx data
     }
   }
   // Town partner pins for THIS island. Deliberately NOT awaited: a partner listing is
@@ -13060,7 +13063,7 @@ async function boot(){
         const banner = document.createElement('div');
         banner.id = 'kbgSavesCarryBanner';
         banner.style.cssText = 'position:fixed;top:env(safe-area-inset-top,16px);left:50%;transform:translateX(-50%) translateY(-100%);background:#0f4c5c;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;z-index:10000;max-width:92vw;transition:transform .35s ease;cursor:pointer';
-        banner.innerHTML = `<span style="font-size:16px">♥</span><span>You have ${keys.length} saved ${keys.length===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)">Open</span>`;
+        banner.innerHTML = `<span style="font-size:16px">${PC_SVG.heart}</span><span>You have ${keys.length} saved ${keys.length===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)">Open</span>`;
         banner.onclick = () => { banner.remove(); if(typeof openSavedSheet === 'function') openSavedSheet(); };
         document.body.appendChild(banner);
         requestAnimationFrame(() => { banner.style.transform = 'translateX(-50%) translateY(0)'; });
@@ -14242,7 +14245,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
       { slug:"your-shop", name:PILOT_SHOP_NAME, short:PILOT_SHOP_TAGLINE, region:"",
         logo_url:"", store_mode:"storefront",
         products:[
-          { id:"d1", title:"Reef-safe sunscreen SPF 50", desc:"Mineral reef-safe SPF 50 that won't harm the coral.", long:"A mineral, reef-safe SPF 50 that goes on smooth and protects without the chemicals that bleach coral. Broad-spectrum and water-resistant for a full 80 minutes, so it stays put through snorkel sessions and long afternoons on the sand. The travel-friendly 3 oz tube tucks into any beach bag.", category:"sun", price_cents:2200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1594527964562-32ed6eb11709?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
+          { id:"d1", title:"Reef-safe sunscreen SPF 50", desc:"Mineral reef-safe SPF 50 that won't harm the coral.", long:"A mineral, reef-safe SPF 50 that goes on smooth and protects without the chemicals that bleach coral. Broad-spectrum and water-resistant for a full 80 minutes, so it stays put through snorkel sessions and long afternoons on the sand. The travel-friendly 3 oz tube tucks into a beach bag.", category:"sun", price_cents:2200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1594527964562-32ed6eb11709?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d2", title:"Polarized UV sunglasses", desc:"Polarized lenses with 100% UV in a light, floating frame.", long:"Polarized lenses cut the hard glare off the water and white sand so you can actually see, with 100% UVA/UVB protection for all-day wear. The lightweight frame floats if it slips off in the shorebreak, and the flexible arms keep a comfortable grip on the boat or the trail. A do-everything pair for sun, surf, and the drive home.", category:"sun", price_cents:3500, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=400&fit=crop&q=70", gallery:["https://images.unsplash.com/photo-1611222777277-61319d63ca94?w=400&h=400&fit=crop&q=70","https://images.unsplash.com/photo-1584036553516-bf83210aa16c?w=400&h=400&fit=crop&q=70"], buy_url:"#" },
           { id:"d3", title:"Snorkel mask & fin set", desc:"Tempered-glass mask and adjustable fins, anti-fog coated.", long:"A complete snorkel set with a tempered-glass mask and an easy-clear purge valve, paired with adjustable fins that fit a range of foot sizes. The anti-fog coating keeps your view clear so you actually see the honu and reef fish, and the soft silicone skirt seals comfortably without pinching. Rinses clean and packs down for the next bay.", category:"snorkel", sizes:["S/M","L/XL"], price_cents:4500, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1544551763-8485fc927679?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d4", title:"Waterproof dry bag (20L)", desc:"Roll-top dry bag that floats — keeps phone and towel dry.", long:"A roll-top dry bag that keeps your phone, towel, and keys bone-dry through splashes, spray, and the occasional dunk — and it floats if it goes overboard. Welded seams and a sturdy buckle hold a reliable seal, while the adjustable strap makes it easy to carry from the car to the kayak. Sized at 20L for a full beach day.", category:"bags", sizes:["10L","20L","30L"], price_cents:2800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1580259348994-343cba02b738?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
@@ -14252,7 +14255,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
           { id:"d8", title:"Microfiber beach towel", desc:"Sand-free microfiber towel that dries fast, packs small.", long:"A sand-free microfiber towel that dries far faster than cotton and packs down to a fraction of the size in your bag. The fine weave releases sand with a quick shake instead of dragging it home, and it's plenty large for stretching out on the beach or drying off after a swim. A simple upgrade you'll reach for every trip to the water.", category:"bags", price_cents:2400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1635353059173-461b9c459f2a?w=400&h=400&fit=crop&q=70", gallery:["https://images.unsplash.com/photo-1766727923634-39d57e8d7538?w=400&h=400&fit=crop&q=70","https://images.unsplash.com/photo-1635352558665-0b01650e9b84?w=400&h=400&fit=crop&q=70"], buy_url:"#" },
           { id:"h1", title:"Lauhala Straw Sun Hat", desc:"Wide-brim woven straw hat for all-day shade on the sand.", long:"A classic wide-brim straw sun hat woven for breathability and gentle shade, perfect for long beach days, snorkel trips, and slow walks through town. The natural fiber weave keeps your head cool while the structured brim shields your face from the Kauai sun. Packs flexibly and bounces back into shape.", category:"hats", price_cents:3800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1518061124653-4b85d51931f1?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["S/M","L/XL"] },
           { id:"h2", title:"Round-Crown Beach Hat", desc:"Soft round-crown straw hat with a clean, minimal silhouette.", long:"A lightweight round-crown straw hat with a tidy, minimal silhouette that pairs with everything from a swimsuit to a sundress. Built for easy packing in a tote or carry-on, it offers reliable sun coverage without the bulk. A go-to for sunrise beach strolls and afternoon farmers markets.", category:"hats", price_cents:3200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1583703779199-e6ed378df595?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["One Size"] },
-          { id:"h3", title:"OceanSafe Baseball Cap", desc:"Clean white six-panel cap with adjustable strap.", long:"A crisp white six-panel baseball cap with a curved brim and adjustable back strap for an easy fit. The breathable cotton-blend shell keeps you shaded on the water and around the island, and the low-key look goes with any beach-day outfit. A dependable everyday cap for sun, surf, and shoreline.", category:"hats", price_cents:2400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1691256676359-20e5c6d4bc92?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["One Size"] },
+          { id:"h3", title:"OceanSafe Baseball Cap", desc:"Clean white six-panel cap with adjustable strap.", long:"A crisp white six-panel baseball cap with a curved brim and adjustable back strap for an easy fit. The breathable cotton-blend shell keeps you shaded on the water and around the island, and the low-key look goes with a beach-day outfit. A dependable everyday cap for sun, surf, and shoreline.", category:"hats", price_cents:2400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1691256676359-20e5c6d4bc92?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["One Size"] },
           { id:"h4", title:"Trade Winds Trucker Hat", desc:"Black-and-white mesh-back trucker hat with a structured front.", long:"A breezy mesh-back trucker hat in clean black and white, built with a structured front panel and a snapback closure for an adjustable fit. The mesh keeps airflow moving on hot, humid afternoons while the firm brim holds its shape trip after trip. Casual, durable, and ready for the trail or the beach lot.", category:"hats", price_cents:2800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1678721938524-1a3ee398de2a?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["One Size"] },
           { id:"f1", title:"Lokahi Leather Slide Sandals", desc:"Handcrafted brown-and-black leather slides for easy island days.", long:"Slip-on leather slides built for the relaxed pace of Kauaʻi. Full-grain brown-and-black leather molds to your foot over time, while a cushioned footbed keeps you comfortable from the farmers market to the sunset overlook. A timeless, low-profile design that pairs with everything from board shorts to a linen sundress.", category:"footwear", price_cents:4800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1585120824848-8a5cd41493d2?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["US 6","US 7","US 8","US 9","US 10","US 11"] },
           { id:"f2", title:"Hanalei Woven Leather Sandals", desc:"Warm brown leather sandals with an open, breezy strap design.", long:"Our Hanalei sandals bring a touch of refined craft to your beach wardrobe. Supple brown leather straps cradle the foot with a barely-there feel, and the natural-tone sole keeps things light. Equally at home on a sandy shoreline or a town stroll, these are the go-to pair you reach for all summer long.", category:"footwear", price_cents:5200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1613662632164-7f2b081a5b46?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["US 6","US 7","US 8","US 9","US 10"] },
@@ -14265,7 +14268,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
           { id:"k1", title:"Keiki Sand Bucket & Shovel Set", desc:"Classic sand pail for building castles all day.", long:"A sturdy beach bucket built for serious sandcastle work. The wide handle is easy for small hands to carry, and the smooth molded rim packs clean walls every time. Pairs perfectly with our scoops and rakes for a full day of digging on the sand. Lightweight, rinses clean, and ready for the next trip to the shore.", category:"kids", price_cents:1400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1590106361237-f75de58c98ce?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"k2", title:"Rainbow Beach Ball", desc:"Bright inflatable ball for sand, surf, and yard games.", long:"A cheerful inflatable beach ball in bold rainbow colors that pop against the water. Easy to inflate and deflate, so it folds flat into a beach bag or daypack. Tough seams stand up to enthusiastic games of catch, keep-away, and pool volleyball. Bring it to the beach, the backyard, or the campsite.", category:"kids", price_cents:1200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1625126334963-67846ed79c20?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["Standard","Jumbo"] },
           { id:"k3", title:"Keiki Flip-Flops", desc:"Soft pink-and-white sandals for little beach feet.", long:"Lightweight foam flip-flops sized for keiki, with a cushioned footbed and a flexible strap that stays put in the sand and surf. The grippy sole handles wet boardwalks and pool decks, and the whole pair rinses off under a hose. Easy on, easy off for quick trips between towel and water.", category:"kids", price_cents:1800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1617370653117-ff3a94af6cef?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["Toddler 7-8","Kids 9-10","Kids 11-12","Kids 13-1"] },
-          { id:"k4", title:"Sand Digging Scoop", desc:"Chunky shovel for trenches, moats, and big digs.", long:"A durable molded sand shovel with a deep scoop and a thick comfort handle made for moats, trenches, and tunnels. The reinforced blade pushes through packed wet sand without bending, and the bright color makes it easy to spot when it gets buried. A simple, hard-wearing tool that earns its place in every beach bag.", category:"kids", price_cents:1000, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1606459881381-2240e5f87bd4?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
+          { id:"k4", title:"Sand Digging Scoop", desc:"Chunky shovel for trenches, moats, and big digs.", long:"A durable molded sand shovel with a deep scoop and a thick comfort handle made for moats, trenches, and tunnels. The reinforced blade pushes through packed wet sand without bending, and the bright color makes it easy to spot when it gets buried. A simple, hard-wearing tool that earns its place in the beach bag.", category:"kids", price_cents:1000, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1606459881381-2240e5f87bd4?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"w1", title:"Nā Pali Insulated Tumbler", desc:"Double-wall steel tumbler that keeps cold drinks cold from sunrise to last light.", long:"Built for long days on the sand and longer drives along the coast, this double-wall stainless tumbler holds ice for hours and shrugs off the Kauaʻi heat. The matte body resists fingerprints and salt spray, the press-fit lid travels without leaks in a beach bag, and the slim base drops neatly into a car cup holder. A quiet everyday carry for the trail, the lineup, or the lanai.", category:"drinkware", price_cents:3200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1550736386-78b14d2601f8?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["12 oz","16 oz","20 oz"] },
           { id:"w2", title:"Hanalei Daily Water Bottle", desc:"Leakproof everyday bottle with a clean matte finish and a secure twist lid.", long:"A no-nonsense reusable bottle for hikes, snorkel mornings, and farmers-market runs. The leakproof twist lid seals tight against bumps in a daypack, the powder-coated grip stays sure even with wet hands, and the wide mouth makes refills and ice cubes easy. One bottle, refilled all week, means fewer single-use plastics left behind on the island.", category:"drinkware", price_cents:2400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1683383277379-644816d886e2?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["18 oz","24 oz","32 oz"] },
           { id:"w3", title:"Wailua Stainless Flask", desc:"Vacuum-sealed steel flask that holds temperature through a full day outdoors.", long:"Vacuum insulation keeps cold drinks chilled and hot drinks hot, so it carries iced tea to the beach in the morning and coffee to the overlook the next. The single-wall steel cap doubles as a cup, the rounded shoulders shed water and sand, and the durable shell takes the knocks of a tailgate or trunk without complaint. A dependable companion for anyone who spends real time outside.", category:"drinkware", price_cents:3600, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1544003484-3cd181d17917?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["17 oz","25 oz"] },
@@ -14317,7 +14320,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
     var ph=_si(p.title);
     var img=_su(p.image_url);
     var imgHtml=img?('<img src="'+_se(img)+'" alt="" onerror="this.outerHTML=&quot;'+ph+'&quot;">'):('<span class="os-store-phi">'+ph+'</span>');
-    var rating=p.rating?('<span class="os-store-rating">★ '+_se(p.rating)+(p.review_count?(' ('+_se(p.review_count)+')'):'')+'</span>'):'';
+    var rating=p.rating?('<span class="os-store-rating">'+PC_SVG.star+' '+_se(p.rating)+(p.review_count?(' ('+_se(p.review_count)+')'):'')+'</span>'):'';
     var desc=p.desc?('<div class="os-store-pdesc">'+_se(p.desc)+'</div>'):'';
     var price=(p.price_cents!=null)?('<span class="os-store-price">'+_se(_sm(p.price_cents,p.currency))+'</span>'):'';
     var act='<button class="os-store-btn buy" '+(p.buyable?'':'disabled style="opacity:.5"')+' data-shop="'+_se(shop.slug||"")+'" data-prod="'+_se(p.id||"")+'">'+(p.buyable?"Buy":"Sold out")+'</button>';
@@ -14369,7 +14372,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
     var cur=imgs[_storeImgIdx];
     var hero=(cur?('<img src="'+_se(cur)+'" alt="" onerror="this.outerHTML=&quot;'+ph+'&quot;">'):ph)+(STORE_DEMO?'<span class="os-store-demotag">Demo</span>':'');
     var thumbs=imgs.length>1?('<div class="os-store-thumbs">'+imgs.map(function(u,i){ return '<button class="os-store-thumb '+(i===_storeImgIdx?'on':'')+'" data-i="'+i+'"><img src="'+_se(u)+'" alt=""></button>'; }).join('')+'</div>'):'';
-    var rating=prod.rating?('<span class="os-store-rating">★ '+_se(prod.rating)+(prod.review_count?(' ('+_se(prod.review_count)+')'):'')+'</span>'):'';
+    var rating=prod.rating?('<span class="os-store-rating">'+PC_SVG.star+' '+_se(prod.rating)+(prod.review_count?(' ('+_se(prod.review_count)+')'):'')+'</span>'):'';
     var price=(prod.price_cents!=null)?('<span class="os-store-dprice">'+_se(_sm(prod.price_cents,prod.currency))+'</span>'):'';
     var sizes=(prod.sizes&&prod.sizes.length)?('<div class="os-store-slbl">Size</div><div class="os-store-sizes">'+prod.sizes.map(function(s){ return '<button class="os-store-size '+(_storeSize===s?'on':'')+'" data-s="'+_se(s)+'">'+_se(s)+'</button>'; }).join('')+'</div>'):'';
     var longd=prod.long?('<div class="os-store-dlong">'+_se(prod.long)+'</div>'):'';
