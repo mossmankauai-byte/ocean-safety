@@ -74,6 +74,7 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
 # (the app uses them); the pages get these words instead.
 REWORD = [
     ("centre", "center"),          # US spelling in page copy; the record is left as written
+    (' and both visitor guides list "no lifeguards"', ""),   # a research note, not a source a reader can check
     ("a safe default for families", "a common first pick for families"),
     ("for a safe scenic stroll", "for a scenic stroll"),
     ("is the safe place to be", "is where to swim"),
