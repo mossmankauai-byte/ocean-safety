@@ -105,6 +105,9 @@ textarea{display:block;width:100%;height:74px;padding:11px 12px;border:0;font-fa
 .controls{flex:1;min-width:240px}
 .snip{margin-bottom:14px}
 .snip h3{font-size:13.5px;color:var(--ocean);margin-bottom:7px}
+video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto;border:1px solid var(--border);border-radius:16px;background:var(--warm)}
+.how-h{margin:30px 0 10px}
+.steps{margin:14px 0 0 20px;font-size:15px;color:#33403f;max-width:760px}.steps li{margin-bottom:7px}
 iframe.prev{border:0;width:340px;height:310px}
 @media(max-width:560px){iframe.prev{width:100%}}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);max-width:760px}
@@ -193,6 +196,14 @@ footer a{color:var(--mute)}
     </div>
   </div>
 </div>
+<h2 class="how-h" id="how">How to add the card</h2>
+<video class="how" controls muted playsinline preload="none" poster="/assets/video/widget-how-to.webp" width="1280" height="720" aria-label="Silent 21 second video with captions: pick your beach, copy the line of code, paste it into a code block on your site. The steps are written below."><source src="/assets/video/widget-how-to.mp4" type="video/mp4"></video>
+<ol class="steps">
+<li>Pick your island and beach above, then copy the line of code.</li>
+<li>On your site, add a code block. <strong>Wix:</strong> Add Elements, Embed Code, Popular Embeds, Embed HTML. <strong>Squarespace:</strong> Add Block, Code. <strong>WordPress:</strong> Custom HTML block.</li>
+<li>Paste the line and save. The card shows fresh readings each time someone opens your page.</li>
+</ol>
+<p class="note">Some website plans do not allow custom code. On Squarespace it needs the Core plan or higher.</p>
 </section>
 <section class="faq">
 <h2>Questions site owners ask</h2>
