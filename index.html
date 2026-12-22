@@ -2136,6 +2136,10 @@ button.pc-tile{cursor:pointer;width:100%}
 .sh-btns button.pri{flex:1 1 100%;background:var(--ocean);color:#fff;border-color:var(--ocean)}
 .sh-btns svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .sh-note{font:400 12px/1.45 Inter,'DM Sans',sans-serif;color:var(--mute);margin-top:10px}
+.sh-ol{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sh-ol:active{background:rgba(255,255,255,.28)}
+.sh-ol:focus-visible{outline-color:#fff}
+.sh-ol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 
 /* ── a11y: visible focus + scrollable region focusable + zoom-friendly ── */
 :focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:4px}
@@ -5919,6 +5923,12 @@ function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p=
 // WhatsApp everywhere. The link preview reads ?via= too: msg, wa and line mean the link
 // travels with this message, so the preview adds no second reading (WITH_MESSAGE in
 // netlify/edge-functions/share-preview.js).
+// A message says "calm" or "calmer" only while the app's own swim and snorkel scoring is green
+// for that beach (shWater), whatever Beaches filter is showing. A card's green call can rest
+// on walking or photography alone, and a text carries no chips to say so. Today's Outlook
+// shares the side that is showing: its average surf and wind as the sheet's chips read them,
+// and up to three lifeguarded beaches that pass the same test. Its link is ?side=<key>, which
+// the link preview leaves alone, so no second reading rides with it either.
 function shT(s){ try { var d = window.I18N && window.I18N[window.ACTIVE_LANG]; return (d && d[s] != null) ? d[s] : s; } catch(e){ return s; } }
 function shEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
 function shOrigin(){ return /(^localhost$|^127\.|netlify\.app$)/.test(location.hostname) ? location.origin : 'https://oceansafety.app'; }
@@ -5935,6 +5945,15 @@ function shNow(d){
   try { return (d || new Date()).toLocaleTimeString(window.ACTIVE_LANG === 'ja' ? 'ja-JP' : window.ACTIVE_LANG === 'hi' ? 'hi-IN' : 'en-US', { hour:'numeric', minute:'2-digit', timeZone:'Pacific/Honolulu' }) + ' ' + shT('Hawaiʻi time'); }
   catch(e){ return ''; }
 }
+// The beach's best swim or snorkel score while that scoring is green, else 0. These are the two
+// filters the app opens with, scored here whatever filter is showing now.
+function shWater(b, c){
+  try {
+    if(!b || !c || b.warning_only || c.surf_unknown) return 0;
+    var w = score(b, c, ['snorkel','swim']);
+    return w.status === 'green' ? Math.max(w.sc.swim || 0, w.sc.snorkel || 0) : 0;
+  } catch(e){ return 0; }
+}
 function shBeachMessage(ctx){
   var bits = [];
   if(ctx.surf != null) bits.push(shT('surf') + ' ' + ctx.surf.toFixed(1) + ' ft');
@@ -5944,7 +5963,54 @@ function shBeachMessage(ctx){
   var isl = (window.ACTIVE && ACTIVE.name) || '';
   if(en) bits = bits.map(function(x, i){ return i ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1); });
   var P = window.ACTIVE_LANG === 'ja' ? ['。', '、'] : window.ACTIVE_LANG === 'hi' ? ['। ', ', '] : ['. ', ', '];
-  return ctx.name + ', ' + isl + ' (' + shNow(ctx.at) + '): ' + shT(ctx.call) + P[0] + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
+  // The green call goes only with green swim and snorkel scoring. Without it the readings go alone.
+  var call = (ctx.k === 'green' && !ctx.wet) ? '' : shT(ctx.call) + P[0];
+  return ctx.name + ', ' + isl + ' (' + shNow(ctx.at) + '): ' + call + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
+}
+// One side's average as Today's Outlook and the map's shore chips read it (getRegionConditions),
+// or null when it is not a live reading: no beach on that side was read, or the surf is unknown.
+function shSideRead(regionStr){
+  try {
+    var list = B.filter(function(b){ return !b.warning_only && b.r === regionStr; });
+    if(!list.length) list = B.filter(function(b){ return b.r === regionStr; });
+    var conds = list.map(function(b){ return scored[b.id] && scored[b.id]._c; }).filter(Boolean);
+    var c = conds.length ? getRegionConditions(regionStr) : null;
+    if(!c || c.surf_unknown || typeof c.es !== 'number' || !isFinite(c.es)) return null;
+    return { es: c.es, wind: (typeof c.wind === 'number' && !conds.some(function(x){ return x.wx_snap; })) ? c.wind : null, brown: !!c.brown };
+  } catch(e){ return null; }
+}
+// Up to three lifeguarded beaches that are green on swim and snorkel scoring, best score first.
+// null when the side lists no lifeguarded beach at all: then there is nothing to say either way.
+function shCalmer(regionStr){
+  var out = [], any = false;
+  B.forEach(function(b){
+    if(b.warning_only || noLifeguard(b) || (regionStr && b.r !== regionStr)) return;
+    any = true;
+    var s = shWater(b, scored[b.id] && scored[b.id]._c);
+    if(s > 0) out.push({ n: b.name, s: s });
+  });
+  return any ? out.sort(function(x, y){ return y.s - x.s; }).slice(0, 3).map(function(x){ return x.n; }) : null;
+}
+// region: an entry of OUTLOOK_REGIONS. Returns '' when there is no live reading to send.
+function shOutlookMessage(region){
+  var at = window._liveFetchedAt;
+  if(!(at instanceof Date) || surfDataStale()) return '';
+  var en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en';
+  var P = window.ACTIVE_LANG === 'ja' ? ['。', '、'] : window.ACTIVE_LANG === 'hi' ? ['। ', ', '] : ['. ', ', '];
+  var isl = (window.ACTIVE && ACTIVE.name) || '', brown = en ? 'brown water likely' : shT('Brown water likely'), body;
+  if(region.r){
+    var c = shSideRead(region.r); if(!c) return '';
+    var bits = [shT('surf') + ' ' + c.es.toFixed(1) + ' ft'];
+    if(c.wind != null) bits.push(shT('wind') + ' ' + Math.round(c.wind) + ' mph');
+    if(c.brown) bits.push(brown);
+    body = isl + ', ' + shT(region.r) + ' (' + shNow(at) + ')' + P[0] + shT('Average for this side:') + ' ' + bits.join(P[1]);
+  } else {
+    var sides = OUTLOOK_REGIONS.filter(function(x){ return x.r; }).map(function(x){ var c = shSideRead(x.r); return c ? shT(x.r) + ' ' + c.es.toFixed(1) + ' ft' + (c.brown ? ' (' + brown + ')' : '') : ''; });
+    if(!sides.length || sides.indexOf('') >= 0) return '';
+    body = isl + ' (' + shNow(at) + ')' + P[0] + shT('Surf by side:') + ' ' + sides.join(P[1]);
+  }
+  var names = shCalmer(region.r);
+  return body + P[0] + (names ? (names.length ? shT('Calmer today') + ': ' + names.join(P[1]) : shT('No lifeguarded beach reads calmer right now')) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
 }
 function shPlaceMessage(name){ return name + ', ' + ((window.ACTIVE && ACTIVE.name) || '') + '. ' + shT('On the free OceanSafe map:'); }
 var SH_ICO = {
@@ -5955,9 +6021,10 @@ var SH_ICO = {
 };
 var _shCur = null, _shFrom = null;
 function shTrack(ev, props){ try { if(window.OSA) OSA.track(ev, Object.assign({ island: (window.ACTIVE && ACTIVE.slug) || '', lang: window.ACTIVE_LANG || 'en' }, props || {})); } catch(e){} }
-// o: {kind, id, name, text}. Opens the sheet over whatever is showing.
+// o: {kind, id, name, text, read, as, from}. kind and id make the link, as names the share when
+// it is not a place card, from is the button that gets focus back. Opens over whatever is showing.
 function shOpen(o){
-  _shCur = o; _shFrom = document.activeElement;
+  _shCur = o; _shFrom = o.from || document.activeElement;
   var el = document.getElementById('shSheet');
   if(!el){
     var back = document.createElement('div'); back.id = 'shBack'; back.addEventListener('click', shClose); document.body.appendChild(back);
@@ -5976,7 +6043,7 @@ function shOpen(o){
   el.querySelector('.sh-x').addEventListener('click', shClose);
   document.getElementById('shBack').classList.add('on'); el.classList.add('on');
   try { el.querySelector('button[data-ch]').focus({ preventScroll: true }); } catch(e){}
-  shTrack('share_menu', { kind: o.kind || '', id: o.id || '' });
+  shTrack('share_menu', { kind: o.as || o.kind || '', id: o.id || '' });
 }
 function shIsOpen(){ var el = document.getElementById('shSheet'); return !!(el && el.classList.contains('on')); }
 function shClose(){
@@ -5993,7 +6060,7 @@ function shCopy(text, btn, said){
 function shSend(ch, btn){
   var o = _shCur; if(!o) return;
   var link = shLink(o.kind, o.id, ch), full = o.text + ' ' + link;
-  shTrack('share_tap', { channel: ch, kind: o.kind || '', id: o.id || '' });
+  shTrack('share_tap', { channel: ch, kind: o.as || o.kind || '', id: o.id || '' });
   if(ch === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'line'){ window.open('https://line.me/R/share?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'copy'){ shCopy(link, btn); return; }
@@ -6009,8 +6076,15 @@ function pcShare(btn){
   var bc = window._shBeach;
   // Readings go in the message only while the card itself still trusts them.
   var live = bc && bc.id === id && bc.k !== 'grey' && bc.at instanceof Date && (Date.now() - bc.at.getTime()) <= MAX_DATA_AGE_MS;
-  if(kind === 'beach' && live){ shOpen({ kind:'beach', id:id, name:bc.name, text:shBeachMessage(bc), read:true }); return; }
-  shOpen({ kind:kind, id:id, name:name, text:shPlaceMessage(name) });
+  if(kind === 'beach' && live){ shOpen({ kind:'beach', id:id, name:bc.name, text:shBeachMessage(bc), read:true, from:btn }); return; }
+  shOpen({ kind:kind, id:id, name:name, text:shPlaceMessage(name), from:btn });
+}
+// Share from Today's Outlook: the side that is showing ("all" is the whole island).
+function shOutlook(btn){
+  var region = OUTLOOK_REGIONS.find(function(x){ return x.key === window._outlookRegion; }) || OUTLOOK_REGIONS[0];
+  var isl = (window.ACTIVE && ACTIVE.name) || '', name = region.r ? isl + ', ' + shT(region.r) : isl;
+  var text = shOutlookMessage(region);
+  shOpen({ kind:'side', id:region.key, as:'outlook', name:name, text:text || (name + '. ' + shT('On the free OceanSafe map:')), read:!!text, from:btn });
 }
 // Count a visit that came from a shared link, once per page load (called after boot).
 function shLanding(){
@@ -6019,6 +6093,7 @@ function shLanding(){
     if(!via || !/^[a-z]{2,8}$/.test(via)) return;
     var kind = '', id = '';
     Object.keys(_routeKinds).some(function(k){ if(q.get(k)){ kind = k; id = q.get(k); return true; } return false; });
+    if(!kind && /^[a-z]{2,12}$/.test(q.get('side') || '')){ kind = 'outlook'; id = q.get('side'); }
     if(window.OSA && OSA.enabled && window.posthog && posthog.register) posthog.register({ arrived_via: via });
     shTrack('share_landing', { via: via, kind: kind, id: id });
   } catch(e){}
@@ -8831,7 +8906,8 @@ function openSheet(id){
   if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
   // What the Share button sends for this beach: the same call, readings and hazard chips as above.
-  window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
+  // wet says whether swim and snorkel scoring is green, which the green call needs to travel.
+  window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, wet:shWater(b, c) > 0, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
   const _bcChipsHTML = `<div class="pc-chips">${_bcChips.map(([t,l])=>`<span class="pc-chip">${t==='ok'?PC_SVG.check:'<span class="pc-i">i</span>'}${l}</span>`).join('')}</div>`;
   const _bcRipEsc = (c&&!b.warning_only&&(c.surf_unknown||rip(b,c)>=0.30||(b.channels&&b.channels.length)))?ripEscapeHTML(!!b.reef||/reef/.test(b.morph||'')):'';
   const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
@@ -10168,6 +10244,7 @@ function renderOutlookSheet(){
         <div class="poi-hero-name" style="color:#fff">Today's Outlook</div>
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${subtitle}</div>
       </div>
+      <button type="button" class="sh-ol" aria-label="${shT('Share')}" onclick="shOutlook(this)">${PC_SVG.share}</button>
     </div>
     ${regionTabs}
     ${focus === 'precip' ? rainStripHtml() : ''}

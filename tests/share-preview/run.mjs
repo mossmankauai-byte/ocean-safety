@@ -341,6 +341,10 @@ const same = async (res, why) => { const t = res ? Buffer.from(await res.arrayBu
 await same(await call('/?island=kauai&beach=nope'), 'an unknown beach must serve the app page unchanged');
 await same(await call('/?island=kauai&beach=dangerous-beaches'), 'a list page in the beach folder must serve the app page unchanged');
 check(await call('/?island=maui&food=cheap_eats_maui&via=wa') === undefined && nexts === 0 && asked.length === 0, 'handler', 'a food link must pass straight through');
+// A share from Today's Outlook links to a side of the island (shOutlook in index.html). Its
+// message already carries the side's reading, so the link must keep the app's own preview.
+for (const link of ['/?island=kauai&side=north&via=msg', '/?island=kauai&side=all&via=wa', '/?island=oahu&side=windward&lang=ja&via=line', '/?island=hawaii&side=kau&via=copy'])
+  check(await call(link) === undefined && nexts === 0 && asked.length === 0, 'handler', 'an Outlook share link must pass straight through: ' + link);
 const ampRes = await call('/?island=maui&beach=mokapu_ulua&via=msg');
 check(ampRes && (await ampRes.text()).includes('<meta property="og:title" content="Mokapu &amp; Ulua Beach, Maui: live surf and wind reading">'), 'handler', 'a name with & must be written escaped');
 feed = 'down';
