@@ -1,0 +1,338 @@
+{
+ "note": "Live card inputs for the Hawaii Island today pages, exactly as they stood on main on 2026-12-21 before the pages moved to build_today_pages.py. The builder copies these and does not derive them, so moving templates changes no hazard input. A change here is a hazard rule change: ask Nick first.",
+ "beaches": {
+  "a_bay": {
+   "facing": 270,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kohala of Hawaiʻi Island"
+  },
+  "carlsmith": {
+   "facing": 75,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 77,
+   "shoreLow": "east side"
+  },
+  "hapuna": {
+   "facing": 270,
+   "category": "swim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kohala coast"
+  },
+  "honaunau_two_step": {
+   "facing": 270,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "honolii": {
+   "facing": 60,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": true,
+   "winter": true,
+   "waterTemp": 76,
+   "shoreLow": "east side"
+  },
+  "honuapo": {
+   "facing": 140,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": true,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  },
+  "hookena": {
+   "facing": 250,
+   "category": "conditional",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "Kona of Hawaiʻi Island"
+  },
+  "kaalualu": {
+   "facing": 170,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  },
+  "kahaluu": {
+   "facing": 200,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "kamakahonu": {
+   "facing": 250,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 80,
+   "shoreLow": "Kona coast"
+  },
+  "kaunaoa": {
+   "facing": 280,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 79,
+   "shoreLow": "Kohala coast"
+  },
+  "kealakekua_manini": {
+   "facing": 260,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "Kona of Hawaiʻi Island"
+  },
+  "kehena": {
+   "facing": 160,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "east side"
+  },
+  "kekaha_kai": {
+   "facing": 255,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "kiholo": {
+   "facing": 260,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "Kohala coast"
+  },
+  "kohanaiki": {
+   "facing": 280,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kona of Hawaiʻi Island"
+  },
+  "kua_bay": {
+   "facing": 250,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "kukio_kikaua": {
+   "facing": 270,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kona of Hawaiʻi Island"
+  },
+  "leleiwi": {
+   "facing": 80,
+   "category": "snorkel",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 77,
+   "shoreLow": "east side"
+  },
+  "magic_sands": {
+   "facing": 250,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "mahaiula": {
+   "facing": 250,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "mahukona": {
+   "facing": 270,
+   "category": "conditional",
+   "sheltered": false,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kohala of Hawaiʻi Island"
+  },
+  "makalawena": {
+   "facing": 255,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kona coast"
+  },
+  "mauna_lani_makaiwa": {
+   "facing": 285,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kohala of Hawaiʻi Island"
+  },
+  "mauumae": {
+   "facing": 270,
+   "category": "walk",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kohala coast"
+  },
+  "old_kona_airport": {
+   "facing": 280,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kona of Hawaiʻi Island"
+  },
+  "onekahakaha": {
+   "facing": 75,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "east side"
+  },
+  "papakolea": {
+   "facing": 200,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  },
+  "pohoiki": {
+   "facing": 150,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "east side"
+  },
+  "pololu": {
+   "facing": 0,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": true,
+   "winter": true,
+   "waterTemp": 77,
+   "shoreLow": "Kohala coast"
+  },
+  "puako": {
+   "facing": 290,
+   "category": "conditional",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "Kohala of Hawaiʻi Island"
+  },
+  "punaluu": {
+   "facing": 150,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": true,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  },
+  "richardson": {
+   "facing": 70,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": true,
+   "waterTemp": 78,
+   "shoreLow": "east side"
+  },
+  "south_point": {
+   "facing": 180,
+   "category": "noswim",
+   "sheltered": false,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  },
+  "spencer": {
+   "facing": 250,
+   "category": "swim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 80,
+   "shoreLow": "Kohala coast"
+  },
+  "waialea": {
+   "facing": 250,
+   "category": "swim",
+   "sheltered": true,
+   "brown": true,
+   "winter": false,
+   "waterTemp": 79,
+   "shoreLow": "Kohala coast"
+  },
+  "whittington": {
+   "facing": 130,
+   "category": "noswim",
+   "sheltered": true,
+   "brown": false,
+   "winter": false,
+   "waterTemp": 78,
+   "shoreLow": "south coast"
+  }
+ }
+}

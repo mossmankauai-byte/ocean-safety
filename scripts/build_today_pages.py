@@ -490,6 +490,13 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     B = {"short": short, "lat": b["lat"], "lon": b["lon"], "facing": b.get("facing", 0), "category": category(b),
          "sheltered": sheltered(b), "brown": bool(b.get("stream")), "winter": winter(b),
          "waterTemp": b.get("water_temp", 78), "shoreLow": f"{region} of {isl['label']}"}
+    if isl.get("path") == "big-island":
+        # These pages were hand set before they moved to this builder. Copy their live card inputs
+        # as they stood on main; deriving them here would change hazard inputs (category, facing, winter).
+        kept = json.loads((pathlib.Path(__file__).resolve().parent / "data" / "hawaii_today_card.json").read_text(encoding="utf-8"))["beaches"]
+        if b["id"] not in kept:
+            sys.exit(f"{b['id']}: no entry in scripts/data/hawaii_today_card.json. Add one with Nick's yes; do not derive it.")
+        B.update(kept[b["id"]])
     page = HEAD.format(title=e(title), desc=e(desc), url=url, og=e(title), ld=json.dumps(ld, ensure_ascii=False), style=style,
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
