@@ -8518,6 +8518,12 @@ function _qaNearest(b, test){
   return best ? { b: best, mi: Math.max(1, Math.round(bd * 0.621)) } : null;
 }
 function _qaLink(x){ return `<a href="#" onclick="openSheet('${x.id}');return false">${x.name}</a>`; }
+// Green on this activity's own score at beach x. The pin's status is the best of every activity
+// in the filter, so it can be green on walking alone.
+function _qaGreen(x, key){
+  try { const rx = scored[x.id]; return !!(rx && rx._c && score(x, rx._c, [key]).status === 'green'); }
+  catch(e){ return false; }
+}
 function beachQA(b, c, r, intentV){
   const qa = [];
   // Lifeguard
@@ -8536,7 +8542,7 @@ function beachQA(b, c, r, intentV){
     const v = intentV(key);
     if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
     if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
-    const n = _qaNearest(b, x => (x.intents || []).includes(key) && scored[x.id] && scored[x.id].status === 'green');
+    const n = _qaNearest(b, x => (x.intents || []).includes(key) && _qaGreen(x, key));
     return `Not a good ${label} day here. ${nums}${n ? ` ${_qaLink(n.b)} looks calmer right now.` : ''}`;
   };
   const ints = b.intents || [];
