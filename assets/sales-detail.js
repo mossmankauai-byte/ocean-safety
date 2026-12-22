@@ -211,6 +211,8 @@
       ch.map(function (r) { return pickRow('ch', r[0]) + '<td>' + esc(CHANNELS[r[0]] || r[0]) + '</td><td>' + barred(r[1], mx) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }));
     document.getElementById('osDtRefs').innerHTML = table(['Website', 'People', 'Visits'],
       (d.referrers || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }), 'No other website sent anyone in this range.');
+    document.getElementById('osDtPartners').innerHTML = table(['Partner tag', 'Page opened', 'People', 'Visits', 'Last visit'],
+      (d.partners || []).map(function (r) { return '<tr><td class="l">' + esc(r[0] || 'blank') + '</td><td class="l">' + esc(r[1]) + '</td>' + cell(r[2]) + cell(r[3]) + '<td>' + esc(String(r[4]).slice(0, 10)) + '</td></tr>'; }), 'No partner links in this range.');
     document.getElementById('osDtTags').innerHTML = table(['Source', 'Medium', 'Campaign', 'People'],
       (d.campaigns || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2]) + '</td>' + cell(r[3]) + '</tr>'; }), 'No tagged links used in this range.');
 
@@ -363,6 +365,7 @@
       + '</div>'
       + sec('top', 'Headline', '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>')
       + sec('where', 'Where people came from', '<p class="sub">Each person is counted once, by how they first arrived in this range. Tap a row to see only those visits.</p>' + ph('osDtChannels')
+        + '<h4>Partner links, by tag</h4><p class="sub">The name after ?ref= in the link. Names with demo or your- in them are our own sample pages.</p>' + ph('osDtPartners')
         + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>')
       + sec('widget', 'Widget on other sites', '<p class="sub">The free map at /embed/. Our own preview is left out of the site numbers. The small card is only counted when someone clicks it, because it sends nothing from the site it sits on.</p>' + ph('osDtWidget'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
@@ -467,7 +470,7 @@
     syncFilters(box);
     var mine = ++seq;
     [['core', drawCore, ['osDtTiles', 'osDtDaily', 'osDtWeekly']],
-     ['where', drawWhere, ['osDtChannels', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
+     ['where', drawWhere, ['osDtChannels', 'osDtPartners', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
      ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
      ['did', drawDid, ['osDtDid']],
      ['widget', drawWidget, ['osDtWidget']],
