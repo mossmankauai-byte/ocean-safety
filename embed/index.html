@@ -297,6 +297,7 @@ function tag(){
   return t.length>=2?t:'';
 }
 var addBox=document.getElementById('add'),tagMsg=document.getElementById('tagMsg');
+function trk(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p);}catch(e){}}
 function needTag(){tagMsg.hidden=false;tsel.classList.add('err');tsel.scrollIntoView({block:'center'});tsel.focus();}
 function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(sel.value?'&beach='+sel.value:'')+'&ref=w-'+t;}
 var appT=null;
@@ -305,14 +306,14 @@ function updApp(){
   addBox.classList.toggle('needtag',!tg);
   if(tg){tagMsg.hidden=true;tsel.classList.remove('err');}
   if(!tg){sA.value='';mailApp.href='#pick';}else{
-  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/?ref=w-'+tg+'" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
   mailApp.href='mailto:?subject='+encodeURIComponent('Free beach guide for our website')+'&body='+encodeURIComponent('Hi,\r\n\r\nPlease add the free OceanSafe beach guide to our website. Paste the code below into an HTML or embed block on the page where visitors plan their day. It is free and needs no account.\r\n\r\n'+sA.value+'\r\n\r\nPreview and options: '+SITE+'/embed/\r\n\r\nThank you');
   }
   clearTimeout(appT);
   appT=setTimeout(function(){var u=appQs('preview');if(appPrev.getAttribute('src')!==u)appPrev.setAttribute('src',u);},400);
 }
 tsel.addEventListener('input',updApp);
-mailApp.addEventListener('click',function(e){if(!tag()){e.preventDefault();needTag();}});
+mailApp.addEventListener('click',function(e){if(!tag()){e.preventDefault();needTag();return;}trk('embed_email',{label:tag(),island:isel.value});});
 anyIsl.addEventListener('change',updApp);
 isel.addEventListener('change',fill);
 sel.addEventListener('change',upd);
@@ -321,6 +322,7 @@ document.querySelectorAll('.copy,button.cta').forEach(function(btn){
     if(btn.getAttribute('data-t')==='snipApp'&&!tag()){needTag();return;}
     var t=document.getElementById(btn.getAttribute('data-t'));t.select();
     try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
+    var what=btn.getAttribute('data-t');trk('embed_copy',{label:{snipApp:'map',snipScript:'card',snipFrame:'card_frame'}[what],tag:what==='snipApp'?tag():'',island:isel.value});
     var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);
   });
 });
