@@ -541,7 +541,7 @@ def summary_block(island, rows, coasts, alert):
             bits.append(f"{coast}, {span(w, 'ft')}")
     if len(bits) > 1:
         text += " Waves by coast: " + "; ".join(bits) + "."
-    text += " These are numbers from a model, written into this page once a day. They are readings, not a verdict."
+    text += " These are numbers from a model, written into this page at the time shown. They are readings, not a verdict."
     return ('<div id="island-summary"><h2 style="font-size:18px;margin:22px 0 4px">'
             f"{e(island)} ocean readings today</h2>"
             f'<p style="font-size:15px;line-height:1.55;color:#33403f">{e(text)}</p>'
