@@ -196,7 +196,7 @@ def test_tldr_box():
     assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
     hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
     assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
-    assert "No reading this morning" in P.tldr("X", h, None, None, "5:00 AM HST")
+    assert "No reading this time" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
     l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
     assert P.with_sources_ld(l1, "oahu/today", "Waikīkī Beach (Beach Center)") == l1   # running again changes nothing

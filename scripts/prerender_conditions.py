@@ -410,7 +410,7 @@ def tldr(name, h, c, surf, when="", tree=""):
     lg = LG_RE.search(h)
     rows = []
     if c is None:
-        head = f"No reading this morning (asked {when})."
+        head = f"No reading this time (asked {when})."
     else:
         t = datetime.datetime.fromisoformat(c["at"]) if c.get("at") else None
         ob = open_bit(name, t) if t else ""
