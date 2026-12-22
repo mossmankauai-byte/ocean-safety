@@ -94,6 +94,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
 <footer>
 <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More for all four islands: {others}</p>
+<p style="margin-top:8px"><a href="/embed/">Free widget for your site</a> &middot; <a href="/assistant">Ask in ChatGPT or Claude</a> &middot; <a href="/rentals">Kauaʻi gear rentals</a> &middot; <a href="/hi/">हिन्दी</a> &middot; <a href="/press">Press</a></p>
 </footer>
 </div>
 </body>
@@ -196,6 +197,38 @@ def calm_side(data):
 
 
 # ── check a beach before you go ─────────────────────────────────────────────
+# ── videos ──────────────────────────────────────────────────────────────────
+# Our own YouTube videos, one per matching page. Nothing loads from YouTube until the
+# reader taps play: the player is youtube-nocookie.com, already allowed in _headers.
+VIDEOS = {"check": ("3TTB6K6AN4Y", "Hawaiʻi ocean safety: 7 things to check before you swim", "2026-11-28", "PT5M47S", "5 min 47 sec",
+                    "The checks on this page as a short video, with the official source for each one."),
+          "jelly": ("Ntn1riQDDDo", "Box jellyfish in Hawaiʻi: when they come and what to do if stung", "2026-12-09", "PT4M30S", "4 min 30 sec",
+                    "When box jellyfish arrive on south and west facing shores after each full moon, how the sting works, and first aid."),
+          "brown": ("0ho05SWufvc", "Brown water in Hawaiʻi: can you swim after heavy rain?", "2026-12-09", "PT3M37S", "3 min 37 sec",
+                    "What storm runoff carries and how to check the State's advisories before you go.")}
+
+
+def video_block(key):
+    vid, name, date, iso, mins, desc = VIDEOS[key]
+    watch = f"https://www.youtube.com/watch?v={vid}"
+    ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": desc,
+          "thumbnailUrl": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", "uploadDate": date, "duration": iso,
+          "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "contentUrl": watch,
+          "publisher": {"@type": "Organization", "name": "Ocean Safe", "url": "https://oceansafety.app/"}}
+    return ('<div class="grp"><h2>Watch: the short video</h2>'
+            f'<div id="osv" style="position:relative;aspect-ratio:16/9;background:#0f4c5c;border-radius:12px;overflow:hidden">'
+            f'<button type="button" id="osv-b" aria-label="Play video: {e(name)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px">'
+            '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="none" stroke="#fff" stroke-width="2"/><path d="M23 18l16 10-16 10z" fill="#fff"/></svg>'
+            f'<span style="font-weight:700;font-size:15px;text-align:center">{e(name)}</span><span style="font-size:13px;opacity:.85">{mins}. Plays from YouTube.</span></button></div>'
+            f'<p class="note">{e(desc)} <a href="{watch}" rel="noopener">Watch on YouTube</a>.</p>'
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+            '<script>document.getElementById("osv-b").addEventListener("click",function(){var f=document.createElement("iframe");'
+            f'f.src="https://www.youtube-nocookie.com/embed/{vid}?autoplay=1&rel=0";f.title={json.dumps(name, ensure_ascii=False)};'
+            'f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;'
+            'f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";'
+            'var b=document.getElementById("osv");b.innerHTML="";b.appendChild(f)})</script></div>')
+
+
 def check_page():
     hubs = " &middot; ".join(f'<a href="{ISL[k]["hub"]}">{e(ISL[k]["label"])} today</a>' for k in ORDER)
     steps = [
@@ -238,6 +271,7 @@ def check_page():
            "The National Weather Service Honolulu office issues High Surf Advisories and Warnings by shore at weather.gov/hfo.")]
     lede = ("Seven checks before you swim anywhere in Hawaiʻi, in the order to do them. Each points to the official source "
             "that answers it, and to today's numbers for the beach you picked.")
+    body += video_block("check")
     return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources | Ocean Safe",
                  "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves for that beach, State warnings, "
                  "brown water and box jellyfish dates. For Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
@@ -548,6 +582,7 @@ def jellyfish():
            "They can be. The Waikīkī Aquarium says its dates are estimates and that jellyfish may be present any day. Read the posted signs and ask the lifeguard.")]
     lede = ("Box jellyfish come to Hawaiʻi's south and leeward shores on a moon cycle, usually 8 to 12 days after a full moon. "
             "These are the windows for the next 12 months, who publishes them, and each island's own page.")
+    body += video_block("jelly")
     return shell("box-jellyfish-calendar", f"Box Jellyfish Calendar Hawaiʻi {span}: Four Islands | Ocean Safe",
                  f"Box jellyfish dates for Hawaiʻi in {span}: each window after the full moon, who publishes the calendar, and the pages for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
                  f"Box jellyfish calendar for Hawaiʻi, {span}", "Box jellyfish calendar", lede, body, qa, [])
@@ -590,6 +625,7 @@ def brown_water(data, key):
            f"Ocean Safe's records note a stream at {len(rows)} {lab} beaches: {', '.join(S.nm(b) for b in rows)}.")]
     lede = (f"After heavy rain, streams carry runoff into the ocean and the State posts brown water advisories by beach. "
             f"This page shows where to read today's list for {e(lab)}, what the advisory tells you to do, and which {e(lab)} beaches have a stream.")
+    body += video_block("brown")
     return shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Where to Check | Ocean Safe",
                  f"Where the Hawaiʻi Department of Health posts today's brown water advisories for {lab}, what the advisory says to do after heavy rain, "
                  f"and the {len(rows)} {lab} beaches with a stream in the record.",
