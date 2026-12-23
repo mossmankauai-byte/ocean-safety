@@ -1,6 +1,6 @@
 # Delivery spec for index.html, the guest guide. Required by oscheck.py for a guest-facing file.
-recipient: guests of a Kauaʻi hotel's co-branded guide (?ref=<slug>) and the hotel desk framing it (&desk=1)
-segment: hotel
+recipient: guests, at the public guide (/) and a hotel's co-branded guide (?ref=<slug>), and the hotel desk framing it (&desk=1)
+segment: guest
 tier: free
 fulfillment: >
   None. No price, link or signup. Nothing in the guide changes for a guest; the desk
