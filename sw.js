@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v492-2026-12-22-kauai-wording';   // Kauai lifeguard and wording fixes (PR 198), on top of v490. v491 is held by PR 185.
+const CACHE_VERSION = 'v497-2026-12-23-kauai-wording';   // Kauai lifeguard and wording fixes (PR 198), on top of v490. Held by open PRs: v491 (185), v493 (193), v495 (192), v496 (200).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
