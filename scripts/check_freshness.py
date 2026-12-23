@@ -5,6 +5,8 @@ Each hub (/today/, /oahu/today/, /maui/today/, /big-island/today/) carries the l
 "Model readings from Open-Meteo at 5:15 AM HST on Monday, December 21, 2026". This reads
 that time off the served pages (or off disk with --local) and exits 1 when the newest
 one is older than --max-hours. Run by .github/workflows/freshness-watch.yml.
+With --local it also exits 1 when a beach page still holds the loading line, so the daily
+job does not skip a beach page that was added after the last reading.
 
   python3 scripts/check_freshness.py                  # served pages, 12 hour limit
   python3 scripts/check_freshness.py --local          # the files in this checkout
@@ -21,6 +23,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HST = datetime.timezone(datetime.timedelta(hours=-10))
 HUBS = ("today", "oahu/today", "maui/today", "big-island/today")
 STAMP = re.compile(r"Model readings from Open-Meteo at (\d{1,2}:\d{2} [AP]M) HST on \w+, (\w+ \d{1,2}, \d{4})")
+
+LOADING = '<div id="cond-body"><div class="cond-loading"'     # what a new beach page ships with until its first reading
+
+
+def unread_pages(root):
+    """Beach pages on disk that have never been given a reading."""
+    return [f"/{hub}/{p.stem}" for hub in HUBS for p in sorted((root / hub).glob("*.html"))
+            if LOADING in p.read_text(encoding="utf-8")]
 
 
 def read_time(html):
@@ -59,6 +69,9 @@ def main():
     print(f"newest reading is {age:.1f} hours old, limit {args.max_hours:g}")
     if age > args.max_hours:
         sys.exit(f"STALE: the newest reading is {age:.1f} hours old.")
+    blank = unread_pages(ROOT) if args.local else []
+    if blank:
+        sys.exit(f"STALE: {len(blank)} beach pages have no reading yet: {', '.join(blank)}")
     print("ok: readings are fresh")
 
 

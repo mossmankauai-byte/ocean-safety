@@ -16,6 +16,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_freshness as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import build_today_pages as T  # noqa: E402
 
@@ -204,6 +205,46 @@ def test_near_now_box_and_titles():
     assert "<title>Maui Beach Conditions Today, Dec 1: Live Surf at 45 Beaches</title>" == once
     assert P.hub_title(once, [("x", "/x", dict(FULL, at="2026-12-02T05:00"))]).count("Dec 2:") == 1
     assert P.hub_title(once, []) == hub
+
+
+def test_new_page_without_a_reading_is_not_fresh():
+    """A beach page added after the last run must not be skipped by the daily job's "Already fresh?" step."""
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        for hub in F.HUBS:
+            (tmp / hub).mkdir(parents=True)
+        (tmp / "today/read.html").write_text(P.missing_block("X", "5:00 AM HST"))    # asked, no answer: counts as read
+        assert F.unread_pages(tmp) == []
+        (tmp / "today/moloaa.html").write_text(P.LOADING)
+        assert F.unread_pages(tmp) == ["/today/moloaa"]
+    finally:
+        shutil.rmtree(tmp)
+    assert F.unread_pages(ROOT) == [], "a beach page on disk has never been given a reading"
+
+
+def test_new_beach_builder_leaves_built_pages_alone():
+    """Running it again must not put the loading line back or move dateModified."""
+    import build_new_beach_pages as N
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        for d in ("today", "big-island/today", "scripts/data"):
+            shutil.copytree(ROOT / d, tmp / d)
+        for f in ("llms.txt", "sitemap.xml"):
+            shutil.copy(ROOT / f, tmp / f)
+        (tmp / "data").symlink_to(ROOT / "data")
+        page, gone = tmp / "today/moloaa.html", tmp / "today/wainiha.html"
+        gone.unlink()
+        before = {p: p.read_bytes() for d in ("today", "big-island/today") for p in (tmp / d).glob("*.html") if p.name != "index.html"}
+        old, old_argv = (N.ROOT, N.GRID, T.ROOT), sys.argv
+        N.ROOT, N.GRID, T.ROOT, sys.argv = tmp, tmp / "scripts/data/beach-word-grid.csv", tmp, ["x"]
+        try:
+            N.main()
+        finally:
+            (N.ROOT, N.GRID, T.ROOT), sys.argv = old, old_argv
+        assert page.exists() and all(p.read_bytes() == b for p, b in before.items()), "a page with a reading was written over"
+        assert P.LOADING in gone.read_text(), "a missing page is still built"
+    finally:
+        shutil.rmtree(tmp)
 
 
 if __name__ == "__main__":
