@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v493-2026-12-23-privacy-2-1';   // privacy summary in the app shows Version 2.1, on top of v490 (phase 7 pages and app update). v491 is held by PR 185, v492 by PR 198, v495 by PR 192.
+const CACHE_VERSION = 'v498-2026-12-23-privacy-2-1';   // privacy summary in the app shows Version 2.1 and the widget page offers the full map or the card, on top of v496 (Stewardship map lifeguard fixes). Held by open PRs: v491 (185), v495 (192), v497 (198).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
