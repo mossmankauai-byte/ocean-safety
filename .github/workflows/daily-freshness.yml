@@ -51,6 +51,8 @@ jobs:
       - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
         if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_map_pages.py
+      - name: Put each page's own share picture back (the builders write the default)
+        run: python3 scripts/build_page_cards.py --no-draw
       - name: Commit and push if changed
         id: push
         if: steps.fresh.outputs.skip != '1'

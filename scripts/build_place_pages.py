@@ -26,6 +26,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 
@@ -139,7 +140,7 @@ def shell(key, kind, title, desc, url, og, ld, style, crumb, body, cta):
     nav = f'<a href="/">Home</a> &rsaquo; {hub} &rsaquo; {e(crumb)}' if crumb else f'<a href="/">Home</a> &rsaquo; {hub}'
     other = (f'<a href="/{key}/activities/">{e(lab)} family activities</a>' if kind == "markets"
              else f'<a href="/{key}/markets/">{e(lab)} farmers markets</a>')
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)}</small></span></a></header>
 <nav class="crumb">{nav}</nav>
