@@ -1,0 +1,11 @@
+# Delivery spec for partner-config/no-tours-demo.json, a test fixture for the per-partner no_tours flag.
+recipient: none. It is a test config opened at /?ref=no-tours-demo by the team and the Deploy Desk, never sent or linked to a partner or guest
+segment: hotel
+tier: free
+fulfillment: >
+  None. No price, no link, no signup. The config only sets no_tours:true on a placeholder
+  hotel ("Your Resort", a 555 phone, an example.com email).
+must_be_true_after: >
+  At /?ref=no-tours-demo the Tours tab is hidden, a beach sheet shows the tour desk card
+  and no Viator block, and no Viator script loads. Beach data and safety content are the
+  same as on any other partner link.

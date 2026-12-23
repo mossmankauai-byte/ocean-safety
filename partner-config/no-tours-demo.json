@@ -1,0 +1,11 @@
+{
+  "_note": "DEMO config for the no_tours flag (?ref=no-tours-demo). no_tours:true is for a partner where commissioned listings are a conflict of interest: the guest app must show no Tours tab, no tour pins or picks, no Plan tour offer, no per-beach Viator block and no Sponsored Town pins. Beach data and safety content are identical to any other link, and the partner's own tour desk card below still shows on beach sheets. Placeholders only: 555 phone, example.com email.",
+  "island": "kauai",
+  "name": "Your Resort",
+  "no_tours": true,
+  "tourDesk": {
+    "phone": "(808) 555-0100",
+    "email": "desk@example.com"
+  },
+  "promotions": []
+}
