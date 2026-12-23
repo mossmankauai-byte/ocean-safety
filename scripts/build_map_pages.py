@@ -23,6 +23,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 import build_place_pages as PP  # noqa: E402
@@ -50,7 +51,7 @@ def hours(p):
 
 
 def shell(title, desc, url, og, ld, style, crumb, body, cta, more):
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi</small></span></a></header>
 <nav class="crumb">{crumb}</nav>
