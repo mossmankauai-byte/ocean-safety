@@ -350,7 +350,7 @@ function fillMulti(){
 function mState(){
   var full=picked.length>=MAXP;
   [].forEach.call(mlist.querySelectorAll('input'),function(c){c.disabled=full&&!c.checked;});
-  mCount.textContent=picked.length?picked.length+' of '+MAXP+' picked. They show in the order you tick them.':'Tick up to '+MAXP+' beaches. They show in the order you tick them.';
+  mCount.textContent=picked.length?picked.length+' of '+MAXP+' picked. They show in the order you tick them.':'Tick up to twelve. They show in the order you tick them.';
   if(picked.length)mMsg.hidden=true;
 }
 mlist.addEventListener('change',function(e){
