@@ -453,7 +453,7 @@
       "@type": "TouristAttraction",
       "name": "Kalapakī Beach",
       "url": "https://oceansafety.app/?beach=kalapaki",
-      "description": "Wheelchair-accessible beach. Calm protected bay great for kids and beginners.",
+      "description": "No lifeguard. Wheelchair-accessible beach. The inner bay is shallow and protected, but it deepens and the current picks up toward the harbor mouth.",
       "geo": {
         "@type": "GeoCoordinates",
         "latitude": 21.954,
@@ -2637,7 +2637,7 @@ window.switchLang = function(code){
 let B=[
   {id:'anini',name:'ʻAnini Beach',n:'Anini',r:'North Shore',lat:22.2255,lon:-159.5012,
    caution:"Calm inside Kauaʻi's biggest reef in summer, but the channel and outer water turn dangerous in winter swell, and there have been drownings here. Stay inside the reef and check today's surf.",
-   facing:0,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'9am–5:30pm daily',sq:8,scenic:9,len:2200,
+   facing:0,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:8,scenic:9,len:2200,
    depth:5,stream:false,rain_mm:40,tidal:false,west:false,kid:true,drown:true,black:false,water_temp:78,
    parking:'Small lot off Anini Rd. Fills fast on weekends — arrive before 8am. Careful of cats driving in.',
    intents:['snorkel','swim','walk','photography','tidepools'],
@@ -2645,7 +2645,7 @@ let B=[
    photo:'https://live.staticflickr.com/8093/8549882237_62a1dd11ca_b.jpg',photo_credit:'Gord Webster / CC BY-SA 2.0',
    pois:['sunscreen']},
   {id:'poipu',name:"Poʻipū Beach Park",n:'Poipu',r:'South Shore',lat:21.8726,lon:-159.4598,
-   facing:180,reef:true,morph:'reef_shielded',sb:3,sandy:true,lg:'full_time',lg_hours:'9am–5:30pm daily',sq:7,scenic:8,len:1000,
+   facing:180,reef:true,morph:'reef_shielded',sb:3,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:7,scenic:8,len:1000,
    depth:7,stream:false,rain_mm:45,tidal:false,west:false,kid:true,black:false,water_temp:78,
    parking:'Free parking lot adjacent to beach. Busy weekends — arrive early.',
    intents:['snorkel','swim','walk'],
@@ -2653,7 +2653,7 @@ let B=[
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Aerial-Poipu-Beach-Park-Kauai.jpg/1280px-Aerial-Poipu-Beach-Park-Kauai.jpg',photo_credit:'Polihale / CC BY-SA 3.0',
    pois:['holoholo','captandys']},
   {id:'salt_pond',name:'Salt Pond Beach',n:'Salt Pond',r:'West Side',lat:21.9077,lon:-159.5985,
-   facing:200,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'seasonal_active',lg_hours:'10am–5pm seasonal',sq:6,scenic:7,len:800,
+   facing:200,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:6,scenic:7,len:800,
    depth:4,stream:false,rain_mm:50,tidal:false,west:true,kid:true,black:false,water_temp:77,
    parking:'Large county park lot — rarely full. Restrooms and showers on site.',
    intents:['snorkel','swim','sunset','walk'],
@@ -2662,7 +2662,7 @@ let B=[
    pois:['sunscreen','kauaisea']},
   {id:'hanalei',name:'Hanalei Bay',n:'Hanalei',r:'North Shore',lat:22.2097,lon:-159.5033,
    caution:"A summer swim bay that closes to swimming roughly November through March, when big north swell and a strong river-mouth current take over. There have been drownings here. Swim near the lifeguard when flags allow.",
-   facing:355,reef:false,morph:'open_beach',sb:4,sandy:true,lg:'seasonal_active',lg_hours:'9am–5:30pm seasonal',sq:4,scenic:10,len:7920,
+   facing:355,reef:false,morph:'open_beach',sb:4,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:4,scenic:10,len:7920,
    depth:9,stream:true,rain_mm:25,tidal:false,west:false,kid:false,black:false,water_temp:77,
    parking:'Black Pot Beach lot fills by 8am on weekends. Overflow parking on Weke Rd.',
    intents:['walk','sunset','photography'],
@@ -2671,7 +2671,7 @@ let B=[
    pois:['napali','kayakwailua']},
   {id:'lydgate',name:'Lydgate Beach Park',n:'Lydgate',r:'East Side',lat:22.0388,lon:-159.3406,
    caution:"The walled lagoon is calm and guarded, good for young kids. The open beach outside the breakwater has strong surf and current, and a drowning has happened there. Keep little ones inside the lagoon.",
-   facing:90,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'9am–5:30pm daily',sq:7,scenic:6,len:600,
+   facing:90,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:7,scenic:6,len:600,
    depth:4,stream:false,rain_mm:40,tidal:false,west:false,kid:true,drown:true,black:false,water_temp:78,
    parking:'Large free lot — easiest beach access on the east side.',
    intents:['snorkel','swim','walk','tidepools'],
@@ -2679,7 +2679,7 @@ let B=[
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg/1280px-Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg',photo_credit:'Grace808 / CC BY-SA 3.0',
    pois:['sunscreen']},
   {id:'kee',name:"Keʻe Beach",n:"Ke'e",r:'North Shore End',lat:22.2244,lon:-159.5827,
-   facing:330,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'seasonal_active',lg_hours:'9am–5pm seasonal',sq:9,scenic:10,len:400,
+   facing:330,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:9,scenic:10,len:400,
    depth:6,stream:false,rain_mm:20,tidal:false,west:false,kid:false,black:false,water_temp:77,
    parking:'Permit required — book via gostateparks.hawaii.gov. No permit, no entry. Book weeks in advance.',
    intents:['snorkel','photography','walk','tidepools'],
@@ -2746,14 +2746,15 @@ let B=[
    photo:'https://live.staticflickr.com/5604/15774647476_747ac74f98_b.jpg',photo_credit:'Garden State Hiker / CC BY 2.0',pois:[]},
   {id:'kealia',name:'Keālia Beach',n:'Kealia',r:'East Side',lat:22.0936,lon:-159.3033,
    caution:"A heavy shorebreak drops straight onto the sand here and has caused serious injury. Best near the lifeguard tower on calm days; otherwise a beach to enjoy from the sand.",
-   facing:90,reef:false,morph:'open',sb:6,sandy:true,lg:'full_time',lg_hours:'9am–5pm daily',sq:7,scenic:8,len:1500,
+   facing:90,reef:false,morph:'open',sb:6,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:7,scenic:8,len:1500,
    depth:5,stream:false,rain_mm:40,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'easy',parking:'Large paved lot off Kuhio Hwy. Restrooms.',
    intents:['walk','photography','sunset'],
    tip:'Long sandy stretch good for walking. Strong shorebreak — body surfers only.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/9/9a/Kealia_Beach_Kauai_Hawaii_%2845554020174%29.jpg',photo_credit:'dronepicr / CC BY 2.0',pois:[]},
   {id:'kalapaki',name:'Kalapakī Beach',n:'Kalapaki',r:'East Side',lat:21.9540,lon:-159.3530,
-   facing:135,reef:false,morph:'bay',sb:2,sandy:true,lg:'full_time',lg_hours:'9am–5pm daily',sq:7,scenic:7,len:600,
+   caution:"No lifeguard here, so you are watching your own kids. The inner bay is shallow and protected, which is what makes it good for little ones, but it deepens and the current picks up toward the harbor mouth, and Nawiliwili is a working harbor with boat traffic. Keep them in close, and give the water a day to clear after heavy rain.",
+   facing:135,reef:false,morph:'bay',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:7,scenic:7,len:600,
    depth:4,stream:false,rain_mm:35,tidal:false,west:false,kid:true,black:false,water_temp:78,ada:true,
    access_level:'easy',parking:'Marriott resort lot — beach is public. Paved path to sand.',
    intents:['swim','snorkel','walk'],
@@ -2776,7 +2777,7 @@ let B=[
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Wailua_Beach%2C_Kapaa_-_panoramio.jpg/1280px-Wailua_Beach%2C_Kapaa_-_panoramio.jpg',photo_credit:'Bob Linsdell / CC BY 3.0',pois:[]},
   // ─── ADDED 2026-05-18 — geographic balance (west + south + east) ───
   {id:'kekaha',name:'Kekaha Beach Park',n:'Kekaha',r:'West Side',lat:21.9711,lon:-159.7106,
-   facing:225,reef:false,morph:'open_beach',sb:6,sandy:true,lg:'seasonal_active',lg_hours:'9a-4:30p',sq:5,scenic:7,len:5000,
+   facing:225,reef:false,morph:'open_beach',sb:6,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:5,scenic:7,len:5000,
    depth:6,stream:false,rain_mm:35,tidal:false,west:true,kid:false,black:false,water_temp:78,
    intents:['walk','sunset','photography'],
    tip:'Long sandy stretch on the west side. Strong currents most of the year — swim only when calm and lifeguards confirm. Sunsets here are exceptional.',
@@ -3857,7 +3858,7 @@ function northWinter(b,c){const f=b.facing;return (f<=45||f>=315)&&(c.mo>=10||c.
 //      auto-tagged "kid-safe", even model-calm; an unwatched drowning spot is not a kid pick.
 //  (2) seasonal — a drowning-history beach WITHOUT a full-time guard, on a north-facing shore
 //      in winter, when distant-swell channel/exit currents run under a calm nearshore number.
-// Full-time-guarded beaches (Lydgate's walled lagoon, Poʻipū, Kalapakī) are exempt from (2)
+// Full-time-guarded beaches (Lydgate's walled lagoon, Poʻipū) are exempt from (2)
 // and, lacking b.lg==='none', from (1) — genuinely-safe guarded/summer use is preserved.
 // A beach is unguarded iff b.lg says so. NEVER use b.lg_hours as the proxy: it is a DISPLAY
 // string, and 8 records set it to the non-empty text "No lifeguard" (or "No lifeguard —
