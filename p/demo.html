@@ -3265,13 +3265,14 @@ function nwsPaint(){
   if(bar&&un) bar.innerHTML=nwsUnchecked();
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=nwsChecked()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
   if(was&&was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
 }
-function _nwsSig(){ return nwsChecked()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
+function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(_nwsSig()===NWS.sig){ nwsPaint(); return; }
@@ -3308,7 +3309,12 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
     await r0(); nwsPaint();
   };
-  bestTime=(b,r,c)=>c&&c.nws?`<div class="best-time"><div class="best-time-txt">No good time in the water while the ${c.nws.ev} is in effect</div></div>`:t0(b,r,c);
+  bestTime=(b,r,c)=>{
+    const say=t=>`<div class="best-time"><div class="best-time-txt">${t}</div></div>`;
+    if(c&&c.nws) return say(`No good time in the water while the ${c.nws.ev} is in effect`);
+    if(nwsUn()&&!['sunset','photography','walk'].includes(r.top[0])) return say(nwsDown()?'Surf advisories could not be checked. Look at weather.gov/hfo first':'Checking for surf advisories');
+    return t0(b,r,c);
+  };
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;

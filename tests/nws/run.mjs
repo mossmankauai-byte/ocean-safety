@@ -208,10 +208,22 @@ await pool(['index.html', 'steward.html', 'p/demo.html'].map((file) => async () 
     const all = fetchLive(); await new Promise((ok) => setTimeout(ok, 50)); await rescore(); openSheet('anini'); const wait = card(), h = history.length;
     const land = scored.poipu.status; go(); window.fetch = f; await all; await rescore(); return { wait, late: card(), pushed: history.length - h, land };
   });
-  ok(!r.wait.green && !/calm conditions today|calmer today/i.test(r.wait.t), `${file}: card reads calm before the alerts answer`);
+  ok(!r.wait.green && !/calm conditions|conditions are calm|calmer today|good now|could not be checked/i.test(r.wait.t), `${file}: card reads calm before the alerts answer`);
   ok(/National Weather Service High Surf Advisory is in effect/.test(r.late.t) && !r.late.green, `${file}: open card kept its old verdict after the alerts answer`);
   ok(r.pushed === 0, `${file}: redraw added a history entry`); ok(!p.errs.length, `${file}: page error ${p.errs[0]}`);
   console.log(`late answer      ${file}: no calm while waiting, open card changed when it landed`); await p.context().close();
+}));
+// The very first check fails while a card is open.
+await pool(['index.html', 'steward.html', 'p/demo.html'].map((file) => async () => {
+  const p = await open('kauai', adv.now, { file, feed: bad['server error'] });
+  const r = await p.evaluate(async () => {
+    closeSheet(); clearTimeout(NWS.retry); Object.assign(NWS, { list: null, at: 0, failed: false, sig: '' });
+    const f = window.fetch; let go; window.fetch = (...a) => /k=alerts/.test(a[0]) ? new Promise((ok) => { go = () => ok(f(...a)); }) : f(...a);
+    const all = fetchLive(); await new Promise((ok) => setTimeout(ok, 50)); await rescore(); openSheet('poipu'); go(); window.fetch = f; await all; await rescore();
+    return document.querySelector('#sc').textContent;
+  });
+  ok(/could not be checked/.test(r) && !/Checking for surf|calm conditions|conditions are calm|calmer today|good now/i.test(r), `${file}: open card did not follow a failed first check`);
+  console.log(`first check bad  ${file}: open card says it could not be checked, nothing calm`); await p.context().close();
 }));
 lap('open page');
 // The older copies: the same beaches are covered, none is suggested, none reads calm.

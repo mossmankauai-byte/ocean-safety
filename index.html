@@ -4797,13 +4797,14 @@ function nwsPaint(){
   if(bar&&un) bar.innerHTML=nwsUnchecked();
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=nwsChecked()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
   if(was&&was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
 }
-function _nwsSig(){ return nwsChecked()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
+function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(_nwsSig()===NWS.sig){ nwsPaint(); return; }
@@ -8445,7 +8446,7 @@ function bestTime(b,r,c){
   if(c && c.nws){
     window=`No good time in the water while the ${c.nws.ev} is in effect`;
   } else if(nwsUn() && top!=='sunset' && top!=='photography' && top!=='walk'){
-    window='Surf advisories could not be checked. Look at weather.gov/hfo first';
+    window=nwsDown()?'Surf advisories could not be checked. Look at weather.gov/hfo first':'Checking for surf advisories';
   } else if(c && c.surf_unknown && top!=='sunset' && top!=='photography' && top!=='walk'){
     window='Conditions unavailable. Ask a lifeguard before you go in';
   } else if(top==='snorkel'||top==='swim'){
@@ -8654,7 +8655,7 @@ function beachQA(b, c, r, intentV){
     const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
     if(c.brown) return `Not today. Brown water after rain, so stay out of the water here. ${nums}`;
     const v = intentV(key);
-    if(v === 'green' && nwsUn()) return `Use caution. ${nums} Surf advisories could not be checked. Look at weather.gov/hfo before you go in.`;
+    if(v === 'green' && nwsUn()) return `Use caution. ${nums} ${nwsDown() ? 'Surf advisories could not be checked.' : 'Still checking for surf advisories.'} Look at weather.gov/hfo before you go in.`;
     if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
     if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
     const n = _qaNearest(b, x => (x.intents || []).includes(key) && scored[x.id] && scored[x.id].status === 'green');

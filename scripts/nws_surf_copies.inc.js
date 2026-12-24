@@ -15,7 +15,12 @@
     (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
     await r0(); nwsPaint();
   };
-  bestTime=(b,r,c)=>c&&c.nws?`<div class="best-time"><div class="best-time-txt">No good time in the water while the ${c.nws.ev} is in effect</div></div>`:t0(b,r,c);
+  bestTime=(b,r,c)=>{
+    const say=t=>`<div class="best-time"><div class="best-time-txt">${t}</div></div>`;
+    if(c&&c.nws) return say(`No good time in the water while the ${c.nws.ev} is in effect`);
+    if(nwsUn()&&!['sunset','photography','walk'].includes(r.top[0])) return say(nwsDown()?'Surf advisories could not be checked. Look at weather.gov/hfo first':'Checking for surf advisories');
+    return t0(b,r,c);
+  };
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
