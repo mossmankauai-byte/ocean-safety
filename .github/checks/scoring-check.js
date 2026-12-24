@@ -9,6 +9,9 @@
  *   d. more surf never makes a beach read better: a hidden beach stays hidden, scores never rise
  *   e. heavy rain never makes a beach read better
  *   f. a per shore marine reading (LIVE.shores) can only make a beach read worse
+ *   g. an NWS High Surf alert covering a beach means no go, no kid tag and no "calm" on its sheet,
+ *      whatever the model reads; every beach has an NWS zone; alerts that could not be read
+ *      never leave a sheet saying calm; an expired alert, or one for another shore, does nothing
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -71,7 +74,7 @@ function serve() {
       await page.waitForFunction(() => typeof score === 'function' && typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0, null, { timeout: 30000 });
       await page.waitForTimeout(1500);
       if (errs.length) fails.push(`${island}: page error ${errs[0]}`);
-      const out = await page.evaluate(async ({ base, live, ints, checkRules }) => {
+      const out = await page.evaluate(async ({ name, base, live, ints, checkRules }) => {
         const run = async (over) => {
           LIVE = Object.assign({}, base, over); window._liveFetchedAt = new Date();
           const r = {};
@@ -130,8 +133,27 @@ function serve() {
             if (!/commission|affiliate|sponsored/i.test(sh.textContent)) res.fails.push(`${b.id}: paid offer with no disclosure line`);
           }
         }
+        if (name === 'calm_summer') {
+          const H = 36e5, iso = h => new Date(Date.now() + h * H).toISOString();
+          const alert = (over) => ({ nws: [Object.assign({ ev: 'High Surf Advisory', warn: false, zones: Object.values(BEACH_NWS_ZONE), sectors: null, onset: iso(-5), ends: iso(30) }, over)] });
+          const says = async (id) => { const r = await getCond(B.find(b => b.id === id)); scored[id] = Object.assign(score(B.find(b => b.id === id), r, ints), { _c: r }); openSheet(id); const v = document.querySelector('.bc-verdict'); return (v ? v.textContent : '') + (/Conditions are calm|Conditions look good/.test(_QA_ANS.join(' ')) ? ' calm' : ''); };
+          for (const b of B) if (!/^HIZ\d{3}$/.test(BEACH_NWS_ZONE[b.id] || '')) res.fails.push(`${b.id}: no NWS zone in BEACH_NWS_ZONE, so surf alerts would never reach it`);
+          for (const [id, x] of Object.entries(await run(Object.assign({}, live, alert({}))))) {
+            if (!['hidden', 'warning'].includes(x.s.status) || x.s.kid) res.fails.push(`${id}: verdict "${x.s.status}" under a High Surf Advisory`);
+            if (/calm/i.test(await says(id))) res.fails.push(`${id}: sheet says calm under a High Surf Advisory`);
+          }
+          await run(Object.assign({}, live, { nws: null }));
+          for (const b of B) if (/calm/i.test(await says(b.id))) res.fails.push(`${b.id}: sheet says calm when alerts could not be read`);
+          const clear = await run(Object.assign({}, live, { nws: [] }));
+          for (const [lbl, o] of [['an expired alert', { ends: iso(-1) }], ['an alert two days out', { onset: iso(48), ends: iso(72) }]]) {
+            const r = await run(Object.assign({}, live, alert(o)));
+            for (const id of Object.keys(clear)) if (JSON.stringify(r[id].s) !== JSON.stringify(clear[id].s)) res.fails.push(`${id}: ${lbl} changed the verdict`);
+          }
+          const north = await run(Object.assign({}, live, alert({ sectors: ['N'] })));
+          for (const b of B) if (b.facing >= 135 && b.facing <= 225 && JSON.stringify(north[b.id].s) !== JSON.stringify(clear[b.id].s)) res.fails.push(`${b.id}: a north shore alert reached a south facing beach`);
+        }
         return res;
-      }, { base: BASE, live: g.live, ints: INTS, checkRules: name !== 'heavy_rain' });
+      }, { name, base: BASE, live: g.live, ints: INTS, checkRules: name !== 'heavy_rain' });
       if (out.island && out.island !== island) fails.push(`${island}: page loaded ${out.island} instead`);
       out.fails.forEach(f => fails.push(`${island} ${name}: ${f}`));
       verdicts[`${island}/${name}`] = out.golden;
