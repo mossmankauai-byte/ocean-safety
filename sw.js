@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v515-2026-12-23-wider-start';   // Each island opens a little farther out, on top of v513. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205), v510 (213), v511 (214, 215), v514, v516, v520 (others).
+const CACHE_VERSION = 'v521-2026-12-23-surf-alerts';   // The app follows NWS High Surf Advisories and Warnings, on top of v515 (PR 218). Above every open PR (v520 is the highest).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
