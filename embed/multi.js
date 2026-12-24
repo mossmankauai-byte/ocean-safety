@@ -70,7 +70,7 @@
   var slides='',rows='';
   B.forEach(function(b,i){
     slides+='<div class="osm-sl" role="group" aria-label="'+esc(b.name)+', '+(i+1)+' of '+N+'"><div class="osm-nm">'+esc(b.name)+'</div><div class="osm-m">Loading</div><p class="osm-note"></p>'+
-      '<a class="osm-cta" href="'+SITE+I[1]+b.id+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>';
+      '<a class="osm-cta" href="'+SITE+'/?island='+ik+(b.id?'&beach='+b.id:'')+'&ref=w-card" target="_blank" rel="noopener">View full map</a></div>';
     rows+='<button type="button" class="osm-row" data-i="'+i+'"><span class="osm-rn"><b>'+esc(b.name)+'</b><i></i></span><span class="osm-x">...</span><span class="osm-x">...</span><span class="osm-x">...</span></button>';
   });
   var host=document.createElement('div');host.className='osm-host';
@@ -265,7 +265,7 @@
     function say(hi){if(!flag)return;var t=[];if(b.cat==='n')t.push('Not a swimming beach');else if(b.cat==='h')t.push('Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
     var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw),wd=num(f&&f.wind_speed_10m),ux=num(f&&f.uv_index);
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(b.cat==='n'?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
@@ -276,10 +276,10 @@
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
     var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'See the report for why.';
+    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
     else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
-    else if(b.cat==='h')note.textContent=gap+'Known hazards here. Read the full report before you go in.';
-    else note.textContent=!gap?'A modeled estimate. Always check the full report and a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
+    else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
+    else note.textContent=!gap?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     say(high);
   }

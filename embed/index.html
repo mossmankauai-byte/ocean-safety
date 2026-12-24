@@ -45,19 +45,11 @@ h2{text-wrap:balance}p,li{text-wrap:pretty}
 .lede{font-size:clamp(17px,1.9vw,20px);line-height:1.58;color:#33403f;max-width:34em}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;list-style:none}
 .chips li{font-size:14px;font-weight:600;color:var(--ocean);background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
-.w,.sec,.faq{scroll-margin-top:16px}
-.steps3{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px 0}
-.steps3 a{display:flex;gap:12px;align-items:center;height:100%;min-height:64px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;text-decoration:none;color:var(--ink);transition:border-color .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease)}
-.steps3 a:hover{border-color:var(--ocean);box-shadow:0 8px 22px rgba(11,72,91,.1);transform:translateY(-1px)}
-.steps3 a:active{transform:none;box-shadow:none}
-.steps3 a:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
-.steps3 i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ocean);color:#fff;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
-.steps3 b{display:block;font-size:16px;line-height:1.3}.steps3 span{font-size:14px;color:#465352}
-@media(max-width:900px){.hband{padding:28px 18px 24px;text-align:center}.hero .hbtns,.hero .chips{justify-content:center}.steps3{grid-template-columns:1fr}}
+.sec,.faq{scroll-margin-top:16px}
+@media(max-width:900px){.hband{padding:28px 18px 24px;text-align:center}.hero .hbtns,.hero .chips{justify-content:center}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:clamp(18px,2.6vw,28px);box-shadow:0 1px 2px rgba(15,60,70,.05),0 10px 28px rgba(15,60,70,.06)}
 h2{font-size:clamp(22px,2.5vw,27px);line-height:1.15;letter-spacing:-.012em;color:var(--ocean)}
 .sub{font-size:15.5px;color:#465352;margin-bottom:20px;max-width:68ch}
-.shotnote{font-size:13px;line-height:1.45;color:var(--mute);margin:8px 0 0}
 .mlist{max-height:264px;overflow-y:auto;border:1px solid #cfd5d1;border-radius:var(--r-sm);background:var(--surface);padding:6px 12px 10px;margin-bottom:8px}
 .mlist .mreg{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:10px 0 4px}
 .mlist label.chk{margin:0;padding:7px 0;font-weight:500}
@@ -131,28 +123,13 @@ video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto
 .isl:hover{border-color:var(--ocean)}
 .isl[aria-pressed=true]{background:var(--ocean);color:#fff;border-color:var(--ocean)}
 .isl:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto 1fr auto;gap:0 20px}
-.w{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:14px;padding:18px;min-width:0}
-.w>*{min-width:0}
-.vis{height:350px;display:flex;align-items:center;justify-content:center;background:#eef2ef;border-radius:var(--r-sm);padding:12px}
-.vis img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;box-shadow:0 4px 14px rgba(15,60,70,.18)}
-.w h3{font-size:21px;line-height:1.2;color:var(--ocean)}
-.w .wt p{font-size:15px;color:#465352;margin-top:4px}
-.w .hint{margin-bottom:8px}
-.w select{margin-bottom:8px}
 .lab{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
 .more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ocean);padding:11px 0;min-height:44px}
 .more summary:focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:6px}
 .more[open] summary{margin-bottom:4px}
 .more .code{margin-top:4px}
-.w textarea{height:84px}
-.w .cd>.cta{margin-top:12px}
 .ml{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--ocean);margin-top:8px;padding:8px 0}
 .ml.sm{font-weight:500;color:var(--mute);margin-top:0;padding-top:2px}
-.w.wait .cd>.cta,.w.wait .ml:not(.sm){opacity:.55;filter:saturate(.6)}
-.w .mlist{max-height:178px}
-.under{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;margin-top:14px}
-.under .shotnote,.under .note{margin:0;font-size:14px;line-height:1.5;color:var(--mute)}
 .ex3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
 .site{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
 .bar{display:flex;gap:6px;align-items:center;background:#e6e9e6;padding:9px 12px}
@@ -168,12 +145,6 @@ video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto
 .site figcaption{padding:13px 16px;border-top:1px solid var(--border);font-size:14.5px;font-weight:600;color:var(--ocean)}
 .mid{text-align:center;margin-top:26px}
 .mid .cta{display:inline-block;width:auto;padding:14px 30px;font-size:17px}
-.vs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
-.vs3 figure{min-width:0}
-.vs3 img{display:block;width:100%;max-width:292px;height:auto;margin:0 auto;border-radius:22px;border:1px solid var(--border);box-shadow:0 10px 28px rgba(15,60,70,.12)}
-.vs3 figcaption{max-width:292px;margin:14px auto 0}
-.vs3 figcaption b{display:block;font-size:17px;line-height:1.3;color:var(--ink)}
-.vs3 figcaption span{display:block;font-size:15px;color:#465352;margin-top:2px}
 .after{padding:clamp(40px,6vw,68px) 0 0}
 .know{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:28px;align-items:start}
 .know .facts{margin-top:14px;padding-top:0;border-top:0;font-size:15.5px;max-width:62ch}
@@ -182,12 +153,61 @@ video.how{display:block;width:100%;max-width:760px;aspect-ratio:16/9;height:auto
 .rep span{display:block;font-size:14px;line-height:1.45;color:var(--mute);margin-top:9px}
 .rep span b{color:var(--ocean)}
 .rep:focus-visible{outline:2px solid var(--ocean);outline-offset:4px;border-radius:var(--r-sm)}
-#how+.steps3{margin-top:14px}
-@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.w{display:block}.w>*+*{margin-top:14px}.vis{height:auto;padding:14px}.vis img{max-height:320px}.w .mlist{max-height:220px}.under{grid-template-columns:minmax(0,1fr)}.ex3{grid-template-columns:minmax(0,1fr)}.sb{height:400px}.know{grid-template-columns:minmax(0,1fr)}.rep{max-width:420px}.vs3{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin-left:-2px;margin-right:-2px}.vs3 figure{flex:0 0 68%;max-width:292px;scroll-snap-align:start}}
+@media(max-width:900px){.ex3{grid-template-columns:minmax(0,1fr)}.sb{height:400px}.know{grid-template-columns:minmax(0,1fr)}.rep{max-width:420px}}
 @media(max-width:400px){.isl{padding:9px 14px;font-size:14px}}
 footer{margin-top:clamp(40px,5vw,64px);padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--mute);max-width:760px}
 footer a{color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.bld{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 1px 2px rgba(15,60,70,.05),0 14px 36px rgba(15,60,70,.08)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;background:#e7ece7;border-bottom:1px solid var(--border)}
+.tab{font:inherit;border:0;border-radius:16px;background:transparent;padding:12px 8px;min-height:64px;cursor:pointer;text-align:center;transition:background-color .18s var(--ease)}
+.tab b{display:block;font-size:17px;line-height:1.25;color:var(--ocean)}
+.tab span{display:block;font-size:14px;line-height:1.35;color:#465352;margin-top:2px}
+.tab:hover{background:rgba(11,72,91,.08)}
+.tab[aria-selected=true]{background:var(--ocean)}
+.tab[aria-selected=true] b{color:var(--surface)}
+.tab[aria-selected=true] span{color:#d6e7e9}
+.tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.pv{background:#eef2ef;padding:18px;display:flex;flex-direction:column;min-height:640px;border-right:1px solid var(--border)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#465352;margin-bottom:12px}
+.live i{width:8px;height:8px;border-radius:50%;background:#2fb88a}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.stage iframe{display:block;width:100%;border:0;background:transparent}
+.stage.v-map iframe{max-width:390px;height:580px;border:1px solid rgba(15,60,70,.14);border-radius:18px;background:var(--surface);box-shadow:0 10px 30px rgba(15,60,70,.16)}
+.stage.v-card iframe{max-width:360px;height:330px}
+.stage.v-multi iframe{max-width:400px;height:420px}
+.empty{font-size:15px;color:var(--mute);text-align:center;padding:40px 12px}
+.pvnote{font-size:13.5px;line-height:1.5;color:var(--mute);text-align:center;margin-top:12px}
+.op{padding:24px clamp(18px,2.6vw,30px) 28px;min-width:0}
+.op .st{margin-bottom:22px}
+.op .st:last-child{margin-bottom:0}
+.op label,.op .lab,.op .pickisl b{font-size:16px;font-weight:700;color:var(--ink)}
+.op .chk,.op .more label{font-size:15px;font-weight:400}
+.op .more label[for]{font-weight:600;font-size:14px}
+.op .pickisl{margin:0}
+.op .pickisl b{flex-basis:100%;margin:0 0 2px}
+.op textarea{height:96px;margin-bottom:12px}
+.op .mlist{max-height:214px}
+.op .cta{margin-top:0}
+.cta[aria-disabled=true]{background:#e6e3d6;color:#5b5a50;cursor:not-allowed;box-shadow:none}
+.why{font-size:14px;line-height:1.45;color:#465352;margin-top:8px}
+.say{font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ocean);margin-top:8px;min-height:1px}
+.say:empty{margin-top:0}
+.fine{font-size:14px;line-height:1.5;color:var(--mute);text-align:center;max-width:70ch;margin:16px auto 0}
+.site[data-go]{cursor:pointer;transition:box-shadow .2s var(--ease)}
+.site[data-go]:hover{box-shadow:0 14px 34px rgba(15,60,70,.16)}
+.go{font:inherit;font-size:14.5px;font-weight:700;color:var(--ocean);background:none;border:0;padding:8px 0 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;display:block;margin:0 auto}
+.go:focus-visible{outline:2px solid var(--ocean);outline-offset:2px;border-radius:6px}
+.how2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start;margin-top:14px}
+.plat{list-style:none;margin:0;padding:0}
+.plat li{padding:12px 0;border-bottom:1px solid var(--border);font-size:15px;line-height:1.5;color:#33403f}
+.plat li:first-child{padding-top:0}
+.plat b{display:block;font-size:16px;color:var(--ink)}
+.how2 video.how{max-width:none}
+[role=tabpanel]:focus{outline:none}
+[hidden]{display:none!important}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.pv{min-height:0;padding:14px 10px;border-right:0;border-bottom:1px solid var(--border)}.stage.v-map iframe{height:500px}.tab{min-height:48px;padding:10px 4px}.tab span{display:none}.tab b{font-size:15.5px}.how2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
@@ -207,86 +227,94 @@ footer a{color:var(--mute)}
 </div>
 </div>
 <section id="pick" class="sec">
-<h2>Pick a widget and copy its code</h2>
-<div class="pickisl" role="group" aria-labelledby="islLab"><b id="islLab">Your island</b><button class="isl" type="button" data-i="kauai" aria-pressed="true">Kauaʻi</button><button class="isl" type="button" data-i="maui" aria-pressed="false">Maui</button><button class="isl" type="button" data-i="oahu" aria-pressed="false">Oʻahu</button><button class="isl" type="button" data-i="hawaii" aria-pressed="false">Hawaiʻi Island</button></div>
+<h2>Set up your widget</h2>
+<p class="sub">Choose a type, make it yours, copy the code. The preview is live.</p>
+<div class="bld" id="bld">
+<div class="tabs" role="tablist" aria-label="Widget type">
+<button class="tab" type="button" role="tab" id="t-map" data-k="map" aria-controls="add" aria-selected="true" tabindex="0"><b>Full map</b><span>The live map, tap to explore</span></button>
+<button class="tab" type="button" role="tab" id="t-card" data-k="card" aria-controls="card" aria-selected="false" tabindex="-1"><b>One beach</b><span>A small card for one spot</span></button>
+<button class="tab" type="button" role="tab" id="t-multi" data-k="multi" aria-controls="multi" aria-selected="false" tabindex="-1"><b>Several beaches</b><span>One card with a drop-down list</span></button>
+</div>
+<div class="bgrid">
+<div class="pv">
+<p class="live"><i aria-hidden="true"></i>Live preview</p>
+<div class="stage v-map" id="stage"><p class="empty">The preview loads here.</p></div>
+<p class="pvnote" id="pvNote">This is the working map. Tap a beach in it.</p>
+</div>
+<div class="op">
+<div class="st">
+<div class="pickisl" role="group" aria-labelledby="islLab"><b id="islLab">1. Your island</b><button class="isl" type="button" data-i="kauai" aria-pressed="true">Kauaʻi</button><button class="isl" type="button" data-i="maui" aria-pressed="false">Maui</button><button class="isl" type="button" data-i="oahu" aria-pressed="false">Oʻahu</button><button class="isl" type="button" data-i="hawaii" aria-pressed="false">Hawaiʻi Island</button></div>
 <input type="hidden" id="isel" value="kauai">
-<div class="g3">
-<section class="card w wait" id="add" aria-labelledby="hMap">
-  <div class="vis"><img data-shot="map" src="/embed/shots/map-kauai.webp" width="480" height="862" alt="Example of the full map for Kauaʻi"></div>
-  <div class="wt"><h3 id="hMap">Full map</h3><p>The working map. Visitors tap a beach to see its conditions.</p></div>
-  <div class="ctl">
-    <label for="tsel">Your site tag (required)</label>
-    <input type="text" id="tsel" maxlength="30" autocomplete="off" spellcheck="false" placeholder="your-shop-name" required aria-describedby="tagMsg tagHint">
-    <p class="tagmsg" id="tagMsg" hidden role="alert">Enter your site tag first. Then your code is ready to copy.</p>
-    <p class="hint" id="tagHint">A short name for your site: letters, numbers and hyphens. It lets us count visits that come through your page, as totals only.</p>
-    <details class="more"><summary>Choose where it opens (optional)</summary>
-      <label for="bsel">Starting beach</label>
-      <select id="bsel"><option value="">Kauaʻi (island overview)</option></select>
-      <label class="chk"><input type="checkbox" id="anyIsl"> <span>My visitors are spread across the islands. Ask them which island first.</span></label>
-    </details>
-  </div>
-  <div class="cd">
-    <div class="code"><div class="codehd"><span>HTML</span></div><textarea id="snipApp" readonly aria-label="Embed code for the full map" placeholder="Enter your site tag above. Your code shows up here."></textarea></div>
-    <button class="cta" type="button" data-t="snipApp">Copy the map code</button>
-    <a class="ml" id="mailApp" href="#add">or email it to my web person</a>
-    <a class="ml sm" id="openApp" href="/?island=kauai&amp;ref=w-preview" target="_blank" rel="noopener">Open the live map in a new tab</a>
-  </div>
-</section>
-<section class="card w" id="card" aria-labelledby="hCard">
-  <div class="vis"><img data-shot="card" src="/embed/shots/card-kauai.webp" width="520" height="459" alt="Example of the conditions card for Kauaʻi"></div>
-  <div class="wt"><h3 id="hCard">One beach</h3><p>Surf, wind and UV today for the beach you choose.</p></div>
-  <div class="ctl">
-    <label for="csel">Beach</label>
-    <select id="csel"><option value="">Kauaʻi (island overview)</option></select>
-    <p class="hint">Needs no site tag. The code below is ready to copy.</p>
-  </div>
-  <div class="cd">
-    <div class="code"><div class="codehd"><span>HTML</span></div><textarea id="snipScript" readonly aria-label="Embed code for the conditions card"></textarea></div>
-    <button class="cta" type="button" data-t="snipScript">Copy the card code</button>
-    <a class="ml" id="mailCard" href="#card">or email it to my web person</a>
-    <details class="more"><summary>Use an iframe instead</summary>
-      <div class="code"><div class="codehd"><span>HTML</span><button class="copy" type="button" data-t="snipFrame">Copy</button></div><textarea id="snipFrame" readonly aria-label="Iframe code for the conditions card"></textarea></div>
-    </details>
-  </div>
-</section>
-<section class="card w wait" id="multi" aria-labelledby="hMulti">
-  <div class="vis"><img data-shot="multi" src="/embed/shots/multi-kauai.webp" width="792" height="700" alt="Example of the several beaches card for Kauaʻi"></div>
-  <div class="wt"><h3 id="hMulti">Several beaches</h3><p>Pick up to twelve for one card. Visitors flip through them.</p></div>
-  <div class="ctl">
-    <p class="lab" id="mLab">Beaches to show (required)</p>
-    <div class="mlist" id="mlist" role="group" aria-labelledby="mLab"></div>
-    <p class="tagmsg" id="mMsg" hidden role="alert">Tick at least one beach first. Then your code is ready to copy.</p>
-    <p class="hint" id="mCount">Tick up to twelve. They show in the order you tick them.</p>
-  </div>
-  <div class="cd">
-    <div class="code"><div class="codehd"><span>HTML</span></div><textarea id="snipMulti" readonly aria-label="Embed code for the several beaches card" placeholder="Tick a beach above. Your code shows up here."></textarea></div>
-    <button class="cta" type="button" data-t="snipMulti">Copy the card code</button>
-    <a class="ml" id="mailMulti" href="#multi">or email it to my web person</a>
-  </div>
-</section>
 </div>
-<div class="under">
-<p class="shotnote">Example pictures for <span id="shotIsl">Kauaʻi</span>. The numbers in them are from the day we took them. On your site, visitors see today's conditions.</p>
-<p class="note">Works on most websites, including Wix, Squarespace and WordPress. The map fits any column from 320 pixels wide, the cards from 280. Each one ends with a line that credits OceanSafe. Please keep it.</p>
+<div id="add" role="tabpanel" aria-labelledby="t-map" tabindex="-1">
+<div class="st">
+<label for="tsel">2. Your business name</label>
+<input type="text" id="tsel" maxlength="60" autocomplete="organization" placeholder="Example: Blue Reef Dive Shop" aria-describedby="tagMsg tagHint">
+<p class="tagmsg" id="tagMsg" role="alert" hidden>Type your business name, with at least two letters or numbers. Then your code is ready.</p>
+<p class="hint" id="tagHint"><span id="tagLine" hidden>Your tag: <b id="tagOut"></b>. </span>We use it only to count visits from your page, as totals.</p>
+<details class="more"><summary>More options</summary>
+<label for="bsel">Open on a beach</label>
+<select id="bsel"></select>
+<label class="chk"><input type="checkbox" id="anyIsl"> <span>Ask visitors which island first</span></label>
+</details>
 </div>
+<div class="st">
+<label for="snipApp">3. Copy the code and paste it on your page</label>
+<textarea id="snipApp" readonly spellcheck="false" aria-label="Embed code for the full map" placeholder="Your code shows up here once you type your business name."></textarea>
+<button class="cta" type="button" data-t="snipApp" aria-describedby="why-snipApp">Copy the code</button>
+<p class="why" id="why-snipApp">Copy turns on once you type your business name.</p>
+<p class="say" role="status"></p>
+<a class="ml" id="mailApp" href="#add">or email it to my web person</a>
+<a class="ml sm" id="openApp" href="/?island=kauai&amp;ref=w-preview" target="_blank" rel="noopener">Open the live map in a new tab</a>
+</div>
+</div>
+<div id="card" role="tabpanel" aria-labelledby="t-card" tabindex="-1" hidden>
+<div class="st">
+<label for="csel">2. Your beach</label>
+<select id="csel"></select>
+</div>
+<div class="st">
+<label for="snipScript">3. Copy the code and paste it on your page</label>
+<textarea id="snipScript" readonly spellcheck="false" aria-label="Embed code for the conditions card"></textarea>
+<button class="cta" type="button" data-t="snipScript">Copy the code</button>
+<p class="say" role="status"></p>
+<a class="ml" id="mailCard" href="#card">or email it to my web person</a>
+<details class="more"><summary>If that code does not work, try this one</summary>
+<div class="code"><div class="codehd"><span>iframe</span><button class="copy" type="button" data-t="snipFrame">Copy</button></div><textarea id="snipFrame" readonly spellcheck="false" aria-label="Iframe code for the conditions card"></textarea></div>
+</details>
+<details class="more"><summary>Watch a 37 second how-to</summary>
+<video class="how" controls muted playsinline preload="none" poster="/assets/video/widget-how-to-cards-poster.jpg" width="1280" height="720" aria-label="Silent 37 second video with captions. It shows both cards: choose One beach, pick your island and beach, and copy the code. Then choose Several beaches, tick your beaches, open the list in the card, copy the code and paste it into a code block on your site. The steps are written lower on this page."><source src="/assets/video/widget-how-to-cards.mp4" type="video/mp4"></video>
+</details>
+</div>
+</div>
+<div id="multi" role="tabpanel" aria-labelledby="t-multi" tabindex="-1" hidden>
+<div class="st">
+<p class="lab" id="mLab">2. Your beaches</p>
+<div class="mlist" id="mlist" role="group" aria-labelledby="mLab"></div>
+<p class="tagmsg" id="mMsg" role="alert" hidden>Tick at least one beach first.</p>
+<p class="hint" id="mCount"></p>
+</div>
+<div class="st">
+<label for="snipMulti">3. Copy the code and paste it on your page</label>
+<textarea id="snipMulti" readonly spellcheck="false" aria-label="Embed code for the several beaches card" placeholder="Your code shows up here once you tick a beach."></textarea>
+<button class="cta" type="button" data-t="snipMulti" aria-describedby="why-snipMulti">Copy the code</button>
+<p class="why" id="why-snipMulti" hidden>Copy turns on once you tick a beach.</p>
+<p class="say" role="status"></p>
+<a class="ml" id="mailMulti" href="#multi">or email it to my web person</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p class="fine">Works on most websites, including Wix, Squarespace and WordPress. The map fits any column from 320 pixels wide, the cards from 280. Each one ends with a line that credits OceanSafe. Please keep it.</p>
 </section>
 <section class="sec" id="sites">
-<h2>What it looks like on a website</h2>
-<p class="sub">Made-up example sites, to show where a widget sits on a page.</p>
+<h2>On a real page</h2>
+<p class="sub">Made-up example sites, with pictures for <span id="shotIsl">Kauaʻi</span>. The numbers in them are from the day we took them. Pick one to set up that widget.</p>
 <div class="ex3">
-<figure class="site"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb"><div class="nv" aria-hidden="true"><span>Dive shop</span><span>Home Trips Contact</span></div><p class="t">Check the water before you come in</p><p class="s">Tap a beach for conditions today.</p><img class="w60" data-shot="map" loading="lazy" src="/embed/shots/map-kauai.webp" width="480" height="862" alt="Example of the full map for Kauaʻi"></div><figcaption>Example: the full map on a dive shop page</figcaption></figure>
-<figure class="site"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb b"><div class="nv" aria-hidden="true"><span>Vacation rental</span><span>Home Stay Contact</span></div><p class="t">The beach near your rental</p><p class="s">Surf, wind and UV today.</p><img class="w88" data-shot="card" loading="lazy" src="/embed/shots/card-kauai.webp" width="520" height="459" alt="Example of the conditions card for Kauaʻi"></div><figcaption>Example: the one beach card on a rental page</figcaption></figure>
-<figure class="site"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb c"><div class="nv" aria-hidden="true"><span>Snorkel boat</span><span>Home Tours Contact</span></div><p class="t">Beaches our guests ask about</p><p class="s">Flip through before you head out.</p><img class="w96" data-shot="multi" loading="lazy" src="/embed/shots/multi-kauai.webp" width="792" height="700" alt="Example of the several beaches card for Kauaʻi"></div><figcaption>Example: the several beaches card on a boat page</figcaption></figure>
-</div>
-<p class="mid"><a class="cta" href="#pick">Get the code</a></p>
-</section>
-<section class="sec" id="see">
-<h2>What your visitors see in the full map</h2>
-<p class="sub">Real screens from the map, taken on Kauaʻi. The readings are from that day.</p>
-<div class="vs3">
-<figure><img loading="lazy" src="/embed/shots/app-map.webp" width="585" height="1140" alt="The OceanSafe map of Kauaʻi with pins for the beaches and the surf height by shore"><figcaption><b>How big is the surf on each side of the island today?</b><span>The beaches on the map, with surf height by shore.</span></figcaption></figure>
-<figure><img loading="lazy" src="/embed/shots/app-beach.webp" width="585" height="1140" alt="The Hanalei Bay page in the map, with a notice for the day, lifeguard hours and a directions button"><figcaption><b>What is it like at this beach right now?</b><span>The notice for the day, lifeguard hours and directions.</span></figcaption></figure>
-<figure><img loading="lazy" src="/embed/shots/app-detail.webp" width="585" height="1140" alt="The Hanalei Bay page scrolled down to surf, wind, water temperature, tide and known hazards"><figcaption><b>What are the known hazards at this beach?</b><span>Surf, wind, water temperature, tide and known hazards.</span></figcaption></figure>
+<figure class="site" data-go="map"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb"><div class="nv" aria-hidden="true"><span>Dive shop</span><span>Home Trips Contact</span></div><p class="t">Check the water before you come in</p><p class="s">Tap a beach for conditions today.</p><img class="w60" data-shot="map" loading="lazy" src="/embed/shots/map-kauai.webp" width="480" height="862" alt="Example of the full map for Kauaʻi"></div><figcaption>Example: the full map on a dive shop page<button class="go" type="button">Set up the full map</button></figcaption></figure>
+<figure class="site" data-go="card"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb b"><div class="nv" aria-hidden="true"><span>Vacation rental</span><span>Home Stay Contact</span></div><p class="t">The beach near your rental</p><p class="s">Surf, wind and UV today.</p><img class="w88" data-shot="card" loading="lazy" src="/embed/shots/card-kauai.webp" width="520" height="459" alt="Example of the conditions card for Kauaʻi"></div><figcaption>Example: the one beach card on a rental page<button class="go" type="button">Set up the one beach card</button></figcaption></figure>
+<figure class="site" data-go="multi"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Example website</span></div><div class="sb c"><div class="nv" aria-hidden="true"><span>Snorkel boat</span><span>Home Tours Contact</span></div><p class="t">Beaches our guests ask about</p><p class="s">Flip through before you head out.</p><img class="w96" data-shot="multi" loading="lazy" src="/embed/shots/multi-kauai.webp" width="792" height="700" alt="Example of the several beaches card for Kauaʻi"></div><figcaption>Example: the several beaches card on a boat page<button class="go" type="button">Set up the several beaches card</button></figcaption></figure>
 </div>
 </section>
 <div class="after">
@@ -303,42 +331,37 @@ footer a{color:var(--mute)}
 <ul class="facts">
 <li>Nothing is sold in the guide on your site. Tour listings, offers and tour prices are left out.</li>
 <li>Visits are counted without cookies or names, and not at all for a visitor who has Do Not Track on. See the <a href="/privacy">privacy page</a>.</li>
-<li>Want to know what your visitors look at? Email <a href="mailto:aloha@oceansafety.app">aloha@oceansafety.app</a> with your site tag and the month you want. A person here puts the summary together and emails it back: counts of the beaches and sections opened through your page. Totals only, never an individual visitor. <a href="/embed/sample-report.html">See a sample</a>.</li>
+<li>Want to know what your visitors look at? Email <a href="mailto:aloha@oceansafety.app">aloha@oceansafety.app</a> with your business name, or the tag shown under it above, and the month you want. A person here puts the summary together and emails it back: counts of the beaches and sections opened through your page. Totals only, never an individual visitor. <a href="/embed/sample-report.html">See a sample</a>.</li>
 </ul>
 </div>
 <a class="rep" href="/embed/sample-report.html"><img loading="lazy" src="/embed/shots/report.webp" width="720" height="620" alt="A sample monthly report listing the beaches and sections visitors opened, as totals"><span><b>See the sample report.</b> Every number in it is made up to show the layout.</span></a>
 </section>
 <section class="sec">
-<h2 id="how">How to add it</h2>
-<ol class="steps3">
-<li><a href="#pick"><i>1</i><div><b>Pick your island and a widget</b><span>Full map, one beach or several beaches.</span></div></a></li>
-<li><a href="#pick"><i>2</i><div><b>Copy its code</b><span>One block, ready to paste.</span></div></a></li>
-<li><a href="#pick"><i>3</i><div><b>Paste it on your page</b><span>It shows up there with today's readings.</span></div></a></li>
-</ol>
-<div class="watch">
-<h2 class="how-h" id="watch">Watch how to add the full map</h2>
-<video class="how" controls playsinline preload="none" poster="/assets/video/widget-how-to-full-poster.jpg" width="1280" height="720" aria-label="75 second narrated video. The captions are part of the picture and there is no separate caption track. It shows how to add the full map: pick your island, type your site tag, then copy the code and paste it on your page, or email the code to your web person. The same steps are written above."><source src="/assets/video/widget-how-to-full.mp4" type="video/mp4"></video>
-<p class="note">75 seconds, with sound. The captions are on screen. The video was recorded on an earlier layout of this page, so the screen looks a little different. The steps are the same as above.</p>
+<h2 id="how">Paste it on your site</h2>
+<div class="how2">
+<ul class="plat">
+<li><b>Wix</b>Add Elements, Embed Code, Popular Embeds, Embed HTML. Paste the code and save.</li>
+<li><b>Squarespace</b>Add Block, Code. Paste the code and save. It needs the Core plan or higher.</li>
+<li><b>WordPress</b>Add a Custom HTML block. Paste the code and save.</li>
+<li><b>Someone else runs your site?</b>Use "email it to my web person" under the Copy button. It opens your own email with the code in it.</li>
+</ul>
+<div id="watch">
+<video class="how" controls playsinline preload="none" poster="/assets/video/widget-how-to-map-poster.jpg" width="1280" height="720" aria-label="77 second narrated video. The captions are part of the picture and there is no separate caption track. It shows how to add the full map: choose the Full map tab, pick your island, type your business name, then copy the code and paste it on your page, or email the code to your web person. The steps are written beside it."><source src="/assets/video/widget-how-to-map.mp4" type="video/mp4"></video>
+<p class="note">Watch it done: 77 seconds, with sound and captions on screen.</p>
 </div>
-<h2 class="how-h">Watch how to add a card</h2>
-<video class="how" controls muted playsinline preload="none" poster="/assets/video/widget-how-to.webp" width="1280" height="720" aria-label="Silent 21 second video with captions: pick your beach, copy the line of code, paste it into a code block on your site. The steps are written below."><source src="/assets/video/widget-how-to.mp4" type="video/mp4"></video>
-<ol class="steps">
-<li>Pick your island and beach above, then copy the code under the card.</li>
-<li>On your site, add a code block. <strong>Wix:</strong> Add Elements, Embed Code, Popular Embeds, Embed HTML. <strong>Squarespace:</strong> Add Block, Code. <strong>WordPress:</strong> Custom HTML block.</li>
-<li>Paste the code and save. The card shows fresh readings each time someone opens your page.</li>
-</ol>
-<p class="note">Some website plans do not allow custom code. On Squarespace it needs the Core plan or higher.</p>
+</div>
+<p class="note">Some website plans do not allow custom code. The widget shows fresh readings each time someone opens your page.</p>
 </section>
 <section class="faq">
 <h2>Questions site owners ask</h2>
 <details><summary>What does it cost?</summary><p>Nothing. All three widgets are free. We ask that the line crediting OceanSafe stays in place.</p></details>
-<details><summary>Do I need an account?</summary><p>No. Choose your island, pick a widget, then copy its code and paste it into your page. The map also asks for a short tag for your site.</p></details>
-<details><summary>What will my visitors see?</summary><p>The full map shows surf, wind, tide, lifeguard hours and known hazards for the beaches on your island, plus trails and family picks. The cards show today's surf, wind and UV for the beaches you choose, with a link to the full report. Tour listings, offers and tour prices are left out.</p></details>
-<details><summary>Does it tell visitors a beach is safe?</summary><p>No. It shows modeled readings and known hazards, and it points to the full report and the lifeguard. The ocean changes fast, and the call is always made at the beach.</p></details>
+<details><summary>Do I need an account?</summary><p>No. Choose your island, pick a widget, then copy its code and paste it into your page. The map also asks for your business name, which becomes a short tag for your site.</p></details>
+<details><summary>What will my visitors see?</summary><p>The full map shows surf, wind, tide, lifeguard hours and known hazards for beaches on your island, plus trails and family picks. The cards show today's surf, wind and UV for the beaches you choose, with a button that opens the full map. Tour listings, offers and tour prices are left out.</p></details>
+<details><summary>Does it tell visitors a beach is safe?</summary><p>No. It shows modeled readings and known hazards, and it points to the full map and the lifeguard. The ocean changes fast, and the call is always made at the beach.</p></details>
 <details><summary>Will it work on my website?</summary><p>It works on most websites, including Wix, Squarespace and WordPress. If your page has an HTML or embed block, it fits. The map sizes itself to any column from 320 pixels wide, the cards from 280.</p></details>
 </section>
-<div class="band"><div><h2>Ready to add it?</h2><p>Choose your island, pick a widget and copy one block of code.</p></div><a class="cta" href="#pick">Get the code</a></div>
-<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. All three widgets are free to use with the credit line kept in place. They show modeled readings, not a safety verdict, and always point to the full report and the lifeguard. <a href="/">Open the guide</a>.</p></footer>
+<div class="band"><div><h2>Ready to add it?</h2><p>Pick a widget, choose your island and copy one block of code.</p></div><a class="cta" href="#pick">Get the code</a></div>
+<footer><p><strong>OceanSafe</strong> is a free, no login beach guide for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. All three widgets are free to use with the credit line kept in place. They show modeled readings, not a safety verdict. Check the full map and ask a lifeguard before you go in. <a href="/">Open the guide</a>.</p></footer>
 </div>
 <script>
 var SITE="https://oceansafety.app";
@@ -347,11 +370,11 @@ var NAMES={kauai:"Kauaʻi",maui:"Maui",oahu:"Oʻahu",hawaii:"Hawaiʻi Island"};
 (function(){var v=document.getElementById('heroVid'),b=document.getElementById('heroVidBtn');if(!v||!b)return;var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||window.innerWidth<700)return;var user=false,seen=true;v.src='/assets/video/widget-hero-loop.mp4';function go(){if(user||document.hidden||!seen)return;var p=v.play();if(p&&p.catch)p.catch(function(){});}b.hidden=false;b.addEventListener('click',function(){user=!user;if(user)v.pause();else go();b.textContent=user?'Play video':'Pause video';});document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else go();});if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;if(seen)go();else v.pause();}).observe(v);go();})();
 function $(i){return document.getElementById(i);}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-var isel=$('isel'),bsel=$('bsel'),csel=$('csel'),tsel=$('tsel'),anyIsl=$('anyIsl'),tagMsg=$('tagMsg');
+var isel=$('isel'),bsel=$('bsel'),csel=$('csel'),tsel=$('tsel'),anyIsl=$('anyIsl'),tagMsg=$('tagMsg'),tagOut=$('tagOut'),tagLine=$('tagLine');
 var sA=$('snipApp'),sS=$('snipScript'),sF=$('snipFrame'),sMu=$('snipMulti');
-var mailApp=$('mailApp'),mailCard=$('mailCard'),mailMulti=$('mailMulti'),openApp=$('openApp'),wMap=$('add'),wMulti=$('multi');
+var mailApp=$('mailApp'),mailCard=$('mailCard'),mailMulti=$('mailMulti'),openApp=$('openApp');
 var isls=[].slice.call(document.querySelectorAll('.isl'));
-var LIST={};
+var LIST={},KIND='map';
 // One island choice on top drives all three widgets.
 function fill(){
   var k=isel.value,rows=LIST[k]||[],h='<option value="">'+NAMES[k]+' (island overview)</option>',g=null;
@@ -375,12 +398,18 @@ function shots(){
   });
   $('shotIsl').textContent=NAMES[k];
 }
-// Several beaches: a checklist for the island, kept in the order ticked. No beach is sent to us; the ids only go into the code.
-var mlist=$('mlist'),mMsg=$('mMsg'),mCount=$('mCount'),picked=[],mIsl='',MAXP=12;
+// Several beaches: a checklist for the island, kept in the order ticked. Each island keeps its own ticks, and starts with three so the preview and code are ready. No beach is sent to us; the list only builds the code.
+var mlist=$('mlist'),mMsg=$('mMsg'),mCount=$('mCount'),picked=[],MAXP=12,PICKS={};
+var START={kauai:['hanalei','poipu','lydgate'],maui:['kaanapali','napili_bay','wailea'],oahu:['waikiki','ala_moana','hanauma_bay'],hawaii:['hapuna','kahaluu','richardson']};
 function fillMulti(){
   var k=isel.value,rows=LIST[k]||[],h='',g=null;
-  if(mIsl!==k){if(mIsl)picked=[];mIsl=k;}
-  picked=picked.filter(function(id){return rows.some(function(b){return b.id===id;});}).slice(0,MAXP);
+  function has(id){return rows.some(function(b){return b.id===id;});}
+  if(rows.length&&!PICKS[k]){
+    var st=(START[k]||[]).filter(has);
+    PICKS[k]=st.length?st:rows.slice(0,3).map(function(b){return b.id;});
+  }
+  picked=(PICKS[k]||[]).filter(has).slice(0,MAXP);
+  if(rows.length)PICKS[k]=picked;
   rows.forEach(function(b){
     if(b.r!==g){g=b.r;h+='<p class="mreg">'+esc(g||'Other')+'</p>';}
     h+='<label class="chk"><input type="checkbox" value="'+esc(b.id)+'"'+(picked.indexOf(b.id)>=0?' checked':'')+'> <span>'+esc(b.name)+'</span></label>';
@@ -399,7 +428,7 @@ mlist.addEventListener('change',function(e){
   if(c.checked&&i<0&&picked.length<MAXP)picked.push(c.value);else if(!c.checked&&i>=0)picked.splice(i,1);
   mState();upd();
 });
-function needPick(){mMsg.hidden=false;mlist.scrollIntoView({block:'center'});var c=mlist.querySelector('input');if(c)c.focus();}
+function needPick(){mMsg.hidden=false;var c=mlist.querySelector('input');if(c)c.focus();}
 // The email link opens the site owner's own mail with the code in it. Nothing is sent from here.
 function mail(subj,what,extra,code){
   return 'mailto:?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent('Hi,\r\n\r\nPlease add the free OceanSafe '+what+' to our website. '+extra+'Paste the code below into an HTML or embed block on the page where visitors plan their day. It is free and needs no account.\r\n\r\n'+code+'\r\n\r\nPreview and options: '+SITE+'/embed/\r\n\r\nThank you');
@@ -413,26 +442,97 @@ function upd(){
   sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="310" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   mailCard.href=mail('Free beach conditions card for our website','conditions card','',sS.value);
   sMu.value=picked.length?'<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/multi.js" data-island="'+k+'" data-beaches="'+picked.join(',')+'" async><\/script>':'';
-  wMulti.classList.toggle('wait',!picked.length);
   mailMulti.href=picked.length?mail('Free beach conditions card for our website','several beaches card','It shows today\'s conditions for the beaches we picked. ',sMu.value):'#multi';
   updApp();
 }
-// The full map. The tag rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
+// The full map. The tag is made from the business name and rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
 function tag(){
   var t=String(tsel.value||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28);
   return t.length>=2?t:'';
 }
 function trk(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p);}catch(e){}}
-function needTag(){tagMsg.hidden=false;tsel.classList.add('err');tsel.scrollIntoView({block:'center'});tsel.focus();}
+function needTag(){tagMsg.hidden=false;tsel.classList.add('err');tsel.focus();}
 function appQs(t){return anyIsl.checked?'/?ref=w-'+t:'/?island='+isel.value+(bsel.value?'&beach='+bsel.value:'')+'&ref=w-'+t;}
 function updApp(){
   var tg=tag();
-  wMap.classList.toggle('wait',!tg);
   if(tg){tagMsg.hidden=true;tsel.classList.remove('err');}
+  tagOut.textContent=tg;tagLine.hidden=!tg;
   openApp.href=appQs('preview');
-  if(!tg){sA.value='';mailApp.href='#add';return;}
+  if(!tg){sA.value='';mailApp.href='#add';}
+  else{
   sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/?ref=w-'+tg+'" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
   mailApp.href=mail('Free beach map for our website','full map','',sA.value);
+  }
+  ready();prev();
+}
+// Copy is never a dead button: when it cannot work yet, the reason is on the page.
+function ok(w){return w==='snipApp'?!!tag():w==='snipMulti'?picked.length>0:true;}
+function ready(){
+  [].forEach.call(document.querySelectorAll('button[data-t]'),function(b){
+    var w=b.getAttribute('data-t'),y=$('why-'+w),g=ok(w);
+    if(g)b.removeAttribute('aria-disabled');else b.setAttribute('aria-disabled','true');
+    if(y)y.hidden=g;
+  });
+}
+// Tabs: one widget on screen at a time. Arrow, Home and End move focus; Enter, Space or a click opens the tab, because each one loads a frame.
+var tabs=[].slice.call(document.querySelectorAll('.tab')),PANEL={map:'add',card:'card',multi:'multi'};
+var NOTE={map:'This is the working map. Tap a beach in it.',card:'This is the card your visitors see, with today\'s readings.',multi:'Use the arrows or the drop-down list in the card to change beach.'};
+function show(kd,focus){
+  if(!PANEL[kd])return;
+  KIND=kd;
+  tabs.forEach(function(t){
+    var on=t.getAttribute('data-k')===kd;
+    t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;
+    $(PANEL[t.getAttribute('data-k')]).hidden=!on;
+    if(on&&focus)t.focus();
+  });
+  $('pvNote').textContent=NOTE[kd];
+  prev(true);
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){show(t.getAttribute('data-k'));});
+  t.addEventListener('keydown',function(e){
+    var n=-1,c=tabs.length;
+    if(e.key==='ArrowRight')n=(i+1)%c;else if(e.key==='ArrowLeft')n=(i+c-1)%c;else if(e.key==='Home')n=0;else if(e.key==='End')n=c-1;
+    if(n<0)return;
+    e.preventDefault();tabs[n].focus();
+  });
+});
+// Live preview: the real widget, loaded from this site, only once the builder is near view. The map preview carries ref=w-preview so it is counted apart from any site.
+var stage=$('stage'),pvOn=false,pvUrl=null,pvT=0,pvRO=null;
+var PVT={map:'Preview of the full map',card:'Preview of the one beach card',multi:'Preview of the several beaches card'};
+function pvSrc(){
+  var k=isel.value;
+  if(KIND==='map')return appQs('preview');
+  if(KIND==='card')return '/embed/badge.html?island='+k+(csel.value?'&beach='+csel.value:'');
+  return picked.length?'/embed/multi.html?island='+k+'&beaches='+picked.join(','):'';
+}
+function prev(now){if(!pvOn)return;clearTimeout(pvT);pvT=setTimeout(draw,now?0:350);}
+function fit(f){
+  var d;try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.body)return;
+  function set(){var h=Math.ceil(d.body.getBoundingClientRect().height)+16;if(h>60)f.style.height=h+'px';}
+  set();
+  if(window.ResizeObserver){pvRO=new ResizeObserver(set);pvRO.observe(d.body);}
+  else{var n=0,iv=setInterval(function(){set();if(++n>20||!f.isConnected)clearInterval(iv);},400);}
+}
+function draw(){
+  var u=pvSrc(),kd=KIND;
+  if(u===pvUrl)return;
+  pvUrl=u;
+  if(pvRO){pvRO.disconnect();pvRO=null;}
+  stage.className='stage v-'+kd;stage.textContent='';
+  if(!u){var p=document.createElement('p');p.className='empty';p.textContent='Tick a beach to see the card.';stage.appendChild(p);return;}
+  var f=document.createElement('iframe');
+  f.title=PVT[kd];
+  if(kd!=='map')f.addEventListener('load',function(){fit(f);});
+  f.src=u;stage.appendChild(f);
+}
+function pvGo(){
+  var go=function(){pvOn=true;draw();};
+  if(!('IntersectionObserver' in window)){go();return;}
+  var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();go();}},{rootMargin:'400px 0px'});
+  io.observe($('bld'));
 }
 tsel.addEventListener('input',updApp);
 anyIsl.addEventListener('change',updApp);
@@ -442,30 +542,47 @@ isls.forEach(function(b){b.addEventListener('click',function(){var k=b.getAttrib
 mailApp.addEventListener('click',function(e){if(!tag()){e.preventDefault();needTag();return;}trk('embed_email',{label:tag(),island:isel.value});});
 mailCard.addEventListener('click',function(){trk('embed_email',{label:'card',island:isel.value});});
 mailMulti.addEventListener('click',function(e){if(!picked.length){e.preventDefault();needPick();return;}trk('embed_email',{label:'multi',island:isel.value});});
-document.querySelectorAll('.copy,button.cta').forEach(function(btn){
+function say(btn,msg){
+  var p=btn.closest('[role=tabpanel]');p=p&&p.querySelector('.say');if(!p)return;
+  p.textContent='';setTimeout(function(){p.textContent=msg;},40);
+}
+[].forEach.call(document.querySelectorAll('button[data-t]'),function(btn){
+  var o=btn.textContent;
   btn.addEventListener('click',function(){
     var what=btn.getAttribute('data-t');
     if(what==='snipApp'&&!tag()){needTag();return;}
     if(what==='snipMulti'&&!picked.length){needPick();return;}
-    var t=$(what);t.select();
-    try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand('copy');}
+    var t=$(what);
+    function done(good){
+      if(good){btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1600);say(btn,'Copied. Now paste it into an HTML or code block on your page.');}
+      else{t.focus();t.select();say(btn,'Copy failed. The code is selected: press Ctrl+C, or Cmd+C on a Mac.');}
+    }
+    function old(){var g=false;t.focus();t.select();try{g=document.execCommand('copy');}catch(e){}done(g);}
     trk('embed_copy',{label:{snipApp:'map',snipScript:'card',snipFrame:'card_frame',snipMulti:'multi'}[what],tag:what==='snipApp'?tag():'',island:isel.value});
-    var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o;},1200);
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){done(true);},old);else old();
   });
+});
+// The examples lower down open their tab.
+[].forEach.call(document.querySelectorAll('[data-go]'),function(el){
+  el.addEventListener('click',function(){show(el.getAttribute('data-go'),true);$('pick').scrollIntoView();});
 });
 // A link can open this page on one beach: /embed/?island=oahu&beach=waikiki
 var ask=new URLSearchParams(location.search);
-// And on a card: /embed/?kind=card or /embed/?kind=multi&island=maui&beaches=kaanapali,napili_bay
-function jump(){var kd=ask.get('kind');if(kd==='card'||kd==='multi')$(kd).scrollIntoView();}
+// And on a tab: /embed/?kind=card, /embed/?kind=multi&island=maui&beaches=kaanapali,napili_bay, or the #add, #card and #multi anchors.
+function hashKind(){var h=location.hash.replace('#','');return h==='add'?'map':(h==='card'||h==='multi')?h:'';}
+function jump(){var kd=hashKind()||ask.get('kind');if(PANEL[kd]){show(kd);$('pick').scrollIntoView();}}
+window.addEventListener('hashchange',jump);
 fetch('/embed/beaches.json').then(function(r){return r.json();}).then(function(d){
   LIST=d;
   var k=ask.get('island'),v=ask.get('beach');
   if(NAMES[k])isel.value=k;
-  picked=String(ask.get('beaches')||'').split(',').filter(function(x){return /^[a-z0-9_-]+$/.test(x);});mIsl=isel.value;
+  var rows=LIST[isel.value]||[];
+  var pb=String(ask.get('beaches')||'').split(',').filter(function(x){return /^[a-z0-9_-]+$/.test(x)&&rows.some(function(b){return b.id===x;});});
+  if(pb.length)PICKS[isel.value]=pb;
   fill();
-  if((LIST[isel.value]||[]).some(function(b){return b.id===v;})){bsel.value=v;csel.value=v;upd();}
-  jump();
-}).catch(function(){fill();jump();});
+  if(rows.some(function(b){return b.id===v;})){bsel.value=v;csel.value=v;upd();}
+  jump();pvGo();
+}).catch(function(){fill();jump();pvGo();});
 </script>
 </body>
 </html>

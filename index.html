@@ -1603,30 +1603,20 @@ a{text-decoration:none;color:inherit}
 .live-now-chip.has-advisory .live-now-label,.live-now-chip.has-advisory .live-now-val,.live-now-chip.has-advisory .live-now-listic,.live-now-chip.has-advisory .live-now-chev{color:#fff}
 .saved-chip{position:absolute;top:215px;right:12px;z-index:700;background:rgba(253,242,214,.96);border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;display:flex;gap:6px;align-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);font-family:'DM Sans',sans-serif;color:var(--ocean);transition:transform .15s, box-shadow .18s}
 .saved-chip:active{transform:scale(.96)}
-/* SHORE CHIPS — per-side surf + status floating over the map, one per coast (N/E/S/W).
-   Same cream-glass recipe as .live-now-chip. Dot color is load-bearing status (good/ok/poor);
-   slate dot + em dash = conditions unavailable (fail-safe — never renders the 99 sentinel).
+/* SHORE STRIP: surf + status for every shore in one bar over the south ocean band, below
+   the island's lowest land, so it never covers a beach pin. The color along the top of each cell is
+   load-bearing status (good/ok/poor); slate = conditions unavailable (never the 99 sentinel).
    Droplet appears only when a beach on that shore trips the brown-water trigger. */
-.shore-chip{position:absolute;z-index:540;display:flex;align-items:center;gap:6px;background:rgba(253,242,214,.94);border:1px solid rgba(15,76,92,.15);border-radius:999px;padding:5px 11px;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.12);transition:transform .16s cubic-bezier(0.23,1,0.32,1),box-shadow .2s;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;color:var(--ocean);letter-spacing:.02em;line-height:1}
-.shore-chip:active{transform:scale(.97)}
-.shore-chip:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.shore-chip:hover{box-shadow:0 4px 10px rgba(0,0,0,.16)}}
-.shore-dot{width:8px;height:8px;border-radius:50%;background:#475569;flex:none}
-.shore-v{font-weight:700}
+#shoreChips{position:absolute;z-index:540;left:12px;right:12px;bottom:84px;max-width:560px;margin:0 auto;display:flex;background:#fdf2d6;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.2);overflow:hidden}
+#shoreChips:empty{display:none}
+.shore-chip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;border-top:4px solid var(--shore,#475569);border-right:1px solid rgba(15,76,92,.13);padding:8px 2px 9px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--ocean);line-height:1}
+.shore-chip:last-child{border-right:0}
+.shore-chip:active{background:rgba(15,76,92,.08)}
+.shore-chip:focus-visible{outline:2px solid var(--ocean);outline-offset:-3px}
+.shore-l{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#4d6b75}
+.shore-v{font-size:14px;font-weight:700;white-space:nowrap}
 .shore-drop{display:none;width:11px;height:11px;color:#92400e;flex:none}
 .shore-chip.has-brown .shore-drop{display:block}
-/* margin-left is set by layoutOutlookChip(): it slides the N chip left when it shares
-   a row with the right-hand map controls (rain / satellite / swell badge). It rides
-   margin, not transform — transform is transitioned here and would animate/fight. */
-.shore-n{top:236px;left:50%;transform:translateX(-50%)}
-.shore-n:active{transform:translateX(-50%) scale(.97)}
-/* N over the north ocean; E/S/W docked in the south ocean band (below the
-   island's lowest land) so they never cover a beach pin, even with every
-   marker shown. Verified 0 overlaps against 34 pins. */
-.shore-e{right:12px;bottom:96px}
-.shore-s{bottom:96px;left:50%;transform:translateX(-50%)}
-.shore-s:active{transform:translateX(-50%) scale(.97)}
-.shore-w{left:12px;bottom:96px}
 /* BROWN WATER on pins — ring uses the warn-text brown (#92400e, existing token family)
    so the state reads "runoff" without inventing a new accent. The droplet + tint live
    INSIDE the title pill (.mklbl-brown), not in a separate stacked tag — a stacked tag
@@ -5743,8 +5733,10 @@ function initMap(){
       // Kauaʻi's fit already landed on z9.5, so live Kauaʻi framing is unchanged.
       var _snap = map.options.zoomSnap;
       map.options.zoomSnap = 0;
-      map.fitBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]],
-        { paddingTopLeft:[10,58], paddingBottomRight:[10,50], animate:!!animate });
+      // pad(.1) opens a little farther out than the tight fit, by the same share on every island
+      // (about a quarter zoom level). Bottom padding clears the shore bar.
+      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(.1),
+        { paddingTopLeft:[10,58], paddingBottomRight:[10,66], animate:!!animate });
       map.options.zoomSnap = _snap;
     }catch(e){}
   };
@@ -6778,10 +6770,10 @@ function renderHeaderForecast(){
       + '</div>';
   }).join('');
 }
-// The outlook chip + North pill live in the band under the header, but the
+// The outlook chip lives in the band under the header, but the
 // header's height is dynamic (7-DAY strip, offline bar) and the rain scrub
 // bar is bottom-docked over the map, so only the header stack matters here.
-// So: measure the real stack and place chip below it, North pill below chip.
+// So: measure the real stack and place chip below it.
 function layoutOutlookChip(){
   var chip = document.getElementById('liveNow'); if(!chip) return;
   var host = chip.offsetParent; if(!host) return;          // chip not rendered — skip
@@ -6799,28 +6791,7 @@ function layoutOutlookChip(){
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
   if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; var lh = lb.offsetHeight || 40; if(lmn) lmn.style.top = (lt + lh + 8) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + lh + 8) + 'px'; }
   var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + (lb.offsetHeight || 40) + 16) + 'px';
-  var n = document.querySelector('.shore-chip.shore-n');
-  if(!n) return;
-  n.style.top = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8) + 'px';
-  // The N chip is map-centered; the swell badge + rain/satellite toggles sit in a
-  // fixed right-hand column. On narrow phones the two land on the same row and the
-  // badge clips the chip's right edge — slide the chip left just enough to clear it.
-  // Measured from the UNTRANSFORMED layout box (offsetLeft/Width) — reading
-  // getBoundingClientRect() here returns the mid-transition position and makes the
-  // offset flap between 0 and its target on every relayout.
-  var np = n.offsetParent || host, hb = np.getBoundingClientRect(), nw = n.offsetWidth;
-  var cur = parseFloat(n.style.marginLeft) || 0;              // undo last run's shift
-  var cx = hb.left + n.offsetLeft - cur;                      // chip centre, page coords
-  var nL = cx - nw/2, nR = cx + nw/2;
-  var nT = hb.top + n.offsetTop, nB = nT + n.offsetHeight;
-  var dx = 0;
-  ['#os-swell-badge','#rainToggle','#satToggle'].forEach(function(sel){
-    var c = document.querySelector(sel); if(!c) return;
-    var cb = c.getBoundingClientRect(); if(!cb.width) return;
-    if(nB <= cb.top || nT >= cb.bottom) return;               // different rows — no clash
-    dx = Math.max(dx, Math.round(nR - cb.left + 10));
-  });
-  n.style.marginLeft = -Math.max(0, Math.min(dx, Math.round(nL - hb.left - 8))) + 'px';
+  if(window._cultureRibbonPlace) window._cultureRibbonPlace();
 }
 addEventListener('resize', function(){ requestAnimationFrame(layoutOutlookChip); });
 // The header stack grows asynchronously (weather chips, 7-DAY strip, offline
@@ -7098,7 +7069,7 @@ function _planWhy(){
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(nw){ tone='bad'; title=nw.ev;
-    sub='<span>From the National Weather Service'+(nw.end?', until '+nwsWhen(nw.to):'')+'.</span> <span>High surf alerts cover '+nw.n+' of the '+nw.m+' beaches we list here.</span> <span>We left those beaches out of your day.</span>'; }
+    sub='<span>From the National Weather Service'+(nw.end?', until '+nwsWhen(nw.to):'')+'.</span> <span>High surf alerts cover '+nw.n+' of the '+nw.m+' beaches we list here.</span> <span>Stay out of the water at those beaches.</span>'; }
   else if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
   else if(outlook==='rough'){ tone='bad'; title='Big surf around '+area; sub=numTxt+' We kept the day on land.'; }
   else if(land){ tone='ok'; title=area+" beaches aren't great "+(_planDay===0?'today':'that day'); sub=numTxt+' A coastal walk is the better call.'; }
@@ -8315,7 +8286,7 @@ function weatherBar(c){
   const cdesc=c.cloud<20?'Clear':c.cloud<50?'Partly cloudy':'Mostly cloudy';
   const uvTxt=c.uv>=11?'Extreme UV':c.uv>=8?'Very High UV':c.uv>=6?'High UV':'Moderate UV';
   const uvC=c.uv>=11?'#dc2626':c.uv>=8?'#d97706':'#ca8a04';
-  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Small surf':c.es<3.5?'Moderate surf':'Large surf';
+  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?(nwsUn()?'Small surf':'Flat surf'):c.es<2?'Small surf':c.es<3.5?'Moderate surf':'Large surf';
   if(c.wx_snap) return`<div class="wx-bar"><div class="wx-item"><span>Live weather unavailable</span></div><div class="wx-item"><span>${surf}</span></div></div>`;
   return`<div class="wx-bar">
     <div class="wx-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="var(--ocean)" stroke-width="1.3" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="2.5"/><line x1="6.5" y1="0.5" x2="6.5" y2="2"/><line x1="6.5" y1="11" x2="6.5" y2="12.5"/><line x1="0.5" y1="6.5" x2="2" y2="6.5"/><line x1="11" y1="6.5" x2="12.5" y2="6.5"/><line x1="2.4" y1="2.4" x2="3.4" y2="3.4"/><line x1="9.6" y1="9.6" x2="10.6" y2="10.6"/><line x1="10.6" y1="2.4" x2="9.6" y2="3.4"/><line x1="3.4" y1="9.6" x2="2.4" y2="10.6"/></svg><span>${cdesc}</span></div>
@@ -8326,7 +8297,7 @@ function weatherBar(c){
 }
 
 function condIcons(c,b){
-  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?(nwsUn()?'Small surf':'Calm water'):c.es<3?'Moderate surf':'Rough surf';
+  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?(nwsUn()?'Small surf':'Flat surf'):c.es<2?(nwsUn()?'Small surf':'Calm water'):c.es<3?'Moderate surf':'Rough surf';
   const wind=c.wind<8?'Light winds':c.wind<15?'Trade winds':c.wind<22?'Strong winds':'Very windy';
   const items=[];
   items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0.5 7 Q2 4.5 4 6 T7.5 6 T11 6"/></svg>`,txt:surf});
@@ -8660,7 +8631,7 @@ function beachQA(b, c, r, intentV){
     if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
     if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
     const n = _qaNearest(b, x => (x.intents || []).includes(key) && scored[x.id] && scored[x.id].status === 'green');
-    return `Not a good ${label} day here. ${nums}${n ? ` ${_qaLink(n.b)} looks calmer right now.` : ''}`;
+    return `Not a good ${label} day here. ${nums}${n && !nwsUn() ? ` ${_qaLink(n.b)} looks calmer right now.` : ''}`;
   };
   const ints = b.intents || [];
   if(ints.includes('swim') || b.warning_only) qa.push(['Swim today?', today('swim', 'swimming')]);
@@ -9122,7 +9093,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '22';
+window.OS_CULTURE_V = '23';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -9168,7 +9139,7 @@ function outlookVideoPick(c, region, rows){
   if((c.nws || !c.surf_unknown && c.es >= 3) && B.some(b => !b.warning_only && (!r || b.r === r) && b.sb >= 6))
     return {id:'shorebreak', at:0, t:'Shorebreak: why 3 foot waves cause neck injuries', k:'Safety video, 3:47'};
   const sn = (rows || []).find(x => x.id === 'snorkel');
-  if(sn && sn.level === 'good' && !c.nws) return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
+  if(sn && sn.level === 'good' && !c.nws && !nwsUn()) return {id:'snorkeling', at:0, t:'Snorkeling on a calm day: what to know first', k:'Safety video, 4:48'};
   let v = 9; try{ v = +localStorage.getItem('os_visits') || 0; }catch(e){}
   if(v <= 2) return {id:'tour', at:0, t:'New here? Watch how to use OceanSafe', k:'Video tour with chapters, 3:44'};
   return {id:'wildlife', at:0, t:'Wildlife rules: how close is too close', k:'Safety video, 6:10'};
@@ -11278,7 +11249,7 @@ function getPlan(){
 }
 function persistPlan(p){ try { localStorage.setItem(KBG_PLAN_KEY, JSON.stringify(p)); } catch(e){} }
 function planAddDay(){ const p = getPlan(); p.days = Math.min(14, p.days + 1); persistPlan(p); renderSavedSheetBody(); }
-function planSetDay(key, day){ const p = getPlan(); p.items[key] = Object.assign({}, p.items[key], {day: parseInt(day,10) || 0}); persistPlan(p); renderSavedSheetBody(); }
+function savedSetDay(key, day){ const p = getPlan(); p.items[key] = Object.assign({}, p.items[key], {day: parseInt(day,10) || 0}); persistPlan(p); renderSavedSheetBody(); }
 function planToggleDone(key){ const p = getPlan(); const cur = p.items[key] || {}; p.items[key] = Object.assign({}, cur, {done: !cur.done}); persistPlan(p); renderSavedSheetBody(); }
 
 function switchSavedTab(tab){ window._savedTab = tab; renderSavedSheetBody(); }
@@ -11420,7 +11391,7 @@ function renderPlanBody(cards){
   const daySelect = c => {
     let o = `<option value="0"${dayOf(c) === 0 ? ' selected' : ''}>Not scheduled</option>`;
     for(let d = 1; d <= p.days; d++) o += `<option value="${d}"${dayOf(c) === d ? ' selected' : ''}>Day ${d}</option>`;
-    return `<select onchange="planSetDay('${c.key}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;border:1px solid var(--border);border-radius:7px;padding:4px 5px;background:#fff;color:var(--mute);max-width:104px;flex:none">${o}</select>`;
+    return `<select onchange="savedSetDay('${c.key}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;border:1px solid var(--border);border-radius:7px;padding:4px 5px;background:#fff;color:var(--mute);max-width:104px;flex:none">${o}</select>`;
   };
   const row = c => {
     const done = doneOf(c);
@@ -13397,29 +13368,12 @@ window._liveFetchedAt = null;
 // (windward/leeward) and Hawaiʻi (kona/kohala/hilo/kau) paint the correct chips + open the
 // correct outlook region. Kauaʻi's regions are north/east/south/west → byte-identical output.
 const SHORE_CHIP_REGIONS = (ACTIVE.regions||[]).map(rg => ({key:rg.key, label:rg.label, r:rg.r}));
-// Build the shore-outlook chips dynamically into #shoreChips. Positional CSS class is assigned
-// by region index (0→top-center, 1→right, 2→bottom-center, 3→left) matching the existing
-// .shore-n/.shore-e/.shore-s/.shore-w slots, while the id + click region come from config.
-// Slot each chip on the side of the map its own centroid sits on, not by list order. Maui lists
-// West first and Hawaiʻi lists Kona first, so list order put them at the top. Each slot goes to the
-// region pushed furthest that way from the centroids' middle; falls back to list order.
-function _shoreChipSlots(rs){
-  var fall=['shore-n','shore-e','shore-s','shore-w'];
-  if(rs.length!==4 || rs.some(function(r){return !r.centroid;})) return fall.slice(0,rs.length);
-  var mLat=0,mLon=0; rs.forEach(function(r){mLat+=r.centroid.lat/4; mLon+=r.centroid.lon/4;});
-  var k=Math.cos(mLat*Math.PI/180);
-  var dirs={'shore-n':[1,0],'shore-e':[0,1],'shore-s':[-1,0],'shore-w':[0,-1]}, out=[], used={};
-  var pairs=[]; rs.forEach(function(r,i){ fall.forEach(function(sl){ var d=dirs[sl]; pairs.push([d[0]*(r.centroid.lat-mLat)+d[1]*(r.centroid.lon-mLon)*k, i, sl]); }); });
-  pairs.sort(function(a,b){return b[0]-a[0];});
-  pairs.forEach(function(p){ if(out[p[1]]===undefined && !used[p[2]]){ out[p[1]]=p[2]; used[p[2]]=1; } });
-  return out;
-}
+// Build one cell per shore into #shoreChips, in the island's own region order.
 function buildShoreChips(){
   var wrap=document.getElementById('shoreChips'); if(!wrap) return;
-  var pos=_shoreChipSlots(ACTIVE.regions||[]);
   var drop='<svg class="shore-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.7c3.4 4.2 6.3 7.9 6.3 11.4a6.3 6.3 0 1 1-12.6 0C5.7 10.6 8.6 6.9 12 2.7z"/></svg>';
-  wrap.innerHTML=(ACTIVE.regions||[]).map(function(rg,i){
-    return '<button id="shore-'+rg.key+'" class="shore-chip '+(pos[i]||'')+'" onclick="window._outlookRegion=\''+rg.key+'\';openOutlookSheet(\'surf\')" aria-label="'+rg.r+' conditions"><span class="shore-dot"></span><span class="shore-l">'+rg.label+'</span><span class="shore-v">—</span>'+drop+'</button>';
+  wrap.innerHTML=(ACTIVE.regions||[]).map(function(rg){
+    return '<button id="shore-'+rg.key+'" class="shore-chip" onclick="window._outlookRegion=\''+rg.key+'\';openOutlookSheet(\'surf\')" aria-label="'+rg.r+' conditions"><span class="shore-l">'+rg.label+drop+'</span><span class="shore-v">—</span></button>';
   }).join('');
 }
 function updateShoreChips(){
@@ -13432,8 +13386,8 @@ function updateShoreChips(){
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
     el.querySelector('.shore-v').textContent = na ? (na.warn ? 'Warning' : 'Advisory') : unknown ? '—' : c.es.toFixed(1) + ' ft';
-    el.querySelector('.shore-dot').style.background = na ? (na.warn || na.all ? '#b91c1c' : '#d97706') : unknown ? '#475569'
-      : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706';
+    el.style.setProperty('--shore', na ? (na.warn || na.all ? '#b91c1c' : '#d97706') : unknown ? '#475569'
+      : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706');
     el.classList.toggle('has-brown', brown);
     el.setAttribute('aria-label', rg.r + ': ' +
       (na ? na.ev + ' in effect' : unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +

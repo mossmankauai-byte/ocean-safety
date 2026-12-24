@@ -36,13 +36,14 @@
     ".osb-ft{font-size:11px;color:#4b5563;text-align:center;padding:7px 8px;border-top:1px solid #e5e7eb}.osb-ft a{color:#0b485b;text-decoration:underline;font-weight:700}";
     (document.head||document.documentElement).appendChild(st);
   }
-  var link=SITE+I[1]+(b?key:'');
+  // The button opens the app's map on this card's own beach, or on the island when no beach is picked.
+  var link=SITE+'/?island='+ik+(b?'&beach='+key:'')+'&ref=w-card';
   var card=document.createElement('div');card.className='osb-card';
   card.innerHTML='<div class="osb-hd"><img class="osb-logo" src="'+SITE+'/icons/logo-128.webp" width="26" height="26" alt=""><div><b>OceanSafe</b><span>Live '+I[0]+' conditions</span></div></div>'+
     '<div class="osb-bd"><div class="osb-nm">'+(b?b.name:I[0]+' today')+'</div>'+
     '<div class="osb-m">Loading</div>'+
     '<p class="osb-note"></p>'+
-    '<a class="osb-cta" href="'+link+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>'+
+    '<a class="osb-cta" href="'+link+'" target="_blank" rel="noopener">View full map</a></div>'+
     '<div class="osb-ft">Conditions by <a href="'+SITE+'/" target="_blank" rel="noopener">OceanSafe</a>, free Hawaiʻi beach guide</div>';
   if(S&&S.parentNode){S.parentNode.insertBefore(card,S.nextSibling);}else{(document.body||document.documentElement).appendChild(card);}
   // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
@@ -61,7 +62,7 @@ __NWS_FN__
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(n?'.':' in.');}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n?'.':' in.');}
   var nws=nwsGet();
   Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),sea,fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),nws]).then(function(res){
     var al=res[3],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
@@ -77,9 +78,9 @@ __NWS_FN__
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+((high||gap)?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
-    else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Read the full report before you go in.';}
-    else{note.innerHTML=!gap?'A modeled estimate. Always check the full report and a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
+    else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
+    else{note.innerHTML=!gap?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
   }).catch(function(){nws.then(fail);});
 })();
