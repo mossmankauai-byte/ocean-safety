@@ -153,7 +153,7 @@
   var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
   var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';note.innerHTML=(ev?'A '+ev+' is in effect (National Weather Service). ':'')+'Check live conditions and our full beach report before you go in.';}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(n?'.':' in.');}
   var nws=nwsGet();
   Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),sea,fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),nws]).then(function(res){
     var al=res[3],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
@@ -167,9 +167,9 @@
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:'')+(high?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:(al?'':'Could not check for a surf advisory. '))+((high||!al)?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';}
-    else{note.innerHTML=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. See the full conditions and a lifeguard before you go in.';}
+    else{note.innerHTML=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. Check the full conditions and ask a lifeguard before you go in.';}
   }).catch(function(){nws.then(fail);});
 })();
