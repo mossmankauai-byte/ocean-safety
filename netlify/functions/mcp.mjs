@@ -10,12 +10,14 @@
 // Beach records, rip channels, trails, farmers markets and family activities come from data/beaches.json,
 // and the in chat card from data/card.json (source: card/beach-card.html). Both are built by
 // scripts/build_assistant_data.mjs. Ahupuaʻa and native species come from data/culture.json, built by
-// python3 scripts/build_culture_pages.py --assistant. No stays, tours or other paid listings are served.
+// python3 scripts/build_culture_pages.py --assistant. The surf alert rule in data/nws_surf.mjs is the app's own,
+// copied by scripts/sync_nws_copies.py. No stays, tours or other paid listings are served.
 // The card follows the MCP Apps extension (spec 2026-01-26): a ui:// resource the beach tools point to.
 // Hosts without card support get the same text and structuredContent as before.
 
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
+import { nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
@@ -412,12 +414,57 @@ async function getJson(url, headers = {}) {
   return r.json();
 }
 
-async function conditions(b) {
+// Every active NWS alert in Hawaiʻi. Land alerts, High Surf included, are issued for land zones, and many
+// beach points sit a few metres into the water, where a lookup by point returns only the marine zone.
+// So the statewide list is read too and matched to the zone on the beach record.
+// checked is false when the list could not be read. The last good answer then still counts: an alert in it
+// that has not ended is shown, never dropped.
+let lastAlerts = [];
+async function stateAlerts() {
+  try {
+    const j = await getJson('https://api.weather.gov/alerts/active?area=HI', { accept: 'application/geo+json' });
+    if (nwsRead(j) === null) throw new Error('unreadable');
+    lastAlerts = j.features;
+    return { checked: true, features: j.features };
+  } catch { return { checked: false, features: lastAlerts }; }
+}
+
+// The alerts for one beach. A surf alert follows the same rule as the app (scripts/nws_surf.inc.js): the zone, then
+// the shores the bulletin names, and anything unclear counts as covered. One that names only other shores is
+// kept apart, so the answer never says there is no advisory in the area.
+function alertsFor(b, state, point) {
+  const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
+  const zoned = state.filter((f) => (f.properties.geocode?.UGC || []).includes(b.nws_zone));
+  for (const f of [...state.filter((x) => /^High Surf/.test(x.properties.event)), ...zoned, ...point]) {
+    const p = f.properties, key = p.id || JSON.stringify(p);
+    const end = Date.parse(p.ends || p.expires || '');
+    if (seen.has(key) || (p.status && p.status !== 'Actual') || p.messageType === 'Cancel' || end <= now) continue;
+    seen.add(key);
+    const a = { event: p.event, headline: p.headline, ends: p.ends || p.expires, source: 'National Weather Service' };
+    if (Date.parse(p.onset) > now) a.starts = p.onset;
+    const surf = (nwsRead({ features: [f] }) || [])[0];
+    if (surf) {
+      const faces = nwsDirs(surf.tx, b.island);
+      if (faces) a.shores = `${[...new Set(faces)].map((d) => COMPASS[d / 45]).join(' and ')} facing shores`;
+      if (!nwsCovers(surf, here)) {
+        // Another zone's alert says nothing about this beach. The same zone, or its own point, is worth telling.
+        if (zoned.includes(f) || point.includes(f)) other.push({ ...a, note: 'Issued for other shores in this forecast zone, not for the way this beach faces.' });
+        continue;
+      }
+    }
+    on.push(a);
+  }
+  const rank = (a) => (/^High Surf Warning/.test(a.event) ? 0 : /^High Surf/.test(a.event) ? 1 : 2);
+  return { on: on.sort((x, y) => rank(x) - rank(y)), other };
+}
+
+async function conditions(b, statewide = stateAlerts()) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
-  const [marine, wx, alerts] = await Promise.allSettled([
+  const [marine, wx, point, state] = await Promise.allSettled([
     getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.open-meteo.com/v1/forecast?${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.weather.gov/alerts/active?point=${b.lat},${b.lon}`, { accept: 'application/geo+json' }),
+    statewide,
   ]);
   const out = { beach: card(b), readings: {}, alerts: [], unavailable: [] };
   if (marine.status === 'fulfilled' && marine.value.current) {
@@ -441,20 +488,22 @@ async function conditions(b) {
     };
     if (b.stream_mouth) out.readings.weather.brown_water_note = 'This beach sits by a stream mouth. Heavy rain carries runoff here; the State advises staying out of brown water.';
   } else out.unavailable.push('weather');
-  if (alerts.status === 'fulfilled') {
-    out.alerts = (alerts.value.features || []).map((f) => ({
-      event: f.properties.event, headline: f.properties.headline, ends: f.properties.ends || f.properties.expires,
-      source: 'National Weather Service',
-    }));
-  } else out.unavailable.push('alerts');
+  const pointOk = point.status === 'fulfilled' && nwsRead(point.value) !== null;
+  const mine = alertsFor(b, state.value.features, pointOk ? point.value.features : []);
+  out.alerts = mine.on;
+  if (mine.other.length) out.alerts_for_other_shores = mine.other;
+  // Either lookup missing means an alert could be missing, so the answer says alerts could not be read.
+  if (!state.value.checked || !pointOk) out.unavailable.push('alerts');
   if (b.hazard || b.caution) out.known_hazards = b.hazard || b.caution;
   out.parking = b.parking || undefined;
   out.around = around(b);
-  out.note = out.unavailable.length
-    ? `Some live data could not be read (${out.unavailable.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
-    : NOTE;
+  out.note = liveNote(out.unavailable);
   return out;
 }
+
+const liveNote = (gone) => (!gone.length ? NOTE
+  : `Some live data could not be read (${gone.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
+    + (gone.includes('alerts') ? ' National Weather Service alerts could not be fully checked, so do not say there are none: look at https://www.weather.gov/hfo/ first.' : ''));
 
 // Today's date in Hawaiʻi (UTC minus 10, no daylight saving).
 const hstDay = (ms = Date.now()) => new Date(ms - 36e5 * 10).toISOString().slice(0, 10);
@@ -543,20 +592,19 @@ async function conditionsFor(names) {
     if (b && !found.includes(b)) found.push(b); else if (!b) missing.push(String(n));
   }
   if (!found.length) return { error: `No OceanSafe beach matches ${missing.map((m) => `"${m}"`).join(', ')}. Try full names, or list beaches by island.`, map: SITE };
-  const got = await Promise.all(found.map(conditions));
+  const statewide = stateAlerts(); // one read for the whole list
+  const got = await Promise.all(found.map((b) => conditions(b, statewide)));
   const unavailable = [...new Set(got.flatMap((c) => c.unavailable))];
   const islands = [...new Set(found.map((b) => b.island))];
   const out = {
     count: found.length, read_today: true,
     beaches: got.map((c, i) => ({
-      ...c.beach, ...nowLine(c), readings: c.readings, alerts: c.alerts,
+      ...c.beach, ...nowLine(c), readings: c.readings, alerts: c.alerts, alerts_for_other_shores: c.alerts_for_other_shores,
       known_hazards: c.known_hazards, parking: c.parking, kid_friendly: found[i].kid_friendly || undefined,
     })),
     asked: { island: islands.length === 1 ? ISLANDS[islands[0]] : undefined },
     not_found: missing.length ? missing : undefined, unavailable,
-    note: unavailable.length
-      ? `Some live data could not be read (${unavailable.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
-      : NOTE,
+    note: liveNote(unavailable),
   };
   out.island_map = islands.length === 1 ? islandMap(islands[0]) : SITE;
   return out;

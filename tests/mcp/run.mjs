@@ -23,14 +23,27 @@ let feedsUp = true;
 const FEEDS = {
   'marine-api.open-meteo.com': { current: { time: '2026-12-16T08:00', wave_height: 1.4, wave_direction: 320, wave_period: 11.5, swell_wave_height: 1.1, swell_wave_direction: 315, swell_wave_period: 13.2 } },
   'api.open-meteo.com': { current: { time: '2026-12-16T08:00', wind_speed_10m: 12.3, wind_gusts_10m: 19.8, wind_direction_10m: 60, precipitation: 0, uv_index: 2.4 }, daily: { precipitation_sum: [6.2, 0.3] } },
-  'api.weather.gov': { features: [{ properties: { event: 'High Surf Advisory', headline: 'High Surf Advisory issued December 16 at 3:30AM HST until December 17 at 6:00AM HST by NWS Honolulu HI', ends: '2026-12-17T06:00:00-10:00' } }] },
+  'api.weather.gov': null, // set below: the statewide list and the point lookup answer differently
   'api.tidesandcurrents.noaa.gov': { predictions: [{ t: '2026-12-16 03:12', v: '1.734', type: 'H' }, { t: '2026-12-16 10:05', v: '0.212', type: 'L' }, { t: '2026-12-16 15:41', v: '0.903', type: 'H' }, { t: '2026-12-16 20:58', v: '-0.118', type: 'L' }] },
 };
-const asked = [];
+const CASES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/cases.json'), 'utf8'));
+const WANT = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/expected.json'), 'utf8'));
+// The statewide list is the Dec 16 2026 High Surf Warning. The point lookup lands in the marine zone, as it does for
+// many beaches, so it never carries the surf alert. That is how Hanalei and Sunset Beach missed one.
+const marineAlert = (now) => ({ features: [{ properties: { id: 'sca', event: 'Small Craft Advisory', headline: 'Small Craft Advisory', status: 'Actual', messageType: 'Alert', ends: new Date(now + 864e5).toISOString(), geocode: { UGC: ['PHZ116'] } } }] });
+const nws = { state: { features: CASES.find((c) => c.name === 'dec16_warning').features }, point: marineAlert(NOW) };
+const asked = [], nwsAsked = [];
 globalThis.fetch = async (url) => {
   const host = new URL(url).host;
   asked.push(host);
-  if (!feedsUp || !FEEDS[host]) throw new Error('feed down');
+  if (!feedsUp) throw new Error('feed down');
+  if (host === 'api.weather.gov') {
+    const kind = String(url).includes('point=') ? 'point' : 'state';
+    nwsAsked.push(kind);
+    if (nws[kind] === 'down') return new Response('{}', { status: 503 });
+    return new Response(JSON.stringify(nws[kind]), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (!FEEDS[host]) throw new Error('feed down');
   return new Response(JSON.stringify(FEEDS[host]), { status: 200, headers: { 'content-type': 'application/json' } });
 };
 const realNow = Date.now;
@@ -178,6 +191,68 @@ check(many.read_today === true && many.beaches.length === 2, 'several beaches', 
 check(many.beaches.every((b) => typeof b.now === 'string' && b.now.length > 0 && b.readings), 'several beaches', 'a beach has no line for today');
 check(Array.isArray(many.not_found) && many.not_found[0] === 'Bondi Beach', 'several beaches', 'does not say which name was not found');
 
+// ── NWS alerts: every beach against every past alert the app is tested on, and the same beaches flagged ──
+const ALL = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8')).beaches;
+const ask = async (args) => (await rpc('tools/call', { name: 'get_beach_conditions', arguments: args })).structuredContent;
+const surfOn = (c) => c.alerts.filter((a) => /^High Surf/.test(a.event) && !a.starts);
+const good = { ...nws };
+execFileSync('python3', [path.join(ROOT, 'scripts/sync_nws_copies.py'), '--check'], { stdio: 'pipe' }); // throws when the matcher copy is stale
+check(ALL.every((b) => /^HIZ\d{3}$/.test(b.nws_zone) && typeof b.facing_deg === 'number'), 'NWS alerts', 'a beach has no forecast zone or no facing');
+for (const c of CASES) {
+  const now = Date.parse(c.now);
+  Date.now = () => now;
+  nws.state = { features: c.features }; nws.point = marineAlert(now);
+  for (const b of ALL) {
+    const r = await ask({ beach: b.id }), where = `alerts ${c.name} ${b.island}/${b.id}`, want = WANT[c.name][b.island];
+    if (r.beach.id !== b.id || r.beach.island !== b.island_name) { check(false, where, 'the wrong beach answered'); continue; }
+    check(want[b.id] || want._not.includes(b.id), where, 'the beach is not in tests/nws/expected.json');
+    check((surfOn(r)[0]?.event || null) === (want[b.id] || null), where, `expected ${want[b.id] || 'no surf alert'}, got ${surfOn(r)[0]?.event || 'none'}`);
+    check(r.alerts.some((a) => a.event === 'Small Craft Advisory'), where, 'the marine alert was lost');
+    check(r.unavailable.length === 0, where, `reads as unavailable: ${r.unavailable}`);
+    check([...r.alerts, ...(r.alerts_for_other_shores || [])].every((a) => !(Date.parse(a.ends) <= now)), where, 'an alert that has ended is listed');
+  }
+}
+{ // An alert that has not started is listed with its start.
+  const c = CASES.find((x) => x.name === 'not_started');
+  Date.now = () => Date.parse(c.now); nws.state = { features: c.features };
+  const a = (await ask({ beach: 'hanalei' })).alerts.find((x) => /^High Surf/.test(x.event));
+  check(a && Date.parse(a.starts) > Date.now(), 'alerts not started', 'the coming alert is missing or has no start');
+}
+Date.now = () => NOW; Object.assign(nws, good);
+{ // Six beaches, one statewide read. A same zone alert for other shores is told apart.
+  nwsAsked.length = 0;
+  const six = await ask({ beaches: ['hanalei', 'poipu', 'salt_pond', 'lydgate', 'kee', 'tunnels'] });
+  check(nwsAsked.filter((k) => k === 'state').length === 1, 'alerts for several', 'the statewide list was read more than once');
+  check(/High Surf Warning/.test(six.beaches[0].alert) && !/High Surf/.test(six.beaches[1].alert), 'alerts for several', 'the list line is wrong for Hanalei or Poʻipū');
+  const apart = [];
+  for (const c of CASES) {
+    nws.state = { features: c.features }; Date.now = () => Date.parse(c.now);
+    for (const b of ALL) { const r = await ask({ beach: b.id }); if (r.alerts_for_other_shores) apart.push(r); }
+  }
+  check(apart.length > 0 && apart.every((r) => r.alerts_for_other_shores.every((a) => /^High Surf/.test(a.event) && a.shores && /other shores/.test(a.note))), 'alerts for other shores', 'not named, or not explained');
+  Date.now = () => NOW; Object.assign(nws, good);
+}
+// A lookup that fails, or answers with something unreadable, is said out loud, and a known alert that has not ended stays.
+for (const [what, bad] of [['down', 'down'], ['malformed', { title: 'hi' }], ['a feature with no event', { features: [{ properties: {} }] }]]) {
+  Object.assign(nws, good); await ask({ beach: 'hanalei' });
+  nws.state = bad;
+  const r = await ask({ beach: 'hanalei' }), where = `statewide list ${what}`;
+  check(surfOn(r)[0]?.event === 'High Surf Warning', where, 'the known warning was dropped');
+  check(r.unavailable.includes('alerts') && /do not say there are none/.test(r.note) && /weather\.gov\/hfo/.test(r.note), where, 'does not say alerts could not be checked');
+  houseRules(JSON.stringify(r), where);
+  Date.now = () => NOW + 9 * 864e5; // the known warning has ended by now
+  check(!surfOn(await ask({ beach: 'hanalei' })).length, where, 'a warning that has ended is still shown');
+  Date.now = () => NOW;
+  Object.assign(nws, good, { point: bad });
+  const p = await ask({ beach: 'hanalei' });
+  check(surfOn(p).length === 1 && p.unavailable.includes('alerts'), `point lookup ${what}`, 'the warning was lost, or the gap was not said');
+}
+Object.assign(nws, { state: { features: [] }, point: { features: [] } });
+{ const r = await ask({ beach: 'hanalei' }); check(!r.alerts.length && !r.unavailable.length, 'all clear', 'a clean answer with no alerts reads as something else'); }
+nws.state = 'down';
+{ const r = await ask({ beach: 'hanalei' }); check(!r.alerts.length && r.unavailable.includes('alerts') && /do not say there are none/.test(r.note), 'nothing known', 'a failed check reads as no alert'); }
+Object.assign(nws, good);
+
 // ── markets: "today" follows the Hawaiʻi day (the test clock is a Wednesday morning there) ──
 const mk = (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island: 'kauai', day: 'today' } })).structuredContent;
 check(mk.today === 'Wednesday' && mk.markets.length > 0 && mk.markets.every((m) => m.day === 'Wednesday' && m.open_today), 'markets today', 'today is not the Hawaiʻi weekday');
@@ -229,7 +304,7 @@ const tKona = (await rpc('tools/call', { name: 'get_tides', arguments: { beach: 
 check(tHilo.stations[0]?.station_id === '1617760' && tKona.stations[0]?.station_id === '1617433', 'tides', 'wrong station for Hawaiʻi Island');
 
 // ── the test files and docs follow the same dash rule ──
-for (const f of ['tests/mcp/prompts.json', 'tests/mcp/run.mjs', 'netlify/functions/mcp.mjs', 'scripts/build_assistant_data.mjs', 'scripts/fix_today_map_links.py', 'docs/connector-listings.md', 'docs/youtube-description-links.md', 'docs/server.json', 'llms.txt', 'assistant.html']) {
+for (const f of ['tests/mcp/prompts.json', 'tests/mcp/run.mjs', 'netlify/functions/mcp.mjs', 'netlify/functions/data/nws_surf.mjs', 'scripts/sync_nws_copies.py', 'scripts/build_assistant_data.mjs', 'scripts/fix_today_map_links.py', 'docs/connector-listings.md', 'docs/youtube-description-links.md', 'docs/server.json', 'llms.txt', 'assistant.html']) {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) { check(false, f, 'file is missing'); continue; }
   const t = fs.readFileSync(p, 'utf8').replace(/\\u20\d\d/g, '');
