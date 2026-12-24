@@ -4798,7 +4798,7 @@ function nwsPaint(){
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
   const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
-  if(was&&was!==NWS.sig) nwsRedraw();
+  if(was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
@@ -5231,7 +5231,7 @@ function outlookChipsHtml(c){
     chips.push(`<div class="outlook-cond-chip warn"><img src="${COND_ICONS['cond-big-surf']||''}" alt="" class="outlook-cond-ic">Surf data unavailable</div>`);
   } else if(typeof c.es === 'number'){
     const k   = c.es < 1.5 ? 'cond-calm' : c.es < 4 ? 'cond-rough' : 'cond-big-surf';
-    const lbl = c.es < 1.5 ? 'Calm' : c.es < 4 ? 'Rough' : 'Big surf';
+    const lbl = c.es < 1.5 ? (nwsUn() ? 'Small' : 'Calm') : c.es < 4 ? 'Rough' : 'Big surf';
     chips.push(ico(k, `${lbl} · ${c.es.toFixed(1)} ft`));
   }
   if(c.wx_snap){
@@ -6471,9 +6471,10 @@ const RULES = {
 // Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
 function matchTour(t, c){
   const m = _matchTour(t, c);
-  // A surf alert on any shore in view: a boat or water tour is never a plain yes.
-  return (c && c.nws && t && t.category === 'water' && m.level === 'yes')
-    ? { level:'maybe', reason:c.nws.ev+(c.nws.all?' in effect':' on some shores')+'. Ask the operator before you book' } : m;
+  // A surf alert on any shore in view, or no working alert check: a boat or water tour is never a plain yes.
+  if(!t || t.category !== 'water' || m.level !== 'yes') return m;
+  if(c && c.nws) return { level:'maybe', reason:c.nws.ev+(c.nws.all?' in effect':' on some shores')+'. Ask the operator before you book' };
+  return nwsUn() ? { level:'maybe', reason:'Surf advisories are not checked yet. Ask the operator before you book' } : m;
 }
 function _matchTour(t, c){
   if(t && t.rules) for(const r of t.rules){ if(r.if(c)) return { level: r.level, reason: r.reason }; }
@@ -8325,7 +8326,7 @@ function weatherBar(c){
 }
 
 function condIcons(c,b){
-  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Calm water':c.es<3?'Moderate surf':'Rough surf';
+  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?(nwsUn()?'Small surf':'Calm water'):c.es<3?'Moderate surf':'Rough surf';
   const wind=c.wind<8?'Light winds':c.wind<15?'Trade winds':c.wind<22?'Strong winds':'Very windy';
   const items=[];
   items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0.5 7 Q2 4.5 4 6 T7.5 6 T11 6"/></svg>`,txt:surf});
