@@ -169,6 +169,8 @@ await pool(Object.entries(bad).map(([k, feed]) => async () => {
   ok(/could not be checked/.test(b) && /weather\.gov\/hfo/.test(b), `${k}: no line saying advisories could not be checked`);
   ok(await p.evaluate(() => { openSheet('poipu'); return /could not be checked/.test(document.getElementById('sc').textContent); }), `${k}: beach card is silent`);
   const calm = await p.evaluate(() => B.filter((b) => { openSheet(b.id); return document.querySelector('#sc .bc-verdict.green') || /look good|conditions are calm/i.test(_QA_ANS.join(' ')) || (savedVerdict({ kind: 'beach', id: b.id, item: b }) || {}).status === 'green'; }).map((b) => b.id));
+  const green = await p.evaluate(() => { const o = []; B.forEach((b) => { if (mkIcon(b, scored[b.id]).options.html.toLowerCase().includes(OS_PIN_COL.good.toLowerCase())) o.push(b.id); }); OUTLOOK_REGIONS.forEach((g) => { if (g.r && regionStatus(g.r) === 'good') o.push(g.key); }); _planDay = 0; openPlanSheet(); if (document.querySelector('#sc .plan-vb.good,#sc .plan-why.good')) o.push('plan'); return o; });
+  ok(!green.length, `${k}: still green: ${green}`);
   ok(!calm.length, `${k}: still reads calm at ${calm}`);
   ok(Object.values(await verdicts(p)).some((v) => v.s !== 'hidden'), `${k}: the rest of the app stopped working`);
   ok(!p.errs.length, `${k}: page error ${p.errs[0]}`); await p.context().close();
@@ -223,6 +225,7 @@ await pool([['steward.html', ISLANDS], ['p/demo.html', ['kauai']]].flatMap(([fil
   r.out.forEach((x) => fails.push(`${file} ${isl} ${x}`)); ok(!p.errs.length, `${file} ${isl}: page error ${p.errs[0]}`);
   console.log(`older copy       ${file} ${isl}: ${r.n} beaches covered, ${r.out.length} problems`); await p.context().close();
   const q = await open(isl, adv.now, { file, feed: bad['server error'] });
+  ok(!Object.values(await verdicts(q)).some((v) => v.s === 'green'), `${file} ${isl}: green with a failed check`);
   ok(/could not be checked/.test(await barOf(q)), `${file} ${isl}: failed check is silent`); await q.context().close();
 })));
 lap('older copies');

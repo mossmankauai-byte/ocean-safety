@@ -3,8 +3,10 @@
 // has no surf number here (it reads as unknown), gate() stops it, and the card opens with the alert.
 // Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
 {
-  const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute;
+  const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);
+  // Green needs a working alert check.
+  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsUn()) r.status='yellow'; return r; };
   kidOK=(b,c)=>!c.nws&&k0(b,c);
   getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
@@ -17,7 +19,7 @@
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
-    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}">${nwsNote(b)}</div>`);
+    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}" style="margin-bottom:12px">${nwsNote(b)}</div>`);
     if(nwsFor(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
     return out;
   };

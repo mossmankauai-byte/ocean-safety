@@ -3974,18 +3974,18 @@ function nwsUnchecked(){
 // answer nothing is claimed either way, and pins are still amber then.
 function nwsUn(){ return NWS.failed||(NWS.list&&!NWS.busy&&!nwsChecked()) ? nwsUnchecked() : ''; }
 function _nwsBox(red,html){
-  return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45">${html}</div>`;
+  return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${red?'#b91c1c':'#b45309'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/></svg><div>${html}</div></div>`;
 }
 // Beach card notice: the alert, or the line that says it could not be checked, or nothing.
 function nwsNote(b,brief){
   const a=nwsFor(b), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a)+' '}${nwsWhy(b,a)} <span>Stay out of the water and ask a lifeguard.</span>${un?'<br>'+un:''}`);
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a)+' '}${nwsWhy(b,a)} <span>Stay out of the water, even if it looks calm.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Shore or island notice for the outlook sheet.
 function nwsAreaNote(region){
   const a=nwsArea(region,Date.now()), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>It covers ${a.n} of the ${a.m} beaches listed here.</span> <span>Stay out of the water at those beaches.</span>${un?'<br>'+un:''}`);
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>High surf alerts cover ${a.n} of the ${a.m} beaches we list here.</span> <span>Stay out of the water at those beaches.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
@@ -4021,8 +4021,10 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
 // has no surf number here (it reads as unknown), gate() stops it, and the card opens with the alert.
 // Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
 {
-  const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute;
+  const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);
+  // Green needs a working alert check.
+  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsUn()) r.status='yellow'; return r; };
   kidOK=(b,c)=>!c.nws&&k0(b,c);
   getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
@@ -4035,7 +4037,7 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
-    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}">${nwsNote(b)}</div>`);
+    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}" style="margin-bottom:12px">${nwsNote(b)}</div>`);
     if(nwsFor(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
     return out;
   };

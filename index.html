@@ -4774,18 +4774,18 @@ function nwsUnchecked(){
 // answer nothing is claimed either way, and pins are still amber then.
 function nwsUn(){ return NWS.failed||(NWS.list&&!NWS.busy&&!nwsChecked()) ? nwsUnchecked() : ''; }
 function _nwsBox(red,html){
-  return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45">${html}</div>`;
+  return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${red?'#b91c1c':'#b45309'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/></svg><div>${html}</div></div>`;
 }
 // Beach card notice: the alert, or the line that says it could not be checked, or nothing.
 function nwsNote(b,brief){
   const a=nwsFor(b), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a)+' '}${nwsWhy(b,a)} <span>Stay out of the water and ask a lifeguard.</span>${un?'<br>'+un:''}`);
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a)+' '}${nwsWhy(b,a)} <span>Stay out of the water, even if it looks calm.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Shore or island notice for the outlook sheet.
 function nwsAreaNote(region){
   const a=nwsArea(region,Date.now()), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>It covers ${a.n} of the ${a.m} beaches listed here.</span> <span>Stay out of the water at those beaches.</span>${un?'<br>'+un:''}`);
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>High surf alerts cover ${a.n} of the ${a.m} beaches we list here.</span> <span>Stay out of the water at those beaches.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
@@ -5889,7 +5889,7 @@ function mkIcon(b,r){
   let color;
   if(r.status === 'warning')         color = 'red';
   else if(surfHazard)                color = 'amber';
-  else if(r.status === 'green')      color = 'green';
+  else if(r.status === 'green')      color = nwsUn() ? 'amber' : 'green';   // green needs a working alert check
   else if(r.status === 'yellow')     color = 'amber';
   else                               color = 'teal';
 
@@ -6465,7 +6465,7 @@ function matchTour(t, c){
   const m = _matchTour(t, c);
   // A surf alert on any shore in view: a boat or water tour is never a plain yes.
   return (c && c.nws && t && t.category === 'water' && m.level === 'yes')
-    ? { level:'maybe', reason:c.nws.ev+' on some shores. Ask the operator before you book' } : m;
+    ? { level:'maybe', reason:c.nws.ev+(c.nws.all?' in effect':' on some shores')+'. Ask the operator before you book' } : m;
 }
 function _matchTour(t, c){
   if(t && t.rules) for(const r of t.rules){ if(r.if(c)) return { level: r.level, reason: r.reason }; }
@@ -7016,7 +7016,7 @@ function _planSlotSub(s){
     var word, _pn=_planBeachNws(it);
     if(_pn) word=_pn.ev+'. Stay out of the water';
     else if(_planDay===0 && typeof scored!=='undefined' && scored[it.id]){
-      var st=scored[it.id].status;
+      var st=scored[it.id].status; if(st==='green' && nwsUn()) st='yellow';
       word=st==='green'?('Good for '+_planVibeObj().label.toLowerCase()+' today'):st==='yellow'?'Okay today, use caution':st==='warning'?(it.danger||'Use caution'):'Calmer water elsewhere today';
     } else word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
     return word+' · '+it.r;
@@ -7056,8 +7056,8 @@ function _planBeachVerdict(s){
   if(_pn) return '<span class="plan-vb bad"><i></i>'+_pn.ev+'</span>';
   if(s.kind!=='beach' || _planDay!==0 || typeof scored==='undefined' || !scored[s.ref.id]) return '';
   var st=scored[s.ref.id].status;
-  if(st==='green') return '<span class="plan-vb good"><i></i>Good today</span>';
-  if(st==='yellow') return '<span class="plan-vb ok"><i></i>Okay, use caution</span>';
+  if(st==='green' && !nwsUn()) return '<span class="plan-vb good"><i></i>Good today</span>';
+  if(st==='yellow' || st==='green') return '<span class="plan-vb ok"><i></i>Okay, use caution</span>';
   return '';
 }
 function _planSlotRow(s,idx,num){
@@ -7089,7 +7089,7 @@ function _planWhy(){
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(nw){ tone='bad'; title=nw.ev;
-    sub='<span>From the National Weather Service'+(nw.end?', until '+nwsWhen(nw.to):'')+'.</span> <span>It covers '+nw.n+' of the '+nw.m+' beaches listed here.</span> <span>We left those beaches out of your day.</span>'; }
+    sub='<span>From the National Weather Service'+(nw.end?', until '+nwsWhen(nw.to):'')+'.</span> <span>High surf alerts cover '+nw.n+' of the '+nw.m+' beaches we list here.</span> <span>We left those beaches out of your day.</span>'; }
   else if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
   else if(outlook==='rough'){ tone='bad'; title='Big surf around '+area; sub=numTxt+' We kept the day on land.'; }
   else if(land){ tone='ok'; title=area+" beaches aren't great "+(_planDay===0?'today':'that day'); sub=numTxt+' A coastal walk is the better call.'; }
@@ -7149,7 +7149,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getShoreConditions(_planArea,i), _dn=_planNws(i), dot=_dn?(_dn.warn||_dn.all?'#b5552f':'#d97706'):c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), _dn=_planNws(i), dot=_dn?(_dn.warn||_dn.all?'#b5552f':'#d97706'):c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5||nwsUn()?'#d97706':'#16a34a');
     var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
@@ -7393,7 +7393,7 @@ function renderToursSheetContent(){
   // Conditions strip + outlook chips for the selected day.
   // Today's Outlook chips render whatever cond-* icons apply to this day's forecast,
   // so each tap of the day strip refreshes them inline.
-  const condStrip = `${c.nws ? c.nws.ev + ' on some shores' : c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf'} · ${Math.round(c.wind)} mph wind · ${c.brown ? 'Brown water' : 'Clear'}`;
+  const condStrip = `${c.nws ? c.nws.ev + (c.nws.all ? ' in effect' : ' on some shores') : c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf'} · ${Math.round(c.wind)} mph wind · ${c.brown ? 'Brown water' : 'Clear'}`;
   const outlookChips = outlookChipsHtml(c);
   const dateContext = useForecast
     ? `Forecast for ${FORECAST[_selectedDayIdx].dayName}, ${FORECAST[_selectedDayIdx].shortDate}: ${condStrip}`
@@ -8437,6 +8437,8 @@ function bestTime(b,r,c){
   // about light and heat, not the ocean, so it stays.
   if(c && c.nws){
     window=`No good time in the water while the ${c.nws.ev} is in effect`;
+  } else if(nwsUn() && top!=='sunset' && top!=='photography' && top!=='walk'){
+    window='Surf advisories could not be checked. Look at weather.gov/hfo first';
   } else if(c && c.surf_unknown && top!=='sunset' && top!=='photography' && top!=='walk'){
     window='Conditions unavailable. Ask a lifeguard before you go in';
   } else if(top==='snorkel'||top==='swim'){
@@ -8645,7 +8647,7 @@ function beachQA(b, c, r, intentV){
     const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
     if(c.brown) return `Not today. Brown water after rain, so stay out of the water here. ${nums}`;
     const v = intentV(key);
-    if(v === 'green' && nwsUn()) return `Use caution. ${nums} Surf advisories could not be checked, so ask a lifeguard before you get in.`;
+    if(v === 'green' && nwsUn()) return `Use caution. ${nums} Surf advisories could not be checked. Look at weather.gov/hfo before you go in.`;
     if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
     if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
     const n = _qaNearest(b, x => (x.intents || []).includes(key) && scored[x.id] && scored[x.id].status === 'green');
@@ -8657,7 +8659,7 @@ function beachQA(b, c, r, intentV){
   // Kids
   if(b.kid && !b.warning_only){
     const why = [_qaGuarded(b) && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
-    const st = (c && c.nws) ? `Not today. A ${c.nws.ev} is in effect, so keep children out of the water here.` : (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && !nwsUn() ? 'Conditions are calm today.' : r && (r.status === 'yellow' || r.status === 'green') ? 'Use caution today.' : 'It is rough here today.';
+    const st = (c && c.nws) ? `<span>Not today.</span> <span>A ${c.nws.ev} is in effect, so keep children out of the water here.</span>` : (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && !nwsUn() ? 'Conditions are calm today.' : r && (r.status === 'yellow' || r.status === 'green') ? 'Use caution today.' : 'It is rough here today.';
     qa.push(['Good for kids?', `Ocean Safe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${st} The tag describes the beach, not the day, so keep children within arm's reach.`]);
   } else {
     const n = _qaNearest(b, x => x.kid);
@@ -10209,7 +10211,7 @@ function regionStatus(regionStr){
     counts[lvl] = (counts[lvl] || 0) + 1;
   });
   if(c.brown) return 'poor';
-  if(counts.good >= 4) return 'good';
+  if(counts.good >= 4) return nwsUn() ? 'ok' : 'good';
   if(counts.poor >= 3) return 'poor';
   return 'ok';
 }
@@ -10370,7 +10372,7 @@ function renderOutlookSheet(){
     ${(()=>{
       const beachPicks = (typeof bestBeachesForRegion === 'function') ? bestBeachesForRegion(region.r) : [];
       if(!beachPicks.length) return '';
-      const stColor = {green:'#16a34a', yellow:'#d97706', red:'#b91c1c', warning:'#b91c1c'};
+      const stColor = {green:nwsUn() ? '#d97706' : '#16a34a', yellow:'#d97706', red:'#b91c1c', warning:'#b91c1c'};
       const stLbl = {green:nwsUn() ? 'Use caution' : 'Calmer today', yellow:'Use caution', red:'Not recommended', warning:'Warning'};
       // Per beach, surface the top intents (snorkel / photo / tidepool / walk / swim / sunset)
       // as small chips. Matches the hero strip on the detail sheet so the same vocabulary
