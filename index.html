@@ -1627,6 +1627,14 @@ a{text-decoration:none;color:inherit}
 .shore-s{bottom:96px;left:50%;transform:translateX(-50%)}
 .shore-s:active{transform:translateX(-50%) scale(.97)}
 .shore-w{left:12px;bottom:96px}
+/* "Advisory" and "Warning" are wider than a height. On a narrow phone three of them in one row
+   would cover each other's dots, so the word goes under the shore name there. */
+@media (max-width:440px){
+.shore-alert:not(.shore-n){display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:center;bottom:86px;padding:4px 9px;border-radius:12px;text-align:left}
+.shore-alert:not(.shore-n) .shore-dot{grid-row:1 / 3}
+.shore-alert:not(.shore-n) .shore-l,.shore-alert:not(.shore-n) .shore-v{grid-column:2}
+.shore-alert:not(.shore-n) .shore-drop{grid-column:3;grid-row:1 / 3}
+}
 /* BROWN WATER on pins — ring uses the warn-text brown (#92400e, existing token family)
    so the state reads "runoff" without inventing a new accent. The droplet + tint live
    INSIDE the title pill (.mklbl-brown), not in a separate stacked tag — a stacked tag
@@ -13435,6 +13443,7 @@ function updateShoreChips(){
     el.querySelector('.shore-dot').style.background = na ? (na.warn || na.all ? '#b91c1c' : '#d97706') : unknown ? '#475569'
       : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706';
     el.classList.toggle('has-brown', brown);
+    el.classList.toggle('shore-alert', !!na);
     el.setAttribute('aria-label', rg.r + ': ' +
       (na ? na.ev + ' in effect' : unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
       (brown ? ', brown water likely' : '') + '. Opens outlook.');
