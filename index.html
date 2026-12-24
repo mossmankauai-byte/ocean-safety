@@ -2538,7 +2538,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <div class="dis-title">Privacy Policy</div>
     </div>
     <div class="dis-body">
-      <p class="dis-lead">Effective 16 July 2026 · Version 2.0</p>
+      <p class="dis-lead">Effective 21 December 2026 · Version 2.1</p>
       <p>No accounts, no signup, no login — we never learn your name. This is the short version; the full, code-audited policy lives at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
       <h4>What leaves your phone</h4>
       <p>If you tap <b>Locate Me</b>, a position rounded to about 1&nbsp;km is sent to our server to fetch your local forecast — your exact position stays on your device. We count visits with privacy-respecting analytics (PostHog), watch for crashes (Sentry), and, on partner links, count opens. All of it rides a random id, never your name.</p>
@@ -4635,53 +4635,12 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 // (usgsEnabled:true); on a USGS/proxy outage c.streamQ is null so the airport leg governs alone.
 function bw(b,c){return b.stream && ( c.rain>=(b.rain_mm||30) || (c.streamQ!=null && c.streamQ>=(FEED_CAL.brown.Q[b.r]?.cfs ?? Infinity)) || (typeof c.rain72==='number' && c.rain72>=(FEED_CAL.brown.rain72_mm ?? 10)) )}
 function crowd(d,h){const we=d===0||d===6,am=h<10;const k=!we&&am?1:!we?.8:am?.7:h<13?.5:.6;return k}
-// NWS forecast zone for each beach, from api.weather.gov/points (Dec 2026). A beach point in
-// the water returns a marine zone, so those were looked up a few hundred metres inland.
-const BEACH_NWS_ZONE={anini:'HIZ029',hanalei:'HIZ029',poipu:'HIZ031',salt_pond:'HIZ003',lydgate:'HIZ030',queens_bath:'HIZ029',haena:'HIZ029',kee:'HIZ029',brennecke:'HIZ031',lumahai:'HIZ029',secret:'HIZ029',polihale:'HIZ029',kalihiwai:'HIZ029',tunnels:'HIZ029',kealia:'HIZ030',anahola:'HIZ030',wailua:'HIZ030',kalapaki:'HIZ030',mahaulepu:'HIZ031',kekaha:'HIZ003',shipwreck:'HIZ031',pakala:'HIZ003',donkey:'HIZ030',lawai_beach:'HIZ031',baby_beach_poipu:'HIZ031',wainiha:'HIZ029',hideaways:'HIZ029',kapaa_beach_park:'HIZ030',waipouli:'HIZ030',baby_beach_kapaa:'HIZ030',hanamaulu:'HIZ030',moloaa:'HIZ030',kaanapali:'HIZ018',blackrock_puukekaa:'HIZ018',kahekili_airport:'HIZ018',kapalua_bay:'HIZ018',dt_fleming:'HIZ017',napili_bay:'HIZ018',launiupoko:'HIZ018',honokowai:'HIZ018',olowalu:'HIZ018',ukumehame:'HIZ018',honolua_bay:'HIZ017',slaughterhouse_mokuleia:'HIZ017',kamaole_i:'HIZ049',kamaole_ii:'HIZ049',kamaole_iii:'HIZ049',charley_young:'HIZ049',keawakapu:'HIZ049',mokapu_ulua:'HIZ049',wailea:'HIZ049',polo:'HIZ049',maluaka:'HIZ049',makena_landing:'HIZ049',big_beach_makena:'HIZ049',little_beach_puu_olai:'HIZ049',kanaha:'HIZ045',baldwin:'HIZ045',spreckelsville:'HIZ045',baby_beach_paia:'HIZ045',sugar_cove:'HIZ045',tavares:'HIZ045',kahului_harbor:'HIZ045',hookipa:'HIZ047',hamoa:'HIZ048',hana_bay:'HIZ047',koki:'HIZ047',waianapanapa:'HIZ047',kaihalulu_red_sand:'HIZ047',hanakaoo:'HIZ018',wahikuli:'HIZ018',kahana_pohaku:'HIZ018',oneloa_ironwoods:'HIZ017',kihei_cove_park:'HIZ049',sugar_beach_kihei:'HIZ046',palauea_white_rock:'HIZ049',ahihi_laperouse:'HIZ049',waimea_bay:'HIZ007',ehukai_pipeline:'HIZ007',sunset_beach:'HIZ007',haleiwa_alii:'HIZ007',sharks_cove:'HIZ007',laniakea:'HIZ007',three_tables:'HIZ007',lanikai:'HIZ009',chuns_reef:'HIZ007',kailua_beach_park:'HIZ009',kalama_beach:'HIZ009',waimanalo_bay:'HIZ009',bellows:'HIZ009',kualoa:'HIZ035',makapuu:'HIZ009',waikiki:'HIZ033',ala_moana:'HIZ033',kaimana:'HIZ033',hanauma_bay:'HIZ032',sandy_beach:'HIZ032',china_walls:'HIZ032',ko_olina_lagoon:'HIZ006',makaha:'HIZ006',nanakuli:'HIZ006',maili:'HIZ006',pokai_bay:'HIZ006',electric_beach:'HIZ006',yokohama_bay:'HIZ006',duke_kahanamoku:'HIZ033',fort_derussy:'HIZ033',grays_beach:'HIZ033',kuhio_beach:'HIZ033',queens_surf:'HIZ033',magic_island:'HIZ033',diamond_head_beach:'HIZ033',waialae_kahala:'HIZ032',haleiwa_beach_park:'HIZ007',kuilima_cove:'HIZ007',pounders:'HIZ035',white_plains:'HIZ034',kahaluu:'HIZ023',kua_bay:'HIZ026',magic_sands:'HIZ023',mahaiula:'HIZ026',makalawena:'HIZ026',honaunau_two_step:'HIZ023',kaunaoa:'HIZ026',kekaha_kai:'HIZ026',hapuna:'HIZ026',kamakahonu:'HIZ023',spencer:'HIZ026',waialea:'HIZ026',kiholo:'HIZ026',mauumae:'HIZ026',pololu:'HIZ054',carlsmith:'HIZ053',richardson:'HIZ053',leleiwi:'HIZ053',onekahakaha:'HIZ053',honolii:'HIZ053',pohoiki:'HIZ052',punaluu:'HIZ052',kehena:'HIZ052',papakolea:'HIZ052',south_point:'HIZ051',whittington:'HIZ052',kaalualu:'HIZ052',honuapo:'HIZ052',a_bay:'HIZ026',mauna_lani_makaiwa:'HIZ026',kukio_kikaua:'HIZ026',puako:'HIZ026',mahukona:'HIZ026',kealakekua_manini:'HIZ023',old_kona_airport:'HIZ023',kohanaiki:'HIZ023',hookena:'HIZ023'};
-// Shores whose recorded facing (the sand) hides the side the surf comes from. Electric Beach
-// faces 200 on paper but takes west swell: under the Dec 23 2026 advisory it ran 5 to 7 ft.
-const NWS_FACING={electric_beach:250};
-// nwsFor(b,D,day): the NWS High Surf alert that covers this beach, or null. Covers = the
-// beach's zone is listed and, when the text names shores ("NORTH AND WEST FACING"), the beach
-// faces within 67.5 degrees of one of them. day is a forecast index: 0 or absent means now
-// (in effect, or starting within 6 hours), 1 to 6 means the alert touches that day. No zone on
-// record, or alerts unknown: null, and the model reading decides as before.
-function nwsFor(b,D,day){
-  const al=D&&D.nws, z=BEACH_NWS_ZONE[b.id];
-  if(!Array.isArray(al)||!z)return null;
-  const H=36e5, now=Date.now(), deg={N:0,E:90,S:180,W:270}, f=NWS_FACING[b.id]??b.facing;
-  // Hawaiʻi is UTC minus 10 all year. A forecast day runs midnight to midnight there.
-  const from=day?(Math.floor((now-10*H)/(24*H))+day)*24*H+10*H:now, to=from+(day?24:6)*H;
-  let hit=null;
-  for(const a of al){
-    if(!a||!Array.isArray(a.zones)||a.zones.indexOf(z)<0)continue;
-    if(a.ends&&Date.parse(a.ends)<=from)continue;
-    if(a.onset&&Date.parse(a.onset)>=to)continue;
-    if(Array.isArray(a.sectors)&&a.sectors.length&&!a.sectors.some(k=>Math.abs(((f-deg[k]+540)%360)-180)<=67.5))continue;
-    if(!hit||(a.warn&&!hit.warn))hit=a;
-  }
-  return hit;
-}
-// The strongest alert on any beach of a shore, or of the whole island when region is null.
-function nwsRegion(region,day){
-  let hit=null;
-  for(const b of B){
-    if(region&&b.r!==region)continue;
-    const a=nwsFor(b,LIVE,day);
-    if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;
-  }
-  return hit;
-}
 function gate(b,c){
   // Hard fail-safe: if live surf is unknown (fetch failure / null marine payload), no
   // beach can show a "go". This returns a non-null reason → score() yields status:'hidden'
   // with this reason, the map pin falls through to teal ("no live data"), and the detail
   // sheet shows the reason on the same rail as 'Surf Too High'. Never render a verdict on
   // surf we do not have.
-  //
-  // A National Weather Service High Surf Warning or Advisory for this shore outranks every
-  // model number: the forecasters see the swell the open ocean model under reads.
-  if(c.nws)return 'Surf Too High';
   if(c.surf_unknown)return 'Conditions Unavailable';
   if(c.rating>=C.th.rb2)return 'High hazard, use extreme caution';
   if(bw(b,c))return 'Brown water likely after heavy rain';
@@ -5073,9 +5032,7 @@ function outlookChipsHtml(c){
   const chips = [];
   const ico = (k, lbl) => `<div class="outlook-cond-chip"><img src="${COND_ICONS[k]||''}" alt="" class="outlook-cond-ic">${lbl}</div>`;
 
-  if(c.nws){
-    chips.push(`<div class="outlook-cond-chip warn"><img src="${COND_ICONS['cond-big-surf']||''}" alt="" class="outlook-cond-ic">${c.nws.ev}</div>`);
-  } else if(c.surf_unknown){
+  if(c.surf_unknown){
     // Live surf unavailable — show it plainly instead of a calm/rough reading off a sentinel.
     chips.push(`<div class="outlook-cond-chip warn"><img src="${COND_ICONS['cond-big-surf']||''}" alt="" class="outlook-cond-ic">Surf data unavailable</div>`);
   } else if(typeof c.es === 'number'){
@@ -5271,9 +5228,6 @@ async function fetchLive(){
         };
       }
     }
-    // NWS SURF ALERTS: High Surf Warning or Advisory from the proxy (_px.al). null = the NWS
-    // call failed or an old cached proxy; [] = none active. nwsFor(b) matches beaches to them.
-    LIVE.nws = Array.isArray(_px.al) ? _px.al : null;
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
     // Open-Meteo returns hourly times in the requested timezone (HST); we pick the most
@@ -5507,8 +5461,6 @@ async function getCond(b){
   // Never changes a pin color, never fails gate(); only feeds the chip + advisory banner
   // and the kidOK() peak-days term. Outage-irrelevant (lunar math, no feed dependency).
   c.jelly = jellyForBeach(b);
-  // NWS High Surf Warning or Advisory covering this beach's zone and shore (null when none).
-  c.nws = nwsFor(b, D);
   return c;
 }
 
@@ -6314,13 +6266,6 @@ const RULES = {
 
 // Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
 function matchTour(t, c){
-  const m = matchTourRules(t, c);
-  // An NWS High Surf alert on any shore that day: no water tour reads as a clear yes.
-  if(c && c.nws && t && t.category === 'water' && m.level === 'yes')
-    return { level:'maybe', reason:'There is a ' + c.nws.ev + '. Ask the operator before you book' };
-  return m;
-}
-function matchTourRules(t, c){
   if(t && t.rules) for(const r of t.rules){ if(r.if(c)) return { level: r.level, reason: r.reason }; }
   return (t && t.default) ? t.default : { level:'yes', reason:'Conditions look fine' };
 }
@@ -6486,7 +6431,6 @@ function getDayConditions(dayIdx){
   return {
     es: _dayStale ? SURF_UNAVAILABLE : f.es,
     surf_unknown: _dayStale || !!f.surf_unknown,
-    nws: nwsRegion(null, dayIdx),
     wind: f.wind,
     brown: f.brown,
     cloud: f.cloud,
@@ -6520,7 +6464,6 @@ function getRegionConditions(region){
   const fallback = {
     es: _stale ? SURF_UNAVAILABLE : ((typeof SNAP !== 'undefined' && SNAP?.surf) || 5),
     surf_unknown: _stale,
-    nws: nwsRegion(region, 0), nws_shore: !!region,
     wind: (typeof SNAP !== 'undefined' && SNAP?.wind) || 12,
     brown: false,
     cloud: (typeof SNAP !== 'undefined' && SNAP?.cloud) || 30,
@@ -6539,7 +6482,6 @@ function getRegionConditions(region){
   return {
     es: anyUnknown ? SURF_UNAVAILABLE : avg('es'),
     surf_unknown: anyUnknown,
-    nws: nwsRegion(region, 0), nws_shore: !!region,
     wind: avg('wind'),
     brown: conds.some(c => c.brown),
     cloud: avg('cloud'),
@@ -6570,7 +6512,6 @@ function getShoreConditions(region, dayIdx){
     const r = getRegionConditions(region);
     return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
   }
-  day.nws = nwsRegion(region, dayIdx); day.nws_shore = !!region;
   if(day.surf_unknown || !Number.isFinite(day.es)) return day;
   const f = FORECAST[dayIdx];
   let beaches = B.filter(b => !b.warning_only);
@@ -6764,7 +6705,6 @@ function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warnin
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
   var c=getShoreConditions(_planArea,_planDay);
-  if(c.nws) return 'rough';
   if(c.surf_unknown) return 'unknown';
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
@@ -6918,8 +6858,7 @@ function _planWhy(){
   var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
   var tone, title, sub;
   var nums=[];
-  if(c.nws) nums.push('National Weather Service '+c.nws.ev);
-  else if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+c.es.toFixed(1)+' ft');
+  if(typeof c.es==='number' && !c.surf_unknown) nums.push('Surf about '+c.es.toFixed(1)+' ft');
   if(typeof c.wind==='number') nums.push('wind '+Math.round(c.wind)+' mph');
   var numTxt=nums.length?nums.join(', ')+'.':'';
   if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='Check posted signs and lifeguards before you go in.'; }
@@ -6979,7 +6918,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getShoreConditions(_planArea,i), dot=c.nws?'#b5552f':c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
     var lab=_planDayLabel(i);
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
@@ -7202,8 +7141,7 @@ function renderToursSheetContent(){
       <style>.fc-strip-inner::-webkit-scrollbar{display:none}</style>
       ${FORECAST.map((f, i) => {
         const sel = i === _selectedDayIdx;
-        const fNws = nwsRegion(null, i);
-        const surfBadge = fNws || f.es > 6 ? '#b91c1c' : f.es > 3.5 ? '#92400e' : '#15803d';
+        const surfBadge = f.es > 6 ? '#b91c1c' : f.es > 3.5 ? '#92400e' : '#15803d';
         const pc = typeof f.precip_chance === 'number' ? Math.round(f.precip_chance) : 0;
         const pcEl = pc >= 30
           ? `<div style="font-size:9px;margin-top:2px;color:${sel ? 'rgba(255,255,255,.85)' : '#3b82f6'};font-weight:600">${pc}%</div>`
@@ -7214,7 +7152,7 @@ function renderToursSheetContent(){
             <div style="font-size:9px;opacity:${sel ? '.75' : '.5'};margin-top:1px">${f.shortDate}</div>
             <div style="width:22px;height:22px;margin:5px auto 3px;color:${sel ? '#fff' : 'var(--ocean)'}">${weatherIconSVG(f.weatherCode)}</div>
             <div style="font-size:11px;font-weight:700">${f.tempMax}°</div>
-            <div style="font-size:9px;margin-top:2px;color:${sel ? 'rgba(255,255,255,.85)' : surfBadge};font-weight:600">${fNws ? 'High surf' : f.surf_unknown ? '—' : f.es.toFixed(1)+'ft'}</div>
+            <div style="font-size:9px;margin-top:2px;color:${sel ? 'rgba(255,255,255,.85)' : surfBadge};font-weight:600">${f.surf_unknown ? '—' : f.es.toFixed(1)+'ft'}</div>
             ${pcEl}
           </div>`;
       }).join('')}
@@ -7223,7 +7161,7 @@ function renderToursSheetContent(){
   // Conditions strip + outlook chips for the selected day.
   // Today's Outlook chips render whatever cond-* icons apply to this day's forecast,
   // so each tap of the day strip refreshes them inline.
-  const condStrip = `${c.nws ? c.nws.ev : c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf'} · ${Math.round(c.wind)} mph wind · ${c.brown ? 'Brown water' : 'Clear'}`;
+  const condStrip = `${c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf'} · ${Math.round(c.wind)} mph wind · ${c.brown ? 'Brown water' : 'Clear'}`;
   const outlookChips = outlookChipsHtml(c);
   const dateContext = useForecast
     ? `Forecast for ${FORECAST[_selectedDayIdx].dayName}, ${FORECAST[_selectedDayIdx].shortDate}: ${condStrip}`
@@ -8135,7 +8073,7 @@ function weatherBar(c){
   const cdesc=c.cloud<20?'Clear':c.cloud<50?'Partly cloudy':'Mostly cloudy';
   const uvTxt=c.uv>=11?'Extreme UV':c.uv>=8?'Very High UV':c.uv>=6?'High UV':'Moderate UV';
   const uvC=c.uv>=11?'#dc2626':c.uv>=8?'#d97706':'#ca8a04';
-  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Small surf':c.es<3.5?'Moderate surf':'Large surf';
+  const surf=c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Small surf':c.es<3.5?'Moderate surf':'Large surf';
   if(c.wx_snap) return`<div class="wx-bar"><div class="wx-item"><span>Live weather unavailable</span></div><div class="wx-item"><span>${surf}</span></div></div>`;
   return`<div class="wx-bar">
     <div class="wx-item"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="var(--ocean)" stroke-width="1.3" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="2.5"/><line x1="6.5" y1="0.5" x2="6.5" y2="2"/><line x1="6.5" y1="11" x2="6.5" y2="12.5"/><line x1="0.5" y1="6.5" x2="2" y2="6.5"/><line x1="11" y1="6.5" x2="12.5" y2="6.5"/><line x1="2.4" y1="2.4" x2="3.4" y2="3.4"/><line x1="9.6" y1="9.6" x2="10.6" y2="10.6"/><line x1="10.6" y1="2.4" x2="9.6" y2="3.4"/><line x1="3.4" y1="9.6" x2="2.4" y2="10.6"/></svg><span>${cdesc}</span></div>
@@ -8146,7 +8084,7 @@ function weatherBar(c){
 }
 
 function condIcons(c,b){
-  const surf=c.nws?c.nws.ev:c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Calm water':c.es<3?'Moderate surf':'Rough surf';
+  const surf=c.surf_unknown?'Surf data unavailable':c.es<1?'Flat surf':c.es<2?'Calm water':c.es<3?'Moderate surf':'Rough surf';
   const wind=c.wind<8?'Light winds':c.wind<15?'Trade winds':c.wind<22?'Strong winds':'Very windy';
   const items=[];
   items.push({icon:`<svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M0.5 7 Q2 4.5 4 6 T7.5 6 T11 6"/></svg>`,txt:surf});
@@ -8266,9 +8204,6 @@ function bestTime(b,r,c){
   // about light and heat, not the ocean, so it stays.
   if(c && c.surf_unknown && top!=='sunset' && top!=='photography' && top!=='walk'){
     window='Conditions unavailable. Ask a lifeguard before you go in';
-  } else if(r.status==='hidden'||r.status==='warning'||(c && c.nws)){
-    // The verdict above says stay out (surf, an NWS alert or a warning only beach), so no window today.
-    window='No good time to go in today. Check again tomorrow';
   } else if(top==='snorkel'||top==='swim'){
     if(h<10) window='Now through 11am — light winds, rising tide';
     else if(h<14) window='Early morning was best — still good now';
@@ -8469,12 +8404,9 @@ function beachQA(b, c, r, intentV){
   // Swim and snorkel today, from the same per activity reading as the hero chips
   const today = (key, label) => {
     if(b.warning_only) return `Ocean Safe flags this as a hazard beach, so we don't suggest getting in here.`;
-    if(c && c.nws) return `Not today. The National Weather Service has a ${c.nws.ev} out for this shore. Stay out of the water here.`;
     if(!c || c.surf_unknown) return `Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.`;
     const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
     if(c.brown) return `Not today. Brown water after rain, so stay out of the water here. ${nums}`;
-    // Surf alerts could not be read: a good looking model number is not enough for a yes.
-    if(LIVE && !LIVE.nws) return `We could not check for National Weather Service surf alerts, so ask a lifeguard before you get in. ${nums}`;
     const v = intentV(key);
     if(v === 'green') return `Conditions look good for ${label} right now. ${nums} Conditions change through the day, so look again before you go in.`;
     if(v === 'amber') return `Marginal for ${label} right now. ${nums} Watch a few sets from shore first${_qaGuarded(b) ? ' and ask the lifeguard' : ''}.`;
@@ -8487,7 +8419,7 @@ function beachQA(b, c, r, intentV){
   // Kids
   if(b.kid && !b.warning_only){
     const why = [_qaGuarded(b) && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
-    const st = (c && c.nws) ? `Not today: there is a ${c.nws.ev} for this shore.` : (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && LIVE && LIVE.nws ? 'Conditions are calm today.' : r && (r.status === 'yellow' || r.status === 'green') ? 'Use caution today.' : 'It is rough here today.';
+    const st = (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' ? 'Conditions are calm today.' : r && r.status === 'yellow' ? 'Use caution today.' : 'It is rough here today.';
     qa.push(['Good for kids?', `Ocean Safe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${st} The tag describes the beach, not the day, so keep children within arm's reach.`]);
   } else {
     const n = _qaNearest(b, x => x.kid);
@@ -8597,7 +8529,6 @@ function openSheet(id){
   const _intentV = (intent) => {
     if(b.warning_only) return 'red';
     if(c && r._c && r._c.brown) return 'red';
-    if(c && c.nws && intent !== 'sunset' && intent !== 'photography') return intent === 'walk' ? 'amber' : 'red';
     const surfFt = (c && typeof c.es === 'number') ? c.es : SURF_UNAVAILABLE; // missing → 99 sentinel (red verdict), never calm 0
     const windMph = (c && typeof c.wind === 'number') ? c.wind : 0;
     const cloudPct = (c && typeof c.cloud === 'number') ? c.cloud : 0;
@@ -8817,28 +8748,22 @@ function openSheet(id){
   const _bcStale = (typeof surfDataStale === 'function' && surfDataStale());
   const _bcSurf = (c && typeof c.es === 'number' && !c.surf_unknown) ? c.es : null;
   const _bcWhy = [];
-  // An NWS surf alert replaces the model number here: the two disagree most when it matters.
-  if(c && c.nws) _bcWhy.push(`National Weather Service ${c.nws.ev}`);
-  else if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
+  if(_bcSurf != null) _bcWhy.push(`surf ${_bcSurf.toFixed(1)} ft`);
   if(c && !c.wx_snap && typeof c.wind === 'number') _bcWhy.push(`wind ${Math.round(c.wind)} mph`);
   if(c && c.tt === 'falling') _bcWhy.push('falling tide');
   if(noLifeguard(b)) _bcWhy.push('no lifeguard');
   let _bcV;
-  if(c && !c.nws && (c.surf_unknown || _bcStale) || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
+  if(c && c.surf_unknown || _bcStale || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
     _bcV = {k:'grey', t:'Conditions unavailable', s:'We do not have current surf data. Ask a lifeguard before you go in.'};
   else if(r.status === 'hidden')
     _bcV = {k:'red', t:'Stay out of the water today', s:({'Surf Too High':'Surf is too high','Strong Currents':'Strong currents','No Safe Activities':'No safe way in today'}[r.reason] || r.reason || 'Rough conditions') + (_bcWhy.length ? '. ' + _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : '.')};
   else if(_isAmberDanger)
     _bcV = {k:'amber', t:'Use caution today', s:_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '.' : 'Conditions can change quickly.'};
-  else if(LIVE && !LIVE.nws)
-    // Alerts could not be read, so nothing rules out a High Surf Advisory. Never say calm.
-    _bcV = {k:'amber', t:'Use caution today', s:(_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '. ' : '') + 'We could not check for National Weather Service surf alerts.'};
   else
     _bcV = {k:'green', t:'Calm conditions today', s:(_bcWhy.length ? _bcWhy.join(', ').replace(/^./, m=>m.toUpperCase()) + '. ' : '') + 'Conditions can change, so swim near a lifeguard when one is on duty.'};
   const _bcIco = {green:'<path d="M5 12l4 4 10-10"/>', amber:'<path d="M12 7v6"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>', red:'<path d="M7 7l10 10M17 7L7 17"/>', grey:'<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".9" fill="currentColor"/>'};
   const _bcVerdict = `<div class="bc-verdict ${_bcV.k}" role="status"><span class="bc-vi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${_bcIco[_bcV.k]}</svg></span><div><b>${_bcV.t}</b><span>${_bcV.s}</span></div></div>`;
   const _bcTiles = [
-    (c && c.nws) ? {img:'cond-big-surf', v: c.nws.warn ? 'Warning' : 'Advisory', s:'NWS high surf'} :
     {img: _bcSurf == null ? 'cond-calm' : _bcSurf >= 4 ? 'cond-big-surf' : _bcSurf >= 2 ? 'cond-rough' : 'cond-calm', v: _bcSurf == null ? 'No data' : _bcSurf.toFixed(1) + ' ft', s:'surf'},
     {img: (c && c.wind >= 18) ? 'cond-strong-wind' : 'cond-light-wind', v: (!c || c.wx_snap) ? 'No data' : Math.round(c.wind) + ' mph', s:'wind'},
     {img:'int-swim', v:(b.water_temp||78) + '&deg;F', s:'water'},
@@ -8905,7 +8830,7 @@ function openSheet(id){
     ${_windTideChips}
     <div class="tapa"></div>
     <div class="vis-section">
-      <div class="vis-row"><div class="vis-icon-lbl">Surf</div>${c.nws ? `<div class="vis-text"><span class="vis-lbl">${c.nws.ev}</span></div>` : c.surf_unknown ? '<div class="vis-text"><span class="vis-lbl">No data</span><span class="vis-num">—</span></div>' : waveLevel(c.es)}</div>
+      <div class="vis-row"><div class="vis-icon-lbl">Surf</div>${c.surf_unknown ? '<div class="vis-text"><span class="vis-lbl">No data</span><span class="vis-num">—</span></div>' : waveLevel(c.es)}</div>
       <div class="vis-row"><div class="vis-icon-lbl">Wind</div>${c.wx_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : windLevel(c.wind)}</div>
       <div class="vis-row"><div class="vis-icon-lbl">Water</div>${tempBar(b.water_temp||78)}</div>
       <div class="vis-row"><div class="vis-icon-lbl">UV</div>${c.wx_snap ? '<div class="vis-text"><span class="vis-lbl">No data</span></div>' : uvBar(c.uv)}</div>
@@ -9851,19 +9776,6 @@ const ACTIVITY_OUTLOOKS = [
     }}
 ];
 
-// An NWS High Surf alert outranks the averaged surf number for anything in or beside the water.
-// On one shore that is a no. For the whole island, where other shores can be fine, it is a caution.
-ACTIVITY_OUTLOOKS.forEach(a => {
-  if(['swim','snorkel','surf','tidepools'].indexOf(a.id) < 0) return;
-  const base = a.score;
-  a.score = c => {
-    const s = base(c);
-    if(!c || !c.nws || s.level === 'poor') return s;
-    return c.nws_shore ? {level:'poor', why:c.nws.ev + ' on this shore'}
-                       : {level:'ok', why:c.nws.ev + ' on some shores. Check your side first'};
-  };
-});
-
 // Per-region outlook view. Region key → display label and beach-data region string.
 // F6 (Layer 11): this Kauaʻi literal MUST stay in sync with ISLANDS.kauai.regions. For every
 // non-Kauaʻi island, repointIslandGlobals() rebuilds OUTLOOK_REGIONS from ACTIVE.regions at boot.
@@ -10049,7 +9961,7 @@ function regionStatus(regionStr){
     const lvl = a.score(c).level;
     counts[lvl] = (counts[lvl] || 0) + 1;
   });
-  if(c.brown || c.nws) return 'poor';
+  if(c.brown) return 'poor';
   if(counts.good >= 4) return 'good';
   if(counts.poor >= 3) return 'poor';
   return 'ok';
@@ -11044,9 +10956,9 @@ function updateLiveNow(){
   const c = (typeof getIslandConditions === 'function') ? getIslandConditions() : null;
   // Always "Today's outlook" — a clean, clickable entry point to the outlook list.
   // No routine weather / UV / surf clutter here; only surface an actual state/county
-  // advisory (high surf = NWS, brown water = DOH/USGS) when one is active.
+  // advisory (brown water = DOH/USGS) when one is active.
   labelEl.textContent = '';
-  const advisory = (c && c.nws) ? c.nws.ev : (c && c.brown) ? 'Brown water advisory' : '';
+  const advisory = (c && c.brown) ? 'Brown water advisory' : '';
   valEl.textContent = advisory;
   valEl.style.display = advisory ? '' : 'none';
   if(chip){
@@ -12348,7 +12260,7 @@ function _promoWxTags(){
     if(rainy) t.push('rain');
     // surf_unknown means the marine feed failed; an unknown surf is not a big
     // surf, so it must not tag 'surf'.
-    if(c.nws || (!c.surf_unknown && typeof c.es === 'number' && c.es >= 6)) t.push('surf');
+    if(!c.surf_unknown && typeof c.es === 'number' && c.es >= 6) t.push('surf');
     if(typeof c.wind === 'number' && c.wind >= 20) t.push('wind');
     if(!rainy && typeof c.cloud === 'number' && c.cloud < 40) t.push('clear');
     return t;
@@ -13251,15 +13163,12 @@ function updateShoreChips(){
     try { c = getShoreConditions(rg.r, 0); st = regionStatus(rg.r); } catch(e) { c = null; }
     const unknown = !c || c.surf_unknown || !Number.isFinite(c.es);
     const brown = !!(c && c.brown);
-    // An NWS High Surf alert on any beach of this shore replaces the averaged model number.
-    const nws = c && c.nws;
-    const nwsTxt = nws ? (nws.warn ? 'Warning' : 'Advisory') : '';
-    el.querySelector('.shore-v').textContent = nws ? nwsTxt : unknown ? '—' : c.es.toFixed(1) + ' ft';
-    el.querySelector('.shore-dot').style.background = nws ? (nws.warn ? '#b91c1c' : '#d97706') : unknown ? '#475569'
+    el.querySelector('.shore-v').textContent = unknown ? '—' : c.es.toFixed(1) + ' ft';
+    el.querySelector('.shore-dot').style.background = unknown ? '#475569'
       : st === 'good' ? '#16a34a' : st === 'poor' ? '#b91c1c' : '#d97706';
     el.classList.toggle('has-brown', brown);
     el.setAttribute('aria-label', rg.r + ': ' +
-      (nws ? 'National Weather Service ' + nws.ev : unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
+      (unknown ? 'conditions unavailable' : c.es.toFixed(1) + ' ft surf') +
       (brown ? ', brown water likely' : '') + '. Opens outlook.');
   });
 }
@@ -13922,8 +13831,7 @@ function updateFreshnessIndicator(){
     var c = r._c;
     var unknown = !!c.surf_unknown || !Number.isFinite(c.es) || c.es >= SURF_UNAVAILABLE;
     var word, cls;
-    if (c.nws){ word = c.nws.ev; cls = 'bad'; }
-    else if (unknown){ word = 'Conditions unavailable'; cls = 'na'; }
+    if (unknown){ word = 'Conditions unavailable'; cls = 'na'; }
     else if (r.status === 'green'){ word = 'Calmer today'; cls = 'ok'; }
     else if (r.status === 'yellow'){ word = 'Use caution'; cls = 'warn'; }
     else if (r.reason){ word = r.reason; cls = 'bad'; }
@@ -13931,7 +13839,7 @@ function updateFreshnessIndicator(){
     return {
       name: b.name, region: b.r || '',
       word: word, cls: cls,
-      surf: c.nws ? (c.nws.warn ? 'Warning' : 'Advisory') : unknown ? '—' : c.es.toFixed(1) + ' ft',
+      surf: unknown ? '—' : c.es.toFixed(1) + ' ft',
       wind: (typeof c.wind === 'number') ? Math.round(c.wind) + ' mph' : '—',
       lg: b.lg_hours || ''
     };

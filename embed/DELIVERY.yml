@@ -3,15 +3,24 @@ recipient: any visitor who lands on the page from search or an AI answer, usuall
 segment: public
 tier: free
 fulfillment: >
-  Two free embeds and their copy and paste code: the full guide (the real app in a frame, opened on the island,
-  beach and site tag picked on the page) and the small conditions card. No OceanSafe price, pay link or signup.
+  Three free embeds and their copy and paste code: the full guide (the real app in a frame, opened on the island,
+  beach and site tag picked on the page), the small conditions card for one beach, and the several beaches card
+  (up to 12 beaches the site owner ticks, on one island, in the order ticked; visitors swipe between them or open
+  the list of all of them). No OceanSafe price, pay link or signup.
+  The site owner chooses which one in step 1 (Full map, Conditions card or Several beaches) and step 2 hands over
+  the code, copy button and email link for that choice. The site tag is asked for the map only. The several
+  beaches code is not handed over until at least one beach is ticked.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
   Nothing is generated or sent automatically. embed/sample-report.html shows the layout with made-up numbers.
+  The page also carries a 75 second narrated how-to video for the full guide (assets/video/widget-how-to-full.mp4).
+  It plays only when pressed, never on its own, and its captions are burned into the picture.
 must_be_true_after: >
-  Both embeds are free and neither the page nor the framed guide offers anything for sale: with a site tag in a
+  All three embeds are free and neither the page nor the framed guide offers anything for sale: with a site tag in a
   frame, the app hides its tours, shop, offers, prices and sponsored pins. No beach is called safe. The only
   counting is the visit counting privacy.html describes (no cookie, no name, off under Do Not Track), with the
   site tag attached so totals can be grouped by site.
-  Copying or emailing the code is counted on our own page. The small card sends nothing from the site it sits on. The summary shows totals only, leaves out any row under 10,
+  Copying or emailing the code is counted on our own page. The small card and the several beaches card send nothing from the site they sit on and set no identifier. Their report links carry ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
   and never describes one visitor. It is not promised as automatic or self-serve.
+  The how-to video says visits that come through a site's page are counted as totals only. That is the same
+  counting described above and it adds nothing new. The video shows no price, pay link or signup.

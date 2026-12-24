@@ -109,8 +109,12 @@ function load(island, what = 'beaches') {
   return at < 0 ? [] : evalArray(sliceArray(t, at + what.length + 2));
 }
 
-// The NWS land zone of each beach, from the same table the app's surf alert check uses.
-const ZONES = new Function('return ' + /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))[1])();
+// The NWS land zone of each beach. Once index.html has a BEACH_NWS_ZONE table that is the source;
+// until then the zones already in the output file are kept.
+const zoneTable = /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
+const ZONES = zoneTable
+  ? new Function('return ' + zoneTable[1])()
+  : Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8')).beaches.map((b) => [b.id, b.nws_zone]));
 
 const out = [];
 for (const island of Object.keys(ISLAND)) {

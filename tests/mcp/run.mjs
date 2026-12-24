@@ -186,6 +186,8 @@ check(Array.isArray(many.not_found) && many.not_found[0] === 'Bondi Beach', 'sev
 const al = (await rpc('tools/call', { name: 'get_beach_conditions', arguments: { beaches: ['Hanalei Bay', 'Haleʻiwa Aliʻi Beach Park', 'Poʻipū Beach Park'] } })).structuredContent;
 const evs = al.beaches.map((b) => b.alerts.map((a) => a.event).join('+'));
 check(evs[0] === 'High Surf Advisory+Small Craft Advisory' && evs[1] === evs[0], 'NWS alerts', `the High Surf Advisory did not reach its beaches: ${evs.join(' | ')}`);
+const noZone = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8')).beaches.filter((b) => !/^HIZ\d{3}$/.test(b.nws_zone || '')).map((b) => b.id);
+check(!noZone.length, 'NWS alerts', `no land zone, so a surf alert would be missed: ${noZone.join(', ')}`);
 check(evs[2] === 'Small Craft Advisory', 'NWS alerts', `an alert for another zone reached Poʻipū: ${evs[2]}`);
 check(al.beaches[0].alerts[0].shores === 'north and west facing shores', 'NWS alerts', `shores read as "${al.beaches[0].alerts[0].shores}"`);
 
