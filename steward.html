@@ -4062,18 +4062,22 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     return out;
   };
   // The map buttons sit at fixed heights here. The notice bar pushes the rest of the page down, so
-  // move them down by its height too, or further when that still leaves one on the notice. layoutOutlookChip already places the list button and the North chip where it exists.
+  // move them down by its height too, or further when that still leaves one on the notice. One style
+  // rule does it, so the wave button, which is made later, moves as well. layoutOutlookChip already
+  // places the list button and the North chip where it exists.
+  const fixed='#satToggle,#rainToggle,#locateBtn,#os-swell-badge,#savedChip,#fcBar'+(typeof layoutOutlookChip==='function'?'':',#liveNow,.shore-n');
+  document.head.insertAdjacentHTML('beforeend','<style>'+fixed.replace(/,/g,',body ').replace(/^/,'body ')+'{margin-top:var(--nws-shift,0px)}</style>');
   const clearBar=()=>{
-    const bar=document.getElementById('nws-bar'), fixed=['#satToggle','#rainToggle','#locateBtn','#savedChip','#fcBar'];
-    if(typeof layoutOutlookChip!=='function') fixed.push('#liveNow','.shore-n');
-    const els=fixed.map(q=>document.querySelector(q)).filter(Boolean);
-    // Read each top without the shift it already has: the buttons animate, so clearing it first would misread them.
-    const tops=els.map(e=>[e.getBoundingClientRect(),parseFloat(getComputedStyle(e).marginTop)||0]).filter(x=>x[0].height).map(x=>x[0].top-x[1]);
+    const bar=document.getElementById('nws-bar');
+    // Read each top without the shift it already has: the buttons animate to their place.
+    const tops=[...document.querySelectorAll(fixed)].map(e=>[e.getBoundingClientRect(),parseFloat(getComputedStyle(e).marginTop)||0]).filter(x=>x[0].height).map(x=>x[0].top-x[1]);
     const d=bar&&!bar.hidden&&tops.length?Math.ceil(Math.max(bar.offsetHeight,bar.getBoundingClientRect().bottom+8-Math.min(...tops))):0;
-    els.forEach(e=>{ e.style.marginTop=d?d+'px':''; });
+    document.body.style.setProperty('--nws-shift',d+'px');
   };
   nwsPaint=()=>{ n0(); clearBar(); if(typeof layoutOutlookChip==='function') layoutOutlookChip(); };
   addEventListener('resize',()=>requestAnimationFrame(clearBar));
+  // Their fixed height differs by tab, and they slide to it. Measure again once they stop.
+  document.addEventListener('transitionend',e=>{ if(e.propertyName==='top'&&e.target.id==='satToggle') clearBar(); });
   if(window.ResizeObserver){ const ro=new ResizeObserver(()=>requestAnimationFrame(clearBar)); ['topbar','nws-bar'].forEach(i=>{ const e=document.getElementById(i); if(e) ro.observe(e); }); }
   setInterval(nwsRefresh,NWS_EVERY);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&(NWS.failed||Date.now()-NWS.at>NWS_EVERY)) nwsRefresh(); });
