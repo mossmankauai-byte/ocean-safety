@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v509-2026-12-23-steward-today';   // steward.html: the forecast starts today and shore surf matches the main app, on top of v508. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205).
+const CACHE_VERSION = 'v511-2026-12-23-steward-today';   // steward.html: the forecast starts today and shore surf matches the main app. Above main and every open PR (highest was v510).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
