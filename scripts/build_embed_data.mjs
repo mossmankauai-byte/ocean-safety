@@ -1,4 +1,4 @@
-// Builds embed/badge.js and embed/beaches.json, the four island beach list for
+// Builds embed/badge.js, embed/multi.js and embed/beaches.json, the four island beach list for
 // the partner widget. Kauaʻi comes from scripts/data/embed-kauai.json (its data
 // lives inside index.html); Maui, Oʻahu and Hawaiʻi Island come from data/<island>.js.
 // Only beaches with a /<island>/today/<id> page are listed, so every widget links
@@ -35,6 +35,9 @@ const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8
 // do not declare UTF-8.
 const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 fs.writeFileSync(path.join(root, 'embed/badge.js'), js);
+// The several beach widget carries the same list, from its own template.
+const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8');
+fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 const list = {};
 for (const [k, beaches] of Object.entries(all)) {
   list[k] = Object.entries(beaches).map(([id, b]) => ({ id, name: b.name, r: b.r || '' }))
