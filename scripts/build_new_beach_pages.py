@@ -7,7 +7,7 @@ the beaches in PAGES and leaves every other page alone. It also adds the hub row
 sitemap entry, the word grid row and the llms.txt line for each.
 
 Usage:
-    python3 scripts/build_new_beach_pages.py [--check]
+    python3 scripts/build_new_beach_pages.py [--check] [--rebuild]
 Then run, in this order: ctr_beach_meta.py, prerender_conditions.py, build_beach_cards.py,
 node scripts/build_assistant_data.mjs, build_shore_pages.py.
 """
@@ -89,7 +89,7 @@ def add_to_hub(key, h, rows):
 
 
 def main():
-    write = "--check" not in sys.argv
+    write, rebuild = "--check" not in sys.argv, "--rebuild" in sys.argv
     style = T.kauai_style()
     urls, grid_rows, llms = [], [], (ROOT / "llms.txt").read_text(encoding="utf-8")
     have = {(r["island"], r["beach_id"]) for r in csv.DictReader(open(GRID, encoding="utf-8"))}
@@ -118,7 +118,9 @@ def main():
                 page = page.replace(f'<span class="shore-tag">{region}</span>', f'<span class="shore-tag">{REGION[region]}</span>')
             rel = S.ISLANDS[key]["page"](b["id"]).lstrip("/") + ".html"
             T.check(rel, page)
-            if write: (ROOT / rel).write_text(page, encoding="utf-8")
+            # A page already on the site holds today's reading and later edits. Writing over it would put the
+            # loading line back and move dateModified, so it is left alone unless --rebuild asks for it.
+            if write and (rebuild or not (ROOT / rel).exists()): T.write_page(ROOT / rel, page)
             url = SITE + S.ISLANDS[key]["page"](b["id"])
             urls.append(url)
             line = f"- {b['name']}: {url}\n"
