@@ -1002,27 +1002,33 @@
     try { if (!window._userLocation && typeof locateMe === 'function') locateMe(); } catch(e){}
     window._cultureRibbon(true);
   };
+  // Top of the map, right of the list button. The bottom of the map belongs to the shore strip.
+  window._cultureRibbonPlace = function(){
+    var el = document.getElementById('cultureRibbon'), ln = document.getElementById('liveNow'); if (!el) return;
+    var a = (document.getElementById('app') || document.body).getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect();
+    var r = ln && ln.getClientRects().length ? ln.getBoundingClientRect() : null, w = el.offsetWidth || 176;
+    // A wide list button (an advisory is named in it) pushes the tiles under it, beside the layers button.
+    var under = r && r.right + 8 + w > a.right - 80;
+    el.style.top = Math.round((r ? (under ? r.bottom + 8 : r.top) : m.top + 8) - a.top) + 'px';
+    el.style.left = Math.round(r ? (under ? r.left - a.left + 48 : r.right - a.left + 8) : 12) + 'px';
+  };
   window._cultureRibbon = function(show){
     var el = document.getElementById('cultureRibbon');
     if (!show || !window._cultureIdx){ if (el) el.remove(); if (window._cultureRibbonTimer){ clearInterval(window._cultureRibbonTimer); window._cultureRibbonTimer = null; } return; }
     var esc = window._cultureEsc, here = window._cultureWhereAmI();
     if (!el){ el = document.createElement('div'); el.id = 'cultureRibbon'; (document.getElementById('app') || document.body).appendChild(el); }
-    // Parked just above the West shore chip, same left edge; falls back to above the bottom pills.
-    try {
-      var w = document.querySelector('.shore-w'), a = (document.getElementById('app') || document.body).getBoundingClientRect(), ph = el.offsetHeight || 34;
-      if (w && w.getClientRects().length){ var wr = w.getBoundingClientRect(); el.style.top = Math.round(wr.top - a.top - ph - 6) + 'px'; el.style.left = Math.round(wr.left - a.left) + 'px'; }
-      else { var r = document.getElementById('map').getBoundingClientRect(); el.style.top = Math.round(r.bottom - a.top - 142) + 'px'; }
-    } catch(e){ el.style.top = '240px'; }
     var key = here ? here.id : 'start';
     if (el.getAttribute('data-key') !== key){
       el.setAttribute('data-key', key);
-      // Start here stays put. Once the phone knows where you are, the second pill names the place in
+      // Start here stays put. Once the phone knows where you are, the second tile names the place in
       // place of asking.
-      el.innerHTML = '<button type="button" class="cr-pill" onclick="_culturePathOpen(1)">' + window._cultureIslandMark() + '<span><b>Start here</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
-        + (here ? '<button type="button" class="cr-pill cr-where" onclick="_culturePathHere()">' + window._cultureAhuIcon(here.id) + '<span>You are in <b>' + esc(here.name) + '</b></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
-          : '<button type="button" class="cr-pill cr-where" onclick="_cultureWhereTap()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span><b>Where am I standing?</b></span></button>');
+      var tile = function(act, img, label){ return '<button type="button" class="cr-tile" onclick="' + act + '"><img src="/culture/path/' + img + '" alt="" width="84" height="64"><span>' + label + '</span></button>'; };
+      el.innerHTML = tile('_culturePathOpen(1)', 'tile-start.webp', '<b>Start here</b>')
+        + (here ? tile('_culturePathHere()', 'tile-where.webp', '<i>You are in</i><b>' + esc(here.name) + '</b>')
+          : tile('_cultureWhereTap()', 'tile-where.webp', '<b>Where am I standing?</b>'));
     }
-    // Asked by the pill above: once the phone has a fix inside an ahupuaʻa, open its card.
+    window._cultureRibbonPlace();
+    // Asked by the tile above: once the phone has a fix inside an ahupuaʻa, open its card.
     if (here && window._cultureWantHere){ window._cultureWantHere = false; window._cultureOpenAhupuaa(here.id); }
     if (!window._cultureRibbonTimer) window._cultureRibbonTimer = setInterval(function(){ if (window._isCulture && window._isCulture()) window._cultureRibbon(true); }, 3000);   // Locate Me can land later
   };
