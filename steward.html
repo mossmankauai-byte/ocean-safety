@@ -5362,25 +5362,15 @@ function getRegionConditions(region){
   };
 }
 
-// One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
-// getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
-// take the forecast and push its surf through the same eff() facing math, averaged over the
-// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
-// day's island flag too, so this can only add a brown call, never drop one.
+// One shore, one day, for the Plan tab. Today it is getRegionConditions(region), the same live
+// shore reading the chip shows. The feed has no per shore forecast, so later days keep the
+// island-wide number: scaling that by the shore's facing read 1.2 ft for the North Shore the day
+// after a 10 ft reading (2026-12-23).
 function getShoreConditions(region, dayIdx){
-  dayIdx = dayIdx || 0;
-  const day = getDayConditions(dayIdx);
-  if(dayIdx === 0 || !Array.isArray(FORECAST) || !FORECAST[dayIdx]){
-    const r = getRegionConditions(region);
-    return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
-  }
-  if(day.surf_unknown || !Number.isFinite(day.es)) return day;
-  const f = FORECAST[dayIdx];
-  let beaches = B.filter(b => !b.warning_only);
-  if(region) beaches = beaches.filter(b => b.r === region);
-  if(!beaches.length) return day;
-  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
-  return Object.assign({}, day, {es: es});
+  const day = getDayConditions(dayIdx || 0);
+  if(dayIdx) return day;
+  const r = getRegionConditions(region);
+  return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
