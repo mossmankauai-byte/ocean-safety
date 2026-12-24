@@ -7,6 +7,7 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm }  (forecast, marine, tides, USGS discharge, marine per shore)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
+//   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
@@ -57,9 +58,11 @@ const LIVE_DAILY = 'temperature_2m_max,temperature_2m_min,precipitation_sum,prec
 // collapsed total/dominant. The client's eff() needs the head-on swell partition to credit a
 // south-facing beach (the dominant total direction is the transverse trade wind-wave in summer).
 // Legacy total fields stay FIRST/unchanged; absent partitions are fail-safe on the client.
-const MAR_CUR = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction';
+const MAR_CUR = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction'
+  // Surf range: peak period and the second swell. Null where the model has none.
+  + ',swell_wave_peak_period,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction';
 const MAR_HRLY = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_direction';
-const MAR_DAILY = 'wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant,wind_wave_height_max,wind_wave_period_max,wind_wave_direction_dominant';
+const MAR_DAILY = 'wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant,wind_wave_height_max,wind_wave_period_max,wind_wave_direction_dominant,swell_wave_peak_period_max';
 const SIDE_CUR = 'temperature_2m,wind_speed_10m,uv_index';
 const SIDE_DAILY = 'precipitation_probability_max';
 
@@ -75,10 +78,35 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
 
-async function getJSON(url, timeoutMs = 8000) {
+// National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
+// the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
+// tell an old cached copy from a fresh one. An answer we cannot read is an error and is never
+// cached, because the app must not take "we could not look" for "there is no alert".
+const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
+const NWS_EVENT = /^High Surf (Advisory|Warning)$/;
+const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires', 'description'];
+export function trimAlerts(d, at = new Date().toISOString()) {
+  if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
+  const features = d.features.map((f) => f.properties).filter((p) => NWS_EVENT.test(p.event)).map((p) => {
+    const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
+    for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
+    return { properties };
+  });
+  return { at, features };
+}
+async function alerts() {
+  const out = trimAlerts(await getJSON(NWS_URL, 5000, { accept: 'application/geo+json', 'user-agent': 'beach conditions proxy' }));
+  return new Response(JSON.stringify(out || { error: 'upstream' }), {
+    status: out ? 200 : 502,
+    headers: { ...HEADERS, 'cache-control': 'no-store',
+      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=120, stale-while-revalidate=300' : 'no-store' },
+  });
+}
+
+async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try { const r = await fetch(url, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
+  try { const r = await fetch(url, { signal: ctrl.signal, headers }); return r.ok ? await r.json() : null; }
   catch { return null; }
   finally { clearTimeout(t); }
 }
@@ -86,6 +114,8 @@ async function getJSON(url, timeoutMs = 8000) {
 export default async (req) => {
   const url = new URL(req.url);
   const k = url.searchParams.get('k') || 'live';
+
+  if (k === 'alerts') return alerts();
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');
