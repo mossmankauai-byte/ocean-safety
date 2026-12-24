@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v507-2026-12-23-surf-range';   // Surf shown as a range in one strip, on top of v506 (PR 206, surf alerts).
+const CACHE_VERSION = 'v520-2026-12-23-surf-range';   // Surf shown as a range, on top of the shore bar (v513) and PR 206 (surf alerts).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

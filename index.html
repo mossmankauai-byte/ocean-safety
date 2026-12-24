@@ -6832,10 +6832,10 @@ function renderHeaderForecast(){
       + '</div>';
   }).join('');
 }
-// The outlook chip + North pill live in the band under the header, but the
+// The outlook chip lives in the band under the header, but the
 // header's height is dynamic (7-DAY strip, offline bar) and the rain scrub
 // bar is bottom-docked over the map, so only the header stack matters here.
-// So: measure the real stack and place chip below it, North pill below chip.
+// So: measure the real stack and place chip below it.
 function layoutOutlookChip(){
   var chip = document.getElementById('liveNow'); if(!chip) return;
   var host = chip.offsetParent; if(!host) return;          // chip not rendered — skip
@@ -6853,7 +6853,7 @@ function layoutOutlookChip(){
   var lb = document.getElementById('layersBtn'), lmn = document.getElementById('layersMenu');
   if(lb){ var lt = Math.round(chip.getBoundingClientRect().bottom - hostTop + 8); lb.style.top = lt + 'px'; var lh = lb.offsetHeight || 40; if(lmn) lmn.style.top = (lt + lh + 8) + 'px'; var cb = document.getElementById('cultureToggle'); if(cb) cb.style.top = (lt + lh + 8) + 'px'; }
   var vb = document.getElementById('videoBtn'); if(vb && lb) vb.style.top = (Math.round(lb.getBoundingClientRect().bottom - hostTop) + (lb.offsetHeight || 40) + 16) + 'px';
-
+  if(window._cultureRibbonPlace) window._cultureRibbonPlace();
 }
 addEventListener('resize', function(){ requestAnimationFrame(layoutOutlookChip); });
 // The header stack grows asynchronously (weather chips, 7-DAY strip, offline
@@ -9157,7 +9157,7 @@ function openSheet(id){
 // culture/culture.js and culture/culture.css and are fetched only when a guest turns the layer on, or
 // comes back with it left on, so nobody else pays for it. Everything it adds to a sheet goes through a
 // window._culture* hook that returns '' while the layer is off. Bump OS_CULTURE_V when either file changes.
-window.OS_CULTURE_V = '22';
+window.OS_CULTURE_V = '23';
 function cultureLoad(done){
   if(window.toggleCulture){ done && done(); return; }
   (window._cultureWait = window._cultureWait || []).push(done);
@@ -11313,7 +11313,7 @@ function getPlan(){
 }
 function persistPlan(p){ try { localStorage.setItem(KBG_PLAN_KEY, JSON.stringify(p)); } catch(e){} }
 function planAddDay(){ const p = getPlan(); p.days = Math.min(14, p.days + 1); persistPlan(p); renderSavedSheetBody(); }
-function planSetDay(key, day){ const p = getPlan(); p.items[key] = Object.assign({}, p.items[key], {day: parseInt(day,10) || 0}); persistPlan(p); renderSavedSheetBody(); }
+function savedSetDay(key, day){ const p = getPlan(); p.items[key] = Object.assign({}, p.items[key], {day: parseInt(day,10) || 0}); persistPlan(p); renderSavedSheetBody(); }
 function planToggleDone(key){ const p = getPlan(); const cur = p.items[key] || {}; p.items[key] = Object.assign({}, cur, {done: !cur.done}); persistPlan(p); renderSavedSheetBody(); }
 
 function switchSavedTab(tab){ window._savedTab = tab; renderSavedSheetBody(); }
@@ -11455,7 +11455,7 @@ function renderPlanBody(cards){
   const daySelect = c => {
     let o = `<option value="0"${dayOf(c) === 0 ? ' selected' : ''}>Not scheduled</option>`;
     for(let d = 1; d <= p.days; d++) o += `<option value="${d}"${dayOf(c) === d ? ' selected' : ''}>Day ${d}</option>`;
-    return `<select onchange="planSetDay('${c.key}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;border:1px solid var(--border);border-radius:7px;padding:4px 5px;background:#fff;color:var(--mute);max-width:104px;flex:none">${o}</select>`;
+    return `<select onchange="savedSetDay('${c.key}',this.value)" onclick="event.stopPropagation()" style="font-size:11px;border:1px solid var(--border);border-radius:7px;padding:4px 5px;background:#fff;color:var(--mute);max-width:104px;flex:none">${o}</select>`;
   };
   const row = c => {
     const done = doneOf(c);
