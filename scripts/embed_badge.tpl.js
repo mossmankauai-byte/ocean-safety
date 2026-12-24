@@ -63,7 +63,7 @@
     html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
     m.innerHTML=html;
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. See the full map before you go.';}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. Open the full map for known hazards.';}
     else if(wave!=null&&wave>=th[1]){note.innerHTML='Surf is high today. Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML='Known hazards here. Open the full map before you go in.';}
     else{note.innerHTML='A modeled estimate. Always check the full map and ask a lifeguard.';}

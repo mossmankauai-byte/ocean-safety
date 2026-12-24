@@ -141,7 +141,7 @@
     var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
     var high=wave!=null&&wave>=th[1];
-    if(b.cat==='n')note.textContent='Not a swimming beach. See the full map before you go.';
+    if(b.cat==='n')note.textContent='Not a swimming beach. Open the full map for known hazards.';
     else if(high)note.textContent='Surf is high today. Check the full conditions before entering.';
     else if(b.cat==='h')note.textContent='Known hazards here. Open the full map before you go in.';
     else note.textContent='A modeled estimate. Always check the full map and ask a lifeguard.';
