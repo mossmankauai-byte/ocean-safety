@@ -8,7 +8,7 @@
   var SITE="https://oceansafety.app",MAX=12;
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore]}
   var DATA=__DATA__;
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('multi.js')>-1){S=ss[i];break;}}}
@@ -21,7 +21,7 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4]});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7]});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
   if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
@@ -125,9 +125,10 @@
     // Keep the same beach in view when the column changes width.
     window.addEventListener('resize',function(){track.scrollLeft=cur*track.clientWidth;});
   }
+__SURF_FN__
   function chip(l,v,c){return '<div class="osm-chip '+(c||'')+'"><span class="osm-v">'+v+'</span><span class="osm-l">'+l+'</span></div>';}
   function cell(el,v,c){el.textContent=v;el.className='osm-x'+(c?' '+c:'');}
-  function paint(i,f,mc){
+  function paint(i,f,wave){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
     if(!f){
       m.innerHTML='';m.style.minHeight='0';note.textContent='Check live conditions and our full beach report before you go in.';
@@ -135,7 +136,6 @@
       if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(b.cat==='h'?'Known hazards':'');
       return;
     }
-    var wave=(mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;
     var th=b.sh?[2,4]:[1.5,3],wc=wave==null?'':(wave<th[0]?'':(wave<th[1]?'w':'b'));
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=Math.round(f.wind_speed_10m)+'mph',wnc=f.wind_speed_10m>22?'w':'';
     var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
@@ -148,15 +148,16 @@
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(high?'High surf':(b.cat==='h'?'Known hazards':''));
   }
-  // One request per feed covers every beach. A list comes back for several places, one object for one place.
+  // One request covers wind and UV for every beach: a list comes back for several places, one
+  // object for one place. Surf comes from the app's own feed for the island, one request.
   var la=B.map(function(b){return b.lat}).join(','),lo=B.map(function(b){return b.lon}).join(','),tz='Pacific/Honolulu';
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&current=wave_height&length_unit=imperial&timezone='+tz;
+  var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   function get(u){return fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){return j==null?null:(Array.isArray(j)?j:[j]);}).catch(function(){return null});}
   function failAll(){B.forEach(function(b,i){paint(i,null,null);});}
-  Promise.all([get(fc),get(mar)]).then(function(res){
-    var F=res[0],M=res[1]||[];
+  Promise.all([get(fc),sea]).then(function(res){
+    var F=res[0],PX=res[1];
     if(!F||F.length<N)return failAll();
-    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,M[i]&&M[i].current);});
+    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,surfFor(PX,b.id?b:null));});
   }).catch(failAll);
 })();

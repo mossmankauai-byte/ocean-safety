@@ -7,7 +7,7 @@
   var SITE="https://oceansafety.app";
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore]}
   var DATA=__DATA__;
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('badge.js')>-1){S=ss[i];break;}}}
@@ -18,7 +18,7 @@
   var I=ISL[ik];
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
-  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4]}:null;
+  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7]}:null;
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
     st.textContent=".osb-card{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:340px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(11,72,91,.08);overflow:hidden;color:#1c1c1c;line-height:1.4}"+
@@ -48,14 +48,15 @@
   // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
   var fb=S&&S.previousElementSibling;if(fb&&fb.className==='osb-fallback'&&fb.parentNode)fb.parentNode.removeChild(fb);
   var m=card.querySelector('.osb-m'),note=card.querySelector('.osb-note');
+__SURF_FN__
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
   var lat=b?b.lat:I[2],lon=b?b.lon:I[3],tz='Pacific/Honolulu';
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
+  var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   function fail(){m.innerHTML='';note.innerHTML='Check live conditions and our full beach report before you go in.';}
-  Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){
+  Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),sea]).then(function(res){
     var f=res[0]&&res[0].current;if(!f){return fail();}
-    var mc=res[1]&&res[1].current;var wave=(mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;
+    var wave=surfFor(res[1],b);
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     if(wave==null)html+=chip('Surf','n/a');
     else{var c=wave<th[0]?'':(wave<th[1]?'w':'b');html+=chip('Surf',wave.toFixed(1)+'ft',c);}

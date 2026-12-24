@@ -25,3 +25,11 @@ must_be_true_after: >
   and never describes one visitor. It is not promised as automatic or self-serve.
   The how-to video says visits that come through a site's page are counted as totals only. That is the same
   counting described above and it adds nothing new. The video shows no price, pay link or signup.
+  Surf on both cards: the owner ruled "Match the app" on 2026-12-23. The cards now read the same feed the app reads
+  (/api/wx for the island) and apply the app's own shore, facing and reef math, so a beach shows the same surf
+  number on a card as the app shows a visitor who has not shared an on-island location. When an app user shares a
+  location on that island, the app reads the feed for where they stand and its number can differ from the card's.
+  The cards' own thresholds and wording did not change. A beach with no app record,
+  or a feed that does not answer, shows n/a for surf and never a number or a calm reading. The request URL carries
+  the island key and nothing about the beach or the visitor. Like the card script itself, which already loads from
+  our server, the browser tells our server which page asked. The feed function does not store it.
