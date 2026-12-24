@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v514-2026-12-23-steward-today';   // steward.html: the forecast starts today and shore surf for today matches the main app. Above main (v513) and every open PR (highest v513).
+const CACHE_VERSION = 'v515-2026-12-23-plan-shore-days';   // Plan tab: later days read each shore's own forecast. Includes PR 214 (v514). Held by open PRs: v491 (185), v495 (192), v506 (203, 211), v507 (205), v510 (213), v511 (215), v513 (206).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
