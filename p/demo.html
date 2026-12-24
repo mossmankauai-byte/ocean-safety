@@ -5135,6 +5135,9 @@ function tideGraph(c){
 }
 
 function bestTime(b,r,c){
+  // Say when to go only if nothing on this sheet calls for caution: green verdict, no brown water,
+  // and no caution band (which starts at 4 ft where there is no lifeguard).
+  if(r.status!=='green' || !r.top.length || c.brown || (c.es>=4 && noLifeguard(b))) return '';
   const h=new Date().getHours();
   const top=r.top[0];
   let window='';
@@ -5475,7 +5478,7 @@ function openSheet(id){
     ${(typeof outlookChipsHtml === 'function') ? outlookChipsHtml(c) : ''}
     ${condIcons(c,b)}
     ${parkRow}
-    ${(r.status === 'green' && r.top.length && !_isAmberDanger && !_bigSurfNotice && !c.brown) ? bestTime(b,r,c) : ''}
+    ${bestTime(b,r,c)}
     <div class="tapa"></div>
     <div class="vis-section">
       <div class="vis-row"><div class="vis-icon-lbl">Surf</div>${c.surf_unknown ? '<div class="vis-text"><span class="vis-lbl">No data</span><span class="vis-num">—</span></div>' : waveLevel(c.es)}</div>
