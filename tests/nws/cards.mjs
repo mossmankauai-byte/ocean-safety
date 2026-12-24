@@ -2,6 +2,8 @@
  * with every outside request faked and the clock pinned, on the same alerts as run.mjs.
  *
  *   node tests/nws/cards.mjs
+ *   Run it with no other browser suite going. The cards give up on the weather lookup after 7 seconds,
+ *   so on a choked machine they say "Could not check for a surf advisory" and this reports a mismatch.
  *
  * 1. For every case and every beach, both cards name the alert expected.json says the app names.
  * 2. The island overview names an alert when any beach on the island has one.
@@ -41,8 +43,8 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
     if (u.includes('api.open-meteo.com')) return met === null ? r.abort() : many({ current: met });
     return r.abort();
   });
-  await page.goto('https://cards.test/');
-  await page.waitForFunction(() => { const c = [...document.querySelectorAll('.osb-card')]; return c.length && c.every((x) => x.querySelector('.osb-chip') || x.querySelector('.osb-note').textContent); }, null, { timeout: 20000 });
+  await page.goto('https://cards.test/', { timeout: 90000 });
+  await page.waitForFunction(() => { const c = [...document.querySelectorAll('.osb-card')]; const m = [...document.querySelectorAll('script[src*="multi"]')].map((s) => { let h = s.nextElementSibling; while (h && !h.shadowRoot) h = h.nextElementSibling; return h; }); return c.length && c.every((x) => x.querySelector('.osb-chip') || x.querySelector('.osb-note').textContent) && m.every((h) => h && [...h.shadowRoot.querySelectorAll('.osm-note')].every((n) => n.textContent)); }, null, { timeout: 90000 });
   await page.waitForTimeout(150);
   const out = await page.evaluate(() => {
     const badge = {}, multi = {}, ev = (t) => (/High Surf (?:Warning|Advisory)/.exec(t) || [''])[0];
@@ -66,8 +68,8 @@ await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
     const known = id in app || app._not.includes(id);
     if (!known) noApp.add(`${isl}/${id}`);
     const w = known ? app[id] || '' : r.badge[id].ev;
-    ok(r.badge[id].ev === w, `${c.name} ${isl}/${id}: one beach card says "${r.badge[id].ev}", the app says "${w}"`);
-    ok(r.multi[id].ev === w, `${c.name} ${isl}/${id}: several beaches card says "${r.multi[id].ev}", the app says "${w}"`);
+    ok(r.badge[id].ev === w, `${c.name} ${isl}/${id}: one beach card says "${r.badge[id].ev}", the app says "${w}", note "${r.badge[id].note}"`);
+    ok(r.multi[id].ev === w, `${c.name} ${isl}/${id}: several beaches card says "${r.multi[id].ev}", the app says "${w}", note "${r.multi[id].note}"`);
     if (r.badge[id].ev) { n++; ok(r.badge[id].chip === 'b' && r.multi[id].chip === 'b' && (r.multi[id].row === null || /high surf/i.test(r.multi[id].row)), `${c.name} ${isl}/${id}: alert without the red surf box or list flag`); }
   }
   const any = Object.keys(app).filter((k) => k !== '_not').length > 0;
