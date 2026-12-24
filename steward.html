@@ -3826,6 +3826,14 @@ function eff(surf,sd,b,pt){
   }
   return v;
 }
+// Effective surf for a beach: the single marine point, raised by the beach's own shore point
+// when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
+// make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
+function effShore(D,b){
+  const base=eff(D.surf,D.swell_dir,b,D);
+  const sh=D.shores&&D.shores[b.r];
+  return (sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
+}
 function oc(wind,wd,b){const a=(wd-b.facing+360)%360,n=a>180?a-360:a;return wind*Math.cos(n*Math.PI/180)}
 function rip(b,c){return cl((C.rip[b.morph]||.7)*Math.min(1.5,(c.per||10)/12)*(c.tt==='falling'?1.2:1)*.6)}
 // T4 BROWN: per-beach. Airport leg (c.rain mm×10 vs b.rain_mm — existing units convention, UNCHANGED)
@@ -4395,6 +4403,23 @@ async function fetchLive(){
       ww_d: surfValid && Number.isFinite(s.current.wind_wave_direction) ? s.current.wind_wave_direction : null,
       tide: SNAP.tide, tt: SNAP.tt
     };
+    // MARINE PER SHORE: the proxy also reads one offshore point per shore (_px.sm, keyed by the
+    // region names in the beach records). Same calibration and same fail-safe as the single
+    // point: a shore without a finite wave height is simply absent. getCond() takes the LARGER
+    // of the shore reading and the single point, so this can raise a beach's surf, never lower it.
+    LIVE.shores = null;
+    if(_px.sm && typeof _px.sm === 'object'){
+      for(const [rg, m] of Object.entries(_px.sm)){
+        if(!m || !Number.isFinite(m.wave_height)) continue;
+        const fin = v => Number.isFinite(v) ? v : null;
+        (LIVE.shores = LIVE.shores || {})[rg] = {
+          surf: +Math.max(m.wave_height, m.wave_height*FEED_CAL.surf.factor).toFixed(1),
+          swell_dir: Math.round(m.wave_direction ?? 0), period: Math.round(m.wave_period ?? 0),
+          sw_h: fin(m.swell_wave_height), sw_t: fin(m.swell_wave_period), sw_d: fin(m.swell_wave_direction),
+          ww_h: fin(m.wind_wave_height), ww_t: fin(m.wind_wave_period), ww_d: fin(m.wind_wave_direction)
+        };
+      }
+    }
     if(typeof c.temperature_2m === 'number') window._airTemp = c.temperature_2m;
     // Capture current-hour precipitation probability for the chance-of-rain chip.
     // Open-Meteo returns hourly times in the requested timezone (HST); we pick the most
@@ -4461,9 +4486,12 @@ async function fetchLive(){
 
     // Store today + tomorrow sunrise/sunset so the UV chip can show the next sunrise during night.
     if(w.daily && w.daily.sunrise && w.daily.sunrise.length){
-      window._sunriseToday  = new Date(w.daily.sunrise[0]);
-      window._sunriseTmrw   = w.daily.sunrise[1] ? new Date(w.daily.sunrise[1]) : null;
-      window._sunsetToday   = w.daily.sunset && w.daily.sunset[0] ? new Date(w.daily.sunset[0]) : null;
+      // past_days=3 puts three earlier days first, so find today's row by date.
+      const _ct = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      const _si = (_ct && w.daily.time) ? Math.max(0, w.daily.time.indexOf(_ct)) : 0;
+      window._sunriseToday  = new Date(w.daily.sunrise[_si]);
+      window._sunriseTmrw   = w.daily.sunrise[_si + 1] ? new Date(w.daily.sunrise[_si + 1]) : null;
+      window._sunsetToday   = w.daily.sunset && w.daily.sunset[_si] ? new Date(w.daily.sunset[_si]) : null;
     }
 
     // Build FORECAST array — pair daily weather with marine daily values by index
@@ -4471,7 +4499,15 @@ async function fetchLive(){
     const sd = s && s.daily;
     if(wd && wd.time && wd.time.length){
       const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-      FORECAST = wd.time.slice(0, 7).map((dateStr, i) => {
+      // The proxy asks for past_days=3 (the brown water rain sum needs it), so wd.time starts
+      // three days back while the marine feed starts today. Start at today's date in the
+      // island's own time zone, and pair marine values by date, never by position.
+      const _todayIsl = (w.current && typeof w.current.time === 'string') ? w.current.time.slice(0, 10) : null;
+      let _k0 = _todayIsl ? wd.time.indexOf(_todayIsl) : -1;
+      if (_k0 < 0) { const _n = new Date(); const _ds = _n.getFullYear() + '-' + String(_n.getMonth() + 1).padStart(2, '0') + '-' + String(_n.getDate()).padStart(2, '0'); _k0 = Math.max(0, wd.time.findIndex(t => t >= _ds)); }
+      FORECAST = wd.time.slice(_k0, _k0 + 7).map((dateStr, j) => {
+        const i = _k0 + j;
+        const mi = (sd && Array.isArray(sd.time)) ? sd.time.indexOf(dateStr) : j;
         const d = new Date(dateStr + 'T12:00:00');
         const today = new Date(); today.setHours(0,0,0,0);
         const dayDate = new Date(dateStr + 'T00:00:00');
@@ -4479,7 +4515,7 @@ async function fetchLive(){
         // A null/NaN daily wave height is a FETCH FAILURE for that day — fail safe to the
         // unavailable sentinel + flag, never coerce to the calm snapshot. (A genuine 0 ft is
         // finite and kept as-is.) The old `|| SNAP.surf` quietly turned both into calm surf.
-        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[i] : null;
+        const surfRaw = (sd && sd.wave_height_max) ? sd.wave_height_max[mi] : null;
         const surfDayValid = Number.isFinite(surfRaw);
         // T1 SURF_CAL on the REAL-surf arm only (surfDayValid). max(raw, raw*factor) ⇒ MONOTONIC-UP.
         // The SURF_UNAVAILABLE=99 sentinel arm is untouched. [modeled, FEED_CAL.surf]
@@ -4487,15 +4523,15 @@ async function fetchLive(){
         const precip = wd.precipitation_sum ? wd.precipitation_sum[i] || 0 : 0;
         return {
           date: dateStr,
-          label: isToday ? 'Today' : (i === 1 ? 'Tmrw' : dayNames[d.getDay()]),
+          label: isToday ? 'Today' : (j === 1 ? 'Tmrw' : dayNames[d.getDay()]),
           dayName: dayNames[d.getDay()],
           shortDate: `${d.getMonth()+1}/${d.getDate()}`,
           tempMax: Math.round(wd.temperature_2m_max ? wd.temperature_2m_max[i] : 80),
           tempMin: Math.round(wd.temperature_2m_min ? wd.temperature_2m_min[i] : 70),
           es: surf,
           surf_unknown: !surfDayValid,
-          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[i] || SNAP.swell_dir) : SNAP.swell_dir,
-          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[i] || SNAP.period) : SNAP.period,
+          swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
+          period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
@@ -4540,7 +4576,7 @@ async function getCond(b){
   // treated as a fetch failure: surf reads "unavailable", never a current calm "go".
   const surfUnknown = !!(D && D.surf_unknown) || !Number.isFinite(D.surf) || surfDataStale();
   const c = {
-    es: surfUnknown ? SURF_UNAVAILABLE : eff(D.surf,D.swell_dir,b,D),
+    es: surfUnknown ? SURF_UNAVAILABLE : effShore(D,b),
     oc:oc(D.wind,D.wd,b),
     tide:D.tide, per:D.period, tt:D.tt, sd:D.swell_dir,
     wind:D.wind, wd:D.wd, cloud:D.cloud, uv:uvDay,
@@ -5280,6 +5316,9 @@ function getIslandConditions(){
 function getRegionConditions(region){
   let beaches = B.filter(b => !b.warning_only);
   if(region) beaches = beaches.filter(b => b.r === region);
+  // A shore with only hazard listings (Hawaiʻi's Kaʻū) still has real readings on those beaches.
+  // Read them rather than fall through to the SNAP placeholder, which painted 2.5 ft as live.
+  if(region && !beaches.length) beaches = B.filter(b => b.r === region);
   const conds = beaches.map(b => scored[b.id]?._c).filter(Boolean);
   // Stale or never-fetched data fails to "unavailable" even in the zero-beach fallback, so the
   // region/outlook panel can't surface a calm SNAP surf as current. Mirrors getCond's gate.
@@ -5321,6 +5360,27 @@ function getRegionConditions(region){
     tt:   (typeof LIVE !== 'undefined' && LIVE) ? LIVE.tt   : (SNAP && SNAP.tt),
     h: new Date().getHours()
   };
+}
+
+// One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
+// getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
+// take the forecast and push its surf through the same eff() facing math, averaged over the
+// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
+// day's island flag too, so this can only add a brown call, never drop one.
+function getShoreConditions(region, dayIdx){
+  dayIdx = dayIdx || 0;
+  const day = getDayConditions(dayIdx);
+  if(dayIdx === 0 || !Array.isArray(FORECAST) || !FORECAST[dayIdx]){
+    const r = getRegionConditions(region);
+    return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  }
+  if(day.surf_unknown || !Number.isFinite(day.es)) return day;
+  const f = FORECAST[dayIdx];
+  let beaches = B.filter(b => !b.warning_only);
+  if(region) beaches = beaches.filter(b => b.r === region);
+  if(!beaches.length) return day;
+  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
+  return Object.assign({}, day, {es: es});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
@@ -5480,7 +5540,7 @@ function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warnin
 // es/surf_unknown/brown for any forecast day; we never feed it to score() (it lacks the per-beach
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
-  var c=getDayConditions(_planDay);
+  var c=getShoreConditions(_planArea,_planDay);
   if(c.surf_unknown) return 'unknown';
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
@@ -5521,7 +5581,7 @@ function _planAfternoon(slots){
   return {when:'Afternoon',kind:'walk',ref:w};
 }
 function buildPlanDay(){
-  var area=_planArea, c=getDayConditions(_planDay), slots=[];
+  var area=_planArea, c=getShoreConditions(_planArea,_planDay), slots=[];
   var drList=DRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!drList.length) drList=DRINKS.filter(function(x){return x.r===area;});
   var morn=null, mornKind='drink';
   if(area==='North Shore'){ var tri=_planById(FOODS,'trilogy_coffee'); if(tri){ morn=tri; mornKind='food'; } } // Trilogy Coffee lives in FOODS — save as 'food' so the heart resolves
@@ -5601,7 +5661,7 @@ function renderPlanDay(){
   var days=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST.length)?Math.min(7,FORECAST.length):1;
   var strip='';
   for(var i=0;i<days;i++){
-    var c=getDayConditions(i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
+    var c=getShoreConditions(_planArea,i), dot=c.surf_unknown?'#9ca3af':(c.es>6?'#b5552f':c.es>3.5?'#d97706':'#16a34a');
     var lab=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i])?FORECAST[i].label:'Today';
     var dn=(typeof FORECAST!=='undefined'&&FORECAST&&FORECAST[i]&&FORECAST[i].shortDate)?FORECAST[i].shortDate:'';
     strip+='<button class="plan-dchip'+(i===_planDay?' on':'')+'" onclick="planSetDay('+i+')"><span class="plan-dw">'+lab+'</span><span class="plan-dn">'+dn+'</span><span class="plan-dot" style="background:'+dot+'"></span></button>';
