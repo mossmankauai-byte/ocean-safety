@@ -4550,7 +4550,7 @@ async function fetchLive(){
           surf_unknown: !surfDayValid,
           swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
           period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
-          shores: shoreDay(_px.smd, dateStr),   // this date at each shore's own marine point
+          shores: shoreDay(_px.smd, dateStr),   // this date, one reading per region
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
@@ -5402,7 +5402,8 @@ function getShoreConditions(region, dayIdx){
   if(!beaches.length) return day;
   const D = {surf: f.es, swell_dir: f.swell_dir, shores: f.shores};
   const es = beaches.reduce((s,b) => s + effShore(D, b), 0) / beaches.length;
-  return Object.assign({}, day, {es: es});
+  // This page showed the island-wide number on later days, so a shore can raise it, never lower it.
+  return Object.assign({}, day, {es: Math.max(day.es, es)});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions

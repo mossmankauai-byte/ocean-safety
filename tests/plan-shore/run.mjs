@@ -57,8 +57,10 @@ for (const page of ['index.html', 'steward.html']) {
   assert.equal(es('North Shore', 0), 7.4, 'today stays the live reading');
   for (let i = 1; i < 7; i++) {
     assert.ok(es('North Shore', i) > 11 && es('North Shore', i) <= 11 * 1.12, `${page} north day ${i}: ${es('North Shore', i)}`);
-    assert.ok(es('South Shore', i) < 3, `${page} south stays sheltered: ${es('South Shore', i)}`);
-    assert.ok(Number.isFinite(es('Kaʻū', i)) && es('Kaʻū', i) > 3, 'a shore with only hazard beaches still reads');
+    // The app reads a sheltered shore as sheltered. Steward showed the island number, so it may only rise.
+    if (page === 'index.html') assert.ok(es('South Shore', i) < 3, `south stays sheltered: ${es('South Shore', i)}`);
+    else assert.equal(es('South Shore', i), 6.4, 'steward never drops under the island number');
+    assert.ok(es('Kaʻū', i) >= 6.4, 'a shore with only hazard beaches never drops under the island number');
   }
   // Old cached response, timed out shore call, and a shore missing from the block: unscaled.
   for (const m of [undefined, null, { 'South Shore': smd['South Shore'] }]) { set(m); assert.equal(es('North Shore', 3), 6.4, `${page} fallback is the unscaled island number`); }
