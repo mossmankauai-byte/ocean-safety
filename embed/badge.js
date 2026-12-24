@@ -94,7 +94,7 @@
   // names, since one zone can hold several shores. Unclear means warn. A lookup that fails
   // returns null, and the card then says it could not check. It never reads as calm.
   var NW={kauai:['KAUAI'],oahu:['OAHU'],maui:['MAUI'],hawaii:['BIG ISLAND','HAWAII ISLAND','ISLAND OF HAWAII']}[ik]||[];
-  var DG={NORTH:0,EAST:90,SOUTH:180,WEST:270},IZ=[];
+  var DG={NORTH:0,NORTHEAST:45,EAST:90,SOUTHEAST:135,SOUTH:180,SOUTHWEST:225,WEST:270,NORTHWEST:315},IZ=[];
   Object.keys(DATA[ik]||{}).forEach(function(k){var z=DATA[ik][k][8];if(z&&IZ.indexOf(z)<0)IZ.push(z);});
   function nwsGet(){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
@@ -106,19 +106,28 @@
         // Before onset or past the end it does not count. A time that cannot be read counts as active.
         var a=Date.parse(p.onset||p.effective||''),z=Date.parse(p.ends||p.expires||'');
         if((isFinite(a)&&now<a)||(isFinite(z)&&now>=z))return;
-        out.push({ev:p.event,ugc:(p.geocode&&p.geocode.UGC)||[],tx:String(p.description||'').toUpperCase().replace(/\s+/g,' ')});
+        out.push({ev:p.event,ugc:(p.geocode&&p.geocode.UGC)||[],tx:nwsWhere(p.description)});
       });
       return out;
     }).catch(function(){clearTimeout(t);return null;});
   }
+  // Only the WHERE part says which shores this alert is for. The lines above it can describe other
+  // alerts in the same bulletin. No WHERE part: read the whole text.
+  function nwsWhere(d){
+    var tx=String(d||'').toUpperCase().replace(/\s+/g,' '),i=tx.indexOf('* WHERE');
+    if(i<0)return tx;
+    var j=tx.indexOf(' * ',i+7);return tx.slice(i,j<0?tx.length:j);
+  }
   // True unless the text names this island and only shores that face away from the beach.
   function nwsShore(tx,fc){
     // Each "... FACING SHORES OF" clause owns the islands up to the next clause or the end of its sentence, whichever is first.
-    var re=/((?:NORTH|SOUTH|EAST|WEST)(?:(?:,| AND|, AND) (?:NORTH|SOUTH|EAST|WEST))*) FACING SHORES? OF /g,m,ms=[],named=false,ok=false;
-    while((m=re.exec(tx)))ms.push({d:m[1],a:m.index,b:re.lastIndex});
+    // A clause that names no island ("north facing shores.") is read as every island: unclear means warn.
+    var D='(?:NORTH|SOUTH|EAST|WEST)(?:EAST|WEST)?';
+    var re=new RegExp('('+D+'(?:(?:,| AND|, AND| THROUGH| TO) '+D+')*) FACING SHORES?( OF )?','g'),m,ms=[],named=false,ok=false;
+    while((m=re.exec(tx)))ms.push({d:m[1],of:!!m[2],a:m.index,b:re.lastIndex});
     ms.forEach(function(c,i){
       var seg=tx.slice(c.b,i+1<ms.length?ms[i+1].a:tx.length).split('.')[0];
-      if(!NW.some(function(w){return seg.indexOf(w)>-1;}))return;
+      if(c.of&&!/ALL (THE )?(HAWAIIAN )?ISLANDS/.test(seg)&&!(ik!=='hawaii'&&seg.indexOf('SMALLER ISLANDS')>-1)&&!NW.some(function(w){return seg.indexOf(w)>-1;}))return;
       named=true;
       if(typeof fc!=='number'||!isFinite(fc)){ok=true;return;}
       c.d.split(/[ ,]+/).forEach(function(d){if(DG[d]==null)return;if(Math.abs(((fc-DG[d])%360+540)%360-180)<=90)ok=true;});
