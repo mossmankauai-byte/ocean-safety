@@ -5778,7 +5778,8 @@ function _planSavedFirst(list,kind){return list.slice().sort(function(a,b){var s
 function _planWestHikes(){ return (typeof HIKES!=='undefined'?HIKES:[]).filter(function(h){ return ['West Side','Kokee','Waimea Canyon'].indexOf(h.r)>=0; }); }
 
 function _planStatusRank(st){ return st==='green'?3:st==='yellow'?2:st==='warning'?1:0; }
-// Island-wide outlook for the selected day (NOT a per-beach verdict). getDayConditions gives real
+// Outlook for the selected day (NOT a per-beach verdict): today the chosen shore, later days the
+// whole island. getShoreConditions gives real
 // es/surf_unknown/brown for any forecast day; we never feed it to score() (it lacks the per-beach
 // shape score() needs — that produced NaN/false-rough). Per-beach quality comes from `scored`.
 function _planDayOutlook(){
@@ -5787,9 +5788,12 @@ function _planDayOutlook(){
   if((typeof c.es==='number' && c.es>6) || c.brown) return 'rough';
   return 'ok';
 }
+// Keʻe and Queen's Bath now sit in the North Shore group. The Plan tab never offered them before that,
+// and later days have no per beach check to stop a winter day at either one, so it still does not.
+var _PLAN_SKIP=['kee','queens_bath'];
 function _planGoodBeaches(){
   var ints=_planVibeObj().ints;
-  var cands=B.filter(function(b){return b.r===_planArea && !b.warning_only && b.intents.some(function(i){return ints.indexOf(i)>=0;});});
+  var cands=B.filter(function(b){return b.r===_planArea && !b.warning_only && _PLAN_SKIP.indexOf(b.id)<0 && b.intents.some(function(i){return ints.indexOf(i)>=0;});});
   var ready=(typeof scored!=='undefined' && scored && Object.keys(scored).length>0);
   cands.sort(function(a,b){
     var sa=isSaved('beach',a.id)?1:0,sb=isSaved('beach',b.id)?1:0; if(sb!==sa) return sb-sa;
@@ -5942,7 +5946,7 @@ function planRandomize(){ _planRandom=true; planRebuild(); }
 function planSwap(idx){
   _planPickSlot=idx;
   var s=_planSlots[idx], kind=s.kind, area=_planArea, opts=[];
-  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only;}).map(function(b){return {kind:'beach',it:b};});
+  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && _PLAN_SKIP.indexOf(b.id)<0;}).map(function(b){return {kind:'beach',it:b};});
   else if(kind==='drink'){ var dl=DRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!dl.length)dl=DRINKS.filter(function(x){return x.r===area;}); opts=dl.map(function(x){return {kind:'drink',it:x};}); }
   else if(kind==='food'){ var fpart=(s.when==='Morning')?'morning':(s.when==='Evening')?'dinner':'lunch'; var fl=FOODS.filter(function(x){return x.r===area && _planOpenFor(x,fpart);}); if(!fl.length)fl=FOODS.filter(function(x){return x.r===area;}); opts=fl.map(function(x){return {kind:'food',it:x};}); }
   else if(kind==='walk'||kind==='bike') opts=WALKS.filter(function(x){return x.r===area;}).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));
