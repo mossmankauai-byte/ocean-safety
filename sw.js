@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v508-2026-12-23-plan-day-strip';   // Plan tab day buttons change the day again (planSetDay was defined twice), on top of v502. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205).
+const CACHE_VERSION = 'v510-2026-12-23-cards-full-map';   // Embed cards open the full map at their beach, on top of v508. v509 is left for PR 207, which ships first. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
