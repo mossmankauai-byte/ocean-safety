@@ -415,7 +415,7 @@ async function getJson(url, headers = {}) {
 }
 
 // Every active NWS alert in Hawaiʻi. Land alerts, High Surf included, are issued for land zones, and many
-// beach points sit a few metres into the water, where a lookup by point returns only the marine zone.
+// beach points sit a few meters into the water, where a lookup by point returns only the marine zone.
 // So the statewide list is read too and matched to the zone on the beach record.
 // checked is false when the list could not be read. The last good answer then still counts: an alert in it
 // that has not ended is shown, never dropped.
@@ -434,7 +434,8 @@ async function stateAlerts() {
 // kept apart, so the answer never says there is no advisory in the area.
 function alertsFor(b, state, point) {
   const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
-  const zoned = state.filter((f) => (f.properties.geocode?.UGC || []).includes(b.nws_zone));
+  const inZone = (f) => { const z = f.properties.geocode?.UGC; return Array.isArray(z) && z.includes(b.nws_zone); };
+  const zoned = state.filter(inZone);
   for (const f of [...state.filter((x) => /^High Surf/.test(x.properties.event)), ...zoned, ...point]) {
     const p = f.properties, key = p.id || JSON.stringify(p);
     const end = Date.parse(p.ends || p.expires || '');
@@ -447,16 +448,18 @@ function alertsFor(b, state, point) {
       const faces = nwsDirs(surf.tx, b.island);
       if (faces) a.shores = `${[...new Set(faces)].map((d) => COMPASS[d / 45]).join(' and ')} facing shores`;
       if (!nwsCovers(surf, here)) {
-        // Another zone's alert says nothing about this beach. The same zone, or its own point, is worth telling.
-        if (zoned.includes(f) || point.includes(f)) other.push({ ...a, note: 'Issued for other shores in this forecast zone, not for the way this beach faces.' });
-        continue;
+        // Another zone's alert says nothing about this beach, unless the lookup by its own point returned it: then it counts.
+        if (inZone(f)) other.push({ ...a, note: 'The National Weather Service names other shores in this forecast zone for this alert, not the direction this beach faces. Tell the person about it, and do not say it does not affect this beach.' });
+        if (inZone(f) || !point.includes(f)) continue;
       }
     }
     on.push(a);
   }
-  const rank = (a) => (/^High Surf Warning/.test(a.event) ? 0 : /^High Surf/.test(a.event) ? 1 : 2);
-  return { on: on.sort((x, y) => rank(x) - rank(y)), other };
+  return { on: on.sort((x, y) => alertRank(x.event) - alertRank(y.event)), other };
 }
+// Gravest first, so a short list never hides a warning behind an advisory.
+const alertRank = (e) => (/^Tsunami/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurricane|Typhoon|Storm Surge|Extreme Wind|Tornado|Flash Flood)/.test(e) ? 1 : /^High Surf/.test(e) ? 2 : 3)
+  : /Watch$/.test(e) ? 4 : /^High Surf/.test(e) ? 5 : /Advisory$/.test(e) ? 6 : 7);
 
 async function conditions(b, statewide = stateAlerts()) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
@@ -503,7 +506,7 @@ async function conditions(b, statewide = stateAlerts()) {
 
 const liveNote = (gone) => (!gone.length ? NOTE
   : `Some live data could not be read (${gone.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
-    + (gone.includes('alerts') ? ' National Weather Service alerts could not be fully checked, so do not say there are none: look at https://www.weather.gov/hfo/ first.' : ''));
+    + (gone.includes('alerts') ? ' National Weather Service alerts could not be fully checked, so do not say there are none. Check https://www.weather.gov/hfo/ for current alerts.' : ''));
 
 // Today's date in Hawaiʻi (UTC minus 10, no daylight saving).
 const hstDay = (ms = Date.now()) => new Date(ms - 36e5 * 10).toISOString().slice(0, 10);
@@ -580,8 +583,10 @@ function nowLine(c) {
   if (s && s.wave_height_ft != null) out.push(`Waves ${s.wave_height_ft} ft${s.wave_from ? ' from the ' + s.wave_from : ''}`);
   if (w && w.wind_mph != null) out.push(`wind ${Math.round(w.wind_mph)} mph`);
   if (w && w.rain_yesterday_mm != null && w.rain_yesterday_mm >= 10) out.push(`${Math.round(w.rain_yesterday_mm)} mm of rain yesterday`);
-  const a = [...new Set(c.alerts.map((x) => x.event))].slice(0, 2);
-  return { now: out.join(', '), alert: a.join(', ') };
+  // Every tsunami alert, warning and watch is named; the rest up to three, and what is left out is counted.
+  const a = [...new Map(c.alerts.map((x) => [x.event + (x.starts ? ' starting later' : ''), alertRank(x.event)]))];
+  const top = a.filter(([, r], i) => r <= 4 || i < 3).map(([e]) => e);
+  return { now: out.join(', '), alert: top.join(', ') + (a.length > top.length ? `, and ${a.length - top.length} more` : '') };
 }
 
 // Several beaches read in one call, so a list question ends on one card that maps them all.

@@ -247,6 +247,20 @@ for (const [what, bad] of [['down', 'down'], ['malformed', { title: 'hi' }], ['a
   const p = await ask({ beach: 'hanalei' });
   check(surfOn(p).length === 1 && p.unavailable.includes('alerts'), `point lookup ${what}`, 'the warning was lost, or the gap was not said');
 }
+Object.assign(nws, good);
+{ // A crowded day: the tsunami warning leads, no warning is dropped, and what is left out is counted.
+  const mk = (event, zones = ['HIZ029'], more = {}) => ({ properties: { id: event, event, headline: event, status: 'Actual', messageType: 'Alert', onset: new Date(NOW - 36e5).toISOString(), ends: new Date(NOW + 864e5).toISOString(), geocode: { UGC: zones }, ...more } });
+  nws.state = { features: ['Coastal Flood Statement', 'Wind Advisory', 'High Surf Advisory', 'Flash Flood Warning', 'Flood Advisory', 'Tsunami Warning'].map((e) => mk(e)) };
+  const one = await ask({ beach: 'hanalei' }), row = (await ask({ beaches: ['hanalei', 'poipu'] })).beaches[0].alert;
+  check(one.alerts.map((a) => a.event).slice(0, 3).join() === 'Tsunami Warning,Flash Flood Warning,High Surf Advisory' && one.alerts.length === 7, 'crowded alerts', `order: ${one.alerts.map((a) => a.event)}`);
+  check(row === 'Tsunami Warning, Flash Flood Warning, High Surf Advisory, and 4 more', 'crowded alerts', `list line: ${row}`);
+  nws.state = { features: [mk('High Surf Warning', ['HIZ029'], { onset: new Date(NOW + 36e5).toISOString() })] };
+  check(/High Surf Warning starting later/.test((await ask({ beaches: ['hanalei', 'poipu'] })).beaches[0].alert), 'alerts not started', 'the list line reads as active');
+  nws.state = { features: [mk('Flood Watch', 7)] };
+  check((await ask({ beach: 'hanalei' })).beach?.id === 'hanalei', 'malformed zones', 'the whole answer failed');
+  nws.state = { features: [] }; nws.point = { features: [mk('High Surf Advisory', ['HIZ030'], { description: '* WHERE...East facing shores of Kauai.' })] };
+  check(surfOn(await ask({ beach: 'hanalei' })).length === 1, 'point alert, other zone', 'an alert returned for the beach point was dropped or set aside');
+}
 Object.assign(nws, { state: { features: [] }, point: { features: [] } });
 { const r = await ask({ beach: 'hanalei' }); check(!r.alerts.length && !r.unavailable.length, 'all clear', 'a clean answer with no alerts reads as something else'); }
 nws.state = 'down';
