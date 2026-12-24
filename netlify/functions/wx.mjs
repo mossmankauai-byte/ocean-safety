@@ -57,9 +57,11 @@ const LIVE_DAILY = 'temperature_2m_max,temperature_2m_min,precipitation_sum,prec
 // collapsed total/dominant. The client's eff() needs the head-on swell partition to credit a
 // south-facing beach (the dominant total direction is the transverse trade wind-wave in summer).
 // Legacy total fields stay FIRST/unchanged; absent partitions are fail-safe on the client.
-const MAR_CUR = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction';
+const MAR_CUR = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_period,wind_wave_direction'
+  // Surf range: peak period and the second swell. Null where the model has none.
+  + ',swell_wave_peak_period,secondary_swell_wave_height,secondary_swell_wave_period,secondary_swell_wave_direction';
 const MAR_HRLY = 'wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,wind_wave_direction';
-const MAR_DAILY = 'wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant,wind_wave_height_max,wind_wave_period_max,wind_wave_direction_dominant';
+const MAR_DAILY = 'wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_period_max,swell_wave_direction_dominant,wind_wave_height_max,wind_wave_period_max,wind_wave_direction_dominant,swell_wave_peak_period_max';
 const SIDE_CUR = 'temperature_2m,wind_speed_10m,uv_index';
 const SIDE_DAILY = 'precipitation_probability_max';
 
