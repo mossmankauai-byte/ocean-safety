@@ -73,16 +73,16 @@
 :root[data-theme="culture"] .hdr-side-row{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'><path d='M0 14L7 0l7 14L21 0l7 14' fill='none' stroke='%235a4630' stroke-opacity='.22' stroke-width='1.2'/></svg>") repeat-x center;padding-top:6px;padding-bottom:6px}
 :root[data-theme="culture"] .hdr-side{background:#f3e9d4;border-color:rgba(90,70,48,.35);color:#3f2e1c}
 :root[data-theme="culture"] .hdr-side.on{background:#5a4630;border-color:#5a4630;color:#fff}
-#cultureRibbon{position:absolute;z-index:540;display:flex;gap:8px;pointer-events:none}
+#cultureRibbon{position:absolute;z-index:540;display:flex;gap:6px;pointer-events:none}
 /* Two picture tiles at the top of the map: Start here, and the place you are standing in. */
-#cultureRibbon .cr-tile{pointer-events:auto;box-sizing:border-box;width:84px;height:104px;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(90,70,48,.55);border-radius:16px;background:#fdf2d6;color:#3f2e1c;font:500 11.5px/1.12 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .16s ease-out}
+#cultureRibbon .cr-tile{pointer-events:auto;box-sizing:border-box;width:62px;height:68px;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid rgba(90,70,48,.55);border-radius:13px;background:#fdf2d6;color:#3f2e1c;font:500 10px/1.1 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .16s ease-out}
 #cultureRibbon .cr-tile:active{transform:scale(.96)}
 #cultureRibbon .cr-tile:focus-visible{outline:2px solid #0b485b;outline-offset:2px}
-#cultureRibbon .cr-tile img{display:block;width:100%;height:64px;object-fit:cover;flex:none}
-#cultureRibbon .cr-tile span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;box-sizing:border-box;padding:0 5px;text-align:center}
+#cultureRibbon .cr-tile img{display:block;width:100%;height:40px;object-fit:cover;flex:none}
+#cultureRibbon .cr-tile span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;box-sizing:border-box;padding:0 2px;text-align:center}
 #cultureRibbon .cr-tile i{font-style:normal}
 #cultureRibbon .cr-tile b{font-weight:700;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-@media (max-width:350px){#cultureRibbon .cr-tile{width:72px;font-size:10.5px}}
+#cultureRibbon .cr-tile i+b{display:block;white-space:nowrap;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){#cultureRibbon .cr-tile{transition:none}}
 #cultureCard .cp-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 /* The card scrolls, so Back and Next stick to its foot instead of falling below the fold. */
