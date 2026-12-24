@@ -133,6 +133,23 @@ function serve() {
             if (!/commission|affiliate|sponsored/i.test(sh.textContent)) res.fails.push(`${b.id}: paid offer with no disclosure line`);
           }
         }
+        // Surf range (c.sx, display only): never below the number the limits use, never smaller when
+        // the swell grows, and the sheet never says calm while the range tops SURF_CALM_MAX.
+        if (checkRules) {
+          const swell = (h) => Object.assign({}, live, { nws: [], sw_h: h, sw_t: 14, sw_d: 320, ww_h: 2, ww_t: 7, ww_d: 70 });
+          await run(swell(3)); const lo = {}; for (const b of B) lo[b.id] = await getCond(b);
+          await run(swell(6));
+          for (const b of B) {
+            const c = await getCond(b), a = lo[b.id];
+            if (!Number.isFinite(c.sx) || c.sx < c.es - 1e-9) res.fails.push(`${b.id}: surf range ${c.sx} reads below the limit number ${c.es}`);
+            if (c.sx < a.sx - 1e-9) res.fails.push(`${b.id}: a bigger swell lowered the surf range`);
+            if (surfNotCalm(c)) {
+              scored[b.id] = Object.assign(score(b, c, ints), { _c: c }); openSheet(b.id);
+              const v = document.querySelector('.bc-verdict');
+              if (v && /calm/i.test(v.textContent)) res.fails.push(`${b.id}: sheet says calm at ${surfTxt(c)}`);
+            }
+          }
+        }
         if (name === 'calm_summer') {
           const H = 36e5, iso = h => new Date(Date.now() + h * H).toISOString();
           const alert = (over) => ({ nws: [Object.assign({ ev: 'High Surf Advisory', warn: false, zones: Object.values(BEACH_NWS_ZONE), sectors: null, onset: iso(-5), ends: iso(30) }, over)] });
