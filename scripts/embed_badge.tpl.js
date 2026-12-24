@@ -36,13 +36,14 @@
     ".osb-ft{font-size:11px;color:#4b5563;text-align:center;padding:7px 8px;border-top:1px solid #e5e7eb}.osb-ft a{color:#0b485b;text-decoration:underline;font-weight:700}";
     (document.head||document.documentElement).appendChild(st);
   }
-  var link=SITE+I[1]+(b?key:'');
+  // The button opens the app's map on this card's own beach, or on the island when no beach is picked.
+  var link=SITE+'/?island='+ik+(b?'&beach='+key:'')+'&ref=w-card';
   var card=document.createElement('div');card.className='osb-card';
   card.innerHTML='<div class="osb-hd"><img class="osb-logo" src="'+SITE+'/icons/logo-128.webp" width="26" height="26" alt=""><div><b>OceanSafe</b><span>Live '+I[0]+' conditions</span></div></div>'+
     '<div class="osb-bd"><div class="osb-nm">'+(b?b.name:I[0]+' today')+'</div>'+
     '<div class="osb-m">Loading</div>'+
     '<p class="osb-note"></p>'+
-    '<a class="osb-cta" href="'+link+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>'+
+    '<a class="osb-cta" href="'+link+'" target="_blank" rel="noopener">View full map</a></div>'+
     '<div class="osb-ft">Conditions by <a href="'+SITE+'/" target="_blank" rel="noopener">OceanSafe</a>, free Hawaiʻi beach guide</div>';
   if(S&&S.parentNode){S.parentNode.insertBefore(card,S.nextSibling);}else{(document.body||document.documentElement).appendChild(card);}
   // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
@@ -52,7 +53,7 @@
   var lat=b?b.lat:I[2],lon=b?b.lon:I[3],tz='Pacific/Honolulu';
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
   var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  function fail(){m.innerHTML='';note.innerHTML='Check live conditions and our full beach report before you go in.';}
+  function fail(){m.innerHTML='';note.innerHTML='Check live conditions on the full map before you go in.';}
   Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){
     var f=res[0]&&res[0].current;if(!f){return fail();}
     var mc=res[1]&&res[1].current;var wave=(mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;
@@ -62,9 +63,9 @@
     html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
     m.innerHTML=html;
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. See the report for why, and a calmer nearby option.';}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. See the full map before you go.';}
     else if(wave!=null&&wave>=th[1]){note.innerHTML='Surf is high today. Check the full conditions before entering.';}
-    else if(b&&b.category==='h'){note.innerHTML='Known hazards here. Read the full report before you go in.';}
-    else{note.innerHTML='A modeled estimate. Always check the full report and a lifeguard.';}
+    else if(b&&b.category==='h'){note.innerHTML='Known hazards here. Open the full map before you go in.';}
+    else{note.innerHTML='A modeled estimate. Always check the full map and ask a lifeguard.';}
   }).catch(fail);
 })();

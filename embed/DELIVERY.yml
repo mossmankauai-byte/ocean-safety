@@ -28,7 +28,7 @@ must_be_true_after: >
   frame, the app hides its tours, shop, offers, prices and sponsored pins. No beach is called safe. The only
   counting is the visit counting privacy.html describes (no cookie, no name, off under Do Not Track), with the
   site tag attached so totals can be grouped by site.
-  Copying or emailing the code is counted on our own page. The small card and the several beaches card send nothing from the site they sit on and set no identifier. Their report links carry ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
+  Copying or emailing the code is counted on our own page. The small card and the several beaches card send nothing from the site they sit on and set no identifier. Their View full map button opens the app at that card's beach (or the island, when no beach is picked) and carries ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
   and never describes one visitor. It is not promised as automatic or self-serve.
   The how-to video says visits that come through a site's page are counted as totals only. That is the same
   counting described above and it adds nothing new. The video shows no price, pay link or signup.
