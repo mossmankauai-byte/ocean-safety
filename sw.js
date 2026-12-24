@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v508-2026-12-23-plan-day-strip';   // Plan tab day buttons change the day again (planSetDay was defined twice), on top of v502. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205).
+const CACHE_VERSION = 'v513-2026-12-23-shore-bar-culture-tiles';   // Shore bar above the tabs, Culture picture tiles at the top of the map. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205), v510 (213), v511 (214, 215), v512 (another open PR).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
