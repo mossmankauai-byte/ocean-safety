@@ -5618,7 +5618,9 @@ function getRegionConditions(region){
 // after a 10 ft reading (2026-12-23).
 function getShoreConditions(region, dayIdx){
   const day = getDayConditions(dayIdx || 0);
-  if(dayIdx) return day;
+  // The Plan tab lists the Kauaʻi shores on every island. A shore with no beaches here would read
+  // the SNAP placeholder and paint a calm day through a surf alert, so it keeps the island read.
+  if(dayIdx || !B.some(b => b.r === region)) return day;
   const r = getRegionConditions(region);
   return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
 }
