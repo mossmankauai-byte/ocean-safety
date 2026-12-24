@@ -87,62 +87,93 @@
     var v=effPt(base,b),sh=px.sm&&seaPt(px.sm[b.r]);
     return sh?Math.max(v,effPt(sh,b)):v;
   }
-  // NWS: an active High Surf Advisory or High Surf Warning that covers this beach's shore shows
-  // the high surf warning whatever the number says. One request for all of Hawaii, straight to the
-  // National Weather Service, carrying nothing about the beach or the visitor. A beach is matched
-  // by its NWS forecast zone (scripts/data/embed-zones.json) and by the shores the alert text
-  // names, since one zone can hold several shores. Unclear means warn. A lookup that fails
-  // returns null, and the card then says it could not check. It never reads as calm.
-  var NW={kauai:['KAUAI'],oahu:['OAHU'],maui:['MAUI'],hawaii:['BIG ISLAND','HAWAII ISLAND','ISLAND OF HAWAII']}[ik]||[];
-  var DG={NORTH:0,NORTHEAST:45,EAST:90,SOUTHEAST:135,SOUTH:180,SOUTHWEST:225,WEST:270,NORTHWEST:315},IZ=[];
-  Object.keys(DATA[ik]||{}).forEach(function(k){var z=DATA[ik][k][8];if(z&&IZ.indexOf(z)<0)IZ.push(z);});
+  // NWS SURF MATCH. The one rule for "does a National Weather Service High Surf Advisory or
+  // Warning cover this beach right now". index.html carries this block word for word between the
+  // NWS SURF MATCH markers, and tests/nws/run.mjs fails if the two differ. Change it here first.
+  //
+  // A beach is covered when the alert lists its NWS forecast zone AND the alert text does not
+  // clearly say that only other shores of that island are meant. Anything unclear counts as
+  // covered. The number of feet in the bulletin is never read.
+  //
+  // nwsRead(json): the api.weather.gov active alerts answer in, a list of surf alerts out.
+  // null means the answer could not be read, which is not the same as [] (no surf alert).
+  function nwsRead(j){
+    if(!j||!Array.isArray(j.features))return null;
+    var out=[],i,p,a,z;
+    for(i=0;i<j.features.length;i++){
+      p=j.features[i]&&j.features[i].properties;
+      if(!p||typeof p.event!=='string')return null;
+      if(!/^High Surf (Advisory|Warning)$/.test(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||p.expires||'');
+      out.push({ev:p.event,warn:/Warning/.test(p.event),zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z),tx:nwsWhere(p.description)});
+    }
+    return out;
+  }
+  // The WHERE part of the bulletin when it has one, else all of it, in plain capitals.
+  function nwsWhere(d){
+    var t=String(d||'').toUpperCase().replace(/[\u02BB\u2018\u2019'`]/g,'').replace(/\u0100/g,'A').replace(/\u014C/g,'O').replace(/\u016A/g,'U').replace(/\u012A/g,'I').replace(/-/g,' ').replace(/\s+/g,' ');
+    var m=/\* ?WHERE ?\.*(.*?)(?=\* ?[A-Z]|$)/.exec(t);
+    return (m&&m[1].trim())||t;
+  }
+  var NWS_ISL={kauai:/\bKAUAI\b/,oahu:/\bOAHU\b/,maui:/\bMAUI\b/,hawaii:/\bBIG ISLAND\b|\bHAWAII ISLAND\b|\bISLAND OF HAWAII\b/};
+  var NWS_ANY=/\b(KAUAI|OAHU|MAUI|BIG ISLAND|HAWAII ISLAND|ISLAND OF HAWAII|MOLOKAI|LANAI|NIIHAU|KAHOOLAWE)\b/,NWS_ALL=/\bALL (OF )?(THE )?(MAIN )?(HAWAIIAN )?ISLANDS?\b/;
+  var NWS_DEG={NORTH:0,NORTHEAST:45,EAST:90,SOUTHEAST:135,SOUTH:180,SOUTHWEST:225,WEST:270,NORTHWEST:315};
+  // The compass directions the text gives for one island. A phrase owns the islands that follow it,
+  // up to the next phrase or the end of its sentence, so shores of one island never pass to another.
+  // null means unclear, and unclear counts as covered: no phrase for this island, the island also
+  // named outside a phrase, only part of it named ("north facing shores of windward Oahu"), or a
+  // facing left over that no phrase owns.
+  function nwsDirs(tx,isl){
+    var D='(?:NORTH|SOUTH)(?: ?(?:EAST|WEST))?|EAST|WEST',me=NWS_ISL[isl];
+    var part=new RegExp('\\b(?:'+D+'|WINDWARD|LEEWARD|PORTIONS OF|PARTS OF) (?:THE )?'+(isl==='hawaii'?'BIG':isl.toUpperCase()));
+    var re=new RegExp('\\b((?:'+D+')(?: FACING)?(?:(?:,? AND|,? OR|,| ?/)+ ?(?:'+D+')(?: FACING)?)*) (?:SHORES?|BEACHES|COASTS?)(?: AND REEFS)? OF ','g');
+    var m,c=[],i,s,rest='',at=0,dirs=[];
+    if(!me)return null;
+    while((m=re.exec(tx)))c.push({d:m[1],a:m.index,b:re.lastIndex});
+    for(i=0;i<c.length;i++){
+      s=tx.slice(c[i].b,i+1<c.length?c[i+1].a:tx.length).split('.')[0];
+      rest+=tx.slice(at,c[i].a)+' ';at=c[i].b+s.length;
+      if(part.test(s))return null;
+      if(me.test(s)||NWS_ALL.test(s))c[i].d.replace(/(NORTH|SOUTH) (EAST|WEST)/g,'$1$2').split(/[^A-Z]+/).forEach(function(w){if(NWS_DEG[w]!=null)dirs.push(NWS_DEG[w]);});
+    }
+    rest+=tx.slice(at);
+    return dirs.length&&!me.test(rest)&&!/ FACING /.test(rest)?dirs:null;
+  }
+  // b: {zone, facing, isl}. a: one alert from nwsRead. The time window is checked apart.
+  function nwsCovers(a,b){
+    if(a.zones.length&&b.zone){if(a.zones.indexOf(b.zone)<0)return false;}
+    else if(NWS_ANY.test(a.tx)&&!NWS_ISL[b.isl].test(a.tx)&&!NWS_ALL.test(a.tx))return false;
+    var d=nwsDirs(a.tx,b.isl);
+    if(!d||typeof b.facing!=='number'||!isFinite(b.facing))return true;
+    return d.some(function(x){return Math.abs(((b.facing-x)%360+540)%360-180)<=90;});
+  }
+  // The alert covering beach b at any moment from t0 to t1 (one moment when t1 is left out).
+  // A Warning wins over an Advisory, then the one that ends last.
+  function nwsFind(list,b,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      if(t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
+      if(!hit||(a.warn&&!hit.warn)||(a.warn===hit.warn&&a.to>hit.to))hit=a;
+    });
+    return hit;
+  }
+  // NWS on the cards. The matcher above is scripts/nws_surf.inc.js, the same text the app carries,
+  // so a card and the app flag the same beaches. One request for all of Hawaii, straight to the
+  // National Weather Service, carrying nothing about the beach or the visitor. null means the
+  // lookup did not work. The card then says so and shows nothing in its calm color.
   function nwsGet(){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
-    return fetch('https://api.weather.gov/alerts/active?area=HI',o).then(function(r){return r.ok?r.json():null}).then(function(j){
-      clearTimeout(t);if(!j||!Array.isArray(j.features))return null;
-      var now=Date.now(),out=[];
-      j.features.forEach(function(f){
-        var p=f&&f.properties;if(!p||p.status!=='Actual'||p.messageType==='Cancel'||!/^High Surf (Advisory|Warning)$/.test(p.event||''))return;
-        // Before onset or past the end it does not count. A time that cannot be read counts as active.
-        var a=Date.parse(p.onset||p.effective||''),z=Date.parse(p.ends||p.expires||'');
-        if((isFinite(a)&&now<a)||(isFinite(z)&&now>=z))return;
-        out.push({ev:p.event,ugc:(p.geocode&&p.geocode.UGC)||[],tx:nwsWhere(p.description)});
-      });
-      return out;
-    }).catch(function(){clearTimeout(t);return null;});
+    return fetch('https://api.weather.gov/alerts/active?area=HI',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);return nwsRead(j);}).catch(function(){clearTimeout(t);return null;});
   }
-  // Only the WHERE part says which shores this alert is for. The lines above it can describe other
-  // alerts in the same bulletin. No WHERE part: read the whole text.
-  function nwsWhere(d){
-    var tx=String(d||'').toUpperCase().replace(/\s+/g,' '),i=tx.indexOf('* WHERE');
-    if(i<0)return tx;
-    var j=tx.indexOf(' * ',i+7);return tx.slice(i,j<0?tx.length:j);
-  }
-  // True unless the text names this island and only shores that face away from the beach.
-  function nwsShore(tx,fc){
-    // Each "... FACING SHORES OF" clause owns the islands up to the next clause or the end of its sentence, whichever is first.
-    // A clause that names no island ("north facing shores.") is read as every island: unclear means warn.
-    var D='(?:NORTH|SOUTH|EAST|WEST)(?:EAST|WEST)?';
-    var re=new RegExp('('+D+'(?:(?:,| AND|, AND| THROUGH| TO) '+D+')*) FACING SHORES?( OF )?','g'),m,ms=[],named=false,ok=false;
-    while((m=re.exec(tx)))ms.push({d:m[1],of:!!m[2],a:m.index,b:re.lastIndex});
-    ms.forEach(function(c,i){
-      var seg=tx.slice(c.b,i+1<ms.length?ms[i+1].a:tx.length).split('.')[0];
-      if(c.of&&!/ALL (THE )?(HAWAIIAN )?ISLANDS/.test(seg)&&!(ik!=='hawaii'&&seg.indexOf('SMALLER ISLANDS')>-1)&&!NW.some(function(w){return seg.indexOf(w)>-1;}))return;
-      named=true;
-      if(typeof fc!=='number'||!isFinite(fc)){ok=true;return;}
-      c.d.split(/[ ,]+/).forEach(function(d){if(DG[d]==null)return;if(Math.abs(((fc-DG[d])%360+540)%360-180)<=90)ok=true;});
-    });
-    return named?ok:true;
-  }
-  // The alert that covers this beach: its name, or '' for none. No zone means any alert on the island.
+  // The alert in effect now: its name, or '' for none. zone null is the island overview, which
+  // names an alert when it covers any beach on the island, as the app does.
   function nwsFor(al,zone,fc){
-    var ev='';if(!al)return ev;
-    al.forEach(function(a){
-      if(zone){if(a.ugc.indexOf(zone)<0)return;}else if(IZ.length&&!a.ugc.some(function(u){return IZ.indexOf(u)>-1;}))return;
-      if(!nwsShore(a.tx,fc))return;
-      if(!ev||/Warning/.test(a.ev))ev=a.ev;
-    });
-    return ev;
+    var now=Date.now(),hit=null,I0=DATA[ik]||{};
+    if(!al)return '';
+    if(zone)hit=nwsFind(al,{zone:zone,facing:fc,isl:ik},now);
+    else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
+    return hit?hit.ev:'';
   }
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
   var lat=b?b.lat:I[2],lon=b?b.lon:I[3],tz='Pacific/Honolulu';
@@ -161,7 +192,7 @@
     var wave=surfFor(res[1],b),raw=rawOf(res[2]&&res[2].current),lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=ev?'b':(lv<0?'':(lv<th[0]?'':(lv<th[1]?'w':'b')));
+    var c=high?'b':((!al||lv>=th[0])?'w':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));

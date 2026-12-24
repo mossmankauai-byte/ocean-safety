@@ -67,7 +67,7 @@ __NWS_FN__
     var wave=surfFor(res[1],b),raw=rawOf(res[2]&&res[2].current),lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=ev?'b':(lv<0?'':(lv<th[0]?'':(lv<th[1]?'w':'b')));
+    var c=high?'b':((!al||lv>=th[0])?'w':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));

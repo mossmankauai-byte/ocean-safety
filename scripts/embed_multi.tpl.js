@@ -135,25 +135,26 @@ __NWS_FN__
   function paint(i,f,wave,raw,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
     var ev=nwsFor(al,b.id?b.z:null,b.id?b.fc:null);
+    function say(hi){if(!flag)return;var t=[];if(b.cat==='n')t.push('Not a swimming beach');else if(b.cat==='h')t.push('Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
     if(!f){
       m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(b.cat==='n'?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
-      if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach'+(ev?', high surf':''):(b.cat==='h'?'Known hazards'+(ev?', high surf':''):(ev?'High surf':''));
+      say(!!ev);
       return;
     }
     var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
-    var th=b.sh?[2,4]:[1.5,3],wc=ev?'b':(lv<0?'':(lv<th[0]?'':(lv<th[1]?'w':'b')));
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||lv>=th[0])?'w':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=Math.round(f.wind_speed_10m)+'mph',wnc=f.wind_speed_10m>22?'w':'';
     var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
-    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
+    var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
     if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:(al?'':'Could not check for a surf advisory. '))+'See the report for why.';
     else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
     else if(b.cat==='h')note.textContent=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';
     else note.textContent=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
-    if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach'+(high?', high surf':''):(b.cat==='h'?'Known hazards'+(high?', high surf':''):(high?'High surf':''));
+    say(high);
   }
   // One request covers wind and UV for every beach: a list comes back for several places, one
   // object for one place. Surf comes from the app's own feed for the island, one request.
