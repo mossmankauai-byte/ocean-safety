@@ -73,7 +73,7 @@ __NWS_FN__
     html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:'')+'See the report for why, and a calmer nearby option.';}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:'')+(high?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';}
     else{note.innerHTML=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. See the full conditions and a lifeguard before you go in.';}
