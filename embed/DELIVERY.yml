@@ -7,8 +7,9 @@ fulfillment: >
   beach and site tag picked on the page), the small conditions card for one beach, and the several beaches card
   (up to 12 beaches the site owner ticks, on one island, in the order ticked; visitors swipe between them or open
   the list of all of them). No OceanSafe price, pay link or signup.
-  The site owner chooses which one in step 1 (Full map, Conditions card or Several beaches) and step 2 hands over
-  the code, copy button and email link for that choice. The site tag is asked for the map only. The several
+  The site owner picks an island once at the top of the page. Each of the three (Full map, One beach, Several
+  beaches) has its own block with an example picture, and its code, copy button and email link under it. The
+  pictures are stills from the day they were taken and the page says so. The site tag is asked for the map only. The several
   beaches code is not handed over until at least one beach is ticked.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
