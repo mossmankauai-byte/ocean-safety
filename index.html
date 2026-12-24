@@ -4554,14 +4554,6 @@ function eff(surf,sd,b,pt){
   }
   return v;
 }
-// Effective surf for a beach: the single marine point, raised by the beach's own shore point
-// when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
-// make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
-function effShore(D,b){
-  const base=eff(D.surf,D.swell_dir,b,D);
-  const sh=D.shores&&D.shores[b.r];
-  return (sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
-}
 // One forecast date from the proxy's per shore daily block (_px.smd), shaped like LIVE.shores so
 // effShore() reads both. Matched by date, never by position. A shore with no finite wave height for
 // that date is left out, and getShoreConditions() then shows the island-wide number unscaled.
@@ -4579,6 +4571,14 @@ function shoreDay(smd,date){
     };
   }
   return out;
+}
+// Effective surf for a beach: the single marine point, raised by the beach's own shore point
+// when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
+// make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
+function effShore(D,b){
+  const base=eff(D.surf,D.swell_dir,b,D);
+  const sh=D.shores&&D.shores[b.r];
+  return (sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
 }
 function oc(wind,wd,b){const a=(wd-b.facing+360)%360,n=a>180?a-360:a;return wind*Math.cos(n*Math.PI/180)}
 function rip(b,c){return cl((C.rip[b.morph]||.7)*Math.min(1.5,(c.per||10)/12)*(c.tt==='falling'?1.2:1)*.6)}
@@ -5382,10 +5382,10 @@ async function fetchLive(){
           tempMax: Math.round(wd.temperature_2m_max ? wd.temperature_2m_max[i] : 80),
           tempMin: Math.round(wd.temperature_2m_min ? wd.temperature_2m_min[i] : 70),
           es: surf,
-          shores: shoreDay(_px.smd, dateStr),   // this date at each shore's own marine point
           surf_unknown: !surfDayValid,
           swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
           period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
+          shores: shoreDay(_px.smd, dateStr),   // this date at each shore's own marine point
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
