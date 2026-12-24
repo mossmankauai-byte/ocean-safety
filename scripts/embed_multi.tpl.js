@@ -8,7 +8,7 @@
   var SITE="https://oceansafety.app",MAX=12;
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
   var DATA=__DATA__;
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('multi.js')>-1){S=ss[i];break;}}}
@@ -21,7 +21,7 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7]});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8]});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
   if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
@@ -126,38 +126,47 @@
     window.addEventListener('resize',function(){track.scrollLeft=cur*track.clientWidth;});
   }
 __SURF_FN__
+__NWS_FN__
   function chip(l,v,c){return '<div class="osm-chip '+(c||'')+'"><span class="osm-v">'+v+'</span><span class="osm-l">'+l+'</span></div>';}
   function cell(el,v,c){el.textContent=v;el.className='osm-x'+(c?' '+c:'');}
-  function paint(i,f,wave){
+  // The number shown is the app's. The warning level takes the higher of the app's number and
+  // the open ocean reading at the beach, so a warning the card gave before is never lost.
+  function rawOf(mc){return (mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;}
+  function paint(i,f,wave,raw,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
+    var ev=nwsFor(al,b.id?b.z:null,b.id?b.fc:null);
     if(!f){
-      m.innerHTML='';m.style.minHeight='0';note.textContent='Check live conditions and our full beach report before you go in.';
+      m.innerHTML='';m.style.minHeight='0';note.textContent=(ev?'A '+ev+' is in effect (National Weather Service). ':'')+'Check live conditions and our full beach report before you go in.';
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
-      if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(b.cat==='h'?'Known hazards':'');
+      if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach'+(ev?', high surf':''):(b.cat==='h'?'Known hazards'+(ev?', high surf':''):(ev?'High surf':''));
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],wc=wave==null?'':(wave<th[0]?'':(wave<th[1]?'w':'b'));
+    var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
+    var th=b.sh?[2,4]:[1.5,3],wc=ev?'b':(lv<0?'':(lv<th[0]?'':(lv<th[1]?'w':'b')));
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=Math.round(f.wind_speed_10m)+'mph',wnc=f.wind_speed_10m>22?'w':'';
     var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
-    var high=wave!=null&&wave>=th[1];
-    if(b.cat==='n')note.textContent='Not a swimming beach. See the report for why.';
-    else if(high)note.textContent='Surf is high today. Check the full conditions before entering.';
-    else if(b.cat==='h')note.textContent='Known hazards here. Read the full report before you go in.';
-    else note.textContent='A modeled estimate. Always check the full report and a lifeguard.';
+    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
+    // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
+    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:'')+'See the report for why.';
+    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
+    else if(b.cat==='h')note.textContent=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';
+    else note.textContent=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. See the full conditions and a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
-    if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(high?'High surf':(b.cat==='h'?'Known hazards':''));
+    if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach'+(high?', high surf':''):(b.cat==='h'?'Known hazards'+(high?', high surf':''):(high?'High surf':''));
   }
   // One request covers wind and UV for every beach: a list comes back for several places, one
   // object for one place. Surf comes from the app's own feed for the island, one request.
   var la=B.map(function(b){return b.lat}).join(','),lo=B.map(function(b){return b.lon}).join(','),tz='Pacific/Honolulu';
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
+  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&current=wave_height&length_unit=imperial&timezone='+tz;
   var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   function get(u){return fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){return j==null?null:(Array.isArray(j)?j:[j]);}).catch(function(){return null});}
-  function failAll(){B.forEach(function(b,i){paint(i,null,null);});}
-  Promise.all([get(fc),sea]).then(function(res){
-    var F=res[0],PX=res[1];
-    if(!F||F.length<N)return failAll();
-    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,surfFor(PX,b.id?b:null));});
-  }).catch(failAll);
+  var nws=nwsGet();
+  function failAll(al){B.forEach(function(b,i){paint(i,null,null,null,al);});}
+  Promise.all([get(fc),sea,get(mar),nws]).then(function(res){
+    var F=res[0],PX=res[1],M=res[2]||[],al=res[3];
+    if(!F||F.length<N)return failAll(al);
+    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,surfFor(PX,b.id?b:null),rawOf(M[i]&&M[i].current),al);});
+  }).catch(function(){nws.then(failAll);});
 })();

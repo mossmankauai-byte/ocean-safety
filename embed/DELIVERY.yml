@@ -29,7 +29,28 @@ must_be_true_after: >
   (/api/wx for the island) and apply the app's own shore, facing and reef math, so a beach shows the same surf
   number on a card as the app shows a visitor who has not shared an on-island location. When an app user shares a
   location on that island, the app reads the feed for where they stand and its number can differ from the card's.
-  The cards' own thresholds and wording did not change. A beach with no app record,
-  or a feed that does not answer, shows n/a for surf and never a number or a calm reading. The request URL carries
+  The cards' own thresholds and wording did not change. The owner ruled "Keep old warnings" on 2026-12-23: the
+  number shown is the app's, and the warning level (chip color, the High surf flag, the Surf is high note) takes
+  the higher of the app's number and the open ocean reading at the beach, which is the reading the cards used
+  before. So no warning the cards gave before is lost, and a card can show a low number next to a high surf
+  warning. The cards ask Open-Meteo for that reading with the beach coordinates, as the live one beach card does
+  today. A beach with no app record,
+  or an app feed that does not answer, shows n/a for surf and never a number or a calm reading. If the open ocean
+  reading is high, the warning still shows next to n/a. If the open ocean feed does not answer, the warning
+  level falls back to the app's number alone. If the wind and UV feed does not answer, the card shows its
+  general check conditions note. The owner then ruled "Keep and check" on 2026-12-23: an active National
+  Weather Service High Surf Advisory or High Surf Warning that covers a beach's shore shows the high surf
+  warning on its card whatever the number says. Each card asks api.weather.gov once for the active Hawaii
+  alerts, from the visitor's browser. That request carries nothing about the beach, the site or the visitor,
+  but the weather service does see the visitor's network address, as Open-Meteo already does. This is a new
+  outside request and privacy.html does not describe the cards, so it is reported and not edited. No server
+  endpoint was added or changed. A beach is matched by its NWS forecast zone, set at build time from the zone
+  shapes (scripts/build_embed_zones.mjs, scripts/data/embed-zones.json), and by the shores the alert text
+  names. When the text does not name the island or a shore, or a beach has no zone or facing, the card warns.
+  Onset and end times are honored and a cancelled alert does not count. Under an alert the chip is red, the
+  note names the alert, and the list flag reads High surf. A beach marked Not a swimming beach or Known
+  hazards keeps that label and the surf warning is added beside it. If the alert lookup does not answer and
+  nothing else shows a warning, the note says the card could not check for a surf advisory and points to the
+  full conditions. With no wind and UV reading the card still shows an active alert. The request URL carries
   the island key and nothing about the beach or the visitor. Like the card script itself, which already loads from
   our server, the browser tells our server which page asked. The feed function does not store it.

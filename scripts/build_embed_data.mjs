@@ -56,22 +56,27 @@ for (const [k, dir] of Object.entries(DIRS)) {
   all[k] = out;
 }
 const code = { swim: 's', conditional: 'c', noswim: 'n', hazard: 'h' };
+// NWS forecast zone per beach, from scripts/build_embed_zones.mjs. The cards match surf alerts by it.
+const ZP = path.join(root, 'scripts/data/embed-zones.json'), ZONES = fs.existsSync(ZP) ? JSON.parse(fs.readFileSync(ZP, 'utf8')) : {};
+const noZone = [];
 const compact = {};
 for (const [k, beaches] of Object.entries(all)) {
   compact[k] = {};
   for (const [id, b] of Object.entries(beaches)) {
     if (b.facing !== null && (!Number.isFinite(b.facing) || !b.r)) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
-    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r];
+    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r, (ZONES[k] || {})[id] || 0];
+    if (!(ZONES[k] || {})[id]) noZone.push(k + '/' + id);
   }
 }
 const surfFn = fs.readFileSync(path.join(root, 'scripts/embed_surf.inc.js'), 'utf8').replace(/\n$/, '').replace('__SURF__', JSON.stringify(SURF));
-const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn);
+const nwsFn = fs.readFileSync(path.join(root, 'scripts/embed_nws.inc.js'), 'utf8').replace(/\n$/, '');
+const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that
 // do not declare UTF-8.
 const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 fs.writeFileSync(path.join(root, 'embed/badge.js'), js);
 // The several beach widget carries the same list, from its own template.
-const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn);
+const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 const list = {};
 for (const [k, beaches] of Object.entries(all)) {
@@ -80,4 +85,5 @@ for (const [k, beaches] of Object.entries(all)) {
 }
 fs.writeFileSync(path.join(root, 'embed/beaches.json'), JSON.stringify(list));
 console.log(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Object.keys(v).length])));
+if (noZone.length) console.log('No NWS zone, any surf alert on the island covers it: ' + noZone.join(', ') + '. Run node scripts/build_embed_zones.mjs');
 if (noRecord.length) console.log('No app record, surf prints n/a: ' + noRecord.join(', '));
