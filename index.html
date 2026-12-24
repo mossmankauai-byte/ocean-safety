@@ -4569,13 +4569,16 @@ function effShore(D,b){
 // from Caldwell and Aucan (NOAA and Univ. of Hawaii) held at 1, so this is a typical beach and not
 // the biggest reef on the shore. SURF_WRAP lets a long period swell bend up to 15 degrees toward the
 // beach. Set against NWS west shore forecasts only (2021 to 2026), never against another surf site.
-const SURF_WRAP=15, SURF_CALM_MAX=4;
+// The formula wants the peak period. The feed sends the average one for swells at these points (its
+// peak field comes back empty), so SURF_TP turns average into peak by the usual ratio for wind made
+// seas (JONSWAP spectrum, about 1.2).
+const SURF_WRAP=15, SURF_CALM_MAX=4, SURF_TP=1.2;
 function _kgFace(hFt,T){return 0.39*Math.pow(9.81,0.2)*Math.pow(T*Math.pow(hFt*0.3048,2),0.4)*3.28084}
 function _faceK(h){const x=Math.min(h,25);return Math.min(1,-0.0013*x*x+0.1262*x+0.3025)}
 function surfParts(D){
   const out=[],add=(h,T,d,dT)=>{if(Number.isFinite(h)&&h>0&&Number.isFinite(d))out.push([h,Number.isFinite(T)&&T>0?T:dT,d])};
-  add(D.sw_h,Number.isFinite(D.sw_tp)&&D.sw_tp>0?D.sw_tp:D.sw_t,D.sw_d,10);
-  add(D.sw2_h,D.sw2_t,D.sw2_d,10);
+  add(D.sw_h,Number.isFinite(D.sw_tp)&&D.sw_tp>0?D.sw_tp:D.sw_t*SURF_TP,D.sw_d,10);
+  add(D.sw2_h,D.sw2_t*SURF_TP,D.sw2_d,10);
   add(D.ww_h,D.ww_t,D.ww_d,6);
   if(!out.length)add(D.surf,D.period,D.swell_dir,10);
   return out;
