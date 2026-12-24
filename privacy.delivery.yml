@@ -1,0 +1,9 @@
+# Delivery spec for privacy.html, the public privacy page.
+recipient: any visitor to the free guide; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None. The page sells nothing and opens no account. It states what the guide counts and who sees it.
+must_be_true_after: >
+  Every kind of counting the site does is described on the page, including the site tag recorded when the
+  guide is opened in a frame on another website. The page names no OceanSafe price and promises no signup.

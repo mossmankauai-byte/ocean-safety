@@ -1,4 +1,4 @@
-# Landing background video — source footage & license
+# Landing background video: source footage & license
 
 The landing loop (`bg-land.mp4` / `bg-port.mp4`, 15 s seamless) is edited from three
 aerial clips by **Logan Voss** (https://www.pexels.com/@logan/), all published under the
@@ -29,7 +29,7 @@ dissolve loop). Additional Pexels-License sources beyond the three aerials above
 - https://www.pexels.com/video/x-17968531/ (snorkeler and sea turtle)
 - https://www.pexels.com/video/x-10493906/ (family splashing, finale)
 
-`bg-land.mp4` (desktop) is unchanged — still the three-aerial loop documented above.
+`bg-land.mp4` (desktop) is unchanged: still the three-aerial loop documented above.
 
 
 ## Widget page hero loop (2026-12-21)
@@ -42,3 +42,13 @@ from one clip: "Kualoa Mountains and Turquoise Ocean Aerial Video" by Key2Create
 - Downloaded file: `223023_small.mp4` (1920x1080, 30,925,915 bytes)
 - Edit: seconds 15 to 27 of the source, scaled to 720p, audio removed. No color change.
 - Used on `/embed/` behind the hero band, under a dark overlay.
+
+
+## Widget how-to, full guide (2026-12-21)
+
+`widget-how-to-full.mp4` (1280x720, 75 s, h264 with AAC stereo) and `widget-how-to-full-poster.jpg`.
+
+- Picture: screen capture of our own `/embed/` page and a made-up test page ("My Snorkel Shop"). No stock footage.
+- Voice: generated narration, voice "Noah" (ElevenLabs through fal). Script: `oceansafe-widget-howto.script.md`.
+- Captions: burned into the picture. There is no separate caption track.
+- Used on `/embed/` under the two step cards. Plays only when pressed.
