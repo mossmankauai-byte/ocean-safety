@@ -198,6 +198,21 @@ for (const [k, now, before, after, wait] of [['ends', '2026-12-25T04:50:00-10:00
   ok(await p.evaluate(() => history.length) === h0, `alert ${k}: repaint added a history entry`);
   console.log(`open page        alert ${k}: pins and the open card changed by themselves`); await p.context().close();
 }
+// The alerts answer comes in after the weather and after the card is open.
+await pool(['index.html', 'steward.html', 'p/demo.html'].map((file) => async () => {
+  const p = await open('kauai', adv.now, { file, feed: () => [200, at(adv)] });
+  const r = await p.evaluate(async () => {
+    const card = () => { const e = document.querySelector('#sc'); return { t: e.textContent, green: !!e.querySelector('.bc-verdict.green,.stbadge.green') }; };
+    closeSheet(); Object.assign(NWS, { list: null, at: 0, failed: false, sig: '' });
+    const f = window.fetch; let go; window.fetch = (...a) => /k=alerts/.test(a[0]) ? new Promise((ok) => { go = () => ok(f(...a)); }) : f(...a);
+    const all = fetchLive(); await new Promise((ok) => setTimeout(ok, 50)); await rescore(); openSheet('anini'); const wait = card(), h = history.length;
+    const land = scored.poipu.status; go(); window.fetch = f; await all; await rescore(); return { wait, late: card(), pushed: history.length - h, land };
+  });
+  ok(!r.wait.green && !/calm conditions today|calmer today/i.test(r.wait.t), `${file}: card reads calm before the alerts answer`);
+  ok(/National Weather Service High Surf Advisory is in effect/.test(r.late.t) && !r.late.green, `${file}: open card kept its old verdict after the alerts answer`);
+  ok(r.pushed === 0, `${file}: redraw added a history entry`); ok(!p.errs.length, `${file}: page error ${p.errs[0]}`);
+  console.log(`late answer      ${file}: no calm while waiting, open card changed when it landed`); await p.context().close();
+}));
 lap('open page');
 // The older copies: the same beaches are covered, none is suggested, none reads calm.
 const COPY_PRAISE = /calmer today|calm conditions|good now|best now|flat surf|calm water|\b99(\.0)?\s?ft/i;

@@ -3238,9 +3238,10 @@ const NWS_LINK='<a href="https://www.weather.gov/hfo/" target="_blank" rel="noop
 function nwsUnchecked(){
   return `<span>Surf advisories could not be checked.</span> ${NWS.at?`<span>Last checked ${nwsWhen(NWS.at)}.</span> `:''}<span>Before you go in, look at</span> ${NWS_LINK}`;
 }
-// The line above when the newest check failed or is too old, else ''. Before the very first
-// answer nothing is claimed either way, and pins are still amber then.
-function nwsUn(){ return NWS.failed||(NWS.list&&!NWS.busy&&!nwsChecked()) ? nwsUnchecked() : ''; }
+// nwsDown: the newest check failed or is too old. nwsUn: the text to show whenever there is no
+// good answer, the wait for the very first one included. Nothing reads green or calm until then.
+function nwsDown(){ return NWS.failed||(!!NWS.list&&!NWS.busy&&!nwsChecked()); }
+function nwsUn(){ return nwsChecked() ? '' : nwsDown() ? nwsUnchecked() : '<span>Checking for surf advisories.</span>'; }
 function _nwsBox(red,html){
   return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${red?'#b91c1c':'#b45309'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/></svg><div>${html}</div></div>`;
 }
@@ -3259,10 +3260,13 @@ function nwsAreaNote(region){
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
 // alert starts or ends or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
-  const bar=document.getElementById('nws-bar'), un=!!nwsUn();
+  const bar=document.getElementById('nws-bar'), un=nwsDown();
   if(bar&&bar.hidden===un){ bar.hidden=!un; try{ if(map) map.invalidateSize({pan:false}); }catch(e){} }
   if(bar&&un) bar.innerHTML=nwsUnchecked();
-  NWS.sig=_nwsSig();
+  // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
+  // opened before the alerts answer came in must not keep its old verdict.
+  const was=NWS.sig; NWS.sig=nwsChecked()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
+  if(was&&was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
@@ -3272,6 +3276,9 @@ function _nwsSig(){ return nwsChecked()+'|'+B.map(b=>{ const a=nwsFor(b); return
 async function nwsTick(){
   if(_nwsSig()===NWS.sig){ nwsPaint(); return; }
   await rescore(); updateFreshnessIndicator();
+}
+function nwsRedraw(){
+  if(typeof DESK!=='undefined'&&DESK) return;   // the Dashboard preview draws its own sample card
   const sh=document.getElementById('sheet'), sc=document.getElementById('sc'); if(!sh||!sc||!sh.classList.contains('on')) return;
   const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]');
   if(id){

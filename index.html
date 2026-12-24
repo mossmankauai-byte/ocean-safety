@@ -2539,7 +2539,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <div class="dis-title">Privacy Policy</div>
     </div>
     <div class="dis-body">
-      <p class="dis-lead">Effective 16 July 2026 · Version 2.0</p>
+      <p class="dis-lead">Effective 21 December 2026 · Version 2.1</p>
       <p>No accounts, no signup, no login — we never learn your name. This is the short version; the full, code-audited policy lives at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
       <h4>What leaves your phone</h4>
       <p>If you tap <b>Locate Me</b>, a position rounded to about 1&nbsp;km is sent to our server to fetch your local forecast — your exact position stays on your device. We count visits with privacy-respecting analytics (PostHog), watch for crashes (Sentry), and, on partner links, count opens. All of it rides a random id, never your name.</p>
@@ -4770,9 +4770,10 @@ const NWS_LINK='<a href="https://www.weather.gov/hfo/" target="_blank" rel="noop
 function nwsUnchecked(){
   return `<span>Surf advisories could not be checked.</span> ${NWS.at?`<span>Last checked ${nwsWhen(NWS.at)}.</span> `:''}<span>Before you go in, look at</span> ${NWS_LINK}`;
 }
-// The line above when the newest check failed or is too old, else ''. Before the very first
-// answer nothing is claimed either way, and pins are still amber then.
-function nwsUn(){ return NWS.failed||(NWS.list&&!NWS.busy&&!nwsChecked()) ? nwsUnchecked() : ''; }
+// nwsDown: the newest check failed or is too old. nwsUn: the text to show whenever there is no
+// good answer, the wait for the very first one included. Nothing reads green or calm until then.
+function nwsDown(){ return NWS.failed||(!!NWS.list&&!NWS.busy&&!nwsChecked()); }
+function nwsUn(){ return nwsChecked() ? '' : nwsDown() ? nwsUnchecked() : '<span>Checking for surf advisories.</span>'; }
 function _nwsBox(red,html){
   return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${red?'#b91c1c':'#b45309'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/></svg><div>${html}</div></div>`;
 }
@@ -4791,10 +4792,13 @@ function nwsAreaNote(region){
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
 // alert starts or ends or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
-  const bar=document.getElementById('nws-bar'), un=!!nwsUn();
+  const bar=document.getElementById('nws-bar'), un=nwsDown();
   if(bar&&bar.hidden===un){ bar.hidden=!un; try{ if(map) map.invalidateSize({pan:false}); }catch(e){} }
   if(bar&&un) bar.innerHTML=nwsUnchecked();
-  NWS.sig=_nwsSig();
+  // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
+  // opened before the alerts answer came in must not keep its old verdict.
+  const was=NWS.sig; NWS.sig=nwsChecked()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
+  if(was&&was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
@@ -4804,6 +4808,9 @@ function _nwsSig(){ return nwsChecked()+'|'+B.map(b=>{ const a=nwsFor(b); return
 async function nwsTick(){
   if(_nwsSig()===NWS.sig){ nwsPaint(); return; }
   await rescore(); updateFreshnessIndicator();
+}
+function nwsRedraw(){
+  if(typeof DESK!=='undefined'&&DESK) return;   // the Dashboard preview draws its own sample card
   const sh=document.getElementById('sheet'), sc=document.getElementById('sc'); if(!sh||!sc||!sh.classList.contains('on')) return;
   const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]');
   if(id){
@@ -11563,7 +11570,7 @@ async function _deskShow(){
   const b = B.find(x => x.id === pv.beach);
   // The island's beaches and the first live read land after boot; wait for them, up to 15 seconds.
   // Past that the card shows whatever the guide has, which on a dead feed is "Surf data unavailable".
-  if(!b || !scored[pv.beach] || (!LIVE && _deskTry < 60)){ if(++_deskTry < 80) setTimeout(_deskShow, 250); return; }
+  if(!b || !scored[pv.beach] || ((!LIVE || NWS.busy) && _deskTry < 60)){ if(++_deskTry < 80) setTimeout(_deskShow, 250); return; }
   _deskTry = 0;
   // The app's update bar is for guests; in the preview it only covers the card.
   if(!document.getElementById('deskPvCss')){ const st = document.createElement('style'); st.id = 'deskPvCss'; st.textContent = '#swUpdateToast{display:none!important}'; document.head.appendChild(st); }
@@ -14283,8 +14290,8 @@ function updateFreshnessIndicator(){
     }
     var staleLive = !fromCache && asOf && (Date.now() - asOf.getTime() > 30*60*1000);
     foot.textContent = 'Live conditions · as of ' + t + ' · oceansafety.app' +
-      ((fromCache || staleLive) ? ' — refreshing…' : '') + (nwsUn() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
-    foot.classList.toggle('stale', fromCache || staleLive || !!nwsUn());
+      ((fromCache || staleLive) ? ' — refreshing…' : '') + (nwsDown() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
+    foot.classList.toggle('stale', fromCache || staleLive || nwsDown());
   }
   function _lsTick(){
     if (!document.hidden) _lsWakeLock();
