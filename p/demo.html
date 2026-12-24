@@ -5298,7 +5298,7 @@ function openSheet(id){
   const bg=b.photo?`url("${b.photo}"),${generativeBg(b)}`:generativeBg(b);
   const stlbl={green:'Calmer today',yellow:'Use caution'}[r.status]||'';
   const kid=r.kid?`<div class="kidbadge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="5" cy="2.5" r="1.5"/><path d="M2 9 Q5 6.5 8 9"/></svg>Family Friendly</div>`:'';
-  const lgBadge=(b.lg_hours||noLifeguard(b))?`<div class="lg-badge"${noLifeguard(b)?' style="background:#c0392b;color:#fff"':''}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="5" cy="5" r="4"/><path d="M5 3 L5 5.5 L7 7" stroke-linecap="round"/></svg>${b.lg_hours||'No lifeguard'}</div>`:'';
+  const lgBadge=(b.lg_hours||noLifeguard(b))?`<div class="lg-badge"${noLifeguard(b)?' style="background:#c0392b;color:#fff;bottom:auto"':''}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="5" cy="5" r="4"/><path d="M5 3 L5 5.5 L7 7" stroke-linecap="round"/></svg>${b.lg_hours||'No lifeguard'}</div>`:'';
   const ibs=r.top.map(i=>`<div class="ib">${itlbl[i]||i}</div>`).join('');
   // In-hero intent chip strip — every intent the beach supports, color-tinted
   // green/amber/red by *live* conditions for that specific activity. Lets a user
