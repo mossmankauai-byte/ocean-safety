@@ -1,0 +1,27 @@
+// SURF ALERTS ON THIS OLDER COPY. steward.html and p/demo.html carry their own older version of the
+// app, so the alert is added around its functions and not inside each screen. A covered beach
+// has no surf number here (it reads as unknown), gate() stops it, and the card opens with the alert.
+// Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
+{
+  const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute;
+  gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);
+  kidOK=(b,c)=>!c.nws&&k0(b,c);
+  getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
+  fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
+  rescore=async()=>{
+    // A forecast day with an alert on any shore shows no surf number and no water call.
+    (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
+    await r0(); nwsPaint();
+  };
+  bestTime=(b,r,c)=>c&&c.nws?`<div class="best-time"><div class="best-time-txt">No good time in the water while the ${c.nws.ev} is in effect</div></div>`:t0(b,r,c);
+  pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
+  openSheet=id=>{
+    const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
+    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}">${nwsNote(b)}</div>`);
+    if(nwsFor(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
+    return out;
+  };
+  setInterval(nwsRefresh,NWS_EVERY);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&(NWS.failed||Date.now()-NWS.at>NWS_EVERY)) nwsRefresh(); });
+  addEventListener('online',nwsRefresh);
+}

@@ -1,0 +1,244 @@
+/* Surf alert check. Opens index.html in a real browser with every outside request blocked and the
+ * clock pinned, feeds it past National Weather Service alerts, and proves the app follows them.
+ *
+ *   node tests/nws/run.mjs [--base <older index.html>] [--update] [--list]
+ *
+ * 1. The matcher in index.html is the same text as scripts/nws_surf.inc.js (the embed card uses it too).
+ * 2. Replays: the beaches each alert flags equal tests/nws/expected.json (--update rewrites it).
+ * 3. While an alert covers a beach, gate() says Surf Too High and nothing on the page suggests it.
+ * 4. Nothing reads less cautious than with no alert, or than the older index.html given by --base.
+ * 5. A failed, malformed or old check says so on the page and keeps an alert that has not ended.
+ * 6. An alert that starts or ends while the page is open changes the page on time.
+ */
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const pw = require(process.env.PLAYWRIGHT || 'playwright');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const arg = (n) => process.argv.includes(n);
+const baseFile = arg('--base') ? process.argv[process.argv.indexOf('--base') + 1] : null;
+const cases = JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8'));
+const T0 = Date.now(), lap = (m) => { if (arg('--time')) console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${m}`); };
+const expFile = path.join(root, 'tests/nws/expected.json');
+const ISLANDS = ['kauai', 'oahu', 'maui', 'hawaii'];
+const fails = []; let checks = 0;
+const ok = (c, m) => { checks++; if (!c) fails.push(m); return c; };
+
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const block = /NWS SURF MATCH start[^\n]*\n([\s\S]*?)\/\* NWS SURF MATCH end/.exec(html);
+ok(block && block[1] === fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'utf8'), 'index.html and scripts/nws_surf.inc.js carry different matchers');
+
+const srv = await new Promise((res) => {
+  const s = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p === '/api/wx') { r.writeHead(502, { 'content-type': 'application/json' }); return r.end('{}'); }
+    if (p === '/') p = '/index.html';
+    const f = p === '/base.html' ? baseFile : path.join(root, p);
+    if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    const x = path.extname(f);
+    r.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.css': 'text/css' }[x] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(r);
+  }).listen(0, () => res(s));
+});
+const host = `http://127.0.0.1:${srv.address().port}`;
+const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+
+// The weather a page sees. Calm by default, which is the dangerous case: the model says go.
+const setFeed = (surf) => {
+  const load = async () => {
+    LIVE = { wind: 6, wd: 70, cloud: 30, uv: 7, rain: 0, rain72: 0, surf: surf == null ? 99 : surf, surf_unknown: surf == null, swell_dir: 320, period: 12, sw_h: null, sw_t: null, sw_d: null, ww_h: null, ww_t: null, ww_d: null, tide: 1.2, tt: 'rising', tide_live: true };
+    const t0 = Date.now() - 36e6;
+    FORECAST = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ date: new Date(t0 + i * 864e5).toISOString().slice(0, 10), label: i ? 'D' + i : 'Today', dayName: 'D' + i, shortDate: '', tempMax: 80, tempMin: 70, es: surf == null ? 99 : surf, surf_unknown: surf == null, swell_dir: 320, period: 12, wind: 6, cloud: 30, precip: 0, precip_chance: 0, uv: 7, weatherCode: 0, brown: false }));
+    window._liveFetchedAt = new Date();
+  };
+  if (typeof nwsFetch === 'function') fetchLiveFeed = load; else fetchLive = load;   // an older page has no alerts
+};
+async function open(island, now, { file = 'index.html', surf = 0.8, qs = '', store = {}, tick = false, feed } = {}) {
+  const ctx = await br.newContext({ serviceWorkers: 'block' });
+  const page = await ctx.newPage(); page.errs = [];
+  if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
+  await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
+  if (feed) await page.route(/\/api\/wx\?k=alerts/, (r) => { const [status, body] = feed(); return r.fulfill({ status, body, contentType: 'application/json' }); });
+  await page.addInitScript(([i, s]) => { try { localStorage.setItem('os_island', i); for (const k in s) localStorage.setItem(k, s[k]); } catch (e) {} }, [island, store]);
+  page.on('pageerror', (e) => page.errs.push(e.message));
+  await page.goto(`${host}/${file}?island=${island}${qs}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0, null, { timeout: 30000, polling: 100 });
+  await page.evaluate(setFeed, surf);
+  await page.evaluate(async () => { if (typeof nwsFetch === 'function') { while (NWS.busy) await NWS.busy; } await fetchLive(); await rescore(); updateFreshnessIndicator(); });
+  return page;
+}
+const verdicts = (page) => page.evaluate(() => Object.fromEntries(B.map((b) => { const r = scored[b.id]; return [b.id, { s: r.status, w: !!b.warning_only, kid: !!r.kid, top: r.top, nws: r._c.nws ? r._c.nws.ev : '', reason: r.reason || '', flag: typeof nwsFor === 'function' && !!nwsFor(b) }]; })));
+const at = (c, features = c.features) => JSON.stringify({ at: new Date(c.now).toISOString(), features });
+const RANK = { green: 0, yellow: 1, hidden: 2, warning: 2 };
+function noCalmer(name, a, z) {     // z must be at least as cautious as a
+  for (const id in a) {
+    const p = a[id], q = z[id];
+    ok(q && RANK[q.s] >= RANK[p.s], `${name} ${id}: ${p.s} became ${q && q.s}`);
+    ok(!(q.kid && !p.kid) && q.top.every((t) => p.top.includes(t)), `${name} ${id}: gained a suggestion`);
+  }
+}
+
+// What the page must never say about a beach while an alert covers it.
+const PRAISE = /calm conditions|conditions are calm|calmer today|look good|good now|marginal for|comfortable|use caution today|family friendly|\b99(\.0)?\s?(ft|<)|\d ?ft surf|surf \d/i;
+async function surfaces(page, tag) {
+  const s0 = Date.now(); const r = await page.evaluate(async (src) => {
+    const bad = new RegExp(src, 'i'), out = [], cov = B.filter((b) => nwsFor(b)), $ = (s) => document.querySelector(s);
+    const ids = new Set(cov.map((b) => b.id));
+    for (const b of cov) {
+      openSheet(b.id);
+      const t = [...document.querySelectorAll('#sc .bc-verdict,#sc .bc-tiles,#sc .pc-chips,#sc .best-time,#sc .wx-bar,#sc .vis-section,#sc .hero,#sc .nws-note')].map((e) => e.textContent).join(' ') + ' ' + (_QA_ANS || []).slice(1, b.warning_only ? 1 : 4).join(' ').replace(/The tag describes[^.]*\./, '');
+      const m = bad.exec(t); if (m) out.push(`card ${b.id}: "${m[0]}"`);
+      if (!/National Weather Service High Surf (Advisory|Warning) is in effect/.test($('#sc').textContent)) out.push(`card ${b.id}: alert not named`);
+      if (document.querySelector('#sc .ib-hero.green,#sc .bc-verdict.green,#sc .bc-verdict.amber')) out.push(`card ${b.id}: green or amber on the card`);
+      const s = savedVerdict({ kind: 'beach', id: b.id, item: b }); if (s.status === 'green' || s.status === 'yellow') out.push(`saved ${b.id}: ${s.status}`);
+      const p = mkrs[b.id], h = p && p.options && p.options.icon && p.options.icon.options.html; if (h && /#16a34a/i.test(h) && !b.warning_only) out.push(`pin ${b.id}: green`);
+    }
+    closeSheet();
+    for (const g of OUTLOOK_REGIONS) {
+      for (const b of bestBeachesForRegion(g.r)) if (ids.has(b.b.id)) out.push(`best beaches ${g.key}: ${b.b.id}`);
+      const n = nwsArea(g.r, Date.now()); if (n && g.r && regionStatus(g.r) === 'good') out.push(`shore ${g.key}: good`);
+      if (n) { window._outlookRegion = g.key; openOutlookSheet('surf'); if (!$('#sc').textContent.includes(n.ev)) out.push(`outlook ${g.key}: alert not named`); if (/\b99\b/.test($('#sc').textContent)) out.push(`outlook ${g.key}: 99`); closeSheet(); }
+      if (n && g.r && !/Advisory|Warning/.test((document.querySelector('#shore-' + g.key + ' .shore-v') || {}).textContent || 'Advisory')) out.push(`chip ${g.key}: no alert`);
+    }
+    const areas = [...new Set(B.map((b) => b.r))];
+    for (const a of areas) for (let d = 0; d < 7; d++) {
+      _planArea = a; _planDay = d; openPlanSheet();   // planSetDay() is defined twice in the page, so set the day here
+      const w = _nwsDay(d), n = nwsArea(a, w[0], w[1]);
+      (_planSlots || []).forEach((s) => { if (s.kind === 'beach' && nwsFor(s.ref, w[0], w[1]) || s.ref && /^(walk|act)$/.test(s.kind) && _planShoreNws(s.ref)) out.push(`plan ${a} day ${d}: ${s.ref.id}`); });
+      if (_planDay !== d) out.push('plan day did not change');
+      const t = $('#sc').textContent; if (n && /looks calm/.test(t)) out.push(`plan ${a} day ${d}: looks calm`); if (/\b99(\.0)? ft/.test(t)) out.push(`plan ${a} day ${d}: 99 ft`);
+      if (!n && /High Surf (Advisory|Warning)/.test($('#sc .plan-why').textContent)) out.push(`plan ${a} day ${d}: alert past its end`);
+    }
+    closeSheet();
+    return { out, n: cov.length, sug: cov.filter((b) => ['green', 'yellow'].includes(scored[b.id].status) || scored[b.id].top.length).length };
+  }, PRAISE.source);
+  lap(`${tag} screens ${Date.now() - s0} ms`); checks += r.n; r.out.forEach((x) => fails.push(`${tag} ${x}`));
+  return r;
+}
+
+// Jobs run side by side, a few at a time, each in its own page.
+async function pool(jobs, n = 6) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
+const got = {}, sum = {}; let suggested = 0, covered = 0; const before = [0, 0];
+for (const c of cases) { got[c.name] = {}; sum[c.name] = [0, 0]; for (const i of ISLANDS) got[c.name][i] = {}; }
+await pool(cases.flatMap((c) => ISLANDS.map((isl) => async () => {
+  // One page per alert and island. The weather and the alert answer change underneath it.
+  let list = [];
+  const page = await open(isl, c.now, { feed: () => [200, at(c, list)] });
+  const view = async (p, surf) => { await p.evaluate(setFeed, surf); await p.evaluate(async () => { await fetchLive(); await rescore(); }); return verdicts(p); };
+  const clear = {}; for (const surf of [0.8, 3]) clear[surf] = await view(page, surf);
+  if (baseFile) {
+    const old = await open(isl, c.now, { file: 'base.html' });
+    for (const surf of [0.8, 3]) { const b = await view(old, surf);
+      for (const id in b) ok(b[id].s === clear[surf][id].s && b[id].kid === clear[surf][id].kid && b[id].top.join() === clear[surf][id].top.join(), `${c.name} ${isl} ${id}: verdict with no alert differs from the older page (${b[id].s} ${b[id].top}, now ${clear[surf][id].s} ${clear[surf][id].top})`); }
+    // What the older page says during this alert: beaches the alert covers that it still suggests.
+    const b = await view(old, 0.8), cov = await page.evaluate((fs) => { const l = nwsRead({ features: fs }), n = Date.now(); return B.filter((x) => nwsFind(l, _nwsB(x), n)).map((x) => x.id); }, c.features);
+    before[0] += cov.filter((id) => b[id] && ['green', 'yellow'].includes(b[id].s) && b[id].top.some((t) => t === 'swim' || t === 'snorkel')).length; before[1] += cov.length;
+    await old.context().close();
+  }
+  list = c.features;
+  for (const surf of [3, null, 0.8]) {
+    const v = await view(page, surf);
+    if (surf != null) noCalmer(`${c.name} ${isl} surf ${surf}`, clear[surf], v);
+    for (const id in v) if (v[id].flag) ok(v[id].w || (v[id].s === 'hidden' && v[id].reason === 'Surf Too High' && !v[id].top.length && !v[id].kid), `${c.name} ${isl} ${id}: covered but ${v[id].s} ${v[id].reason}`);
+    if (surf === 0.8) {
+      const f = Object.keys(v).filter((id) => v[id].flag).sort(); sum[c.name][0] += f.length; sum[c.name][1] += Object.keys(v).length;
+      got[c.name][isl] = Object.fromEntries(f.map((id) => [id, v[id].nws || 'x'])); got[c.name][isl]._not = Object.keys(v).filter((id) => !v[id].flag).sort();
+      const r = await surfaces(page, `${c.name} ${isl}`); suggested += r.sug; covered += r.n;
+    }
+  }
+  ok(!page.errs.length, `${c.name} ${isl}: page error ${page.errs[0]}`);
+  await page.context().close();
+})));
+for (const c of cases) {
+  console.log(`${c.name.padEnd(16)} ${String(sum[c.name][0]).padStart(3)} of ${sum[c.name][1]} beaches flagged  ${c.about}`);
+  if (arg('--list')) for (const i of ISLANDS) { const { _not, ...f } = got[c.name][i]; console.log(`   ${i} flagged: ${Object.keys(f).join(' ') || 'none'}\n   ${i} not flagged: ${_not.join(' ') || 'none'}`); }
+}
+lap('replays');
+if (arg('--update')) fs.writeFileSync(expFile, JSON.stringify(got, null, 1) + '\n');
+else { const want = JSON.parse(fs.readFileSync(expFile, 'utf8')); for (const n in got) for (const i of ISLANDS) ok(JSON.stringify(want[n] && want[n][i]) === JSON.stringify(got[n][i]), `${n} ${i}: flagged beaches changed (run with --update if meant)`); }
+
+lap('expected');
+// Failures. Each one must be said on the page, and never read as "no alert".
+const adv = cases.find((c) => c.name === 'dec23_advisory');
+const bad = { 'server error': () => [502, '{"error":"upstream"}'], 'malformed JSON': () => [200, '{"at": "2026-12-'], 'wrong shape': () => [200, '{"at":"2026-12-24T01:30:00Z","features":[{"x":1}]}'], 'copy 2 hours old': () => [200, JSON.stringify({ at: new Date(Date.parse(adv.now) - 72e5).toISOString(), features: [] })] };
+const barOf = (p) => p.evaluate(() => { const b = document.getElementById('nws-bar'); return b.hidden ? '' : b.textContent; });
+await pool(Object.entries(bad).map(([k, feed]) => async () => {
+  let p = await open('kauai', adv.now, { feed }), b = await barOf(p);
+  ok(/could not be checked/.test(b) && /weather\.gov\/hfo/.test(b), `${k}: no line saying advisories could not be checked`);
+  ok(await p.evaluate(() => { openSheet('poipu'); return /could not be checked/.test(document.getElementById('sc').textContent); }), `${k}: beach card is silent`);
+  const calm = await p.evaluate(() => B.filter((b) => { openSheet(b.id); return document.querySelector('#sc .bc-verdict.green') || /look good|conditions are calm/i.test(_QA_ANS.join(' ')) || (savedVerdict({ kind: 'beach', id: b.id, item: b }) || {}).status === 'green'; }).map((b) => b.id));
+  ok(!calm.length, `${k}: still reads calm at ${calm}`);
+  ok(Object.values(await verdicts(p)).some((v) => v.s !== 'hidden'), `${k}: the rest of the app stopped working`);
+  ok(!p.errs.length, `${k}: page error ${p.errs[0]}`); await p.context().close();
+  const { nwsRead } = new Function(block[1] + ';return {nwsRead}')();
+  const old = JSON.stringify({ at: Date.parse(adv.now) - 36e5, list: nwsRead({ features: adv.features }) });
+  p = await open('kauai', adv.now, { feed, store: { os_nws_v1: old } });
+  const v = await verdicts(p); ok(v.anini.reason === 'Surf Too High' && /could not be checked/.test(await barOf(p)), `${k}: a known alert that has not ended was dropped`);
+  await p.context().close();
+  p = await open('kauai', '2026-12-25T06:00:00-10:00', { feed, store: { os_nws_v1: old } });
+  ok(!(await verdicts(p)).anini.flag && /could not be checked/.test(await barOf(p)), `${k}: an ended alert stayed up`); await p.context().close();
+  console.log(`failed check     ${k}: line shown, known alert kept, ended alert dropped`);
+}));
+lap('failures');
+// Time. The page is left open while the alert ends, then while one starts.
+for (const [k, now, before, after, wait] of [['ends', '2026-12-25T04:50:00-10:00', true, false, 11], ['starts', '2026-12-23T05:50:00-10:00', false, true, 11]]) {
+  const c = k === 'ends' ? adv : cases.find((x) => x.name === 'not_started');
+  let t = Date.parse(now); const feed = () => [200, JSON.stringify({ at: new Date(t).toISOString(), features: c.features })];
+  const p = await open('kauai', now, { tick: true, feed });
+  await p.evaluate(() => openSheet('anini')); const h0 = await p.evaluate(() => history.length);
+  ok((await verdicts(p)).anini.flag === before, `alert ${k}: wrong before`);
+  t += wait * 6e4; await p.clock.runFor(wait * 6e4); await new Promise((r) => setTimeout(r, 400));
+  const v = await verdicts(p), s = await p.evaluate(() => document.querySelector('#sc .bc-verdict').textContent);
+  ok(!!v.anini.nws === after, `alert ${k}: pin did not change with the page open`);
+  ok(/National Weather Service/.test(s) === after, `alert ${k}: open card did not change: ${s}`);
+  ok(await p.evaluate(() => history.length) === h0, `alert ${k}: repaint added a history entry`);
+  console.log(`open page        alert ${k}: pins and the open card changed by themselves`); await p.context().close();
+}
+lap('open page');
+// The older copies: the same beaches are covered, none is suggested, none reads calm.
+const COPY_PRAISE = /calmer today|calm conditions|good now|best now|flat surf|calm water|\b99(\.0)?\s?ft/i;
+await pool([['steward.html', ISLANDS], ['p/demo.html', ['kauai']]].flatMap(([file, isls]) => isls.map((isl) => async () => {
+  const p = await open(isl, adv.now, { file, feed: () => [200, at(adv)] });
+  const r = await p.evaluate(async (src) => {
+    const bad = new RegExp(src, 'i'), out = [], cov = B.filter((b) => nwsFor(b)), sc = document.getElementById('sc');
+    for (const b of cov) {
+      if (!b.warning_only && scored[b.id].reason !== 'Surf Too High') out.push(`${b.id}: ${scored[b.id].status}`);
+      openSheet(b.id); const t = [...sc.querySelectorAll('.hero,.wx-bar,.cond-icons,.best-time,.vis-section,.nws-note')].map((e) => e.textContent).join(' ');
+      const m = bad.exec(t); if (m) out.push(`card ${b.id}: "${m[0]}"`);
+      if (!/National Weather Service High Surf/.test(t)) out.push(`card ${b.id}: alert not named`);
+      if (sc.querySelector('.ib-hero.green')) out.push(`card ${b.id}: green chip`);
+      if (['green', 'yellow'].includes(savedVerdict({ kind: 'beach', id: b.id, item: b }).status)) out.push(`saved ${b.id}`);
+    }
+    for (const g of OUTLOOK_REGIONS) for (const x of bestBeachesForRegion(g.r)) if (cov.includes(x.b)) out.push(`best beaches ${g.key}: ${x.b.id}`);
+    if (typeof openPlanSheet === 'function') for (const a of new Set(B.map((b) => b.r))) for (let d = 0; d < 3; d++) {
+      _planArea = a; _planDay = d; openPlanSheet(); const w = _nwsDay(d);
+      (_planSlots || []).forEach((s) => { if (s.kind === 'beach' && nwsFor(s.ref, w[0], w[1])) out.push(`plan ${a} day ${d}: ${s.ref.id}`); });
+    }
+    return { out, n: cov.length, ids: cov.map((b) => b.id).sort(), all: B.map((b) => b.id) };
+  }, COPY_PRAISE.source);
+  const want = Object.keys(got.dec23_advisory[isl]).filter((id) => r.all.includes(id)).sort();   // the copies list fewer beaches
+  ok(want.join() === r.ids.join(), `${file} ${isl}: covers ${r.ids}, the app covers ${want}`);
+  r.out.forEach((x) => fails.push(`${file} ${isl} ${x}`)); ok(!p.errs.length, `${file} ${isl}: page error ${p.errs[0]}`);
+  console.log(`older copy       ${file} ${isl}: ${r.n} beaches covered, ${r.out.length} problems`); await p.context().close();
+  const q = await open(isl, adv.now, { file, feed: bad['server error'] });
+  ok(/could not be checked/.test(await barOf(q)), `${file} ${isl}: failed check is silent`); await q.context().close();
+})));
+lap('older copies');
+// Lobby board, and a sample day in the dashboard, which shows the sample and not today.
+const feed = () => [200, at(adv)];
+{ const p = await open('kauai', adv.now, { feed, qs: '&mode=screen' });
+  const r = await p.evaluate(() => B.filter((b) => nwsFor(b)).length); ok(r > 0, 'lobby: no alert'); await p.context().close(); }
+// Japanese and Hindi: no English alert sentence left on a flagged card.
+for (const l of ['ja', 'hi']) {
+  const p = await open('kauai', adv.now, { feed, qs: '&lang=' + l }); await p.evaluate(() => openSheet('anini')); await new Promise((r) => setTimeout(r, 600));
+  const t = await p.evaluate(() => [...document.querySelectorAll('#sc .bc-verdict,#sc .nws-note')].map((e) => e.innerText).join(' | '));
+  ok(!/National Weather|Stay out|in effect|dangerous/.test(t), `${l}: English left on the card: ${t}`); console.log(`${l}               ${t.replace(/\s+/g, ' ')}`); await p.context().close();
+}
+await br.close(); srv.close();
+console.log(`suggested for swimming or snorkeling while covered: ${suggested} of ${covered} covered beach checks`);
+if (baseFile) console.log(`the older page, same alerts, calm model reading: ${before[0]} of ${before[1]}`);
+ok(suggested === 0, 'a covered beach was still suggested');
+if (fails.length) { console.log([...new Set(fails)].slice(0, 60).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }
+console.log(`PASS: ${checks} checks`);
