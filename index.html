@@ -5733,8 +5733,10 @@ function initMap(){
       // Kauaʻi's fit already landed on z9.5, so live Kauaʻi framing is unchanged.
       var _snap = map.options.zoomSnap;
       map.options.zoomSnap = 0;
-      map.fitBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]],
-        { paddingTopLeft:[10,58], paddingBottomRight:[10,50], animate:!!animate });
+      // pad(.1) opens a little farther out than the tight fit, by the same share on every island
+      // (about a quarter zoom level). Bottom padding clears the shore bar.
+      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(.1),
+        { paddingTopLeft:[10,58], paddingBottomRight:[10,66], animate:!!animate });
       map.options.zoomSnap = _snap;
     }catch(e){}
   };
