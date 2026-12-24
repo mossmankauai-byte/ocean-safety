@@ -24,13 +24,16 @@
   }
   // True unless the text names this island and only shores that face away from the beach.
   function nwsShore(tx,fc){
-    var re=/((?:NORTH|SOUTH|EAST|WEST)(?:(?:,| AND|, AND) (?:NORTH|SOUTH|EAST|WEST))*) FACING SHORES? OF ([^.]*)/g,m,named=false,ok=false;
-    while((m=re.exec(tx))){
-      if(!NW.some(function(w){return m[2].indexOf(w)>-1;}))continue;
+    // Each "... FACING SHORES OF" clause owns the islands up to the next clause or the end of its sentence, whichever is first.
+    var re=/((?:NORTH|SOUTH|EAST|WEST)(?:(?:,| AND|, AND) (?:NORTH|SOUTH|EAST|WEST))*) FACING SHORES? OF /g,m,ms=[],named=false,ok=false;
+    while((m=re.exec(tx)))ms.push({d:m[1],a:m.index,b:re.lastIndex});
+    ms.forEach(function(c,i){
+      var seg=tx.slice(c.b,i+1<ms.length?ms[i+1].a:tx.length).split('.')[0];
+      if(!NW.some(function(w){return seg.indexOf(w)>-1;}))return;
       named=true;
-      if(typeof fc!=='number'||!isFinite(fc)){ok=true;continue;}
-      m[1].split(/[ ,]+/).forEach(function(d){if(DG[d]==null)return;if(Math.abs(((fc-DG[d])%360+540)%360-180)<=90)ok=true;});
-    }
+      if(typeof fc!=='number'||!isFinite(fc)){ok=true;return;}
+      c.d.split(/[ ,]+/).forEach(function(d){if(DG[d]==null)return;if(Math.abs(((fc-DG[d])%360+540)%360-180)<=90)ok=true;});
+    });
     return named?ok:true;
   }
   // The alert that covers this beach: its name, or '' for none. No zone means any alert on the island.
