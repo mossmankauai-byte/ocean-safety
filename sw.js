@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v502-2026-12-23-kauai-wording';   // Kauai lifeguard and wording fixes (PR 198), on top of v498. Held by open PRs: v491 (185), v495 (192), v499 (204), v500 (205), v501 (206).
+const CACHE_VERSION = 'v508-2026-12-23-plan-day-strip';   // Plan tab day buttons change the day again (planSetDay was defined twice), on top of v502. Held by open PRs: v491 (185), v495 (192), v506 (206), v507 (205).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
