@@ -20,8 +20,9 @@ fulfillment: >
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their business name or site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
   Nothing is generated or sent automatically. embed/sample-report.html shows the layout with made-up numbers.
-  The page also carries a 75 second narrated how-to video for the full guide (assets/video/widget-how-to-full.mp4).
-  It plays only when pressed, never on its own, and its captions are burned into the picture.
+  The page also carries two how-to videos, recorded on this layout: a 76 second narrated one for the full map
+  (assets/video/widget-how-to-map.mp4) and a silent 37 second one for the two cards (assets/video/widget-how-to-cards.mp4).
+  Each plays only when pressed, never on its own, and its captions are burned into the picture.
 must_be_true_after: >
   All three embeds are free and neither the page nor the framed guide offers anything for sale: with a site tag in a
   frame, the app hides its tours, shop, offers, prices and sponsored pins. No beach is called safe. The only

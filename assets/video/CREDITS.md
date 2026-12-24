@@ -44,11 +44,15 @@ from one clip: "Kualoa Mountains and Turquoise Ocean Aerial Video" by Key2Create
 - Used on `/embed/` behind the hero band, under a dark overlay.
 
 
-## Widget how-to, full guide (2026-12-21)
+## Widget how-to videos (2026-12-23)
 
-`widget-how-to-full.mp4` (1280x720, 75 s, h264 with AAC stereo) and `widget-how-to-full-poster.jpg`.
+`widget-how-to-map.mp4` (1280x720, 76 s, h264 with AAC stereo) and `widget-how-to-map-poster.jpg`: the full map.
+`widget-how-to-cards.mp4` (1280x720, 37 s, h264, no audio) and `widget-how-to-cards-poster.jpg`: the two cards.
+They replace `widget-how-to-full.mp4` and `widget-how-to.mp4`, which showed the older layout. New names, so no cached copy is served.
 
 - Picture: screen capture of our own `/embed/` page and a made-up test page ("My Snorkel Shop"). No stock footage.
-- Voice: generated narration, voice "Noah" (ElevenLabs through fal). Script: `oceansafe-widget-howto.script.md`.
+- Voice (map video only): the narration made for the first cut, voice "Noah" (ElevenLabs through fal), with three lines trimmed. Nothing new was generated.
+- Music (map video only): a synthesized chord bed made for this video, no license needed.
 - Captions: burned into the picture. There is no separate caption track.
-- Used on `/embed/` under the two step cards. Plays only when pressed.
+- Readings on screen are live readings from the evening of the recording.
+- Used on `/embed/`. Both play only when pressed.
