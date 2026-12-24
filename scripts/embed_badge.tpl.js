@@ -59,23 +59,27 @@ __NWS_FN__
   var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
   var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
+  // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
+  function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
   function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(n?'.':' in.');}
   var nws=nwsGet();
-  Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),sea,fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),nws]).then(function(res){
+  Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),sea,fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),nws]).then(function(res){
     var al=res[3],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
-    var f=res[0]&&res[0].current;if(!f){return fail(al);}
+    var f=(res[0]&&res[0].current)||{},wd=num(f.wind_speed_10m),uv=num(f.uv_index);
     var wave=surfFor(res[1],b),raw=rawOf(res[2]&&res[2].current),lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
+    if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=high?'b':((!al||lv>=th[0])?'w':'');
+    var c=high?'b':((!al||wave==null||lv>=th[0])?'w':'');
+    var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
-    html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
-    html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
+    html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
+    html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:(al?'':'Could not check for a surf advisory. '))+((high||!al)?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+((high||gap)?'See the full report before you go.':'See the report for why, and a calmer nearby option.');}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
-    else if(b&&b.category==='h'){note.innerHTML=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';}
-    else{note.innerHTML=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. Check the full conditions and ask a lifeguard before you go in.';}
+    else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Read the full report before you go in.';}
+    else{note.innerHTML=!gap?'A modeled estimate. Always check the full report and a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
   }).catch(function(){nws.then(fail);});
 })();

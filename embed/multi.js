@@ -257,27 +257,29 @@
   // The number shown is the app's. The warning level takes the higher of the app's number and
   // the open ocean reading at the beach, so a warning the card gave before is never lost.
   function rawOf(mc){return (mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;}
+  // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
+  function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
   function paint(i,f,wave,raw,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
     var ev=nwsFor(al,b.id?b.z:null,b.id?b.fc:null);
     function say(hi){if(!flag)return;var t=[];if(b.cat==='n')t.push('Not a swimming beach');else if(b.cat==='h')t.push('Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
-    if(!f){
+    var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw),wd=num(f&&f.wind_speed_10m),ux=num(f&&f.uv_index);
+    if(wd==null&&ux==null&&lv<0){
       m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions and our full beach report before you go'+(b.cat==='n'?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||lv>=th[0])?'w':'');
-    var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=Math.round(f.wind_speed_10m)+'mph',wnc=f.wind_speed_10m>22?'w':'';
-    var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||wave==null||lv>=th[0])?'w':''),gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
+    var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
     var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:(al?'':'Could not check for a surf advisory. '))+'See the report for why.';
+    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'See the report for why.';
     else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
-    else if(b.cat==='h')note.textContent=(al?'':'Could not check for a surf advisory. ')+'Known hazards here. Read the full report before you go in.';
-    else note.textContent=al?'A modeled estimate. Always check the full report and a lifeguard.':'Could not check for a surf advisory. Check the full conditions and ask a lifeguard before you go in.';
+    else if(b.cat==='h')note.textContent=gap+'Known hazards here. Read the full report before you go in.';
+    else note.textContent=!gap?'A modeled estimate. Always check the full report and a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     say(high);
   }
@@ -291,8 +293,7 @@
   var nws=nwsGet();
   function failAll(al){B.forEach(function(b,i){paint(i,null,null,null,al);});}
   Promise.all([get(fc),sea,get(mar),nws]).then(function(res){
-    var F=res[0],PX=res[1],M=res[2]||[],al=res[3];
-    if(!F||F.length<N)return failAll(al);
+    var F=res[0]&&res[0].length>=N?res[0]:[],PX=res[1],M=res[2]||[],al=res[3];
     B.forEach(function(b,i){paint(i,F[i]&&F[i].current,surfFor(PX,b.id?b:null),rawOf(M[i]&&M[i].current),al);});
   }).catch(function(){nws.then(failAll);});
 })();

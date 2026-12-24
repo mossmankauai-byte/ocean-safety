@@ -8,6 +8,7 @@
  * 3. When the lookup fails, no card reads calm: no calm color, no "modeled estimate" line, and
  *    every card and every list row says the advisory was not checked.
  * 4. High open ocean surf still warns on every beach when no alert is in effect.
+ * 5. A feed that is down or empty never hides high surf, never prints a zero, never reads calm.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,7 @@ const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 // Calm sea and light wind, so the only thing that can raise a warning is the alert.
-async function cards(isl, now, nws, sea = 0.8) {
+async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }) {
   const ids = beaches[isl].map((b) => b.id), groups = [];
   for (let i = 0; i < ids.length; i += 12) groups.push(ids.slice(i, i + 12));
   const tag = (f, d) => `<script src="https://cards.test/${f}.js" data-island="${isl}" ${d}></script>`;
@@ -36,20 +37,20 @@ async function cards(isl, now, nws, sea = 0.8) {
     const f = /cards\.test\/(badge|multi)\.js/.exec(u); if (f) return r.fulfill({ contentType: 'text/javascript', body: js[f[1]] });
     if (u.includes('api.weather.gov')) return nws === null ? r.abort() : send(nws.body, nws.status);
     const n = (/latitude=([^&]*)/.exec(u) || ['', ''])[1].split(/,|%2C/i).length, many = (o) => send(n > 1 ? Array(n).fill(o) : o);
-    if (u.includes('marine-api')) return many({ current: { wave_height: sea } });
-    if (u.includes('api.open-meteo.com')) return many({ current: { wind_speed_10m: 6, uv_index: 3 } });
+    if (u.includes('marine-api')) return sea === null ? r.abort() : many({ current: { wave_height: sea } });
+    if (u.includes('api.open-meteo.com')) return met === null ? r.abort() : many({ current: met });
     return r.abort();
   });
   await page.goto('https://cards.test/');
-  await page.waitForFunction(() => { const c = [...document.querySelectorAll('.osb-card')]; return c.length && c.every((x) => x.querySelector('.osb-chip')); }, null, { timeout: 20000 });
+  await page.waitForFunction(() => { const c = [...document.querySelectorAll('.osb-card')]; return c.length && c.every((x) => x.querySelector('.osb-chip') || x.querySelector('.osb-note').textContent); }, null, { timeout: 20000 });
   await page.waitForTimeout(150);
   const out = await page.evaluate(() => {
     const badge = {}, multi = {}, ev = (t) => (/High Surf (?:Warning|Advisory)/.exec(t) || [''])[0];
-    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = c.querySelector('.osb-chip').className; badge[s.dataset.k] = { ev: ev(n), note: n, chip: p.replace('osb-chip', '').trim() }; }
+    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = (c.querySelector('.osb-chip') || { className: 'none' }).className; badge[s.dataset.k] = { ev: ev(n), note: n, all: c.querySelector('.osb-m').textContent, chip: p.replace('osb-chip', '').trim() }; }
     for (const s of document.querySelectorAll('script[src*="multi"]')) {
       let h = s.nextElementSibling; while (h && !h.shadowRoot) h = h.nextElementSibling;
       const notes = [...h.shadowRoot.querySelectorAll('.osm-note')], chips = [...h.shadowRoot.querySelectorAll('.osm-m')].map((m) => m.querySelector('.osm-chip')), rows = [...h.shadowRoot.querySelectorAll('[data-i]')].filter((r) => r.querySelector('.osm-x'));
-      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), note: notes[i].textContent, chip: chips[i].className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null }; });
+      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), note: notes[i].textContent, all: (chips[i] ? chips[i].parentNode.textContent : ''), chip: (chips[i] || { className: 'none' }).className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null }; });
     }
     return { badge, multi };
   });
@@ -90,6 +91,16 @@ await pool(Object.keys(beaches).map((isl) => async () => {
   for (const [w, set] of Object.entries(r)) for (const id in set) ok(set[id].chip === 'b' && /surf is high today/i.test(set[id].note), `open ocean 4 ft ${w} ${isl}/${id}: surf box "${set[id].chip}", "${set[id].note}"`);
 }));
 console.log('open ocean 4 ft  no alert in effect: high surf warning on every beach');
+const none = { status: 200, body: { features: [] } }, empty = { wind_speed_10m: null, uv_index: null };
+const down = { 'wind down, 9 ft': [9, null, 'b', /surf is high today/i], 'wind empty, 9 ft': [9, empty, 'b', /surf is high today/i], 'surf down': [null, undefined, 'w', /could not read the surf/i], 'all down': [null, null, 'none', /check live conditions/i] };
+await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.keys(beaches).map((isl) => async () => {
+  const r = await cards(isl, cases[0].now, none, sea, met);
+  for (const [w, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id];
+    ok(x.chip === chip && note.test(x.note) && !/modeled estimate|calmer/i.test(x.note) && !(met !== undefined && /(^|[^0-9.])0(mph|UV)/.test(x.all)), `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}", "${x.all}"`);
+  }
+})));
+console.log('feeds down       ' + Object.keys(down).join('; ') + ': no hidden warning, no zero, no calm reading');
 await br.close();
 if (noApp.size) console.log('no app record to compare, both cards agree with each other: ' + [...noApp].join(', '));
 if (fails.length) { console.log([...new Set(fails)].slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }
