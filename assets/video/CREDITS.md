@@ -46,12 +46,12 @@ from one clip: "Kualoa Mountains and Turquoise Ocean Aerial Video" by Key2Create
 
 ## Widget how-to videos (2026-12-23)
 
-`widget-how-to-map.mp4` (1280x720, 76 s, h264 with AAC stereo) and `widget-how-to-map-poster.jpg`: the full map.
+`widget-how-to-map.mp4` (1280x720, 77 s, h264 with AAC stereo) and `widget-how-to-map-poster.jpg`: the full map.
 `widget-how-to-cards.mp4` (1280x720, 37 s, h264, no audio) and `widget-how-to-cards-poster.jpg`: the two cards.
 They replace `widget-how-to-full.mp4` and `widget-how-to.mp4`, which showed the older layout. New names, so no cached copy is served.
 
 - Picture: screen capture of our own `/embed/` page and a made-up test page ("My Snorkel Shop"). No stock footage.
-- Voice (map video only): the narration made for the first cut, voice "Noah" (ElevenLabs through fal), with three lines trimmed. Nothing new was generated.
+- Voice (map video only): the narration made for the first cut, voice "Noah" (ElevenLabs through fal), with two lines trimmed and one line newly generated in the same voice.
 - Music (map video only): a synthesized chord bed made for this video, no license needed.
 - Captions: burned into the picture. There is no separate caption track.
 - Readings on screen are live readings from the evening of the recording.
