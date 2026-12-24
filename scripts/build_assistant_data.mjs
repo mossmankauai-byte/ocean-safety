@@ -109,9 +109,6 @@ function load(island, what = 'beaches') {
   return at < 0 ? [] : evalArray(sliceArray(t, at + what.length + 2));
 }
 
-// The NWS land zone of each beach, from the same table the app's surf alert check uses.
-const ZONES = new Function('return ' + /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))[1])();
-
 const out = [];
 for (const island of Object.keys(ISLAND)) {
   for (const b of load(island)) {
@@ -120,7 +117,7 @@ for (const island of Object.keys(ISLAND)) {
       : `${SITE}/?island=${island}&beach=${encodeURIComponent(b.id)}`;
     out.push({
       id: b.id, island, island_name: ISLAND[island], name: clean(b.name), side: b.r,
-      lat: b.lat, lon: b.lon, facing_deg: b.facing ?? null, nws_zone: ZONES[b.id] ?? null,
+      lat: b.lat, lon: b.lon, facing_deg: b.facing ?? null,
       lifeguard: b.lg || 'none', lifeguard_hours: clean(b.lg_hours || ''),
       hazard_only: !!b.warning_only, hazard: clean(b.danger || ''),
       // black is the app's no swim flag. A record that carries it with no written caution still has to say so.

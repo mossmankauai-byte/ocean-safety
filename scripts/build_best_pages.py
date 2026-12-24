@@ -225,6 +225,9 @@ def hours_summary(rows):
     other = [b for b in rows if lg(b) != common]
     s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
          else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
+    plain = {re.sub(r"\s*\([^()]*\)", "", lg(b)).rstrip(".") for b in rows}      # hours without the source or tower note
+    if other and len(plain) == 1:                  # same hours at every tower: one plain sentence, not a split list
+        return f"All {len(rows)} with a lifeguard tower list {plain.pop()}."
     if other:
         s += " The others: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in other) + "."
     return s

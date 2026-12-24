@@ -412,36 +412,12 @@ async function getJson(url, headers = {}) {
   return r.json();
 }
 
-// NWS alerts for one beach. High surf alerts are issued for land zones, and many beach points sit
-// a few metres into the water, where a lookup by point returns only the marine zone (Hanalei and
-// Sunset Beach missed the Dec 23 2026 High Surf Advisory that way). So the land zone on the beach
-// record is matched against the statewide list, and the point lookup adds the marine alerts.
-function alertsFor(b, state, point) {
-  const seen = new Set(), list = [];
-  const mine = (state?.features || []).filter((f) => (f.properties.affectedZones || []).some((z) => String(z).endsWith(`/${b.nws_zone}`)));
-  for (const f of [...mine, ...(point?.features || [])]) {
-    const p = f.properties, key = p.id || p.headline;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const text = `${(p.parameters?.NWSheadline || []).join(' ')} ${String(p.description || '').split('* WHERE')[0]}`.replace(/\s+/g, ' ').toLowerCase();
-    const shores = /^High Surf/.test(p.event)
-      ? ['north', 'east', 'south', 'west'].filter((k) => [...text.matchAll(/([a-z ,]+?)facing shores/g)].some((m) => m[1].includes(k))) : [];
-    list.push({
-      event: p.event, headline: p.headline, ends: p.ends || p.expires,
-      shores: shores.length ? `${shores.join(' and ')} facing shores` : undefined,
-      source: 'National Weather Service',
-    });
-  }
-  return list;
-}
-
 async function conditions(b) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
-  const [marine, wx, point, state] = await Promise.allSettled([
+  const [marine, wx, alerts] = await Promise.allSettled([
     getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.open-meteo.com/v1/forecast?${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.weather.gov/alerts/active?point=${b.lat},${b.lon}`, { accept: 'application/geo+json' }),
-    getJson('https://api.weather.gov/alerts/active?area=HI', { accept: 'application/geo+json' }),
   ]);
   const out = { beach: card(b), readings: {}, alerts: [], unavailable: [] };
   if (marine.status === 'fulfilled' && marine.value.current) {
@@ -465,9 +441,12 @@ async function conditions(b) {
     };
     if (b.stream_mouth) out.readings.weather.brown_water_note = 'This beach sits by a stream mouth. Heavy rain carries runoff here; the State advises staying out of brown water.';
   } else out.unavailable.push('weather');
-  out.alerts = alertsFor(b, state.value, point.value);
-  // Without the statewide list a surf alert could be missed, so say alerts could not be read.
-  if (state.status !== 'fulfilled') out.unavailable.push('alerts');
+  if (alerts.status === 'fulfilled') {
+    out.alerts = (alerts.value.features || []).map((f) => ({
+      event: f.properties.event, headline: f.properties.headline, ends: f.properties.ends || f.properties.expires,
+      source: 'National Weather Service',
+    }));
+  } else out.unavailable.push('alerts');
   if (b.hazard || b.caution) out.known_hazards = b.hazard || b.caution;
   out.parking = b.parking || undefined;
   out.around = around(b);

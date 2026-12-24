@@ -7,6 +7,7 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm }  (forecast, marine, tides, USGS discharge, marine per shore)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
+//   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
@@ -77,6 +78,31 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
 
+// National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
+// the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
+// tell an old cached copy from a fresh one. An answer we cannot read is an error and is never
+// cached, because the app must not take "we could not look" for "there is no alert".
+const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
+const NWS_EVENT = /^High Surf (Advisory|Warning)$/;
+const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires', 'description'];
+export function trimAlerts(d, at = new Date().toISOString()) {
+  if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
+  const features = d.features.map((f) => f.properties).filter((p) => NWS_EVENT.test(p.event)).map((p) => {
+    const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
+    for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
+    return { properties };
+  });
+  return { at, features };
+}
+async function alerts() {
+  const out = trimAlerts(await getJSON(NWS_URL, 5000, { accept: 'application/geo+json', 'user-agent': 'beach conditions proxy' }));
+  return new Response(JSON.stringify(out || { error: 'upstream' }), {
+    status: out ? 200 : 502,
+    headers: { ...HEADERS, 'cache-control': 'no-store',
+      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=120, stale-while-revalidate=300' : 'no-store' },
+  });
+}
+
 async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -88,6 +114,8 @@ async function getJSON(url, timeoutMs = 8000, headers) {
 export default async (req) => {
   const url = new URL(req.url);
   const k = url.searchParams.get('k') || 'live';
+
+  if (k === 'alerts') return alerts();
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');
@@ -123,11 +151,10 @@ export default async (req) => {
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
   // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
-  const [w, s, td, usgs, smRaw, nws] = await Promise.all([
+  const [w, s, td, usgs, smRaw] = await Promise.all([
     getJSON(fUrl, 6000), getJSON(sUrl, 6000), getJSON(tidesUrl(isl.tide), 4000),
     sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
     getJSON(smUrl, 5000),
-    getJSON(NWS_ALERTS, 3000, NWS_HEADERS),
   ]);
   if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
@@ -144,36 +171,8 @@ export default async (req) => {
     const r = smList[pts.indexOf(p.join(','))];
     if (r && r.current && Number.isFinite(r.current.wave_height)) (sm = sm || {})[region] = r.current;
   }
-  // al: active NWS surf alerts for Hawaiʻi (null when the call failed, [] when none).
-  return json({ w, s, td, q, sm, al: parseNwsSurf(nws) });
+  return json({ w, s, td, q, sm });
 };
-
-// NWS alerts. One state-wide call; the client matches each beach to its NWS forecast zone.
-// The host is fixed, nothing from the request is sent upstream. NWS asks for a user agent.
-const NWS_ALERTS = 'https://api.weather.gov/alerts/active?area=HI';
-const NWS_HEADERS = { 'user-agent': 'oceansafety.app conditions proxy', accept: 'application/geo+json' };
-const NWS_SURF = /^High Surf (Warning|Advisory)$/;
-// Keep only High Surf Warning and Advisory. sectors: the shores the alert text names
-// ("NORTH AND WEST FACING SHORES" -> ['N','W']); null when none are named, so the client
-// applies the alert to every beach in its zones.
-function parseNwsSurf(j) {
-  if (!j || !Array.isArray(j.features)) return null;
-  const out = [];
-  for (const f of j.features) {
-    const p = f && f.properties;
-    if (!p || !NWS_SURF.test(p.event || '')) continue;
-    const zones = (p.affectedZones || []).map((z) => String(z).split('/').pop()).filter((z) => /^[A-Z]{3}\d{3}$/.test(z));
-    // The headline can drop the shores ("...REMAINS IN EFFECT UNTIL 6 AM"), so read the
-    // description too, up to its WHERE line.
-    const head = (String((p.parameters && p.parameters.NWSheadline && p.parameters.NWSheadline[0]) || '') + ' '
-      + String(p.description || '').split('* WHERE')[0]).toUpperCase().replace(/\s+/g, ' ');
-    const sec = new Set();
-    for (const m of head.matchAll(/([A-Z ,]+?)FACING SHORES/g))
-      for (const [w, k] of [['NORTH', 'N'], ['SOUTH', 'S'], ['EAST', 'E'], ['WEST', 'W']]) if (m[1].includes(w)) sec.add(k);
-    out.push({ ev: p.event, warn: /Warning$/.test(p.event), zones, sectors: sec.size ? [...sec] : null, onset: p.onset || p.effective || null, ends: p.ends || p.expires || null });
-  }
-  return out;
-}
 
 // Parse USGS NWIS iv JSON to per-shore daily-MAX discharge, keyed off the island's gauge map
 // (e.g. { north:['16103000','16108000'], east:['16060000'] }). Each shore = max of its gauges'

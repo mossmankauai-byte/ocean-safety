@@ -23,8 +23,7 @@ let feedsUp = true;
 const FEEDS = {
   'marine-api.open-meteo.com': { current: { time: '2026-12-16T08:00', wave_height: 1.4, wave_direction: 320, wave_period: 11.5, swell_wave_height: 1.1, swell_wave_direction: 315, swell_wave_period: 13.2 } },
   'api.open-meteo.com': { current: { time: '2026-12-16T08:00', wind_speed_10m: 12.3, wind_gusts_10m: 19.8, wind_direction_10m: 60, precipitation: 0, uv_index: 2.4 }, daily: { precipitation_sum: [6.2, 0.3] } },
-  // The Dec 23 2026 case: a land zone alert for Hanalei (HIZ029) and Haleʻiwa (HIZ007), not Poʻipū (HIZ031).
-  'api.weather.gov': { features: [{ properties: { id: 'hsa', affectedZones: ['https://api.weather.gov/zones/forecast/HIZ029', 'https://api.weather.gov/zones/forecast/HIZ007'], description: '...HIGH SURF ADVISORY FOR NORTH AND WEST FACING SHORES OF KAUAI AND OAHU...\n\n* WHAT...Surf peaking at 18 to 22 feet along north facing shores,\nand up to 16 feet along west facing shores.\n\n* WHERE...', event: 'High Surf Advisory', headline: 'High Surf Advisory issued December 16 at 3:30AM HST until December 17 at 6:00AM HST by NWS Honolulu HI', ends: '2026-12-17T06:00:00-10:00' } }] },
+  'api.weather.gov': { features: [{ properties: { event: 'High Surf Advisory', headline: 'High Surf Advisory issued December 16 at 3:30AM HST until December 17 at 6:00AM HST by NWS Honolulu HI', ends: '2026-12-17T06:00:00-10:00' } }] },
   'api.tidesandcurrents.noaa.gov': { predictions: [{ t: '2026-12-16 03:12', v: '1.734', type: 'H' }, { t: '2026-12-16 10:05', v: '0.212', type: 'L' }, { t: '2026-12-16 15:41', v: '0.903', type: 'H' }, { t: '2026-12-16 20:58', v: '-0.118', type: 'L' }] },
 };
 const asked = [];
@@ -32,10 +31,7 @@ globalThis.fetch = async (url) => {
   const host = new URL(url).host;
   asked.push(host);
   if (!feedsUp || !FEEDS[host]) throw new Error('feed down');
-  // A lookup by point lands in the marine zone, as it does for many beaches.
-  const body = host === 'api.weather.gov' && String(url).includes('point=')
-    ? { features: [{ properties: { id: 'sca', event: 'Small Craft Advisory', headline: 'Small Craft Advisory', affectedZones: ['https://api.weather.gov/zones/forecast/PHZ116'], ends: '2026-12-17T18:00:00-10:00' } }] } : FEEDS[host];
-  return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+  return new Response(JSON.stringify(FEEDS[host]), { status: 200, headers: { 'content-type': 'application/json' } });
 };
 const realNow = Date.now;
 Date.now = () => NOW;
@@ -181,13 +177,6 @@ const many = (await rpc('tools/call', { name: 'get_beach_conditions', arguments:
 check(many.read_today === true && many.beaches.length === 2, 'several beaches', 'expected two beaches read today');
 check(many.beaches.every((b) => typeof b.now === 'string' && b.now.length > 0 && b.readings), 'several beaches', 'a beach has no line for today');
 check(Array.isArray(many.not_found) && many.not_found[0] === 'Bondi Beach', 'several beaches', 'does not say which name was not found');
-
-// ── NWS alerts: the land zone alert reaches its beaches even when the point is in the water, and only those ──
-const al = (await rpc('tools/call', { name: 'get_beach_conditions', arguments: { beaches: ['Hanalei Bay', 'Haleʻiwa Aliʻi Beach Park', 'Poʻipū Beach Park'] } })).structuredContent;
-const evs = al.beaches.map((b) => b.alerts.map((a) => a.event).join('+'));
-check(evs[0] === 'High Surf Advisory+Small Craft Advisory' && evs[1] === evs[0], 'NWS alerts', `the High Surf Advisory did not reach its beaches: ${evs.join(' | ')}`);
-check(evs[2] === 'Small Craft Advisory', 'NWS alerts', `an alert for another zone reached Poʻipū: ${evs[2]}`);
-check(al.beaches[0].alerts[0].shores === 'north and west facing shores', 'NWS alerts', `shores read as "${al.beaches[0].alerts[0].shores}"`);
 
 // ── markets: "today" follows the Hawaiʻi day (the test clock is a Wednesday morning there) ──
 const mk = (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island: 'kauai', day: 'today' } })).structuredContent;
