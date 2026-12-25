@@ -6907,7 +6907,7 @@ window.osParseAff = function(v){
     return REEF.base + r*(REEF.max-REEF.base);
   }
   function eff(R, b){
-    var v = R.surf*proj(R.sd, b, R.per);
+    var v = R.surf*proj(R.sd, b, R.per==null ? null : Math.round(R.per));
     if(R.sw_h!=null && R.sw_d!=null){ var c = cosOn(R.sw_d, b.f); v = Math.max(v, hCal(R.sw_h)*Math.max(swellFloor(R.sw_d, R.sw_t, b),c)*reefFactor(R.sw_d, R.sw_t, c, b)); }
     if(R.ww_h!=null && R.ww_d!=null) v = Math.max(v, hCal(R.ww_h)*proj(R.ww_d, b));
     return v;
@@ -7423,11 +7423,11 @@ window.osParseAff = function(v){
       var key = date+'T'+pad(h)+':00', i = hr.time.indexOf(key); if(i < 0) continue;
       var j = sh ? sh.time.indexOf(key) : -1;
       out.push({ h:h, temp:g(hr.temperature_2m,i), cloud:g(hr.cloud_cover,i), windRaw:g(hr.wind_speed_10m,i), wd:g(hr.wind_direction_10m,i), uv:g(hr.uv_index,i), code:g(hr.weather_code,i), mm:g(hr.precipitation,i), rainP:g(hr.precipitation_probability,i),
-        wave: j>=0 ? g(sh.wave_height,j) : null, sd: j>=0 ? g(sh.wave_direction,j) : null, sw_h: j>=0 ? g(sh.swell_wave_height,j) : null, sw_d: j>=0 ? g(sh.swell_wave_direction,j) : null, sw_t: j>=0 ? g(sh.swell_wave_period,j) : null, ww_h: j>=0 ? g(sh.wind_wave_height,j) : null, ww_d: j>=0 ? g(sh.wind_wave_direction,j) : null });
+        wave: j>=0 ? g(sh.wave_height,j) : null, sd: j>=0 ? g(sh.wave_direction,j) : null, per: j>=0 ? g(sh.wave_period,j) : null, sw_h: j>=0 ? g(sh.swell_wave_height,j) : null, sw_d: j>=0 ? g(sh.swell_wave_direction,j) : null, sw_t: j>=0 ? g(sh.swell_wave_period,j) : null, ww_h: j>=0 ? g(sh.wind_wave_height,j) : null, ww_d: j>=0 ? g(sh.wind_wave_direction,j) : null });
     }
     return out.length >= 12 ? out : null;
   }
-  function hourR(R, x){ return { surf: x.wave!=null ? hCal(x.wave) : null, sd: x.sd==null ? 0 : x.sd, sw_h:x.sw_h, sw_d:x.sw_d, sw_t:x.sw_t, ww_h:x.ww_h, ww_d:x.ww_d, wind: x.windRaw!=null ? x.windRaw + WIND_ADD : null, wd:x.wd, rainToday:R.rainToday, rain72:R.rain72, q:R.q }; }
+  function hourR(R, x){ return { surf: x.wave!=null ? hCal(x.wave) : null, sd: x.sd==null ? 0 : x.sd, per:x.per, sw_h:x.sw_h, sw_d:x.sw_d, sw_t:x.sw_t, ww_h:x.ww_h, ww_d:x.ww_d, wind: x.windRaw!=null ? x.windRaw + WIND_ADD : null, wd:x.wd, rainToday:R.rainToday, rain72:R.rain72, q:R.q }; }
   function isoHour(iso){ var m = /T(\d{2}):(\d{2})/.exec(String(iso||'')); return m ? (+m[1]) + (+m[2])/60 : null; }
   function clockH(h){ return ((h%12)||12)+(h<12 ? ' am' : ' pm'); }
   function dayWindows(R){ return R.hours ? windowsFor(R.hours, R.sunset) : null; }

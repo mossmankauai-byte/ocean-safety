@@ -41,7 +41,7 @@ shoreUp = false;
 const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${re}`); return m[0]; };
 for (const page of ['index.html', 'steward.html']) {
   const src = fs.readFileSync(new URL(page, ROOT), 'utf8');
-  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
+  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, /function shoreReadsNorthSwell[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
     ...['swellFloor', 'reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
   const B = [{ id: 'n1', r: 'North Shore', facing: 330 }, { id: 'n2', r: 'North Shore', facing: 0 }, { id: 's1', r: 'South Shore', facing: 180 },
     { id: 'k1', r: 'Kaʻū', facing: 120, warning_only: true }];
@@ -120,7 +120,23 @@ for (const page of ['index.html', 'steward.html']) {
   near(ctx.getRegionConditions('West Side').es, 7, 'today shows the top beach');
   near(ctx.getRegionConditions('North Shore').es, 6, 'other shores stay the average');
   ctx.scored.kek._c.surf_unknown = true; assert.equal(ctx.getRegionConditions('West Side').es, 99, 'unknown surf stays unknown');
-  console.log(`${page}: ok`);
+  // A bigger surf number never improves the colour of a shore this rule raises.
+  const acts = grab(src, /const ACTIVITY_OUTLOOKS = \[[\s\S]*?\n\];/).replace(/icon:'[^']*',/g, '');
+  const code2 = [acts, grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/), grab(src, /\nfunction _outlookStatus\([\s\S]*?\n\}/)].join('\n');
+  let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false });
+  vm.runInContext(code2, x2);
+  const rank = { good: 0, ok: 1, poor: 2 }; let seen = new Set(), n = 0;
+  for (const r of ['West Side', 'Leeward', 'Hilo/Puna']) for (const wind of [8, 17, 19, 23, 26]) for (const cloud of [20, 50, 70, 88, 95])
+    for (const [tt, tide] of [['rising', 2], ['rising', 1], ['falling', 0.4], ['falling', 1.4]]) for (const h of [7, 12]) {
+      let last = -1;
+      for (let i = 0; i <= 100; i++) {
+        c2 = { es: i / 10, wind, cloud, tt, tide, h, brown: false }; const now = rank[x2.regionStatus(r)]; n++;
+        assert.ok(now >= last, `${page} ${r}: ${i / 10} ft reads greener than less surf (${JSON.stringify(c2)})`);
+        assert.ok(now >= rank[x2._outlookStatus(c2)], 'never greener than the plain read'); last = now; seen.add(now);
+      }
+    }
+  assert.equal(seen.size, 3, 'all three colours were reached');
+  console.log(`${page}: ok, ${n} shore colours`);
 }
 // 3. The records, the partner cards and the Dashboard carry the same rule.
 {
@@ -132,6 +148,18 @@ for (const page of ['index.html', 'steward.html']) {
   const dash = vm.runInNewContext(`(${/var BEND = (\{.*\});/.exec(read('dashboard.html'))[1]})`);
   for (const k of Object.keys(dash)) assert.equal(dash[k], BEND[k], `dashboard ${k}`);
   assert.deepEqual([...read('dashboard.html').matchAll(/(\w+):\{f:\d+[^}]*bend:1/g)].map((m) => m[1]).sort(), ['kekaha', 'polihale']);
+  // The hourly bands carry the wave period, so they read the same as the Dashboard's current reading.
+  {
+    const d = read('dashboard.html'), fn = (n) => grab(d, new RegExp(`\\n  function ${n}\\((?:[^\\n]*\\}(?=\\n)|[\\s\\S]*?\\n  \\})`));
+    const c = vm.createContext({ pad: (v) => String(v).padStart(2, '0'), WIND_ADD: 4 });
+    vm.runInContext([/ {2}var SURF_FACTOR[^\n]*/, / {2}var REEF = [^\n]*/, / {2}var BEND = [^\n]*/].map((re) => grab(d, re)).join('\n')
+      + ['cosOn', 'u01', 'swellFloor', 'proj', 'hCal', 'reefFactor', 'eff', 'hoursOn', 'hourR'].map(fn).join('\n'), c);
+    const T = Array.from({ length: 24 }, (_, h) => `2026-12-25T${String(h).padStart(2, '0')}:00`), k = (v) => fill(24, v);
+    const wx1 = { w: { hourly: { time: T, temperature_2m: k(75) } }, s: { hourly: { time: T, wave_height: k(10), wave_direction: k(340), wave_period: k(14) } } };
+    const x = c.hoursOn(wx1, '2026-12-25')[8], b = { f: 225, bend: 1 };
+    assert.ok(Math.abs(c.eff(c.hourR({}, x), b) - 11.2 * 0.6) < 1e-9, 'hourly reads the bend');
+    assert.ok(Math.abs(c.eff(c.hourR({}, x), { f: 225 }) - 11.2 * 0.3) < 1e-9, 'and only where it applies');
+  }
   for (const f of ['embed/badge.js', 'embed/multi.js']) {
     const e = read(f), recs = [...e.matchAll(/"(\w+)":\[("[^\]]*?)\]/g)].map((m) => [m[1], JSON.parse(`[${m[2]}]`)]);
     assert.deepEqual(recs.filter((r) => r[1][9]).map((r) => r[0]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], f);

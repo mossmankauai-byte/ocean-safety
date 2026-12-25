@@ -4572,6 +4572,8 @@ function swellFloor(dir,T,b){
 // These two shores show their most exposed beach, hazard listings included, not the average of the rated
 // ones: the average left out Polihale, Mākaha and Yokohama and read green on most big west days.
 function shoreShowsTop(region){return !!BEND.shores[region]}
+// Shores whose number this rule raises. regionStatus() never lets a higher number there read greener.
+function shoreReadsNorthSwell(region){return shoreShowsTop(region)||region==='Hilo/Puna'}
 function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
 // hCal(h): calibrate a partition height the SAME monotonic-up way as the legacy total (T1 surf
 // factor) — max(h, h×factor) can only hold or raise.
@@ -10497,6 +10499,15 @@ function regionStatus(regionStr){
   const c = getRegionConditions(regionStr);
   if(!c) return 'neutral';
   if(c.nws) return (c.nws.warn || c.nws.all) ? 'poor' : 'ok';
+  // The Surfing score likes 1.5 to 6 ft, so a bigger reading could add the "good" that turns a shore
+  // green. On these shores the dot is the worse of the flat sea read and the current one.
+  if(shoreReadsNorthSwell(regionStr)){
+    const rank = {good:0, ok:1, poor:2}, flat = _outlookStatus(Object.assign({}, c, {es:0})), now = _outlookStatus(c);
+    return rank[flat] > rank[now] ? flat : now;
+  }
+  return _outlookStatus(c);
+}
+function _outlookStatus(c){
   const counts = {good:0, ok:0, poor:0};
   ACTIVITY_OUTLOOKS.forEach(a => {
     const lvl = a.score(c).level;
@@ -10609,7 +10620,9 @@ function renderOutlookSheet(){
     : `${region.label} Shore · ${focusLabel}`;
 
   // Score every activity against the region's conditions
-  const rows = ACTIVITY_OUTLOOKS.map(a => ({...a, ...a.score(c)}));
+  // Where the number comes from a hazard listing too, Surfing is never marked good.
+  const rows = ACTIVITY_OUTLOOKS.map(a => ({...a, ...a.score(c)}))
+    .map(a => a.id === 'surf' && a.level === 'good' && shoreShowsTop(region.r) ? {...a, level:'ok', why:'Workable but not ideal'} : a);
   // Sort: good first, then ok, then poor
   const order = {good:0, ok:1, poor:2};
   rows.sort((a,b) => order[a.level] - order[b.level]);
