@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v531-2026-12-24-cards-own-server';   // Embed cards read wind, UV and waves from our own server, on top of v530 (PR 172). Check open PRs before picking the next one.
+const CACHE_VERSION = 'v532-2026-12-24-cards-own-server';   // Embed cards read wind, UV and waves from our own server, on top of v530 (PR 172). v531 is PR 226. Check open PRs before picking the next one.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
