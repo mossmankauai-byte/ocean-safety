@@ -15,7 +15,7 @@ fulfillment: >
   map code stays empty and its Copy button stays off, with the reason in visible text, until the name gives a
   valid tag. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
   The live preview of the map loads the real app with ref=w-preview, so preview loads are counted under that tag
-  and never under a site's own tag. The card previews send nothing.
+  and never under a site's own tag. The card previews count nothing.
   Example pictures further down are stills from the day they were taken and the page says so.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their business name or site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
@@ -44,7 +44,8 @@ must_be_true_after: >
   today. A beach with no app record,
   or an app feed that does not answer, shows n/a for surf and never a number or a calm reading. If the open ocean
   reading is high, the warning still shows next to n/a. If the open ocean feed does not answer, the warning
-  level falls back to the app's number alone. If the wind and UV feed does not answer, the card shows its
+  level falls back to the app's number alone. Wind and UV come from Open-Meteo too, asked from the visitor's browser with the beach
+  coordinates, as before. If that feed does not answer, the card shows its
   general check conditions note. The owner then ruled "Keep and check" on 2026-12-23: an active National
   Weather Service High Surf Advisory or High Surf Warning that covers a beach's shore shows the high surf
   warning on its card whatever the number says. Each card asks our own server once for the active Hawaii
@@ -58,6 +59,6 @@ must_be_true_after: >
   note names the alert, and the list flag reads High surf. A beach marked Not a swimming beach or Known
   hazards keeps that label and the surf warning is added beside it. If the alert lookup does not answer and
   nothing else shows a warning, the note says the card could not check for a surf advisory and points to the
-  full conditions, the surf box is amber and never the calm color, and the list row says Advisory not checked. With no wind and UV reading the card still shows an active alert. The request URL carries
-  the island key and nothing about the beach or the visitor. Like the card script itself, which already loads from
+  full conditions, the surf box is amber and never the calm color, and the list row says Advisory not checked. With no wind and UV reading the card still shows an active alert. The surf request to our
+  server carries the island key, the alert request carries nothing, and neither names the beach or the visitor. Like the card script itself, which already loads from
   our server, the browser tells our server which page asked. The feed function does not store it.
