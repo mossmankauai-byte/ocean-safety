@@ -53,7 +53,10 @@ const setFeed = (surf) => {
     FORECAST = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ date: new Date(t0 + i * 864e5).toISOString().slice(0, 10), label: i ? 'D' + i : 'Today', dayName: 'D' + i, shortDate: '', tempMax: 80, tempMin: 70, es: surf == null ? 99 : surf, surf_unknown: surf == null, swell_dir: 320, period: 12, wind: 6, cloud: 30, precip: 0, precip_chance: 0, uv: 7, weatherCode: 0, brown: false }));
     window._liveFetchedAt = new Date();
   };
-  if (typeof nwsFetch === 'function') fetchLiveFeed = load; else fetchLive = load;   // an older page has no alerts
+  if (typeof fetchLiveFeed === 'function') fetchLiveFeed = load;
+  // steward.html and p/demo.html wrap fetchLive itself, so replace the wrapper and keep its alert check.
+  else if (typeof nwsFetch === 'function') fetchLive = async () => { await Promise.all([load(), nwsFetch()]); };
+  else fetchLive = load;   // an older page has no alerts
 };
 async function open(island, now, { file = 'index.html', surf = 0.8, qs = '', store = {}, tick = false, feed } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' });
@@ -265,6 +268,9 @@ await pool(ISLANDS.map((isl) => async () => {
     const zones = (l) => [...new Set(l.map((b) => BEACH_NWS_ZONE[b.id]))];
     for (const a of regs) {
       const all = B.filter((b) => b.r === a), hz = all.filter((b) => b.warning_only);
+      // Control: with no alert the shore has a number and a green dot, so a grey one below means something.
+      NWS.list = []; await rescore(); const calm = plan(a);
+      if (getShoreConditions(a, 0).surf_unknown || calm.dot !== 'rgb(22, 163, 74)') out.push(`${a} no alert: dot ${calm.dot}, so the cases below prove nothing`);
       for (const [k, l, from] of [['starts later', all, t0 + (t1 - t0) / 2], ['hazard listing only', hz, t0 - 36e5]]) {
         if (!l.length) continue;
         NWS.list = [{ ev: 'High Surf Advisory', warn: false, zones: zones(l), from, to: t1 + 36e5, end: true, tx: '' }];
