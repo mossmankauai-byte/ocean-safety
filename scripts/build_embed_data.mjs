@@ -31,11 +31,14 @@ for (const src of [
   "surf: surfValid ? +Math.max(s.current.wave_height, s.current.wave_height*FEED_CAL.surf.factor).toFixed(1) : null,",
 ]) if (!app.includes(src)) throw new Error('build_embed_data: the app surf math changed in index.html (missing: ' + src.trim().slice(0, 60) + '). Update scripts/embed_surf.inc.js to match, then this check.');
 // Kauaʻi beach records sit inside index.html. Facing, reef and shore are read from there by id.
-const noRecord = [];
 for (const [id, b] of Object.entries(all.kauai)) {
   const i = app.indexOf("{id:'" + id + "',");
-  // A beach the app has no record for has no app surf number. Its card prints n/a for surf.
-  if (i < 0) { noRecord.push(id); b.facing = null; b.reef = false; continue; }
+  // A place the app has no beach record for carries its own facing and reef in embed-kauai.json.
+  // Without them its card could only ever print n/a for surf, so the build stops.
+  if (i < 0) {
+    if (!Number.isFinite(b.facing) || typeof b.reef !== 'boolean' || !b.r) throw new Error('build_embed_data: ' + id + ' is not in index.html. Give it facing, reef and r in scripts/data/embed-kauai.json, or its card shows no surf.');
+    continue;
+  }
   const j = app.indexOf("{id:'", i + 5), rec = app.slice(i, j < 0 ? i + 3000 : j);
   const fc = rec.match(/[,{\s]facing:(\d+)/), rg = rec.match(/[,{\s]r:'([^']+)'/);
   if (!fc || !rg) throw new Error('build_embed_data: no facing or shore for ' + id + ' in index.html');
@@ -65,7 +68,7 @@ for (const [k, beaches] of Object.entries(all)) {
   compact[k] = {};
   for (const [id, b] of Object.entries(beaches)) {
     if (!ZONES[id]) throw new Error('build_embed_data: no NWS zone for ' + k + '/' + id + ' in BEACH_NWS_ZONE in index.html');
-    if (b.facing !== null && (!Number.isFinite(b.facing) || !b.r)) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
+    if (!Number.isFinite(b.facing) || !b.r) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
     compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r, ZONES[id]];
   }
 }
@@ -90,4 +93,3 @@ for (const [k, beaches] of Object.entries(all)) {
 }
 fs.writeFileSync(path.join(root, 'embed/beaches.json'), JSON.stringify(list));
 console.log(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Object.keys(v).length])));
-if (noRecord.length) console.log('No app record, surf prints n/a: ' + noRecord.join(', '));
