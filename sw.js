@@ -143,13 +143,14 @@ if (workbox) {
     })
   );
 
-  // ---- Google Fonts (Fraunces + Inter) ----
+  // ---- Our own fonts (/assets/fonts/, stylesheets included) ----
+  // Every file there is named for its version and never edited in place, so cache first is safe.
   workbox.routing.registerRoute(
-    /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
+    ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/fonts/'),
     new workbox.strategies.CacheFirst({
-      cacheName: 'google-fonts',
+      cacheName: 'fonts',
       plugins: [
-        new workbox.cacheableResponse.CacheableResponsePlugin({ statuses: [0, 200] }),
+        new workbox.cacheableResponse.CacheableResponsePlugin({ statuses: [200] }),
         new workbox.expiration.ExpirationPlugin({
           maxEntries: 30,
           maxAgeSeconds: 365 * 24 * 60 * 60

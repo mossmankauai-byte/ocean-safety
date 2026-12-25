@@ -190,9 +190,7 @@ const html = `<!DOCTYPE html>
 <meta property="og:url" content="${SITE}/${PATH}/">
 <meta property="og:image" content="${SITE}/icons/og-image.png">
 <meta property="og:site_name" content="Ocean Safe">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/dm-sans-v17.css">
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 <script>(function(){try{var q=location.search,a=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;if(q||a)location.replace('/go/${island}'+q+location.hash)}catch(e){}})();</script>
 <script src="/ph.js" defer></script>
