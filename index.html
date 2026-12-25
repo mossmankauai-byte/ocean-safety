@@ -6339,7 +6339,7 @@ function shOutlookMessage(region){
   var en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en', P = shStops(), brown = en ? 'brown water likely' : shT('Brown water likely'), read = '';
   if(live && region.r && !a){
     var c = shSideRead(region.r);
-    if(c) read = shT(shoreShowsTop(regionStr) ? 'Most exposed beach on this side:' : 'Average for this side:') + ' ' + [shT('surf') + ' ' + c.es.toFixed(1) + ' ft'].concat(c.wind != null ? shT('wind') + ' ' + Math.round(c.wind) + ' mph' : [], c.brown ? brown : []).join(P[1]) + P[0];
+    if(c) read = shT(shoreShowsTop(region.r) ? 'Most exposed beach on this side:' : 'Average for this side:') + ' ' + [shT('surf') + ' ' + c.es.toFixed(1) + ' ft'].concat(c.wind != null ? shT('wind') + ' ' + Math.round(c.wind) + ' mph' : [], c.brown ? brown : []).join(P[1]) + P[0];
   } else if(live && !region.r){
     var sides = OUTLOOK_REGIONS.filter(function(x){ return x.r; }).map(function(x){
       var n = nwsArea(x.r, now); if(n) return shT(x.r) + ' (' + shT(n.ev) + ')';
