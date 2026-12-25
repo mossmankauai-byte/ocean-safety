@@ -4557,7 +4557,22 @@ function streamQOver(region){
 // ── SOUTH-SWELL FIX (staged 2026-06-24; see weather-validation/MAG-MEMO.md) ──────────
 // proj(dir,b): the legacy exposure law — floored cosine of (swell vs facing) × static reef
 // damp. Factored out UNCHANGED so eff() reuses it per sea-state partition.
-function proj(dir,b){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(EXPOSURE_FLOOR,Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
+// NORTH SWELL ONTO WEST SHORES. Long period swell from the northwest through the northeast bends onto
+// a west shore well past 90 degrees off, so there the floor rises from 0.30 to as much as 0.60. It ramps
+// in from 9 to 12 second periods and fades out from 120 to 160 degrees off the way the beach faces.
+// Reefs, lagoons and every other shore keep EXPOSURE_FLOOR. Never under the floor, so it can only raise
+// a reading. Scored against NWS surf forecasts, winters 2024-25 to 2026-27.
+const BEND={shores:{'West Side':true,'Leeward':true},peak:.6,T0:9,T1:12,offFull:120,offNone:160,swLo:285,swHi:45,faceLo:210,faceHi:300};
+function swellFloor(dir,T,b){
+  if(!BEND.shores[b.r]||b.reef||b.morph==='lagoon'||b.facing<BEND.faceLo||b.facing>BEND.faceHi)return EXPOSURE_FLOOR;
+  if(!Number.isFinite(T)||(dir<BEND.swLo&&dir>BEND.swHi))return EXPOSURE_FLOOR;
+  const n=Math.abs((dir-b.facing+540)%360-180),u=x=>Math.max(0,Math.min(1,x));
+  return EXPOSURE_FLOOR+(BEND.peak-EXPOSURE_FLOOR)*u((T-BEND.T0)/(BEND.T1-BEND.T0))*u((BEND.offNone-n)/(BEND.offNone-BEND.offFull));
+}
+// These two shores show their most exposed beach, hazard listings included, not the average of the rated
+// ones: the average left out Polihale, Mākaha and Yokohama and read green on most big west days.
+function shoreShowsTop(region){return !!BEND.shores[region]}
+function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
 // hCal(h): calibrate a partition height the SAME monotonic-up way as the legacy total (T1 surf
 // factor) — max(h, h×factor) can only hold or raise.
 function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}
@@ -4583,11 +4598,11 @@ function reefFactor(dir,T,cosOn,b){
 // proxy without partitions) ⇒ branches skipped ⇒ returns exactly the legacy value. NO period
 // amplifier on top — that rejected knob tripped winter 'Surf Too High' (see MAG-MEMO).
 function eff(surf,sd,b,pt){
-  let v=surf*proj(sd,b);
+  let v=surf*proj(sd,b,pt?pt.period:null);
   if(pt){
     if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
       const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
-      v=Math.max(v,hCal(pt.sw_h)*Math.max(EXPOSURE_FLOOR,cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
     }
     if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
       v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));
@@ -4618,7 +4633,10 @@ function shoreDay(smd,date){
 function effShore(D,b){
   const base=eff(D.surf,D.swell_dir,b,D);
   const sh=D.shores&&D.shores[b.r];
-  return (sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
+  const v=(sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
+  // swell_facing: a second way the water is open to swell, where the recorded facing misses it (Hilo's
+  // four Keaukaha beaches open north). Larger of the two. Wind and alert matching keep b.facing.
+  return Number.isFinite(b.swell_facing)?Math.max(v,effShore(D,Object.assign({},b,{facing:b.swell_facing,swell_facing:null}))):v;
 }
 function oc(wind,wd,b){const a=(wd-b.facing+360)%360,n=a>180?a-360:a;return wind*Math.cos(n*Math.PI/180)}
 function rip(b,c){return cl((C.rip[b.morph]||.7)*Math.min(1.5,(c.per||10)/12)*(c.tt==='falling'?1.2:1)*.6)}
@@ -6321,7 +6339,7 @@ function shOutlookMessage(region){
   var en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en', P = shStops(), brown = en ? 'brown water likely' : shT('Brown water likely'), read = '';
   if(live && region.r && !a){
     var c = shSideRead(region.r);
-    if(c) read = shT('Average for this side:') + ' ' + [shT('surf') + ' ' + c.es.toFixed(1) + ' ft'].concat(c.wind != null ? shT('wind') + ' ' + Math.round(c.wind) + ' mph' : [], c.brown ? brown : []).join(P[1]) + P[0];
+    if(c) read = shT(shoreShowsTop(regionStr) ? 'Most exposed beach on this side:' : 'Average for this side:') + ' ' + [shT('surf') + ' ' + c.es.toFixed(1) + ' ft'].concat(c.wind != null ? shT('wind') + ' ' + Math.round(c.wind) + ' mph' : [], c.brown ? brown : []).join(P[1]) + P[0];
   } else if(live && !region.r){
     var sides = OUTLOOK_REGIONS.filter(function(x){ return x.r; }).map(function(x){
       var n = nwsArea(x.r, now); if(n) return shT(x.r) + ' (' + shT(n.ev) + ')';
@@ -6961,8 +6979,9 @@ function getRegionConditions(region){
   // Marine health is global to the fetch, so the region's surf is unknown if any beach is.
   // Carry the flag and the fail-safe sentinel so the region panel shows "unavailable".
   const anyUnknown = conds.some(c => c.surf_unknown);
+  const topEs = () => Math.max(...B.filter(b => b.r === region).map(b => scored[b.id]?._c?.es_model).filter(Number.isFinite));
   return {
-    es: (anyUnknown || _nwsAll) ? SURF_UNAVAILABLE : avg('es_model'),
+    es: (anyUnknown || _nwsAll) ? SURF_UNAVAILABLE : shoreShowsTop(region) ? topEs() : avg('es_model'),
     surf_unknown: anyUnknown,
     nws: _nws,
     wind: avg('wind'),
@@ -7006,8 +7025,9 @@ function getShoreConditions(region, dayIdx){
   const hazardOnly = !beaches.length;   // Kaʻū lists only hazard beaches
   if(hazardOnly) beaches = B.filter(b => b.r === region);
   if(!beaches.length) return day;
-  const D = {surf: f.es, swell_dir: f.swell_dir, shores: f.shores};
-  const es = beaches.reduce((s,b) => s + effShore(D, b), 0) / beaches.length;
+  const D = {surf: f.es, swell_dir: f.swell_dir, period: f.period, shores: f.shores};
+  const es = shoreShowsTop(region) ? Math.max(...B.filter(b => b.r === region).map(b => effShore(D, b)))
+    : beaches.reduce((s,b) => s + effShore(D, b), 0) / beaches.length;
   // A shore with only hazard beaches never reads under the island-wide number it showed before.
   return Object.assign({}, day, {es: hazardOnly ? Math.max(day.es, es) : es});
 }
@@ -10605,6 +10625,7 @@ function renderOutlookSheet(){
 
   const footnote = region.key === 'all'
     ? `Ratings reflect island-average conditions right now. Tap a region above to see how that side scores.`
+    : shoreShowsTop(region.r) ? `Ratings use the surf at the most exposed beach on the ${region.label.toLowerCase()} side right now, hazard listings included. Tap a beach pin for site-specific scoring.`
     : `Ratings reflect average conditions on the ${region.label.toLowerCase()} side right now. Individual beaches may differ — tap a beach pin for site-specific scoring.`;
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,

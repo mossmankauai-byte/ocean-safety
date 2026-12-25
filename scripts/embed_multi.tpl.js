@@ -21,7 +21,7 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8]});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
   if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
