@@ -145,8 +145,9 @@ if (workbox) {
 
   // ---- Our own fonts (/assets/fonts/, stylesheets included) ----
   // Every file there is named for its version and never edited in place, so cache first is safe.
+  // A pattern like this only matches our own origin, since it does not start at https.
   workbox.routing.registerRoute(
-    ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/fonts/'),
+    /\/assets\/fonts\//,
     new workbox.strategies.CacheFirst({
       cacheName: 'fonts',
       plugins: [
