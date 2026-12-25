@@ -3275,6 +3275,7 @@ function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
 function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
+  if(!map) return;   // boot() is still loading the island. It rescores once the map exists, alerts included.
   if(_nwsSig()===NWS.sig){ nwsPaint(); return; }
   await rescore(); updateFreshnessIndicator();
 }
