@@ -439,7 +439,7 @@ function upd(){
   if(v)q.push('beach='+v);
   var qs=q.length?'?'+q.join('&'):'';
   sS.value='<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/badge.js" data-island="'+k+'"'+(v?' data-beach="'+v+'"':'')+' async><\/script>';
-  sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="310" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
+  sF.value='<iframe src="'+SITE+'/embed/badge.html'+qs+'" width="340" height="330" style="border:0" loading="lazy" title="Live beach conditions by OceanSafe"><\/iframe>';
   mailCard.href=mail('Free beach conditions card for our website','conditions card','',sS.value);
   sMu.value=picked.length?'<a class="osb-fallback" href="'+SITE+'/">OceanSafe<\/a><script src="'+SITE+'/embed/multi.js" data-island="'+k+'" data-beaches="'+picked.join(',')+'" async><\/script>':'';
   mailMulti.href=picked.length?mail('Free beach conditions card for our website','several beaches card','It shows today\'s conditions for the beaches we picked. ',sMu.value):'#multi';
