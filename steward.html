@@ -5621,8 +5621,11 @@ function getShoreConditions(region, dayIdx){
   // The Plan tab lists the Kauaʻi shores on every island. A shore with no beaches here would read
   // the SNAP placeholder and paint a calm day through a surf alert, so it keeps the island read.
   if(dayIdx || !B.some(b => b.r === region)) return day;
-  const r = getRegionConditions(region);
-  return Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  const r = getRegionConditions(region), w = _nwsDay(0);
+  const out = Object.assign({}, r, {brown: !!(r.brown || day.brown)});
+  // A surf alert on any listed beach here, now or later in today's beach hours, takes the number
+  // away. getRegionConditions misses one that starts later or covers only a hazard listing.
+  return nwsArea(region, w[0], w[1]) ? Object.assign(out, {es: SURF_UNAVAILABLE, surf_unknown: true}) : out;
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions

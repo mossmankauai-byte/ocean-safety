@@ -255,6 +255,29 @@ await pool([['steward.html', ISLANDS], ['p/demo.html', ['kauai']]].flatMap(([fil
   ok(!Object.values(await verdicts(q)).some((v) => v.s === 'green'), `${file} ${isl}: green with a failed check`);
   ok(/could not be checked/.test(await barOf(q)), `${file} ${isl}: failed check is silent`); await q.context().close();
 })));
+// steward.html, Plan tab, today: an alert that starts later today, or covers only a hazard listing,
+// still takes the shore's number away. No green dot and no beach on a covered shore.
+await pool(ISLANDS.map((isl) => async () => {
+  const p = await open(isl, adv.now, { file: 'steward.html', feed: () => [200, at(adv)] });
+  const r = await p.evaluate(async () => {
+    const out = [], [t0, t1] = _nwsDay(0), regs = [...new Set(B.map((b) => b.r))], keep = NWS.list; let n = 0;
+    const plan = (a) => { _planArea = a; _planDay = 0; openPlanSheet(); return { dot: document.querySelector('.plan-dchip .plan-dot').style.background, beach: (_planSlots || []).filter((s) => s.kind === 'beach').map((s) => s.ref.id) }; };
+    const zones = (l) => [...new Set(l.map((b) => BEACH_NWS_ZONE[b.id]))];
+    for (const a of regs) {
+      const all = B.filter((b) => b.r === a), hz = all.filter((b) => b.warning_only);
+      for (const [k, l, from] of [['starts later', all, t0 + (t1 - t0) / 2], ['hazard listing only', hz, t0 - 36e5]]) {
+        if (!l.length) continue;
+        NWS.list = [{ ev: 'High Surf Advisory', warn: false, zones: zones(l), from, to: t1 + 36e5, end: true, tx: '' }];
+        await rescore(); const v = plan(a), c = getShoreConditions(a, 0); n++;
+        if (!nwsArea(a, t0, t1)) out.push(`${a} ${k}: the case does not cover the shore`);
+        if (!c.surf_unknown || v.dot !== 'rgb(156, 163, 175)' || v.beach.length) out.push(`${a} ${k}: unknown ${c.surf_unknown}, dot ${v.dot}, beaches ${v.beach}`);
+      }
+    }
+    NWS.list = keep; return { out, n };
+  });
+  ok(r.n > 0, `steward.html ${isl}: no plan alert case ran`); r.out.forEach((x) => ok(false, `steward.html ${isl} plan today ${x}`)); ok(!p.errs.length, `steward.html ${isl} plan today: page error ${p.errs[0]}`);
+  console.log(`plan today       steward.html ${isl}: ${r.n} alert cases, ${r.out.length} problems`); await p.context().close();
+}));
 lap('older copies');
 // Lobby board, and a sample day in the dashboard, which shows the sample and not today.
 const feed = () => [200, at(adv)];
