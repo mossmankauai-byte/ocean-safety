@@ -350,11 +350,11 @@ h1:focus{outline:none}
   }
   function alerts(list) {
     var box = $('alerts'); box.textContent = '';
-    list.slice(0, 3).forEach(function (a) {
+    list.forEach(function (a) {
       if (!str(a.event)) return;
       var d = el('div', 'alert'), t = el('div', '', str(a.event));
       d.appendChild(art('hazard'));
-      t.appendChild(el('small', '', 'National Weather Service' + (when(a.ends) ? ', until ' + when(a.ends) : '')));
+      t.appendChild(el('small', '', 'National Weather Service' + (when(a.starts) ? ', starts ' + when(a.starts) : '') + (when(a.ends) ? ', until ' + when(a.ends) : '')));
       d.appendChild(t); box.appendChild(d);
     });
   }
@@ -367,7 +367,7 @@ h1:focus{outline:none}
   function missing(data) {
     var gone = Array.isArray(data.unavailable) ? data.unavailable.filter(function (x) { return typeof x === 'string'; }) : [];
     $('missing').hidden = !gone.length;
-    if (gone.length) $('missing').textContent = 'No live reading for ' + gone.join(', ') + ' just now. Check with the lifeguard on duty.';
+    if (gone.length) $('missing').textContent = 'No live reading for ' + gone.join(', ') + ' just now. ' + (gone.indexOf('alerts') >= 0 ? 'There may be alerts not shown here: see weather.gov/hfo. ' : '') + 'Check with the lifeguard on duty.';
   }
   var ARROW = 'M12 3v15M6 12l6 6 6-6';
 
