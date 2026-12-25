@@ -14601,7 +14601,9 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
   // not a Kauaʻi-hardcoded map. Kauaʻi's regions reproduce the former literals exactly.
   var SIDE_PTS = {}, ORDER = [];
   (ACTIVE.regions||[]).forEach(function(rg){ ORDER.push(rg.key); SIDE_PTS[rg.key]={lat:rg.centroid.lat,lon:rg.centroid.lon,label:rg.label}; });
-  function repaint(){ try{ if(typeof rescore==='function') rescore(); }catch(e){} }
+  // Until boot() has loaded the island and made the map there is nothing to draw on, and B still holds
+  // Kauaʻi's beaches. Skip it: boot() rescores once the map exists and reads window._sideWx then.
+  function repaint(){ try{ if(map&&typeof rescore==='function') rescore(); }catch(e){} }
 
   window.fetchSideWeather=async function(){
     try{
