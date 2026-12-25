@@ -106,12 +106,14 @@ async function alerts() {
 
 // Wind, UV and the open ocean wave at every beach on one island, for the embed cards. Before this,
 // a visitor's browser asked Open-Meteo itself, so Open-Meteo saw the visitor's address. Now only
-// this server asks. The answer is the whole island, so there are four cached copies in all, however
-// many cards are out there, and the request does not say which beach a card shows. The points are
+// this server asks. The answer is the whole island, so the request does not say which beach a card
+// shows. Only the exact request the cards send is answered. The cache keeps a copy per address, so
+// this holds it to four copies in all, however many cards are out there. The points are
 // in-code (scripts/build_card_points.mjs), never from the request. `at` is when this copy was read,
 // so a card can refuse an old one. A reading we did not get is null, never zero. When one of the two
-// models does not answer, the copy is kept for two minutes only. When neither does, it is an error
-// and is not cached.
+// models does not answer, the copy is kept for five minutes only. When neither does, b is null, which
+// a card reads as no answer, and that is kept for five minutes too, so an outage cannot turn every
+// card view into a new request to Open-Meteo.
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   const list = (d, n) => { const l = Array.isArray(d) ? d : (d ? [d] : []); return l.length === n ? l.map((x) => (x && x.current) || {}) : null; };
@@ -121,18 +123,20 @@ export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = [num(W && W[wi].wind_speed_10m), num(W && W[wi].uv_index), num(M && M[mi].wave_height)];
   return { at, b, whole: !!(W && M) };
 }
-async function cards(island) {
-  const pts = Object.hasOwn(CARD_POINTS, island || '') ? CARD_POINTS[island] : null;
+async function cards(url) {
+  const island = url.searchParams.get('island') || '';
+  const pts = Object.hasOwn(CARD_POINTS, island) && url.search === '?k=cards&island=' + island ? CARD_POINTS[island] : null;
   const answer = (body, status, edge) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'cache-control': edge ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': edge || 'no-store' } });
-  if (!pts) return answer({ error: 'bad island' }, 400);
+  if (!pts) return answer({ error: 'bad request' }, 400);
   const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
   const [w, m] = await Promise.all([
     getJSON(`${OM}?${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`, 6000),
     getJSON(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`, 6000),
   ]);
   const out = cardReadings(pts, w, m);
-  if (!out) return answer({ error: 'upstream' }, 502);
-  return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : 'public, durable, s-maxage=120');
+  const brief = 'public, durable, s-maxage=300';
+  if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, brief);
+  return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : brief);
 }
 
 async function getJSON(url, timeoutMs = 8000, headers) {
@@ -148,7 +152,7 @@ export default async (req) => {
   const k = url.searchParams.get('k') || 'live';
 
   if (k === 'alerts') return alerts();
-  if (k === 'cards') return cards(url.searchParams.get('island'));
+  if (k === 'cards') return cards(url);
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');

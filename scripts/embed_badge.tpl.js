@@ -55,7 +55,7 @@ __FEED_FN__
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
   // The number shown is the app's. The warning level takes the higher of the app's number and
   // the open ocean reading at the beach, so a warning the card gave before is never lost.
-  // When either did not load, the surf is never in the calm color.
+  // When either did not load or is old, the surf is never in the calm color.
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
@@ -63,12 +63,11 @@ __FEED_FN__
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
     var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
-    var R=reading(res[0],b?key:'_island'),wd=R.wind,uv=R.uv,raw=R.raw;
-    var wave=surfFor(res[1],b),lv=Math.max(wave==null?-1:wave,raw==null?-1:raw);
+    var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=high?'b':((!al||wave==null||raw==null||lv>=th[0])?'w':'');
+    var c=high?'b':((!al||!R.calm||lv>=th[0])?'w':'');
     var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
@@ -78,6 +77,6 @@ __FEED_FN__
     if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
-    else{note.innerHTML=!gap&&raw!=null?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
+    else{note.innerHTML=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
   }).catch(function(){nws.then(fail);});
 })();

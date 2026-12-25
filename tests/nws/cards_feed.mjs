@@ -20,7 +20,7 @@ globalThis.fetch = async (u, o) => {
   if (how === 'short') out = out.slice(1);
   return new Response(JSON.stringify(out), { status: 200 });
 };
-const call = async (isl, m = {}, headers = {}) => { asked = []; mode = m; const r = await wx(new Request('https://x.test/api/wx?k=cards&island=' + isl + '&lat=1&lon=2', { headers })); return { r, j: await r.json(), edge: r.headers.get('netlify-cdn-cache-control') }; };
+const call = async (isl, m = {}, headers = {}) => { asked = []; mode = m; const r = await wx(new Request('https://x.test/api/wx?k=cards&island=' + isl, { headers })); return { r, j: await r.json(), edge: r.headers.get('netlify-cdn-cache-control') }; };
 for (const isl of Object.keys(list)) {
   const P = POINTS[isl], { r, j, edge } = await call(isl, {}, { 'x-forwarded-for': '203.0.113.9', 'x-nf-client-connection-ip': '203.0.113.9' });
   ok(r.status === 200 && /s-maxage=1800/.test(edge) && Date.now() - Date.parse(j.at) < 5000, isl + ' answer');
@@ -32,11 +32,11 @@ for (const isl of Object.keys(list)) {
     assert.deepEqual(j.b[id], [P.w[wi][0] + wi, wi, P.m[mi][0] + mi], isl + '/' + id); checks++;
   }
   for (const m of ['throw', '500', 'short']) {
-    const a = await call(isl, { m }); ok(a.r.status === 200 && /s-maxage=120$/.test(a.edge) && Object.values(a.j.b).every((x) => x[2] === null && x[0] !== null), isl + ' waves ' + m);
-    const b = await call(isl, { w: m }); ok(b.r.status === 200 && /s-maxage=120$/.test(b.edge) && Object.values(b.j.b).every((x) => x[0] === null && x[1] === null && x[2] !== null), isl + ' wind ' + m);
-    const c = await call(isl, { w: m, m }); ok(c.r.status === 502 && c.edge === 'no-store' && c.r.headers.get('cache-control') === 'no-store' && !c.j.b, isl + ' both ' + m);
+    const a = await call(isl, { m }); ok(a.r.status === 200 && /s-maxage=300$/.test(a.edge) && Object.values(a.j.b).every((x) => x[2] === null && x[0] !== null), isl + ' waves ' + m);
+    const b = await call(isl, { w: m }); ok(b.r.status === 200 && /s-maxage=300$/.test(b.edge) && Object.values(b.j.b).every((x) => x[0] === null && x[1] === null && x[2] !== null), isl + ' wind ' + m);
+    const c = await call(isl, { w: m, m }); ok(c.r.status === 200 && /s-maxage=300$/.test(c.edge) && c.j.b === null, isl + ' both ' + m);
   }
   const n = await call(isl, { m: 'null', w: 'text' }); ok(Object.values(n.j.b).every((x) => x[1] === null && x[2] === null), isl + ' missing stays null, never zero');
 }
-for (const bad of ['', 'lanai', 'constructor', '__proto__', 'maui,oahu']) { const { r, edge } = await call(bad); ok(r.status === 400 && edge === 'no-store' && !asked.length, 'bad island ' + bad); }
+for (const bad of ['', 'lanai', 'constructor', '__proto__', 'maui,oahu', 'maui&zz=1', 'maui&lat=1&lon=2', 'maui&island=oahu', 'maui&']) { const { r, edge } = await call(bad); ok(r.status === 400 && edge === 'no-store' && !asked.length, 'bad request ' + bad); }
 console.log(`PASS: ${checks} checks`);

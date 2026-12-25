@@ -46,7 +46,8 @@ must_be_true_after: >
   level falls back to the app's number alone. Wind and UV come in the same answer. The owner ruled "Change the cards" on 2026-12-24:
   a card asks no weather service itself, so Open-Meteo never sees a visitor. The answer is the whole island, so the
   request does not say which beach a card shows. An answer over 90 minutes old, or an app feed reading over two hours
-  old, counts as missing. When the open ocean reading is missing the surf box is amber, never the calm color.
+  old, is never shown, though if it is high it still raises the high surf warning. That also covers a device whose clock is fast.
+  When the app's number or the open ocean reading is missing or old the surf box is amber, never the calm color.
   If wind, UV and surf are all missing, the card shows its
   general check conditions note. The owner ruled "Keep and check" on 2026-12-23: an active National
   Weather Service High Surf Advisory or High Surf Warning that covers a beach's shore shows the high surf

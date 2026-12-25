@@ -45,7 +45,7 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
     if (u.includes('/api/wx?k=alerts')) return nws === null ? r.abort() : send(typeof nws.body === 'string' ? nws.body : { at: new Date(Date.parse(now) - (nws.age || 0)).toISOString(), ...nws.body }, nws.status);
     if (u.includes('/api/wx?k=cards')) {
       if (!u.endsWith('&island=' + isl)) direct.push(u);
-      if (sea === null && met === null) return send({ error: 'upstream' }, 502);
+      if (sea === null && met === null) return send({ at: new Date(now).toISOString(), b: null });
       const row = [met && met.wind_speed_10m, met && met.uv_index, sea];
       return send({ at: new Date(Date.parse(now) - readAge).toISOString(), b: Object.fromEntries(['_island', ...ids].map((k) => [k, row])) });
     }
@@ -123,6 +123,10 @@ const parts = {
   'readings 91 minutes old': [0.3, met0, { live: 0.3, readAge: 91 * MIN }, 'w'],
   'readings 60 minutes old': [0.3, met0, { live: 0.3, readAge: 60 * MIN }, 'calm'],
   'app feed 121 minutes old': [0.3, met0, { live: 0.3, liveAge: 121 * MIN }, 'w'],
+  // A device clock three hours fast makes every reading look old. High surf still warns.
+  'clock 3 hours fast, calm': [0.3, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'w'],
+  'clock 3 hours fast, 9 ft': [9, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'b'],
+  'clock 3 hours slow, 9 ft': [9, met0, { live: 0.3, liveAge: -180 * MIN, readAge: -180 * MIN }, 'b'],
 };
 await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, none, sea, met, o);
@@ -133,10 +137,11 @@ await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.ke
     else if (noRec && x.chip === 'none') { ok(!est && x.all === '', `${k} ${w} ${isl}/${id}: "${x.note}"`); continue; }
     else ok(x.chip === chip && !est, `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}"`);
     if (o.readAge > 90 * MIN) ok(/n\/a\s*Wind/i.test(x.all) && /n\/a\s*UV/i.test(x.all), `${k} ${w} ${isl}/${id}: old wind or UV shown, "${x.all}"`);
-    if (o.liveAge) ok(/n\/a\s*Surf/i.test(x.all), `${k} ${w} ${isl}/${id}: old surf shown, "${x.all}"`);
+    if (chip === 'b') ok(/surf is high today/i.test(x.note), `${k} ${w} ${isl}/${id}: high surf warning lost, "${x.note}"`);
+    if (o.liveAge > 0) ok(/n\/a\s*Surf/i.test(x.all), `${k} ${w} ${isl}/${id}: old surf shown, "${x.all}"`);
   }
 })));
-console.log('one part missing ' + Object.keys(parts).join('; ') + ': no calm reading unless everything is fresh');
+console.log('one part missing ' + Object.keys(parts).join('; ') + ': no calm reading unless everything is fresh, no high surf warning lost');
 await br.close();
 ok(!direct.length, `a card asked someone other than our server: ${direct[0]}`);
 if (noApp.size) console.log('no app record to compare, both cards agree with each other: ' + [...noApp].join(', '));
