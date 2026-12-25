@@ -75,6 +75,9 @@ const HEADERS = {
   'netlify-cdn-cache-control': 'public, durable, s-maxage=600, stale-while-revalidate=3600',
 };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
+// An answer with a sea reading missing is kept for one minute only. At the full 10 minutes plus an
+// hour stale, one missed call to the wave model left every card and visitor on the island with no surf.
+const BRIEF = { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'public, durable, s-maxage=60' };
 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
@@ -110,8 +113,8 @@ async function alerts() {
 // shows. Only the exact request the cards send is answered. The cache keeps a copy per address, so
 // this holds it to four copies in all, however many cards are out there. The points are
 // in-code (scripts/build_card_points.mjs), never from the request. `at` is when this copy was read,
-// so a card can refuse an old one. A reading we did not get is null, never zero. When one of the two
-// models does not answer, the copy is kept for five minutes only. When neither does, b is null, which
+// so a card can refuse an old one. A reading we did not get is null, never zero. The waves are asked for a second time when
+// the first try misses, as in the app's feed. When one of the two models still does not answer, the copy is kept for five minutes only. When neither does, b is null, which
 // a card reads as no answer, and that is kept for five minutes too, so an outage cannot turn every
 // card view into a new request to Open-Meteo.
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -131,7 +134,7 @@ async function cards(url) {
   const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
   const [w, m] = await Promise.all([
     getJSON(`${OM}?${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`, 6000),
-    getJSON(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`, 6000),
+    getSea(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`),
   ]);
   const out = cardReadings(pts, w, m);
   const brief = 'public, durable, s-maxage=300';
@@ -145,6 +148,24 @@ async function getJSON(url, timeoutMs = 8000, headers) {
   try { const r = await fetch(url, { signal: ctrl.signal, headers }); return r.ok ? await r.json() : null; }
   catch { return null; }
   finally { clearTimeout(t); }
+}
+
+// A sea reading is only useful with a wave height in it. When the first call fails, comes back
+// without one, or is still out after 3 s, one more is sent. The first good answer wins, and the
+// total stays inside the app's 8 s window.
+const hasSea = (d) => !!d && [].concat(d).some((p) => p && p.current && Number.isFinite(p.current.wave_height));
+function getSea(url, totalMs = 6500, hedgeMs = 3000) {
+  return new Promise((done) => {
+    const start = Date.now(); let sent = 1, back = 0, kept = null;
+    const second = () => { if (sent === 1) { sent = 2; clearTimeout(timer); getJSON(url, Math.max(500, totalMs - (Date.now() - start))).then(got); } };
+    const got = (d) => {
+      back++; kept = kept || d;
+      if (hasSea(d)) { clearTimeout(timer); sent = 2; return done(d); }
+      if (sent === 1) second(); else if (back === 2) done(kept);
+    };
+    const timer = setTimeout(second, hedgeMs);
+    getJSON(url, totalMs).then(got);
+  });
 }
 
 export default async (req) => {
@@ -189,9 +210,9 @@ export default async (req) => {
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
   // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
   const [w, s, td, usgs, smRaw] = await Promise.all([
-    getJSON(fUrl, 6000), getJSON(sUrl, 6000), getJSON(tidesUrl(isl.tide), 4000),
+    getJSON(fUrl, 6000), getSea(sUrl), getJSON(tidesUrl(isl.tide), 4000),
     sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
-    getJSON(smUrl, 5000),
+    getSea(smUrl),
   ]);
   if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
@@ -211,7 +232,8 @@ export default async (req) => {
     if (r && r.current && Number.isFinite(r.current.wave_height)) (sm = sm || {})[region] = r.current;
     if (r && r.daily && Array.isArray(r.daily.time) && Array.isArray(r.daily.wave_height_max)) (smd = smd || {})[region] = r.daily;
   }
-  return json({ w, s, td, q, sm, smd });
+  const body = { w, s, td, q, sm, smd };
+  return hasSea(s) && sm ? json(body) : new Response(JSON.stringify(body), { status: 200, headers: BRIEF });
 };
 
 // Parse USGS NWIS iv JSON to per-shore daily-MAX discharge, keyed off the island's gauge map

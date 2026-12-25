@@ -12,6 +12,7 @@ let asked = [], mode = {};
 globalThis.fetch = async (u, o) => {
   asked.push([String(u), o]);
   const kind = String(u).startsWith('https://marine-api.open-meteo.com/') ? 'm' : 'w', how = mode[kind];
+  if (how === 'once' && asked.filter(([x]) => x === String(u)).length === 1) throw new Error('missed');
   if (how === 'throw') throw new Error('down');
   if (how === '500') return new Response('{}', { status: 500 });
   const lats = new URL(u).searchParams.get('latitude').split(',');
@@ -36,6 +37,7 @@ for (const isl of Object.keys(list)) {
     const b = await call(isl, { w: m }); ok(b.r.status === 200 && /s-maxage=300$/.test(b.edge) && Object.values(b.j.b).every((x) => x[0] === null && x[1] === null && x[2] !== null), isl + ' wind ' + m);
     const c = await call(isl, { w: m, m }); ok(c.r.status === 200 && /s-maxage=300$/.test(c.edge) && c.j.b === null, isl + ' both ' + m);
   }
+  const o = await call(isl, { m: 'once' }); ok(asked.length === 3 && /s-maxage=1800/.test(o.edge) && Object.values(o.j.b).every((x) => x[2] !== null), isl + ': a missed wave call is asked again');
   const n = await call(isl, { m: 'null', w: 'text' }); ok(Object.values(n.j.b).every((x) => x[1] === null && x[2] === null), isl + ' missing stays null, never zero');
 }
 for (const bad of ['', 'lanai', 'constructor', '__proto__', 'maui,oahu', 'maui&zz=1', 'maui&lat=1&lon=2', 'maui&island=oahu', 'maui&']) { const { r, edge } = await call(bad); ok(r.status === 400 && edge === 'no-store' && !asked.length, 'bad request ' + bad); }

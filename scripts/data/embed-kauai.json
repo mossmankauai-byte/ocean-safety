@@ -165,7 +165,9 @@
   "lon": -159.4748,
   "sheltered": true,
   "category": "noswim",
-  "r": "South Shore"
+  "r": "South Shore",
+  "facing": 190,
+  "reef": false
  },
  "pakala": {
   "name": "Pakalā (Infinities)",
