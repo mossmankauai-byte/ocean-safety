@@ -243,7 +243,7 @@ ${table('Time of day', 'When the widget loaded, Hawaiʻi time.', s.dayparts, min
 <meta name="theme-color" content="#0f4c5c">
 <title>${sample ? 'Sample widget report' : 'Widget report, ' + esc(who) + ', ' + w.label} | OceanSafe</title>
 <link rel="icon" type="image/png" sizes="32x32" href="${FAVICON}">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/dm-sans-v17.css"><link rel="stylesheet" href="/assets/fonts/fraunces-v40.css">
 <style>
 :root{--ocean:#0b485b;--gold:#e2a332;--warm:#fdf2d6;--surface:#fffdf7;--ink:#16211f;--mute:#566463;--border:#e3e0d3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -251,7 +251,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(
 .wrap{max-width:860px;margin:0 auto;padding:0 18px 40px}
 header.top{display:flex;align-items:center;gap:11px;margin:0 -18px;padding:10px 18px;background:var(--ocean);color:var(--warm);font-weight:600}
 .logo{width:42px;height:42px}
-.brand{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.1;letter-spacing:-.01em}.brand small{display:block;font-family:'DM Sans',system-ui,sans-serif;font-size:10.5px;font-weight:600;color:var(--warm);opacity:.8;letter-spacing:.04em;text-transform:uppercase}
+.brand{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;line-height:1.1;letter-spacing:-.01em}.brand small{display:block;font-family:'DM Sans',system-ui,sans-serif;font-size:10.5px;font-weight:600;color:var(--warm);opacity:.8;letter-spacing:.04em;text-transform:uppercase}
 h1,h2{font-family:Fraunces,Georgia,serif}
 .sample{background:var(--gold);color:#3a2e08;font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;margin:6px 0 4px}
 h1{font-size:25px;line-height:1.18;margin:12px 0 4px;letter-spacing:-.01em}

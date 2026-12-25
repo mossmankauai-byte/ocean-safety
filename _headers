@@ -25,8 +25,8 @@
 # ── /d/<token> partner dashboard — ENFORCING CSP (2026-08-10) ────────────────
 # This surface is the exception to the report-only policy above, and it earns an
 # enforced policy for one reason: the token in the URL path IS the credential.
-# Unlike index.html, /d/ loads only four origins (measured, not guessed):
-# supabase (REST + Edge Functions + storage), Google Fonts, jsdelivr, self.
+# Unlike index.html, /d/ loads only three origins (measured, not guessed):
+# supabase (REST + Edge Functions + storage), jsdelivr, self (fonts included).
 # No tour widgets, no tiles, no telemetry — so there is nothing here to break.
 #
 # The real protection is connect-src: even if the jsdelivr bundle were swapped,
@@ -37,11 +37,11 @@
 # frame-ancestors 'none': the operator dashboard is never embedded (unlike the
 # guest app, which stays framable above).
 /d/*
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://arndnljtmjfsnzcpcuen.supabase.co; connect-src 'self' https://arndnljtmjfsnzcpcuen.supabase.co
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://arndnljtmjfsnzcpcuen.supabase.co; connect-src 'self' https://arndnljtmjfsnzcpcuen.supabase.co
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
 /d.html
-  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://arndnljtmjfsnzcpcuen.supabase.co; connect-src 'self' https://arndnljtmjfsnzcpcuen.supabase.co
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://arndnljtmjfsnzcpcuen.supabase.co; connect-src 'self' https://arndnljtmjfsnzcpcuen.supabase.co
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
 
@@ -138,6 +138,13 @@
 /jade-sales.bin
   Access-Control-Allow-Origin: *
 /company-map.bin
+  Access-Control-Allow-Origin: *
+
+# Our own font files and their stylesheets. Cached for a year, so a changed file needs a
+# new name (scripts/self_host_fonts.py). Any site may load them: browsers fetch fonts under
+# cross-origin rules, and a beach card can sit in a partner's page without a frame.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
 # ChatGPT app domain proof, plain text
