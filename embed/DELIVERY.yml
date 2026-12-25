@@ -13,7 +13,8 @@ fulfillment: >
   island, fills one input, and the code updates as they choose. Choices are kept when they switch tabs.
   The full map asks for the business name and makes the site tag from it; the tag is shown under the field. The
   map code stays empty and its Copy button stays off, with the reason in visible text, until the name gives a
-  valid tag. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
+  valid tag. The map code lets the framed guide open a phone's own share menu and copy text
+  (allow="web-share; clipboard-write") and grants nothing else. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
   The live preview of the map loads the real app with ref=w-preview, so preview loads are counted under that tag
   and never under a site's own tag. The card previews send nothing.
   Example pictures further down are stills from the day they were taken and the page says so.

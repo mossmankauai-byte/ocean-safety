@@ -189,12 +189,12 @@ await pool([['starts', '2026-12-23T05:50:00-10:00', cases.not_started], ['ends',
 // PostHog itself is blocked: its loader keeps a list of what would have been sent.
 const SITE = 'https://oceansafety.app';
 const ready = (fr) => fr.waitForFunction(() => typeof shOpen === 'function' && typeof B !== 'undefined' && B.length > 0 && (!/[?&]beach=/.test(location.search) || document.querySelector('#sheet.on #sc button[data-name]')), null, { timeout: 30000, polling: 100 });
-async function visit(url, { share = '' } = {}) {
+async function visit(url, { share = '', wait = ready } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 760, height: 900 }, userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36' });
   const page = await ctx.newPage(); page.errs = []; page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
     const u = new URL(r.request().url()); if (u.hostname === 'localhost') return r.continue();
-    const f = path.join(root, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+    const f = path.join(root, decodeURIComponent(u.pathname), u.pathname.endsWith('/') ? 'index.html' : '');
     if (u.origin !== SITE) return r.abort();
     if (u.pathname === '/api/wx' && u.searchParams.get('k') === 'alerts') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ at: new Date().toISOString(), features: [] }) });
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
@@ -210,7 +210,7 @@ async function visit(url, { share = '' } = {}) {
   }, share);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   const fr = url.startsWith(SITE) ? page.mainFrame() : await (await page.waitForSelector('#f')).contentFrame();
-  await ready(fr); return { page, fr };
+  await wait(fr); return { page, fr };
 }
 const counted = (fr) => fr.evaluate(() => {
   const send = posthog._i[0][1].before_send;
@@ -249,18 +249,27 @@ await pool([
       for (const u of got.o) { const t = params(u).text, via = u.startsWith('https://wa.me/') ? 'wa' : u.startsWith('https://line.me/R/share') ? 'line' : '?'; ok(t.startsWith(got.m) && eq(t.slice(t.lastIndexOf(' ') + 1), via), `link ${qs}: ${via} got ${t}`); }
       ok(got.o.length === btn.length - 2 && eq(got.open, 'copy'), `link ${qs}: ${got.open}`);
       const c = await counted(fr), taps = c.events.filter((e) => e.ev === 'share_tap');
-      ok(taps.length === btn.length - 1 && taps.every((e) => e.kind === 'beach' && e.id === 'poipu' && e.island === 'kauai' && (qs === '&ref=w-card' ? e.embed_ref === 'w-card' : !e.embed_ref)), `link ${qs}: counted ${JSON.stringify(taps)}`);
+      ok(taps.length === btn.length - 1 && taps.every((e) => e.kind === 'beach' && e.id === 'poipu' && e.name === 'Poʻipū Beach Park' && e.island === 'kauai' && (qs === '&ref=w-card' ? e.embed_ref === 'w-card' : !e.embed_ref)), `link ${qs}: counted ${JSON.stringify(taps)}`);
       await done(page, `link ${qs}`);
     }
   },
 ]);
 say('links            tagged once, no widget tag, counted');
 
-// 5. Another site's page with the guide in a frame, the way /embed/ gives it out.
-const partner = await listen((q, r) => { const u = new URL(q.url, 'http://x'); r.writeHead(200, { 'content-type': TYPE['.html'] }); r.end(`<!doctype html><textarea id="t" rows="3" cols="80">before</textarea><iframe id="f" src="${SITE}/?island=kauai&amp;beach=poipu&amp;ref=w-test&amp;via=wa" allow="${u.searchParams.get('allow') || ''}" style="width:420px;height:760px;border:0"></iframe>`); });
+// 5. Another site's page with the full map in it, from the code /embed/ gives out: as it is today, and as
+// partners pasted it before it allowed the share menu (Kayak Kauaʻi and Never Off Duty, December 2026).
+const maker = await visit(`${SITE}/embed/`, { wait: (f) => f.waitForSelector('#bsel option[value="poipu"]', { state: 'attached' }) });
+const CODE = await maker.page.evaluate(() => {
+  for (const [id, v, ev] of [['bsel', 'poipu', 'change'], ['tsel', 'Test', 'input']]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(ev, { bubbles: true })); }
+  return document.getElementById('snipApp').value;
+});
+await done(maker.page, 'the /embed/ page');
+ok(CODE.includes(`src="${SITE}/?island=kauai&amp;beach=poipu&amp;ref=w-test"`) && CODE.includes(' allow="web-share; clipboard-write"'), `/embed/ gives out ${CODE}`);
+const framed = CODE.replace('<iframe ', '<iframe id="f" ').replace('ref=w-test"', 'ref=w-test&amp;via=wa"'), before = framed.replace(/ allow="[^"]*"/, '');
+const partner = await listen((q, r) => { r.writeHead(200, { 'content-type': TYPE['.html'] }); r.end(`<!doctype html><textarea id="t" rows="3" cols="80">before</textarea>${q.url.startsWith('/before') ? before : framed}`); });
 const HOST = `http://localhost:${partner.address().port}/`;
-await pool([['a computer', '', ''], ['a phone', '', 'refused'], ['a phone, share menu allowed', 'web-share; clipboard-write', 'allowed']].map(([who, allow, share]) => async () => {
-  const { page, fr } = await visit(`${HOST}?allow=${encodeURIComponent(allow)}`, { share }), t = `in a frame, ${who}`;
+await pool([['a computer', 'before', ''], ['a phone', 'before', 'refused'], ['a computer, code of today', 'today', ''], ['a phone, share menu allowed', 'today', 'allowed']].map(([who, code, share]) => async () => {
+  const { page, fr } = await visit(HOST + code, { share }), t = `in a frame, ${who}`;
   const pasted = async () => { await page.fill('#t', ''); await page.focus('#t'); await page.keyboard.press('Control+V'); return page.inputValue('#t'); };
   await page.focus('#t'); await page.keyboard.press('Control+A'); await page.keyboard.press('Control+C');   // something else is on the clipboard
   await fr.click('#sc button[data-name]');
