@@ -45,7 +45,11 @@
     outlook_open: "Today's Outlook opened", video_play: 'Video started', video_watch: 'Video watched',
     tour_lead: 'Tour lead', promo_tap: 'Partner promo tap', promo_request: 'Partner promo request',
     embed_loaded: 'Widget map loaded', embed_open: 'Our page opened from a widget', embed_copy: 'Widget code copied', embed_email: 'Widget code emailed',
+    share_menu: 'Share sheet opened', share_tap: 'Shared from the app', share_landing: 'Visit from a shared link',
     amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
+  var WAYS = { msg: 'Message (text, or copied)', wa: 'WhatsApp', line: 'LINE', copy: 'Copied link' };
+  var KINDS = { beach: 'Beach', hike: 'Trail', act: 'Activity', market: 'Farmers market', food: 'Food', stay: 'Stay', tour: 'Tours', channel: 'Rip current', outlook: "Today's Outlook" };
+  var SIDES = { all: 'Whole island', kau: 'Kaʻū', hilo: 'Hilo and Puna' };
   // How the actions table is grouped. Anything not listed falls into "Other".
   var GROUPS = [
     ['Culture layer', /^culture_/],
@@ -60,7 +64,7 @@
     ['rg', 'Where they are', REGIONS]
   ];
   var SECTIONS = [
-    ['top', 'Headline'], ['where', 'Where from'], ['widget', 'Widget'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
+    ['top', 'Headline'], ['where', 'Where from'], ['widget', 'Widget'], ['share', 'Shares'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
     ['did', 'What they did'], ['clicks', 'Clicks out'], ['who', 'Who and when'], ['days', 'By day'],
     ['weeks', 'By week'], ['all', 'Every count']
   ];
@@ -277,11 +281,33 @@
       + tile(fmt(live), 'Site tags with the map live', fmt(sum(2)) + ' map loads')
       + tile(fmt(sum(5)), 'Clicks into the full map', 'from a map widget')
       + '</div><h4>Sites using the map</h4>'
-      + table(['Site tag', 'Website', 'Map loads', 'People', 'Beaches opened', 'Clicks into the full map'],
-        sites.map(function (r) { return '<tr><td class="l">' + esc(String(r[0]).replace(/^w-/, '')) + '</td><td class="l">' + esc(r[1] || 'not sent') + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + cell(r[5]) + '</tr>'; }), 'No site has loaded the map in this range.', true)
+      + table(['Site tag', 'Website', 'Map loads', 'People', 'Beaches opened', 'Clicks into the full map', 'Shares'],
+        sites.map(function (r) { return '<tr><td class="l">' + esc(String(r[0]).replace(/^w-/, '')) + '</td><td class="l">' + esc(r[1] || 'not sent') + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + cell(r[5]) + cell(r[6]) + '</tr>'; }), 'No site has loaded the map in this range.', true)
       + '<h4>Clicks from the small card</h4>'
-      + table(['Website', 'Clicks', 'People'],
-        card.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }), 'No clicks from the small card in this range.');
+      + table(['Website', 'Clicks', 'People', 'Shares'],
+        card.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '</tr>'; }), 'No clicks from the small card in this range.');
+  }
+
+  // Shares from the app, and the visits that came back on them.
+  function drawShare(d) {
+    var t = (d.totals || [])[0] || [], fresh = ((d.fresh || [])[0] || [])[0], sent = Number(t[1]) || 0, back = Number(t[3]) || 0;
+    var tile = function (big, name, small) { return '<div class="tile"><b>' + esc(big) + '</b><span>' + esc(name) + '</span><small>' + esc(small) + '</small></div>'; };
+    var ppl = function (n) { return fmt(n) + (Number(n) === 1 ? ' person' : ' people'); };
+    document.getElementById('osDtShare').innerHTML = '<div class="tiles">'
+      + tile(fmt(sent), 'Shares', 'by ' + ppl(t[2]))
+      + tile(fmt(t[0]), 'Share sheet opened', '')
+      + tile(fmt(back), 'Visits from a shared link', ppl(t[4]))
+      + tile(fmt(fresh), 'New people from a share', 'first visit ever came from one')
+      + tile(sent ? (Math.round(10 * back / sent) / 10).toString() : 'none yet', 'Visits for each share', '')
+      + '</div><h4>How it was sent</h4>'
+      + table(['Way', 'Shares', 'People who shared', 'Visits back', 'People who came'],
+        (d.ways || []).map(function (r) { return '<tr><td>' + esc(WAYS[r[0]] || r[0] || 'not set') + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }), 'Nothing shared in this range.')
+      + '<h4>What was shared</h4>'
+      + table(['Place', 'Kind', 'Island', 'Shares', 'Visits back'],
+        (d.things || []).map(function (r) {
+          var id = String(r[2]), nm = r[0] === 'outlook' ? SIDES[id] || id.charAt(0).toUpperCase() + id.slice(1) : r[3] || id.replace(/_/g, ' ');
+          return '<tr><td>' + esc(nm || 'The app itself') + '</td><td class="l">' + esc(KINDS[r[0]] || r[0]) + '</td><td class="l">' + esc(ISLANDS[r[1]] || r[1]) + '</td>' + cell(r[4]) + cell(r[5]) + '</tr>';
+        }), 'Nothing shared in this range.', true);
   }
 
   // Before the trip and after landing. Same browser only, so every "came back" number is a floor.
@@ -368,6 +394,7 @@
         + '<h4>Partner links, by tag</h4><p class="sub">The name after ?ref= in the link. Names with demo or your- in them are our own sample pages.</p>' + ph('osDtPartners')
         + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>')
       + sec('widget', 'Widget on other sites', '<p class="sub">The free map at /embed/. Our own preview is left out of the site numbers. The small card is only counted when someone clicks it, because it sends nothing from the site it sits on.</p>' + ph('osDtWidget'))
+      + sec('share', 'Shares', '<p class="sub">The Share buttons on place cards and Today\'s Outlook. A share is a tap on Text your group, WhatsApp, LINE or Copy link. We never see if it was then sent, or to whom. A visit counts here when it opens a link made by one of those buttons.</p>' + ph('osDtShare'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
       + sec('islands', 'By island', '<p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
       + sec('opened', 'What they opened', ph('osDtBeaches')
@@ -474,6 +501,7 @@
      ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
      ['did', drawDid, ['osDtDid']],
      ['widget', drawWidget, ['osDtWidget']],
+     ['share', drawShare, ['osDtShare']],
      ['trip', drawTrip, ['osDtTrip']]].forEach(function (p) {
       p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '.5'; });
       var fail = function () {

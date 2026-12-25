@@ -2,12 +2,13 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget|share[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
+//   share -> { totals, fresh, ways, things }  (the app's Share buttons: what was sent, how, and the visits that came back)
 //   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
 //            monthly report partners get; needs &month=YYYY-MM and ignores days. Add &dev=Mobile for phones only.)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
@@ -183,6 +184,8 @@ const series = (bucket, w) => `SELECT toString(${bucket}) b,
 const SERIES_KEYS = ['people', 'visits', 'pageviews', 'opens', 'outbound', 'affiliate', 'qr', 'youtube', 'search', 'ai'];
 
 const WTAG = `coalesce(toString(properties.embed_ref), '')`;
+// How a friend sent the link this visit came in on (msg, wa, line, copy). On every event of that visit and no other.
+const VIA = `coalesce(toString(properties.arrived_via), '')`;
 const FRAMED = `(coalesce(toString(properties.embedded), '') = 'true')`;
 const EMBED_PV = `(event = '$pageview' AND properties.$pathname IN ('/embed', '/embed/', '/embed/index.html'))`;
 const PREV_OPEN = `(event = '$pageview' AND properties.kind = 'beach' AND ${WTAG} = 'w-preview')`;
@@ -287,13 +290,38 @@ const PARTS = {
     sites: `SELECT ${WTAG} tag, max(if(${FRAMED} AND ${RD} != '$direct', ${RD}, '')) site,
         countIf(event = 'embed_loaded') loads, count(DISTINCT if(${FRAMED}, distinct_id, NULL)) people,
         countIf(event = '$pageview' AND properties.kind = 'beach' AND ${FRAMED}) opens,
-        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks
+        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks,
+        countIf(event = 'share_tap') shares
       FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card') AND ${CUR(n)} AND ${PROD}
       GROUP BY tag ORDER BY loads DESC, clicks DESC LIMIT 100`,
-    // The small card sends nothing from the site it sits on. Only a click through to our page is counted.
-    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count() clicks, count(DISTINCT distinct_id) people
-      FROM events WHERE event = '$pageview' AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
+    // The small card sends nothing from the site it sits on. Only a click through to our page is counted, once
+    // per visit: the tag stays in the address, so every beach opened after it is a page view with the tag too.
+    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count(DISTINCT if(event = '$pageview', properties.$session_id, NULL)) clicks,
+        count(DISTINCT distinct_id) people, countIf(event = 'share_tap') shares
+      FROM events WHERE event IN ('$pageview', 'share_tap') AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
       GROUP BY site ORDER BY clicks DESC LIMIT 50`,
+  }),
+
+  // share_menu is the share sheet opening, share_tap a button on it, share_landing a visit that opened a shared
+  // link. Who sent it, who got it and what they said is never known here. An address copied by hand is not seen.
+  share: (n) => ({
+    totals: `SELECT countIf(event = 'share_menu'), countIf(event = 'share_tap'), count(DISTINCT if(event = 'share_tap', distinct_id, NULL)),
+        count(DISTINCT if(${VIA} != '', properties.$session_id, NULL)), count(DISTINCT if(${VIA} != '', distinct_id, NULL))
+      FROM events WHERE ${CUR(n)} AND ${PROD}`,
+    // People whose first event ever came on a shared link, inside the window.
+    fresh: `SELECT countIf(v != '' AND f >= ${HDAY('now()')} - ${n - 1}
+        AND distinct_id IN (SELECT distinct_id FROM events WHERE ${CUR(n)} AND ${PROD}))
+      FROM (SELECT distinct_id, argMin(${VIA}, timestamp) v, min(${HDAY('timestamp')}) f FROM events WHERE ${PROD} GROUP BY distinct_id)`,
+    ways: `SELECT if(event = 'share_tap', coalesce(toString(properties.channel), ''), coalesce(toString(properties.via), '')) w,
+        countIf(event = 'share_tap') taps, count(DISTINCT if(event = 'share_tap', distinct_id, NULL)) senders,
+        countIf(event = 'share_landing') visits, count(DISTINCT if(event = 'share_landing', distinct_id, NULL)) came
+      FROM events WHERE event IN ('share_tap', 'share_landing') AND ${CUR(n)} AND ${PROD}
+      GROUP BY w ORDER BY taps DESC, visits DESC LIMIT 10`,
+    things: `SELECT coalesce(toString(properties.kind), '') k, coalesce(toString(properties.island), '') i, coalesce(toString(properties.id), '') d,
+        max(if(event = 'share_tap', coalesce(toString(properties.name), ''), '')) nm,
+        countIf(event = 'share_tap') taps, countIf(event = 'share_landing') visits
+      FROM events WHERE event IN ('share_tap', 'share_landing') AND ${CUR(n)} AND ${PROD}
+      GROUP BY k, i, d ORDER BY taps DESC, visits DESC LIMIT 100`,
   }),
 
   trip: (n) => ({
