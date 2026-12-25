@@ -2189,13 +2189,15 @@ button.pc-tile{cursor:pointer;width:100%}
 /* Share sheet (2026-12-21) */
 #shBack{position:fixed;inset:0;z-index:1400;background:rgba(11,72,91,.32);display:none}
 #shBack.on{display:block}
-#shSheet{position:fixed;left:0;right:0;bottom:0;z-index:1401;background:#fbf6ea;border-radius:20px 20px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.2);padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.16,1,.3,1),visibility 0s .28s;max-width:560px;margin:0 auto}
+#shSheet{position:fixed;left:0;right:0;bottom:0;z-index:1401;background:#fbf6ea;border-radius:20px 20px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.2);padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.16,1,.3,1),visibility 0s .28s;max-width:560px;margin:0 auto;display:flex;flex-direction:column;max-height:calc(100% - 8px)}
+#shSheet>*{flex:none}
 #shSheet.on{transform:translateY(0);visibility:visible;transition:transform .28s cubic-bezier(.16,1,.3,1),visibility 0s}
 @media (min-width:760px){#shBack,#shSheet{left:50%;right:auto;width:432px;max-width:432px;margin-left:-216px}}
 .sh-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(11,72,91,.16);background:#fff;color:#0b485b;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(11,72,91,.12);-webkit-tap-highlight-color:transparent}
 .sh-x:active{background:#fdf2d6}
 .sh-grip{width:38px;height:4px;border-radius:2px;background:#d9cfb4;margin:2px auto 12px}
 .sh-h{font:600 19px Fraunces,Georgia,serif;color:var(--ocean);margin:0 44px 10px 0}
+#shSheet .sh-msg{flex:0 1 auto;min-height:66px;overflow-y:auto}   /* short screens and frames: the message scrolls, the buttons stay */
 .sh-msg{background:#fff;border:1px solid #eadfc4;border-radius:14px;padding:12px 14px;font:400 14px/1.5 Inter,'DM Sans',sans-serif;color:var(--ink);margin-bottom:12px;overflow-wrap:anywhere}
 .sh-msg u{color:var(--ocean);text-decoration:none;font-weight:600}
 .sh-btns{display:flex;flex-wrap:wrap;gap:8px}

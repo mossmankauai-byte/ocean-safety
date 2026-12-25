@@ -275,6 +275,16 @@ await pool([['a computer', 'before', ''], ['a phone', 'before', 'refused'], ['a 
   await fr.click('#sc button[data-name]');
   const m = await fr.innerText('#shSheet .sh-msg span'), label = (x) => fr.innerText(`#shSheet button[data-ch="${x}"] span`), end = (via) => `${SITE}/?island=kauai&beach=poipu&via=${via}`;
   ok(await label('msg') === (share === 'allowed' ? 'Text your group' : 'Copy message'), `${t}: the first button says ${await label('msg')}`);
+  // The map code lets the frame get as short as 420 px: a phone on its side. Nothing may leave the frame.
+  await page.evaluate(() => { const f = document.getElementById('f'); f.dataset.was = f.style.cssText; f.style.width = '320px'; f.style.height = '420px'; });
+  const fit = await fr.evaluate(async () => {
+    const s = document.querySelector('#shSheet .sh-msg span'), was = s.textContent; s.textContent = was + ' and more words'.repeat(16); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const box = [...document.querySelectorAll('#shSheet, #shSheet .sh-x, #shSheet .sh-msg, #shSheet button[data-ch]')].map((e) => e.getBoundingClientRect()), m = s.parentNode;
+    const got = { top: Math.min(...box.map((b) => b.top)), left: Math.min(...box.map((b) => b.left)), over: Math.max(...box.map((b) => b.bottom)) - innerHeight, wide: Math.max(...box.map((b) => b.right)) - innerWidth, h: innerHeight, scrolls: m.scrollHeight > m.clientHeight };
+    s.textContent = was; return got;
+  });
+  ok(fit.h === 420 && fit.top >= 0 && fit.left >= 0 && fit.over <= 0.5 && fit.wide <= 0.5 && fit.scrolls, `${t}: the share sheet does not fit a short frame: ${JSON.stringify(fit)}`);
+  await page.evaluate(() => { const f = document.getElementById('f'); f.style.cssText = f.dataset.was; });
   await fr.click('#shSheet button[data-ch="msg"]'); await page.waitForTimeout(250);
   if (share === 'allowed') ok((await fr.evaluate(() => window.__shared.text)) === `${m} ${end('msg')}`, `${t}: the share menu got something else`);
   else { ok(await label('msg') === 'Message copied', `${t}: no word that it was copied`); const p = await pasted(); ok(p === `${m} ${end('msg')}`, `${t}: Copy message left "${p}" on the clipboard`); }
