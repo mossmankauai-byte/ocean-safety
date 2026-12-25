@@ -460,7 +460,7 @@ function updApp(){
   openApp.href=appQs('preview');
   if(!tg){sA.value='';mailApp.href='#add';}
   else{
-  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/?ref=w-'+tg+'" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
+  sA.value='<div style="max-width:432px;margin:0 auto"><iframe src="'+SITE+esc(appQs(tg))+'" title="Hawaii beach guide by OceanSafe" loading="lazy" allow="web-share; clipboard-write" style="display:block;width:100%;height:680px;max-height:85vh;min-height:420px;border:1px solid rgba(15,60,70,.14);border-radius:16px;background:#fefbf3;box-shadow:0 10px 30px rgba(15,60,70,.12)"><\/iframe><p style="margin:10px 0 0;font:12px/1.4 system-ui,sans-serif;text-align:center;color:#5b6b6a">Beach conditions by <a href="'+SITE+'/?ref=w-'+tg+'" target="_blank" rel="noopener" style="color:#0f4c5c;font-weight:600;text-decoration:none">OceanSafe<\/a><\/p><\/div>';
   mailApp.href=mail('Free beach map for our website','full map','',sA.value);
   }
   ready();prev();

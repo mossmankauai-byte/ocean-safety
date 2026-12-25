@@ -150,7 +150,7 @@ check(JSON.stringify(resources[0]._meta) === JSON.stringify(card._meta), 'card',
 // Card data and beach data must match what the build script makes from the source files today.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-data-'));
 execFileSync('node', [path.join(ROOT, 'scripts/build_assistant_data.mjs'), '--keep-date', '--out', tmp], { stdio: 'pipe' });
-for (const f of ['beaches.json', 'card.json']) {
+for (const f of ['beaches.json', 'card.json', 'beach_shores.mjs']) {
   check(fs.readFileSync(path.join(tmp, f), 'utf8') === fs.readFileSync(path.join(ROOT, 'netlify/functions/data', f), 'utf8'), f, 'stale: run node scripts/build_assistant_data.mjs');
 }
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8'));
