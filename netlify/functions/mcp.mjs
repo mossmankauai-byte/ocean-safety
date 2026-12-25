@@ -40,7 +40,8 @@ const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kaua
   + 'When the person writes in Japanese or Hindi, pass lang "ja" or "hi" to any tool: every map link then opens the app '
   + 'in that language, and beach page links point to the Japanese or Hindi page. Answer them in their language.';
 
-// In chat card (MCP Apps). The card loads no script and calls no network; the map tiles are its only outside load.
+// In chat card (MCP Apps). The card loads no script and calls no network itself. Its buttons ask the
+// chat app to run one of the tools below and show the answer in place, so a next question brings back a map.
 // The URI carries a hash of the card, because ChatGPT keeps a card by its URI: a changed card
 // needs a new URI or people keep seeing the old one.
 const CARD_HASH = [...CARD.html].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36);
@@ -56,7 +57,7 @@ const CARD_META = {
   'openai/widgetPrefersBorder': true,
   'openai/widgetDescription': 'An OceanSafe card: for a beach, its photo, a map the person can pan and open full screen with '
     + 'nearby beaches, mapped rip currents and the swell direction, the latest readings with their time, NWS alerts, lifeguard '
-    + 'hours, known hazard and parking; for box jellyfish, a month calendar; for rip currents, trails and tides, a list. '
+    + 'hours, known hazard and parking, and buttons for a next question that change the card in place; for box jellyfish, a month calendar; for rip currents, trails and tides, a list. '
     + 'The card already shows all of this, so answer in one or two sentences, pass on the caution, and do not repeat the '
     + 'numbers or draw a calendar or map of your own. Readings only, no verdict.',
 };
@@ -65,7 +66,8 @@ const CARD_RESOURCE = {
   description: 'Card for one beach: map pin, latest readings with their time, lifeguard hours, known hazard and parking.',
   _meta: CARD_META,
 };
-const SHOWS_CARD = { ui: { resourceUri: CARD_URI }, 'openai/outputTemplate': CARD_URI };
+// widgetAccessible is ChatGPT's own key for letting the card's buttons run a tool.
+const SHOWS_CARD = { ui: { resourceUri: CARD_URI, visibility: ['model', 'app'] }, 'openai/outputTemplate': CARD_URI, 'openai/widgetAccessible': true };
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
 
 // NOAA tide prediction stations. Same stations the app uses, plus Hilo for the east side of Hawaiʻi Island.
