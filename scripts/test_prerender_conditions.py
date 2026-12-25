@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_freshness as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import build_today_pages as T  # noqa: E402
+import today_script as S  # noqa: E402
 
 FULL = {"wave": 2.3, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79, "uv": 0, "rain": 0,
         "at": "2026-12-01T05:00", "wave_max": 2.9, "wind_max": 16, "gust_max": 22, "uv_max": 8, "rain_sum": 0.02}
@@ -28,6 +29,9 @@ FIXTURE = {"forecast": {"current": {"time": "2026-12-01T05:00", "temperature_2m"
                                   "precipitation_sum": [0.02]}},
            "marine": {"current": {"wave_height": 2.3, "wave_period": 11}, "daily": {"wave_height_max": [2.9]}},
            "alerts": []}
+
+MS = lambda t: P.datetime.datetime.fromisoformat(t + ":00-10:00").timestamp() * 1000
+NONE = {k: {} for k in ("hanalei", "anini", "tunnels", "kee", "poipu")}      # alerts read, none at these beaches
 
 
 def text(h):
@@ -123,23 +127,20 @@ def test_date_moves_only_with_text():
 def test_dated_description():
     base = "Today's wave height for X. Conditions and facts, not a verdict."
     h = f'<meta name="description" content="{base}"><meta property="og:description" content="{base}">'
-    surf = P.surf_events([{"event": "High Surf Advisory", "areas": ["Oahu North Shore"], "ends": None},
-                          {"event": "Wind Advisory", "areas": ["Oahu North Shore"], "ends": None},
-                          {"event": "High Surf Warning", "areas": ["Kauai North"], "ends": None}], P.TREES["oahu/today"][1])
-    assert surf == ["High Surf Advisory"], surf
+    surf = dict(ev="High Surf Advisory", now=True, end=True, **{"from": MS("2026-12-01T03:00"), "to": MS("2026-12-02T06:00")})
     lead = P.desc_lead("Waimea Bay", "Oʻahu", FULL, surf)
-    assert lead == "Dec 1: waves near 2.3 ft, wind 12 mph, NWS High Surf Advisory (read 5:00 AM HST). ", lead
+    assert lead == "Dec 1: waves near 2.3 ft, wind 12 mph, NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). ", lead
     h1 = P.with_desc(h, lead)
     assert h1.count("Dec 1:") == 2 and h1.count(base) == 2
-    h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", dict(FULL, at="2026-12-02T05:00"), []))   # next day replaces, never stacks
+    h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", dict(FULL, at="2026-12-02T05:00"), {}))   # next day replaces, never stacks
     assert "Dec 1:" not in h2 and h2.count("Dec 2:") == 2 and "no NWS surf alert" in h2 and h2.count(base) == 2
     assert P.with_desc(h2, "") == h                                   # no reading: the page's own description comes back
     assert "NWS" not in P.desc_lead("X", "Maui", FULL, None)       # alerts not read: say nothing about them
-    assert P.desc_lead("X", "Maui", dict(FULL, at=None), []) == ""    # no time from the feed: no dated line
-    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-20T05:00"), []).startswith("Dec 20 (Sun, open today, entry 6:45 a.m. to 1:30 p.m.): waves")
-    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-22T05:00"), []).startswith("Dec 22 (Tue, closed today): waves")
-    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-25T05:00"), []).startswith("Dec 25 (Fri, closed today)")
-    assert P.LEAD_RE.match(P.desc_lead("Hanauma Bay", "Oʻahu", FULL, []))   # still replaced, never stacked, the next day
+    assert P.desc_lead("X", "Maui", dict(FULL, at=None), {}) == ""    # no time from the feed: no dated line
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-20T05:00"), {}).startswith("Dec 20 (Sun, open today, entry 6:45 a.m. to 1:30 p.m.): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-22T05:00"), {}).startswith("Dec 22 (Tue, closed today): waves")
+    assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-25T05:00"), {}).startswith("Dec 25 (Fri, closed today)")
+    assert P.LEAD_RE.match(P.desc_lead("Hanauma Bay", "Oʻahu", FULL, {}))   # still replaced, never stacked, the next day
     house_rules(h1, "dated description")
 
 
@@ -154,12 +155,40 @@ def _spots():
 
 def test_nearby_kauai_pick_and_guarded_first():
     sp = _spots()
-    h = P.nearby_html(sp[0], sp, True, {"kee"})
+    h = P.nearby_html(sp[0], sp, True, {"kee"}, NONE)
     t = text(h)
     assert t.index("Kēʻē") < t.index("ʻAnini"), "lifeguarded beach goes first"
     assert "Poʻipū" not in t, "only the three nearest"
     assert "ʻAnini read calmer at that time" in t
     house_rules(h, "nearby kauai")
+
+
+def test_nothing_is_calmer_under_an_alert():
+    sp, a = _spots(), {"ev": "High Surf Warning"}
+    for surf in (dict(NONE, hanalei=a), dict(NONE, anini=a), None):           # this beach, the one suggested, alerts not read
+        t = text(P.nearby_html(sp[0], sp, True, {"kee"}, surf))
+        assert "calmer" not in t.lower() and re.search(r"Kēʻē\s+\(lifeguard tower\)", t), t
+        h = P.with_alt('<a class="alt" href="/today/anini"><span>', "hanalei", surf)
+        assert 'style="display:none"' in h and P.with_alt(h, "hanalei", surf) == h
+        assert P.with_alt(h, "hanalei", NONE) == '<a class="alt" href="/today/anini"><span>'
+
+
+def test_surf_alert_is_matched_to_the_beach():
+    """The 24 Dec 2026 fault: a north shore page named the west shore's Advisory next to its own Warning."""
+    cases = {c["name"]: c for c in json.loads((ROOT / "tests/nws/cases.json").read_text())}
+    want = json.loads((ROOT / "tests/nws/expected.json").read_text())
+    pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
+    for name, c in cases.items():
+        got = P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"]))
+        assert got is not None and len(got) == 154
+        for k, a in got.items():
+            isl, i = k.split("/")
+            assert (a["ev"] if a and a["now"] else "") == want[name][isl].get(i, ""), f"{name} {k}: {a}"
+    c = cases["not_started"]
+    later = [a for a in P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"])).values() if a]
+    assert later and all(not a["now"] for a in later) and " starts " in P.surf_text(later[0])
+    assert P.surf_cover(None, pages, P.datetime.datetime.now(P.HST)) is None
+    assert P.surf_cover([{"x": 1}], pages, P.datetime.datetime.now(P.HST)) is None, "an answer that cannot be read is not 'no alert'"
 
 
 def test_nearby_other_islands_readings_only():
@@ -171,7 +200,7 @@ def test_nearby_other_islands_readings_only():
 
 def test_nearby_no_pick_when_close():
     sp = [x[:4] + (dict(FULL, wave=2.0 + i * 0.1),) for i, x in enumerate(_spots())]
-    assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
+    assert "read calmer" not in P.nearby_html(sp[0], sp, True, set(), NONE)
 
 def test_tide_line():
     st = ("1611400", "Nāwiliwili")
@@ -264,16 +293,16 @@ if __name__ == "__main__":
 def test_tldr_box():
     h = (ROOT / "oahu/today/waikiki.html").read_text()
     c = dict(FULL, at="2026-12-20T05:00")
-    box = P.tldr("Waikīkī Beach (Beach Center)", h, c, ["High Surf Advisory"], tree="oahu/today")
-    assert "Today at a glance" in box and "Sun, Dec 20, read 5:00 AM HST" in box and "NWS surf alert: High Surf Advisory in effect (official: " in box
+    box = P.tldr("Waikīkī Beach (Beach Center)", h, c, dict(ev="High Surf Advisory", now=True, end=True, **{"from": 0, "to": MS("2026-12-21T06:00")}), tree="oahu/today")
+    assert "Today at a glance" in box and "Sun, Dec 20, read 5:00 AM HST" in box and "NWS surf alert: High Surf Advisory in effect until 6:00 AM HST Monday, December 21 (official: " in box
     assert "Lifeguard: 8am to 6:30pm daily (official: " in box and "City and County of Honolulu Ocean Safety" in box
     assert "Official sources: " in box and "a forecast model" in box and "official: <a href=\"https://open-meteo" not in box
     h1 = P.with_tldr(h, box)
     assert h1.count('id="tldr"') == 1 and h1.index('id="tldr"') > h1.index("</h1>")
     assert P.with_tldr(h1, box) == h1                                 # same box again: nothing moves
-    assert P.with_tldr(h1, P.tldr("X", h, dict(c, at="2026-12-21T05:00"), [])).count('id="tldr"') == 1   # next day replaces
+    assert P.with_tldr(h1, P.tldr("X", h, dict(c, at="2026-12-21T05:00"), {})).count('id="tldr"') == 1   # next day replaces
     assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
-    hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
+    hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), {})
     assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
     assert "No reading this time" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
