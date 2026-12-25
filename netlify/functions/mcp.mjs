@@ -434,10 +434,12 @@ async function stateAlerts() {
 // kept apart, so the answer never says there is no advisory in the area.
 function alertsFor(b, state, point) {
   const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
+  // The same alert usually sits in both lists as two objects, so it is told apart by its id.
+  const keyOf = (f) => f.properties.id || JSON.stringify(f.properties), atPoint = new Set(point.map(keyOf));
   const inZone = (f) => { const z = f.properties.geocode?.UGC; return Array.isArray(z) && z.includes(b.nws_zone); };
   const zoned = state.filter(inZone);
   for (const f of [...state.filter((x) => /^High Surf/.test(x.properties.event)), ...zoned, ...point]) {
-    const p = f.properties, key = p.id || JSON.stringify(p);
+    const p = f.properties, key = keyOf(f);
     const end = Date.parse(p.ends || p.expires || '');
     if (seen.has(key) || (p.status && p.status !== 'Actual') || p.messageType === 'Cancel' || end <= now) continue;
     seen.add(key);
@@ -450,7 +452,7 @@ function alertsFor(b, state, point) {
       if (!nwsCovers(surf, here)) {
         // Another zone's alert says nothing about this beach, unless the lookup by its own point returned it: then it counts.
         if (inZone(f)) other.push({ ...a, note: 'The National Weather Service names other shores in this forecast zone for this alert, not the direction this beach faces. Tell the person about it, and do not say it does not affect this beach.' });
-        if (inZone(f) || !point.includes(f)) continue;
+        if (inZone(f) || !atPoint.has(key)) continue;
       }
     }
     on.push(a);

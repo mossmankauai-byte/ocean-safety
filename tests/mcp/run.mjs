@@ -260,6 +260,10 @@ Object.assign(nws, good);
   check((await ask({ beach: 'hanalei' })).beach?.id === 'hanalei', 'malformed zones', 'the whole answer failed');
   nws.state = { features: [] }; nws.point = { features: [mk('High Surf Advisory', ['HIZ030'], { description: '* WHERE...East facing shores of Kauai.' })] };
   check(surfOn(await ask({ beach: 'hanalei' })).length === 1, 'point alert, other zone', 'an alert returned for the beach point was dropped or set aside');
+  nws.state = structuredClone(nws.point);
+  check(surfOn(await ask({ beach: 'hanalei' })).length === 1, 'point alert, other zone, in both lists', 'an alert returned for the beach point was dropped because the statewide list has it too');
+  nws.point = { features: [] };
+  check(!surfOn(await ask({ beach: 'hanalei' })).length, 'other zone, statewide only', 'an alert for another zone was shown at this beach');
 }
 Object.assign(nws, { state: { features: [] }, point: { features: [] } });
 { const r = await ask({ beach: 'hanalei' }); check(!r.alerts.length && !r.unavailable.length, 'all clear', 'a clean answer with no alerts reads as something else'); }
