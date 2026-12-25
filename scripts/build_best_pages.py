@@ -30,6 +30,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
@@ -224,6 +225,9 @@ def hours_summary(rows):
     other = [b for b in rows if lg(b) != common]
     s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
          else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
+    plain = {re.sub(r"\s*\([^()]*\)", "", lg(b)).rstrip(".") for b in rows}      # hours without the source or tower note
+    if other and len(plain) == 1:                  # same hours at every tower: one plain sentence, not a split list
+        return f"All {len(rows)} with a lifeguard tower list {plain.pop()}."
     if other:
         s += " The others: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in other) + "."
     return s
@@ -350,7 +354,7 @@ def page(key, isl, L, rows, all_b, style):
                    f"{e(lab)} records have not had a local human review yet, so check the lifeguard tower and posted signs when you arrive.")
     others = " &middot; ".join(f'<a href="/{key}/best/{o["slug"]}">{e(o["h1"].split(":")[0])}</a>'
                                for o in LISTS[key] if o["slug"] != L["slug"])
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>

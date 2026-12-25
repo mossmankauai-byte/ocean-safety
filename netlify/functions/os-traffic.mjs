@@ -81,12 +81,32 @@ const buildQueries = (n) => ({
     GROUP BY s ORDER BY u DESC LIMIT 6`,
 
   islands: `SELECT multiIf(
-      properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu','Oahu',
-      properties.$current_url ILIKE '%island=maui%' OR properties.$pathname='/maui','Maui',
-      properties.$current_url ILIKE '%island=hawaii%' OR properties.$pathname='/hawaii'
+      properties.$current_url ILIKE '%island=oahu%' OR properties.$pathname='/oahu' OR properties.$pathname='/go/oahu','Oahu',
+      properties.$current_url ILIKE '%island=maui%' OR properties.$pathname='/maui' OR properties.$pathname='/go/maui','Maui',
+      properties.$current_url ILIKE '%island=hawaii%' OR properties.$pathname='/hawaii' OR properties.$pathname='/go/hawaii'
         OR properties.$pathname LIKE '/big-island%','Hawaii Island','Kauai') i,
       count(DISTINCT distinct_id) u
     FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY i ORDER BY u DESC`,
+
+  // Phase 3b funnel, one row per today page tree. Counts only: views of the tree's pages and
+  // each convert.js step. page_tree is sent by convert.js; views are matched on the path.
+  funnel: `SELECT multiIf(
+      event != '$pageview', toString(properties.page_tree),
+      properties.$pathname LIKE '/oahu/today%', 'oahu/today',
+      properties.$pathname LIKE '/maui/today%', 'maui/today',
+      properties.$pathname LIKE '/big-island/today%', 'big-island/today',
+      'today') t,
+      countIf(event = '$pageview') views,
+      countIf(event = 'open_map_click') openMap,
+      countIf(event = 'nearby_click') nearby,
+      countIf(event = 'share_click') share,
+      countIf(event = 'install_accept') install,
+      countIf(event = 'operator_cta_click') operator
+    FROM events WHERE ${CUR(n)} AND ${PROD}
+      AND ((event = '$pageview' AND (properties.$pathname LIKE '/today%' OR properties.$pathname LIKE '/oahu/today%'
+            OR properties.$pathname LIKE '/maui/today%' OR properties.$pathname LIKE '/big-island/today%'))
+        OR event IN ('open_map_click','nearby_click','share_click','install_accept','operator_cta_click'))
+    GROUP BY t ORDER BY views DESC LIMIT 8`,
 
   devices: `SELECT coalesce(nullIf(properties.$device_type,''),'Unknown') d, count(DISTINCT distinct_id) u
     FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY d ORDER BY u DESC LIMIT 4`,
@@ -114,7 +134,8 @@ export default async (req) => {
   try {
     const Q = buildQueries(days);
     const keys = Object.keys(Q);
-    const rows = await Promise.all(keys.map((k) => hog(Q[k])));
+    // The funnel is an extra: if its query fails the rest of the strip still loads.
+    const rows = await Promise.all(keys.map((k) => (k === 'funnel' ? hog(Q[k]).catch(() => null) : hog(Q[k]))));
     const out = { ok: true, days, asOf: new Date().toISOString() };
     keys.forEach((k, i) => { out[k] = rows[i]; });
 

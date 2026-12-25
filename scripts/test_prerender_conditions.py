@@ -16,6 +16,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_freshness as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import build_today_pages as T  # noqa: E402
 
@@ -43,7 +44,7 @@ def test_full_reading():
     assert "5:00 AM HST on Tuesday, December 1, 2026" in t
     assert "waves near 2.3 ft" in t and "wind 12 mph from the east" in t
     assert "Missing from this reading" not in t
-    assert "once a day, near 5 AM HST" in t
+    assert "rewritten a few times a day, not live" in t
     assert not re.search(r"\bright now\b|\bnow\b", t, re.I)
     house_rules(b, "full")
 
@@ -73,6 +74,21 @@ def test_hub_headers():
     assert "Waves at reading" in h and "Wind at reading" in h
     assert not re.search(r"\bnow\b", text(h), re.I)
     house_rules(h, "hub")
+
+
+def test_island_summary_names_no_beach():
+    lo, hi = dict(FULL, wave=1.2, wind=4.0), dict(FULL, wave=6.8, wind=17.0)
+    rows = [("Waikīkī Beach", "/oahu/today/waikiki", lo), ("Sunset Beach", "/oahu/today/sunset", hi)]
+    coasts = [("South Shore", {"/oahu/today/waikiki"}), ("North Shore", {"/oahu/today/sunset"})]
+    h = P.summary_block("Oʻahu", rows, coasts, "")
+    t = text(h)
+    assert "1.2 to 6.8 ft" in t and "4 to 17 mph" in t and "South Shore, 1.2 ft; North Shore, 6.8 ft" in t
+    assert "Waikīkī" not in t and "Sunset" not in t, "the summary must not single out a beach"
+    assert re.search(r"\b20\d\d\b", t), "the summary carries the date of the reading"
+    assert P.summary_block("Oʻahu", [], coasts, "") == P.SUM_EMPTY
+    assert P.with_summary("<p>x</p>" + P.HUB_EMPTY, h, '<div id="hub-readings">').count('id="island-summary"') == 1
+    assert P.with_summary(P.with_summary(P.SUM_EMPTY, h), h) == h
+    house_rules(h, "summary")
 
 
 def test_date_moves_only_with_text():
@@ -157,6 +173,79 @@ def test_nearby_no_pick_when_close():
     sp = [x[:4] + (dict(FULL, wave=2.0 + i * 0.1),) for i, x in enumerate(_spots())]
     assert "read calmer" not in P.nearby_html(sp[0], sp, True, set())
 
+def test_tide_line():
+    st = ("1611400", "Nāwiliwili")
+    preds = [("2026-12-21 03:12", 1.94, "H"), ("2026-12-21 09:40", 0.31, "L")]
+    t = P.tide_line(st, preds, "2026-12-21")
+    assert t.startswith("NOAA tide predictions for Monday, December 21 at the Nāwiliwili station"), t
+    assert "high 1.9 ft at 3:12 AM, low 0.3 ft at 9:40 AM" in t, t
+    assert t.endswith("Predicted for the station, not measured at the beach."), t
+    assert P.tide_line(st, [], "2026-12-21") == "" and P.tide_line(None, preds, "2026-12-21") == ""
+    assert "\u2014" not in t and "\u2013" not in t
+
+
+def test_near_now_box_and_titles():
+    me = ("a", "A Beach", "", (21.0, -157.0), FULL)
+    others = [("b", "B Beach", "/oahu/today/b", (21.01, -157.0), FULL), ("c", "C Beach", "/oahu/today/c", (21.3, -157.0), dict(FULL, wave=0.5)),
+              ("d", "D Beach", "/oahu/today/d", (21.1, -157.0), None)]
+    box = P.near_now(me, others)
+    assert P.NEAR_RE.fullmatch(box), "the box must match its own marker so the next run can replace it"
+    t = text(box)
+    assert "Readings at nearby beaches" in t and "5:00 AM HST" in t and "not a ranking" in t
+    assert t.index("B Beach") < t.index("C Beach") and "D Beach" not in t        # nearest first, no reading no row
+    assert "calmer" not in t.lower() and "right now" not in t.lower()
+    assert box.count('data-ev="nearby_click"') == 2
+    house_rules(box, "near-now")
+    assert P.near_now(me, []) == P.NEAR_EMPTY
+    assert P.beach_title("Hanalei Bay", FULL) == "Hanalei Bay swimming conditions today: Dec 1 reading"
+    assert P.beach_title("Two Step", FULL, noswim=True) == "Two Step today: Dec 1 waves and wind reading"
+    assert P.beach_title("Hanalei Bay", None) == "Hanalei Bay today: live waves and wind reading"       # no reading, no date
+    hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
+    once = P.hub_title(hub, [("x", "/x", FULL)])
+    assert "<title>Maui Beach Conditions Today, Dec 1: Live Surf at 45 Beaches</title>" == once
+    assert P.hub_title(once, [("x", "/x", dict(FULL, at="2026-12-02T05:00"))]).count("Dec 2:") == 1
+    assert P.hub_title(once, []) == hub
+
+
+def test_new_page_without_a_reading_is_not_fresh():
+    """A beach page added after the last run must not be skipped by the daily job's "Already fresh?" step."""
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        for hub in F.HUBS:
+            (tmp / hub).mkdir(parents=True)
+        (tmp / "today/read.html").write_text(P.missing_block("X", "5:00 AM HST"))    # asked, no answer: counts as read
+        assert F.unread_pages(tmp) == []
+        (tmp / "today/moloaa.html").write_text(P.LOADING)
+        assert F.unread_pages(tmp) == ["/today/moloaa"]
+    finally:
+        shutil.rmtree(tmp)
+    assert F.unread_pages(ROOT) == [], "a beach page on disk has never been given a reading"
+
+
+def test_new_beach_builder_leaves_built_pages_alone():
+    """Running it again must not put the loading line back or move dateModified."""
+    import build_new_beach_pages as N
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    try:
+        for d in ("today", "big-island/today", "scripts/data"):
+            shutil.copytree(ROOT / d, tmp / d)
+        for f in ("llms.txt", "sitemap.xml"):
+            shutil.copy(ROOT / f, tmp / f)
+        (tmp / "data").symlink_to(ROOT / "data")
+        page, gone = tmp / "today/moloaa.html", tmp / "today/wainiha.html"
+        gone.unlink()
+        before = {p: p.read_bytes() for d in ("today", "big-island/today") for p in (tmp / d).glob("*.html") if p.name != "index.html"}
+        old, old_argv = (N.ROOT, N.GRID, T.ROOT), sys.argv
+        N.ROOT, N.GRID, T.ROOT, sys.argv = tmp, tmp / "scripts/data/beach-word-grid.csv", tmp, ["x"]
+        try:
+            N.main()
+        finally:
+            (N.ROOT, N.GRID, T.ROOT), sys.argv = old, old_argv
+        assert page.exists() and all(p.read_bytes() == b for p, b in before.items()), "a page with a reading was written over"
+        assert P.LOADING in gone.read_text(), "a missing page is still built"
+    finally:
+        shutil.rmtree(tmp)
+
 
 if __name__ == "__main__":
     fails = 0
@@ -186,7 +275,7 @@ def test_tldr_box():
     assert "deaths" not in P.one_thing(h) and P.one_thing(h)            # the death sentence is skipped, another is kept
     hb = P.tldr("Hanauma Bay", (ROOT / "oahu/today/hanauma_bay.html").read_text(), dict(c, at="2026-12-22T05:00"), [])
     assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
-    assert "No reading this morning" in P.tldr("X", h, None, None, "5:00 AM HST")
+    assert "No reading this time" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
     l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
     assert P.with_sources_ld(l1, "oahu/today", "Waikīkī Beach (Beach Center)") == l1   # running again changes nothing

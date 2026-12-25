@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v479-2026-12-21-share';   // Share sheet with a ready message, WhatsApp and LINE, and share counting, on top of v478 (story Shorts).
+const CACHE_VERSION = 'v526-2026-12-24-share';   // Share sheet with a ready message, WhatsApp and LINE, and share counting, on top of v524 (embed cards open the full map). Above every open PR: v525 is PR 203.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

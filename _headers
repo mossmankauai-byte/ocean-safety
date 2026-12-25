@@ -143,3 +143,67 @@
 # ChatGPT app domain proof, plain text
 /.well-known/openai-apps-challenge
   Content-Type: text/plain; charset=utf-8
+
+# Operator pages (seller portal, pilot agreement, plan, staff, setup, stay-close):
+# for partners and staff, not for search. Listed one by one, both .html and clean-URL
+# forms, because Netlify splats only match whole trailing segments. /onboard is the
+# rewrite that serves stay-close-signup.html.
+/portal/*
+  X-Robots-Tag: noindex, nofollow
+/portal-demo/*
+  X-Robots-Tag: noindex, nofollow
+/portal-preview/*
+  X-Robots-Tag: noindex, nofollow
+/portal-shop/*
+  X-Robots-Tag: noindex, nofollow
+/pilot-agreement.html
+  X-Robots-Tag: noindex, nofollow
+/pilot-agreement
+  X-Robots-Tag: noindex, nofollow
+/plan.html
+  X-Robots-Tag: noindex, nofollow
+/plan
+  X-Robots-Tag: noindex, nofollow
+/setup.html
+  X-Robots-Tag: noindex, nofollow
+/setup
+  X-Robots-Tag: noindex, nofollow
+/staff.html
+  X-Robots-Tag: noindex, nofollow
+/staff
+  X-Robots-Tag: noindex, nofollow
+/stay-close-dispose.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-dispose
+  X-Robots-Tag: noindex, nofollow
+/stay-close-hub.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-hub
+  X-Robots-Tag: noindex, nofollow
+/stay-close-operator-portal.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-operator-portal
+  X-Robots-Tag: noindex, nofollow
+/stay-close-operators.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-operators
+  X-Robots-Tag: noindex, nofollow
+/stay-close-signup.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-signup
+  X-Robots-Tag: noindex, nofollow
+/stay-close-timeshare.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-timeshare
+  X-Robots-Tag: noindex, nofollow
+/stay-close-v2.html
+  X-Robots-Tag: noindex, nofollow
+/stay-close-v2
+  X-Robots-Tag: noindex, nofollow
+/onboard
+  X-Robots-Tag: noindex, nofollow
+
+# MCP server card, for clients that look the connector up by domain
+/.well-known/mcp/server-card.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *

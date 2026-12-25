@@ -23,7 +23,10 @@ import pathlib
 import re
 import sys
 
-from fontTools.ttLib import TTFont
+try:
+    from fontTools.ttLib import TTFont
+except ImportError:  # the converted fonts in .cache-fonts are enough to draw with
+    TTFont = None
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -62,6 +65,9 @@ def font(size):
 def cmap():
     if not hasattr(cmap, "m"):
         font(10)
+        if TTFont is None:
+            cmap.m = {ord(c) for c in "āēīōūĀĒĪŌŪ"}
+            return cmap.m
         cmap.m = TTFont(ROOT / ".cache-fonts/fraunces-600-ext.ttf").getBestCmap()
     return cmap.m
 
@@ -121,7 +127,7 @@ def island(key):
     return ISLANDS[key]
 
 
-def card(key, label, name, shore, lat, lon):
+def card(key, label, name, shore, lat, lon, kicker="LIVE BEACH CONDITIONS", tagline="Surf, wind and lifeguards, updated daily"):
     """Drawn at twice the size and scaled down: Fraunces at small sizes renders badly with hinting."""
     S = 2
     img = Image.new("RGB", (W * S, H * S), CREAM)
@@ -135,13 +141,14 @@ def card(key, label, name, shore, lat, lon):
     P = lambda x, y: (ox + (x - x0) * k * sc, oy + (y1 - y) * sc)
     for r in rings:
         d.polygon([P(x, y) for x, y in r], fill=TEAL, outline=LINE)
-    bx, by = P(lon, lat)
-    for rad, col in ((30, CREAM), (22, TEAL), (17, GOLD)):
-        rad *= S
-        d.ellipse((bx - rad, by - rad, bx + rad, by + rad), fill=col)
+    if lat is not None:
+        bx, by = P(lon, lat)
+        for rad, col in ((30, CREAM), (22, TEAL), (17, GOLD)):
+            rad *= S
+            d.ellipse((bx - rad, by - rad, bx + rad, by + rad), fill=col)
     T = lambda xy, text, size, fill: draw_text(d, (xy[0] * S, xy[1] * S), text, size * S, fill)
     y = 70
-    T((64, y), "LIVE BEACH CONDITIONS", 24, (138, 92, 10))
+    T((64, y), kicker, 24, (138, 92, 10))
     y += 58
     size = 66
     lines = wrap(name, size, 500)
@@ -152,10 +159,10 @@ def card(key, label, name, shore, lat, lon):
         T((64, y), ln, size, INK)
         y += int(size * 1.15)
     y += 14
-    for ln in wrap(f"{shore}, {label}", 32, 500):
+    for ln in wrap(f"{shore}, {label}" if shore else label, 32, 500):
         T((64, y), ln, 32, TEAL)
         y += 42
-    T((64, 500), "Surf, wind and lifeguards, updated daily", 26, (60, 70, 70))
+    T((64, 500), tagline, 26, (60, 70, 70))
     T((64, 545), "oceansafety.app", 28, TEAL)
     img = img.resize((W, H), Image.LANCZOS)
     buf = io.BytesIO()
@@ -229,10 +236,15 @@ def main():
                     p.write_text(out, encoding="utf-8")
             page_url = f"{SITE}/{tree}/{p.stem}"
             entries.append(f"  <url>\n    <loc>{page_url}</loc>\n    <image:image>\n      <image:loc>{url}</image:loc>\n    </image:image>\n  </url>")
+    smp = ROOT / "sitemap-images.xml"
+    mine = {b.split("<loc>")[1].split("</loc>")[0] for b in entries}
+    if smp.exists():   # keep the entries build_page_cards.py wrote for other trees
+        entries += [b for b in re.findall(r"  <url>.*?</url>", smp.read_text(encoding="utf-8"), re.S)
+                    if b.split("<loc>")[1].split("</loc>")[0] not in mine
+                    and not any(b.split("<loc>")[1].startswith(f"{SITE}/{t}/") for t in TREES)]
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
           + "\n".join(entries) + "\n</urlset>\n")
-    smp = ROOT / "sitemap-images.xml"
     if not smp.exists() or smp.read_text(encoding="utf-8") != sm:
         if not check:
             smp.write_text(sm, encoding="utf-8")

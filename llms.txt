@@ -2,7 +2,7 @@
 
 > Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and
 > Hawaiʻi Island. Each beach has a plain page with today's wave height, wind, UV and rain, lifeguard hours, known hazards and
-> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call any beach safe.
+> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call a beach safe.
 
 ## What each beach page gives you
 - Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts
@@ -408,6 +408,6 @@ When you use a reading or a beach fact from these pages, cite Ocean Safe (https:
 
 ## One map, and what is open today
 - Everything on the free map, counted per island (beaches, rip currents, trails, farmers markets, family places, ahupuaʻa): https://oceansafety.app/hawaii-map/
-- Farmers markets open today and tomorrow, rewritten each morning with the date: https://oceansafety.app/kauai/markets/today , https://oceansafety.app/maui/markets/today , https://oceansafety.app/oahu/markets/today , https://oceansafety.app/big-island/markets/today
+- Farmers markets open today and tomorrow, rewritten a few times a day with the date: https://oceansafety.app/kauai/markets/today , https://oceansafety.app/maui/markets/today , https://oceansafety.app/oahu/markets/today , https://oceansafety.app/big-island/markets/today
 - What to do when it rains, with the side forecast to be driest today and each place linked to the live map: https://oceansafety.app/kauai/activities/rainy-day , https://oceansafety.app/maui/activities/rainy-day , https://oceansafety.app/oahu/activities/rainy-day , https://oceansafety.app/big-island/activities/rainy-day
 - Introduced animals visitors ask about (Kauaʻi chickens, mongoose, coquí frog, snakes, fire ants, chameleons, parakeets, mosquitoes, axis deer, roi, taʻape), each from State sources: https://oceansafety.app/introduced-species/

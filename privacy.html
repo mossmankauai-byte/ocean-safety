@@ -55,6 +55,7 @@ footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--border);font-
 footer a{color:var(--mute)}
 .addr{margin-top:10px;font-size:13.5px;color:#33403f}
 </style>
+<script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>
@@ -63,7 +64,7 @@ footer a{color:var(--mute)}
 <nav class="crumb"><a href="/">Home</a> &rsaquo; Privacy</nav>
 
 <h1>Privacy Policy</h1>
-<p class="eff">Effective 16 July 2026 · Version 2.0</p>
+<p class="eff">Effective 21 December 2026 · Version 2.1</p>
 
 <p class="intro">Ocean Safe is a free beach-safety guide for Hawaiʻi, run by Tropical Agronomics LLC dba OceanSafe. There are no accounts, no signup, and no login. Nobody types a name into this app.</p>
 <p>But "no accounts" is not the same as "no data." This page explains exactly what happens when you open the app — what stays on your phone, what leaves it, and who else sees your visit. We went through the code line by line to write it. Where an earlier version of this policy was wrong, we say so at the bottom.</p>
@@ -121,6 +122,7 @@ footer a{color:var(--mute)}
 </ul>
 <p>That last one deserves a plain statement: if you tap a tour listing, we record which tour on which site. We use it to see whether the recommendations are any good. We do not follow you to that site or watch what you do there.</p>
 <p>What PostHog does <b>not</b> do here: no session recording (off in our config), no person profiles (we never call identify, so no profile is ever built), no cookies. It keeps a random id in your browser's local storage instead of a cookie. That is not a meaningful privacy win and we're not going to pretend it is — it's a durable id either way. The reason it matters is that we never attach a name to it, because we never have one.</p>
+<p><b>If you opened Ocean Safe inside another website.</b> Some Hawaiʻi sites show our map in a frame on their own pages. The address of that frame carries a short site tag the site owner chose, such as <code>?ref=w-their-site</code>. When the map loads there, PostHog records that tag with your visit, along with the island and beach the frame opened on, on top of everything in the list above. We use it to tell that site's owner how many visits came through their page. The owner gets totals only, never anything about one visitor. The visit counter in section 3 does not run for these visits.</p>
 
 <h3>2. Error monitoring — Sentry</h3>
 <p class="meta"><b>Runs on:</b> oceansafety.app only. &nbsp;·&nbsp; <b>Off if:</b> your browser sends Do Not Track.</p>
@@ -225,6 +227,7 @@ footer a{color:var(--mute)}
 <section>
 <h2>Changes</h2>
 <p>When this policy changes materially, we bump the version, date it, and note what changed here.</p>
+<p><b>Version 2.1, 21 December 2026.</b> Added what we record when the map is shown in a frame on another website: the site tag, with the island and beach the frame opened on.</p>
 <p><b>Version 2.0 — 16 July 2026.</b> Full rewrite following a code audit. Corrections to the May 2026 version:</p>
 <ul>
 <li>The old policy said your Locate Me position "never leaves your device." It does — a version rounded to about 1&nbsp;km goes to our server for weather. Corrected above.</li>

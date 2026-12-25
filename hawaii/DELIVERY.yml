@@ -1,0 +1,9 @@
+# Delivery spec for the statewide topic pages (/hawaii/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static statewide pages on one topic across Kauai, Maui, Oahu and Hawaii Island, built by scripts/build_hawaii_pages.py.
+must_be_true_after: >
+  Only those four islands are covered and the page says so. No page states today's advisory, warning or closure on its own authority: it names the agency page that does. No beach is called safe and no island or beach is ranked.
+  A threshold, date window or tide figure names its source and the date it was read. The only counting is the site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

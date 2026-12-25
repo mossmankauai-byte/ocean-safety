@@ -1,35 +1,65 @@
 name: Daily freshness
 
-# Each morning: write today's readings into the beach pages (so search and assistant
+# A few times a day: write today's readings into the beach pages (so search and assistant
 # crawlers, which do not run scripts, can read them), move lastmod and dateModified on the
 # pages that changed, then tell IndexNow (Bing and others) which URLs changed.
 # Netlify deploys on the push.
 
 on:
   schedule:
-    - cron: "0 15 * * *"   # 15:00 UTC = 5:00am HST
+    # GitHub starts scheduled runs late, by hours on the busiest minutes (the old single
+    # "0 15" entry was starting between 9 AM and 12:30 PM HST). So: off-peak minutes, and
+    # more than one entry per window. The first run in a window does the work and the
+    # later ones stop at the "Already fresh?" step.
+    - cron: "17 14 * * *"   # 4:17 AM HST, morning window
+    - cron: "17 15 * * *"   # 5:17 AM HST
+    - cron: "17 16 * * *"   # 6:17 AM HST
+    - cron: "47 21 * * *"   # 11:47 AM HST, midday window
+    - cron: "47 22 * * *"   # 12:47 PM HST
+    - cron: "17 4 * * *"    # 6:17 PM HST, evening, so the reading is never over 12 hours old at dawn
   workflow_dispatch: {}      # allow manual runs
 
 permissions:
   contents: write
+
+# One run at a time: a delayed start waits for the one before it, then finds the pages fresh and skips.
+concurrency:
+  group: daily-freshness
+  cancel-in-progress: false
 
 jobs:
   freshen:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}   # the branch tip when the job starts, so a queued run sees the push before it
+      - name: Already fresh?
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          # A scheduled run that lands within 3 hours of the last reading has nothing to add.
+          if python3 scripts/check_freshness.py --local --max-hours 3; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Write today's readings into the beach pages
+        if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/prerender_conditions.py --urls-out "$RUNNER_TEMP/changed-urls.txt"
       - name: Roll the shore pages forward (box jellyfish dates)
+        if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_shore_pages.py
       - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
+        if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_map_pages.py
+      - name: Put each page's own share picture back (the builders write the default)
+        run: python3 scripts/build_page_cards.py --no-draw
       - name: Commit and push if changed
         id: push
+        if: steps.fresh.outputs.skip != '1'
         run: |
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
+          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
           if git diff --staged --quiet; then
             echo "Nothing to refresh."
           else

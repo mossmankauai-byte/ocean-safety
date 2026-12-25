@@ -23,6 +23,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 import build_place_pages as PP  # noqa: E402
@@ -50,7 +51,7 @@ def hours(p):
 
 
 def shell(title, desc, url, og, ld, style, crumb, body, cta, more):
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi</small></span></a></header>
 <nav class="crumb">{crumb}</nav>
@@ -247,7 +248,7 @@ def rainy_day(key, acts, markets, style):
     body += SH.faq_block(qa)
     body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list"><li>Which side is wetter: the '
              f'<a href="{RAIN_ATLAS}" rel="noopener">Rainfall Atlas of Hawaiʻi</a>, University of Hawaiʻi at Mānoa.</li>'
-             '<li>Today\'s rain by side: Open-Meteo forecast at each beach, read each morning.</li>'
+             '<li>Today\'s rain by side: Open-Meteo forecast at the beaches Ocean Safe lists, read a few times a day.</li>'
              '<li>Places, hours and prices: Ocean Safe\'s own records. Check with the place before you go.</li></ul></div>\n')
     title = f"What to do on {lab} when it rains, and the drier side today | Ocean Safe"
     desc = " ".join(x for x in [today_line, side_line, indoor] if x)

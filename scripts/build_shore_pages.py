@@ -41,6 +41,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
+from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
@@ -154,6 +155,43 @@ def fmt(d):
     return f"{d.strftime('%a')} {d.strftime('%b')} {d.day}"
 
 
+ICS = {}        # island key -> calendar file text, filled by jelly_page
+ICS_LINK = '<p class="note"><a href="{href}" download>Add these dates to your calendar (.ics file)</a>. The file holds the same windows as this table and nothing else.</p>'
+
+
+def jelly_ics(key, lab, moons, url):
+    """The table on the box jellyfish calendar page as a calendar file: one all-day entry per window
+    (days 8 to 12 after each full moon). Same dates as the page, no reading and no forecast."""
+    d = datetime.timedelta
+    stamp = TODAY.replace("-", "") + "T000000Z"
+
+    def fold(line):                       # RFC 5545: lines no longer than 75 octets
+        out, cur = [], ""
+        for ch in line:
+            if len((cur + ch).encode("utf-8")) > 73:
+                out.append(cur)
+                cur = " "
+            cur += ch
+        return out + [cur]
+
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ocean Safe//Box jellyfish calendar//EN", "CALSCALE:GREGORIAN",
+         "METHOD:PUBLISH", f"X-WR-CALNAME:Box jellyfish windows, {lab}"]
+    for m in moons:
+        a, z = m + d(8), m + d(13)        # DTEND is the day after the last day
+        L += ["BEGIN:VEVENT", f"UID:jelly-{key}-{a.isoformat()}@oceansafety.app", f"DTSTAMP:{stamp}",
+              f"DTSTART;VALUE=DATE:{a.strftime('%Y%m%d')}", f"DTEND;VALUE=DATE:{z.strftime('%Y%m%d')}",
+              f"SUMMARY:Box jellyfish window\\, {lab} south and leeward shores",
+              "DESCRIPTION:Days 8 to 12 after the full moon. A moon pattern\\, not a forecast or a sighting. "
+              f"Look for posted signs and ask the lifeguard. {url}",
+              f"URL:{url}", "TRANSP:TRANSPARENT", "END:VEVENT"]
+    L.append("END:VCALENDAR")
+    return "\r\n".join(x for line in L for x in fold(line)) + "\r\n"
+
+
+def ics_path(key):
+    return ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.ics"
+
+
 # ── page parts ──────────────────────────────────────────────────────────────
 def row(key, b, extra=""):
     isl = S.ISLANDS[key]
@@ -223,7 +261,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
     isl = S.ISLANDS[key]
     lab = isl["label"]
     more = " &middot; ".join(f'<a href="{h}">{e(t)}</a>' for t, h in links(key) if not url.endswith(h))
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beaches by Shore</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/beaches/">{e(lab)} beaches by shore</a> &rsaquo; {e(crumb)}</nav>
@@ -324,6 +362,7 @@ def jelly_page(key, beaches, style):
     d = datetime.timedelta
     trs = "".join(f"<tr><td>{fmt(m)}</td><td>{fmt(m + d(8))} to {fmt(m + d(10))}</td><td>{fmt(m + d(8))} to {fmt(m + d(12))}</td></tr>"
                   for m in moons)
+    ICS[key] = jelly_ics(key, lab, moons, url)
     y0, y1 = moons[0].year, moons[-1].year
     span = f"{y0}" if y0 == y1 else f"{y0} and {y1}"
     now = datetime.date.fromisoformat(TODAY)
@@ -349,6 +388,7 @@ def jelly_page(key, beaches, style):
 <p class="lede">Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. On {e(lab)} that means {e(side_names)}. {e(when)}.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}. Dates in Hawaiʻi time.</p>
 <table class="rd"><tr><th>Full moon</th><th>Most often</th><th>Can come</th></tr>{trs}</table>
+{ICS_LINK.format(href=f"/{key}/beaches/box-jellyfish-calendar-{key}.ics")}
 <p class="note">A moon pattern, not a forecast or a sighting. They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p>
 <div class="grp"><h2>{e(lab)} beaches on these sides</h2>{srows}</div>
 {map_list(key, rows)}
@@ -434,7 +474,7 @@ def side_page(key, side, beaches, chans, style):
 # ── snorkel conditions today ────────────────────────────────────────────────
 SNORK = re.compile(r"snorkel|reef|visib|turtle|coral|\bfish\b|entry|entries", re.I)
 HUB_ROW = re.compile(r'<tr><td[^>]*><a href="([^"]+)">[^<]*</a></td><td[^>]*>([\d.]+) ft</td><td[^>]*>([\d.]*)(?: ft)?</td><td[^>]*>(\d+) mph</td></tr>')
-HUB_AT = re.compile(r"Model readings from Open-Meteo at ([^<]*?), written once a day")
+HUB_AT = re.compile(r"Model readings from Open-Meteo at ([^<]*?), (?:written once a day|rewritten a few times a day)")
 HUB_ALERT = re.compile(r">(National Weather Service alerts naming [^<]*)<")
 SNORKEL_NAME = {"kauai": ("Kauaʻi", "Kauai", "the north, south and east shores"), "maui": ("Maui", "Maui", "Kāʻanapali, Kīhei and Wailea"),
                 "oahu": ("Oʻahu", "Oahu", "Hanauma Bay, the North Shore and Waikīkī"),
@@ -621,7 +661,26 @@ def build():
     return pages, urls, hubs
 
 
+def ics_only():
+    """Write the four calendar files and put the link on the calendar pages already on disk,
+    without rebuilding every shore page."""
+    build()
+    for key, text in ICS.items():
+        ics_path(key).write_bytes(text.encode("utf-8"))
+        page = ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.html"
+        h = page.read_text(encoding="utf-8")
+        link = ICS_LINK.format(href=f"/{key}/beaches/box-jellyfish-calendar-{key}.ics")
+        if link not in h:
+            h2 = h.replace("</table>\n<p class=\"note\">A moon pattern", "</table>\n" + link + "\n<p class=\"note\">A moon pattern", 1)
+            if h2 == h:
+                sys.exit(f"{page}: table not found")
+            page.write_text(h2, encoding="utf-8")
+        print(f"{ics_path(key).relative_to(ROOT)}: {text.count('BEGIN:VEVENT')} windows")
+
+
 def main():
+    if "--ics-only" in sys.argv:
+        return ics_only()
     write = "--check" not in sys.argv
     pages, urls, hubs = build()
     for p, h in pages.items():
@@ -630,6 +689,8 @@ def main():
         for p, h in pages.items():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
+        for key, text in ICS.items():
+            ics_path(key).write_bytes(text.encode("utf-8"))
         for p, h in hubs.values():
             p.write_text(h, encoding="utf-8")
         added = T.update_sitemap(urls)

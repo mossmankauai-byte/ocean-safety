@@ -2,11 +2,14 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
-//   where -> { channels, referrers, islands, regions, cities, devices, systems, hours }
+//   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
+//   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
+//   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
+//            monthly report partners get; needs &month=YYYY-MM and ignores days. Add &dev=Mobile for phones only.)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
@@ -60,7 +63,8 @@ const AI = `(match(${US}, 'chatgpt|perplexity|claude|gemini|copilot')
 const SEARCH = `match(${RD}, 'google|bing|yahoo|duckduckgo|ecosia|brave|baidu|yandex|startpage')`;
 const SOCIAL = `(match(${RD}, 'facebook|instagram|^t\\\\.co$|twitter|reddit|linkedin|threads|tiktok|pinterest')
   OR ${US} IN ('ig', 'fb', 'instagram', 'facebook', 'linkedin', 'tiktok'))`;
-const PARTNER = `match(${CU}, '[?&]ref=')`;
+// Widget tags (ref=w-...) are our own free map on another site, counted in the widget part, not partners.
+const PARTNER = `(match(${CU}, '[?&]ref=') AND NOT match(${CU}, '[?&]ref=w-'))`;
 // Same order as os-growth so a visitor lands in the same channel on both panels.
 // Partner links sit after QR: a partner QR is a scan first.
 const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', ${AI}, 'ai',
@@ -69,9 +73,9 @@ const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', $
   'direct')`;
 
 const ISLAND = `multiIf(
-  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%', 'oahu',
-  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%', 'maui',
-  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%'
+  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%' OR properties.$pathname ILIKE '/go/oahu%', 'oahu',
+  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%' OR properties.$pathname ILIKE '/go/maui%', 'maui',
+  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%' OR properties.$pathname ILIKE '/go/hawaii%'
     OR properties.$pathname ILIKE '/big-island%', 'hawaii', 'kauai')`;
 
 const REGION = `multiIf(
@@ -178,6 +182,11 @@ const series = (bucket, w) => `SELECT toString(${bucket}) b,
   FROM events WHERE ${w} AND ${PROD} GROUP BY b ORDER BY b DESC LIMIT 400`;
 const SERIES_KEYS = ['people', 'visits', 'pageviews', 'opens', 'outbound', 'affiliate', 'qr', 'youtube', 'search', 'ai'];
 
+const WTAG = `coalesce(toString(properties.embed_ref), '')`;
+const FRAMED = `(coalesce(toString(properties.embedded), '') = 'true')`;
+const EMBED_PV = `(event = '$pageview' AND properties.$pathname IN ('/embed', '/embed/', '/embed/index.html'))`;
+const PREV_OPEN = `(event = '$pageview' AND properties.kind = 'beach' AND ${WTAG} = 'w-preview')`;
+
 const PARTS = {
   core: (n) => ({
     cur: totals(CUR(n)),
@@ -207,6 +216,11 @@ const PARTS = {
         count(DISTINCT distinct_id) people
       FROM events WHERE ${CUR(n)} AND ${PROD} AND ${US} != ''
       GROUP BY s, m, c ORDER BY people DESC LIMIT 15`,
+    // Which partner tag, by name. A ref is a public label for a hotel, shop, creator or demo, never a person.
+    partners: `SELECT extract(${CU}, '[?&]ref=([A-Za-z0-9_-]+)') tag, any(coalesce(properties.$pathname, '')) page,
+        count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits, toString(max(${HDAY('timestamp')})) seen
+      FROM events WHERE ${CUR(n)} AND ${PROD} AND ${PARTNER}
+      GROUP BY tag ORDER BY people DESC, visits DESC LIMIT 50`,
     islands: `SELECT ${ISLAND} i, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
         countIf(event = 'poi_dwell') opens, countIf(${OUT}) clicks
       FROM events WHERE ${CUR(n)} AND ${PROD} GROUP BY i ORDER BY people DESC LIMIT 10`,
@@ -261,6 +275,27 @@ const PARTS = {
       GROUP BY e, lb ORDER BY n DESC LIMIT 300`,
   }),
 
+  // embed_ref is the site tag (w-...). w-preview is the live preview on our own /embed/ page, never a real site.
+  // embedded is only set inside a frame, so a tagged visit without it is someone who clicked through to the full map.
+  widget: (n) => ({
+    funnel: `SELECT countIf(${EMBED_PV}), count(DISTINCT if(${EMBED_PV}, distinct_id, NULL)),
+        countIf(${PREV_OPEN}), count(DISTINCT if(${PREV_OPEN}, distinct_id, NULL)),
+        countIf(event = 'embed_copy' AND properties.label = 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label = 'map', distinct_id, NULL)),
+        countIf(event = 'embed_copy' AND properties.label != 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label != 'map', distinct_id, NULL)),
+        countIf(event = 'embed_email'), count(DISTINCT if(event = 'embed_email', distinct_id, NULL))
+      FROM events WHERE ${CUR(n)} AND ${PROD}`,
+    sites: `SELECT ${WTAG} tag, max(if(${FRAMED} AND ${RD} != '$direct', ${RD}, '')) site,
+        countIf(event = 'embed_loaded') loads, count(DISTINCT if(${FRAMED}, distinct_id, NULL)) people,
+        countIf(event = '$pageview' AND properties.kind = 'beach' AND ${FRAMED}) opens,
+        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks
+      FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card') AND ${CUR(n)} AND ${PROD}
+      GROUP BY tag ORDER BY loads DESC, clicks DESC LIMIT 100`,
+    // The small card sends nothing from the site it sits on. Only a click through to our page is counted.
+    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count() clicks, count(DISTINCT distinct_id) people
+      FROM events WHERE event = '$pageview' AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
+      GROUP BY site ORDER BY clicks DESC LIMIT 50`,
+  }),
+
   trip: (n) => ({
     // People first seen away inside the window: how many looked at two or more things, how many
     // turned up on island later, how many opened a beach or place there, and the median days between.
@@ -274,6 +309,49 @@ const PARTS = {
     months: `SELECT toString(toStartOfMonth(toTimeZone(fa, 'Pacific/Honolulu'))) m, count(), countIf(ra >= 2), countIf(${LANDED}), countIf(${LANDED} AND oh > 0)
       FROM (${TRIP(n)}) WHERE ${PLANNED} GROUP BY m ORDER BY m DESC LIMIT 12`,
   }),
+};
+
+// One Hawaii calendar month, and the same stretch of the month before it. A month still running is
+// compared day for day (December 1 to 24 against November 1 to 24), never against a whole month.
+// Pure, so a test can run it. Returns null for anything that is not a month that has started.
+export function monthWindow(m, now = new Date()) {
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(m || '')) return null;
+  const [y, mo] = m.split('-').map(Number);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const today = iso(new Date(now.getTime() - 10 * 3600 * 1000));   // Hawaii is UTC-10 all year
+  const from = `${m}-01`, last = iso(new Date(Date.UTC(y, mo, 0)));
+  if (from > today) return null;
+  const to = last < today ? last : today;
+  const pLast = iso(new Date(Date.UTC(y, mo - 1, 0)));
+  const pFrom = `${pLast.slice(0, 7)}-01`;
+  const sameDay = `${pLast.slice(0, 7)}-${to.slice(8)}`;
+  // A full month is compared with the full month before it, whatever their lengths.
+  const pTo = to === last || sameDay > pLast ? pLast : sameDay;
+  return { from, to, pFrom, pTo };
+}
+const BETWEEN = (a, b) => `${HDAY('timestamp')} >= toDate('${a}') AND ${HDAY('timestamp')} <= toDate('${b}')`;
+const monthQueries = (w) => {
+  const W = `${BETWEEN(w.from, w.to)} AND ${PROD}`;
+  const total = (c) => `SELECT count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
+      countIf(event = 'poi_dwell') opens FROM events WHERE ${c} AND ${PROD}`;
+  const by = (expr, more = '') => `SELECT ${expr} k, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits
+      FROM events WHERE ${W}${more} GROUP BY k ORDER BY people DESC LIMIT 40`;
+  return {
+    total: total(BETWEEN(w.from, w.to)),
+    before: total(BETWEEN(w.pFrom, w.pTo)),
+    beaches: `SELECT coalesce(nullIf(properties.name, ''), 'Unknown') k, count() opens, count(DISTINCT distinct_id) people
+      FROM events WHERE event = 'poi_dwell' AND properties.kind = 'beach' AND ${W} GROUP BY k ORDER BY opens DESC LIMIT 15`,
+    islands: by(ISLAND),
+    regions: by(REGION),
+    channels: `SELECT ch, count() people, sum(s) visits FROM (
+        SELECT distinct_id, argMin(${CHANNEL}, timestamp) ch, count(DISTINCT properties.$session_id) s
+        FROM events WHERE ${W} GROUP BY distinct_id) GROUP BY ch ORDER BY people DESC LIMIT 20`,
+    hours: by(`toHour(toTimeZone(timestamp, 'Pacific/Honolulu'))`),
+    days: by(`toString(${HDAY('timestamp')})`),
+    wants: `SELECT coalesce(toString(properties.tab), '') tb, coalesce(toString(properties.label), '') lb,
+        count() taps, count(DISTINCT distinct_id) people
+      FROM events WHERE event = 'subtab_tap' AND ${W} GROUP BY tb, lb ORDER BY taps DESC LIMIT 60`,
+  };
 };
 
 async function hog(query) {
@@ -317,11 +395,14 @@ export default async (req) => {
   const q = new URL(req.url).searchParams;
   const asked = Number(q.get('days'));
   const days = [1, 7, 30, 90].includes(asked) ? asked : 30;
-  const part = PARTS[q.get('part')] ? q.get('part') : 'core';
+  const month = q.get('part') === 'month' ? monthWindow(q.get('month')) : null;
+  if (q.get('part') === 'month' && !month) return json({ ok: false, reason: 'month' }, 400);
+  const part = month ? 'month' : PARTS[q.get('part')] ? q.get('part') : 'core';
 
   try {
-    const F = filterSql(q, days);
-    const Q = PARTS[part](days);
+    // Two months back is as far as the month part reads from its own start, so older months get a wider slice window.
+    const F = filterSql(q, month ? Math.ceil((Date.now() - Date.parse(month.pFrom)) / 86400000) + 2 : days);
+    const Q = month ? monthQueries(month) : PARTS[part](days);
     // Every query in every part is scoped by "AND ${PROD}", so the slice rides along with it.
     // The trip part follows a browser across places and visits, so a slice would cut its story in half.
     if (part === 'trip') { F.sql = ''; F.used = {}; }
@@ -329,7 +410,7 @@ export default async (req) => {
     const keys = Object.keys(Q);
     const res = await Promise.all(keys.map((k) => hog(Q[k])));
     const rows = Object.fromEntries(keys.map((k, i) => [k, res[i]]));
-    return json({ ok: true, days, part, filter: F.used, asOf: new Date().toISOString(), ...shape(part, rows) });
+    return json({ ok: true, days: month ? undefined : days, part, ...(month ? { window: month } : {}), filter: F.used, asOf: new Date().toISOString(), ...shape(part, rows) });
   } catch (e) {
     return json({ ok: false, reason: String(e.message || 'unreachable') }, 502);
   }

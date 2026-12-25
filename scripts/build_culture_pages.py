@@ -47,6 +47,7 @@ sys.dont_write_bytecode = True
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402  (shared head, style, house rule check, sitemap)
+from title_fit import fit  # noqa: E402
 
 ROOT, SITE, TODAY = T.ROOT, T.SITE, T.TODAY
 e = html.escape
@@ -267,7 +268,7 @@ def sp_url(s): return f"/native-species/{s['slug']}"
 
 
 def shell(title, desc, url, og, ld, crumbs, body, miss, style):
-    head = T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False), style=style,
+    head = T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False), style=style,
                          robots='\n<meta name="robots" content="noindex,follow">' if miss else "")
     nav = " &rsaquo; ".join(f'<a href="{u}">{e(t)}</a>' if u else e(t) for t, u in crumbs)
     head = head.replace("<style></style>", f'<link rel="stylesheet" href="/{STYLE_FILE}">')
@@ -283,7 +284,6 @@ def shell(title, desc, url, og, ld, crumbs, body, miss, style):
   <p style="margin-top:8px"><a href="/ahupuaa/">Ahupuaʻa</a> &middot; <a href="/native-species/">Native species</a> &middot; <a href="/today/">Kauaʻi beaches</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a></p>
 </footer>
 </div>
-<script src="/ph.js" defer></script>
 </body>
 </html>
 """

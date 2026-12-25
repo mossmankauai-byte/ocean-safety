@@ -1,0 +1,9 @@
+# Delivery spec for the Hawaii Island Hindi beach pages (/hi/big-island/).
+recipient: any visitor who lands on the page from search or an AI answer; no named recipient, nothing is sent
+segment: public
+tier: free
+fulfillment: >
+  None from OceanSafe. No OceanSafe price, pay link or signup. Static beach pages in Hindi; the call to action opens the free guide in Hindi.
+must_be_true_after: >
+  Hazards and lifeguard facts match the English page for the same beach, no beach is called safe, and the only counting is the
+  site visit count privacy.html describes (ph.js: no cookie, no name, off under Do Not Track).

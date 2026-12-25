@@ -2,7 +2,7 @@
  *
  * sales.html decrypts the map and document.write()s it, then appends this script,
  * so the encrypted map never needs re-encrypting. It reads /api/os-detail (the
- * PostHog proxy, key stays server side) in five parts and draws each block as it
+ * PostHog proxy, key stays server side) in six parts and draws each block as it
  * lands, under the growth panels (sales-growth.js) or the Traffic strip.
  *
  * Navigating it (Nick, 2026-12-14: "more granular and easier to navigate"): a toolbar
@@ -44,6 +44,7 @@
     layer_tap: 'Layers menu tap', subtab_tap: 'Subtab tap', island_switch: 'Island switched', island_pick: 'Island picked on arrival',
     outlook_open: "Today's Outlook opened", video_play: 'Video started', video_watch: 'Video watched',
     tour_lead: 'Tour lead', promo_tap: 'Partner promo tap', promo_request: 'Partner promo request',
+    embed_loaded: 'Widget map loaded', embed_open: 'Our page opened from a widget', embed_copy: 'Widget code copied', embed_email: 'Widget code emailed',
     amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
   // How the actions table is grouped. Anything not listed falls into "Other".
   var GROUPS = [
@@ -59,7 +60,7 @@
     ['rg', 'Where they are', REGIONS]
   ];
   var SECTIONS = [
-    ['top', 'Headline'], ['where', 'Where from'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
+    ['top', 'Headline'], ['where', 'Where from'], ['widget', 'Widget'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
     ['did', 'What they did'], ['clicks', 'Clicks out'], ['who', 'Who and when'], ['days', 'By day'],
     ['weeks', 'By week'], ['all', 'Every count']
   ];
@@ -210,6 +211,8 @@
       ch.map(function (r) { return pickRow('ch', r[0]) + '<td>' + esc(CHANNELS[r[0]] || r[0]) + '</td><td>' + barred(r[1], mx) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }));
     document.getElementById('osDtRefs').innerHTML = table(['Website', 'People', 'Visits'],
       (d.referrers || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }), 'No other website sent anyone in this range.');
+    document.getElementById('osDtPartners').innerHTML = table(['Partner tag', 'Page opened', 'People', 'Visits', 'Last visit'],
+      (d.partners || []).map(function (r) { return '<tr><td class="l">' + esc(r[0] || 'blank') + '</td><td class="l">' + esc(r[1]) + '</td>' + cell(r[2]) + cell(r[3]) + '<td>' + esc(String(r[4]).slice(0, 10)) + '</td></tr>'; }), 'No partner links in this range.');
     document.getElementById('osDtTags').innerHTML = table(['Source', 'Medium', 'Campaign', 'People'],
       (d.campaigns || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2]) + '</td>' + cell(r[3]) + '</tr>'; }), 'No tagged links used in this range.');
 
@@ -256,6 +259,29 @@
       }), 'No clicks out of the app in this range.');
     document.getElementById('osDtEvents').innerHTML = table(['Event', 'Name in PostHog', 'Count', 'People'],
       (d.events || []).map(function (r) { return '<tr><td>' + esc(EVENTS[r[0]] || r[0]) + '</td><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }));
+  }
+
+  // The free /embed/ widget: our own page first, then every site that has it.
+  function drawWidget(d) {
+    var f = (d.funnel || [])[0] || [], sites = d.sites || [], card = d.card || [];
+    var sum = function (i) { return sites.reduce(function (n, r) { return n + (Number(r[i]) || 0); }, 0); };
+    var tile = function (big, name, small) { return '<div class="tile"><b>' + esc(big) + '</b><span>' + esc(name) + '</span><small>' + esc(small) + '</small></div>'; };
+    var ppl = function (n) { return fmt(n) + (Number(n) === 1 ? ' person' : ' people'); };
+    var live = sites.filter(function (r) { return Number(r[2]) > 0; }).length;
+    document.getElementById('osDtWidget').innerHTML = '<div class="tiles">'
+      + tile(fmt(f[0]), 'Widget page visits', ppl(f[1]))
+      + tile(fmt(f[2]), 'Beaches opened in the preview', ppl(f[3]))
+      + tile(fmt(f[4]), 'Map code copied', ppl(f[5]))
+      + tile(fmt(f[8]), 'Map code emailed', ppl(f[9]))
+      + tile(fmt(f[6]), 'Small card code copied', ppl(f[7]))
+      + tile(fmt(live), 'Site tags with the map live', fmt(sum(2)) + ' map loads')
+      + tile(fmt(sum(5)), 'Clicks into the full map', 'from a map widget')
+      + '</div><h4>Sites using the map</h4>'
+      + table(['Site tag', 'Website', 'Map loads', 'People', 'Beaches opened', 'Clicks into the full map'],
+        sites.map(function (r) { return '<tr><td class="l">' + esc(String(r[0]).replace(/^w-/, '')) + '</td><td class="l">' + esc(r[1] || 'not sent') + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + cell(r[5]) + '</tr>'; }), 'No site has loaded the map in this range.', true)
+      + '<h4>Clicks from the small card</h4>'
+      + table(['Website', 'Clicks', 'People'],
+        card.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + '</tr>'; }), 'No clicks from the small card in this range.');
   }
 
   // Before the trip and after landing. Same browser only, so every "came back" number is a floor.
@@ -339,7 +365,9 @@
       + '</div>'
       + sec('top', 'Headline', '<div class="tiles" id="osDtTiles"><div class="msg">Loading the latest numbers.</div></div>')
       + sec('where', 'Where people came from', '<p class="sub">Each person is counted once, by how they first arrived in this range. Tap a row to see only those visits.</p>' + ph('osDtChannels')
+        + '<h4>Partner links, by tag</h4><p class="sub">The name after ?ref= in the link. Names with demo or your- in them are our own sample pages.</p>' + ph('osDtPartners')
         + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>')
+      + sec('widget', 'Widget on other sites', '<p class="sub">The free map at /embed/. Our own preview is left out of the site numbers. The small card is only counted when someone clicks it, because it sends nothing from the site it sits on.</p>' + ph('osDtWidget'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
       + sec('islands', 'By island', '<p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
       + sec('opened', 'What they opened', ph('osDtBeaches')
@@ -442,9 +470,10 @@
     syncFilters(box);
     var mine = ++seq;
     [['core', drawCore, ['osDtTiles', 'osDtDaily', 'osDtWeekly']],
-     ['where', drawWhere, ['osDtChannels', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
+     ['where', drawWhere, ['osDtChannels', 'osDtPartners', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
      ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
      ['did', drawDid, ['osDtDid']],
+     ['widget', drawWidget, ['osDtWidget']],
      ['trip', drawTrip, ['osDtTrip']]].forEach(function (p) {
       p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '.5'; });
       var fail = function () {
