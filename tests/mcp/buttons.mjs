@@ -125,6 +125,14 @@ await page.waitForTimeout(50);
 check(await title(f) === 'Beaches for kids', 'a repeat of the first answer undid the press');
 check(await page.evaluate(() => log.some((x) => x.method === 'ui/update-model-context' && /Beaches for kids/.test(x.content[0].text) && /oceansafety\.app/.test(x.content[0].text))), 'the chat was not told what is on screen');
 
+// A place the app marks no swimming says so on its row, in a plain list and in one read today.
+for (const [name, args] of [['find_beaches', { island: 'maui', kid_friendly: true }], ['get_beach_conditions', { beaches: ['hana_bay', 'kamaole_i'] }]]) {
+  const d = (await rpc('tools/call', { name, arguments: args })).structuredContent;
+  const marked = d.beaches.slice(0, 12).filter((b) => /marks this place as no swimming/.test(b.caution || b.known_hazards || '')).length;
+  f = await open(d);
+  check(await f.locator('.ls.warn', { hasText: 'no swimming' }).count() === marked, `${name}: a no swimming place does not say so on its row`);
+}
+
 // A failed call says so and keeps the card.
 f = await open(list);
 await page.evaluate(() => { window.fail = true; });

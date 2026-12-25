@@ -5,7 +5,7 @@
 // and the safety data never goes blank under load.
 //
 // Endpoints (via /api/wx redirect):
-//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm }  (forecast, marine, tides, USGS discharge, marine per shore)
+//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
 //   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
 //
@@ -144,7 +144,7 @@ export default async (req) => {
   const shores = SHORE_PTS[islKey];
   const pts = [...new Set(Object.values(shores).map((p) => p.join(',')))];
   const smUrl = `${MARINE}?latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
-    + `&current=${MAR_CUR}&models=best_match&length_unit=imperial&timezone=${TZ}`;
+    + `&current=${MAR_CUR}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`;
 
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
@@ -163,13 +163,16 @@ export default async (req) => {
   // sm: { <region name>: <marine current block> }. Null when the call failed; a region whose
   // point came back without a finite wave height is left out. The client falls back to the
   // single point for any region not in sm.
-  let sm = null;
+  // smd: { <region name>: <marine daily block, with its own time array> } for the Plan tab's later
+  // days. Same rule: a region without a daily block is left out.
+  let sm = null, smd = null;
   const smList = Array.isArray(smRaw) ? smRaw : (smRaw ? [smRaw] : []);
   for (const [region, p] of Object.entries(shores)) {
     const r = smList[pts.indexOf(p.join(','))];
     if (r && r.current && Number.isFinite(r.current.wave_height)) (sm = sm || {})[region] = r.current;
+    if (r && r.daily && Array.isArray(r.daily.time) && Array.isArray(r.daily.wave_height_max)) (smd = smd || {})[region] = r.daily;
   }
-  return json({ w, s, td, q, sm });
+  return json({ w, s, td, q, sm, smd });
 };
 
 // Parse USGS NWIS iv JSON to per-shore daily-MAX discharge, keyed off the island's gauge map
