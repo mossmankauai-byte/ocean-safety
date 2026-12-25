@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v532-2026-12-24-widget-surf';   // Widget cards: surf at Kōloa Landing, and a missed wave reading is asked again and never kept for long. Above main (v530) and PR 223 (v531).
+const CACHE_VERSION = 'v533-2026-12-24-cards-own-server';   // Embed cards read wind, UV and waves from our own server, on top of v532 (PR 227). Check open PRs before picking the next one.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

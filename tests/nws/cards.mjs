@@ -11,8 +11,9 @@
  *    every card and every list row says the advisory was not checked.
  * 4. High open ocean surf still warns on every beach when no alert is in effect.
  *    The same holds for a copy older than the app's 45 minute limit, or with no time on it.
- *    No card ever asks the weather service directly: it reads the copy on our server.
+ *    No card ever asks anyone but our server.
  * 5. A feed that is down or empty never hides high surf, never prints a zero, never reads calm.
+ * 6. When one part is missing or too old, the surf is never in the calm color.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,8 @@ const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 // Calm sea and light wind, so the only thing that can raise a warning is the alert.
-async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }) {
+// live is the app's feed: null when it is down, else the wave height at the island point.
+async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0 } = {}) {
   const ids = beaches[isl].map((b) => b.id), groups = [];
   for (let i = 0; i < ids.length; i += 12) groups.push(ids.slice(i, i + 12));
   const tag = (f, d) => `<script src="https://cards.test/${f}.js" data-island="${isl}" ${d}></script>`;
@@ -39,11 +41,18 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
     const u = r.request().url(), send = (o, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof o === 'string' ? o : JSON.stringify(o) });
     if (u === 'https://cards.test/') return r.fulfill({ contentType: 'text/html', body: html });
     const f = /cards\.test\/(badge|multi)\.js/.exec(u); if (f) return r.fulfill({ contentType: 'text/javascript', body: js[f[1]] });
-    if (u.includes('api.weather.gov')) { direct.push(u); return r.abort(); }
+    if (!/^https:\/\/(cards\.test|oceansafety\.app)\//.test(u)) { direct.push(u); return r.abort(); }
     if (u.includes('/api/wx?k=alerts')) return nws === null ? r.abort() : send(typeof nws.body === 'string' ? nws.body : { at: new Date(Date.parse(now) - (nws.age || 0)).toISOString(), ...nws.body }, nws.status);
-    const n = (/latitude=([^&]*)/.exec(u) || ['', ''])[1].split(/,|%2C/i).length, many = (o) => send(n > 1 ? Array(n).fill(o) : o);
-    if (u.includes('marine-api')) return sea === null ? r.abort() : many({ current: { wave_height: sea } });
-    if (u.includes('api.open-meteo.com')) return met === null ? r.abort() : many({ current: met });
+    if (u.includes('/api/wx?k=cards')) {
+      if (!u.endsWith('&island=' + isl)) direct.push(u);
+      if (sea === null && met === null) return send({ at: new Date(now).toISOString(), b: null });
+      const row = [met && met.wind_speed_10m, met && met.uv_index, sea];
+      return send({ at: new Date(Date.parse(now) - readAge).toISOString(), b: Object.fromEntries(['_island', ...ids].map((k) => [k, row])) });
+    }
+    if (u.includes('/api/wx?k=live') && live !== null) {
+      const time = new Date(Date.parse(now) - liveAge - 10 * 36e5).toISOString().slice(0, 16), current = { time, wave_height: live, wave_direction: 0 };
+      return send({ s: { current }, sm: null });
+    }
     return r.abort();
   });
   await page.goto('https://cards.test/', { timeout: 90000 });
@@ -106,8 +115,35 @@ await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.
   }
 })));
 console.log('feeds down       ' + Object.keys(down).join('; ') + ': no hidden warning, no zero, no calm reading');
+// The app's feed answers. Any part that failed or is too old keeps the surf out of the calm color.
+const MIN = 60e3, met0 = { wind_speed_10m: 6, uv_index: 3 };
+const parts = {
+  'all fresh': [0.3, met0, { live: 0.3 }, 'calm'],
+  'open ocean wave down': [null, met0, { live: 0.3 }, 'w'],
+  'readings 91 minutes old': [0.3, met0, { live: 0.3, readAge: 91 * MIN }, 'w'],
+  'readings 60 minutes old': [0.3, met0, { live: 0.3, readAge: 60 * MIN }, 'calm'],
+  'app feed 121 minutes old': [0.3, met0, { live: 0.3, liveAge: 121 * MIN }, 'w'],
+  // A device clock three hours fast makes every reading look old. High surf still warns.
+  'clock 3 hours fast, calm': [0.3, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'w'],
+  'clock 3 hours fast, 9 ft': [9, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'b'],
+  'clock 3 hours slow, 9 ft': [9, met0, { live: 0.3, liveAge: -180 * MIN, readAge: -180 * MIN }, 'b'],
+};
+await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.keys(beaches).map((isl) => async () => {
+  const r = await cards(isl, cases[0].now, none, sea, met, o);
+  for (const [w, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], est = /modeled estimate/i.test(x.note), noRec = noApp.has(`${isl}/${id}`);
+    if (chip === 'calm') ok(noRec || (x.chip === '' || x.chip === 'osb-chip'), `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}"`);
+    // No app record and no other reading: the card shows no numbers at all, which is right.
+    else if (noRec && x.chip === 'none') { ok(!est && x.all === '', `${k} ${w} ${isl}/${id}: "${x.note}"`); continue; }
+    else ok(x.chip === chip && !est, `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}"`);
+    if (o.readAge > 90 * MIN) ok(/n\/a\s*Wind/i.test(x.all) && /n\/a\s*UV/i.test(x.all), `${k} ${w} ${isl}/${id}: old wind or UV shown, "${x.all}"`);
+    if (chip === 'b') ok(/surf is high today/i.test(x.note), `${k} ${w} ${isl}/${id}: high surf warning lost, "${x.note}"`);
+    if (o.liveAge > 0) ok(/n\/a\s*Surf/i.test(x.all), `${k} ${w} ${isl}/${id}: old surf shown, "${x.all}"`);
+  }
+})));
+console.log('one part missing ' + Object.keys(parts).join('; ') + ': no calm reading unless everything is fresh, no high surf warning lost');
 await br.close();
-ok(!direct.length, `a card asked the weather service directly: ${direct[0]}`);
+ok(!direct.length, `a card asked someone other than our server: ${direct[0]}`);
 if (noApp.size) console.log('no app record to compare, both cards agree with each other: ' + [...noApp].join(', '));
 if (fails.length) { console.log([...new Set(fails)].slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }
 console.log(`PASS: ${checks} checks`);
