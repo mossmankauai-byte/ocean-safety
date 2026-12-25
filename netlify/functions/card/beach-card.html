@@ -492,6 +492,9 @@ h1:focus{outline:none}
       var hrs = noLg(b) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
       if (hrs && hrs.length < 48) line.appendChild(el('span', 'hrs', hrs));
       d.appendChild(line);
+      // A place the app marks no swimming says so on its row, whichever list it turns up in.
+      var no = str(b.caution) || str(b.known_hazards);
+      if (/marks this place as no swimming/.test(no)) d.appendChild(el('div', 'ls warn', no));
       if (str(b.now)) d.appendChild(el('div', 'ls now', str(b.now)));
       if (str(b.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(b.alert)));
       r.appendChild(d);
