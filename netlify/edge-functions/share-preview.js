@@ -8,10 +8,17 @@
 // changes.
 //
 // Safety: a preview is a snapshot that stays in a chat for days. So it names the place and
-// what the link shows, and never states a verdict. An NWS surf alert or a page's open days
-// note is added only while the beach page is dated today in Hawaii, behind that date. In a
-// title the word "open" appears only as a page's own dated open days note (Hanauma Bay),
-// never as an instruction: next to a place name that reads as the beach being open.
+// what the link shows, and never states a verdict. A page's open days note is added only
+// while the beach page is dated today in Hawaii, behind that date. In a title the word
+// "open" appears only as that note (Hanauma Bay), never as an instruction: next to a place
+// name that reads as the beach being open.
+//
+// Surf alerts: a National Weather Service High Surf Advisory or Warning is named, with its
+// end time, on the beaches it covers and no others. Read from the app's own feed and matched
+// with the app's own rule (netlify/functions/data/nws_surf.mjs), so a preview and the card it
+// opens always agree. The beach page's dated sentence is not used for this: it is written
+// once a day and names every alert on the island. With no answer, or one older than the app
+// would trust, the preview says nothing about alerts.
 //
 // A page's own warning: most beach pages follow the dated sentence with one stock line. The
 // pages for places that are not swimming beaches say so there, with the reason (Polihale,
@@ -34,13 +41,21 @@
 // one measure, and the preview is the same however the link was sent (?via=).
 //
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
-// streams through untouched, and the lookup of the beach page never holds the app page
-// longer than LOOKUP_MS. Any failure serves the page as it was.
+// streams through untouched. The lookup never holds the page longer than FETCHER_MS for an
+// app that draws previews, or PERSON_MS for someone opening the link in a browser, who never
+// sees these tags. A page asked for by a frame (a partner's embed) is not looked up at all.
+// Any failure serves the page as it was.
+//
+// Paths: every link the site writes to a place is / or /go/<island>. The island pages
+// (/kauai and the rest) are pages of their own that forward there.
 //
 // Byte ranges: Facebook's crawler asks for the first 512 KB with a Range header. A range of
 // the stored page no longer lines up once the head is rewritten, so the whole page is asked
 // for and sent. If a range that starts at byte 0 comes back anyway, its head is rewritten
 // and its Content-Range is corrected by the bytes the head grew.
+
+import { nwsRead, nwsFind } from '../functions/data/nws_surf.mjs';
+import { SHORES } from '../functions/data/beach_shores.mjs';
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
 const OG_DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
@@ -51,7 +66,8 @@ const PLACE_DIR = { hike: 'trails', act: 'activities', market: 'markets' };
 const KINDS = ['beach'].concat(Object.keys(PLACE_DIR));
 const ID_OK = /^[a-z0-9_-]{1,80}$/i;
 const HEAD_BYTES = 16384;   // every preview tag sits in the first 5 KB of the app page
-const LOOKUP_MS = 1200;
+const FETCHER_MS = 2500, PERSON_MS = 300;
+const ALERT_MAX_AGE = 45 * 60e3;   // NWS_MAX_AGE in index.html
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s) => String(s).replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -70,18 +86,17 @@ export function hawaiiToday(now) {
 // (desc_lead) writes it:
 //   Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST).
 //   Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, NWS High Surf Advisory (read 5:02 AM HST).
-// Returns its parts, or null when the sentence is missing or has another shape.
-const LEAD = /^([A-Z][a-z]{2} \d{1,2})(?: \((?:[A-Z][a-z]{2}, )?([^()]{1,80})\))?: (waves near \d+(?:\.\d+)? ft, wind \d+ mph)(?:, (NWS [^()]{1,120}|no NWS surf alert))? \(read (\d{1,2}:\d{2} [AP]M HST)\)/;
+// Returns the sentence, its date and the open days note, or null when it is missing or has another shape.
+const LEAD = /^([A-Z][a-z]{2} \d{1,2})(?: \((?:[A-Z][a-z]{2}, )?([^()]{1,80})\))?: waves near \d+(?:\.\d+)? ft, wind \d+ mph(?:, (?:NWS [^()]{1,120}|no NWS surf alert))? \(read \d{1,2}:\d{2} [AP]M HST\)/;
 export function parseLead(desc) {
   const m = String(desc || '').match(LEAD);
-  if (!m) return null;
-  return { sentence: m[0], date: m[1], open: m[2] || '', readings: m[3], alert: m[4] && m[4] !== 'no NWS surf alert' ? m[4] : '', time: m[5] };
+  return m ? { sentence: m[0], date: m[1], open: m[2] || '' } : null;
 }
 
 function islandFrom(url) {
   const p = (url.searchParams.get('island') || '').toLowerCase();
   if (ISLAND_DIR[p] !== undefined) return p;
-  const m = url.pathname.match(/^\/(?:go\/)?([a-z]+)\/?$/);
+  const m = url.pathname.match(/^\/go\/([a-z]+)\/?$/);
   if (m && ISLAND_DIR[m[1]] !== undefined) return m[1];
   return '';
 }
@@ -133,8 +148,8 @@ export async function rewriteHead(body, tags) {
 }
 
 // The link a preview points back to: the place, the language and a partner tag, and nothing
-// that only counts a visit. Meta asks for og:url without counters, and building it from
-// known parts keeps stray query text out of the page.
+// that only counts a visit (a widget's w- tag does). Meta asks for og:url without counters,
+// and building it from known parts keeps stray query text out of the page.
 export function cleanLink(url) {
   const q = url.searchParams, out = new URLSearchParams();
   const keep = (k) => { const v = q.get(k); if (v && ID_OK.test(v)) out.set(k, v); };
@@ -142,7 +157,7 @@ export function cleanLink(url) {
   const kind = KINDS.find((k) => q.get(k));
   if (kind) keep(kind);
   keep('lang');
-  keep('ref');
+  if (!/^w-/i.test(q.get('ref') || '')) keep('ref');
   return url.origin + url.pathname + '?' + out.toString();
 }
 
@@ -182,7 +197,7 @@ function nameFor(places, isl, kind, id) {
 // What a beach page says of its own after the dated sentence, or '' when that is only the
 // stock line every swimming beach carries. Needs the dated sentence to have been read, so
 // that a reading in a shape this file does not know can never ride along.
-const STOCK_LINE = /^Open for swimming today\?/;
+const STOCK_LINE = /^Swimming conditions today: /;
 const NO_SWIM = /^[^.?!]{1,120} is not a swimming beach\./;
 export function ownWords(desc, lead) {
   if (!lead) return '';
@@ -197,27 +212,44 @@ async function pageTags(origin, path) {
   return { places: placesIn(h), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
 }
 
-export async function previewFor(url, origin, now) {
+// The surf alerts the app reads, or null when they cannot be read or are too old to repeat.
+async function surfAlerts(origin, now) {
+  const r = await fetch(origin + '/api/wx?k=alerts', { headers: { accept: 'application/json' } });
+  const j = r.ok ? await r.json() : null;
+  return j && now - Date.parse(j.at) <= ALERT_MAX_AGE ? nwsRead(j) : null;
+}
+
+// The alert covering this beach now, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
+// app's own way of writing the time), or ''. One with no end time carries today's date.
+function alertOn(list, isl, beach, now) {
+  const [zone, facing] = SHORES[isl][beach] || [];
+  const a = zone ? nwsFind(list, { zone, facing, isl }, now) : null;
+  if (!a) return '';
+  if (!a.end) return 'NWS ' + a.ev + ', ' + hawaiiToday(new Date(now));
+  const say = (o) => new Date(a.to).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o });
+  return 'NWS ' + a.ev + ' until ' + say({ weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '') + ', '
+    + say({ hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, ' ');
+}
+
+export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS) {
   const q = url.searchParams;
   const island = islandFrom(url);
   const beach = q.get('beach');
   if (beach) {
     if (!ID_OK.test(beach)) return null;
     const order = island ? [island] : ['kauai', 'maui', 'oahu', 'hawaii'];
+    const alerts = capped(surfAlerts(origin, now), ms - 100);   // late alerts must not cost the rest
     for (const isl of order) {
       const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
       const name = t ? nameFor(t.places, isl, 'beach', beach) : '';
       if (!name) continue;
       const lead = parseLead(t.desc);
-      const fresh = lead && lead.date === hawaiiToday(now);
+      const open = lead && lead.date === hawaiiToday(now) ? lead.open : '';
       const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
       const own = ownWords(t.desc, lead);
-      const noSwim = NO_SWIM.test(own) ? 'not a swimming beach' : '';
-      const place = name + ', ' + ISLAND_NAME[isl];
-      const note = fresh ? [lead.open, lead.alert].filter(Boolean).join(', ') : '';
+      const says = [open, NO_SWIM.test(own) ? 'not a swimming beach' : '', alertOn(await alerts, isl, beach, now.getTime())].filter(Boolean);
       return {
-        title: noSwim ? place + ': ' + noSwim + (note ? '. ' + lead.date + ': ' + note : '')
-          : place + (note ? ', ' + lead.date + ': ' + note : ': live surf and wind reading'),
+        title: name + ', ' + ISLAND_NAME[isl] + (open ? ', ' + lead.date : '') + ': ' + (says.join('. ') || 'live surf and wind reading'),
         desc: own || 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
         image
       };
@@ -245,12 +277,20 @@ function capped(promise, ms) {
   return Promise.race([promise.catch(() => null), cap]).finally(() => clearTimeout(timer));
 }
 
+// Browsers say what a page is for: "document" for a tab, "iframe" for a frame. Apps that draw
+// previews do not, except Apple's, which loads the page in a browser and names itself.
+function waitFor(request) {
+  const dest = request.headers.get('sec-fetch-dest');
+  if (dest === 'iframe') return 0;
+  return dest === 'document' && !/bot|facebook|preview/i.test(request.headers.get('user-agent') || '') ? PERSON_MS : FETCHER_MS;
+}
+
 export default async function handler(request, context) {
   try {
     if (request.method !== 'GET') return;
-    const url = new URL(request.url);
-    if (!KINDS.some((k) => url.searchParams.has(k))) return;
-    const lookup = capped(previewFor(url, url.origin), LOOKUP_MS);
+    const url = new URL(request.url), ms = waitFor(request);
+    if (!ms || !KINDS.some((k) => url.searchParams.has(k))) return;
+    const lookup = capped(previewFor(url, url.origin, new Date(), ms), ms);
     const res = request.headers.has('range') ? await context.next(wholePage(request)) : await context.next();
     const part = res.status === 206 ? /^bytes 0-(\d+)\/(\d+)$/.exec(res.headers.get('content-range') || '') : null;
     if ((res.status !== 200 && !part) || !res.body || !/text\/html/i.test(res.headers.get('content-type') || '')) return res;
@@ -274,7 +314,7 @@ export default async function handler(request, context) {
 }
 
 export const config = {
-  path: ['/', '/kauai', '/maui', '/oahu', '/hawaii', '/go/*'],
+  path: ['/', '/go/*'],
   method: 'GET',
   onError: 'bypass'
 };

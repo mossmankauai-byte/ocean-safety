@@ -3,6 +3,8 @@
 // Kauaʻi from the B array in index.html, the other islands from data/<island>.js.
 // Only plain facts go out: names, places, lifeguard staffing, hazards, parking, the local tip,
 // plus the rip channels and trails from the same files, and the in chat card (card.json).
+// Also writes beach_shores.mjs, each beach's NWS zone and the way it faces, small enough for the
+// link preview (netlify/edge-functions/share-preview.js) to load on every shared link.
 // Run after any beach data change:  node scripts/build_assistant_data.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -207,6 +209,8 @@ const target = process.argv.includes('--out') ? process.argv[process.argv.indexO
 fs.mkdirSync(target, { recursive: true });
 fs.writeFileSync(path.join(target, 'beaches.json'), JSON.stringify({ built, ...all }));
 fs.writeFileSync(path.join(target, 'card.json'), JSON.stringify({ html: cardHtml }));
+fs.writeFileSync(path.join(target, 'beach_shores.mjs'), '// Written by scripts/build_assistant_data.mjs. Do not edit here. island: { beach: [NWS zone, facing in degrees] }\nexport const SHORES = {\n'
+  + Object.keys(ISLAND).map((k) => `  ${k}: ${JSON.stringify(Object.fromEntries(out.filter((b) => b.island === k).map((b) => [b.id, [b.nws_zone, b.facing_deg]])))}`).join(',\n') + '\n};\n');
 console.log(out.length, 'beaches;', Object.fromEntries(Object.keys(ISLAND).map((k) => [k, out.filter((b) => b.island === k).length])),
   channels.length, 'channels;', trails.length, 'trails;', markets.length, 'markets;', activities.length, 'activities;', bad ? 'DASHES LEFT IN DATA' : 'no dashes');
 if (bad) process.exit(1);
