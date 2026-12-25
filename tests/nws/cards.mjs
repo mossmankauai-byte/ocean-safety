@@ -10,6 +10,8 @@
  * 3. When the lookup fails, no card reads calm: no calm color, no "modeled estimate" line, and
  *    every card and every list row says the advisory was not checked.
  * 4. High open ocean surf still warns on every beach when no alert is in effect.
+ *    The same holds for a copy older than the app's 45 minute limit, or with no time on it.
+ *    No card ever asks the weather service directly: it reads the copy on our server.
  * 5. A feed that is down or empty never hides high surf, never prints a zero, never reads calm.
  */
 import fs from 'node:fs';
@@ -20,7 +22,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const cases = JSON.parse(read('tests/nws/cases.json')), want = JSON.parse(read('tests/nws/expected.json'));
 const beaches = JSON.parse(read('embed/beaches.json')), js = { badge: read('embed/badge.js'), multi: read('embed/multi.js') };
-const fails = [], noApp = new Set(); let checks = 0;
+const direct = [], fails = [], noApp = new Set(); let checks = 0;
 const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
@@ -37,7 +39,8 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
     const u = r.request().url(), send = (o, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof o === 'string' ? o : JSON.stringify(o) });
     if (u === 'https://cards.test/') return r.fulfill({ contentType: 'text/html', body: html });
     const f = /cards\.test\/(badge|multi)\.js/.exec(u); if (f) return r.fulfill({ contentType: 'text/javascript', body: js[f[1]] });
-    if (u.includes('api.weather.gov')) return nws === null ? r.abort() : send(nws.body, nws.status);
+    if (u.includes('api.weather.gov')) { direct.push(u); return r.abort(); }
+    if (u.includes('/api/wx?k=alerts')) return nws === null ? r.abort() : send(typeof nws.body === 'string' ? nws.body : { at: new Date(Date.parse(now) - (nws.age || 0)).toISOString(), ...nws.body }, nws.status);
     const n = (/latitude=([^&]*)/.exec(u) || ['', ''])[1].split(/,|%2C/i).length, many = (o) => send(n > 1 ? Array(n).fill(o) : o);
     if (u.includes('marine-api')) return sea === null ? r.abort() : many({ current: { wave_height: sea } });
     if (u.includes('api.open-meteo.com')) return met === null ? r.abort() : many({ current: met });
@@ -78,7 +81,7 @@ await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
 })));
 for (const c of cases) console.log(`${c.name.padEnd(16)} ${String(sum[c.name]).padStart(3)} beaches flagged on both cards`);
 
-const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null };
+const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null, 'copy 46 minutes old': { status: 200, age: 46 * 60e3, body: { features: cases[0].features } }, 'copy with no time': { status: 200, body: { at: null, features: cases[0].features } } };
 await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, nws);
   for (const [w, set] of Object.entries(r)) for (const id in set) {
@@ -104,6 +107,7 @@ await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.
 })));
 console.log('feeds down       ' + Object.keys(down).join('; ') + ': no hidden warning, no zero, no calm reading');
 await br.close();
+ok(!direct.length, `a card asked the weather service directly: ${direct[0]}`);
 if (noApp.size) console.log('no app record to compare, both cards agree with each other: ' + [...noApp].join(', '));
 if (fails.length) { console.log([...new Set(fails)].slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }
 console.log(`PASS: ${checks} checks`);

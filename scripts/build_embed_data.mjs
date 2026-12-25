@@ -70,6 +70,8 @@ for (const [k, beaches] of Object.entries(all)) {
   }
 }
 const surfFn = fs.readFileSync(path.join(root, 'scripts/embed_surf.inc.js'), 'utf8').replace(/\n$/, '').replace('__SURF__', JSON.stringify(SURF));
+// The cards treat an alert copy as too old at the app's own limit.
+if (!app.includes('const NWS_MAX_AGE=45*60*1000')) throw new Error('build_embed_data: the app changed how old an alert copy may be. Update scripts/embed_nws_card.inc.js to match.');
 const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'utf8');
 if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
 const nwsFn = nwsMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
