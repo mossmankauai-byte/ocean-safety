@@ -6384,7 +6384,7 @@ function shCopy(text, btn, said){
 function shSend(ch, btn){
   var o = _shCur; if(!o) return;
   var link = shLink(o.kind, o.id, ch), full = o.text + ' ' + link;
-  shTrack('share_tap', { channel: ch, kind: o.as || o.kind || '', id: o.id || '' });
+  shTrack('share_tap', { channel: ch, kind: o.as || o.kind || '', id: o.id || '', name: o.name });
   if(ch === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'line'){ window.open('https://line.me/R/share?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'copy'){ shCopy(link, btn); return; }
