@@ -114,7 +114,7 @@ async function alerts() {
 // this holds it to four copies in all, however many cards are out there. The points are
 // in-code (scripts/build_card_points.mjs), never from the request. `at` is when this copy was read,
 // so a card can refuse an old one. A reading we did not get is null, never zero. The waves are asked for a second time when
-// the first try misses, as in the app's feed. When one of the two models still does not answer, the copy is kept for five minutes only. When neither does, b is null, which
+// the first try misses, as in the app's feed. When any reading is still missing, even one, the copy is kept for five minutes only. When neither does, b is null, which
 // a card reads as no answer, and that is kept for five minutes too, so an outage cannot turn every
 // card view into a new request to Open-Meteo.
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -124,7 +124,7 @@ export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   if (!W && !M) return null;
   const b = {};
   for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = [num(W && W[wi].wind_speed_10m), num(W && W[wi].uv_index), num(M && M[mi].wave_height)];
-  return { at, b, whole: !!(W && M) };
+  return { at, b, whole: Object.values(b).every((r) => r.every((v) => v !== null)) };
 }
 async function cards(url) {
   const island = url.searchParams.get('island') || '';

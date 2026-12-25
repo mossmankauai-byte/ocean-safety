@@ -41,8 +41,9 @@ must_be_true_after: >
   number shown is the app's, and the warning level (chip color, the High surf flag, the Surf is high note) takes
   the higher of the app's number and the open ocean reading at the beach, which is the reading the cards used
   before. So no warning the cards gave before is lost, and a card can show a low number next to a high surf
-  warning. The cards ask our own server for that reading (/api/wx?k=cards), never Open-Meteo. A beach with no app record,
-  or an app feed that does not answer, shows n/a for surf and never a number or a calm reading. If the open ocean
+  warning. The cards ask our own server for that reading (/api/wx?k=cards), never Open-Meteo. Every place on the cards
+  has a facing, from the app's record or, for Kōloa Landing, from embed-kauai.json, so each one gets a surf number.
+  When the app feed does not answer, surf shows n/a and never a number or a calm reading. If the open ocean
   reading is high, the warning still shows next to n/a. If the open ocean feed does not answer, the warning
   level falls back to the app's number alone. Wind and UV come in the same answer. The owner ruled "Change the cards" on 2026-12-24:
   a card asks no weather service itself, so Open-Meteo never sees a visitor. The answer is the whole island, so the

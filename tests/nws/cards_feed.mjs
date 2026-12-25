@@ -18,6 +18,7 @@ globalThis.fetch = async (u, o) => {
   const lats = new URL(u).searchParams.get('latitude').split(',');
   // Each reading names its own point, so a mix up between beaches cannot pass.
   let out = lats.map((la, i) => ({ current: kind === 'm' ? { wave_height: how === 'null' ? null : +la + i } : { wind_speed_10m: +la + i, uv_index: how === 'text' ? 'high' : i } }));
+  if (how === 'one') out[out.length - 1].current = kind === 'm' ? { wave_height: null } : { wind_speed_10m: null, uv_index: 2 };
   if (how === 'short') out = out.slice(1);
   return new Response(JSON.stringify(out), { status: 200 });
 };
@@ -39,6 +40,8 @@ for (const isl of Object.keys(list)) {
   }
   const o = await call(isl, { m: 'once' }); ok(asked.length === 3 && /s-maxage=1800/.test(o.edge) && Object.values(o.j.b).every((x) => x[2] !== null), isl + ': a missed wave call is asked again');
   const n = await call(isl, { m: 'null', w: 'text' }); ok(Object.values(n.j.b).every((x) => x[1] === null && x[2] === null), isl + ' missing stays null, never zero');
+  // One missing reading is enough: the answer is kept five minutes, not up to an hour.
+  for (const m of [{ m: 'null' }, { m: 'one' }, { w: 'one' }, { w: 'text' }]) { const e = await call(isl, m); ok(e.r.status === 200 && /s-maxage=300$/.test(e.edge) && Object.values(e.j.b).some((x) => x.includes(null)), isl + ' kept briefly ' + JSON.stringify(m)); }
 }
 for (const bad of ['', 'lanai', 'constructor', '__proto__', 'maui,oahu', 'maui&zz=1', 'maui&lat=1&lon=2', 'maui&island=oahu', 'maui&']) { const { r, edge } = await call(bad); ok(r.status === 400 && edge === 'no-store' && !asked.length, 'bad request ' + bad); }
 console.log(`PASS: ${checks} checks`);
