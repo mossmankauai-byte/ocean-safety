@@ -8517,9 +8517,9 @@ function renderOutlookSheet(){
     : `${region.label} Shore · ${focusLabel}`;
 
   // Score every activity against the region's conditions
-  // Where the number comes from a hazard listing too, Surfing is never marked good.
+  // Where the number is one beach's, hazard listings included, Surfing is never marked good.
   const rows = ACTIVITY_OUTLOOKS.map(a => ({...a, ...a.score(c)}))
-    .map(a => a.id === 'surf' && a.level === 'good' && shoreShowsTop(region.r) ? {...a, level:'ok', why:'Workable but not ideal'} : a);
+    .map(a => a.id === 'surf' && a.level !== 'poor' && shoreShowsTop(region.r) ? {...a, level:'ok', why:'Varies by beach. Check each pin.'} : a);
   // Sort: good first, then ok, then poor
   const order = {good:0, ok:1, poor:2};
   rows.sort((a,b) => order[a.level] - order[b.level]);
@@ -8535,7 +8535,7 @@ function renderOutlookSheet(){
 
   const footnote = region.key === 'all'
     ? `Ratings reflect island-average conditions right now. Tap a region above to see how that side scores.`
-    : shoreShowsTop(region.r) ? `Ratings use the surf at the most exposed beach on the ${region.label.toLowerCase()} side right now, hazard listings included. Tap a beach pin for site-specific scoring.`
+    : shoreShowsTop(region.r) ? `The surf number is from the beach with the biggest surf on the ${region.label.toLowerCase()} side right now, hazard beaches included. Wind is the average for the side. Tap a beach pin for details on that beach.`
     : `Ratings reflect average conditions on the ${region.label.toLowerCase()} side right now. Individual beaches may differ — tap a beach pin for site-specific scoring.`;
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,
