@@ -290,6 +290,34 @@ def test_new_beach_builder_leaves_built_pages_alone():
         shutil.rmtree(tmp)
 
 
+def test_a_dropped_connection_is_asked_again():
+    f, m = {"current": {"wind_speed_10m": 9, "time": "2026-12-20T05:00"}, "daily": {}}, {"current": {"wave_height": 3.1}, "daily": {}}
+    points = [(20.0 + i / 100, -156.0) for i in range(45)]      # two groups: 40 and 5
+    kept, calls, naps = (P.get, P.time.sleep), [], []
+
+    def run(drops):
+        calls.clear(); naps.clear()
+
+        def fake(url, timeout=25):
+            calls.append(url)
+            if len(calls) in drops:
+                raise OSError("dropped")
+            n = url.split("latitude=")[1].split("&")[0].count(",") + 1
+            return [dict(m if "marine" in url else f) for _ in range(n)]
+        P.get, P.time.sleep = fake, naps.append
+        try:
+            return P.fetch_readings(points)
+        finally:
+            P.get, P.time.sleep = kept
+
+    good = run(())
+    assert all(r and r["wave"] == 3.1 for r in good) and len(calls) == 4 and sum(naps) == 2     # nothing waits on a good run
+    assert run((4,)) == good and naps.count(P.RETRY_AFTER[0]) == 1                               # the last call drops once
+    assert run((3, 5)) == good and [n for n in naps if n > 1] == list(P.RETRY_AFTER)             # and twice
+    out = run((3, 4, 5))
+    assert out[:40] == good[:40] and out[40:] == [None] * 5                                      # three times: those beaches have none
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

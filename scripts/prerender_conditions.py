@@ -95,18 +95,27 @@ def get(url, timeout=25):
         return json.loads(r.read().decode())
 
 
+RETRY_AFTER = (10, 40)       # seconds to wait before the second and the third try
+
+
 def fetch_readings(points):
-    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call."""
+    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call.
+    A group that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last group,
+    with no reading until the next run."""
     out = [None] * len(points)
     for start in range(0, len(points), 40):
         chunk = points[start:start + 40]
         lat = ",".join(f"{p[0]}" for p in chunk)
         lon = ",".join(f"{p[1]}" for p in chunk)
-        try:
-            fc = get(FORECAST.format(lat=lat, lon=lon))
-            mar = get(MARINE.format(lat=lat, lon=lon))
-        except Exception as ex:            # one failed call leaves those beaches on the loading line
-            print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__}")
+        for wait in (0,) + RETRY_AFTER:
+            time.sleep(wait)
+            try:
+                fc = get(FORECAST.format(lat=lat, lon=lon))
+                mar = get(MARINE.format(lat=lat, lon=lon))
+                break
+            except Exception as ex:
+                print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
+        else:                              # three failed tries leave those beaches on the loading line
             continue
         fc = fc if isinstance(fc, list) else [fc]
         mar = mar if isinstance(mar, list) else [mar]
