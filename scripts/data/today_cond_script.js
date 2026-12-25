@@ -1,49 +1,116 @@
-
 (function(){
   var B={};
+/*__NWS_MATCH__*/
   var body=document.getElementById('cond-body');
   var tz='Pacific/Honolulu';
   function metric(label,val,cls){return '<div class="metric '+(cls||'')+'"><div class="m-val">'+val+'</div><div class="m-lbl">'+label+'</div></div>';}
   function lean(txt,cls){return '<div class="lean '+cls+'">'+txt+'</div>';}
-  function fail(msg){body.innerHTML='<div class="cond-fail">'+msg+'. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';}
-  var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  Promise.all([
-    fetch(fc).then(function(r){return r.ok?r.json():null}),
-    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
-  ]).then(function(res){
-    var f=res[0]&&res[0].current;
-    if(!f){return fail('Conditions are unavailable right now')}
-    var m=res[1]&&res[1].current;
-    var wave=(m&&m.wave_height!=null&&!isNaN(m.wave_height))?Number(m.wave_height):null;
+
+  // SURF ALERTS. The matcher above is scripts/nws_surf.inc.js, the text the app carries, and the
+  // sentences are the app's own. Alerts come from the copy on our server, never from the weather
+  // service directly. A failed check, or a copy over 45 minutes old, never reads as "no alert".
+  // B.nws is this beach and B.alt the beach the page suggests: {zone, facing, isl}.
+  var MAX=27e5,EVERY=3e5,DAY=864e5,KEY='os_nws_v1',N={list:null,at:0,failed:false,busy:false},timer=0,retry=0,W=null;
+  var LINK='<a href="https://www.weather.gov/hfo/" rel="noopener" style="color:inherit;font-weight:700">weather.gov/hfo</a>';
+  // Alerts the app or another page already read on this phone. An alert with time left stays up.
+  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});N.at=+s0.at||0;}}catch(e){}
+  function state(){return N.failed?'down':N.list&&Date.now()-N.at<=MAX?'ok':N.busy?'wait':'down';}
+  function when(t){var o={timeZone:tz},d=new Date(t);return d.toLocaleDateString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');}
+  function on(b){return nwsFind(N.list,b,Date.now());}
+  // An alert that covers the beach and starts in the next 24 hours.
+  function soon(b){var t=Date.now();return nwsFind((N.list||[]).filter(function(a){return a.from>t;}),b,t,t+DAY);}
+  function unchecked(){return 'Surf advisories could not be checked. '+(N.at?'Last checked '+when(N.at)+'. ':'')+'Before you go in, look at '+LINK+'.';}
+  function getAlerts(){
+    if(N.busy)return;
+    N.busy=true;clearTimeout(retry);
+    var o={cache:'no-store'},t=0;
+    try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},6000);}catch(e){}
+    fetch('/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){
+      clearTimeout(t);N.busy=false;
+      var l=nwsRead(j),at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
+      if(l&&at&&Date.now()-at<=MAX&&at>=N.at){N.list=l;N.at=at;N.failed=false;try{localStorage.setItem(KEY,JSON.stringify({at:at,list:l}));}catch(e){}}
+      else{N.failed=true;retry=setTimeout(getAlerts,6e4);}
+      draw();
+    });
+  }
+  var slot=document.createElement('div');slot.id='nws-today';slot.setAttribute('role','status');body.parentNode.insertBefore(slot,body);
+  var alt=document.querySelector('a.alt');
+  // The alert line in the "Today at a glance" box was written when the page was built. Keep it in step.
+  var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS surf alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
+  if(!glance&&box){glance=box.cloneNode(false);box.parentNode.insertBefore(glance,box.nextSibling);}
+  var SRC=' (official: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>).';
+  function draw(){
+    var st=state(),a=on(B.nws),n=soon(B.nws),h='',now=Date.now();
+    if(n&&a&&(a.warn||!n.warn))n=null;
+    if(a)h+=lean('<b>'+a.ev+'</b><br>A National Weather Service '+a.ev+' is in effect'+(a.end?' until '+when(a.to):'')+'. '
+      +(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
+      +' Stay out of the water, even if it looks calm.','bad');
+    if(n)h+=lean('A National Weather Service '+n.ev+' starts '+when(n.from)+'. Surf can build before then.','warn');
+    if(st==='down')h+=lean(unchecked(),'warn');
+    else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
+    if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
+    // The suggested beach shows only when a good check finds no alert, now or in the next 24 hours, at either beach.
+    if(alt)alt.style.display=st==='ok'&&!a&&!n&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
+    if(glance&&st!=='wait'){
+      if(a)glance.innerHTML='NWS surf alert: '+a.ev+' in effect'+(a.end?' until '+when(a.to):'')+SRC;
+      else if(n)glance.innerHTML='NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
+      else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
+      else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');
+    }
+    if(W)weather(st,a,n);
+    // Draw again at the next moment an alert starts, ends or comes within 24 hours, or the check gets too old.
+    var next=Math.min.apply(null,(N.list||[]).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
+    clearTimeout(timer);timer=setTimeout(draw,next-now+250);
+  }
+
+  function weather(st,a,n){
+    var f=W.f,wave=W.wave;
+    if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
     var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
-    if(wave==null){html+=metric('Surf','n/a');}
-    else{var sc=wave<th[0]?'good':(wave<th[1]?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
+    // Under an alert the alert stands where the model's wave height would be. Nothing is green without a good check.
+    if(a){html+=metric('Surf','<span style="font-size:14px">'+(a.warn?'Warning':'Advisory')+'</span>','bad');}
+    else if(wave==null){html+=metric('Surf','n/a');}
+    else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
     html+=metric('Wind',wind+' mph',wind>22?'warn':'');
     html+=metric('Air',air+'°','');
     html+=metric('UV',uv,uv>=8?'bad':(uv>=6?'warn':''));
     html+=metric('Water','~'+B.waterTemp+'°','');
     var brown=(B.brown&&precip>0.08)||precip>0.25;
     if(brown){html+=metric('Runoff','Brown','bad');}
-    body.innerHTML='<div class="metrics">'+html+'</div>';
+    html='<div class="metrics">'+html+'</div>';
     if(B.category==='noswim'){
-      body.insertAdjacentHTML('beforeend',lean('These numbers are for context only. '+B.short+' is not a swimming beach, and that does not change no matter how calm it looks.','bad'));
+      body.innerHTML=html+lean('These numbers are for context only. '+B.short+' is not a swimming beach, and that does not change no matter how calm it looks.','bad');
       return;
     }
-    if(wave==null){
-      body.insertAdjacentHTML('beforeend',lean('Surf data is unavailable right now, check with a lifeguard before going in.','warn'));
+    if(a){}
+    else if(wave==null){
+      html+=lean('Surf data is unavailable right now, check with a lifeguard before going in.','warn');
     }else if(wave>=th[1]){
-      body.insertAdjacentHTML('beforeend',lean('Surf is running high on the '+B.shoreLow+' today. Even protected spots can be unsafe, stay out unless lifeguards say otherwise.','bad'));
+      html+=lean('Surf is running high on the '+B.shoreLow+' today. Even protected spots can be unsafe, stay out unless lifeguards say otherwise.','bad');
     }else if(wave>=th[0]){
-      body.insertAdjacentHTML('beforeend',lean('Surf is elevated today. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn'));
-    }else{
-      body.insertAdjacentHTML('beforeend',lean('Surf looks calmer today. Conditions still change fast, check the full beach score in the app and watch the water before you get in.','good'));
+      html+=lean('Surf is elevated today. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
+    }else if(st==='ok'&&!n){
+      html+=lean('Surf looks calmer today. Conditions still change fast, check the full beach score in the app and watch the water before you get in.','good');
     }
     var mo=parseInt(new Date().toLocaleString('en-US',{timeZone:tz,month:'numeric'}),10);
     var winter=(mo>=11||mo<=3);
-    if(winter&&B.winter){body.insertAdjacentHTML('beforeend',lean('It is winter swell season. North- and west-facing shores can see large surf and strong currents November through March.','warn'));}
-    if(brown){body.insertAdjacentHTML('beforeend',lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn'));}
-  }).catch(function(){fail('Conditions are unavailable right now');});
+    if(winter&&B.winter){html+=lean(B.nws.isl==='kauai'?'It’s the winter swell season on the north shore. Large surf is common and many north-shore beaches close to swimming November through March.':'It is winter swell season. North- and west-facing shores can see large surf and strong currents November through March.','warn');}
+    if(brown){html+=lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn');}
+    body.innerHTML=html;
+  }
+  var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
+  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
+  getAlerts();draw();
+  setInterval(getAlerts,EVERY);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(N.failed||Date.now()-N.at>EVERY)getAlerts();}});
+  addEventListener('online',getAlerts);
+  Promise.all([
+    fetch(fc).then(function(r){return r.ok?r.json():null}),
+    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+  ]).then(function(res){
+    var m=res[1]&&res[1].current;
+    W={f:res[0]&&res[0].current,wave:(m&&m.wave_height!=null&&!isNaN(m.wave_height))?Number(m.wave_height):null};
+  }).catch(function(){W={f:null};}).then(draw);
 })();

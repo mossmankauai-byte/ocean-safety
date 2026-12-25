@@ -1,0 +1,120 @@
+/* Surf alert check for the beach today pages. Opens the real pages in a browser with every outside
+ * request faked and the clock pinned, on the same alerts as run.mjs. Calm sea, so only the alert can warn. About a minute.
+ *
+ *   node tests/nws/today.mjs        Run it with no other browser suite going.
+ *
+ * 1. For every case, every beach page names the alert expected.json says the app names, with its end time.
+ * 2. Under an alert: no calmer line, no elevated line, no wave number, no suggested beach.
+ * 3. A failed, malformed or old check says so, never reads calm, and suggests nothing.
+ * 4. An alert that starts, ends or arrives while the page is open changes the page on time.
+ * 5. Alerts come from our own server. The sentences are the app's own words.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const cases = JSON.parse(read('tests/nws/cases.json')), want = JSON.parse(read('tests/nws/expected.json')), by = Object.fromEntries(cases.map((c) => [c.name, c]));
+const TREES = { kauai: 'today', maui: 'maui/today', oahu: 'oahu/today', hawaii: 'big-island/today' };
+const pages = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, id: f.slice(0, -5), t, html: read(`${t}/${f}`) })).filter((p) => p.html.includes('id="cond-body"')));
+const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); };
+ok(pages.length === 154, `${pages.length} beach pages, expected 154`);
+const src = read('scripts/data/today_cond_script.js'), app = read('index.html');
+for (const s of ['Stay out of the water, even if it looks calm.', 'Expect very strong breaking waves and powerful currents.', 'Strong breaking waves and strong currents make swimming dangerous.', 'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.', 'Surf advisories could not be checked.', 'A National Weather Service ']) ok(src.includes(s) && app.includes(s), `not the app's words: ${s}`);
+
+const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const outside = new Set();
+const body = (c, features = c.features, age = 0) => ({ status: 200, body: JSON.stringify({ at: new Date(Date.parse(c.now) - age).toISOString(), features }) });
+// One tab per worker, pages loaded one after another in it.
+async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
+  const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { feed, sea }; page.errs = [];
+  if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
+  page.on('pageerror', (e) => page.errs.push(e.message));
+  await page.route('**/*', (r) => {
+    const u = r.request().url(), p = new URL(u).pathname, json = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } };
+    if (u.startsWith('https://os.test/api/wx?k=alerts')) { const f = typeof s.feed === 'function' ? s.feed() : s.feed; return f ? r.fulfill({ ...json, ...f }) : r.abort(); }
+    const q = u.startsWith('https://os.test/') && pages.find((x) => `/${x.t}/${x.id}` === p);
+    if (q) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: q.html });
+    if (u.includes('marine-api')) return s.sea === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify({ current: { wave_height: s.sea } }) });
+    if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
+    if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
+    return r.abort();
+  });
+  page.on('request', (r) => { if (!r.url().startsWith('https://os.test/') && !/open-meteo\.com|fonts\.g|posthog/.test(r.url())) outside.add(r.url()); });
+  return { page, s, close: () => ctx.close() };
+}
+const LOOK = () => {
+  const t = (q) => (document.querySelector(q) || { innerText: '' }).innerText, a = document.querySelector('a.alt');
+  return { slot: t('#nws-today'), body: t('#cond-body'), good: !!document.querySelector('.cond .good'), alt: a ? getComputedStyle(a).display !== 'none' : null,
+    glance: ([...document.querySelectorAll('#tldr p')].find((p) => /surf alert|Surf advisories|High Surf/.test(p.textContent) && !/^Official/.test(p.textContent)) || { textContent: '' }).textContent };
+};
+const look = (page) => page.evaluate(LOOK);
+async function open(t, p) {
+  await t.page.goto(`https://os.test/${p.t}/${p.id}`, { waitUntil: 'domcontentloaded' });
+  await t.page.waitForFunction(() => document.querySelector('.cond .metrics') && !/Checking for surf/.test(document.querySelector('#nws-today').textContent), null, { timeout: 15000, polling: 50 });
+  return look(t.page);
+}
+const evs = (s) => [...new Set(s.match(/High Surf (?:Warning|Advisory)/g) || [])].join();
+const CALM = /calmer today|elevated today/i;
+// All the pages of one check load as frames of one document. Pictures, styles and other scripts are left out of
+// the frames (nothing here reads them), and the saved copy of the alerts is off so each page does its own check.
+const lite = (h) => '<!doctype html><meta charset="utf-8"><style>.alt{display:block}</style>' + ['<div class="tldr" id="tldr"[^]*?<!--/tldr-->', '<div class="cond">[^]*?<p class="cond-disclaimer">', '<a class="alt"[^]*?</a>', '<script>\\s*\\(function\\(\\)\\{\\s*var B=[^]*?</script>'].map((r) => (new RegExp(r).exec(h) || [''])[0]).join('\n');
+async function each(list, now, feed, opt, fn) {
+  const t = await tab(now, feed, opt), all = t.page;
+  await all.addInitScript(() => { Storage.prototype.getItem = () => null; });
+  await all.route('https://os.test/frames', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: list.map((p) => `<iframe name="${p.isl}/${p.id}" src="/lite/${p.t}/${p.id}"></iframe>`).join('') }));
+  await all.route('https://os.test/lite/**', (r) => { const u = new URL(r.request().url()).pathname, p = pages.find((x) => `/lite/${x.t}/${x.id}` === u); return r.fulfill({ contentType: 'text/html; charset=utf-8', body: lite(p.html) }); });
+  await all.goto('https://os.test/frames', { waitUntil: 'load' });
+  await all.waitForFunction(() => [...document.querySelectorAll('iframe')].every((f) => { const d = f.contentDocument, s = d && d.querySelector('#nws-today'); return s && d.querySelector('.cond .metrics') && !/Checking for surf/.test(s.textContent); }), null, { timeout: 45000, polling: 100 });
+  const got = await all.evaluate((src) => { const f = new Function('document', 'getComputedStyle', 'return (' + src + ')()'); return Object.fromEntries([...document.querySelectorAll('iframe')].map((x) => [x.name, f(x.contentDocument, (e) => x.contentWindow.getComputedStyle(e))])); }, LOOK.toString());
+  for (const p of list) fn(p, got[`${p.isl}/${p.id}`]);
+  ok(!all.errs.length, `page error: ${all.errs[0]}`); await t.close();
+}
+for (const c of cases) {
+  let n = 0, m = 0; const w = (isl, id) => want[c.name][isl][id] || '';
+  await each(pages, c.now, body(c), {}, (p, r) => {
+    const x = `${c.name} ${p.isl}/${p.id}`, ev = w(p.isl, p.id), late = / starts /.test(r.slot), altId = (/<a class="alt"[^>]*href="\/today\/(\w+)"/.exec(p.html) || [])[1];
+    if (ev) {
+      n++;
+      ok(evs(r.slot) === ev && / is in effect until \w{3} \w{3} \d+, [\d:]+ [AP]M\. /.test(r.slot) && /Stay out of the water, even if it looks calm/.test(r.slot), `${x}: says "${r.slot}", the app says ${ev}`);
+      ok(!CALM.test(r.body) && !/\d ft/.test(r.body) && !r.good, `${x}: reads calm, "${r.body}"`);
+      ok(evs(r.glance) === ev && /in effect until/.test(r.glance), `${x}: glance box "${r.glance}"`);
+    } else {
+      ok(!/in effect/.test(r.slot), `${x}: names an alert the app does not, "${r.slot}"`);
+      if (late) { m++; ok(!/calmer today/i.test(r.body) && !r.good && /starts/.test(r.glance), `${x}: calm before an alert`); }
+      else ok(r.slot === '' && /^No NWS surf alert in effect for this beach, checked/.test(r.glance) && (/not a swimming beach/.test(r.body) || /calmer today/i.test(r.body)), `${x}: no alert, but "${r.slot}" "${r.glance}" "${r.body}"`);
+    }
+    // Not started: the suggested beach may be the one with the alert to come, so only the hidden side is checked there.
+    const hide = !!(ev || late || (altId && w('kauai', altId)));
+    if (altId && (hide || c.name !== 'not_started')) ok(r.alt === !hide, `${x}: suggested beach ${altId} shown ${r.alt}`);
+  });
+  console.log(`${c.name.padEnd(16)} ${String(n).padStart(3)} pages name an alert, ${m} say one starts within 24 hours`);
+}
+const c0 = by.dec16_warning, bad = { 'server error': { status: 502, body: '{}' }, malformed: { status: 200, body: '{"features": [' }, 'wrong shape': body(c0, [{ x: 1 }]), 'no answer': null, '46 minutes old': body(c0, [], 46 * 6e4), 'no time on it': { status: 200, body: '{"features":[]}' } };
+for (const [k, f] of Object.entries(bad)) await each(k === 'server error' ? pages : pages.filter((p, i) => i % 6 === 0 || p.html.includes('class="alt"')), c0.now, f, {}, (p, r) => {
+  ok(/could not be checked/.test(r.slot) && /could not be checked/.test(r.glance) && !/^No /.test(r.glance) && !CALM.test(r.body) && !r.good && !r.alt, `${k} ${p.t}/${p.id}: "${r.slot}" "${r.glance}" "${r.body}" alt ${r.alt}`);
+});
+console.log(`failed check     ${Object.keys(bad).join(', ')}: every page says so and none reads calm`);
+
+// An open page. Hanalei: alert running, ending, then one arriving, then the server failing.
+{
+  const p = pages.find((x) => x.id === 'hanalei'), c = by.dec16_warning, end = Date.parse('2026-12-17T16:00:00Z'), t = await tab(end - 10 * 6e4, null, { tick: true });
+  let list = c.features, down = false; t.s.feed = () => down ? { status: 502, body: '{}' } : { status: 200, body: JSON.stringify({ at: new Date(clock).toISOString(), features: list }) };
+  let clock = end - 10 * 6e4; const go = async (ms) => { for (let i = 0; i < ms; i += 6e4) { clock += 6e4; await t.page.clock.runFor(6e4); await t.page.waitForTimeout(15); } await t.page.waitForTimeout(80); return look(t.page); };
+  let r = await open(t, p); ok(evs(r.slot) === 'High Surf Warning', `open page: "${r.slot}"`);
+  r = await go(11 * 6e4); ok(r.slot === '' && /^No NWS/.test(r.glance), `alert ended with the page open: "${r.slot}" "${r.glance}"`);
+  const late = JSON.parse(JSON.stringify(c.features)); late.forEach((f) => { f.properties.onset = new Date(clock + 20 * 6e4).toISOString(); f.properties.ends = new Date(clock + 9e7).toISOString(); }); list = late;
+  r = await go(6 * 6e4); ok(/ starts /.test(r.slot) && !/calmer today/.test(r.body) && !r.alt, `new alert, not started: "${r.slot}"`);
+  r = await go(16 * 6e4); ok(/ is in effect/.test(r.slot) && !CALM.test(r.body), `alert started with the page open: "${r.slot}"`);
+  down = true; r = await go(6 * 6e4); ok(/ is in effect/.test(r.slot) && /could not be checked/.test(r.slot), `server down keeps the alert: "${r.slot}"`);
+  r = await open(t, p); ok(/ is in effect/.test(r.slot) && /could not be checked/.test(r.slot) && !CALM.test(r.body), `opened again with the server down: "${r.slot}"`);
+  list = []; down = false; r = await go(3 * 6e4); ok(r.slot === '', `server back, alert withdrawn: "${r.slot}"`);
+  ok(!t.page.errs.length, `open page error: ${t.page.errs[0]}`); await t.close();
+}
+// Rough sea and no alert, and no sea reading: the page's own warnings still show, checked or not.
+for (const [sea, re] of [[9, /running high/], [null, /unavailable/]]) for (const f of [body(by.all_clear), null]) await each(pages.filter((p, i) => i % 9 === 0 && !p.html.includes('"category": "noswim"')), by.all_clear.now, f, { sea }, (p, r) => ok(re.test(r.body), `sea ${sea} ${p.id}: "${r.body}"`));
+await br.close();
+ok(!outside.size, `asked an outside service: ${[...outside].slice(0, 3)}`);
+if (fails.length) { console.log([...new Set(fails)].slice(0, 25).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }
+console.log(`PASS: ${checks} checks`);

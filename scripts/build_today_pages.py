@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 
+import today_script
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -366,12 +367,9 @@ def hub_style():
                          "\n.list{font-size:14.5px;color:#33403f;padding-left:18px}.list li{margin-top:7px}\n")
 
 
-def cond_script(B):
-    """The same client script the Kauai pages run, with this beach's values."""
-    js = (ROOT / "scripts/data/today_cond_script.js").read_text(encoding="utf-8")
-    js, n = re.subn(r"var B=\{.*?\};", lambda _: "var B=" + json.dumps(B, ensure_ascii=False) + ";", js, count=1)
-    if n != 1: sys.exit("could not find var B in scripts/data/today_cond_script.js")
-    return js
+def cond_script(B, key, beach):
+    """The same client script every today page runs, with this beach's values. See scripts/today_script.py."""
+    return "\n" + today_script.script(B, "hawaii" if key == "big-island" else key, beach)
 
 
 # Every page counts its visit through /ph.js (aggregate, no cookie). The tag lives in this shared
@@ -559,7 +557,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
   <p style="margin-top:8px"><a href="/{path}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
-<script>{cond_script(B)}</script>
+<script>{cond_script(B, key, b["id"])}</script>
 </body>
 </html>
 """
