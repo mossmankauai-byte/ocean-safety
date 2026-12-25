@@ -8,7 +8,8 @@
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
-//   share -> { totals, fresh, ways, things }  (the app's Share buttons: what was sent, how, and the visits that came back)
+//   share -> { totals, fresh, ways, things, pages }  (the Share buttons in the app and on the beach pages: what was
+//            sent, how, and the visits that came back)
 //   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
 //            monthly report partners get; needs &month=YYYY-MM and ignores days. Add &dev=Mobile for phones only.)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
@@ -187,6 +188,9 @@ const WTAG = `coalesce(toString(properties.embed_ref), '')`;
 // How a friend sent the link this visit came in on (msg, wa, line, copy). On every event of that visit and no other.
 const VIA = `coalesce(toString(properties.arrived_via), '')`;
 const FRAMED = `(coalesce(toString(properties.embedded), '') = 'true')`;
+// The beach pages and the four island lists, where people from search land. Not the two pages about them.
+const PATH = `coalesce(toString(properties.$pathname), '')`;
+const TODAY = `(match(${PATH}, '^/((oahu|maui|big-island)/)?today(/|$)') AND NOT match(${PATH}, 'dangerous-beaches|how-we-score'))`;
 const EMBED_PV = `(event = '$pageview' AND properties.$pathname IN ('/embed', '/embed/', '/embed/index.html'))`;
 const PREV_OPEN = `(event = '$pageview' AND properties.kind = 'beach' AND ${WTAG} = 'w-preview')`;
 
@@ -322,6 +326,14 @@ const PARTS = {
         countIf(event = 'share_tap') taps, countIf(event = 'share_landing') visits
       FROM events WHERE event IN ('share_tap', 'share_landing') AND ${CUR(n)} AND ${PROD}
       GROUP BY k, i, d ORDER BY taps DESC, visits DESC LIMIT 100`,
+    // The beach pages and island lists, from reading one to a friend coming back on it (convert.js). share_sent is
+    // the phone's share menu used, or the message copied. A menu that was closed again is a share_tap without one.
+    pages: `SELECT if(match(${PATH}, 'today/?$|/index'), 'list', 'beach') k,
+        count(DISTINCT if(event = '$pageview', distinct_id, NULL)) readers, count(DISTINCT if(event = 'open_map_click', distinct_id, NULL)) map,
+        count(DISTINCT if(event = 'share_tap', distinct_id, NULL)) senders, countIf(event = 'share_tap') taps, countIf(event = 'share_sent') sent,
+        count(DISTINCT if(event = 'share_landing', distinct_id, NULL)) came
+      FROM events WHERE event IN ('$pageview', 'open_map_click', 'share_tap', 'share_sent', 'share_landing') AND ${TODAY} AND ${CUR(n)} AND ${PROD}
+      GROUP BY k ORDER BY k LIMIT 2`,
   }),
 
   trip: (n) => ({

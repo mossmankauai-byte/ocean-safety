@@ -114,6 +114,9 @@ footer a{color:var(--mute)}
 </style>
 <script src="/ph.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
+<!-- convert-head -->
+<style>.cv-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0 0}.cv-go{display:none}.cv-share{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#0f4c5c;border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}.cv-share svg{width:16px;height:16px;flex:none}.cv-inst{border:1px solid #e5e7eb;border-radius:14px;padding:14px 16px;margin:14px 0 0;font-size:14.5px;color:#33403f;background:#fff}.cv-inst button{font-family:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 14px;margin:10px 8px 0 0;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#0f4c5c}.cv-inst button.cv-yes{background:#0f4c5c;color:#fff;border-color:#0f4c5c}.near-now{margin:22px 0 0}.near-now h2{font-size:17px;margin:0 0 4px}.near-now p{font-size:13px;color:#6b7280;margin:0 0 8px}.near-now ul{list-style:none;margin:0;padding:0}.near-now li{font-size:14.5px;padding:9px 0;border-top:1px solid #e5e7eb}@media(max-width:720px){body{padding-bottom:84px}.cv-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;align-items:stretch;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e7eb;box-shadow:0 -6px 18px rgba(0,0,0,.08)}.cv-go,.cv-share{display:flex;flex:1 1 auto;align-items:center;justify-content:center;font-weight:700;font-size:15px;white-space:nowrap;border-radius:12px;padding:13px 8px}.cv-go{background:#0f4c5c;color:#fff;text-decoration:none}}@media(max-width:350px){.cv-share svg{display:none}}</style>
+<!-- /convert-head -->
 </head>
 <body>
 <div class="wrap">
@@ -136,7 +139,11 @@ footer a{color:var(--mute)}
   <p class="cond-disclaimer">Ocean Safe scores conditions from public NOAA and Open-Meteo data. We don't certify any beach as safe or unsafe, and this is a modeled estimate, not an official forecast. Always check posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener" target="_blank">weather.gov</a>, and decide for yourself. <a href="/today/how-we-score">How we score beaches</a>.</p>
 </div>
 
-<a class="cta" href="https://oceansafety.app/?island=maui&amp;beach=honolua_bay">Open Honolua in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+<a class="cta" data-ev="open_map_click" href="https://oceansafety.app/?island=maui&amp;beach=honolua_bay">Open Honolua in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+<!-- convert -->
+<div class="cv-bar"><a class="cv-go" data-ev="open_map_click" data-pos="bar" href="https://oceansafety.app/?island=maui&amp;beach=honolua_bay">Open the live map</a><button type="button" class="cv-share" data-ev="share_click" data-place="Honolua Bay, Maui" data-say="Snorkel here only on calm flat summer days; in winter stay out of the water and watch from the cliff. No lifeguard."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Text your group</span></button></div>
+<script src="/convert.js" defer></script>
+<!-- /convert -->
 
 <!-- beach-card --><figure class="beach-card" style="margin:0 0 20px"><img src="/og/beaches/maui/honolua_bay.jpg" width="600" height="315" alt="Map of Maui with Honolua Bay marked (West Maui)" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--border)" loading="lazy" decoding="async"></figure><!-- /beach-card -->
 <section>
