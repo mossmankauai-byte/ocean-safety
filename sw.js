@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v527-2026-12-24-cards-match-app';   // Embed cards show the app's surf number and follow the shared surf advisory rules, on top of v526 (PR 214). PR 217 takes v528. Check open PRs before picking the next one.
+const CACHE_VERSION = 'v528-2026-12-24-plan-shore-days';   // Plan tab: later days read each shore's own forecast, on top of v527 (PR 203). PR 223 holds v529. Check open PRs before picking the next one.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

@@ -4555,6 +4555,24 @@ function eff(surf,sd,b,pt){
   }
   return v;
 }
+// One forecast date from the proxy's per shore daily block (_px.smd), shaped like LIVE.shores so
+// effShore() reads both. Matched by date, never by position. A shore with no finite wave height for
+// that date is left out, and getShoreConditions() then shows the island-wide number unscaled.
+function shoreDay(smd,date){
+  let out=null;
+  for(const [rg,m] of Object.entries(smd||{})){
+    const i=(m&&Array.isArray(m.time))?m.time.indexOf(date):-1;
+    const v=k=>(i>=0&&m[k]&&Number.isFinite(m[k][i]))?m[k][i]:null;
+    const h=v('wave_height_max'), dir=v('wave_direction_dominant');
+    if(h===null||dir===null) continue;
+    (out=out||{})[rg]={
+      surf:+hCal(h).toFixed(1), swell_dir:Math.round(dir), period:Math.round(v('wave_period_max')??0),
+      sw_h:v('swell_wave_height_max'), sw_t:v('swell_wave_period_max'), sw_d:v('swell_wave_direction_dominant'),
+      ww_h:v('wind_wave_height_max'), ww_t:v('wind_wave_period_max'), ww_d:v('wind_wave_direction_dominant')
+    };
+  }
+  return out;
+}
 // Effective surf for a beach: the single marine point, raised by the beach's own shore point
 // when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
 // make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
@@ -5563,6 +5581,7 @@ async function fetchLiveFeed(){
           surf_unknown: !surfDayValid,
           swell_dir: sd && sd.wave_direction_dominant ? Math.round(sd.wave_direction_dominant[mi] || SNAP.swell_dir) : SNAP.swell_dir,
           period: sd && sd.wave_period_max ? Math.round(sd.wave_period_max[mi] || SNAP.period) : SNAP.period,
+          shores: shoreDay(_px.smd, dateStr),   // this date, one reading per region
           // T3 WIND_CAL: +addMph on the REAL daily-max arm only; SNAP.wind fallback stays UNcalibrated.
           // corrected = raw + 4 ⇒ MONOTONIC-UP. (daily-max already carries some gust signal so +4 is
           // slightly conservative here = safe direction.) [modeled, FEED_CAL.wind]
@@ -6712,9 +6731,11 @@ function getRegionConditions(region){
 
 // One shore, one day: the read the Plan tab and the map shore chips share. Today it IS
 // getRegionConditions(region), the same live, shore-aware numbers the chip shows. Later days
-// take the forecast and push its surf through the same eff() facing math, averaged over the
-// shore's beaches, so a north swell no longer reads as South Shore surf. Brown water keeps the
-// day's island flag too, so this can only add a brown call, never drop one.
+// take that shore's own forecast for the date through the same effShore() facing math, averaged
+// over the shore's beaches, so a north swell reads big on the North Shore and small on the South.
+// With no shore forecast (old cached response, timeout) they keep the island-wide number unscaled:
+// scaling it by facing read 1.4 ft for a North Shore day forecast near 11 ft (2026-12-23).
+// Brown water keeps the day's island flag too, so this can only add a brown call, never drop one.
 function getShoreConditions(region, dayIdx){
   dayIdx = dayIdx || 0;
   const day = getDayConditions(dayIdx);
@@ -6726,11 +6747,15 @@ function getShoreConditions(region, dayIdx){
   day.nws = nwsArea(region, _nd[0], _nd[1]);
   if(day.surf_unknown || !Number.isFinite(day.es)) return day;
   const f = FORECAST[dayIdx];
-  let beaches = B.filter(b => !b.warning_only);
-  if(region) beaches = beaches.filter(b => b.r === region);
+  if(!f.shores || !f.shores[region]) return day;
+  let beaches = B.filter(b => b.r === region && !b.warning_only);
+  const hazardOnly = !beaches.length;   // Kaʻū lists only hazard beaches
+  if(hazardOnly) beaches = B.filter(b => b.r === region);
   if(!beaches.length) return day;
-  const es = beaches.reduce((s,b) => s + eff(f.es, f.swell_dir, b), 0) / beaches.length;
-  return Object.assign({}, day, {es: es});
+  const D = {surf: f.es, swell_dir: f.swell_dir, shores: f.shores};
+  const es = beaches.reduce((s,b) => s + effShore(D, b), 0) / beaches.length;
+  // A shore with only hazard beaches never reads under the island-wide number it showed before.
+  return Object.assign({}, day, {es: hazardOnly ? Math.max(day.es, es) : es});
 }
 
 // Pick today's featured tour by scoring each tour's match against current conditions
