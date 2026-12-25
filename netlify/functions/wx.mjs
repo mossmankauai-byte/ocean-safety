@@ -7,6 +7,7 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
+//   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
@@ -75,10 +76,35 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
 
-async function getJSON(url, timeoutMs = 8000) {
+// National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
+// the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
+// tell an old cached copy from a fresh one. An answer we cannot read is an error and is never
+// cached, because the app must not take "we could not look" for "there is no alert".
+const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
+const NWS_EVENT = /^High Surf (Advisory|Warning)$/;
+const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires', 'description'];
+export function trimAlerts(d, at = new Date().toISOString()) {
+  if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
+  const features = d.features.map((f) => f.properties).filter((p) => NWS_EVENT.test(p.event)).map((p) => {
+    const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
+    for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
+    return { properties };
+  });
+  return { at, features };
+}
+async function alerts() {
+  const out = trimAlerts(await getJSON(NWS_URL, 5000, { accept: 'application/geo+json', 'user-agent': 'beach conditions proxy' }));
+  return new Response(JSON.stringify(out || { error: 'upstream' }), {
+    status: out ? 200 : 502,
+    headers: { ...HEADERS, 'cache-control': 'no-store',
+      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=120, stale-while-revalidate=300' : 'no-store' },
+  });
+}
+
+async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try { const r = await fetch(url, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
+  try { const r = await fetch(url, { signal: ctrl.signal, headers }); return r.ok ? await r.json() : null; }
   catch { return null; }
   finally { clearTimeout(t); }
 }
@@ -86,6 +112,8 @@ async function getJSON(url, timeoutMs = 8000) {
 export default async (req) => {
   const url = new URL(req.url);
   const k = url.searchParams.get('k') || 'live';
+
+  if (k === 'alerts') return alerts();
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');
