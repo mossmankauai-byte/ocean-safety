@@ -2087,7 +2087,7 @@ const B=[
   // === SCOREABLE BEACHES (new additions with full data) ===
   {id:'tunnels',name:'Tunnels (Mākua)',n:'Tunnels',r:'North Shore',lat:22.2247,lon:-159.5675,
    facing:0,reef:true,morph:'lagoon',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard — closest at Haena',sq:9,scenic:10,len:1500,
-   depth:6,stream:false,rain_mm:55,tidal:true,west:false,kid:true,black:false,water_temp:78,
+   depth:6,stream:false,rain_mm:55,tidal:true,west:false,kid:true,drown:true,black:false,water_temp:78,
    access_level:'moderate',parking:'Limited roadside spots on Kuhio Hwy. Walk in via Haena State Park lot.',
    intents:['snorkel','swim','photography','tidepools'],
    tip:'Best snorkel on the north shore in summer. Dangerous in winter — channels become exit rips.',
@@ -3366,7 +3366,10 @@ function gate(b,c){
   if(b.black&&!b.intents.length)return 'No Safe Activities';
   return null;
 }
-function kidOK(b,c){return b.kid&&b.sandy&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&c.rating<=1&&!b.black}
+// Same floor as steward.html: an unguarded beach with a recorded drowning (b.drown) is never
+// shown as family friendly, even on a calm day. It only ever removes the tag.
+function kidHazardFloor(b){ return !!b.drown && noLifeguard(b); }
+function kidOK(b,c){return b.kid&&b.sandy&&!kidHazardFloor(b)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&c.rating<=1&&!b.black}
 function score(b,c,ints){
   // Warning-only beaches always show, never hidden
   if(b.warning_only)return{status:'warning',reason:b.danger,sc:{},kid:false,top:[]};
@@ -4245,7 +4248,7 @@ function renderActs(){
   // Beaches: kid-friendly beach pins only — first filter, default for the Family tab.
   if(sub === 'beaches'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only)return;
+      if(!b.kid || b.warning_only || kidHazardFloor(b))return;
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -4263,7 +4266,7 @@ function renderActs(){
   });
   if(sub === 'all'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only)return;
+      if(!b.kid || b.warning_only || kidHazardFloor(b))return;
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -5014,11 +5017,17 @@ function renderMap(){
       // BROWN-GATED EXCEPTION: a beach hidden by the brown-water gate stays visible as an
       // explicit no-go pin (neutral disk + brown ring + "Brown water" tag, sheet shows the
       // advisory) instead of vanishing from the map. Absence reads as "nothing here", not
-      // "hazard here" — a visible warning beats silence. Every other gate reason (surf too
-      // high, conditions unavailable, strong currents) keeps the existing hidden behavior.
+      // "hazard here": a visible warning beats silence.
       const _hiddenBrown = r.status === 'hidden' && r.reason === 'Brown Water Advisory' && !!(r._c && r._c.brown);
-      if(r.status==='hidden' && !_hiddenBrown)return;
-      if(r.status==='warning' && !showDanger)return;
+      // Same rule as index.html: a beach that fits the chosen activities never vanishes. A hazard
+      // gate paints the hazard pin, no surf data paints the "no live data" pin (never green), and
+      // a low score paints amber. The sheet still reads the real verdict from scored[b.id].
+      if(r.status==='hidden' && !_hiddenBrown){
+        if(!(b.intents||[]).some(i=>ints.includes(i)))return;
+        const _haz = ['High Hazard Advisory','Strong Currents','Surf Too High'].includes(r.reason);
+        r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
+      }
+      if(r.status==='warning' && !showDanger && !r._gated)return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -5376,6 +5385,9 @@ function tideGraph(c){
 }
 
 function bestTime(b,r,c){
+  // Say when to go only if nothing on this sheet calls for caution: green verdict, no brown water,
+  // and no caution band (which starts at 4 ft where there is no lifeguard).
+  if(r.status!=='green' || !r.top.length || c.brown || (c.es>=4 && noLifeguard(b))) return '';
   const h=new Date().getHours();
   const top=r.top[0];
   let window='';
@@ -6071,7 +6083,7 @@ function subtabCountsFor(tabName){
 }
 
 function familyFilterCounts(){
-  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only).length : 0;
+  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only && !kidHazardFloor(b)).length : 0;
   const hazards  = (typeof B !== 'undefined') ? B.filter(b => b.warning_only).length : 0;
   const easyHikes = (typeof HIKES !== 'undefined') ? HIKES.filter(h => h.difficulty === 'easy').length : 0;
   const c = (t) => ACTS.filter(a => a.type === t).length;
