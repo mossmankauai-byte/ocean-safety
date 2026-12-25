@@ -253,25 +253,40 @@
     else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
     return hit?hit.ev:'';
   }
+  // READINGS: everything on the card comes from our own server, so no weather service sees the
+  // visitor. Two requests, each for the whole island: /api/wx?k=live is the app's feed, for the surf
+  // number. /api/wx?k=cards is wind, UV and the open ocean wave at each beach. An answer that failed,
+  // cannot be read or is too old is null, and the card then prints n/a and never a calm reading.
+  function feed(q){
+    var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},8000);}catch(e){}
+    return fetch(SITE+'/api/wx?'+q+'&island='+ik,o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);return j;}).catch(function(){clearTimeout(t);return null;});
+  }
+  function young(at,min){return at>0&&Date.now()-at<=min*6e4;}
+  // The server keeps a cards copy for an hour at most, so 90 minutes means something is stuck.
+  function cardsGet(){return feed('k=cards').then(function(j){return j&&j.b&&young(Date.parse(j.at),90)?j.b:null;});}
+  // The app's feed carries the time of its reading in Hawaii time. It is kept for up to 70 minutes.
+  function seaGet(){return feed('k=live').then(function(j){var c=j&&j.s&&j.s.current;return c&&young(Date.parse(c.time+':00-10:00'),120)?j:null;});}
+  // One place: wind, UV and open ocean wave. A reading that is missing stays null.
+  function reading(B,id){var r=(B&&B[id])||[];return {wind:num(r[0]),uv:num(r[1]),raw:num(r[2])};}
   function chip(l,v,c){return '<div class="osm-chip '+(c||'')+'"><span class="osm-v">'+v+'</span><span class="osm-l">'+l+'</span></div>';}
   function cell(el,v,c){el.textContent=v;el.className='osm-x'+(c?' '+c:'');}
   // The number shown is the app's. The warning level takes the higher of the app's number and
   // the open ocean reading at the beach, so a warning the card gave before is never lost.
-  function rawOf(mc){return (mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;}
+  // When either did not load, the surf is never in the calm color.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function paint(i,f,wave,raw,al){
+  function paint(i,R,wave,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
     var ev=nwsFor(al,b.id?b.z:null,b.id?b.fc:null);
     function say(hi){if(!flag)return;var t=[];if(b.cat==='n')t.push('Not a swimming beach');else if(b.cat==='h')t.push('Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
-    var lv=Math.max(wave==null?-1:wave,raw==null?-1:raw),wd=num(f&&f.wind_speed_10m),ux=num(f&&f.uv_index);
+    var raw=R.raw,lv=Math.max(wave==null?-1:wave,raw==null?-1:raw),wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
       m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||wave==null||lv>=th[0])?'w':''),gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||wave==null||raw==null||lv>=th[0])?'w':''),gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
@@ -280,21 +295,14 @@
     if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
     else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
     else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
-    else note.textContent=!gap?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
+    else note.textContent=!gap&&raw!=null?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     say(high);
   }
-  // One request covers wind and UV for every beach: a list comes back for several places, one
-  // object for one place. Surf comes from the app's own feed for the island, one request.
-  var la=B.map(function(b){return b.lat}).join(','),lo=B.map(function(b){return b.lon}).join(','),tz='Pacific/Honolulu';
-  var fc='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  var sea=fetch(SITE+'/api/wx?k=live&island='+ik).then(function(r){return r.ok?r.json():null}).catch(function(){return null});
-  function get(u){return fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){return j==null?null:(Array.isArray(j)?j:[j]);}).catch(function(){return null});}
   var nws=nwsGet();
-  function failAll(al){B.forEach(function(b,i){paint(i,null,null,null,al);});}
-  Promise.all([get(fc),sea,get(mar),nws]).then(function(res){
-    var F=res[0]&&res[0].length>=N?res[0]:[],PX=res[1],M=res[2]||[],al=res[3];
-    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,surfFor(PX,b.id?b:null),rawOf(M[i]&&M[i].current),al);});
+  function failAll(al){B.forEach(function(b,i){paint(i,reading(null),null,al);});}
+  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
+    var al=res[2];
+    B.forEach(function(b,i){paint(i,reading(res[0],b.id||'_island'),surfFor(res[1],b.id?b:null),al);});
   }).catch(function(){nws.then(failAll);});
 })();
