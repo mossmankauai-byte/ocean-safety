@@ -16,7 +16,7 @@ fulfillment: >
   valid tag. The map code lets the framed guide open a phone's own share menu and copy text
   (allow="web-share; clipboard-write") and grants nothing else. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
   The live preview of the map loads the real app with ref=w-preview, so preview loads are counted under that tag
-  and never under a site's own tag. The card previews send nothing.
+  and never under a site's own tag. The card previews count nothing.
   Example pictures further down are stills from the day they were taken and the page says so.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their business name or site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
@@ -29,7 +29,37 @@ must_be_true_after: >
   frame, the app hides its tours, shop, offers, prices and sponsored pins. No beach is called safe. The only
   counting is the visit counting privacy.html describes (no cookie, no name, off under Do Not Track), with the
   site tag attached so totals can be grouped by site.
-  Copying or emailing the code is counted on our own page. The small card and the several beaches card send nothing from the site they sit on and set no identifier. Their View full map button opens the app at that card's beach (or the island, when no beach is picked) and carries ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
+  Copying or emailing the code is counted on our own page. The small card and the several beaches card count nothing on the site they sit on and set no identifier. They only ask for readings, as described below. Their View full map button opens the app at that card's beach (or the island, when no beach is picked) and carries ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
   and never describes one visitor. It is not promised as automatic or self-serve.
   The how-to video says visits that come through a site's page are counted as totals only. That is the same
   counting described above and it adds nothing new. The video shows no price, pay link or signup.
+  Surf on both cards: the owner ruled "Match the app" on 2026-12-23. The cards now read the same feed the app reads
+  (/api/wx for the island) and apply the app's own shore, facing and reef math, so a beach shows the same surf
+  number on a card as the app shows a visitor who has not shared an on-island location. When an app user shares a
+  location on that island, the app reads the feed for where they stand and its number can differ from the card's.
+  The cards' own thresholds and wording did not change. The owner ruled "Keep old warnings" on 2026-12-23: the
+  number shown is the app's, and the warning level (chip color, the High surf flag, the Surf is high note) takes
+  the higher of the app's number and the open ocean reading at the beach, which is the reading the cards used
+  before. So no warning the cards gave before is lost, and a card can show a low number next to a high surf
+  warning. The cards ask Open-Meteo for that reading with the beach coordinates, as the live one beach card does
+  today. A beach with no app record,
+  or an app feed that does not answer, shows n/a for surf and never a number or a calm reading. If the open ocean
+  reading is high, the warning still shows next to n/a. If the open ocean feed does not answer, the warning
+  level falls back to the app's number alone. Wind and UV come from Open-Meteo too, asked from the visitor's browser with the beach
+  coordinates, as before. If that feed does not answer, the card shows its
+  general check conditions note. The owner then ruled "Keep and check" on 2026-12-23: an active National
+  Weather Service High Surf Advisory or High Surf Warning that covers a beach's shore shows the high surf
+  warning on its card whatever the number says. Each card asks our own server once for the active Hawaii
+  alerts (/api/wx?k=alerts), the same copy the app reads. The weather service never sees the visitor. A copy
+  over 45 minutes old counts as not checked, the app's own limit. No server endpoint was added or changed.
+  The cards already asked Open-Meteo from the browser before this change, and privacy.html describes that only
+  for the rain radar, so it is reported and not edited. A beach is matched by its NWS forecast zone, read at build time from
+  the app's own table, and by the shores the alert text names, using the same matcher file the app carries
+  (scripts/nws_surf.inc.js). tests/nws/cards.mjs renders both cards and proves they flag the beaches the app flags. When the text does not name the island or a shore, or a beach has no zone or facing, the card warns.
+  Onset and end times are honored and a cancelled alert does not count. Under an alert the chip is red, the
+  note names the alert, and the list flag reads High surf. A beach marked Not a swimming beach or Known
+  hazards keeps that label and the surf warning is added beside it. If the alert lookup does not answer and
+  nothing else shows a warning, the note says the card could not check for a surf advisory and points to the
+  full conditions, the surf box is amber and never the calm color, and the list row says Advisory not checked. With no wind and UV reading the card still shows an active alert. The surf request to our
+  server carries the island key, the alert request carries nothing, and neither names the beach or the visitor. Like the card script itself, which already loads from
+  our server, the browser tells our server which page asked. The feed function does not store it.
