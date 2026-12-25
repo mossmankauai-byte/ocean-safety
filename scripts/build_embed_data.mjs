@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { pathToFileURL } from 'url';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIRS = { maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
 const SHELTERED = ['lagoon', 'reef_shielded', 'pocket', 'pocket_beach', 'bay'];
@@ -78,13 +79,14 @@ if (!app.includes('const NWS_MAX_AGE=45*60*1000')) throw new Error('build_embed_
 const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'utf8');
 if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
 const nwsFn = nwsMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
-const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
+const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'utf8').replace(/\n$/, '');
+const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that
 // do not declare UTF-8.
 const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 fs.writeFileSync(path.join(root, 'embed/badge.js'), js);
 // The several beach widget carries the same list, from its own template.
-const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
+const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 const list = {};
 for (const [k, beaches] of Object.entries(all)) {
@@ -93,3 +95,10 @@ for (const [k, beaches] of Object.entries(all)) {
 }
 fs.writeFileSync(path.join(root, 'embed/beaches.json'), JSON.stringify(list));
 console.log(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Object.keys(v).length])));
+// Last, so build_card_points.mjs can read the new coordinates from embed/multi.js.
+// Every beach needs its reading from the server: /api/wx?k=cards answers from card_points.mjs.
+const POINTS = (await import(pathToFileURL(path.join(root, 'netlify/functions/data/card_points.mjs')).href)).default;
+for (const [k, beaches] of Object.entries(all)) for (const [id, b] of Object.entries(beaches)) {
+  const p = POINTS[k] && POINTS[k].b[id];
+  if (!p || p[2] !== b.lat || p[3] !== b.lon) throw new Error('build_embed_data: ' + k + '/' + id + ' is new or moved. Run node scripts/build_card_points.mjs');
+}
