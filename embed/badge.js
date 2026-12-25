@@ -1,7 +1,7 @@
 /* OceanSafe embeddable ocean conditions card for Kaua\u02bbi, Maui, O\u02bbahu and Hawai\u02bbi Island.
    <script src="https://oceansafety.app/embed/badge.js" data-island="maui" data-beach="kaanapali" async></script>
    No data-island means Kaua\u02bbi, so older Kaua\u02bbi embed codes keep working.
-   No dependencies. Conditions from Open-Meteo. Never shows a false "calm".
+   No dependencies. Open-Meteo readings, asked for by our server, never by the visitor. Never shows a false "calm".
    The beach list below is built from data/<island>.js by scripts/build_embed_data.mjs. */
 (function(){
   var SITE="https://oceansafety.app";

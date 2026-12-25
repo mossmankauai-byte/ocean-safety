@@ -48,7 +48,7 @@ must_be_true_after: >
   request does not say which beach a card shows. An answer over 90 minutes old, or an app feed reading over two hours
   old, counts as missing. When the open ocean reading is missing the surf box is amber, never the calm color.
   If wind, UV and surf are all missing, the card shows its
-  general check conditions note. The owner then ruled "Keep and check" on 2026-12-23: an active National
+  general check conditions note. The owner ruled "Keep and check" on 2026-12-23: an active National
   Weather Service High Surf Advisory or High Surf Warning that covers a beach's shore shows the high surf
   warning on its card whatever the number says. Each card asks our own server once for the active Hawaii
   alerts (/api/wx?k=alerts), the same copy the app reads. The weather service never sees the visitor. A copy

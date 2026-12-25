@@ -2,7 +2,7 @@
    <script src="https://oceansafety.app/embed/multi.js" data-island="maui" data-beaches="kaanapali,napili_bay,kapalua_bay" async></script>
    Visitors scroll or tap between the beaches picked, and can open one list of all of them.
    Same readings, limits and caution lines as the one beach card (embed/badge.js). Up to 12 beaches.
-   No dependencies. Conditions from Open-Meteo, two requests for the whole list. Never shows a false "calm".
+   No dependencies. Open-Meteo readings, asked for by our server, never by the visitor. Never shows a false "calm".
    Built from scripts/embed_multi.tpl.js by scripts/build_embed_data.mjs. */
 (function(){
   var SITE="https://oceansafety.app",MAX=12;
