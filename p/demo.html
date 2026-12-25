@@ -3298,7 +3298,7 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
 // Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
 {
   const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score,
-    m0=matchTour, i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint;
+    m0=matchTour, i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);
   // Green needs a working alert check.
   score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsUn()) r.status='yellow'; return r; };
@@ -3309,6 +3309,8 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   outlookChipsHtml=(...a)=>plain(h0(...a));
   matchTour=(t,c)=>{ const m=m0(t,c); return nwsUn()&&t&&t.category==='water'&&m.level==='yes'?{level:'maybe',reason:'Surf advisories are not checked yet. Ask the operator before you book'}:m; };
   kidOK=(b,c)=>!c.nws&&k0(b,c);
+  // A saved beach under an alert is red and names it, as in index.html, not yellow with a made up height.
+  savedVerdict=c=>{ const v=v0(c), a=v&&v.status!=='warning'&&nwsFor(c.item); return a?{status:'red',color:OS_VERDICT_COL.red,reason:a.ev+' in effect'}:v; };
   getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
   rescore=async()=>{
