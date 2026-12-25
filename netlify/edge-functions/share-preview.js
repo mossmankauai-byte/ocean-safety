@@ -16,9 +16,9 @@
 // Surf alerts: a National Weather Service High Surf Advisory or Warning is named, with its
 // end time, on the beaches it covers and no others. Read from the app's own feed and matched
 // with the app's own rule (netlify/functions/data/nws_surf.mjs), so a preview and the card it
-// opens always agree. The beach page's dated sentence is not used for this: it is written
-// once a day and names every alert on the island. With no answer, or one older than the app
-// would trust, the preview says nothing about alerts.
+// opens always agree. The beach page's dated sentence is not used for this: it is written a
+// few times a day, and an alert can start or end in between. With no answer, or one older than
+// the app would trust, the preview says nothing about alerts.
 //
 // A page's own warning: most beach pages follow the dated sentence with one stock line. The
 // pages for places that are not swimming beaches say so there, with the reason (Polihale,
@@ -195,21 +195,24 @@ function nameFor(places, isl, kind, id) {
 }
 
 // What a beach page says of its own after the dated sentence, or '' when that is only the
-// stock line every swimming beach carries. Needs the dated sentence to have been read, so
-// that a reading in a shape this file does not know can never ride along.
+// stock line every swimming beach carries. A page the daily job had no reading for carries no
+// dated sentence: all of it is the page's own, and its warning still has to travel. A text
+// that opens with a date or holds a reading in a shape this file does not know is left out
+// whole, so a number can never ride along.
 const STOCK_LINE = /^Swimming conditions today: /;
 const NO_SWIM = /^[^.?!]{1,120} is not a swimming beach\./;
+const UNREAD = /^(?:[A-Z][a-z]{2,8} )?\d{1,2}\b|waves near|\d ?(?:ft|mph)\b|\(read /;
 export function ownWords(desc, lead) {
-  if (!lead) return '';
-  const rest = String(desc).slice(lead.sentence.length).replace(/^\.\s*/, '').trim();
-  return STOCK_LINE.test(rest) ? '' : rest;
+  const rest = String(desc || '').slice(lead ? lead.sentence.length : 0).replace(/^\.\s*/, '').trim();
+  return STOCK_LINE.test(rest) || (!lead && UNREAD.test(rest)) ? '' : rest;
 }
 
 async function pageTags(origin, path) {
   const r = await fetch(origin + path, { headers: { accept: 'text/html' } });
   if (!r.ok) return null;
   const h = await r.text();
-  return { places: placesIn(h), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
+  // The dated sentence is read from the search description. A beach page's own preview text leaves the numbers out.
+  return { places: placesIn(h), dated: metaOf(h, 'description'), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
 }
 
 // The surf alerts the app reads, or null when they cannot be read or are too old to repeat.
@@ -243,10 +246,10 @@ export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS)
       const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
       const name = t ? nameFor(t.places, isl, 'beach', beach) : '';
       if (!name) continue;
-      const lead = parseLead(t.desc);
+      const lead = parseLead(t.dated);
       const open = lead && lead.date === hawaiiToday(now) ? lead.open : '';
       const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
-      const own = ownWords(t.desc, lead);
+      const own = ownWords(t.dated, lead);
       const says = [open, NO_SWIM.test(own) ? 'not a swimming beach' : '', alertOn(await alerts, isl, beach, now.getTime())].filter(Boolean);
       return {
         title: name + ', ' + ISLAND_NAME[isl] + (open ? ', ' + lead.date : '') + ': ' + (says.join('. ') || 'live surf and wind reading'),

@@ -126,15 +126,29 @@ def test_date_moves_only_with_text():
 
 def test_dated_description():
     base = "Today's wave height for X. Conditions and facts, not a verdict."
-    h = f'<meta name="description" content="{base}"><meta property="og:description" content="{base}">'
+    tags = ('name="description"', 'property="og:description"', 'name="twitter:description"')
+    h = "".join(f'<meta {t} content="{base}">' for t in tags)
+    search = lambda x: re.search(r'<meta name="description" content="([^"]*)"', x)[1]
+    previews = lambda x: re.findall(r'<meta (?:property="og|name="twitter):description" content="([^"]*)"', x)
     surf = dict(ev="High Surf Advisory", now=True, end=True, **{"from": MS("2026-12-01T03:00"), "to": MS("2026-12-02T06:00")})
     lead = P.desc_lead("Waimea Bay", "Oʻahu", FULL, surf)
     assert lead == "Dec 1: waves near 2.3 ft, wind 12 mph, NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). ", lead
-    h1 = P.with_desc(h, lead)
-    assert h1.count("Dec 1:") == 2 and h1.count(base) == 2
-    h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", dict(FULL, at="2026-12-02T05:00"), {}))   # next day replaces, never stacks
-    assert "Dec 1:" not in h2 and h2.count("Dec 2:") == 2 and "no NWS surf alert" in h2 and h2.count(base) == 2
-    assert P.with_desc(h2, "") == h                                   # no reading: the page's own description comes back
+    h1 = P.with_desc(h, lead, P.preview_lead("Waimea Bay", FULL, surf))
+    # The search listing carries the readings. A link preview carries the alert and no wave or wind number.
+    assert search(h1) == lead + base
+    assert previews(h1) == ["Dec 1: NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). " + base] * 2, previews(h1)
+    day2 = dict(FULL, at="2026-12-02T05:00")
+    h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", day2, {}), P.preview_lead("Waimea Bay", day2, {}))   # next day replaces, never stacks
+    assert "Dec 1:" not in h2 and search(h2).startswith("Dec 2: waves near") and "no NWS surf alert" in search(h2) and h2.count(base) == 3
+    assert previews(h2) == [base] * 2                                  # nothing to warn of: no dated sentence in a preview
+    assert P.with_desc(h2, "", "") == h                               # no reading: the page's own description comes back
+    old = P.with_desc(h, lead, lead)                                  # as written before Dec 25: the numbers leave on the next run
+    assert previews(P.with_desc(old, lead, "")) == [base] * 2
+    assert P.preview_lead("Hanauma Bay", dict(FULL, at="2026-12-20T05:00"), {}) == "Dec 20: Sun, open today, entry 6:45 a.m. to 1:30 p.m. (read 5:00 AM HST). "
+    assert P.preview_lead("Hanauma Bay", FULL, surf) == "Dec 1: Tue, closed today; NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). "
+    assert P.preview_lead("X", FULL, None) == "" and P.preview_lead("X", dict(FULL, at=None), surf) == ""
+    for x in (surf, {}, None):
+        assert not re.search(r"\d(\.\d)? (ft|mph)", P.preview_lead("Hanauma Bay", FULL, x))
     assert "NWS" not in P.desc_lead("X", "Maui", FULL, None)       # alerts not read: say nothing about them
     assert P.desc_lead("X", "Maui", dict(FULL, at=None), {}) == ""    # no time from the feed: no dated line
     assert P.desc_lead("Hanauma Bay", "Oʻahu", dict(FULL, at="2026-12-20T05:00"), {}).startswith("Dec 20 (Sun, open today, entry 6:45 a.m. to 1:30 p.m.): waves")

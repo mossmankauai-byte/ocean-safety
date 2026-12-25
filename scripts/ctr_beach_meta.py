@@ -140,10 +140,12 @@ def fix(path, tree, isl):
         tail = oq[1]
     elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
         tail = tail_for(name, isl, shore, hazard, tail)
-    desc = new_lead(lead) + tail
+    def kept(mm):                                      # a link preview's dated sentence has no numbers, so each tag keeps its own
+        lm = LEAD_RE.match(html.unescape(mm.group(2)))
+        return mm.group(1) + e(new_lead(lm.group(0) if lm else "") + tail) + mm.group(3)
     out = TITLE_RE.sub(lambda _: f"<title>{e(title)}</title>", h, count=1)
     out = OGT_RE.sub(lambda mm: mm.group(1) + e(title) + mm.group(2), out)
-    out = DESC_RE.sub(lambda mm: mm.group(1) + e(desc) + mm.group(3), out)
+    out = DESC_RE.sub(kept, out)
     return out if out != h else ""
 
 

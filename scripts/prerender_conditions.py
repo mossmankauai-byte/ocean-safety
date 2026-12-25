@@ -366,7 +366,7 @@ def with_alt(h, stem, surf):
     return ALT_RE.sub(one, h)
 
 
-DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
+DESC_RE = re.compile(r'(<meta (name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
 LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 
 
@@ -418,8 +418,8 @@ def open_bit(name, t):
 def desc_lead(name, island, c, surf):
     """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict.
     The beach name is left out on purpose: the title already carries it, so the readings show first.
-    Link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so after
-    changing its shape run: node tests/share-preview/run.mjs"""
+    The app's link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so
+    after changing its shape run: node tests/share-preview/run.mjs"""
     try:
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
@@ -431,9 +431,22 @@ def desc_lead(name, island, c, surf):
     return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "
 
 
-def with_desc(h, lead):
-    """Put the dated sentence in front of the page's own description, or take an old one off when lead is empty."""
-    return DESC_RE.sub(lambda m: m.group(1) + e(lead, quote=True) + LEAD_RE.sub("", m.group(2), count=1) + m.group(3), h)
+def preview_lead(name, c, surf):
+    """The dated first sentence of this page's own link preview: a surf alert or an open or closed day, else nothing.
+    No wave or wind number, as in the app's previews (Nick, 21 Dec 2026): the model's open water waves can be several
+    times the surf the app reads at a sheltered beach, and a preview stays in a chat long after the reading."""
+    try:
+        t = datetime.datetime.fromisoformat(c.get("at"))
+    except (TypeError, ValueError):
+        return ""
+    says = [x for x in (open_bit(name, t), f"NWS {surf_text(surf, True)}" if surf else "") if x]
+    return f"{t.strftime('%b')} {t.day}: {'; '.join(says)} (read {t.strftime('%I:%M %p').lstrip('0')} HST). " if says else ""
+
+
+def with_desc(h, lead, preview):
+    """Put the dated sentence in front of the page's own description, or take an old one off when it is empty.
+    lead goes into the search listing, preview into the two tags link previews read."""
+    return DESC_RE.sub(lambda m: m[1] + e(lead if m[2].startswith('name="desc') else preview, quote=True) + LEAD_RE.sub("", m[3], count=1) + m[4], h)
 
 
 # "Today at a glance": a dated summary right under the title, rewritten every morning (Nick, 19 Dec 2026,
@@ -716,14 +729,14 @@ def main():
         url = f"{SITE}/{tree}/{p.stem}"
         surf = None if cover is None else cover[f"{tree}/{p.stem}"]
         if c is None:
-            new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
+            new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "", "")
             new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree)), tree, name)
             reset += 1
         else:
             st = tide_station(tree, B)
             tide = tide_line(st, tides.get(st[0]) if st else None, today)
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near, tide), h, count=1)
-            new = with_desc(new, desc_lead(name, island, c, surf))
+            new = with_desc(new, desc_lead(name, island, c, surf), preview_lead(name, c, surf))
             new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree)), tree, name)
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
