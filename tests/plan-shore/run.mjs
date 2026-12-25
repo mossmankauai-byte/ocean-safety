@@ -42,10 +42,11 @@ const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${r
 for (const page of ['index.html', 'steward.html']) {
   const src = fs.readFileSync(new URL(page, ROOT), 'utf8');
   const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
-    ...['reefFactor', 'eff', 'effShore', 'shoreDay', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
+    ...['reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
   const B = [{ id: 'n1', r: 'North Shore', facing: 330 }, { id: 'n2', r: 'North Shore', facing: 0 }, { id: 's1', r: 'South Shore', facing: 180 },
     { id: 'k1', r: 'Kaʻū', facing: 120, warning_only: true }];
-  const ctx = vm.createContext({ B, FORECAST: null, SURF_UNAVAILABLE: 99, surfDataStale: () => false,
+  const alerts = {};   // beach id: alert, standing in for the National Weather Service match
+  const ctx = vm.createContext({ B, FORECAST: null, nwsFor: (b) => alerts[b.id] || null, SURF_UNAVAILABLE: 99, surfDataStale: () => false,
     getRegionConditions: () => ({ es: 7.4, brown: false }), getIslandConditions: () => ({ es: 5 }) });
   vm.runInContext(code, ctx);
   const smd = { 'North Shore': marine(11, 345).daily, 'South Shore': marine(5.5, 60).daily, 'Kaʻū': marine(6, 70).daily };
@@ -74,6 +75,21 @@ for (const page of ['index.html', 'steward.html']) {
   set({ 'North Shore': marine(0.5, 345).daily }); assert.ok(es('North Shore', 1) >= 6.4 * 0.3 - 1e-9);
   // Island surf unknown stays unknown.
   set(smd, { es: 99, surf_unknown: true }); assert.equal(ctx.getShoreConditions('North Shore', 1).surf_unknown, true);
+  // No forecast at all: later days keep the island reading.
+  ctx.FORECAST = null; if (page === 'steward.html') assert.equal(es('North Shore', 3), 5);
+  // A surf alert is never lost to the shore number.
+  set(smd); alerts.k1 = { ev: 'High Surf Warning', warn: true, to: 0, end: true };
+  if (page === 'index.html') {
+    assert.equal(ctx.getShoreConditions('Kaʻū', 2).nws.ev, 'High Surf Warning', 'the later day carries its shore alert');
+    assert.equal(ctx.getShoreConditions('North Shore', 2).nws, null, 'and not one from another shore');
+  } else {
+    const c = ctx.getShoreConditions('Kaʻū', 0);
+    assert.ok(c.surf_unknown && c.es === 99, 'today: an alert on only a hazard listing takes the number away');
+    // Steward lists the Kauai shores on every island: one with no beaches keeps the island read, any day.
+    for (const i of [0, 3]) assert.equal(es('West Side', i), 6.4);
+    set(smd, { es: 99, surf_unknown: true });
+    for (const i of [0, 3]) assert.equal(ctx.getShoreConditions('West Side', i).surf_unknown, true, 'and its alert');
+  }
   console.log(`${page}: ok`);
 }
 console.log('plan-shore: all checks passed');
