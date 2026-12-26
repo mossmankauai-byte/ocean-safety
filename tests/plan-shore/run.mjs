@@ -41,8 +41,8 @@ shoreUp = false;
 const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${re}`); return m[0]; };
 for (const page of ['index.html', 'steward.html']) {
   const src = fs.readFileSync(new URL(page, ROOT), 'utf8');
-  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
-    ...['reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
+  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, /function shoreReadsNorthSwell[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
+    ...['swellFloor', 'reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
   const B = [{ id: 'n1', r: 'North Shore', facing: 330 }, { id: 'n2', r: 'North Shore', facing: 0 }, { id: 's1', r: 'South Shore', facing: 180 },
     { id: 'k1', r: 'Kaʻū', facing: 120, warning_only: true }];
   const alerts = {};   // beach id: alert, standing in for the National Weather Service match
@@ -90,6 +90,80 @@ for (const page of ['index.html', 'steward.html']) {
     set(smd, { es: 99, surf_unknown: true });
     for (const i of [0, 3]) assert.equal(ctx.getShoreConditions('West Side', i).surf_unknown, true, 'and its alert');
   }
-  console.log(`${page}: ok`);
+  // North swell on west shores and on Hilo (weather-validation/west-hilo-rule-2026-12).
+  const near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, `${page} ${m}: ${a} is not ${b}`);
+  const kek = { id: 'kek', r: 'West Side', facing: 225 }, pol = { id: 'pol', r: 'West Side', facing: 270, warning_only: true };
+  const sea = (d, T) => ({ surf: 10, swell_dir: d, period: T, sw_h: null, sw_d: null });
+  const at = (b, d, T) => ctx.effShore(sea(d, T), b);
+  near(at(kek, 340, 14), 6, 'long north swell bends on at 0.60');
+  near(at(kek, 340, 10.5), 4.5, 'half way at 10.5 seconds');
+  near(at(kek, 340, 9), 3, 'short period keeps the 0.30 floor');
+  near(at(kek, 340, null), 3, 'no period keeps the 0.30 floor');
+  near(at(kek, 5, 14), 4.5, 'half way at 140 degrees off');
+  near(at(kek, 45, 14), 3, 'gone at 180 degrees off');
+  near(at(kek, 90, 14), 3, 'an east swell does not bend on');
+  near(at(kek, 225, 14), 10, 'head on is unchanged');
+  for (const no of [{ reef: true }, { morph: 'lagoon' }, { facing: 200 }, { r: 'South Shore' }, { r: 'Kona' }]) {
+    const b = { ...kek, ...no }; near(at(b, 340, 14), at(b, 340, 9), `not covered: ${JSON.stringify(no)}`);
+  }
+  const hilo = { id: 'h', r: 'Hilo/Puna', facing: 75, reef: true };
+  near(at({ ...hilo, swell_facing: 10 }, 10, 14), 4, 'Hilo reads a north swell head on, reef damped');
+  near(at({ ...hilo, swell_facing: 10 }, 75, 14), at(hilo, 75, 14), 'and keeps its east swell reading');
+  // The shore shows its most exposed beach, a hazard listing included, on later days and today.
+  B.push(kek, pol);
+  const west = marine(10, 340).daily; set({ 'West Side': west });
+  const D = { surf: 6.4, swell_dir: 70, period: null, shores: ctx.FORECAST[2].shores };
+  assert.ok(ctx.effShore(D, pol) > 0);
+  if (page === 'index.html') near(es('West Side', 2), Math.max(ctx.effShore(D, pol), ctx.effShore(D, kek)), 'later day shows the top beach');
+  vm.runInContext(grab(src, /\nfunction getRegionConditions\([\s\S]*?\n\}/), Object.assign(ctx, { LIVE: null, SNAP: {}, SURF_UNAVAILABLE: 99,
+    scored: { kek: { _c: { es: 3, es_model: 3 } }, pol: { _c: { es: 7, es_model: 7 } }, n1: { _c: { es: 4, es_model: 4 } }, n2: { _c: { es: 8, es_model: 8 } } } }));
+  near(ctx.getRegionConditions('West Side').es, 7, 'today shows the top beach');
+  near(ctx.getRegionConditions('North Shore').es, 6, 'other shores stay the average');
+  ctx.scored.kek._c.surf_unknown = true; assert.equal(ctx.getRegionConditions('West Side').es, 99, 'unknown surf stays unknown');
+  // A bigger surf number never improves the colour of a shore this rule raises.
+  const acts = grab(src, /const ACTIVITY_OUTLOOKS = \[[\s\S]*?\n\];/).replace(/icon:'[^']*',/g, '');
+  const code2 = [acts, grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/), grab(src, /\nfunction _outlookStatus\([\s\S]*?\n\}/)].join('\n');
+  let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false });
+  vm.runInContext(code2, x2);
+  const rank = { good: 0, ok: 1, poor: 2 }; let seen = new Set(), n = 0;
+  for (const r of ['West Side', 'Leeward', 'Hilo/Puna']) for (const wind of [8, 17, 19, 23, 26]) for (const cloud of [20, 50, 70, 88, 95])
+    for (const [tt, tide] of [['rising', 2], ['rising', 1], ['falling', 0.4], ['falling', 1.4]]) for (const h of [7, 12]) {
+      let last = -1;
+      for (let i = 0; i <= 100; i++) {
+        c2 = { es: i / 10, wind, cloud, tt, tide, h, brown: false }; const now = rank[x2.regionStatus(r)]; n++;
+        assert.ok(now >= last, `${page} ${r}: ${i / 10} ft reads greener than less surf (${JSON.stringify(c2)})`);
+        assert.ok(now >= rank[x2._outlookStatus(c2)], 'never greener than the plain read'); last = now; seen.add(now);
+      }
+    }
+  assert.equal(seen.size, 3, 'all three colours were reached');
+  console.log(`${page}: ok, ${n} shore colours`);
+}
+// 3. The records, the partner cards and the Dashboard carry the same rule.
+{
+  const read = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
+  const sf = [...read('data/hawaii.js').matchAll(/"id": "(\w+)",(?:(?!"id":)[\s\S])*?"swell_facing": (\d+)/g)].map((m) => `${m[1]}:${m[2]}`);
+  assert.deepEqual(sf, ['richardson:10', 'carlsmith:10', 'leleiwi:10', 'onekahakaha:10']);
+  const BEND = vm.runInNewContext(`(${/const BEND=(\{.*\});/.exec(read('index.html'))[1]})`);
+  assert.equal(/const BEND=.*/.exec(read('steward.html'))[0], /const BEND=.*/.exec(read('index.html'))[0], 'steward has the same numbers');
+  const dash = vm.runInNewContext(`(${/var BEND = (\{.*\});/.exec(read('dashboard.html'))[1]})`);
+  for (const k of Object.keys(dash)) assert.equal(dash[k], BEND[k], `dashboard ${k}`);
+  assert.deepEqual([...read('dashboard.html').matchAll(/(\w+):\{f:\d+[^}]*bend:1/g)].map((m) => m[1]).sort(), ['kekaha', 'polihale']);
+  // The hourly bands carry the wave period, so they read the same as the Dashboard's current reading.
+  {
+    const d = read('dashboard.html'), fn = (n) => grab(d, new RegExp(`\\n  function ${n}\\((?:[^\\n]*\\}(?=\\n)|[\\s\\S]*?\\n  \\})`));
+    const c = vm.createContext({ pad: (v) => String(v).padStart(2, '0'), WIND_ADD: 4 });
+    vm.runInContext([/ {2}var SURF_FACTOR[^\n]*/, / {2}var REEF = [^\n]*/, / {2}var BEND = [^\n]*/].map((re) => grab(d, re)).join('\n')
+      + ['cosOn', 'u01', 'swellFloor', 'proj', 'hCal', 'reefFactor', 'eff', 'hoursOn', 'hourR'].map(fn).join('\n'), c);
+    const T = Array.from({ length: 24 }, (_, h) => `2026-12-25T${String(h).padStart(2, '0')}:00`), k = (v) => fill(24, v);
+    const wx1 = { w: { hourly: { time: T, temperature_2m: k(75) } }, s: { hourly: { time: T, wave_height: k(10), wave_direction: k(340), wave_period: k(14) } } };
+    const x = c.hoursOn(wx1, '2026-12-25')[8], b = { f: 225, bend: 1 };
+    assert.ok(Math.abs(c.eff(c.hourR({}, x), b) - 11.2 * 0.6) < 1e-9, 'hourly reads the bend');
+    assert.ok(Math.abs(c.eff(c.hourR({}, x), { f: 225 }) - 11.2 * 0.3) < 1e-9, 'and only where it applies');
+  }
+  for (const f of ['embed/badge.js', 'embed/multi.js']) {
+    const e = read(f), recs = [...e.matchAll(/"(\w+)":\[("[^\]]*?)\]/g)].map((m) => [m[1], JSON.parse(`[${m[2]}]`)]);
+    assert.deepEqual(recs.filter((r) => r[1][9]).map((r) => r[0]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], f);
+    assert.deepEqual(recs.filter((r) => r[1][10] === 10).map((r) => r[0]).sort(), ['carlsmith', 'leleiwi', 'onekahakaha', 'richardson'], f);
+  }
 }
 console.log('plan-shore: all checks passed');

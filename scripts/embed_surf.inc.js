@@ -7,7 +7,13 @@
   function fin(v){return typeof v==='number'&&isFinite(v);}
   function hCal(h){return Math.max(h,h*SC.f);}
   function cosTo(d,b){var a=(d-b.fc+360)%360;return Math.cos((a>180?a-360:a)*Math.PI/180);}
-  function proj(d,b){return Math.max(SC.fl,cosTo(d,b))*(b.rf?.4:1);}
+  // b.bn marks a west beach that long north swell bends onto (the app's BEND rule).
+  function flr(d,T,b){
+    var N=SC.n;if(!b.bn||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
+    function u(x){return Math.max(0,Math.min(1,x));}
+    return SC.fl+(N.peak-SC.fl)*u((T-N.T0)/(N.T1-N.T0))*u((N.offNone-Math.abs((d-b.fc+540)%360-180))/(N.offNone-N.offFull));
+  }
+  function proj(d,b,T){return Math.max(flr(d,T,b),cosTo(d,b))*(b.rf?.4:1);}
   function reefF(d,T,c,b){
     var R=SC.r;if(!b.rf)return 1;
     if(!(c>0)||!fin(T)||d<R.swLo||d>R.swHi||b.fc<R.faceLo||b.fc>R.faceHi)return R.base;
@@ -17,13 +23,13 @@
   function seaPt(m){
     if(!m||!fin(m.wave_height))return null;
     function n(v){return fin(v)?v:null;}
-    return {surf:+hCal(m.wave_height).toFixed(1),dir:Math.round(m.wave_direction==null?0:m.wave_direction),
+    return {surf:+hCal(m.wave_height).toFixed(1),dir:Math.round(m.wave_direction==null?0:m.wave_direction),per:Math.round(m.wave_period==null?0:m.wave_period),
       sw_h:n(m.swell_wave_height),sw_t:n(m.swell_wave_period),sw_d:n(m.swell_wave_direction),
       ww_h:n(m.wind_wave_height),ww_d:n(m.wind_wave_direction)};
   }
   function effPt(p,b){
-    var v=p.surf*proj(p.dir,b);
-    if(fin(p.sw_h)&&fin(p.sw_d)){var c=cosTo(p.sw_d,b);v=Math.max(v,hCal(p.sw_h)*Math.max(SC.fl,c)*reefF(p.sw_d,p.sw_t,c,b));}
+    var v=p.surf*proj(p.dir,b,p.per);
+    if(fin(p.sw_h)&&fin(p.sw_d)){var c=cosTo(p.sw_d,b);v=Math.max(v,hCal(p.sw_h)*Math.max(flr(p.sw_d,p.sw_t,b),c)*reefF(p.sw_d,p.sw_t,c,b));}
     if(fin(p.ww_h)&&fin(p.ww_d))v=Math.max(v,hCal(p.ww_h)*proj(p.ww_d,b));
     return v;
   }
@@ -35,5 +41,7 @@
     if(!b)return base.surf;
     if(!fin(b.fc))return null;
     var v=effPt(base,b),sh=px.sm&&seaPt(px.sm[b.r]);
-    return sh?Math.max(v,effPt(sh,b)):v;
+    if(sh)v=Math.max(v,effPt(sh,b));
+    // b.sf: a second way the water is open to swell (swell_facing in the beach record). Larger wins.
+    return b.sf?Math.max(v,surfFor(px,{fc:b.sf,rf:b.rf,r:b.r,bn:b.bn})):v;
   }
