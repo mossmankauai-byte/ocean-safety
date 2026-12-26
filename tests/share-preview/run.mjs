@@ -34,9 +34,13 @@ const { default: handler, previewFor, parseLead, placesIn, ownWords, hawaiiToday
 // place (an index, a list) has none.
 const ldOf = (place) => place ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'A page name that is not the place', about: { '@type': 'Place', name: place[0], hasMap: `${SITE}/?${place[1]}` } }, { '@type': 'WebPage', name: 'National Weather Service Honolulu', url: 'https://www.weather.gov/hfo/' }] })}</script>` : '';
 const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+// The dated sentence sits in the search description. The page's own preview text goes without it here, so a
+// reading or an open day that turns up in a preview can only have come from the search description.
+const cutLead = (t) => t.replace(/^[A-Z][a-z]{2} \d{1,2}[ :(].*? HST\)\. /, '');
 const page = (title, desc, image, place) => `<!DOCTYPE html><html><head><title>${attr(title)}</title>
+<meta name="description" content="${attr(desc)}">
 <meta property="og:title" content="${attr(title)}">
-<meta property="og:description" content="${attr(desc)}">
+<meta property="og:description" content="${attr(cutLead(desc))}">
 <meta property="og:image" content="${image}">
 ${ldOf(place)}</head><body></body></html>`;
 // What real pages say after the dated sentence. Swimming beaches all carry the stock line.
@@ -76,7 +80,7 @@ const PAGES = {
   '/kauai/trails/kind-mix': page('Kind Mix', 'A trail page that points at a beach.', '', ['Kind Mix', 'island=kauai&beach=kind_mix']),
   // Structured data that cannot be read, alone and ahead of a block that can.
   '/today/broken': `<!DOCTYPE html><html><head><meta property="og:title" content="Broken Beach Today: Live Surf and Swim Conditions"><script type="application/ld+json">{"@graph": [</script></head></html>`,
-  '/today/mended': `<!DOCTYPE html><html><head><meta property="og:description" content="Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}"><script type="application/ld+json">{oops</script><script type='application/ld+json' id="x">[{"@type":"Place","hasMap":"${SITE}/?island=kauai&beach=mended","name":" Mended Beach "}]</script></head></html>`,
+  '/today/mended': `<!DOCTYPE html><html><head><meta name="description" content="Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}"><script type="application/ld+json">{oops</script><script type='application/ld+json' id="x">[{"@type":"Place","hasMap":"${SITE}/?island=kauai&beach=mended","name":" Mended Beach "}]</script></head></html>`,
 };
 // A page as the repo holds it: /today/hanalei is today/hanalei.html, the way Netlify serves it.
 const pageText = new Map();
@@ -153,12 +157,21 @@ for (const [link, when, why] of [['/?island=kauai&beach=polihale', NOW, 'on its 
   say.push(r);
   check(r && r.title === 'Polihale State Park, Kauaʻi: not a swimming beach' && r.desc === POLIHALE_SAYS, 'not a swimming beach', `${why}: "${r && r.title}" / "${r && r.desc}"`);
 }
-// The page's own words are kept only behind a dated sentence this file can read, so a reading
-// written in another shape can never ride along with them.
+// On a run with no reading for an island the page has no dated sentence. Its warning must still travel.
+const polihale = PAGES['/today/polihale'];
+PAGES['/today/polihale'] = page('Polihale State Park Today: Live Surf and Hazard Check, Kauaʻi', POLIHALE_SAYS, `${SITE}/og/beaches/kauai/polihale.jpg`, ['Polihale State Park', 'island=kauai&beach=polihale']);
+const noRead = await pv('/?island=kauai&beach=polihale');
+say.push(noRead);
+check(noRead && noRead.title === 'Polihale State Park, Kauaʻi: not a swimming beach' && noRead.desc === POLIHALE_SAYS, 'not a swimming beach', `with no reading that day: "${noRead && noRead.title}" / "${noRead && noRead.desc}"`);
+PAGES['/today/polihale'] = polihale;
+// A reading written in a shape this file does not know can never ride along with the page's own words.
 const odd = await pv('/?island=kauai&beach=odd');
 say.push(odd);
 check(odd && odd.title === 'Odd Beach, Kauaʻi: live surf and wind reading' && !/\d/.test(odd.desc), 'own words', `a reading in an unknown shape got through: "${odd && odd.title}" / "${odd && odd.desc}"`);
-check(ownWords('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).', parseLead('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).')) === '' && ownWords(POLIHALE_SAYS, null) === '', 'own words', 'nothing after the dated sentence, or no dated sentence, means no words of its own');
+check(ownWords('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).', parseLead('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).')) === '', 'own words', 'nothing after the dated sentence means no words of its own');
+check(ownWords(POLIHALE_SAYS, null) === POLIHALE_SAYS && ownWords(TAIL, null) === '' && ownWords('', null) === '', 'own words', 'with no dated sentence the text is all the page\'s own, and the stock line is none');
+for (const bad of ['Dec 21: calm and lovely (read 5 AM HST). Stay out.', 'December 21, calm. Stay out.', '21 Dec, calm. Stay out.', 'Odd Beach is not a swimming beach. Waves run 7.7 ft today.', 'Odd Beach is not a swimming beach. Wind 9 mph.', 'Odd Beach: waves near seven feet.'])
+  check(ownWords(bad, null) === '', 'own words', `"${bad}" must be left out whole`);
 
 const amp = await pv('/?island=maui&beach=mokapu_ulua&via=msg');
 say.push(amp);
@@ -445,7 +458,7 @@ const ISLANDS = [['kauai', 'today', 'kauai', 'Kauaʻi'], ['maui', 'maui/today', 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const noonOn = (date) => new Date(Date.UTC(2026, MONTHS.indexOf(date.split(' ')[0]), Number(date.split(' ')[1]), 22));   // noon that day in Hawaii
 const plainText = (t) => t.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const metaIn = (html, prop) => { const m = html.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`)); return m ? plainText(m[1]) : ''; };
+const metaIn = (html, prop) => { const m = html.match(new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`)); return m ? plainText(m[1]) : ''; };
 // The place a real page says it is about, read here on its own: { name, island, kind, id }.
 const ownPlace = (html) => {
   for (const block of html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || []) {
@@ -471,11 +484,13 @@ for (const [isl, todayDir, dir, islandName] of ISLANDS) {
     check(own.island === isl && own.kind === 'beach' && own.id === id, where, `the page's map link is ${own.island} ${own.kind} ${own.id}`);
     const h1 = plainText((/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html) || ['', ''])[1].replace(/<[^>]+>/g, ''));
     check(own.name && own.name.length <= 60 && h1.includes(own.name), where, `the place name "${own.name}" is not in the page heading "${h1}"`);
-    const desc = metaIn(html, 'og:description'), lead = parseLead(desc);
+    const desc = metaIn(html, 'description'), lead = parseLead(desc);
     if (!lead) {
       check(!/^[A-Z][a-z]{2} \d{1,2}[ :(]/.test(desc), where, `dated sentence has a shape the preview cannot read: "${desc.slice(0, 90)}"`);
+      const words = desc.startsWith('Swimming conditions today: ') ? '' : desc, warns = words.split('. ')[0].endsWith(' is not a swimming beach');
+      if (warns) notSwimming++;
       const bare = await pv(link);
-      check(bare && bare.title === `${own.name}, ${islandName}: live surf and wind reading` && bare.desc === GENERIC, where, `with no dated sentence the preview was "${bare && bare.title}" / "${bare && bare.desc}"`);
+      check(bare && bare.title === `${own.name}, ${islandName}: ${warns ? 'not a swimming beach' : 'live surf and wind reading'}` && bare.desc === (words || GENERIC) && noReading(bare), where, `with no dated sentence the preview was "${bare && bare.title}" / "${bare && bare.desc}"`);
       continue;
     }
     dated++;

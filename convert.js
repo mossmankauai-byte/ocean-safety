@@ -1,14 +1,21 @@
-/* Phase 3b, convert the visit. Loaded only by the landing pages listed in data/convert-pages.json.
-   1. Counts taps on anything marked data-ev (open_map_click, nearby_click, share_click) through the
-      site's existing visit counter (ph.js) when that is on the page. No cookie, nothing typed is read,
-      and nothing is sent when ph.js is absent or Do Not Track is on.
-   2. Share button: the phone's own share sheet, or copy the link.
-   3. On the second visit, offers to add Ocean Safe to the home screen. The visit count stays on this device. */
+/* Phase 3b, convert the visit. Loaded by every beach page and the four island lists (scripts/build_convert.py).
+   1. Counts taps on anything marked data-ev (open_map_click, nearby_click) through the site's existing
+      visit counter (ph.js) when that is on the page. No cookie, nothing typed is read, and nothing is
+      sent when ph.js is absent or Do Not Track is on.
+   2. Text your group: a ready message in the phone's own share menu, or copied where there is none.
+      Counted as the app counts its Share sheet (share_tap, share_landing), so /sales adds them up.
+      share_sent says the menu was finished or the copy worked. Who it went to is never known here.
+   3. On the second visit, offers to add Ocean Safe to the home screen. The visit count stays on this device.
+   Test: node tests/share/pages.mjs */
 (function () {
   'use strict';
   var m = location.pathname.match(/^\/((?:[a-z-]+\/)?today)(?:\/([^\/]*))?/);
   var stem = m && m[2] ? m[2].replace(/\.html$/, '') : '';
   var base = { page_tree: m ? m[1] : 'other', page_kind: stem && stem !== 'index' ? 'beach' : 'hub' };
+  // The same words the app's share events use, so one beach is one row whichever button sent it.
+  var island = { 'today': 'kauai', 'oahu/today': 'oahu', 'maui/today': 'maui', 'big-island/today': 'hawaii' }[base.page_tree] || '';
+  var what = { kind: base.page_kind === 'hub' ? 'list' : 'beach', id: base.page_kind === 'hub' ? '' : stem, island: island, lang: 'en' };
+  var framed = window.parent !== window;
 
   function send(ev, extra) {
     try {
@@ -24,30 +31,78 @@
   function get(s, k) { try { return s ? s.getItem(k) : null; } catch (e) { return null; } }
   function set(s, k, v) { try { if (s) s.setItem(k, v); } catch (e) { /* private mode */ } }
 
-  function share(btn) {
-    var link = document.querySelector('link[rel="canonical"]');
-    var url = (link && link.href) || location.href;
-    var label = btn.querySelector('span');
-    function done(text) {
-      if (!label) return;
-      label.textContent = text;
-      setTimeout(function () { label.textContent = 'Share'; }, 2200);
-    }
-    if (navigator.share) {
-      navigator.share({ title: document.title, url: url }).catch(function () { /* closed the sheet */ });
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done('Link copied'); }, function () { done('Copy failed'); });
-    } else {
-      done(url);
-    }
+  /* The message says what this page says now: a surf alert first, else the beach's one line and its lifeguard
+     hours, which scripts/build_convert.py wrote on the button. It carries no wave or wind number and never calls
+     the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. */
+  function message(btn) {
+    var place = btn.getAttribute('data-place'), say = btn.getAttribute('data-say') || '', h1 = document.querySelector('h1');
+    if (!place) return (h1 ? h1.textContent.trim() : document.title) + ': ';
+    if (what.kind === 'list') return place + '. ' + say.replace(/\.$/, '') + ': ';
+    var text = function (id) { var el = document.getElementById(id); return el ? el.textContent : ''; };
+    var now = text('nws-today'), glance = text('tldr');
+    var on = /A National Weather Service [^.]+ is in effect[^.]*\./.exec(now);
+    var soon = /A National Weather Service [^.]+ starts [^.]+\./.exec(now);
+    // Not checked yet, or the check failed: the alert this page was written with, and when that was.
+    var was = !on && !soon && /NWS surf alert: ([^(]+?) \(/.exec(glance), at = /\(([^()]+), read ([^()]+)\)/.exec(glance);
+    var parts = [place + '.'];
+    if (on) parts.push(on[0]);
+    if (soon) parts.push(soon[0]);
+    if (!on && !soon && /could not be checked/.test(now)) parts.push('Surf advisories could not be checked just now.');
+    if (was) parts.push('Earlier reading' + (at ? ' (' + at[1] + ', ' + at[2] + ')' : '') + ': ' + was[1] + '.');
+    parts.push(on || was ? 'Stay out of the water, even if it looks calm.' : say);
+    parts.push('Conditions change, so open the live reading before you go: ');
+    return parts.filter(Boolean).join(' ');
   }
+  function link(via) {
+    var c = document.querySelector('link[rel="canonical"]');
+    var here = /(^localhost$|^127\.|netlify\.app$)/.test(location.hostname) ? location.origin : 'https://oceansafety.app';
+    return here + (c ? new URL(c.href).pathname : location.pathname) + '?via=' + via;
+  }
+  var menu = !!navigator.share && !framed;
+  function share(btn) {
+    var text = message(btn) + link('msg'), name = (btn.getAttribute('data-place') || '').replace(/, [^,]+$/, '');
+    var props = { channel: 'msg', name: name };
+    for (var k in what) props[k] = what[k];
+    send('share_tap', props);
+    var sent = function () { send('share_sent', props); };
+    if (!menu) { copy(text, btn, sent); return; }
+    // The link rides inside the text, as in the app: passed as its own url, some share targets drop the text.
+    try { navigator.share({ title: btn.getAttribute('data-place') || document.title, text: text }).then(sent, function () { /* closed the menu */ }); }
+    catch (e) { copy(text, btn, sent); }
+  }
+  // The older copy command goes first: it also works inside another site's page, and it finishes within the tap.
+  function copy(text, btn, then) {
+    var label = btn.querySelector('span'), ok = false;
+    function say(t) { if (label) { label.textContent = t; setTimeout(function () { label.textContent = 'Copy message'; }, 2200); } }
+    function done() { say('Message copied'); then(); }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy'); ta.remove(); btn.focus({ preventScroll: true });
+    } catch (e) { /* try the newer call */ }
+    if (ok) return done();
+    try { navigator.clipboard.writeText(text).then(done, function () { say('Copy failed'); }); } catch (e) { say('Copy failed'); }
+  }
+  if (!menu) [].forEach.call(document.querySelectorAll('.cv-share span'), function (el) { el.textContent = 'Copy message'; });
+
+  /* A visit on a shared link, counted once: the tag then leaves the address, so a reload or a second share is not
+     one more visit. ph.js runs before this file and marks the rest of the visit with the same tag. */
+  try {
+    var u = new URL(location.href), via = u.searchParams.get('via');
+    if (via !== null) {
+      if (/^(msg|wa|line|copy)$/.test(via) && !framed) send('share_landing', { via: via, kind: what.kind, id: what.id, island: island, lang: 'en' });
+      u.searchParams.delete('via');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) { /* an old browser keeps the tag */ }
 
   document.addEventListener('click', function (ev) {
     var el = ev.target && ev.target.closest ? ev.target.closest('[data-ev]') : null;
     if (!el) return;
     var name = el.getAttribute('data-ev');
     if (name === 'share_click') share(el);
-    send(name, { pos: el.getAttribute('data-pos') || 'page' });
+    else send(name, { pos: el.getAttribute('data-pos') || 'page' });
   }, true);
 
   /* Add to home screen, second visit on. */

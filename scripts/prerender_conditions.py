@@ -30,6 +30,7 @@ import html
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -94,18 +95,27 @@ def get(url, timeout=25):
         return json.loads(r.read().decode())
 
 
+RETRY_AFTER = (10, 40)       # seconds to wait before the second and the third try
+
+
 def fetch_readings(points):
-    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call."""
+    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call.
+    A group that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last group,
+    with no reading until the next run."""
     out = [None] * len(points)
     for start in range(0, len(points), 40):
         chunk = points[start:start + 40]
         lat = ",".join(f"{p[0]}" for p in chunk)
         lon = ",".join(f"{p[1]}" for p in chunk)
-        try:
-            fc = get(FORECAST.format(lat=lat, lon=lon))
-            mar = get(MARINE.format(lat=lat, lon=lon))
-        except Exception as ex:            # one failed call leaves those beaches on the loading line
-            print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__}")
+        for wait in (0,) + RETRY_AFTER:
+            time.sleep(wait)
+            try:
+                fc = get(FORECAST.format(lat=lat, lon=lon))
+                mar = get(MARINE.format(lat=lat, lon=lon))
+                break
+            except Exception as ex:
+                print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
+        else:                              # three failed tries leave those beaches on the loading line
             continue
         fc = fc if isinstance(fc, list) else [fc]
         mar = mar if isinstance(mar, list) else [mar]
@@ -214,11 +224,12 @@ def sentences(name, c):
 
 
 def fetch_alerts():
+    """(the alerts this script lists, the raw answer for surf_cover()). Both None when it could not be read."""
     try:
-        feats = get(ALERTS).get("features", [])
+        feats = get(ALERTS)["features"]
     except Exception as ex:
         print(f"  NWS alerts not read: {ex.__class__.__name__}")
-        return None
+        return None, None
     out = []
     for f in feats:
         p = f.get("properties") or {}
@@ -227,7 +238,7 @@ def fetch_alerts():
             continue
         out.append({"event": ev, "areas": [a.strip() for a in (p.get("areaDesc") or "").split(";") if a.strip()],
                     "ends": p.get("ends") or p.get("expires")})
-    return out
+    return out, feats
 
 
 def until(iso):
@@ -274,16 +285,19 @@ def kauai_guarded():
         return None
 
 
-def nearby_html(me, others, pick, guarded):
+def nearby_html(me, others, pick, guarded, surf=None):
     """The three nearest beaches on the same island with a reading from this same run.
 
     me / others: (stem, name, href, (lat, lon), reading). Readings only on every island.
     Kauaʻi (pick=True) lists a lifeguarded beach first and may name the one that read
     calmer: the smallest wave height of the three, by at least half a foot. Never safe or safer.
+    surf: beach stem -> its NWS surf alert. When an alert covers this beach or one of the three, or the
+    alerts were not read, nothing is called calmer and the wave height picks nothing.
     """
     near = sorted((o for o in others if o[0] != me[0] and o[4] is not None), key=lambda o: miles(me[3], o[3]))[:3]
     if not near:
         return ""
+    calm = pick and surf is not None and not any(surf.get(o[0], True) for o in [me] + near)
     if pick and guarded is not None:
         near.sort(key=lambda o: o[0] not in guarded)          # stable: lifeguarded first, then by distance
     bits = []
@@ -291,9 +305,9 @@ def nearby_html(me, others, pick, guarded):
         tag = " (lifeguard tower)" if pick and guarded and stem in guarded else ""
         bits.append(f'<a href="{e(href)}">{e(name)}</a>{tag}, {miles(me[3], ll):.0f} mi: waves {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph')
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
-    head = "Calmer nearby?" if pick else "Nearby beaches, same reading"
+    head = "Calmer nearby?" if calm else "Nearby beaches, same reading"
     out = f"<p {p}><strong>{head}</strong> " + "; ".join(bits) + ".</p>"
-    if pick and guarded is not None:
+    if calm and guarded is not None:
         w = sorted(near, key=lambda o: o[4]["wave"])
         if len(w) > 1 and w[1][4]["wave"] - w[0][4]["wave"] >= 0.5:
             out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the {len(w)} listed. "
@@ -349,21 +363,50 @@ def hub_title(h, rows):
     return with_title(h, new) if new != cur else h
 
 
-DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
+ALT_RE = re.compile(r'<a class="alt"(?: style="display:none")? href="/today/(\w+)"')
+
+
+def with_alt(h, stem, surf):
+    """The "Calmer beach nearby" link: hidden while an alert covers this beach or that one, or when the alerts were
+    not read. The page's own script decides again in the browser."""
+    def one(m):
+        ok = surf is not None and not surf.get(stem, True) and not surf.get(m[1], True)
+        return f'<a class="alt"{"" if ok else " style=" + chr(34) + "display:none" + chr(34)} href="/today/{m[1]}"'
+    return ALT_RE.sub(one, h)
+
+
+DESC_RE = re.compile(r'(<meta (name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
 LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 
 
-def surf_events(alerts, words):
-    """Names of NWS surf alerts whose zones name this island. None when the alerts were not read."""
-    if alerts is None:
+def surf_cover(feats, beaches, now):
+    """beach key -> its NWS surf alert, {} when it has none, by the app's own rule (scripts/nws_surf.inc.js,
+    run through scripts/nws_cover.mjs). None when the alerts were not read. Matching by the beach and not by the
+    island keeps a page from naming a Warning for one shore and an Advisory for another as if both were its own."""
+    if feats is None:
         return None
-    out = []
-    for a in alerts:
-        if "surf" not in a["event"].lower():
-            continue
-        if any(re.search(r"\b" + w + r"\b", z.lower().replace("ʻ", "").replace("'", "")) for z in a["areas"] for w in words):
-            if a["event"] not in out: out.append(a["event"])
-    return out
+    try:
+        r = subprocess.run(["node", str(pathlib.Path(__file__).resolve().parent / "nws_cover.mjs")], check=True, capture_output=True, text=True,
+                           timeout=60, input=json.dumps({"now": now.isoformat(), "features": feats, "beaches": beaches}))
+        got = json.loads(r.stdout)
+    except Exception as ex:
+        print(f"  NWS surf alerts not matched to beaches: {ex.__class__.__name__}")
+        return None
+    return None if got is None else {k: got.get(k, {}) for k in beaches}
+
+
+def surf_when(ms, short=False):
+    t = datetime.datetime.fromtimestamp(ms / 1000, HST)
+    hm = t.strftime("%I:%M %p").lstrip("0")
+    return f"{t.strftime('%a')} {hm}" if short else f"{hm} HST {t.strftime('%A, %B')} {t.day}"
+
+
+def surf_text(a, short=False):
+    """'High Surf Warning in effect until 6:00 AM HST Saturday, December 26'. The end time is always there when NWS gives one,
+    so the line still reads true after the alert is over."""
+    if not a["now"]:
+        return f"{a['ev']} {'from' if short else 'starts'} {surf_when(a['from'], short)}"
+    return a["ev"] + ("" if short else " in effect") + (f" until {surf_when(a['to'], short)}" if a["end"] else "")
 
 
 # Places with fixed open days, from the agency that runs them. The dated lead says open or closed for
@@ -384,8 +427,8 @@ def open_bit(name, t):
 def desc_lead(name, island, c, surf):
     """The dated first sentence of the search listing: readings and NWS surf alerts, never a verdict.
     The beach name is left out on purpose: the title already carries it, so the readings show first.
-    Link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so after
-    changing its shape run: node tests/share-preview/run.mjs"""
+    The app's link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so
+    after changing its shape run: node tests/share-preview/run.mjs"""
     try:
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
@@ -393,13 +436,26 @@ def desc_lead(name, island, c, surf):
     ob = open_bit(name, t)
     s = f"{t.strftime('%b')} {t.day}" + (f" ({ob})" if ob else "") + f": waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
     if surf is not None:
-        s += f", NWS {', '.join(surf)}" if surf else ", no NWS surf alert"
+        s += f", NWS {surf_text(surf, True)}" if surf else ", no NWS surf alert"
     return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "
 
 
-def with_desc(h, lead):
-    """Put the dated sentence in front of the page's own description, or take an old one off when lead is empty."""
-    return DESC_RE.sub(lambda m: m.group(1) + e(lead, quote=True) + LEAD_RE.sub("", m.group(2), count=1) + m.group(3), h)
+def preview_lead(name, c, surf):
+    """The dated first sentence of this page's own link preview: a surf alert or an open or closed day, else nothing.
+    No wave or wind number, as in the app's previews (Nick, 21 Dec 2026): the model's open water waves can be several
+    times the surf the app reads at a sheltered beach, and a preview stays in a chat long after the reading."""
+    try:
+        t = datetime.datetime.fromisoformat(c.get("at"))
+    except (TypeError, ValueError):
+        return ""
+    says = [x for x in (open_bit(name, t), f"NWS {surf_text(surf, True)}" if surf else "") if x]
+    return f"{t.strftime('%b')} {t.day}: {'; '.join(says)} (read {t.strftime('%I:%M %p').lstrip('0')} HST). " if says else ""
+
+
+def with_desc(h, lead, preview):
+    """Put the dated sentence in front of the page's own description, or take an old one off when it is empty.
+    lead goes into the search listing, preview into the two tags link previews read."""
+    return DESC_RE.sub(lambda m: m[1] + e(lead if m[2].startswith('name="desc') else preview, quote=True) + LEAD_RE.sub("", m[3], count=1) + m[4], h)
 
 
 # "Today at a glance": a dated summary right under the title, rewritten every morning (Nick, 19 Dec 2026,
@@ -469,7 +525,7 @@ def one_thing(h):
 def tldr(name, h, c, surf, when="", tree=""):
     """The summary box. c None means the feed gave nothing: say so, with the time it was asked."""
     lg = LG_RE.search(h)
-    rows = []
+    rows, ob = [], ""
     if c is None:
         head = f"No reading this time (asked {when})."
     else:
@@ -478,12 +534,12 @@ def tldr(name, h, c, surf, when="", tree=""):
         head = (f"{t.strftime('%a')}, {t.strftime('%b')} {t.day}, read {t.strftime('%I:%M %p').lstrip('0')} HST" if t else "Today")
         w = f"Waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
         rows.append(e(w + f" ({OPEN_METEO[0]})."))
-        if surf is not None:
-            rows.append((f"NWS surf alert: {e(', '.join(surf))} in effect" if surf else "No NWS surf alert in effect")
-                         + f" (official: {link(NWS_HFO)}).")
-        if ob:
-            os_ = OPEN_SOURCE.get(name)
-            rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
+    if surf is not None:                             # alerts are read apart from the wave model, so they show without it
+        rows.append((f"NWS surf alert: {e(surf_text(surf))}" if surf else "No NWS surf alert in effect for this beach at that time")
+                    + f" (official: {link(NWS_HFO)}).")
+    if ob:
+        os_ = OPEN_SOURCE.get(name)
+        rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
     if lg:
         txt = html.unescape(lg.group(1)).rstrip(".")
         ag = AGENCY.get(tree)
@@ -656,12 +712,15 @@ def main():
     if args.fixture:
         fx = json.loads(pathlib.Path(args.fixture).read_text(encoding="utf-8"))
         readings = [reading(fx["forecast"], fx["marine"]) for _ in pages]
-        alerts = fx.get("alerts")
+        alerts, feats = fx.get("alerts"), fx.get("features", [] if fx.get("alerts") == [] else None)
         tides = {k: [tuple(r) for r in v] for k, v in (fx.get("tides") or {}).items()}
     else:
         readings = fetch_readings([(x[3]["lat"], x[3]["lon"]) for x in pages])
-        alerts = fetch_alerts()
+        alerts, feats = fetch_alerts()
         tides = fetch_tides(today)
+
+    cover = surf_cover(feats, {f"{x[0]}/{x[1].stem}": x[3]["nws"] for x in pages}, now)
+    by_tree = {t: None if cover is None else {k.rsplit("/", 1)[1]: a for k, a in cover.items() if k.rsplit("/", 1)[0] == t} for t in TREES}
 
     labels = {}                                      # phase 3b: display names for the listed landing pages
     if CONVERT.exists():
@@ -674,23 +733,26 @@ def main():
     for (tree, p, h, B, name), c in zip(pages, readings):
         me = (p.stem, name, "", (B["lat"], B["lon"]), c)
         listed = bool(NEAR_RE.search(h))               # a phase 3b page: nearby readings live in their own box
-        near = "" if listed else nearby_html(me, spots[tree], tree == "today", guarded)
+        near = "" if listed else nearby_html(me, spots[tree], tree == "today", guarded, by_tree[tree])
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
+        surf = None if cover is None else cover[f"{tree}/{p.stem}"]
         if c is None:
-            new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
-            new = with_sources_ld(with_tldr(new, tldr(name, h, None, None, asked, tree)), tree, name)
+            new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "", "")
+            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree)), tree, name)
             reset += 1
         else:
             st = tide_station(tree, B)
             tide = tide_line(st, tides.get(st[0]) if st else None, today)
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near, tide), h, count=1)
-            new = with_desc(new, desc_lead(name, island, c, surf_events(alerts, words)))
-            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf_events(alerts, words), tree=tree)), tree, name)
+            new = with_desc(new, desc_lead(name, island, c, surf), preview_lead(name, c, surf))
+            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree)), tree, name)
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             hub_rows[tree].append((name, f"/{tree}/{p.stem}", c))
             done += 1
+        if tree == "today":
+            new = with_alt(new, p.stem, by_tree[tree])
         if listed:
             new = NEAR_RE.sub(lambda _: near_now(me, spots[tree]), new, count=1)
             label = labels.get((tree, p.stem)) or re.sub(r"\s*\([^)]*\)", "", name)
