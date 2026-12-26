@@ -473,7 +473,7 @@ const ownPlace = (html) => {
 };
 const htmlIn = (dir) => fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.html')).sort() : [];
 let beaches = 0, dated = 0, stockLine = 0, notSwimming = 0, places = 0, others = 0, longest = '';
-feed = 'real';
+feed = 'real'; alerts = null;   // the made up alert above is about now, and would name itself on the real pages in the hours around noon
 for (const [isl, todayDir, dir, islandName] of ISLANDS) {
   for (const f of htmlIn(todayDir)) {
     const id = f.slice(0, -5), where = `${todayDir}/${f}`, html = fs.readFileSync(path.join(ROOT, todayDir, f), 'utf8'), own = ownPlace(html);

@@ -15,17 +15,27 @@ Rules:
     These pages did that until Dec 26 2026, and Google filed them under "Page with
     redirect" and left them out of search. The button is the way to the map.
     scripts/check_no_jump.py fails the build if a sitemap page does it again.
-  * A list (easy hikes, trails that allow dogs, one side of an island) is one fact
-    from the records, said in words at the top of the page. It is ordered by
-    length, shortest first, and is not a ranking. A trail whose record does not
-    hold the fact is left off, and the page says so where that matters (dogs).
-    A list with fewer than five trails is not built.
+  * A list (easy hikes, hard hikes, trails that allow dogs, one side of an island,
+    trails near a town) is one fact from the records, said in words at the top of
+    the page. It is ordered by length, shortest first, and is not a ranking. A
+    trail whose record does not hold the fact is left off, and the page says so
+    where that matters (dogs). A list with fewer than five trails is not built.
+  * Near a town means within 25 miles in a straight line, from the trail's pin in
+    the record to one named spot in the town. Such a list runs nearest first,
+    every row gives the distance, and the page says a straight line is not the
+    drive. A side of the island stands in for a town only where the side is the
+    town: the South Shore of Oahu for Honolulu. The Kohala side in the records
+    holds trails in Hamakua and North Kona, and South Maui holds four Haleakala
+    summit trails, so no list is named for either.
+  * Every trail page links the lists it is on, so a list is never reached from
+    the hub alone.
 
 Usage:
     python3 scripts/build_trail_pages.py            # write pages and sitemap
     python3 scripts/build_trail_pages.py --check    # build in memory, write nothing
 """
 import json
+import math
 import pathlib
 import re
 import sys
@@ -107,7 +117,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body, cta):
 """
 
 
-def trail_page(key, t, style, ctx):
+def trail_page(key, t, style, ctx, lists=()):
     isl = S.ISLANDS[key]
     lab = isl["label"]
     name = T.clean(t["name"])
@@ -135,6 +145,8 @@ def trail_page(key, t, style, ctx):
                "The map shows conditions and hazards. It does not call a beach safe."))
     site = (f'<li>Official page: <a href="{e(t["official_site"])}" rel="noopener">{e(t["official_site"].split("/")[2])}</a></li>'
             if t.get("official_site") else "")
+    on = "".join(f'<li><a href="/{key}/trails/{l[0]}">{e(l[1])}</a>: {n_of(len(l[5]))}</li>' for l in lists if any(r is t for r in l[5]))
+    on = f'\n<div class="grp"><h2>Lists with this trail</h2><ul class="list">{on}</ul></div>' if on else ""
     body = f"""<h1>{e(name)}: length, climb, parking and what to watch for</h1>
 <p class="lede">{e(name)} is on {e(lab)}{", " + e(T.clean(t["side"])) if t.get("side") else ""}. {e(tip)}</p>
 <p class="upd">Updated {SH.human(__import__("datetime").date.fromisoformat(TODAY))}</p>
@@ -142,7 +154,7 @@ def trail_page(key, t, style, ctx):
 <table class="rd">{rows}</table>
 {f'<div class="grp"><h2>What to watch for</h2><p class="note">{e(warn)}</p></div>' if warn else ''}
 {f'<div class="grp"><h2>Parking</h2><p class="note">{e(park)}</p></div>' if park else ''}
-{near_html}
+{near_html}{on}
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Length, climb, time, parking and the warning: OceanSafe's own trail record, the same one the app shows.</li>
@@ -167,8 +179,8 @@ def trail_page(key, t, style, ctx):
     return url, shell(key, title, desc, url, name, ld, style, name, body, cta)
 
 
-def row(key, t):
-    bits = " · ".join(([STATUS[t["status"]]] if t.get("status") else []) + [v for _, v in facts(t)[:4]])
+def row(key, t, first=""):
+    bits = " · ".join(([STATUS[t["status"]]] if t.get("status") else []) + ([first] if first else []) + [v for _, v in facts(t)[:4]])
     return (f'<a class="row" href="/{key}/trails/{slug(t)}"><span class="rdot rn"></span><span class="rmain">'
             f'<span class="rnm">{e(T.clean(t["name"]))}</span><span class="rd">{e(bits)}</span></span><span class="rarrow">→</span></a>')
 
@@ -210,6 +222,41 @@ def park_note(lab, rows, rest):
             f"{coast} of them start in the Kīpahulu district on the coast past Hāna. The rest start in the summit district.")
 
 
+HARD = ("Strenuous is our own mark for a long or steep trail. It says nothing about the day: rain makes any trail slick "
+        "and streams rise fast, so read what to watch for on the trail's page before you go.")
+
+
+class Near:
+    """Trails within 25 miles of a town in a straight line, from the trail's pin in the record to one named spot.
+    A straight line is not the drive, and the page says so in the row, at the top and under the list."""
+    WITHIN = 25
+
+    def __init__(self, town, lat, lon, spot):
+        self.town, self.lat, self.lon, self.spot = town, lat, lon, spot
+
+    def miles(self, t):
+        a, b = math.radians(self.lat), math.radians(float(t["lat"]))
+        h = math.sin((b - a) / 2) ** 2 + math.cos(a) * math.cos(b) * math.sin(math.radians(float(t["lon"]) - self.lon) / 2) ** 2
+        return 2 * 3958.8 * math.asin(math.sqrt(h))
+
+    def whole(self, t):
+        return max(1, int(self.miles(t) + 0.5))
+
+    def __call__(self, t):
+        return self.miles(t) <= self.WITHIN
+
+    def said(self, t):
+        return f"About {unit(self.whole(t), 'mile')} from {self.town}"
+
+    def note(self, lab, rows, rest):
+        return (f"Each distance is a straight line from the trail's pin on our map to {self.spot}, rounded to the mile. "
+                f"Roads do not run straight, so the drive is longer. The other {n_of(len(rest))} on the {lab} map "
+                f"are more than {self.WITHIN} miles from {self.town}.")
+
+
+HILO = Near("Hilo", 19.7241, -155.0868, "the Hilo bayfront")
+KONA = Near("Kailua-Kona", 19.6400, -155.9969, "Kailua Pier")
+
 # island folder, slug, heading, the end of the title, the question it answers, the fact, test, note
 LISTS = [
     ("maui", "easy-hikes-maui", "Easy hikes on Maui", "trails with length, climb and parking", "Which Maui hikes are easy?",
@@ -230,45 +277,88 @@ LISTS = [
      "are marked easy in OceanSafe's records", lambda t: t.get("difficulty") == "easy", EASY),
     ("big-island", "dog-friendly-hikes-big-island", "Dog friendly hikes on the Big Island", "State trails", "Which Big Island hikes allow dogs?",
      "allow dogs on a leash in OceanSafe's records", lambda t: "dogs" in (t.get("allowed") or []), dog_note),
+    ("kauai", "waimea-canyon-and-kokee-hikes", "Waimea Canyon and Kōkeʻe hikes", "trails, length and climb",
+     "Which hikes are in Waimea Canyon and Kōkeʻe?", "are in Waimea Canyon or Kōkeʻe in OceanSafe's records",
+     lambda t: t.get("side") in ("Waimea Canyon", "Kokee"), ""),
+    ("kauai", "hard-hikes-kauai", "Hard hikes on Kauaʻi", "strenuous trails, length and climb", "Which Kauaʻi hikes are hard?",
+     "are marked strenuous in OceanSafe's records", lambda t: t.get("difficulty") == "strenuous", HARD),
+    ("oahu", "hard-hikes-oahu", "Hard hikes on Oʻahu", "strenuous trails, length and climb", "Which Oʻahu hikes are hard?",
+     "are marked strenuous in OceanSafe's records", lambda t: t.get("difficulty") == "strenuous", HARD),
+    ("oahu", "windward-oahu-hikes", "Windward Oʻahu hikes", "trails, length and climb", "Which hikes are on the Windward side of Oʻahu?",
+     "are on the Windward side of Oʻahu in OceanSafe's records, the side that holds Kailua and Kāneʻohe",
+     lambda t: t.get("side") == "Windward", ""),
+    ("big-island", "hikes-near-hilo", "Hikes near Hilo", "Big Island trails by distance from town", "Which hikes are near Hilo?",
+     "are within 25 miles of Hilo in a straight line, by the trail's pin on the OceanSafe map", HILO, HILO.note),
+    ("big-island", "hikes-near-kona", "Hikes near Kona", "Big Island trails by distance from town", "Which hikes are near Kona?",
+     "are within 25 miles of Kailua-Kona in a straight line, by the trail's pin on the OceanSafe map", KONA, KONA.note),
 ]
+
+# The page a reader of a list is likely to need next: what is open, and what is close by. Each must be on disk, or the build stops.
+ALSO = {
+    "haleakala-hikes": [("/maui/guide/is-haleakala-summit-open-today", "Is Haleakalā summit open today? Hours, sunrise reservations and closures"),
+                        ("/maui/guide/haleakala-sunrise-reservations", "Haleakalā sunrise reservations: how to book")],
+    "road-to-hana-hikes": [("/maui/guide/road-to-hana-and-waianapanapa-reservations", "Road to Hāna reservations: Waiʻānapanapa and what to book"),
+                           ("/maui/near/hana", "Hāna: beaches, lifeguards and things to do nearby")],
+    "hikes-near-honolulu": [("/oahu/guide/is-diamond-head-open-today", "Is Diamond Head open today? Hours, reservations and closures"),
+                            ("/oahu/near/waikiki", "Waikīkī: beaches, lifeguards and things to do nearby")],
+    "windward-oahu-hikes": [("/oahu/beaches/windward-oahu-beaches", "Windward Oʻahu beaches today"),
+                            ("/oahu/food/where-to-eat-windward-oahu", "Where to eat on the Windward side")],
+    "waimea-canyon-and-kokee-hikes": [("/guide/is-waimea-canyon-open-today", "Are Waimea Canyon and Kōkeʻe open today? Hours, fees and closures"),
+                                      ("/best/best-lookouts-in-waimea-canyon", "Waimea Canyon lookouts, and what is open now")],
+    "hard-hikes-kauai": [("/guide/is-the-kalalau-trail-open-today", "Is the Kalalau Trail open today? Permits, day hikes and closures"),
+                         ("/guide/is-waimea-canyon-open-today", "Are Waimea Canyon and Kōkeʻe open today? Hours, fees and closures")],
+    "hikes-near-hilo": [("/big-island/guide/is-hawaii-volcanoes-national-park-open-today", "Is Hawaiʻi Volcanoes National Park open today? Hours, fees and closures"),
+                        ("/big-island/near/hilo", "Hilo: beaches, lifeguards and things to do nearby")],
+    "hikes-near-kona": [("/big-island/near/kailua-kona", "Kailua-Kona: beaches, lifeguards and things to do nearby"),
+                        ("/big-island/food/where-to-eat-kona-big-island", "Where to eat in Kona")],
+}
 
 
 def lists_for(key, trails):
-    """The lists this island has: (slug, heading, title tail, fact, note, rows, question)."""
+    """The lists this island has: (slug, heading, title tail, fact, note, rows, question, the town it is near or None)."""
     out = []
     taken = {slug(t) for t in trails}
     for k, sl, h1, tail, ask, fact, test, note in LISTS:
         if k != key:
             continue
         if sl in taken: sys.exit(f"{key}: the list {sl} has the address of a trail")
-        rows = sorted((t for t in trails if test(t)), key=miles)
+        near = test if isinstance(test, Near) else None
+        rows = sorted((t for t in trails if test(t)), key=near.miles if near else miles)
         if len(rows) >= 5:
             rest = [t for t in trails if not test(t)]
-            out.append((sl, h1, tail, fact, note(S.ISLANDS[key]["label"], rows, rest) if callable(note) else note, rows, ask))
+            out.append((sl, h1, tail, fact, note(S.ISLANDS[key]["label"], rows, rest) if callable(note) else note, rows, ask, near))
     return out
 
 
 def list_page(key, lst, others, style, total):
-    sl, h1, tail, fact, note, rows, ask = lst
+    sl, h1, tail, fact, note, rows, ask, near = lst
     isl = S.ISLANDS[key]
     lab = isl["label"]
     n = len(rows)
     url = f"{SITE}/{key}/trails/{sl}"
     names = ", ".join(T.clean(t["name"]) for t in rows)
     noted = [t for t in rows if t.get("status")]
-    span = f"{rows[0]['length_miles']} to {unit(rows[-1]['length_miles'], 'mile')}"
-    lede = (f"These {n_of(n, lab + ' trail')} {fact}. They are listed shortest first, from {span}. It is a list, not a ranking."
+    if near:
+        order = (f"They are listed nearest first, from about {near.whole(rows[0])} to about {unit(near.whole(rows[-1]), 'mile')} "
+                 f"from {near.town}. The drive is longer than the straight line.")
+    else:
+        order = f"They are listed shortest first, from {rows[0]['length_miles']} to {unit(rows[-1]['length_miles'], 'mile')}."
+    lede = (f"These {n_of(n, lab + ' trail')} {fact}. {order} It is a list, not a ranking."
             + (f" {n_of(len(noted))} on it {'has' if len(noted) == 1 else 'have'} a closure or a notice in our records, marked on the row." if noted else ""))
     qa = [(ask, f"{n_of(n)} {fact}: {names}. Each has its own page with length, climb, time, parking and what to watch for."),
           ("Is there a live map of these trails?",
            f"Yes. The free OceanSafe map shows them next to the beaches and today's conditions: {SITE}/?island={isl['app']} . "
            "Each trail page has a link that opens the map on that trail. No sign in and no download.")]
     more = "".join(f'<li><a href="/{key}/trails/{o[0]}">{e(o[1])}</a></li>' for o in others if o[0] != sl)
+    for href, _ in ALSO.get(sl, []):
+        if not (ROOT / (href[1:] + ".html")).is_file(): sys.exit(f"{sl}: links {href}, which is not on disk")
+    also = "".join(f'<li><a href="{href}">{e(text)}</a></li>' for href, text in ALSO.get(sl, []))
+    also = f'\n<div class="grp"><h2>Also on OceanSafe</h2><ul class="list">{also}</ul></div>' if also else ""
     body = f"""<h1>{e(h1)}: {n} {e(tail)}</h1>
 <p class="lede">{e(lede)}</p>
 <p class="upd">Updated {SH.human(__import__("datetime").date.fromisoformat(TODAY))}</p>
-<div class="grp">{"".join(row(key, t) for t in rows)}</div>
-{f'<div class="grp"><h2>What this list is</h2><p class="note">{e(note)}</p></div>' if note else ''}
+<div class="grp">{"".join(row(key, t, near.said(t) if near else "") for t in rows)}</div>
+{f'<div class="grp"><h2>What this list is</h2><p class="note">{e(note)}</p></div>' if note else ''}{also}
 {SH.faq_block(qa)}
 <div class="grp"><h2>More {e(lab)} trails</h2><ul class="list">{more}<li><a href="/{key}/trails/">All {total} {e(lab)} trails on the map</a></li></ul></div>"""
     g = [{"@type": "CollectionPage", "name": h1, "url": url, "dateModified": TODAY,
@@ -339,12 +429,12 @@ def build():
         mine = [t for t in trails if KEY_FOR.get(t["island"]) == key]
         if not mine: sys.exit(f"{key}: no trails in the records")
         ctx = P.context(key, data)
+        lists = lists_for(key, mine)
         for t in mine:
-            url, h = trail_page(key, t, style, ctx)
+            url, h = trail_page(key, t, style, ctx, lists)
             pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
         url, h = hub(key, mine, style)
         pages[f"{key}/trails/index.html"] = h; urls.append(url)
-        lists = lists_for(key, mine)
         for lst in lists:
             url, h = list_page(key, lst, lists, style, len(mine))
             pages[url[len(SITE) + 1:] + ".html"] = h; urls.append(url)
