@@ -1,0 +1,737 @@
+{
+ "about": "State Clean Water Branch monitoring stations within 600 m of each beach, and the last published enterococcus test per station as of 2026-12-24. Source: eha-cloud.doh.hawaii.gov/cwb",
+ "beaches": {
+  "poipu": [
+   162,
+   404,
+   317
+  ],
+  "hanalei": [
+   61
+  ],
+  "kee": [
+   186
+  ],
+  "haena": [
+   51
+  ],
+  "brennecke": [
+   404,
+   317,
+   162
+  ],
+  "kalihiwai": [
+   145
+  ],
+  "tunnels": [
+   367
+  ],
+  "kealia": [
+   179
+  ],
+  "anahola": [
+   9
+  ],
+  "kalapaki": [
+   142
+  ],
+  "wailua": [
+   391,
+   237
+  ],
+  "baby_beach_poipu": [
+   326,
+   205,
+   228
+  ],
+  "lawai_beach": [
+   228,
+   326
+  ],
+  "wainiha": [
+   193
+  ],
+  "kapaa_beach_park": [
+   157
+  ],
+  "moloaa": [
+   420
+  ],
+  "kaanapali": [
+   356
+  ],
+  "blackrock_puukekaa": [
+   356
+  ],
+  "kahekili_airport": [
+   2
+  ],
+  "kapalua_bay": [
+   45
+  ],
+  "napili_bay": [
+   280,
+   45
+  ],
+  "dt_fleming": [
+   44
+  ],
+  "honokowai": [
+   88
+  ],
+  "slaughterhouse_mokuleia": [
+   275
+  ],
+  "kamaole_i": [
+   151
+  ],
+  "kamaole_ii": [
+   184
+  ],
+  "kamaole_iii": [
+   184
+  ],
+  "charley_young": [
+   151,
+   150
+  ],
+  "keawakapu": [
+   371,
+   274
+  ],
+  "mokapu_ulua": [
+   371,
+   274
+  ],
+  "wailea": [
+   387
+  ],
+  "polo": [
+   320,
+   387
+  ],
+  "maluaka": [
+   258
+  ],
+  "makena_landing": [
+   253
+  ],
+  "big_beach_makena": [
+   252
+  ],
+  "kanaha": [
+   431
+  ],
+  "sugar_cove": [
+   14
+  ],
+  "kahului_harbor": [
+   95
+  ],
+  "hookipa": [
+   93
+  ],
+  "hana_bay": [
+   58
+  ],
+  "waianapanapa": [
+   380
+  ],
+  "kaihalulu_red_sand": [
+   58
+  ],
+  "hanakaoo": [
+   374,
+   59
+  ],
+  "oneloa_ironwoods": [
+   294
+  ],
+  "kihei_cove_park": [
+   35,
+   149,
+   141
+  ],
+  "waimea_bay": [
+   402
+  ],
+  "ehukai_pipeline": [
+   38
+  ],
+  "sunset_beach": [
+   361
+  ],
+  "haleiwa_alii": [
+   55
+  ],
+  "sharks_cove": [
+   450
+  ],
+  "three_tables": [
+   450
+  ],
+  "lanikai": [
+   223
+  ],
+  "kailua_beach_park": [
+   442
+  ],
+  "makapuu": [
+   250
+  ],
+  "waikiki": [
+   363,
+   273,
+   439
+  ],
+  "ala_moana": [
+   438,
+   437
+  ],
+  "kaimana": [
+   354,
+   159
+  ],
+  "hanauma_bay": [
+   66
+  ],
+  "sandy_beach": [
+   353
+  ],
+  "ko_olina_lagoon": [
+   99
+  ],
+  "pokai_bay": [
+   318
+  ],
+  "makaha": [
+   246
+  ],
+  "electric_beach": [
+   116
+  ],
+  "duke_kahanamoku": [
+   436
+  ],
+  "fort_derussy": [
+   273,
+   436
+  ],
+  "grays_beach": [
+   273,
+   363
+  ],
+  "kuhio_beach": [
+   363,
+   439,
+   273
+  ],
+  "queens_surf": [
+   159,
+   439
+  ],
+  "magic_island": [
+   438
+  ],
+  "diamond_head_beach": [
+   36
+  ],
+  "waialae_kahala": [
+   108
+  ],
+  "kuilima_cove": [
+   215
+  ],
+  "haleiwa_beach_park": [
+   451
+  ],
+  "pounders": [
+   325
+  ],
+  "white_plains": [
+   418
+  ],
+  "kahaluu": [
+   109
+  ],
+  "magic_sands": [
+   240
+  ],
+  "kua_bay": [
+   209
+  ],
+  "mahaiula": [
+   207
+  ],
+  "honaunau_two_step": [
+   80,
+   82
+  ],
+  "kamakahonu": [
+   129
+  ],
+  "hapuna": [
+   67
+  ],
+  "kaunaoa": [
+   263
+  ],
+  "spencer": [
+   357
+  ],
+  "richardson": [
+   344,
+   231,
+   230
+  ],
+  "carlsmith": [
+   183
+  ],
+  "leleiwi": [
+   231,
+   344
+  ],
+  "onekahakaha": [
+   293
+  ],
+  "honolii": [
+   89
+  ],
+  "a_bay": [
+   8
+  ],
+  "mahukona": [
+   242
+  ],
+  "kealakekua_manini": [
+   175
+  ],
+  "kohanaiki": [
+   312
+  ],
+  "hookena": [
+   163
+  ],
+  "lydgate": [
+   237
+  ],
+  "salt_pond": [
+   65
+  ],
+  "lumahai": [
+   236
+  ],
+  "mahaulepu": [
+   170
+  ],
+  "kalama_beach": [
+   140
+  ]
+ },
+ "stations": {
+  "2": {
+   "name": "Airport (Kahekili) Beach",
+   "last": "2024-06-13"
+  },
+  "8": {
+   "name": "Anaehoomalu Bay",
+   "last": "2024-06-04"
+  },
+  "9": {
+   "name": "Anahola Bay Pavilion",
+   "last": "2026-12-08"
+  },
+  "14": {
+   "name": "Baldwin Park",
+   "last": "2024-06-13"
+  },
+  "35": {
+   "name": "Cove Park",
+   "last": "2025-11-12"
+  },
+  "36": {
+   "name": "Diamond Head Beach",
+   "last": "2024-05-21"
+  },
+  "38": {
+   "name": "Ehukai",
+   "last": "2026-09-14"
+  },
+  "44": {
+   "name": "Fleming Beach (North)",
+   "last": "2024-06-13"
+  },
+  "45": {
+   "name": "Fleming Beach (South)",
+   "last": "2024-04-25"
+  },
+  "51": {
+   "name": "Haena Beach",
+   "last": "2026-12-08"
+  },
+  "55": {
+   "name": "Haleiwa Aliʻi Beach Park",
+   "last": "2024-06-13"
+  },
+  "58": {
+   "name": "Hana Bay",
+   "last": "2023-10-12"
+  },
+  "59": {
+   "name": "Hanakaoo",
+   "last": "2024-06-13"
+  },
+  "61": {
+   "name": "Hanalei Bay Pavilion",
+   "last": "2026-12-08"
+  },
+  "65": {
+   "name": "Hanapepe Salt Pond",
+   "last": "2024-01-17"
+  },
+  "66": {
+   "name": "Hanauma Beach Park",
+   "last": "2024-06-12"
+  },
+  "67": {
+   "name": "Hapuna Beach",
+   "last": "2024-05-29"
+  },
+  "80": {
+   "name": "Honaunau Bay (2 Step)",
+   "last": "2024-05-22"
+  },
+  "82": {
+   "name": "Honaunau Bay (City of Refuge)",
+   "last": "2023-09-13"
+  },
+  "88": {
+   "name": "Honokowai",
+   "last": "2024-04-25"
+  },
+  "89": {
+   "name": "Honolii Cove (Ocean)",
+   "last": "2024-05-28"
+  },
+  "93": {
+   "name": "Hookipa Beach Park",
+   "last": "2024-06-13"
+  },
+  "95": {
+   "name": "Hukilau Hotel Shoreline",
+   "last": "2024-06-12"
+  },
+  "99": {
+   "name": "Kohola, Lagoon 1",
+   "last": "2024-06-12"
+  },
+  "108": {
+   "name": "Kahala Hilton Beach",
+   "last": "2024-05-21"
+  },
+  "109": {
+   "name": "Kahaluu Beach Park",
+   "last": "2024-06-04"
+  },
+  "116": {
+   "name": "Kahe",
+   "last": "2024-06-12"
+  },
+  "129": {
+   "name": "Kailua Pier",
+   "last": "2024-04-29"
+  },
+  "140": {
+   "name": "Kalama Beach",
+   "last": "2024-04-24"
+  },
+  "141": {
+   "name": "Kalama Beach",
+   "last": "2024-03-07"
+  },
+  "142": {
+   "name": "Kalapaki Beach Park",
+   "last": "2026-12-21"
+  },
+  "145": {
+   "name": "Kalihiwai Bay Beach Park",
+   "last": "2026-10-28"
+  },
+  "149": {
+   "name": "Kamaole Beach 1",
+   "last": "2024-06-12"
+  },
+  "150": {
+   "name": "Kamaole Beach 2",
+   "last": "2024-06-12"
+  },
+  "151": {
+   "name": "Kamaole Beach 3",
+   "last": "2024-06-12"
+  },
+  "157": {
+   "name": "Kapaa Pavilion",
+   "last": "2026-10-13"
+  },
+  "159": {
+   "name": "Kapiolani Park",
+   "last": "2024-05-21"
+  },
+  "162": {
+   "name": "Kauai Sheraton Beach",
+   "last": "2026-12-03"
+  },
+  "163": {
+   "name": "Kauhako Bay (Hookena)",
+   "last": "2024-05-22"
+  },
+  "170": {
+   "name": "Kawailoa Beach",
+   "last": "2026-12-21"
+  },
+  "175": {
+   "name": "Kealakekua Bay (Curio Stand)",
+   "last": "2024-05-22"
+  },
+  "179": {
+   "name": "Kealia Beach Park",
+   "last": "2026-12-08"
+  },
+  "183": {
+   "name": "Keaukaha Beach (4 Miles)",
+   "last": "2024-06-03"
+  },
+  "184": {
+   "name": "Keawakapu",
+   "last": "2023-10-05"
+  },
+  "186": {
+   "name": "Kee Beach",
+   "last": "2026-12-08"
+  },
+  "193": {
+   "name": "Kepuhi Beach",
+   "last": "2023-01-03"
+  },
+  "205": {
+   "name": "Koloa Landing",
+   "last": "2023-10-17"
+  },
+  "207": {
+   "name": "Kona Coast Beach Park",
+   "last": "2024-05-20"
+  },
+  "209": {
+   "name": "Kua Bay",
+   "last": "2024-05-20"
+  },
+  "215": {
+   "name": "Kuilima Cove",
+   "last": "2025-07-16"
+  },
+  "223": {
+   "name": "Lanikai Beach",
+   "last": "2024-06-12"
+  },
+  "228": {
+   "name": "Lawai Beach Park",
+   "last": "2026-12-03"
+  },
+  "230": {
+   "name": "Lehia County Park",
+   "last": "2024-05-14"
+  },
+  "231": {
+   "name": "Leleiwi Beach Park",
+   "last": "2024-05-29"
+  },
+  "236": {
+   "name": "Lumahai Beach",
+   "last": "2026-07-21"
+  },
+  "237": {
+   "name": "Lydgate Park",
+   "last": "2026-12-08"
+  },
+  "240": {
+   "name": "Magic Sands",
+   "last": "2024-04-15"
+  },
+  "242": {
+   "name": "Mahukona Landing",
+   "last": "2024-04-23"
+  },
+  "246": {
+   "name": "Makaha Beach",
+   "last": "2026-03-16"
+  },
+  "250": {
+   "name": "Makapuu",
+   "last": "2024-06-12"
+  },
+  "252": {
+   "name": "Makena Beach",
+   "last": "2024-06-06"
+  },
+  "253": {
+   "name": "Makena Landing",
+   "last": "2023-12-14"
+  },
+  "258": {
+   "name": "Maluaka",
+   "last": "2024-06-06"
+  },
+  "263": {
+   "name": "Mauna Kea Beach South End",
+   "last": "2024-06-05"
+  },
+  "273": {
+   "name": "Moana Beach, Waikiki",
+   "last": "2024-06-12"
+  },
+  "274": {
+   "name": "Mokapu",
+   "last": "2024-06-06"
+  },
+  "275": {
+   "name": "Mokuleia",
+   "last": "2024-04-25"
+  },
+  "280": {
+   "name": "Napili",
+   "last": "2024-04-25"
+  },
+  "293": {
+   "name": "Onekahakaha Beach Swimming Area",
+   "last": "2024-06-03"
+  },
+  "294": {
+   "name": "Oneloa",
+   "last": "2024-04-25"
+  },
+  "312": {
+   "name": "Pine Trees",
+   "last": "2024-05-20"
+  },
+  "317": {
+   "name": "Poipu Beach Pavilion",
+   "last": "2026-12-21"
+  },
+  "318": {
+   "name": "Pokai Bay",
+   "last": "2024-06-12"
+  },
+  "320": {
+   "name": "Polo Beach",
+   "last": "2024-06-06"
+  },
+  "325": {
+   "name": "Pounders",
+   "last": "2024-03-11"
+  },
+  "326": {
+   "name": "Prince Kuhio Park",
+   "last": "2026-12-03"
+  },
+  "344": {
+   "name": "Richardson Ocean Center",
+   "last": "2024-06-03"
+  },
+  "353": {
+   "name": "Sandy Beach",
+   "last": "2024-06-12"
+  },
+  "354": {
+   "name": "Sans Souci",
+   "last": "2024-06-12"
+  },
+  "356": {
+   "name": "Sheraton Kaanapali Shoreline",
+   "last": "2024-06-03"
+  },
+  "357": {
+   "name": "Spencer Beach Park",
+   "last": "2024-06-05"
+  },
+  "361": {
+   "name": "Sunset Beach",
+   "last": "2026-09-14"
+  },
+  "363": {
+   "name": "Tavern Beach, Waikiki",
+   "last": "2024-05-21"
+  },
+  "367": {
+   "name": "Tunnels Beach",
+   "last": "2023-08-09"
+  },
+  "371": {
+   "name": "Ulua Beach",
+   "last": "2024-06-06"
+  },
+  "374": {
+   "name": "Wahikuli Beach",
+   "last": "2024-02-15"
+  },
+  "380": {
+   "name": "Waianapanapa",
+   "last": "2023-10-12"
+  },
+  "387": {
+   "name": "Wailea Beach",
+   "last": "2024-06-12"
+  },
+  "391": {
+   "name": "Wailua Beach",
+   "last": "2026-10-13"
+  },
+  "402": {
+   "name": "Waimea Bay Shoreline",
+   "last": "2026-09-14"
+  },
+  "404": {
+   "name": "Waiʻohai Beach",
+   "last": "2026-12-21"
+  },
+  "418": {
+   "name": "White Plains Beach",
+   "last": "2024-06-05"
+  },
+  "420": {
+   "name": "Moloaʻa Bay",
+   "last": "2026-11-18"
+  },
+  "431": {
+   "name": "Kanaha Central Tower",
+   "last": "2024-06-12"
+  },
+  "436": {
+   "name": "Kahanamoku Beach, Waikiki",
+   "last": "2024-06-12"
+  },
+  "437": {
+   "name": "Ala Moana Park, Center",
+   "last": "2024-06-12"
+  },
+  "438": {
+   "name": "Ala Moana Park, D.H.",
+   "last": "2024-06-12"
+  },
+  "439": {
+   "name": "Kuhio Beach, Waikiki",
+   "last": "2024-06-12"
+  },
+  "442": {
+   "name": "Kailua Beach Park",
+   "last": "2024-06-12"
+  },
+  "450": {
+   "name": "Sharks Cove",
+   "last": "2024-06-13"
+  },
+  "451": {
+   "name": "Puaena Point",
+   "last": "2024-06-05"
+  }
+ }
+}

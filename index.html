@@ -4701,7 +4701,39 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 // OR'd with the region's USGS upland-discharge leg (c.streamQ, set in getCond for TODAY only). UNION
 // can only ADD a fire ⇒ no beach's brown-water sensitivity is ever lowered. The USGS feed is LIVE
 // (usgsEnabled:true); on a USGS/proxy outage c.streamQ is null so the airport leg governs alone.
-function bw(b,c){return b.stream && ( c.rain>=(b.rain_mm||30) || (c.streamQ!=null && c.streamQ>=(FEED_CAL.brown.Q[b.r]?.cfs ?? Infinity)) || (typeof c.rain72==='number' && c.rain72>=(FEED_CAL.brown.rain72_mm ?? 10)) )}
+// WATER FEED (/api/water): river gauges on all four islands, open State advisories and the State's
+// bacteria tests, matched to beaches on the server. It can only ADD caution. No answer, a part the
+// server could not read, or an answer older than WATER_MAX_AGE adds nothing, and is never shown
+// or treated as an all clear.
+const WATER = { d:null, busy:null };
+const WATER_MAX_AGE = 3*60*60*1000;
+function waterFetch(){
+  if(WATER.busy) return WATER.busy;
+  const slug = ACTIVE.slug, ctrl = new AbortController(), t = setTimeout(()=>ctrl.abort(), 9000);
+  WATER.busy = fetch('/api/water?island=' + slug, {signal: ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(j=>{ if(j && j.island === slug && Number.isFinite(Date.parse(j.at))) WATER.d = j; })
+    .finally(()=>{ clearTimeout(t); WATER.busy = null; });
+  return WATER.busy;
+}
+// {adv, river, test} for one beach. adv lists the State advisories that name this shore first,
+// then any that cover the whole island.
+function waterFor(b){
+  const d = WATER.d, out = {adv:[], river:null, test:null};
+  if(!d || d.island !== ACTIVE.slug || Date.now() - Date.parse(d.at) > WATER_MAX_AGE) return out;
+  out.adv = (d.adv||[]).filter(a=>a.beaches.includes(b.id)).concat((d.adv||[]).filter(a=>a.wide));
+  out.river = (d.rivers && d.rivers[b.id]) || null;
+  out.test = (d.tests && d.tests[b.id]) || null;
+  return out;
+}
+// The State advisory that closes this beach to a "go". One posted for this shore counts at any
+// beach. An island wide brown water advisory counts where a stream reaches the beach; elsewhere
+// it is shown on the card and the verdict stays with the surf.
+function waterStop(b,c){ return ((c && c.water && c.water.adv) || []).find(a=>!a.wide || a.type !== 'brown' || b.stream) || null; }
+const WATER_REASON = {brown:'State brown water advisory', bacteria:'State bacteria advisory', sewage:'State sewage spill advisory'};
+function _brownAdv(b,c){ const a = waterStop(b,c); return !!a && a.type === 'brown'; }
+function bw(b,c){return _brownAdv(b,c) || _bwRunoff(b,c)}
+// Runoff read from rain and rivers, without the State's advisories.
+function _bwRunoff(b,c){return b.stream && ( !!(c.water && c.water.river && c.water.river.high) ||  c.rain>=(b.rain_mm||30) || (c.streamQ!=null && c.streamQ>=(FEED_CAL.brown.Q[b.r]?.cfs ?? Infinity)) || (typeof c.rain72==='number' && c.rain72>=(FEED_CAL.brown.rain72_mm ?? 10)) )}
 function crowd(d,h){const we=d===0||d===6,am=h<10;const k=!we&&am?1:!we?.8:am?.7:h<13?.5:.6;return k}
 // NATIONAL WEATHER SERVICE SURF ALERTS. A High Surf Advisory or Warning outranks the wave model.
 // While one covers a beach, gate() returns 'Surf Too High' before any model check, for every
@@ -4903,6 +4935,7 @@ function gate(b,c){
   // surf we do not have.
   if(c.surf_unknown)return 'Conditions Unavailable';
   if(c.rating>=C.th.rb2)return 'High hazard, use extreme caution';
+  const _ws=waterStop(b,c); if(_ws)return WATER_REASON[_ws.type];
   if(bw(b,c))return 'Brown water likely after heavy rain';
   if(rip(b,c)>C.th.rb)return 'Strong Currents';
   if(c.es>Math.max(C.ceil.snorkel,C.ceil.swim,C.ceil.walk))return 'Surf Too High';
@@ -4938,7 +4971,7 @@ function kidHazardFloor(b,c){
   if(b.drown&&b.lg!=='full_time'&&northWinter(b,c))return true;
   return false;
 }
-function kidOK(b,c){return !c.nws&&b.kid&&b.sandy&&!kidHazardFloor(b,c)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&c.rating<=1&&!b.black&&!(c.jelly&&c.jelly.peak)}
+function kidOK(b,c){return !c.nws&&b.kid&&b.sandy&&!kidHazardFloor(b,c)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&!waterStop(b,c)&&c.rating<=1&&!b.black&&!(c.jelly&&c.jelly.peak)}
 function score(b,c,ints){
   // Warning-only beaches always show, never hidden
   if(b.warning_only)return{status:'warning',reason:b.danger,sc:{},kid:false,top:[]};
@@ -5406,6 +5439,10 @@ let FORECAST=null; // 7-day daily forecast, populated from Open-Meteo daily endp
 // Conditions and surf alerts load together, so a pin is never painted calm while an alert is on its way.
 async function fetchLive(){ await Promise.all([fetchLiveFeed(), nwsFetch()]); }
 async function fetchLiveFeed(){
+  // Starts beside the weather call. Waits at most 2.5 s for it; a later answer repaints the pins.
+  let _wDone = false, _wLate = false;
+  const _water = waterFetch().then(()=>{ _wDone = true; if(_wLate && WATER.d && map) rescore(); });
+  const _waterWait = Promise.race([_water, new Promise(r=>setTimeout(r, 2500))]).then(()=>{ if(!_wDone) _wLate = true; });
   try{
     // Weather is fetched at the user's geolocation only if they're actually ON THIS ISLAND —
     // otherwise (a mainland visitor planning a trip) the chips would show their home weather.
@@ -5436,6 +5473,7 @@ async function fetchLiveFeed(){
     const slat=(+lat).toFixed(2), slon=(+lon).toFixed(2);
     const _px = await fetch(`/api/wx?k=live&lat=${slat}&lon=${slon}&island=${ACTIVE.slug}`, {signal: ctrl.signal}).then(r=>r.json()).catch(()=>null);
     clearTimeout(timeoutId);
+    await _waterWait;
     if(!_px || !_px.w) throw new Error('conditions proxy unavailable');
     const w=_px.w, s=_px.s||null, td=_px.td||null;
     // T4 BROWN — USGS daily-MAX discharge comes THROUGH the proxy (wx.mjs fetches USGS NWIS
@@ -5727,7 +5765,12 @@ async function getCond(b){
   // was previously never set on the conditions object, so getRegionConditions()'s
   // `brown: conds.some(c=>c.brown)` always read undefined → false, leaving the
   // brown-water Stay-Close/outlook trigger dead. Setting it here revives it.
+  // River gauges, State advisories and State tests for this beach. Set BEFORE c.brown: bw() reads it.
+  c.water = waterFor(b);
   c.brown = bw(b, c);
+  // For the shore and island totals. A State advisory for one bay can stay open for weeks, and it
+  // must not turn the whole island's outlook, or its tours, to brown water.
+  c.brownArea = _bwRunoff(b, c) || c.water.adv.some(a=>a.wide && a.type === 'brown');
   // Box-jellyfish lunar advisory — additive caution on south/leeward shores only.
   // Never changes a pin color, never fails gate(); only feeds the chip + advisory banner
   // and the kidOK() peak-days term. Outage-irrelevant (lunar math, no feed dependency).
@@ -5872,7 +5915,7 @@ function isDangerCondition(b, r, c){
   // 1. Always: warning_only beaches
   if(r.status === 'warning') return true;
   // 2. Brown water — low visibility + drowning + leptospirosis risk
-  if(c.brown) return true;
+  if(c.brown || waterStop(b, c)) return true;
   // 3. Big surf without supervision
   const surfFt = (typeof c.es === 'number') ? c.es : SURF_UNAVAILABLE; // missing → 99 sentinel (caution), never calm 0
   if(surfFt >= 6 && noLifeguard(b)) return true;
@@ -6989,7 +7032,7 @@ function getRegionConditions(region){
     surf_unknown: anyUnknown,
     nws: _nws,
     wind: avg('wind'),
-    brown: conds.some(c => c.brown),
+    brown: conds.some(c => c.brownArea),
     cloud: avg('cloud'),
     // Today's daily rainfall (mm). Mirrors getDayConditions(0)'s `precip: f.precip`
     // so the region "today" object reads the same daily-mm quantity the heavy-rain
@@ -8097,14 +8140,14 @@ function renderMap(){
       // advisory) instead of vanishing from the map. Absence reads as "nothing here", not
       // "hazard here" — a visible warning beats silence. Every other gate reason (surf too
       // high, conditions unavailable, strong currents) keeps the existing hidden behavior.
-      const _hiddenBrown = r.status === 'hidden' && !!(r._c && r._c.brown) && (r.reason === 'Brown water likely after heavy rain' || !!r._c.nws);
+      const _hiddenBrown = r.status === 'hidden' && !!(r._c && r._c.brown) && (r.reason === 'Brown water likely after heavy rain' || r.reason === WATER_REASON.brown || !!r._c.nws);
       // Nick 2026-12-03: a beach should never vanish from the Beaches tab. A gated beach
       // still shows, its pin carrying the reason: a hazard gate paints the red no-go pin, a
       // data outage paints slate (unknown, never green), a low score paints amber. The sheet
       // still reads the real verdict from scored[b.id]; only the pin changes here.
       if(r.status==='hidden' && !_hiddenBrown){
         if(window._activeSub !== 'all' && !(b.intents||[]).some(i=>ints.includes(i)))return;
-        const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High'].indexOf(r.reason) >= 0;
+        const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High',WATER_REASON.bacteria,WATER_REASON.sewage].indexOf(r.reason) >= 0;
         r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
       }
       if(r.status==='warning' && !showDanger && !r._gated)return;
@@ -8880,15 +8923,48 @@ const WQ_NOTES = {
   kailua_beach_park:{ww:'the Kaʻelepulu Stream mouth, which drains the Kawainui and Kaʻelepulu wetlands',dohn:'Kailua Beach',chronic:'The State lists Kaʻelepulu Stream at Kailua Beach as impaired for bacteria, and has posted warning signs in Kailua Bay after high readings. Stay clear of the stream mouth.'},
   kalama_beach:{ww:'the Kaʻelepulu Stream mouth just down the bay',dohn:'Kailua Beach',chronic:'The State lists Kaʻelepulu Stream at Kailua Beach as impaired for bacteria, and has posted warning signs in Kailua Bay after high readings.'}
 };
-function _wqNotice(id, brown){
+// The State advisory and the river reading, as one box each. Neither ever says the water is clean:
+// with nothing to report they return the empty string.
+function _wDay(d){ return new Date(d + 'T12:00:00-10:00').toLocaleDateString('en-US',{timeZone:'Pacific/Honolulu',month:'short',day:'numeric',year:d.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}); }
+const _W_DROP = c => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/></svg>`;
+const _W_ADV = {
+  brown:['State brown water advisory.','Stay out of the water here today. The State says brown or murky water may carry more pollution than normal.'],
+  bacteria:['State bacteria advisory.','Stay out of the water here today. A State test found bacteria over the State limit.'],
+  sewage:['State sewage spill advisory.','Stay out of the water until the State lifts this advisory.']
+};
+function _stateAdvNotice(b, c){
+  const seen = {};
+  return ((c && c.water && c.water.adv) || []).filter(a=>_W_ADV[a.type] && !seen[a.type] && (seen[a.type] = 1)).map(a=>{
+    const [t, s] = _W_ADV[a.type];
+    const say = a.wide && a.type === 'brown' ? 'This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.' : s;
+    return `<div class="w-adv" style="margin:10px 0 4px;padding:10px 12px;background:#fef3c7;border-left:3px solid #d97706;border-radius:8px;color:#78530a;font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">${_W_DROP('#d97706')}
+        <span><b>${t}</b> <span>${say}</span>${a.posted ? ` <span>Posted ${_wDay(a.posted)}${a.place ? ` for ${a.place}` : ''}.</span>` : ''} <a href="https://eha-cloud.doh.hawaii.gov/cwb/#!/landing" target="_blank" rel="noopener" style="color:#78530a;text-decoration:underline">Hawaiʻi Department of Health ↗</a></span>
+      </div>`;
+  }).join('');
+}
+function _riverLine(c){
+  const v = c && c.water && c.water.river;
+  if(!v || !v.high) return '';
+  return `<span>Runoff likely. Bacteria may be higher near the river mouth.</span> <span>River gauge running high: ${v.name}.</span> <span>That is above the daily average on 95 of 100 days (USGS).</span>`;
+}
+// The State's latest bacteria test near this beach, always with its date. A test is one sample on
+// one day, so it is never worded as the state of the water now. Too old: the date only, no number.
+function _testLine(b, c, showOld){
+  const x = c && c.water && c.water.test;
+  if(!x || !x.d || (x.old && !showOld)) return '';
+  if(x.old) return `<span>The last State bacteria test we can find for ${x.place} is from ${_wDay(x.d)}.</span> <span>That is too old to describe the water now.</span>`;
+  return `<span>State bacteria test, ${_wDay(x.d)}, ${x.place}: ${x.v} per 100 mL.</span> <span>${x.over ? 'Over the State limit of 130.' : 'The State limit is 130.'}</span> <span>One sample on one day. It does not tell you about the water now, and rain can change it fast.</span>`;
+}
+function _wqNotice(id, brown, b, c){
   const _wq = WQ_NOTES[id];
-  if(!_wq) return '';
+  const _test = b ? _testLine(b, c, !!_wq) : '';
+  if(!_wq) return _test ? `<div class="w-test" style="margin:10px 0 4px;padding:10px 12px;background:#eef3f5;border-left:3px solid #5b8a9a;border-radius:8px;color:#33414a;font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">${_W_DROP('#5b8a9a')}<span>${_test}</span></div>` : '';
   const _bactBrown = !!brown;
   return `<div style="margin:10px 0 4px;padding:10px 12px;background:${_bactBrown?'#fef3c7':'#eef3f5'};border-left:3px solid ${_bactBrown?'#d97706':'#5b8a9a'};border-radius:8px;color:${_bactBrown?'#78530a':'#33414a'};font-size:12.5px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${_bactBrown?'#d97706':'#5b8a9a'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px" aria-hidden="true"><path d="M12 2.6c4 5 6.4 8 6.4 11a6.4 6.4 0 0 1-12.8 0c0-3 2.4-6 6.4-11z"/></svg>
         <span>${_bactBrown
           ? `<b>Possible elevated bacteria today.</b> Heavy recent rain can push runoff from ${_wq.ww} into the water here. The State has measured elevated bacteria along this shore after storms, so stay out of murky or brown water, especially near the mouth. ${_wq.chronic ? _wq.chronic + ' ' : ''}`
-          : `<b>Water quality after rain.</b> This beach sits near ${_wq.ww}. After heavy rain it can carry runoff bacteria into the water, and the State has measured elevated bacteria near ${_wq.dohn} after storms. Give murky or brown water a day or two to clear. ${_wq.chronic ? _wq.chronic + ' ' : ''}`}<a href="https://health.hawaii.gov/cwb/beach-monitoring-program/" target="_blank" rel="noopener" style="color:${_bactBrown?'#78530a':'#2c5c6e'};text-decoration:underline">State water-quality testing ↗</a></span>
+          : `<b>Water quality after rain.</b> This beach sits near ${_wq.ww}. After heavy rain it can carry runoff bacteria into the water, and the State has measured elevated bacteria near ${_wq.dohn} after storms. Give murky or brown water a day or two to clear. ${_wq.chronic ? _wq.chronic + ' ' : ''}`}${_test ? _test + ' ' : ''}<a href="https://health.hawaii.gov/cwb/beach-monitoring-program/" target="_blank" rel="noopener" style="color:${_bactBrown?'#78530a':'#2c5c6e'};text-decoration:underline">State water-quality testing ↗</a></span>
       </div>`;
 }
 // ── Quick answers on the beach sheet ─────────────────────────────────────────
@@ -8934,6 +9010,7 @@ function beachQA(b, c, r, intentV){
     if(c && c.nws) return `<span>Not today.</span> ${nwsSay(c.nws)} ${nwsWhy(b,c.nws)}`;
     if(!c || c.surf_unknown) return `Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.`;
     const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
+    if(waterStop(b, c)) return `Not today. A State water quality advisory covers this beach, so stay out of the water here. ${nums}`;
     if(c.brown) return `Not today. Brown water after rain, so stay out of the water here. ${nums}`;
     const v = intentV(key);
     if(v === 'green' && nwsUn()) return `Use caution. ${nums} ${nwsDown() ? 'Surf advisories could not be checked.' : 'Still checking for surf advisories.'} Look at weather.gov/hfo before you go in.`;
@@ -9001,7 +9078,12 @@ function openSheet(id){
         var _ch = (_bw.channels || []).map(channelCard).join('');
         return _ch ? '<div class="slbl hazard">Current Hazards</div><div class="prow">' + _ch + '</div>' : '';
       })()}
-      ${_wqNotice(_bw.id, false)}
+      ${(function(){
+        const _wc = (scored[_bw.id]||{})._c, _rl = _riverLine(_wc);
+        return _stateAdvNotice(_bw, _wc)
+          + (_rl ? `<div style="margin:10px 0 4px;padding:10px 12px;background:#f3ead9;border-left:3px solid #9a6a2f;border-radius:8px;color:#6b4a1e;font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">${_W_DROP('#9a6a2f')}<span>${_rl}</span></div>` : '')
+          + _wqNotice(_bw.id, !!_rl, _bw, _wc);
+      })()}
       ${beachQA(_bw, (scored[_bw.id]||{})._c, scored[_bw.id], () => 'red')}
       ${_amenityPanel(_amenityCondStates(_bw, null, null))}
       <div class="poi-grid">
@@ -9058,6 +9140,7 @@ function openSheet(id){
   // Per-intent verdict — uses live conditions to label each pill
   const _intentV = (intent) => {
     if(b.warning_only) return 'red';
+    if(waterStop(b, c)) return 'red';
     if(c && (c.brown || c.nws)) return 'red';
     const surfFt = (c && typeof c.es === 'number') ? c.es : SURF_UNAVAILABLE; // missing → 99 sentinel (red verdict), never calm 0
     const windMph = (c && typeof c.wind === 'number') ? c.wind : 0;
@@ -9184,7 +9267,8 @@ function openSheet(id){
   // (WQ_NOTES). Firms up when today's runoff flag (c.brown, same bw() trigger as the amber pill)
   // is active; otherwise a calm standing "after rain" note. NEVER changes a pin color, the verdict,
   // or gate() — an official DOH advisory always overrides. Wording is a caution, not a measurement.
-  const _bacteriaNotice = _wqNotice(b.id, c && c.brown);
+  const _bacteriaNotice = _wqNotice(b.id, c && c.brown, b, c);
+  const _advNotice = _stateAdvNotice(b, c);
   // WAVE-1 wind + tide chips — the two questions a swimmer reflexively asks
   // ("which way is the wind" / "is the tide coming in or going out"). 0-KB inline SVG,
   // static, honest labels ("forecast" / "predicted"); arrow + word so meaning never rides
@@ -9214,7 +9298,7 @@ function openSheet(id){
   const _brownNotice = (c && c.brown)
     ? `<div style="margin:10px 0 4px;padding:10px 12px;background:#f3ead9;border-left:3px solid #9a6a2f;border-radius:8px;color:#6b4a1e;font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a6a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/></svg>
-        <span><b>Brown water likely.</b> Runoff after heavy rain cuts visibility and water quality near stream mouths. If the water looks murky or brown, stay out until it clears.</span>
+        <span><b>Brown water likely.</b> Runoff after heavy rain cuts visibility and water quality near stream mouths. If the water looks murky or brown, stay out until it clears. ${_riverLine(c)}</span>
       </div>`
     : '';
   // RIP RISK (modeled, relative) — rip() is a COARSE proxy (morph x period x falling-tide x1.2),
@@ -9313,7 +9397,9 @@ function openSheet(id){
   const _bcChips = [];
   if(_bcRipV) _bcChips.push(['info', _bcRipV]);
   if(b.channels && b.channels.length) _bcChips.push(['info', b.channels.length === 1 ? 'Known rip channel' : b.channels.length + ' known rip channels']);
-  if(c && c.brown) _bcChips.push(['info', 'Brown water likely']);
+  const _bcAdv = waterStop(b, c);
+  if(_bcAdv) _bcChips.push(['info', WATER_REASON[_bcAdv.type]]);
+  else if(c && c.brown) _bcChips.push(['info', 'Brown water likely']);
   if(c && c.jelly && c.jelly.active) _bcChips.push(['info', 'Box jellyfish likely']);
   if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
@@ -9352,6 +9438,7 @@ function openSheet(id){
     <div class="pc-sec" id="bcsSafe"><div class="pc-near-h">Before you go in</div>
     ${nwsFor(b) ? nwsNote(b, true) : ''}
     ${caut}${dgr}
+    ${_advNotice}
     ${_bigSurfNotice}
     ${_jellyNotice}
     ${_brownNotice}
@@ -11883,11 +11970,11 @@ async function _deskShow(){
       amenities: Array.isArray(pv.menu.amenities) ? pv.menu.amenities : [], preview: false
     });
   }
-  const keep = LIVE, keepQ = window._streamQ, s = DESK_SAMPLE[pv.state];
+  const keep = LIVE, keepQ = window._streamQ, keepW = WATER.d, s = DESK_SAMPLE[pv.state];
   const sample = s ? Object.assign({}, keep || SNAP, {nws_off:true}, s, s.toward ? { swell_dir: b.facing, sw_d: b.facing } : {}) : null;
   // The live stream gauges (USGS discharge) are the other brown-water input; a sample day sets
   // its own rain, so the gauges sit out for it.
-  if(sample){ LIVE = sample; window._streamQ = null; }
+  if(sample){ LIVE = sample; window._streamQ = null; WATER.d = null; }
   try {
     const c = await getCond(b);
     const r = score(b, c, ints); r._c = c; scored[b.id] = r;
@@ -11896,7 +11983,7 @@ async function _deskShow(){
     const sh = document.getElementById('sheet'); if(sh) sh.classList.add('expanded');
     _deskMark(pv, sc, y);
   } catch(e){}
-  finally { if(sample){ if(LIVE === sample) LIVE = keep; if(window._streamQ === null) window._streamQ = keepQ; } }
+  finally { if(sample){ if(LIVE === sample) LIVE = keep; if(window._streamQ === null) window._streamQ = keepQ; if(WATER.d === null) WATER.d = keepW; } }
 }
 // Ring the amenity the operator picked (or is typing), open it, and bring it into view.
 function _deskMark(pv, sc, y){
@@ -12613,7 +12700,7 @@ function _tourDeskCard(){
 // rather than showing a conditional offer unconditionally.
 function _amenityCondStates(b, r, c){
   const states = [];
-  const HAZARD_REASONS = ['High hazard, use extreme caution', 'Strong Currents', 'Surf Too High'];
+  const HAZARD_REASONS = ['High hazard, use extreme caution', 'Strong Currents', 'Surf Too High', WATER_REASON.bacteria, WATER_REASON.sewage];
   if((b && b.warning_only) || (r && r.status === 'warning') ||
      (r && r.status === 'hidden' && HAZARD_REASONS.indexOf(r.reason) >= 0)) states.push('red_flag');
   if(c && c.brown) states.push('brown_water');
