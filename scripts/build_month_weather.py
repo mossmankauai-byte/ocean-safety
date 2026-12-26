@@ -19,6 +19,10 @@ What it changes on each page, and nothing else:
 Everything it writes sits between <!-- mw:... --> marks, so it can run again without doubling up.
 Hand written lines (surf season notes, what to book, before you go) are left as they are.
 
+It also writes the whole year into the four "<island> weather month by month" guides: two tables, average high
+and low and average rain, for the parts of the island people ask about, each month linked to its page. That
+block sits between <!-- mw:year --> marks, after the Quick facts box. Nothing else on those guides is touched.
+
 Numbers come from scripts/data/month_weather.json, built by scripts/fetch_month_weather.py.
 Never a verdict: an average is described as an average, and no beach is called calm or fine to swim.
 No wave heights either: an open ocean average cannot tell a visitor what breaks on a given shore.
@@ -76,6 +80,37 @@ TABLE = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:c
 TAIL_PLAIN = "Temperatures, Rain and Ocean"
 TAIL_AREAS = {"kauai": "Princeville, Līhuʻe and West Side", "oahu": "Waikīkī and North Shore Averages",
               "maui": "Kāʻanapali, Kīhei and Hāna Averages", "hawaii": "Kona, Hilo and Kohala Averages"}
+
+
+# The year tables on the four "weather month by month" guides. temp and rain: (index into the island's areas in
+# month_weather.json, column head). where: what each column is, in words, so a short head is never a guess. A
+# guide that quotes another gauge under the same place name says so here, so the two never read as a clash.
+YEAR = {
+    "kauai": dict(file="guide/kauai-weather-month-by-month.html",
+                  temp=[(1, "Princeville"), (0, "Līhuʻe"), (2, "Poʻipū side"), (4, "West side")],
+                  rain=[(1, "Princeville"), (0, "Līhuʻe"), (3, "Makaweli"), (4, "West side")],
+                  where="Princeville is on the north shore. Līhuʻe is the airport, on the east side. The Poʻipū side station is at Māhāʻulepū, "
+                        "next to Poʻipū. NOAA has no rain normal for it, so the rain table uses Makaweli, on the southwest coast west of "
+                        "Hanapēpē. The west side station is at Barking Sands, past Kekaha."),
+    "oahu": dict(file="oahu/guide/oahu-weather-month-by-month.html",
+                 temp=[(0, "Waikīkī"), (3, "North Shore"), (2, "Kāneʻohe"), (4, "Ko Olina side")],
+                 rain=[(0, "Waikīkī"), (3, "North Shore"), (2, "Kāneʻohe"), (4, "Ko Olina side")],
+                 where="Waikīkī is NOAA's station in Waikīkī. The North Shore station is in Waimea Valley. The Ko Olina side station is Kalaeloa Airport, on the ʻEwa plain a few miles "
+                       "from the resorts. Kāneʻohe is the station in Kāneʻohe town, on the windward side. The Kāneʻohe Bay station quoted "
+                       "further down this page is a different gauge, out on the Mōkapu peninsula, and it is drier."),
+    "maui": dict(file="maui/guide/maui-weather-month-by-month.html",
+                 temp=[(2, "Kāʻanapali"), (4, "Wailea"), (0, "Kahului"), (5, "Hāna side")],
+                 rain=[(2, "Kāʻanapali"), (3, "Kīhei"), (0, "Kahului"), (5, "Hāna side")],
+                 where="The Kāʻanapali station is at Puʻukoliʻi, 400 feet up the slope behind the resorts. Wailea is the station at Mākena. "
+                       "NOAA has no temperature normal for Kīhei, so Kīhei is in the rain table only. Kahului is the airport. The Hāna side "
+                       "station is at Kīpahulu, past Hāna town. The Hāna Airport station quoted further down this page is a different gauge."),
+    "hawaii": dict(file="big-island/guide/big-island-weather-month-by-month.html",
+                   temp=[(0, "Kona Airport"), (1, "Kohala"), (4, "Hilo"), (5, "Volcano")],
+                   rain=[(0, "Kona Airport"), (3, "South Kona"), (1, "Kohala"), (4, "Hilo"), (5, "Volcano")],
+                   where="Kona Airport is at Keāhole, on the dry shoreline north of Kailua-Kona. The town gauges quoted further down this "
+                         "page are wetter. South Kona is the station at Hōnaunau, by Two Step, and NOAA has no temperature normal for it. "
+                         "Kohala is Puʻukoholā, by Kawaihae. Hilo is the airport. Volcano is the national park headquarters, 4,000 feet up."),
+}
 
 
 def names_areas(isl, m):
@@ -137,6 +172,12 @@ def sun(lat, lon, month):
 
 def area_name(a):
     return f"{a['label']} ({a['at']})" if a["at"] else a["label"]
+
+
+def month_link(isl, i):
+    """The month's name, linked to that month's page for the island."""
+    cfg = ISL[isl]
+    return f'<a href="/{cfg["dir"]}/{cfg["stem"]}{MONTHS[i].lower()}">{MONTHS[i]}</a>'
 
 
 # How a sentence names an area whose table label is a side of the island.
@@ -232,9 +273,16 @@ def weather(isl, I, m):
     pm, nm = (m - 1) % 12, (m + 1) % 12
     wm, dm = max(range(12), key=lambda i: a["prcp"][i]), min(range(12), key=lambda i: a["prcp"][i])
     here = f"At {e(cfg['short'])}"
-    cmp_ = (f"<p>{here}, {MONTHS[pm]} averages a high of {deg(a['tmax'][pm])} with {inches(a['prcp'][pm])} of rain, and {MONTHS[nm]} "
-            f"{deg(a['tmax'][nm])} with {inches(a['prcp'][nm])}. {MONTHS[wm]} is the wettest month of the year there at {inches(a['prcp'][wm])} "
-            f"and {MONTHS[dm]} the driest at {inches(a['prcp'][dm])}.</p>")
+    linked = {m}                          # each other month is linked once, to its own page, and this month never
+
+    def mo(i):
+        if i in linked:
+            return MONTHS[i]
+        linked.add(i)
+        return month_link(isl, i)
+    cmp_ = (f"<p>{here}, {mo(pm)} averages a high of {deg(a['tmax'][pm])} with {inches(a['prcp'][pm])} of rain, and {mo(nm)} "
+            f"{deg(a['tmax'][nm])} with {inches(a['prcp'][nm])}. {mo(wm)} is the wettest month of the year there at {inches(a['prcp'][wm])} "
+            f"and {mo(dm)} the driest at {inches(a['prcp'][dm])}.</p>")
     return f"<!-- mw:weather -->{p}{TABLE}{rows}</table></div>{note}{cmp_}<!-- /mw:weather -->"
 
 
@@ -377,6 +425,80 @@ def page(h, isl, I, m, today):
     return out
 
 
+# The year tables have six columns, so they are set a little tighter than the month table to fit a phone.
+YTH = 'style="text-align:left;padding:6px 4px;border-bottom:2px solid #0b485b"'
+YTD = 'style="padding:6px 4px;border-bottom:1px solid #e5e7eb;vertical-align:top;white-space:nowrap"'
+CAP = 'style="text-align:left;font-weight:700;padding:0 4px 6px;color:#2b3635"'
+YTABLE = '<div style="overflow-x:auto;margin:10px 0 14px"><table style="width:100%;border-collapse:collapse;font-size:13.5px">'
+COUNT = {3: "three", 4: "four", 5: "five", 6: "six"}
+YEAR_SOURCES = [("https://www.ncei.noaa.gov/access/us-climate-normals/", "ncei.noaa.gov/access/us-climate-normals"),
+                ("https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php", "coralreefwatch.noaa.gov/product/5km/index_5km_sst.php")]
+whole = lambda v: str(math.floor(v + 0.5))
+
+
+def year(isl, I):
+    """The whole year for the island's weather month by month guide: highs and lows, rain and the ocean, each month linked."""
+    A, cfg, Y = I["areas"], ISL[isl], YEAR[isl]
+    est = lambda i: any(k in A[i]["est"] for k in ("tmax", "tmin"))
+    th = lambda t: f"<th {YTH}>{e(t)}</th>"
+    ocean_f = sea(I)
+    rows = ""
+    for m in range(12):
+        cells = [f"{whole(A[i]['tmax'][m])} / {whole(A[i]['tmin'][m])}" for i, _ in Y["temp"]] + [whole(ocean_f[m])]
+        rows += f"<tr><td {YTD}>{month_link(isl, m)}</td>" + "".join(f"<td {YTD}>{c}</td>" for c in cells) + "</tr>"
+    temps = (f"{YTABLE}<caption {CAP}>Average high and low by month, °F</caption><tr>{th('Month')}"
+             + "".join(th(n + ("*" if est(i) else "")) for i, n in Y["temp"]) + f"{th('Sea')}</tr>{rows}</table></div>")
+    rows = ""
+    for m in range(12):
+        cells = ["under 0.1" if A[i]["prcp"][m] < 0.05 else f"{A[i]['prcp'][m]:.1f}" for i, _ in Y["rain"]]
+        rows += f"<tr><td {YTD}>{month_link(isl, m)}</td>" + "".join(f"<td {YTD}>{c}</td>" for c in cells) + "</tr>"
+    rows += f"<tr><td {YTD}><strong>Year</strong></td>" + "".join(f"<td {YTD}><strong>{sum(A[i]['prcp']):.1f}</strong></td>" for i, _ in Y["rain"]) + "</tr>"
+    rain = (f"{YTABLE}<caption {CAP}>Average rain by month, inches</caption><tr>{th('Month')}"
+            + "".join(th(n) for _, n in Y["rain"]) + f"</tr>{rows}</table></div>")
+    parts = COUNT[len({i for i, _ in Y["temp"] + Y["rain"]})]
+    lead = (f"<p>NOAA's 30 year averages for {parts} parts of {e(cfg['name'])}, with the average sea temperature. Pick a month for every "
+            "area, the days with rain and the daylight that month.</p>")
+    shown = {i for i, _ in Y["temp"]}
+    up = []
+    for i, a in enumerate(A):
+        if a["elev_ft"] >= MOUNTAIN_FT and a["tmax"] and i not in shown:
+            c, w = min(range(12), key=lambda k: a["tmax"][k]), max(range(12), key=lambda k: a["tmax"][k])
+            up.append(f"{said(a, True)} averages a high of {deg(a['tmax'][c])} and a low of {deg(a['tmin'][c])} in {MONTHS[c]}, "
+                      f"and {deg(a['tmax'][w])} and {deg(a['tmin'][w])} in {MONTHS[w]}.")
+    high = f'<p style="margin-top:8px">Higher up it is cooler in every month. {e(" ".join(up))}</p>' if up else ""
+    note = ('<p style="margin-top:8px">Source: NOAA 1991 to 2020 climate normals, the official averages for those 30 years, by weather '
+            "station. Some stations do not have all 30 years on record, and NOAA adjusts for the gaps where it can. The sea column is the "
+            "surface temperature in open water a few miles offshore, from the NOAA Coral Reef Watch satellite record for 2003 to 2025. "
+            "The year row is the sum of the twelve months."
+            + (" An asterisk marks temperatures NOAA estimated from a short record and nearby stations." if any(est(i) for i, _ in Y["temp"]) else "")
+            + " Averages are not a forecast.</p>")
+    return (f'<!-- mw:year --><section class="sec"><h2>{e(cfg["head"])} weather by month: temperature, rain and ocean</h2>{lead}{temps}{rain}'
+            f"<p>{e(Y['where'])}</p>{high}{note}</section><!-- /mw:year -->")
+
+
+def year_page(h, isl, I, today):
+    """The weather month by month guide with the year tables written in. dateModified moves only when the text did."""
+    block = year(isl, I)
+
+    def first(s):
+        x = must(r'<div class="facts"><h2>Quick facts</h2><ul>.*?</ul></div>', s, "Quick facts box", re.S)
+        return s[:x.end()] + "\n" + block + s[x.end():]
+    out = swap(h, "year", block, first)
+    for url, label in YEAR_SOURCES:
+        if url not in out:
+            x = must(r'(<details class="src"><summary>Sources</summary><ul>.*?)(</ul></details>)', out, "Sources list", re.S)
+            out = out[:x.start()] + x[1] + f'<li><a href="{url}" target="_blank" rel="noopener nofollow">{label}</a></li>' + x[2] + out[x.end():]
+    if out != h:
+        def ld(x):
+            g = json.loads(x[2])
+            spaced = '": "' in x[2]
+            next(n for n in g["@graph"] if n.get("@type") == "Article")["dateModified"] = today
+            return x[1] + (json.dumps(g, ensure_ascii=False) if spaced else json.dumps(g, ensure_ascii=False, separators=(",", ":"))) + x[3]
+        must(LD_RE, out, "page data")
+        out = LD_RE.sub(ld, out, count=1)
+    return out
+
+
 def lists():
     """{path: new text} for every list that names a month page by its old title. Empty when all are in line."""
     out = {}
@@ -431,11 +553,20 @@ def main():
             changed.append(p)
             if not a.dry_run:
                 p.write_text(new, encoding="utf-8")
+    years = []
+    for isl, Y in YEAR.items():
+        p = ROOT / Y["file"]
+        h = p.read_text(encoding="utf-8")
+        new = year_page(h, isl, data[isl], today)
+        if new != h:
+            years.append(p)
+            if not a.dry_run:
+                p.write_text(new, encoding="utf-8")
     listed = lists()
     if not a.dry_run:
         for p, text in listed.items():
             p.write_text(text, encoding="utf-8")
-        dated = changed + [p for p in listed if p.name == "index.html" and p.parent.name == "guide"]    # the landing pages are dated by the daily job
+        dated = changed + years + [p for p in listed if p.name == "index.html" and p.parent.name == "guide"]    # the landing pages are dated by the daily job
         if dated:
             sm = ROOT / "sitemap.xml"
             x = sm.read_text(encoding="utf-8")
@@ -447,7 +578,7 @@ def main():
                     raise SystemExit(f"{loc} is not in sitemap.xml exactly once")
             sm.write_text(x, encoding="utf-8")
     verb = "would change" if a.dry_run else "changed"
-    print(f"{len(changed)} of 48 month pages {verb}, {len(listed)} lists {verb}")
+    print(f"{len(changed)} of 48 month pages {verb}, {len(years)} of 4 year guides {verb}, {len(listed)} lists {verb}")
 
 
 if __name__ == "__main__":
