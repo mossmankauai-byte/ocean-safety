@@ -2,7 +2,7 @@
  *
  * sales.html decrypts the map and document.write()s it, then appends this script,
  * so the encrypted map never needs re-encrypting. It reads /api/os-detail (the
- * PostHog proxy, key stays server side) in six parts and draws each block as it
+ * PostHog proxy, key stays server side) in eight parts and draws each block as it
  * lands, under the growth panels (sales-growth.js) or the Traffic strip.
  *
  * Navigating it (Nick, 2026-12-14: "more granular and easier to navigate"): a toolbar
@@ -46,7 +46,7 @@
     tour_lead: 'Tour lead', promo_tap: 'Partner promo tap', promo_request: 'Partner promo request',
     embed_loaded: 'Widget map loaded', embed_open: 'Our page opened from a widget', embed_copy: 'Widget code copied', embed_email: 'Widget code emailed',
     share_menu: 'Share sheet opened', share_tap: 'Share tapped', share_sent: 'Share finished on a beach page', share_landing: 'Visit from a shared link',
-    open_map_click: 'Live map opened from a beach page', nearby_click: 'Nearby beach tapped on a beach page',
+    page_map: 'Page with a place for the live map', page_map_used: 'Live map used inside a page', open_map_click: 'Live map opened from a page', nearby_click: 'Nearby beach tapped on a beach page',
     amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
   var WAYS = { msg: 'Message (text, or copied)', wa: 'WhatsApp', line: 'LINE', copy: 'Copied link' };
   var KINDS = { beach: 'Beach', hike: 'Trail', act: 'Activity', market: 'Farmers market', food: 'Food', stay: 'Stay', tour: 'Tours', channel: 'Rip current', outlook: "Today's Outlook", list: 'Island list' };
@@ -65,7 +65,7 @@
     ['rg', 'Where they are', REGIONS]
   ];
   var SECTIONS = [
-    ['top', 'Headline'], ['where', 'Where from'], ['widget', 'Widget'], ['share', 'Shares'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
+    ['top', 'Headline'], ['where', 'Where from'], ['widget', 'Widget'], ['pagemap', 'Map on our pages'], ['share', 'Shares'], ['trip', 'Before and after landing'], ['islands', 'Islands'], ['opened', 'What they opened'],
     ['did', 'What they did'], ['clicks', 'Clicks out'], ['who', 'Who and when'], ['days', 'By day'],
     ['weeks', 'By week'], ['all', 'Every count']
   ];
@@ -289,6 +289,22 @@
         card.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + '</tr>'; }), 'No clicks from the small card in this range.');
   }
 
+  // The live map on our own pages: the half that sees it against the half that does not.
+  function drawPagemap(d) {
+    var by = {}, pct = function (a, b) { return Number(b) ? Math.round(1000 * a / b) / 10 : 0; };
+    (d.halves || []).forEach(function (r) { by[r[0]] = r; });
+    var KIND = { beach: 'Beach pages', hub: 'Island pages', guide: 'Guides', month: 'Month guides', list: 'Lists', shore: 'Shore pages', town: 'Towns, ports and hotels',
+      food: 'Food pages', season: 'Seasons', statewide: 'Pages about all islands', place: 'One trail, market or activity', places: 'Lists of trails, markets and activities', map: 'The map page' };
+    document.getElementById('osDtPagemap').innerHTML = table(['Half', 'People who read a page', 'Used the map in the page', 'Opened the full map', 'Reached the map either way', 'Out of 100 readers'],
+      [['a', 'Page shows the live map'], ['b', 'Page as it was']].filter(function (h) { return by[h[0]]; }).map(function (h) {
+        var r = by[h[0]];
+        return '<tr><td>' + h[1] + '</td>' + cell(r[1]) + cell(r[2]) + cell(r[3]) + cell(r[4]) + cell(pct(r[4], r[1]), String) + '</tr>';
+      }), 'Nobody has read a page with the live map in this range.')
+      + '<h4>Where it gets used</h4>'
+      + table(['Kind of page', 'People who saw the map', 'Used it', 'Out of 100'],
+        (d.kinds || []).map(function (r) { return '<tr><td>' + esc(KIND[r[0]] || r[0] || 'not set') + '</td>' + cell(r[1]) + cell(r[2]) + cell(pct(r[2], r[1]), String) + '</tr>'; }), 'Nothing yet in this range.');
+  }
+
   // Shares from the app, and the visits that came back on them.
   function drawShare(d) {
     var t = (d.totals || [])[0] || [], fresh = ((d.fresh || [])[0] || [])[0], sent = Number(t[1]) || 0, back = Number(t[3]) || 0;
@@ -402,6 +418,7 @@
         + '<h4>Partner links, by tag</h4><p class="sub">The name after ?ref= in the link. Names with demo or your- in them are our own sample pages.</p>' + ph('osDtPartners')
         + '<div class="grid2"><div><h4>Websites that sent people</h4>' + ph('osDtRefs') + '</div><div><h4>Tagged links</h4>' + ph('osDtTags') + '</div></div>')
       + sec('widget', 'Widget on other sites', '<p class="sub">The free map at /embed/. Our own preview is left out of the site numbers. The small card is only counted when someone clicks it, because it sends nothing from the site it sits on.</p>' + ph('osDtWidget'))
+      + sec('pagemap', 'Live map on our own pages', '<p class="sub">Half of browsers see the live map near the top of our search pages and half see the page as it was, picked at random and kept, so the difference between the two rows is what the map does. The map loading by itself is not counted, only a tap or a drag. The map page, /hawaii-map/, and the trail, market and activity pages show it to everyone and are only in the second table.</p>' + ph('osDtPagemap'))
       + sec('share', 'Shares', '<p class="sub">The Share buttons on place cards and Today\'s Outlook, and Text your group on the beach pages. A share is a tap on Text your group, WhatsApp, LINE or Copy link. We never see who it went to. A visit counts here when it opens a link made by one of those buttons.</p>' + ph('osDtShare'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
       + sec('islands', 'By island', '<p class="sub">From the island picked in the app or the island page visited. The app opens on Kauaʻi, so nearly everyone counts there; the other rows are people who switched or landed on that island. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
@@ -509,6 +526,7 @@
      ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
      ['did', drawDid, ['osDtDid']],
      ['widget', drawWidget, ['osDtWidget']],
+     ['pagemap', drawPagemap, ['osDtPagemap']],
      ['share', drawShare, ['osDtShare']],
      ['trip', drawTrip, ['osDtTrip']]].forEach(function (p) {
       p[2].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.opacity = '.5'; });

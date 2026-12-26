@@ -30,7 +30,7 @@ const text = (h) => h.replace(/<\/?(?:p|div|tr|h2|table)[^>]*>/g, '\n').replace(
 const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const said = [];                                   // everything any case wrote, for the wording rules at the end
 function write(k, D, al = alerts, fresh = true, now = NOW) {
-  const r = calmNow(D, al, fresh, now); said.push([k, r.html]);
+  const r = calmNow(D, al, fresh, now); r.html = r.top + r.list; said.push([k, r.html]);
   const groups = r.html.split('<tr class="cn-g">'), rows = (s) => [...s.matchAll(/<tr><td><a href="([^"]+)">/g)].map((m) => m[1]);
   const g = (name) => rows(groups.find((x) => x.includes(name)) || '');
   return { ...r, text: text(r.html), topText: text(r.top), named: [...r.top.matchAll(/<a href="(\/[^"]+)">/g)].map((m) => m[1]), open: rows(groups[0]), under: g('Under a surf alert'), never: g('Not swimming beaches') };
@@ -54,7 +54,7 @@ ok(kauai.topText.includes('Saturday, December 26, morning: the lowest surf on Ka
 ok(kauai.topText.includes('Swimming beaches there with a lifeguard tower: Poʻipū Beach Park, 8 AM to 6 PM.'), 'kauai: Poʻipū is not picked');
 ok(kauai.alert === 'High Surf Warning for north facing shores until 12:00 PM HST Sunday, December 27. High Surf Advisory for west facing shores until 12:00 PM HST Sunday, December 27', `kauai alert "${kauai.alert}"`);
 ok(kauai.topText.includes('Other shores: east facing, 5 to 7 feet; west facing, 12 to 16 feet; north facing, 20 to 30 feet.'), 'kauai: the other shores');
-ok(!/<table|<h2/.test(kauai.top) && kauai.html.startsWith(kauai.top), 'the short answer is not the top of the long one');
+ok(!/<table|<h2/.test(kauai.top) && /^<h2>Every Kauaʻi beach, lowest surf first<\/h2>/.test(kauai.list), 'the answer and the list are not apart');
 const maui = write('maui', records['maui/today']);
 ok(/No swimming beach there has a lifeguard tower\. The lowest forecast at one that does is 5 to 7 feet, on west facing shores: Kamaʻole/.test(maui.topText), `maui says "${maui.topText.slice(0, 700)}"`);
 
@@ -139,17 +139,18 @@ for (const [k, h] of said) {
 const HUBS = { today: 'kauai', 'maui/today': 'maui', 'oahu/today': 'oahu', 'big-island/today': 'big-island' };
 let built = 0;
 for (const f of Object.entries(HUBS).flatMap(([hub, k]) => [`${hub}/index.html`, `${k}/beaches/${k}-snorkel-conditions-today.html`])) {
-  const h = read(f), rec = /<script type="application\/json" id="calm-data">([\s\S]*?)<\/script>/.exec(h), box = /<section id="calm-now">([\s\S]*?)<\/section><!--\/calm-now-->/.exec(h);
-  ok(box && rec, `${f}: no answer on the page`); if (!box || !rec) continue;
-  const D = JSON.parse(rec[1]); built++;
-  ok(calmNow(D, D.al, D.ok, D.t).html === box[1], `${f}: the words are not the ones its record gives. Run the page builders`);
+  const h = read(f), rec = /<script type="application\/json" id="calm-data">([\s\S]*?)<\/script>/.exec(h), box = /<section id="calm-now">([\s\S]*?)<\/section><!--\/calm-now-->/.exec(h), list = /<section id="calm-list">([\s\S]*?)<\/section><!--\/calm-list-->/.exec(h);
+  ok(box && list && rec, `${f}: no answer on the page`); if (!box || !list || !rec) continue;
+  const D = JSON.parse(rec[1]), r = calmNow(D, D.al, D.ok, D.t); built++;
+  ok(r.top === box[1] && r.list === list[1], `${f}: the words are not the ones its record gives. Run the page builders`);
   ok(h.indexOf('<section id="calm-now">') > h.indexOf('</h1>') && h.slice(h.indexOf('</h1>'), h.indexOf('<section id="calm-now">')).trim() === '</h1>', `${f}: the answer is not right under the title`);
   ok(/<script src="\/assets\/calm-now\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(h), `${f}: no script to keep it live`);
 }
 
 // ── in a browser ──
 const page0 = (D, al, now) => read('today/index.html')
-  .replace(/<section id="calm-now">[\s\S]*?<\/section><!--\/calm-now-->/, () => `<section id="calm-now">${calmNow(D, al, true, now).html}</section><!--/calm-now-->`)
+  .replace(/<section id="calm-now">[\s\S]*?<\/section><!--\/calm-now-->/, () => `<section id="calm-now">${calmNow(D, al, true, now).top}</section><!--/calm-now-->`)
+  .replace(/<section id="calm-list">[\s\S]*?<\/section><!--\/calm-list-->/, () => `<section id="calm-list">${calmNow(D, al, true, now).list}</section><!--/calm-list-->`)
   .replace(/<!-- calm-data -->[\s\S]*?<!-- \/calm-data -->/, () => `<!-- calm-data --><script type="application/json" id="calm-data">${JSON.stringify({ ...D, t: now, ok: true, al })}</script><script src="/assets/calm-now.js" defer></script><!-- /calm-data -->`);
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), outside = new Set();
 async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.today, al = alerts }) {
@@ -167,7 +168,7 @@ async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.t
     return r.abort();
   });
   await page.goto('https://os.test/today/', { waitUntil: 'load' }); await page.waitForTimeout(250);
-  return { page, say: () => page.evaluate(() => document.getElementById('calm-now').innerText), close: async () => { ok(!page.errs.length, `page error: ${page.errs[0]}`); await ctx.close(); } };
+  return { page, say: () => page.evaluate(() => document.getElementById('calm-now').innerText + '\n' + document.getElementById('calm-list').innerText), close: async () => { ok(!page.errs.length, `page error: ${page.errs[0]}`); await ctx.close(); } };
 }
 const fresh = (now, features = feed.features, age = 0) => ({ status: 200, body: JSON.stringify({ at: new Date(now - age).toISOString(), features }) });
 {

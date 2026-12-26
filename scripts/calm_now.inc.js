@@ -2,7 +2,7 @@
   // daily job (scripts/calm_now.mjs) and again in the visitor's browser (assets/calm-now.js), so the page says the
   // same thing with scripts on or off. It needs the surf alert matcher (scripts/nws_surf.inc.js) above it.
   //
-  // calmNow(D, al, fresh, now) returns {html, top, alert}: the whole answer, the part above the list, the alerts in words.
+  // calmNow(D, al, fresh, now) returns {top, list, alert}: the answer, every beach in a table, the alerts in words.
   //   D      the island's record, written into the page by scripts/prerender_conditions.py. D.q names the kind of
   //          beach when the page lists only some of them ("snorkel" on the snorkel conditions pages)
   //   al     surf alerts from nwsRead. fresh: they were read just now, not left over from an earlier check
@@ -78,6 +78,7 @@
     h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
 
     var top=h;
+    h='';
 
     // One row for each beach.
     function row(o){
@@ -91,5 +92,5 @@
       +group('',open)+group('Under a surf alert: stay out of the water',under)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
     h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
       +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
-    return {html:h,top:top,alert:alert};
+    return {top:top,list:h,alert:alert};
   }

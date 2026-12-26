@@ -113,6 +113,7 @@
     h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
 
     var top=h;
+    h='';
     function row(o){
       var b=o.b;
       return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r?ft(o.r):'n/a')+'</td><td>'
@@ -124,15 +125,16 @@
       +group('',open)+group('Under a surf alert: stay out of the water',under)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
     h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
       +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
-    return {html:h,top:top,alert:alert};
+    return {top:top,list:h,alert:alert};
   }
-  var box=document.getElementById('calm-now'),rec=document.getElementById('calm-data');
-  if(!box||!rec||!window.fetch)return;
+  var box=document.getElementById('calm-now'),list=document.getElementById('calm-list'),rec=document.getElementById('calm-data');
+  if(!box||!list||!rec||!window.fetch)return;
   var D=JSON.parse(rec.textContent),al=D.al||[],fresh=null,busy=false,readAt=0,MAX=27e5;
   function draw(){
     if(fresh===null)return;
-    var now=Date.now(),h=calmNow(D,al,fresh&&now-readAt<=MAX,now).html;
-    if(box.innerHTML!==h)box.innerHTML=h;
+    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now);
+    if(box.innerHTML!==r.top)box.innerHTML=r.top;
+    if(list.innerHTML!==r.list)list.innerHTML=r.list;
   }
   function getAlerts(){
     if(busy)return;

@@ -1,13 +1,14 @@
   // In the browser: read the alerts and the waves again and write the answer afresh. The words written by the daily
   // job stay up until the alerts have answered. Alerts come from the copy on our server, never from the weather
   // service directly. A failed check, or a copy over 45 minutes old, is said on the page and picks no beach.
-  var box=document.getElementById('calm-now'),rec=document.getElementById('calm-data');
-  if(!box||!rec||!window.fetch)return;
+  var box=document.getElementById('calm-now'),list=document.getElementById('calm-list'),rec=document.getElementById('calm-data');
+  if(!box||!list||!rec||!window.fetch)return;
   var D=JSON.parse(rec.textContent),al=D.al||[],fresh=null,busy=false,readAt=0,MAX=27e5;
   function draw(){
     if(fresh===null)return;
-    var now=Date.now(),h=calmNow(D,al,fresh&&now-readAt<=MAX,now).html;
-    if(box.innerHTML!==h)box.innerHTML=h;
+    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now);
+    if(box.innerHTML!==r.top)box.innerHTML=r.top;
+    if(list.innerHTML!==r.list)list.innerHTML=r.list;
   }
   function getAlerts(){
     if(busy)return;

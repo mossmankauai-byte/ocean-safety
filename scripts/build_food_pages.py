@@ -207,9 +207,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 
 def card(k, p):
     meta = " · ".join(x for x in (clean(p.get("type", "")), p.get("r", ""), p.get("price", "")) if x)
-    links = []
-    if p["_kind"] == "food":
-        links.append(f'<a href="/?island={k}&amp;food={e(p["id"])}">Open on the live map</a>')
+    links = [f'<a href="/?island={k}&amp;food={e(p["id"])}">Open on the live map</a>']
     if str(p.get("website", "")).startswith("https://"):
         links.append(f'<a href="{e(p["website"])}" target="_blank" rel="noopener nofollow">Website</a>')
     if p.get("phone"):

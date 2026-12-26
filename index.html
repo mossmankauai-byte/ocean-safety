@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f4c5c">
 <title>Hawaiʻi Beach Conditions Today: Live Map of Surf, Lifeguards and Hazards | OceanSafe</title>
-<meta name="description" content="Beach conditions today for every major beach on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, on one free live map: surf, wind, tide, brown water, surf advisories, lifeguard hours and hazard warnings. No signup.">
+<meta name="description" content="Beach conditions today on one free live map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: surf, wind, tide, alerts and lifeguards, plus trails, markets, food and culture.">
 <!-- Google Search Console: paste your verification token into content="" (GSC → add property oceansafety.app → HTML tag method), then redeploy. Sitemap is already at /sitemap.xml. -->
 <meta name="google-site-verification" content="">
 <!-- Sentry error monitoring (loader key from the Sentry project). Loads async, NEVER blocks or
@@ -53,7 +53,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="Hawaiʻi Beach Conditions Today: Live Map of Surf, Lifeguards and Hazards | OceanSafe">
-<meta property="og:description" content="Beach conditions today for every major beach on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, on one free live map: surf, wind, tide, brown water, surf advisories, lifeguard hours and hazard warnings. No signup.">
+<meta property="og:description" content="Beach conditions today on one free live map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: surf, wind, tide, alerts and lifeguards, plus trails, markets, food and culture.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oceansafety.app">
 <meta property="og:image" content="https://oceansafety.app/icons/og-image.png">
@@ -63,7 +63,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hawaiʻi Beach Conditions Today: Live Map of Surf, Lifeguards and Hazards | OceanSafe">
-<meta name="twitter:description" content="Beach conditions today on one free live map: surf, wind, tide, lifeguard hours and hazards for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.">
+<meta name="twitter:description" content="Beach conditions today on one free live map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: surf, wind, tide, alerts and lifeguards, plus trails, markets, food and culture.">
 <meta name="twitter:image" content="https://oceansafety.app/icons/og-image.png">
 <link rel="canonical" href="https://oceansafety.app/">
 <link rel="alternate" hreflang="en" href="https://oceansafety.app/">
@@ -84,8 +84,15 @@
   var framed = false; try { framed = window.parent !== window; } catch(e){ framed = true; }
   window.OS_WTAG = tag;
   window.OS_WIDGET = framed ? tag : '';
+  // OS_PAGE: our own search pages show this guide as a map in the page (?ref=w-page, written by scripts/live_map.py).
+  // The header and the beach filters are left out. Until the first tap, click or drag a swipe or the wheel scrolls the
+  // page and nothing is counted, so reading a page is never taken for using the map. See pageMap().
+  window.OS_PAGE = false;
+  try { window.OS_PAGE = framed && tag === 'w-page' && window.parent.location.origin === location.origin; } catch(e){}
   if(!window.OS_WIDGET) return;
   document.documentElement.classList.add('os-widget');
+  if(window.OS_PAGE) document.documentElement.classList.add('os-page');
+  if(window.OS_PAGE && /[?&]show=/.test(location.search)) document.documentElement.classList.add('os-filter');   // opened on a filter: show which
   // A browser that blocks third party storage throws on localStorage inside a frame. The
   // guide reads it in many places, so give it a memory-only stand-in for this page view.
   function mem(){ var m = {}; return {
@@ -106,6 +113,7 @@
     // Our own pages opened from inside the widget. Links to other sites are counted as outbound_click.
     if(a.host === location.host && window.OSA && OSA.track) OSA.track('embed_open', { label: a.pathname });
     if(a.target) return;
+    if(window.OS_PAGE && a.host === location.host){ a.target = '_top'; return; }   // our page, our frame: same tab
     a.target = '_blank'; a.rel = (a.rel ? a.rel + ' ' : '') + 'noopener';
   }, true);
 })();
@@ -125,7 +133,12 @@
 </script>
 <style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:68px}
 /* Smaller icons in the widget: the frame is about 340px wide, so full size pins and buttons crowd the map. */
-html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}</style>
+html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}
+/* The map inside our own search pages (OS_PAGE). */
+html.os-page #topbar,html.os-page:not(.os-filter) body[data-tab="beaches"] #subtabs,html.os-page #savedChip,html.os-page #videoBtn,html.os-page #kbgSavesCarryBanner{display:none!important}
+html.os-page:not(.os-used) #map{touch-action:pan-y!important}
+html.os-page #sheet{max-height:calc(100% - 20px)}html.os-page .hero{height:132px}html.os-page .ibs-hero{display:none}
+.os-here{position:absolute;transform:translate(-6px,-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font:600 11px Inter,sans-serif;color:var(--ocean);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.os-here:before{content:'';width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--ocean);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}</style>
 
 <!-- ════════════════════════════════════════════════════════════════════
      Product analytics (PostHog) — privacy-respecting, Do-Not-Track aware.
@@ -262,6 +275,7 @@ html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{f
     // about the visitor. Set per page here and never registered: a registered value stays in the browser, so one
     // look at the /embed/ preview would mark every later visit as a widget visit.
     before_send: function(ev){
+      if(window.OS_PAGE && !window.OS_USED) return null;   // a map nobody has touched yet is part of the page around it
       if(ev && ev.properties){
         if(window.OS_WTAG) ev.properties.embed_ref = window.OS_WTAG; else delete ev.properties.embed_ref;
         if(window.OS_WIDGET) ev.properties.embedded = true; else delete ev.properties.embedded;
@@ -291,7 +305,7 @@ html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{f
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
     var v = qp2.get(k); if(v) supers[k] = v;
   });
-  posthog.register(supers);
+  if(!window.OS_PAGE) posthog.register(supers);   // in a page of ours the page has said where the visit came from
   if(window.OS_WIDGET) posthog.capture('embed_loaded', { island: qp2.get('island') || '', beach: qp2.get('beach') || '' });
   // First visit with ?team=1: mark this browser so /sales drops its past visits too, then stop sending.
   // send_instantly skips the batch queue, which opting out would drop before it ever went out. Opt out a
@@ -328,7 +342,7 @@ html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{f
         "price": "0",
         "priceCurrency": "USD"
       },
-      "description": "Free ocean safety guide for visitors to Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, with live surf, wind, tide and brown water readings for every major beach.",
+      "description": "One free live map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: surf, wind, tide, brown water, surf alerts, lifeguards and hazards for every major beach, with trails, farmers markets, places to eat, family places, ahupuaʻa and native species on the same map.",
       "areaServed": [
         {"@type": "Place", "name": "Kauaʻi, Hawaiʻi"},
         {"@type": "Place", "name": "Maui, Hawaiʻi"},
@@ -1924,8 +1938,9 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
    centres identically when there is room and degrades to scrollable when there is not. */
 #islandGate .ig-inner{margin:auto 0}
 #islandGate.hide{opacity:0;pointer-events:none}
-#igVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.ig-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,37,49,.68) 0%,rgba(11,37,49,.30) 34%,rgba(11,37,49,.36) 60%,rgba(11,37,49,.82) 100%)}
+/* Fixed, so the picture and its shade stay behind the page links when the picker scrolls. */
+#igVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.ig-shade{position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,37,49,.68) 0%,rgba(11,37,49,.30) 34%,rgba(11,37,49,.36) 60%,rgba(11,37,49,.82) 100%)}
 .ig-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:340px}
 .ig-brand{width:58px;height:58px;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.4)}
 .ig-word{font-size:12px;font-weight:700;color:rgba(255,255,255,.92);letter-spacing:.34em;text-transform:uppercase;margin:-4px 0 0 .34em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
@@ -1949,7 +1964,8 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .ig-tag{font-size:10.5px;opacity:.82;letter-spacing:.09em;margin-top:2px;text-transform:uppercase}
 .ig-live{font-size:12px;color:rgba(255,255,255,.95);margin-top:7px;min-height:15px;display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .5s}
 .ig-live.on{opacity:1}
-.ig-live .ig-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex-shrink:0;animation:igPulse 2.2s ease-in-out infinite}
+.ig-live .ig-dot{width:7px;height:7px;border-radius:50%;background:#e5f0f0;box-shadow:0 0 8px #e5f0f0;flex-shrink:0;animation:igPulse 2.2s ease-in-out infinite}
+.ig-live .ig-dot.ig-adv{background:#fbbf24;box-shadow:0 0 8px #fbbf24}.ig-live .ig-dot.ig-warn{background:#f87171;box-shadow:0 0 9px #f87171}
 @keyframes igPulse{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes igIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 #islandGate .ig-inner>*{animation:igIn .55s cubic-bezier(.22,.9,.36,1) both}
@@ -2301,58 +2317,69 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <!-- Crawlable static content for no-JS crawlers and AI answer engines (GPTBot,
      ClaudeBot, PerplexityBot) which don't run JavaScript. Inert when JS is on,
      so it never affects the live app. Gives the homepage a real h1, a quotable
-     description, and static crawl paths into the /today, /best, /guide libraries
-     (the SPA navigates via JS only). Keep the beach links in sync with /today/. -->
+     description, and static crawl paths into every part of the site (the SPA navigates
+     via JS only). It says what else is on the map before anything about one island. -->
 <noscript>
   <div style="max-width:760px;margin:0 auto;padding:24px 18px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1c1c1c">
-    <h1>Hawaiʻi Ocean Safety: Live Beach Conditions and Hazard Guide</h1>
-    <p>OceanSafe is a free ocean safety guide for visitors to Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. It rates every major beach for swimming, snorkeling and surf against live NOAA and Open-Meteo ocean data: wave height, swell direction, wind, tide, rip current and brown water risk. It flags beaches with no swim hazards and shows which beaches have lifeguards. No signup and no login. The interactive map needs JavaScript. The links below open each island's beach pages, which work without it.</p>
+    <h1>OceanSafe: a free live map of Hawaiʻi, from beach conditions to trails, markets, food and culture</h1>
+    <p>OceanSafe is one free live map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. It shows today's conditions at every major beach: surf, wind, tide, brown water, National Weather Service surf alerts, lifeguard hours, mapped rip currents and other hazards. On the same map are hiking trails, farmers markets, places to eat, coffee, groceries, towns, playgrounds, lookouts and wildlife spots, the ahupuaʻa (traditional land divisions) and the native plants and animals recorded in them. No signup and no login. It never certifies a beach as safe. The map needs JavaScript. The pages below work without it.</p>
+    <p><a href="/hawaii-map/">Everything on the map, counted for each island</a></p>
 
-    <h2>Beach conditions by island</h2>
+    <h2>Kauaʻi</h2>
     <ul>
-      <li><a href="/today/">Kauaʻi beaches today</a></li>
-      <li><a href="/maui/today/">Maui beaches today</a></li>
-      <li><a href="/oahu/today/">Oʻahu beaches today</a></li>
-      <li><a href="/big-island/today/">Hawaiʻi Island (Big Island) beaches today</a></li>
+      <li><a href="/today/">Kauaʻi beaches today, lowest surf first</a></li>
+      <li>Popular beaches: <a href="/today/hanalei">Hanalei Bay</a>, <a href="/today/poipu">Poʻipū Beach Park</a>, <a href="/today/tunnels">Tunnels (Mākua)</a>, <a href="/today/kee">Keʻe Beach</a>, <a href="/today/anini">ʻAnini Beach</a>, <a href="/today/lydgate">Lydgate Beach Park</a>, <a href="/today/polihale">Polihale State Park</a>, <a href="/today/shipwreck">Shipwreck Beach (Keoneloa)</a>, <a href="/today/lumahai">Lumahaʻi Beach</a>, <a href="/today/salt_pond">Salt Pond Beach</a></li>
+      <li>Beaches: <a href="/kauai/beaches/">by shore</a>, <a href="/kauai/beaches/kauai-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/kauai-beaches-in-winter">in winter</a>, <a href="/seasons/kauai-beaches-in-summer">in summer</a>, <a href="/kauai/best/">lists for swimming, snorkeling and kids</a>, <a href="/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>On land: <a href="/kauai/trails/">trails</a>, <a href="/kauai/markets/">farmers markets</a>, <a href="/best/">places to eat</a>, <a href="/kauai/activities/">family places</a></li>
+      <li><a href="/things-to-do-kauai">Things to do on Kauaʻi</a>: <a href="/best/things-to-do-kauai-when-it-rains">when it rains</a>, <a href="/best/best-things-to-do-kauai-with-kids">with kids</a>, <a href="/best/best-free-things-to-do-kauai">free</a>, <a href="/best/stroller-and-wheelchair-accessible-things-to-do-kauai">with a stroller or wheelchair</a></li>
+      <li>Guides: <a href="/kauai-beaches">every shore</a>, <a href="/kauai-travel-guide">planning a visit</a></li>
+      <li><a href="/kauai/near/">Beaches near your hotel, town or port</a>, and <a href="/guide/">guides with the weather month by month</a></li>
+      <li>Culture: <a href="/ahupuaa/kauai/">ahupuaʻa, the land divisions</a>, and <a href="/native-species/kauai/">native plants and animals</a></li>
     </ul>
 
-    <h2>Beaches by season</h2>
+    <h2>Maui</h2>
     <ul>
-      <li><a href="/seasons/kauai-beaches-in-winter">Kauaʻi beaches in winter</a> and <a href="/seasons/kauai-beaches-in-summer">summer</a></li>
-      <li><a href="/seasons/maui-beaches-in-winter">Maui beaches in winter</a> and <a href="/seasons/maui-beaches-in-summer">summer</a></li>
-      <li><a href="/seasons/oahu-beaches-in-winter">Oʻahu beaches in winter</a> and <a href="/seasons/oahu-beaches-in-summer">summer</a></li>
-      <li><a href="/seasons/big-island-beaches-in-winter">Hawaiʻi Island beaches in winter</a> and <a href="/seasons/big-island-beaches-in-summer">summer</a></li>
+      <li><a href="/maui/today/">Maui beaches today, lowest surf first</a></li>
+      <li>Popular beaches: <a href="/maui/today/kaanapali">Kāʻanapali Beach</a>, <a href="/maui/today/kapalua_bay">Kapalua Bay</a>, <a href="/maui/today/wailea">Wailea Beach</a>, <a href="/maui/today/keawakapu">Keawakapu Beach</a>, <a href="/maui/today/kamaole_iii">Kamaʻole Beach Park III</a>, <a href="/maui/today/big_beach_makena">Big Beach (Oneloa, Mākena State Park)</a>, <a href="/maui/today/dt_fleming">D.T. Fleming Beach Park</a>, <a href="/maui/today/hamoa">Hāmoa Beach</a>, <a href="/maui/today/hookipa">Hoʻokipa Beach Park</a>, <a href="/maui/today/baby_beach_paia">Baby Beach (Pāʻia)</a></li>
+      <li>Beaches: <a href="/maui/beaches/">by shore</a>, <a href="/maui/beaches/maui-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/maui-beaches-in-winter">in winter</a>, <a href="/seasons/maui-beaches-in-summer">in summer</a>, <a href="/maui/best/">lists for swimming, snorkeling and kids</a>, <a href="/maui/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>On land: <a href="/maui/trails/">trails</a>, <a href="/maui/markets/">farmers markets</a>, <a href="/maui/food/">places to eat</a>, <a href="/maui/activities/">family places</a></li>
+      <li><a href="/things-to-do-maui">Things to do on Maui</a>: <a href="/maui/activities/rainy-day">when it rains</a>, <a href="/maui/things-to-do/things-to-do-maui-with-kids">with kids</a>, <a href="/maui/things-to-do/free-things-to-do-maui">free</a>, <a href="/maui/things-to-do/stroller-and-wheelchair-accessible-things-to-do-maui">with a stroller or wheelchair</a></li>
+      <li>Guides: <a href="/maui-beaches">every shore</a>, <a href="/maui-travel-guide">planning a visit</a></li>
+      <li><a href="/maui/near/">Beaches near your hotel, town or port</a>, and <a href="/maui/guide/">guides with the weather month by month</a></li>
+      <li>Culture: <a href="/ahupuaa/maui/">ahupuaʻa, the land divisions</a>, and <a href="/native-species/maui/">native plants and animals</a></li>
     </ul>
 
-    <h2>Today's conditions by beach</h2>
+    <h2>Oʻahu</h2>
     <ul>
-      <li><a href="/today/">All Kauaʻi beaches — today's conditions &amp; safety scores</a></li>
-      <li><a href="/today/dangerous-beaches">Most dangerous beaches on Kauaʻi</a></li>
-      <li><a href="/today/how-we-score">How we score beach safety</a></li>
+      <li><a href="/oahu/today/">Oʻahu beaches today, lowest surf first</a></li>
+      <li>Popular beaches: <a href="/oahu/today/waikiki">Waikīkī Beach (Beach Center)</a>, <a href="/oahu/today/hanauma_bay">Hanauma Bay</a>, <a href="/oahu/today/lanikai">Lanikai Beach</a>, <a href="/oahu/today/kailua_beach_park">Kailua Beach Park</a>, <a href="/oahu/today/waimea_bay">Waimea Bay</a>, <a href="/oahu/today/sunset_beach">Sunset Beach</a>, <a href="/oahu/today/ala_moana">Ala Moana Beach Park</a>, <a href="/oahu/today/ko_olina_lagoon">Ko Olina Lagoons</a>, <a href="/oahu/today/makaha">Mākaha Beach</a>, <a href="/oahu/today/electric_beach">Electric Beach (Kahe Point)</a></li>
+      <li>Beaches: <a href="/oahu/beaches/">by shore</a>, <a href="/oahu/beaches/oahu-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/oahu-beaches-in-winter">in winter</a>, <a href="/seasons/oahu-beaches-in-summer">in summer</a>, <a href="/oahu/best/">lists for swimming, snorkeling and kids</a>, <a href="/oahu/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>On land: <a href="/oahu/trails/">trails</a>, <a href="/oahu/markets/">farmers markets</a>, <a href="/oahu/food/">places to eat</a>, <a href="/oahu/activities/">family places</a></li>
+      <li><a href="/things-to-do-oahu">Things to do on Oʻahu</a>: <a href="/oahu/things-to-do/things-to-do-oahu-when-it-rains">when it rains</a>, <a href="/oahu/things-to-do/things-to-do-oahu-with-kids">with kids</a>, <a href="/oahu/things-to-do/free-things-to-do-oahu">free</a>, <a href="/oahu/things-to-do/stroller-and-wheelchair-accessible-things-to-do-oahu">with a stroller or wheelchair</a></li>
+      <li>Guides: <a href="/oahu-beaches">every shore</a>, <a href="/oahu-travel-guide">planning a visit</a></li>
+      <li><a href="/oahu/near/">Beaches near your hotel, town or port</a>, and <a href="/oahu/guide/">guides with the weather month by month</a></li>
+      <li>Culture: <a href="/ahupuaa/oahu/">ahupuaʻa, the land divisions</a>, and <a href="/native-species/oahu/">native plants and animals</a></li>
     </ul>
 
-    <h2>Popular beaches</h2>
+    <h2>Hawaiʻi Island</h2>
     <ul>
-      <li><a href="/today/hanalei">Hanalei Bay</a></li>
-      <li><a href="/today/poipu">Poʻipū Beach Park</a></li>
-      <li><a href="/today/tunnels">Tunnels (Mākua)</a></li>
-      <li><a href="/today/kee">Keʻe Beach</a></li>
-      <li><a href="/today/anini">ʻAnini Beach</a></li>
-      <li><a href="/today/lydgate">Lydgate Beach Park</a></li>
-      <li><a href="/today/polihale">Polihale State Park</a></li>
-      <li><a href="/today/shipwreck">Shipwreck Beach (Keoneloa)</a></li>
-      <li><a href="/today/lumahai">Lumahaʻi Beach</a></li>
-      <li><a href="/today/salt_pond">Salt Pond Beach</a></li>
+      <li><a href="/big-island/today/">Hawaiʻi Island beaches today, lowest surf first</a></li>
+      <li>Popular beaches: <a href="/big-island/today/hapuna">Hāpuna Beach</a>, <a href="/big-island/today/honaunau_two_step">Hōnaunau Bay (Two Step)</a>, <a href="/big-island/today/punaluu">Punaluʻu Black Sand Beach</a>, <a href="/big-island/today/kua_bay">Kua Bay (Maniniʻōwali)</a>, <a href="/big-island/today/magic_sands">Laʻaloa Beach (Magic Sands / White Sands)</a>, <a href="/big-island/today/carlsmith">Carlsmith Beach Park (Four Mile)</a>, <a href="/big-island/today/kahaluu">Kahaluʻu Beach Park</a>, <a href="/big-island/today/spencer">Samuel M. Spencer Beach Park</a>, <a href="/big-island/today/kaunaoa">Kaunaʻoa Beach (Mauna Kea)</a>, <a href="/big-island/today/waialea">Waialea Bay (Beach 69)</a></li>
+      <li>Beaches: <a href="/big-island/beaches/">by shore</a>, <a href="/big-island/beaches/big-island-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/big-island-beaches-in-winter">in winter</a>, <a href="/seasons/big-island-beaches-in-summer">in summer</a>, <a href="/big-island/best/">lists for swimming, snorkeling and kids</a>, <a href="/big-island/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>On land: <a href="/big-island/trails/">trails</a>, <a href="/big-island/markets/">farmers markets</a>, <a href="/big-island/food/">places to eat</a>, <a href="/big-island/activities/">family places</a></li>
+      <li><a href="/things-to-do-big-island">Things to do on Hawaiʻi Island</a>: <a href="/big-island/things-to-do/things-to-do-big-island-when-it-rains">when it rains</a>, <a href="/big-island/things-to-do/things-to-do-big-island-with-kids">with kids</a>, <a href="/big-island/things-to-do/free-things-to-do-big-island">free</a>, <a href="/big-island/things-to-do/stroller-and-wheelchair-accessible-things-to-do-big-island">with a stroller or wheelchair</a></li>
+      <li>Guides: <a href="/big-island-beaches">every shore</a>, <a href="/big-island-travel-guide">planning a visit</a></li>
+      <li><a href="/big-island/near/">Beaches near your hotel, town or port</a>, and <a href="/big-island/guide/">guides with the weather month by month</a></li>
+      <li>Culture: <a href="/ahupuaa/big-island/">ahupuaʻa, the land divisions</a>, and <a href="/native-species/big-island/">native plants and animals</a></li>
     </ul>
 
-    <h2>Plan your Kauaʻi trip</h2>
+    <h2>Statewide</h2>
     <ul>
-      <li><a href="/best/">Best of Kauaʻi — beaches, snorkeling, family &amp; more</a></li>
-      <li><a href="/guide/">Kauaʻi travel guides &amp; itineraries</a></li>
-      <li><a href="/kauai-beaches">Kauaʻi beaches: a guide to every shore</a></li>
-      <li><a href="/things-to-do-kauai">Things to do on Kauaʻi</a></li>
-      <li><a href="/kauai-travel-guide">Kauaʻi travel guide</a></li>
-      <li><a href="/about">About OceanSafe</a></li>
+      <li><a href="/hawaii/lifeguarded-beaches">Beaches with a lifeguard tower</a>, <a href="/hawaii/high-surf-warning-today">high surf alerts today</a>, <a href="/hawaii/tide-times">tide times</a> and <a href="/hawaii/box-jellyfish-calendar">box jellyfish days</a></li>
+      <li><a href="/seasons/">Beaches by season</a>, and <a href="/today/how-we-score">how the readings are scored</a></li>
+      <li><a href="/ahupuaa/">Ahupuaʻa of Hawaiʻi</a>, <a href="/native-species/">native species</a> and <a href="/introduced-species/">introduced animals visitors ask about</a></li>
+      <li><a href="/rentals">Beach gear and concierge desks on Kauaʻi</a></li>
+      <li><a href="/how-to-use">How to use the map</a>, and <a href="/about">about OceanSafe</a></li>
     </ul>
   </div>
 </noscript>
@@ -2409,7 +2436,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <img class="ig-brand" alt="" src="/icons/pwa-192.png">
     <div class="ig-word">OceanSafe</div>
     <div class="ig-title">Which island are you on?</div>
-    <div class="ig-sub">Today's ocean conditions, beach by beach</div>
+    <div class="ig-sub">Today's ocean conditions, beach by beach. Trails, food, markets and culture on the same map.</div>
     <div class="ig-cards">
       <button type="button" class="ig-card" onclick="_gatePick('kauai')">
         <div class="ig-name">Kauaʻi</div><div class="ig-tag">The Garden Isle</div>
@@ -2435,11 +2462,11 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <a class="ig-how" href="/how-to-use"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>New here? Watch the video tour</a>
     <nav class="ig-pages" aria-label="Pages for each island">
       <div class="ig-phead">Or read it as a page</div>
-      <div class="ig-prow"><a class="ig-pisl" href="/kauai/">Kauaʻi beaches</a> <a href="/today/">Conditions today</a> <a href="/kauai/best/">Beach lists</a> <a href="/guide/">Guides</a> <a href="/kauai/beaches/">By coast</a> <a href="/kauai/trails/">Trails</a> <a href="/kauai/markets/">Markets</a> <a href="/kauai/activities/">Things to do</a></div>
+      <div class="ig-prow"><a class="ig-pisl" href="/kauai/">Kauaʻi beaches</a> <a href="/today/">Conditions today</a> <a href="/kauai/best/">Beach lists</a> <a href="/guide/">Guides</a> <a href="/kauai/near/">Near your stay</a> <a href="/kauai/beaches/">By coast</a> <a href="/kauai/trails/">Trails</a> <a href="/kauai/markets/">Markets</a> <a href="/kauai/activities/">Things to do</a> <a href="/best/">Food</a></div>
       <div class="ig-prow"><a class="ig-pisl" href="/oahu/">Oʻahu beaches</a> <a href="/oahu/today/">Conditions today</a> <a href="/oahu/best/">Beach lists</a> <a href="/oahu/guide/">Guides</a> <a href="/oahu/near/">Near your stay</a> <a href="/oahu/beaches/">By coast</a> <a href="/oahu/trails/">Trails</a> <a href="/oahu/markets/">Markets</a> <a href="/oahu/activities/">Things to do</a> <a href="/oahu/food/">Food</a></div>
       <div class="ig-prow"><a class="ig-pisl" href="/maui/">Maui beaches</a> <a href="/maui/today/">Conditions today</a> <a href="/maui/best/">Beach lists</a> <a href="/maui/guide/">Guides</a> <a href="/maui/near/">Near your stay</a> <a href="/maui/beaches/">By coast</a> <a href="/maui/trails/">Trails</a> <a href="/maui/markets/">Markets</a> <a href="/maui/activities/">Things to do</a> <a href="/maui/food/">Food</a></div>
       <div class="ig-prow"><a class="ig-pisl" href="/big-island/">Hawaiʻi Island beaches</a> <a href="/big-island/today/">Conditions today</a> <a href="/big-island/best/">Beach lists</a> <a href="/big-island/guide/">Guides</a> <a href="/big-island/near/">Near your stay</a> <a href="/big-island/beaches/">By coast</a> <a href="/big-island/trails/">Trails</a> <a href="/big-island/markets/">Markets</a> <a href="/big-island/activities/">Things to do</a> <a href="/big-island/food/">Food</a></div>
-      <div class="ig-prow"><a href="/seasons/">Beaches by season</a> <a href="/today/how-we-score">How the readings are scored</a></div>
+      <div class="ig-prow"><a class="ig-pisl" href="/hawaii-map/">Everything on the map</a> <a href="/ahupuaa/">Ahupuaʻa</a> <a href="/native-species/">Native species</a> <a href="/introduced-species/">Introduced species</a> <a href="/seasons/">Beaches by season</a> <a href="/today/how-we-score">How the readings are scored</a></div>
     </nav>
   </div>
 </div>
@@ -2589,7 +2616,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <div class="dis-title">Privacy Policy</div>
     </div>
     <div class="dis-body">
-      <p class="dis-lead">Effective 21 December 2026 · Version 2.1</p>
+      <p class="dis-lead">Effective 26 December 2026 · Version 2.4</p>
       <p>No accounts, no signup, no login — we never learn your name. This is the short version; the full, code-audited policy lives at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
       <h4>What leaves your phone</h4>
       <p>If you tap <b>Locate Me</b>, a position rounded to about 1&nbsp;km is sent to our server to fetch your local forecast — your exact position stays on your device. We count visits with privacy-respecting analytics (PostHog), watch for crashes (Sentry), and, on partner links, count opens. All of it rides a random id, never your name.</p>
@@ -2921,6 +2948,7 @@ function _gateLive(){
   var now = Date.now();
   if(now - _gateLiveAt < 10*60*1000) return;
   _gateLiveAt = now;
+  var alerts = null;   // one read of the surf alerts for the four cards
   ['kauai','oahu','maui','hawaii'].forEach(function(slug){
     try {
       var isl = ISLANDS[slug]; if(!isl || !isl.live || !isl.seaLevel) return;
@@ -2931,19 +2959,28 @@ function _gateLive(){
       fetch('/api/wx?k=live&island=' + slug + '&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2),
             ctl ? { signal: ctl.signal } : undefined)
         .then(function(r){ return r.json(); })
-        .then(function(d){
-          var surf = d && d.s && d.s.current && d.s.current.wave_height;
-          var wind = d && d.w && d.w.current && d.w.current.wind_speed_10m;
-          if(surf == null && wind == null) return;
-          var bits = [];
-          if(surf != null) bits.push('Surf ' + Math.round(surf) + ' ft');
-          if(wind != null) bits.push('Wind ' + Math.round(wind) + ' mph');
-          var el = document.querySelector('.ig-live[data-live="' + slug + '"]');
-          if(el){ el.innerHTML = '<span class="ig-dot"></span>' + bits.join(' &middot; '); el.classList.add('on'); }
-        })
+        .catch(function(){ return null; })
+        .then(function(d){ return (alerts = alerts || nwsFetch()).then(function(){ _gateLine(slug, d); }); })
         .catch(function(){});
     } catch(e){}
   });
+}
+// The line on an island card. A surf alert in force there stands where the surf number would be: one point off the
+// island says nothing about the shore under the alert. When the alerts could not be read there is no surf number
+// either. The dot marks a live reading: red or amber under an alert, plain otherwise, never green.
+var GATE_ZONES = {kauai:['03','29','30','31'], oahu:['06','07','09','32','33','34','35'], maui:['17','18','45','46','47','48','49'], hawaii:['23','26','52','53','54']};   // the forecast zones of each island's beaches, BEACH_NWS_ZONE by island
+function _gateLine(slug, d){
+  var el = document.querySelector('.ig-live[data-live="' + slug + '"]'); if(!el) return;
+  var surf = d && d.s && d.s.current && d.s.current.wave_height, wind = d && d.w && d.w.current && d.w.current.wind_speed_10m;
+  var a = null, bits = [];
+  GATE_ZONES[slug].forEach(function(z){ var x = nwsFind(NWS.list, {zone:'HIZ0' + z, isl:slug}, Date.now()); if(x && (!a || (x.warn && !a.warn))) a = x; });
+  if(a) bits.push(a.ev);
+  else if(!nwsChecked()) bits.push('Surf alerts not checked');
+  else if(surf != null) bits.push('Surf ' + Math.round(surf) + ' ft');
+  if(wind != null) bits.push('Wind ' + Math.round(wind) + ' mph');
+  if(!bits.length) return;
+  el.innerHTML = '<span class="ig-dot' + (a ? a.warn ? ' ig-warn' : ' ig-adv' : '') + '"></span><span>' + bits.join(' &middot; ') + '</span>';
+  el.classList.add('on');
 }
 function _gateShow(dismissable){
   var g = document.getElementById('islandGate'); if(!g) return;
@@ -5856,6 +5893,60 @@ function osCredit(map){
   map._osCredit = L.control.attribution({prefix:false}).addTo(map);
 }
 
+// Links that open the map on one spot, with no card open: ?at=<beach id>, or with ?tab= the id of a trail, an activity or a
+// market, ?near=<lat>,<lon> (a town, port or hotel with the five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>].
+// ?pins=<id>,<id>,... with ?tab=food, trails or family is a list: only those places, whatever filter each belongs to, all in view.
+// Only on the way in: a tap on a tab goes back to the whole island.
+function onList(rows){ const ids=(new URLSearchParams(location.search).get('pins')||'').split(','); return rows.filter(x=>ids.includes(x.id)); }
+function lookAt(){
+  const q=new URLSearchParams(location.search), other={trails:HIKES,family:ACTS,food:FMARKETS}[q.get('tab')], b=q.get('at')&&(other||B).find(x=>x.id===q.get('at')),
+    m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
+  if(q.get('pins')){
+    const l=onList({trails:HIKES,family:ACTS}[q.get('tab')]||FOODS.concat(FOOD_TRUCKS,DRINKS)); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
+    return;
+  }
+  if(b){
+    window.OS_AT=b.id; if(!other) showOnly([b]);
+    const wk=other&&_zoneGateOK()&&_waikikiBB();   // close enough in Waikīkī that the badges of its street areas stand clear of the pin
+    map.setView([b.lat,b.lon],!other?12:wk&&wk.contains([b.lat,b.lon])?14:13,{animate:false});
+  }
+  else if(m && q.get('near')){
+    const far=x=>Math.hypot(x.lat-m[1],(x.lon-m[2])*.93), close=B.slice().sort((x,y)=>far(x)-far(y)).slice(0,5);
+    showOnly(close); fitPins(close.map(x=>[x.lat,x.lon]).concat([[+m[1],+m[2]]]));
+    // The name of the place, only for a page of ours (live-map.js sets it): never text out of a stranger's link.
+    const name=window.OS_PAGE && window.frameElement && window.frameElement.getAttribute('data-place');
+    if(name && !window._osHere){
+      const el=document.createElement('div'); el.className='os-here'; el.textContent=name;
+      window._osHere=L.marker([+m[1],+m[2]],{icon:L.divIcon({className:'',html:el,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-500}).addTo(map);
+    }
+    return;
+  }
+  else if(m) map.setView([+m[1],+m[2]],m[3]?+m[3]:12,{animate:false});
+  if((b||m) && window.OS_PAGE) map.panBy([0,38],{animate:false});   // the middle of what the tabs and the shore bar leave open
+}
+function showOnly(list){ window.OS_SHOW=new Set(list.map(b=>b.id)); if(window._mapPainted) renderMap(); }
+function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[66,76],paddingBottomRight:[28,150],maxZoom:12.5,animate:false}); }   // clear of the buttons at the left, and of the shore bar and the tabs over the map's foot
+// OS_PAGE, the first use. Until then the map lets a swipe and the wheel through to the page around it. A page of
+// ours hears about it once (live-map.js counts it), and from here on the visit is counted like any other.
+function pageMap(){
+  if(!window.OS_PAGE) return;
+  map.scrollWheelZoom.disable();
+  if(matchMedia('(pointer:coarse)').matches) map.dragging.disable();
+  const use=function(e){
+    if(window.OS_USED || (e && e.isTrusted===false)) return;
+    if(window.OSA) OSA.endView();   // the time it sat there unread is not a visit to the map
+    window.OS_USED=true;
+    document.documentElement.classList.add('os-used');
+    map.scrollWheelZoom.enable(); map.dragging.enable();
+    if(window.OSA) OSA.tab(window._activeTab);
+    try{ window.parent.postMessage({type:'os:map-used'},location.origin); }catch(err){}
+  };
+  document.addEventListener('click',use,true);
+  document.addEventListener('keydown',function(e){ if(/^(Enter| |Arrow.*|\+|-)$/.test(e.key)) use(e); },true);
+  document.addEventListener('touchstart',function(e){ if(e.touches.length>1) use(e); },{capture:true,passive:true});
+  map.on('dragstart',function(){ use(); });
+}
+
 function initMap(){
   // Layer 4: map init framing comes from the ACTIVE island's config (center/zoom/minZoom +
   // optional maxBounds); frameIsland() below fits the island exactly. Kauaʻi's config mirrors
@@ -5911,12 +6002,16 @@ function initMap(){
       map.options.zoomSnap = 0;
       // pad(.1) opens a little farther out than the tight fit, by the same share on every island
       // (about a quarter zoom level). Bottom padding clears the shore bar.
-      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(.1),
-        { paddingTopLeft:[10,58], paddingBottomRight:[10,66], animate:!!animate });
+      // In a page of ours (OS_PAGE) the map is short and the tabs lie over its foot, so clear those too.
+      var _pg = window.OS_PAGE;
+      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(_pg ? .02 : .1),
+        { paddingTopLeft:[10,58], paddingBottomRight:[10,_pg ? 134 : 66], animate:!!animate });
       map.options.zoomSnap = _snap;
+      if(!animate) lookAt();
     }catch(e){}
   };
   frameIsland(false);
+  pageMap();
 
   // Re-run the beach-pin declutter whenever the view changes, so hidden pins reappear as the
   // user zooms in (they separate) and re-cluster on zoom-out. No-op on tabs where mkrs is empty.
@@ -6252,7 +6347,7 @@ function renderHikes(){
   if(hikeLines){ hikeLines.remove(); map.off('zoomend',showHikeLines); hikeLines=null; }
   if(window._activeTab !== 'hikes')return;
   const sub=window._activeSub;
-  const list=HIKES.filter(hk=>!sub || sub==='all' || hk.difficulty===sub);
+  const list=sub==='list' ? onList(HIKES) : HIKES.filter(hk=>!sub || sub==='all' || hk.difficulty===sub);
   list.forEach(hk=>{
     const mk=L.marker([hk.lat,hk.lon],{icon:mkHikeIcon(hk)}).addTo(map);
     mk.on('click',()=>openHikeSheet(hk.id));
@@ -6822,8 +6917,8 @@ function renderActs(){
   }
   // Typed subtabs (Playgrounds, Wildlife, Scenic, Towns, Cultural) filter ACTS by type.
   // 'all' shows every ACTS item, plus kid-friendly beaches and easy hikes (cumulative bundle).
-  ACTS.forEach(a=>{
-    if(sub !== 'all' && a.type !== sub) return;
+  (sub === 'list' ? onList(ACTS) : ACTS).forEach(a=>{
+    if(sub !== 'all' && sub !== 'list' && a.type !== sub) return;
     const mk=L.marker([a.lat,a.lon],{icon:mkActIcon(a)}).addTo(map);
     mk.on('click',()=>openActSheet(a.id));
     actMkrs[a.id]=mk;
@@ -7971,10 +8066,12 @@ function mkGroceryIcon(g){
 let foodMkrs={}, groceryMkrs={}, gasMkrs={};
 function renderFoods(){
   Object.values(foodMkrs).forEach(m=>m.remove()); foodMkrs={};
-  if(window._activeTab !== 'shopping' || window._activeSub !== 'food') return;
-  FOODS.forEach(f=>{
-    if(_venueCovers(f.venue, 'food')) return;   // reached through the venue's single pin instead
-    const mk = L.marker([f.lat,f.lon],{icon:mkFoodIcon(f)}).addTo(map);
+  const list = window._activeSub === 'list';
+  if(window._activeTab !== 'shopping' || !(list || window._activeSub === 'food')) return;
+  // A list holds food trucks and bars too. A place that is in two of them is drawn once.
+  (list ? onList(FOODS.concat(FOOD_TRUCKS, DRINKS)) : FOODS).forEach(f=>{
+    if(foodMkrs[f.id] || (!list && _venueCovers(f.venue, 'food'))) return;   // reached through the venue's single pin instead
+    const mk = L.marker([f.lat,f.lon],{icon:DRINKS.includes(f) ? mkDrinkIcon(f) : mkFoodIcon(f)}).addTo(map);
     mk.on('click',()=>openFoodSheet(f.id));
     foodMkrs[f.id] = mk;
   });
@@ -8216,7 +8313,7 @@ function openRoadmapSheet(){
 }
 
 function openFoodSheet(id){
-  const f = FOODS.find(x=>x.id===id); if(!f) return;
+  const f = FOODS.concat(FOOD_TRUCKS).find(x=>x.id===id); if(!f) return openDrinkSheet(id);   // a list links every place it holds by ?food=
   const coffee = (f.tags||[]).includes('coffee');
   placeCard({kind:'food', item:f, typeLabel:f.type, icon: coffee ? 'pin-coffee' : 'pin-food', badge:_housePickBadge(f.id), share:true, plainTags:true,
     hoursBar: pcHoursBar(pcDailyRange(f.hours), 'Open'),
@@ -8267,7 +8364,8 @@ function renderMap(){
         const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High',WATER_REASON.bacteria,WATER_REASON.sewage].indexOf(r.reason) >= 0;
         r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
       }
-      if(r.status==='warning' && !showDanger && !r._gated)return;
+      // OS_SHOW: the beaches a link is about (?at=, ?near=, a shore in a page of ours) are drawn even when they are hazard only.
+      if(r.status==='warning' && !showDanger && !r._gated && !(window.OS_SHOW && OS_SHOW.has(b.id) && (window._activeSub==='all' || b.id===window.OS_AT)))return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -8322,6 +8420,7 @@ function _declutterReg(reg, prioFn, seedRects){
     const ids=Object.keys(reg), items=[];
     for(let i=0;i<ids.length;i++){
       const mk=reg[ids[i]]; if(!mk||!mk._icon) continue;
+      if(ids[i]===window.OS_AT) mk.setZIndexOffset(3000);   // the place a page is about (?at=) is never under its neighbours
       // Reset every pin to its natural state first — this is also the fail-open baseline.
       mk._icon.style.display=''; mk._icon.classList.remove('mk-nolbl');
       const old=mk._icon.querySelector('.mk-more'); if(old) old.remove();
@@ -8344,7 +8443,8 @@ function _declutterReg(reg, prioFn, seedRects){
       const _dgEl = mk._icon.querySelector('[data-glyph="danger"]');
       const _brown = !!(_dgEl && _dgEl.classList.contains('mk-brown'));
       const _hazard = !!_dgEl && !_brown;
-      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:false,hazard:_hazard,brown:_brown});
+      const prio=prioFn(ids[i]);
+      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio,name,exempt:prio<0,hazard:_hazard && prio<100,brown:_brown});
     }
     // Non-brown first (a brown pin never outranks a usable beach for leadership, whatever its
     // priority — that beats even the landmark bonus), then priority, then top→bottom, left→right
@@ -8352,7 +8452,9 @@ function _declutterReg(reg, prioFn, seedRects){
     // Nick 2026-12-03: red no-go pins stacked on top of each other and cluttered the map, so they
     // cluster again, but a hazard always sorts first and so always leads its group: the visible
     // face of any stack holding a no-go beach is that red pin, and the +N fans out the rest.
-    items.sort((a,b)=>(a.hazard?0:1)-(b.hazard?0:1) || (a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
+    // The beach a page is about (prio below 0) stands on its own: it is never folded under a neighbour, hazard or not,
+    // and it folds none away.
+    items.sort((a,b)=>(a.exempt?0:1)-(b.exempt?0:1) || (a.hazard?0:1)-(b.hazard?0:1) || (a.brown?1:0)-(b.brown?1:0) || a.prio-b.prio || a.p.y-b.p.y || a.p.x-b.p.x);
     const R=44, R2=R*R, kept=[];
     for(let k=0;k<items.length;k++){
       const it=items[k]; let hit=null;
@@ -8416,12 +8518,14 @@ function declutterMarks(){
       // and the cluster reads "Poʻipū", not "Shipwreck". Status still orders within each group,
       // and everything hidden stays reachable in the list view and by zooming in.
       const tier=(r.status==='warning')?0:(r.status==='yellow')?1:(r.status==='green')?2:3;
+      if(id===window.OS_AT) return -1;   // the beach a page is about (?at=) keeps its name
+      if(r.status==='warning' && window.OS_SHOW) return 100;   // hazard only, drawn for this link alone: never on top of a usable beach
       return ((b&&b.landmark)?0:10) + tier;
     });
     // POI tabs (Family / Trails / Town / Stays) pile up in dense areas just like beaches, but
     // places carry no severity — so keep-by-position (flat priority, ties broken top→bottom).
     // Each registry is thinned on its own, so a pin only ever hides a same-category neighbour.
-    const flat=function(){ return 0; }, regs=[];
+    const flat=function(id){ return id===window.OS_AT?-1:0; }, regs=[];   // the place a page is about (?at=) keeps its name
     try{ if(typeof actMkrs!=='undefined') regs.push(actMkrs); }catch(e){}
     try{ if(typeof hikeMkrs!=='undefined') regs.push(hikeMkrs); }catch(e){}
     try{ if(typeof mktMkrs!=='undefined') regs.push(mktMkrs); }catch(e){}
@@ -10038,6 +10142,9 @@ function bootView(){
     const q = new URLSearchParams(location.search);
     if(q.get('beach')) return {tab:'beaches'};
     for(const kind in BOOT_TAB_FOR_LINK) if(q.get(kind) && !(kind==='tour' && window.OS_WIDGET)) return BOOT_TAB_FOR_LINK[kind];
+    // ?tab=trails, family or food (with ?sub=, a filter of that tab, or ?pins=, a list) opens there. The search pages use it.
+    const tab = {trails:'hikes', family:'acts', food:'shopping'}[q.get('tab')];
+    if(tab) return {tab:tab, sub:q.get('pins') ? 'list' : q.get('sub') || {hikes:'all', acts:'all', shopping:'food'}[tab]};
   } catch(e){}
   return {tab:'beaches'};
 }
@@ -11017,7 +11124,7 @@ function _zoneEnsureCss(){
     +'.leaflet-popup.ws-pop b{color:#0f4c5c}'
     +'.ws-pop b{display:block;font:800 13px "DM Sans",sans-serif;color:#0f4c5c;margin-bottom:2px}'
     +'.ws-pop span{font:500 12px "DM Sans",sans-serif;color:#33454d;line-height:1.4}'
-    +'#os-zone-back{position:absolute;left:12px;top:62px;z-index:701;background:rgba(8,40,50,.92);color:#eaf6f8;border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:7px 14px 7px 11px;font:700 12.5px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none}';
+    +'#os-zone-back{position:absolute;right:12px;top:12px;z-index:701;background:rgba(8,40,50,.92);color:#eaf6f8;border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:7px 14px 7px 11px;font:700 12.5px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none}';
   document.head.appendChild(st);
 }
 function _waikikiBB(){ var z=(window.ACTIVE&&ACTIVE.zones&&ACTIVE.zones[0]); try{ return z?L.latLngBounds(z.outline):null; }catch(e){ return null; } }
@@ -11041,7 +11148,7 @@ function toggleWaikikiExistingPois(){
     regs.forEach(function(reg){ Object.keys(reg).forEach(function(k){ var mk=reg[k];
       if(!mk||!mk.getLatLng) return;
       if(!bb.contains(mk.getLatLng())) return;
-      if(hide){ if(map.hasLayer(mk)) map.removeLayer(mk); }
+      if(hide && !(k===window.OS_AT && map.getZoom() < _ZONE_POI_ZOOM)){ if(map.hasLayer(mk)) map.removeLayer(mk); }   // but not the place a page is about (?at=)
       else { if(!map.hasLayer(mk)) mk.addTo(map); }
     }); });
   }catch(e){}
@@ -12216,7 +12323,9 @@ function applyViewFromURL(params){
     const rg = side && ((window.ACTIVE && ACTIVE.regions) || []).find(r => r.key === side);
     if(rg){
       if(typeof selectSide === 'function') selectSide(side);
-      if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
+      const shore = window.OS_PAGE ? B.filter(b => b.r === rg.r) : [];   // in a page of ours: every beach of the shore, all in view
+      if(shore.length){ showOnly(shore); fitPins(shore.map(b => [b.lat, b.lon])); }
+      else if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
     }
   } catch(e){}
 }

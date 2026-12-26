@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /review
 Disallow: /review.html
+# The app in a frame on our own pages (scripts/live_map.py), the same document at every address.
+Disallow: /*ref=w-page
 
 Sitemap: https://oceansafety.app/sitemap.xml
 Sitemap: https://oceansafety.app/sitemap-images.xml

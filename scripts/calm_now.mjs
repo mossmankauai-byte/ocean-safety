@@ -1,5 +1,5 @@
 // The "where the water is calmest" answer for the Python page writer. Reads {now, features, islands: {key: D}} on
-// stdin and prints {key: {html, top, alert, al, ok}}. features is null when the alerts could not be read. al is the
+// stdin and prints {key: {top, list, alert, al, ok}}. features is null when the alerts could not be read. al is the
 // short list of surf alerts the page keeps, so a browser that cannot reach the alerts still shows the ones already
 // known. A page built from another page's record passes that list back as al, in place of features.
 //
