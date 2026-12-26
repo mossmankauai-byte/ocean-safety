@@ -69,8 +69,22 @@ TD = 'style="padding:6px;border-bottom:1px solid #e5e7eb;vertical-align:top"'
 TABLE = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
 
 
+# A title test, set up on Dec 26 2026. Every title opens with the searched words. Half the pages then name the
+# areas in the table, half say what the page holds. The halves alternate by month and by island, so each half has
+# every month and every island in it. Read it in Search Console on Jan 15 2027: clicks per 1,000 views of each
+# half, at a like place in the results. Then give all 48 pages the ending that won and delete the other.
+TAIL_PLAIN = "Temperatures, Rain and Ocean"
+TAIL_AREAS = {"kauai": "Princeville, Līhuʻe and West Side", "oahu": "Waikīkī and North Shore Averages",
+              "maui": "Kāʻanapali, Kīhei and Hāna Averages", "hawaii": "Kona, Hilo and Kohala Averages"}
+
+
+def names_areas(isl, m):
+    """True for the half of the pages whose title names the areas."""
+    return (m + list(ISL).index(isl)) % 2 == 0
+
+
 def title_of(isl, m):
-    return f"{ISL[isl]['head']} Weather in {MONTHS[m]}: Temperatures, Rain and Ocean"
+    return f"{ISL[isl]['head']} Weather in {MONTHS[m]}: {TAIL_AREAS[isl] if names_areas(isl, m) else TAIL_PLAIN}"
 
 
 def deg(v):
@@ -195,7 +209,7 @@ def weather(isl, I, m):
     low = [a for a in sea_level(A) if a["prcp"]]
     dry, wet = min(low, key=lambda a: a["prcp"][m]), max(low, key=lambda a: a["prcp"][m])
     temps = [a["tmax"][m] for a in sea_level(A) if a["tmax"]]
-    p = (f"<p>{e(cfg['head'])} weather in {M} depends on which side of the island you are on. In NOAA's 30 year averages, the driest area "
+    p = (f"<p>The weather {e(cfg['on'])} in {M} depends on which side of the island you are on. In NOAA's 30 year averages, the driest area "
          f"near sea level in the table is {e(said(dry))}, at {inches(dry['prcp'][m])} of rain for the month, and the wettest is "
          f"{e(said(wet))}, at {inches(wet['prcp'][m])}. Average highs near sea level run from {deg(min(temps))} to {deg(max(temps))}.</p>")
     star = False
@@ -252,8 +266,9 @@ def questions(isl, I, m):
             "so one passing shower counts. These are NOAA's 1991 to 2020 averages, not a forecast.")
     year = sea(I)
     cold, warm = min(range(12), key=lambda i: year[i]), max(range(12), key=lambda i: year[i])
-    water = (f"About {deg(year[m])}. Over the year the water around {cfg['name']} runs from about {deg(year[cold])} in {MONTHS[cold]} to about "
-             f"{deg(year[warm])} in {MONTHS[warm]}. That is the NOAA Coral Reef Watch satellite average for 2003 to 2025, measured in open water.")
+    water = (f"About {deg(year[m])}. Over the year the ocean around {cfg['name']} runs from about {deg(year[cold])} in {MONTHS[cold]} to about "
+             f"{deg(year[warm])} in {MONTHS[warm]}. That is the NOAA Coral Reef Watch satellite average for 2003 to 2025, measured in open water. "
+             "Shallow water close to shore can run warmer or cooler than that.")
     T = [a for a in sea_level(A) if a["tmax"]]
     hot = (f"Near sea level, average highs in {M} run from {deg(min(a['tmax'][m] for a in T))} to {deg(max(a['tmax'][m] for a in T))} and average "
            f"lows from {deg(min(a['tmin'][m] for a in T))} to {deg(max(a['tmin'][m] for a in T))}, depending on the side of the island.")
@@ -263,7 +278,7 @@ def questions(isl, I, m):
     hot += " These are NOAA's 1991 to 2020 averages."
     return [(f"Does it rain a lot {cfg['on']} in {M}?", e(rain), rain),
             (f"How hot is it {cfg['on']} in {M}?", e(hot), hot),
-            (f"How warm is the ocean around {cfg['name']} in {M}?", e(water), water)]
+            (f"What is the water temperature around {cfg['name']} in {M}?", e(water), water)]
 
 
 def faq_html(qs):
