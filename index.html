@@ -2093,15 +2093,18 @@ details.cond-fold:not([open]) .cf-chev{transform:rotate(-90deg)}
 .poi-hero-type{font-size:10px;color:var(--mute);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
 .poi-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
 .poi-cell{background:var(--warm);border-radius:10px;padding:9px 11px;border:1px solid var(--border)}
-.poi-hero[data-trail]{padding-right:60px}
 .tr-status{margin:0 0 10px;padding:12px;border-radius:10px;background:#fff7e0;border:1px solid var(--gold);font-size:13px;line-height:1.45;color:#5a4217}
 .tr-status b{display:block;font-size:14px;margin-bottom:2px}
 .tr-status a{color:var(--ocean);font-weight:600;white-space:nowrap}
-.tr-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--ink)}
-.tr-row a{color:var(--ocean);font-weight:600}
 .tr-lbl{font-size:12px;font-weight:600;color:var(--mute)}
-.tr-chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--ocean-lt);color:var(--ocean)}
-#trClimb{margin-top:12px}
+.tr-go{background:#fff;border-radius:14px;border:1px solid rgba(11,72,91,.08);overflow:hidden}
+.tr-go-r{padding:11px 13px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.tr-go-r + .tr-go-r{border-top:1px solid #f0e8d3}
+.tr-go-r b{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:1px}
+.tr-go-r a{color:var(--ocean);font-weight:600}
+.tr-go-r.warn{background:#fff7e0}
+.tr-go-r.warn b{color:#8a5a08}
+#trClimb:not(:empty){background:#fff;border-radius:12px;border:1px solid rgba(11,72,91,.08);padding:10px 12px;margin-top:8px}
 .tr-climb{display:block;width:100%;height:70px;margin-top:4px;border-bottom:1px solid var(--border)}
 .tr-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink);margin-top:4px}
 .tr-src{font-size:11px;color:var(--mute);margin-top:2px}
@@ -3523,24 +3526,24 @@ let HIKES=[
    warning:'Slippery rope sections near summit. Closed when very wet.',
    parking:'Hanalei Valley Lookout area.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/okolehao-trail/87",status:{k:"closed",t:"The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/okolehao-trail/87"}},
-  {id:"alakai_swamp",name:"Alakaʻi Swamp Trail",n:"Alakai Swamp",r:"Kokee",lat:22.13001,lon:-159.62783,difficulty:"strenuous",length_mi:7,shape:"round trip",elevation_ft:329,duration_hr:"4-5",steward:"state",uses:[],has:["toilets","shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/alakai-swamp-trail/69",
+  {id:"alakai_swamp",photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Alakai_Swamp_hike%2C_Kauai%2C_Hawaii_%282398821206%29.jpg?width=800",photo_credit:"Rick McCharles / CC BY 2.0",name:"Alakaʻi Swamp Trail",n:"Alakai Swamp",r:"Kokee",lat:22.13001,lon:-159.62783,difficulty:"strenuous",length_mi:7,shape:"round trip",elevation_ft:329,duration_hr:"4-5",steward:"state",uses:[],has:["toilets","shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/alakai-swamp-trail/69",
    tip:"A long boardwalk through high native forest and bog to Kilohana, a lookout over Hanalei on a clear day. Go for the birds and the forest, because cloud often fills the view.",
    warning:"Fog, deep mud beside the boards and slick wood. Cliffs near the lookout and flash floods at the stream crossings. This is a public hunting area, so wear bright clothing and stay on the trail.",
    parking:"State parking near the start, off the dirt road in Kōkeʻe. The road can be too muddy for a rental car after rain."},
-  {id:"nualolo",name:"Nuʻalolo Trail",n:"Nualolo",r:"Kokee",lat:22.12908,lon:-159.65978,difficulty:"strenuous",length_mi:7.6,shape:"round trip",elevation_ft:1566,duration_hr:"5-6",steward:"state",uses:[],has:[],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/nualolo-trail/63",
+  {id:"nualolo",photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Nu%27alolo_Trail_%2833371889481%29.jpg?width=800",photo_credit:"Jeff P / CC BY 2.0",name:"Nuʻalolo Trail",n:"Nualolo",r:"Kokee",lat:22.12908,lon:-159.65978,difficulty:"strenuous",length_mi:7.6,shape:"round trip",elevation_ft:1566,duration_hr:"5-6",steward:"state",uses:[],has:[],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/nualolo-trail/63",
    tip:"Drops through forest and dry ridge to a lookout high above the Nā Pali coast. The climb is all on the way back, so save water and daylight for it.",
    warning:"The lookout stands above a drop of about 2,000 feet. Stay behind the railings. Slick clay after rain, long dry stretches in the sun, and hunters use this area.",
    parking:"Near the Kōkeʻe State Park headquarters and museum on Kōkeʻe Rd."},
-  {id:"iliau_loop",name:"ʻIliau Nature Loop",n:"Iliau Loop",r:"Waimea Canyon",lat:22.05171,lon:-159.66006,difficulty:"easy",length_mi:0.3,shape:"loop",elevation_ft:40,duration_hr:"0.5",steward:"state",uses:[],has:["shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/iliau-nature-loop/81",
+  {id:"iliau_loop",photo:"https://commons.wikimedia.org/wiki/Special:FilePath/2021-10-07_11_21_20_View_north-northeast_across_Waimea_Canyon_from_the_Iliau_Nature_Loop_within_Waimea_Canyon_State_Park_in_Kauai%2C_Hawaii.jpg?width=800",photo_credit:"Famartin / CC BY-SA 4.0",name:"ʻIliau Nature Loop",n:"Iliau Loop",r:"Waimea Canyon",lat:22.05171,lon:-159.66006,difficulty:"easy",length_mi:0.3,shape:"loop",elevation_ft:40,duration_hr:"0.5",steward:"state",uses:[],has:["shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/iliau-nature-loop/81",
    tip:"A short loop with Waimea Canyon views, named for the ʻiliau, a silversword relative that grows here. The easiest way to walk a little of the canyon rim.",
    warning:"Canyon edges and loose dirt. Hold small hands near the views. The much harder Kukui Trail starts from the same place, so watch the signs.",
    parking:"Small pullout on Waimea Canyon Dr at the trail sign."},
-  {id:"kukui",name:"Kukui Trail",n:"Kukui",r:"Waimea Canyon",lat:22.05149,lon:-159.65992,difficulty:"strenuous",length_mi:5,shape:"round trip",elevation_ft:2240,duration_hr:"4-6",steward:"state",uses:[],has:["toilets","shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kukui-trail/83",
+  {id:"kukui",photo:"https://commons.wikimedia.org/wiki/Special:FilePath/2021-10-07_11_21_27_View_southeast_across_Waimea_Canyon_from_the_Iliau_Nature_Loop_within_Waimea_Canyon_State_Park_in_Kauai%2C_Hawaii.jpg?width=800",photo_credit:"Famartin / CC BY-SA 4.0",name:"Kukui Trail",n:"Kukui",r:"Waimea Canyon",lat:22.05149,lon:-159.65992,difficulty:"strenuous",length_mi:5,shape:"round trip",elevation_ft:2240,duration_hr:"4-6",steward:"state",uses:[],has:["toilets","shelter","tables"],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kukui-trail/83",
    tip:"Switchbacks from the rim toward the floor of Waimea Canyon. Only the upper part is open now, and it still gives wide canyon views.",
    warning:"More than 2,000 feet down means the same back up, in full sun, with loose dirt. Carry far more water than you think you need. Hunters use this area.",
    parking:"Small pullout on Waimea Canyon Dr, shared with the ʻIliau Nature Loop.",
    status:{k:"partial",open_mi:1.75,t:"Closed from mile 1.75 down to the river, the State said on Nov 8, 2026.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kukui-trail/83"}},
-  {id:"moalepe",name:"Moalepe Trail",n:"Moalepe",r:"East Side",lat:22.08299,lon:-159.38394,difficulty:"moderate",length_mi:5,shape:"round trip",elevation_ft:680,duration_hr:"3",steward:"state",uses:["bikes","horses"],has:[],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/moalepe-trail/95",
+  {id:"moalepe",photo:"https://commons.wikimedia.org/wiki/Special:FilePath/Makaleha_Mountains_as_seen_from_Moalepe_Trail.jpg?width=800",photo_credit:"Frank Schulenburg / CC BY-SA 4.0",name:"Moalepe Trail",n:"Moalepe",r:"East Side",lat:22.08299,lon:-159.38394,difficulty:"moderate",length_mi:5,shape:"round trip",elevation_ft:680,duration_hr:"3",steward:"state",uses:["bikes","horses"],has:[],website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/moalepe-trail/95",
    tip:"A wide old road grade above Kapaʻa with views back to the coast and up to the Makaleha mountains. Shared with bikes and horses.",
    warning:"Very muddy and rutted after rain. It used to link to the Kuilau Trail, which the State listed closed on Nov 8, 2026, so come back the way you went in. Hunters with dogs use this area.",
    parking:"Where the pavement ends on Olohena Rd."}
@@ -6345,6 +6348,7 @@ const PC_SVG = {
   call:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
   share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  climb:'<svg class="pc-ti" viewBox="0 0 24 24" fill="none" stroke="#0b485b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L9 7l4 6 2-3 7 9z"/></svg>',
   play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>'
 };
 // Tags that mean something to a guest. ok = a check, info = the amber "i". Anything not listed
@@ -6692,8 +6696,8 @@ function placeCard(o){
   const ph = heroPhoto(it);
   const kind = [it.r, o.typeLabel].filter(Boolean).join(' &middot; ');
   const hero = ph
-    ? `<div class="pc-hero ph" style="background-image:linear-gradient(0deg,rgba(8,40,50,.74),rgba(8,40,50,0) 62%),url('${ph}')">${o.badge||''}${heartButton(o.kind, it.id)}<div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div>${photoCreditLine(it)}`
-    : `<div class="pc-hero np">${o.badge||''}<div class="pc-disc"><img src="${pcIcon(o.icon)}" alt=""></div>${heartButton(o.kind, it.id)}<div><div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div></div>`;
+    ? `<div class="pc-hero ph"${o.heroAttr||''} style="background-image:linear-gradient(0deg,rgba(8,40,50,.74),rgba(8,40,50,0) 62%),url('${ph}')">${o.badge||''}${heartButton(o.kind, it.id)}<div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div>${photoCreditLine(it)}`
+    : `<div class="pc-hero np"${o.heroAttr||''}>${o.badge||''}<div class="pc-disc"><img src="${pcIcon(o.icon)}" alt=""></div>${heartButton(o.kind, it.id)}<div><div class="pc-kind">${kind}</div><div class="pc-name">${it.name}</div></div></div>`;
   const status = (o.hoursBar) ? o.hoursBar : o.status
     ? `<div class="pc-status">${o.status.dot ? `<span class="od" style="background:${o.status.dot}"></span>` : PC_SVG.clock}<span>${o.status.html}</span></div>`
     : '';
@@ -6712,7 +6716,7 @@ function placeCard(o){
   const tipHTML = it.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${it.tip}</div>` : '';
   const tel = it.phone ? String(it.phone).replace(/[^0-9+]/g,'') : '';
   const bar = `<div class="pc-bar">
-      <a href="${dirUrl(it.name, it.lat, it.lon)}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>
+      ${o.pri || `<a href="${dirUrl(it.name, it.lat, it.lon)}" target="_blank" rel="noopener" class="pri">${PC_SVG.dir}Directions</a>`}
       ${tel ? `<a href="tel:${tel}" class="sec" aria-label="Call ${it.phone}">${PC_SVG.call}</a>` : ''}
       ${it.website ? `<a href="${it.website}" target="_blank" rel="noopener" class="sec" aria-label="Website">${PC_SVG.web}</a>` : ''}
       ${o.share ? `<button type="button" class="sec" aria-label="Share" data-name="${String(it.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>` : ''}
@@ -6720,10 +6724,12 @@ function placeCard(o){
   const _sc=document.getElementById('sc');_sc.style.display='';
   const nearHTML = pcNearby(it);
   const tabs = [{id:'pcsTop', label:'Info'}];
+  if(o.before) tabs.push({id:'pcsGo', label:'Before you go'});
   if(nearHTML) tabs.push({id:'pcsNear', label:'Close by'});
   if(tipHTML) tabs.push({id:'pcsTip', label:'Local tip'});
   if(o.extra) tabs.push({id:'pcsMore', label:o.extraLabel||'More'});
-  _sc.innerHTML = `<div id="pcsTop"></div>${_placementBadge(it)}${hero}${status}${tilesHTML}${chipsHTML}${pcNav(tabs)}`
+  _sc.innerHTML = `<div id="pcsTop"></div>${_placementBadge(it)}${hero}${o.notice||''}${status}${tilesHTML}${o.chart||''}${chipsHTML}${pcNav(tabs)}`
+    + (o.before?`<div class="pc-sec" id="pcsGo"><div class="pc-near-h">Before you go</div>${o.before}</div>`:'')
     + (nearHTML?`<div class="pc-sec" id="pcsNear">${nearHTML}</div>`:'')
     + (tipHTML?`<div class="pc-sec" id="pcsTip">${tipHTML}</div>`:'')
     + (o.extra?`<div class="pc-sec" id="pcsMore">${o.extra}</div>`:'')
@@ -6827,16 +6833,15 @@ function renderActs(){
   }
 }
 const TRAIL_STEWARD={state:'State of Hawaiʻi, Nā Ala Hele trail program',parks:'Hawaiʻi State Parks',nps:'National Park Service',fws:'U.S. Fish and Wildlife Service'};
-const TRAIL_USES={dogs:'Dogs on leash',bikes:'Bikes',horses:'Horses'};
+const TRAIL_USES={dogs:'Dogs on leash',bikes:'Bikes allowed',horses:'Horses allowed'};
 const TRAIL_HAS={toilets:'Toilets',water:'Drinking water',shelter:'Shelter',tables:'Picnic tables',signs:'Nature signs'};
 function trailStatusHtml(hk){
   if(!hk.status) return '';
   const head={closed:'Closed',partial:'Partly closed',check:'Check before you go'}[hk.status.k];
   return `<div class="tr-status"><b>${head}</b><span>${hk.status.t}</span> <a href="${hk.status.u}" target="_blank" rel="noopener">See the latest notice</a></div>`;
 }
-function trailListHtml(title,keys,names){
-  if(!keys || !keys.length) return '';
-  return `<div class="tr-row"><span class="tr-lbl">${title}</span>${keys.map(k=>`<span class="tr-chip">${names[k]}</span>`).join('')}</div>`;
+function trailGoRow(label,html,warn){
+  return html ? `<div class="tr-go-r${warn?' warn':''}"><b>${label}</b><span>${html}</span></div>` : '';
 }
 // The climb along the path, trailhead on the left. Drawn only where the USGS line covers the walk we describe.
 function trailClimbHtml(ln){
@@ -6851,44 +6856,29 @@ function trailClimbHtml(ln){
 }
 function openHikeSheet(id){
   const hk=HIKES.find(x=>x.id===id);if(!hk)return;
+  const shut=trailShut(hk);
   const diffCol=hk.difficulty==='strenuous'?'#e05c4a':hk.difficulty==='moderate'?'#c9a84c':'#16a34a';
-  const heroCol=hk.difficulty==='strenuous'?'linear-gradient(135deg,#e05c4a,#c9a84c)':hk.difficulty==='moderate'?'linear-gradient(135deg,#c9a84c,#4a7c59)':'linear-gradient(135deg,#4a7c59,#2d5a3d)';
   const bring = hk.difficulty==='strenuous' ? '2L+ water, snacks, hiking shoes, rain layer, headlamp'
               : hk.difficulty==='moderate' ? '1.5L water, snacks, sturdy shoes, rain layer'
               : '1L water, comfortable shoes, sun hat';
-  const bestTime = hk.id==='kalalau_2mi'||hk.id==='canyon'||hk.id==='awaawapuhi'?'Early morning':hk.id==='pihea'?'Mid-morning':'Anytime';
-  const family = trailShut(hk)?'Not while closed':hk.difficulty==='easy'?'✓ Family-friendly':hk.difficulty==='moderate'?'Older kids 8+':'Adults / teens';
-  const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
-    <div class="poi-hero" data-trail="${hk.id}" style="background:${heroBg(heroPhoto(hk), heroCol)};color:#fff">${_housePickBadge(hk.id)}
-      <div class="poi-hero-icon" style="color:#fff">⛰</div>${heartButton('hike', hk.id)}
-      <div><div class="poi-hero-name" style="color:#fff">${hk.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${hk.r} • Trail</div></div>
-    </div>
-    ${photoCreditLine(hk)}
-    ${trailStatusHtml(hk)}
-    ${window._cultureTrailLine?_cultureTrailLine(hk):''}
-    <div style="display:inline-block;background:${diffCol};color:#fff;padding:5px 12px;border-radius:12px;font-size:12px;font-weight:600;text-transform:capitalize;margin-bottom:10px">${hk.difficulty}</div>
-    <div class="poi-grid">
-      <div class="poi-cell"><div class="poi-cell-l">Distance</div><div class="poi-cell-v"><span>${hk.length_mi} mi</span>${hk.shape?` <span>${hk.shape}</span>`:''}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Elevation</div><div class="poi-cell-v">${hk.elevation_ft?hk.elevation_ft+' ft':'Flat'}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Duration</div><div class="poi-cell-v">${hk.duration_hr} hrs</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Family</div><div class="poi-cell-v">${family}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Best time</div><div class="poi-cell-v">${bestTime}</div></div>
-      <div class="poi-cell"><div class="poi-cell-l">Bring</div><div class="poi-cell-v" style="font-size:11px">${bring}</div></div>
-    </div>
-    <div id="trClimb"></div>
-    <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${hk.tip}</span></div>
-    <div class="poi-local-tip" style="background:#fef2e8;border-left-color:#e07856;color:#a83419"><span style="font-size:14px;flex-shrink:0">⚠</span><span><b>Warning:</b> ${hk.warning}</span></div>
-    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${hk.parking}</div>
-    ${trailListHtml('Also allowed',hk.uses,TRAIL_USES)}
-    ${trailListHtml('At the trail',hk.has,TRAIL_HAS)}
-    ${hk.steward?`<div class="tr-row"><span class="tr-lbl">Looked after by</span><span>${hk.website?`<a href="${hk.website}" target="_blank" rel="noopener">${TRAIL_STEWARD[hk.steward]}</a>`:TRAIL_STEWARD[hk.steward]}</span></div>`:''}
-    <div class="poi-cta-row">
-      ${trailShut(hk)
-        ? `<a href="${hk.status.u}" target="_blank" rel="noopener" class="poi-cta-main">See the latest notice</a>`
-        : `<a href="${dirUrl(hk.name, hk.lat, hk.lon)}" target="_blank" rel="noopener" class="poi-cta-main">Directions to Trailhead</a>`}
-    </div>`;
-  document.getElementById('sheet').classList.add('on', 'sheet-poi');
-  document.getElementById('overlay').classList.add('on');
+  const bestTime = hk.id==='kalalau_2mi'||hk.id==='canyon'||hk.id==='awaawapuhi'?'Early morning':hk.id==='pihea'?'Mid-morning':'';
+  const kids = shut?'Not while closed':hk.difficulty==='easy'?'All ages':hk.difficulty==='moderate'?'8 and up':'Teens and up';
+  const diff = hk.difficulty.charAt(0).toUpperCase()+hk.difficulty.slice(1);
+  const by = TRAIL_STEWARD[hk.steward];
+  // Same card as every other place, with the closure note first and what to know before you go above Close by.
+  placeCard({kind:'hike', item:hk, typeLabel:'Trail', icon:'tab-hikes', badge:_housePickBadge(hk.id), share:true, heroAttr:` data-trail="${hk.id}"`,
+    notice: trailStatusHtml(hk) + (window._cultureTrailLine?_cultureTrailLine(hk):''),
+    status: {dot:diffCol, html:`<span>${diff}</span>${bestTime?` <span class="m">&middot; <span>Best time</span>: <span>${bestTime}</span></span>`:''}`},
+    tiles:[
+      {img:'tab-hikes', v:`${hk.length_mi} mi`, s:hk.shape||'Distance'},
+      {svg:'climb', v:hk.elevation_ft?`${hk.elevation_ft.toLocaleString()} ft`:'Flat', s:'Climb'},
+      {svg:'time', v:`${pcHours(hk.duration_hr)} hr`, s:'Duration'},
+      {img:'pin-family', v:kids, s:'Kids'}
+    ],
+    chart:'<div id="trClimb"></div>',
+    chips:(hk.uses||[]).map(k=>({type:'ok',label:TRAIL_USES[k]})).concat((hk.has||[]).map(k=>({type:'ok',label:TRAIL_HAS[k]}))),
+    before:`<div class="tr-go">${trailGoRow('Warning',hk.warning,true)}${trailGoRow('Bring',bring)}${trailGoRow('Parking',hk.parking)}${trailGoRow('Looked after by',by&&(hk.website?`<a href="${hk.website}" target="_blank" rel="noopener">${by}</a>`:by))}</div>`,
+    pri: shut?`<a href="${hk.status.u}" target="_blank" rel="noopener" class="pri">See the latest notice</a>`:''});
   pushItemRoute('hike', hk.id, hk.name);
   loadTrailLines().then(lines=>{
     const el=document.getElementById('trClimb'), ln=trailLineOf(lines,hk);
