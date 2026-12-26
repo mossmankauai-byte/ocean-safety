@@ -32,6 +32,8 @@ CSS_RE = re.compile(r'<style id="lm-css">.*?</style>\n?', re.S)
 CTA_BEACH = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?beach=([\w-]+)"')
 PLACE_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
 CTA_PLACE = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?(?:hike|act|market)=([\w-]+)"')
+H1_RE = re.compile(r"<h1>([^<:]+?)(?: on (?:Maui|Oʻahu|the Big Island))?(?::|</h1>)")          # a list's name, without the island and the count
+ROW_LINK = re.compile(r'href="/(?:\?[^"]*?(?:food|act)=([\w-]+)|([\w-]+/(?:trails|activities)/[\w-]+))"')
 ABOUT_RE = re.compile(r'"about": \{"@type": "\w+", "name": "([^"]+)"')
 GEO_RE = re.compile(r'"latitude": ?(-?[\d.]+), ?"longitude": ?(-?[\d.]+)')
 # What may stand between the title and the map: the opening lines of the page and a trail's closed notice
@@ -155,6 +157,8 @@ def view(rel, h):
         return with_kind(isl, stem, "shore")
     if inner in PIN:
         isl, (q, many, line), m = FOLDER[folder], PIN[inner], CTA_PLACE.search(h)
+        if not m and inner == "trails" and stem != "index":
+            return (isl, f"{q}&pins={listed(rel, h)}", html.unescape(H1_RE.search(h)[1]), line, "places")
         if not m:
             return (isl, q, f"{NAME[isl]} {many}", line, "places")
         name = ABOUT_RE.search(h)
@@ -166,8 +170,12 @@ def view(rel, h):
         isl = FOLDER.get(folder, "kauai")
         if inner == "food" and stem == "index":
             return (isl, "tab=food", FOOD["food"], PLACES, "food")
+        if inner == "food":
+            return (isl, f"tab=food&pins={listed(rel, h)}", html.unescape(H1_RE.search(h)[1]), PLACES, "food")
+        if stem.startswith("gifts-"):
+            return (isl, "tab=food&sub=crafts", FOOD["crafts"], PLACES, "list")
         if inner == "things-to-do":
-            return (isl, "tab=family", "Things to do", PLACES, "list")
+            return (isl, f"tab=family&pins={listed(rel, h)}", "Things to do", PLACES, "list")
         return with_kind(isl, stem, {"best": "list", "food": "food"}.get(inner, "month" if re.search(r"-in-(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", stem) else "guide"))
     if top in ("hawaii", "seasons"):
         named = [k for k in FOLDER if re.search(rf"(?:^|-){k}(?:-|$)", stem)]
@@ -181,6 +189,20 @@ def view(rel, h):
     if m:
         return with_kind(FOLDER[m[1]], stem, "guide")
     return None
+
+
+def listed(rel, h):
+    """The places a list page holds, by the ids the app knows them by, in the page's order. A row links the place on the
+    map or the place's own page, whose button names it."""
+    ids = []
+    for on_map, page in ROW_LINK.findall(h[h.index("<h1>"):h.index('<a class="cta"')]):
+        m = None if on_map or not (ROOT / f"{page}.html").is_file() else CTA_PLACE.search((ROOT / f"{page}.html").read_text(encoding="utf-8"))
+        ids.append(on_map or (m[2] if m else ""))
+    ids = list(dict.fromkeys(i for i in ids if i))
+    rows = len(re.findall(r'<div class="pl">', h)) or int(re.search(r'"numberOfItems": (\d+)', h)[1])
+    if len(ids) != rows:
+        sys.exit(f"{rel}: {rows} places on the page, {len(ids)} of them known to the map")
+    return ",".join(ids)
 
 
 def with_kind(isl, stem, kind):

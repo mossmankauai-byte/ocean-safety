@@ -5895,10 +5895,16 @@ function osCredit(map){
 
 // Links that open the map on one spot, with no card open: ?at=<beach id>, or with ?tab= the id of a trail, an activity or a
 // market, ?near=<lat>,<lon> (a town, port or hotel with the five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>].
+// ?pins=<id>,<id>,... with ?tab=food, trails or family is a list: only those places, whatever filter each belongs to, all in view.
 // Only on the way in: a tap on a tab goes back to the whole island.
+function onList(rows){ const ids=(new URLSearchParams(location.search).get('pins')||'').split(','); return rows.filter(x=>ids.includes(x.id)); }
 function lookAt(){
   const q=new URLSearchParams(location.search), other={trails:HIKES,family:ACTS,food:FMARKETS}[q.get('tab')], b=q.get('at')&&(other||B).find(x=>x.id===q.get('at')),
     m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
+  if(q.get('pins')){
+    const l=onList({trails:HIKES,family:ACTS}[q.get('tab')]||FOODS.concat(FOOD_TRUCKS,DRINKS)); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
+    return;
+  }
   if(b){
     window.OS_AT=b.id; if(!other) showOnly([b]);
     const wk=other&&_zoneGateOK()&&_waikikiBB();   // close enough in Waikīkī that the badges of its street areas stand clear of the pin
@@ -6341,7 +6347,7 @@ function renderHikes(){
   if(hikeLines){ hikeLines.remove(); map.off('zoomend',showHikeLines); hikeLines=null; }
   if(window._activeTab !== 'hikes')return;
   const sub=window._activeSub;
-  const list=HIKES.filter(hk=>!sub || sub==='all' || hk.difficulty===sub);
+  const list=sub==='list' ? onList(HIKES) : HIKES.filter(hk=>!sub || sub==='all' || hk.difficulty===sub);
   list.forEach(hk=>{
     const mk=L.marker([hk.lat,hk.lon],{icon:mkHikeIcon(hk)}).addTo(map);
     mk.on('click',()=>openHikeSheet(hk.id));
@@ -6911,8 +6917,8 @@ function renderActs(){
   }
   // Typed subtabs (Playgrounds, Wildlife, Scenic, Towns, Cultural) filter ACTS by type.
   // 'all' shows every ACTS item, plus kid-friendly beaches and easy hikes (cumulative bundle).
-  ACTS.forEach(a=>{
-    if(sub !== 'all' && a.type !== sub) return;
+  (sub === 'list' ? onList(ACTS) : ACTS).forEach(a=>{
+    if(sub !== 'all' && sub !== 'list' && a.type !== sub) return;
     const mk=L.marker([a.lat,a.lon],{icon:mkActIcon(a)}).addTo(map);
     mk.on('click',()=>openActSheet(a.id));
     actMkrs[a.id]=mk;
@@ -8060,10 +8066,12 @@ function mkGroceryIcon(g){
 let foodMkrs={}, groceryMkrs={}, gasMkrs={};
 function renderFoods(){
   Object.values(foodMkrs).forEach(m=>m.remove()); foodMkrs={};
-  if(window._activeTab !== 'shopping' || window._activeSub !== 'food') return;
-  FOODS.forEach(f=>{
-    if(_venueCovers(f.venue, 'food')) return;   // reached through the venue's single pin instead
-    const mk = L.marker([f.lat,f.lon],{icon:mkFoodIcon(f)}).addTo(map);
+  const list = window._activeSub === 'list';
+  if(window._activeTab !== 'shopping' || !(list || window._activeSub === 'food')) return;
+  // A list holds food trucks and bars too. A place that is in two of them is drawn once.
+  (list ? onList(FOODS.concat(FOOD_TRUCKS, DRINKS)) : FOODS).forEach(f=>{
+    if(foodMkrs[f.id] || (!list && _venueCovers(f.venue, 'food'))) return;   // reached through the venue's single pin instead
+    const mk = L.marker([f.lat,f.lon],{icon:DRINKS.includes(f) ? mkDrinkIcon(f) : mkFoodIcon(f)}).addTo(map);
     mk.on('click',()=>openFoodSheet(f.id));
     foodMkrs[f.id] = mk;
   });
@@ -8305,7 +8313,7 @@ function openRoadmapSheet(){
 }
 
 function openFoodSheet(id){
-  const f = FOODS.find(x=>x.id===id); if(!f) return;
+  const f = FOODS.concat(FOOD_TRUCKS).find(x=>x.id===id); if(!f) return openDrinkSheet(id);   // a list links every place it holds by ?food=
   const coffee = (f.tags||[]).includes('coffee');
   placeCard({kind:'food', item:f, typeLabel:f.type, icon: coffee ? 'pin-coffee' : 'pin-food', badge:_housePickBadge(f.id), share:true, plainTags:true,
     hoursBar: pcHoursBar(pcDailyRange(f.hours), 'Open'),
@@ -10134,9 +10142,9 @@ function bootView(){
     const q = new URLSearchParams(location.search);
     if(q.get('beach')) return {tab:'beaches'};
     for(const kind in BOOT_TAB_FOR_LINK) if(q.get(kind) && !(kind==='tour' && window.OS_WIDGET)) return BOOT_TAB_FOR_LINK[kind];
-    // ?tab=trails, family or food (with ?sub=, a filter of that tab) opens there. The search pages use it.
+    // ?tab=trails, family or food (with ?sub=, a filter of that tab, or ?pins=, a list) opens there. The search pages use it.
     const tab = {trails:'hikes', family:'acts', food:'shopping'}[q.get('tab')];
-    if(tab) return {tab:tab, sub:q.get('sub') || {hikes:'all', acts:'all', shopping:'food'}[tab]};
+    if(tab) return {tab:tab, sub:q.get('pins') ? 'list' : q.get('sub') || {hikes:'all', acts:'all', shopping:'food'}[tab]};
   } catch(e){}
   return {tab:'beaches'};
 }
