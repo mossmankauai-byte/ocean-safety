@@ -73,8 +73,8 @@ def test_fresh_page_takes_the_blocks_and_keeps_its_own_lines():
     out = B.page(FRESH, "hawaii", DATA["hawaii"], 7, "2027-01-02")
     for name in ("intro", "facts", "weather", "ocean", "faq"):
         assert out.count(f"<!-- mw:{name} -->") == 1 and out.count(f"<!-- /mw:{name} -->") == 1, name
-    assert "<title>Big Island Weather in August: Temperatures, Rain and Ocean</title>" in out
-    assert "<h1>Big Island Weather in August: Temperatures, Rain and Ocean</h1>" in out
+    assert "<title>Big Island Weather in August: Kona, Hilo and Kohala Averages</title>" in out
+    assert "<h1>Big Island Weather in August: Kona, Hilo and Kohala Averages</h1>" in out
     t = text(out)
     assert "Kona airport averages" not in t and "about 0.5 inches of rain (NOAA" not in t          # the old station lines are gone
     assert "for the airport stations" not in t and "for the other sides of the island" not in t
@@ -130,7 +130,7 @@ def test_three_questions_answer_from_the_record():
     for isl, I in DATA.items():
         for m in range(12):
             qs = B.questions(isl, I, m)
-            assert [q.split(" ")[0] for q, _, _ in qs] == ["Does", "How", "How"] and all(q.endswith(f"in {B.MONTHS[m]}?") for q, _, _ in qs)
+            assert [q.split(" ")[0] for q, _, _ in qs] == ["Does", "How", "What"] and all(q.endswith(f"in {B.MONTHS[m]}?") for q, _, _ in qs)
             for q, a_html, a_text in qs:
                 assert "<" not in a_text and 60 <= len(a_text) <= 600, (isl, m, q, len(a_text))
                 assert not re.search(r"\b1 days\b|under 1 day|about 0 days", a_text), (isl, m, a_text)
@@ -170,6 +170,23 @@ def test_every_list_carries_the_page_title():
         assert [g["title"] for g in guide if g["slug"] == p.stem] == [title], p
         for line in re.findall(rf"^.*: {re.escape(B.SITE + href)}$", llms, re.M):
             assert line.strip() == f"- {title}: {B.SITE}{href}", line
+
+
+def test_title_test_is_two_even_halves():
+    """Each half of the title test holds 24 pages, six from every island and two from every month."""
+    named = [(isl, m) for isl, m, _ in B.targets() if B.names_areas(isl, m)]
+    assert len(named) == 24
+    assert all(sum(1 for i, _ in named if i == isl) == 6 for isl in B.ISL)
+    assert all(sum(1 for _, k in named if k == m) == 2 for m in range(12))
+    for isl, m, _ in B.targets():
+        t = B.title_of(isl, m)
+        assert t.startswith(f"{B.ISL[isl]['head']} Weather in {B.MONTHS[m]}: ") and len(t) <= 65, t
+        assert t.endswith(B.TAIL_AREAS[isl] if B.names_areas(isl, m) else B.TAIL_PLAIN), t
+    for isl, tail in B.TAIL_AREAS.items():                                           # an area a title names has to be in the table
+        labels = " ".join(B.area_name(a) for a in DATA[isl]["areas"])
+        for word in ("Princeville", "Līhuʻe", "West side", "Waikīkī", "North Shore", "Kāʻanapali", "Kīhei", "Hāna", "Kona", "Hilo", "Kohala"):
+            if word.lower() in tail.lower():
+                assert word.lower() in labels.lower(), (isl, word)
 
 
 def test_sun_times():
