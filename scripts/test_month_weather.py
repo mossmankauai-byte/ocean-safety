@@ -6,7 +6,9 @@ Run: python3 scripts/test_month_weather.py   (or pytest)
 Checks: the record is whole and in range, a page as the guide generator writes it takes the new blocks
 and keeps its hand written lines, a second run changes nothing, every title fits, and nothing the
 script writes carries a dash, a verdict, a wave height or a number that is not in the record, and
-every list that names a month page uses the page's own title.
+every list that names a month page uses the page's own title. Also: each month page links the months
+around it, the four weather month by month guides carry the year tables with every cell from the
+record, and the Big Island guides quote Hilo's current normals.
 """
 import json
 import pathlib
@@ -187,6 +189,110 @@ def test_title_test_is_two_even_halves():
         for word in ("Princeville", "Līhuʻe", "West side", "Waikīkī", "North Shore", "Kāʻanapali", "Kīhei", "Hāna", "Kona", "Hilo", "Kohala"):
             if word.lower() in tail.lower():
                 assert word.lower() in labels.lower(), (isl, word)
+
+
+def test_months_link_to_the_months_around_them():
+    """The comparison paragraph links the month before and the month after, never its own page, and no page twice."""
+    for isl, I in DATA.items():
+        cfg = B.ISL[isl]
+        for m in range(12):
+            w = B.weather(isl, I, m)
+            hrefs = re.findall(r'<a href="([^"]+)">([^<]+)</a>', w)
+            assert len({h for h, _ in hrefs}) == len(hrefs), (isl, m, hrefs)
+            names = {t for _, t in hrefs}
+            assert {B.MONTHS[(m - 1) % 12], B.MONTHS[(m + 1) % 12]} <= names and B.MONTHS[m] not in names, (isl, m, names)
+            for h, t in hrefs:
+                assert h == f"/{cfg['dir']}/{cfg['stem']}{t.lower()}" and (ROOT / (h[1:] + ".html")).is_file(), (isl, m, h)
+
+
+# A weather month by month guide as the guide generator writes it, cut down to the parts the builder touches.
+FRESH_YEAR = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Big Island Weather Month by Month: What to Actually Expect</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Big Island Weather Month by Month","datePublished":"2026-07-29","dateModified":"2026-07-29"}]}</script>
+</head>
+<body>
+<h1>Big Island Weather Month by Month: What to Actually Expect</h1>
+<p class="intro">The Big Island is not one climate.</p>
+<div class="facts"><h2>Quick facts</h2><ul><li>Trade winds prevail 80 to 95 percent of the time May through September.</li></ul></div>
+<section class="sec"><h2>Two coasts, two calendars</h2><p>The Kona coast does the opposite.</p></section>
+<details class="src"><summary>Sources</summary><ul><li><a href="https://wrcc.dri.edu/Climate/narrative_hi.php" target="_blank" rel="noopener nofollow">wrcc.dri.edu/Climate/narrative_hi.php</a></li></ul></details>
+</body>
+</html>
+"""
+
+
+def test_fresh_guide_takes_the_year_tables():
+    out = B.year_page(FRESH_YEAR, "hawaii", DATA["hawaii"], "2027-01-02")
+    assert out.count("<!-- mw:year -->") == 1 and out.count("<!-- /mw:year -->") == 1
+    assert out.index("Quick facts") < out.index("<!-- mw:year -->") < out.index("Two coasts, two calendars")
+    assert "The Big Island is not one climate." in out and "The Kona coast does the opposite." in out
+    assert '"dateModified":"2027-01-02"' in out and '"datePublished":"2026-07-29"' in out
+    for url, _ in B.YEAR_SOURCES:
+        assert out.count(f'href="{url}"') == 1, url
+    assert B.year_page(out, "hawaii", DATA["hawaii"], "2027-02-03") == out          # same text, so the date stays
+
+
+def test_year_tables_are_the_record():
+    """Every cell of both tables is the record's number, the year row is the sum, and every month links to its page."""
+    for isl, I in DATA.items():
+        A, cfg, Y = I["areas"], B.ISL[isl], B.YEAR[isl]
+        block = B.year(isl, I)
+        tables = re.findall(r"<table[^>]*>(.*?)</table>", block, re.S)
+        assert len(tables) == 2, isl
+        grid = lambda t: [[text(c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S)]
+        temp, rain = grid(tables[0]), grid(tables[1])
+        est = lambda i: any(k in A[i]["est"] for k in ("tmax", "tmin"))
+        assert temp[0] == ["Month"] + [n + ("*" if est(i) else "") for i, n in Y["temp"]] + ["Sea"], isl
+        assert rain[0] == ["Month"] + [n for _, n in Y["rain"]], isl
+        assert len(temp) == 13 and len(rain) == 14 and rain[13][0] == "Year", isl
+        sea = B.sea(I)
+        for m in range(12):
+            assert temp[m + 1] == [B.MONTHS[m]] + [f"{B.whole(A[i]['tmax'][m])} / {B.whole(A[i]['tmin'][m])}" for i, _ in Y["temp"]] + [B.whole(sea[m])], (isl, m)
+            assert rain[m + 1] == [B.MONTHS[m]] + ["under 0.1" if A[i]["prcp"][m] < 0.05 else f"{A[i]['prcp'][m]:.1f}" for i, _ in Y["rain"]], (isl, m)
+        assert rain[13][1:] == [f"{sum(A[i]['prcp']):.1f}" for i, _ in Y["rain"]], isl
+        for t in tables:                                                             # each table links all twelve month pages, once each
+            hrefs = re.findall(r'<a href="([^"]+)">', t)
+            assert hrefs == [f"/{cfg['dir']}/{cfg['stem']}{M.lower()}" for M in B.MONTHS], isl
+            assert all((ROOT / (h[1:] + ".html")).is_file() for h in hrefs), isl
+        for i, n in Y["temp"] + Y["rain"]:                                           # a column head is explained in words below the tables
+            assert n.split(" ")[0].lower() in Y["where"].lower(), (isl, n)
+            assert A[i]["elev_ft"] < B.MOUNTAIN_FT or "feet up" in Y["where"], (isl, n)
+        if any(est(i) for i, _ in Y["temp"]):
+            assert "An asterisk marks temperatures NOAA estimated" in block, isl
+        w = text(block)
+        assert not re.search(r"[\u2012-\u2015]", block), isl                         # no en or em dash
+        assert not re.search(r"\b(safe|safer|safest|calm|calmer|calmest)\b", w, re.I), isl
+        assert not re.search(r"\b(wave|waves|swell|surf) ?height|\d ft\b", w, re.I) and "None" not in block, isl
+
+
+def test_every_year_guide_is_in_step():
+    """The four guides on disk carry the block the record gives, after Quick facts and before the hand written sections."""
+    for isl, Y in B.YEAR.items():
+        p = ROOT / Y["file"]
+        h = p.read_text(encoding="utf-8")
+        assert B.year_page(h, isl, DATA[isl], "2027-01-02") == h, f"{p}: run scripts/build_month_weather.py"
+        assert h.count("<!-- mw:year -->") == 1 and h.index('<div class="facts">') < h.index("<!-- mw:year -->") < h.index('<div class="notes">'), p
+        assert len(re.findall(r"<h1>", h)) == 1, p
+        json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)[1])
+
+
+def test_big_island_guides_quote_hilo_from_the_record():
+    """These two guides once quoted Hilo's 1981 to 2010 rain normals as the current ones. Their Hilo figures are the record's."""
+    hilo = next(a for a in DATA["hawaii"]["areas"] if a["station"] == "USW00021504")["prcp"]
+    lo, hi = min(range(12), key=lambda i: hilo[i]), max(range(12), key=lambda i: hilo[i])
+    guide = (ROOT / "big-island/guide/big-island-weather-month-by-month.html").read_text(encoding="utf-8")
+    best = (ROOT / "big-island/guide/best-time-to-visit-the-big-island.html").read_text(encoding="utf-8")
+    data = (ROOT / "scripts/data/guide_content_hawaii.json").read_text(encoding="utf-8")
+    line = f"Hilo's monthly rainfall runs from about {hilo[lo]:.1f} inches in {B.MONTHS[lo]} to about {hilo[hi]:.1f} inches in {B.MONTHS[hi]}"
+    assert line in guide and line in data, line
+    line = f"November is its wettest at about {hilo[10]:.1f} inches and {B.MONTHS[lo]} its driest at about {hilo[lo]:.1f}."
+    assert hi == 10 and line in best and line in data, line
+    assert f"about {hilo[0]:.1f} inches in January, {hilo[1]:.1f} in February and {hilo[2]:.1f} in March" in guide
+    assert f"{sum(hilo):.1f} inches of rain a year in the 1991-2020 normals" in guide
+    for old in ("15.5 inches", "120 to 127", "13.4 in March", "both from 1991-2020 normals"):
+        assert old not in guide and old not in best and old not in data, old
 
 
 def test_sun_times():
