@@ -53,12 +53,12 @@ def hours(p):
 def shell(title, desc, url, og, ld, style, crumb, body, cta, more):
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi</small></span></a></header>
 <nav class="crumb">{crumb}</nav>
 {body}
 {cta}
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Hours and prices change, so check with the place before you go.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Hours and prices change, so check with the place before you go.</p>
 <p style="margin-top:8px">{more}</p>
 </footer>
 </div>
@@ -69,7 +69,7 @@ def shell(title, desc, url, og, ld, style, crumb, body, cta, more):
 
 def graph(name, url, qa, items=None):
     g = [{"@type": "CollectionPage", "name": name, "url": url, "dateModified": STAMP,
-          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+          "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
          {"@type": "FAQPage", "mainEntity": [
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     if items:
@@ -103,9 +103,9 @@ def markets_today(key, markets, style):
     nxt = next(((DAYS[(dow(DAY) + k) % 7], by[(dow(DAY) + k) % 7]) for k in range(1, 8) if by[(dow(DAY) + k) % 7]), None)
     n = len(today)
     if n:
-        answer = (f"{n} {lab} farmers market{'s are' if n > 1 else ' is'} open today, {long_day(DAY)}, in Ocean Safe's records: {said(today)}.")
+        answer = (f"{n} {lab} farmers market{'s are' if n > 1 else ' is'} open today, {long_day(DAY)}, in OceanSafe's records: {said(today)}.")
     else:
-        answer = f"No {lab} farmers market in Ocean Safe's records is open today, {long_day(DAY)}."
+        answer = f"No {lab} farmers market in OceanSafe's records is open today, {long_day(DAY)}."
         if nxt: answer += f" The next ones are on {nxt[0]}: {said(nxt[1])}."
     h1 = f"{lab} farmers markets open today: {long_day(DAY)}"
     body = f'<h1>{e(h1)}</h1>\n<p class="lede">{e(answer)} Tap a market to open it on the live map.</p>\n{updated()}\n'
@@ -118,16 +118,16 @@ def markets_today(key, markets, style):
         body += f'<div class="grp"><h2>{e(name)}</h2>{"".join(market_row(key, p, isl) for p in items)}</div>\n'
     qa = [(f"What farmers markets are open on {lab} today?", answer),
           (f"What farmers markets are open on {lab} tomorrow?",
-           (f"Tomorrow, {mname}: {said(tomorrow)}." if tomorrow else f"None in Ocean Safe's records tomorrow, {mname}.")),
+           (f"Tomorrow, {mname}: {said(tomorrow)}." if tomorrow else f"None in OceanSafe's records tomorrow, {mname}.")),
           (f"Is there a map of {lab} farmers markets?",
-           f"Yes. The free Ocean Safe map shows every market next to the beaches and trails: {SITE}/?island={isl['app']} . "
+           f"Yes. The free OceanSafe map shows every market next to the beaches and trails: {SITE}/?island={isl['app']} . "
            "Each market on this page links to the map opened on that market.")]
-    body += '<p class="note">Days and hours are from Ocean Safe\'s records. Markets close on some holidays and in bad weather, so check with the market before you drive.</p>\n'
+    body += '<p class="note">Days and hours are from OceanSafe\'s records. Markets close on some holidays and in bad weather, so check with the market before you drive.</p>\n'
     body += SH.faq_block(qa)
-    title = f"{lab} farmers markets open today, {long_day(DAY)} | Ocean Safe"
+    title = f"{lab} farmers markets open today, {long_day(DAY)} | OceanSafe"
     desc = answer if len(answer) < 300 else answer[:297].rsplit(" ", 1)[0] + "..."
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/{key}/markets/">{e(lab)} farmers markets</a> &rsaquo; Open today'
-    cta = (f'<a class="cta" href="/?island={isl["app"]}">Open the {e(lab)} map in Ocean Safe →'
+    cta = (f'<a class="cta" href="/?island={isl["app"]}">Open the {e(lab)} map in OceanSafe →'
            '<small>Markets, beaches, trails and today\'s conditions on one map. Free, no signup</small></a>')
     more = (f'More for {e(lab)}: <a href="/{key}/markets/">all farmers markets</a> &middot; <a href="/{key}/activities/rainy-day">rainy day ideas</a>'
             f' &middot; <a href="/{key}/trails/">trails</a> &middot; <a href="{isl["hub"]}">beaches today</a> &middot; <a href="/hawaii-map/">everything on the map</a>')
@@ -197,8 +197,8 @@ def rainy_day(key, acts, markets, style):
             today_line = (f"For {long_day(DAY)} the forecast has the least rain {lo[1][1]} ({inches(lo[2])}) "
                           f"and the most {hi[1][1]} ({inches(hi[2])}).")
     side_line = f"Rain on {lab} is usually local: the trade winds drop most of it {wet}, and {dry} usually get less."
-    indoor = (f"Indoors or fine in rain in Ocean Safe's records: {names}." if n
-              else f"Ocean Safe has no {lab} place marked indoors yet.")
+    indoor = (f"Indoors or fine in rain in OceanSafe's records: {names}." if n
+              else f"OceanSafe has no {lab} place marked indoors yet.")
     answer = " ".join(x for x in [side_line, today_line, indoor] if x)
     h1 = f"What to do on {lab} when it rains"
     body = f'<h1>{e(h1)}</h1>\n<p class="lede">{e(answer)} Tap a place to open it on the live map.</p>\n{updated()}\n'
@@ -242,19 +242,19 @@ def rainy_day(key, acts, markets, style):
            "Heavy rain can push brown water out of stream mouths, and lifeguards and park staff post signs or close the water for it. "
            f"Each {lab} beach page shows today's readings, including rain: {SITE}{isl['hub']} ."),
           (f"Is there a map of rainy day places on {lab}?",
-           f"Yes. Each place on this page opens on the free Ocean Safe map, next to the beaches and trails: {SITE}/?island={app} .")]
+           f"Yes. Each place on this page opens on the free OceanSafe map, next to the beaches and trails: {SITE}/?island={app} .")]
     if today:
         qa.append((f"Are any {lab} farmers markets open today?", f"Today, {long_day(DAY)}: {said(today)}. Some markets close in bad weather."))
     body += SH.faq_block(qa)
     body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list"><li>Which side is wetter: the '
              f'<a href="{RAIN_ATLAS}" rel="noopener">Rainfall Atlas of Hawaiʻi</a>, University of Hawaiʻi at Mānoa.</li>'
-             '<li>Today\'s rain by side: Open-Meteo forecast at the beaches Ocean Safe lists, read a few times a day.</li>'
-             '<li>Places, hours and prices: Ocean Safe\'s own records. Check with the place before you go.</li></ul></div>\n')
-    title = f"What to do on {lab} when it rains, and the drier side today | Ocean Safe"
+             '<li>Today\'s rain by side: Open-Meteo forecast at the beaches OceanSafe lists, read a few times a day.</li>'
+             '<li>Places, hours and prices: OceanSafe\'s own records. Check with the place before you go.</li></ul></div>\n')
+    title = f"What to do on {lab} when it rains, and the drier side today | OceanSafe"
     desc = " ".join(x for x in [today_line, side_line, indoor] if x)
     desc = desc if len(desc) < 300 else desc[:297].rsplit(" ", 1)[0] + "..."
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/{key}/activities/">{e(lab)} family activities</a> &rsaquo; Rainy day'
-    cta = (f'<a class="cta" href="/?island={app}">Open the {e(lab)} map in Ocean Safe →'
+    cta = (f'<a class="cta" href="/?island={app}">Open the {e(lab)} map in OceanSafe →'
            '<small>Things to do, markets, beaches and today\'s conditions on one map. Free, no signup</small></a>')
     more = (f'More for {e(lab)}: <a href="/{key}/activities/">all family activities</a> &middot; <a href="/{key}/markets/today">markets open today</a>'
             f' &middot; <a href="/{key}/trails/">trails</a> &middot; <a href="{isl["hub"]}">beaches today</a> &middot; <a href="/hawaii-map/">everything on the map</a>')
@@ -289,7 +289,7 @@ def one_map(data, style):
                  f'</ul><p class="note"><a href="/?island={app}">Open the {e(isl["label"])} map →</a></p></div>\n')
     species = len(C["species"])
     h1 = "One free map for a Hawaiʻi trip: beaches, trails, markets, things to do and culture"
-    answer = (f"Ocean Safe puts {tot['beaches']} beaches, {tot['rips']} mapped rip currents, {tot['trails']} trails, {tot['markets']} farmers markets, "
+    answer = (f"OceanSafe puts {tot['beaches']} beaches, {tot['rips']} mapped rip currents, {tot['trails']} trails, {tot['markets']} farmers markets, "
               f"{tot['acts']} family places and {tot['ahu']} ahupuaʻa on one free map for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, "
               f"with today's surf, wind, rain and tide readings on the beaches. No sign in.")
     body = (f'<h1>{e(h1)}</h1>\n<p class="lede">{e(answer)}</p>\n'
@@ -297,19 +297,19 @@ def one_map(data, style):
             f'<div class="grp"><h2>Native plants and animals</h2><p class="note">{species} species found only in Hawaiʻi, each with where it has been recorded. '
             '<a href="/native-species/">See the list</a>, or turn on the Culture layer on any island map.</p></div>\n'
             '<div class="grp"><h2>Ask an assistant</h2><p class="note">ChatGPT, Claude and other assistants can read the same records and open this map inside the chat. '
-            '<a href="/assistant">How to add Ocean Safe to an assistant</a>.</p></div>\n')
+            '<a href="/assistant">How to add OceanSafe to an assistant</a>.</p></div>\n')
     qa = [("Is there one map with Hawaiʻi beaches, trails, farmers markets and things to do?", answer + f" Open it at {SITE}/ and pick an island."),
           ("Can I open the map on one island?",
            "Yes. " + " ".join(f"{isl['label']}: {SITE}/?island={isl['app']} ." for isl in S.ISLANDS.values())),
           ("Does the map show today's ocean conditions?",
            "Yes. Each beach shows today's wave, wind, rain and tide readings from NOAA and the National Weather Service, with lifeguard hours and known hazards. "
-           "Ocean Safe gives readings and records and does not call a beach safe."),
+           "OceanSafe gives readings and records and does not call a beach safe."),
           ("Does it cost anything or need an account?", "No. The map is free and has no sign in.")]
     body += SH.faq_block(qa)
-    title = "One free map for a Hawaiʻi trip: beaches, trails, markets, culture | Ocean Safe"
+    title = "One free map for a Hawaiʻi trip: beaches, trails, markets, culture | OceanSafe"
     desc = answer if len(answer) < 300 else answer[:297].rsplit(" ", 1)[0] + "..."
     crumb = '<a href="/">Home</a> &rsaquo; Everything on the map'
-    cta = ('<a class="cta" href="/">Open the Ocean Safe map →<small>Pick an island. Free, no signup</small></a>')
+    cta = ('<a class="cta" href="/">Open the OceanSafe map →<small>Pick an island. Free, no signup</small></a>')
     more = " &middot; ".join(f'<a href="{isl["hub"]}">{e(isl["label"])} beaches today</a>' for isl in S.ISLANDS.values())
     items = [(f"{isl['label']} map", f"{SITE}/?island={isl['app']}") for isl in S.ISLANDS.values()]
     return url, shell(title, desc, url, h1, graph(h1, url, qa, items), style, crumb, body, cta, more)

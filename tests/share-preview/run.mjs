@@ -301,7 +301,7 @@ check(deep.length === 1 && deep[0].name === 'Deep', 'place data', `only a thing 
 // (a place page, or a beach page's warning) is the page's copy, checked word for word above.
 for (const p of say.filter(Boolean)) for (const s of [p.title].concat(/Free, no signup\.$/.test(p.desc || '') ? [p.desc] : [])) {
   check(!/[\u2013\u2014]/.test(s), 'words', `dash in "${s}"`);
-  check(!/\bsafe\b/i.test(s.replace(/Ocean Safe/g, '')), 'words', `"safe" used as a verdict in "${s}"`);
+  check(!/\bsafe\b/i.test(s.replace(/OceanSafe/g, '')), 'words', `"safe" used as a verdict in "${s}"`);
   check(!/\b(drowning|rescue)s?\b/i.test(s), 'words', `drowning or rescue wording in "${s}"`);
 }
 // Next to a place name, "open" reads as the beach being open. A title may say it only as the

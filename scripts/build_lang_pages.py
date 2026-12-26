@@ -185,7 +185,7 @@ def shell(lang, title, desc, url, alts, ld, body):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/icons/og-image.png">
 <meta property="og:locale" content="{'ja_JP' if lang == 'ja' else 'hi_IN'}">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>
 {CSS.replace('FONT', t['font'])}
@@ -247,7 +247,7 @@ def beach_page(b, lang, D, others):
 
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": title.split(" | ")[0], "url": url, "inLanguage": t["ld_lang"],
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE},
          "about": {"@type": "Beach", "name": name, "alternateName": b["name"],
                    "geo": {"@type": "GeoCoordinates", "latitude": b["lat"], "longitude": b["lon"]},
                    "hasMap": mp, "containedInPlace": {"@type": "Place", "name": island}}},
@@ -287,7 +287,7 @@ def hub_page(lang, beaches, D):
         parts.append("".join(block))
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": t["hub_h1"], "url": url, "inLanguage": t["ld_lang"],
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE}},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE}},
         {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": nm, "url": u} for i, (nm, u) in enumerate(items)]}]}
     return url, shell(lang, t["hub_title"], t["hub_desc"].format(n=n), url, alts, ld, "\n".join(parts))
 

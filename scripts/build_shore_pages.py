@@ -174,7 +174,7 @@ def jelly_ics(key, lab, moons, url):
             cur += ch
         return out + [cur]
 
-    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ocean Safe//Box jellyfish calendar//EN", "CALSCALE:GREGORIAN",
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OceanSafe//Box jellyfish calendar//EN", "CALSCALE:GREGORIAN",
          "METHOD:PUBLISH", f"X-WR-CALNAME:Box jellyfish windows, {lab}"]
     for m in moons:
         a, z = m + d(8), m + d(13)        # DTEND is the day after the last day
@@ -221,7 +221,7 @@ def map_list(key, rows, chans=(), top=None):
     li += "".join(f'<li><a href="/?island={app}&amp;beach={b["id"]}">{e(S.nm(b))}: conditions today</a></li>' for b in rows)
     if not li: return ""
     return ('<div class="grp"><h2>Beach conditions today for each one</h2>'
-            '<p class="note">Each link opens the free Ocean Safe map on that exact spot, with today\'s readings. No sign in.</p>'
+            '<p class="note">Each link opens the free OceanSafe map on that exact spot, with today\'s readings. No sign in.</p>'
             f'<ul class="list">{li}</ul></div>')
 
 
@@ -229,7 +229,7 @@ def map_qa(key, what):
     """The live map link, in the text an assistant reads."""
     isl = S.ISLANDS[key]
     return (f"Is there a live map of {what}?",
-            f"Yes. The free Ocean Safe live map shows every {isl['label']} beach with today's wave height and wind, lifeguard hours "
+            f"Yes. The free OceanSafe live map shows every {isl['label']} beach with today's wave height and wind, lifeguard hours "
             f"and the mapped rip currents: {SITE}/?island={isl['app']} . It opens in any browser with no sign in and no download. "
             "The map shows conditions and hazards. It does not call a beach safe.")
 
@@ -242,7 +242,7 @@ def faq_block(qa):
 def ld_for(name, url, lab, rows, qa, key, crumb):
     isl = S.ISLANDS[key]
     g = [{"@type": "CollectionPage", "name": name, "url": url, "dateModified": TODAY,
-          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+          "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
           "about": {"@type": "Place", "name": f"{lab}, Hawaiʻi"}},
          {"@type": "BreadcrumbList", "itemListElement": [
              {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -263,12 +263,12 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
     more = " &middot; ".join(f'<a href="{h}">{e(t)}</a>' for t, h in links(key) if not url.endswith(h))
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beaches by Shore</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Beaches by Shore</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/beaches/">{e(lab)} beaches by shore</a> &rsaquo; {e(crumb)}</nav>
 {body}
-<a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in Ocean Safe →<small>Today's wave height, wind and alerts for every {e(lab)} beach. Free, no signup</small></a>
+<a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in OceanSafe →<small>Today's wave height, wind and alerts for every {e(lab)} beach. Free, no signup</small></a>
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More for {e(lab)}: {more} &middot; <a href="{isl['hub']}">{e(lab)} beaches today</a></p>
 </footer>
 </div>
@@ -310,7 +310,7 @@ def rip_page(key, beaches, chans, style):
     falling = [c for c in chans if c.get("stronger_on_falling_tide")]
     north_west = [b for b in rows if S.shore(b) in ("north", "west")]
     qa = [(f"Where are the rip currents on {lab}?",
-           f"{len(rows)} {lab} beaches in Ocean Safe's records name a rip or a current: {names(rows)}. "
+           f"{len(rows)} {lab} beaches in OceanSafe's records name a rip or a current: {names(rows)}. "
            f"{len(chans)} of the channels are mapped in the app, so you can see where the water runs out. "
            "Rips can form at any beach when waves are breaking, so read today's wave height for the beach you pick."),
           ("What do I do if a rip current pulls me out?",
@@ -329,7 +329,7 @@ def rip_page(key, beaches, chans, style):
                "the current is running before you go in."))
     qa.append(map_qa(key, f"{lab} rip currents"))
     body = f"""<h1>{e(lab)} rip currents: where they run, beach by beach</h1>
-<p class="lede">{len(rows)} {e(lab)} beaches in Ocean Safe's records name a rip or a current: {e(names(rows))}. Each row gives the record's own line and links to the beach's page with today's wave height, wind and any NWS surf advisory.</p>
+<p class="lede">{len(rows)} {e(lab)} beaches in OceanSafe's records name a rip or a current: {e(names(rows))}. Each row gives the record's own line and links to the beach's page with today's wave height, wind and any NWS surf advisory.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
 <div class="grp"><h2>If a rip current pulls you out</h2><ul class="list">
 <li>Relax and float. A rip pulls you away from shore, not under.</li>
@@ -341,11 +341,11 @@ def rip_page(key, beaches, chans, style):
 {map_list(key, rows, chans)}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
-<li>Rip lines and mapped channels: Ocean Safe's own beach records, which name their sources in the app.</li>
+<li>Rip lines and mapped channels: OceanSafe's own beach records, which name their sources in the app.</li>
 <li>Winter surf line: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, State of Hawaiʻi.</li>
 <li>What to do: <a href="{NOAA_RIP}" rel="noopener">NOAA</a>.</li>
 </ul></div>"""
-    title = f"{lab} rip currents: where they run at each beach, and what to do | Ocean Safe"
+    title = f"{lab} rip currents: where they run at each beach, and what to do | OceanSafe"
     desc = (f"Rip currents on {lab}, beach by beach: {len(rows)} beaches whose record names a rip or current, "
             f"{len(chans)} mapped channels, lifeguard hours and NOAA's steps if one pulls you out.")
     return url, rows, shell(key, title, desc, url, f"{lab} rip currents", ld_for(f"{lab} rip currents", url, lab, rows, qa, key, "Rip currents"),
@@ -380,7 +380,7 @@ def jelly_page(key, beaches, style):
            "Get out of the water and tell a lifeguard. Rinse with vinegar if the guard has it and pick off any tentacle pieces "
            "with a gloved hand or a card. Call 911 for trouble breathing, chest pain or a big area of skin."),
           ("Where does this calendar come from?",
-           "Ocean Safe works out the full moon times and adds 8 to 12 days. The Waikīkī Aquarium publishes a calendar on the "
+           "OceanSafe works out the full moon times and adds 8 to 12 days. The Waikīkī Aquarium publishes a calendar on the "
            "same pattern. Look for posted signs and ask the lifeguard on the day.")]
     qa.append(map_qa(key, f"{lab} beaches"))
     srows = "".join(row(key, b) for b in rows)
@@ -394,11 +394,11 @@ def jelly_page(key, beaches, style):
 {map_list(key, rows)}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
-<li>Full moon times: computed by Ocean Safe (Meeus, Astronomical Algorithms), the same as the app and the Ocean Safe assistant connector.</li>
+<li>Full moon times: computed by OceanSafe (Meeus, Astronomical Algorithms), the same as the app and the OceanSafe assistant connector.</li>
 <li>The 8 to 12 day pattern: the <a href="{AQUARIUM}" rel="noopener">Waikīkī Aquarium</a> box jellyfish calendar uses the same pattern.</li>
-<li>Which beaches are on which side: Ocean Safe's own beach records.</li>
+<li>Which beaches are on which side: OceanSafe's own beach records.</li>
 </ul></div>"""
-    title = f"Box jellyfish calendar {span}, {lab}: dates by full moon and the beaches they reach | Ocean Safe"
+    title = f"Box jellyfish calendar {span}, {lab}: dates by full moon and the beaches they reach | OceanSafe"
     desc = (f"{lab} box jellyfish calendar for {span}: the days 8 to 12 after each full moon, in Hawaiʻi time, and the "
             f"{len(rows)} beaches on the sides where they come in. {when}.")
     return url, rows, shell(key, title, desc, url, f"Box jellyfish calendar, {lab}",
@@ -437,7 +437,7 @@ def side_page(key, side, beaches, chans, style):
            "The NWS Honolulu surf forecast is at weather.gov/hfo."),
           (f"Which {short} beaches have lifeguards?",
            (f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in guarded) + ".")
-           if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in Ocean Safe's records."),
+           if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records."),
           (f"When is {the(short)} calm?",
            f"By the State of Hawaiʻi's season lines, {main} facing shores in winter: \"{S.SEASONS['winter']['lines'][main]}\" "
            f"In summer: \"{S.SEASONS['summer']['lines'][main]}\" Wave conditions change by the day, so read today's numbers.")]
@@ -450,7 +450,7 @@ def side_page(key, side, beaches, chans, style):
                    "This side is one where they usually come in 8 to 12 days after a full moon. The dates are on the box jellyfish calendar page."))
     qa.append(map_qa(key, f"{short} beaches"))
     body = f"""<h1>{e(sname)} beaches today: surf, lifeguards and the hazard at each</h1>
-<p class="lede">{len(rows)} beaches on {e(the(short))} in Ocean Safe's records: {e(names(rows))}. Each one links to its page with today's wave height, wind, lifeguard hours and any NWS surf advisory.</p>
+<p class="lede">{len(rows)} beaches on {e(the(short))} in OceanSafe's records: {e(names(rows))}. Each one links to its page with today's wave height, wind, lifeguard hours and any NWS surf advisory.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
 <div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span><span><span class="sw a"></span> Carries a hazard warning in the app</span></div>
 <div class="grp">{items}</div>
@@ -460,11 +460,11 @@ def side_page(key, side, beaches, chans, style):
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, State of Hawaiʻi. Advisory sizes: <a href="{S.NWS_SURF}" rel="noopener">NWS Honolulu</a>.</li>
 <li>Lifeguard towers and hours: the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a> and the county.</li>
-<li>Which side a beach is on, the way it faces, reefs and hazards: Ocean Safe's own beach records.</li>
+<li>Which side a beach is on, the way it faces, reefs and hazards: OceanSafe's own beach records.</li>
 </ul></div>"""
-    title = f"{short} beaches today{'' if lab in short else ', ' + lab}: surf, lifeguards and hazards by beach | Ocean Safe"
+    title = f"{short} beaches today{'' if lab in short else ', ' + lab}: surf, lifeguards and hazards by beach | OceanSafe"
     if short in ("Kona", "Kohala Coast", "Hilo and Puna", "Kaʻū"):
-        title = f"{short} beaches today, Big Island: surf, lifeguards and hazards by beach | Ocean Safe"
+        title = f"{short} beaches today, Big Island: surf, lifeguards and hazards by beach | OceanSafe"
     desc = (f"{len(rows)} {short} beaches with today's surf one tap away, lifeguard hours, the hazard at each, the State's winter "
             f"and summer lines and the NWS surf advisory size.")
     return url, rows, shell(key, title, desc, url, f"{sname} beaches",
@@ -541,7 +541,7 @@ def snorkel_page(key, beaches, style):
         if not here: continue
         cards += (f'<div class="grp"><h2>{e(sname)}</h2>' + "".join(row(key, b, note(b)) for b in here)
                   + f'<p class="note">Surf season lines and advisory sizes for this side: <a href="/{key}/beaches/{sslug}">{e(sname)} beaches</a>.</p></div>')
-    clear = ("Ocean Safe does not measure water clarity, so this page does not say how clear the water is. What stirs it up is on the page: "
+    clear = ("OceanSafe does not measure water clarity, so this page does not say how clear the water is. What stirs it up is on the page: "
              "waves lift sand off the bottom, wind chops the surface, and rain sends brown runoff out of streams. "
              "Look at the water from the sand before you gear up, and stay out if it is brown.")
     qa = [(f"What are the snorkel conditions on {lab} today?", now + (f" {alert}" if alert else "") + " These are model readings, not a verdict on any beach."),
@@ -550,7 +550,7 @@ def snorkel_page(key, beaches, style):
             "so open the beach's page and read its hazard line first." if have else "The table on this page sorts by wave height as soon as the readings arrive.")),
           (f"How clear is the water on {lab} today?", clear),
           (f"Which {lab} snorkel beaches have lifeguards?",
-           (f"{len(guarded)} of the {len(rows)} here: {names(guarded)}. Hours are on each row." if guarded else f"None of the {len(rows)} here has a tower in Ocean Safe's records.")),
+           (f"{len(guarded)} of the {len(rows)} here: {names(guarded)}. Hours are on each row." if guarded else f"None of the {len(rows)} here has a tower in OceanSafe's records.")),
           map_qa(key, f"{lab} snorkel conditions")]
     safety = next((f"/{p}" for p in (f"{key}/guide/{key}-snorkel-safety-where-people-get-in-trouble",) if (ROOT / f"{p}.html").exists()), "")
     body = f"""<h1>{e(lab)} snorkel conditions today: waves and wind at {len(rows)} beaches</h1>
@@ -584,12 +584,12 @@ def hub(key, made, style):
     rows = "".join(f'<a class="row" href="{h}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span>'
                    f'<span class="rd">{n} beaches</span></span><span class="rarrow">→</span></a>' for t, h, n in made)
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": f"{lab} beaches by shore", "url": url,
-                     "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}}, ensure_ascii=False)
+                     "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}}, ensure_ascii=False)
     body = f"""<h1>{e(lab)} beaches by shore: rip currents, box jellyfish and each side of the island</h1>
 <p class="lede">Each page groups {e(lab)} beaches by a side of the island or a hazard. Every row links to the beach's page with today's conditions.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
 <div class="grp">{rows}</div>"""
-    return shell(key, f"{lab} beaches by shore: rip currents, box jellyfish, each side | Ocean Safe",
+    return shell(key, f"{lab} beaches by shore: rip currents, box jellyfish, each side | OceanSafe",
                  f"{lab} beaches by side of the island, plus rip currents and the box jellyfish calendar, each with lifeguard hours and today's conditions.",
                  url, f"{lab} beaches by shore", ld, style, "All", body)
 

@@ -1106,7 +1106,7 @@
   "targetQuery": "maui travel guide",
   "slug": "maui-travel-guide",
   "set": "pillar",
-  "intro": "Maui is two resort coasts, one 10,023 foot volcano, one long famous road and a lot of ocean that looks calmer than it is. This page is the short version of every Maui guide on Ocean Safe, with a link to the detail behind each point and to live conditions for every beach.",
+  "intro": "Maui is two resort coasts, one 10,023 foot volcano, one long famous road and a lot of ocean that looks calmer than it is. This page is the short version of every Maui guide on OceanSafe, with a link to the detail behind each point and to live conditions for every beach.",
   "sections": [
    {
     "h2": "When to go",
@@ -1126,7 +1126,7 @@
    },
    {
     "h2": "The ocean, read this first",
-    "body": "<p>Of the 45 Maui beaches Ocean Safe tracks, 10 have a lifeguard tower, and the big resort beaches at Kāʻanapali and Wailea are not among them. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi.</p><p>Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>, and see <a href=\"/maui-beaches\">the guide to every Maui shore</a> and <a href=\"/maui/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
+    "body": "<p>Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower, and the big resort beaches at Kāʻanapali and Wailea are not among them. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi.</p><p>Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>, and see <a href=\"/maui-beaches\">the guide to every Maui shore</a> and <a href=\"/maui/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
    },
    {
     "h2": "What to do and where to eat",
@@ -1141,7 +1141,7 @@
    "West Maui and South Maui are the two main resort coasts, about an hour apart.",
    "Kahului averages under 1 inch of rain a month from May through October.",
    "Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley require advance reservations for visitors.",
-   "Of the 45 Maui beaches Ocean Safe tracks, 10 have a lifeguard tower.",
+   "Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower.",
    "Maui County allows only mineral sunscreen.",
    "Hāna is about 52 miles from Kahului, 2.5 to 3 hours each way."
   ],
@@ -1313,7 +1313,7 @@
   "targetQuery": "maui beaches",
   "slug": "maui-beaches",
   "set": "pillar",
-  "intro": "Ocean Safe tracks 45 beaches and shoreline spots on Maui. 23 are places people swim, snorkel or walk, and 22 are places to watch from shore. 10 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
+  "intro": "OceanSafe tracks 45 beaches and shoreline spots on Maui. 23 are places people swim, snorkel or walk, and 22 are places to watch from shore. 10 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
   "sections": [
    {
     "h2": "West Maui beaches",
@@ -1333,7 +1333,7 @@
    },
    {
     "h2": "Lifeguards, and where they are",
-    "body": "<p>Of the 45 Maui beaches and shoreline spots Ocean Safe tracks, 10 have a full time county lifeguard tower: <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>, <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>, <a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>, <a href=\"/maui/today/big_beach_makena\">Big Beach (Oneloa, Mākena State Park)</a>, <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, <a href=\"/maui/today/baldwin\">H.A. Baldwin Beach Park</a>, <a href=\"/maui/today/hookipa\">Hoʻokipa Beach Park</a>, <a href=\"/maui/today/hana_bay\">Hāna Bay</a>, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/maui/best/maui-beaches-with-lifeguards\">Maui beaches with lifeguards</a>.</p>"
+    "body": "<p>Of the 45 Maui beaches and shoreline spots OceanSafe tracks, 10 have a full time county lifeguard tower: <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>, <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>, <a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>, <a href=\"/maui/today/big_beach_makena\">Big Beach (Oneloa, Mākena State Park)</a>, <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, <a href=\"/maui/today/baldwin\">H.A. Baldwin Beach Park</a>, <a href=\"/maui/today/hookipa\">Hoʻokipa Beach Park</a>, <a href=\"/maui/today/hana_bay\">Hāna Bay</a>, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/maui/best/maui-beaches-with-lifeguards\">Maui beaches with lifeguards</a>.</p>"
    },
    {
     "h2": "How to choose, and what to check",
@@ -1341,7 +1341,7 @@
    }
   ],
   "keyFacts": [
-   "Ocean Safe tracks 45 Maui beaches and shoreline spots.",
+   "OceanSafe tracks 45 Maui beaches and shoreline spots.",
    "10 Maui beaches on the map have a full time county lifeguard tower.",
    "22 Maui spots are listed as places to watch from shore, not to swim.",
    "West Maui: The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell.",
@@ -1349,7 +1349,7 @@
    "North Shore: Pāʻia to Kahului. Trade wind and winter surf country, known for windsurfing more than swimming."
   ],
   "cautions": [
-   "Ocean Safe never calls a beach safe. Conditions change by the hour.",
+   "OceanSafe never calls a beach safe. Conditions change by the hour.",
    "A lifeguard tower is not a promise of calm water. Ask the lifeguard where to swim.",
    "Resort beaches often have no county lifeguard."
   ],
@@ -1386,7 +1386,7 @@
   "targetQuery": "things to do maui",
   "slug": "things-to-do-maui",
   "set": "pillar",
-  "intro": "These are the 33 places and 10 trails on the Ocean Safe map for Maui, grouped by area so you can plan a day without crossing the island twice. Prices and hours come from our map and can change, so check before you drive. Each name opens that place on the live map.",
+  "intro": "These are the 33 places and 10 trails on the OceanSafe map for Maui, grouped by area so you can plan a day without crossing the island twice. Prices and hours come from our map and can change, so check before you drive. Each name opens that place on the live map.",
   "sections": [
    {
     "h2": "South Maui",
@@ -1410,7 +1410,7 @@
    },
    {
     "h2": "Trails and walks",
-    "body": "<p>Ocean Safe maps 10 trails on Maui: <a href=\"/maui/trails/hoapili-kings-hwy\">Hoapili Trail (King&#x27;s Highway): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/honomanu-jaw-view\">Garden of Eden Arboretum (Keʻanae Overlook walk): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/iao-needle\">ʻĪao Needle Lookout &amp; Ethnobotanical Loop: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/lahaina-pali-west\">Lahaina Pali Trail (West / Ukumehame): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail (Bamboo Forest / Waimoku Falls): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/sliding-sands\">Keoneheʻeheʻe (Sliding Sands) Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/twin-falls\">Twin Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-coastal-dunes\">Waiheʻe Coastal Dunes &amp; Wetlands Refuge: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-ridge\">Waiheʻe Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/maui/trails/\">all Maui trails</a>.</p>"
+    "body": "<p>OceanSafe maps 10 trails on Maui: <a href=\"/maui/trails/hoapili-kings-hwy\">Hoapili Trail (King&#x27;s Highway): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/honomanu-jaw-view\">Garden of Eden Arboretum (Keʻanae Overlook walk): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/iao-needle\">ʻĪao Needle Lookout &amp; Ethnobotanical Loop: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/lahaina-pali-west\">Lahaina Pali Trail (West / Ukumehame): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail (Bamboo Forest / Waimoku Falls): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/sliding-sands\">Keoneheʻeheʻe (Sliding Sands) Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/twin-falls\">Twin Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-coastal-dunes\">Waiheʻe Coastal Dunes &amp; Wetlands Refuge: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-ridge\">Waiheʻe Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/maui/trails/\">all Maui trails</a>.</p>"
    },
    {
     "h2": "Free days and rainy days",
@@ -1418,7 +1418,7 @@
    }
   ],
   "keyFacts": [
-   "The Ocean Safe map lists 33 things to do and 10 trails on Maui.",
+   "The OceanSafe map lists 33 things to do and 10 trails on Maui.",
    "16 of them are free.",
    "2 work on a rainy day."
   ],

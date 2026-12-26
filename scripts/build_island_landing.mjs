@@ -160,7 +160,7 @@ const MODIFIED = ((existsSync(OUT) ? readFileSync(OUT, 'utf8') : '').match(/"dat
 const jsonld = {
   '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: TITLE, url: `${SITE}/${PATH}/`, dateModified: MODIFIED,
-      description: desc, isPartOf: { '@type': 'WebSite', name: 'Ocean Safe', url: SITE + '/' },
+      description: desc, isPartOf: { '@type': 'WebSite', name: 'OceanSafe', url: SITE + '/' },
       about: { '@type': 'Place', name: LABEL } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
@@ -180,16 +180,16 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>${escA(TITLE)} | Ocean Safe</title>
+<title>${escA(TITLE)} | OceanSafe</title>
 <meta name="description" content="${escA(desc)}">
 <link rel="canonical" href="${SITE}/${PATH}/">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta property="og:title" content="${escA(TITLE)} | Ocean Safe">
+<meta property="og:title" content="${escA(TITLE)} | OceanSafe">
 <meta property="og:description" content="${escA(desc)}">
 <meta property="og:url" content="${SITE}/${PATH}/">
 <meta property="og:image" content="${SITE}/icons/og-image.png">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -199,7 +199,7 @@ const html = `<!DOCTYPE html>
 <style>${CSS}</style>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
-<body><div class="wrap"><header class="top"><a href="/${PATH}/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>${esc(LABEL)} Beaches</small></span></a></header><nav class="crumb"><a href="/">Home</a> &rsaquo; ${esc(LABEL)}</nav><h1>${esc(LABEL)} beaches and ocean conditions today</h1><p class="intro">A free, no-login guide to ${esc(LABEL)}'s ocean: today's readings and ${pageCount} beach pages.${guardCount ? ` ${guardCount} have a lifeguard tower.` : ''} We report conditions and facts. We do not call a beach safe.</p>${SUMMARY}<a class="cta" href="/go/${island}">Open the live ${esc(LABEL)} map →</a><h2 class="sh">Know before you go</h2>${row(`/${TODAY}/`, `${LABEL} beach conditions today`, `Wave height, wind and lifeguard hours, by beach and by coast.`)}${row(`/${TODAY}/dangerous-beaches`, `${LABEL} beaches to watch from shore`, `The beaches that carry a warning, and why.`, 'warn')}<h2 class="sh">By coast</h2>${regionRows}${listRows ? `<h2 class="sh">Beach lists</h2>${listRows}` : ''}${dailyRows ? `<h2 class="sh">Check today</h2>${dailyRows}` : ''}${seasonRows ? `<h2 class="sh">By season</h2>${seasonRows}` : ''}${moreRows ? `<h2 class="sh">More on ${esc(LABEL)}</h2>${moreRows}` : ''}${guideBlocks}${pillarRows ? `<h2 class="sh">Start here</h2>${pillarRows}` : ''}<footer><p><strong>Ocean Safe</strong>: a free ocean conditions guide. We never certify a beach as safe.</p><p style="margin-top:8px"><a href="/${TODAY}/">Conditions</a> &middot; <a href="/${TODAY}/dangerous-beaches">Watch from shore</a>${has(`${GUIDE}/index.html`) ? ` &middot; <a href="/${GUIDE}/">${esc(LABEL)} guides</a>` : ''} &middot; <a href="/go/${island}">Map</a> &middot; <a href="/kauai/">Kauaʻi</a> &middot; <a href="/oahu/">Oʻahu</a> &middot; <a href="/maui/">Maui</a> &middot; <a href="/big-island/">Hawaiʻi Island</a></p><p style="margin-top:8px"><a href="/embed/">Free widget for your site</a> &middot; <a href="/assistant">Ask in ChatGPT or Claude</a> &middot; <a href="/rentals">Kauaʻi gear rentals</a> &middot; <a href="/hi/">हिन्दी</a> &middot; <a href="/press">Press</a></p></footer></div></body>
+<body><div class="wrap"><header class="top"><a href="/${PATH}/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>${esc(LABEL)} Beaches</small></span></a></header><nav class="crumb"><a href="/">Home</a> &rsaquo; ${esc(LABEL)}</nav><h1>${esc(LABEL)} beaches and ocean conditions today</h1><p class="intro">A free, no-login guide to ${esc(LABEL)}'s ocean: today's readings and ${pageCount} beach pages.${guardCount ? ` ${guardCount} have a lifeguard tower.` : ''} We report conditions and facts. We do not call a beach safe.</p>${SUMMARY}<a class="cta" href="/go/${island}">Open the live ${esc(LABEL)} map →</a><h2 class="sh">Know before you go</h2>${row(`/${TODAY}/`, `${LABEL} beach conditions today`, `Wave height, wind and lifeguard hours, by beach and by coast.`)}${row(`/${TODAY}/dangerous-beaches`, `${LABEL} beaches to watch from shore`, `The beaches that carry a warning, and why.`, 'warn')}<h2 class="sh">By coast</h2>${regionRows}${listRows ? `<h2 class="sh">Beach lists</h2>${listRows}` : ''}${dailyRows ? `<h2 class="sh">Check today</h2>${dailyRows}` : ''}${seasonRows ? `<h2 class="sh">By season</h2>${seasonRows}` : ''}${moreRows ? `<h2 class="sh">More on ${esc(LABEL)}</h2>${moreRows}` : ''}${guideBlocks}${pillarRows ? `<h2 class="sh">Start here</h2>${pillarRows}` : ''}<footer><p><strong>OceanSafe</strong>: a free ocean conditions guide. We never certify a beach as safe.</p><p style="margin-top:8px"><a href="/${TODAY}/">Conditions</a> &middot; <a href="/${TODAY}/dangerous-beaches">Watch from shore</a>${has(`${GUIDE}/index.html`) ? ` &middot; <a href="/${GUIDE}/">${esc(LABEL)} guides</a>` : ''} &middot; <a href="/go/${island}">Map</a> &middot; <a href="/kauai/">Kauaʻi</a> &middot; <a href="/oahu/">Oʻahu</a> &middot; <a href="/maui/">Maui</a> &middot; <a href="/big-island/">Hawaiʻi Island</a></p><p style="margin-top:8px"><a href="/embed/">Free widget for your site</a> &middot; <a href="/assistant">Ask in ChatGPT or Claude</a> &middot; <a href="/rentals">Kauaʻi gear rentals</a> &middot; <a href="/hi/">हिन्दी</a> &middot; <a href="/press">Press</a></p></footer></div></body>
 </html>
 `;
 

@@ -5,7 +5,7 @@
    2. Text your group: a ready message in the phone's own share menu, or copied where there is none.
       Counted as the app counts its Share sheet (share_tap, share_landing), so /sales adds them up.
       share_sent says the menu was finished or the copy worked. Who it went to is never known here.
-   3. On the second visit, offers to add Ocean Safe to the home screen. The visit count stays on this device.
+   3. On the second visit, offers to add OceanSafe to the home screen. The visit count stays on this device.
    Test: node tests/share/pages.mjs */
 (function () {
   'use strict';
@@ -141,7 +141,7 @@
   window.addEventListener('beforeinstallprompt', function (ev) {
     ev.preventDefault();
     deferred = ev;
-    card('Back again? Keep Ocean Safe on your home screen so today\'s conditions are one tap away.', function () {
+    card('Back again? Keep OceanSafe on your home screen so today\'s conditions are one tap away.', function () {
       if (!deferred) return;
       deferred.prompt();
       if (deferred.userChoice) deferred.userChoice.then(function (c) { if (c && c.outcome === 'accepted') accepted(); });
@@ -153,6 +153,6 @@
 
   var ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua)) {
-    card('Back again? To keep Ocean Safe on your home screen, tap the Share button in Safari, then Add to Home Screen.', null);
+    card('Back again? To keep OceanSafe on your home screen, tap the Share button in Safari, then Add to Home Screen.', null);
   }
 })();

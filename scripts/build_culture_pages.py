@@ -76,7 +76,7 @@ SRC = {
     "inat": ("iNaturalist, research grade observations of species found only in Hawaiʻi, open locations only",
              "https://www.inaturalist.org/observations?place_id=11&endemic=true&quality_grade=research"),
     "nps": ("U.S. National Park Service, The Ahupuaʻa", "https://home.nps.gov/havo/learn/historyculture/ahupuaa.htm"),
-    "os": ("Ocean Safe beach records", SITE + "/today/how-we-score"),
+    "os": ("OceanSafe beach records", SITE + "/today/how-we-score"),
 }
 
 # Place kinds that may be named on a page, and words that hold a name back whatever its kind.
@@ -275,12 +275,12 @@ def shell(title, desc, url, og, ld, crumbs, body, miss, style):
     return head + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Hawaiʻi land and native life</small></span></a>
+  <a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Hawaiʻi land and native life</small></span></a>
 </header>
 <nav class="crumb">{nav}</nav>
 {body}
 <footer>
-  <p><strong>Ocean Safe</strong> is a free, no-login guide for Hawaiʻi visitors. Every line on this page is read from the named public source beside it. Sacred sites are not listed.</p>
+  <p><strong>OceanSafe</strong> is a free, no-login guide for Hawaiʻi visitors. Every line on this page is read from the named public source beside it. Sacred sites are not listed.</p>
   <p style="margin-top:8px"><a href="/ahupuaa/">Ahupuaʻa</a> &middot; <a href="/native-species/">Native species</a> &middot; <a href="/today/">Kauaʻi beaches</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a></p>
 </footer>
 </div>
@@ -394,13 +394,13 @@ def ahu_page(a, species, kw, peers, fetched, style):
     faq_html, faq_ld = faq_parts(qa)
 
     where = f"{a['moku']}, {isl['label']}" if (name, a["island"]) in SAME_NAME else isl["label"]   # two ʻĀpua on Hawaiʻi Island
-    title = f"{name} ahupuaʻa, {where}: moku, size, streams and native species | Ocean Safe"
+    title = f"{name} ahupuaʻa, {where}: moku, size, streams and native species | OceanSafe"
     desc = (f"{name} is an ahupuaʻa in the moku of {a['moku']} on {isl['label']}. Size, ridge to shore, rain, streams, the 1848 Māhele and the native "
             "species recorded there, each from a named public source.")
     crumbs = [("Home", "/"), ("Ahupuaʻa", "/ahupuaa/"), (isl["label"], f"/ahupuaa/{isl['dir']}/"), (name, None)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": f"{name} ahupuaʻa, {isl['label']}", "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}, "about": {"@type": "Place", "name": f"{name} ahupuaʻa"}},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}, "about": {"@type": "Place", "name": f"{name} ahupuaʻa"}},
         crumbs_ld([("Home", "/"), ("Ahupuaʻa", "/ahupuaa/"), (isl["label"], f"/ahupuaa/{isl['dir']}/"), (name, ahu_url(a))]),
         {"@type": "Place", "name": f"{name} ahupuaʻa", "containedInPlace": {"@type": "Place", "name": f"Moku of {a['moku']}, {isl['label']}, Hawaiʻi"}}]}
     if faq_ld: ld["@graph"].append(faq_ld)
@@ -410,7 +410,7 @@ def ahu_page(a, species, kw, peers, fetched, style):
 <h1>{e(name)} ahupuaʻa, {e(isl['label'])}</h1>
 <p class="intro">{e(intro)}{cite("gis")}</p>
 
-<a class="cta" href="/?island={a['island']}">See {e(name)} on the Ocean Safe map →<small>Open the map, tap the kalo leaf button for the Culture layer, then tap {e(name)}. Free, no signup</small></a>
+<a class="cta" href="/?island={a['island']}">See {e(name)} on the OceanSafe map →<small>Open the map, tap the kalo leaf button for the Culture layer, then tap {e(name)}. Free, no signup</small></a>
 
 <section>
   <h2 class="sh">{e(name)} at a glance</h2>
@@ -502,12 +502,12 @@ def sp_page(s, kw, peers, fetched, style):
     faq_html, faq_ld = faq_parts(qa)
 
     shown = f"{both}, {s['sci']}" if both in SAME_NAME else both   # several species share a Hawaiian name
-    title = f"{shown}: where it has been seen in Hawaiʻi and what it is | Ocean Safe"
+    title = f"{shown}: where it has been seen in Hawaiʻi and what it is | OceanSafe"
     desc = (f"{both}, {s['sci']}: a {GROUP_ONE[s['grp']].lower()} found only in Hawaiʻi. The ahupuaʻa where it has been recorded on each island"
             + (", Hawaiian knowledge and natural history" if n else "") + ", each from a named source.")
     crumbs = [("Home", "/"), ("Native species", "/native-species/"), (name, None)]
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "name": both, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+        {"@type": "WebPage", "name": both, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
          "about": {"@type": "Taxon", "name": s["sci"], "alternateName": [x for x in (s["hw"], s["en"]) if x], "taxonRank": "species"}},
         crumbs_ld([("Home", "/"), ("Native species", "/native-species/"), (name, sp_url(s))])]}
     if faq_ld: ld["@graph"].append(faq_ld)
@@ -524,7 +524,7 @@ def sp_page(s, kw, peers, fetched, style):
 </section>
 
 {note_html}{where_html}
-<a class="cta" href="/">See which native species have been recorded where you are standing →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
+<a class="cta" href="/">See which native species have been recorded where you are standing →<small>Open the OceanSafe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
 
 {faq_html}
 <div class="care">Please look without picking or touching.</div>
@@ -541,7 +541,7 @@ def sp_page(s, kw, peers, fetched, style):
 # ── hubs ────────────────────────────────────────────────────────────────────
 def hub_ld(name, path, crumbs):
     return {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "name": name, "url": SITE + path, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+        {"@type": "CollectionPage", "name": name, "url": SITE + path, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
         crumbs_ld(crumbs)]}
 
 
@@ -556,12 +556,12 @@ def ahu_island_hub(key, ahus, style):
         secs += (f'<section>\n  <h2 class="sh">Moku of {e(mk)}: {len(rows)} ahupuaʻa</h2>\n  <table class="rd"><tr><th>Ahupuaʻa</th><th>Acres</th><th>Streams</th><th>Native species recorded</th></tr>'
                  + "".join(f'<tr><td><a href="{ahu_url(a)}">{e(a["name"])}</a></td><td>{a["acres"]:,}</td><td>{len(a["wai"]) or ""}</td><td>{len(a["life"]) or ""}</td></tr>' for a in rows)
                  + "</table>\n</section>\n")
-    title = f"Ahupuaʻa of {isl['label']}: all {len(mine)} by moku, with size, streams and native species | Ocean Safe"
+    title = f"Ahupuaʻa of {isl['label']}: all {len(mine)} by moku, with size, streams and native species | OceanSafe"
     desc = f"Every ahupuaʻa on {isl['label']}, grouped by its moku, with acres, streams and the native species recorded in each. From State of Hawaiʻi and other named public sources."
     body = f"""
 <h1>Ahupuaʻa of {e(isl['label'])}</h1>
 <p class="intro">{e(isl['label'])} has {len(mine)} ahupuaʻa in {len(moku)} moku in the State boundary layer. Pick one to see its size, ridge to shore, rain, streams, the 1848 Māhele and the native species recorded there.{cite("gis")}</p>
-<a class="cta" href="/?island={key}">Find the ahupuaʻa you are standing in →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
+<a class="cta" href="/?island={key}">Find the ahupuaʻa you are standing in →<small>Open the OceanSafe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
 {secs}{src_list(["gis", "dar", "inat"])}
 <div class="crosslinks"><div class="lbl">Other islands</div><div class="chips">{"".join(f'<a class="chip" href="/ahupuaa/{v["dir"]}/">{e(v["label"])}</a>' for k, v in ISLANDS.items() if k != key)}<a class="chip" href="/native-species/{isl['dir']}/">Native species on {e(isl['label'])}</a></div></div>
 """
@@ -574,13 +574,13 @@ def ahu_root_hub(ahus, style):
     rows = "".join(f'<tr><td><a href="/ahupuaa/{v["dir"]}/">{e(v["label"])}</a></td><td>{len({a["moku"] for a in ahus if a["island"] == k})}</td><td>{sum(1 for a in ahus if a["island"] == k)}</td></tr>'
                    for k, v in ISLANDS.items())
     qa = [("What is an ahupuaʻa?", "The National Park Service describes ahupuaʻa as named land sections that were the basic units of agricultural production. Each one sits inside a larger district called a moku."),
-          ("How do I find out which ahupuaʻa I am in?", "Open the Ocean Safe map, tap the kalo leaf button to turn on the Culture layer, and tap the place where you are. The boundaries drawn are the State of Hawaiʻi ahupuaʻa layer.")]
+          ("How do I find out which ahupuaʻa I am in?", "Open the OceanSafe map, tap the kalo leaf button to turn on the Culture layer, and tap the place where you are. The boundaries drawn are the State of Hawaiʻi ahupuaʻa layer.")]
     faq_html, faq_ld = faq_parts(qa)
     ld = hub_ld("Ahupuaʻa of Hawaiʻi", "/ahupuaa/", [("Home", "/"), ("Ahupuaʻa", "/ahupuaa/")]); ld["@graph"].append(faq_ld)
     body = f"""
 <h1>Ahupuaʻa of Hawaiʻi: find the one you are standing in</h1>
 <p class="intro">An ahupuaʻa is a named section of land. The National Park Service describes them as the basic units of agricultural production, each inside a larger district called a moku.{cite("nps")} These pages cover the {len(ahus)} ahupuaʻa on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island in the State boundary layer.{cite("gis")}</p>
-<a class="cta" href="/">Find the ahupuaʻa you are standing in →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
+<a class="cta" href="/">Find the ahupuaʻa you are standing in →<small>Open the OceanSafe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
 <section>
   <h2 class="sh">By island</h2>
   <table class="rd"><tr><th>Island</th><th>Moku</th><th>Ahupuaʻa</th></tr>{rows}</table>
@@ -590,7 +590,7 @@ def ahu_root_hub(ahus, style):
 {src_list(["gis", "nps", "usgs", "rain", "dar", "mah", "soe", "inat"])}
 <div class="crosslinks"><div class="lbl">Also</div><div class="chips"><a class="chip" href="/native-species/">Native species of Hawaiʻi</a></div></div>
 """
-    return shell("Ahupuaʻa of Hawaiʻi: what they are and which one you are in | Ocean Safe",
+    return shell("Ahupuaʻa of Hawaiʻi: what they are and which one you are in | OceanSafe",
                  "What an ahupuaʻa is, and every ahupuaʻa on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island by moku, with size, streams, the 1848 Māhele and native species, each from a named public source.",
                  SITE + "/ahupuaa/", "Ahupuaʻa of Hawaiʻi", ld, [("Home", "/"), ("Ahupuaʻa", None)], body, [], style)
 
@@ -609,14 +609,14 @@ def sp_hub(species, key, fetched, style):
                  + sp_cards([(s["sci"], count(s)) for s in rows], species) + "\n</section>\n")
     where = f"on {isl['label']}" if isl else "in Hawaiʻi"
     h1 = f"Native plants and animals to look for {where}"
-    title = f"{h1}: {len(pool)} species found only in Hawaiʻi | Ocean Safe"
+    title = f"{h1}: {len(pool)} species found only in Hawaiʻi | OceanSafe"
     desc = (f"{len(pool)} plants, birds, fish and other species found only in Hawaiʻi that have checked sightings {where}, "
             "with Hawaiian and English names, drawings and the ahupuaʻa where each has been recorded.")
     other = "".join(f'<a class="chip" href="/native-species/{v["dir"]}/">{e(v["label"])}</a>' for k, v in ISLANDS.items() if k != key)
     body = f"""
 <h1>{e(h1)}</h1>
 <p class="intro">{len(pool)} species found only in Hawaiʻi have checked sightings inside mapped ahupuaʻa {e(where)}, as of {fetched}. Most recorded first in each group. This shows what people have recorded, not everything that lives here.{cite("inat")}</p>
-<a class="cta" href="/{'?island=' + key if isl else ''}">See what has been recorded where you are standing →<small>Open the Ocean Safe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
+<a class="cta" href="/{'?island=' + key if isl else ''}">See what has been recorded where you are standing →<small>Open the OceanSafe map and tap the kalo leaf button for the Culture layer. Free, no signup</small></a>
 {secs}
 <div class="care">Please look without picking or touching.</div>
 {src_list(["inat"])}

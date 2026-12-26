@@ -35,7 +35,7 @@ ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 F.ISLANDS["kauai"] = dict(label="Kauaʻi", path="kauai")
 ISLANDS = F.ISLANDS
 TODAY_DIR = {"kauai": "today"}
-NOT_US = "Ocean Safe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
+NOT_US = "OceanSafe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
 DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 # kind: town (a place people stay or visit), airport, port (cruise), resort
@@ -200,18 +200,18 @@ def page(k, place, data, all_places):
         d1, b1 = close[0]
         d0, b0 = guarded[0]
         same = b0["id"] == b1["id"]
-        lead = (f"The closest beach to {name} on the Ocean Safe map is {b1['name']}, {fine(d1)} away. "
+        lead = (f"The closest beach to {name} on the OceanSafe map is {b1['name']}, {fine(d1)} away. "
                 + (f"It has a {LG[b1['lifeguard']]}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away.")
                 + (f" {b1['name']} carries a hazard warning in the app, so read its page first." if b1.get("hazard_only") else ""))
         secs.append(f'<section class="sec"><h2>The closest beaches</h2><ul>{"".join(beach_li(d, b) for d, b in close[:4])}</ul></section>')
         secs.append(f'<section class="sec"><h2>Closest lifeguard towers</h2><ul>{"".join(beach_li(d, b) for d, b in guarded[:3])}</ul></section>')
     elif guarded:
         d0, b0 = guarded[0]
-        lead = f"The closest beach to {name} with a lifeguard on the Ocean Safe map is {b0['name']}, {dist(d0)} away in a straight line."
+        lead = f"The closest beach to {name} with a lifeguard on the OceanSafe map is {b0['name']}, {dist(d0)} away in a straight line."
         if b0.get("hazard_only"): lead += " It also carries a hazard warning in the app, so read its page first."
         secs.append(f'<section class="sec"><h2>Closest beaches with a lifeguard</h2><ul>{"".join(beach_li(d, b) for d, b in guarded)}</ul></section>')
     else:
-        lead = f"No beach near {name} on the Ocean Safe map has a lifeguard tower."
+        lead = f"No beach near {name} on the OceanSafe map has a lifeguard tower."
     rest = [] if kind == "hotel" else [(d, b) for d, b in close if b["id"] not in {g["id"] for _, g in guarded}][:6]
     if rest:
         secs.append(f'<section class="sec"><h2>Other beaches close by</h2><ul>{"".join(beach_li(d, b) for d, b in rest)}</ul></section>')
@@ -258,7 +258,7 @@ def page(k, place, data, all_places):
     if kind == "town" and not n_s:          # an inland town: say what is there, beaches last
         head = f"{name}: food, trails, things to do and the closest beaches"
         title = f"{name}, {isl.get('short', lab)}: Food, Trails, Things to Do and the Closest Beaches"
-    desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the Ocean Safe map."
+    desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the OceanSafe map."
     if kind == "hotel":
         all_places = [p for p in all_places if p[1] in ("hotel", "resort")]
     else:
@@ -270,14 +270,14 @@ def page(k, place, data, all_places):
         if (ROOT / "og" / "beaches" / path / f"{b['id']}.jpg").exists():
             pic = f"{SITE}/og/beaches/{path}/{b['id']}.jpg"
             fig = (f'<figure style="margin:0 0 18px"><img src="/og/beaches/{path}/{b["id"]}.jpg" width="1200" height="630" loading="lazy" '
-                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest {'lifeguarded ' if strict and guarded else ''}beach to {e(name)} on the Ocean Safe map">'
+                   f'style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb" alt="Map showing where {e(b["name"])} is on {e(lab)}, the closest {'lifeguarded ' if strict and guarded else ''}beach to {e(name)} on the OceanSafe map">'
                    f'<figcaption style="font-size:13px;color:#6b7280;margin-top:6px">Where {e(b["name"])} is on {e(lab)}. It is the closest {"lifeguarded " if guarded else ""}beach to {e(name)} on our map.</figcaption></figure>')
     body = (f'<h1>{e(head)}</h1>\n<p class="intro">{e(intro)}</p>\n{fig}\n' + "\n".join(secs)
-            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Today\'s ocean conditions for {e(lab) + ' beaches' if strict else 'every ' + e(lab) + ' beach'}, free and no signup</small></a>'
+            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Today\'s ocean conditions for {e(lab) + ' beaches' if strict else 'every ' + e(lab) + ' beach'}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">Other places on {e(lab)}</div><div class="chips">{others}'
             + f'<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
     ld = json.dumps({"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+        {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
          "about": {"@type": "Place", "name": name, "geo": {"@type": "GeoCoordinates", "latitude": lat, "longitude": lon}}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -295,13 +295,13 @@ def hub(k, places):
     path, lab = isl["path"], isl["label"]
     url = f"{SITE}/{path}/near/"
     title = f"{lab} by Place: Beaches and Things to Do Near Each Town and Airport"
-    desc = f"Pick a town, resort area, airport or cruise port on {lab} to see the closest lifeguarded beaches, food, things to do and trails on the Ocean Safe map."
+    desc = f"Pick a town, resort area, airport or cruise port on {lab} to see the closest lifeguarded beaches, food, things to do and trails on the OceanSafe map."
     def link(p): return f'<a class="row" href="/{path}/near/{F.slugify(p[0])}"><span class="nm">{e(p[0])}</span><span class="ar">→</span></a>'
     rows = "".join(link(p) for p in places if p[1] != "hotel")
     hotels = "".join(link(p) for p in places if p[1] == "hotel")
     if hotels:
         rows += f'\n<h2 style="font-size:17px;margin:20px 0 8px;color:#0f4c5c">Beaches near a resort</h2>\n{hotels}'
-    body = f'<h1>{e(lab)} by place</h1>\n<p class="intro">{e(desc)}</p>\n{rows}\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on these pages is on the map</small></a>'
+    body = f'<h1>{e(lab)} by place</h1>\n<p class="intro">{e(desc)}</p>\n{rows}\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on these pages is on the map</small></a>'
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, F.shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} by place', body, ld)
 
@@ -338,17 +338,17 @@ def topic_pages(k, acts):
         n = len(rows)
         title = f"{h1}: {n} Places"
         names = ", ".join(F.clean(a["name"]) for a in rows[:3])
-        desc = f"{names} and more. {n} places on the Ocean Safe map that {what}, with price and hours for each."
-        intro = f"These {n} places on the Ocean Safe map {what}. It is a list, not a ranking, in no special order. Prices and hours come from our map and can change, so check before you go."
+        desc = f"{names} and more. {n} places on the OceanSafe map that {what}, with price and hours for each."
+        intro = f"These {n} places on the OceanSafe map {what}. It is a list, not a ranking, in no special order. Prices and hours come from our map and can change, so check before you go."
         more = "".join(f'<a class="chip" href="/{path}/things-to-do/{o[0]}">{e(o[1])}</a>' for o in made if o[0] != slug)
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"
         if exists(root):
             more += f'<a class="chip" href="/{root}">All things to do on {e(short)}</a>'
         body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(cards)
-                + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on this list is on the map, free and no signup</small></a>'
+                + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on this list is on the map, free and no signup</small></a>'
                 + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
         ld = json.dumps({"@context": "https://schema.org", "@graph": [
-            {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+            {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
             {"@type": "ItemList", "name": h1, "numberOfItems": n, "itemListElement": [
                 {"@type": "ListItem", "position": i, "name": F.clean(a["name"])} for i, a in enumerate(rows, 1)]}]}, ensure_ascii=False)
         crumb = f'<a href="/?island={k}">Home</a> &rsaquo; {e(h1)}'
@@ -357,7 +357,7 @@ def topic_pages(k, acts):
 
 
 FOOT_OLD = re.compile(r"These lists come from the places on our map\. They are lists, not rankings\. Hours and menus change, so check with the place before you drive\.")
-FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and Ocean Safe does not call a beach safe. Check the day's conditions before you go."
+FOOT_NEW = "These pages list what is on our map near one place, ordered by straight line distance. They are lists, not rankings, and OceanSafe does not call a beach safe. Check the day's conditions before you go."
 
 
 def main():

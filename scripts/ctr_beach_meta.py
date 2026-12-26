@@ -4,7 +4,7 @@
 Why: Search Console (Sep to Dec 2026) showed the beach pages sitting at
 positions 6 to 10 for "is <beach> open for swimming today" and "<beach>
 conditions today", clicked about 3 times in 100. The old titles led with
-"conditions today, surf report and lifeguard hours | Ocean Safe" and ran past
+"conditions today, surf report and lifeguard hours | OceanSafe" and ran past
 the width Google shows. The new ones lead with the place and the word "Today",
 and the description answers the question the searcher typed, with the plain
 spelling (Poipu, Kaanapali) next to the Hawaiian one so both searches match.

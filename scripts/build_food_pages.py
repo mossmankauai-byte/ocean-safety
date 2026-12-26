@@ -120,7 +120,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>{e(title)} | Ocean Safe</title>
+<title>{e(title)} | OceanSafe</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -130,7 +130,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/icons/og-image.png">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -146,10 +146,10 @@ def shell(k, title, desc, url, crumb, body, ld):
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a href="/?island={k}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(isl['label'])} Visitor Guide</small></span></a></header>
+<header class="top"><a href="/?island={k}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(isl['label'])} Visitor Guide</small></span></a></header>
 <nav class="crumb">{crumb}</nav>
 {body}
-<footer><p><strong>Ocean Safe</strong> is a free, no-login {e(isl['label'])} visitor guide. These lists come from the places on our map. They are lists, not rankings. Hours and menus change, so check with the place before you drive.</p>
+<footer><p><strong>OceanSafe</strong> is a free, no-login {e(isl['label'])} visitor guide. These lists come from the places on our map. They are lists, not rankings. Hours and menus change, so check with the place before you drive.</p>
 <p style="margin-top:8px"><a href="/{isl['path']}/today/">Beach conditions</a> &middot; <a href="/{isl['path']}/food/">{e(isl['label'])} food lists</a> &middot; <a href="/{isl['path']}/guide/">{e(isl['label'])} guides</a> &middot; <a href="/?island={k}">App</a></p></footer>
 </div>
 </body>
@@ -179,14 +179,14 @@ def page(k, lst, others):
     url = f"{SITE}/{isl['path']}/food/{lst['slug']}"
     names = [p["name"] for p in lst["rows"]]
     title = f"{lst['h1']}: {n} Places, Hours and Prices"
-    desc = f"{', '.join(names[:4])}{' and more' if n > 4 else ''}. {n} places on the Ocean Safe map that {lst['what']}, with hours, price band and a link for each."
+    desc = f"{', '.join(names[:4])}{' and more' if n > 4 else ''}. {n} places on the OceanSafe map that {lst['what']}, with hours, price band and a link for each."
     if len(desc) > 200:
         desc = f"{', '.join(names[:3])} and more. {n} places that {lst['what']}, with hours and price band for each."
-    intro = (f"These {n} places on the Ocean Safe map {lst['what']}. It is a list, not a ranking, in no special order. "
+    intro = (f"These {n} places on the OceanSafe map {lst['what']}. It is a list, not a ranking, in no special order. "
              f"Hours come from our map and can change, so call or check the website first.")
     more = "".join(f'<a class="chip" href="/{isl["path"]}/food/{o["slug"]}">{e(o["h1"])}</a>' for o in others if o["slug"] != lst["slug"])
     body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(k, p) for p in lst["rows"])
-            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
+            + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">More {e(lab)} food lists</div><div class="chips">{more}</div></div>')
     items = []
     for i, p in enumerate(lst["rows"], 1):
@@ -195,7 +195,7 @@ def page(k, lst, others):
               "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}}
         items.append({"@type": "ListItem", "position": i, "item": {a: b for a, b in it.items() if b}})
     ld = json.dumps({"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+        {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": f"{lab} food", "item": f"{SITE}/{isl['path']}/food/"},
@@ -210,10 +210,10 @@ def hub(k, lists, total):
     lab = isl["label"]
     url = f"{SITE}/{isl['path']}/food/"
     title = f"Where to Eat on {lab}: {len(lists)} Food Lists by Kind and by Side"
-    desc = f"{total} {lab} places to eat and drink from the Ocean Safe map, sorted into {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
+    desc = f"{total} {lab} places to eat and drink from the OceanSafe map, sorted into {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
     rows = "".join(f'<a class="row" href="/{isl["path"]}/food/{l["slug"]}"><span class="nm">{e(l["h1"])} ({len(l["rows"])})</span><span class="ar">→</span></a>' for l in lists)
     body = (f'<h1>Where to eat on {e(lab)}</h1>\n<p class="intro">{e(desc)} They are lists, not rankings.</p>\n{rows}'
-            f'\n<a class="cta" href="/?island={k}">See beach conditions today on the Ocean Safe map →<small>Every place on these lists is on the map</small></a>')
+            f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on these lists is on the map</small></a>')
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} food', body, ld)
 

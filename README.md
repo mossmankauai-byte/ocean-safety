@@ -1,8 +1,8 @@
-# Ocean Safe
+# OceanSafe
 
 Free beach conditions guide for visitors to Hawaiʻi. Live at **[oceansafety.app](https://oceansafety.app/)**.
 
-Ocean Safe shows what the ocean is doing today at beaches on four islands: Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. A beach page puts wave height, wind, rain and UV beside lifeguard hours, known hazards and any National Weather Service alert in force. It never calls a beach safe. There is no signup and no login.
+OceanSafe shows what the ocean is doing today at beaches on four islands: Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. A beach page puts wave height, wind, rain and UV beside lifeguard hours, known hazards and any National Weather Service alert in force. It never calls a beach safe. There is no signup and no login.
 
 ## Start here
 
@@ -19,7 +19,7 @@ Ocean Safe shows what the ocean is doing today at beaches on four islands: Kaua�
 
 ## Connector for AI assistants
 
-Ocean Safe has an MCP server, so ChatGPT, Claude and other assistants that take a connector can answer from the same beach records and live readings.
+OceanSafe has an MCP server, so ChatGPT, Claude and other assistants that take a connector can answer from the same beach records and live readings.
 
 - Server address: `https://oceansafety.app/mcp` (streamable HTTP, no sign in)
 - Registry name: `io.github.mossmankauai-byte/oceansafe`

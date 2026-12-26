@@ -35,7 +35,7 @@ TITLE = re.compile(r'(<title>|<meta (?:property|name)="(?:og|twitter):title" con
 
 def qa(name, url):
     return (f"Is there a live map of {name} beaches with today's conditions?",
-            f"Yes. The free Ocean Safe live map shows every {name} beach in our records with today's wave height and wind, "
+            f"Yes. The free OceanSafe live map shows every {name} beach in our records with today's wave height and wind, "
             f"lifeguard towers and mapped rip currents: {url} . It opens in any browser with no sign in and no download. "
             "The map shows conditions and hazards. It does not call a beach safe.")
 

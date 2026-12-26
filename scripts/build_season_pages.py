@@ -175,13 +175,13 @@ def season_page(key, isl, season, beaches, style):
     for s in SHORES:
         by[s].sort(key=lambda b: (bool(b.get("warning_only")), not T.guarded(b), nm(b)))
     qa = faqs(key, isl, season, by)
-    title = f"{L} beaches in {S['label'].lower()} ({S['months']}): which shores are rough and which are calmer | Ocean Safe"
+    title = f"{L} beaches in {S['label'].lower()} ({S['months']}): which shores are rough and which are calmer | OceanSafe"
     desc = (f"What each shore of {L} usually does from {S['months']}, from the State of Hawaiʻi surf seasons and the National "
             f"Weather Service, with every {L} beach on its shore and today's conditions one tap away.")
     og = f"{L} beaches in {S['label'].lower()}"
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": og, "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
          "about": {"@type": "Place", "name": f"{L}, Hawaiʻi"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -213,7 +213,7 @@ def season_page(key, isl, season, beaches, style):
     page = T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(L)} Beaches by Season</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(L)} Beaches by Season</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/seasons/">Beaches by season</a> &rsaquo; {e(og)}</nav>
 <h1>{e(L)} beaches in {e(S['label'].lower())}: {e(S['months'])}</h1>
 <p class="lede">The State of Hawaiʻi says: "{e(S['intro'])}" Below is what that means for each shore of {e(L)}, with every beach on that shore. This is the usual pattern, not today's forecast. Tap a beach for today's wave height, wind and lifeguard hours.</p>
@@ -230,14 +230,14 @@ def season_page(key, isl, season, beaches, style):
 <li>The State adds: "{e(LOCALIZED)}"</li>
 </ul></div>
 {faq_html}
-<a class="cta" href="/?island={isl['app']}">See {e(L)} beaches live in Ocean Safe →<small>Today's conditions and our beach score for every beach. Free, no signup</small></a>
+<a class="cta" href="/?island={isl['app']}">See {e(L)} beaches live in OceanSafe →<small>Today's conditions and our beach score for every beach. Free, no signup</small></a>
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season months and the line for each shore: <a href="{STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
 <li>Advisory and warning sizes: <a href="{NWS_SURF}" rel="noopener">High Surf Advisory and Warning criteria</a>, National Weather Service Honolulu.</li>
-<li>Which way each beach faces, lifeguard towers and hazard warnings: Ocean Safe's own beach records.</li>
+<li>Which way each beach faces, lifeguard towers and hazard warnings: OceanSafe's own beach records.</li>
 </ul></div>
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px"><a href="/seasons/{slug(key, other)}">{e(L)} in {other}</a> &middot; {e(S['label'])} on {more} &middot; <a href="{isl['hub']}">{e(L)} beaches today</a> &middot; <a href="/seasons/">All seasons</a></p>
 </footer>
 </div>
@@ -255,21 +255,21 @@ def hub(style):
             items.append((f"{i['label']} beaches in {s} ({S['months']})", f"/seasons/{slug(k, s)}"))
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": "Hawaiʻi beaches by season", "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
         {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": n + 1, "name": t, "url": SITE + u} for n, (t, u) in enumerate(items)]}]}
     rows = "".join(f'<a class="row" href="{u}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
                    '<span class="rarrow">→</span></a>' for t, u in items)
-    return T.HEAD.format(title="Hawaiʻi beaches by season: winter and summer surf on each shore | Ocean Safe",
+    return T.HEAD.format(title="Hawaiʻi beaches by season: winter and summer surf on each shore | OceanSafe",
                          desc="Which shores of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island usually get big surf in winter and in summer, "
                               "from the State of Hawaiʻi surf seasons.",
                          url=url, og="Hawaiʻi beaches by season", ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>Beaches by Season</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>Beaches by Season</small></span></a></header>
 <h1>Hawaiʻi beaches by season</h1>
 <p class="lede">The State of Hawaiʻi lists two surf seasons: winter, November through April, and summer, May through October. Each page shows what every shore of one island usually does that season, with every beach on it. <a href="{STATE_SEASONS}" rel="noopener">Source</a>.</p>
 <div class="grp">{rows}</div>
-<footer><p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p></footer>
+<footer><p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p></footer>
 </div>
 </body>
 </html>

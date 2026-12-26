@@ -1,6 +1,6 @@
 # Curated icon set
 
-Reusable SVG icons for the Ocean Safe app, extracted from
+Reusable SVG icons for the OceanSafe app, extracted from
 [lucide-static](https://github.com/lucide-icons/lucide) and
 [@tabler/icons](https://github.com/tabler/tabler-icons).
 

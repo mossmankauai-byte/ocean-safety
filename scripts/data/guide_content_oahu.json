@@ -1008,7 +1008,7 @@
   "targetQuery": "oahu travel guide",
   "slug": "oahu-travel-guide",
   "set": "pillar",
-  "intro": "Oʻahu is Honolulu and Waikīkī on one shore and country on the other three. It has more lifeguarded beaches than any other island we track, the state's most visited sights, and real city traffic. This page is the short version of every Oʻahu guide on Ocean Safe, with a link to the detail and to live conditions for every beach.",
+  "intro": "Oʻahu is Honolulu and Waikīkī on one shore and country on the other three. It has more lifeguarded beaches than any other island we track, the state's most visited sights, and real city traffic. This page is the short version of every Oʻahu guide on OceanSafe, with a link to the detail and to live conditions for every beach.",
   "sections": [
    {
     "h2": "When to go",
@@ -1028,7 +1028,7 @@
    },
    {
     "h2": "The ocean, read this first",
-    "body": "<p>26 of the 40 Oʻahu beaches Ocean Safe tracks have a lifeguard tower for at least part of the year. Sandy Beach and Makapuʻu have dangerous shorebreak in every season. Box jellyfish arrive on south shore beaches about 8 to 10 days after each full moon.</p><p>Check the exact beach on the morning you go at <a href=\"/oahu/today/\">Oʻahu beach conditions today</a>. Read <a href=\"/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Oʻahu</a>, and see <a href=\"/oahu-beaches\">the guide to every Oʻahu shore</a>, <a href=\"/oahu/beaches/box-jellyfish-calendar-oahu\">the box jellyfish calendar</a> and <a href=\"/oahu/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
+    "body": "<p>26 of the 40 Oʻahu beaches OceanSafe tracks have a lifeguard tower for at least part of the year. Sandy Beach and Makapuʻu have dangerous shorebreak in every season. Box jellyfish arrive on south shore beaches about 8 to 10 days after each full moon.</p><p>Check the exact beach on the morning you go at <a href=\"/oahu/today/\">Oʻahu beach conditions today</a>. Read <a href=\"/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Oʻahu</a>, and see <a href=\"/oahu-beaches\">the guide to every Oʻahu shore</a>, <a href=\"/oahu/beaches/box-jellyfish-calendar-oahu\">the box jellyfish calendar</a> and <a href=\"/oahu/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
    },
    {
     "h2": "What to do and where to eat",
@@ -1044,7 +1044,7 @@
    "Honolulu averages under 1 inch of rain a month from April through September.",
    "North Shore surf season runs roughly November through April.",
    "The USS Arizona Memorial, Diamond Head and Hanauma Bay all take advance reservations.",
-   "26 of the 40 Oʻahu beaches Ocean Safe tracks have a lifeguard tower for at least part of the year.",
+   "26 of the 40 Oʻahu beaches OceanSafe tracks have a lifeguard tower for at least part of the year.",
    "Hanauma Bay is closed Mondays and Tuesdays."
   ],
   "cautions": [
@@ -1210,7 +1210,7 @@
   "targetQuery": "oahu beaches",
   "slug": "oahu-beaches",
   "set": "pillar",
-  "intro": "Ocean Safe tracks 40 beaches and shoreline spots on Oʻahu. 21 are places people swim, snorkel or walk, and 19 are places to watch from shore. 21 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
+  "intro": "OceanSafe tracks 40 beaches and shoreline spots on Oʻahu. 21 are places people swim, snorkel or walk, and 19 are places to watch from shore. 21 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
   "sections": [
    {
     "h2": "South Shore beaches",
@@ -1230,7 +1230,7 @@
    },
    {
     "h2": "Lifeguards, and where they are",
-    "body": "<p>Of the 40 Oʻahu beaches and shoreline spots Ocean Safe tracks, 21 have a full time county lifeguard tower: <a href=\"/oahu/today/waimea_bay\">Waimea Bay</a>, <a href=\"/oahu/today/ehukai_pipeline\">ʻEhukai Beach (Banzai Pipeline)</a>, <a href=\"/oahu/today/sunset_beach\">Sunset Beach</a>, <a href=\"/oahu/today/haleiwa_alii\">Haleʻiwa Aliʻi Beach Park</a>, <a href=\"/oahu/today/kailua_beach_park\">Kailua Beach Park</a>, <a href=\"/oahu/today/kalama_beach\">Kalama Beach</a>, <a href=\"/oahu/today/waimanalo_bay\">Waimānalo Bay Beach Park</a>, <a href=\"/oahu/today/makapuu\">Makapuʻu Beach Park</a>, <a href=\"/oahu/today/waikiki\">Waikīkī Beach (Beach Center)</a>, <a href=\"/oahu/today/ala_moana\">Ala Moana Beach Park</a>, <a href=\"/oahu/today/kaimana\">Kaimana Beach (Sans Souci)</a>, <a href=\"/oahu/today/hanauma_bay\">Hanauma Bay</a>, <a href=\"/oahu/today/sandy_beach\">Sandy Beach</a>, <a href=\"/oahu/today/pokai_bay\">Pōkaʻī Bay Beach Park</a>, <a href=\"/oahu/today/makaha\">Mākaha Beach</a>, <a href=\"/oahu/today/maili\">Māʻili Beach Park</a>, <a href=\"/oahu/today/nanakuli\">Nānākuli Beach Park</a>, <a href=\"/oahu/today/duke_kahanamoku\">Duke Kahanamoku Beach</a>, <a href=\"/oahu/today/kuhio_beach\">Kūhiō Beach</a>, <a href=\"/oahu/today/queens_surf\">Queen&#x27;s Surf Beach</a>, <a href=\"/oahu/today/magic_island\">Magic Island Lagoon (Ala Moana)</a>. 5 more have a lifeguard for part of the year.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/oahu/best/oahu-beaches-with-lifeguards\">Oʻahu beaches with lifeguards</a>.</p>"
+    "body": "<p>Of the 40 Oʻahu beaches and shoreline spots OceanSafe tracks, 21 have a full time county lifeguard tower: <a href=\"/oahu/today/waimea_bay\">Waimea Bay</a>, <a href=\"/oahu/today/ehukai_pipeline\">ʻEhukai Beach (Banzai Pipeline)</a>, <a href=\"/oahu/today/sunset_beach\">Sunset Beach</a>, <a href=\"/oahu/today/haleiwa_alii\">Haleʻiwa Aliʻi Beach Park</a>, <a href=\"/oahu/today/kailua_beach_park\">Kailua Beach Park</a>, <a href=\"/oahu/today/kalama_beach\">Kalama Beach</a>, <a href=\"/oahu/today/waimanalo_bay\">Waimānalo Bay Beach Park</a>, <a href=\"/oahu/today/makapuu\">Makapuʻu Beach Park</a>, <a href=\"/oahu/today/waikiki\">Waikīkī Beach (Beach Center)</a>, <a href=\"/oahu/today/ala_moana\">Ala Moana Beach Park</a>, <a href=\"/oahu/today/kaimana\">Kaimana Beach (Sans Souci)</a>, <a href=\"/oahu/today/hanauma_bay\">Hanauma Bay</a>, <a href=\"/oahu/today/sandy_beach\">Sandy Beach</a>, <a href=\"/oahu/today/pokai_bay\">Pōkaʻī Bay Beach Park</a>, <a href=\"/oahu/today/makaha\">Mākaha Beach</a>, <a href=\"/oahu/today/maili\">Māʻili Beach Park</a>, <a href=\"/oahu/today/nanakuli\">Nānākuli Beach Park</a>, <a href=\"/oahu/today/duke_kahanamoku\">Duke Kahanamoku Beach</a>, <a href=\"/oahu/today/kuhio_beach\">Kūhiō Beach</a>, <a href=\"/oahu/today/queens_surf\">Queen&#x27;s Surf Beach</a>, <a href=\"/oahu/today/magic_island\">Magic Island Lagoon (Ala Moana)</a>. 5 more have a lifeguard for part of the year.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/oahu/best/oahu-beaches-with-lifeguards\">Oʻahu beaches with lifeguards</a>.</p>"
    },
    {
     "h2": "How to choose, and what to check",
@@ -1238,7 +1238,7 @@
    }
   ],
   "keyFacts": [
-   "Ocean Safe tracks 40 Oʻahu beaches and shoreline spots.",
+   "OceanSafe tracks 40 Oʻahu beaches and shoreline spots.",
    "21 Oʻahu beaches on the map have a full time county lifeguard tower.",
    "19 Oʻahu spots are listed as places to watch from shore, not to swim.",
    "South Shore: Waikīkī, Ala Moana and the coast out to Hanauma Bay. Small surf most of the winter and bigger south swells in summer.",
@@ -1246,7 +1246,7 @@
    "North Shore: Haleʻiwa to Turtle Bay. Often flat in summer and home to very large surf from about November to March."
   ],
   "cautions": [
-   "Ocean Safe never calls a beach safe. Conditions change by the hour.",
+   "OceanSafe never calls a beach safe. Conditions change by the hour.",
    "A lifeguard tower is not a promise of calm water. Ask the lifeguard where to swim.",
    "Resort beaches often have no county lifeguard."
   ],
@@ -1283,7 +1283,7 @@
   "targetQuery": "things to do oahu",
   "slug": "things-to-do-oahu",
   "set": "pillar",
-  "intro": "These are the 33 places and 10 trails on the Ocean Safe map for Oʻahu, grouped by area so you can plan a day without crossing the island twice. Prices and hours come from our map and can change, so check before you drive. Each name opens that place on the live map.",
+  "intro": "These are the 33 places and 10 trails on the OceanSafe map for Oʻahu, grouped by area so you can plan a day without crossing the island twice. Prices and hours come from our map and can change, so check before you drive. Each name opens that place on the live map.",
   "sections": [
    {
     "h2": "South Shore",
@@ -1307,7 +1307,7 @@
    },
    {
     "h2": "Trails and walks",
-    "body": "<p>Ocean Safe maps 10 trails on Oʻahu: <a href=\"/oahu/trails/diamond-head\">Diamond Head (Lēʻahi) Summit Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/ehukai-pillbox\">ʻEhukai Pillbox Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/kaena-point-north\">Kaʻena Point Trail (Mokulēʻia side): length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/kaena-point-waianae\">Kaʻena Point Trail (Waiʻanae side): length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/koko-crater-stairs\">Koko Crater Railway Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/lanikai-pillbox\">Kaʻiwa Ridge (Lanikai Pillbox) Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/makapuu-lighthouse\">Makapuʻu Point Lighthouse Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/manoa-falls\">Mānoa Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/puu-o-hulu-pink\">Puʻu O Hulu (Pink Pillbox) Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/wiliwilinui-ridge\">Wiliwilinui Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/oahu/trails/\">all Oʻahu trails</a>.</p>"
+    "body": "<p>OceanSafe maps 10 trails on Oʻahu: <a href=\"/oahu/trails/diamond-head\">Diamond Head (Lēʻahi) Summit Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/ehukai-pillbox\">ʻEhukai Pillbox Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/kaena-point-north\">Kaʻena Point Trail (Mokulēʻia side): length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/kaena-point-waianae\">Kaʻena Point Trail (Waiʻanae side): length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/koko-crater-stairs\">Koko Crater Railway Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/lanikai-pillbox\">Kaʻiwa Ridge (Lanikai Pillbox) Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/makapuu-lighthouse\">Makapuʻu Point Lighthouse Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/manoa-falls\">Mānoa Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/puu-o-hulu-pink\">Puʻu O Hulu (Pink Pillbox) Trail: length, climb, parking and what to watch for</a>, <a href=\"/oahu/trails/wiliwilinui-ridge\">Wiliwilinui Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/oahu/trails/\">all Oʻahu trails</a>.</p>"
    },
    {
     "h2": "Free days and rainy days",
@@ -1315,7 +1315,7 @@
    }
   ],
   "keyFacts": [
-   "The Ocean Safe map lists 33 things to do and 10 trails on Oʻahu.",
+   "The OceanSafe map lists 33 things to do and 10 trails on Oʻahu.",
    "17 of them are free.",
    "10 work on a rainy day."
   ],
@@ -2244,7 +2244,7 @@
    "Cruise ships on Oʻahu dock at Honolulu Harbor, between the airport and Waikīkī.",
    "USS Arizona Memorial tickets carry a $1 fee and are released 8 weeks ahead and 24 hours ahead at 3 p.m. Hawaiʻi time.",
    "Bags are not allowed at Pearl Harbor.",
-   "Ala Moana Beach Park and Magic Island Lagoon are the closest lifeguarded beaches to the harbor on the Ocean Safe map.",
+   "Ala Moana Beach Park and Magic Island Lagoon are the closest lifeguarded beaches to the harbor on the OceanSafe map.",
    "Hanauma Bay is closed Monday and Tuesday."
   ],
   "cautions": [

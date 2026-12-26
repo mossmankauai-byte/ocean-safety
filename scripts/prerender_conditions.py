@@ -579,7 +579,7 @@ def block(name, c, alert, near="", tide=""):
     return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="1">'
             f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
             + (f'<p {p} id="tide-line">{e(tide)}</p>' if tide else "") + near
-            + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call a beach safe. '
+            + f'<p {p}>These are model readings from Open-Meteo, not a verdict. OceanSafe does not call a beach safe. '
             'This text is rewritten a few times a day, not live, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
 
@@ -588,7 +588,7 @@ def missing_block(name, when):
     """The feed gave no wave height or wind for this beach. Say so, with the time it was asked."""
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="0">'
-            f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return wave height and wind for this beach when Ocean Safe asked at {when}.')}</p>"
+            f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return wave height and wind for this beach when OceanSafe asked at {when}.')}</p>"
             f'<p {p}>Live values load in your browser when the feed answers. Check the National Weather Service and the lifeguards before you go.</p></div></div>')
 
 

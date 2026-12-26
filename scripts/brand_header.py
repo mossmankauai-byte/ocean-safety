@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the Ocean Safe brand bar on every public page: the app logo image in header.top, and /assets/brand.css.
+"""Put the OceanSafe brand bar on every public page: the app logo image in header.top, and /assets/brand.css.
 
 The page builders already write this markup. Run this after merging a branch that was built before it, or on a
 hand written page. Safe to run twice. Partner, sales and dashboard pages have their own headers and are left alone.
@@ -21,7 +21,7 @@ def brand(h):
     if not head:
         return h
     new = OLD.sub(IMG, head[0])
-    new = APP_IMG.sub(lambda m: m[1] + IMG + '<span class="brand">Ocean Safe</span></a>', new)
+    new = APP_IMG.sub(lambda m: m[1] + IMG + '<span class="brand">OceanSafe</span></a>', new)
     if IMG not in new:
         return h
     h = h[:head.start()] + new + h[head.end():]
