@@ -54,6 +54,15 @@ read at an offset around the hit.
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
   `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
+- The lists by one dish, one kind of shop or one trail fact on Maui, O'ahu and Hawai'i Island (fish tacos, happy hour,
+  gifts and souvenirs, easy hikes, trails that allow dogs) come from the same records the map shows, and each states
+  its one fact at the top. A place is on a dish list only when the words on its card name the dish: a tag alone does
+  not count. A list is not a ranking and its title never says "best" on these three islands: only Kaua'i lists may name
+  a pick (`best/DELIVERY.yml`). Dish lists are `DISHES` in `scripts/build_food_pages.py`, gift lists are
+  `scripts/build_gift_pages.py`, trail lists are `LISTS` in `scripts/build_trail_pages.py`. A place name goes through
+  `name_of`, never `clean`, which once left "Star Noodle" blank as a review word. After a change to a food, shop or trail
+  record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py` and
+  `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/test_list_pages.py`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

@@ -8,12 +8,18 @@ holds 55 to 60 food, drink and food truck records for each.
 How a page is made
   * Every place comes from data/<island>.js, the same records the live map
     shows (scripts/export_food.mjs reads them).
-  * A list is one kind of food or one side of the island. A list with fewer
-    than three places is not built.
+  * A list is one kind of food, one dish or one side of the island. A list with
+    fewer than three places is not built.
+  * A dish list (fish tacos, happy hour, garlic shrimp) holds the places whose own
+    record names that dish in words the card shows: its type, name, tip or hours.
+    A tag alone does not count, and nothing is inferred from the kind of place.
+    A place with two records is named once.
   * Pages are lists, not rankings. Places are in the order the map holds them.
   * Review site scores and "verify" notes in a record are dropped, and dashes
     in hours become "to". The build stops if a dash is left on a page.
   * A food record links to its card on the live map (?island=&food=).
+  * The hub links the island's other list families (gifts, markets, trails, beach
+    lists) when their pages are on disk, so build_gift_pages.py runs before this.
 
 Usage: python3 scripts/build_food_pages.py [--check]
 """
@@ -24,6 +30,9 @@ import pathlib
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from title_fit import fit  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
@@ -47,6 +56,12 @@ def clean(s):
     return re.sub(r"\s{2,}", " ", s).strip()
 
 
+def name_of(s):
+    """A place name keeps every word. Only its dashes go. clean() took "Star Noodle" for a review score and left it blank."""
+    s = re.sub(r"\s*\u2014\s*", ", ", str(s))
+    return re.sub(r"\s{2,}", " ", re.sub(r"\s*\u2013\s*", " to ", s)).strip()
+
+
 def words(p):
     return " ".join([p.get("type", ""), p.get("name", "")] + [t.replace("_", " ") for t in p.get("tags", [])]).lower()
 
@@ -54,6 +69,19 @@ def words(p):
 def has(*keys):
     return lambda p: any(k in words(p) for k in keys)
 
+
+def says(*keys):
+    """True when the words on the card name one of these: the type, name, tip or hours. A tag alone does not count,
+    because a visitor reading the card would find nothing that says so."""
+    def test(p):
+        text = " ".join(str(p.get(f, "")) for f in ("type", "name", "tip", "hours")).lower().replace("-", " ")
+        return any(k in text for k in keys)
+    return test
+
+
+# One place that the map holds twice, as a restaurant and as a truck or a bar. A dish list names it once.
+SAME = {"ft_giovannis": "giovannis_shrimp_kahuku", "monkeypod_kitchen_koolina": "monkeypod_kapolei",
+        "ft_gesteshrimp": "geste_shrimp", "ft_tinroof": "tin_roof_maui"}
 
 # slug stem, heading, what the list is, test
 KINDS = [
@@ -69,6 +97,20 @@ KINDS = [
     ("cheap-eats", "Cheap eats", "are marked $ on the map, the lowest price band", lambda p: p.get("price") == "$" and p["_kind"] != "drink"),
     ("oceanfront-and-sunset-dining", "Oceanfront and sunset dining", "sit on the water or are known for sunset", has("oceanfront", "sunset")),
     ("dinner-and-date-night", "Dinner and date night", "are sit down dinner places, many taking reservations", has("fine dining", "date night", "chef", "reservations required", "special occasion", "steakhouse")),
+]
+
+# Dish lists. Same four parts, then a line for the top of the page where the fact changes often.
+DISHES = [
+    ("fish-tacos", "Fish tacos", "serve fish tacos", says("fish taco"), ""),
+    ("happy-hour", "Happy hour", "have a happy hour", says("happy hour"),
+     "Happy hour times change more often than opening hours, so check on the day."),
+    ("garlic-shrimp", "Garlic shrimp", "serve garlic shrimp", lambda p: says("shrimp")(p) and says("garlic", "scampi")(p), ""),
+    ("mai-tais", "Mai tais", "serve mai tais", says("mai tai"), ""),
+    ("burgers", "Burgers", "serve burgers", says("burger"), ""),
+    ("malasadas", "Malasadas", "sell malasadas", says("malasada"), ""),
+    ("pizza", "Pizza", "serve pizza", says("pizza"), ""),
+    ("loco-moco", "Loco moco", "serve loco moco", says("loco moco"), ""),
+    ("saimin-and-noodles", "Saimin and noodles", "serve saimin, dry mein, ramen or other noodles", says("saimin", "dry mein", "ramen", "noodle"), ""),
 ]
 
 
@@ -87,7 +129,7 @@ def load():
                 if p["id"] in seen or not p.get("name"):
                     continue
                 seen.add(p["id"])
-                rows.append(dict(p, _kind=kind, name=clean(p["name"])))
+                rows.append(dict(p, _kind=kind, name=name_of(p["name"])))
         out[k] = rows
     return out
 
@@ -99,6 +141,12 @@ def lists_for(k, rows):
         got = [p for p in rows if test(p)]
         if len(got) >= 3:
             out.append(dict(slug=f"{stem}-{slugify(lab)}", h1=f"{head} on {lab if k != 'hawaii' else 'the Big Island'}", what=what, rows=got))
+    for stem, head, what, test, note in DISHES:
+        got = [p for p in rows if test(p)]
+        ids = {p["id"] for p in got}
+        got = [p for p in got if SAME.get(p["id"]) not in ids]
+        if len(got) >= 3:
+            out.append(dict(slug=f"{stem}-{slugify(lab)}", h1=f"{head} on {lab if k != 'hawaii' else 'the Big Island'}", what=what, rows=got, note=note, dish=True))
     for side in dict.fromkeys(p["r"] for p in rows):
         got = [p for p in rows if p["r"] == side]
         if len(got) >= 3:
@@ -120,7 +168,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>{e(title)} | OceanSafe</title>
+<title>{html.escape(fit(f"{title} | OceanSafe"), quote=False)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -179,11 +227,13 @@ def page(k, lst, others):
     url = f"{SITE}/{isl['path']}/food/{lst['slug']}"
     names = [p["name"] for p in lst["rows"]]
     title = f"{lst['h1']}: {n} Places, Hours and Prices"
-    desc = f"{', '.join(names[:4])}{' and more' if n > 4 else ''}. {n} places on the OceanSafe map that {lst['what']}, with hours, price band and a link for each."
+    lead = (", ".join(names[:4]) + (" and more" if n > 4 else "")).rstrip(".")   # "Aloha Beer Co." ends in its own period
+    desc = f"{lead}. {n} places on the OceanSafe map that {lst['what']}, with hours, price band and a link for each."
     if len(desc) > 200:
         desc = f"{', '.join(names[:3])} and more. {n} places that {lst['what']}, with hours and price band for each."
     intro = (f"These {n} places on the OceanSafe map {lst['what']}. It is a list, not a ranking, in no special order. "
-             f"Hours come from our map and can change, so call or check the website first.")
+             f"Hours come from our map and can change, so call or check the website first."
+             + (f" {lst['note']}" if lst.get("note") else ""))
     more = "".join(f'<a class="chip" href="/{isl["path"]}/food/{o["slug"]}">{e(o["h1"])}</a>' for o in others if o["slug"] != lst["slug"])
     body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(k, p) for p in lst["rows"])
             + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
@@ -212,8 +262,17 @@ def hub(k, lists, total):
     title = f"Where to Eat on {lab}: {len(lists)} Food Lists by Kind and by Side"
     desc = f"{total} {lab} places to eat and drink from the OceanSafe map, sorted into {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
     rows = "".join(f'<a class="row" href="/{isl["path"]}/food/{l["slug"]}"><span class="nm">{e(l["h1"])} ({len(l["rows"])})</span><span class="ar">→</span></a>' for l in lists)
+    # The other list families of this island, when they have been built (build_gift_pages.py runs first).
+    short = "the Big Island" if k == "hawaii" else lab
+    more = "".join(f'<a class="chip" href="{href}">{e(label)}</a>' for rel, href, label in (
+        (f"things-to-do/gifts-and-souvenirs-{slugify(isl.get('short', lab))}.html", f"/{isl['path']}/things-to-do/gifts-and-souvenirs-{slugify(isl.get('short', lab))}", f"Gifts and souvenirs from {short}"),
+        ("markets/index.html", f"/{isl['path']}/markets/", f"{lab} farmers markets"),
+        ("trails/index.html", f"/{isl['path']}/trails/", f"{lab} trails"),
+        ("best/index.html", f"/{isl['path']}/best/", f"{lab} beach lists"),
+    ) if (ROOT / isl["path"] / rel).is_file())
     body = (f'<h1>Where to eat on {e(lab)}</h1>\n<p class="intro">{e(desc)} They are lists, not rankings.</p>\n{rows}'
-            f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on these lists is on the map</small></a>')
+            f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on these lists is on the map</small></a>'
+            + (f'\n<div class="crosslinks"><div class="lbl">More {e(lab)} lists</div><div class="chips">{more}</div></div>' if more else ""))
     ld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "dateModified": TODAY}, ensure_ascii=False)
     return url, shell(k, title, desc, url, f'<a href="/?island={k}">Home</a> &rsaquo; {e(lab)} food', body, ld)
 
