@@ -2943,6 +2943,16 @@ function _islandSignalExplicit(){
   return false;
 }
 let ACTIVE = ISLANDS[resolveIsland()] || ISLANDS.kauai;
+// EARLY CONDITIONS, for a visit the script in <head> could not place (no island in the address or
+// saved on this device). The island is settled from this line on, and boot() is still the rest of
+// this script away, so what boot() will ask is asked now. A kind the head already sent is left alone.
+try {
+  if(window._osAsk && window._osEarly){
+    if(window._osEarly.live === undefined) window._osAsk('live', '/api/wx?k=live&lat=' + ACTIVE.seaLevel.lat.toFixed(2) + '&lon=' + ACTIVE.seaLevel.lon.toFixed(2) + '&island=' + ACTIVE.slug, {});
+    if(window._osEarly.alerts === undefined) window._osAsk('alerts', '/api/wx?k=alerts', { cache: 'no-store' });
+    if(window._osEarly.water === undefined) window._osAsk('water', '/api/water?island=' + ACTIVE.slug, {});
+  }
+} catch(e){}
 // The page title. The home address with no island chosen keeps the title in the HTML: search engines read
 // the page after this script has run, and "Kauaʻi ..." was replacing a title that covers four islands.
 const _TITLE0 = document.title;
@@ -3013,9 +3023,16 @@ function _gateLive(){
       if(ctl) setTimeout(function(){ ctl.abort(); }, 6000);
       // island= is required: wx.mjs clamps coords to that island's bbox and otherwise
       // treats every request as Kauaʻi (all three cards would show Kauaʻi numbers).
-      fetch('/api/wx?k=live&island=' + slug + '&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2),
+      // For the island that is loading under the chooser, fetchLiveFeed's own request has already been
+      // sent (see EARLY CONDITIONS). pre is that request when its address is this island's, and this
+      // line then reads its answer instead of asking a second time. For the other islands, and if
+      // that request failed, own() asks as before.
+      var pre = window._osEarly && window._osEarly.live;
+      if(pre && pre.url !== '/api/wx?k=live&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2) + '&island=' + slug) pre = null;
+      var own = function(){ return fetch('/api/wx?k=live&island=' + slug + '&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2),
             ctl ? { signal: ctl.signal } : undefined)
-        .then(function(r){ return r.json(); })
+        .then(function(r){ return r.json(); }); };
+      (pre ? pre.p.then(function(d){ return d || own(); }) : own())
         .catch(function(){ return null; })
         .then(function(d){ return (alerts = alerts || nwsFetch()).then(function(){ _gateLine(slug, d); }); })
         .catch(function(){});
