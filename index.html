@@ -158,7 +158,13 @@
     try { v = new URLSearchParams(location.search).get('island'); if(v && PT.hasOwnProperty(v)) isl = v; } catch(e){}
     if(!isl){ try { v = location.pathname.match(/^\/(?:go\/)?([a-z]+)\/?$/); if(v && PT.hasOwnProperty(v[1])) isl = v[1]; } catch(e){} }
     if(!isl){ try { v = localStorage.getItem('os_island'); if(v && PT.hasOwnProperty(v)) isl = v; } catch(e){} }
-    if(!isl) return;
+    // The island chooser is hidden unless nothing says which island, and its logo (.ig-brand, 56 KB)
+    // is marked loading="lazy", so it is no longer downloaded in the middle of this page. With no
+    // island known the chooser is about to show: ask for the logo now. Otherwise ask for it when
+    // the page has loaded, so it is on the device before anyone opens the chooser from the header.
+    var logo = function(){ (window._osLogo = new Image()).src = '/icons/pwa-192.png'; };
+    if(!isl){ logo(); return; }
+    addEventListener('load', logo);
     ask('live', '/api/wx?k=live&' + PT[isl] + '&island=' + isl, {});
     ask('alerts', '/api/wx?k=alerts', { cache: 'no-store' });
     ask('water', '/api/water?island=' + isl, {});
@@ -2497,7 +2503,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
   <div class="ig-shade"></div>
   <button type="button" class="ig-close" onclick="_gateClose()" aria-label="Close">&#10005;</button>
   <div class="ig-inner">
-    <img class="ig-brand" alt="" src="/icons/pwa-192.png">
+    <img class="ig-brand" alt="" src="/icons/pwa-192.png" loading="lazy">
     <div class="ig-word">OceanSafe</div>
     <div class="ig-title">Which island are you on?</div>
     <div class="ig-sub">Today's ocean conditions, beach by beach. Trails, food, markets and culture on the same map.</div>
@@ -3065,6 +3071,9 @@ function _gateLine(slug, d){
 }
 function _gateShow(dismissable){
   var g = document.getElementById('islandGate'); if(!g) return;
+  // The logo is marked loading="lazy" to keep it out of the page's own download. It has been asked for
+  // since (see EARLY CONDITIONS), so it is loaded here, before the chooser shows, and is drawn with it.
+  try { var lg = g.querySelector('.ig-brand'); if(lg && lg.loading === 'lazy'){ lg.loading = 'eager'; lg.setAttribute('src', lg.getAttribute('src')); } } catch(e){}
   if(dismissable) g.classList.add('ig-dismissable'); else g.classList.remove('ig-dismissable');
   g.classList.remove('hide');
   g.style.display = 'flex';
