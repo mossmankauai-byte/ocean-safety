@@ -83,11 +83,12 @@ export function hawaiiToday(now) {
 }
 
 // The dated first sentence of a beach page description, as scripts/prerender_conditions.py
-// (desc_lead) writes it:
-//   Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST).
-//   Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, NWS High Surf Advisory (read 5:02 AM HST).
+// (dated_lead) writes it on a day with something to say. It never holds a wave or wind number:
+//   Dec 26: NWS High Surf Warning until Sun 12:00 PM (read 8:00 AM HST).
+//   Dec 26: Sat, open today, entry 6:45 a.m. to 1:30 p.m.; NWS High Surf Advisory until Sun 6:00 PM (read 8:00 AM HST).
+//   Dec 28: Mon, closed today (read 8:00 AM HST).
 // Returns the sentence, its date and the open days note, or null when it is missing or has another shape.
-const LEAD = /^([A-Z][a-z]{2} \d{1,2})(?: \((?:[A-Z][a-z]{2}, )?([^()]{1,80})\))?: waves near \d+(?:\.\d+)? ft, wind \d+ mph(?:, (?:NWS [^()]{1,120}|no NWS surf alert))? \(read \d{1,2}:\d{2} [AP]M HST\)/;
+const LEAD = /^([A-Z][a-z]{2} \d{1,2}): (?:[A-Z][a-z]{2}, ((?:open|closed) today[^();]{0,80})(?:; NWS [^();]{1,120})?|NWS [^();]{1,120}) \(read \d{1,2}:\d{2} [AP]M HST\)/;
 export function parseLead(desc) {
   const m = String(desc || '').match(LEAD);
   return m ? { sentence: m[0], date: m[1], open: m[2] || '' } : null;

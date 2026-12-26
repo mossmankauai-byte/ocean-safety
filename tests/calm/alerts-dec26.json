@@ -1,0 +1,175 @@
+{
+ "features": [
+  {
+   "properties": {
+    "event": "Coastal Flood Statement",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T02:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...For the High Surf Warning, dangerously large surf between\n20 to 30 feet. For Sunday's High Surf Advisory, large surf\nbetween 14 to 18 feet. For the Coastal Flood Statement,\nisolated minor coastal flooding.\n\n* WHERE...North-facing Maui.\n\n* WHEN...For the High Surf Warning, until noon HST Sunday. For\nthe High Surf Advisory, from noon Sunday to midnight HST\nSunday night. For the Coastal Flood Statement, through late\ntonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation. High. Expect very\nstrong breaking waves and powerful currents. Waves breaking in\nchannel entrances may make navigating the channels dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ017",
+      "HIZ045",
+      "HIZ047"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "Coastal Flood Statement",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T02:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...Nuisance coastal flooding due to high water levels.\n\n* WHERE...Vulnerable low-lying coastal roadways, docks, boat\nramps and other coastal infrastructure.\n\n* WHEN...Through late tonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation.",
+    "geocode": {
+     "UGC": [
+      "HIZ018",
+      "HIZ023",
+      "HIZ026",
+      "HIZ046",
+      "HIZ048",
+      "HIZ049",
+      "HIZ050",
+      "HIZ051",
+      "HIZ052"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "Coastal Flood Statement",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T02:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...Surf between 12 to 16 feet along exposed west facing\nshores. A combination of surf and high water levels may produce\nnuisance coastal flooding.\n\n* WHERE...West facing shores of Kauai and Oahu. For the Coastal\nFlood Statement, vulnerable low-lying coastal roadways, docks,\nboat ramps and other coastal infrastructure.\n\n* WHEN...For the High Surf Advisory, until midnight HST Sunday\nnight. For the Coastal Flood Statement, through late tonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation. Moderate. Strong\nbreaking waves and strong currents will make swimming dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ053",
+      "HIZ054"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Warning",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T12:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...For today's High Surf Warning, dangerously large surf\nbetween 20 to 30 feet. For Sunday's High Surf Advisory, large\nsurf between 14 to 18 feet.\n\n* WHERE...The north shores of Niihau, Kauai, Oahu, and Molokai.\n\n* WHEN...For the High Surf Warning, until noon HST Sunday. For\nthe High Surf Advisory, from noon Sunday to midnight HST\nSunday night.\n\n* IMPACTS...High. Expect very strong breaking waves and powerful\ncurrents. Waves breaking in channel entrances may make\nnavigating the channels dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ001",
+      "HIZ007",
+      "HIZ029",
+      "HIZ037",
+      "HIZ039",
+      "HIZ040"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Advisory",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T12:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...Surf building to 12 to 16 feet along exposed west\nfacing shores. A combination of surf and high water levels may\nproduce nuisance coastal flooding.\n\n* WHERE...The west shores of Kauai and Oahu.\n\n* WHEN...Until noon HST Sunday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ003",
+      "HIZ006"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Warning",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-27T12:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...For the High Surf Warning, dangerously large surf between\n20 to 30 feet. For Sunday's High Surf Advisory, large surf\nbetween 14 to 18 feet. For the Coastal Flood Statement,\nisolated minor coastal flooding.\n\n* WHERE...North-facing Maui.\n\n* WHEN...For the High Surf Warning, until noon HST Sunday. For\nthe High Surf Advisory, from noon Sunday to midnight HST\nSunday night. For the Coastal Flood Statement, through late\ntonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation. High. Expect very\nstrong breaking waves and powerful currents. Waves breaking in\nchannel entrances may make navigating the channels dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ017",
+      "HIZ045",
+      "HIZ047"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Advisory",
+    "status": "Actual",
+    "messageType": "Alert",
+    "onset": "2026-12-27T12:00:00-10:00",
+    "ends": "2026-12-28T00:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...For today's High Surf Warning, dangerously large surf\nbetween 20 to 30 feet. For Sunday's High Surf Advisory, large\nsurf between 14 to 18 feet.\n\n* WHERE...The north shores of Niihau, Kauai, Oahu, and Molokai.\n\n* WHEN...For the High Surf Warning, until noon HST Sunday. For\nthe High Surf Advisory, from noon Sunday to midnight HST\nSunday night.\n\n* IMPACTS...High. Expect very strong breaking waves and powerful\ncurrents. Waves breaking in channel entrances may make\nnavigating the channels dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ001",
+      "HIZ007",
+      "HIZ029",
+      "HIZ037",
+      "HIZ039",
+      "HIZ040"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Advisory",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-26T03:22:00-10:00",
+    "ends": "2026-12-28T00:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...Surf between 12 to 16 feet along exposed west facing\nshores. A combination of surf and high water levels may produce\nnuisance coastal flooding.\n\n* WHERE...West facing shores of Kauai and Oahu. For the Coastal\nFlood Statement, vulnerable low-lying coastal roadways, docks,\nboat ramps and other coastal infrastructure.\n\n* WHEN...For the High Surf Advisory, until midnight HST Sunday\nnight. For the Coastal Flood Statement, through late tonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation. Moderate. Strong\nbreaking waves and strong currents will make swimming dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ053",
+      "HIZ054"
+     ]
+    }
+   }
+  },
+  {
+   "properties": {
+    "event": "High Surf Advisory",
+    "status": "Actual",
+    "messageType": "Alert",
+    "onset": "2026-12-27T12:00:00-10:00",
+    "ends": "2026-12-28T00:00:00-10:00",
+    "expires": "2026-12-26T16:30:00-10:00",
+    "description": "...MINOR COASTAL FLOODING ON MAUI AND BIG ISLAND DURING HIGH\nTIDE...\n...HIGH SURF WARNING FOR NORTH FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND MAUI...\n...HIGH SURF ADVISORY FOR WEST FACING SHORES OF KAUAI AND OAHU\nAND FOR NORTH FACING SHORES OF BIG ISLAND...\n\n.Peak monthly high tides and water levels running higher than\npredicted may lead to minor flooding along the shoreline and\nwithin low-lying coastal areas. Coastal flooding is possible\naround the overnight to early morning high tides. A large\nreinforcing, long period northwest swell will pass through today.\n\n* WHAT...For the High Surf Warning, dangerously large surf between\n20 to 30 feet. For Sunday's High Surf Advisory, large surf\nbetween 14 to 18 feet. For the Coastal Flood Statement,\nisolated minor coastal flooding.\n\n* WHERE...North-facing Maui.\n\n* WHEN...For the High Surf Warning, until noon HST Sunday. For\nthe High Surf Advisory, from noon Sunday to midnight HST\nSunday night. For the Coastal Flood Statement, through late\ntonight.\n\n* IMPACTS...Flooding of beaches that are normally dry, minor\ncoastal erosion, and saltwater inundation. High. Expect very\nstrong breaking waves and powerful currents. Waves breaking in\nchannel entrances may make navigating the channels dangerous.",
+    "geocode": {
+     "UGC": [
+      "HIZ017",
+      "HIZ045",
+      "HIZ047"
+     ]
+    }
+   }
+  }
+ ]
+}

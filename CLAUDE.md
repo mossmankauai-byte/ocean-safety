@@ -21,18 +21,23 @@ read at an offset around the hit.
   place. It reads only the first 16 KB of `index.html`: keep the `og:` and `twitter:`
   meta tags there, in the shape they have now (`<meta property="og:title" content="...">`).
   It also reads the place's own page (`today/`, `trails/`, `activities/`, `markets/`): the
-  `name` and `hasMap` in its JSON-LD, and for a beach the search description, which is the dated
-  sentence from `scripts/prerender_conditions.py`, then either the stock line ("Swimming
-  conditions today: ...") or the page's own warning ("... is not a swimming beach."). Surf
-  alerts come from `/api/wx?k=alerts` through the app's own matcher, with each beach's zone
-  and shore from `netlify/functions/data/beach_shores.mjs`. After a change to any of these,
-  run `node tests/share-preview/run.mjs`. It runs every real page.
+  `name` and `hasMap` in its JSON-LD, and for a beach the search description, which is a dated
+  sentence from `scripts/prerender_conditions.py` on a day with a surf alert or a closed gate, then
+  either the stock line ("Swimming conditions today: ...") or the page's own warning ("... is not
+  a swimming beach."). Surf alerts come from `/api/wx?k=alerts` through the app's own matcher, with
+  each beach's zone and shore from `netlify/functions/data/beach_shores.mjs`. After a change to any
+  of these, run `node tests/share-preview/run.mjs`. It runs every real page.
 - What the Share buttons send is in `index.html` under `// SHARING`. After a change there, to
   a verdict, or to the alert code, run `node tests/share/run.mjs`: it reads every message in
   three languages under past alerts, and clicks Share inside another site's page.
 - Text your group on the beach pages is `convert.js`. The words on each button come from the page
   itself: `data/convert-pages.json` picks the line and `scripts/build_convert.py` writes it, and stops
   when the page no longer says it. After a change to any of these, run `node tests/share/pages.mjs`.
+- The answer under the title of the four island pages (`today/index.html` and the other three) and the
+  four snorkel conditions pages is written by `scripts/calm_now.inc.js`, for the daily job and for the
+  browser alike: the surf alert, then the Weather Service surf forecast by shore
+  (`scripts/surf_forecast.py`), then every beach, lowest surf first. After a change to any of these, run
+  `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

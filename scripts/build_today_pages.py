@@ -597,14 +597,15 @@ def hub_page(key, isl, beaches, style):
                        ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(label)} Beach Conditions</small></span></a></header>
-<h1>{e(label)} beach conditions today</h1>
+<h1>{e(label)} beach conditions today: where the water is calmest right now</h1>
+<section id="calm-now"></section><!--/calm-now-->
+<!-- calm-data --><!-- /calm-data -->
 <p class="lede">{len(beaches)} {e(label)} beaches, each with today's wave height, wind, UV and rain, lifeguard hours and known hazards. We report conditions and facts. We don't certify any beach as safe. <a href="/today/how-we-score">How we score</a>.</p>
 <div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
+  <span><span class="sw r"></span> Not a swimming beach</span>
 </div>
-<div id="island-summary"></div><!--/island-summary-->
-<div id="hub-readings"></div><!--/hub-readings-->
 {groups}
 <div class="grp"><h2>{e(label)} beaches with a county lifeguard tower</h2>
 <ul class="list">{lg_list}</ul>

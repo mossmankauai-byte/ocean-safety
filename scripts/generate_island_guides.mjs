@@ -132,8 +132,13 @@ for (const p of PAGES) {
   const crumbItems = isPillar
     ? [['Home', SITE + '/'], [stripTags(p.title).split(':')[0], canonical]]
     : [['Home', SITE + '/'], [`${LABEL} Guides`, `${SITE}/${GUIDE}/`], [stripTags(p.title).split(':')[0], canonical]];
-  const html = chrome(p.title, descOf(p), canonical, crumb, renderBody(p), jsonldFor(p, canonical, crumbItems));
   const out = isPillar ? `${p.slug}.html` : `${GUIDE}/${p.slug}.html`;
+  let body = renderBody(p);
+  if (p.slug === `${island}-beaches`) {   // the dated answer under the title is written by scripts/prerender_conditions.py. Keep what is there.
+    const was = existsSync(out) ? readFileSync(out, 'utf8').match(/<div id="island-summary">[\s\S]*?<\/div><!--\/island-summary-->/) : null;
+    body = body.replace('</h1>\n', () => '</h1>\n' + (was ? was[0] : '<div id="island-summary"></div><!--/island-summary-->') + '\n');
+  }
+  const html = chrome(p.title, descOf(p), canonical, crumb, body, jsonldFor(p, canonical, crumbItems));
   urls.push(canonical);
   if (NEW_ONLY && existsSync(out)) continue;
   writeFileSync(out, html);

@@ -1,0 +1,43 @@
+  // In the browser: read the alerts and the waves again and write the answer afresh. The words written by the daily
+  // job stay up until the alerts have answered. Alerts come from the copy on our server, never from the weather
+  // service directly. A failed check, or a copy over 45 minutes old, is said on the page and picks no beach.
+  var box=document.getElementById('calm-now'),rec=document.getElementById('calm-data');
+  if(!box||!rec||!window.fetch)return;
+  var D=JSON.parse(rec.textContent),al=D.al||[],fresh=null,busy=false,readAt=0,MAX=27e5;
+  function draw(){
+    if(fresh===null)return;
+    var now=Date.now(),h=calmNow(D,al,fresh&&now-readAt<=MAX,now).html;
+    if(box.innerHTML!==h)box.innerHTML=h;
+  }
+  function getAlerts(){
+    if(busy)return;
+    busy=true;
+    var o={cache:'no-store'},t=0;
+    try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},6000);}catch(e){}
+    fetch('/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){
+      clearTimeout(t);busy=false;
+      var l=nwsRead(j),at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
+      fresh=!!(l&&at&&Date.now()-at<=MAX);
+      if(fresh){al=l;readAt=at;}
+      draw();
+    });
+  }
+  function getWaves(){
+    var q=function(k){return D.b.map(function(b){return b[k];}).join(',');},base='latitude='+q('la')+'&longitude='+q('lo')+'&timezone=Pacific%2FHonolulu&forecast_days=1';
+    var ask=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;});};
+    Promise.all([ask('https://api.open-meteo.com/v1/forecast?'+base+'&current=wind_speed_10m&wind_speed_unit=mph'),
+      ask('https://marine-api.open-meteo.com/v1/marine?'+base+'&current=wave_height&length_unit=imperial')]).then(function(d){
+      var w=[].concat(d[0]||[]),m=[].concat(d[1]||[]),got=0;
+      if(w.length!==D.b.length||m.length!==D.b.length)return;
+      D.b.forEach(function(b,i){
+        var v=m[i].current&&m[i].current.wave_height,s=w[i].current&&w[i].current.wind_speed_10m;
+        b.v=v==null?null:v;b.d=s==null?null:s;if(v!=null)got++;
+      });
+      if(!got)return;
+      D.at=Date.parse(m[0].current.time+':00-10:00')||Date.now();
+      draw();
+    }).catch(function(){});
+  }
+  getAlerts();getWaves();
+  setInterval(getAlerts,3e5);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-readAt>3e5)getAlerts();});
