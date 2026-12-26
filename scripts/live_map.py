@@ -70,7 +70,7 @@ PLACE = {
     "is-the-kalalau-trail-open-today": ("tab=trails&ll=22.215,-159.57,12", "The Kalalau Trail", TRAILS),
     "best-na-pali-view-hike-without-backpacking": ("tab=trails&ll=22.13,-159.66,11.5", "Nā Pali view hikes", TRAILS),
     "is-waimea-canyon-open-today": ("tab=trails&ll=22.08,-159.67,11.5", "Waimea Canyon", TRAILS),
-    "best-lookouts-in-waimea-canyon": ("tab=family&sub=scenic&ll=22.08,-159.67,11.5", "Waimea Canyon lookouts", PLACES),
+    "best-lookouts-in-waimea-canyon": ("tab=trails&ll=22.08,-159.67,11.5", "Waimea Canyon", TRAILS),
     "haleakala-sunrise-reservations": ("tab=trails&ll=20.725,-156.2,11", "Haleakalā", TRAILS),
     "is-haleakala-summit-open-today": ("tab=trails&ll=20.725,-156.2,11", "Haleakalā", TRAILS),
     "is-iao-valley-open-today": ("tab=trails&ll=20.885,-156.54,12", "ʻĪao Valley", TRAILS),

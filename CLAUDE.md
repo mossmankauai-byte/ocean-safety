@@ -35,9 +35,20 @@ read at an offset around the hit.
   when the page no longer says it. After a change to any of these, run `node tests/share/pages.mjs`.
 - The answer under the title of the four island pages (`today/index.html` and the other three) and the
   four snorkel conditions pages is written by `scripts/calm_now.inc.js`, for the daily job and for the
-  browser alike: the surf alert, then the Weather Service surf forecast by shore
-  (`scripts/surf_forecast.py`), then every beach, lowest surf first. After a change to any of these, run
+  browser alike, in two parts: the answer (`#calm-now`: the surf alert, the Weather Service surf forecast by shore from
+  `scripts/surf_forecast.py`, the lowest surf right now) and the list (`#calm-list`: every beach, lowest surf first). After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs`.
+- The live map near the top of 608 pages is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
+  loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
+  The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, `near=lat,lon` a hotel or town, `side=` a shore,
+  `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point). In `index.html` that mode is `OS_PAGE`: no header, no offers,
+  nothing counted until a real tap, click, key or drag on the map. Half of browsers get the map until the count is
+  read in January 2027: open a page with `?lm=a` to see it and `?lm=b` to hide it (not on the four landing pages, which hand
+  any question mark on to the app). The count is on /sales, "Live map on our own pages". After a change to any of
+  these, or to a builder whose pages carry the map, run `python3 scripts/live_map.py`, then
+  `node tests/live-map/run.mjs` (`--all` opens every view, about two minutes).
+- The text under "Crawlable static content" in `index.html` is what search engines and assistants read as the home page.
+  It says first what else is on the map, then gives each island the same links. No counts there: nothing rebuilds it daily.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and three question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
