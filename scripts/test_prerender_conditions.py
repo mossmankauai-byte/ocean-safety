@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/prerender_conditions.py. No network: an inline fixture stands in for Open-Meteo.
+"""Tests for scripts/prerender_conditions.py. No network: an inline fixture stands in for our server's readings.
 
 Run: python3 scripts/test_prerender_conditions.py   (or pytest)
 
@@ -26,12 +26,7 @@ import today_script as S  # noqa: E402
 
 FULL = {"wave": 2.3, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79, "uv": 0, "rain": 0,
         "at": "2026-12-01T05:00", "wave_max": 2.9, "wind_max": 16, "gust_max": 22, "uv_max": 8, "rain_sum": 0.02}
-FIXTURE = {"forecast": {"current": {"time": "2026-12-01T05:00", "temperature_2m": 79, "precipitation": 0,
-                                    "wind_speed_10m": 12, "wind_gusts_10m": 18, "wind_direction_10m": 70, "uv_index": 0},
-                        "daily": {"wind_speed_10m_max": [16], "wind_gusts_10m_max": [22], "uv_index_max": [8],
-                                  "precipitation_sum": [0.02]}},
-           "marine": {"current": {"wave_height": 2.3, "wave_period": 11}, "daily": {"wave_height_max": [2.9]}},
-           "alerts": []}
+FIXTURE = {"time": "2026-12-01T05:00", "reading": {k: v for k, v in FULL.items() if k != "at"}, "alerts": []}
 DEC26 = (ROOT / "tests/calm/srf-dec26.txt").read_text()          # issued 4:07 AM, with a header that lost its spacing
 DEC25 = (ROOT / "tests/calm/srf-dec25-night.txt").read_text()    # issued 3:15 PM, so its columns start with tonight
 
@@ -402,31 +397,37 @@ def test_new_beach_builder_leaves_built_pages_alone():
 
 
 def test_a_dropped_connection_is_asked_again():
-    f, m = {"current": {"wind_speed_10m": 9, "time": "2026-12-20T05:00"}, "daily": {}}, {"current": {"wave_height": 3.1}, "daily": {}}
-    points = [(20.0 + i / 100, -156.0) for i in range(45)]      # two groups: 40 and 5
+    isles = ("kauai", "maui", "oahu", "hawaii")
+    places = [(i, k) for i in isles for k in ("one", "two")]
     kept, calls, naps = (P.get, P.time.sleep), [], []
 
-    def run(drops):
+    def run(bad):
+        """bad: {call number: 'drop', 'empty' or 'null'}"""
         calls.clear(); naps.clear()
 
         def fake(url, timeout=25):
             calls.append(url)
-            if len(calls) in drops:
+            how = bad.get(len(calls))
+            if how == "drop":
                 raise OSError("dropped")
-            n = url.split("latitude=")[1].split("&")[0].count(",") + 1
-            return [dict(m if "marine" in url else f) for _ in range(n)]
+            isl = url.split("island=")[1]
+            r = {"wave": None if how == "null" else 3.1, "wind": 9 + isles.index(isl), "gust": None}
+            return {"at": "x", "time": "2026-12-20T05:00", "b": None if how == "empty" else {"one": r, "two": dict(r)}}
         P.get, P.time.sleep = fake, naps.append
         try:
-            return P.fetch_readings(points)
+            return P.fetch_readings(places)
         finally:
             P.get, P.time.sleep = kept
 
-    good = run(())
-    assert all(r and r["wave"] == 3.1 for r in good) and len(calls) == 4 and sum(naps) == 2     # nothing waits on a good run
-    assert run((4,)) == good and naps.count(P.RETRY_AFTER[0]) == 1                               # the last call drops once
-    assert run((3, 5)) == good and [n for n in naps if n > 1] == list(P.RETRY_AFTER)             # and twice
-    out = run((3, 4, 5))
-    assert out[:40] == good[:40] and out[40:] == [None] * 5                                      # three times: those beaches have none
+    good = run({})
+    assert [c["wind"] for c in good] == [9, 9, 10, 10, 11, 11, 12, 12] and good[0]["at"] == "2026-12-20T05:00" and good[0]["gust"] is None
+    assert len(calls) == 4 and sum(naps) == 4 and all(u.startswith("https://oceansafety.app/api/wx?k=beaches&island=") for u in calls)   # nothing waits on a good run
+    for how in ("drop", "empty", "null"):
+        assert run({4: how}) == good and naps.count(P.RETRY_AFTER[0]) == 1                       # the last island fails once
+        assert run({3: how, 4: how}) == good and [n for n in naps if n > 1] == list(P.RETRY_AFTER)   # and twice
+        out = run({4: how, 5: how, 6: how})
+        assert out[:6] == good[:6] and out[6:] == [None] * 2                                      # three times: those beaches have none
+    assert P.reading({"wave": 0, "wind": 0}, "t") and not P.reading({"wave": 1, "wind": None}, "t") and not P.reading(None, "t")
 
 
 def test_tldr_box():

@@ -23,8 +23,6 @@
 <meta name="twitter:title" content="Keālia Beach Today: Live Surf and Swim Conditions, Kauaʻi">
 <meta name="twitter:description" content="Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Keālia Beach (Kealia Beach), East Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.">
 <meta name="twitter:image" content="https://oceansafety.app/og/beaches/kauai/kealia.jpg">
-<link rel="preconnect" href="https://api.open-meteo.com">
-<link rel="preconnect" href="https://marine-api.open-meteo.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -187,7 +185,7 @@ footer a{color:var(--mute)}
 </div>
 <script>
 (function(){
-  var B={"short": "Kealia", "lat": 22.0936, "lon": -159.3033, "facing": 0, "category": "conditional", "sheltered": false, "brown": false, "winter": false, "waterTemp": 78, "shoreLow": "east side", "nws": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": false}, "alt": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": true}};
+  var B={"short": "Kealia", "lat": 22.0936, "lon": -159.3033, "facing": 0, "category": "conditional", "sheltered": false, "brown": false, "winter": false, "waterTemp": 78, "shoreLow": "east side", "id": "kealia", "nws": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": false}, "alt": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": true}};
   function nwsRead(j){
     if(!j||!Array.isArray(j.features))return null;
     var out=[],i,p,a,z;
@@ -299,15 +297,16 @@ footer a{color:var(--mute)}
   function weather(st,a,n){
     var f=W.f,wave=W.wave;
     if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
-    var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
+    var whole=function(v){return v==null?null:Math.round(v);},say=function(v,unit){return v==null?'n/a':v+unit;};
+    var wind=whole(f.wind), air=whole(f.air), uv=whole(f.uv), precip=f.rain;
     var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
     if(a){html+=metric('Surf','<span style="font-size:14px">'+(a.warn?'Warning':'Advisory')+'</span>','bad');}
     else if(wave==null){html+=metric('Surf','n/a');}
     else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
-    html+=metric('Wind',wind+' mph',wind>22?'warn':'');
-    html+=metric('Air',air+'°','');
-    html+=metric('UV',uv,uv>=8?'bad':(uv>=6?'warn':''));
+    html+=metric('Wind',say(wind,' mph'),wind>22?'warn':'');
+    html+=metric('Air',say(air,'°'),'');
+    html+=metric('UV',say(uv,''),uv>=8?'bad':(uv>=6?'warn':''));
     html+=metric('Water','~'+B.waterTemp+'°','');
     var brown=(B.brown&&precip>0.08)||precip>0.25;
     if(brown){html+=metric('Runoff','Brown','bad');}
@@ -332,18 +331,13 @@ footer a{color:var(--mute)}
     if(brown){html+=lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn');}
     body.innerHTML=html;
   }
-  var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
   getAlerts();draw();
   setInterval(getAlerts,EVERY);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(N.failed||Date.now()-N.at>EVERY)getAlerts();}});
   addEventListener('online',getAlerts);
-  Promise.all([
-    fetch(fc).then(function(r){return r.ok?r.json():null}),
-    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
-  ]).then(function(res){
-    var m=res[1]&&res[1].current;
-    W={f:res[0]&&res[0].current,wave:(m&&m.wave_height!=null&&!isNaN(m.wave_height))?Number(m.wave_height):null};
+  fetch('/api/wx?k=beaches&island='+B.nws.isl).then(function(r){return r.ok?r.json():null}).then(function(j){
+    var r=j&&j.b&&j.b[B.id];
+    W={f:r&&r.wind!=null?r:null,wave:r?r.wave:null};
   }).catch(function(){W={f:null};}).then(draw);
 })();
 </script>

@@ -18,6 +18,7 @@
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
 import { nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
+import { meteo } from './data/open_meteo.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
@@ -468,8 +469,8 @@ const alertRank = (e) => (/^Tsunami/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurr
 async function conditions(b, statewide = stateAlerts()) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
   const [marine, wx, point, state] = await Promise.allSettled([
-    getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`),
-    getJson(`https://api.open-meteo.com/v1/forecast?${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`),
+    getJson(meteo('marine', `${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`)),
+    getJson(meteo('forecast', `${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`)),
     getJson(`https://api.weather.gov/alerts/active?point=${b.lat},${b.lon}`, { accept: 'application/geo+json' }),
     statewide,
   ]);

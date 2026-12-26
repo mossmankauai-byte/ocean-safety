@@ -28,3 +28,5 @@ jobs:
         run: python3 scripts/live_map.py --check
       - name: Every sitemap page stays on its own address
         run: python3 scripts/check_no_jump.py
+      - name: Every weather reading comes through our own server
+        run: node tests/nws/pages_feed.mjs

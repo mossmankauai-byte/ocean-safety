@@ -9853,8 +9853,8 @@ window._fcOn=false; window._fcData=null; window._fcCircles=null; window._fcTimes
 // Layer 6 (memory-flagged fix): the rain-overlay grid is derived from the ACTIVE island's
 // geoBox so blobs sit over THIS island — never the old Kauaʻi-hardcoded grid. Kauaʻi keeps its
 // exact literal grid via the slug branch (byte-identical); every other island derives a 4×5
-// grid from geoBox at a 12% inset. Overlay fetches Open-Meteo directly, so it depends only on
-// _FC_GRID + ACTIVE.
+// grid from geoBox at a 12% inset. Our server holds the same four grids in the same order (RAIN_GRID
+// in netlify/functions/wx.mjs) and answers for all 20 points at once.
 const _FC_GRID=(function(){ var LA,LO;
   if(!window.ACTIVE || ACTIVE.slug==='kauai'){ LA=[21.90,21.99,22.08,22.17]; LO=[-159.76,-159.64,-159.52,-159.40,-159.28]; }
   else{ // derive a 4x5 grid from this island's own geoBox (12% inset) so the rain overlay shows THIS island's rain
@@ -9866,9 +9866,7 @@ const _FC_GRID=(function(){ var LA,LO;
   var g=[]; for(var a=0;a<LA.length;a++)for(var o=0;o<LO.length;o++)g.push([LA[a],LO[o]]); return g; })();
 function _fcColor(mm){ return mm<0.1?null : mm<0.4?'#a0e77b' : mm<1?'#34c759' : mm<2.5?'#ffcc00' : mm<6?'#ff9500' : '#ff3b30'; }   // palette: green -> yellow -> orange -> red (standard weather-radar scale)
 async function _fcFetch(){
-  var la=_FC_GRID.map(function(p){return p[0].toFixed(2);}).join(','), lo=_FC_GRID.map(function(p){return p[1].toFixed(2);}).join(',');
-  var url='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&hourly=precipitation&forecast_days=2&timezone=Pacific%2FHonolulu&cell_selection=nearest';
-  var r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw 0;
+  var r=await fetch('/api/wx?k=rain&island='+(window.ACTIVE?ACTIVE.slug:'kauai'),{cache:'no-store'}); if(!r.ok) throw 0;
   var d=await r.json(); var arr=Array.isArray(d)?d:[d];
   var times=arr[0].hourly.time, off=arr[0].utc_offset_seconds||0;
   var ln=new Date(Date.now()+off*1000), pad=function(n){return String(n).padStart(2,'0');};

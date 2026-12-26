@@ -64,6 +64,12 @@ read at an offset around the hit.
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
   then `python3 scripts/test_month_weather.py`.
+- Every weather reading comes through our own server, `/api/wx` (`netlify/functions/wx.mjs`), and the assistant connector.
+  No page and no script a browser runs asks Open-Meteo itself, and the daily job reads the same answer the pages read
+  (`k=beaches`). `netlify/functions/data/open_meteo.mjs` is the only place that builds an Open-Meteo address: with
+  `OPEN_METEO_KEY` in the Netlify settings it asks the paid hosts, and the key never leaves the server. The header
+  `x-weather-plan` on those answers says `paid` or `free`. A new beach page needs its spot in `PAGE_ONLY` or in the card
+  points. After a change to any of these, run `node tests/nws/pages_feed.mjs`.
 - A page in `sitemap.xml` never sends the visitor on to the app as it loads. Google files such a page
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.

@@ -43,7 +43,8 @@ def beaches():
 
 def script(B, isl, beach, alt=None):
     """B: the page's values. alt: (island, id) of the beach the page suggests, when it has one."""
-    B = {k: v for k, v in B.items() if k not in ("nws", "alt")}
+    B = {k: v for k, v in B.items() if k not in ("id", "nws", "alt")}
+    B["id"] = beach                 # its name in the readings our server sends
     B["nws"] = beaches()[isl, beach]
     if alt:
         B["alt"] = beaches()[alt]

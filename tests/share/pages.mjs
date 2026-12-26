@@ -50,9 +50,8 @@ async function tab(now, feed, { menu = 'done', count = false, ...size } = {}) {
   await page.route('**/*', async (r) => {
     const u = new URL(r.request().url());
     if (u.hostname === 'us-assets.i.posthog.com') return r.fulfill({ contentType: 'text/javascript', body: '' });
-    if (u.hostname === 'marine-api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { wave_height: 0.8 } }) });
-    if (u.hostname === 'api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
     if (u.origin !== HOST) return r.abort();
+    if (u.pathname === '/api/wx' && u.searchParams.get('k') === 'beaches') return r.fulfill({ ...JSONS, body: JSON.stringify({ at: new Date(now).toISOString(), time: '2026-12-16T08:00', b: Object.fromEntries(beaches.map((x) => [x.id, { wave: 0.8, wind: 6, air: 79, rain: 0, uv: 3 }])) }) });
     if (u.pathname === '/api/wx') { if (s.feed === 'wait') return; return s.feed ? r.fulfill({ ...JSONS, ...s.feed }) : r.abort(); }
     const p = all.find((x) => x.url === u.pathname);
     if (p) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: s.html || p.html });

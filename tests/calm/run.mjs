@@ -153,18 +153,17 @@ const page0 = (D, al, now) => read('today/index.html')
   .replace(/<section id="calm-list">[\s\S]*?<\/section><!--\/calm-list-->/, () => `<section id="calm-list">${calmNow(D, al, true, now).list}</section><!--/calm-list-->`)
   .replace(/<!-- calm-data -->[\s\S]*?<!-- \/calm-data -->/, () => `<!-- calm-data --><script type="application/json" id="calm-data">${JSON.stringify({ ...D, t: now, ok: true, al })}</script><script src="/assets/calm-now.js" defer></script><!-- /calm-data -->`);
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), outside = new Set();
-async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.today, al = alerts }) {
+async function open({ now = NOW, answer, wave = 1.1, wind = 7, tick = false, D = records.today, al = alerts }) {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
-    const u = r.request().url(), json = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }, n = D.b.length;
+    const u = r.request().url(), json = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } };
     if (u.startsWith('https://os.test/api/wx?k=alerts')) { const a = answer(); return a ? r.fulfill({ ...json, ...a }) : r.abort(); }
     if (u === 'https://os.test/today/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page0(D, al, now) });
     if (u.startsWith('https://os.test/assets/') && fs.existsSync(path.join(root, new URL(u).pathname))) return r.fulfill({ path: path.join(root, new URL(u).pathname) });
-    if (u.includes('marine-api')) return wave === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wave_height: wave, time: '2026-12-26T07:45' } })) });
-    if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wind_speed_10m: 7 } })) });
-    if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
+    if (u === `https://os.test/api/wx?k=beaches&island=${D.k}`) return r.fulfill({ ...json, body: JSON.stringify(wave === 'none' ? { at: 'x', time: null, b: null } : { at: 'x', time: '2026-12-26T07:45', b: Object.fromEntries(D.b.map((b) => [b.i, { wave, wind }])) }) });
+    if (/weather\.gov|noaa\.gov|open-meteo\.com/.test(u)) outside.add(u);
     return r.abort();
   });
   await page.goto('https://os.test/today/', { waitUntil: 'load' }); await page.waitForTimeout(250);
@@ -184,8 +183,8 @@ for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' 
 { // a calm morning on the page, then the server names an alert the page did not know
   const p = await open({ al: [], answer: () => fresh(NOW) }), s = await p.say(); ok(/^High Surf Warning/.test(s) && /Under a surf alert/.test(s), `a new alert is not shown: "${s.slice(0, 200)}"`); await p.close();
 }
-{
-  const p = await open({ wave: null, answer: () => fresh(NOW) }), s = await p.say(); ok(/5\.6 ft/.test(s) && !/n\/a/.test(s), 'the last waves are dropped when the wave feed fails'); await p.close();
+for (const [name, o] of [['no waves', { wave: null }], ['no wind', { wind: null }], ['no readings', { wave: 'none' }]]) {
+  const p = await open({ ...o, answer: () => fresh(NOW) }), s = await p.say(); ok(/5\.6 ft/.test(s) && !/n\/a/.test(s) && !/1\.1 ft/.test(s), `${name}: the last readings are dropped or mixed with new ones`); await p.close();
 }
 { // the Warning ends with the page open and an Advisory follows it
   let clock = T('27T11:57'); const p = await open({ now: clock, tick: true, answer: () => fresh(clock) }), a = await p.say();
@@ -195,7 +194,7 @@ for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' 
   await p.close();
 }
 await br.close();
-ok(!outside.size, `asked the weather service directly: ${[...outside][0]}`);
+ok(!outside.size, `asked a weather service directly: ${[...outside][0]}`);
 console.log(`${checks} checks, ${said.length} answers read, ${built} built pages, ${fails.length} failed`);
 for (const f of fails.slice(0, 40)) console.log('FAIL ' + f);
 process.exit(fails.length ? 1 : 0);

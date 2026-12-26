@@ -9,6 +9,9 @@
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
 //   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
+//   /api/wx?k=beaches&island=maui                       -> { at, time, b: { <beach id>: { wave, wind, ... } } } (our beach and island pages, and the daily job that writes them)
+//   /api/wx?k=rain&island=maui                          -> [{ utc_offset_seconds, hourly }] (the app's rain layer, one per grid point)
+//   /api/wx?k=plan                                      -> { f: [daily], m: [daily] } (the day planner, eight days at three Kauaʻi shores)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
@@ -16,10 +19,9 @@
 // Netlify durable CDN cache: 10 min fresh, serve-stale up to 1h while revalidating.
 
 import CARD_POINTS from './data/card_points.mjs';
+import { meteo, meteoPlan } from './data/open_meteo.mjs';
 
 const TZ = 'Pacific%2FHonolulu';
-const OM = 'https://api.open-meteo.com/v1/forecast';
-const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 
 // Per-island weather config — bbox clamp, sea-level default coord, NOAA tide station, and
 // the USGS brown-water gauges keyed by the island's shore taxonomy. Selected by ?island=;
@@ -81,6 +83,11 @@ const BRIEF = { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-cont
 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
+// and only a few points, all in Hawaiʻi: the app asks for one per shore, and each point is a call we may pay for
+const inHawaii = (lats, lons) => {
+  const la = lats.split(',').map(Number), lo = lons.split(',').map(Number);
+  return la.length === lo.length && la.length <= 8 && la.every((v) => v >= 18.8 && v <= 22.4) && lo.every((v) => v >= -160.3 && v <= -154.7);
+};
 
 // National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
 // the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
@@ -118,6 +125,9 @@ async function alerts() {
 // a card reads as no answer, and that is kept for five minutes too, so an outage cannot turn every
 // card view into a new request to Open-Meteo.
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const LONG = 'public, durable, s-maxage=1800, stale-while-revalidate=1800', SHORT = 'public, durable, s-maxage=300';
+const answer = (body, status, edge) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'x-weather-plan': meteoPlan(), 'cache-control': edge ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': edge || 'no-store' } });
+const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
 export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   const list = (d, n) => { const l = Array.isArray(d) ? d : (d ? [d] : []); return l.length === n ? l.map((x) => (x && x.current) || {}) : null; };
   const W = list(w, pts.w.length), M = list(m, pts.m.length);
@@ -129,17 +139,94 @@ export function cardReadings(pts, w, m, at = new Date().toISOString()) {
 async function cards(url) {
   const island = url.searchParams.get('island') || '';
   const pts = Object.hasOwn(CARD_POINTS, island) && url.search === '?k=cards&island=' + island ? CARD_POINTS[island] : null;
-  const answer = (body, status, edge) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'cache-control': edge ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': edge || 'no-store' } });
   if (!pts) return answer({ error: 'bad request' }, 400);
-  const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
   const [w, m] = await Promise.all([
-    getJSON(`${OM}?${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`, 6000),
-    getSea(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`),
+    getJSON(meteo('forecast', `${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`), 6000),
+    getSea(meteo('marine', `${q(pts.m)}&current=wave_height&length_unit=imperial`)),
   ]);
   const out = cardReadings(pts, w, m);
-  const brief = 'public, durable, s-maxage=300';
-  if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, brief);
-  return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : brief);
+  if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, SHORT);
+  return answer({ at: out.at, b: out.b }, 200, out.whole ? LONG : SHORT);
+}
+
+// Readings at every beach that has a page, for those pages, the island pages and the daily job that writes them.
+// One answer for the whole island, so opening a page sends nothing to Open-Meteo and costs no call of its own.
+// Answered, kept and refused as the cards are above. The points are the cards' own, plus the beaches that have a
+// page and no card. Beaches that share a card point sit in the same cell of both models, so only the air
+// temperature could differ between them, by the height of the land, and these are all beaches.
+// `time` is when the readings are for, Hawaiʻi time: the older of the two feeds, so no page calls one newer than it is.
+const PAGE_ONLY = {
+  kauai: { anahola: [22.146, -159.301], baby_beach_kapaa: [22.0866, -159.3112], baby_beach_poipu: [21.8796, -159.4716], haena: [22.2223, -159.5715],
+           hanamaulu: [22.0063, -159.3373], hideaways: [22.2233, -159.4954], kapaa_beach_park: [22.0743, -159.3175], lawai_beach: [21.8818, -159.4778],
+           moloaa: [22.1945, -159.3339], wainiha: [22.2185, -159.5415], waipouli: [22.0608, -159.3199] },
+};
+export const PAGE_POINTS = Object.fromEntries(Object.entries(CARD_POINTS).map(([isl, c]) => {
+  const more = Object.entries(PAGE_ONLY[isl] || {}), at = more.map(([, p]) => p), { _island, ...b } = c.b;
+  more.forEach(([id, p], i) => { b[id] = [c.w.length + i, c.m.length + i, ...p]; });
+  return [isl, { w: [...c.w, ...at], m: [...c.m, ...at], b }];
+}));
+const BEACH_W = { current: { air: 'temperature_2m', rain: 'precipitation', wind: 'wind_speed_10m', gust: 'wind_gusts_10m', dir: 'wind_direction_10m', uv: 'uv_index' },
+                  daily: { wind_max: 'wind_speed_10m_max', gust_max: 'wind_gusts_10m_max', uv_max: 'uv_index_max', rain_sum: 'precipitation_sum' } };
+const BEACH_M = { current: { wave: 'wave_height', period: 'wave_period' }, daily: { wave_max: 'wave_height_max' } };
+const ask = (F) => `&current=${Object.values(F.current)}&daily=${Object.values(F.daily)}&forecast_days=1`;
+export function pageReadings(pts, w, m, at = new Date().toISOString()) {
+  const list = (d, n) => { const l = Array.isArray(d) ? d : (d ? [d] : []); return l.length === n ? l : null; };
+  const W = list(w, pts.w.length), M = list(m, pts.m.length);
+  if (!W && !M) return null;
+  const take = (F, p) => {
+    const o = {};
+    for (const [k, f] of Object.entries(F.current)) o[k] = num(p && p.current && p.current[f]);
+    for (const [k, f] of Object.entries(F.daily)) o[k] = num(p && p.daily && Array.isArray(p.daily[f]) ? p.daily[f][0] : null);
+    return o;
+  };
+  const time = [W, M].map((l) => l && l[0] && l[0].current && l[0].current.time).filter(Boolean).sort()[0] || null;
+  const b = {};
+  for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = { ...take(BEACH_M, M && M[mi]), ...take(BEACH_W, W && W[wi]) };
+  return { at, time, b, whole: !!time && Object.values(b).every((r) => r.wave !== null && r.wind !== null) };
+}
+async function beaches(url) {
+  const island = url.searchParams.get('island') || '';
+  const pts = Object.hasOwn(PAGE_POINTS, island) && url.search === '?k=beaches&island=' + island ? PAGE_POINTS[island] : null;
+  if (!pts) return answer({ error: 'bad request' }, 400);
+  const [w, m] = await Promise.all([
+    getJSON(meteo('forecast', `${q(pts.w)}${ask(BEACH_W)}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`), 6000),
+    getSea(meteo('marine', `${q(pts.m)}${ask(BEACH_M)}&length_unit=imperial`)),
+  ]);
+  const out = pageReadings(pts, w, m);
+  if (!out) return answer({ at: new Date().toISOString(), time: null, b: null }, 200, SHORT);
+  return answer({ at: out.at, time: out.time, b: out.b }, 200, out.whole ? LONG : SHORT);
+}
+
+// The rain layer: hourly rain for today and tomorrow on a grid of 4 by 5 points over one island, the grid the app
+// draws (_FC_GRID in index.html; tests/nws/pages_feed.mjs holds the two together). Only the first point carries the
+// hours, which are the same for all.
+export const RAIN_GRID = {
+  kauai:  [[21.9, 21.99, 22.08, 22.17], [-159.76, -159.64, -159.52, -159.4, -159.28]],
+  maui:   [[20.61, 20.74, 20.86, 20.99], [-156.64, -156.49, -156.34, -156.19, -156.04]],
+  oahu:   [[21.27, 21.41, 21.54, 21.68], [-158.23, -158.08, -157.94, -157.79, -157.64]],
+  hawaii: [[19.02, 19.39, 19.76, 20.13], [-155.98, -155.72, -155.45, -155.18, -154.92]],
+};
+async function rain(url) {
+  const island = url.searchParams.get('island') || '';
+  if (!Object.hasOwn(RAIN_GRID, island) || url.search !== '?k=rain&island=' + island) return answer({ error: 'bad request' }, 400);
+  const [la, lo] = RAIN_GRID[island], pts = la.flatMap((a) => lo.map((o) => [a, o]));
+  const d = await getJSON(meteo('forecast', `${q(pts)}&hourly=precipitation&forecast_days=2&cell_selection=nearest`), 6000);
+  if (!Array.isArray(d) || d.length !== pts.length || !d.every((p) => p && p.hourly && Array.isArray(p.hourly.precipitation) && Array.isArray(p.hourly.time))) return answer({ error: 'upstream' }, 502);
+  return answer(d.map((p, i) => ({ utc_offset_seconds: p.utc_offset_seconds, hourly: { ...(i ? {} : { time: p.hourly.time }), precipitation: p.hourly.precipitation } })), 200, LONG);
+}
+
+// The day planner (plan.html): eight days at its three Kauaʻi shores, south, east and north. It shows seven, from
+// today's date, so an answer kept over midnight still holds them all.
+const PLAN_PTS = [[21.875, -159.455], [22.05, -159.32], [22.21, -159.5]];
+async function plan(url) {
+  if (url.search !== '?k=plan') return answer({ error: 'bad request' }, 400);
+  const [f, m] = await Promise.all([
+    getJSON(meteo('forecast', `${q(PLAN_PTS)}&daily=wind_speed_10m_max,precipitation_sum,precipitation_probability_max&wind_speed_unit=mph&forecast_days=8`), 6000),
+    getJSON(meteo('marine', `${q(PLAN_PTS)}&daily=wave_height_max&length_unit=imperial&forecast_days=8`), 6000),
+  ]);
+  const days = (l) => (Array.isArray(l) && l.length === PLAN_PTS.length && l.every((p) => p && p.daily && Array.isArray(p.daily.time)) ? l.map((p) => p.daily) : null);
+  const F = days(f), M = days(m);
+  return F && M ? answer({ f: F, m: M }, 200, LONG) : answer({ error: 'upstream' }, 502);
 }
 
 async function getJSON(url, timeoutMs = 8000, headers) {
@@ -174,11 +261,14 @@ export default async (req) => {
 
   if (k === 'alerts') return alerts();
   if (k === 'cards') return cards(url);
+  if (k === 'beaches') return beaches(url);
+  if (k === 'rain') return rain(url);
+  if (k === 'plan') return plan(url);
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');
-    if (!coordsOk(lats) || !coordsOk(lons)) return json({ error: 'bad coords' }, 400);
-    const u = `${OM}?latitude=${lats}&longitude=${lons}&current=${SIDE_CUR}&daily=${SIDE_DAILY}&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${TZ}`;
+    if (!coordsOk(lats) || !coordsOk(lons) || !inHawaii(lats, lons)) return json({ error: 'bad coords' }, 400);
+    const u = meteo('forecast', `latitude=${lats}&longitude=${lons}&current=${SIDE_CUR}&daily=${SIDE_DAILY}&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${TZ}`);
     const data = await getJSON(u);
     if (!data) return json({ error: 'upstream' }, 502);
     return json(data);
@@ -194,8 +284,8 @@ export default async (req) => {
   if (!Number.isFinite(lon) || lon < isl.lonMin || lon > isl.lonMax) lon = isl.dLon;
   lat = +lat.toFixed(2); lon = +lon.toFixed(2);
 
-  const fUrl = `${OM}?latitude=${lat}&longitude=${lon}&current=${LIVE_CUR}&hourly=${LIVE_HRLY}&daily=${LIVE_DAILY}&past_days=3&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${TZ}`;
-  const sUrl = `${MARINE}?latitude=${lat}&longitude=${lon}&current=${MAR_CUR}&hourly=${MAR_HRLY}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`;
+  const fUrl = meteo('forecast', `latitude=${lat}&longitude=${lon}&current=${LIVE_CUR}&hourly=${LIVE_HRLY}&daily=${LIVE_DAILY}&past_days=3&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=${TZ}`);
+  const sUrl = meteo('marine', `latitude=${lat}&longitude=${lon}&current=${MAR_CUR}&hourly=${MAR_HRLY}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`);
   // USGS gauges are per-island (or absent). Sites come from the in-code map -> SSRF-safe.
   const sites = isl.usgs ? Object.values(isl.usgs).flat() : null;
 
@@ -203,8 +293,8 @@ export default async (req) => {
   // in-code SHORE_PTS map, never from the request.
   const shores = SHORE_PTS[islKey];
   const pts = [...new Set(Object.values(shores).map((p) => p.join(',')))];
-  const smUrl = `${MARINE}?latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
-    + `&current=${MAR_CUR}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`;
+  const smUrl = meteo('marine', `latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
+    + `&current=${MAR_CUR}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`);
 
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
