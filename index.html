@@ -8412,6 +8412,7 @@ function _declutterReg(reg, prioFn, seedRects){
     const ids=Object.keys(reg), items=[];
     for(let i=0;i<ids.length;i++){
       const mk=reg[ids[i]]; if(!mk||!mk._icon) continue;
+      if(ids[i]===window.OS_AT) mk.setZIndexOffset(3000);   // the place a page is about (?at=) is never under its neighbours
       // Reset every pin to its natural state first — this is also the fail-open baseline.
       mk._icon.style.display=''; mk._icon.classList.remove('mk-nolbl');
       const old=mk._icon.querySelector('.mk-more'); if(old) old.remove();
@@ -11115,7 +11116,7 @@ function _zoneEnsureCss(){
     +'.leaflet-popup.ws-pop b{color:#0f4c5c}'
     +'.ws-pop b{display:block;font:800 13px "DM Sans",sans-serif;color:#0f4c5c;margin-bottom:2px}'
     +'.ws-pop span{font:500 12px "DM Sans",sans-serif;color:#33454d;line-height:1.4}'
-    +'#os-zone-back{position:absolute;left:12px;top:62px;z-index:701;background:rgba(8,40,50,.92);color:#eaf6f8;border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:7px 14px 7px 11px;font:700 12.5px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none}';
+    +'#os-zone-back{position:absolute;right:12px;top:12px;z-index:701;background:rgba(8,40,50,.92);color:#eaf6f8;border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:7px 14px 7px 11px;font:700 12.5px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);display:none}';
   document.head.appendChild(st);
 }
 function _waikikiBB(){ var z=(window.ACTIVE&&ACTIVE.zones&&ACTIVE.zones[0]); try{ return z?L.latLngBounds(z.outline):null; }catch(e){ return null; } }
@@ -11140,7 +11141,7 @@ function toggleWaikikiExistingPois(){
       if(!mk||!mk.getLatLng) return;
       if(!bb.contains(mk.getLatLng())) return;
       if(hide && !(k===window.OS_AT && map.getZoom() < _ZONE_POI_ZOOM)){ if(map.hasLayer(mk)) map.removeLayer(mk); }   // but not the place a page is about (?at=)
-      else { if(!map.hasLayer(mk)) mk.addTo(map); if(k===window.OS_AT) mk.setZIndexOffset(3000); }   // over the badges
+      else { if(!map.hasLayer(mk)) mk.addTo(map); }
     }); });
   }catch(e){}
 }

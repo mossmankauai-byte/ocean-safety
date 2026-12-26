@@ -34,8 +34,10 @@ PLACE_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
 CTA_PLACE = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?(?:hike|act|market)=([\w-]+)"')
 ABOUT_RE = re.compile(r'"about": \{"@type": "\w+", "name": "([^"]+)"')
 GEO_RE = re.compile(r'"latitude": ?(-?[\d.]+), ?"longitude": ?(-?[\d.]+)')
-# What may stand between the title and the map: the opening lines of the page, nothing else.
-OPENING = re.compile(r'\s*(?:<p\b[^>]*>(?:(?!<p\b).)*?</p>|<div class="disc">(?:(?!<div\b).)*?</div>|<style\b[^>]*>.*?</style>|<!--(?! live-map).*?-->)', re.S)
+# What may stand between the title and the map: the opening lines of the page and a trail's closed notice
+# (STATUS in build_trail_pages.py), nothing else.
+OPENING = re.compile(r'\s*(?:<p\b[^>]*>(?:(?!<p\b).)*?</p>|<div class="disc">(?:(?!<div\b).)*?</div>|<style\b[^>]*>.*?</style>|<!--(?! live-map).*?-->'
+                     r'|<div class="grp"><h2>(?:Closed|Partly closed|Check before you go)</h2>(?:(?!<div\b).)*?</div>)', re.S)
 
 CSS = ('<style id="lm-css">.lm{margin:0 0 22px;position:relative}.lm[hidden]{display:none}.lm-h{font-weight:700;font-size:15.5px;color:#0b485b;margin:14px 0 8px}'
        '.lm-box{position:relative;height:440px;border-radius:16px;overflow:hidden;border:1px solid #cddcdb;background:#cfe0e5}'

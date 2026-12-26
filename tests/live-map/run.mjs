@@ -6,7 +6,8 @@
  * in their address, and nothing else.
  *
  * 1. Every page that should have the map has it, and opens it on something the app knows: a beach, shore, filter, tab
- *    or place of that island, with pins on the screen. A page about one place shows that place's pin with its name.
+ *    or place of that island, with pins on the screen. A page about one place shows that place's pin with its name, and
+ *    no other pin over it. A closed trail says so above the map.
  * 2. Half of the browsers see it. The letter is drawn once and kept, ?lm= picks one, and with storage off the page is as
  *    it was. /hawaii-map/ and the trail, activity and market pages show the map to everyone.
  * 3. The map comes after the page: not before the page has loaded, not while it is far below the screen, and on a line
@@ -70,10 +71,11 @@ const done = async (p, what) => { ok(!p.errs.length, `${what}: script errors ${p
 // ── 1. every page ──
 try { execFileSync('python3', ['-B', 'scripts/live_map.py', '--check'], { cwd: root, encoding: 'utf8' }); ok(true); } catch (e) { ok(false, `scripts/live_map.py --check: ${(e.stdout || '').slice(0, 600)}`); }
 const pages = [...read('sitemap.xml').matchAll(/<loc>https:\/\/oceansafety\.app\/([^<]+)<\/loc>/g)].map((m) => ['.html', '/index.html', ''].map((x) => m[1].replace(/\/$/, '') + x).find((f) => fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile())).filter(Boolean)
-  .map((f) => ({ f, h: read(f) })).filter((p) => p.h.includes('id="live-map"')).map((p) => ({ f: p.f, url: '/' + p.f.replace(/(index)?\.html$/, ''), q: new URLSearchParams(/data-view="([^"]+)"/.exec(p.h)[1].replace(/&amp;/g, '&')), all: / data-all/.test(p.h), n: p.h.split('id="live-map"').length - 1, css: p.h.split('id="lm-css"').length - 1 }));
+  .map((f) => ({ f, h: read(f) })).filter((p) => p.h.includes('id="live-map"')).map((p) => ({ f: p.f, shut: p.h.search(/<h2>(Closed|Partly closed|Check before you go)<\/h2>/) > p.h.indexOf('id="live-map"'), url: '/' + p.f.replace(/(index)?\.html$/, ''), q: new URLSearchParams(/data-view="([^"]+)"/.exec(p.h)[1].replace(/&amp;/g, '&')), all: / data-all/.test(p.h), n: p.h.split('id="live-map"').length - 1, css: p.h.split('id="lm-css"').length - 1 }));
 ok(pages.length >= 830 && pages.every((p) => p.n === 1 && p.css === 1), `${pages.length} pages with the map, ${pages.filter((p) => p.n !== 1 || p.css !== 1).length} with the block twice or no style`);
 const EVERYONE = /^(hawaii-map\/index|[\w-]+\/(trails|activities|markets)\/[\w-]+)\.html$/, wrong = pages.filter((p) => p.all !== EVERYONE.test(p.f));
 ok(!wrong.length, `half of browsers or everyone, the wrong one on ${wrong.length} pages: ${wrong.slice(0, 5).map((p) => p.f)}`);
+ok(!pages.some((p) => p.shut), `closed, and the page says so only under its map: ${pages.filter((p) => p.shut).map((p) => p.f).slice(0, 5)}`);
 const KNOWS = {};
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const p = await visit(`/?island=${isl}`); await p.waitForFunction(() => window._mapPainted, null, { timeout: 30000, polling: 100 });
@@ -101,7 +103,10 @@ await pool([...new Set([...pick, ...HAZARD])].map((v) => Object.assign(async () 
     const name = await fr.evaluate(([id, tab]) => { const r = ({ trails: HIKES, family: ACTS, food: FMARKETS }[tab] || B).find((b) => b.id === id), v = tab === 'food' && _venueCovers(r.venue, 'farmers') && VENUES.find((x) => x.id === r.venue); return v ? v.n || v.name : r.n; }, [v.q.get('at'), v.q.get('tab')]);
     const own = see.find((x) => x === name || x === `${name} (closed)`); ok(own, `${v.url}: ${name} is not on the map, only ${see}`);
     ok(await fr.evaluate((n) => [...document.querySelectorAll('.leaflet-marker-icon:not(.mk-nolbl) .mklbl')].some((e) => e.textContent.trim() === n && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'), own || name), `${v.url}: the pin for ${name} has no name on it`);
+    ok(!await fr.evaluate((n) => { const all = [...document.querySelectorAll('.leaflet-marker-icon')].filter((e) => e.querySelector('.mklbl') && e.style.display !== 'none'), mine = all.find((e) => e.querySelector('.mklbl').textContent.trim() === n), at = mine && mine.querySelector('.mklbl').getBoundingClientRect();
+      return all.filter((e) => mine && e !== mine && +e.style.zIndex >= +mine.style.zIndex).some((e) => { const b = e.querySelector('.mkw').firstElementChild.getBoundingClientRect(); return b.width && b.left < at.right && b.right > at.left && b.top < at.bottom && b.bottom > at.top; }); }, own || name), `${v.url}: another pin lies over the name ${name}`);
   }
+  ok(await fr.evaluate(() => { const [back, ...rest] = ['os-zone-back', 'layersBtn', 'cultureToggle'].map((id) => document.getElementById(id)).filter(Boolean).map((e) => e.getBoundingClientRect()); return !document.getElementById('os-zone-back') || rest.every((b) => !b.width || !back.width || b.left >= back.right || b.right <= back.left || b.top >= back.bottom || b.bottom <= back.top); }), `${v.url}: the button back to the island covers the map buttons`);
   if (v.q.has('near')) ok(await fr.evaluate(() => { const h = document.querySelector('.os-here'); return h && h.textContent.length > 2; }), `${v.url}: the place is not marked`);
   if (v.q.has('show')) ok(await fr.evaluate((s) => { const a = document.querySelector('#subtabs .subtab.on, #subtabs .subtab.active'); return document.getElementById('subtabs').offsetHeight > 20 && a && a.dataset.sub === s; }, v.q.get('show')), `${v.url}: the filter is not shown as picked`);
   if (v.url.endsWith('grand-hyatt-kauai')) ok(see.includes('Poipu'), `a hazard only beach covers Poʻipū near the Hyatt: ${see}`);
