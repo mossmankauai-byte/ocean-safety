@@ -3000,7 +3000,13 @@ function _gateVideo(g){
   v.id = 'igVideo'; v.muted = true; v.loop = false; v.autoplay = true; v.playsInline = true;
   v.setAttribute('muted',''); v.setAttribute('playsinline','');
   v.poster = poster;
-  v.src = '/assets/video/bg-' + (port ? 'port' : 'land') + '.mp4';
+  // The file is asked for once the page has loaded (its pictures, map and live data are in by then), or 6 s
+  // after the gate shows if that comes first. Until then the poster stands, as it did before the first frame.
+  // A reopen from the brand tap finds the page loaded and asks at once.
+  var src = '/assets/video/bg-' + (port ? 'port' : 'land') + '.mp4';
+  var start = function(){ if(document.getElementById('igVideo') !== v || v.getAttribute('src')) return; v.src = src; if(v.paused) v.play().catch(function(){}); };
+  if(document.readyState === 'complete') v.src = src;
+  else { addEventListener('load', start, { once: true }); setTimeout(start, 6000); }
   // Some engines drop the eager play() issued before media data exists — retry once playable.
   v.addEventListener('canplay', function(){ if(v.paused) v.play().catch(function(){}); });
   v.addEventListener('ended', function(){
