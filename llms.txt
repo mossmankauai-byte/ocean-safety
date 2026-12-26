@@ -257,18 +257,18 @@
   - Kāʻanapali vs Wailea: Which Side of Maui to Stay On: https://oceansafety.app/maui/guide/kaanapali-vs-wailea
   - Maui Beaches: A Guide to Every Shore, with Live Conditions: https://oceansafety.app/maui-beaches
   - Things to Do on Maui: 33 Places by Area, Plus Trails: https://oceansafety.app/things-to-do-maui
-  - Maui in January: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-january
-  - Maui in February: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-february
-  - Maui in March: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-march
-  - Maui in April: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-april
-  - Maui in May: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-may
-  - Maui in June: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-june
-  - Maui in July: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-july
-  - Maui in August: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-august
-  - Maui in September: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-september
-  - Maui in October: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-october
-  - Maui in November: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-november
-  - Maui in December: Weather, Surf and What to Know: https://oceansafety.app/maui/guide/maui-in-december
+  - Maui Weather in January: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-january
+  - Maui Weather in February: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-february
+  - Maui Weather in March: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-march
+  - Maui Weather in April: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-april
+  - Maui Weather in May: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-may
+  - Maui Weather in June: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-june
+  - Maui Weather in July: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-july
+  - Maui Weather in August: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-august
+  - Maui Weather in September: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-september
+  - Maui Weather in October: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-october
+  - Maui Weather in November: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-november
+  - Maui Weather in December: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-december
   - Where to Stay on Maui: Each Side, Honestly: https://oceansafety.app/maui/guide/where-to-stay-on-maui
   - Maui Luaus Compared: Lāhainā, Kāʻanapali and Wailea: https://oceansafety.app/maui/guide/maui-luaus-compared
   - Is ʻĪao Valley Open Today? Hours, Reservations and Closures: https://oceansafety.app/maui/guide/is-iao-valley-open-today
@@ -295,18 +295,18 @@
   - Waikīkī vs Ko Olina: Where to Stay on Oʻahu: https://oceansafety.app/oahu/guide/waikiki-vs-ko-olina
   - Oʻahu Beaches: A Guide to Every Shore, with Live Conditions: https://oceansafety.app/oahu-beaches
   - Things to Do on Oʻahu: 33 Places by Area, Plus Trails: https://oceansafety.app/things-to-do-oahu
-  - Oʻahu in January: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-january
-  - Oʻahu in February: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-february
-  - Oʻahu in March: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-march
-  - Oʻahu in April: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-april
-  - Oʻahu in May: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-may
-  - Oʻahu in June: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-june
-  - Oʻahu in July: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-july
-  - Oʻahu in August: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-august
-  - Oʻahu in September: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-september
-  - Oʻahu in October: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-october
-  - Oʻahu in November: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-november
-  - Oʻahu in December: Weather, Surf and What to Know: https://oceansafety.app/oahu/guide/oahu-in-december
+  - Oʻahu Weather in January: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-january
+  - Oʻahu Weather in February: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-february
+  - Oʻahu Weather in March: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-march
+  - Oʻahu Weather in April: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-april
+  - Oʻahu Weather in May: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-may
+  - Oʻahu Weather in June: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-june
+  - Oʻahu Weather in July: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-july
+  - Oʻahu Weather in August: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-august
+  - Oʻahu Weather in September: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-september
+  - Oʻahu Weather in October: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-october
+  - Oʻahu Weather in November: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-november
+  - Oʻahu Weather in December: Temperatures, Rain and Ocean: https://oceansafety.app/oahu/guide/oahu-in-december
   - Where to Stay on Oʻahu: Each Side, Honestly: https://oceansafety.app/oahu/guide/where-to-stay-on-oahu
   - Is Diamond Head Open Today? Hours, Reservations and Closures: https://oceansafety.app/oahu/guide/is-diamond-head-open-today
   - Oʻahu Luaus Compared: Waikīkī, Kapolei, North Shore and Lāʻie: https://oceansafety.app/oahu/guide/oahu-luaus-compared
