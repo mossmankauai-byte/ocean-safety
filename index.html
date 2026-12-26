@@ -1364,6 +1364,14 @@ a{text-decoration:none;color:inherit}
 
 /* TOPBAR */
 .tb1{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px}
+/* SHORE ROW ROOM. The shore row (#hdrSideRow) and the language button are added by the script at the end of the page, which
+   also hides #hdrSurf. Until the row is in (.tb1 is still the last child but one of #topbar) their room is held here, so the
+   header and the map under it start where they end up. 33.5px is the 8px gap, the row's 23.5px and its 2px margin.
+   38px is the language button (30px) and its 8px gap. From 430px it also shows its label (EN): 56.3px. */
+#hdrSurf{display:none}
+.tb1:nth-last-child(2){margin-bottom:33.5px}
+.tb1:nth-last-child(2) #hdrUv{margin-right:38px}
+@media (min-width:430px){.tb1:nth-last-child(2) #hdrUv{margin-right:56.3px}}
 .brand-lockup{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-icon{width:40px;height:40px;flex-shrink:0;border-radius:9px;box-shadow:0 1px 3px rgba(15,76,92,.15);display:block}
 .brand-text{min-width:0}
