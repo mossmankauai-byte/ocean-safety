@@ -192,11 +192,12 @@ def block(v):
 
 
 def seat(h, rel):
-    """Where the map goes: right under the page's answer. On a month page the answer is its weather section."""
+    """Where the map goes: right under the page's answer. On a month page the answer is its weather section, on a
+    weather by month guide the tables of the year."""
     i = h.find("<!-- /mw:weather -->")
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
-    for mark in ("<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->"):
+    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")

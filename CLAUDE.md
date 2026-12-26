@@ -56,7 +56,9 @@ read at an offset around the hit.
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
   by weather station and the NOAA Coral Reef Watch sea temperature record, fetched by
   `scripts/fetch_month_weather.py`. It writes between `<!-- mw:... -->` marks, can run again, and keeps the
-  guide lists, `llms.txt` and the guide data on the same title. No wave heights on these pages: an open
+  guide lists, `llms.txt` and the guide data on the same title. The same script writes the year tables on the four
+  `<island>-weather-month-by-month` guides (`<!-- mw:year -->`), each month linked to its page. A column head there is
+  short, so `YEAR[...]["where"]` says in words which station it is. No wave heights on these pages: an open
   ocean average says nothing about one shore. Half the titles name the areas and half do not: a test to
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
