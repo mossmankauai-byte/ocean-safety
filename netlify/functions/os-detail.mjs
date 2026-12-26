@@ -5,7 +5,7 @@
 // GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget|share[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
-//   what  -> { beaches, pages, landing, tabs, clicks, events }
+//   what  -> { kinds, beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
 //   share -> { totals, fresh, ways, things }  (the app's Share buttons: what was sent, how, and the visits that came back)
@@ -29,6 +29,8 @@
 // Windows are Hawaii calendar days, never rolling 24h.
 //
 // Same key rule as os-users and os-traffic: POSTHOG_API_KEY is server-side only.
+
+import { ISLAND, TYPE } from './data/island_sql.mjs';
 
 const env = (k, d = '') => globalThis.Netlify?.env?.get?.(k) || process.env[k] || d;
 const HOST = env('POSTHOG_HOST', 'https://us.posthog.com').replace(/\/+$/, '');
@@ -72,12 +74,6 @@ const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', $
   ${SEARCH}, 'search', ${SOCIAL}, 'social',
   ${RD} != '' AND ${RD} != '$direct' AND NOT match(${RD}, 'oceansafety|ocean-safety'), 'other_site',
   'direct')`;
-
-const ISLAND = `multiIf(
-  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%' OR properties.$pathname ILIKE '/go/oahu%', 'oahu',
-  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%' OR properties.$pathname ILIKE '/go/maui%', 'maui',
-  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%' OR properties.$pathname ILIKE '/go/hawaii%'
-    OR properties.$pathname ILIKE '/big-island%', 'hawaii', 'kauai')`;
 
 const REGION = `multiIf(
   properties.$geoip_subdivision_1_code = 'HI', 'hawaii',
@@ -244,9 +240,15 @@ const PARTS = {
   }),
 
   what: (n) => ({
+    // Opens by kind of place, then how many were on each island, in the order of the page's columns.
+    kinds: `SELECT t, count() opens, count(DISTINCT d) people,
+        countIf(i = 'kauai'), countIf(i = 'oahu'), countIf(i = 'maui'), countIf(i = 'hawaii')
+      FROM (SELECT distinct_id d, ${TYPE} t, ${ISLAND} i FROM events
+        WHERE event IN ('poi_dwell', 'outlook_open') AND ${CUR(n)} AND ${PROD})
+      GROUP BY t ORDER BY opens DESC LIMIT 30`,
     // properties.name is the label the app sends with poi_dwell (beach, hike, stay...).
     beaches: `SELECT coalesce(nullIf(properties.name, ''), nullIf(properties.id, ''), 'Unknown') nm,
-        coalesce(properties.kind, '') k, count() opens, count(DISTINCT distinct_id) people,
+        ${TYPE} k, count() opens, count(DISTINCT distinct_id) people,
         quantile(0.5)(toFloat(properties.engaged_seconds)) sec
       FROM events WHERE event = 'poi_dwell' AND ${CUR(n)} AND ${PROD}
       GROUP BY nm, k ORDER BY opens DESC LIMIT 200`,
