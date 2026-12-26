@@ -341,10 +341,24 @@ if (workbox) {
   // StaleWhileRevalidate so repeat opens are instant; a fresh deploy lands on next navigation.
   // Stable cache name: a deploy revalidates changed files in the background instead of
   // dumping the whole shell and forcing a cold re-download.
+  //
+  // WARM UP, first visit only. The page loads before this worker is in control, so the
+  // pictures it already shows never passed through this route and were missing with no
+  // signal: 18 broken icons on the first reopen. Once the worker takes control the page
+  // sends the list of pictures and fonts it loaded from this site (index.html, next to
+  // serviceWorker.register) as the CACHE_URLS message that Workbox's router listens for.
+  // The router runs each address through the routes in this file, in order, as if the page
+  // had asked for it. A request the router builds from an address has no destination, so in
+  // that message, and only there, this route knows its files by their ending. The browser
+  // already holds each one: the host answers 304 with no body.
+  // Pictures and fonts only. Not a page, not a script, not island data, not /api/: nothing
+  // that feeds a verdict gets into a cache any sooner than it did before.
+  const WARM_FILE = /\.(?:webp|png|jpe?g|gif|svg|avif|ico|woff2?)$/;
   workbox.routing.registerRoute(
-    ({ request, url }) =>
+    ({ request, url, event }) =>
       url.origin === self.location.origin &&
-      ['document', 'script', 'style', 'image', 'font'].includes(request.destination),
+      (['document', 'script', 'style', 'image', 'font'].includes(request.destination) ||
+        (!!event && event.type === 'message' && request.destination === '' && WARM_FILE.test(url.pathname))),
     new workbox.strategies.StaleWhileRevalidate({
       cacheName: 'app-shell',
       plugins: [

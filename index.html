@@ -16264,10 +16264,20 @@ boot().catch(e=>{console.error(e);document.getElementById('loader').classList.ad
 if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install inside another site's page
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
+      // First visit only: this page loaded before the worker took control, so the pictures it
+      // shows never passed through the worker and came up broken with no signal. When the worker
+      // takes control, hand it the list (Workbox CACHE_URLS, see WARM UP in sw.js). Pictures and
+      // fonts only, told by their ending: never a page, a script, island data or /api/. The
+      // browser already holds each file, so the host answers 304 with no body.
+      const firstVisit = !navigator.serviceWorker.controller;
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if(refreshing) return;
         refreshing = true;
+        if(firstVisit){ try {
+          const have = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.indexOf(location.origin + '/') === 0 && /\.(?:webp|png|jpe?g|gif|svg|avif|ico|woff2?)$/.test(new URL(u).pathname));
+          navigator.serviceWorker.controller.postMessage({ type:'CACHE_URLS', payload:{ urlsToCache:[...new Set(have)] } });
+        } catch(e){} }
         // Don't auto-reload — surface a toast and let the user decide.
         const t = document.createElement('div');
         t.id = 'swUpdateToast';
