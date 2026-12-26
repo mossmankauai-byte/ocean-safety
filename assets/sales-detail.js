@@ -51,7 +51,6 @@
     share_menu: 'Share sheet opened', share_tap: 'Shared from the app', share_landing: 'Visit from a shared link',
     amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
   var WAYS = { msg: 'Message (text, or copied)', wa: 'WhatsApp', line: 'LINE', copy: 'Copied link' };
-  var KINDS = { beach: 'Beach', hike: 'Trail', act: 'Activity', market: 'Farmers market', food: 'Food', stay: 'Stay', tour: 'Tours', channel: 'Rip current', outlook: "Today's Outlook" };
   var SIDES = { all: 'Whole island', kau: 'Kaʻū', hilo: 'Hilo and Puna' };
   // How the actions table is grouped. Anything not listed falls into "Other".
   var GROUPS = [
@@ -405,7 +404,7 @@
       + sec('share', 'Shares', '<p class="sub">The Share buttons on place cards and Today\'s Outlook. A share is a tap on Text your group, WhatsApp, LINE or Copy link. We never see if it was then sent, or to whom. A visit counts here when it opens a link made by one of those buttons.</p>' + ph('osDtShare'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
       + sec('islands', 'By island', '<p class="sub">A place counts on its own island. Everything else goes by the island on screen or the island page visited. The app opens on Kauaʻi, so a first look with no island picked counts there. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
-      + sec('opened', 'What they opened', '<p class="sub">Every card opened on the map, by type and island. Groceries, drinks, gas, local shops, town spots and nearby places are counted from December 25, 2026.</p>' + ph('osDtKinds')
+      + sec('opened', 'What they opened', '<p class="sub">Every card opened on the map, by type and island. Groceries, drinks, gas, local shops, town spots and nearby places were not counted before December 26, 2026.</p>' + ph('osDtKinds')
         + '<h4>Each place</h4>' + ph('osDtBeaches')
         + '<div class="grid2"><div><h4>Where visits start</h4>' + ph('osDtLanding') + '</div><div><h4>Pages</h4>' + ph('osDtPages') + '</div></div>'
         + '<h4>App tabs</h4>' + ph('osDtTabs'))
