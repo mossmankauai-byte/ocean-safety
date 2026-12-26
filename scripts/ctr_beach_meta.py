@@ -93,9 +93,8 @@ def new_lead(lead):
         return lead
     mon, day, wave, wind, alerts, read = m.groups()
     s = f"{mon} {day}: waves near {wave} ft, wind {wind} mph"
-    if alerts is not None:
-        alerts = alerts.strip()
-        s += ", no NWS surf alert" if alerts == "none" else f", NWS {alerts}"
+    if alerts is not None and alerts.strip() != "none":     # never "no alert": Google can show it for a week
+        s += f", NWS {alerts.strip()}"
     return s + f" (read {read}). "
 
 

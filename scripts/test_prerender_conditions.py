@@ -139,7 +139,7 @@ def test_dated_description():
     assert previews(h1) == ["Dec 1: NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). " + base] * 2, previews(h1)
     day2 = dict(FULL, at="2026-12-02T05:00")
     h2 = P.with_desc(h1, P.desc_lead("Waimea Bay", "Oʻahu", day2, {}), P.preview_lead("Waimea Bay", day2, {}))   # next day replaces, never stacks
-    assert "Dec 1:" not in h2 and search(h2).startswith("Dec 2: waves near") and "no NWS surf alert" in search(h2) and h2.count(base) == 3
+    assert "Dec 1:" not in h2 and search(h2).startswith("Dec 2: waves near") and "alert" not in search(h2) and h2.count(base) == 3
     assert previews(h2) == [base] * 2                                  # nothing to warn of: no dated sentence in a preview
     assert P.with_desc(h2, "", "") == h                               # no reading: the page's own description comes back
     old = P.with_desc(h, lead, lead)                                  # as written before Dec 25: the numbers leave on the next run
@@ -348,6 +348,15 @@ def test_tldr_box():
     assert "Hanauma Bay: closed today (official: " in hb and "honolulu.gov/dpr" in hb
     assert "No reading this time" in P.tldr("X", h, None, None, "5:00 AM HST")
     house_rules(box, "tldr box")
+    # Google keeps a copy for a week: every dated line is hidden from its previews, the lines that stay true are not.
+    hide = lambda b: re.search(r"<div data-nosnippet>(.*?)</div>", b, re.S)[1]
+    for b in (box, hb, P.tldr("X", h, c, {}), P.tldr("X", h, None, {}, "5:00 AM HST")):
+        shown = b.replace(hide(b), "")
+        assert not re.search(r"at a glance|Waves near|surf alert(?!s)|closed today|No reading", shown), shown
+        assert "Lifeguard: " in shown and "Know: " in shown and "Lifeguard: " not in hide(b)
+    assert "No NWS surf alert in effect" in hide(P.tldr("X", h, c, {}))
+    for b in (P.block("X", c, ""), P.missing_block("X", "5:00 AM HST")):
+        assert b.startswith('<div id="cond-body" data-nosnippet>') and P.COND_RE.fullmatch(b)
     l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
     assert P.with_sources_ld(l1, "oahu/today", "Waikīkī Beach (Beach Center)") == l1   # running again changes nothing
     ld = json.loads(P.LD_BLOCK.search(l1).group(2))

@@ -17,6 +17,9 @@ Rules this script keeps
   * Cadence: early morning, near midday and early evening Hawaiʻi time, so the page never says "right now".
   * National Weather Service alerts are listed only when the service returns
     them. The page never says there are no alerts.
+  * Google shows its stored copy of a page for a week or more. So the dated lines in the
+    glance box and the live card carry data-nosnippet, and the search description names an
+    alert that is in effect but never says there is none.
   * dateModified and the sitemap lastmod move only for pages that really changed.
 
 Run by .github/workflows/daily-freshness.yml. Usage:
@@ -68,7 +71,7 @@ TIDE_HILO = ("1617760", "Hilo")          # the east side of Hawaiʻi Island read
 TIDES = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=oceansafety.app"
          "&begin_date={day}&end_date={day}&datum=MLLW&station={id}&time_zone=lst&units=english&interval=hilo&format=json")
 
-COND_RE = re.compile(r'<div id="cond-body"><div class="cond-(?:loading|static)"[^>]*>.*?</div></div>', re.S)
+COND_RE = re.compile(r'<div id="cond-body"(?: data-nosnippet)?><div class="cond-(?:loading|static)"[^>]*>.*?</div></div>', re.S)
 LOADING = '<div id="cond-body"><div class="cond-loading">Reading today\'s ocean conditions…</div></div>'
 HUB_RE = re.compile(r'<div id="hub-readings">.*?</div><!--/hub-readings-->', re.S)
 HUB_EMPTY = '<div id="hub-readings"></div><!--/hub-readings-->'
@@ -435,8 +438,8 @@ def desc_lead(name, island, c, surf):
         return ""                    # no time from the feed, so no dated line
     ob = open_bit(name, t)
     s = f"{t.strftime('%b')} {t.day}" + (f" ({ob})" if ob else "") + f": waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph"
-    if surf is not None:
-        s += f", NWS {surf_text(surf, True)}" if surf else ", no NWS surf alert"
+    if surf:                         # never "no alert": Google can show this line for a week, past the next warning
+        s += f", NWS {surf_text(surf, True)}"
     return s + f" (read {t.strftime('%I:%M %p').lstrip('0')} HST). "
 
 
@@ -525,7 +528,7 @@ def one_thing(h):
 def tldr(name, h, c, surf, when="", tree=""):
     """The summary box. c None means the feed gave nothing: say so, with the time it was asked."""
     lg = LG_RE.search(h)
-    rows, ob = [], ""
+    rows, stays, ob = [], [], ""      # rows: dated lines, kept out of Google's previews. stays: lines that do not go stale
     if c is None:
         head = f"No reading this time (asked {when})."
     else:
@@ -544,20 +547,21 @@ def tldr(name, h, c, surf, when="", tree=""):
         txt = html.unescape(lg.group(1)).rstrip(".")
         ag = AGENCY.get(tree)
         if ag and not re.search(r"\bno lifeguard\b", txt, re.I) and ag[0].split()[0] not in txt:
-            rows.append(e(f"Lifeguard: {txt}") + f" (official: {link(ag)}).")
+            stays.append(e(f"Lifeguard: {txt}") + f" (official: {link(ag)}).")
         else:
-            rows.append(e(f"Lifeguard: {txt}."))
+            stays.append(e(f"Lifeguard: {txt}."))
     one = one_thing(h)
     if one:
-        rows.append(e(f"Know: {one}"))
+        stays.append(e(f"Know: {one}"))
     p = 'style="margin:0 0 4px"'
     ag = AGENCY.get(tree)
     srcs = [link(NWS_HFO) + " for surf alerts"] + ([link(ag) + " and the " + link(STATE_LG) + " for lifeguard towers and hours"] if ag else []) \
         + ([link(OPEN_SOURCE[name]) + " for open days"] if name in OPEN_SOURCE else []) 
     return ('<div class="tldr" id="tldr" style="background:#fdf2d6;border-left:4px solid #0b485b;border-radius:8px;'
             'padding:10px 14px;margin:10px 0 12px;font-size:14.5px;color:#1c2b2a">'
-            f'<p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
-            + "".join(f"<p {p}>{r}</p>" for r in rows)
+            f'<div data-nosnippet><p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
+            + "".join(f"<p {p}>{r}</p>" for r in rows) + "</div>"
+            + "".join(f"<p {p}>{r}</p>" for r in stays)
             + f'<p style="margin:4px 0 0;font-size:12.5px;color:#5b6b6a">Official sources: {"; ".join(srcs)}. Waves and wind: {link(OPEN_METEO)}, a forecast model.</p>'
             + '<p style="margin:0;font-size:12.5px;color:#5b6b6a">Readings, not a verdict. Check the lifeguard and posted signs.</p>'
             "</div><!--/tldr-->")
@@ -572,7 +576,7 @@ def with_tldr(h, box):
 def block(name, c, alert, near="", tide=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
-    return ('<div id="cond-body"><div class="cond-static" data-prerendered="1">'
+    return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="1">'
             f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
             + (f'<p {p} id="tide-line">{e(tide)}</p>' if tide else "") + near
             + f'<p {p}>These are model readings from Open-Meteo, not a verdict. Ocean Safe does not call a beach safe. '
@@ -583,7 +587,7 @@ def block(name, c, alert, near="", tide=""):
 def missing_block(name, when):
     """The feed gave no wave height or wind for this beach. Say so, with the time it was asked."""
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
-    return ('<div id="cond-body"><div class="cond-static" data-prerendered="0">'
+    return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="0">'
             f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return wave height and wind for this beach when Ocean Safe asked at {when}.')}</p>"
             f'<p {p}>Live values load in your browser when the feed answers. Check the National Weather Service and the lifeguards before you go.</p></div></div>')
 
