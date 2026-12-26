@@ -139,18 +139,38 @@ def test_trails(sitemap):
     for key in TR.S.ISLANDS:
         mine = [t for t in trails if TR.KEY_FOR.get(t["island"]) == key]
         hub = pages[f"{key}/trails/index.html"]
-        for sl, h1, tail, fact, note, rows, ask in TR.lists_for(key, mine):
+        for sl, h1, tail, fact, note, rows, ask, near in TR.lists_for(key, mine):
             made += 1
             rel = f"{key}/trails/{sl}.html"
             page = pages[rel]
+            text = text_of(page)
             common(rel, f"{TR.SITE}/{key}/trails/{sl}", page, sitemap)
             ok(len(rows) >= 5, f"{rel}: only {len(rows)} trails")
-            ok([TR.miles(t) for t in rows] == sorted(TR.miles(t) for t in rows), f"{rel}: not in order of length")
+            by = near.miles if near else TR.miles
+            ok([by(t) for t in rows] == sorted(by(t) for t in rows), f"{rel}: not in order of {'distance' if near else 'length'}")
+            ok(bool(near) == ("near-hilo" in sl or "near-kona" in sl), f"{rel}: near a town has to be measured, and only these two lists are")
             for t in rows:
                 ok(f'href="/{key}/trails/{TR.slug(t)}"' in page, f"{rel}: no link to {t['id']}")
                 ok((ROOT / key / "trails" / (TR.slug(t) + ".html")).is_file(), f"{rel}: {t['id']} has no page")
                 if t.get("status"):
                     ok(f'{TR.STATUS[t["status"]]} · ' in html.unescape(page), f"{rel}: {t['id']} is listed without its notice")
+            if near:        # a list of trails near a town has to show how near, and say a straight line is not the drive
+                for t in rows:
+                    ok(near.miles(t) <= 25, f"{rel}: {t['id']} is {near.miles(t):.1f} miles from {near.town}")
+                    ok(f"{html.escape(near.said(t))} · " in page, f"{rel}: {t['id']} is listed without its distance")
+                ok(all(near.miles(t) > 25 for t in mine if t not in rows), f"{rel}: a trail inside 25 miles is left off")
+                ok("in a straight line" in text and "The drive is longer than the straight line" in text and "Roads do not run straight" in text,
+                   f"{rel}: does not say the distance is a straight line and the drive is longer")
+            if sl.startswith("hard-hikes"):
+                ok(all(t.get("difficulty") == "strenuous" for t in rows), f"{rel}: a trail that is not marked strenuous")
+                ok("Strenuous is our own mark" in text and "read what to watch for" in text, f"{rel}: does not say whose mark strenuous is")
+            if sl == "waimea-canyon-and-kokee-hikes":
+                ok(all(t.get("side") in ("Waimea Canyon", "Kokee") for t in rows), f"{rel}: a trail from another side of Kauaʻi")
+            if sl == "windward-oahu-hikes":
+                ok(all(t.get("side") == "Windward" for t in rows), f"{rel}: a trail from another side of Oʻahu")
+            for href, said in TR.ALSO.get(sl, []):
+                ok((ROOT / (href[1:] + ".html")).is_file(), f"{rel}: links {href}, which is not on disk")
+                ok(f'<a href="{href}">{html.escape(said, quote=False)}</a>' in page, f"{rel}: no link to {href}")
             if "dog" in sl:
                 ok(all("dogs" in (t.get("allowed") or []) for t in rows), f"{rel}: a trail with no dog rule is on the list")
                 ok(all(t.get("steward") == "state" for t in rows), f"{rel}: the page credits the State for a trail it does not look after")
@@ -159,7 +179,22 @@ def test_trails(sitemap):
                 ok(all("Haleakal" in (t.get("parking") or "") for t in rows), f"{rel}: a trail whose record does not name the park")
             ok(f'href="/{key}/trails/{sl}"' in hub, f"{rel}: the trail hub does not link it")
             ok(not re.search(ONE, html.unescape(page)), f"{rel}: 1 miles or 1 hours")
-    ok(made == 8, f"trail lists: {made} built, 8 expected. If the records changed, look at the lists and change this number.")
+        lists = TR.lists_for(key, mine)
+        for t in mine:      # a trail page links every list it is on, and no other
+            rel = f"{key}/trails/{TR.slug(t)}.html"
+            m = re.search(r'<h2>Lists with this trail</h2><ul class="list">(.*?)</ul>', pages[rel])
+            found = set(re.findall(r'href="/[a-z-]+/trails/([a-z0-9-]+)"', m.group(1))) if m else set()
+            ok(found == {l[0] for l in lists if t in l[5]}, f"{rel}: links the lists {sorted(found)}, and is on {sorted(l[0] for l in lists if t in l[5])}")
+    ok(made == 14, f"trail lists: {made} built, 14 expected. If the records changed, look at the lists and change this number.")
+    ok(not set(TR.ALSO) - {l[1] for l in TR.LISTS}, "ALSO names a list that is not in LISTS")
+    made_slugs = {sl for key in TR.S.ISLANDS for sl, *_ in TR.lists_for(key, [t for t in trails if TR.KEY_FOR.get(t["island"]) == key])}
+    for want in ("hikes-near-hilo", "hikes-near-kona", "waimea-canyon-and-kokee-hikes", "hard-hikes-kauai", "hard-hikes-oahu", "windward-oahu-hikes"):
+        ok(want in made_slugs, f"trail lists: {want} was not built")
+    # The Kohala side in the records holds Waipiʻo (Hamakua) and Kīholo (North Kona), and South Maui holds four Haleakalā
+    # summit trails. A list named for either side would say something the map does not.
+    ok(not any("kohala" in sl or "south-maui" in sl for sl in made_slugs), "trail lists: a list is named for a side whose trails are somewhere else")
+    kona = next(l for l in TR.lists_for("big-island", [t for t in trails if t["island"] == "hawaii"]) if l[0] == "hikes-near-kona")
+    ok(any("Kīholo" in t["name"] for t in kona[5]), "hikes near Kona: Kīholo Bay is 16 miles away and is left off")
     for rel, page in pages.items():
         ok(not re.search(ONE, html.unescape(page)), f"{rel}: 1 miles or 1 hours")
 
