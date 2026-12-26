@@ -5925,7 +5925,7 @@ function lookAt(){
   if((b||m) && window.OS_PAGE) map.panBy([0,38],{animate:false});   // the middle of what the tabs and the shore bar leave open
 }
 function showOnly(list){ window.OS_SHOW=new Set(list.map(b=>b.id)); if(window._mapPainted) renderMap(); }
-function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[window.OS_PAGE?66:28,76],paddingBottomRight:[28,window.OS_PAGE?150:90],maxZoom:12.5,animate:false}); }
+function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[66,76],paddingBottomRight:[28,150],maxZoom:12.5,animate:false}); }   // clear of the buttons at the left, and of the shore bar and the tabs over the map's foot
 // OS_PAGE, the first use. Until then the map lets a swipe and the wheel through to the page around it. A page of
 // ours hears about it once (live-map.js counts it), and from here on the visit is counted like any other.
 function pageMap(){
