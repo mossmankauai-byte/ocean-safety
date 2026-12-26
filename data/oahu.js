@@ -220,7 +220,7 @@
     "sb": 4,
     "sandy": true,
     "lg": "none",
-    "lg_hours": "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30B at Laniākea, but multiple sources say there is no dependable on-site guard and the nearest reliable tower is Haleʻiwa Aliʻi — do not count on a lifeguard",
+    "lg_hours": "No lifeguard tower, so do not count on a lifeguard. Honolulu Ocean Safety removed Tower 30B on Dec 16, 2026 because of shoreline erosion and asked people to avoid the area during high surf. The nearest staffed tower is Tower 30A at Chun's Reef",
     "sq": 6,
     "scenic": 8,
     "len": 400,
@@ -244,7 +244,7 @@
     "warning_only": true,
     "access_level": "easy",
     "danger": "Treat as no lifeguard. Reef and rock bottom plus strong winter currents (a strong rip forms in the west-side channel on swells) make swimming hazardous; it is a turtle-viewing beach, not a safe swim beach. Stay well back from basking honu (state and federal law) and beware fast traffic when crossing the highway from parking.",
-    "source_notes": "Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30B at Laniākea, but secondary sources state there is no dedicated/dependable guard and direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy for human verification — do NOT upgrade to guarded without confirming the tower is actually staffed. Facing ~315 (NW). Danger: unguarded reef/current, west-channel rip; turtle-protection guidance from NOAA/DLNR. NEEDS-HUMAN-VERIFY"
+    "source_notes": "Lifeguard SETTLED 2026-12-26: no tower, lg:'none'. Honolulu Ocean Safety removed Tower 30B on 2026-12-16 because of shoreline erosion, asked people to avoid the area during high surf, and named Tower 30A at Chun's as the nearest staffed tower (honolulu.gov/mayor/laniakea-beach-lifeguard-tower-removed-due-to-coastal-erosion-public-urged-to-avoid-the-shoreline-in-this-area/). Older tower lists that still show 30B are out of date. Change this only if the city announces a new tower. Facing ~315 (NW). Danger: unguarded reef/current, west-channel rip; turtle-protection guidance from NOAA/DLNR. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "three_tables",
@@ -298,7 +298,7 @@
     "sb": 4,
     "sandy": true,
     "lg": "none",
-    "lg_hours": "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30A at Kawailoa/Chun's Reef, but coverage is not dependable — do not count on a lifeguard; nearest reliable tower is Haleʻiwa Aliʻi",
+    "lg_hours": "Do not count on a lifeguard. Honolulu Ocean Safety has Tower 30A here and named it the nearest staffed tower to Laniākea on Dec 16, 2026, but we have not confirmed its daily hours. Look for a lifeguard in the tower before you get in. The next tower is Tower 29 at Waimea Bay, 8am to 6:30pm daily",
     "sq": 6,
     "scenic": 7,
     "len": 400,
@@ -322,7 +322,7 @@
     "warning_only": true,
     "access_level": "easy",
     "danger": "Treat as no lifeguard and a shallow reef bottom. Often the ‘mellow’ North Shore option, but winter swell still produces strong currents and the reef causes injuries. Only suitable for confident swimmers/surfers in small, calm conditions.",
-    "source_notes": "Lifeguard CONFLICT: honolulu.gov/hosd lists Tower 30A at Kawailoa Beach Park (Chun's Reef), but coverage is not dependable and sources direct people to Haleʻiwa Aliʻi. Per safer-default rule, kept lg:'none' (a false 'lifeguarded' is the lethal error) and flagged the official-list discrepancy — do NOT upgrade to guarded without confirming the tower is staffed. Facing ~315 (NW). Danger: shallow reef, winter currents. NEEDS-HUMAN-VERIFY"
+    "source_notes": "Lifeguard: honolulu.gov/hosd lists Tower 30A at Kawailoa Beach Park (Chun's Reef), and the city's 2026-12-16 Laniākea notice calls it the nearest staffed tower. Daily hours not confirmed, so per safer-default rule kept lg:'none' (a false 'lifeguarded' is the lethal error). Do NOT upgrade to guarded without confirming the hours. Facing ~315 (NW). Danger: shallow reef, winter currents. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "lanikai",
