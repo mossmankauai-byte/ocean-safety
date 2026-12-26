@@ -41,7 +41,7 @@ for (const k of K) {
   const D = records[k], r = write(k, D);
   ok(r.html.startsWith('<div class="cn-alert"><b>High Surf'), `${k}: the alert is not first`);
   ok(JSON.stringify([...r.under].sort()) === JSON.stringify(D.b.filter((b) => covered(D, b)).map((b) => b.h).sort()), `${k}: the beaches under an alert are not the ones the app covers`);
-  ok(r.topText.includes(`Stay out of the water at the ${r.under.length} beaches`), `${k}: wrong count in the alert, ${r.topText.slice(0, 260)}`);
+  ok(new RegExp(`Stay out of the water at every beach (it covers|they cover) \\(${r.under.length} on this list\\)`).test(r.topText), `${k}: wrong count in the alert, ${r.topText.slice(0, 260)}`);
   ok(r.open.length + r.under.length + r.never.length === D.b.length && new Set([...r.open, ...r.under, ...r.never]).size === D.b.length, `${k}: a beach is missing or listed twice`);
   ok(r.named.length && r.named.every((h) => r.open.includes(h) && beach(D, h).c === 'swim' && beach(D, h).g && !beach(D, h).w), `${k}: picked ${r.named}`);
   const highs = r.open.map((h) => beach(D, h).r[0][1]);
@@ -104,7 +104,7 @@ for (const k of K) {
   };
   ok(gate(28) === 0 && gate(29) === 0 && gate(30) === 1, `Hanauma Bay picked on Monday ${gate(28)}, Tuesday ${gate(29)}, Wednesday ${gate(30)}`);
   const S = { ...copy(records['maui/today']), q: 'snorkel' }; S.b = S.b.filter((b, i) => i % 3 === 0); const s = write('snorkel', S);
-  ok(s.topText.includes('the lowest surf at Maui snorkel beaches is forecast on') && s.text.includes('Every Maui snorkel beach, lowest surf first') && /at the \d+ snorkel beaches /.test(s.topText), `snorkel: "${s.topText.slice(0, 400)}"`);
+  ok(s.topText.includes('the lowest surf at Maui snorkel beaches is forecast on') && s.text.includes('Every Maui snorkel beach, lowest surf first') && /at every snorkel beach (it covers|they cover) \(\d+ on this list\)/.test(s.topText), `snorkel: "${s.topText.slice(0, 400)}"`);
   const Q = copy(records.today); Q.b[0].n = '<img src=x onerror=1>"'; ok(!/<img/.test(write('escape', Q).html), 'a name is written as markup');
 }
 
