@@ -1,12 +1,14 @@
 /* The live map on our own pages: scripts/live_map.py writes the box, live-map.js brings the map in, and OS_PAGE in
  * index.html is the app inside it. Opens the real pages at the live site's own address, served from this folder.
  *
- *   node tests/live-map/run.mjs [--all]      About a minute. --all opens every different view (three minutes more).
+ *   node tests/live-map/run.mjs [--all] [--only=<text>]
+ * About 20 seconds. --all opens every different view (two minutes). --only opens the views of the pages with that text
+ * in their address, and nothing else.
  *
  * 1. Every page that should have the map has it, and opens it on something the app knows: a beach, shore, filter, tab
- *    or place of that island, with pins on the screen.
+ *    or place of that island, with pins on the screen. A page about one place shows that place's pin with its name.
  * 2. Half of the browsers see it. The letter is drawn once and kept, ?lm= picks one, and with storage off the page is as
- *    it was. /hawaii-map/ shows the map to everyone.
+ *    it was. /hawaii-map/ and the trail, activity and market pages show the map to everyone.
  * 3. The map comes after the page: not before the page has loaded, not while it is far below the screen, and on a line
  *    that saves data only when asked for. Nothing on the page moves when it arrives.
  * 4. Reading is not using. A swipe or the wheel over the map scrolls the page and nothing is counted. The first tap,
@@ -60,7 +62,8 @@ const sent = (p) => p.evaluate(() => Array.from(window.posthog || []).filter((x)
 const live = (fr) => fr.evaluate(() => { const send = posthog._i[0][1].before_send; return Array.from(posthog).filter((x) => x[0] === 'capture' && send({ properties: { ...x[2] } })).map((x) => x[1]); });
 // Pins the reader can see: inside the map, above the shore bar and the tabs.
 const pins = (fr) => fr.evaluate(() => { const top = document.getElementById('map').getBoundingClientRect().top, foot = document.getElementById('tabs').getBoundingClientRect().top;
-  return [...document.querySelectorAll('.leaflet-marker-icon')].filter((e) => { const g = e.querySelector('.mkw'); if (!g || e.style.display === 'none') return false; const b = e.getBoundingClientRect(); return b.left > 0 && b.right < innerWidth && b.top > top && b.bottom < foot; }).map((e) => (e.querySelector('.mklbl') || e).textContent.trim()); });
+  const inside = (x) => { const b = x.getBoundingClientRect(); return b.width > 0 && b.left > 0 && b.right < innerWidth && b.top > top && b.bottom < foot; };
+  return [...document.querySelectorAll('.leaflet-marker-icon')].filter((e) => { const g = e.querySelector('.mkw'); return g && e.style.display !== 'none' && inside(g.firstElementChild); }).map((e) => (e.querySelector('.mklbl') || e).textContent.trim()); });
 const pool = async (jobs, n = 4) => { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) { const j = q.shift(); try { await j(); } catch (e) { fails.push(`${j.name || j.what || 'a case'} stopped: ${String(e.message).split('\n')[0]}`); } } })); };
 const done = async (p, what) => { ok(!p.errs.length, `${what}: script errors ${p.errs.slice(0, 2)}`); await p.context().close(); };
 
@@ -68,38 +71,45 @@ const done = async (p, what) => { ok(!p.errs.length, `${what}: script errors ${p
 try { execFileSync('python3', ['-B', 'scripts/live_map.py', '--check'], { cwd: root, encoding: 'utf8' }); ok(true); } catch (e) { ok(false, `scripts/live_map.py --check: ${(e.stdout || '').slice(0, 600)}`); }
 const pages = [...read('sitemap.xml').matchAll(/<loc>https:\/\/oceansafety\.app\/([^<]+)<\/loc>/g)].map((m) => ['.html', '/index.html', ''].map((x) => m[1].replace(/\/$/, '') + x).find((f) => fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile())).filter(Boolean)
   .map((f) => ({ f, h: read(f) })).filter((p) => p.h.includes('id="live-map"')).map((p) => ({ f: p.f, url: '/' + p.f.replace(/(index)?\.html$/, ''), q: new URLSearchParams(/data-view="([^"]+)"/.exec(p.h)[1].replace(/&amp;/g, '&')), all: / data-all/.test(p.h), n: p.h.split('id="live-map"').length - 1, css: p.h.split('id="lm-css"').length - 1 }));
-ok(pages.length >= 600 && pages.every((p) => p.n === 1 && p.css === 1), `${pages.length} pages with the map, ${pages.filter((p) => p.n !== 1 || p.css !== 1).length} with the block twice or no style`);
-ok(pages.filter((p) => p.all).map((p) => p.f).join() === 'hawaii-map/index.html', 'the map is shown to everyone on another page than /hawaii-map/');
+ok(pages.length >= 830 && pages.every((p) => p.n === 1 && p.css === 1), `${pages.length} pages with the map, ${pages.filter((p) => p.n !== 1 || p.css !== 1).length} with the block twice or no style`);
+const EVERYONE = /^(hawaii-map\/index|[\w-]+\/(trails|activities|markets)\/[\w-]+)\.html$/, wrong = pages.filter((p) => p.all !== EVERYONE.test(p.f));
+ok(!wrong.length, `half of browsers or everyone, the wrong one on ${wrong.length} pages: ${wrong.slice(0, 5).map((p) => p.f)}`);
 const KNOWS = {};
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const p = await visit(`/?island=${isl}`); await p.waitForFunction(() => window._mapPainted, null, { timeout: 30000, polling: 100 });
-  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: B.map((b) => b.id), box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
+  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FMARKETS.map((b) => b.id) }, box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
 }));
 const TAB = { trails: 'hikes', family: 'acts', food: 'shopping' };
 for (const { f, q } of pages) {
   const K = KNOWS[q.get('island')]; if (!ok(K, `${f}: no island ${q.get('island')}`)) continue;
   const spot = (q.get('near') || q.get('ll') || '').split(',').map(Number);
-  ok([...q.keys()].every((k) => ['island', 'at', 'near', 'll', 'side', 'show', 'tab', 'sub'].includes(k)) && (!q.has('at') || K.at.includes(q.get('at'))) && (!q.has('side') || K.side.includes(q.get('side'))) && (!q.has('show') || K.sub.beaches.includes(q.get('show'))) &&
+  ok([...q.keys()].every((k) => ['island', 'at', 'near', 'll', 'side', 'show', 'tab', 'sub'].includes(k)) && (!q.has('at') || K.at[q.get('tab') || 'beaches'].includes(q.get('at'))) && (!q.has('side') || K.side.includes(q.get('side'))) && (!q.has('show') || K.sub.beaches.includes(q.get('show'))) &&
     (!q.has('tab') || (TAB[q.get('tab')] && (!q.has('sub') || K.sub[TAB[q.get('tab')]].includes(q.get('sub'))))) && (spot.length < 2 || (spot[0] > K.box.latMin - .05 && spot[0] < K.box.latMax + .05 && spot[1] > K.box.lonMin - .05 && spot[1] < K.box.lonMax + .05)), `${f}: the app does not know this view, ${q}`);
 }
 say(`${pages.length} pages, each on a view the app knows`);
 
 // The views themselves: one of every kind, or with --all every different one.
-const seen = new Set(), pick = pages.filter((p) => { const k = process.argv.includes('--all') ? String(p.q) : [...p.q.keys()].join() + (p.q.get('tab') || ''); return !seen.has(k) && seen.add(k); });
-const HAZARD = pages.filter((p) => ['/oahu/today/hanauma_bay', '/big-island/beaches/kau-beaches', '/kauai/near/grand-hyatt-kauai'].includes(p.url));
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
+const seen = new Set(), pick = ONLY ? pages.filter((p) => p.url.includes(ONLY)) : pages.filter((p) => { const k = process.argv.includes('--all') ? String(p.q) : [...p.q.keys()].join() + (p.q.get('tab') || ''); return !seen.has(k) && seen.add(k); });
+const HAZARD = ONLY ? [] : pages.filter((p) => ['/oahu/today/hanauma_bay', '/big-island/beaches/kau-beaches', '/kauai/near/grand-hyatt-kauai'].includes(p.url));
 await pool([...new Set([...pick, ...HAZARD])].map((v) => Object.assign(async () => {
   // Not by ?lm=a: the island landing pages hand any address with a question mark on to the app.
   const p = await visit(v.url, { init: () => { if (window.parent === window) localStorage.setItem('os_lm', 'a'); } }), fr = await app(p), see = await pins(fr);
   ok(see.length, `${v.url}: no pin on the screen, ${v.q}`);
-  if (v.q.has('at')) { const name = await fr.evaluate((id) => B.find((b) => b.id === id).n, v.q.get('at')); ok(see.includes(name), `${v.url}: ${name} is not on the map, only ${see}`); }
+  if (v.q.has('at')) {
+    // A closed trail says so behind its name. A market inside a shopping village is behind the village's own pin.
+    const name = await fr.evaluate(([id, tab]) => { const r = ({ trails: HIKES, family: ACTS, food: FMARKETS }[tab] || B).find((b) => b.id === id), v = tab === 'food' && _venueCovers(r.venue, 'farmers') && VENUES.find((x) => x.id === r.venue); return v ? v.n || v.name : r.n; }, [v.q.get('at'), v.q.get('tab')]);
+    const own = see.find((x) => x === name || x === `${name} (closed)`); ok(own, `${v.url}: ${name} is not on the map, only ${see}`);
+    ok(await fr.evaluate((n) => [...document.querySelectorAll('.leaflet-marker-icon:not(.mk-nolbl) .mklbl')].some((e) => e.textContent.trim() === n && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'), own || name), `${v.url}: the pin for ${name} has no name on it`);
+  }
   if (v.q.has('near')) ok(await fr.evaluate(() => { const h = document.querySelector('.os-here'); return h && h.textContent.length > 2; }), `${v.url}: the place is not marked`);
   if (v.q.has('show')) ok(await fr.evaluate((s) => { const a = document.querySelector('#subtabs .subtab.on, #subtabs .subtab.active'); return document.getElementById('subtabs').offsetHeight > 20 && a && a.dataset.sub === s; }, v.q.get('show')), `${v.url}: the filter is not shown as picked`);
   if (v.url.endsWith('grand-hyatt-kauai')) ok(see.includes('Poipu'), `a hazard only beach covers Poʻipū near the Hyatt: ${see}`);
   await done(p, v.url);
-}, { what: v.url })));
+}, { what: v.url })), 8);
 say(`${new Set([...pick, ...HAZARD]).size} views opened, each with its pins in sight`);
 
-await pool([
+if (!ONLY) await pool([
   async function halves() {   // ── 2 ──
     for (const [draw, want] of [[.2, 'a'], [.8, 'b']]) {
       let p = await visit('/today/hanalei', { init: (r) => { Math.random = () => r; }, arg: draw }), b = await box(p);
@@ -163,7 +173,7 @@ await pool([
     const u = (await sent(p)).filter((e) => e[0] === 'page_map_used'); ok(u.length === 1 && u[0][1].how === 'island', `an island tap counts as ${JSON.stringify(u)}`); ok(p.url().includes('/hawaii/tide-times'), 'an island tap left the page'); await done(p, 'island links');
   },
 ]);
-say('halves, loading, counting, touch, mouse and island links');
+if (!ONLY) say('halves, loading, counting, touch, mouse and island links');
 await br.close();
 if (fails.length) { console.log(`FAIL: ${fails.length} of ${checks} checks\n - ${fails.slice(0, 25).join('\n - ')}`); process.exit(1); }
 console.log(`PASS: ${checks} checks`);

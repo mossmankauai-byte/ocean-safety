@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """The live map near the top of the pages people land on from search.
 
-Writes one block (#live-map) into every beach page, island page, shore page, guide, month, list, statewide, season, town
-and food page: a title, the box live-map.js puts the map in, one line on how to use it and a link that opens the same view
-full screen. The map is the app in a frame, opened on what the page is about: the beach, the shore, the town, or the tab
-and filter. VIEWS below says which.
+Writes one block (#live-map) into every beach page, island page, shore page, guide, month, list, statewide, season, town,
+food, trail, activity and market page: a title, the box live-map.js puts the map in, one line on how to use it and a link
+that opens the same view full screen. The map is the app in a frame, opened on what the page is about: the beach, the
+trail, the shore, the town, or the tab and filter. view() below says which.
 
-Half of the browsers see it (live-map.js), except on /hawaii-map/, which is about the map itself: everyone does there.
+Half of the browsers see it (live-map.js). Everyone does on /hawaii-map/, which is about the map itself, and on the trail,
+activity and market pages, which used to send every visitor straight into the app.
 Search engines are asked not to follow the box's links or fetch the frame (robots.txt): each is the same app again.
 
-Not on the trail, activity and market pages: those already open the app. Not on the ahupuaʻa and species pages, whose
-subject is a layer the map does not open on.
+Not on the ahupuaʻa and species pages, whose subject is a layer the map does not open on.
 
 A post-processor, like build_convert.py: safe to run twice, and it has to run again after a builder writes a page afresh.
 `--check` writes nothing and exits 1 if a page would change. Test: node tests/live-map/run.mjs
@@ -31,6 +31,8 @@ BLOCK_RE = re.compile(r"\n?<!-- live-map -->.*?<!-- /live-map -->", re.S)
 CSS_RE = re.compile(r'<style id="lm-css">.*?</style>\n?', re.S)
 CTA_BEACH = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?beach=([\w-]+)"')
 PLACE_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
+CTA_PLACE = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?(?:hike|act|market)=([\w-]+)"')
+ABOUT_RE = re.compile(r'"about": \{"@type": "\w+", "name": "([^"]+)"')
 GEO_RE = re.compile(r'"latitude": ?(-?[\d.]+), ?"longitude": ?(-?[\d.]+)')
 # What may stand between the title and the map: the opening lines of the page, nothing else.
 OPENING = re.compile(r'\s*(?:<p\b[^>]*>(?:(?!<p\b).)*?</p>|<div class="disc">(?:(?!<div\b).)*?</div>|<style\b[^>]*>.*?</style>|<!--(?! live-map).*?-->)', re.S)
@@ -80,7 +82,7 @@ PLACE = {
     "is-diamond-head-open-today": ("tab=trails&ll=21.265,-157.81,12.5", "Diamond Head", TRAILS),
     "hanauma-bay-reservations": ("at=hanauma_bay", "Hanauma Bay", BEACHES),
     "is-hawaii-volcanoes-national-park-open-today": ("tab=trails&ll=19.38,-155.22,10.5", "Hawaiʻi Volcanoes", TRAILS),
-    "is-waipio-valley-road-open-today": ("ll=20.115,-155.6,11.5", "Waipiʻo Valley", BEACHES),
+    "is-waipio-valley-road-open-today": ("tab=trails&at=waipio_valley_lookout", "Waipiʻo Valley", TRAILS),
     "mauna-kea-summit-and-stargazing": ("tab=trails&ll=19.78,-155.5,10.5", "Mauna Kea", TRAILS),
     "tide-times-hanalei-bay-kauai": ("at=hanalei", "Hanalei Bay", BEACHES), "tide-times-nawiliwili-kauai": ("at=kalapaki", "Nāwiliwili and Kalapakī", BEACHES),
     "tide-times-honolulu-oahu": ("ll=21.285,-157.86,12", "Honolulu", BEACHES), "tide-times-kaneohe-bay-oahu": ("ll=21.45,-157.77,11.5", "Kāneʻohe Bay", BEACHES),
@@ -109,6 +111,12 @@ KIND = [
     (r"waterfalls", "tab=family&sub=scenic", "Waterfalls and lookouts", PLACES),
     (r"things-to-do", "tab=family", "Things to do", PLACES),
 ]
+# Pages about one trail, activity or market, and the lists of them: (the tab and filter, the list's name, the line under the map).
+PIN = {
+    "trails": ("tab=trails", "trails", TRAILS),
+    "activities": ("tab=family", "things to do", PLACES),
+    "markets": ("tab=food&sub=farmers", "farmers markets", PLACES),
+}
 # Statewide pages that name no single island: the one the map opens on until the reader picks another.
 FIRST = {"black-sand-beaches": "hawaii", "waterfalls": "kauai", "kauai-vs-big-island": "kauai", "maui-vs-kauai": "maui", "maui-vs-big-island": "maui"}
 
@@ -143,6 +151,15 @@ def view(rel, h):
         if stem in SHORE:
             return (isl, f"side={SHORE[stem][0]}", SHORE[stem][1], BEACHES, "shore")
         return with_kind(isl, stem, "shore")
+    if inner in PIN:
+        isl, (q, many, line), m = FOLDER[folder], PIN[inner], CTA_PLACE.search(h)
+        if not m:
+            return (isl, q, f"{NAME[isl]} {many}", line, "places")
+        name = ABOUT_RE.search(h)
+        if not name:
+            sys.exit(f"{rel}: no place name in the page's data")
+        # Without what stands in brackets behind it: the line has to fit a phone, and the page's title says it in full.
+        return (m[1], f"{q}&at={m[2]}", re.sub(r" \([^()]*\)$", "", html.unescape(name[1])), line, "place")
     if inner in ("best", "guide", "food", "things-to-do"):
         isl = FOLDER.get(folder, "kauai")
         if inner == "food" and stem == "index":
@@ -183,7 +200,7 @@ def block(v):
     if many:
         picks = '<p class="lm-isl">' + "".join(
             f'<a href="/?island={k}"{" aria-current=" + chr(34) + "true" + chr(34) if k == isl else ""}>{n}</a>' for k, n in NAME.items()) + "</p>"
-    everyone = kind == "map"
+    everyone = kind in ("map", "place", "places")
     return (f'\n<!-- live-map -->\n<section class="lm" id="live-map" data-view="{e(q)}" data-kind="{kind}" data-name="{e(title)}" aria-label="{e(title)}"'
             f'{" data-all" if everyone else " hidden"}><a class="lm-skip" href="#after-map">Skip the map</a><p class="lm-h">{e(title)}</p>{picks}'
             f'<div class="lm-box"><a class="lm-go" rel="nofollow" href="/?{e(q)}">Load the live map</a></div>'

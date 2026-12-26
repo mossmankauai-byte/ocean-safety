@@ -5893,12 +5893,17 @@ function osCredit(map){
   map._osCredit = L.control.attribution({prefix:false}).addTo(map);
 }
 
-// Links that open the map on one spot, with no card open: ?at=<beach id>, ?near=<lat>,<lon> (a town, port or hotel with the
-// five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>]. Only on the way in: a tap on a tab goes back to the whole island.
+// Links that open the map on one spot, with no card open: ?at=<beach id>, or with ?tab= the id of a trail, an activity or a
+// market, ?near=<lat>,<lon> (a town, port or hotel with the five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>].
+// Only on the way in: a tap on a tab goes back to the whole island.
 function lookAt(){
-  const q=new URLSearchParams(location.search), b=q.get('at')&&B.find(x=>x.id===q.get('at')),
+  const q=new URLSearchParams(location.search), other={trails:HIKES,family:ACTS,food:FMARKETS}[q.get('tab')], b=q.get('at')&&(other||B).find(x=>x.id===q.get('at')),
     m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
-  if(b){ window.OS_AT=b.id; showOnly([b]); map.setView([b.lat,b.lon],12,{animate:false}); }
+  if(b){
+    window.OS_AT=b.id; if(!other) showOnly([b]);
+    const wk=other&&_zoneGateOK()&&_waikikiBB();   // close enough in Waikīkī that the badges of its street areas stand clear of the pin
+    map.setView([b.lat,b.lon],!other?12:wk&&wk.contains([b.lat,b.lon])?14:13,{animate:false});
+  }
   else if(m && q.get('near')){
     const far=x=>Math.hypot(x.lat-m[1],(x.lon-m[2])*.93), close=B.slice().sort((x,y)=>far(x)-far(y)).slice(0,5);
     showOnly(close); fitPins(close.map(x=>[x.lat,x.lon]).concat([[+m[1],+m[2]]]));
@@ -5914,7 +5919,7 @@ function lookAt(){
   if((b||m) && window.OS_PAGE) map.panBy([0,38],{animate:false});   // the middle of what the tabs and the shore bar leave open
 }
 function showOnly(list){ window.OS_SHOW=new Set(list.map(b=>b.id)); if(window._mapPainted) renderMap(); }
-function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[28,76],paddingBottomRight:[28,window.OS_PAGE?150:90],maxZoom:12.5,animate:false}); }
+function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[window.OS_PAGE?66:28,76],paddingBottomRight:[28,window.OS_PAGE?150:90],maxZoom:12.5,animate:false}); }
 // OS_PAGE, the first use. Until then the map lets a swipe and the wheel through to the page around it. A page of
 // ours hears about it once (live-map.js counts it), and from here on the visit is counted like any other.
 function pageMap(){
@@ -8511,7 +8516,7 @@ function declutterMarks(){
     // POI tabs (Family / Trails / Town / Stays) pile up in dense areas just like beaches, but
     // places carry no severity — so keep-by-position (flat priority, ties broken top→bottom).
     // Each registry is thinned on its own, so a pin only ever hides a same-category neighbour.
-    const flat=function(){ return 0; }, regs=[];
+    const flat=function(id){ return id===window.OS_AT?-1:0; }, regs=[];   // the place a page is about (?at=) keeps its name
     try{ if(typeof actMkrs!=='undefined') regs.push(actMkrs); }catch(e){}
     try{ if(typeof hikeMkrs!=='undefined') regs.push(hikeMkrs); }catch(e){}
     try{ if(typeof mktMkrs!=='undefined') regs.push(mktMkrs); }catch(e){}
@@ -11134,8 +11139,8 @@ function toggleWaikikiExistingPois(){
     regs.forEach(function(reg){ Object.keys(reg).forEach(function(k){ var mk=reg[k];
       if(!mk||!mk.getLatLng) return;
       if(!bb.contains(mk.getLatLng())) return;
-      if(hide){ if(map.hasLayer(mk)) map.removeLayer(mk); }
-      else { if(!map.hasLayer(mk)) mk.addTo(map); }
+      if(hide && !(k===window.OS_AT && map.getZoom() < _ZONE_POI_ZOOM)){ if(map.hasLayer(mk)) map.removeLayer(mk); }   // but not the place a page is about (?at=)
+      else { if(!map.hasLayer(mk)) mk.addTo(map); if(k===window.OS_AT) mk.setZIndexOffset(3000); }   // over the badges
     }); });
   }catch(e){}
 }

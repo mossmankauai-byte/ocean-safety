@@ -310,11 +310,12 @@ const PARTS = {
 
   // The live map on our own pages (live-map.js). A browser is in half a (the page shows the map) or b (it does not),
   // drawn once at random, so the two rows differ only by the map. Reached the map: tapped it in the page, or opened
-  // the full map any way there is. kinds is the half that sees it, by what the page is about ('all' is /hawaii-map/).
+  // the full map any way there is. The pages that show it to everyone ('all': /hawaii-map/, trails, activities, markets)
+  // stay out of the two rows. kinds is everyone who sees it, by what the page is about.
   pagemap: (n) => ({
     halves: `SELECT half, count() readers, countIf(m > 0) tapped, countIf(o > 0) opened, countIf(m > 0 OR o > 0) reached
       FROM (SELECT distinct_id, max(if(event = 'page_map' AND properties.half IN ('a', 'b'), toString(properties.half), '')) half,
-          countIf(event = 'page_map_used') m,
+          countIf(event = 'page_map_used' AND properties.half = 'a') m,
           countIf(event = 'open_map_click' OR (event = '$pageview' AND ${PATH} IN ('/', '/index.html') AND NOT ${FRAMED})) o
         FROM events WHERE event IN ('page_map', 'page_map_used', 'open_map_click', '$pageview') AND ${CUR(n)} AND ${PROD}
         GROUP BY distinct_id)

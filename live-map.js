@@ -3,6 +3,7 @@
    when the reader gets near it.
    Half of the browsers get it, so what it does can be counted. Which half is drawn once, kept on the device as one
    letter (os_lm, a or b) and read by the line under the box before the page is painted. ?lm=a or ?lm=b picks one.
+   A box marked data-all is for everyone: /hawaii-map/ and the trail, activity and market pages.
    Sent, through the site's own counter (ph.js) and only when that is on the page:
      page_map       a page with the box was read, and which half read it
      page_map_used  the first tap, click or drag on the map, or on an island above it. Never the map just loading.
