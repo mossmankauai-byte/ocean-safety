@@ -18,7 +18,7 @@
   var I=ISL[ik];
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
-  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8]}:null;
+  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]}:null;
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
     st.textContent=".osb-card{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:340px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(11,72,91,.08);overflow:hidden;color:#1c1c1c;line-height:1.4}"+
