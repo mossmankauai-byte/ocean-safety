@@ -177,7 +177,8 @@ html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{f
   }
   function startView(kind, name, props){
     endView();
-    view = { kind: kind, name: name, props: Object.assign({}, props || {}) };
+    // The island on screen. The address does not always say it: a remembered island runs on plain "/".
+    view = { kind: kind, name: name, props: Object.assign({ app_island: (window.ACTIVE && window.ACTIVE.slug) || '' }, props || {}) };
     startedAt = nowms(); activeMs = 0;
     var p = ph();
     if(p) p.capture('$pageview', Object.assign(

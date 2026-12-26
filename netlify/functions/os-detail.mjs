@@ -30,6 +30,8 @@
 //
 // Same key rule as os-users and os-traffic: POSTHOG_API_KEY is server-side only.
 
+import { ISLAND } from './data/island_sql.mjs';
+
 const env = (k, d = '') => globalThis.Netlify?.env?.get?.(k) || process.env[k] || d;
 const HOST = env('POSTHOG_HOST', 'https://us.posthog.com').replace(/\/+$/, '');
 const KEY = env('POSTHOG_API_KEY');
@@ -72,12 +74,6 @@ const CHANNEL = `multiIf(${YT}, 'youtube', ${QR}, 'qr', ${PARTNER}, 'partner', $
   ${SEARCH}, 'search', ${SOCIAL}, 'social',
   ${RD} != '' AND ${RD} != '$direct' AND NOT match(${RD}, 'oceansafety|ocean-safety'), 'other_site',
   'direct')`;
-
-const ISLAND = `multiIf(
-  ${CU} ILIKE '%island=oahu%' OR properties.$pathname ILIKE '/oahu%' OR properties.$pathname ILIKE '/go/oahu%', 'oahu',
-  ${CU} ILIKE '%island=maui%' OR properties.$pathname ILIKE '/maui%' OR properties.$pathname ILIKE '/go/maui%', 'maui',
-  ${CU} ILIKE '%island=hawaii%' OR properties.$pathname ILIKE '/hawaii%' OR properties.$pathname ILIKE '/go/hawaii%'
-    OR properties.$pathname ILIKE '/big-island%', 'hawaii', 'kauai')`;
 
 const REGION = `multiIf(
   properties.$geoip_subdivision_1_code = 'HI', 'hawaii',
