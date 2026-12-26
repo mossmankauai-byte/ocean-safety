@@ -45,7 +45,7 @@
 
     // The answer.
     var h='',when=(part(now)==='overnight'?'Early '+day(now):day(now)+', '+part(now)),mo=+fmt(now,{month:'numeric'}),winter=mo>=11||mo<=3;
-    if(said.length)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at the '+(under.length===1?'beach':under.length+' '+kind+'beaches')+(said.length>1?' they cover':' it covers')+', even where it looks calm. Source: '+HFO+'.</div>';
+    if(said.length)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at every '+kind+'beach '+(said.length>1?'they cover':'it covers')+' ('+under.length+' on this list), even where it looks calm. Source: '+HFO+'.</div>';
     if(!fresh)h+='<div class="cn-alert cn-wait">Surf alerts could not be read at '+clock(now)+' '+day(now)+'. Look at '+HFO+' before you go in.</div>';
     // Beaches a visitor can use: a swimming beach, a tower with set hours, open that day, not a north shore beach in winter.
     var use=open.filter(function(o){return o.b.c==='swim'&&o.b.g&&!(winter&&o.b.w)&&!(o.b.off&&o.b.off.indexOf(new Date(now-36e6).getUTCDay())>=0);});
