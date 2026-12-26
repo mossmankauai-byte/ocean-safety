@@ -1,0 +1,316 @@
+{
+  "_why": "Kauaʻi lists in /best/ whose places were read again at each place's own website. scripts/build_kauai_lists.py writes these rows into the pages. Every fact in a row was read on the day in `checked`, at the source the row names. A place with no website of its own was checked at its Google Maps listing, and the row says so. `id` is the place's record on the Kauaʻi map (FOODS, FOOD_TRUCKS or DRINKS in index.html). `map: false` holds the link to the map card while the card still says something the place's website no longer does, with the reason in `map_note`. Titles and descriptions of these pages are in ctr_meta_overrides.json. `crumb` is the page's label in its path line, given only where the delivered label was cut short. In `closed`, `match` is a pattern for the place's name, any case: Lāwaʻi Beach is also called Beach House after the restaurant beside it, written in brackets, so the pattern for the restaurant skips a name in brackets.",
+  "checked": "2026-12-26",
+  "closed": [
+    {
+      "name": "RumFire Poipu Beach",
+      "match": "\\brum ?fire\\b",
+      "said": "Due to Hurricane Lowell, RumFire Poipu Beach is closed until further notice.",
+      "source": "https://www.rumfirekauai.com/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "The Beach House Restaurant",
+      "match": "(?<!\\()\\bbeach house\\b",
+      "said": "Beach House is currently closed due to the devastating damage sustained during Hurricane Lowell. Due to the scale of damage, we do not currently anticipate opening until later in 2027.",
+      "source": "https://www.the-beach-house.com/kauai/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Kalypso",
+      "match": "\\bkalypso\\b",
+      "said": "WE ARE TEMPORARILY CLOSED FOR RECONSTRUCTION",
+      "source": "https://www.kalypsokauai.com/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Kauai Beer Company",
+      "match": "\\bkauai beer co",
+      "said": "Closed for good! Thank you for an amazing 13 years!",
+      "source": "https://www.kauaibeer.com/",
+      "read": "2026-12-26"
+    }
+  ],
+  "pages": {
+    "best/best-happy-hour-kauai": {
+      "h1": "Kauaʻi Happy Hours: Days and Times at 6 Places",
+      "intro": "Six Kauaʻi bars and restaurants post a happy hour on their own websites. We read each one on December 26, 2026, and list them by area: Poʻipū and Kōloa first, then Kapaʻa, then Princeville. RumFire in Poʻipū is not here. Its website says it is closed until further notice after Hurricane Lowell, which damaged the south shore in September 2026.",
+      "note": "Every row names the website where we read its days and times. Hours change, so check before you drive. Also left off: Kalypso in Hanalei, whose website says it is temporarily closed for reconstruction, and Kauai Beer Company in Līhuʻe, whose website says it has closed for good.",
+      "rows": [
+        {
+          "name": "Brennecke's Beach Broiler",
+          "id": "brenneckes_broiler",
+          "where": "Poʻipū, South Shore",
+          "text": "Happy hour 3 to 5 pm, for drinks and for pupus (small plates). Its December 2026 happy hour menu lists a mai tai at $13, a local draft pint at $7 and coconut shrimp at $13. The menu does not say which days. The website says the restaurant is open 7 days a week and that hours may vary. 2100 Hoone Road, across from Poʻipū Beach Park.",
+          "src": "Read at brenneckes.com on Dec 26, 2026.",
+          "site": "https://www.brenneckes.com/",
+          "site_label": "brenneckes.com"
+        },
+        {
+          "name": "Kalapaki Joe's Poʻipū",
+          "where": "Poʻipū, South Shore",
+          "text": "Happy hour 3 to 6 pm daily. A sports bar and restaurant, open Friday to Tuesday 7 am to 9 pm and Wednesday and Thursday 2 pm to 9 pm. 1941 Poʻipū Road, phone (808) 742-6366.",
+          "src": "Read at kalapakijoes.com on Dec 26, 2026. The street address is from its Google Maps listing.",
+          "site": "https://www.kalapakijoes.com/",
+          "site_label": "kalapakijoes.com"
+        },
+        {
+          "name": "Kauai Island Brewing Co.",
+          "id": "kauai_island_brewing",
+          "where": "Kōloa and Port Allen",
+          "text": "Happy hour 3 to 5 pm daily at both taprooms, each open daily 11 am to 9 pm: Kōloa Village (5460 Kōloa Road) and the brewery at Port Allen (4350 Waialo Road, ʻEleʻele).",
+          "src": "Read at kauaiislandbrewing.com on Dec 26, 2026.",
+          "site": "https://kauaiislandbrewing.com/",
+          "site_label": "kauaiislandbrewing.com"
+        },
+        {
+          "name": "Paco's Tacos Cantina",
+          "where": "Poʻipū, Kalāheo and Kapaʻa",
+          "text": "Happy hour 3 to 5 pm at three of its Kauaʻi locations: Poʻipū (2545 Kiahuna Plantation Drive, open daily 7 am to 9 pm), Kalāheo (854 Puʻu Road, daily 8 am to 5 pm) and Kapaʻa (4-1292 Kūhiō Highway, daily 11 am to 9 pm). Its Kīlauea location lists no happy hour.",
+          "src": "Read at pacostacoskauai.com on Dec 26, 2026.",
+          "site": "https://www.pacostacoskauai.com/",
+          "site_label": "pacostacoskauai.com"
+        },
+        {
+          "name": "Lava Lava Beach Club",
+          "id": "lava_lava_beach_club",
+          "map": false,
+          "map_note": "The map card still says happy hour 3 to 5 PM. Link it once the record says 3 to 4:30.",
+          "where": "Kapaʻa, East Side",
+          "text": "Happy hour 3 to 4:30 pm at a beachfront restaurant. Breakfast 7 to 11 am, lunch noon to 3 pm, dinner 4:30 to 9 pm, and live music on the beach 6 to 9 pm daily when the weather allows. No reservations. 420 Papaloa Road.",
+          "src": "Read at lavalavabeachclub.com on Dec 26, 2026, where holiday hours are also posted.",
+          "site": "https://www.lavalavabeachclub.com/kauai",
+          "site_label": "lavalavabeachclub.com"
+        },
+        {
+          "name": "Tiki Iniki",
+          "where": "Princeville, North Shore",
+          "text": "Happy hour drinks 3 to 4:30 pm and happy hour food 3 to 4 pm, Tuesday to Saturday. In the Princeville Shopping Center (5-4280 Kūhiō Highway), open those days 11 am to 11 pm, with the kitchen closing at 9 pm. Closed Sunday and Monday.",
+          "src": "Read at tikiiniki.com on Dec 26, 2026.",
+          "site": "https://www.tikiiniki.com/",
+          "site_label": "tikiiniki.com"
+        }
+      ]
+    },
+    "best/best-fish-tacos-kauai": {
+      "h1": "Best Fish Tacos on Kauaʻi",
+      "intro": "Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa have been our two picks since June 2026. Five more places name fish tacos on their own menus, which we read on December 26, 2026. They follow the picks in order around the island, from Kīlauea in the north to Waimea in the west.",
+      "note": "Every row says where and when we checked it. The two picks have no website of their own, so we checked their Google Maps listings. Hours change, so check before you drive.",
+      "rows": [
+        {
+          "name": "Tiki Tacos",
+          "where": "Kapaʻa, East Side",
+          "text": "Our first pick since June 2026. Our note from then: thick handmade corn tortillas piled with fresh ahi. 4-971 Kūhiō Highway, phone (808) 823-8226.",
+          "src": "It has no website of its own. Its Google Maps listing showed it open until 7 pm on Dec 26, 2026, with a seared ahi fish taco on the menu.",
+          "maps_q": "Tiki Tacos 4-971 Kuhio Hwy Kapaa HI"
+        },
+        {
+          "name": "Chalupa's",
+          "where": "Kōloa, South Shore",
+          "text": "Our second pick since June 2026, a food truck in old Kōloa town. Our note from then: blackened fish tacos, burritos and quesadillas. 3477 Weliweli Road.",
+          "src": "It has no website of its own. Its Google Maps listing showed it open until 6:30 pm on Dec 26, 2026.",
+          "maps_q": "Chalupa's 3477 Weliweli Rd Koloa HI"
+        },
+        {
+          "name": "Kīlauea Fish Market",
+          "where": "Kīlauea, North Shore",
+          "text": "Grilled fish tacos on the takeout menu: two soft flour tortillas with your choice of fish, grilled and Cajun spiced, with cabbage, cheddar jack cheese and house tomato salsa. Open Monday to Saturday 11 am to 8 pm, closed Sunday. 4270 Kīlauea Road.",
+          "src": "Read at kilaueafishmarket.com on Dec 26, 2026.",
+          "site": "https://www.kilaueafishmarket.com/",
+          "site_label": "kilaueafishmarket.com"
+        },
+        {
+          "name": "Verde",
+          "where": "Līhuʻe, East Side",
+          "text": "Fish tacos with seared rare ahi on flour tortillas with cabbage, guacamole and pico de gallo, $25.50 on its ordering menu, which also lists furikake mahi mahi tacos. Open daily 11 am to 9 pm in Hokulei Village, 4454 Nuhou Street.",
+          "src": "Read at verdehawaii.com and its ordering menu on Dec 26, 2026.",
+          "site": "https://www.verdehawaii.com/",
+          "site_label": "verdehawaii.com"
+        },
+        {
+          "name": "Savage Shrimp",
+          "id": "kv_savage_shrimp",
+          "where": "Poʻipū (Shops at Kukuiʻula), South Shore",
+          "text": "A fish taco made with ono (wahoo) on the menu. Tacos come two to an order on corn tortillas with cheese, cabbage and tropical salsa. Monday 11 am to 7 pm. Tuesday to Thursday 11 am to 2:30 pm and 4 to 7 pm. Friday to Sunday 11 am to 2:30 pm and 4 to 7:30 pm. 2829 Ala Kalanikaumaka Street.",
+          "src": "Read at savageshrimp.com on Dec 26, 2026.",
+          "site": "https://www.savageshrimp.com/",
+          "site_label": "savageshrimp.com"
+        },
+        {
+          "name": "Da Crack",
+          "id": "da_crack",
+          "where": "Kōloa, South Shore",
+          "text": "A takeout window where you build two tacos, a burrito or a bowl, with fish as one of six fillings. Its website says it uses locally caught fresh fish. Open daily 11 am to 8 pm at 2827 Poʻipū Road.",
+          "src": "Read at dacrackkauai.com on Dec 26, 2026.",
+          "site": "https://www.dacrackkauai.com/",
+          "site_label": "dacrackkauai.com"
+        },
+        {
+          "name": "Island Taco",
+          "where": "Waimea, West Side",
+          "text": "Tacos on flour tortillas made in house, with seared wasabi ahi ($14.25 on its menu) or blackened mahi mahi. Open daily 10 am to 4 pm at 9643 Kaumualiʻi Highway, phone (808) 338-9895.",
+          "src": "Read at islandfishtaco.com on Dec 26, 2026.",
+          "site": "https://www.islandfishtaco.com/",
+          "site_label": "islandfishtaco.com"
+        }
+      ]
+    },
+    "best/best-hawaiian-bbq-kauai": {
+      "h1": "Best Hawaiian BBQ & Mixed Plates on Kauaʻi",
+      "intro": "Chicken in a Barrel has been our pick since June 2026. Three more places serve Hawaiian plates, mixed plates or Hawaiian style pulled pork, by their own menus, which we read on December 26, 2026. They follow the pick from Kapaʻa south to Kōloa.",
+      "note": "Every row names the website where we read its menu and hours. Hours change, so check before you drive.",
+      "rows": [
+        {
+          "name": "Chicken in a Barrel BBQ",
+          "id": "cm_chicken_in_a_barrel",
+          "where": "Hanalei, Kapaʻa and Waimea",
+          "text": "Our pick since June 2026: chicken, ribs and more, smoked in steel drum barrels at four locations. Hanalei, in the Ching Young Center: Monday to Saturday 11 am to 8 pm, Sunday noon to 7 pm. Kapaʻa, at the north end of town (4-1586 Kūhiō Highway): Monday to Saturday 11 am to 7:30 pm, Sunday 11 am to 7 pm. Coconut Marketplace (4-484 Kūhiō Highway): Monday to Saturday 11 am to 8 pm. Waimea (9400 Kaumualiʻi Highway): daily 8:30 am to 9 pm.",
+          "src": "Read at chickeninabarrel.com on Dec 26, 2026. The map opens its Coconut Marketplace location.",
+          "site": "https://chickeninabarrel.com/",
+          "site_label": "chickeninabarrel.com"
+        },
+        {
+          "name": "Pono Market",
+          "id": "pono_market",
+          "where": "Kapaʻa, East Side",
+          "text": "A Hawaiian plate and one or two choice plates from a counter whose dishes include kalua pig, pork and chicken laulau and sweet and sour spare ribs. Open Monday to Friday 6 am to 2 pm, closed Saturday and Sunday. 4-1300 Kūhiō Highway.",
+          "src": "Read at ponomarketkauai.com on Dec 26, 2026.",
+          "site": "https://www.ponomarketkauai.com/",
+          "site_label": "ponomarketkauai.com"
+        },
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, Līhuʻe",
+          "text": "Mark's Famous Mixed Plate is chicken katsu, teriyaki beef and beef stew with rice and potato macaroni salad. Also plate lunches of teriyaki chicken, Korean chicken and loco moco. Takeout, Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday. 1610 Haleukana Street.",
+          "src": "Read at marksplacekauai.com on Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Porky's Kauai",
+          "id": "ft_porkys",
+          "map": false,
+          "map_note": "The map card still says it parks in Hanalei and serves loco moco. Link it once the record says Kōloa Village.",
+          "where": "Kōloa, South Shore",
+          "text": "Hawaiian style pulled pork with grilled onions and fresh pineapple, served on a pineapple pork sausage or a beef frank in a toasted cheese bun, inside a grilled cheese, or over two scoops of rice. Open Monday to Saturday 11 am to 7:30 pm at Kōloa Village, 5460 Kōloa Road.",
+          "src": "Read at porkyskauai.com on Dec 26, 2026.",
+          "site": "https://www.porkyskauai.com/",
+          "site_label": "porkyskauai.com"
+        }
+      ]
+    },
+    "best/best-bars-breweries-on-the-south-shore": {
+      "h1": "Best Bars & Breweries on the South Shore, Kauaʻi",
+      "intro": "Three south shore bars and taprooms, each open by its own website on December 26, 2026. Brennecke's has been our pick since June 2026, and the other two follow in alphabetical order. RumFire at the Sheraton, long on this list, is closed until further notice after Hurricane Lowell, which damaged Poʻipū in September 2026.",
+      "note": "Every row names the website where we read its hours. Hours change, so check before you drive.",
+      "rows": [
+        {
+          "name": "Brennecke's Beach Broiler",
+          "id": "brenneckes_broiler",
+          "where": "Poʻipū, South Shore",
+          "text": "Our pick since June 2026: a bar and restaurant across from Poʻipū Beach Park. Happy hour 3 to 5 pm, with a mai tai at $13 and a local draft pint at $7 on its December 2026 menu. Live music Wednesday to Friday from 7:30 pm. Open 7 days a week, and the website says hours may vary. 2100 Hoone Road.",
+          "src": "Read at brenneckes.com on Dec 26, 2026.",
+          "site": "https://www.brenneckes.com/",
+          "site_label": "brenneckes.com"
+        },
+        {
+          "name": "Kalapaki Joe's Poʻipū",
+          "where": "Poʻipū, South Shore",
+          "text": "A sports bar and restaurant. Happy hour 3 to 6 pm daily. Open Friday to Tuesday 7 am to 9 pm and Wednesday and Thursday 2 pm to 9 pm. 1941 Poʻipū Road, phone (808) 742-6366.",
+          "src": "Read at kalapakijoes.com on Dec 26, 2026. The street address is from its Google Maps listing.",
+          "site": "https://www.kalapakijoes.com/",
+          "site_label": "kalapakijoes.com"
+        },
+        {
+          "name": "Kauai Island Brewing Co., Kōloa Village",
+          "where": "Kōloa, South Shore",
+          "text": "The brewery's taproom and whiskey saloon at Kōloa Village, 5460 Kōloa Road. Open daily 11 am to 9 pm, with happy hour 3 to 5 pm daily. The brewery itself is at Port Allen on the west side.",
+          "src": "Read at kauaiislandbrewing.com on Dec 26, 2026.",
+          "site": "https://kauaiislandbrewing.com/",
+          "site_label": "kauaiislandbrewing.com"
+        }
+      ]
+    },
+    "best/best-mai-tai-kauai": {
+      "h1": "Best Mai Tais & Sunset Cocktails on Kauaʻi",
+      "intro": "Two places remain on this list, both checked on December 26, 2026. RumFire at the Sheraton in Poʻipū, long our second pick, is closed until further notice after Hurricane Lowell, by its own website.",
+      "note": "Every row says where and when we checked it. Hours change, so check before you drive.",
+      "rows": [
+        {
+          "name": "Tahiti Nui",
+          "id": "tahiti_nui",
+          "map": false,
+          "map_note": "The map card says closed Saturday. Its Google Maps listing showed it open on Saturday Dec 26, 2026. Link it once the hours are read at the source.",
+          "where": "Hanalei, North Shore",
+          "text": "Our pick since June 2026 for its house mai tai, in a Hanalei bar that opened in 1963. 5122 Kūhiō Highway, phone (808) 826-6277.",
+          "src": "Its website did not load for us on Dec 26, 2026. Its Google Maps listing showed it open that day, with a mai tai on the menu.",
+          "maps_q": "Tahiti Nui 5122 Kuhio Hwy Hanalei HI"
+        },
+        {
+          "name": "Brennecke's Beach Broiler",
+          "id": "brenneckes_broiler",
+          "where": "Poʻipū, South Shore",
+          "text": "A mai tai is $13 on its December 2026 happy hour menu, served 3 to 5 pm across from Poʻipū Beach Park. The menu does not say which days. Open 7 days a week, and the website says hours may vary. 2100 Hoone Road.",
+          "src": "Read at brenneckes.com on Dec 26, 2026.",
+          "site": "https://www.brenneckes.com/",
+          "site_label": "brenneckes.com"
+        }
+      ]
+    },
+    "best/best-fine-dining-sunset-restaurant-kauai": {
+      "h1": "Best Fine Dining & Sunset Restaurants on Kauaʻi (Book Ahead)",
+      "crumb": "fine dining and sunset restaurants on Kauaʻi",
+      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Two south shore dinner places remain, both checked on December 26, 2026.",
+      "note": "Every row says where and when we checked it. Hours change, so check before you book.",
+      "rows": [
+        {
+          "name": "Merriman's Kauaʻi",
+          "id": "merrimans_kauai",
+          "map": false,
+          "map_note": "The map card says 5 to 8:30 pm. Its website says 4:30 to 9 pm. Link it once the record matches.",
+          "where": "Poʻipū (Shops at Kukuiʻula), South Shore",
+          "text": "Farm to table dinner at The Shops at Kukuiʻula, open 4:30 to 9 pm. The website takes reservations online for parties of up to six. 2829 Ala Kalanikaumaka Street, phone (808) 742-8385.",
+          "src": "Read at merrimanshawaii.com on Dec 26, 2026.",
+          "site": "https://www.merrimanshawaii.com/location/kauai/",
+          "site_label": "merrimanshawaii.com"
+        },
+        {
+          "name": "Tidepools",
+          "where": "Poʻipū (Grand Hyatt Kauaʻi), South Shore",
+          "text": "Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt Kauaʻi, 1571 Poʻipū Road. Phone (808) 742-1234.",
+          "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
+          "site": "https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa",
+          "site_label": "hyatt.com"
+        }
+      ]
+    },
+    "best/best-fine-dining-sunset-dining-on-the-south-shore": {
+      "h1": "Best Fine Dining & Sunset Dining on the South Shore, Kauaʻi",
+      "crumb": "fine dining and sunset dining on the South Shore",
+      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Two south shore dinner places remain, both checked on December 26, 2026.",
+      "note": "Every row says where and when we checked it. Hours change, so check before you book.",
+      "rows": [
+        {
+          "name": "Merriman's Kauaʻi",
+          "id": "merrimans_kauai",
+          "map": false,
+          "map_note": "The map card says 5 to 8:30 pm. Its website says 4:30 to 9 pm. Link it once the record matches.",
+          "where": "Poʻipū (Shops at Kukuiʻula), South Shore",
+          "text": "Farm to table dinner at The Shops at Kukuiʻula, open 4:30 to 9 pm. The website takes reservations online for parties of up to six. 2829 Ala Kalanikaumaka Street, phone (808) 742-8385.",
+          "src": "Read at merrimanshawaii.com on Dec 26, 2026.",
+          "site": "https://www.merrimanshawaii.com/location/kauai/",
+          "site_label": "merrimanshawaii.com"
+        },
+        {
+          "name": "Tidepools",
+          "where": "Poʻipū (Grand Hyatt Kauaʻi), South Shore",
+          "text": "Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt Kauaʻi, 1571 Poʻipū Road. Phone (808) 742-1234.",
+          "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
+          "site": "https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa",
+          "site_label": "hyatt.com"
+        }
+      ]
+    }
+  }
+}

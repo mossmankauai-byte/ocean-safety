@@ -83,6 +83,15 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
+- Seven Kaua'i lists in `/best/` (happy hour, fish tacos, Hawaiian BBQ, south shore bars, mai tais and the two fine dining
+  lists) are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row was read at the place's
+  own website on the day in `checked`, and the row says where and when. The same file lists the places found closed (RumFire
+  and The Beach House, after Hurricane Lowell in September 2026), and no page in `/best/` may name one of them as a row. A row
+  links to the place's card on the map only while the card agrees with the website: `map: false` holds the link back, with the
+  reason beside it. The script also sets each page's search title and description from `scripts/data/ctr_meta_overrides.json`.
+  To change a row, read the place's website again, change the file and its `checked` day, then run
+  `python3 scripts/build_kauai_lists.py` and `python3 scripts/test_kauai_lists.py`. The other lists in `/best/` are still as
+  delivered in June 2026, before the hurricane: check a place at its own website before leaning on one.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
