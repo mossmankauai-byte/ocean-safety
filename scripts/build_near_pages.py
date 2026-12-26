@@ -156,7 +156,7 @@ def load():
     d = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))
     places = json.loads(subprocess.check_output(["node", str(ROOT / "scripts/export_places.mjs")]))
     food = F.load()
-    food["kauai"] = [dict(p, _kind="food", name=F.clean(p["name"])) for p in places["kauai"]["foods"] if p.get("name")]
+    food["kauai"] = [dict(p, _kind="food", name=F.name_of(p["name"])) for p in places["kauai"]["foods"] if p.get("name")]
     out = {}
     for k in ISLANDS:
         out[k] = dict(beaches=[b for b in d["beaches"] if b["island"] == k], trails=[t for t in d["trails"] if t["island"] == k],
@@ -165,7 +165,7 @@ def load():
 
 
 def li(href, name, rest):
-    return f'<li><a href="{href}">{e(F.clean(name))}</a>: {rest}</li>'
+    return f'<li><a href="{href}">{e(F.name_of(name))}</a>: {rest}</li>'
 
 
 def page(k, place, data, all_places):
@@ -333,11 +333,11 @@ def topic_pages(k, acts):
             href = f"/{path}/activities/{s}" if exists(f"{path}/activities/{s}") else f"/?island={k}&amp;act={e(a['id'])}"
             meta = " · ".join(x for x in (F.clean(a.get("type", "")), a.get("r", ""), F.clean(a.get("price", ""))) if x)
             hours = F.clean(a.get("hours", ""))
-            cards.append(f'<div class="pl"><h2><a href="{href}">{e(F.clean(a["name"]))}</a></h2><p class="m">{e(meta)}</p><p>{e(plain(a.get("tip", ""), 320))}</p>'
+            cards.append(f'<div class="pl"><h2><a href="{href}">{e(F.name_of(a["name"]))}</a></h2><p class="m">{e(meta)}</p><p>{e(plain(a.get("tip", ""), 320))}</p>'
                          + (f'<p class="m">Hours on our map: {e(hours)}</p>' if hours else "") + "</div>")
         n = len(rows)
         title = f"{h1}: {n} Places"
-        names = ", ".join(F.clean(a["name"]) for a in rows[:3])
+        names = ", ".join(F.name_of(a["name"]) for a in rows[:3])
         desc = f"{names} and more. {n} places on the OceanSafe map that {what}, with price and hours for each."
         intro = f"These {n} places on the OceanSafe map {what}. It is a list, not a ranking, in no special order. Prices and hours come from our map and can change, so check before you go."
         more = "".join(f'<a class="chip" href="/{path}/things-to-do/{o[0]}">{e(o[1])}</a>' for o in made if o[0] != slug)
@@ -350,7 +350,7 @@ def topic_pages(k, acts):
         ld = json.dumps({"@context": "https://schema.org", "@graph": [
             {"@type": "WebPage", "name": title, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
             {"@type": "ItemList", "name": h1, "numberOfItems": n, "itemListElement": [
-                {"@type": "ListItem", "position": i, "name": F.clean(a["name"])} for i, a in enumerate(rows, 1)]}]}, ensure_ascii=False)
+                {"@type": "ListItem", "position": i, "name": F.name_of(a["name"])} for i, a in enumerate(rows, 1)]}]}, ensure_ascii=False)
         crumb = f'<a href="/?island={k}">Home</a> &rsaquo; {e(h1)}'
         out.append((f"{path}/things-to-do/{slug}.html", url, F.shell(k, title, desc, url, crumb, body, ld)))
     return out
