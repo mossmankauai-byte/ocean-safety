@@ -81,7 +81,8 @@ read at an offset around the hit.
   the drive is longer. A side of the island is not a town or a district: the Kohala side in the records holds Waipi'o and
   Kīholo, and South Maui holds four Haleakalā summit trails, so no list is named for either. After a change to a food,
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
-  and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/test_list_pages.py`.
+  and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
+  page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
