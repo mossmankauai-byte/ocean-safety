@@ -132,13 +132,13 @@
 })();
 </script>
 <script>
-// EARLY CONDITIONS. The app starts by asking for the live conditions on the island and for surf
-// alerts. It used to ask only once this whole large page had arrived, so on a slow connection
-// the answers came a round trip after the map showed. Here they are sent while the page is
-// still arriving. Each is the request the app itself sends, same address and same options (see
-// fetchLiveFeed and nwsFetch). _early() gives the answer to that code only when the address is
-// the one it would ask, letter for letter. With no early request, another address, or one that
-// failed, the app sends its own request as it always did.
+// EARLY CONDITIONS. The app starts by asking three things: live conditions for the island, surf
+// alerts and water advisories. It used to ask only once this whole large page had arrived, so on
+// a slow connection the answers came a round trip after the map showed. Here they are sent while
+// the page is still arriving. Each is the request the app itself sends, same address and same
+// options (see fetchLiveFeed, nwsFetch and waterFetch). _early() gives the answer to that code
+// only when the address is the one it would ask, letter for letter. With no early request,
+// another address, or one that failed, the app sends its own request as it always did.
 // The island is found the way resolveIsland() finds it. With no island in the address or saved
 // on this device (a first visit), nothing is asked here.
 (function(){
@@ -161,6 +161,7 @@
     if(!isl) return;
     ask('live', '/api/wx?k=live&' + PT[isl] + '&island=' + isl, {});
     ask('alerts', '/api/wx?k=alerts', { cache: 'no-store' });
+    ask('water', '/api/water?island=' + isl, {});
   } catch(e){}
 })();
 </script>
@@ -6062,7 +6063,7 @@ const WATER_MAX_AGE = 3*60*60*1000;
 function waterFetch(){
   if(WATER.busy) return WATER.busy;
   const slug = ACTIVE.slug, ctrl = new AbortController(), t = setTimeout(()=>ctrl.abort(), 9000);
-  WATER.busy = fetch('/api/water?island=' + slug, {signal: ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null)
+  WATER.busy = _early('water', '/api/water?island=' + slug, ctrl, ()=>fetch('/api/water?island=' + slug, {signal: ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null))
     .then(j=>{ if(j && j.island === slug && Number.isFinite(Date.parse(j.at))) WATER.d = j; })
     .finally(()=>{ clearTimeout(t); WATER.busy = null; });
   return WATER.busy;
@@ -12941,7 +12942,9 @@ function renderSwellLayer(){
   const _at=window._activeTab, _sub=window._activeSub;
   const beachTab=(_at==='beaches')||(_at==='acts'&&(_sub==='beaches'||_sub==='hazards'));
   var _b=document.getElementById('os-swell-badge');
-  if(sd===null||unknown||!beachTab){ ov.style.display='none'; if(_b)_b.style.display='none'; return; }
+  // !window._mapSized: at the very start the map has not been measured again yet (boot does that 100 ms in),
+  // and waves drawn before it would be resized a moment later, a jump on the screen. Boot draws them then.
+  if(sd===null||unknown||!beachTab||!window._mapSized){ ov.style.display='none'; if(_b)_b.style.display='none'; return; }
   ov.style.display=''; if(_b)_b.style.display='flex';
   var _rg=ov.querySelector('.os-swell-rot'); if(_rg) _rg.style.transform='rotate('+sd+'deg)';
   updateClip();
@@ -15393,7 +15396,7 @@ async function boot(){
   (async()=>{await fetchLive();rescore();})();
   // Re-frame after the size settles: invalidateSize() alone corrects the viewport but leaves
   // whatever zoom the first fit computed, so a late layout would otherwise stay stuck at z19.
-  setTimeout(()=>{ map.invalidateSize(); if(typeof frameIsland==='function' && !window._zoomedZone) frameIsland(false); },100);
+  setTimeout(()=>{ window._mapSized=true; map.invalidateSize(); renderSwellLayer(); if(typeof frameIsland==='function' && !window._zoomedZone) frameIsland(false); },100);
   // Refresh weather every 15 minutes so the header chips don't go stale on long sessions
   setInterval(async () => {
     await fetchLive();
