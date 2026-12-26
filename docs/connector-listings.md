@@ -121,7 +121,7 @@ Review information the form asks for:
 - A short video walkthrough link and release notes ("First release: seven read only tools and a beach card").
 - Tool annotations, for the justification boxes: every tool is read only (readOnlyHint true, destructiveHint false, idempotentHint true). It never writes, books or changes anything. openWorldHint is true on the two tools that fetch live public feeds (beach conditions: Open-Meteo and NWS; tides: NOAA) and false on the five that only read our own beach, rip channel, jellyfish and trail records.
 - Personal data: none is asked for or returned. Requests carry a beach or island name only.
-- The card: one inline card, no nested frames. It loads map tile images from https://server.arcgisonline.com and nothing else. It makes no network calls.
+- The card: one inline card, no nested frames. It loads map tile images from https://basemaps.cartocdn.com, our drawn icons from https://oceansafety.app and credited beach photos from Wikimedia Commons, and nothing else. It makes no network calls.
 
 What only Nick can do: verification, upload, the domain token, the video walkthrough, the policy boxes, submit, and publish after approval.
 

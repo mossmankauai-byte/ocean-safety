@@ -50,7 +50,7 @@ const CARD_HASH = [...CARD.html].reduce((h, c) => (Math.imul(h, 31) + c.charCode
 const CARD_URI = `ui://oceansafe/beach-card-${CARD_HASH}.html`;
 const CARD_MIME = 'text/html;profile=mcp-app';
 // Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
-const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
+const CARD_LOADS = ['https://basemaps.cartocdn.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
 const CARD_META = {
   ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
   // ChatGPT still reads its own keys for these.
