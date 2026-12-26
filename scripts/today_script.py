@@ -41,11 +41,19 @@ def beaches():
     return out
 
 
+@functools.lru_cache(None)
+def shut():
+    """(island, id) of every beach whose park is closed (park_closed on the app's record). No page suggests one."""
+    recs = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["beaches"]
+    return {(r["island"], r["id"]) for r in recs if r.get("park_closed")}
+
+
 def script(B, isl, beach, alt=None):
-    """B: the page's values. alt: (island, id) of the beach the page suggests, when it has one."""
+    """B: the page's values. alt: (island, id) of the beach the page suggests, when it has one. Without it the script
+    keeps the link hidden, which is what a closed park gets."""
     B = {k: v for k, v in B.items() if k not in ("nws", "alt")}
     B["nws"] = beaches()[isl, beach]
-    if alt:
+    if alt and alt not in shut():
         B["alt"] = beaches()[alt]
     js = (ROOT / "scripts/data/today_cond_script.js").read_text(encoding="utf-8")
     match = (ROOT / "scripts/nws_surf.inc.js").read_text(encoding="utf-8")

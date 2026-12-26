@@ -376,11 +376,11 @@ def hub_title(h):
 ALT_RE = re.compile(r'<a class="alt"(?: style="display:none")? href="/today/(\w+)"')
 
 
-def with_alt(h, stem, surf):
+def with_alt(h, stem, surf, shut=()):
     """The "Calmer beach nearby" link: hidden while an alert covers this beach or that one, or when the alerts were
     not read. The page's own script decides again in the browser."""
     def one(m):
-        ok = surf is not None and not surf.get(stem, True) and not surf.get(m[1], True)
+        ok = surf is not None and not surf.get(stem, True) and not surf.get(m[1], True) and f"/today/{m[1]}" not in shut
         return f'<a class="alt"{"" if ok else " style=" + chr(34) + "display:none" + chr(34)} href="/today/{m[1]}"'
     return ALT_RE.sub(one, h)
 
@@ -458,9 +458,9 @@ def open_bit(name, t):
     return f"{t.strftime('%a')}, closed today" if shut else f"{t.strftime('%a')}, open today, {o['hours']}"
 
 
-def dated_lead(name, c, surf):
-    """The dated first sentence of the search listing and of link previews: an open or closed day and a surf alert with its
-    end time, else nothing. No wave or wind number (Nick, 21 Dec 2026, for previews; 26 Dec for search): Google shows its
+def dated_lead(name, c, surf, shut=None):
+    """The dated first sentence of the search listing and of link previews: an open or closed day, a closed park (shut, the
+    record's park_closed) and a surf alert with its end time, else nothing. No wave or wind number (Nick, 21 Dec 2026, for previews; 26 Dec for search): Google shows its
     copy for about a week, so last week's low number could stand under a warning. Never "no alert", for the same reason.
     The app's link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so after
     changing its shape run: node tests/share-preview/run.mjs"""
@@ -468,7 +468,8 @@ def dated_lead(name, c, surf):
         t = datetime.datetime.fromisoformat(c.get("at"))
     except (TypeError, ValueError):
         return ""                    # no time from the feed, so no dated line
-    says = [x for x in (open_bit(name, t), f"NWS {surf_text(surf, True)}" if surf else "") if x]
+    gate = f"{t:%a}, closed today and until further notice by the {shut['by']}" if shut else open_bit(name, t)
+    says = [x for x in (gate, f"NWS {surf_text(surf, True)}" if surf else "") if x]
     return f"{t.strftime('%b')} {t.day}: {'; '.join(says)} (read {t.strftime('%I:%M %p').lstrip('0')} HST). " if says else ""
 
 
@@ -541,9 +542,10 @@ def one_thing(h):
     return ""
 
 
-def tldr(name, h, c, surf, when="", tree="", fc=""):
+def tldr(name, h, c, surf, when="", tree="", fc="", shut=None):
     """The summary box, the official word first. c None means the feed gave nothing: say so, with the time it was asked.
-    fc: the Weather Service surf forecast line for this beach, with its source, already written for a page."""
+    fc: the Weather Service surf forecast line for this beach, with its source, already written for a page.
+    shut: the record's park_closed. It stands above the alert and is open to previews: it carries its own date."""
     lg = LG_RE.search(h)
     # rows: dated lines, kept out of Google's previews. stays: lines that do not go stale. top: a surf alert with its end
     # time. It is open to previews and assistants, because it still reads true after the alert is over.
@@ -584,6 +586,7 @@ def tldr(name, h, c, surf, when="", tree="", fc=""):
         + ([link(OPEN_SOURCE[name]) + " for open days"] if name in OPEN_SOURCE else []) 
     return ('<div class="tldr" id="tldr" style="background:#fdf2d6;border-left:4px solid #0b485b;border-radius:8px;'
             'padding:10px 14px;margin:10px 0 12px;font-size:14.5px;color:#1c2b2a">'
+            + (f'<p style="margin:0 0 4px;font-weight:600">Park closed until further notice (official: {link((shut["by"], shut["url"]))}, notice of {datetime.date.fromisoformat(shut["on"]):%B %-d, %Y}).</p>' if shut else "")
             + (f'<p style="margin:0 0 4px;font-weight:600">{top}</p>' if top else "") +
             f'<div data-nosnippet><p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
             + "".join(f"<p {p}>{r}</p>" for r in rows) + "</div>"
@@ -686,6 +689,16 @@ def tower(rec):
     return "", [], "lifeguard some days only" if kind == "seasonal_active" else "lifeguard tower" if kind == "full_time" else ""
 
 
+def shut_words(rec):
+    """'County of Kauaʻi, December 18' for a beach whose park is closed, else ''. park_closed is set by hand on the app's
+    own record, with the agency, the date of its notice and its page, and taken off the day the park opens."""
+    c = rec.get("park_closed")
+    if not c:
+        return ""
+    on = datetime.date.fromisoformat(c["on"])
+    return f"{c['by']}, {on:%B} {on.day}"
+
+
 def hub_data(tree, island, spots, srf, recs):
     """The record the island's answer is written from (scripts/calm_now.inc.js), here and again in the browser.
     spots: (stem, name, page values, reading or None)."""
@@ -694,11 +707,12 @@ def hub_data(tree, island, spots, srf, recs):
     for stem, name, B, c in spots:
         rec, nws = recs.get(f"/{tree}/{stem}", {}), B["nws"]
         hazard = f"{rec.get('hazard') or ''} {rec.get('caution') or ''}"
-        g, off, some = tower(rec)
+        shut = shut_words(rec)
+        g, off, some = ("", [], "") if shut else tower(rec)      # no hours for a park nobody can go to
         b = {"i": stem, "n": name, "h": f"/{tree}/{stem}", "s": rec.get("side", ""), "z": nws["zone"], "f": nws["facing"],
              "la": B["lat"], "lo": B["lon"], "c": "noswim" if B.get("category") == "noswim" or NOT_SWIM.search(hazard) else B.get("category", ""),
              "v": c["wave"] if c else None, "m": c.get("wave_max") if c else None, "d": c["wind"] if c else None}
-        b.update({k: v for k, v in (("w", bool(B.get("winter"))), ("hz", bool(rec.get("hazard_only"))), ("g", g), ("off", off), ("t", some)) if v})
+        b.update({k: v for k, v in (("w", bool(B.get("winter"))), ("hz", bool(rec.get("hazard_only"))), ("g", g), ("off", off), ("t", some), ("shut", shut)) if v})
         if c and c.get("at") and at is None:
             at = c["at"]
         got, area = SF.at_beach(srf, nws), SF.area_for(srf, nws["zone"])
@@ -764,10 +778,10 @@ def with_rows(h, D):
         b = by.get(m[1])
         if not b:
             return m[0]
-        facts = ["Lifeguard " + b["g"] if b.get("g") else b["t"].capitalize() if b.get("t") else "No lifeguard"]
+        facts = [f"Park closed ({b['shut']})" if b.get("shut") else "Lifeguard " + b["g"] if b.get("g") else b["t"].capitalize() if b.get("t") else "No lifeguard"]
         if b["c"] == "noswim": facts.append("Not a swimming beach")
         elif b.get("hz"): facts.append("Hazard warning")
-        dot = "rr" if b["c"] == "noswim" else "ra" if b.get("hz") else "rn"
+        dot = "rr" if b["c"] == "noswim" else "rn" if b.get("shut") else "ra" if b.get("hz") else "rn"
         return (f'<a class="row" href="{m[1]}"><span class="rdot {dot}"></span><span class="rmain"><span class="rnm">{e(b["n"])}</span>'
                 f'<span class="rd">{e(" · ".join(facts))}</span>')
     return ROW_RE.sub(one, h)
@@ -850,8 +864,10 @@ def main():
         labels = {(x["tree"], x["stem"]): x.get("label") for x in json.loads(CONVERT.read_text(encoding="utf-8"))["pages"]}
 
     changed_urls, done, reset = [], 0, 0
+    recs = beach_records()
+    shut = {k: b["park_closed"] for k, b in recs.items() if b.get("park_closed")}      # never offered as a beach nearby
     spots = {t: [(x[1].stem, x[4], f"/{t}/{x[1].stem}", (x[3]["lat"], x[3]["lon"]), c)
-                 for x, c in zip(pages, readings) if x[0] == t] for t in TREES}
+                 for x, c in zip(pages, readings) if x[0] == t and f"/{t}/{x[1].stem}" not in shut] for t in TREES}
     guarded = kauai_guarded() if any(x[0] == "today" for x in pages) else None
     for (tree, p, h, B, name), c in zip(pages, readings):
         me = (p.stem, name, "", (B["lat"], B["lon"]), c)
@@ -866,19 +882,19 @@ def main():
         tide = tide_line(st, tides.get(st[0]) if st else None, today)
         if c is None:
             new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
-            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree, fc)), tree, name)
+            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree, fc, shut.get(f"/{tree}/{p.stem}"))), tree, name)
             new = with_snorkel(new, snorkel_now(tree, p.stem, None, surf, fc, tide))
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near, tide), h, count=1)
-            new = with_desc(new, dated_lead(name, c, surf))
-            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree, fc=fc)), tree, name)
+            new = with_desc(new, dated_lead(name, c, surf, shut.get(f"/{tree}/{p.stem}")))
+            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree, fc=fc, shut=shut.get(f"/{tree}/{p.stem}"))), tree, name)
             new = with_snorkel(new, snorkel_now(tree, p.stem, c, surf, fc, tide))
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             done += 1
         if tree == "today":
-            new = with_alt(new, p.stem, by_tree[tree])
+            new = with_alt(new, p.stem, by_tree[tree], shut)
         if listed:
             new = NEAR_RE.sub(lambda _: near_now(me, spots[tree]), new, count=1)
             label = labels.get((tree, p.stem)) or re.sub(r"\s*\([^)]*\)", "", name)
@@ -890,7 +906,6 @@ def main():
             if not args.dry_run:
                 p.write_text(new, encoding="utf-8")
 
-    recs = beach_records()
     islands = {}
     for tree in TREES:
         here = [(x[1].stem, x[4], x[3], c) for x, c in zip(pages, readings) if x[0] == tree]

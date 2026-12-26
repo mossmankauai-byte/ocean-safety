@@ -109,8 +109,14 @@ def test_no_closed_place(d, over):
     for c in d["closed"]:
         rx = re.compile(c["match"], re.I)
         for p in pages:
-            names = [html.unescape(n) for n in NAME.findall(p.read_text(encoding="utf-8"))]
+            h = p.read_text(encoding="utf-8")
+            names = [html.unescape(n) for n in NAME.findall(h)]
             ok(not any(rx.search(n) for n in names), f"best/{p.name}: a row names {c['name']}, which is closed ({c['source']})")
+            # the page's own search title and description too: most pages in /best/ have no entry in the overrides file,
+            # and the kids list named Salt Pond Beach Park in its description while the County listed the park as closed
+            for what, m in (("title", TITLE.search(h)), ("description", DESC.search(h))):
+                s = html.unescape(m.group(1)) if m else ""
+                ok(not rx.search(s) or "closed" in s, f"best/{p.name}: the {what} names {c['name']} without saying it is closed")
         for path, v in over.items():
             if path.startswith("best/"):
                 for field in ("title", "desc"):
@@ -121,6 +127,7 @@ def test_no_closed_place(d, over):
     ok(hit("The Beach House") == ["The Beach House Restaurant"] and hit("RumFire Poipu Beach") == ["RumFire Poipu Beach"]
        and hit("Rum Fire") == ["RumFire Poipu Beach"], "the closed place patterns miss their own places")
     ok(hit("Lawai Beach (Beach House)") == [] and hit("Lāwaʻi Beach (Beach House)") == [], "the Beach House pattern takes the beach for the restaurant")
+    ok(hit("Salt Pond Beach Park") == ["Salt Pond Park"] and hit("Salt Pond Beach") == ["Salt Pond Park"], "the Salt Pond pattern misses the park's own names")
 
 
 def test_every_best_page():

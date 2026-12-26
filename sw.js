@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v545-2026-12-26-map-in-pages';   // The app opens inside our own search pages (?ref=w-page), on top of v544 (PR 236). v541 is claimed by another open PR.
+const CACHE_VERSION = 'v547-2026-12-26-park-closed';   // A park its agency has closed gets no go (park_closed on the record), two closed restaurants off the map, on top of v545 (PR 239). v546 is claimed by another open PR (244).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

@@ -526,6 +526,7 @@ window.I18N.hi=Object.assign(window.I18N.hi||{},{
 "Duration": "समय",
 "Anytime": "कभी भी",
 "Closed for today": "आज के लिए बंद",
+"Park closed": "पार्क बंद है",
 "to see it": "देखने के लिए",
 "Kids": "बच्चे",
 "Outdoor": "बाहर",

@@ -2,7 +2,7 @@
  "kauai/calm_summer": {
   "anini": "green|kid||swim+walk",
   "poipu": "green|kid||swim+walk",
-  "salt_pond": "green|kid||swim+walk",
+  "salt_pond": "hidden||Park closed|",
   "hanalei": "green|||walk+swim",
   "lydgate": "green|kid||swim+walk",
   "kee": "green|||photography+walk",
@@ -36,7 +36,7 @@
  "kauai/south_swell": {
   "anini": "green|||swim+walk",
   "poipu": "green|||swim+walk",
-  "salt_pond": "green|||swim+sunset",
+  "salt_pond": "hidden||Park closed|",
   "hanalei": "green|||walk+photography",
   "lydgate": "green|||swim+walk",
   "kee": "green|||photography+snorkel",
@@ -70,7 +70,7 @@
  "kauai/north_winter": {
   "anini": "green|||photography+walk",
   "poipu": "green|||swim+walk",
-  "salt_pond": "green|||swim+sunset",
+  "salt_pond": "hidden||Park closed|",
   "hanalei": "hidden||Surf Too High|",
   "lydgate": "green|||swim+walk",
   "kee": "green|||photography+walk",
@@ -104,7 +104,7 @@
  "kauai/trades_windy": {
   "anini": "green|||swim+walk",
   "poipu": "green|||swim+snorkel",
-  "salt_pond": "green|||swim+sunset",
+  "salt_pond": "hidden||Park closed|",
   "hanalei": "green|||walk+swim",
   "lydgate": "green|||swim+walk",
   "kee": "green|||snorkel+photography",
@@ -138,7 +138,7 @@
  "kauai/heavy_rain": {
   "anini": "green|kid||photography+swim",
   "poipu": "green|||swim+walk",
-  "salt_pond": "green|||swim+walk",
+  "salt_pond": "hidden||Park closed|",
   "hanalei": "hidden||Brown water likely after heavy rain|",
   "lydgate": "hidden||Brown water likely after heavy rain|",
   "kee": "green|||photography+snorkel",

@@ -585,6 +585,7 @@ window.I18N.ja=Object.assign(window.I18N.ja||{},{
 "Duration": "所要時間",
 "Anytime": "いつでも",
 "Closed for today": "本日は終了",
+"Park closed": "公園は閉鎖中",
 "to see it": "見どころ",
 "Kids": "子ども",
 "Outdoor": "屋外",

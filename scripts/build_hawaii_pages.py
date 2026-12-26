@@ -36,6 +36,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_best_pages as B  # noqa: E402
+import prerender_conditions as P  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 ORDER = ("kauai", "maui", "oahu", "big-island")
@@ -52,6 +53,8 @@ def beaches(key):
 
 def row(isl, b, extra="", hz=True):
     bits = [T.clean(b["r"]), B.lg(b)] if T.guarded(b) else [T.clean(b["r"])]
+    if b.get("park_closed"):          # the agency that runs the park has closed it: say so, and claim no tower
+        bits = [T.clean(b["r"]), f"Park closed until further notice ({P.shut_words(b)})"]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
     line = f'<span class="rd">{e(" · ".join(x for x in bits if x))}</span>'
     if hz and B.warn(b): line += f'<span class="rd hz">Hazard warning: {e(B.hazard(b))}</span>'
@@ -102,12 +105,20 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
 """
 
 
+def left_out(shut):
+    """A note for the beaches left off a list because the agency that runs the park has closed it. '' when there are none."""
+    if not shut:
+        return ""
+    said = "; ".join(f"{S.nm(b)} ({P.shut_words(b)})" for b in shut)
+    return f'<p class="note">Left out while the park is closed until further notice: {e(said)}.</p>'
+
+
 # ── lifeguarded beaches ─────────────────────────────────────────────────────
 def lifeguards(data):
     body, items, counts = "", [], []
     for key in ORDER:
         isl = ISL[key]
-        rows = sorted([b for b in data[key] if T.guarded(b)], key=lambda b: (not B.full(b), b["r"], S.nm(b)))
+        rows = sorted([b for b in data[key] if T.guarded(b) and not b.get("park_closed")], key=lambda b: (not B.full(b), b["r"], S.nm(b)))
         counts.append(f"{isl['label']} {len(rows)}")
         items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
         agency = B.AGENCY[key]
@@ -116,7 +127,8 @@ def lifeguards(data):
                  f'<p class="note">{e(B.hours_summary(rows))} Towers are run by {src}. '
                  f'<a href="/?island={isl["app"]}">Open {e(isl["label"])} on the live map</a> &middot; '
                  f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a></p>'
-                 + "".join(row(isl, b) for b in rows) + "</div>")
+                 + "".join(row(isl, b) for b in rows)
+                 + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")]) + "</div>")
     n = len(items)
     qa = [("Where are the lifeguarded beaches in Hawaiʻi?",
            f"OceanSafe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
@@ -149,12 +161,12 @@ def calm_side(data):
     body, items, per = "", [], []
     for key in ORDER:
         isl = ISL[key]
-        rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b)],
+        rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
                       key=lambda b: (not B.full(b), not T.sheltered(b), S.nm(b)))
         if not rows:
             # Hawaiʻi Island's guarded beaches face west (the Kona and Kohala coast). Show those with a reef in front,
             # under the State's west line, instead of leaving the island out.
-            rows = sorted([b for b in data[key] if S.shore(b) == "west" and T.guarded(b) and not B.warn(b)],
+            rows = sorted([b for b in data[key] if S.shore(b) == "west" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
                           key=lambda b: (not T.sheltered(b), S.nm(b)))
             if not rows: continue
             items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
@@ -167,6 +179,7 @@ def calm_side(data):
         items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
         body += (f'<div class="grp"><h2>{e(isl["label"])}: south facing beaches with a lifeguard tower</h2>'
                  + "".join(row(isl, b) for b in rows)
+                 + left_out([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b) and b.get("park_closed")])
                  + f'<p class="note">More in <a href="/seasons/{key}-beaches-in-winter">{e(isl["label"])} beaches in winter</a>.</p></div>')
     first = "; ".join(f"{lab}: {B.names(r[:3])}" for lab, r in per)
     qa = [("Which Hawaiian island has the calmest beaches in January?",

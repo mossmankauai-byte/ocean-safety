@@ -410,6 +410,7 @@ h1:focus{outline:none}
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     missing(data);
     alerts(arr(data.alerts));
+    row('hazard', 'Park closed', str(b.closure_notice));
     row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
@@ -480,15 +481,16 @@ h1:focus{outline:none}
     hero(title, [str(q.side), isl].filter(Boolean).join(', ') + (num(data.count) != null ? ', ' + data.count + ' from OceanSafe' : ''), null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
     $('opentext').textContent = 'Open them on the OceanSafe map';
-    var shown = list.slice(0, 12), noLg = function (b) { return /none|No lifeguard/i.test(str(b.lifeguard)); };
+    // A closed park gets the pale mark and says it is closed. Nothing is claimed about its tower.
+    var shown = list.slice(0, 12), shut = function (b) { return b.closed === true; }, noLg = function (b) { return shut(b) || /none|No lifeguard/i.test(str(b.lifeguard)); };
     var marks = shown.map(function (b, i) { return num(b.lat) == null ? null : { lat: b.lat, lon: b.lon, kind: noLg(b) ? 'num no' : 'num', n: i + 1, name: str(b.name), href: b.map }; }).filter(Boolean);
-    if (marks.length) { showMap(marks, [['#0b485b', 'Lifeguard'], ['#fdf2d6', 'No lifeguard', '2px solid #0b485b']]); fit(marks); $('full').hidden = !canFull(); }
+    if (marks.length) { showMap(marks, [['#0b485b', 'Lifeguard'], ['#fdf2d6', shown.some(shut) ? 'No lifeguard, or park closed' : 'No lifeguard', '2px solid #0b485b']]); fit(marks); $('full').hidden = !canFull(); }
     shown.forEach(function (b, i) {
       var r = el('div', 'row lrow'), d = el('div'), line = el('div', 'lg');
       r.appendChild(el('span', 'nb' + (noLg(b) ? ' no' : ''), String(i + 1)));
       d.appendChild(el('div', 'ln', str(b.name)));
       if (str(b.side)) d.appendChild(el('div', 'ls', str(b.side)));
-      line.appendChild(el('span', 'chip' + (noLg(b) ? ' no' : ''), noLg(b) ? 'No lifeguard' : 'Lifeguard'));
+      line.appendChild(el('span', 'chip' + (noLg(b) ? ' no' : ''), shut(b) ? 'Park closed' : noLg(b) ? 'No lifeguard' : 'Lifeguard'));
       var hrs = noLg(b) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
       if (hrs && hrs.length < 48) line.appendChild(el('span', 'hrs', hrs));
       d.appendChild(line);
