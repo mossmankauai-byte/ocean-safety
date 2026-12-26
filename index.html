@@ -131,6 +131,39 @@
   } catch(e){}
 })();
 </script>
+<script>
+// EARLY CONDITIONS. The app starts by asking for the live conditions on the island and for surf
+// alerts. It used to ask only once this whole large page had arrived, so on a slow connection
+// the answers came a round trip after the map showed. Here they are sent while the page is
+// still arriving. Each is the request the app itself sends, same address and same options (see
+// fetchLiveFeed and nwsFetch). _early() gives the answer to that code only when the address is
+// the one it would ask, letter for letter. With no early request, another address, or one that
+// failed, the app sends its own request as it always did.
+// The island is found the way resolveIsland() finds it. With no island in the address or saved
+// on this device (a first visit), nothing is asked here.
+(function(){
+  try {
+    var E = window._osEarly = {};
+    // ask(kind, address, options): send one request and keep it under its kind. p never fails,
+    // it gives the answer or null. sent: when it left. at: when the whole answer had arrived.
+    var ask = window._osAsk = function(kind, url, opts){
+      var c = new AbortController(), e = { url: url, ctrl: c, sent: Date.now(), at: null };
+      opts.signal = c.signal;
+      e.p = fetch(url, opts).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ e.at = new Date(); return j; }).catch(function(){ return null; });
+      return E[kind] = e;
+    };
+    // Each island's sea level point: ISLANDS[...].seaLevel to two places, as fetchLiveFeed sends it.
+    var PT = { kauai:'lat=21.98&lon=-159.37', maui:'lat=20.89&lon=-156.47', oahu:'lat=21.28&lon=-157.83', hawaii:'lat=19.64&lon=-155.99' };
+    var isl = '', v;
+    try { v = new URLSearchParams(location.search).get('island'); if(v && PT.hasOwnProperty(v)) isl = v; } catch(e){}
+    if(!isl){ try { v = location.pathname.match(/^\/(?:go\/)?([a-z]+)\/?$/); if(v && PT.hasOwnProperty(v[1])) isl = v[1]; } catch(e){} }
+    if(!isl){ try { v = localStorage.getItem('os_island'); if(v && PT.hasOwnProperty(v)) isl = v; } catch(e){} }
+    if(!isl) return;
+    ask('live', '/api/wx?k=live&' + PT[isl] + '&island=' + isl, {});
+    ask('alerts', '/api/wx?k=alerts', { cache: 'no-store' });
+  } catch(e){}
+})();
+</script>
 <style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:68px}
 /* Smaller icons in the widget: the frame is about 340px wide, so full size pins and buttons crowd the map. */
 html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}
@@ -6144,7 +6177,7 @@ function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NW
 function nwsFetch(){
   if(NWS.busy) return NWS.busy;
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),6000);
-  NWS.busy=fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{
     const list=nwsRead(j), at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
     // An answer older than the one we hold tells us nothing new, so it does not replace it.
     if(list && at && Date.now()-at<=NWS_MAX_AGE && at>=NWS.at){
@@ -6760,6 +6793,19 @@ function dirUrl(name, lat, lon){
 }
 let LIVE=null;
 let FORECAST=null; // 7-day daily forecast, populated from Open-Meteo daily endpoints. Each entry: {date, label, dayName, es, wind, cloud, precip, uv, tempMax, tempMin, weatherCode, brown}
+// EARLY CONDITIONS, the app's half. The script of that name in <head> may already have sent this
+// request while the page was arriving. ask() is the caller's own request, unchanged. The first
+// call of each kind gets the early answer when the address is letter for letter its own and it
+// left under a minute ago. With no early request, another address, an older one, a failed one
+// (null), or ctrl giving up first, ask() runs on the caller's own clock, as it always did. Every
+// later call runs ask(). got(at) says an early answer was used, and when it arrived.
+function _early(kind, url, ctrl, ask, got){
+  const all = window._osEarly || (window._osEarly = {}), e = all[kind];
+  all[kind] = null;
+  if(!e || e.url !== url || Date.now() - e.sent > 60000) return ask();
+  ctrl.signal.addEventListener('abort', () => e.ctrl.abort());
+  return e.p.then(j => { if(!j) return ask(); if(got) got(e.at); return j; });
+}
 // Conditions and surf alerts load together, so a pin is never painted calm while an alert is on its way.
 async function fetchLive(){ await Promise.all([fetchLiveFeed(), nwsFetch()]); }
 async function fetchLiveFeed(){
@@ -6795,7 +6841,8 @@ async function fetchLiveFeed(){
     const ctrl = new AbortController();
     const timeoutId = setTimeout(() => ctrl.abort(), 8000);
     const slat=(+lat).toFixed(2), slon=(+lon).toFixed(2);
-    const _px = await fetch(`/api/wx?k=live&lat=${slat}&lon=${slon}&island=${ACTIVE.slug}`, {signal: ctrl.signal}).then(r=>r.json()).catch(()=>null);
+    const _url = `/api/wx?k=live&lat=${slat}&lon=${slon}&island=${ACTIVE.slug}`; let _pxAt = null;   // _pxAt: when an early answer arrived (see _early)
+    const _px = await _early('live', _url, ctrl, ()=>fetch(_url, {signal: ctrl.signal}).then(r=>r.json()).catch(()=>null), at=>{ _pxAt = at; });
     clearTimeout(timeoutId);
     await _waterWait;
     if(!_px || !_px.w) throw new Error('conditions proxy unavailable');
@@ -6953,7 +7000,8 @@ async function fetchLiveFeed(){
       LIVE.tide_live = true;
     }
     // Mark when this data was fetched, for the freshness indicator in the header
-    window._liveFetchedAt = new Date();
+    // An early answer is marked with the moment it arrived, not the moment it is read here.
+    window._liveFetchedAt = _pxAt || new Date();
 
     // Store today + tomorrow sunrise/sunset so the UV chip can show the next sunrise during night.
     if(w.daily && w.daily.sunrise && w.daily.sunrise.length){
@@ -7028,7 +7076,7 @@ async function fetchLiveFeed(){
 
     if(window._debugMode) console.log('LIVE conditions loaded',LIVE);
     const bar=document.getElementById('offline-bar');
-    if(bar) bar.innerHTML='● LIVE • Open-Meteo • '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    if(bar) bar.innerHTML='● LIVE • Open-Meteo • '+window._liveFetchedAt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
   }catch(e){
     console.warn('Live fetch failed, using snapshot:',e);
     const bar=document.getElementById('offline-bar');
