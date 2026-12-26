@@ -7,6 +7,7 @@ full screen. The map is the app in a frame, opened on what the page is about: th
 and filter. VIEWS below says which.
 
 Half of the browsers see it (live-map.js), except on /hawaii-map/, which is about the map itself: everyone does there.
+Search engines are asked not to follow the box's links or fetch the frame (robots.txt): each is the same app again.
 
 Not on the trail, activity and market pages: those already open the app. Not on the ahupuaʻa and species pages, whose
 subject is a layer the map does not open on.
@@ -185,8 +186,8 @@ def block(v):
     everyone = kind == "map"
     return (f'\n<!-- live-map -->\n<section class="lm" id="live-map" data-view="{e(q)}" data-kind="{kind}" data-name="{e(title)}" aria-label="{e(title)}"'
             f'{" data-all" if everyone else " hidden"}><a class="lm-skip" href="#after-map">Skip the map</a><p class="lm-h">{e(title)}</p>{picks}'
-            f'<div class="lm-box"><a class="lm-go" href="/?{e(q)}">Load the live map</a></div>'
-            f'<p class="lm-n" id="after-map"><span>{e(line)}</span><a class="lm-full" href="/?{e(q)}">Full screen</a></p></section>'
+            f'<div class="lm-box"><a class="lm-go" rel="nofollow" href="/?{e(q)}">Load the live map</a></div>'
+            f'<p class="lm-n" id="after-map"><span>{e(line)}</span><a class="lm-full" rel="nofollow" href="/?{e(q)}">Full screen</a></p></section>'
             f'{"" if everyone else HALF}<script src="/live-map.js" defer></script>\n<!-- /live-map -->')
 
 

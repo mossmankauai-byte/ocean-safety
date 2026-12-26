@@ -2,12 +2,13 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget|share[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget|pagemap|share[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
+//   pagemap -> { halves, kinds }  (the live map on our own pages: the half of browsers that see it against the half that do not)
 //   share -> { totals, fresh, ways, things, pages }  (the Share buttons in the app and on the beach pages: what was
 //            sent, how, and the visits that came back)
 //   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
@@ -282,7 +283,8 @@ const PARTS = {
       GROUP BY e, lb ORDER BY n DESC LIMIT 300`,
   }),
 
-  // embed_ref is the site tag (w-...). w-preview is the live preview on our own /embed/ page, never a real site.
+  // embed_ref is the site tag (w-...). w-preview is the live preview on our own /embed/ page and w-page the live map on
+  // our own pages (pagemap below), never a real site.
   // embedded is only set inside a frame, so a tagged visit without it is someone who clicked through to the full map.
   widget: (n) => ({
     funnel: `SELECT countIf(${EMBED_PV}), count(DISTINCT if(${EMBED_PV}, distinct_id, NULL)),
@@ -296,7 +298,7 @@ const PARTS = {
         countIf(event = '$pageview' AND properties.kind = 'beach' AND ${FRAMED}) opens,
         count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks,
         countIf(event = 'share_tap') shares
-      FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card') AND ${CUR(n)} AND ${PROD}
+      FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card', 'w-page') AND ${CUR(n)} AND ${PROD}
       GROUP BY tag ORDER BY loads DESC, clicks DESC LIMIT 100`,
     // The small card sends nothing from the site it sits on. Only a click through to our page is counted, once
     // per visit: the tag stays in the address, so every beach opened after it is a page view with the tag too.
@@ -304,6 +306,23 @@ const PARTS = {
         count(DISTINCT distinct_id) people, countIf(event = 'share_tap') shares
       FROM events WHERE event IN ('$pageview', 'share_tap') AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
       GROUP BY site ORDER BY clicks DESC LIMIT 50`,
+  }),
+
+  // The live map on our own pages (live-map.js). A browser is in half a (the page shows the map) or b (it does not),
+  // drawn once at random, so the two rows differ only by the map. Reached the map: tapped it in the page, or opened
+  // the full map any way there is. kinds is the half that sees it, by what the page is about ('all' is /hawaii-map/).
+  pagemap: (n) => ({
+    halves: `SELECT half, count() readers, countIf(m > 0) tapped, countIf(o > 0) opened, countIf(m > 0 OR o > 0) reached
+      FROM (SELECT distinct_id, max(if(event = 'page_map' AND properties.half IN ('a', 'b'), toString(properties.half), '')) half,
+          countIf(event = 'page_map_used') m,
+          countIf(event = 'open_map_click' OR (event = '$pageview' AND ${PATH} IN ('/', '/index.html') AND NOT ${FRAMED})) o
+        FROM events WHERE event IN ('page_map', 'page_map_used', 'open_map_click', '$pageview') AND ${CUR(n)} AND ${PROD}
+        GROUP BY distinct_id)
+      WHERE half != '' GROUP BY half ORDER BY half LIMIT 2`,
+    kinds: `SELECT coalesce(toString(properties.kind), '') k, count(DISTINCT if(event = 'page_map', distinct_id, NULL)) readers,
+        count(DISTINCT if(event = 'page_map_used', distinct_id, NULL)) used
+      FROM events WHERE event IN ('page_map', 'page_map_used') AND properties.half IN ('a', 'all') AND ${CUR(n)} AND ${PROD}
+      GROUP BY k ORDER BY readers DESC LIMIT 15`,
   }),
 
   // share_menu is the share sheet opening, share_tap a button on it, share_landing a visit that opened a shared

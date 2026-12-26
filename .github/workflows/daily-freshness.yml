@@ -53,6 +53,8 @@ jobs:
         run: python3 scripts/build_map_pages.py
       - name: Put each page's own share picture back (the builders write the default)
         run: python3 scripts/build_page_cards.py --no-draw
+      - name: Put the live map back on the pages the builders wrote afresh
+        run: python3 scripts/live_map.py
       - name: Commit and push if changed
         id: push
         if: steps.fresh.outputs.skip != '1'
