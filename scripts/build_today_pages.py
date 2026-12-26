@@ -292,6 +292,7 @@ def faqs(b, kw, chans, isl):
     tip, danger = clean(b.get("tip")), clean(b.get("danger"))
     lg = lg_text(b)
     lg_line = (f"{name} has a county lifeguard tower ({lg})." if guarded(b)
+               else f"Do not count on a lifeguard at {name}." if lg.startswith("Do not count on a lifeguard")   # a tower stands there, hours not confirmed
                else f"{name} has no county lifeguard on duty.")
     # A hazard beach with the "Not a swimming beach" banner: nothing on the page may read as an invitation into the water.
     shore_only = bool(isl.get("noswim_banner") and b.get("warning_only"))

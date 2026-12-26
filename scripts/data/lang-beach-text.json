@@ -655,6 +655,10 @@
 "ja": "ライフガード監視塔があり、穏やかな夏の日にはまずまずのシュノーケルができる地域のビーチパーク。冬やうねりの大きい日は崩れるショアブレイクになるので、監視塔の近くで泳ぎ、先に状況を確認してください。",
 "hi": "लाइफ़गार्ड टावर वाला सामुदायिक बीच पार्क, शांत गर्मियों के दिनों में ठीक-ठाक स्नॉर्कलिंग। सर्दियों और बड़े स्वेल के दिनों में धड़ाम से गिरता शोरब्रेक, टावर के पास तैरें और पहले स्थिति जाँचें।"
 },
+"Do not count on a lifeguard. Honolulu Ocean Safety has Tower 30A here and named it the nearest staffed tower to Laniākea on Dec 16, 2026, but we have not confirmed its daily hours. Look for a lifeguard in the tower before you get in. The next tower is Tower 29 at Waimea Bay, 8am to 6:30pm daily": {
+"ja": "ライフガードを当てにしないでください。ここにはホノルル・オーシャンセーフティの監視塔30Aがあり、2026年12月16日の発表ではラニアケアに最も近い有人の監視塔とされていますが、毎日の監視時間は確認できていません。海に入る前に、監視塔にライフガードがいるか確かめてください。次に近い監視塔はワイメア・ベイの監視塔29（毎日午前8時から午後6時30分）です",
+"hi": "लाइफ़गार्ड पर भरोसा न करें। यहाँ होनोलूलू ओशन सेफ़्टी का टावर 30A है, और 16 दिसंबर 2026 की सूचना में इसे लानिआकेआ के सबसे पास का वह टावर बताया गया जहाँ लाइफ़गार्ड रहते हैं, पर इसके रोज़ के समय की पुष्टि हमने नहीं की है। पानी में जाने से पहले देखें कि टावर में लाइफ़गार्ड है। अगला टावर वाइमेआ बे का टावर 29 है, रोज़ सुबह 8 से शाम 6:30 बजे तक"
+},
 "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30A at Kawailoa/Chun's Reef, but coverage is not dependable, do not count on a lifeguard; nearest reliable tower is Haleʻiwa Aliʻi": {
 "ja": "ライフガードはいないものと考えてください。ホノルルの公式一覧にはカワイロア／チャンズ・リーフに監視塔30Aがありますが、監視は当てになりません。確実な最寄りの監視塔はハレイワ・アリイです",
 "hi": "इसे बिना लाइफ़गार्ड वाला मानें। होनोलूलू की आधिकारिक सूची में कावाइलोआ / चन्स रीफ़ पर टावर 30A है, पर निगरानी भरोसेमंद नहीं; सबसे पास भरोसेमंद टावर हालेʻइवा आलिʻई है"
@@ -726,6 +730,10 @@
 "One of the island's most stunning undeveloped white-sand beaches, reached only on foot. No lifeguard and remote, swim conservatively, never alone, and stay out of the water with any winter swell because help is far away.": {
 "ja": "徒歩でしか行けない、島で最も美しい手つかずの白砂のビーチのひとつ。ライフガードはおらず人里離れているので、無理をせずに泳ぎ、決して一人で入らず、冬のうねりがあるときは海に入らないでください。助けは遠くにあります。",
 "hi": "द्वीप के सबसे शानदार अविकसित सफ़ेद रेत वाले बीचों में से एक, केवल पैदल पहुँच। लाइफ़गार्ड नहीं और दूर-दराज़; सावधानी से तैरें, कभी अकेले नहीं, और सर्दियों के किसी भी स्वेल में पानी से दूर रहें, क्योंकि मदद बहुत दूर है।"
+},
+"No lifeguard tower, so do not count on a lifeguard. Honolulu Ocean Safety removed Tower 30B on Dec 16, 2026 because of shoreline erosion and asked people to avoid the area during high surf. The nearest staffed tower is Tower 30A at Chun's Reef": {
+"ja": "監視塔はありません。ライフガードを当てにしないでください。ホノルル・オーシャンセーフティは海岸浸食のため2026年12月16日に監視塔30Bを撤去し、高波のときはこの一帯に近づかないよう呼びかけています。ライフガードがいる最寄りの監視塔は、チャンズ・リーフの監視塔30Aです",
+"hi": "यहाँ लाइफ़गार्ड टावर नहीं है, इसलिए लाइफ़गार्ड पर भरोसा न करें। होनोलूलू ओशन सेफ़्टी ने तट के कटाव के कारण 16 दिसंबर 2026 को टावर 30B हटा दिया और ऊँची लहरों के समय इस इलाके से दूर रहने को कहा है। सबसे पास का टावर जहाँ लाइफ़गार्ड रहते हैं, चन्स रीफ का टावर 30A है"
 },
 "Treat as UNGUARDED. Honolulu's official tower list shows a Tower 30B at Laniākea, but multiple sources say there is no dependable on-site guard and the nearest reliable tower is Haleʻiwa Aliʻi, do not count on a lifeguard": {
 "ja": "ライフガードはいないものと考えてください。ホノルルの公式一覧にはラニアケアに監視塔30Bがありますが、複数の情報源によると常駐の監視はなく、確実な最寄りの監視塔はハレイワ・アリイです。ライフガードを当てにしないでください",
