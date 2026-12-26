@@ -33,6 +33,9 @@
     social: 'Social', other_site: 'Another website', direct: 'Direct or untagged' };
   var ISLANDS = { kauai: 'Kauaʻi', oahu: 'Oʻahu', maui: 'Maui', hawaii: 'Hawaiʻi Island' };
   var TABS = { beaches: 'Beaches', hikes: 'Trails', acts: 'Family', activities: 'Tours', shopping: 'Shopping', stays: 'Stays', planner: 'Planner', plan: 'Planner' };
+  // Safety first, then the rest. A kind nobody opened still gets a row, so a zero is seen as a zero.
+  var KINDS = { beach: 'Beach', hazard: 'Hazard beach (no swimming)', channel: 'Rip current', outlook: "Today's Outlook", hike: 'Trail', act: 'Family activity',
+    market: 'Farmers market', food: 'Food', drink: 'Drinks', grocery: 'Grocery', gas: 'Gas', craft: 'Local shop', venue: 'Town spot', poi: 'Nearby place', stay: 'Stay' };
   var REGIONS = { hawaii: 'In Hawaiʻi', mainland: 'US mainland', abroad: 'Outside the US', unknown: 'Unknown' };
   var EVENTS = { $pageview: 'Page or tab view', poi_dwell: 'Beach or place opened', tab_dwell: 'Time on an app tab',
     outbound_click: 'Outbound click', affiliate_click: 'Partner offer click', $pageleave: 'Page left', $autocapture: 'Tap or click (auto)',
@@ -221,7 +224,7 @@
       (d.campaigns || []).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td class="l">' + esc(r[2]) + '</td>' + cell(r[3]) + '</tr>'; }), 'No tagged links used in this range.');
 
     var is = d.islands || [], mi = maxOf(is, 1);
-    document.getElementById('osDtIslands').innerHTML = table(['Island', 'People', 'Visits', 'Beach opens', 'Clicks out'],
+    document.getElementById('osDtIslands').innerHTML = table(['Island', 'People', 'Visits', 'Places opened', 'Clicks out'],
       is.map(function (r) { return pickRow('isl', r[0]) + '<td>' + esc(ISLANDS[r[0]] || r[0]) + '</td><td>' + barred(r[1], mi) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + '</tr>'; }));
 
     document.getElementById('osDtRegions').innerHTML = table(['Where they are', 'People'],
@@ -247,9 +250,14 @@
   }
 
   function drawWhat(d) {
+    var kn = {}; (d.kinds || []).forEach(function (r) { kn[r[0]] = r; });
+    var kr = Object.keys(KINDS).concat(Object.keys(kn).filter(function (k) { return !KINDS[k]; })).map(function (k) { return kn[k] || [k, 0, 0, 0, 0, 0, 0]; });
+    var mk = maxOf(kr, 1);
+    document.getElementById('osDtKinds').innerHTML = table(['Type', 'Opens', 'People'].concat(Object.keys(ISLANDS).map(function (k) { return ISLANDS[k]; })),
+      kr.map(function (r) { return '<tr><td>' + esc(KINDS[r[0]] || r[0] || 'Unknown') + '</td><td>' + barred(r[1], mk) + '</td>' + cell(r[2]) + cell(r[3]) + cell(r[4]) + cell(r[5]) + cell(r[6]) + '</tr>'; }));
     var b = d.beaches || [], mb = maxOf(b, 2);
-    document.getElementById('osDtBeaches').innerHTML = table(['Beach or place', 'Kind', 'Opens', 'People', 'Median time'],
-      b.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td class="l">' + esc(r[1]) + '</td><td>' + barred(r[2], mb) + '</td>' + cell(r[3]) + '<td>' + secs(r[4]) + '</td></tr>'; }), null, true);
+    document.getElementById('osDtBeaches').innerHTML = table(['Beach or place', 'Type', 'Opens', 'People', 'Median time'],
+      b.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td class="l">' + esc(KINDS[r[1]] || r[1]) + '</td><td>' + barred(r[2], mb) + '</td>' + cell(r[3]) + '<td>' + secs(r[4]) + '</td></tr>'; }), null, true);
     var lp = d.landing || [], ml = maxOf(lp, 1);
     document.getElementById('osDtLanding').innerHTML = table(['First page of the visit', 'Visits', 'People'],
       lp.map(function (r) { return '<tr><td class="l">' + esc(r[0]) + '</td><td>' + barred(r[1], ml) + '</td>' + cell(r[2]) + '</tr>'; }));
@@ -396,8 +404,9 @@
       + sec('widget', 'Widget on other sites', '<p class="sub">The free map at /embed/. Our own preview is left out of the site numbers. The small card is only counted when someone clicks it, because it sends nothing from the site it sits on.</p>' + ph('osDtWidget'))
       + sec('share', 'Shares', '<p class="sub">The Share buttons on place cards and Today\'s Outlook. A share is a tap on Text your group, WhatsApp, LINE or Copy link. We never see if it was then sent, or to whom. A visit counts here when it opens a link made by one of those buttons.</p>' + ph('osDtShare'))
       + sec('trip', 'Before and after landing', '<p class="sub">Follows the same browser from home to Hawaiʻi, using the device clock and the network location. The after landing numbers are a floor: someone who plans on a laptop and lands with a phone counts as two people, Safari forgets a site after 7 days without a tap, and most lookers have not traveled yet or never will. People first found in Hawaiʻi include residents. The filters above do not change this section.</p>' + ph('osDtTrip'))
-      + sec('islands', 'By island', '<p class="sub">A beach counts on its own island. Everything else goes by the island on screen or the island page visited. The app opens on Kauaʻi, so a first look with no island picked counts there. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
-      + sec('opened', 'What they opened', ph('osDtBeaches')
+      + sec('islands', 'By island', '<p class="sub">A place counts on its own island. Everything else goes by the island on screen or the island page visited. The app opens on Kauaʻi, so a first look with no island picked counts there. Someone who looked at two islands counts in both. Tap a row to see only that island.</p>' + ph('osDtIslands'))
+      + sec('opened', 'What they opened', '<p class="sub">Every card opened on the map, by type and island. Groceries, drinks, gas, local shops, town spots and nearby places are counted from December 25, 2026.</p>' + ph('osDtKinds')
+        + '<h4>Each place</h4>' + ph('osDtBeaches')
         + '<div class="grid2"><div><h4>Where visits start</h4>' + ph('osDtLanding') + '</div><div><h4>Pages</h4>' + ph('osDtPages') + '</div></div>'
         + '<h4>App tabs</h4>' + ph('osDtTabs'))
       + sec('did', 'What they did', '<p class="sub">Named taps inside the app: the Culture layer (cards, tabs, species, time on a card), the layers menu, subtabs, island switches, Today\'s Outlook, videos and partner taps, each split by what was tapped.</p>' + ph('osDtDid'))
@@ -498,7 +507,7 @@
     var mine = ++seq;
     [['core', drawCore, ['osDtTiles', 'osDtDaily', 'osDtWeekly']],
      ['where', drawWhere, ['osDtChannels', 'osDtPartners', 'osDtRefs', 'osDtTags', 'osDtIslands', 'osDtRegions', 'osDtCities', 'osDtDevices', 'osDtSystems', 'osDtHours']],
-     ['what', drawWhat, ['osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
+     ['what', drawWhat, ['osDtKinds', 'osDtBeaches', 'osDtLanding', 'osDtTabs', 'osDtPages', 'osDtClicks', 'osDtEvents']],
      ['did', drawDid, ['osDtDid']],
      ['widget', drawWidget, ['osDtWidget']],
      ['share', drawShare, ['osDtShare']],

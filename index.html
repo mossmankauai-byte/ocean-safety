@@ -7988,6 +7988,7 @@ function openVenueSheet(id){
     ${OS_DISCLAIMER}`;
   document.getElementById('sheet').classList.add('on', 'sheet-town');
   document.getElementById('overlay').classList.add('on');
+  countCard('venue', v.id, v.name);
 }
 function openCraftSheet(id){
   const c = LOCAL_CRAFTS.find(x=>x.id===id); if(!c) return;
@@ -7995,6 +7996,7 @@ function openCraftSheet(id){
     hoursBar: pcHoursBar(pcDailyRange(c.hours), 'Open'),
     status: c.hours ? {html: pcHours(c.hours)} : null,
     tiles:[ c.price ? {img:'pin-budget', v:c.price, s:pcPriceSub(c.price)} : null ]});
+  countCard('craft', c.id, c.name);
 }
 function openDrinkSheet(id){
   const d = DRINKS.find(x=>x.id===id); if(!d) return;
@@ -8002,6 +8004,7 @@ function openDrinkSheet(id){
     hoursBar: pcHoursBar(pcDailyRange(d.hours), 'Open'),
     status: d.hours ? {html: pcHours(d.hours)} : null,
     tiles:[ {img:'pin-budget', v:d.price, s:pcPriceSub(d.price)} ]});
+  countCard('drink', d.id, d.name);
 }
 function openGasSheet(id){
   const s = GAS_STATIONS.find(x=>x.id===id); if(!s) return;
@@ -8009,6 +8012,7 @@ function openGasSheet(id){
     hoursBar: pcHoursBar(pcDailyRange(s.hours), 'Open'),
     status: s.hours ? {html: pcHours(s.hours)} : null,
     tiles:[]});
+  countCard('gas', s.id, s.name);
 }
 
 // BRAND SHEET — opens when the user taps the Kauaʻi Beach Guide title in the header.
@@ -8075,6 +8079,7 @@ function openGrocerySheet(id){
     hoursBar: pcHoursBar(pcDailyRange(g.hours), 'Open'),
     status: g.hours ? {html: pcHours(g.hours)} : null,
     tiles:[ {img:'pin-budget', v:g.price, s:pcPriceSub(g.price)} ]});
+  countCard('grocery', g.id, g.name);
 }
 
 
@@ -8828,6 +8833,7 @@ function openPoiSheet(pid){
     </div>`;
   document.getElementById('sheet').classList.add('on', 'sheet-poi');
   document.getElementById('overlay').classList.add('on');
+  countCard('poi', pid, p.name);
 }
 // DISTANCE HELPERS — for "nearby" sections that filter by miles from a given point
 function milesBetween(lat1,lon1,lat2,lon2){
@@ -11962,8 +11968,15 @@ function pushItemRoute(kind, id, name){
     if(window.OSA && !DESK) OSA.item(kind, id, name);
   } catch(e){}
 }
+// Cards with no link of their own (groceries, gas, shops) are counted too, without touching the address.
+function countCard(kind, id, name){
+  if(DESK || !window.OSA) return;
+  window._cardCounted = true;
+  OSA.item(kind, id, name);
+}
 function clearItemRoute(){
   try {
+    const counted = window._cardCounted; window._cardCounted = false;
     const params = new URLSearchParams(location.search);
     let changed = false;
     Object.keys(_routeKinds).forEach(k => { if(params.has(k)){ params.delete(k); changed = true; } });
@@ -11974,7 +11987,7 @@ function clearItemRoute(){
       document.title = ((window.ACTIVE&&ACTIVE.name)||'Kauaʻi') + ' Beach Conditions Map: Free Ocean Safety App';  // Layer 15: island-aware title reset
       // Analytics: POI sheet closed — log its read-time, resume timing the tab
       if(window.OSA) OSA.tab(window._activeTab || 'acts');
-    }
+    } else if(counted) OSA.tab(window._activeTab || 'acts');
   } catch(e){}
 }
 // Back-button closes any open sheet/modal instead of leaving the app.
