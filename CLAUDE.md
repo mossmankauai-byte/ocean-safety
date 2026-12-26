@@ -38,6 +38,15 @@ read at an offset around the hit.
   browser alike: the surf alert, then the Weather Service surf forecast by shore
   (`scripts/surf_forecast.py`), then every beach, lowest surf first. After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs`.
+- The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
+  title, the weather table by area, the sea temperature line and three question sections from
+  `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
+  by weather station and the NOAA Coral Reef Watch sea temperature record, fetched by
+  `scripts/fetch_month_weather.py`. It writes between `<!-- mw:... -->` marks, can run again, and keeps the
+  guide lists, `llms.txt` and the guide data on the same title. No wave heights on these pages: an open
+  ocean average says nothing about one shore. After a change to any of these, or after
+  `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
+  then `python3 scripts/test_month_weather.py`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
