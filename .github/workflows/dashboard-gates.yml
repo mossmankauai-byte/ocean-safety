@@ -35,6 +35,19 @@ jobs:
       PLAYWRIGHT_VERSION: "1.62.0"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Two commits deep. On a pull request HEAD is GitHub's merge commit and its first
+          # parent is the base, so the next step can list the files the pull request changes.
+          fetch-depth: 2
+
+      - name: Which browser gates this change can reach
+        id: plan
+        # Most pull requests change only static pages, and no gate opens those. So on a pull
+        # request a browser gate runs only when a file it reads has changed: the lists are in
+        # gate-plan.py, and each gate checks its own list every time it runs (see read-log.js).
+        # The schedule, a manual run and a push to a work branch always run everything. A step
+        # below is skipped only when this step said "false": no answer means it runs.
+        run: python3 .github/checks/gate-plan.py >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -42,6 +55,7 @@ jobs:
 
       - name: Playwright browsers this run opens
         id: pw
+        if: steps.plan.outputs.browser != 'false'
         # Every check opens Chromium. WebKit is opened by one step only, the accessibility walk
         # in dashboard-faults.js, and that step runs on the schedule and on manual runs. So a
         # pull request or a push installs Chromium alone. Measured on Dec 26 2026: the install
@@ -61,12 +75,14 @@ jobs:
         # The downloaded browsers, kept between runs. Pull requests read the copy the morning
         # run saves on main (Chromium and WebKit). A miss only means the install below downloads
         # what is missing, as before.
+        if: steps.plan.outputs.browser != 'false'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.pw.outputs.key }}
 
       - name: Install Playwright
+        if: steps.plan.outputs.browser != 'false'
         # The vendored checks load Playwright from .github/tools/node/node_modules, the
         # same layout as the standards tree, so install it there, not at the repo root.
         # .github/tools/ stays untracked; on a Mac it is a symlink into the standards tree.
@@ -81,16 +97,26 @@ jobs:
         run: python3 .github/checks/clean-route-freshness.py .
 
       - name: Gate 4 · partner-config contract
+        if: steps.plan.outputs.dashboard != 'false'
         # Absolute path, like Gate 1. The check serves the checkout over HTTP and refuses
         # any request whose path does not start with the repo dir; a relative "." never
         # matches, so every file 404s and the fault injection reads a blank page.
-        run: node .github/checks/config-contract.js "$PWD"
+        env:
+          GATE_READS: ${{ runner.temp }}/reads-config.txt
+        run: |
+          node -r ./.github/checks/read-log.js .github/checks/config-contract.js "$PWD"
+          python3 .github/checks/gate-plan.py --verify dashboard "$GATE_READS"
 
       - name: Beach scoring · safety rules, golden verdicts, paid offers off the safety card
+        if: steps.plan.outputs.scoring != 'false'
         # Runs the app's own getCond() and score() on every beach of every island under fixed
         # conditions, with outside requests blocked. A verdict change fails here until
         # .github/checks/scoring-golden.json is rewritten on purpose (see the file's header).
-        run: node .github/checks/scoring-check.js "$PWD"
+        env:
+          GATE_READS: ${{ runner.temp }}/reads-scoring.txt
+        run: |
+          node -r ./.github/checks/read-log.js .github/checks/scoring-check.js "$PWD"
+          python3 .github/checks/gate-plan.py --verify scoring "$GATE_READS"
 
       - name: Main guard · the HTA review branch never merges into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
@@ -109,7 +135,12 @@ jobs:
           echo "ok: not the HTA build"
 
       - name: Gate 1 · Dashboard functional walk (this commit's files)
-        run: node .github/checks/dashboard-ops.js "$PWD/dashboard.html"
+        if: steps.plan.outputs.dashboard != 'false'
+        env:
+          GATE_READS: ${{ runner.temp }}/reads-walk.txt
+        run: |
+          node -r ./.github/checks/read-log.js .github/checks/dashboard-ops.js "$PWD/dashboard.html"
+          python3 .github/checks/gate-plan.py --verify dashboard "$GATE_READS"
 
       - name: Gate 3 · routing and tenant isolation (live mirror)
         # Reads the deployed site, so it reports what customers have right now rather
@@ -135,4 +166,6 @@ jobs:
             echo "Commit \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`"
             echo ""
             echo "Cache version in sw.js: \`$(grep -oE "CACHE_VERSION = '[^']+'" sw.js | head -1)\`"
+            echo ""
+            echo "Browser gates this run (false: skipped, none of the files it reads changed): beach scoring \`${{ steps.plan.outputs.scoring }}\`, Dashboard walk and partner config \`${{ steps.plan.outputs.dashboard }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
