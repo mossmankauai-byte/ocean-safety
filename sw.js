@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v542-2026-12-26-trail-photos';   // 42 more trails, 38 trail photos, the trail card on placeCard, trail lines and climbs, closure notes (index.html, data/*.js, data/trail-lines.js), on top of v540. v541 is claimed by another open PR.
+const CACHE_VERSION = 'v543-2026-12-26-laniakea-tower';   // Laniākea Tower 30B removed Dec 16, Chun's Reef Tower 30A text (data/oahu.js, data/i18n-ja.js, data/i18n-hi.js), on top of v542. v541 is claimed by another open PR.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
