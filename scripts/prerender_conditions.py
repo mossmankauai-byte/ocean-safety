@@ -20,7 +20,9 @@ Rules this script keeps
   * Google shows its stored copy of a page for a week or more. So the dated lines in the
     glance box and the live card carry data-nosnippet, the title has no date, and the search
     description names an alert that is in effect but never says there is none and never
-    carries a wave or wind number.
+    carries a wave or wind number. An alert with its end time is the one dated line left open.
+  * The official word comes first on a beach page: the surf alert, then the National Weather
+    Service surf forecast for that shore, then our own reading.
   * The four island pages open with the answer to "where is the water calmest right now",
     written by scripts/calm_now.inc.js: the surf alert, then the National Weather Service
     surf forecast by shore, then every beach with the lowest surf first.
@@ -87,9 +89,9 @@ CALM_JSON_RE = re.compile(r'<script type="application/json" id="calm-data">(.*?)
 CALM_SLOT = '<section id="calm-now"></section><!--/calm-now-->\n<!-- calm-data --><!-- /calm-data -->'
 CALM_CSS = ('<style id="cn-css">.cn-alert{background:#fef2f2;border-left:4px solid #b91c1c;border-radius:8px;padding:11px 14px;margin:12px 0;font-size:15px;line-height:1.5;color:#7f1d1d}'
             '.cn-alert a{color:inherit}.cn-wait{background:#fffbeb;border-color:#d97706;color:#713f12}.cn-a{font-size:18px;line-height:1.45;margin:12px 0 7px;color:#1c2b2a}'
-            '.cn-p{font-size:15px;line-height:1.55;color:#33403f;margin:0 0 7px}.cn-s{font-size:13px;line-height:1.5;color:#5b6b6a;margin:6px 0 0}'
+            '.cn-p{font-size:15px;line-height:1.55;color:#33403f;margin:0 0 7px}.cn-s{font-size:13px;line-height:1.5;color:#5b6b6a;margin:6px 0 8px}'
             '#calm-now h2,#island-summary h2{font-size:18px;margin:22px 0 6px}.cn-t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb}'
-            '.cn-t th,.cn-t td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid #e5e7eb}.cn-t th{font-size:12px;color:#5b6b6a}'
+            '.cn-t th,.cn-t td{text-align:left;vertical-align:top;padding:8px 7px;border-bottom:1px solid #e5e7eb}.cn-t td:first-child{overflow-wrap:anywhere}.cn-t th{font-size:12px;color:#5b6b6a}'
             '.cn-t td+td{white-space:nowrap}.cn-t small{display:block;font-size:12px;color:#5b6b6a}.cn-t .cn-g th{background:#fdf2d6;color:#0b485b;font-size:13px}</style>')
 SUM_RE = re.compile(r'<div id="island-summary">.*?</div><!--/island-summary-->', re.S)     # on the island landing pages
 SUM_EMPTY = '<div id="island-summary"></div><!--/island-summary-->'
@@ -414,6 +416,30 @@ def surf_text(a, short=False):
     return a["ev"] + ("" if short else " in effect") + (f" until {surf_when(a['to'], short)}" if a["end"] else "")
 
 
+def forecast_line(srf, nws, now):
+    """'NWS surf forecast for north facing shores: 20 to 30 ft Saturday morning, 15 to 20 ft Saturday afternoon'. The days are
+    named, never "this morning", because the line stays up for hours. '' when there is no forecast for this moment."""
+    got, i = SF.at_beach(srf, nws), SF.period_at(srf, now)
+    if not got or i is None:
+        return ""
+    per, half = srf["periods"], datetime.timedelta(hours=12)
+    night = per[1][1] - per[1][0] < half           # an afternoon bulletin: tonight, the small hours, then the next day
+
+    def when(k):
+        a, z = per[k]
+        if a.hour == 0 and z - a < half:
+            return f"early {a:%A}"
+        return f"{a:%A} " + ("morning" if a.hour < 12 else "night" if night and k == 0 else "afternoon")
+    ft = lambda r: f"{r[0]} ft" if r[0] == r[1] else f"{r[0]} to {r[1]} ft"
+    side = next((w for z, w in AREA_WORDS.items() if z in SF.area_for(srf, nws["zone"])["zones"]), "")
+    return (f"NWS surf forecast for {got[0]} facing shores{' ' + side if side else ''}: "
+            + ", ".join(f"{ft(got[1][k])} {when(k)}" for k in range(i, min(i + 3, 4))))
+
+
+def issued(srf):
+    return f"issued {srf['issued']:%a} {srf['issued'].strftime('%I:%M %p').lstrip('0')} HST"
+
+
 # Places with fixed open days, from the agency that runs them. The dated lead says open or closed for
 # that date, because "is <place> open today" is the question visitors ask about them.
 # Hanauma Bay: City and County of Honolulu DPR, read 19 Dec 2026 (Wed to Sun, entry 6:45 a.m. to 1:30 p.m.,
@@ -449,8 +475,8 @@ def with_desc(h, lead):
 
 
 # "Today at a glance": a dated summary right under the title, rewritten every morning (Nick, 19 Dec 2026,
-# from the TLDR at the top idea). Readings, the NWS surf alert, the lifeguard hours and the page's own
-# one thing to know. Never a verdict; a sentence about deaths or rescues is left out of the summary.
+# from the TLDR at the top idea). The NWS surf alert and surf forecast, our readings, the lifeguard hours and the
+# page's own one thing to know. Never a verdict; a sentence about deaths or rescues is left out of the summary.
 TLDR_RE = re.compile(r'<div class="tldr" id="tldr"[^>]*>.*?</div><!--/tldr-->', re.S)
 H1_END = "</h1>"
 LG_RE = re.compile(r'<b>Lifeguard</b><span>([^<]*)</span>')
@@ -512,21 +538,30 @@ def one_thing(h):
     return ""
 
 
-def tldr(name, h, c, surf, when="", tree=""):
-    """The summary box. c None means the feed gave nothing: say so, with the time it was asked."""
+def tldr(name, h, c, surf, when="", tree="", fc=""):
+    """The summary box, the official word first. c None means the feed gave nothing: say so, with the time it was asked.
+    fc: the Weather Service surf forecast line for this beach, with its source, already written for a page."""
     lg = LG_RE.search(h)
-    rows, stays, ob = [], [], ""      # rows: dated lines, kept out of Google's previews. stays: lines that do not go stale
+    # rows: dated lines, kept out of Google's previews. stays: lines that do not go stale. top: a surf alert with its end
+    # time. It is open to previews and assistants, because it still reads true after the alert is over.
+    rows, stays, ob, top = [], [], "", ""
     if c is None:
         head = f"No reading this time (asked {when})."
     else:
         t = datetime.datetime.fromisoformat(c["at"]) if c.get("at") else None
         ob = open_bit(name, t) if t else ""
         head = (f"{t.strftime('%a')}, {t.strftime('%b')} {t.day}, read {t.strftime('%I:%M %p').lstrip('0')} HST" if t else "Today")
-        w = f"Waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
-        rows.append(e(w + f" ({OPEN_METEO[0]})."))
-    if surf is not None:                             # alerts are read apart from the wave model, so they show without it
-        rows.append((f"NWS surf alert: {e(surf_text(surf))}" if surf else "No NWS surf alert in effect for this beach at that time")
-                    + f" (official: {link(NWS_HFO)}).")
+    if surf:                                         # alerts are read apart from the wave model, so they show without it
+        line = f"NWS surf alert: {e(surf_text(surf))} (official: {link(NWS_HFO)})."
+        if surf["end"]: top = line
+        else: rows.append(line)
+    if fc: rows.append(fc)
+    if surf == {}:
+        rows.append(f"No NWS surf alert in effect for this beach at that time (official: {link(NWS_HFO)}).")
+    if c is not None:
+        w = f"waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+        rows.append(e(f"Our reading off this beach: {w} ({OPEN_METEO[0]}).")
+                    + (" The forecast is the full face of the wave along the whole shore and our reading is open water height, so the two differ." if fc else ""))
     if ob:
         os_ = OPEN_SOURCE.get(name)
         rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
@@ -542,10 +577,11 @@ def tldr(name, h, c, surf, when="", tree=""):
         stays.append(e(f"Know: {one}"))
     p = 'style="margin:0 0 4px"'
     ag = AGENCY.get(tree)
-    srcs = [link(NWS_HFO) + " for surf alerts"] + ([link(ag) + " and the " + link(STATE_LG) + " for lifeguard towers and hours"] if ag else []) \
+    srcs = [link(NWS_HFO) + " for surf alerts and the surf forecast"] + ([link(ag) + " and the " + link(STATE_LG) + " for lifeguard towers and hours"] if ag else []) \
         + ([link(OPEN_SOURCE[name]) + " for open days"] if name in OPEN_SOURCE else []) 
     return ('<div class="tldr" id="tldr" style="background:#fdf2d6;border-left:4px solid #0b485b;border-radius:8px;'
             'padding:10px 14px;margin:10px 0 12px;font-size:14.5px;color:#1c2b2a">'
+            + (f'<p style="margin:0 0 4px;font-weight:600">{top}</p>' if top else "") +
             f'<div data-nosnippet><p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
             + "".join(f"<p {p}>{r}</p>" for r in rows) + "</div>"
             + "".join(f"<p {p}>{r}</p>" for r in stays)
@@ -564,11 +600,53 @@ def block(name, c, alert, near="", tide=""):
     s1, s2 = sentences(name, c)
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="1">'
-            f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "") + (f"<p {p}>{e(alert)}</p>" if alert else "")
+            + (f"<p {p}>{e(alert)}</p>" if alert else "") + f"<p {p}>{e(s1)}</p>" + (f"<p {p}>{e(s2)}</p>" if s2 else "")
             + (f'<p {p} id="tide-line">{e(tide)}</p>' if tide else "") + near
             + f'<p {p}>These are model readings from Open-Meteo, not a verdict. OceanSafe does not call a beach safe. '
             'This text is rewritten a few times a day, not live, so check the time above. '
             'Live values load in your browser and may differ.</p></div></div>')
+
+
+# "Snorkeling conditions at X today": the four snorkel beaches people search for by that name. The lines that do not
+# change by the hour come from each beach's own record. No water clarity number exists, so the page says so.
+SNORKEL = {
+    ("today", "poipu"): ("Poʻipū Beach", "kauai", "Kauaʻi", "The entry is sandy and there is a lifeguard tower. Give monk seals on the sand 50 feet of space."),
+    ("today", "anini"): ("ʻAnini Beach", "kauai", "Kauaʻi", "Stay inside the reef: the channel and the outer water turn dangerous in winter swell. Mid to high tide is the better time over the reef."),
+    ("today", "tunnels"): ("Tunnels Beach", "kauai", "Kauaʻi", "There is no lifeguard, and winter swell turns the reef channels into strong currents running out. Summer and flat days only."),
+    ("big-island/today", "honaunau_two_step"): ("Two Step", "big-island", "Hawaiʻi Island", "There is no sand and no lifeguard. You get in and out over two lava ledges into deep water, and any surge makes that dangerous."),
+}
+SNORKEL_RE = re.compile(r'\n<section id="snorkel-now">.*?</section><!--/snorkel-now-->', re.S)
+SNORKEL_AT = "<!-- /convert -->"                    # under the map button and the message button, written by build_convert.py
+SNORKEL_CSS = ("<style>#snorkel-now p{font-size:14.5px;color:#33403f;margin:0 0 7px}html:is([data-surf=on],[data-surf=soon]) .sn-r p{display:none}"
+               "html:is([data-surf=on],[data-surf=soon]) .sn-r::before{display:block;font-size:14.5px;font-weight:600;color:#7f1d1d;margin:0 0 7px;"
+               "content:'A surf alert covers this beach. It is at the top of this page. Stay out of the water, even where it looks calm inside the reef.'}</style>")
+
+
+def snorkel_now(tree, stem, c, surf, fc, tide):
+    """The section, or '' for every other beach. Under an alert the alert stands where the numbers would be. When one comes
+    later, the page's own script marks the page (html data-surf) and the style above swaps the numbers for a warning, which
+    sits in the style so that no crawler reads it as said on a day without one."""
+    if (tree, stem) not in SNORKEL:
+        return ""
+    label, key, island, know = SNORKEL[tree, stem]
+    alert = (f"{e(surf_text(surf))} (official: {link(NWS_HFO)}). Stay out of the water, even where it looks calm inside the reef." if surf else "")
+    at = stamp((c or {}).get("at"))
+    wave = (e(f"Waves and wind: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+              + f" ({OPEN_METEO[0]}, read {at or 'at a time the feed did not give'}).") if c else "Waves and wind: no reading this time.")
+    rows = "".join(f"<p>{r}</p>" for r in ([alert] if alert else [fc, wave]) if r)
+    return ('\n<section id="snorkel-now">' + SNORKEL_CSS + f'<h2 class="sh">Snorkeling conditions at {e(label)} today</h2><div data-nosnippet>'
+            + (f"<div>{rows}</div>" if alert else f'<div class="sn-r">{rows}</div>') + (f"<p>{e(tide)}</p>" if tide else "") + "</div>"
+            + "<p>Water clarity: we have no reading for it. Waves, wind and rain stir the water up, so look at it from the sand before you gear up, and stay out if it is brown.</p>"
+            + f"<p>{e(know)}</p>"
+            + f'<p><a href="/{key}/beaches/{key}-snorkel-conditions-today">{e(island)} snorkel beaches today, lowest surf first</a></p></section><!--/snorkel-now-->')
+
+
+def with_snorkel(h, block):
+    if SNORKEL_RE.search(h):
+        return SNORKEL_RE.sub(lambda _: block, h, count=1)
+    if block and SNORKEL_AT not in h:
+        sys.exit("a snorkel page lost its message button, so the snorkel section has no place. Run scripts/build_convert.py")
+    return h.replace(SNORKEL_AT, SNORKEL_AT + block, 1) if block else h
 
 
 def missing_block(name, when):
@@ -775,16 +853,20 @@ def main():
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         surf = None if cover is None else cover[f"{tree}/{p.stem}"]
+        fc = forecast_line(srf, B["nws"], now)
+        fc = f"{e(fc)} (official: {link(NWS_HFO)}, {issued(srf)})." if fc else ""
+        st = tide_station(tree, B)
+        tide = tide_line(st, tides.get(st[0]) if st else None, today)
         if c is None:
             new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
-            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree)), tree, name)
+            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree, fc)), tree, name)
+            new = with_snorkel(new, snorkel_now(tree, p.stem, None, surf, fc, tide))
             reset += 1
         else:
-            st = tide_station(tree, B)
-            tide = tide_line(st, tides.get(st[0]) if st else None, today)
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, words), near, tide), h, count=1)
             new = with_desc(new, dated_lead(name, c, surf))
-            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree)), tree, name)
+            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree, fc=fc)), tree, name)
+            new = with_snorkel(new, snorkel_now(tree, p.stem, c, surf, fc, tide))
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
             done += 1

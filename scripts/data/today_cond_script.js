@@ -56,7 +56,13 @@
       else if(n)glance.innerHTML='NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
       else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
       else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');
+      // An alert goes first in the box, above the forecast and our own reading.
+      var tl=document.getElementById('tldr');
+      if((a||n)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
+      glance.style.fontWeight=a||n?'600':'';
     }
+    // The snorkel section some pages have takes its numbers down when this says on or soon.
+    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':st);
     if(W)weather(st,a,n);
     // Draw again at the next moment an alert starts, ends or comes within 24 hours, or the check gets too old.
     var next=Math.min.apply(null,(N.list||[]).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
