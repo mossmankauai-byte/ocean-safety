@@ -11,6 +11,10 @@ Rules:
     Nothing is added, and a field the record leaves empty is left off the page.
   * Record text goes through the today builder's clean(), and T.check runs on every
     page: no verdict, no death or rescue count, no dashes.
+  * The page stays a page. It does not send the visitor on to the app as it loads.
+    These pages did that until Dec 26 2026, and Google filed them under "Page with
+    redirect" and left them out of search. The button is the way to the map.
+    scripts/check_no_jump.py fails the build if a sitemap page does it again.
 
 Usage:
     python3 scripts/build_trail_pages.py            # write pages and sitemap
@@ -150,7 +154,7 @@ def trail_page(key, t, style, ctx):
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
     title = f"{name}, {lab}: length, climb, parking and trail map | OceanSafe"
     desc = f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
-    return url, T.with_jump(shell(key, title, desc, url, name, ld, style, name, body, cta), app_link(key, t))
+    return url, shell(key, title, desc, url, name, ld, style, name, body, cta)
 
 
 def hub(key, trails, style):
@@ -186,7 +190,7 @@ def hub(key, trails, style):
     desc = f"{len(trails)} {lab} trails with length, climb, time and parking from OceanSafe's records, each with a link that opens the live map on that trail."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in OceanSafe →'
            f'<small>Trails, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, T.with_jump(shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta), f"/?island={isl['app']}")
+    return url, shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta)
 
 
 def build():
