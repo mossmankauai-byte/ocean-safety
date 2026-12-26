@@ -12,6 +12,8 @@
  * 4. No text ever says safe, says there is no alert, or calls a beach calm.
  * 5. In a browser the answer follows the alerts, and fits a phone.
  * 6. Every built page holds the words its own record gives.
+ * 7. "The lowest surf on" an island is never said when another shore on the page is forecast lower. The answer then
+ *    speaks of the beaches, and the lower shore says why it was passed over.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +68,19 @@ for (const [t, w] of [['26T03:00', 'Early Saturday, December 26: '], ['26T08:00'
   ok(write('big', E).topText.includes('That is not small surf'), 'a low that is not small reads as small');
 }
 
+// ── a shore that is forecast lower and has no beach to send anyone to ──
+{
+  const lowShore = (change) => { const D = copy(records.today); D.srf.s.forEach((s) => { if (s.o === 'east') s.r = s.r.map(() => [0, 1]); }); D.b.forEach((b) => { if (b.o === 'east') b.r = b.r.map(() => [0, 1]); }); change(D); return write('lower shore', D).topText; };
+  const none = lowShore((D) => { D.b = D.b.filter((b) => b.o !== 'east'); });
+  ok(none.includes('the lowest surf at Kauaʻi swimming beaches is forecast on south facing shores, 2 to 4 feet.') && none.includes('Other shores: east facing, 0 to 1 feet, where this guide has no beach;'), `no beach on the lowest shore: "${none.slice(0, 700)}"`);
+  const rough = lowShore((D) => { D.b.forEach((b) => { if (b.o === 'east') b.c = 'noswim'; }); });
+  ok(rough.includes('at Kauaʻi swimming beaches is forecast on south') && rough.includes('east facing, 0 to 1 feet, where the beaches are not for swimming or carry a hazard warning;'), `no swimming beach on the lowest shore: "${rough.slice(0, 700)}"`);
+  ok(lowShore(() => {}).includes('the lowest surf on Kauaʻi is forecast on east facing shores, 0 to 1 feet.'), 'a lowest shore with a beach is not named for the island');
+  const D = records['big-island/today'], big = write('big-island', D), snorkel = write('big-island snorkel', { ...copy(D), q: 'snorkel' });
+  ok(big.topText.includes('the lowest surf at Hawaiʻi Island swimming beaches is forecast on west facing shores on the Kona and Kohala side') && /south facing on the Kona and Kohala side, \d+ to \d+ feet, where this guide has no beach;/.test(big.topText), `Hawaiʻi Island: "${big.topText.slice(0, 700)}"`);
+  ok(/south facing on the Kona and Kohala side, \d+ to \d+ feet, where this guide has no snorkel beach;/.test(snorkel.topText), `Hawaiʻi Island snorkel: "${snorkel.topText.slice(0, 700)}"`);
+}
+
 // ── no alerts ──
 for (const k of K) {
   const D = records[k], r = write(`${k} quiet`, D, []);
@@ -116,6 +131,8 @@ for (const [k, h] of said) {
   ok(!/\bno (?:\w+ ){0,3}(?:alerts?|advisor|warning)/i.test(t), `${k}: says there is no alert`);
   ok(!/calm/i.test(t.replace(/even where it looks calm/g, '')), `${k}: calls something calm, "${(/.{40}calm.{20}/i.exec(t.replace(/even where it looks calm/g, '')) || [''])[0]}"`);
   ok(!/undefined|NaN|\bnull\b|Invalid/.test(h), `${k}: a value is missing its words`);
+  const best = /the lowest surf on [^.]*?, (?:(\d+) to )?(\d+) feet\./.exec(t), other = /Other shores: ([^.]*)\./.exec(t);
+  if (best && other) for (const m of other[1].matchAll(/(?:(\d+) to )?(\d+) feet/g)) ok(+m[2] > +best[2] || (+m[2] === +best[2] && +(m[1] ?? m[2]) >= +(best[1] ?? best[2])), `${k}: says the island's lowest is ${best[0].slice(-14)} and another shore is ${m[0]}`);
 }
 
 // ── the built pages ──
