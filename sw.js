@@ -36,18 +36,81 @@ if (workbox) {
   // previews fetch for themselves. Nothing in the app shows it.
   workbox.precaching.cleanupOutdatedCaches();
   workbox.precaching.precacheAndRoute([
-    { url: '/index.html',               revision: CACHE_VERSION },
     { url: '/manifest.webmanifest',     revision: CACHE_VERSION },
     { url: '/icons/favicon-32.png',     revision: CACHE_VERSION },
     { url: '/icons/apple-touch-icon.png', revision: CACHE_VERSION },
     { url: '/icons/pwa-192.png',        revision: CACHE_VERSION },
-    { url: '/icons/pwa-512.png',        revision: CACHE_VERSION }
+    { url: '/icons/pwa-512.png',        revision: CACHE_VERSION },
+    // Last, on purpose: Workbox installs these one at a time, in this order. After a deploy a
+    // returning visitor's page may still be fetching the new document for its own address when
+    // the install starts. Going last gives that fetch time to land, so the check below finds it.
+    { url: '/index.html',               revision: CACHE_VERSION }
   ]);
 
   // The app is one document: /, /index.html and /go/<island> (the QR code address, which
   // _redirects rewrites to /index.html), each with any query string.
   const isAppPage = (url) => url.origin === self.location.origin &&
     (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/go/'));
+
+  // ---- Install without downloading again what this phone already holds ----
+  // Workbox downloads every entry above in full (cache: 'reload') each time CACHE_VERSION
+  // changes: the document and every icon, changed or not. On a first visit that was the
+  // 500 KB document a second time, moments after the page itself had loaded it.
+  //
+  // So when an entry is missing at install, first look for a copy that is already here:
+  //   the one the previous version precached (a version bump), and
+  //   the one in the browser's own cache: the same file, or, for the document, the page
+  //   that is open right now (isAppPage: they are all this one file).
+  // Take the newest and ask the host for the entry with If-None-Match set to that copy's
+  // ETag. The host answers 304 with no body when the file it serves now is that copy, and
+  // the copy goes into the precache. It answers 200 with the file when it is not, and that
+  // goes in. Either way the precache ends up with exactly what the host serves at install
+  // time, which is what cache: 'reload' gave. Only a file that changed is downloaded.
+  //
+  // This cannot put a different document in the precache: a copy is used only when the host
+  // itself says it is the current /index.html. A shared place link, whose preview tags are
+  // rewritten on the way out (netlify/edge-functions/share-preview.js), carries no ETag and
+  // is never used. No copy, no ETag, a redirect, or any error: nothing is returned, and
+  // Workbox downloads the file exactly as it did before.
+  const usable = (r) => !!r && r.status === 200 && !r.redirected && !!r.headers.get('etag');
+  const servedAt = (r) => Date.parse(r.headers.get('date') || '') || 0;
+  async function newestCopy(precache, entryUrl) {
+    const copies = [];
+    for (const key of await precache.keys()) {
+      if (new URL(key.url).pathname === entryUrl.pathname) copies.push(await precache.match(key));
+    }
+    const held = [entryUrl.href];
+    if (entryUrl.pathname === '/index.html') {
+      for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+        const at = new URL(client.url);
+        at.hash = '';
+        if (isAppPage(at)) held.push(at.href);
+      }
+    }
+    for (const href of held) {
+      copies.push(await fetch(href, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => null));
+    }
+    return copies.filter(usable).sort((a, b) => servedAt(b) - servedAt(a))[0] || null;
+  }
+  workbox.precaching.addPlugins([{
+    cachedResponseWillBeUsed: async ({ cacheName, request, cachedResponse, event }) => {
+      if (cachedResponse || !event || event.type !== 'install') return cachedResponse;
+      try {
+        const precache = await caches.open(cacheName);
+        const entryUrl = new URL(request.url);
+        entryUrl.search = '';
+        const copy = await newestCopy(precache, entryUrl);
+        if (!copy) return cachedResponse;
+        const now = await fetch(entryUrl.href, { cache: 'no-store', headers: { 'If-None-Match': copy.headers.get('etag') } });
+        const keep = now.status === 304 ? copy : (now.status === 200 && !now.redirected ? now : null);
+        if (!keep) return cachedResponse;
+        await precache.put(request, keep.clone());
+        return keep;
+      } catch (e) {
+        return cachedResponse;
+      }
+    }
+  }]);
 
   // ---- Map tiles (OpenStreetMap + variants) ----
   workbox.routing.registerRoute(
