@@ -423,7 +423,7 @@ def waterfalls(data):
         rows = ""
         for kind, i in FALLS[key]:
             r = acts[app][i] if kind == "act" else trails[i]
-            nm = N.F.clean(r["name"])
+            nm = N.F.name_of(r["name"])
             s = i.replace("_", "-")
             path = f"{key}/{'activities' if kind == 'act' else 'trails'}/{s}"
             href = f"/{path}" if (ROOT / f"{path}.html").exists() else f"/?island={app}&amp;{'act' if kind == 'act' else 'hike'}={i}"

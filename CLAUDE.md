@@ -38,13 +38,14 @@ read at an offset around the hit.
   browser alike, in two parts: the answer (`#calm-now`: the surf alert, the Weather Service surf forecast by shore from
   `scripts/surf_forecast.py`, the lowest surf right now) and the list (`#calm-list`: every beach, lowest surf first). After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs`.
-- The live map near the top of 841 pages is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
+- The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
-  `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point). In `index.html`
+  `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point, `pins=` a list:
+  the food, trail and things to do lists show exactly the places they name, food trucks and bars included). In `index.html`
   that mode is `OS_PAGE`: no header, no offers, nothing counted until a real tap, click, key or drag on the map. Half of
   browsers get the map until the count is read in January 2027: open a page with `?lm=a` to see it and `?lm=b` to hide it
-  (not on the four landing pages, which hand any question mark on to the app). `/hawaii-map/` and the 233 trail, activity and
+  (not on the four landing pages, which hand any question mark on to the app). `/hawaii-map/` and the trail, activity and
   market pages show it to everyone and stay out of that count. The count is on /sales, "Live map on our own pages". After a change to any of
   these, or to a builder whose pages carry the map, run `python3 scripts/live_map.py`, then
   `node tests/live-map/run.mjs` (`--all` opens every view, about two minutes).
@@ -74,6 +75,15 @@ read at an offset around the hit.
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
   `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
+- The lists by one dish, one kind of shop or one trail fact on Maui, O'ahu and Hawai'i Island (fish tacos, happy hour,
+  gifts and souvenirs, easy hikes, trails that allow dogs) come from the same records the map shows, and each states
+  its one fact at the top. A place is on a dish list only when the words on its card name the dish: a tag alone does
+  not count. A list is not a ranking and its title never says "best" on these three islands: only Kaua'i lists may name
+  a pick (`best/DELIVERY.yml`). Dish lists are `DISHES` in `scripts/build_food_pages.py`, gift lists are
+  `scripts/build_gift_pages.py`, trail lists are `LISTS` in `scripts/build_trail_pages.py`. A place name goes through
+  `name_of`, never `clean`, which once left "Star Noodle" blank as a review word. After a change to a food, shop or trail
+  record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py` and
+  `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/test_list_pages.py`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
