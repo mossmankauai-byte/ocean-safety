@@ -33,6 +33,7 @@
     if (frame) return;
     frame = document.createElement('iframe');
     frame.title = el.getAttribute('data-name') || 'Live map';
+    frame.setAttribute('data-place', (/^Beaches near (.+) on the live map$/.exec(frame.title) || ['', ''])[1]);   // the app marks it
     frame.src = '/?ref=w-page&' + view;
     frame.addEventListener('load', function () { box.classList.add('lm-on'); });
     box.appendChild(frame);

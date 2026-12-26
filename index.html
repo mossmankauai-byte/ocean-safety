@@ -92,6 +92,7 @@
   if(!window.OS_WIDGET) return;
   document.documentElement.classList.add('os-widget');
   if(window.OS_PAGE) document.documentElement.classList.add('os-page');
+  if(window.OS_PAGE && /[?&]show=/.test(location.search)) document.documentElement.classList.add('os-filter');   // opened on a filter: show which
   // A browser that blocks third party storage throws on localStorage inside a frame. The
   // guide reads it in many places, so give it a memory-only stand-in for this page view.
   function mem(){ var m = {}; return {
@@ -134,9 +135,10 @@
 /* Smaller icons in the widget: the frame is about 340px wide, so full size pins and buttons crowd the map. */
 html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}
 /* The map inside our own search pages (OS_PAGE). */
-html.os-page #topbar,html.os-page body[data-tab="beaches"] #subtabs,html.os-page #savedChip,html.os-page #videoBtn,html.os-page #kbgSavesCarryBanner{display:none!important}
+html.os-page #topbar,html.os-page:not(.os-filter) body[data-tab="beaches"] #subtabs,html.os-page #savedChip,html.os-page #videoBtn,html.os-page #kbgSavesCarryBanner{display:none!important}
 html.os-page:not(.os-used) #map{touch-action:pan-y!important}
-html.os-page #sheet{max-height:calc(100% - 20px)}</style>
+html.os-page #sheet{max-height:calc(100% - 20px)}html.os-page .hero{height:132px}html.os-page .ibs-hero{display:none}
+.os-here{position:absolute;transform:translate(-6px,-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font:600 11px Inter,sans-serif;color:var(--ocean);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.os-here:before{content:'';width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:var(--ocean);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}</style>
 
 <!-- ════════════════════════════════════════════════════════════════════
      Product analytics (PostHog) — privacy-respecting, Do-Not-Track aware.
@@ -5868,14 +5870,28 @@ function osCredit(map){
   map._osCredit = L.control.attribution({prefix:false}).addTo(map);
 }
 
-// ?at=<beach id> opens the map on that beach, and ?ll=<lat>,<lon>[,<zoom>] on a town or a hotel, with no card open.
-// Only on the way in: a tap on a tab still goes back to the whole island.
+// Links that open the map on one spot, with no card open: ?at=<beach id>, ?near=<lat>,<lon> (a town, port or hotel with the
+// five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>]. Only on the way in: a tap on a tab goes back to the whole island.
 function lookAt(){
   const q=new URLSearchParams(location.search), b=q.get('at')&&B.find(x=>x.id===q.get('at')),
-    m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('ll')||'');
-  if(b){ window.OS_AT=b.id; map.setView([b.lat,b.lon],12,{animate:false}); }
+    m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
+  if(b){ window.OS_AT=b.id; showOnly([b]); map.setView([b.lat,b.lon],12,{animate:false}); }
+  else if(m && q.get('near')){
+    const far=x=>Math.hypot(x.lat-m[1],(x.lon-m[2])*.93), close=B.slice().sort((x,y)=>far(x)-far(y)).slice(0,5);
+    showOnly(close); fitPins(close.map(x=>[x.lat,x.lon]).concat([[+m[1],+m[2]]]));
+    // The name of the place, only for a page of ours (live-map.js sets it): never text out of a stranger's link.
+    const name=window.OS_PAGE && window.frameElement && window.frameElement.getAttribute('data-place');
+    if(name && !window._osHere){
+      const el=document.createElement('div'); el.className='os-here'; el.textContent=name;
+      window._osHere=L.marker([+m[1],+m[2]],{icon:L.divIcon({className:'',html:el,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-500}).addTo(map);
+    }
+    return;
+  }
   else if(m) map.setView([+m[1],+m[2]],m[3]?+m[3]:12,{animate:false});
+  if((b||m) && window.OS_PAGE) map.panBy([0,38],{animate:false});   // the middle of what the tabs and the shore bar leave open
 }
+function showOnly(list){ window.OS_SHOW=new Set(list.map(b=>b.id)); if(window._mapPainted) renderMap(); }
+function fitPins(pts){ map.fitBounds(pts,{paddingTopLeft:[28,76],paddingBottomRight:[28,window.OS_PAGE?150:90],maxZoom:12.5,animate:false}); }
 // OS_PAGE, the first use. Until then the map lets a swipe and the wheel through to the page around it. A page of
 // ours hears about it once (live-map.js counts it), and from here on the visit is counted like any other.
 function pageMap(){
@@ -5951,8 +5967,10 @@ function initMap(){
       map.options.zoomSnap = 0;
       // pad(.1) opens a little farther out than the tight fit, by the same share on every island
       // (about a quarter zoom level). Bottom padding clears the shore bar.
-      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(.1),
-        { paddingTopLeft:[10,58], paddingBottomRight:[10,66], animate:!!animate });
+      // In a page of ours (OS_PAGE) the map is short and the tabs lie over its foot, so clear those too.
+      var _pg = window.OS_PAGE;
+      map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(_pg ? .02 : .1),
+        { paddingTopLeft:[10,58], paddingBottomRight:[10,_pg ? 134 : 66], animate:!!animate });
       map.options.zoomSnap = _snap;
       if(!animate) lookAt();
     }catch(e){}
@@ -8309,7 +8327,8 @@ function renderMap(){
         const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High',WATER_REASON.bacteria,WATER_REASON.sewage].indexOf(r.reason) >= 0;
         r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
       }
-      if(r.status==='warning' && !showDanger && !r._gated)return;
+      // OS_SHOW: the beaches a link is about (?at=, ?near=, a shore in a page of ours) are drawn even when they are hazard only.
+      if(r.status==='warning' && !showDanger && !r._gated && !(window.OS_SHOW && OS_SHOW.has(b.id) && (window._activeSub==='all' || b.id===window.OS_AT)))return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -8386,7 +8405,8 @@ function _declutterReg(reg, prioFn, seedRects){
       const _dgEl = mk._icon.querySelector('[data-glyph="danger"]');
       const _brown = !!(_dgEl && _dgEl.classList.contains('mk-brown'));
       const _hazard = !!_dgEl && !_brown;
-      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio:prioFn(ids[i]),name,exempt:false,hazard:_hazard,brown:_brown});
+      const prio=prioFn(ids[i]);
+      items.push({mk,p:map.latLngToContainerPoint(mk.getLatLng()),prio,name,exempt:false,hazard:_hazard && prio<100,brown:_brown});
     }
     // Non-brown first (a brown pin never outranks a usable beach for leadership, whatever its
     // priority — that beats even the landmark bonus), then priority, then top→bottom, left→right
@@ -8459,6 +8479,7 @@ function declutterMarks(){
       // and everything hidden stays reachable in the list view and by zooming in.
       const tier=(r.status==='warning')?0:(r.status==='yellow')?1:(r.status==='green')?2:3;
       if(id===window.OS_AT) return -1;   // the beach a page is about (?at=) keeps its name
+      if(r.status==='warning' && window.OS_SHOW) return 100;   // hazard only, drawn for this link alone: never on top of a usable beach
       return ((b&&b.landmark)?0:10) + tier;
     });
     // POI tabs (Family / Trails / Town / Stays) pile up in dense areas just like beaches, but
@@ -12262,7 +12283,9 @@ function applyViewFromURL(params){
     const rg = side && ((window.ACTIVE && ACTIVE.regions) || []).find(r => r.key === side);
     if(rg){
       if(typeof selectSide === 'function') selectSide(side);
-      if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
+      const shore = window.OS_PAGE ? B.filter(b => b.r === rg.r) : [];   // in a page of ours: every beach of the shore, all in view
+      if(shore.length){ showOnly(shore); fitPins(shore.map(b => [b.lat, b.lon])); }
+      else if(rg.centroid && map) map.setView([rg.centroid.lat, rg.centroid.lon], Math.max(map.getZoom(), (ACTIVE.map.zoom || 10) + 1.5));
     }
   } catch(e){}
 }

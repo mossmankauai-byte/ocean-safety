@@ -133,8 +133,10 @@ def view(rel, h):
         isl, geo = FOLDER[folder], GEO_RE.search(h)
         if stem == "index" or not geo:
             return (isl, "", NAME[isl], BEACHES, "town")
-        town = re.search(r"<h1>([^<:]+):", h)
-        return (isl, f"ll={geo[1]},{geo[2]},12.5", html.unescape(town[1]) if town else NAME[isl], BEACHES, "town")
+        place = re.search(r"<h1>(?:[^<]*? near ([^<]+)|([^<:]+):)", h)
+        if not place:
+            sys.exit(f"{rel}: no place name in the title")
+        return (isl, f"near={geo[1]},{geo[2]}", f"Beaches near {html.unescape(place[1] or place[2])}", BEACHES, "town")
     if inner == "beaches":
         isl = FOLDER[folder]
         if stem in SHORE:
