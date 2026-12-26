@@ -32,6 +32,8 @@ if (workbox) {
   // The document is listed once, as /index.html. Workbox answers / from that entry by itself
   // (directoryIndex), so a second entry for / only made every phone download the same
   // 500 KB document twice on a first visit and twice again on every version bump.
+  // og-image.png is not listed: it is the picture for link previews, which the apps that draw
+  // previews fetch for themselves. Nothing in the app shows it.
   workbox.precaching.cleanupOutdatedCaches();
   workbox.precaching.precacheAndRoute([
     { url: '/index.html',               revision: CACHE_VERSION },
@@ -39,8 +41,7 @@ if (workbox) {
     { url: '/icons/favicon-32.png',     revision: CACHE_VERSION },
     { url: '/icons/apple-touch-icon.png', revision: CACHE_VERSION },
     { url: '/icons/pwa-192.png',        revision: CACHE_VERSION },
-    { url: '/icons/pwa-512.png',        revision: CACHE_VERSION },
-    { url: '/icons/og-image.png',       revision: CACHE_VERSION }
+    { url: '/icons/pwa-512.png',        revision: CACHE_VERSION }
   ]);
 
   // ---- Map tiles (OpenStreetMap + variants) ----
