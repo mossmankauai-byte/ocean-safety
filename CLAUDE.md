@@ -63,6 +63,10 @@ read at an offset around the hit.
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
   then `python3 scripts/test_month_weather.py`.
+- A page in `sitemap.xml` never sends the visitor on to the app as it loads. Google files such a page
+  under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
+  and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
+  `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
