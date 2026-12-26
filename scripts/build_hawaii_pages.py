@@ -240,8 +240,9 @@ def check_page():
         ("Look at today's numbers for that exact beach.",
          f"OceanSafe has a page per beach with today's wave height, wind, rain and NWS alerts: {hubs}. "
          'Or open the <a href="/">live map</a> and tap the beach.'),
-        ("Check the State's beach warnings.",
-         f'<a href="{STATE}" rel="noopener">Hawaiʻi Ocean Safety</a>, run by the State, posts warnings and closures by beach.'),
+        ("Learn the beach warning signs.",
+         f'<a href="{STATE_SIGNS}" rel="noopener">Hawaiʻi Ocean Safety</a>, run by the State, shows what each one means. The signs themselves go up at the '
+         "beach, so read them when you get there, and stay out of the water where one says No Swimming."),
         ("After heavy rain, check for brown water.",
          f'The State Department of Health <a href="{DOH}" rel="noopener">Clean Water Branch</a> posts brown water advisories. '
          "Stay out of brown water near stream mouths."),
@@ -259,21 +260,21 @@ def check_page():
             f'<a href="/seasons/">beaches by season</a>.</p></div>')
     qa = [("How do I check a Hawaiʻi beach before I go?",
            "Pick a beach with a lifeguard tower, read the NWS Honolulu surf forecast for advisories, look at today's wave height and wind "
-           "for that beach on OceanSafe, check the State's Hawaiʻi Ocean Safety warnings, and after heavy rain check the Health "
+           "for that beach on OceanSafe, learn the State's beach warning signs, and after heavy rain check the Health "
            "Department's brown water advisories. At the beach, ask the lifeguard and watch the water first."),
           ("What are the main ocean hazards for first time visitors?",
            "Big surf and shorebreak, rip currents, strong currents at reef channels, slippery rocks and rogue waves on ledges, "
            "box jellyfish after a full moon, and brown water after heavy rain. Each beach page on OceanSafe lists the ones known there."),
           ("Is there an app that shows Hawaiʻi beach conditions?",
            "OceanSafe at oceansafety.app is a free map of beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island with today's waves, wind, "
-           "NWS alerts and lifeguard hours. No signup. The State's Hawaiʻi Ocean Safety site posts official warnings."),
+           "NWS alerts and lifeguard hours. No signup. High Surf Advisories and Warnings come from the National Weather Service."),
           ("Where do I find the official surf advisory?",
            "The National Weather Service Honolulu office issues High Surf Advisories and Warnings by shore at weather.gov/hfo.")]
     lede = ("Seven checks before you swim anywhere in Hawaiʻi, in the order to do them. Each points to the official source "
             "that answers it, and to today's numbers for the beach you picked.")
     body += video_block("check")
-    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources | OceanSafe",
-                 "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves for that beach, State warnings, "
+    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources",
+                 "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves for that beach, warning signs, "
                  "brown water and box jellyfish dates. For Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
                  "How to check a Hawaiʻi beach before you go", "Check before you go", lede, body, qa, [])
 
