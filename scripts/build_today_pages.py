@@ -599,6 +599,7 @@ def hub_page(key, isl, beaches, style):
 <header class="top"><a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(label)} Beach Conditions</small></span></a></header>
 <h1>{e(label)} beach conditions today: where the water is calmest right now</h1>
 <section id="calm-now"></section><!--/calm-now-->
+<section id="calm-list"></section><!--/calm-list-->
 <!-- calm-data --><!-- /calm-data -->
 <p class="lede">{len(beaches)} {e(label)} beaches, each with today's wave height, wind, UV and rain, lifeguard hours and known hazards. We report conditions and facts. We don't certify any beach as safe. <a href="/today/how-we-score">How we score</a>.</p>
 <div class="legend">

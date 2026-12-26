@@ -83,14 +83,17 @@ TIDES = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=pred
 COND_RE = re.compile(r'<div id="cond-body"(?: data-nosnippet)?><div class="cond-(?:loading|static)"[^>]*>.*?</div></div>', re.S)
 LOADING = '<div id="cond-body"><div class="cond-loading">Reading today\'s ocean conditions…</div></div>'
 # The island pages and the snorkel pages: the answer under the title, and the record the browser writes it from again.
+# The live map (scripts/live_map.py) sits between the answer and the list, so each has its own box.
 CALM_RE = re.compile(r'<section id="calm-now">.*?</section><!--/calm-now-->', re.S)
+CALM_LIST_RE = re.compile(r'<section id="calm-list">.*?</section><!--/calm-list-->', re.S)
 CALM_DATA_RE = re.compile(r'<!-- calm-data -->.*?<!-- /calm-data -->', re.S)
 CALM_JSON_RE = re.compile(r'<script type="application/json" id="calm-data">(.*?)</script>', re.S)
-CALM_SLOT = '<section id="calm-now"></section><!--/calm-now-->\n<!-- calm-data --><!-- /calm-data -->'
+CALM_SLOT = ('<section id="calm-now"></section><!--/calm-now-->\n<section id="calm-list"></section><!--/calm-list-->\n'
+             '<!-- calm-data --><!-- /calm-data -->')
 CALM_CSS = ('<style id="cn-css">.cn-alert{background:#fef2f2;border-left:4px solid #b91c1c;border-radius:8px;padding:11px 14px;margin:12px 0;font-size:15px;line-height:1.5;color:#7f1d1d}'
             '.cn-alert a{color:inherit}.cn-wait{background:#fffbeb;border-color:#d97706;color:#713f12}.cn-a{font-size:18px;line-height:1.45;margin:12px 0 7px;color:#1c2b2a}'
             '.cn-p{font-size:15px;line-height:1.55;color:#33403f;margin:0 0 7px}.cn-s{font-size:13px;line-height:1.5;color:#5b6b6a;margin:6px 0 8px}'
-            '#calm-now h2,#island-summary h2{font-size:18px;margin:22px 0 6px}.cn-t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb}'
+            '#calm-list h2,#island-summary h2{font-size:18px;margin:22px 0 6px}.cn-t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb}'
             '.cn-t th,.cn-t td{text-align:left;vertical-align:top;padding:8px 7px;border-bottom:1px solid #e5e7eb}.cn-t td:first-child{overflow-wrap:anywhere}.cn-t th{font-size:12px;color:#5b6b6a}'
             '.cn-t td+td{white-space:nowrap}.cn-t small{display:block;font-size:12px;color:#5b6b6a}.cn-t .cn-g th{background:#fdf2d6;color:#0b485b;font-size:13px}</style>')
 SUM_RE = re.compile(r'<div id="island-summary">.*?</div><!--/island-summary-->', re.S)     # on the island landing pages
@@ -715,7 +718,7 @@ def hub_data(tree, island, spots, srf, recs):
 
 
 def calm_answers(now, islands, feats=None, al=None):
-    """key -> {'html', 'top', 'alert', 'al'} for every island record, written by the function the browser runs.
+    """key -> {'top', 'list', 'alert', 'al'} for every island record, written by the function the browser runs.
     Alerts come in as the raw feed (feats, None when it was not read) or as the list a page already keeps (al)."""
     ask = {"now": now.isoformat(), "features": feats, "islands": islands, **({"al": al} if al is not None else {})}
     try:
@@ -737,7 +740,10 @@ def with_calm(h, D, ans, now):
     The record keeps the time it was written for (t), so build_shore_pages.py can write the snorkel pages from it."""
     rec = dict(D, t=int(now.timestamp() * 1000), ok=bool(ans.get("ok")), alert=ans.get("alert", ""), al=ans.get("al", []))
     data = json.dumps(rec, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    h = CALM_RE.sub(lambda _: f'<section id="calm-now">{ans.get("html", "")}</section><!--/calm-now-->', h, count=1)
+    if not CALM_LIST_RE.search(h):
+        h = h.replace("<!--/calm-now-->", '<!--/calm-now-->\n<section id="calm-list"></section><!--/calm-list-->', 1)
+    h = CALM_RE.sub(lambda _: f'<section id="calm-now">{ans.get("top", "")}</section><!--/calm-now-->', h, count=1)
+    h = CALM_LIST_RE.sub(lambda _: f'<section id="calm-list">{ans.get("list", "")}</section><!--/calm-list-->', h, count=1)
     h = CALM_DATA_RE.sub(lambda _: f'<!-- calm-data --><script type="application/json" id="calm-data">{data}</script>\n{calm_script()}<!-- /calm-data -->', h, count=1)
     return with_css(h)
 

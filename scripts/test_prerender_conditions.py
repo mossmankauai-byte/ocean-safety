@@ -190,7 +190,7 @@ def test_island_page_opens_with_the_answer():
     assert SF.period_at(SF.parse(srf), today) is not None
     out = _run("today", files, dict(FIXTURE, features=[], srf=srf))
     hub = out["today/index.html"]
-    top = text(P.CALM_RE.search(hub)[0])
+    top = text(P.CALM_RE.search(hub)[0] + P.CALM_LIST_RE.search(hub)[0])
     assert hub.index('<section id="calm-now">') > hub.index("</h1>") and top.index("the lowest surf on Kauaʻi is forecast on south facing shores, 2 to 4 feet") < 120, top[:300]
     assert "Every Kauaʻi beach, lowest surf first" in top and top.index("Poʻipū Beach Park", 400) < top.index("Hanalei Bay") < top.index("Polihale")
     D = json.loads(P.CALM_JSON_RE.search(hub)[1])
@@ -203,7 +203,7 @@ def test_island_page_opens_with_the_answer():
         box = P.SUM_RE.search(out[f])[0]
         assert "the lowest surf on Kauaʻi is forecast on south facing shores" in box and "<table" not in box and 'href="/today/"' in box, f
         house_rules(box, f)
-    house_rules(P.CALM_RE.search(hub)[0], "island answer")
+    house_rules(P.CALM_RE.search(hub)[0] + P.CALM_LIST_RE.search(hub)[0], "island answer")
     assert _run("today", {**files, **out}, dict(FIXTURE, features=[], srf=srf))["kauai/index.html"] == out["kauai/index.html"], "a second run changes nothing"
     # No forecast and no alerts: the page says so and picks no beach.
     top = text(P.CALM_RE.search(_run("today", files, dict(FIXTURE, features=None))["today/index.html"])[0])

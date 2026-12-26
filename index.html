@@ -84,8 +84,14 @@
   var framed = false; try { framed = window.parent !== window; } catch(e){ framed = true; }
   window.OS_WTAG = tag;
   window.OS_WIDGET = framed ? tag : '';
+  // OS_PAGE: our own search pages show this guide as a map in the page (?ref=w-page, written by scripts/live_map.py).
+  // The header and the beach filters are left out. Until the first tap, click or drag a swipe or the wheel scrolls the
+  // page and nothing is counted, so reading a page is never taken for using the map. See pageMap().
+  window.OS_PAGE = false;
+  try { window.OS_PAGE = framed && tag === 'w-page' && window.parent.location.origin === location.origin; } catch(e){}
   if(!window.OS_WIDGET) return;
   document.documentElement.classList.add('os-widget');
+  if(window.OS_PAGE) document.documentElement.classList.add('os-page');
   // A browser that blocks third party storage throws on localStorage inside a frame. The
   // guide reads it in many places, so give it a memory-only stand-in for this page view.
   function mem(){ var m = {}; return {
@@ -106,6 +112,7 @@
     // Our own pages opened from inside the widget. Links to other sites are counted as outbound_click.
     if(a.host === location.host && window.OSA && OSA.track) OSA.track('embed_open', { label: a.pathname });
     if(a.target) return;
+    if(window.OS_PAGE && a.host === location.host){ a.target = '_top'; return; }   // our page, our frame: same tab
     a.target = '_blank'; a.rel = (a.rel ? a.rel + ' ' : '') + 'noopener';
   }, true);
 })();
@@ -125,7 +132,11 @@
 </script>
 <style>html.os-widget #installLink,html.os-widget #installSep,html.os-widget #promoChip,html.os-widget #welcomeChip,html.os-widget #tabs .tab[data-tab="tours"],html.os-widget #tabs .tab[data-tab="shop"],html.os-widget a[rel~="sponsored"]{display:none!important}html.os-widget .leaflet-bottom.leaflet-right{bottom:68px}
 /* Smaller icons in the widget: the frame is about 340px wide, so full size pins and buttons crowd the map. */
-html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}</style>
+html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{font-size:10px;padding:2px 7px}html.os-widget #layersBtn,html.os-widget #cultureToggle,html.os-widget #videoBtn{width:34px;height:34px;border-radius:10px}html.os-widget #layersBtn img,html.os-widget #cultureToggle img{width:23px;height:23px}html.os-widget #videoBtn img{width:22px;height:22px}html.os-widget #videoBtn svg{width:17px;height:17px}html.os-widget #tabs .tab img.tab-ico-drawn,html.os-widget #tabs .tab svg.tab-ico-svg{width:22px;height:22px}html.os-widget .tab{min-height:48px}@media (max-width:480px){html.os-widget .brand-icon{width:26px;height:26px}html.os-widget .brand-lockup{gap:7px}html.os-widget .hdr-wx{gap:3px}html.os-widget .hdr-wx-item{min-width:36px;padding:3px 4px}html.os-widget .hdr-wx-item .hdr-wx-ic{width:16px;height:16px}html.os-widget .hdr-wx-item .hdr-wx-ic .hdr-wx-png{padding:2px}}@media (max-width:400px){html.os-widget .bname{font-size:16px}html.os-widget .brand-icon{width:24px;height:24px}html.os-widget .brand-lockup{gap:6px}html.os-widget .hdr-wx-hint{display:none}html.os-widget .hdr-wx-item{min-width:34px;padding:3px 2px}html.os-widget .hdr-wx-v{font-size:9.5px}html.os-widget .hdr-fc-toggle{padding:2px 0}html.os-widget .hdr-uv[class*=" uv-"] .hdr-wx-v::before{content:'UV '}}
+/* The map inside our own search pages (OS_PAGE). */
+html.os-page #topbar,html.os-page body[data-tab="beaches"] #subtabs,html.os-page #savedChip,html.os-page #videoBtn,html.os-page #kbgSavesCarryBanner{display:none!important}
+html.os-page:not(.os-used) #map{touch-action:pan-y!important}
+html.os-page #sheet{max-height:calc(100% - 20px)}</style>
 
 <!-- ════════════════════════════════════════════════════════════════════
      Product analytics (PostHog) — privacy-respecting, Do-Not-Track aware.
@@ -262,6 +273,7 @@ html.os-widget .mkpin{scale:.8;transform-origin:50% 100%}html.os-widget .mklbl{f
     // about the visitor. Set per page here and never registered: a registered value stays in the browser, so one
     // look at the /embed/ preview would mark every later visit as a widget visit.
     before_send: function(ev){
+      if(window.OS_PAGE && !window.OS_USED) return null;   // a map nobody has touched yet is part of the page around it
       if(ev && ev.properties){
         if(window.OS_WTAG) ev.properties.embed_ref = window.OS_WTAG; else delete ev.properties.embed_ref;
         if(window.OS_WIDGET) ev.properties.embedded = true; else delete ev.properties.embedded;
@@ -5856,6 +5868,34 @@ function osCredit(map){
   map._osCredit = L.control.attribution({prefix:false}).addTo(map);
 }
 
+// ?at=<beach id> opens the map on that beach, and ?ll=<lat>,<lon>[,<zoom>] on a town or a hotel, with no card open.
+// Only on the way in: a tap on a tab still goes back to the whole island.
+function lookAt(){
+  const q=new URLSearchParams(location.search), b=q.get('at')&&B.find(x=>x.id===q.get('at')),
+    m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('ll')||'');
+  if(b){ window.OS_AT=b.id; map.setView([b.lat,b.lon],12,{animate:false}); }
+  else if(m) map.setView([+m[1],+m[2]],m[3]?+m[3]:12,{animate:false});
+}
+// OS_PAGE, the first use. Until then the map lets a swipe and the wheel through to the page around it. A page of
+// ours hears about it once (live-map.js counts it), and from here on the visit is counted like any other.
+function pageMap(){
+  if(!window.OS_PAGE) return;
+  map.scrollWheelZoom.disable();
+  if(matchMedia('(pointer:coarse)').matches) map.dragging.disable();
+  const use=function(e){
+    if(window.OS_USED || (e && e.isTrusted===false)) return;
+    window.OS_USED=true;
+    document.documentElement.classList.add('os-used');
+    map.scrollWheelZoom.enable(); map.dragging.enable();
+    if(window.OSA) OSA.tab(window._activeTab);
+    try{ window.parent.postMessage({type:'os:map-used'},location.origin); }catch(err){}
+  };
+  document.addEventListener('click',use,true);
+  document.addEventListener('keydown',function(e){ if(/^(Enter| |Arrow.*|\+|-)$/.test(e.key)) use(e); },true);
+  document.addEventListener('touchstart',function(e){ if(e.touches.length>1) use(e); },{capture:true,passive:true});
+  map.on('dragstart',function(){ use(); });
+}
+
 function initMap(){
   // Layer 4: map init framing comes from the ACTIVE island's config (center/zoom/minZoom +
   // optional maxBounds); frameIsland() below fits the island exactly. Kauaʻi's config mirrors
@@ -5914,9 +5954,11 @@ function initMap(){
       map.fitBounds(L.latLngBounds([[g.latMin,g.lonMin],[g.latMax,g.lonMax]]).pad(.1),
         { paddingTopLeft:[10,58], paddingBottomRight:[10,66], animate:!!animate });
       map.options.zoomSnap = _snap;
+      if(!animate) lookAt();
     }catch(e){}
   };
   frameIsland(false);
+  pageMap();
 
   // Re-run the beach-pin declutter whenever the view changes, so hidden pins reappear as the
   // user zooms in (they separate) and re-cluster on zoom-out. No-op on tabs where mkrs is empty.
@@ -8416,6 +8458,7 @@ function declutterMarks(){
       // and the cluster reads "Poʻipū", not "Shipwreck". Status still orders within each group,
       // and everything hidden stays reachable in the list view and by zooming in.
       const tier=(r.status==='warning')?0:(r.status==='yellow')?1:(r.status==='green')?2:3;
+      if(id===window.OS_AT) return -1;   // the beach a page is about (?at=) keeps its name
       return ((b&&b.landmark)?0:10) + tier;
     });
     // POI tabs (Family / Trails / Town / Stays) pile up in dense areas just like beaches, but
@@ -10038,6 +10081,9 @@ function bootView(){
     const q = new URLSearchParams(location.search);
     if(q.get('beach')) return {tab:'beaches'};
     for(const kind in BOOT_TAB_FOR_LINK) if(q.get(kind) && !(kind==='tour' && window.OS_WIDGET)) return BOOT_TAB_FOR_LINK[kind];
+    // ?tab=trails, family or food (with ?sub=, a filter of that tab) opens there. The search pages use it.
+    const tab = {trails:'hikes', family:'acts', food:'shopping'}[q.get('tab')];
+    if(tab) return {tab:tab, sub:q.get('sub') || {hikes:'all', acts:'all', shopping:'food'}[tab]};
   } catch(e){}
   return {tab:'beaches'};
 }
