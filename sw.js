@@ -44,6 +44,11 @@ if (workbox) {
     { url: '/icons/pwa-512.png',        revision: CACHE_VERSION }
   ]);
 
+  // The app is one document: /, /index.html and /go/<island> (the QR code address, which
+  // _redirects rewrites to /index.html), each with any query string.
+  const isAppPage = (url) => url.origin === self.location.origin &&
+    (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/go/'));
+
   // ---- Map tiles (OpenStreetMap + variants) ----
   workbox.routing.registerRoute(
     /^https:\/\/[a-c]\.tile\.openstreetmap\.org\//,
@@ -284,7 +289,19 @@ if (workbox) {
         new workbox.expiration.ExpirationPlugin({
           maxEntries: 60,
           maxAgeSeconds: 14 * 24 * 60 * 60
-        })
+        }),
+        // No signal, and this exact address was never cached: a QR code opened once is
+        // /go/<island>, a shared link is /?island=..., and the first visit loaded before this
+        // worker was in control. The app is one document for every island and every place
+        // (isAppPage), so answer with the precached copy instead of the browser's error page.
+        // Only then: this runs when the cache had nothing AND the network failed. With a
+        // connection, or with a cached copy, this route answers exactly as it did before.
+        {
+          handlerDidError: async ({ request }) =>
+            (request.mode === 'navigate' && isAppPage(new URL(request.url))
+              ? workbox.precaching.matchPrecache('/index.html')
+              : undefined)
+        }
       ]
     })
   );
