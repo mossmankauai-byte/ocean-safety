@@ -208,7 +208,7 @@ const TOOLS = [
     title: 'Find Hawaiʻi trails',
     description: 'For visitors picking a hike on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island): which trails are easy, '
       + 'moderate or strenuous, how long, how much climbing, where to park, and what to watch for (mud, flash floods, '
-      + 'heat, cliff edges). Returns up to 20 trails with name, side of the island, difficulty, miles, feet of climb, hours, '
+      + 'heat, cliff edges). Returns up to 30 trails with any closure notice and its date, name, side of the island, difficulty, miles, feet of climb, hours, '
       + 'the warning, parking, the local tip, and a link that opens each trail on the live OceanSafe map. '
       + 'Answers questions such as: easy hikes on Kauaʻi, is the Kalalau Trail hard, best short hike on Maui with kids, where to park for Mānoa Falls. Free, no sign in.',
     inputSchema: {
@@ -782,11 +782,15 @@ async function callTool(name, args = {}) {
     if (args.island) list = list.filter((t) => t.island === args.island);
     if (args.side) { const s = fold(args.side); list = list.filter((t) => fold(t.side).includes(s)); }
     if (args.difficulty) list = list.filter((t) => t.difficulty === args.difficulty);
+    // Trails the land manager lists as closed go last, so a pick never starts with one.
+    list = [...list.filter((t) => t.status !== 'closed'), ...list.filter((t) => t.status === 'closed')];
     const out = {
       count: list.length,
-      trails: list.slice(0, 20).map((t) => ({
+      trails: list.slice(0, 30).map((t) => ({
         name: t.name, id: t.id, island: t.island_name, side: t.side, difficulty: t.difficulty, lat: t.lat, lon: t.lon,
-        length_miles: t.length_miles, climb_feet: t.climb_feet, hours: t.hours,
+        closure_notice: t.status_note || undefined, closure_source: t.status_source || undefined, closed: t.status === 'closed' || undefined,
+        length_miles: t.length_miles, length_is: t.shape || undefined, climb_feet: t.climb_feet, hours: t.hours,
+        also_allowed: t.allowed, at_the_trail: t.at_the_trail,
         warning: t.warning || undefined, parking: t.parking || undefined, local_tip: t.tip || undefined,
         official_site: t.official_site || undefined, map: placeLink('hike', t),
       })),

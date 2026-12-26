@@ -153,6 +153,9 @@ for (const island of Object.keys(ISLAND)) {
       difficulty: h.difficulty, length_miles: h.length_mi, climb_feet: h.elevation_ft,
       hours: clean(String(h.duration_hr ?? '')), tip: noRatings(clean(h.tip || '')), warning: clean(h.warning || ''),
       parking: clean(h.parking || ''), official_site: h.website || '',
+      ...(h.shape ? { shape: h.shape } : {}), ...(h.steward ? { steward: h.steward } : {}),
+      ...((h.uses || []).length ? { allowed: h.uses } : {}), ...((h.has || []).length ? { at_the_trail: h.has } : {}),
+      ...(h.status ? { status: h.status.k, status_note: clean(h.status.t), status_source: h.status.u } : {}),
     });
   }
 }

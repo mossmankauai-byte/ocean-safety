@@ -627,6 +627,7 @@ h1:focus{outline:none}
       if (str(t.difficulty)) s.appendChild(el('span', 'chip ' + str(t.difficulty), str(t.difficulty)));
       s.appendChild(document.createTextNode([num(t.length_miles) != null ? t.length_miles + ' mi' : '', num(t.climb_feet) != null ? t.climb_feet + ' ft climb' : '', str(t.side)].filter(Boolean).join(', ')));
       s.style.display = 'block'; d.appendChild(s);
+      if (str(t.closure_notice)) d.appendChild(el('b', '', str(t.closure_notice)));
       if (str(t.warning)) d.appendChild(el('span', '', str(t.warning)));
       var a = el('a', '', 'Open on the map'); a.href = ownLink(t.map); a.addEventListener('click', go); d.appendChild(a);
       r.appendChild(d); $('rows').appendChild(r);

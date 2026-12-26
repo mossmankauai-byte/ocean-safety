@@ -48,13 +48,27 @@ def app_link(key, t):
     return f"/?island={S.ISLANDS[key]['app']}&hike={t['id']}"
 
 
+STEWARD = {"state": "State of Hawaiʻi, Nā Ala Hele trail program", "parks": "Hawaiʻi State Parks",
+           "nps": "National Park Service", "fws": "U.S. Fish and Wildlife Service"}
+NAMES = {"dogs": "dogs on leash", "bikes": "bikes", "horses": "horses", "toilets": "toilets", "water": "drinking water",
+         "shelter": "a shelter", "tables": "picnic tables", "signs": "nature signs"}
+STATUS = {"closed": "Closed", "partial": "Partly closed", "check": "Check before you go"}
+
+
+def listed(keys):
+    return ", ".join(NAMES[k] for k in keys)
+
+
 def facts(t):
     out = []
     if t.get("difficulty"): out.append(("Difficulty", str(t["difficulty"]).capitalize()))
-    if t.get("length_miles"): out.append(("Length", f"{t['length_miles']} miles"))
+    if t.get("length_miles"): out.append(("Length", f"{t['length_miles']} miles" + (f" {t['shape']}" if t.get("shape") else "")))
     if t.get("climb_feet"): out.append(("Climb", f"{int(float(t['climb_feet'])):,} feet"))
     if t.get("hours"): out.append(("Time", f"{t['hours']} hours"))
     if t.get("side"): out.append(("Side of the island", T.clean(t["side"])))
+    if t.get("allowed"): out.append(("Also allowed", listed(t["allowed"]).capitalize()))
+    if t.get("at_the_trail"): out.append(("At the trail", listed(t["at_the_trail"]).capitalize()))
+    if t.get("steward"): out.append(("Looked after by", STEWARD[t["steward"]]))
     return out
 
 
@@ -90,6 +104,9 @@ def trail_page(key, t, style, ctx):
     rows = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in f)
     short = ", ".join(f"{k.lower()} {v}" for k, v in f if k in ("Length", "Climb", "Time"))
     qa = []
+    note = plain(t.get("status_note"))
+    if note:
+        qa.append((f"Is {name} open?", f"{note} Notices change, so check the land manager's page before you go: {t['status_source']}"))
     if short:
         qa.append((f"How long is {name}?", f"Ocean Safe's record for {name}: {short}." + (f" Difficulty: {t['difficulty']}." if t.get("difficulty") else "")))
     if park:
@@ -107,6 +124,7 @@ def trail_page(key, t, style, ctx):
     body = f"""<h1>{e(name)}: length, climb, parking and what to watch for</h1>
 <p class="lede">{e(name)} is on {e(lab)}{", " + e(T.clean(t["side"])) if t.get("side") else ""}. {e(tip)}</p>
 <p class="upd">Updated {SH.human(__import__("datetime").date.fromisoformat(TODAY))}</p>
+{f'<div class="grp"><h2>{STATUS[t["status"]]}</h2><p class="note">{e(note)} <a href="{e(t["status_source"])}" rel="noopener">See the latest notice</a></p></div>' if note else ''}
 <table class="rd">{rows}</table>
 {f'<div class="grp"><h2>What to watch for</h2><p class="note">{e(warn)}</p></div>' if warn else ''}
 {f'<div class="grp"><h2>Parking</h2><p class="note">{e(park)}</p></div>' if park else ''}
@@ -141,7 +159,7 @@ def hub(key, trails, style):
     url = f"{SITE}/{key}/trails/"
     rows = ""
     for t in trails:
-        bits = " · ".join(v for _, v in facts(t)[:4])
+        bits = " · ".join(([STATUS[t["status"]]] if t.get("status") else []) + [v for _, v in facts(t)[:4]])
         rows += (f'<a class="row" href="/{key}/trails/{slug(t)}"><span class="rdot rn"></span><span class="rmain">'
                  f'<span class="rnm">{e(T.clean(t["name"]))}</span><span class="rd">{e(bits)}</span></span><span class="rarrow">→</span></a>')
     maps = "".join(f'<li><a href="{e(app_link(key, t))}">{e(T.clean(t["name"]))} on the live map</a></li>' for t in trails)
