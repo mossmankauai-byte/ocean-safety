@@ -38,6 +38,8 @@
 
 # Conditions proxy + cache (collapses per-visitor open-meteo/NOAA calls into one cached server fetch)
 /api/wx         /.netlify/functions/wx  200
+# River levels, State advisories and State bacteria tests per beach, one cached answer per island
+/api/water      /.netlify/functions/water  200
 
 # Assistant connector (MCP) for ChatGPT, Claude and others: read only beach facts and readings
 /mcp            /.netlify/functions/mcp  200
