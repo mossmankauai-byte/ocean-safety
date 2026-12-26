@@ -29,9 +29,11 @@ if (workbox) {
 
   // ---- Precache the app shell so first-visit-offline shows the app ----
   // Keyed to CACHE_VERSION: bumping it ships new HTML/icons on next launch.
+  // The document is listed once, as /index.html. Workbox answers / from that entry by itself
+  // (directoryIndex), so a second entry for / only made every phone download the same
+  // 500 KB document twice on a first visit and twice again on every version bump.
   workbox.precaching.cleanupOutdatedCaches();
   workbox.precaching.precacheAndRoute([
-    { url: '/',                         revision: CACHE_VERSION },
     { url: '/index.html',               revision: CACHE_VERSION },
     { url: '/manifest.webmanifest',     revision: CACHE_VERSION },
     { url: '/icons/favicon-32.png',     revision: CACHE_VERSION },
