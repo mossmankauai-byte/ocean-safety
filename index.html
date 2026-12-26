@@ -162,6 +162,13 @@
     ask('live', '/api/wx?k=live&' + PT[isl] + '&island=' + isl, {});
     ask('alerts', '/api/wx?k=alerts', { cache: 'no-store' });
     ask('water', '/api/water?island=' + isl, {});
+    // Another island's beaches, hazards and places are a file of their own, which ensureIsland()
+    // adds as a script when the app starts. Asked for here, it is on the device by then.
+    // _osDataPre tells ensureIsland this was done: after a failure it asks once more itself.
+    if(isl !== 'kauai'){
+      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = '/data/' + isl + '.js';
+      document.head.appendChild(l); window._osDataPre = isl;
+    }
   } catch(e){}
 })();
 </script>
@@ -3131,7 +3138,9 @@ window.ensureIsland = function(slug){
     var s = document.createElement('script');
     s.src = '/data/' + slug + '.js'; s.async = true;
     s.onload  = function(){ isl.data ? resolve(isl) : reject(new Error('island data missing after load: '+slug)); };
-    s.onerror = function(){ reject(new Error('failed to load island data: '+slug)); };
+    // The page head asks for this file early (see EARLY CONDITIONS). A browser may hand a failure of
+    // that early request to this script, so after it, ask once more, the way the app always did.
+    s.onerror = function(){ if(window._osDataPre === slug){ window._osDataPre = ''; window.ensureIsland(slug).then(resolve, reject); return; } reject(new Error('failed to load island data: '+slug)); };
     document.head.appendChild(s);
   });
 };
