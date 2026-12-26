@@ -209,12 +209,15 @@ export default async (req) => {
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
   // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
-  const [w, s, td, usgs, smRaw] = await Promise.all([
+  const legs = [
     getJSON(fUrl, 6000), getSea(sUrl), getJSON(tidesUrl(isl.tide), 4000),
     sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
     getSea(smUrl),
-  ]);
-  if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
+  ];
+  // Without the forecast the answer is this same error whatever the other legs bring, so it goes out
+  // as soon as the forecast has failed. It used to wait for the slowest of the others first.
+  if (!(await legs[0])) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
+  const [w, s, td, usgs, smRaw] = await Promise.all(legs);
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
   // this island has no gauges or none reported. The client treats a null q (no gauges, USGS
   // down, or an old cached response without q) as "no extra fire" so the precip leg governs
