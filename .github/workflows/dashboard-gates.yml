@@ -30,12 +30,41 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      # The one place the Playwright version is written. The install and the browser cache key read it.
+      PLAYWRIGHT_VERSION: "1.62.0"
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: Playwright browsers this run opens
+        id: pw
+        # Every check opens Chromium. WebKit is opened by one step only, the accessibility walk
+        # in dashboard-faults.js, and that step runs on the schedule and on manual runs. So a
+        # pull request or a push installs Chromium alone. Measured on Dec 26 2026: the install
+        # fetched 140 MB of system packages from the Ubuntu mirror, 118 MB of them WebKit's. That
+        # was 24 of the step's 43 s, and 6 min 42 s on a slow mirror day. Chromium's own libraries
+        # are on the runner image already, so what is left for it is 22 MB of fonts, as before.
+        # The cache key carries the runner image name: a WebKit build is made for one Ubuntu release.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "browsers=chromium webkit" >> "$GITHUB_OUTPUT"
+          else
+            echo "browsers=chromium" >> "$GITHUB_OUTPUT"
+          fi
+          echo "key=playwright-${ImageOS:-$RUNNER_OS}-$PLAYWRIGHT_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Playwright browsers from the cache
+        # The downloaded browsers, kept between runs. Pull requests read the copy the morning
+        # run saves on main (Chromium and WebKit). A miss only means the install below downloads
+        # what is missing, as before.
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.pw.outputs.key }}
 
       - name: Install Playwright
         # The vendored checks load Playwright from .github/tools/node/node_modules, the
@@ -45,8 +74,8 @@ jobs:
           mkdir -p .github/tools/node
           cd .github/tools/node
           npm init -y >/dev/null
-          npm i -D playwright@1.62.0 >/dev/null
-          npx playwright install --with-deps chromium webkit
+          npm i -D "playwright@$PLAYWRIGHT_VERSION" >/dev/null
+          npx playwright install --with-deps ${{ steps.pw.outputs.browsers }}
 
       - name: Gate 6 · clean-route freshness (static, no network)
         run: python3 .github/checks/clean-route-freshness.py .
