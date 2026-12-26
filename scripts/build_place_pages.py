@@ -12,6 +12,10 @@ Rules:
   * Review counts and star ratings are dropped, and so is any field still marked
     [verify]. Activities tagged as a beach are left out: the beach pages cover them.
   * T.check runs on every page: no verdict, no death or rescue count, no dashes.
+  * The page stays a page. It does not send the visitor on to the app as it loads.
+    These pages did that until Dec 26 2026, and Google filed them under "Page with
+    redirect" and left them out of search. The button is the way to the map.
+    scripts/check_no_jump.py fails the build if a sitemap page does it again.
 
 Usage:
     python3 scripts/build_place_pages.py            # write pages and sitemap
@@ -222,8 +226,8 @@ def market_page(key, p, style, ctx):
            f'<small>The map opens on this market, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: {w or 'day and hours'}, parking and map | OceanSafe"
     desc = f"{name} on {lab}: {w + '. ' if w else ''}Where it is, parking, what to look for, and a link that opens the live map on it."
-    return url, T.with_jump(shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
-                      style, name, body, cta), link)
+    return url, shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
+                      style, name, body, cta)
 
 
 def act_page(key, p, style, ctx):
@@ -264,8 +268,8 @@ def act_page(key, p, style, ctx):
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: hours, price and map | OceanSafe"
     desc = f"{name} on {lab}: {hours + '. ' if hours else ''}Price, who it suits, and a link that opens the live map on it."
-    return url, T.with_jump(shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
-                      style, name, body, cta), link)
+    return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
+                      style, name, body, cta)
 
 
 def hub(key, kind, items, style):
@@ -315,8 +319,8 @@ def hub(key, kind, items, style):
     desc = f"{len(items)} {lab} {what} from OceanSafe's records, each with a link that opens the live map on that place."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in OceanSafe →'
            f'<small>{e(what.capitalize())}, beaches and today\'s conditions on one map. Free, no signup</small></a>')
-    return url, T.with_jump(shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
-                      style, "", body, cta), f"/?island={isl['app']}")
+    return url, shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),
+                 style, "", body, cta)
 
 
 def build():

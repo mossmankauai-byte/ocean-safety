@@ -4,6 +4,7 @@ name: Page checks
 # visit (the /ph.js tag, or the app's own inline block). A page without it is invisible
 # in the numbers, so nobody can tell whether a search visitor ever landed there. And the
 # name is OceanSafe, one word, everywhere: a page that says it another way fails here.
+# And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
 
 on:
   pull_request:
@@ -23,3 +24,5 @@ jobs:
         run: python3 scripts/check_ph_coverage.py
       - name: One name everywhere
         run: python3 scripts/one_name.py --check
+      - name: Every sitemap page stays on its own address
+        run: python3 scripts/check_no_jump.py
