@@ -745,7 +745,8 @@ def with_calm(h, D, ans, now):
 def with_css(h):
     if 'id="cn-css"' in h:
         return re.sub(r'<style id="cn-css">.*?</style>', lambda _: CALM_CSS, h, count=1, flags=re.S)
-    return h.replace("</head>", CALM_CSS + "\n</head>", 1)
+    before = "<!-- convert-head -->" if "<!-- convert-head -->" in h else "</head>"      # build_convert.py keeps its block last
+    return h.replace(before, CALM_CSS + "\n" + before, 1)
 
 
 def with_rows(h, D):
