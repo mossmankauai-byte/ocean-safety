@@ -32,6 +32,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
+import prerender_conditions as P  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 WAIKIKI = ("waikiki", "kuhio_beach", "duke_kahanamoku", "fort_derussy", "grays_beach", "queens_surf", "kaimana")
@@ -187,7 +188,17 @@ def has_page(key, b):
 
 
 def members(key, beaches, L):
-    return sorted([b for b in beaches if L["pick"](b)], key=L["order"])
+    """The beaches on a list. One whose park is closed by the agency that runs it (park_closed on the record) is on none."""
+    return sorted([b for b in beaches if L["pick"](b) and not b.get("park_closed")], key=L["order"])
+
+
+def left_out(beaches, L):
+    """A line for the beaches a list would hold if their park were open, with who closed it and when. '' when there are none."""
+    shut = [b for b in beaches if L["pick"](b) and b.get("park_closed")]
+    if not shut:
+        return ""
+    said = "; ".join(f"{S.nm(b)} ({P.shut_words(b)})" for b in shut)
+    return f"Left out while the park is closed until further notice: {said}."
 
 
 def lists_for(key, beaches):
@@ -354,6 +365,8 @@ def page(key, isl, L, rows, all_b, style):
                    f"{e(lab)} records have not had a local human review yet, so check the lifeguard tower and posted signs when you arrive.")
     others = " &middot; ".join(f'<a href="/{key}/best/{o["slug"]}">{e(o["h1"].split(":")[0])}</a>'
                                for o in LISTS[key] if o["slug"] != L["slug"])
+    left = left_out(all_b, L)
+    left_html = f'<p class="note">{e(left)}</p>\n' if left else ""
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
@@ -363,7 +376,7 @@ def page(key, isl, L, rows, all_b, style):
 <p class="lede">{len(rows)} {e(lab)} beaches in OceanSafe's records {e(L['fact'])}: {e(names(rows))}. Each one links to its page with today's wave height, wind and lifeguard hours.</p>
 <p class="upd">Updated {human(TODAY)}</p>
 <p class="note">These are facts from the beach records, not a recommendation or a ranking. {review_note}</p>
-<div class="legend">
+{left_html}<div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
 </div>

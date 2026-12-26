@@ -293,6 +293,24 @@ check(!/burial site|heiau at/i.test(JSON.stringify(ah) + JSON.stringify(ah2)), '
 const sp = (await rpc('tools/call', { name: 'find_native_species', arguments: { name: 'nene' } })).structuredContent;
 check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, or no caution');
 
+// ── a park its agency has closed (park_closed on the app's record) ──
+{
+  const shut = ALL.filter((b) => b.park_closed), call = async (name, args) => (await rpc('tools/call', { name, arguments: args })).structuredContent;
+  for (const b of shut) {
+    const where = `closed park ${b.id}`, facts = await call('get_beach', { beach: b.id }), live = await ask({ beach: b.id });
+    for (const x of [facts, live.beach]) {
+      check(x.closed === true && x.closure_notice.includes(b.park_closed.by) && /^https:/.test(x.closure_source) && /\b20\d\d\)\.$/.test(x.closure_notice), where, `does not say it is closed, by whom and when: ${x.closure_notice}`);
+      check(!('lifeguard' in x) && !('lifeguard_hours' in x), where, 'gives lifeguard hours nobody has confirmed');
+    }
+    const list = (await call('find_beaches', { island: b.island })).beaches, open = list.filter((x) => !x.closed).length;
+    check(list.findIndex((x) => x.closed) === open, where, 'is listed before an open beach');
+    check(!(await call('find_beaches', { island: b.island, lifeguard_only: true })).beaches.some((x) => x.id === b.id), where, 'is on the lifeguard list');
+    for (const n of ALL.filter((x) => x.island === b.island)) check(!(await call('get_beach', { beach: n.id })).around.beaches.some((x) => x.id === b.id), where, `is offered near ${n.id}`);
+    houseRules(JSON.stringify([facts, live]), where);
+  }
+  check(!ALL.some((b) => b.park_closed && !(b.park_closed.by && /^\d{4}-\d\d-\d\d$/.test(b.park_closed.on))), 'closed park', 'a closure without its agency or date');
+}
+
 // ── fail closed: with every feed down, no reading may be left in the answer ──
 feedsUp = false;
 for (const [tool, args] of [['get_beach_conditions', { beach: 'Hanalei Bay' }], ['get_tides', { beach: 'Hanalei Bay' }], ['get_tides', { island: 'hawaii' }], ['get_beach_conditions', { beaches: ['Hanalei Bay', 'Poipu'] }]]) {

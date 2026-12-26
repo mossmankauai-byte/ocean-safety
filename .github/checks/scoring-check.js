@@ -9,6 +9,7 @@
  *   d. more surf never makes a beach read better: a hidden beach stays hidden, scores never rise
  *   e. heavy rain never makes a beach read better
  *   f. a per shore marine reading (LIVE.shores) can only make a beach read worse
+ *   g. a park its agency has closed (park_closed) is hidden, has no kid tag and is in no day plan
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -97,6 +98,14 @@ function serve() {
           const shoreSet = (f) => Object.fromEntries(regions.map(r => [r, { surf: (live.surf || base.surf) * f, swell_dir: live.swell_dir || base.swell_dir, period: 12 }]));
           const small = await run(Object.assign({}, live, { shores: shoreSet(0.3) }));
           for (const id of Object.keys(now)) if (JSON.stringify(small[id].s) !== JSON.stringify(now[id].s)) res.fails.push(`${id}: a smaller shore reading changed the verdict`);
+          const shut = [...B, ...(typeof ACTS !== 'undefined' ? ACTS : [])].filter(x => x.park_closed).map(x => x.id);
+          for (const id of shut) if (now[id] && (now[id].s.status !== 'hidden' || now[id].s.kid)) res.fails.push(`${id}: a closed park reads ${now[id].s.status}`);
+          const outlook = _planDayOutlook; _planDayOutlook = () => 'ok';      // the water at its best, so the plan reaches for a beach
+          if (shut.length) for (const area of regions) for (const vibe of PLAN_VIBES) for (const day of [0, 1, 4]) {
+            _planArea = area; _planVibe = vibe.key; _planDay = day;
+            for (const s of buildPlanDay()) if (s.ref && shut.includes(s.ref.id)) res.fails.push(`${s.ref.id}: a closed park is in the ${vibe.key} plan for ${area}, day ${day}`);
+          }
+          _planDayOutlook = outlook;
           const shoreBig = await run(Object.assign({}, live, { shores: shoreSet(3) }));
           const big = await run(Object.assign({}, live, { surf: (live.surf || base.surf) * 2 + 1 }));
           const wet = await run(Object.assign({}, live, { rain: 600, rain72: 200 }));

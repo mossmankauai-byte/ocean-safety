@@ -81,7 +81,8 @@
     function up(r,e){return r?r[e]:99;}
     function low(p,q){return up(p.r,1)-up(q.r,1)||up(p.r,0)-up(q.r,0)||up(p.x,1)-up(q.x,1)||(p.b.v==null)-(q.b.v==null)||p.b.v-q.b.v||(!p.b.g)-(!q.b.g)||(p.b.n<q.b.n?-1:1);}
     var under=rows.filter(function(o){return o.al;}).sort(low),never=rows.filter(function(o){return !o.al&&o.b.c==='noswim';}).sort(low),
-      open=rows.filter(function(o){return !o.al&&o.b.c!=='noswim';}).sort(low);
+      shut=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&o.b.shut;}).sort(low),
+      open=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&!o.b.shut;}).sort(low);
     var h='',when=(part(now)==='overnight'?'Early '+day(now):day(now)+', '+part(now)),mo=+fmt(now,{month:'numeric'}),winter=mo>=11||mo<=3;
     if(said.length)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at every '+kind+'beach '+(said.length>1?'they cover':'it covers')+' ('+under.length+' on this list), even where it looks calm. Source: '+HFO+'.</div>';
     if(!fresh)h+='<div class="cn-alert cn-wait">Surf alerts could not be read at '+clock(now)+' '+day(now)+'. Look at '+HFO+' before you go in.</div>';
@@ -91,12 +92,12 @@
       var top=l.filter(function(o){return l[0].r?o.r&&o.r[1]===l[0].r[1]&&o.r[0]===l[0].r[0]:o.b.v-l[0].b.v<=0.5;}),show=top.slice(0,4),same=show.every(function(o){return o.b.g===show[0].b.g;});
       return list(show.map(function(o){return a(o.b)+(same?'':' ('+esc(o.b.g)+')');}))+(same?', '+(show.length>1?'each ':'')+esc(show[0].b.g):'')+(top.length>show.length?'. '+(top.length-show.length)+' more in the list':'');
     }
-    if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide is under a surf alert or is not a swimming beach.</b></p>';
+    if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide is under a surf alert'+(shut.length?', is closed':'')+' or is not a swimming beach.</b></p>';
     else if(pi>=0&&open[0].r){
       var lo=open.filter(function(o){return !o.b.hz;})[0]||open[0],rest=F.s.filter(function(s){return !(s.o===lo.b.o&&(s.a||'')===(lo.b.a||''));}).sort(function(p,q){return p.r[pi][1]-q.r[pi][1];});
       var lower=function(s){return s.r[pi][1]<lo.r[1]||(s.r[pi][1]===lo.r[1]&&s.r[pi][0]<lo.r[0]);},why=function(s){
         var on=rows.filter(function(o){return o.b.o===s.o&&(o.b.a||'')===(s.a||'');});
-        return !on.length?', where this guide has no '+kind+'beach':on.some(function(o){return o.al&&o.b.c!=='noswim';})?', where the beaches are under a surf alert':', where the beaches are not for swimming or carry a hazard warning';
+        return !on.length?', where this guide has no '+kind+'beach':on.some(function(o){return o.al&&o.b.c!=='noswim';})?', where the beaches are under a surf alert':on.some(function(o){return shut.indexOf(o)>=0;})?', where '+list(on.filter(function(o){return shut.indexOf(o)>=0;}).map(function(o){return esc(o.b.n);}))+(on.filter(function(o){return shut.indexOf(o)>=0;}).length>1?' are':' is')+' closed':', where the beaches are not for swimming or carry a hazard warning';
       };
       h+='<p class="cn-a"><b>'+esc(when)+': the lowest surf '+(kind||rest.some(lower)?'at '+esc(D.n)+' '+(kind||'swimming ')+'beaches':'on '+esc(D.n))+' is forecast on '+shore(lo)+', '+ft(lo.r,1)+'.</b>'
         +(lo.x&&lo.x[1]>=lo.r[1]+2?' It builds there to '+ft(lo.x,1)+' after that.':'')
@@ -116,13 +117,13 @@
     h='';
     function row(o){
       var b=o.b;
-      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r?ft(o.r):'n/a')+'</td><td>'
+      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r?ft(o.r):'n/a')+'</td><td>'
         +(o.al?(o.al.warn?'Warning':'Advisory'):b.v==null?'n/a':b.v.toFixed(1)+' ft')+'</td><td>'+(b.d==null?'n/a':Math.round(b.d)+' mph')+'</td></tr>';
     }
     function group(t,l){return l.length?(t?'<tr class="cn-g"><th colspan="4">'+t+'</th></tr>':'')+l.map(row).join(''):'';}
     var p0=pi<0?'':' '+(part(now)==='overnight'?'overnight':part(now)==='evening'?'tonight':'this '+part(now));
     h+='<h2>Every '+esc(D.n)+' '+kind+'beach, lowest surf first</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Model reading</th><th>Wind</th></tr>'
-      +group('',open)+group('Under a surf alert: stay out of the water',under)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
+      +group('',open)+group('Under a surf alert: stay out of the water',under)+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
     h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
       +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
     return {top:top,list:h,alert:alert};

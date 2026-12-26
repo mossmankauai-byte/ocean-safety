@@ -75,12 +75,16 @@ function clean(v) {
   s = s.replace(/\s*\[verify[^\]]*\]/g, '');
   s = s.replace(/\s*\([^()]*(?:Safe to Swim|Safe Beach Day|see evidence|ray-cast)[^()]*\)/g, '');  // research notes
   s = s.replace(/\s*\((?:[^()]*;)+[^()]*\)(?=[.,]|$)/g, '');           // source lists in brackets
+  // A phone number keeps its hyphen: "(808) 241-4460" once went out as "(808) 241 to 4460".
+  const phones = [];
+  s = s.replace(/\(\d{3}\)\s*\d{3}-\d{4}|\b\d{3}-\d{3}-\d{4}\b/g, m => `\u0001${phones.push(m) - 1}\u0001`);
   s = s.replace(/(\d)\s*[\u2012-\u2015\u2212]\s*(\d)/g, '$1 to $2');      // 8\u201310
   s = s.replace(/(\d)-(\d)/g, '$1 to $2');                               // 4-5 hours
   s = s.replace(/\b([A-Z][a-z]{2,8})[\u2012-\u2015]([A-Z][a-z]{2,8})\b/g, '$1 to $2'); // May\u2013Sep
   s = s.replace(/(\w)\s*\u2013\s*(\w)/g, '$1 to $2');
   s = s.replace(/\s*[\u2012-\u2015\u2212]\s*/g, ', ');
   s = s.replace(/,\s*,/g, ',').replace(/,\s*([.;:])/g, '$1');
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => phones[+i]);
   return s.replace(/\s{2,}/g, ' ').trim();
 }
 // The first sentences of a long record, whole sentences only.
@@ -125,6 +129,7 @@ for (const island of Object.keys(ISLAND)) {
       lat: b.lat, lon: b.lon, facing_deg: b.facing ?? null, nws_zone: ZONES[b.id] ?? null,
       lifeguard: b.lg || 'none', lifeguard_hours: clean(b.lg_hours || ''),
       hazard_only: !!b.warning_only, hazard: clean(b.danger || ''),
+      ...(b.park_closed ? { park_closed: b.park_closed } : {}),   // closed by the agency that runs it: {by, on, url}
       // black is the app's no swim flag. A record that carries it with no written caution still has to say so.
       caution: clean(b.caution || '') || (b.black && !b.danger ? 'OceanSafe marks this place as no swimming.' : ''),
       reef: !!b.reef, sandy_entry: !!b.sandy, stream_mouth: !!b.stream,

@@ -81,7 +81,8 @@ NOTE = re.compile(r"\s*\([^()]*\b(?:draft|WRONG|verify)\b[^()]*\)", re.I)
 
 
 def lg(b):
-    """Lifeguard hours from the record, minus the editing notes some hand kept records carry."""
+    """Lifeguard hours from the record, minus the editing notes some hand kept records carry. A closed park says so instead."""
+    if b.get("park_closed"): return f"Park closed until further notice ({P.shut_words(b)})"
     return re.sub(r"~\s*", "about ", NOTE.sub("", T.lg_text(b))).strip()
 
 
@@ -412,7 +413,7 @@ def side_page(key, side, beaches, chans, style):
     lab = isl["label"]
     sname, slug = SIDES[key][side]
     short = sname.split(",")[0]
-    rows = sorted([b for b in beaches if b["r"] == side], key=lambda b: (bool(b.get("warning_only")), not T.guarded(b), S.nm(b)))
+    rows = sorted([b for b in beaches if b["r"] == side], key=lambda b: (bool(b.get("warning_only")), bool(b.get("park_closed")), not T.guarded(b), S.nm(b)))
     url = f"{SITE}/{key}/beaches/{slug}"
     count = {}
     for b in rows:
@@ -428,7 +429,7 @@ def side_page(key, side, beaches, chans, style):
                  f'<p class="note">The National Weather Service Honolulu issues a High Surf Advisory for {e(s)} facing shores at {adv} foot '
                  f'wave faces and a warning at {warn} feet.</p></div>')
     items = "".join(row(key, b, ("Hazard warning: " + hazard(b)) if b.get("warning_only") and hazard(b) else "") for b in rows)
-    guarded = [b for b in rows if T.guarded(b)]
+    guarded = [b for b in rows if T.guarded(b) and not b.get("park_closed")]      # no tower is claimed at a closed park
     mine = [c for c in chans if c["beach_id"] in {b["id"] for b in rows}]
     main = shores[0]
     adv, _ = S.nws(key, main)
@@ -437,8 +438,9 @@ def side_page(key, side, beaches, chans, style):
            f"height and wind. An advisory for {main} facing shores starts at {adv} foot wave faces. "
            "The NWS Honolulu surf forecast is at weather.gov/hfo."),
           (f"Which {short} beaches have lifeguards?",
-           (f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in guarded) + ".")
-           if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records."),
+           ((f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in guarded) + ".")
+            if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records.")
+           + "".join(f" The park at {S.nm(b)} is closed until further notice ({P.shut_words(b)})." for b in rows if b.get("park_closed"))),
           (f"When is {the(short)} calm?",
            f"By the State of Hawaiʻi's season lines, {main} facing shores in winter: \"{S.SEASONS['winter']['lines'][main]}\" "
            f"In summer: \"{S.SEASONS['summer']['lines'][main]}\" Wave conditions change by the day, so read today's numbers.")]
@@ -498,7 +500,7 @@ def snorkel_page(key, beaches, style):
     island = isl["label"]
     url = f"{SITE}/{key}/beaches/{key}-snorkel-conditions-today"
     rows = sorted((b for b in beaches if "snorkel" in b.get("intents", [])), key=S.nm)
-    guarded = [b for b in rows if T.guarded(b)]
+    guarded = [b for b in rows if T.guarded(b) and not b.get("park_closed")]      # no tower is claimed at a closed park
 
     def note(b):
         text = plain(b.get("tip")) + " " + plain(b.get("danger"))

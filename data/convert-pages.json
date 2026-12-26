@@ -48,7 +48,7 @@
     "today/poipu": "Hawaiian monk seals haul out on the sand here. Keep 50 feet back and never get between a seal and the water",
     "today/polihale": "Sunset and stargazing only. Stay out of the water entirely",
     "today/queens_bath": "If the ocean isn't dead flat, do not go down to the ledge",
-    "today/salt_pond": "Outside the coves the open west-side ocean has real current",
+    "today/salt_pond": "The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell (parks notice updated Dec 18, 2026)",
     "today/secret": "Enter the water only on the calmest summer days, if at all",
     "today/shipwreck": "leave the water to experienced bodyboarders",
     "today/tunnels": "in winter the reef channels become powerful exit rips",
@@ -178,6 +178,7 @@
     "big-island/today/whittington": "Rough surf, strong currents, and rocks make the open shoreline dangerous for swimming"
   },
   "guard": {
+    "today/salt_pond": "The notice does not say whether the lifeguard tower is staffed",
     "oahu/today/bellows": "No weekday lifeguard",
     "oahu/today/chuns_reef": "Do not count on a lifeguard",
     "oahu/today/electric_beach": "",

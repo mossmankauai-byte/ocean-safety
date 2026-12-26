@@ -64,7 +64,7 @@ async function open(island, now, { surf = 0.8, qs = '', feed, tick = false } = {
 const read = (page) => page.evaluate(() => {
   const beaches = B.filter((b) => !b.warning_only).map((b) => {
     openSheet(b.id); const a = nwsFor(b), c = scored[b.id]._c, k = window._shBeach.k;
-    return { id: b.id, name: b.name, m: shBeachMessage(b.id), ev: a ? a.ev : '', k, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
+    return { id: b.id, name: b.name, shut: b.park_closed ? `${document.getElementById('sheet').innerText} ${_QA_ANS.join(' ')}`.replace(/<[^>]+>|\s+/g, ' ') : '', m: shBeachMessage(b.id), ev: a ? a.ev : '', k, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
   });
   closeSheet();
   const sides = OUTLOOK_REGIONS.map((g) => {
@@ -98,6 +98,9 @@ function judge(tag, r, isl, L, state = '') {
   for (const b of r.beaches) {
     const t = `${tag} ${b.id}`;
     if (state === 'stale' && !b.ev) { ok(b.m === '', `${t}: an old reading went out: ${b.m}`); continue; }
+    // A closed park: its card says so, calls nothing good or calm there and claims no lifeguard. The message is the place and the link.
+    if (b.shut) ok(/park (is )?closed/i.test(b.shut) && !/look good|on duty now|There is a county lifeguard|a lifeguard tower\b(?! here)|Lifeguarded/.test(b.shut) && !/calm (conditions|today)/i.test(b.shut), `${t}: the closed park's card says ${b.shut.slice(0, 900)}`);
+    if (b.shut && !b.ev) { ok(b.m === '' && b.k === 'grey', `${t}: a closed park went out with ${b.k} ${b.m}`); continue; }
     if (!ok(b.m.startsWith(`${b.name}, ${place} (`), `${t}: does not open with the place: ${b.m}`)) continue;
     common(t, b.m, w, L, names);
     if (b.ev) {

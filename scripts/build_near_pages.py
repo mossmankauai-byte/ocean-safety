@@ -29,6 +29,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 import build_food_pages as F  # noqa: E402
+import prerender_conditions as P  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
@@ -177,7 +178,9 @@ def page(k, place, data, all_places):
     url = f"{SITE}/{path}/near/{slug}"
     swim = [b for b in data["beaches"] if not b.get("hazard_only")]
     # Towers count wherever they are: Kahaluʻu and Magic Sands in Kona have one and carry a hazard warning too.
-    guarded = near([b for b in data["beaches"] if b["lifeguard"] in LG], lat, lon, 4)
+    # Not at a park its agency has closed (park_closed on the record): nobody has confirmed that tower is staffed.
+    towers = [b for b in data["beaches"] if b["lifeguard"] in LG and not b.get("park_closed")]
+    guarded = near(towers, lat, lon, 4)
     close = near(data["beaches"] if kind == "hotel" else swim, lat, lon, 10, cap=10)
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
     food = near(data["food"], lat, lon, 6, cap=8)
@@ -190,6 +193,8 @@ def page(k, place, data, all_places):
 
     def beach_li(d, b):
         href = f"/{beach_dir(k)}/{b['id']}" if exists(f"{beach_dir(k)}/{b['id']}") else f"/?island={k}&amp;beach={b['id']}"
+        if b.get("park_closed"):          # the closure is the whole row: no tower, no tip about the swimming
+            return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away. Park closed until further notice ({e(P.shut_words(b))}).")
         return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'), ranked=not strict)))}".rstrip())
 
     head = {"airport": f"Beaches near {name}", "port": f"Beaches near {name}",
@@ -201,7 +206,9 @@ def page(k, place, data, all_places):
         d0, b0 = guarded[0]
         same = b0["id"] == b1["id"]
         lead = (f"The closest beach to {name} on the OceanSafe map is {b1['name']}, {fine(d1)} away. "
-                + (f"It has a {LG[b1['lifeguard']]}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away.")
+                + (f"Its park is closed until further notice ({P.shut_words(b1)}). The closest beach with a county lifeguard is {b0['name']}, {fine(d0)} away."
+                   if b1.get("park_closed") else
+                   f"It has a {LG[b1['lifeguard']]}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away.")
                 + (f" {b1['name']} carries a hazard warning in the app, so read its page first." if b1.get("hazard_only") else ""))
         secs.append(f'<section class="sec"><h2>The closest beaches</h2><ul>{"".join(beach_li(d, b) for d, b in close[:4])}</ul></section>')
         secs.append(f'<section class="sec"><h2>Closest lifeguard towers</h2><ul>{"".join(beach_li(d, b) for d, b in guarded[:3])}</ul></section>')
@@ -216,9 +223,10 @@ def page(k, place, data, all_places):
     if rest:
         secs.append(f'<section class="sec"><h2>Other beaches close by</h2><ul>{"".join(beach_li(d, b) for d, b in rest)}</ul></section>')
     shown = {b["id"] for _, b in guarded} | {b["id"] for _, b in (close[:4] if kind == "hotel" else rest)}
-    snork = [(d, b) for d, b in near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 4, cap=12) if b["id"] not in shown]
-    if near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 1, cap=12):
-        close_s = near([b for b in data["beaches"] if "snorkel" in b.get("good_for", [])], lat, lon, 3, cap=12)
+    snorkel = [b for b in data["beaches"] if "snorkel" in b.get("good_for", []) and not b.get("park_closed")]
+    snork = [(d, b) for d, b in near(snorkel, lat, lon, 4, cap=12) if b["id"] not in shown]
+    if near(snorkel, lat, lon, 1, cap=12):
+        close_s = near(snorkel, lat, lon, 3, cap=12)
         names_s = ", ".join(f"{e(b['name'])} ({dist(d)})" for d, b in close_s)
         extra = f'<ul>{"".join(beach_li(d, b) for d, b in snork)}</ul>' if snork else ""
         secs.append(f'<section class="sec"><h2>Snorkeling nearby</h2><p>The closest beaches listed for snorkeling on our map: {names_s}. '
@@ -249,7 +257,7 @@ def page(k, place, data, all_places):
         rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {DAYS[m['day']]}s") for d, m in markets if isinstance(m.get("day"), int))
         if rows:
             secs.append(f'<section class="sec"><h2>Farmers markets nearby</h2><ul>{rows}</ul></section>')
-    n_g = len([1 for d, b in near([b for b in data["beaches"] if b["lifeguard"] in LG], lat, lon, 50, cap=8)])
+    n_g = len([1 for d, b in near(towers, lat, lon, 50, cap=8)])
     n_s = len(near(data["beaches"], lat, lon, 99, cap=8))
     count = f"Within 8 miles the map has {n_s} beach{'es' if n_s != 1 else ''}, {n_g} with a lifeguard." if n_s else "No beach on the map is within 8 miles."
     intro = (f"{lead} {count} "
