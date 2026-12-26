@@ -5,13 +5,17 @@
 // and the safety data never goes blank under load.
 //
 // Endpoints (via /api/wx redirect):
-//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm }  (forecast, marine, tides, USGS discharge, marine per shore)
+//   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
+//   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
+//   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
 // ids come from that map too — never from user input.
 // Netlify durable CDN cache: 10 min fresh, serve-stale up to 1h while revalidating.
+
+import CARD_POINTS from './data/card_points.mjs';
 
 const TZ = 'Pacific%2FHonolulu';
 const OM = 'https://api.open-meteo.com/v1/forecast';
@@ -71,21 +75,105 @@ const HEADERS = {
   'netlify-cdn-cache-control': 'public, durable, s-maxage=600, stale-while-revalidate=3600',
 };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
+// An answer with a sea reading missing is kept for one minute only. At the full 10 minutes plus an
+// hour stale, one missed call to the wave model left every card and visitor on the island with no surf.
+const BRIEF = { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'public, durable, s-maxage=60' };
 
 // numeric coord lists only — blocks anything that isn't lat/lon
 const coordsOk = (v) => typeof v === 'string' && v.length < 200 && /^-?\d{1,3}(\.\d+)?(,-?\d{1,3}(\.\d+)?)*$/.test(v);
 
-async function getJSON(url, timeoutMs = 8000) {
+// National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
+// the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
+// tell an old cached copy from a fresh one. An answer we cannot read is an error and is never
+// cached, because the app must not take "we could not look" for "there is no alert".
+const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
+const NWS_EVENT = /^High Surf (Advisory|Warning)$/;
+const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires', 'description'];
+export function trimAlerts(d, at = new Date().toISOString()) {
+  if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
+  const features = d.features.map((f) => f.properties).filter((p) => NWS_EVENT.test(p.event)).map((p) => {
+    const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
+    for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
+    return { properties };
+  });
+  return { at, features };
+}
+async function alerts() {
+  const out = trimAlerts(await getJSON(NWS_URL, 5000, { accept: 'application/geo+json', 'user-agent': 'beach conditions proxy' }));
+  return new Response(JSON.stringify(out || { error: 'upstream' }), {
+    status: out ? 200 : 502,
+    headers: { ...HEADERS, 'cache-control': 'no-store',
+      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=120, stale-while-revalidate=300' : 'no-store' },
+  });
+}
+
+// Wind, UV and the open ocean wave at every beach on one island, for the embed cards. Before this,
+// a visitor's browser asked Open-Meteo itself, so Open-Meteo saw the visitor's address. Now only
+// this server asks. The answer is the whole island, so the request does not say which beach a card
+// shows. Only the exact request the cards send is answered. The cache keeps a copy per address, so
+// this holds it to four copies in all, however many cards are out there. The points are
+// in-code (scripts/build_card_points.mjs), never from the request. `at` is when this copy was read,
+// so a card can refuse an old one. A reading we did not get is null, never zero. The waves are asked for a second time when
+// the first try misses, as in the app's feed. When any reading is still missing, even one, the copy is kept for five minutes only. When neither does, b is null, which
+// a card reads as no answer, and that is kept for five minutes too, so an outage cannot turn every
+// card view into a new request to Open-Meteo.
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export function cardReadings(pts, w, m, at = new Date().toISOString()) {
+  const list = (d, n) => { const l = Array.isArray(d) ? d : (d ? [d] : []); return l.length === n ? l.map((x) => (x && x.current) || {}) : null; };
+  const W = list(w, pts.w.length), M = list(m, pts.m.length);
+  if (!W && !M) return null;
+  const b = {};
+  for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = [num(W && W[wi].wind_speed_10m), num(W && W[wi].uv_index), num(M && M[mi].wave_height)];
+  return { at, b, whole: Object.values(b).every((r) => r.every((v) => v !== null)) };
+}
+async function cards(url) {
+  const island = url.searchParams.get('island') || '';
+  const pts = Object.hasOwn(CARD_POINTS, island) && url.search === '?k=cards&island=' + island ? CARD_POINTS[island] : null;
+  const answer = (body, status, edge) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'cache-control': edge ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': edge || 'no-store' } });
+  if (!pts) return answer({ error: 'bad request' }, 400);
+  const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
+  const [w, m] = await Promise.all([
+    getJSON(`${OM}?${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`, 6000),
+    getSea(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`),
+  ]);
+  const out = cardReadings(pts, w, m);
+  const brief = 'public, durable, s-maxage=300';
+  if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, brief);
+  return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : brief);
+}
+
+async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try { const r = await fetch(url, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
+  try { const r = await fetch(url, { signal: ctrl.signal, headers }); return r.ok ? await r.json() : null; }
   catch { return null; }
   finally { clearTimeout(t); }
+}
+
+// A sea reading is only useful with a wave height in it. When the first call fails, comes back
+// without one, or is still out after 3 s, one more is sent. The first good answer wins, and the
+// total stays inside the app's 8 s window.
+const hasSea = (d) => !!d && [].concat(d).some((p) => p && p.current && Number.isFinite(p.current.wave_height));
+function getSea(url, totalMs = 6500, hedgeMs = 3000) {
+  return new Promise((done) => {
+    const start = Date.now(); let sent = 1, back = 0, kept = null;
+    const second = () => { if (sent === 1) { sent = 2; clearTimeout(timer); getJSON(url, Math.max(500, totalMs - (Date.now() - start))).then(got); } };
+    const got = (d) => {
+      back++; kept = kept || d;
+      if (hasSea(d)) { clearTimeout(timer); sent = 2; return done(d); }
+      if (sent === 1) second(); else if (back === 2) done(kept);
+    };
+    const timer = setTimeout(second, hedgeMs);
+    getJSON(url, totalMs).then(got);
+  });
 }
 
 export default async (req) => {
   const url = new URL(req.url);
   const k = url.searchParams.get('k') || 'live';
+
+  if (k === 'alerts') return alerts();
+  if (k === 'cards') return cards(url);
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');
@@ -116,15 +204,15 @@ export default async (req) => {
   const shores = SHORE_PTS[islKey];
   const pts = [...new Set(Object.values(shores).map((p) => p.join(',')))];
   const smUrl = `${MARINE}?latitude=${pts.map((p) => p.split(',')[0]).join(',')}&longitude=${pts.map((p) => p.split(',')[1]).join(',')}`
-    + `&current=${MAR_CUR}&models=best_match&length_unit=imperial&timezone=${TZ}`;
+    + `&current=${MAR_CUR}&daily=${MAR_DAILY}&models=best_match&length_unit=imperial&timezone=${TZ}`;
 
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
   // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
   const [w, s, td, usgs, smRaw] = await Promise.all([
-    getJSON(fUrl, 6000), getJSON(sUrl, 6000), getJSON(tidesUrl(isl.tide), 4000),
+    getJSON(fUrl, 6000), getSea(sUrl), getJSON(tidesUrl(isl.tide), 4000),
     sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
-    getJSON(smUrl, 5000),
+    getSea(smUrl),
   ]);
   if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
@@ -135,13 +223,17 @@ export default async (req) => {
   // sm: { <region name>: <marine current block> }. Null when the call failed; a region whose
   // point came back without a finite wave height is left out. The client falls back to the
   // single point for any region not in sm.
-  let sm = null;
+  // smd: { <region name>: <marine daily block, with its own time array> } for the Plan tab's later
+  // days. Same rule: a region without a daily block is left out.
+  let sm = null, smd = null;
   const smList = Array.isArray(smRaw) ? smRaw : (smRaw ? [smRaw] : []);
   for (const [region, p] of Object.entries(shores)) {
     const r = smList[pts.indexOf(p.join(','))];
     if (r && r.current && Number.isFinite(r.current.wave_height)) (sm = sm || {})[region] = r.current;
+    if (r && r.daily && Array.isArray(r.daily.time) && Array.isArray(r.daily.wave_height_max)) (smd = smd || {})[region] = r.daily;
   }
-  return json({ w, s, td, q, sm });
+  const body = { w, s, td, q, sm, smd };
+  return hasSea(s) && sm ? json(body) : new Response(JSON.stringify(body), { status: 200, headers: BRIEF });
 };
 
 // Parse USGS NWIS iv JSON to per-shore daily-MAX discharge, keyed off the island's gauge map

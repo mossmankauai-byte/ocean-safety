@@ -1,13 +1,13 @@
 /* OceanSafe embeddable ocean conditions card for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.
    <script src="https://oceansafety.app/embed/badge.js" data-island="maui" data-beach="kaanapali" async></script>
    No data-island means Kauaʻi, so older Kauaʻi embed codes keep working.
-   No dependencies. Conditions from Open-Meteo. Never shows a false "calm".
+   No dependencies. Open-Meteo readings, asked for by our server, never by the visitor. Never shows a false "calm".
    The beach list below is built from data/<island>.js by scripts/build_embed_data.mjs. */
 (function(){
   var SITE="https://oceansafety.app";
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
   var DATA=__DATA__;
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('badge.js')>-1){S=ss[i];break;}}}
@@ -18,7 +18,7 @@
   var I=ISL[ik];
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
-  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4]}:null;
+  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]}:null;
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
     st.textContent=".osb-card{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:340px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(11,72,91,.08);overflow:hidden;color:#1c1c1c;line-height:1.4}"+
@@ -36,35 +36,47 @@
     ".osb-ft{font-size:11px;color:#4b5563;text-align:center;padding:7px 8px;border-top:1px solid #e5e7eb}.osb-ft a{color:#0b485b;text-decoration:underline;font-weight:700}";
     (document.head||document.documentElement).appendChild(st);
   }
-  var link=SITE+I[1]+(b?key:'');
+  // The button opens the app's map on this card's own beach, or on the island when no beach is picked.
+  var link=SITE+'/?island='+ik+(b?'&beach='+key:'')+'&ref=w-card';
   var card=document.createElement('div');card.className='osb-card';
   card.innerHTML='<div class="osb-hd"><img class="osb-logo" src="'+SITE+'/icons/logo-128.webp" width="26" height="26" alt=""><div><b>OceanSafe</b><span>Live '+I[0]+' conditions</span></div></div>'+
     '<div class="osb-bd"><div class="osb-nm">'+(b?b.name:I[0]+' today')+'</div>'+
     '<div class="osb-m">Loading</div>'+
     '<p class="osb-note"></p>'+
-    '<a class="osb-cta" href="'+link+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>'+
+    '<a class="osb-cta" href="'+link+'" target="_blank" rel="noopener">View full map</a></div>'+
     '<div class="osb-ft">Conditions by <a href="'+SITE+'/" target="_blank" rel="noopener">OceanSafe</a>, free Hawaiʻi beach guide</div>';
   if(S&&S.parentNode){S.parentNode.insertBefore(card,S.nextSibling);}else{(document.body||document.documentElement).appendChild(card);}
   // The embed code carries a plain link for pages read without scripts. The card has its own, so drop the spare.
   var fb=S&&S.previousElementSibling;if(fb&&fb.className==='osb-fallback'&&fb.parentNode)fb.parentNode.removeChild(fb);
   var m=card.querySelector('.osb-m'),note=card.querySelector('.osb-note');
+__SURF_FN__
+__NWS_FN__
+__FEED_FN__
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
-  var lat=b?b.lat:I[2],lon=b?b.lon:I[3],tz='Pacific/Honolulu';
-  var fc='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+lat+'&longitude='+lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  function fail(){m.innerHTML='';note.innerHTML='Check live conditions and our full beach report before you go in.';}
-  Promise.all([fetch(fc).then(function(r){return r.ok?r.json():null}),fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(res){
-    var f=res[0]&&res[0].current;if(!f){return fail();}
-    var mc=res[1]&&res[1].current;var wave=(mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;
+  // The number shown is the app's. The warning level takes the higher of the app's number and
+  // the open ocean reading at the beach, so a warning the card gave before is never lost.
+  // When either did not load or is old, the surf is never in the calm color.
+  // With no wind and UV reading the card shows no numbers, but an advisory still shows.
+  // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
+  function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n?'.':' in.');}
+  var nws=nwsGet();
+  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
+    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
+    var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
+    if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
-    if(wave==null)html+=chip('Surf','n/a');
-    else{var c=wave<th[0]?'':(wave<th[1]?'w':'b');html+=chip('Surf',wave.toFixed(1)+'ft',c);}
-    html+=chip('Wind',Math.round(f.wind_speed_10m)+'mph',f.wind_speed_10m>22?'w':'');
-    html+=chip('UV',Math.round(f.uv_index),f.uv_index>=8?'b':(f.uv_index>=6?'w':''));
+    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
+    var c=high?'b':((!al||!R.calm||lv>=th[0])?'w':'');
+    var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
+    html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
+    html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
     m.innerHTML=html;
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. See the report for why, and a calmer nearby option.';}
-    else if(wave!=null&&wave>=th[1]){note.innerHTML='Surf is high today. Check the full conditions before entering.';}
-    else if(b&&b.category==='h'){note.innerHTML='Known hazards here. Read the full report before you go in.';}
-    else{note.innerHTML='A modeled estimate. Always check the full report and a lifeguard.';}
-  }).catch(fail);
+    // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
+    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
+    else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
+    else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
+    else{note.innerHTML=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
+  }).catch(function(){nws.then(fail);});
 })();

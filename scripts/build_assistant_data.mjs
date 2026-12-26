@@ -3,6 +3,8 @@
 // Kauaʻi from the B array in index.html, the other islands from data/<island>.js.
 // Only plain facts go out: names, places, lifeguard staffing, hazards, parking, the local tip,
 // plus the rip channels and trails from the same files, and the in chat card (card.json).
+// Also writes beach_shores.mjs, each beach's NWS zone and the way it faces, small enough for the
+// link preview (netlify/edge-functions/share-preview.js) to load on every shared link.
 // Run after any beach data change:  node scripts/build_assistant_data.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -109,6 +111,9 @@ function load(island, what = 'beaches') {
   return at < 0 ? [] : evalArray(sliceArray(t, at + what.length + 2));
 }
 
+// The NWS land zone of each beach, from the table the app's own surf alert check uses.
+const ZONES = new Function('return ' + /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'))[1])();
+
 const out = [];
 for (const island of Object.keys(ISLAND)) {
   for (const b of load(island)) {
@@ -117,7 +122,7 @@ for (const island of Object.keys(ISLAND)) {
       : `${SITE}/?island=${island}&beach=${encodeURIComponent(b.id)}`;
     out.push({
       id: b.id, island, island_name: ISLAND[island], name: clean(b.name), side: b.r,
-      lat: b.lat, lon: b.lon, facing_deg: b.facing ?? null,
+      lat: b.lat, lon: b.lon, facing_deg: b.facing ?? null, nws_zone: ZONES[b.id] ?? null,
       lifeguard: b.lg || 'none', lifeguard_hours: clean(b.lg_hours || ''),
       hazard_only: !!b.warning_only, hazard: clean(b.danger || ''),
       // black is the app's no swim flag. A record that carries it with no written caution still has to say so.
@@ -204,6 +209,8 @@ const target = process.argv.includes('--out') ? process.argv[process.argv.indexO
 fs.mkdirSync(target, { recursive: true });
 fs.writeFileSync(path.join(target, 'beaches.json'), JSON.stringify({ built, ...all }));
 fs.writeFileSync(path.join(target, 'card.json'), JSON.stringify({ html: cardHtml }));
+fs.writeFileSync(path.join(target, 'beach_shores.mjs'), '// Written by scripts/build_assistant_data.mjs. Do not edit here. island: { beach: [NWS zone, facing in degrees] }\nexport const SHORES = {\n'
+  + Object.keys(ISLAND).map((k) => `  ${k}: ${JSON.stringify(Object.fromEntries(out.filter((b) => b.island === k).map((b) => [b.id, [b.nws_zone, b.facing_deg]])))}`).join(',\n') + '\n};\n');
 console.log(out.length, 'beaches;', Object.fromEntries(Object.keys(ISLAND).map((k) => [k, out.filter((b) => b.island === k).length])),
   channels.length, 'channels;', trails.length, 'trails;', markets.length, 'markets;', activities.length, 'activities;', bad ? 'DASHES LEFT IN DATA' : 'no dashes');
 if (bad) process.exit(1);

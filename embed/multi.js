@@ -2,14 +2,14 @@
    <script src="https://oceansafety.app/embed/multi.js" data-island="maui" data-beaches="kaanapali,napili_bay,kapalua_bay" async></script>
    Visitors scroll or tap between the beaches picked, and can open one list of all of them.
    Same readings, limits and caution lines as the one beach card (embed/badge.js). Up to 12 beaches.
-   No dependencies. Conditions from Open-Meteo, two requests for the whole list. Never shows a false "calm".
+   No dependencies. Open-Meteo readings, asked for by our server, never by the visitor. Never shows a false "calm".
    Built from scripts/embed_multi.tpl.js by scripts/build_embed_data.mjs. */
 (function(){
   var SITE="https://oceansafety.app",MAX=12;
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kaua\u02bbi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["O\u02bbahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawai\u02bbi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards]}
-  var DATA={"kauai":{"lydgate":["Lydgate Beach Park",22.0388,-159.3406,1,"s"],"poipu":["Po\u02bbip\u016b Beach Park",21.8726,-159.4598,1,"s"],"anini":["\u02bbAnini Beach",22.2255,-159.5012,1,"s"],"salt_pond":["Salt Pond Beach",21.9077,-159.5985,1,"s"],"kalapaki":["Kalapak\u012b Beach",21.954,-159.353,1,"s"],"hanalei":["Hanalei Bay",22.2097,-159.5033,0,"c"],"kee":["Ke\u02bbe Beach",22.2244,-159.5827,1,"c"],"tunnels":["Tunnels (M\u0101kua)",22.2247,-159.5675,1,"c"],"kealia":["Ke\u0101lia Beach",22.0936,-159.3033,0,"c"],"wailua":["Wailua Beach",22.0445,-159.336,0,"c"],"mahaulepu":["M\u0101h\u0101\u02bbulepu Beach",21.8731,-159.415,0,"c"],"kekaha":["Kekaha Beach Park",21.9711,-159.7106,0,"c"],"shipwreck":["Shipwreck Beach (Keoneloa)",21.8651,-159.4357,0,"c"],"donkey":["Donkey Beach (Paliku)",22.1119,-159.3092,0,"c"],"queens_bath":["Queen's Bath",22.2272,-159.4808,0,"n"],"brennecke":["Brennecke Beach",21.8719,-159.4583,0,"n"],"lumahai":["Lumaha\u02bbi Beach",22.2128,-159.5395,0,"n"],"secret":["Secret Beach (Kauapea)",22.2197,-159.4076,0,"n"],"kalihiwai":["Kalihiwai Bay",22.2185,-159.4302,0,"n"],"polihale":["Polihale State Park",22.081,-159.7625,0,"n"],"koloa_landing":["K\u014dloa Landing",21.8775,-159.4748,1,"n"],"pakala":["Pakal\u0101 (Infinities)",21.9305,-159.6028,0,"n"]},"maui":{"kaanapali":["K\u0101\u02bbanapali Beach",20.9255,-156.6947,0,"c"],"blackrock_puukekaa":["Pu\u02bbu Keka\u02bba (Black Rock)",20.9295,-156.696,1,"n"],"kahekili_airport":["Kahekili Beach Park (Airport Beach)",20.9415,-156.6925,1,"s"],"kapalua_bay":["Kapalua Bay",21.0008,-156.6678,1,"s"],"napili_bay":["N\u0101pili Bay",20.9963,-156.6684,1,"s"],"dt_fleming":["D.T. Fleming Beach Park",21.0039,-156.6513,0,"c"],"honokowai":["Honok\u014dwai Beach Park",20.9525,-156.684,1,"s"],"launiupoko":["Launiupoko Beach Park",20.8665,-156.636,1,"s"],"olowalu":["Olowalu Beach",20.8085,-156.6155,1,"s"],"ukumehame":["Ukumehame Beach Park",20.7905,-156.556,0,"c"],"honolua_bay":["Honolua Bay",21.0119,-156.6369,1,"n"],"slaughterhouse_mokuleia":["Mokule\u02bbia Beach (Slaughterhouse)",21.0111,-156.6421,1,"n"],"kamaole_i":["Kama\u02bbole Beach Park I",20.71,-156.4467,1,"s"],"kamaole_ii":["Kama\u02bbole Beach Park II",20.7058,-156.4475,1,"s"],"kamaole_iii":["Kama\u02bbole Beach Park III",20.6997,-156.4456,0,"c"],"charley_young":["Charley Young Beach",20.7128,-156.4475,1,"s"],"keawakapu":["Keawakapu Beach",20.6917,-156.4433,1,"h"],"mokapu_ulua":["Mokapu & Ulua Beach",20.69,-156.4439,1,"h"],"wailea":["Wailea Beach",20.6839,-156.4422,1,"n"],"polo":["Polo Beach",20.6772,-156.4428,1,"h"],"maluaka":["Maluaka Beach",20.6483,-156.4453,1,"h"],"makena_landing":["M\u0101kena Landing",20.6553,-156.4408,1,"n"],"big_beach_makena":["Big Beach (Oneloa, M\u0101kena State Park)",20.6325,-156.4475,0,"n"],"little_beach_puu_olai":["Little Beach (Pu\u02bbu \u02bb\u014cla\u02bbi)",20.6378,-156.4486,1,"n"],"kanaha":["Kanah\u0101 Beach Park",20.9015,-156.4365,1,"s"],"baldwin":["H.A. Baldwin Beach Park",20.9105,-156.3845,1,"h"],"baby_beach_paia":["Baby Beach (P\u0101\u02bbia)",20.9135,-156.3705,1,"s"],"spreckelsville":["Spreckelsville Beach",20.9075,-156.4055,1,"c"],"sugar_cove":["Sugar Cove Beach",20.912,-156.392,1,"n"],"tavares":["Tavares Beach",20.918,-156.3565,1,"n"],"kahului_harbor":["Kahului Harbor Beaches (Ho\u02bbaloha / Kanah\u0101 Pond)",20.8945,-156.472,0,"n"],"hookipa":["Ho\u02bbokipa Beach Park",20.9335,-156.3565,1,"n"],"hana_bay":["H\u0101na Bay",20.7585,-155.9876,1,"s"],"hamoa":["H\u0101moa Beach",20.719,-155.9874,1,"h"],"koki":["Koki Beach",20.7286,-155.9853,0,"n"],"waianapanapa":["Wai\u02bb\u0101napanapa Black Sand Beach (Pa\u02bbiloa)",20.7887,-156.0036,1,"n"],"kaihalulu_red_sand":["Kaihalulu (Red Sand Beach)",20.7529,-155.9816,1,"n"],"hanakaoo":["Hanaka\u02bb\u014d\u02bb\u014d Beach Park (Canoe Beach)",20.9061,-156.6895,0,"c"],"wahikuli":["Wahikuli Wayside Park",20.8993,-156.6845,1,"c"],"kahana_pohaku":["P\u014dhaku Beach Park (S-Turns)",20.9694,-156.6795,1,"c"],"oneloa_ironwoods":["Oneloa Bay (Ironwoods)",21.0083,-156.6617,0,"n"],"kihei_cove_park":["Cove Park and Kalama Park",20.7278,-156.4497,1,"c"],"sugar_beach_kihei":["Sugar Beach (K\u012bhei)",20.7837,-156.4656,0,"c"],"palauea_white_rock":["Palauea Beach (White Rock)",20.6706,-156.4427,0,"c"],"ahihi_laperouse":["\u02bb\u0100hihi K\u012bna\u02bbu and La P\u00e9rouse Bay",20.5973,-156.4227,1,"n"]},"oahu":{"waimea_bay":["Waimea Bay",21.6411,-158.0664,1,"h"],"ehukai_pipeline":["\u02bbEhukai Beach (Banzai Pipeline)",21.665,-158.0533,1,"n"],"sunset_beach":["Sunset Beach",21.6747,-158.0411,1,"n"],"haleiwa_alii":["Hale\u02bbiwa Ali\u02bbi Beach Park",21.5933,-158.108,1,"s"],"sharks_cove":["Sharks Cove (P\u016bp\u016bkea)",21.6531,-158.0631,1,"n"],"laniakea":["Lani\u0101kea Beach",21.6175,-158.1003,1,"n"],"three_tables":["Three Tables",21.6492,-158.0658,1,"n"],"chuns_reef":["Chun's Reef",21.6314,-158.085,1,"n"],"lanikai":["Lanikai Beach",21.3933,-157.7155,1,"h"],"kailua_beach_park":["Kailua Beach Park",21.3966,-157.7259,1,"s"],"kalama_beach":["Kalama Beach",21.406,-157.732,0,"c"],"waimanalo_bay":["Waim\u0101nalo Bay Beach Park",21.338,-157.696,0,"c"],"bellows":["Bellows Field Beach Park",21.357,-157.712,0,"c"],"kualoa":["Kualoa Regional Park",21.521,-157.839,1,"s"],"makapuu":["Makapu\u02bbu Beach Park",21.311,-157.66,0,"n"],"waikiki":["Waik\u012bk\u012b Beach (Beach Center)",21.2762,-157.8267,1,"s"],"ala_moana":["Ala Moana Beach Park",21.2906,-157.8467,1,"s"],"kaimana":["Kaimana Beach (Sans Souci)",21.2658,-157.8222,1,"s"],"hanauma_bay":["Hanauma Bay",21.269,-157.6938,1,"n"],"sandy_beach":["Sandy Beach",21.2853,-157.6722,0,"n"],"china_walls":["China Walls (Koko Kai)",21.2783,-157.7128,0,"n"],"ko_olina_lagoon":["Ko Olina Lagoons",21.3372,-158.1247,1,"s"],"pokai_bay":["P\u014dka\u02bb\u012b Bay Beach Park",21.4389,-158.1881,1,"s"],"makaha":["M\u0101kaha Beach",21.4733,-158.2206,0,"h"],"maili":["M\u0101\u02bbili Beach Park",21.4156,-158.1747,0,"h"],"nanakuli":["N\u0101n\u0101kuli Beach Park",21.3897,-158.1539,0,"h"],"electric_beach":["Electric Beach (Kahe Point)",21.3518,-158.1306,1,"n"],"yokohama_bay":["Yokohama Bay (Keawa\u02bbula)",21.5481,-158.2436,0,"n"],"duke_kahanamoku":["Duke Kahanamoku Beach",21.282,-157.838,1,"s"],"fort_derussy":["Fort DeRussy Beach",21.279,-157.833,1,"s"],"grays_beach":["Gray's Beach",21.2775,-157.83,1,"c"],"kuhio_beach":["K\u016bhi\u014d Beach",21.2745,-157.825,1,"s"],"queens_surf":["Queen's Surf Beach",21.2695,-157.8228,1,"c"],"magic_island":["Magic Island Lagoon (Ala Moana)",21.285,-157.8466,1,"s"],"diamond_head_beach":["Diamond Head Beach Park",21.2565,-157.8075,1,"n"],"waialae_kahala":["Wai\u02bbalae Beach Park (K\u0101hala)",21.2697,-157.7776,1,"c"],"kuilima_cove":["Kuilima Cove (Turtle Bay)",21.7084,-157.9978,1,"s"],"haleiwa_beach_park":["Hale\u02bbiwa Beach Park",21.5983,-158.1033,0,"c"],"pounders":["Pounders (L\u0101\u02bbie)",21.6321,-157.9206,0,"n"],"white_plains":["White Plains Beach",21.3051,-158.0467,0,"c"]},"hawaii":{"kahaluu":["Kahalu\u02bbu Beach Park",19.5793,-155.9669,1,"h"],"magic_sands":["La\u02bbaloa Beach (Magic Sands / White Sands)",19.5944,-155.972,1,"h"],"kua_bay":["Kua Bay (Manini\u02bb\u014dwali)",19.8102,-156.0068,1,"h"],"makalawena":["Makalawena Beach",19.7919,-156.0278,0,"h"],"mahaiula":["Mahai\u02bbula Beach (Kekaha Kai State Park)",19.7822,-156.0372,0,"h"],"honaunau_two_step":["H\u014dnaunau Bay (Two Step)",19.4229,-155.9112,1,"n"],"kamakahonu":["Kamakahonu Beach (Kailua Pier / King Kam)",19.6396,-155.9967,1,"s"],"kekaha_kai":["Kekaha Kai State Park",19.7903,-156.0308,0,"n"],"hapuna":["H\u0101puna Beach",19.9933,-155.8246,0,"c"],"kaunaoa":["Kauna\u02bboa Beach (Mauna Kea)",20.0044,-155.825,1,"s"],"spencer":["Samuel M. Spencer Beach Park",20.0247,-155.8222,1,"s"],"waialea":["Waialea Bay (Beach 69)",19.9819,-155.8286,1,"s"],"mauumae":["Mau\u02bbumae Beach",20.0163,-155.8233,1,"c"],"kiholo":["K\u012bholo Bay",19.8534,-155.9275,1,"n"],"pololu":["Polol\u016b Valley Beach",20.2033,-155.7306,0,"n"],"richardson":["Richardson Ocean Park",19.7358,-155.0134,1,"s"],"carlsmith":["Carlsmith Beach Park (Four Mile)",19.7339,-155.0281,1,"s"],"leleiwi":["Leleiwi Beach Park (Wai\u02bbuli)",19.7336,-155.0159,1,"c"],"onekahakaha":["Onekahakaha Beach Park",19.7378,-155.0375,1,"s"],"honolii":["Honoli\u02bbi Beach Park",19.7561,-155.0905,0,"n"],"pohoiki":["Pohoiki (Isaac Hale Beach Park)",19.4575,-154.843,0,"n"],"kehena":["Kehena Beach",19.395,-154.9287,0,"n"],"punaluu":["Punalu\u02bbu Black Sand Beach",19.1356,-155.5044,0,"n"],"papakolea":["Papak\u014dlea Green Sand Beach (Mahana Bay)",18.9363,-155.647,1,"n"],"south_point":["Ka Lae (South Point)",18.9106,-155.6814,0,"n"],"kaalualu":["Ka\u02bbalualu Bay",18.9664,-155.6157,1,"n"],"whittington":["Whittington Beach Park (Honu\u02bbapo)",19.0852,-155.5509,1,"n"],"honuapo":["Honu\u02bbapo Bay (Honu\u02bbapo Estuary)",19.0885,-155.5493,1,"n"],"a_bay":["\u02bbAnaeho\u02bbomalu Bay (A-Bay)",19.9155,-155.8898,1,"c"],"mauna_lani_makaiwa":["Makaiwa Bay (Mauna Lani)",19.9444,-155.8764,1,"c"],"kukio_kikaua":["K\u012bkaua Point Beach (K\u016bki\u02bbo)",19.8181,-156.0003,1,"s"],"puako":["Puak\u014d",19.9675,-155.8467,1,"c"],"mahukona":["M\u0101hukona",20.1835,-155.9004,0,"n"],"kealakekua_manini":["Kealakekua Bay (Manini Beach)",19.4711,-155.9209,1,"c"],"old_kona_airport":["Pawai Bay and Old Kona Airport Park",19.6439,-156.0091,1,"c"],"kohanaiki":["Kohanaiki Beach Park (Pine Trees)",19.6925,-156.0452,1,"c"],"hookena":["Ho\u02bbokena Beach Park",19.3797,-155.8979,0,"c"]}};
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
+  var DATA={"kauai":{"lydgate":["Lydgate Beach Park",22.0388,-159.3406,1,"s",90,1,"East Side","HIZ030"],"poipu":["Po\u02bbip\u016b Beach Park",21.8726,-159.4598,1,"s",180,1,"South Shore","HIZ031"],"anini":["\u02bbAnini Beach",22.2255,-159.5012,1,"s",0,1,"North Shore","HIZ029"],"salt_pond":["Salt Pond Beach",21.9077,-159.5985,1,"s",200,1,"West Side","HIZ003"],"kalapaki":["Kalapak\u012b Beach",21.954,-159.353,1,"s",135,0,"East Side","HIZ030"],"hanalei":["Hanalei Bay",22.2097,-159.5033,0,"c",355,0,"North Shore","HIZ029"],"kee":["Ke\u02bbe Beach",22.2244,-159.5827,1,"c",330,1,"North Shore","HIZ029"],"tunnels":["Tunnels (M\u0101kua)",22.2247,-159.5675,1,"c",0,1,"North Shore","HIZ029"],"kealia":["Ke\u0101lia Beach",22.0936,-159.3033,0,"c",90,0,"East Side","HIZ030"],"wailua":["Wailua Beach",22.0445,-159.336,0,"c",90,0,"East Side","HIZ030"],"mahaulepu":["M\u0101h\u0101\u02bbulepu Beach",21.8731,-159.415,0,"c",180,0,"South Shore","HIZ031"],"kekaha":["Kekaha Beach Park",21.9711,-159.7106,0,"c",225,0,"West Side","HIZ003",1],"shipwreck":["Shipwreck Beach (Keoneloa)",21.8651,-159.4357,0,"c",160,0,"South Shore","HIZ031"],"donkey":["Donkey Beach (Paliku)",22.1119,-159.3092,0,"c",90,0,"East Side","HIZ030"],"queens_bath":["Queen's Bath",22.2272,-159.4808,0,"n",0,0,"North Shore","HIZ029"],"brennecke":["Brennecke Beach",21.8719,-159.4583,0,"n",180,0,"South Shore","HIZ031"],"lumahai":["Lumaha\u02bbi Beach",22.2128,-159.5395,0,"n",0,0,"North Shore","HIZ029"],"secret":["Secret Beach (Kauapea)",22.2197,-159.4076,0,"n",0,0,"North Shore","HIZ029"],"kalihiwai":["Kalihiwai Bay",22.2185,-159.4302,0,"n",0,0,"North Shore","HIZ029"],"polihale":["Polihale State Park",22.081,-159.7625,0,"n",270,0,"West Side","HIZ029",1],"koloa_landing":["K\u014dloa Landing",21.8775,-159.4748,1,"n",190,0,"South Shore","HIZ031"],"pakala":["Pakal\u0101 (Infinities)",21.9305,-159.6028,0,"n",200,1,"West Side","HIZ003"]},"maui":{"kaanapali":["K\u0101\u02bbanapali Beach",20.9255,-156.6947,0,"c",290,0,"West Maui","HIZ018"],"blackrock_puukekaa":["Pu\u02bbu Keka\u02bba (Black Rock)",20.9295,-156.696,1,"n",300,1,"West Maui","HIZ018"],"kahekili_airport":["Kahekili Beach Park (Airport Beach)",20.9415,-156.6925,1,"s",295,1,"West Maui","HIZ018"],"kapalua_bay":["Kapalua Bay",21.0008,-156.6678,1,"s",250,1,"West Maui","HIZ018"],"napili_bay":["N\u0101pili Bay",20.9963,-156.6684,1,"s",255,1,"West Maui","HIZ018"],"dt_fleming":["D.T. Fleming Beach Park",21.0039,-156.6513,0,"c",325,0,"West Maui","HIZ017"],"honokowai":["Honok\u014dwai Beach Park",20.9525,-156.684,1,"s",290,1,"West Maui","HIZ018"],"launiupoko":["Launiupoko Beach Park",20.8665,-156.636,1,"s",230,1,"West Maui","HIZ018"],"olowalu":["Olowalu Beach",20.8085,-156.6155,1,"s",210,1,"West Maui","HIZ018"],"ukumehame":["Ukumehame Beach Park",20.7905,-156.556,0,"c",200,0,"West Maui","HIZ018"],"honolua_bay":["Honolua Bay",21.0119,-156.6369,1,"n",340,1,"West Maui","HIZ017"],"slaughterhouse_mokuleia":["Mokule\u02bbia Beach (Slaughterhouse)",21.0111,-156.6421,1,"n",330,0,"West Maui","HIZ017"],"kamaole_i":["Kama\u02bbole Beach Park I",20.71,-156.4467,1,"s",250,1,"South Maui","HIZ049"],"kamaole_ii":["Kama\u02bbole Beach Park II",20.7058,-156.4475,1,"s",250,1,"South Maui","HIZ049"],"kamaole_iii":["Kama\u02bbole Beach Park III",20.6997,-156.4456,0,"c",250,0,"South Maui","HIZ049"],"charley_young":["Charley Young Beach",20.7128,-156.4475,1,"s",250,1,"South Maui","HIZ049"],"keawakapu":["Keawakapu Beach",20.6917,-156.4433,1,"h",250,1,"South Maui","HIZ049"],"mokapu_ulua":["Mokapu & Ulua Beach",20.69,-156.4439,1,"h",245,1,"South Maui","HIZ049"],"wailea":["Wailea Beach",20.6839,-156.4422,1,"n",245,1,"South Maui","HIZ049"],"polo":["Polo Beach",20.6772,-156.4428,1,"h",245,1,"South Maui","HIZ049"],"maluaka":["Maluaka Beach",20.6483,-156.4453,1,"h",240,1,"South Maui","HIZ049"],"makena_landing":["M\u0101kena Landing",20.6553,-156.4408,1,"n",250,1,"South Maui","HIZ049"],"big_beach_makena":["Big Beach (Oneloa, M\u0101kena State Park)",20.6325,-156.4475,0,"n",250,0,"South Maui","HIZ049"],"little_beach_puu_olai":["Little Beach (Pu\u02bbu \u02bb\u014cla\u02bbi)",20.6378,-156.4486,1,"n",250,0,"South Maui","HIZ049"],"kanaha":["Kanah\u0101 Beach Park",20.9015,-156.4365,1,"s",15,1,"North Shore","HIZ045"],"baldwin":["H.A. Baldwin Beach Park",20.9105,-156.3845,1,"h",10,1,"North Shore","HIZ045"],"baby_beach_paia":["Baby Beach (P\u0101\u02bbia)",20.9135,-156.3705,1,"s",10,1,"North Shore","HIZ045"],"spreckelsville":["Spreckelsville Beach",20.9075,-156.4055,1,"c",15,1,"North Shore","HIZ045"],"sugar_cove":["Sugar Cove Beach",20.912,-156.392,1,"n",15,1,"North Shore","HIZ045"],"tavares":["Tavares Beach",20.918,-156.3565,1,"n",10,1,"North Shore","HIZ045"],"kahului_harbor":["Kahului Harbor Beaches (Ho\u02bbaloha / Kanah\u0101 Pond)",20.8945,-156.472,0,"n",20,0,"North Shore","HIZ045"],"hookipa":["Ho\u02bbokipa Beach Park",20.9335,-156.3565,1,"n",10,1,"North Shore","HIZ047"],"hana_bay":["H\u0101na Bay",20.7585,-155.9876,1,"s",40,0,"East/H\u0101na","HIZ047"],"hamoa":["H\u0101moa Beach",20.719,-155.9874,1,"h",110,0,"East/H\u0101na","HIZ048"],"koki":["Koki Beach",20.7286,-155.9853,0,"n",120,0,"East/H\u0101na","HIZ047"],"waianapanapa":["Wai\u02bb\u0101napanapa Black Sand Beach (Pa\u02bbiloa)",20.7887,-156.0036,1,"n",70,0,"East/H\u0101na","HIZ047"],"kaihalulu_red_sand":["Kaihalulu (Red Sand Beach)",20.7529,-155.9816,1,"n",80,1,"East/H\u0101na","HIZ047"],"hanakaoo":["Hanaka\u02bb\u014d\u02bb\u014d Beach Park (Canoe Beach)",20.9061,-156.6895,0,"c",260,0,"West Maui","HIZ018"],"wahikuli":["Wahikuli Wayside Park",20.8993,-156.6845,1,"c",255,1,"West Maui","HIZ018"],"kahana_pohaku":["P\u014dhaku Beach Park (S-Turns)",20.9694,-156.6795,1,"c",280,1,"West Maui","HIZ018"],"oneloa_ironwoods":["Oneloa Bay (Ironwoods)",21.0083,-156.6617,0,"n",330,0,"West Maui","HIZ017"],"kihei_cove_park":["Cove Park and Kalama Park",20.7278,-156.4497,1,"c",255,0,"South Maui","HIZ049"],"sugar_beach_kihei":["Sugar Beach (K\u012bhei)",20.7837,-156.4656,0,"c",240,0,"South Maui","HIZ046"],"palauea_white_rock":["Palauea Beach (White Rock)",20.6706,-156.4427,0,"c",245,0,"South Maui","HIZ049"],"ahihi_laperouse":["\u02bb\u0100hihi K\u012bna\u02bbu and La P\u00e9rouse Bay",20.5973,-156.4227,1,"n",200,1,"South Maui","HIZ049"]},"oahu":{"waimea_bay":["Waimea Bay",21.6411,-158.0664,1,"h",315,0,"North Shore","HIZ007"],"ehukai_pipeline":["\u02bbEhukai Beach (Banzai Pipeline)",21.665,-158.0533,1,"n",325,1,"North Shore","HIZ007"],"sunset_beach":["Sunset Beach",21.6747,-158.0411,1,"n",330,1,"North Shore","HIZ007"],"haleiwa_alii":["Hale\u02bbiwa Ali\u02bbi Beach Park",21.5933,-158.108,1,"s",300,1,"North Shore","HIZ007"],"sharks_cove":["Sharks Cove (P\u016bp\u016bkea)",21.6531,-158.0631,1,"n",315,1,"North Shore","HIZ007"],"laniakea":["Lani\u0101kea Beach",21.6175,-158.1003,1,"n",315,1,"North Shore","HIZ007"],"three_tables":["Three Tables",21.6492,-158.0658,1,"n",315,1,"North Shore","HIZ007"],"chuns_reef":["Chun's Reef",21.6314,-158.085,1,"n",315,1,"North Shore","HIZ007"],"lanikai":["Lanikai Beach",21.3933,-157.7155,1,"h",110,1,"Windward","HIZ009"],"kailua_beach_park":["Kailua Beach Park",21.3966,-157.7259,1,"s",70,0,"Windward","HIZ009"],"kalama_beach":["Kalama Beach",21.406,-157.732,0,"c",70,0,"Windward","HIZ009"],"waimanalo_bay":["Waim\u0101nalo Bay Beach Park",21.338,-157.696,0,"c",100,0,"Windward","HIZ009"],"bellows":["Bellows Field Beach Park",21.357,-157.712,0,"c",95,0,"Windward","HIZ009"],"kualoa":["Kualoa Regional Park",21.521,-157.839,1,"s",45,1,"Windward","HIZ035"],"makapuu":["Makapu\u02bbu Beach Park",21.311,-157.66,0,"n",100,0,"Windward","HIZ009"],"waikiki":["Waik\u012bk\u012b Beach (Beach Center)",21.2762,-157.8267,1,"s",200,1,"South Shore","HIZ033"],"ala_moana":["Ala Moana Beach Park",21.2906,-157.8467,1,"s",180,1,"South Shore","HIZ033"],"kaimana":["Kaimana Beach (Sans Souci)",21.2658,-157.8222,1,"s",190,1,"South Shore","HIZ033"],"hanauma_bay":["Hanauma Bay",21.269,-157.6938,1,"n",170,1,"South Shore","HIZ032"],"sandy_beach":["Sandy Beach",21.2853,-157.6722,0,"n",175,0,"South Shore","HIZ032"],"china_walls":["China Walls (Koko Kai)",21.2783,-157.7128,0,"n",200,0,"South Shore","HIZ032"],"ko_olina_lagoon":["Ko Olina Lagoons",21.3372,-158.1247,1,"s",225,0,"Leeward","HIZ006"],"pokai_bay":["P\u014dka\u02bb\u012b Bay Beach Park",21.4389,-158.1881,1,"s",200,1,"Leeward","HIZ006"],"makaha":["M\u0101kaha Beach",21.4733,-158.2206,0,"h",245,0,"Leeward","HIZ006",1],"maili":["M\u0101\u02bbili Beach Park",21.4156,-158.1747,0,"h",215,0,"Leeward","HIZ006",1],"nanakuli":["N\u0101n\u0101kuli Beach Park",21.3897,-158.1539,0,"h",210,0,"Leeward","HIZ006",1],"electric_beach":["Electric Beach (Kahe Point)",21.3518,-158.1306,1,"n",200,1,"Leeward","HIZ006"],"yokohama_bay":["Yokohama Bay (Keawa\u02bbula)",21.5481,-158.2436,0,"n",260,0,"Leeward","HIZ006",1],"duke_kahanamoku":["Duke Kahanamoku Beach",21.282,-157.838,1,"s",205,1,"South Shore","HIZ033"],"fort_derussy":["Fort DeRussy Beach",21.279,-157.833,1,"s",203,1,"South Shore","HIZ033"],"grays_beach":["Gray's Beach",21.2775,-157.83,1,"c",202,1,"South Shore","HIZ033"],"kuhio_beach":["K\u016bhi\u014d Beach",21.2745,-157.825,1,"s",198,1,"South Shore","HIZ033"],"queens_surf":["Queen's Surf Beach",21.2695,-157.8228,1,"c",193,1,"South Shore","HIZ033"],"magic_island":["Magic Island Lagoon (Ala Moana)",21.285,-157.8466,1,"s",200,1,"South Shore","HIZ033"],"diamond_head_beach":["Diamond Head Beach Park",21.2565,-157.8075,1,"n",180,1,"South Shore","HIZ033"],"waialae_kahala":["Wai\u02bbalae Beach Park (K\u0101hala)",21.2697,-157.7776,1,"c",175,1,"South Shore","HIZ032"],"kuilima_cove":["Kuilima Cove (Turtle Bay)",21.7084,-157.9978,1,"s",20,1,"North Shore","HIZ007"],"haleiwa_beach_park":["Hale\u02bbiwa Beach Park",21.5983,-158.1033,0,"c",330,0,"North Shore","HIZ007"],"pounders":["Pounders (L\u0101\u02bbie)",21.6321,-157.9206,0,"n",90,0,"Windward","HIZ035"],"white_plains":["White Plains Beach",21.3051,-158.0467,0,"c",190,0,"Leeward","HIZ034"]},"hawaii":{"kahaluu":["Kahalu\u02bbu Beach Park",19.5793,-155.9669,1,"h",285,1,"Kona","HIZ023"],"magic_sands":["La\u02bbaloa Beach (Magic Sands / White Sands)",19.5944,-155.972,1,"h",250,0,"Kona","HIZ023"],"kua_bay":["Kua Bay (Manini\u02bb\u014dwali)",19.8102,-156.0068,1,"h",297,0,"Kona","HIZ026"],"makalawena":["Makalawena Beach",19.7919,-156.0278,0,"h",317,0,"Kona","HIZ026"],"mahaiula":["Mahai\u02bbula Beach (Kekaha Kai State Park)",19.7822,-156.0372,0,"h",308,0,"Kona","HIZ026"],"honaunau_two_step":["H\u014dnaunau Bay (Two Step)",19.4229,-155.9112,1,"n",270,1,"Kona","HIZ023"],"kamakahonu":["Kamakahonu Beach (Kailua Pier / King Kam)",19.6396,-155.9967,1,"s",250,0,"Kona","HIZ023"],"kekaha_kai":["Kekaha Kai State Park",19.7903,-156.0308,0,"n",350,0,"Kona","HIZ026"],"hapuna":["H\u0101puna Beach",19.9933,-155.8246,0,"c",270,0,"Kohala","HIZ026"],"kaunaoa":["Kauna\u02bboa Beach (Mauna Kea)",20.0044,-155.825,1,"s",280,0,"Kohala","HIZ026"],"spencer":["Samuel M. Spencer Beach Park",20.0247,-155.8222,1,"s",250,1,"Kohala","HIZ026"],"waialea":["Waialea Bay (Beach 69)",19.9819,-155.8286,1,"s",250,1,"Kohala","HIZ026"],"mauumae":["Mau\u02bbumae Beach",20.0163,-155.8233,1,"c",270,0,"Kohala","HIZ026"],"kiholo":["K\u012bholo Bay",19.8534,-155.9275,1,"n",327,1,"Kohala","HIZ026"],"pololu":["Polol\u016b Valley Beach",20.2033,-155.7306,0,"n",50,0,"Kohala","HIZ054"],"richardson":["Richardson Ocean Park",19.7358,-155.0134,1,"s",70,1,"Hilo/Puna","HIZ053",0,10],"carlsmith":["Carlsmith Beach Park (Four Mile)",19.7339,-155.0281,1,"s",75,1,"Hilo/Puna","HIZ053",0,10],"leleiwi":["Leleiwi Beach Park (Wai\u02bbuli)",19.7336,-155.0159,1,"c",80,1,"Hilo/Puna","HIZ053",0,10],"onekahakaha":["Onekahakaha Beach Park",19.7378,-155.0375,1,"s",75,1,"Hilo/Puna","HIZ053",0,10],"honolii":["Honoli\u02bbi Beach Park",19.7561,-155.0905,0,"n",60,0,"Hilo/Puna","HIZ053"],"pohoiki":["Pohoiki (Isaac Hale Beach Park)",19.4575,-154.843,0,"n",150,0,"Hilo/Puna","HIZ052"],"kehena":["Kehena Beach",19.395,-154.9287,0,"n",160,0,"Hilo/Puna","HIZ052"],"punaluu":["Punalu\u02bbu Black Sand Beach",19.1356,-155.5044,0,"n",150,0,"Ka\u02bb\u016b","HIZ052"],"papakolea":["Papak\u014dlea Green Sand Beach (Mahana Bay)",18.9363,-155.647,1,"n",140,0,"Ka\u02bb\u016b","HIZ052"],"south_point":["Ka Lae (South Point)",18.9106,-155.6814,0,"n",180,0,"Ka\u02bb\u016b","HIZ052"],"kaalualu":["Ka\u02bbalualu Bay",18.9664,-155.6157,1,"n",170,0,"Ka\u02bb\u016b","HIZ052"],"whittington":["Whittington Beach Park (Honu\u02bbapo)",19.0852,-155.5509,1,"n",130,0,"Ka\u02bb\u016b","HIZ052"],"honuapo":["Honu\u02bbapo Bay (Honu\u02bbapo Estuary)",19.0885,-155.5493,1,"n",140,0,"Ka\u02bb\u016b","HIZ052"],"a_bay":["\u02bbAnaeho\u02bbomalu Bay (A-Bay)",19.9155,-155.8898,1,"c",270,1,"Kohala","HIZ026"],"mauna_lani_makaiwa":["Makaiwa Bay (Mauna Lani)",19.9444,-155.8764,1,"c",285,1,"Kohala","HIZ026"],"kukio_kikaua":["K\u012bkaua Point Beach (K\u016bki\u02bbo)",19.8181,-156.0003,1,"s",270,1,"Kona","HIZ026"],"puako":["Puak\u014d",19.9675,-155.8467,1,"c",290,1,"Kohala","HIZ026"],"mahukona":["M\u0101hukona",20.1835,-155.9004,0,"n",270,0,"Kohala","HIZ026"],"kealakekua_manini":["Kealakekua Bay (Manini Beach)",19.4711,-155.9209,1,"c",260,1,"Kona","HIZ023"],"old_kona_airport":["Pawai Bay and Old Kona Airport Park",19.6439,-156.0091,1,"c",280,1,"Kona","HIZ023"],"kohanaiki":["Kohanaiki Beach Park (Pine Trees)",19.6925,-156.0452,1,"c",280,1,"Kona","HIZ023"],"hookena":["Ho\u02bbokena Beach Park",19.3797,-155.8979,0,"c",250,0,"Kona","HIZ023"]}};
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('multi.js')>-1){S=ss[i];break;}}}
   var own=/\/embed\/multi(\.html)?$/.test(location.pathname);
@@ -21,7 +21,7 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4]});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
   if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
@@ -70,7 +70,7 @@
   var slides='',rows='';
   B.forEach(function(b,i){
     slides+='<div class="osm-sl" role="group" aria-label="'+esc(b.name)+', '+(i+1)+' of '+N+'"><div class="osm-nm">'+esc(b.name)+'</div><div class="osm-m">Loading</div><p class="osm-note"></p>'+
-      '<a class="osm-cta" href="'+SITE+I[1]+b.id+'?ref=w-card" target="_blank" rel="noopener">Full safety report</a></div>';
+      '<a class="osm-cta" href="'+SITE+'/?island='+ik+(b.id?'&beach='+b.id:'')+'&ref=w-card" target="_blank" rel="noopener">View full map</a></div>';
     rows+='<button type="button" class="osm-row" data-i="'+i+'"><span class="osm-rn"><b>'+esc(b.name)+'</b><i></i></span><span class="osm-x">...</span><span class="osm-x">...</span><span class="osm-x">...</span></button>';
   });
   var host=document.createElement('div');host.className='osm-host';
@@ -125,38 +125,199 @@
     // Keep the same beach in view when the column changes width.
     window.addEventListener('resize',function(){track.scrollLeft=cur*track.clientWidth;});
   }
+  // SURF: the same number the OceanSafe app shows for this beach. One island point plus one
+  // point per shore from the app's own feed, calibrated and projected onto the way the beach
+  // faces. The constants and this math are read out of index.html by
+  // scripts/build_embed_data.mjs, which stops the build if the app's version changes.
+  // No reading means null, which the card prints as n/a. Never a calm number by default.
+  var SC={"f":1.12,"fl":0.3,"r":{"base":0.4,"max":1,"T0":8,"T1":14,"swLo":140,"swHi":235,"faceLo":135,"faceHi":225},"n":{"peak":0.6,"T0":9,"T1":12,"offFull":120,"offNone":160,"swLo":285,"swHi":45}};
+  function fin(v){return typeof v==='number'&&isFinite(v);}
+  function hCal(h){return Math.max(h,h*SC.f);}
+  function cosTo(d,b){var a=(d-b.fc+360)%360;return Math.cos((a>180?a-360:a)*Math.PI/180);}
+  // b.bn marks a west beach that long north swell bends onto (the app's BEND rule).
+  function flr(d,T,b){
+    var N=SC.n;if(!b.bn||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
+    function u(x){return Math.max(0,Math.min(1,x));}
+    return SC.fl+(N.peak-SC.fl)*u((T-N.T0)/(N.T1-N.T0))*u((N.offNone-Math.abs((d-b.fc+540)%360-180))/(N.offNone-N.offFull));
+  }
+  function proj(d,b,T){return Math.max(flr(d,T,b),cosTo(d,b))*(b.rf?.4:1);}
+  function reefF(d,T,c,b){
+    var R=SC.r;if(!b.rf)return 1;
+    if(!(c>0)||!fin(T)||d<R.swLo||d>R.swHi||b.fc<R.faceLo||b.fc>R.faceHi)return R.base;
+    var k=Math.max(0,Math.min(1,(T-R.T0)/(R.T1-R.T0)));
+    return R.base+k*(R.max-R.base);
+  }
+  function seaPt(m){
+    if(!m||!fin(m.wave_height))return null;
+    function n(v){return fin(v)?v:null;}
+    return {surf:+hCal(m.wave_height).toFixed(1),dir:Math.round(m.wave_direction==null?0:m.wave_direction),per:Math.round(m.wave_period==null?0:m.wave_period),
+      sw_h:n(m.swell_wave_height),sw_t:n(m.swell_wave_period),sw_d:n(m.swell_wave_direction),
+      ww_h:n(m.wind_wave_height),ww_d:n(m.wind_wave_direction)};
+  }
+  function effPt(p,b){
+    var v=p.surf*proj(p.dir,b,p.per);
+    if(fin(p.sw_h)&&fin(p.sw_d)){var c=cosTo(p.sw_d,b);v=Math.max(v,hCal(p.sw_h)*Math.max(flr(p.sw_d,p.sw_t,b),c)*reefF(p.sw_d,p.sw_t,c,b));}
+    if(fin(p.ww_h)&&fin(p.ww_d))v=Math.max(v,hCal(p.ww_h)*proj(p.ww_d,b));
+    return v;
+  }
+  // px is the feed answer for the island. b carries fc (facing), rf (reef) and r (shore name).
+  // With no beach picked the card shows the island point itself. A beach the app has no
+  // record for has no app number, so it gets none here either.
+  function surfFor(px,b){
+    var base=seaPt(px&&px.s&&px.s.current);if(!base)return null;
+    if(!b)return base.surf;
+    if(!fin(b.fc))return null;
+    var v=effPt(base,b),sh=px.sm&&seaPt(px.sm[b.r]);
+    if(sh)v=Math.max(v,effPt(sh,b));
+    // b.sf: a second way the water is open to swell (swell_facing in the beach record). Larger wins.
+    return b.sf?Math.max(v,surfFor(px,{fc:b.sf,rf:b.rf,r:b.r,bn:b.bn})):v;
+  }
+  // NWS SURF MATCH. The one rule for "does a National Weather Service High Surf Advisory or
+  // Warning cover this beach right now". index.html carries this block word for word between the
+  // NWS SURF MATCH markers, and tests/nws/run.mjs fails if the two differ. Change it here first.
+  //
+  // A beach is covered when the alert lists its NWS forecast zone AND the alert text does not
+  // clearly say that only other shores of that island are meant. Anything unclear counts as
+  // covered. The number of feet in the bulletin is never read.
+  //
+  // nwsRead(json): the api.weather.gov active alerts answer in, a list of surf alerts out.
+  // null means the answer could not be read, which is not the same as [] (no surf alert).
+  function nwsRead(j){
+    if(!j||!Array.isArray(j.features))return null;
+    var out=[],i,p,a,z;
+    for(i=0;i<j.features.length;i++){
+      p=j.features[i]&&j.features[i].properties;
+      if(!p||typeof p.event!=='string')return null;
+      if(!/^High Surf (Advisory|Warning)$/.test(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||p.expires||'');
+      out.push({ev:p.event,warn:/Warning/.test(p.event),zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z),tx:nwsWhere(p.description)});
+    }
+    return out;
+  }
+  // The WHERE part of the bulletin when it has one, else all of it, in plain capitals.
+  function nwsWhere(d){
+    var t=String(d||'').toUpperCase().replace(/[\u02BB\u2018\u2019'`]/g,'').replace(/\u0100/g,'A').replace(/\u014C/g,'O').replace(/\u016A/g,'U').replace(/\u012A/g,'I').replace(/-/g,' ').replace(/\s+/g,' ');
+    var m=/\* ?WHERE ?\.*(.*?)(?=\* ?[A-Z]|$)/.exec(t);
+    return (m&&m[1].trim())||t;
+  }
+  var NWS_ISL={kauai:/\bKAUAI\b/,oahu:/\bOAHU\b/,maui:/\bMAUI\b/,hawaii:/\bBIG ISLAND\b|\bHAWAII ISLAND\b|\bISLAND OF HAWAII\b/};
+  var NWS_ANY=/\b(KAUAI|OAHU|MAUI|BIG ISLAND|HAWAII ISLAND|ISLAND OF HAWAII|MOLOKAI|LANAI|NIIHAU|KAHOOLAWE)\b/,NWS_ALL=/\bALL (OF )?(THE )?(MAIN )?(HAWAIIAN )?ISLANDS?\b/;
+  var NWS_DEG={NORTH:0,NORTHEAST:45,EAST:90,SOUTHEAST:135,SOUTH:180,SOUTHWEST:225,WEST:270,NORTHWEST:315};
+  // The compass directions the text gives for one island. A phrase owns the islands that follow it,
+  // up to the next phrase or the end of its sentence, so shores of one island never pass to another.
+  // null means unclear, and unclear counts as covered: no phrase for this island, the island also
+  // named outside a phrase, only part of it named ("north facing shores of windward Oahu"), or a
+  // facing left over that no phrase owns.
+  function nwsDirs(tx,isl){
+    var D='(?:NORTH|SOUTH)(?: ?(?:EAST|WEST))?|EAST|WEST',me=NWS_ISL[isl];
+    var part=new RegExp('\\b(?:'+D+'|WINDWARD|LEEWARD|PORTIONS OF|PARTS OF) (?:THE )?'+(isl==='hawaii'?'BIG':isl.toUpperCase()));
+    var re=new RegExp('\\b((?:'+D+')(?: FACING)?(?:(?:,? AND|,? OR|,| ?/)+ ?(?:'+D+')(?: FACING)?)*) (?:SHORES?|BEACHES|COASTS?)(?: AND REEFS)? OF ','g');
+    var m,c=[],i,s,rest='',at=0,dirs=[];
+    if(!me)return null;
+    while((m=re.exec(tx)))c.push({d:m[1],a:m.index,b:re.lastIndex});
+    for(i=0;i<c.length;i++){
+      s=tx.slice(c[i].b,i+1<c.length?c[i+1].a:tx.length).split('.')[0];
+      rest+=tx.slice(at,c[i].a)+' ';at=c[i].b+s.length;
+      if(part.test(s))return null;
+      if(me.test(s)||NWS_ALL.test(s))c[i].d.replace(/(NORTH|SOUTH) (EAST|WEST)/g,'$1$2').split(/[^A-Z]+/).forEach(function(w){if(NWS_DEG[w]!=null)dirs.push(NWS_DEG[w]);});
+    }
+    rest+=tx.slice(at);
+    return dirs.length&&!me.test(rest)&&!/ FACING /.test(rest)?dirs:null;
+  }
+  // b: {zone, facing, isl}. a: one alert from nwsRead. The time window is checked apart.
+  function nwsCovers(a,b){
+    if(a.zones.length&&b.zone){if(a.zones.indexOf(b.zone)<0)return false;}
+    else if(NWS_ANY.test(a.tx)&&!NWS_ISL[b.isl].test(a.tx)&&!NWS_ALL.test(a.tx))return false;
+    var d=nwsDirs(a.tx,b.isl);
+    if(!d||typeof b.facing!=='number'||!isFinite(b.facing))return true;
+    return d.some(function(x){return Math.abs(((b.facing-x)%360+540)%360-180)<=90;});
+  }
+  // The alert covering beach b at any moment from t0 to t1 (one moment when t1 is left out).
+  // A Warning wins over an Advisory, then the one that ends last.
+  function nwsFind(list,b,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      if(t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
+      if(!hit||(a.warn&&!hit.warn)||(a.warn===hit.warn&&a.to>hit.to))hit=a;
+    });
+    return hit;
+  }
+  // NWS on the cards. The matcher above is scripts/nws_surf.inc.js, the same text the app carries,
+  // so a card and the app flag the same beaches. One request for all of Hawaii, to the same
+  // copy on our server the app reads, so the weather service never sees the visitor. The request
+  // names no beach. null means the lookup did not work, or the copy is over 45 minutes old (the
+  // app's limit). The card then says so and shows nothing in its calm color.
+  function nwsGet(){
+    var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
+    return fetch(SITE+'/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);var at=j?Date.parse(j.at):0;return at&&Date.now()-at<=27e5?nwsRead(j):null;}).catch(function(){clearTimeout(t);return null;});
+  }
+  // The alert in effect now: its name, or '' for none. zone null is the island overview, which
+  // names an alert when it covers any beach on the island, as the app does.
+  function nwsFor(al,zone,fc){
+    var now=Date.now(),hit=null,I0=DATA[ik]||{};
+    if(!al)return '';
+    if(zone)hit=nwsFind(al,{zone:zone,facing:fc,isl:ik},now);
+    else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
+    return hit?hit.ev:'';
+  }
+  // READINGS: everything on the card comes from our own server, so no weather service sees the
+  // visitor. Two requests, each for the whole island: /api/wx?k=live is the app's feed, for the surf
+  // number. /api/wx?k=cards is wind, UV and the open ocean wave at each beach. An answer that failed
+  // or cannot be read is null, and the card then prints n/a and never a calm reading.
+  function feed(q){
+    var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},8000);}catch(e){}
+    return fetch(SITE+'/api/wx?'+q+'&island='+ik,o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);return j;}).catch(function(){clearTimeout(t);return null;});
+  }
+  function young(at,min){return at>0&&Date.now()-at<=min*6e4;}
+  // The server keeps a cards copy for an hour at most, so 90 minutes means something is stuck, or
+  // this device's clock is wrong. Either way the reading is old: it is never shown as a number and
+  // never as calm, but if it is high it still raises the warning. The same goes for the app's feed,
+  // which carries the time of its reading in Hawaii time and is kept for up to 70 minutes.
+  function cardsGet(){return feed('k=cards').then(function(j){return j&&j.b?{b:j.b,ok:young(Date.parse(j.at),90)}:null;});}
+  function seaGet(){return feed('k=live').then(function(j){var c=j&&j.s&&j.s.current;return c?{px:j,ok:young(Date.parse(c.time+':00-10:00'),120)}:null;});}
+  // One place. wind, uv and wave are what may be shown, null when missing or old. lv is the higher
+  // of the app's surf number and the open ocean wave, old or not, and -1 when there is neither.
+  // calm is true only when both of those loaded and are fresh.
+  function reading(C,S,id,b){
+    var r=(C&&C.b[id])||[],raw=num(r[2]),app=S?surfFor(S.px,b):null,f=!!(C&&C.ok),g=!!(S&&S.ok);
+    return {wind:f?num(r[0]):null,uv:f?num(r[1]):null,wave:g?app:null,lv:Math.max(app==null?-1:app,raw==null?-1:raw),calm:f&&g&&raw!=null&&app!=null};
+  }
   function chip(l,v,c){return '<div class="osm-chip '+(c||'')+'"><span class="osm-v">'+v+'</span><span class="osm-l">'+l+'</span></div>';}
   function cell(el,v,c){el.textContent=v;el.className='osm-x'+(c?' '+c:'');}
-  function paint(i,f,mc){
+  // The number shown is the app's. The warning level takes the higher of the app's number and
+  // the open ocean reading at the beach, so a warning the card gave before is never lost.
+  // When either did not load or is old, the surf is never in the calm color.
+  // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
+  function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
+  function paint(i,R,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
-    if(!f){
-      m.innerHTML='';m.style.minHeight='0';note.textContent='Check live conditions and our full beach report before you go in.';
+    var ev=nwsFor(al,b.id?b.z:null,b.id?b.fc:null);
+    function say(hi){if(!flag)return;var t=[];if(b.cat==='n')t.push('Not a swimming beach');else if(b.cat==='h')t.push('Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
+    var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
+    if(wd==null&&ux==null&&lv<0){
+      m.innerHTML='';m.style.minHeight='0';note.textContent=(b.cat==='n'?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
-      if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(b.cat==='h'?'Known hazards':'');
+      say(!!ev);
       return;
     }
-    var wave=(mc&&mc.wave_height!=null&&!isNaN(mc.wave_height))?Number(mc.wave_height):null;
-    var th=b.sh?[2,4]:[1.5,3],wc=wave==null?'':(wave<th[0]?'':(wave<th[1]?'w':'b'));
-    var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=Math.round(f.wind_speed_10m)+'mph',wnc=f.wind_speed_10m>22?'w':'';
-    var uv=Math.round(f.uv_index),uc=f.uv_index>=8?'b':(f.uv_index>=6?'w':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||!R.calm||lv>=th[0])?'w':''),gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
+    var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     m.innerHTML=chip('Surf',wv,wc)+chip('Wind',wn,wnc)+chip('UV',uv,uc);
-    var high=wave!=null&&wave>=th[1];
-    if(b.cat==='n')note.textContent='Not a swimming beach. See the report for why.';
-    else if(high)note.textContent='Surf is high today. Check the full conditions before entering.';
-    else if(b.cat==='h')note.textContent='Known hazards here. Read the full report before you go in.';
-    else note.textContent='A modeled estimate. Always check the full report and a lifeguard.';
+    var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
+    // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
+    if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
+    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
+    else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
+    else note.textContent=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
-    if(flag)flag.textContent=b.cat==='n'?'Not a swimming beach':(high?'High surf':(b.cat==='h'?'Known hazards':''));
+    say(high);
   }
-  // One request per feed covers every beach. A list comes back for several places, one object for one place.
-  var la=B.map(function(b){return b.lat}).join(','),lo=B.map(function(b){return b.lon}).join(','),tz='Pacific/Honolulu';
-  var fc='https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=wind_speed_10m,uv_index&wind_speed_unit=mph&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+la+'&longitude='+lo+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  function get(u){return fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){return j==null?null:(Array.isArray(j)?j:[j]);}).catch(function(){return null});}
-  function failAll(){B.forEach(function(b,i){paint(i,null,null);});}
-  Promise.all([get(fc),get(mar)]).then(function(res){
-    var F=res[0],M=res[1]||[];
-    if(!F||F.length<N)return failAll();
-    B.forEach(function(b,i){paint(i,F[i]&&F[i].current,M[i]&&M[i].current);});
-  }).catch(failAll);
+  var nws=nwsGet();
+  function failAll(al){B.forEach(function(b,i){paint(i,reading(null,null),al);});}
+  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
+    var al=res[2];
+    B.forEach(function(b,i){paint(i,reading(res[0],res[1],b.id||'_island',b.id?b:null),al);});
+  }).catch(function(){nws.then(failAll);});
 })();

@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v511-2026-12-23-river-and-state-water';   // River gauges on four islands, State water advisories and State bacteria tests (/api/water), on top of v508. Held by open PRs: v491 (185), v495 (192), v507 (205), v509 (206), v510 (213).
+const CACHE_VERSION = 'v540-2026-12-25-river-and-state-water';   // River gauges on four islands, State water advisories and State bacteria tests (/api/water), on top of v538 (PR 229). v539 is held by PR 231. Check open PRs before picking the next one.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

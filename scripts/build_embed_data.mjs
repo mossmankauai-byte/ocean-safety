@@ -1,15 +1,61 @@
 // Builds embed/badge.js, embed/multi.js and embed/beaches.json, the four island beach list for
-// the partner widget. Kauaʻi comes from scripts/data/embed-kauai.json (its data
+// the widget cards. Kauaʻi comes from scripts/data/embed-kauai.json (its data
 // lives inside index.html); Maui, Oʻahu and Hawaiʻi Island come from data/<island>.js.
 // Only beaches with a /<island>/today/<id> page are listed, so every widget links
 // to a real report. Run: node scripts/build_embed_data.mjs
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { pathToFileURL } from 'url';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIRS = { maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
 const SHELTERED = ['lagoon', 'reef_shielded', 'pocket', 'pocket_beach', 'bay'];
 const all = { kauai: JSON.parse(fs.readFileSync(path.join(root, 'scripts/data/embed-kauai.json'), 'utf8')) };
+// SURF. The cards print the app's own surf number, so the calibration, the exposure floor, the
+// reef constants and each beach's facing come from index.html, the one place they are kept.
+// If the app's math is reworded this stops, so the cards can never drift from it quietly.
+const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const need = (re, what) => { const m = app.match(re); if (!m) throw new Error('build_embed_data: cannot find ' + what + ' in index.html. The cards copy the app surf math; update scripts/embed_surf.inc.js to match, then this check.'); return m; };
+const SURF = {
+  f: +need(/surf:\s*\{\s*factor:\s*([\d.]+)\s*\}/, 'FEED_CAL.surf.factor')[1],
+  fl: +need(/exposureFloor:\s*([\d.]+)/, 'FEED_CAL.swellDir.exposureFloor')[1],
+  r: JSON.parse(need(/const REEF=(\{[^}]+\});/, 'REEF')[1].replace(/([{,])\s*([A-Za-z0-9]+):/g, '$1"$2":').replace(/:\./g, ':0.')),
+};
+const BEND = vm.runInNewContext('(' + need(/const BEND=(\{.*\});/, 'BEND')[1] + ')');
+SURF.n = Object.fromEntries(['peak', 'T0', 'T1', 'offFull', 'offNone', 'swLo', 'swHi'].map(k => [k, BEND[k]]));
+// The beaches swellFloor() in index.html covers.
+const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.facing >= BEND.faceLo && b.facing <= BEND.faceHi;
+for (const src of [
+  "  if(!BEND.shores[b.r]||b.reef||b.morph==='lagoon'||b.facing<BEND.faceLo||b.facing>BEND.faceHi)return EXPOSURE_FLOOR;",
+  "  if(!Number.isFinite(T)||(dir<BEND.swLo&&dir>BEND.swHi))return EXPOSURE_FLOOR;",
+  "  const n=Math.abs((dir-b.facing+540)%360-180),u=x=>Math.max(0,Math.min(1,x));",
+  "  return EXPOSURE_FLOOR+(BEND.peak-EXPOSURE_FLOOR)*u((T-BEND.T0)/(BEND.T1-BEND.T0))*u((BEND.offNone-n)/(BEND.offNone-BEND.offFull));",
+  "  let v=surf*proj(sd,b,pt?pt.period:null);",
+  "function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}",
+  "function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}",
+  "  if(!(cosOn>0)||!Number.isFinite(T)||dir<REEF.swLo||dir>REEF.swHi||b.facing<REEF.faceLo||b.facing>REEF.faceHi)return REEF.base;",
+  "  const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));",
+  "      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));",
+  "      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));",
+  "  const v=(sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;",
+  "  return Number.isFinite(b.swell_facing)?Math.max(v,effShore(D,Object.assign({},b,{facing:b.swell_facing,swell_facing:null}))):v;",
+  "surf: surfValid ? +Math.max(s.current.wave_height, s.current.wave_height*FEED_CAL.surf.factor).toFixed(1) : null,",
+]) if (!app.includes(src)) throw new Error('build_embed_data: the app surf math changed in index.html (missing: ' + src.trim().slice(0, 60) + '). Update scripts/embed_surf.inc.js to match, then this check.');
+// Kauaʻi beach records sit inside index.html. Facing, reef and shore are read from there by id.
+for (const [id, b] of Object.entries(all.kauai)) {
+  const i = app.indexOf("{id:'" + id + "',");
+  // A place the app has no beach record for carries its own facing and reef in embed-kauai.json.
+  // Without them its card could only ever print n/a for surf, so the build stops.
+  if (i < 0) {
+    if (!Number.isFinite(b.facing) || typeof b.reef !== 'boolean' || !b.r) throw new Error('build_embed_data: ' + id + ' is not in index.html. Give it facing, reef and r in scripts/data/embed-kauai.json, or its card shows no surf.');
+    continue;
+  }
+  const j = app.indexOf("{id:'", i + 5), rec = app.slice(i, j < 0 ? i + 3000 : j);
+  const fc = rec.match(/[,{\s]facing:(\d+)/), rg = rec.match(/[,{\s]r:'([^']+)'/);
+  if (!fc || !rg) throw new Error('build_embed_data: no facing or shore for ' + id + ' in index.html');
+  b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
+  b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1];
+}
 for (const [k, dir] of Object.entries(DIRS)) {
   const ctx = { window: { ISLANDS: { [k]: {} } }, RULES: new Proxy({}, { get: () => () => () => false }), console };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'data', k + '.js'), 'utf8'), ctx);
@@ -20,23 +66,40 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing };
   }
   all[k] = out;
 }
 const code = { swim: 's', conditional: 'c', noswim: 'n', hazard: 'h' };
+// NWS forecast zone per beach, read from the app's own table. The cards match surf alerts by it.
+const zoneSrc = app.match(/const BEACH_NWS_ZONE=\{([^}]*)\}/);
+if (!zoneSrc) throw new Error('build_embed_data: BEACH_NWS_ZONE is not in index.html');
+const ZONES = Object.fromEntries([...zoneSrc[1].matchAll(/(\w+):'(HIZ\d{3})'/g)].map(m => [m[1], m[2]]));
 const compact = {};
 for (const [k, beaches] of Object.entries(all)) {
   compact[k] = {};
-  for (const [id, b] of Object.entries(beaches)) compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category]];
+  for (const [id, b] of Object.entries(beaches)) {
+    if (!ZONES[id]) throw new Error('build_embed_data: no NWS zone for ' + k + '/' + id + ' in BEACH_NWS_ZONE in index.html');
+    if (!Number.isFinite(b.facing) || !b.r) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
+    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r, ZONES[id]];
+    if (bends(b) || b.swell_facing) compact[k][id].push(bends(b) ? 1 : 0);
+    if (b.swell_facing) compact[k][id].push(b.swell_facing);
+  }
 }
-const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8');
+const surfFn = fs.readFileSync(path.join(root, 'scripts/embed_surf.inc.js'), 'utf8').replace(/\n$/, '').replace('__SURF__', JSON.stringify(SURF));
+// The cards treat an alert copy as too old at the app's own limit.
+if (!app.includes('const NWS_MAX_AGE=45*60*1000')) throw new Error('build_embed_data: the app changed how old an alert copy may be. Update scripts/embed_nws_card.inc.js to match.');
+const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'utf8');
+if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
+const nwsFn = nwsMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
+const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'utf8').replace(/\n$/, '');
+const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that
 // do not declare UTF-8.
 const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 fs.writeFileSync(path.join(root, 'embed/badge.js'), js);
 // The several beach widget carries the same list, from its own template.
-const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8');
+const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 const list = {};
 for (const [k, beaches] of Object.entries(all)) {
@@ -45,3 +108,10 @@ for (const [k, beaches] of Object.entries(all)) {
 }
 fs.writeFileSync(path.join(root, 'embed/beaches.json'), JSON.stringify(list));
 console.log(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Object.keys(v).length])));
+// Last, so build_card_points.mjs can read the new coordinates from embed/multi.js.
+// Every beach needs its reading from the server: /api/wx?k=cards answers from card_points.mjs.
+const POINTS = (await import(pathToFileURL(path.join(root, 'netlify/functions/data/card_points.mjs')).href)).default;
+for (const [k, beaches] of Object.entries(all)) for (const [id, b] of Object.entries(beaches)) {
+  const p = POINTS[k] && POINTS[k].b[id];
+  if (!p || p[2] !== b.lat || p[3] !== b.lon) throw new Error('build_embed_data: ' + k + '/' + id + ' is new or moved. Run node scripts/build_card_points.mjs');
+}

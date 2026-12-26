@@ -2,12 +2,15 @@
 // usage page: headline tiles, then where people came from, what they opened,
 // where they are, and every count by day and by week.
 //
-// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget[&ch=..][&isl=..][&dev=..][&rg=..]
+// GET /api/os-detail?days=1|7|30|90&part=core|where|what|did|trip|widget|share[&ch=..][&isl=..][&dev=..][&rg=..]
 //   core  -> { totals, prev, daily, weekly }
 //   where -> { channels, partners, referrers, islands, regions, cities, devices, systems, hours }
 //   what  -> { beaches, pages, landing, tabs, clicks, events }
 //   did   -> { actions }  (Culture, layers, subtabs, islands, outlook, videos, partner taps, by label)
 //   widget -> { funnel, sites, card }  (the free /embed/ widget: our page, sites using it, clicks into the full map)
+//   share -> { totals, fresh, ways, things }  (the app's Share buttons: what was sent, how, and the visits that came back)
+//   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
+//            monthly report partners get; needs &month=YYYY-MM and ignores days. Add &dev=Mobile for phones only.)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
@@ -181,6 +184,8 @@ const series = (bucket, w) => `SELECT toString(${bucket}) b,
 const SERIES_KEYS = ['people', 'visits', 'pageviews', 'opens', 'outbound', 'affiliate', 'qr', 'youtube', 'search', 'ai'];
 
 const WTAG = `coalesce(toString(properties.embed_ref), '')`;
+// How a friend sent the link this visit came in on (msg, wa, line, copy). On every event of that visit and no other.
+const VIA = `coalesce(toString(properties.arrived_via), '')`;
 const FRAMED = `(coalesce(toString(properties.embedded), '') = 'true')`;
 const EMBED_PV = `(event = '$pageview' AND properties.$pathname IN ('/embed', '/embed/', '/embed/index.html'))`;
 const PREV_OPEN = `(event = '$pageview' AND properties.kind = 'beach' AND ${WTAG} = 'w-preview')`;
@@ -285,13 +290,38 @@ const PARTS = {
     sites: `SELECT ${WTAG} tag, max(if(${FRAMED} AND ${RD} != '$direct', ${RD}, '')) site,
         countIf(event = 'embed_loaded') loads, count(DISTINCT if(${FRAMED}, distinct_id, NULL)) people,
         countIf(event = '$pageview' AND properties.kind = 'beach' AND ${FRAMED}) opens,
-        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks
+        count(DISTINCT if(event = '$pageview' AND NOT ${FRAMED}, properties.$session_id, NULL)) + countIf(event = 'embed_open') clicks,
+        countIf(event = 'share_tap') shares
       FROM events WHERE ${WTAG} LIKE 'w-%' AND ${WTAG} NOT IN ('w-preview', 'w-card') AND ${CUR(n)} AND ${PROD}
       GROUP BY tag ORDER BY loads DESC, clicks DESC LIMIT 100`,
-    // The small card sends nothing from the site it sits on. Only a click through to our page is counted.
-    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count() clicks, count(DISTINCT distinct_id) people
-      FROM events WHERE event = '$pageview' AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
+    // The small card sends nothing from the site it sits on. Only a click through to our page is counted, once
+    // per visit: the tag stays in the address, so every beach opened after it is a page view with the tag too.
+    card: `SELECT if(${RD} IN ('', '$direct'), 'Unknown', ${RD}) site, count(DISTINCT if(event = '$pageview', properties.$session_id, NULL)) clicks,
+        count(DISTINCT distinct_id) people, countIf(event = 'share_tap') shares
+      FROM events WHERE event IN ('$pageview', 'share_tap') AND match(${CU}, '[?&]ref=w-card') AND ${CUR(n)} AND ${PROD}
       GROUP BY site ORDER BY clicks DESC LIMIT 50`,
+  }),
+
+  // share_menu is the share sheet opening, share_tap a button on it, share_landing a visit that opened a shared
+  // link. Who sent it, who got it and what they said is never known here. An address copied by hand is not seen.
+  share: (n) => ({
+    totals: `SELECT countIf(event = 'share_menu'), countIf(event = 'share_tap'), count(DISTINCT if(event = 'share_tap', distinct_id, NULL)),
+        count(DISTINCT if(${VIA} != '', properties.$session_id, NULL)), count(DISTINCT if(${VIA} != '', distinct_id, NULL))
+      FROM events WHERE ${CUR(n)} AND ${PROD}`,
+    // People whose first event ever came on a shared link, inside the window.
+    fresh: `SELECT countIf(v != '' AND f >= ${HDAY('now()')} - ${n - 1}
+        AND distinct_id IN (SELECT distinct_id FROM events WHERE ${CUR(n)} AND ${PROD}))
+      FROM (SELECT distinct_id, argMin(${VIA}, timestamp) v, min(${HDAY('timestamp')}) f FROM events WHERE ${PROD} GROUP BY distinct_id)`,
+    ways: `SELECT if(event = 'share_tap', coalesce(toString(properties.channel), ''), coalesce(toString(properties.via), '')) w,
+        countIf(event = 'share_tap') taps, count(DISTINCT if(event = 'share_tap', distinct_id, NULL)) senders,
+        countIf(event = 'share_landing') visits, count(DISTINCT if(event = 'share_landing', distinct_id, NULL)) came
+      FROM events WHERE event IN ('share_tap', 'share_landing') AND ${CUR(n)} AND ${PROD}
+      GROUP BY w ORDER BY taps DESC, visits DESC LIMIT 10`,
+    things: `SELECT coalesce(toString(properties.kind), '') k, coalesce(toString(properties.island), '') i, coalesce(toString(properties.id), '') d,
+        max(if(event = 'share_tap', coalesce(toString(properties.name), ''), '')) nm,
+        countIf(event = 'share_tap') taps, countIf(event = 'share_landing') visits
+      FROM events WHERE event IN ('share_tap', 'share_landing') AND ${CUR(n)} AND ${PROD}
+      GROUP BY k, i, d ORDER BY taps DESC, visits DESC LIMIT 100`,
   }),
 
   trip: (n) => ({
@@ -307,6 +337,49 @@ const PARTS = {
     months: `SELECT toString(toStartOfMonth(toTimeZone(fa, 'Pacific/Honolulu'))) m, count(), countIf(ra >= 2), countIf(${LANDED}), countIf(${LANDED} AND oh > 0)
       FROM (${TRIP(n)}) WHERE ${PLANNED} GROUP BY m ORDER BY m DESC LIMIT 12`,
   }),
+};
+
+// One Hawaii calendar month, and the same stretch of the month before it. A month still running is
+// compared day for day (December 1 to 24 against November 1 to 24), never against a whole month.
+// Pure, so a test can run it. Returns null for anything that is not a month that has started.
+export function monthWindow(m, now = new Date()) {
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(m || '')) return null;
+  const [y, mo] = m.split('-').map(Number);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const today = iso(new Date(now.getTime() - 10 * 3600 * 1000));   // Hawaii is UTC-10 all year
+  const from = `${m}-01`, last = iso(new Date(Date.UTC(y, mo, 0)));
+  if (from > today) return null;
+  const to = last < today ? last : today;
+  const pLast = iso(new Date(Date.UTC(y, mo - 1, 0)));
+  const pFrom = `${pLast.slice(0, 7)}-01`;
+  const sameDay = `${pLast.slice(0, 7)}-${to.slice(8)}`;
+  // A full month is compared with the full month before it, whatever their lengths.
+  const pTo = to === last || sameDay > pLast ? pLast : sameDay;
+  return { from, to, pFrom, pTo };
+}
+const BETWEEN = (a, b) => `${HDAY('timestamp')} >= toDate('${a}') AND ${HDAY('timestamp')} <= toDate('${b}')`;
+const monthQueries = (w) => {
+  const W = `${BETWEEN(w.from, w.to)} AND ${PROD}`;
+  const total = (c) => `SELECT count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
+      countIf(event = 'poi_dwell') opens FROM events WHERE ${c} AND ${PROD}`;
+  const by = (expr, more = '') => `SELECT ${expr} k, count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits
+      FROM events WHERE ${W}${more} GROUP BY k ORDER BY people DESC LIMIT 40`;
+  return {
+    total: total(BETWEEN(w.from, w.to)),
+    before: total(BETWEEN(w.pFrom, w.pTo)),
+    beaches: `SELECT coalesce(nullIf(properties.name, ''), 'Unknown') k, count() opens, count(DISTINCT distinct_id) people
+      FROM events WHERE event = 'poi_dwell' AND properties.kind = 'beach' AND ${W} GROUP BY k ORDER BY opens DESC LIMIT 15`,
+    islands: by(ISLAND),
+    regions: by(REGION),
+    channels: `SELECT ch, count() people, sum(s) visits FROM (
+        SELECT distinct_id, argMin(${CHANNEL}, timestamp) ch, count(DISTINCT properties.$session_id) s
+        FROM events WHERE ${W} GROUP BY distinct_id) GROUP BY ch ORDER BY people DESC LIMIT 20`,
+    hours: by(`toHour(toTimeZone(timestamp, 'Pacific/Honolulu'))`),
+    days: by(`toString(${HDAY('timestamp')})`),
+    wants: `SELECT coalesce(toString(properties.tab), '') tb, coalesce(toString(properties.label), '') lb,
+        count() taps, count(DISTINCT distinct_id) people
+      FROM events WHERE event = 'subtab_tap' AND ${W} GROUP BY tb, lb ORDER BY taps DESC LIMIT 60`,
+  };
 };
 
 async function hog(query) {
@@ -350,11 +423,14 @@ export default async (req) => {
   const q = new URL(req.url).searchParams;
   const asked = Number(q.get('days'));
   const days = [1, 7, 30, 90].includes(asked) ? asked : 30;
-  const part = PARTS[q.get('part')] ? q.get('part') : 'core';
+  const month = q.get('part') === 'month' ? monthWindow(q.get('month')) : null;
+  if (q.get('part') === 'month' && !month) return json({ ok: false, reason: 'month' }, 400);
+  const part = month ? 'month' : PARTS[q.get('part')] ? q.get('part') : 'core';
 
   try {
-    const F = filterSql(q, days);
-    const Q = PARTS[part](days);
+    // Two months back is as far as the month part reads from its own start, so older months get a wider slice window.
+    const F = filterSql(q, month ? Math.ceil((Date.now() - Date.parse(month.pFrom)) / 86400000) + 2 : days);
+    const Q = month ? monthQueries(month) : PARTS[part](days);
     // Every query in every part is scoped by "AND ${PROD}", so the slice rides along with it.
     // The trip part follows a browser across places and visits, so a slice would cut its story in half.
     if (part === 'trip') { F.sql = ''; F.used = {}; }
@@ -362,7 +438,7 @@ export default async (req) => {
     const keys = Object.keys(Q);
     const res = await Promise.all(keys.map((k) => hog(Q[k])));
     const rows = Object.fromEntries(keys.map((k, i) => [k, res[i]]));
-    return json({ ok: true, days, part, filter: F.used, asOf: new Date().toISOString(), ...shape(part, rows) });
+    return json({ ok: true, days: month ? undefined : days, part, ...(month ? { window: month } : {}), filter: F.used, asOf: new Date().toISOString(), ...shape(part, rows) });
   } catch (e) {
     return json({ ok: false, reason: String(e.message || 'unreachable') }, 502);
   }
