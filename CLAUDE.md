@@ -47,6 +47,8 @@ read at an offset around the hit.
   any question mark on to the app). The count is on /sales, "Live map on our own pages". After a change to any of
   these, or to a builder whose pages carry the map, run `python3 scripts/live_map.py`, then
   `node tests/live-map/run.mjs` (`--all` opens every view, about two minutes).
+- The four island cards of the picker (`#islandGate`) name a surf alert in force on the island where the surf number would
+  be, and never carry a green dot. After a change there or to the alert code, run `node tests/nws/picker.mjs`.
 - The text under "Crawlable static content" in `index.html` is what search engines and assistants read as the home page.
   It says first what else is on the map, then gives each island the same links. No counts there: nothing rebuilds it daily.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
