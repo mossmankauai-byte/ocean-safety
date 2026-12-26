@@ -75,9 +75,13 @@ read at an offset around the hit.
   not count. A list is not a ranking and its title never says "best" on these three islands: only Kaua'i lists may name
   a pick (`best/DELIVERY.yml`). Dish lists are `DISHES` in `scripts/build_food_pages.py`, gift lists are
   `scripts/build_gift_pages.py`, trail lists are `LISTS` in `scripts/build_trail_pages.py`. A place name goes through
-  `name_of`, never `clean`, which once left "Star Noodle" blank as a review word. After a change to a food, shop or trail
-  record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py` and
-  `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/test_list_pages.py`.
+  `name_of`, never `clean`, which once left "Star Noodle" blank as a review word. Trail lists are on all four islands,
+  Kaua'i included, and every trail page links the lists it is on. A trail list near a town (Hilo, Kona) is measured:
+  within 25 miles in a straight line from the trail's pin, nearest first, the distance on every row, and a line saying
+  the drive is longer. A side of the island is not a town or a district: the Kohala side in the records holds Waipi'o and
+  Kīholo, and South Maui holds four Haleakalā summit trails, so no list is named for either. After a change to a food,
+  shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
+  and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/test_list_pages.py`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
