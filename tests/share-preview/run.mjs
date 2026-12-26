@@ -50,37 +50,37 @@ const QUEENS_SAYS = "Is Queen's Bath open today? The County of Kauaʻi locks the
 const POLIHALE_SAYS = "Polihale State Park is not a swimming beach. Brutal shorebreak, no lifeguard, no easy rescue, and multiple deaths. Sunset and stargazing only. Stay out of the water entirely. See today's live conditions, our score, and a calmer beach nearby.";
 const LUMAHAI_SAYS = "Lumahaʻi Beach is not a swimming beach. Strong shorebreak and currents with no safe entry and multiple drownings. It's a place to photograph from the sand, not to swim. See today's live conditions, our score, and a calmer beach nearby.";
 const PAGES = {
-  '/today/hanalei': page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`, ['Hanalei Bay', 'island=kauai&beach=hanalei']),
-  '/today/kee': page('Keʻe Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning, Small Craft Advisory (read 5:02 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/kee.jpg`, ['Keʻe Beach', 'island=kauai&beach=kee']),
-  '/today/poipu': page('Poʻipū Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 20: waves near 1.9 ft, wind 7 mph, no NWS surf alert (read 5:04 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/poipu.jpg`, ['Poʻipū Beach Park', 'island=kauai&beach=poipu']),
-  '/today/anini': page('ʻAnini Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 0.8 ft, wind 6 mph (read 5:02 AM HST). ${TAIL}`, '', ['ʻAnini Beach', 'island=kauai&beach=anini']),
+  '/today/hanalei': page('Hanalei Bay Today: Live Surf and Swim Conditions, Kauaʻi', `${TAIL}`, `${SITE}/og/beaches/kauai/hanalei.jpg`, ['Hanalei Bay', 'island=kauai&beach=hanalei']),
+  '/today/kee': page('Keʻe Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: NWS High Surf Warning until Wed 6:00 AM (read 5:02 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/kee.jpg`, ['Keʻe Beach', 'island=kauai&beach=kee']),
+  '/today/poipu': page('Poʻipū Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 20: NWS High Surf Advisory until Mon 6:00 AM (read 5:04 AM HST). ${TAIL}`, `${SITE}/og/beaches/kauai/poipu.jpg`, ['Poʻipū Beach Park', 'island=kauai&beach=poipu']),
+  '/today/anini': page('ʻAnini Beach Today: Live Surf and Swim Conditions, Kauaʻi', `${TAIL}`, '', ['ʻAnini Beach', 'island=kauai&beach=anini']),
   '/today/lydgate': page('Lydgate Beach Park Today: Live Surf and Swim Conditions, Kauaʻi', TAIL, `${SITE}/og/beaches/kauai/lydgate.jpg`, ['Lydgate Beach Park', 'island=kauai&beach=lydgate']),
   // Two real pages carry a question as their search title. The preview must still say the place name.
-  '/oahu/today/hanauma_bay': page('Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions', `Dec 21 (Mon, closed today): waves near 1.2 ft, wind 8 mph, no NWS surf alert (read 12:15 PM HST). ${HANAUMA_SAYS}`, `${SITE}/og/beaches/oahu/hanauma_bay.jpg`, ['Hanauma Bay', 'island=oahu&beach=hanauma_bay']),
-  '/today/queens_bath': page("Is Queen's Bath Open Today? Gate, Surf and Hazard Check", `Dec 21: waves near 7.9 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${QUEENS_SAYS}`, `${SITE}/og/beaches/kauai/queens_bath.jpg`, ["Queen's Bath", 'island=kauai&beach=queens_bath']),
+  '/oahu/today/hanauma_bay': page('Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions', `Dec 21: Mon, closed today (read 12:15 PM HST). ${HANAUMA_SAYS}`, `${SITE}/og/beaches/oahu/hanauma_bay.jpg`, ['Hanauma Bay', 'island=oahu&beach=hanauma_bay']),
+  '/today/queens_bath': page("Is Queen's Bath Open Today? Gate, Surf and Hazard Check", `${QUEENS_SAYS}`, `${SITE}/og/beaches/kauai/queens_bath.jpg`, ["Queen's Bath", 'island=kauai&beach=queens_bath']),
   // Places that are not swimming beaches say so, and why, where the others carry the stock line.
-  '/today/polihale': page('Polihale State Park Today: Live Surf and Hazard Check, Kauaʻi', `Dec 21: waves near 9.1 ft, wind 14 mph, no NWS surf alert (read 12:15 PM HST). ${POLIHALE_SAYS}`, `${SITE}/og/beaches/kauai/polihale.jpg`, ['Polihale State Park', 'island=kauai&beach=polihale']),
-  '/today/lumahai': page('Lumahaʻi Beach Today: Live Surf and Hazard Check, Kauaʻi', `Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning (read 5:02 AM HST). ${LUMAHAI_SAYS}`, `${SITE}/og/beaches/kauai/lumahai.jpg`, ['Lumahaʻi Beach', 'island=kauai&beach=lumahai']),
+  '/today/polihale': page('Polihale State Park Today: Live Surf and Hazard Check, Kauaʻi', `${POLIHALE_SAYS}`, `${SITE}/og/beaches/kauai/polihale.jpg`, ['Polihale State Park', 'island=kauai&beach=polihale']),
+  '/today/lumahai': page('Lumahaʻi Beach Today: Live Surf and Hazard Check, Kauaʻi', `Dec 21: NWS High Surf Warning until Wed 6:00 AM (read 5:02 AM HST). ${LUMAHAI_SAYS}`, `${SITE}/og/beaches/kauai/lumahai.jpg`, ['Lumahaʻi Beach', 'island=kauai&beach=lumahai']),
   // A dated sentence in a shape the function does not know, ahead of a warning.
   '/today/odd': page('Odd Beach Today: Live Surf and Hazard Check, Kauaʻi', '21 Dec: surf 7.7 ft, wind 9 mph (read 12:15 PM HST). Odd Beach is not a swimming beach. Stay out.', '', ['Odd Beach', 'island=kauai&beach=odd']),
-  '/maui/today/kapalua': page('Kapalua Bay Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 2.1 ft, wind 11 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/maui/kapalua.jpg`, ['Kapalua Bay', 'island=maui&beach=kapalua']),
-  '/maui/today/mokapu_ulua': page('Mokapu & Ulua Beach Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 1.4 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/maui/mokapu_ulua.jpg`, ['Mokapu & Ulua Beach', 'island=maui&beach=mokapu_ulua']),
-  '/big-island/today/hapuna': page('Hāpuna Beach Today: Live Surf and Swim Conditions, Hawaiʻi Island', `Dec 21: waves near 1.8 ft, wind 5 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/og/beaches/big-island/hapuna.jpg`, ['Hāpuna Beach', 'island=hawaii&beach=hapuna']),
+  '/maui/today/kapalua': page('Kapalua Bay Today: Live Surf and Swim Conditions, Maui', `${TAIL}`, `${SITE}/og/beaches/maui/kapalua.jpg`, ['Kapalua Bay', 'island=maui&beach=kapalua']),
+  '/maui/today/mokapu_ulua': page('Mokapu & Ulua Beach Today: Live Surf and Swim Conditions, Maui', `${TAIL}`, `${SITE}/og/beaches/maui/mokapu_ulua.jpg`, ['Mokapu & Ulua Beach', 'island=maui&beach=mokapu_ulua']),
+  '/big-island/today/hapuna': page('Hāpuna Beach Today: Live Surf and Swim Conditions, Hawaiʻi Island', `${TAIL}`, `${SITE}/og/beaches/big-island/hapuna.jpg`, ['Hāpuna Beach', 'island=hawaii&beach=hapuna']),
   '/kauai/trails/sleeping-giant': page('Sleeping Giant (Nounou East)', 'Length, climb, parking and a trail map.', `${SITE}/icons/og-image.png`, ['Sleeping Giant (Nounou East)', 'island=kauai&hike=sleeping_giant']),
   '/kauai/markets/fm-hanalei-sat': page('Hanalei Farmers Market', 'Saturday morning market.', `${SITE}/icons/og-image.png`, ['Hanalei Farmers Market', 'island=kauai&market=fm_hanalei_sat']),
   '/oahu/activities/tantalus': page('Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu', 'Lookout over Honolulu.', `${SITE}/icons/og-image.png`, ['Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu', 'island=oahu&act=tantalus']),
   // Pages in the same folders that are about no single place.
-  '/today/index': page('Kauaʻi Beach Conditions Today: Live Surf and Swim Conditions', `Dec 21: waves near 3.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, `${SITE}/icons/og-image.png`),
+  '/today/index': page('Kauaʻi Beach Conditions Today: Live Surf and Swim Conditions', `${TAIL}`, `${SITE}/icons/og-image.png`),
   '/today/dangerous-beaches': page('Most Dangerous Beaches on Kauaʻi, and Where to Swim Instead', 'A list.', `${SITE}/icons/og-image.png`),
   '/kauai/trails/index': page('Kauaʻi trails', 'Every trail.', `${SITE}/icons/og-image.png`),
   '/maui/food/cheap-eats-maui': page('Cheap eats on Maui: 9 Places, Hours and Prices', 'A list.', `${SITE}/icons/og-image.png`),
   // Pages whose own map link is another place, or the same place on another island.
-  '/today/twin': page('Twin Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, '', ['Hanalei Bay', 'island=kauai&beach=hanalei']),
-  '/maui/today/strayed': page('Strayed Beach Today: Live Surf and Swim Conditions, Maui', `Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}`, '', ['Strayed Beach', 'island=kauai&beach=strayed']),
+  '/today/twin': page('Twin Beach Today: Live Surf and Swim Conditions, Kauaʻi', `Dec 21: NWS High Surf Advisory until Tue 6:00 AM (read 12:15 PM HST). ${TAIL}`, '', ['Hanalei Bay', 'island=kauai&beach=hanalei']),
+  '/maui/today/strayed': page('Strayed Beach Today: Live Surf and Swim Conditions, Maui', `Dec 21: NWS High Surf Advisory until Tue 6:00 AM (read 12:15 PM HST). ${TAIL}`, '', ['Strayed Beach', 'island=kauai&beach=strayed']),
   '/kauai/trails/kind-mix': page('Kind Mix', 'A trail page that points at a beach.', '', ['Kind Mix', 'island=kauai&beach=kind_mix']),
   // Structured data that cannot be read, alone and ahead of a block that can.
   '/today/broken': `<!DOCTYPE html><html><head><meta property="og:title" content="Broken Beach Today: Live Surf and Swim Conditions"><script type="application/ld+json">{"@graph": [</script></head></html>`,
-  '/today/mended': `<!DOCTYPE html><html><head><meta name="description" content="Dec 21: waves near 2.0 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). ${TAIL}"><script type="application/ld+json">{oops</script><script type='application/ld+json' id="x">[{"@type":"Place","hasMap":"${SITE}/?island=kauai&beach=mended","name":" Mended Beach "}]</script></head></html>`,
+  '/today/mended': `<!DOCTYPE html><html><head><meta name="description" content="Dec 21: NWS High Surf Advisory until Tue 6:00 AM (read 12:15 PM HST). ${TAIL}"><script type="application/ld+json">{oops</script><script type='application/ld+json' id="x">[{"@type":"Place","hasMap":"${SITE}/?island=kauai&beach=mended","name":" Mended Beach "}]</script></head></html>`,
 };
 // A page as the repo holds it: /today/hanalei is today/hanalei.html, the way Netlify serves it.
 const pageText = new Map();
@@ -116,14 +116,13 @@ check(hawaiiToday(new Date('2026-12-22T10:30:00Z')) === 'Dec 22', 'date', '12:30
 check(hawaiiToday(new Date('2027-01-05T20:00:00Z')) === 'Jan 5', 'date', 'a one digit day is written without a zero, as the beach pages write it');
 
 // ── the dated sentence ──
-const L1 = parseLead('Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). More text.');
-check(L1 && L1.date === 'Dec 21' && L1.open === '' && L1.sentence.endsWith('(read 12:15 PM HST)'), 'lead', 'plain sentence not read');
-const L2 = parseLead('Dec 21: waves near 12.4 ft, wind 18 mph, NWS High Surf Warning, Small Craft Advisory (read 5:02 AM HST). More.');
-check(L2 && L2.sentence.endsWith('(read 5:02 AM HST)'), 'lead', 'a sentence that names alerts not read');
-const L3 = parseLead('Dec 21 (Wed, open today, entry 6:45 a.m. to 1:30 p.m.): waves near 1.2 ft, wind 8 mph, no NWS surf alert (read 12:15 PM HST). ');
-check(L3 && L3.open === 'open today, entry 6:45 a.m. to 1:30 p.m.', 'lead', 'open days note not read');
-check(parseLead('Dec 21: waves near 0.8 ft, wind 6 mph (read 5:02 AM HST). ') !== null, 'lead', 'sentence written while the alerts feed was down not read');
-for (const bad of ['', 'Swimming conditions today: live waves', 'Dec 21: calm and lovely (read 5 AM HST).', 'Dec 21: waves near 2 ft, wind 5 mph, no NWS surf alert.', null])
+const L1 = parseLead('Dec 21: NWS High Surf Warning until Wed 6:00 AM (read 12:15 PM HST). More text.');
+check(L1 && L1.date === 'Dec 21' && L1.open === '' && L1.sentence.endsWith('(read 12:15 PM HST)'), 'lead', 'a sentence that names an alert not read');
+const L2 = parseLead('Dec 23: Wed, open today, entry 6:45 a.m. to 1:30 p.m. (read 12:15 PM HST). ');
+check(L2 && L2.date === 'Dec 23' && L2.open === 'open today, entry 6:45 a.m. to 1:30 p.m.', 'lead', 'open days note not read');
+const L3 = parseLead('Dec 21: Mon, closed today; NWS High Surf Advisory from Mon 6:00 PM (read 5:02 AM HST). More.');
+check(L3 && L3.open === 'closed today' && L3.sentence.endsWith('(read 5:02 AM HST)'), 'lead', 'a closed day with an alert not read');
+for (const bad of ['', 'Swimming conditions today: live waves', 'Dec 21: calm and lovely (read 5 AM HST).', 'Dec 21: NWS High Surf Warning until Wed 6:00 AM.', 'Dec 21: (read 5:02 AM HST).', 'Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST).', null])
   check(parseLead(bad) === null, 'lead', `"${bad}" must not be read as a dated sentence`);
 
 // ── what a preview says ──
@@ -168,9 +167,9 @@ PAGES['/today/polihale'] = polihale;
 const odd = await pv('/?island=kauai&beach=odd');
 say.push(odd);
 check(odd && odd.title === 'Odd Beach, Kauaʻi: live surf and wind reading' && !/\d/.test(odd.desc), 'own words', `a reading in an unknown shape got through: "${odd && odd.title}" / "${odd && odd.desc}"`);
-check(ownWords('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).', parseLead('Dec 21: waves near 1.0 ft, wind 5 mph (read 5:02 AM HST).')) === '', 'own words', 'nothing after the dated sentence means no words of its own');
+check(ownWords('Dec 21: Mon, closed today (read 5:02 AM HST).', parseLead('Dec 21: Mon, closed today (read 5:02 AM HST).')) === '', 'own words', 'nothing after the dated sentence means no words of its own');
 check(ownWords(POLIHALE_SAYS, null) === POLIHALE_SAYS && ownWords(TAIL, null) === '' && ownWords('', null) === '', 'own words', 'with no dated sentence the text is all the page\'s own, and the stock line is none');
-for (const bad of ['Dec 21: calm and lovely (read 5 AM HST). Stay out.', 'December 21, calm. Stay out.', '21 Dec, calm. Stay out.', 'Odd Beach is not a swimming beach. Waves run 7.7 ft today.', 'Odd Beach is not a swimming beach. Wind 9 mph.', 'Odd Beach: waves near seven feet.'])
+for (const bad of ['Dec 21: calm and lovely (read 5 AM HST). Stay out.', 'Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). Odd Beach is not a swimming beach.', 'December 21, calm. Stay out.', '21 Dec, calm. Stay out.', 'Odd Beach is not a swimming beach. Waves run 7.7 ft today.', 'Odd Beach is not a swimming beach. Wind 9 mph.', 'Odd Beach: waves near seven feet.'])
   check(ownWords(bad, null) === '', 'own words', `"${bad}" must be left out whole`);
 
 const amp = await pv('/?island=maui&beach=mokapu_ulua&via=msg');
@@ -193,7 +192,7 @@ check(fresh && !/\d/.test(fresh.title + fresh.desc), 'no numbers', `a number sit
 
 // An open days note is true for the page's own date only.
 const closedDay = PAGES['/oahu/today/hanauma_bay'];
-PAGES['/oahu/today/hanauma_bay'] = closedDay.replace(/Dec 21 \(Mon, closed today\)/g, 'Dec 23 (Wed, open today, entry 6:45 a.m. to 1:30 p.m.)');
+PAGES['/oahu/today/hanauma_bay'] = closedDay.replace(/Dec 21: Mon, closed today/g, 'Dec 23: Wed, open today, entry 6:45 a.m. to 1:30 p.m.');
 const DEC23 = new Date('2026-12-24T00:30:00Z'), DEC24 = new Date('2026-12-25T00:30:00Z');
 for (const via of ['', 'wa']) {
   const openDay = await pv('/?island=oahu&beach=hanauma_bay' + (via ? '&via=' + via : ''), DEC23);
@@ -301,7 +300,7 @@ check(deep.length === 1 && deep[0].name === 'Deep', 'place data', `only a thing 
 // (a place page, or a beach page's warning) is the page's copy, checked word for word above.
 for (const p of say.filter(Boolean)) for (const s of [p.title].concat(/Free, no signup\.$/.test(p.desc || '') ? [p.desc] : [])) {
   check(!/[\u2013\u2014]/.test(s), 'words', `dash in "${s}"`);
-  check(!/\bsafe\b/i.test(s.replace(/Ocean Safe/g, '')), 'words', `"safe" used as a verdict in "${s}"`);
+  check(!/\bsafe\b/i.test(s.replace(/OceanSafe/g, '')), 'words', `"safe" used as a verdict in "${s}"`);
   check(!/\b(drowning|rescue)s?\b/i.test(s), 'words', `drowning or rescue wording in "${s}"`);
 }
 // Next to a place name, "open" reads as the beach being open. A title may say it only as the
@@ -488,6 +487,7 @@ for (const [isl, todayDir, dir, islandName] of ISLANDS) {
     if (!lead) {
       check(!/^[A-Z][a-z]{2} \d{1,2}[ :(]/.test(desc), where, `dated sentence has a shape the preview cannot read: "${desc.slice(0, 90)}"`);
       const words = desc.startsWith('Swimming conditions today: ') ? '' : desc, warns = words.split('. ')[0].endsWith(' is not a swimming beach');
+      if (!words) stockLine++;
       if (warns) notSwimming++;
       const bare = await pv(link);
       check(bare && bare.title === `${own.name}, ${islandName}: ${warns ? 'not a swimming beach' : 'live surf and wind reading'}` && bare.desc === (words || GENERIC) && noReading(bare), where, `with no dated sentence the preview was "${bare && bare.title}" / "${bare && bare.desc}"`);
@@ -555,7 +555,8 @@ for (const c of cases) for (const [isl, , , islandName] of ISLANDS) {
 alerts = null;
 check(named >= 300 && unnamed >= 300, 'real pages', `only ${named} previews with an alert and ${unnamed} without`);
 feed = 'up';
-check(beaches >= 100 && dated >= 100, 'real pages', `only ${beaches} beach pages found, ${dated} with a dated sentence`);
+// Hanauma Bay carries one every day, for its open days. The others only while a surf alert covers them.
+check(beaches >= 100 && dated >= 1, 'real pages', `only ${beaches} beach pages found, ${dated} with a dated sentence`);
 check(places >= 100, 'real pages', `only ${places} trail, activity and market pages found`);
 // The two lines the function tells swimming beaches from the rest by. If the pages reword
 // either one, these fail and the function needs the new wording.

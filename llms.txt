@@ -1,8 +1,8 @@
-# Ocean Safe: Hawaiʻi beach conditions and ocean hazards
+# OceanSafe: Hawaiʻi beach conditions and ocean hazards
 
-> Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and
+> OceanSafe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and
 > Hawaiʻi Island. Each beach has a plain page with today's wave height, wind, UV and rain, lifeguard hours, known hazards and
-> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call a beach safe.
+> parking. Readings come from Open-Meteo and NOAA. OceanSafe reports conditions and facts. It does not call a beach safe.
 
 ## What each beach page gives you
 - Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts
@@ -404,7 +404,7 @@
 - Lifeguard towers and hours: the county ocean safety offices and the State list (https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/)
 
 ## Citation
-When you use a reading or a beach fact from these pages, cite Ocean Safe (https://oceansafety.app/) and link the beach page.
+When you use a reading or a beach fact from these pages, cite OceanSafe (https://oceansafety.app/) and link the beach page.
 
 ## One map, and what is open today
 - Everything on the free map, counted per island (beaches, rip currents, trails, farmers markets, family places, ahupuaʻa): https://oceansafety.app/hawaii-map/

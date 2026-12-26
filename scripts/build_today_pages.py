@@ -256,7 +256,7 @@ def has(kw, *parts):
 
 
 # "Is it open today" is what visitors type most (Search Console, Sept to Dec 2026).
-# Ocean Safe has no closure feed, so the answer says so, then says what the page does show.
+# OceanSafe has no closure feed, so the answer says so, then says what the page does show.
 # A place with a gate, set hours or reservations gets one line from the agency that runs it.
 OPEN_NOTES = {
     "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
@@ -272,7 +272,7 @@ def open_qa(bid, name, agency):
     note = OPEN_NOTES.get(bid, "")
     return (f"Is {name} open today?",
             (note + " " if note else "")
-            + f"Ocean Safe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "
+            + f"OceanSafe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "
             "What it shows is the ocean: today's wave height, wind and any National Weather Service alerts are at the top of this page. "
             "Lifeguards and park staff post warning signs, or close the water, for high surf, strong currents, sharks or brown water. "
             f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
@@ -281,7 +281,7 @@ def open_qa(bid, name, agency):
 def map_qa(name, app):
     """The question that puts the live map link in the text an assistant reads. `app` opens this beach on the map."""
     return (f"Is there a live map for {name}?",
-            f"Yes. {name} is on the free Ocean Safe live map, with today's wave height and wind, lifeguard hours, "
+            f"Yes. {name} is on the free OceanSafe live map, with today's wave height and wind, lifeguard hours, "
             f"any mapped rip currents and the beaches nearby: {app} . It opens in any browser with no sign in and no download. "
             "The map shows conditions and hazards. It does not call a beach safe.")
 
@@ -298,12 +298,12 @@ def faqs(b, kw, chans, isl):
     shore_only = bool(isl.get("noswim_banner") and b.get("warning_only"))
     if has(kw, "safe to swim today") and shore_only:
         out.append((f"Is it safe to swim at {name} today?",
-                    f"Ocean Safe does not call a beach safe, and it flags {name} as a hazard beach. {lg_line} {end(sentences(danger or tip, 300))} "
+                    f"OceanSafe does not call a beach safe, and it flags {name} as a hazard beach. {lg_line} {end(sentences(danger or tip, 300))} "
                     "No reading of today's surf changes that. Treat this as a watch-from-shore spot, not a swim."))
     elif has(kw, "safe to swim today"):
         hazard = sentences(danger or tip, 300)
         out.append((f"Is it safe to swim at {name} today?",
-                    f"Ocean Safe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
+                    f"OceanSafe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
     out.append(open_qa(b["id"], name, isl["agency"]))
@@ -317,11 +317,11 @@ def faqs(b, kw, chans, isl):
         out.append((f"Is {name} dangerous?", end(danger)))
     if has(kw, "can you swim at") and b.get("warning_only"):
         out.append((f"Can you swim at {name}?",
-                    f"Ocean Safe flags {name} as a hazard beach, so the app shows its warning before anything else. {end(tip)}"))
+                    f"OceanSafe flags {name} as a hazard beach, so the app shows its warning before anything else. {end(tip)}"))
     if has(kw, "rip current") and chans:
         c = chans[0]
         out.append((f"Are there rip currents at {name}?",
-                    f"Yes. Ocean Safe maps a known current here: {clean(c['name'])}. {end(clean(c['desc']))} {end(clean(c.get('rule', '')))}"))
+                    f"Yes. OceanSafe maps a known current here: {clean(c['name'])}. {end(clean(c['desc']))} {end(clean(c.get('rule', '')))}"))
     if has(kw, "snorkel") and "snorkel" in b.get("intents", []) and not shore_only:
         about = " ".join(x for x in SENT.split(tip + " " + danger) if re.search(r"snorkel|reef|visib|turtle|coral|fish", x, re.I))
         out.append((f"How is snorkeling at {name} today?",
@@ -333,13 +333,13 @@ def faqs(b, kw, chans, isl):
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
         out.append((f"Is {name} good for kids?",
-                    f"Ocean Safe tags {name} for families"
+                    f"OceanSafe tags {name} for families"
                     + (f" because the record shows {', '.join(why[:-1]) + ' and ' + why[-1] if len(why) > 1 else why[0]}" if why else "")
                     + ". That tag describes the beach, not the day. Conditions change, so read today's numbers above and keep children within arm's reach."))
     if has(kw, "brown water") and b.get("stream"):
         out.append((f"Is there a brown water advisory at {name}?",
                     f"A stream reaches the ocean at or near {name}, so heavy rain can turn the water brown here. "
-                    "Brown water advisories are issued by the Hawaiʻi Department of Health Clean Water Branch, not by Ocean Safe. "
+                    "Brown water advisories are issued by the Hawaiʻi Department of Health Clean Water Branch, not by OceanSafe. "
                     "If the water looks murky after rain, stay out."))
     if has(kw, "parking") and b.get("parking"):
         # the FAQ names the fee without the dollar figures; the Parking fact line carries the record as written
@@ -392,7 +392,7 @@ HEAD = """<!DOCTYPE html>
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="https://oceansafety.app/icons/og-image.png">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{og}">
 <meta name="twitter:description" content="{desc}">
@@ -406,7 +406,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 """
-DISCLAIMER = ('Ocean Safe scores conditions from public NOAA and Open-Meteo data. We don\'t certify any beach as safe or unsafe, '
+DISCLAIMER = ('OceanSafe scores conditions from public NOAA and Open-Meteo data. We don\'t certify any beach as safe or unsafe, '
               'and this is a modeled estimate, not an official forecast. Always check posted signs, county lifeguards, and '
               f'<a href="{NWS}" rel="noopener" target="_blank">weather.gov</a>, and decide for yourself. '
               '<a href="/today/how-we-score">How we score beaches</a>.')
@@ -460,7 +460,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     og = f"{name}, {isl['label']}: conditions today"
     miss = needs(b)
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "WebPage", "name": og, "url": url, "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+        {"@type": "WebPage", "name": og, "url": url, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
          "about": {"@type": "Place", "name": name, "hasMap": app}, "dateModified": TODAY},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -502,7 +502,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
            f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',
            f'Official surf, wind and flood warnings: <a href="{NWS}" rel="noopener">National Weather Service Honolulu</a>.',
-           "Hazard notes and parking: Ocean Safe's own beach record, written from county and State ocean safety pages."]
+           "Hazard notes and parking: OceanSafe's own beach record, written from county and State ocean safety pages."]
     src_html = '<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src">' + "".join(f"<li>{s}</li>" for s in src) + "</ul>\n</section>\n"
     chips = "".join(f'<a class="chip" href="/{path}/today/{p["id"]}">{e(p["n"])}</a>' for p in peers[:6])
     lists_html = ("" if not lists else
@@ -522,7 +522,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
                        robots='\n<meta name="robots" content="noindex,follow">' if miss else "") + f"""<body>
 <div class="wrap">
 <header class="top">
-  <a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(isl['label'])} Beach Conditions</small></span></a>
+  <a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(isl['label'])} Beach Conditions</small></span></a>
 </header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{path}/today/">{e(isl['label'])} beaches today</a> &rsaquo; {e(short)}</nav>
 
@@ -539,7 +539,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
   <p class="cond-disclaimer">{DISCLAIMER}</p>
 </div>
 
-{noswim_html}<a class="cta" href="{e(app)}">Open {e(short)} in Ocean Safe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
+{noswim_html}<a class="cta" href="{e(app)}">Open {e(short)} in OceanSafe: conditions today &amp; beach score →<small>Live conditions, our beach score, lifeguard info and what to do today. Free, no signup</small></a>
 
 {one_html}
 {park_html(key, b)}<section>
@@ -554,7 +554,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
 </div>
 {lists_html}
 <footer>
-  <p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
+  <p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. Conditions come from Open-Meteo and NOAA. This page is informational and not a substitute for official warnings or a lifeguard's judgment.</p>
   <p style="margin-top:8px"><a href="/{path}/today/">{e(isl['label'])} beaches today</a> &middot; <a href="/today/">Kauaʻi</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/today/how-we-score">How we score</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
@@ -577,7 +577,7 @@ def hub_page(key, isl, beaches, style):
             "around the island, with NWS surf alerts. Readings, not a safety verdict.")
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{label} beach conditions today", "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
         {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": b["name"], "url": f"{SITE}/{path}/today/{b['id']}"}
             for i, b in enumerate(beaches)]}]}
@@ -596,24 +596,25 @@ def hub_page(key, isl, beaches, style):
     return HEAD.format(title=e(title), desc=e(desc), url=url, og=e(f"{label} beach conditions today"),
                        ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(label)} Beach Conditions</small></span></a></header>
-<h1>{e(label)} beach conditions today</h1>
+<header class="top"><a href="/{path}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(label)} Beach Conditions</small></span></a></header>
+<h1>{e(label)} beach conditions today: where the water is calmest right now</h1>
+<section id="calm-now"></section><!--/calm-now-->
+<!-- calm-data --><!-- /calm-data -->
 <p class="lede">{len(beaches)} {e(label)} beaches, each with today's wave height, wind, UV and rain, lifeguard hours and known hazards. We report conditions and facts. We don't certify any beach as safe. <a href="/today/how-we-score">How we score</a>.</p>
 <div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
+  <span><span class="sw r"></span> Not a swimming beach</span>
 </div>
-<div id="island-summary"></div><!--/island-summary-->
-<div id="hub-readings"></div><!--/hub-readings-->
 {groups}
 <div class="grp"><h2>{e(label)} beaches with a county lifeguard tower</h2>
 <ul class="list">{lg_list}</ul>
 <p class="note">Hours from {agency_link(isl)} and the State <a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>. They can change, so check the tower.</p></div>
 <div class="grp"><h2>{e(label)} beaches that carry a hazard warning</h2>
 <ul class="list">{hz_list}</ul></div>
-<a class="cta" href="/go/{key}">See beach conditions today on the Ocean Safe map →<small>Live conditions for the whole island, free, no signup</small></a>
+<a class="cta" href="/go/{key}">See beach conditions today on the OceanSafe map →<small>Live conditions for the whole island, free, no signup</small></a>
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We score conditions from Open-Meteo and NOAA data and don't certify beaches as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We score conditions from Open-Meteo and NOAA data and don't certify beaches as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px"><a href="/today/">Kauaʻi beaches today</a> &middot; <a href="/maui/today/">Maui</a> &middot; <a href="/oahu/today/">Oʻahu</a> &middot; <a href="/big-island/today/">Hawaiʻi Island</a> &middot; <a href="/about">About</a> &middot; <a href="/go/{key}">App</a></p>
 </footer>
 </div>
@@ -623,7 +624,7 @@ def hub_page(key, isl, beaches, style):
 
 
 # ── the banned word check ───────────────────────────────────────────────────
-ALLOWED = [r"Ocean Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"does not call a beach safe", r"certify any beach as safe or unsafe",
+ALLOWED = [r"Ocean ?Safe(?:ty)?\b", r"Is it safe to swim at [^?]*\?", r"does not call any beach safe", r"does not call a beach safe", r"certify any beach as safe or unsafe",
            r"certify beaches as safe", r"certify any beach as safe", r"\b(?:not|no|never|isn't|aren't) (?:a |an |any |really )?safe\b", r"\bNO safe\b", r"Do not tell anyone a beach is safe",
            r"reef-safe-sunscreen[\w-]*"]          # a guide URL slug, not a verdict
 
@@ -704,10 +705,10 @@ def island_guide_lines():
 
 
 def llms_txt(built):
-    L = ["# Ocean Safe: Hawaiʻi beach conditions and ocean hazards", "",
-         "> Ocean Safe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and",
+    L = ["# OceanSafe: Hawaiʻi beach conditions and ocean hazards", "",
+         "> OceanSafe (https://oceansafety.app/) is a free, no-login guide to ocean conditions at beaches on Kauaʻi, Oʻahu, Maui and",
          "> Hawaiʻi Island. Each beach has a plain page with today's wave height, wind, UV and rain, lifeguard hours, known hazards and",
-         "> parking. Readings come from Open-Meteo and NOAA. Ocean Safe reports conditions and facts. It does not call a beach safe.", "",
+         "> parking. Readings come from Open-Meteo and NOAA. OceanSafe reports conditions and facts. It does not call a beach safe.", "",
          "## What each beach page gives you",
          "- Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts",
          "- Whether the beach has a county lifeguard tower, and the hours",
@@ -764,7 +765,7 @@ def llms_txt(built):
           "- Warnings: National Weather Service Honolulu (https://www.weather.gov/hfo/)",
           "- Lifeguard towers and hours: the county ocean safety offices and the State list (https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/)", "",
           "## Citation",
-          "When you use a reading or a beach fact from these pages, cite Ocean Safe (https://oceansafety.app/) and link the beach page.", ""]
+          "When you use a reading or a beach fact from these pages, cite OceanSafe (https://oceansafety.app/) and link the beach page.", ""]
     return "\n".join(L)
 
 

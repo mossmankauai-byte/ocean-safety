@@ -61,7 +61,7 @@ def guide_page(g):
     parts.append(f'<section class="src"><h2>{T["sources"]}</h2><ul>' + "".join(
         f'<li><a href="{u}" rel="noopener nofollow">{re.sub(r"^https?://", "", u)[:70]}</a></li>' for u in g["sources"]) + "</ul></section>")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["title"], "description": g["desc"], "url": url,
-          "inLanguage": "ja", "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE},
+          "inLanguage": "ja", "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE},
           "translationOfWork": {"@type": "Article", "url": en}, "citation": g["sources"]}
     return url, style(P.shell("ja", f"{g['title']} | OceanSafe", g["desc"], url, alts, ld, "\n".join(parts)))
 
@@ -76,7 +76,7 @@ def index_page(guides):
             f'<li><a href="{url_of(g)}">{P.esc(g["title"])}</a></li>' for g in rows) + "</ul></section>")
     parts.append(f'<a class="cta" href="{SITE}/?lang=ja">{P.esc(P.L["ja"]["cta"])}<small>{P.esc(P.L["ja"]["cta_sub"])}</small></a>')
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": T["index_h1"], "url": INDEX_URL, "inLanguage": "ja",
-          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE}}
+          "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE}}
     return INDEX_URL, style(P.shell("ja", T["index_title"], T["index_desc"], INDEX_URL, [("ja", INDEX_URL)], ld, "\n".join(parts)))
 
 

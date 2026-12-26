@@ -237,7 +237,7 @@ def faqs(key, isl, L, rows, all_b):
     lab = isl["label"]
     n = len(rows)
     out = [(f"Which {lab} beaches does this list include?" if L["slug"] != "waikiki-beaches" else "Which beaches are on Waikīkī?",
-            f"{n} {lab} beaches in Ocean Safe's records {L['fact']}: {names(rows)}. "
+            f"{n} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. "
             "That is a fact from the beach records, not a recommendation.")]
     guarded = [b for b in rows if T.guarded(b)]
     if guarded:
@@ -258,7 +258,7 @@ def faqs(key, isl, L, rows, all_b):
                     f"\"{S.SEASONS['winter']['lines']['west']}\" On this list that applies to {names(west)}. "
                     "Read the National Weather Service Honolulu surf forecast before you go."))
     if L["slug"] == f"{key}-beaches-for-kids-and-toddlers":
-        out.append(("Does Ocean Safe rank beaches for children?",
+        out.append(("Does OceanSafe rank beaches for children?",
                     "No. This list only shows beaches whose record has a full time lifeguard tower, a reef, breakwater or bay in "
                     "front, and no hazard warning. Conditions change by the hour, so read today's numbers on the beach pages, "
                     "swim near the tower and keep small children within arm's reach."))
@@ -305,18 +305,18 @@ def page(key, isl, L, rows, all_b, style):
     map_li = (f'<li><a href="/?island={isl["app"]}&amp;show={show}">{e(isl["label"])} map with the {show} filter on</a></li>' if show else "")
     map_li += "".join(f'<li><a href="/?island={isl["app"]}&amp;beach={b["id"]}">{e(S.nm(b))}: conditions today</a></li>' for b in rows)
     map_html = ('<div class="grp"><h2>Beach conditions today for each one</h2>'
-                '<p class="note">Each link opens the free Ocean Safe map on that exact beach, with today\'s readings. No sign in.</p>'
+                '<p class="note">Each link opens the free OceanSafe map on that exact beach, with today\'s readings. No sign in.</p>'
                 f'<ul class="list">{map_li}</ul></div>') if map_li else ""
     lab = isl["label"]
     url = f"{SITE}/{key}/best/{L['slug']}"
     qa = faqs(key, isl, L, rows, all_b)
-    title = f"{L['title']} | Ocean Safe"
+    title = f"{L['title']} | OceanSafe"
     desc = (f"{len(rows)} {lab} beaches {L['fact'].split('. ')[0]}. Lifeguard hours and the known hazard for each, "
             "with today's conditions one tap away. Facts from the beach records, not a ranking.")
     og = L["h1"]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": og, "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
          "about": {"@type": "Place", "name": f"{lab}, Hawaiʻi"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -357,10 +357,10 @@ def page(key, isl, L, rows, all_b, style):
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Beach Lists</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/best/">{e(lab)} beach lists</a> &rsaquo; {e(L['short'])}</nav>
 <h1>{e(L['h1'])}</h1>
-<p class="lede">{len(rows)} {e(lab)} beaches in Ocean Safe's records {e(L['fact'])}: {e(names(rows))}. Each one links to its page with today's wave height, wind and lifeguard hours.</p>
+<p class="lede">{len(rows)} {e(lab)} beaches in OceanSafe's records {e(L['fact'])}: {e(names(rows))}. Each one links to its page with today's wave height, wind and lifeguard hours.</p>
 <p class="upd">Updated {human(TODAY)}</p>
 <p class="note">These are facts from the beach records, not a recommendation or a ranking. {review_note}</p>
 <div class="legend">
@@ -377,14 +377,14 @@ def page(key, isl, L, rows, all_b, style):
 </ul></div>
 {map_html}
 {faq_html}
-<a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in Ocean Safe →<small>Today's conditions for all {len(all_b)} {e(lab)} beaches in the app. Free, no signup</small></a>
+<a class="cta" href="/?island={isl['app']}">See {e(lab)} beaches live in OceanSafe →<small>Today's conditions for all {len(all_b)} {e(lab)} beaches in the app. Free, no signup</small></a>
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Lifeguard towers and hours: {agency_html} and the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>
 <li>Winter surf lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
-<li>Activities, the direction a beach faces, reefs in front and hazard warnings: Ocean Safe's own beach records.</li>
+<li>Activities, the direction a beach faces, reefs in front and hazard warnings: OceanSafe's own beach records.</li>
 </ul></div>
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More {e(lab)} lists: {others} &middot; <a href="{isl['hub']}">{e(lab)} beaches today</a> &middot; <a href="/seasons/{key}-beaches-in-winter">{e(lab)} in winter</a></p>
 </footer>
 </div>
@@ -398,24 +398,24 @@ def hub(key, isl, made, style):
     url = f"{SITE}/{key}/best/"
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": f"{lab} beach lists", "url": url, "dateModified": TODAY,
-         "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+         "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
         {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": n + 1, "name": L["h1"], "url": f"{SITE}/{key}/best/{L['slug']}"}
             for n, (L, _) in enumerate(made)]}]}
     rows = "".join(f'<a class="row" href="/{key}/best/{L["slug"]}"><span class="rdot rn"></span><span class="rmain">'
                    f'<span class="rnm">{e(L["h1"])}</span><span class="rd">{len(r)} {e(lab)} records that {e(L["fact"].split(". ")[0])}</span></span>'
                    '<span class="rarrow">→</span></a>' for L, r in made)
-    return T.HEAD.format(title=e(f"{lab} beach lists: lifeguards, snorkeling, swimming, sunsets" + (" and Waikīkī" if key == "oahu" else "") + " | Ocean Safe"),
+    return T.HEAD.format(title=e(f"{lab} beach lists: lifeguards, snorkeling, swimming, sunsets" + (" and Waikīkī" if key == "oahu" else "") + " | OceanSafe"),
                          desc=e(f"{lab} beaches grouped by one fact from the beach records: lifeguard towers, a reef in front, "
                                 "snorkeling, swimming, which way they face. Not a ranking."),
                          url=url, og=e(f"{lab} beach lists"), ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Beach Lists</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Beach Lists</small></span></a></header>
 <h1>{e(lab)} beach lists</h1>
 <p class="lede">Each list groups {e(lab)} beaches by one fact from their record, such as a lifeguard tower or a reef in front. They are not a ranking. Every row links to a page with today's conditions.</p>
 <p class="upd">Updated {human(TODAY)}</p>
 <div class="grp">{rows}</div>
-<footer><p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
+<footer><p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px"><a href="{isl['hub']}">{e(lab)} beaches today</a> &middot; <a href="/seasons/">Beaches by season</a></p></footer>
 </div>
 </body>

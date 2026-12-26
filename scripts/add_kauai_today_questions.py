@@ -27,7 +27,7 @@ SRC = ('<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src
        f'<li>Lifeguard towers and hours: <a href="{AGENCY_URL}" rel="noopener">{AGENCY}</a> and the State of Hawaiʻi '
        f'<a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>'
        f'<li>Official surf, wind and flood warnings: <a href="{T.NWS}" rel="noopener">National Weather Service Honolulu</a>.</li>'
-       "<li>Hazard notes and parking: Ocean Safe's own beach record, written from county and State ocean safety pages.</li></ul>\n</section>\n")
+       "<li>Hazard notes and parking: OceanSafe's own beach record, written from county and State ocean safety pages.</li></ul>\n</section>\n")
 GUARDED = ("full_time", "seasonal_active")
 LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 
@@ -58,7 +58,7 @@ def missing(b, name, asked):
     if "kids" not in asked and "keiki" not in asked and "famil" not in asked and b.get("kid_friendly") and not b.get("hazard_only") and guarded and b.get("reef"):   # only where a tower and a reef are both on the record
         why = [w for w, ok in (("a county lifeguard tower", guarded), ("reef protection", b.get("reef")), ("a sandy entry", b.get("sandy_entry"))) if ok]
         out.append((f"Is {name} good for kids?",
-                    f"Ocean Safe tags {name} for families"
+                    f"OceanSafe tags {name} for families"
                     + (f" because the record shows {', '.join(why[:-1]) + ' and ' + why[-1] if len(why) > 1 else why[0]}" if why else "")
                     + ". That tag describes the beach, not the day. Conditions change, so read today's numbers above and keep children within arm's reach."))
     if "park at" not in asked and "parking" not in asked and "get to" not in asked and b.get("parking"):

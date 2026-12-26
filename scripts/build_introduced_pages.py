@@ -56,11 +56,11 @@ def page(s, peers, style):
     body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list">{srcs}</ul></div>\n'
              f'<div class="grp"><h2>More questions about plants and animals</h2><ul class="list">{others}'
              '<li><a href="/native-species/">Plants and animals found only in Hawaiʻi</a></li></ul></div>\n')
-    title = f"{h1} {s['name']} | Ocean Safe"
+    title = f"{h1} {s['name']} | OceanSafe"
     desc = s["a"] if len(s["a"]) < 300 else s["a"][:297].rsplit(" ", 1)[0] + "..."
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/introduced-species/">Introduced species</a> &rsaquo; {e(s["name"])}'
     first = s["islands"][0]
-    cta = (f'<a class="cta" href="/?island={S.ISLANDS[first]["app"]}">Open the {e(S.ISLANDS[first]["label"])} map in Ocean Safe →'
+    cta = (f'<a class="cta" href="/?island={S.ISLANDS[first]["app"]}">Open the {e(S.ISLANDS[first]["label"])} map in OceanSafe →'
            '<small>Beaches, trails, native life and today\'s conditions on one map. Free, no signup</small></a>')
     more = f"Open the map: {map_links(s)} &middot; <a href=\"/hawaii-map/\">everything on the map</a>"
     return url, M.shell(title, desc, url, h1, M.graph(h1, url, qa), style, crumb, body, cta, more)
@@ -80,9 +80,9 @@ def hub(species, style):
            "Each has its own page here."),
           ("Where can I see plants and animals found only in Hawaiʻi?", f"See the native species list: {SITE}/native-species/ .")]
     body += SH.faq_block(qa)
-    title = "Introduced animals in Hawaiʻi: chickens, mongoose, coquí and more | Ocean Safe"
+    title = "Introduced animals in Hawaiʻi: chickens, mongoose, coquí and more | OceanSafe"
     crumb = '<a href="/">Home</a> &rsaquo; Introduced species'
-    cta = ('<a class="cta" href="/">Open the Ocean Safe map →'
+    cta = ('<a class="cta" href="/">Open the OceanSafe map →'
            '<small>Beaches, trails, native life and today\'s conditions on one map. Free, no signup</small></a>')
     more = '<a href="/native-species/">Native species</a> &middot; <a href="/hawaii-map/">everything on the map</a>'
     items = [(s["q"], f"{SITE}/introduced-species/{s['slug']}") for s in species]

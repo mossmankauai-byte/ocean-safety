@@ -59,7 +59,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>${escAttr(title)} | Ocean Safe</title>
+<title>${escAttr(title)} | OceanSafe</title>
 <meta name="description" content="${escAttr(desc)}">
 <link rel="canonical" href="${canonical}">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -69,7 +69,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <meta property="og:description" content="${escAttr(desc)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE}/icons/og-image.png">
-<meta property="og:site_name" content="Ocean Safe">
+<meta property="og:site_name" content="OceanSafe">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${SITE}/icons/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -82,10 +82,10 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a href="/?island=${island}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>${LABEL} Visitor Guide</small></span></a></header>
+<header class="top"><a href="/?island=${island}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>${LABEL} Visitor Guide</small></span></a></header>
 <nav class="crumb">${crumb}</nav>
 ${bodyInner}
-<footer><p><strong>Ocean Safe</strong> is a free, no-login ${LABEL} visitor guide. We score ocean conditions from public data and never certify a beach as safe. Always check posted signs and county lifeguards before you get in the water.</p>
+<footer><p><strong>OceanSafe</strong> is a free, no-login ${LABEL} visitor guide. We score ocean conditions from public data and never certify a beach as safe. Always check posted signs and county lifeguards before you get in the water.</p>
 <p style="margin-top:8px"><a href="/${BEACHES}/">Beach conditions</a> &middot; ${existsSync(`${PATH}-travel-guide.html`) ? `<a href="/${PATH}-travel-guide">Travel guide</a> &middot; ` : ''}<a href="/${GUIDE}/">${LABEL} guides</a>${existsSync(`${BEACHES}/dangerous-beaches.html`) ? ` &middot; <a href="/${BEACHES}/dangerous-beaches">Dangerous beaches</a>` : ''} &middot; <a href="/?island=${island}">App</a></p></footer>
 </div>
 </body>
@@ -99,8 +99,8 @@ function jsonldFor(p, canonical, crumbItems) {
       datePublished: BUILD_DATE, dateModified: BUILD_DATE,
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' },
-      isPartOf: { '@type': 'WebSite', name: 'Ocean Safe', url: SITE + '/' } },
-    { '@type': 'Organization', name: 'Ocean Safe', url: SITE + '/', '@id': SITE + '/#org',
+      isPartOf: { '@type': 'WebSite', name: 'OceanSafe', url: SITE + '/' } },
+    { '@type': 'Organization', name: 'OceanSafe', url: SITE + '/', '@id': SITE + '/#org',
       logo: { '@type': 'ImageObject', url: SITE + '/icons/og-image.png' } },
     { '@type': 'BreadcrumbList', itemListElement: crumbItems.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
   ] };
@@ -113,7 +113,7 @@ function renderBody(p) {
     return `<section class="sec"><h2>${s.h2}</h2>${body}</section>`;
   }).join('');
   const notes = p.cautions && p.cautions.length ? `<div class="notes"><h2>Before you go</h2><ul>${p.cautions.map(c => `<li>${c}</li>`).join('')}</ul></div>` : '';
-  const cta = `<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for ${/-open-today$/.test(p.slug) ? `the ${LABEL} beaches Ocean Safe lists` : `every ${LABEL} beach`}, free and no signup</small></a>`;
+  const cta = `<a class="cta" href="/?island=${island}">See beach conditions today on the OceanSafe map →<small>Today's ocean conditions for ${/-open-today$/.test(p.slug) ? `the ${LABEL} beaches OceanSafe lists` : `every ${LABEL} beach`}, free and no signup</small></a>`;
   const chips = (p.internalLinks || []).map(l => `<a class="chip" href="${l.href}">${l.label}</a>`).join('');
   const cross = chips ? `<div class="crosslinks"><div class="lbl">Related guides &amp; conditions</div><div class="chips">${chips}</div></div>` : '';
   const srcs = (p.sources || []).filter(s => /^https?:/.test(s));
@@ -132,8 +132,13 @@ for (const p of PAGES) {
   const crumbItems = isPillar
     ? [['Home', SITE + '/'], [stripTags(p.title).split(':')[0], canonical]]
     : [['Home', SITE + '/'], [`${LABEL} Guides`, `${SITE}/${GUIDE}/`], [stripTags(p.title).split(':')[0], canonical]];
-  const html = chrome(p.title, descOf(p), canonical, crumb, renderBody(p), jsonldFor(p, canonical, crumbItems));
   const out = isPillar ? `${p.slug}.html` : `${GUIDE}/${p.slug}.html`;
+  let body = renderBody(p);
+  if (p.slug === `${island}-beaches`) {   // the dated answer under the title is written by scripts/prerender_conditions.py. Keep what is there.
+    const was = existsSync(out) ? readFileSync(out, 'utf8').match(/<div id="island-summary">[\s\S]*?<\/div><!--\/island-summary-->/) : null;
+    body = body.replace('</h1>\n', () => '</h1>\n' + (was ? was[0] : '<div id="island-summary"></div><!--/island-summary-->') + '\n');
+  }
+  const html = chrome(p.title, descOf(p), canonical, crumb, body, jsonldFor(p, canonical, crumbItems));
   urls.push(canonical);
   if (NEW_ONLY && existsSync(out)) continue;
   writeFileSync(out, html);
@@ -163,7 +168,7 @@ const grps = SET_ORDER.map(set => {
 const idxTitle = `${LABEL} Travel Guides: Itineraries, Seasons, Wildlife & Logistics`;
 const idxDesc = `Plain, honest guides to planning a ${LABEL} trip: itineraries, when to come, wildlife rules, and the practical things nobody tells you. Free, no ads, no signup.`;
 const idxCanonical = `${SITE}/${GUIDE}/`;
-const idxBody = `<h1>${LABEL} Travel Guides</h1>\n<p class="intro">${idxDesc}</p>\n<style>.grp{margin:0 0 22px}.grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0f4c5c;margin:0 0 8px}.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}.row .nm{font-size:14.5px;font-weight:600;color:#1c1c1c}.row .ar{color:#0f4c5c}</style>\n${grps}\n<a class="cta" href="/?island=${island}">See beach conditions today on the Ocean Safe map →<small>Today's ocean conditions for every ${LABEL} beach, free</small></a>`;
+const idxBody = `<h1>${LABEL} Travel Guides</h1>\n<p class="intro">${idxDesc}</p>\n<style>.grp{margin:0 0 22px}.grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0f4c5c;margin:0 0 8px}.row{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none}.row .nm{font-size:14.5px;font-weight:600;color:#1c1c1c}.row .ar{color:#0f4c5c}</style>\n${grps}\n<a class="cta" href="/?island=${island}">See beach conditions today on the OceanSafe map →<small>Today's ocean conditions for every ${LABEL} beach, free</small></a>`;
 writeFileSync(`${GUIDE}/index.html`, chrome(idxTitle, idxDesc, idxCanonical,
   `<a href="/?island=${island}">Home</a> &rsaquo; ${LABEL} Guides`, idxBody,
   jsonldFor({ title: idxTitle, intro: idxDesc, sections: [] }, idxCanonical, [['Home', SITE + '/'], [`${LABEL} Guides`, idxCanonical]])));

@@ -4,7 +4,7 @@
 Why: Search Console (Sep to Dec 2026) showed the beach pages sitting at
 positions 6 to 10 for "is <beach> open for swimming today" and "<beach>
 conditions today", clicked about 3 times in 100. The old titles led with
-"conditions today, surf report and lifeguard hours | Ocean Safe" and ran past
+"conditions today, surf report and lifeguard hours | OceanSafe" and ran past
 the width Google shows. The new ones lead with the place and the word "Today",
 and the description answers the question the searcher typed, with the plain
 spelling (Poipu, Kaanapali) next to the Hawaiian one so both searches match.
@@ -15,7 +15,7 @@ Rules
     agency's own gate and hours.
   * The title never says a beach is safe. Spots that are not swimming beaches
     get "Hazard Check", never "Swim Conditions".
-  * The dated reading the daily job writes (prerender_conditions.desc_lead) stays
+  * The dated sentence the daily job writes (prerender_conditions.dated_lead) stays
     in front of the description; this script only rewrites what follows it.
   * Idempotent: running it twice changes nothing the second time.
 
@@ -60,9 +60,6 @@ TITLE_RE = re.compile(r"<title>[^<]*</title>")
 OGT_RE = re.compile(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")')
 TAG_RE = re.compile(r'class="shore-tag">([^<]+)<')
 LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
-# The old dated lead ("Hanalei Bay on Dec 19, 2026: waves near 8.5 ft, wind 6 mph. NWS surf alerts for Kauaʻi: none (read ...). ")
-OLD_LEAD = re.compile(r"^.*? on (\w{3}) (\d{1,2}), \d{4}: waves near ([\d.]+) ft, wind (\d+) mph"
-                      r"(?:\. NWS surf alerts for [^:]+: ([^(]*?))? \(read ([^)]*)\)\. ")
 e = lambda s: html.escape(s, quote=True)
 
 
@@ -84,18 +81,6 @@ def name_of(h):
             if "TouristAttraction" in t or "Beach" in t:
                 return node["name"]
     return None
-
-
-def new_lead(lead):
-    """Turn the old dated lead into the short one, so pages read the same before the next daily run."""
-    m = OLD_LEAD.match(lead)
-    if not m:
-        return lead
-    mon, day, wave, wind, alerts, read = m.groups()
-    s = f"{mon} {day}: waves near {wave} ft, wind {wind} mph"
-    if alerts is not None and alerts.strip() != "none":     # never "no alert": Google can show it for a week
-        s += f", NWS {alerts.strip()}"
-    return s + f" (read {read}). "
 
 
 def title_for(name, isl, hazard):
@@ -139,9 +124,9 @@ def fix(path, tree, isl):
         tail = oq[1]
     elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
         tail = tail_for(name, isl, shore, hazard, tail)
-    def kept(mm):                                      # a link preview's dated sentence has no numbers, so each tag keeps its own
+    def kept(mm):
         lm = LEAD_RE.match(html.unescape(mm.group(2)))
-        return mm.group(1) + e(new_lead(lm.group(0) if lm else "") + tail) + mm.group(3)
+        return mm.group(1) + e((lm.group(0) if lm else "") + tail) + mm.group(3)
     out = TITLE_RE.sub(lambda _: f"<title>{e(title)}</title>", h, count=1)
     out = OGT_RE.sub(lambda mm: mm.group(1) + e(title) + mm.group(2), out)
     out = DESC_RE.sub(kept, out)

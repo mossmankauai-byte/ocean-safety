@@ -3,7 +3,7 @@
 
 Why: 996 of the pages in sitemap.xml had a title longer than 65 characters, so
 the end of it was cut off in the result. Most ran long only because of the
-" | Ocean Safe" ending, which Google shows on its own line anyway.
+" | OceanSafe" ending, which Google shows on its own line anyway.
 
 fit(title) leaves a title of 65 or fewer alone. Otherwise it drops the brand
 ending and, if the title is still long, tries the shorter endings in LADDER for

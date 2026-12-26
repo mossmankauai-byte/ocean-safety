@@ -4,7 +4,7 @@
 Pages at /hawaii/<slug>, plus a hub at /hawaii/. They exist because ChatGPT's searches for
 statewide questions ("where are the lifeguarded beaches in Hawaii", "which Hawaiian island
 has the calmest beaches in January", "how do I check a beach before I go") never pulled an
-Ocean Safe page: every page we had was about one island. Read 19 Dec 2026, see
+OceanSafe page: every page we had was about one island. Read 19 Dec 2026, see
 /mnt/project-files/seo-research/chatgpt-answer-teardown-2026-12-19.md in the project files.
 
 How a page is made
@@ -62,7 +62,7 @@ def row(isl, b, extra="", hz=True):
 def shell(slug, title, desc, h1, short, lede, body, qa, items):
     url = f"{SITE}/hawaii/{slug}" if slug else f"{SITE}/hawaii/"
     graph = [{"@type": "CollectionPage" if items else "WebPage", "name": h1, "url": url, "dateModified": TODAY,
-              "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+              "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
               "about": {"@type": "Place", "name": "Hawaiʻi"}},
              {"@type": "BreadcrumbList", "itemListElement": [
                  {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -83,16 +83,16 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
                          style=STYLE, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>All four islands</small></span></a></header>
+<header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>All four islands</small></span></a></header>
 {crumb}
 <h1>{e(h1)}</h1>
 <p class="lede">{lede}</p>
 <p class="upd">Updated {B.human(TODAY)}</p>
 {body}
 {faq_html}
-<a class="cta" href="/">Open the free Ocean Safe map →<small>Today's waves, wind, NWS alerts and lifeguard hours for beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. No signup</small></a>
+<a class="cta" href="/">Open the free OceanSafe map →<small>Today's waves, wind, NWS alerts and lifeguard hours for beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. No signup</small></a>
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="{NWS}" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More for all four islands: {others}</p>
 <p style="margin-top:8px"><a href="/embed/">Free widget for your site</a> &middot; <a href="/assistant">Ask in ChatGPT or Claude</a> &middot; <a href="/rentals">Kauaʻi gear rentals</a> &middot; <a href="/hi/">हिन्दी</a> &middot; <a href="/press">Press</a></p>
 </footer>
@@ -119,7 +119,7 @@ def lifeguards(data):
                  + "".join(row(isl, b) for b in rows) + "</div>")
     n = len(items)
     qa = [("Where are the lifeguarded beaches in Hawaiʻi?",
-           f"Ocean Safe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
+           f"OceanSafe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
            "Every one is on this page, grouped by island, with the hours from the record and a link to today's conditions."),
           ("Who runs the lifeguard towers?",
            "Each county runs its own: the Kauaʻi Ocean Safety Bureau, Maui County Ocean Safety, the City and County of Honolulu "
@@ -128,15 +128,15 @@ def lifeguards(data):
            "Most towers list hours close to 9am to 5pm or 8am to 6:30pm, every day. Some open only part of the year. "
            "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
-           "Yes. The free Ocean Safe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
+           "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
            "Each beach page above has a link that opens that beach on the map.")]
-    lede = (f"{n} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island have a county lifeguard tower in Ocean Safe's records "
+    lede = (f"{n} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island have a county lifeguard tower in OceanSafe's records "
             f"({e(', '.join(counts))}). Each row has the tower hours and links to that beach's page with today's waves, wind and NWS alerts.")
     body = ('<p class="note">The State of Hawaiʻi keeps the official <a href="' + T.STATE_LIST + '" rel="noopener">list of lifeguarded beaches</a>. '
-            'This page follows Ocean Safe\'s beach records, which carry the same towers plus today\'s readings.</p>'
+            'This page follows OceanSafe\'s beach records, which carry the same towers plus today\'s readings.</p>'
             '<div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>'
             '<span><span class="sw a"></span> Carries a hazard warning in the app</span></div>' + body)
-    return shell("lifeguarded-beaches", "Lifeguarded beaches in Hawaiʻi: every tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island | Ocean Safe",
+    return shell("lifeguarded-beaches", "Lifeguarded beaches in Hawaiʻi: every tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island | OceanSafe",
                  f"All {n} Hawaiʻi beaches with a county lifeguard tower, on all four islands, with the hours for each and today's conditions one tap away.",
                  "Lifeguarded beaches in Hawaiʻi, all four islands", "Lifeguarded beaches", lede, body, qa, items), n
 
@@ -190,7 +190,7 @@ def calm_side(data):
     lede = ("In January the calmer water on every Hawaiian island is on its south facing shores. North facing shores take the big "
             "winter swells. That is the State of Hawaiʻi's surf season pattern, quoted below. Below it, the south facing beaches "
             "with a lifeguard tower on Kauaʻi, Maui and Oʻahu. On Hawaiʻi Island the towers are on the west facing Kona and Kohala coast.")
-    return shell("calm-beaches-in-winter", "Calmest Hawaiʻi beaches in January and winter: the south side of each island | Ocean Safe",
+    return shell("calm-beaches-in-winter", "Calmest Hawaiʻi beaches in January and winter: the south side of each island | OceanSafe",
                  "Which Hawaiian island has the calmest beaches in January? The south facing shore of each one. The State's winter surf lines "
                  "and the south facing beaches with a lifeguard tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
                  "Calmer beaches in January and winter: the south side of every island", "Calm side in winter", lede, body, qa, items)
@@ -214,7 +214,7 @@ def video_block(key):
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": desc,
           "thumbnailUrl": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", "uploadDate": date, "duration": iso,
           "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "contentUrl": watch,
-          "publisher": {"@type": "Organization", "name": "Ocean Safe", "url": "https://oceansafety.app/"}}
+          "publisher": {"@type": "Organization", "name": "OceanSafe", "url": "https://oceansafety.app/"}}
     return ('<div class="grp"><h2>Watch: the short video</h2>'
             f'<div id="osv" style="position:relative;aspect-ratio:16/9;background:#0f4c5c;border-radius:12px;overflow:hidden">'
             f'<button type="button" id="osv-b" aria-label="Play video: {e(name)}" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px">'
@@ -238,7 +238,7 @@ def check_page():
          f'The <a href="{NWS_SURF}" rel="noopener">NWS Honolulu surf forecast</a> gives wave heights by shore and any High Surf Advisory or Warning. '
          "An advisory for the shore you are going to means stay out of the water there."),
         ("Look at today's numbers for that exact beach.",
-         f"Ocean Safe has a page per beach with today's wave height, wind, rain and NWS alerts: {hubs}. "
+         f"OceanSafe has a page per beach with today's wave height, wind, rain and NWS alerts: {hubs}. "
          'Or open the <a href="/">live map</a> and tap the beach.'),
         ("Check the State's beach warnings.",
          f'<a href="{STATE}" rel="noopener">Hawaiʻi Ocean Safety</a>, run by the State, posts warnings and closures by beach.'),
@@ -259,20 +259,20 @@ def check_page():
             f'<a href="/seasons/">beaches by season</a>.</p></div>')
     qa = [("How do I check a Hawaiʻi beach before I go?",
            "Pick a beach with a lifeguard tower, read the NWS Honolulu surf forecast for advisories, look at today's wave height and wind "
-           "for that beach on Ocean Safe, check the State's Hawaiʻi Ocean Safety warnings, and after heavy rain check the Health "
+           "for that beach on OceanSafe, check the State's Hawaiʻi Ocean Safety warnings, and after heavy rain check the Health "
            "Department's brown water advisories. At the beach, ask the lifeguard and watch the water first."),
           ("What are the main ocean hazards for first time visitors?",
            "Big surf and shorebreak, rip currents, strong currents at reef channels, slippery rocks and rogue waves on ledges, "
-           "box jellyfish after a full moon, and brown water after heavy rain. Each beach page on Ocean Safe lists the ones known there."),
+           "box jellyfish after a full moon, and brown water after heavy rain. Each beach page on OceanSafe lists the ones known there."),
           ("Is there an app that shows Hawaiʻi beach conditions?",
-           "Ocean Safe at oceansafety.app is a free map of beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island with today's waves, wind, "
+           "OceanSafe at oceansafety.app is a free map of beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island with today's waves, wind, "
            "NWS alerts and lifeguard hours. No signup. The State's Hawaiʻi Ocean Safety site posts official warnings."),
           ("Where do I find the official surf advisory?",
            "The National Weather Service Honolulu office issues High Surf Advisories and Warnings by shore at weather.gov/hfo.")]
     lede = ("Seven checks before you swim anywhere in Hawaiʻi, in the order to do them. Each points to the official source "
             "that answers it, and to today's numbers for the beach you picked.")
     body += video_block("check")
-    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources | Ocean Safe",
+    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources | OceanSafe",
                  "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves for that beach, State warnings, "
                  "brown water and box jellyfish dates. For Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
                  "How to check a Hawaiʻi beach before you go", "Check before you go", lede, body, qa, [])
@@ -374,7 +374,7 @@ def versus(data, a, b):
     body = ('<div class="grp"><h2>Pick by what the trip is for</h2><ul class="list">' + "".join(f"<li><strong>{e(q)}:</strong> {e(t)}</li>" for q, t in rows) + "</ul></div>"
             + side(a) + side(b)
             + f'<div class="grp"><h2>The beaches, by the numbers</h2><table class="rd"><tr><th></th><th>{e(ca)}</th><th>{e(cb)}</th></tr>{cnt}</table>'
-            f'<p class="note">Counted from the beaches on the Ocean Safe map, which does not hold every beach. Lifeguard lists: '
+            f'<p class="note">Counted from the beaches on the OceanSafe map, which does not hold every beach. Lifeguard lists: '
             f'<a href="/{a}/best/{a}-beaches-with-lifeguards">{e(ISL[a]["label"])}</a>, <a href="/{b}/best/{b}-beaches-with-lifeguards">{e(ISL[b]["label"])}</a>.</p></div>'
             + f'<div class="grp"><h2>Weather by month: average high and rain</h2><table class="rd"><tr><th>Month</th>{th}</tr>{trs}</table>'
             f'<p class="note">NOAA 1991 to 2020 averages for each airport: {e(year)}. One airport does not stand for a whole island. Windward sides and mountains are wetter.</p></div>'
@@ -384,8 +384,8 @@ def versus(data, a, b):
             '<p class="note">So the side of the island you stay on matters more to your swimming than which island you pick.</p></div>')
     wet = {k: sum(r[2] for r in NORMALS[STATION[k][0][1]]) for k in (a, b)}
     more_lg = a if num[a]["lg"] > num[b]["lg"] else b if num[b]["lg"] > num[a]["lg"] else None
-    lg_a = (f"{SHORT[more_lg]} does, with {num[more_lg]['lg']} towers in Ocean Safe's records against {num[b if more_lg == a else a]['lg']}." if more_lg
-            else f"It is even: {num[a]['lg']} each in Ocean Safe's records.")
+    lg_a = (f"{SHORT[more_lg]} does, with {num[more_lg]['lg']} towers in OceanSafe's records against {num[b if more_lg == a else a]['lg']}." if more_lg
+            else f"It is even: {num[a]['lg']} each in OceanSafe's records.")
     qa = [(f"Is {la} or {lb} better for a first trip?", pick),
           (f"Which has more lifeguarded beaches, {la} or {lb}?", lg_a[0].upper() + lg_a[1:] + " Swim in front of a staffed tower on either island."),
           (f"Is {la} or {lb} calmer in winter?",
@@ -393,7 +393,7 @@ def versus(data, a, b):
           (f"Which is rainier, {la} or {lb}?", f"By airport averages: {year}. Each island has a wet side and a dry side, so where you stay matters more.")]
     slug = pair_slug(a, b)
     na, nb = (("Big Island" if k == "big-island" else SHORT[k]) for k in (a, b))
-    return shell(slug, f"{na} vs {nb}: Beaches, Weather by Month and Which to Pick | Ocean Safe",
+    return shell(slug, f"{na} vs {nb}: Beaches, Weather by Month and Which to Pick | OceanSafe",
                  f"{na} vs {nb}, compared on lifeguarded beaches, snorkeling, calm side by season, rain by month and drive times, with a pick for each kind of trip.",
                  f"{na} vs {nb}: which island for your trip", f"{na} vs {nb}", e(pick), body, qa, [])
 
@@ -442,10 +442,10 @@ def waterfalls(data):
            "Waimea Valley on Oʻahu is a paid garden where staff decide each day if swimming is open, and it hands out life vests. At wild pools nobody is watching, so read the flash flood notes on this page first."),
           ("Can you walk down to Waipiʻo Valley?",
            "No. Hawaiʻi County limits the valley road to residents, permitted operators and Native Hawaiian practice. Visitors can use the lookout at the top.")]
-    return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | Ocean Safe",
+    return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | OceanSafe",
                  f"{len(items)} waterfalls and waterfall hikes on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: which have a roadside lookout, what they cost, hours and hike length.",
                  "Hawaiʻi waterfalls, island by island", "Waterfalls",
-                 f"{len(items)} places to see a waterfall on the Ocean Safe map, on all four islands. Three have a lookout you can drive right up to. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
+                 f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
                  body, qa, items)
 
 
@@ -457,7 +457,7 @@ def by_activity(data, slug, title, desc, h1, short, lede, pick, kind, qa, order=
         items += [(f"{S.nm(b)}, {ISL[key]['label']}", f"{SITE}{ISL[key]['page'](b['id'])}") for b in rows]
         out = "".join(row(ISL[key], b, f'<span class="rd" style="display:block;margin-top:3px">{e(B.said(b, kind))}</span>' if B.said(b, kind) else "") for b in rows)
         body += f'<div class="grp"><h2>{e(ISL[key]["label"])}</h2>{out}</div>'
-    return shell(slug, title + " | Ocean Safe", desc, h1, short, lede, body, qa, items)
+    return shell(slug, title + " | OceanSafe", desc, h1, short, lede, body, qa, items)
 
 
 def sand(data):
@@ -519,7 +519,7 @@ def high_surf(data):
             f'issues every High Surf Advisory and High Surf Warning for Hawaiʻi. Its <a href="{CFW}" rel="noopener">Coastal Hazard Message</a> '
             f'names the shores of each island that are under one and when it ends. The <a href="{NWS_SURF}" rel="noopener">surf forecast</a> '
             'gives expected wave heights by shore for today and tomorrow. This page does not copy either one, so read today\'s there.</p>'
-            f'<p class="note">Each Ocean Safe beach page shows any National Weather Service alert in force for that beach: {island_hubs()}.</p></div>'
+            f'<p class="note">Each OceanSafe beach page shows any National Weather Service alert in force for that beach: {island_hubs()}.</p></div>'
             '<div class="grp"><h2>How big the surf has to be, by shore</h2>'
             f'<table class="rd"><tr><th>Shore</th><th>Advisory at</th><th>Warning at</th></tr>{trs}</table>'
             f'<p class="note">Wave face heights from the <a href="{SURF_INFO}" rel="noopener">National Weather Service Honolulu high surf criteria</a>, '
@@ -529,10 +529,10 @@ def high_surf(data):
             'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
             '<div class="grp"><h2>If your shore is named</h2><p class="note">An advisory or warning for the shore you are going to means stay out of the water there. '
             'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
-            '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches Ocean Safe lists on the four islands</a> are on one page.</p></div>')
+            '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches OceanSafe lists on the four islands</a> are on one page.</p></div>')
     qa = [("Is there a high surf warning in Hawaiʻi today?",
            "The National Weather Service in Honolulu posts every High Surf Advisory and Warning in its Coastal Hazard Message at weather.gov/hfo, "
-           "naming the shores of each island. Ocean Safe does not copy it to this page. Each Ocean Safe beach page shows the alert in force for that beach."),
+           "naming the shores of each island. OceanSafe does not copy it to this page. Each OceanSafe beach page shows the alert in force for that beach."),
           ("What is the difference between a High Surf Advisory and a High Surf Warning?",
            "The size of the waves. On north facing shores the National Weather Service issues an advisory at 15 foot faces and a warning at 25. "
            "On south and east facing shores it is 10 and 15. On west facing shores it is 12 and 20, or 8 and 12 on Hawaiʻi Island."),
@@ -542,7 +542,7 @@ def high_surf(data):
            "A warning names shores, not whole islands. Read which shores are named, pick a beach on a shore that is not, choose one with a lifeguard tower and ask the lifeguard.")]
     lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. This page shows where the National Weather Service posts today's, "
             "how big the surf has to be by shore, and which beaches face which way.")
-    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Where to Check | Ocean Safe",
+    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Where to Check | OceanSafe",
                  "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
                  "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
                  "High surf warning today in Hawaiʻi: where to check", "High surf warning today", lede, body, qa, [])
@@ -583,7 +583,7 @@ def jellyfish():
     lede = ("Box jellyfish come to Hawaiʻi's south and leeward shores on a moon cycle, usually 8 to 12 days after a full moon. "
             "These are the windows for the next 12 months, who publishes them, and each island's own page.")
     body += video_block("jelly")
-    return shell("box-jellyfish-calendar", f"Box Jellyfish Calendar Hawaiʻi {span}: Four Islands | Ocean Safe",
+    return shell("box-jellyfish-calendar", f"Box Jellyfish Calendar Hawaiʻi {span}: Four Islands | OceanSafe",
                  f"Box jellyfish dates for Hawaiʻi in {span}: each window after the full moon, who publishes the calendar, and the pages for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
                  f"Box jellyfish calendar for Hawaiʻi, {span}", "Box jellyfish calendar", lede, body, qa, [])
 
@@ -601,14 +601,14 @@ def brown_water(data, key):
     body = ('<div class="grp"><h2>Where today\'s advisories are posted</h2>'
             f'<p class="note">The State Department of Health Clean Water Branch posts every open advisory on its '
             f'<a href="{CWB_LIST}" rel="noopener">water quality advisories page</a>, by beach, with the date it was posted and the date it closed. '
-            f'Some advisories cover a whole island. Filter the list by island to see {e(lab)}. Ocean Safe does not copy that list to this page, so read today\'s there.</p></div>'
+            f'Some advisories cover a whole island. Filter the list by island to see {e(lab)}. OceanSafe does not copy that list to this page, so read today\'s there.</p></div>'
             '<div class="grp"><h2>What the advisory says</h2>'
             f'<p class="note">The Department\'s advisories say to stay out of water that looks brown or murky, '
             'especially after storms or heavy rain, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine. '
             'It also warns about leptospirosis in streams and other fresh water. '
             f'The Department\'s <a href="{CWB_GEN}" rel="noopener">general advisory page</a> says storm runoff can carry sewage, micro-organisms and chemicals into coastal water.</p></div>'
             f'<div class="grp"><h2>{len(rows)} {e(lab)} beaches with a stream in the record</h2>'
-            '<p class="note">Runoff reaches the ocean at stream and river mouths. These are the beaches whose Ocean Safe record notes a stream. '
+            '<p class="note">Runoff reaches the ocean at stream and river mouths. These are the beaches whose OceanSafe record notes a stream. '
             'A beach that is not here can still be under an advisory, so the State list is the one to read. Hazard warnings are on the beach pages.</p>'
             + "".join(row(isl, b, hz=False) for b in rows) + "</div>"
             f'<div class="grp"><h2>Rain and readings today</h2><p class="note">A beach page shows today\'s rain along with waves and wind: '
@@ -616,17 +616,17 @@ def brown_water(data, key):
             f'Brown water on the other islands: {other}.</p></div>')
     qa = [(f"Is there a brown water advisory on {lab} today?",
            "The State Department of Health Clean Water Branch posts every open advisory on its water quality advisories page, by beach and by island. "
-           "Ocean Safe does not copy the list, so read today's there."),
+           "OceanSafe does not copy the list, so read today's there."),
           ("How long should I stay out after heavy rain?",
            "The Department's advisories say to stay out of brown or murky water, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine."),
           ("What is in brown water?",
            "The Department of Health says storm runoff can carry sewage, micro-organisms and chemicals. Its advisories also warn about leptospirosis in fresh water."),
           (f"Which {lab} beaches have a stream?",
-           f"Ocean Safe's records note a stream at {len(rows)} {lab} beaches: {', '.join(S.nm(b) for b in rows)}.")]
+           f"OceanSafe's records note a stream at {len(rows)} {lab} beaches: {', '.join(S.nm(b) for b in rows)}.")]
     lede = (f"After heavy rain, streams carry runoff into the ocean and the State posts brown water advisories by beach. "
             f"This page shows where to read today's list for {e(lab)}, what the advisory tells you to do, and which {e(lab)} beaches have a stream.")
     body += video_block("brown")
-    return shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Where to Check | Ocean Safe",
+    return shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Where to Check | OceanSafe",
                  f"Where the Hawaiʻi Department of Health posts today's brown water advisories for {lab}, what the advisory says to do after heavy rain, "
                  f"and the {len(rows)} {lab} beaches with a stream in the record.",
                  f"Brown water advisory on {lab} today: where to check", f"Brown water, {lab}", lede, body, qa, items)
@@ -703,7 +703,7 @@ def tide_page(st):
           ("Does low tide mean calm water?",
            "No. Tide is the height of the water. Waves, wind and currents are separate from the tide. Ask the lifeguard about the water that day.")]
     lede = (f"Predicted high and low tides for {e(s['name'])}, {e(lab)}, for the next {TIDE_DAYS} days, from the NOAA tide station there.")
-    return shell(tide_slug(st), f"{s['name'].split(',')[0]} Tide Times: {lab} High and Low Tides | Ocean Safe",
+    return shell(tide_slug(st), f"{s['name'].split(',')[0]} Tide Times: {lab} High and Low Tides | OceanSafe",
                  f"High and low tide times for {s['name']}, {lab}, for the next {TIDE_DAYS} days. NOAA predictions in Hawaiʻi time, with heights in feet.",
                  f"Tide times for {s['name']}, {lab}", f"Tides, {s['name'].split(',')[0]}", lede, body, qa, [])
 
@@ -726,7 +726,7 @@ def tide_hub():
            "NOAA's Center for Operational Oceanographic Products and Services publishes tide predictions for stations on each island. The pages here print its predicted highs and lows."),
           ("Which tide station should I use?",
            "The one nearest your beach on the same side of the island. NOAA's predicted times and heights are not the same from one station to the next, even on one island.")]
-    return shell("tide-times", "Hawaiʻi Tide Times: 8 NOAA Stations on Four Islands | Ocean Safe",
+    return shell("tide-times", "Hawaiʻi Tide Times: 8 NOAA Stations on Four Islands | OceanSafe",
                  "Tide times for Hawaiʻi from eight NOAA stations: Nāwiliwili and Hanalei on Kauaʻi, Honolulu and Kāneʻohe Bay on Oʻahu, Kahului and Mākena on Maui, Hilo and Kawaihae on Hawaiʻi Island.",
                  "Hawaiʻi tide times by station", "Tide times",
                  "High and low tide times for eight NOAA tide stations on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, each on its own page.", body, qa, [])
@@ -764,7 +764,7 @@ def hub():
                     '<span class="rarrow">→</span></a>' for s, t in DAILY)
     isl = "".join(f'<a class="row" href="{ISL[k]["hub"]}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(ISL[k]["label"])} beaches today</span></span>'
                   '<span class="rarrow">→</span></a>' for k in ORDER)
-    return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | Ocean Safe",
+    return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | OceanSafe",
                  "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and each island compared with the others.",
                  "Hawaiʻi beaches, all four islands", "", "Pages that answer the same question for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island at once.",
                  f'<div class="grp">{rows}</div><div class="grp"><h2>Check today</h2>{daily}</div>'

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Is the newest reading on the four island hubs older than it should be?
 
-Each hub (/today/, /oahu/today/, /maui/today/, /big-island/today/) carries the line
-"Model readings from Open-Meteo at 5:15 AM HST on Monday, December 21, 2026". This reads
-that time off the served pages (or off disk with --local) and exits 1 when the newest
-one is older than --max-hours. Run by .github/workflows/freshness-watch.yml.
+Each hub (/today/, /oahu/today/, /maui/today/, /big-island/today/) carries the record its answer is
+written from (script id="calm-data"), with the time of the reading in it. This reads that time off
+the served pages (or off disk with --local) and exits 1 when the newest one is older than --max-hours.
+Run by .github/workflows/freshness-watch.yml.
 With --local it also exits 1 when a beach page still holds the loading line, so the daily
 job does not skip a beach page that was added after the last reading.
 
@@ -14,6 +14,7 @@ job does not skip a beach page that was added after the last reading.
 """
 import argparse
 import datetime
+import json
 import pathlib
 import re
 import sys
@@ -22,7 +23,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HST = datetime.timezone(datetime.timedelta(hours=-10))
 HUBS = ("today", "oahu/today", "maui/today", "big-island/today")
-STAMP = re.compile(r"Model readings from Open-Meteo at (\d{1,2}:\d{2} [AP]M) HST on \w+, (\w+ \d{1,2}, \d{4})")
+RECORD = re.compile(r'<script type="application/json" id="calm-data">(.*?)</script>', re.S)
 
 LOADING = '<div id="cond-body"><div class="cond-loading"'     # what a new beach page ships with until its first reading
 
@@ -34,10 +35,9 @@ def unread_pages(root):
 
 
 def read_time(html):
-    m = STAMP.search(html)
-    if not m:
-        return None
-    return datetime.datetime.strptime(f"{m.group(2)} {m.group(1)}", "%B %d, %Y %I:%M %p").replace(tzinfo=HST)
+    m = RECORD.search(html)
+    at = json.loads(m.group(1)).get("at") if m else None      # milliseconds, absent when the feed gave no time
+    return datetime.datetime.fromtimestamp(at / 1000, HST) if at else None
 
 
 def main():

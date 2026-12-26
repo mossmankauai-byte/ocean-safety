@@ -1,0 +1,183 @@
+/* The "where the water is calmest right now" answer on the four island pages and the four snorkel pages.
+ *
+ *   node tests/calm/run.mjs        About ten seconds. Run it after a change to scripts/calm_now*.js, nws_surf.inc.js
+ *                                  or surf_forecast.py, and after the page builders.
+ *
+ * Alerts, forecast and beaches are the real ones of December 26, 2026: a High Surf Warning on north facing shores,
+ * an Advisory on west facing ones, and 2 to 4 feet forecast in the south.
+ *
+ * 1. The alert comes first. A beach under one, now or within 24 hours, is never picked and is listed apart.
+ * 2. Beaches are listed lowest forecast first. The picked ones are swimming beaches with a tower that is staffed that day.
+ * 3. Alerts not read, an old check, no forecast, a forecast that ran out: the page says so and picks nothing.
+ * 4. No text ever says safe, says there is no alert, or calls a beach calm.
+ * 5. In a browser the answer follows the alerts, and fits a phone.
+ * 6. Every built page holds the words its own record gives.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const { nwsRead, nwsFind, calmNow } = new Function(`${read('scripts/nws_surf.inc.js')}${read('scripts/calm_now.inc.js')}; return { nwsRead, nwsFind, calmNow };`)();
+const records = JSON.parse(read('tests/calm/records.json')), feed = JSON.parse(read('tests/calm/alerts-dec26.json')), alerts = nwsRead(feed);
+const T = (s) => Date.parse(`2026-12-${s}:00-10:00`), H = 36e5, NOW = T('26T08:00');
+const copy = (x) => JSON.parse(JSON.stringify(x)), K = Object.keys(records);
+const text = (h) => h.replace(/<\/?(?:p|div|tr|h2|table)[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/ ([,.;:])/g, '$1').trim();
+
+const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); };
+const said = [];                                   // everything any case wrote, for the wording rules at the end
+function write(k, D, al = alerts, fresh = true, now = NOW) {
+  const r = calmNow(D, al, fresh, now); said.push([k, r.html]);
+  const groups = r.html.split('<tr class="cn-g">'), rows = (s) => [...s.matchAll(/<tr><td><a href="([^"]+)">/g)].map((m) => m[1]);
+  const g = (name) => rows(groups.find((x) => x.includes(name)) || '');
+  return { ...r, text: text(r.html), topText: text(r.top), named: [...r.top.matchAll(/<a href="(\/[^"]+)">/g)].map((m) => m[1]), open: rows(groups[0]), under: g('Under a surf alert'), never: g('Not swimming beaches') };
+}
+const beach = (D, h) => D.b.find((b) => b.h === h);
+const covered = (D, b, now = NOW) => { const n = { zone: b.z, facing: b.f, isl: D.k }; return !!(nwsFind(alerts, n, now) || nwsFind(alerts, n, now, now + 24 * H)); };
+
+// ── the real day ──
+for (const k of K) {
+  const D = records[k], r = write(k, D);
+  ok(r.html.startsWith('<div class="cn-alert"><b>High Surf'), `${k}: the alert is not first`);
+  ok(JSON.stringify([...r.under].sort()) === JSON.stringify(D.b.filter((b) => covered(D, b)).map((b) => b.h).sort()), `${k}: the beaches under an alert are not the ones the app covers`);
+  ok(new RegExp(`Stay out of the water at every beach (it covers|they cover) \\(${r.under.length} on this list\\)`).test(r.topText), `${k}: wrong count in the alert, ${r.topText.slice(0, 260)}`);
+  ok(r.open.length + r.under.length + r.never.length === D.b.length && new Set([...r.open, ...r.under, ...r.never]).size === D.b.length, `${k}: a beach is missing or listed twice`);
+  ok(r.named.length && r.named.every((h) => r.open.includes(h) && beach(D, h).c === 'swim' && beach(D, h).g && !beach(D, h).w), `${k}: picked ${r.named}`);
+  const highs = r.open.map((h) => beach(D, h).r[0][1]);
+  ok(highs.every((v, i) => !i || v >= highs[i - 1]), `${k}: not lowest first, ${highs}`);
+}
+const kauai = write('kauai', records.today);
+ok(kauai.topText.includes('Saturday, December 26, morning: the lowest surf on Kauaʻi is forecast on south facing shores, 2 to 4 feet.'), `kauai says "${kauai.topText.slice(0, 500)}"`);
+ok(kauai.topText.includes('Swimming beaches there with a lifeguard tower: Poʻipū Beach Park, 8 AM to 6 PM.'), 'kauai: Poʻipū is not picked');
+ok(kauai.alert === 'High Surf Warning for north facing shores until 12:00 PM HST Sunday, December 27. High Surf Advisory for west facing shores until 12:00 PM HST Sunday, December 27', `kauai alert "${kauai.alert}"`);
+ok(kauai.topText.includes('Other shores: east facing, 5 to 7 feet; west facing, 12 to 16 feet; north facing, 20 to 30 feet.'), 'kauai: the other shores');
+ok(!/<table|<h2/.test(kauai.top) && kauai.html.startsWith(kauai.top), 'the short answer is not the top of the long one');
+const maui = write('maui', records['maui/today']);
+ok(/No swimming beach there has a lifeguard tower\. The lowest forecast at one that does is 5 to 7 feet, on west facing shores: Kamaʻole/.test(maui.topText), `maui says "${maui.topText.slice(0, 700)}"`);
+
+// ── what each part of the day is called, and a forecast that builds ──
+for (const [t, w] of [['26T03:00', 'Early Saturday, December 26: '], ['26T08:00', 'Saturday, December 26, morning: '], ['26T13:00', 'Saturday, December 26, afternoon: '], ['26T19:30', 'Saturday, December 26, evening: ']])
+  ok(write('time', records.today, alerts, true, T(t)).text.includes(w + 'the lowest surf'), `${t} is not called "${w}"`);
+{
+  const D = copy(records.today); D.b.forEach((b) => { if (b.o === 'south') b.r[1] = [6, 8]; }); D.srf.s.forEach((s) => { if (s.o === 'south') s.r[1] = [6, 8]; });
+  ok(write('builds', D).topText.includes('It builds there to 6 to 8 feet after that.'), 'a forecast that builds is not said');
+  const E = copy(records.today); E.b.forEach((b) => { b.r = b.r.map(() => [5, 7]); }); E.srf.s.forEach((s) => { s.r = s.r.map(() => [5, 7]); });
+  ok(write('big', E).topText.includes('That is not small surf'), 'a low that is not small reads as small');
+}
+
+// ── no alerts ──
+for (const k of K) {
+  const D = records[k], r = write(`${k} quiet`, D, []);
+  ok(!r.html.includes('cn-alert') && !r.under.length && r.alert === '', `${k}: an alert with none in effect`);
+  ok(r.named.every((h) => !beach(D, h).w && beach(D, h).c === 'swim'), `${k}: a north shore winter beach is picked, ${r.named}`);
+}
+
+// ── alerts not read, forecast missing or out of date ──
+for (const k of K) {
+  const D = records[k], none = { ...copy(D), srf: undefined };
+  for (const [name, r] of [['not read', write(k, D, alerts, false)], ['never read', write(k, D, [], false)]]) {
+    ok(/Surf alerts could not be read at 8:00 AM HST Saturday, December 26\. Look at National Weather Service Honolulu before you go in\./.test(r.topText), `${k} ${name}: does not say so`);
+    ok(!r.named.length, `${k} ${name}: still picks ${r.named}`);
+  }
+  ok(write(k, D, alerts, false).html.startsWith('<div class="cn-alert"><b>High Surf'), `${k}: a known alert is dropped when the next check fails`);
+  for (const [name, r] of [['no forecast', write(k, none)], ['forecast ran out', write(k, D, [], true, T('28T01:00'))]])
+    ok(r.topText.includes('surf forecast for ' + D.n + ' could not be read') && !/is forecast on/.test(r.text) && /Surf forecast\s/.test(r.text), `${k} ${name}: "${r.topText.slice(0, 200)}"`);
+}
+{
+  const D = copy(records.today); D.b.forEach((b) => { b.v = b.d = b.m = null; }); delete D.at;
+  const r = write('no reading', D); ok(/2 to 4 ft n\/a n\/a/.test(r.text) && r.text.includes('at a time the feed did not give'), 'a missing reading is not named as missing');
+}
+
+// ── every shore under an alert, one that starts later, a closed gate, a snorkel page ──
+{
+  const all = [{ ev: 'High Surf Warning', warn: true, zones: [], from: NOW - H, to: NOW + 9 * H, end: true, tx: '' }], r = write('all', records.today, all);
+  ok(r.topText.includes('every Kauaʻi beach in this guide is under a surf alert or is not a swimming beach') && !r.open.length && !r.named.length, `all under an alert: "${r.topText.slice(0, 300)}"`);
+  const later = (h) => [{ ...all[0], from: NOW + h * H, to: NOW + 40 * H }];
+  ok(!write('starts later', records.today, later(20)).open.length, 'an alert that starts within 24 hours leaves a beach in the list');
+  ok(write('starts later', records.today, later(20)).alert === 'High Surf Warning from 4:00 AM HST Sunday, December 27', 'when it starts is not said');
+  ok(!write('far off', records.today, later(30)).under.length, 'an alert more than 24 hours off already hides the beaches');
+  // Hanauma Bay is closed Mondays and Tuesdays. Count it as a swimming beach here, so that only the day decides.
+  const gate = (d) => {
+    const O = copy(records['oahu/today']); O.b = O.b.filter((b) => b.i === 'hanauma_bay').map((b) => ({ ...b, c: 'swim' })); O.srf.p = O.srf.p.map((p) => p.map((x) => x + (d - 26) * 24 * H));
+    return write('gate', O, [], true, T(`${d}T09:00`)).named.length;
+  };
+  ok(gate(28) === 0 && gate(29) === 0 && gate(30) === 1, `Hanauma Bay picked on Monday ${gate(28)}, Tuesday ${gate(29)}, Wednesday ${gate(30)}`);
+  const S = { ...copy(records['maui/today']), q: 'snorkel' }; S.b = S.b.filter((b, i) => i % 3 === 0); const s = write('snorkel', S);
+  ok(s.topText.includes('the lowest surf at Maui snorkel beaches is forecast on') && s.text.includes('Every Maui snorkel beach, lowest surf first') && /at every snorkel beach (it covers|they cover) \(\d+ on this list\)/.test(s.topText), `snorkel: "${s.topText.slice(0, 400)}"`);
+  const Q = copy(records.today); Q.b[0].n = '<img src=x onerror=1>"'; ok(!/<img/.test(write('escape', Q).html), 'a name is written as markup');
+}
+
+// ── wording ──
+for (const [k, h] of said) {
+  const t = text(h);
+  ok(!/[\u2013\u2014]/.test(h), `${k}: a long dash`);
+  ok(!/\bsafe/i.test(t), `${k}: says safe`);
+  ok(!/\bno (?:\w+ ){0,3}(?:alerts?|advisor|warning)/i.test(t), `${k}: says there is no alert`);
+  ok(!/calm/i.test(t.replace(/even where it looks calm/g, '')), `${k}: calls something calm, "${(/.{40}calm.{20}/i.exec(t.replace(/even where it looks calm/g, '')) || [''])[0]}"`);
+  ok(!/undefined|NaN|\bnull\b|Invalid/.test(h), `${k}: a value is missing its words`);
+}
+
+// ── the built pages ──
+const HUBS = { today: 'kauai', 'maui/today': 'maui', 'oahu/today': 'oahu', 'big-island/today': 'big-island' };
+let built = 0;
+for (const f of Object.entries(HUBS).flatMap(([hub, k]) => [`${hub}/index.html`, `${k}/beaches/${k}-snorkel-conditions-today.html`])) {
+  const h = read(f), rec = /<script type="application\/json" id="calm-data">([\s\S]*?)<\/script>/.exec(h), box = /<section id="calm-now">([\s\S]*?)<\/section><!--\/calm-now-->/.exec(h);
+  ok(box && rec, `${f}: no answer on the page`); if (!box || !rec) continue;
+  const D = JSON.parse(rec[1]); built++;
+  ok(calmNow(D, D.al, D.ok, D.t).html === box[1], `${f}: the words are not the ones its record gives. Run the page builders`);
+  ok(h.indexOf('<section id="calm-now">') > h.indexOf('</h1>') && h.slice(h.indexOf('</h1>'), h.indexOf('<section id="calm-now">')).trim() === '</h1>', `${f}: the answer is not right under the title`);
+  ok(/<script src="\/assets\/calm-now\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(h), `${f}: no script to keep it live`);
+}
+
+// ── in a browser ──
+const page0 = (D, al, now) => read('today/index.html')
+  .replace(/<section id="calm-now">[\s\S]*?<\/section><!--\/calm-now-->/, () => `<section id="calm-now">${calmNow(D, al, true, now).html}</section><!--/calm-now-->`)
+  .replace(/<!-- calm-data -->[\s\S]*?<!-- \/calm-data -->/, () => `<!-- calm-data --><script type="application/json" id="calm-data">${JSON.stringify({ ...D, t: now, ok: true, al })}</script><script src="/assets/calm-now.js" defer></script><!-- /calm-data -->`);
+const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), outside = new Set();
+async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.today, al = alerts }) {
+  const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); page.errs = [];
+  if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
+  page.on('pageerror', (e) => page.errs.push(e.message));
+  await page.route('**/*', (r) => {
+    const u = r.request().url(), json = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }, n = D.b.length;
+    if (u.startsWith('https://os.test/api/wx?k=alerts')) { const a = answer(); return a ? r.fulfill({ ...json, ...a }) : r.abort(); }
+    if (u === 'https://os.test/today/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page0(D, al, now) });
+    if (u.startsWith('https://os.test/assets/') && fs.existsSync(path.join(root, new URL(u).pathname))) return r.fulfill({ path: path.join(root, new URL(u).pathname) });
+    if (u.includes('marine-api')) return wave === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wave_height: wave, time: '2026-12-26T07:45' } })) });
+    if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wind_speed_10m: 7 } })) });
+    if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
+    return r.abort();
+  });
+  await page.goto('https://os.test/today/', { waitUntil: 'load' }); await page.waitForTimeout(250);
+  return { page, say: () => page.evaluate(() => document.getElementById('calm-now').innerText), close: async () => { ok(!page.errs.length, `page error: ${page.errs[0]}`); await ctx.close(); } };
+}
+const fresh = (now, features = feed.features, age = 0) => ({ status: 200, body: JSON.stringify({ at: new Date(now - age).toISOString(), features }) });
+{
+  const p = await open({ answer: () => fresh(NOW) }), s = await p.say();
+  ok(/^High Surf Warning for north facing shores/.test(s) && /Poʻipū Beach Park, 8 AM to 6 PM/.test(s) && /1\.1 ft\s+7 mph/.test(s) && /read at 7:45 AM HST Saturday, December 26/.test(s), `live answer: "${s.slice(0, 400)}"`);
+  const wide = await p.page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(wide[0] <= wide[1], `wider than a phone: ${wide}`);
+  await p.close();
+}
+for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' })], ['malformed', () => ({ status: 200, body: '{"features": [' })], ['no answer', () => null], ['46 minutes old', () => fresh(NOW, [], 46 * 6e4)]]) {
+  const p = await open({ answer }), s = await p.say();
+  ok(/^High Surf Warning/.test(s) && /Surf alerts could not be read at 8:00 AM/.test(s) && !/with a lifeguard tower:/.test(s), `${name}: "${s.slice(0, 420)}"`); await p.close();
+}
+{ // a calm morning on the page, then the server names an alert the page did not know
+  const p = await open({ al: [], answer: () => fresh(NOW) }), s = await p.say(); ok(/^High Surf Warning/.test(s) && /Under a surf alert/.test(s), `a new alert is not shown: "${s.slice(0, 200)}"`); await p.close();
+}
+{
+  const p = await open({ wave: null, answer: () => fresh(NOW) }), s = await p.say(); ok(/5\.6 ft/.test(s) && !/n\/a/.test(s), 'the last waves are dropped when the wave feed fails'); await p.close();
+}
+{ // the Warning ends with the page open and an Advisory follows it
+  let clock = T('27T11:57'); const p = await open({ now: clock, tick: true, answer: () => fresh(clock) }), a = await p.say();
+  for (let i = 0; i < 7; i++) { clock += 6e4; await p.page.clock.runFor(6e4); await p.page.waitForTimeout(15); }
+  await p.page.waitForTimeout(80); const b = await p.say();
+  ok(/High Surf Warning for north facing shores until 12:00 PM/.test(a) && !/High Surf Warning/.test(b) && /High Surf Advisory for north facing shores until 12:00 AM HST Monday, December 28/.test(b), `alert ending on an open page: "${a.slice(0, 160)}" then "${b.slice(0, 160)}"`);
+  await p.close();
+}
+await br.close();
+ok(!outside.size, `asked the weather service directly: ${[...outside][0]}`);
+console.log(`${checks} checks, ${said.length} answers read, ${built} built pages, ${fails.length} failed`);
+for (const f of fails.slice(0, 40)) console.log('FAIL ' + f);
+process.exit(fails.length ? 1 : 0);

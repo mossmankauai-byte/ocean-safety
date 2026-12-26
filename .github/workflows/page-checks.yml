@@ -2,7 +2,8 @@ name: Page checks
 
 # Every pull request and every push to main: each page in sitemap.xml must count its
 # visit (the /ph.js tag, or the app's own inline block). A page without it is invisible
-# in the numbers, so nobody can tell whether a search visitor ever landed there.
+# in the numbers, so nobody can tell whether a search visitor ever landed there. And the
+# name is OceanSafe, one word, everywhere: a page that says it another way fails here.
 
 on:
   pull_request:
@@ -20,3 +21,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Every sitemap page counts its visit
         run: python3 scripts/check_ph_coverage.py
+      - name: One name everywhere
+        run: python3 scripts/one_name.py --check

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trail pages: one page per trail in Ocean Safe's records, and a hub per island.
+"""Trail pages: one page per trail in OceanSafe's records, and a hub per island.
 
 Why: the app has a card for every trail (length, climb, time, parking, the warning),
 and a link that opens the map on that card (?island=<x>&hike=<id>), but no page said so.
@@ -79,12 +79,12 @@ def shell(key, title, desc, url, og, ld, style, crumb, body, cta):
     nav = f'<a href="/">Home</a> &rsaquo; {trail} &rsaquo; {e(crumb)}' if crumb else f'<a href="/">Home</a> &rsaquo; {e(lab)} trails'
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
-<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">Ocean Safe<small>{e(lab)} Trails</small></span></a></header>
+<header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Trails</small></span></a></header>
 <nav class="crumb">{nav}</nav>
 {body}
 {cta}
 <footer>
-<p><strong>Ocean Safe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, closures, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
+<p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, closures, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More for {e(lab)}: {trail} &middot; <a href="{isl['hub']}">{e(lab)} beaches today</a> &middot; <a href="/{key}/beaches/">{e(lab)} beaches by shore</a></p>
 </footer>
 </div>
@@ -108,7 +108,7 @@ def trail_page(key, t, style, ctx):
     if note:
         qa.append((f"Is {name} open?", f"{note} Notices change, so check the land manager's page before you go: {t['status_source']}"))
     if short:
-        qa.append((f"How long is {name}?", f"Ocean Safe's record for {name}: {short}." + (f" Difficulty: {t['difficulty']}." if t.get("difficulty") else "")))
+        qa.append((f"How long is {name}?", f"OceanSafe's record for {name}: {short}." + (f" Difficulty: {t['difficulty']}." if t.get("difficulty") else "")))
     if park:
         qa.append((f"Where do I park for {name}?", park))
     if warn:
@@ -116,7 +116,7 @@ def trail_page(key, t, style, ctx):
     near_html, near_qa = P.close_by(key, t, ctx)
     if near_qa: qa.append(near_qa)
     qa.append((f"Is there a live map for {name}?",
-               f"Yes. {name} is on the free Ocean Safe live map, with its length, climb, parking and the beaches nearby: {full} . "
+               f"Yes. {name} is on the free OceanSafe live map, with its length, climb, parking and the beaches nearby: {full} . "
                "The link opens the map on this trail. It opens in any browser with no sign in and no download. "
                "The map shows conditions and hazards. It does not call a beach safe."))
     site = (f'<li>Official page: <a href="{e(t["official_site"])}" rel="noopener">{e(t["official_site"].split("/")[2])}</a></li>'
@@ -131,14 +131,14 @@ def trail_page(key, t, style, ctx):
 {near_html}
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
-<li>Length, climb, time, parking and the warning: Ocean Safe's own trail record, the same one the app shows.</li>
+<li>Length, climb, time, parking and the warning: OceanSafe's own trail record, the same one the app shows.</li>
 {site}
 <li>Trails close for weather and repairs. Check the land manager's page and posted signs on the day.</li>
 </ul></div>"""
     cta = (f'<a class="cta" href="{e(app_link(key, t))}">Open {e(name)} on the live map →'
            f'<small>The map opens on this trail, with the beaches nearby. Free, no signup</small></a>')
     g = [{"@type": "WebPage", "name": name, "url": url, "dateModified": TODAY,
-          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"},
+          "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
           "about": {"@type": "Place", "name": name, "hasMap": full,
                     "geo": {"@type": "GeoCoordinates", "latitude": float(t["lat"]), "longitude": float(t["lon"])}}},
          {"@type": "BreadcrumbList", "itemListElement": [
@@ -148,7 +148,7 @@ def trail_page(key, t, style, ctx):
          {"@type": "FAQPage", "mainEntity": [
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
-    title = f"{name}, {lab}: length, climb, parking and trail map | Ocean Safe"
+    title = f"{name}, {lab}: length, climb, parking and trail map | OceanSafe"
     desc = f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
     return url, T.with_jump(shell(key, title, desc, url, name, ld, style, name, body, cta), app_link(key, t))
 
@@ -164,27 +164,27 @@ def hub(key, trails, style):
                  f'<span class="rnm">{e(T.clean(t["name"]))}</span><span class="rd">{e(bits)}</span></span><span class="rarrow">→</span></a>')
     maps = "".join(f'<li><a href="{e(app_link(key, t))}">{e(T.clean(t["name"]))} on the live map</a></li>' for t in trails)
     names = ", ".join(T.clean(t["name"]) for t in trails)
-    qa = [(f"What trails are on the Ocean Safe map for {lab}?", f"{len(trails)} trails: {names}. Each has its own page with length, climb, time, parking and what to watch for."),
+    qa = [(f"What trails are on the OceanSafe map for {lab}?", f"{len(trails)} trails: {names}. Each has its own page with length, climb, time, parking and what to watch for."),
           (f"Is there a live map of {lab} trails?",
-           f"Yes. The free Ocean Safe map shows these trails next to the beaches and today's conditions: {SITE}/?island={isl['app']} . "
+           f"Yes. The free OceanSafe map shows these trails next to the beaches and today's conditions: {SITE}/?island={isl['app']} . "
            "Each trail page has a link that opens the map on that trail. No sign in and no download.")]
     body = f"""<h1>{e(lab)} trails: length, climb and parking for each</h1>
-<p class="lede">{len(trails)} {e(lab)} trails in Ocean Safe's records: {e(names)}. Each one links to its page, and to the live map opened on that trail.</p>
+<p class="lede">{len(trails)} {e(lab)} trails in OceanSafe's records: {e(names)}. Each one links to its page, and to the live map opened on that trail.</p>
 <p class="upd">Updated {SH.human(__import__("datetime").date.fromisoformat(TODAY))}</p>
 <div class="grp">{rows}</div>
-<div class="grp"><h2>Open each one on the live map</h2><p class="note">Each link opens the free Ocean Safe map on that exact trail. No sign in.</p><ul class="list">{maps}</ul></div>
+<div class="grp"><h2>Open each one on the live map</h2><p class="note">Each link opens the free OceanSafe map on that exact trail. No sign in.</p><ul class="list">{maps}</ul></div>
 {SH.faq_block(qa)}"""
     g = [{"@type": "CollectionPage", "name": f"{lab} trails", "url": url, "dateModified": TODAY,
-          "isPartOf": {"@type": "WebSite", "name": "Ocean Safe", "url": SITE + "/"}},
+          "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}},
          {"@type": "ItemList", "itemListElement": [
              {"@type": "ListItem", "position": n + 1, "name": T.clean(t["name"]), "url": f"{SITE}/{key}/trails/{slug(t)}"}
              for n, t in enumerate(trails)]},
          {"@type": "FAQPage", "mainEntity": [
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
-    title = f"{lab} trails: length, climb, parking and a live map for each | Ocean Safe"
-    desc = f"{len(trails)} {lab} trails with length, climb, time and parking from Ocean Safe's records, each with a link that opens the live map on that trail."
-    cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in Ocean Safe →'
+    title = f"{lab} trails: length, climb, parking and a live map for each | OceanSafe"
+    desc = f"{len(trails)} {lab} trails with length, climb, time and parking from OceanSafe's records, each with a link that opens the live map on that trail."
+    cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in OceanSafe →'
            f'<small>Trails, beaches and today\'s conditions on one map. Free, no signup</small></a>')
     return url, T.with_jump(shell(key, title, desc, url, f"{lab} trails", ld, style, "", body, cta), f"/?island={isl['app']}")
 
