@@ -7112,7 +7112,7 @@ async function fetchLiveFeed(){
     if(bar) bar.innerHTML='<span style="flex:none;width:15px;height:15px;border-radius:50%;background:#e2a332;color:#fff;font:700 10px/15px Georgia,serif;text-align:center">i</span>Using last-known conditions, verify before you enter the water';
   }
   // No forecast came: no 7-DAY button and no hint lines will, so the header stops holding their room (LIVE DATA ROOM in the CSS).
-  if(!FORECAST){ const tb=document.getElementById('topbar'); if(tb) tb.classList.add('wx-none'); }
+  if(!FORECAST || !FORECAST.length){ const tb=document.getElementById('topbar'); if(tb) tb.classList.add('wx-none'); }
 }
 async function getCond(b){
   const D = LIVE || SNAP;
