@@ -76,7 +76,10 @@ function serve() {
       const errs = [];
       page.on('pageerror', e => errs.push(e.message));
       await page.goto(`${host}/index.html?island=${island}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => typeof score === 'function' && typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0, null, { timeout: 30000 });
+      // Kauaʻi's beaches are in the page itself, so B.length is above 0 before another island's file has landed.
+      // Wait until the page has made this island's own list the one it scores (repointIslandGlobals).
+      await page.waitForFunction(isl => typeof score === 'function' && typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0
+        && typeof ACTIVE !== 'undefined' && ACTIVE.slug === isl && (isl === 'kauai' || (!!ACTIVE.data && B === ACTIVE.data.beaches)), island, { timeout: 30000 });
       await page.waitForTimeout(1500);
       if (errs.length) fails.push(`${island}: page error ${errs[0]}`);
       const out = await page.evaluate(async ({ base, live, ints, checkRules }) => {
@@ -86,7 +89,7 @@ function serve() {
           for (const b of B) { const c = await getCond(b); r[b.id] = { s: score(b, c, ints), w: !!b.warning_only }; }
           return r;
         };
-        const res = { island: (typeof ISLAND !== 'undefined' && ISLAND.meta && ISLAND.meta.id) || null, fails: [], golden: {}, closingDays: 0 };
+        const res = { island: (typeof ACTIVE !== 'undefined' && ACTIVE.slug) || null, fails: [], golden: {}, closingDays: 0 };
         const now = await run(live);
         for (const [id, x] of Object.entries(now)) {
           const s = x.s, best = Object.values(s.sc || {});
