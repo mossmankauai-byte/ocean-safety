@@ -48,6 +48,7 @@ import urllib.parse
 import urllib.request
 
 import surf_forecast as SF
+from no_road import apart
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
@@ -309,6 +310,12 @@ def kauai_guarded():
         return None
 
 
+def nearest(me, others):
+    """The three nearest beaches with a reading from this run, leaving out what no road joins to this one (no_road.py):
+    Keʻe is 15 miles from Polihale in a straight line, and the drive goes most of the way around Kauaʻi."""
+    return sorted((o for o in others if o[0] != me[0] and o[4] is not None and not apart(me[3], o[3])), key=lambda o: miles(me[3], o[3]))[:3]
+
+
 def nearby_html(me, others, pick, guarded, surf=None):
     """The three nearest beaches on the same island with a reading from this same run.
 
@@ -318,7 +325,7 @@ def nearby_html(me, others, pick, guarded, surf=None):
     surf: beach stem -> its NWS surf alert. When an alert covers this beach or one of the three, or the
     alerts were not read, nothing is called calmer and the wave height picks nothing.
     """
-    near = sorted((o for o in others if o[0] != me[0] and o[4] is not None), key=lambda o: miles(me[3], o[3]))[:3]
+    near = nearest(me, others)
     if not near:
         return ""
     calm = pick and surf is not None and not any(surf.get(o[0], True) for o in [me] + near)
@@ -342,7 +349,7 @@ def nearby_html(me, others, pick, guarded, surf=None):
 def near_now(me, others):
     """Phase 3b: the readings at the three nearest beaches, in a box outside the live card so it
     stays on the page after the live values load. Nearest first on every island. No ranking, no pick."""
-    near = sorted((o for o in others if o[0] != me[0] and o[4] is not None), key=lambda o: miles(me[3], o[3]))[:3]
+    near = nearest(me, others)
     if not near:
         return NEAR_EMPTY
     st = stamp(near[0][4].get("at"))

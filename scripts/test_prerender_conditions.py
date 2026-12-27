@@ -374,6 +374,18 @@ def test_tide_line():
     assert "\u2014" not in t and "\u2013" not in t
 
 
+def test_nearby_never_crosses_a_roadless_stretch():
+    r = lambda w: dict(FULL, wave=w)
+    sp = [("polihale", "Polihale", "/today/polihale", (22.0829, -159.7646), r(6.0)),
+          ("kee", "Keʻe", "/today/kee", (22.2208, -159.5832), r(1.0)),
+          ("kekaha", "Kekaha", "/today/kekaha", (21.9694, -159.7178), r(3.0)),
+          ("pakala", "Pakalā", "/today/pakala", (21.94, -159.647), r(3.0)),
+          ("poipu", "Poʻipū", "/today/poipu", (21.874, -159.4537), r(2.0))]
+    for t in (text(P.nearby_html(sp[0], sp, True, {"kee", "kekaha", "poipu"}, NONE)), text(P.near_now(sp[0], sp))):
+        assert "Keʻe" not in t and "Kekaha" in t and "Poʻipū" in t, t        # 15 miles in a straight line, around the island by road
+    assert "Polihale" not in text(P.near_now(sp[1], sp))
+
+
 def test_near_now_box_and_titles():
     me = ("a", "A Beach", "", (21.0, -157.0), FULL)
     others = [("b", "B Beach", "/oahu/today/b", (21.01, -157.0), FULL), ("c", "C Beach", "/oahu/today/c", (21.3, -157.0), dict(FULL, wave=0.5)),

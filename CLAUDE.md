@@ -159,6 +159,11 @@ read at an offset around the hit.
   `node scripts/build_assistant_data.mjs`, the builders in `build_trail_pages.py`, `build_near_pages.py`, `build_place_pages.py` and
   `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_closed_trails.py`. Pages kept by hand that name one:
   `guide/is-waimea-canyon-open-today.html`, `things-to-do-big-island.html` and `things-to-do-oahu.html`, with their copies in `scripts/data/guide_content_*.json`.
+- What a page calls close by is measured in a straight line and says so, and a place no road joins to it is left out. `scripts/no_road.py` holds the
+  stretches where a straight line lies: the North Shore of Kauaʻi and Kōkeʻe, the Waiʻanae coast and what is over the range from it, the top of
+  Haleakalā and Hāna, Pololū and Waipiʻo, the national park coast and lower Puna. Until Dec 26 2026 Keʻe was the first beach "close to" Kalalau Lookout, with its lifeguard hours.
+  The town, place and trail builders and the daily job (`nearest` in `scripts/prerender_conditions.py`) read it. After a change there run the three
+  builders, `python3 scripts/live_map.py` and `python3 scripts/test_close_by.py`.
 - What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 21 places, 14 of them state parks,
   read at the State, county and national park sites on the day in `read`. `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
   from it and `scripts/build_near_pages.py` writes the line on the three lists of free things to do. The cards hold the price in their own words

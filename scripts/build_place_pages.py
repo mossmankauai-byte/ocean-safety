@@ -31,6 +31,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
+from no_road import apart  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 
@@ -92,13 +93,24 @@ def miles(a, b):
 
 
 def near(p, items, n, skip=None):
-    """The closest `n`. A trail its agency lists as closed comes after every open one."""
-    rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip]
+    """The closest `n`, by straight line, leaving out what no road joins to here (no_road.py).
+    A trail its agency lists as closed comes after every open one."""
+    here = (float(p["lat"]), float(p["lon"]))
+    rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip
+            and not apart(here, (float(x["lat"]), float(x["lon"])))]
     return sorted(rows, key=lambda r: (r[1].get("status") == "closed", r[0]))[:n]
 
 
 def dist(d):
     return "under half a mile" if d < 0.5 else f"{d:.1f} miles"
+
+
+STRAIGHT = "These distances are straight lines, so the drive is longer."
+
+
+def about(b):
+    """A beach on somebody else's page: its lifeguard line, then the note a list gives it (LIST_NOTES in build_today_pages.py)."""
+    return f"{SH.lg(b)}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else SH.lg(b)
 
 
 def close_by(key, p, ctx):
@@ -107,7 +119,7 @@ def close_by(key, p, ctx):
     beaches = near(p, ctx["beaches"], 3)
     groups = []
     if beaches:
-        li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(SH.lg(b))}</li>' for d, b in beaches)
+        li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(about(b))}</li>' for d, b in beaches)
         groups.append(("Beaches close by", li))
     for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: x.get("status_note") or ""),
                                     ("Farmers markets close by", ctx["markets"], "markets", when),
@@ -118,12 +130,14 @@ def close_by(key, p, ctx):
                          + (f". {e(sub(x))}" if sub(x) else "") + "</li>" for d, x in rows)
             groups.append((label, li))
     html_ = "".join(f'<div class="grp"><h2>{e(h)}</h2><ul class="list">{li}</ul></div>' for h, li in groups)
+    if groups: html_ = html_[:-len("</div>")] + f'<p class="note">{STRAIGHT}</p></div>'
     qa = None
     if beaches:
         name = T.clean(p["name"])
         qa = (f"What beaches are close to {name}?",
-              " ".join(f"{S.nm(b)}, {dist(d)} away: {SH.lg(b).rstrip('.')}." for d, b in beaches)   # a record line may end in its own full stop
-              + " Each beach has its own page with today's wave height and wind.")
+              "In a straight line, closest first: "
+              + " ".join(f"{S.nm(b)}, {dist(d)}: {about(b).rstrip('.')}." for d, b in beaches)   # a record line may end in its own full stop
+              + " The drive is longer. Each beach has its own page with today's wave height and wind.")
     return html_, qa
 
 
