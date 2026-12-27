@@ -83,19 +83,26 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
-- Forty Kaua'i lists in `/best/` (every list of food, drink and shops, and markets, easy hikes, Nā Pali views, snorkeling, turtles, sunset,
-  waterfalls, Waimea lookouts, free things, getting around and the Keʻe reservation) are written from
-  `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row says where its facts were read and on which day (`checked`): at the
+- The 51 Kaua'i lists in `/best/` are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. One page there is kept by
+  hand, the comparison of two lūʻau (`best/best-luau-kauai-smith-s-vs-kalamaku.html`): change it with the list of seven, `best/best-luau-kauai.html`. Every row says where its facts were read and on which day (`checked`): at the
   place's own website, or, where the cloud session cannot open that site, through web search with the source named. Never write that a website was
-  read when only a search result was. The same file lists the places found closed (RumFire, The Beach House, both Uncle's Shave Ice shops, Banana Joe's, Kauai Handmade
-  and more), and no page in `/best/` may name one of them as a row. Where a list gives an order, it is the 2026 Readers' Choice vote of HAWAIʻI
+  read when only a search result was. The same file lists the places found closed (RumFire, The Beach House, both Uncle's Shave Ice shops, Banana Joe's, Kauai Handmade,
+  Shaka Zipline and more), and no page in `/best/` may name one of them as a row. Where a list gives an order, it is the 2026 Readers' Choice vote of HAWAIʻI
   Magazine and says so. When every row has a card of one kind (food and shops, trails, or activities), the page's live map shows exactly those places. A row links to the place's card on the map only while the card agrees with the
   website: `map: false` holds the link back, with the reason beside it. The script also sets each page's search title and description from
   `scripts/data/ctr_meta_overrides.json` (65 and 160 characters at most), the page's name on `best/index.html` and its day in `sitemap.xml`.
   To change a row, read the place's website again, change the file and its `checked` day, then run `python3 scripts/build_kauai_lists.py` and
-  `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. The ten lists of
-  tours and activities (helicopters, boats, lūʻau, ziplines, rain, kids, wheelchairs) are still as delivered in June 2026, before the hurricane:
-  check a place at its own website before leaning on one.
+  `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. A tour company
+  has no card on the map, so its row links to the company. A lūʻau, a show or a garden has one (`ACTS`), so the lists of lūʻau, for children, for
+  rain and for wheelchairs hold activity rows (`kind` is `act`). The helicopter list gives the days of past crashes and no count, and praises
+  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 from January 1, 2027 and its nights are those
+  of November to January, the lūʻau of the Grand Hyatt is paused, and Tahiti Nui's listings disagree.
+- A tour card (`TOURS_LIBRARY`), a company card (the six in `P`) and the tour desk of the Dashboard (`TOURS` in `dashboard.html`) say where guests
+  check in, read at the tour's own page. Until Dec 26 2026 two of the eight tour cards named the wrong harbor and the lūʻau card said it runs every
+  night. A tour that runs on some days carries `RULES.notOn('tue','fri')`, which goes by the day in Hawaiʻi, never by the visitor's clock. A new
+  activity goes into `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price
+  that fits its small tile, and Japanese and Hindi for price, hours and tip. The tour cards of the other three islands have not been checked for
+  where guests meet.
 - In which months the sun goes down into the ocean at a beach is worked out by `scripts/sunset_months.py` from the outline of the island, not from
   `facing`. The sunset list on Kaua'i gives those months, and `python3 scripts/test_kauai_lists.py` holds them to it. It does not see a neighbor
   island: say in words when one stands on the horizon.
@@ -141,9 +148,9 @@ read at an offset around the hit.
   `guide/where-to-stay-on-kauai.html` (both also in `scripts/data/guide_content_kauai.json`) and
   `guide/kauai-driving-times-between-towns.html`. The day the Waiʻanae side of the Kaʻena Point trail reopens: the status on
   `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. Uluwehi (Secret)
-  Falls is in dispute: two kayak companies say the trail opened on Dec 16 or 17 2026, the State's pages still list it as closed (read Dec 26).
-  Every place that names it gives both. The day the State says it is open: `kayakwailua` and tour `726812` in `index.html` with their Japanese
-  and Hindi, `kayak` in `dashboard.html`, the third pick on `best/best-ziplines-adventure-on-the-east-side.html`, and
+  Falls: the State told tour companies by email that the trail would reopen on December 16, 2026 (Kauaʻi Now, December 19), and its own web pages
+  still said closed on December 26. Every place that names it gives both. The day the State's page says it is open: `kayakwailua` and tour `726812` in `index.html` with their Japanese
+  and Hindi, `kayak` in `dashboard.html`, the opening lines of `best/best-ziplines-adventure-on-the-east-side.html` (in `scripts/data/kauai_lists.json`), and
   `guide/is-secret-falls-open-today.html` with its copy in `scripts/data/guide_content_kauai.json`. Then the builders of the pages that carry them.
 - The counties post park closures on four pages, and a hurricane, a storm or high surf can shut a beach park for months: Kauaʻi on its Parks and Recreation
   page at kauai.gov and in its press releases, Maui at mauicounty.gov/3252 (Park Closures and Updates), Hawaiʻi County at

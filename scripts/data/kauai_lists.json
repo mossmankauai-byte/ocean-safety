@@ -92,6 +92,20 @@
       "said": "Closed for good in March 2023 (The Garden Island).",
       "source": "https://www.thegardenisland.com/",
       "read": "2026-12-26"
+    },
+    {
+      "name": "Shaka Zipline",
+      "match": "\\bshaka zip",
+      "said": "Marked CLOSED on Yelp (Updated December 2026) and permanently closed on Google Maps.",
+      "source": "https://www.yelp.com/biz/shaka-zipline-koloa",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Just Live",
+      "match": "\\bjust live\\b",
+      "said": "A guide to ziplines says in November 2026 that it can no longer be booked.",
+      "source": "https://www.thrillgrounds.com/",
+      "read": "2026-12-26"
     }
   ],
   "pages": {
@@ -994,6 +1008,8 @@
       "rows": [
         {
           "name": "Waimea Canyon Lookout",
+          "id": "waimea_canyon_lookout",
+          "kind": "act",
           "where": "Near mile marker 10, about 3,400 feet up",
           "text": "The widest view of the canyon, with Waipoʻo Falls on the far wall. The largest lot on the road, with restrooms and a ramp to the view.",
           "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
@@ -1012,6 +1028,8 @@
         },
         {
           "name": "Puʻu Hinahina",
+          "id": "puu_hinahina",
+          "kind": "act",
           "where": "Between mile markers 13 and 14, about 3,650 feet up",
           "text": "The canyon from its upper end, looking down it toward the ocean. A second viewpoint from the same lot faces the island of Niʻihau.",
           "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
@@ -2475,6 +2493,686 @@
           "src": "Hours from napalibrewing.com, checked Dec 26, 2026.",
           "site": "https://www.napalibrewing.com/contact",
           "site_label": "napalibrewing.com"
+        }
+      ]
+    },
+    "best/best-helicopter-tour-kauai": {
+      "h1": "Kauaʻi Helicopter Tours: 5 Companies Compared",
+      "intro": "All five start in Līhuʻe and circle the island in about 50 to 90 minutes. They stand in the order of the 2026 reader vote of HAWAIʻI Magazine. With the doors on, small children can fly too. With the doors off there is no glass in front of your camera, it is cold and loud, and the youngest age is 10 or 12. Rain, cloud and wind cancel flights, so book one early in your stay.",
+      "note": "Sightseeing helicopters have crashed on Kauaʻi, among them one of Safari Helicopters on December 26, 2019, one of Aliʻi Air Tours on July 11, 2024, and one of Airborne Aviation on March 26, 2026. The federal reports are at ntsb.gov. Prices come from each company's own website, read through web search on December 26, 2026. They change often, so check before you book.",
+      "crumb": "Helicopter tours on Kauaʻi",
+      "rows": [
+        {
+          "name": "Blue Hawaiian Helicopters",
+          "where": "Līhuʻe, East Side",
+          "text": "The Kauaʻi Eco Adventure takes about 50 minutes and costs $409 on its own tour page, $430 on other pages. The front row costs extra, and one person in it has to be 15 or older.",
+          "src": "First in the 2026 reader vote. Prices from bluehawaiian.com, checked Dec 26, 2026.",
+          "site": "https://www.bluehawaiian.com/en/kauai",
+          "site_label": "bluehawaiian.com"
+        },
+        {
+          "name": "Island Helicopters",
+          "where": "Līhuʻe, East Side",
+          "text": "This one lands at Manawaiopuna Falls, the waterfall seen in Jurassic Park. The tour takes 75 to 80 minutes, 20 or more of them on the ground, and costs $449.30 with all fees. It flies five days a week with the doors on. Its shorter tours do not land.",
+          "src": "Second in the 2026 reader vote. Prices from islandhelicopters.com, checked Dec 26, 2026.",
+          "site": "https://islandhelicopters.com/tours/",
+          "site_label": "islandhelicopters.com"
+        },
+        {
+          "name": "Jack Harter Helicopters",
+          "where": "Līhuʻe, East Side",
+          "text": "Flying since 1975 and known for flights without doors: 60 to 65 minutes in a small MD 500 for $460 to $495, from age 10. A shorter one over the middle of the island is $235. Its larger helicopter with doors, for any age, was being upgraded through December 2026, so ask if it is back.",
+          "src": "Third in the 2026 reader vote. Prices from helicopters-kauai.com, checked Dec 26, 2026.",
+          "site": "https://helicopters-kauai.com/",
+          "site_label": "helicopters-kauai.com"
+        },
+        {
+          "name": "Mauna Loa Helicopter Tours",
+          "where": "Līhuʻe, East Side",
+          "text": "Private flights only, for two or three people, from $359 each. Doors on or off costs the same. Beside an open door you have to be 12 or older, and children from 7 sit by a closed one.",
+          "src": "Fourth in the 2026 reader vote. Prices from maunaloahelicoptertours.com, checked Dec 26, 2026.",
+          "site": "https://maunaloahelicoptertours.com/kauai-helicopter-tours/private-kauai-experience/",
+          "site_label": "maunaloahelicoptertours.com"
+        },
+        {
+          "name": "Safari Helicopters",
+          "where": "Līhuʻe, East Side",
+          "text": "The lowest prices of the five: $244 for about 45 minutes and $279 for about 55 on its tour page. A 90 minute tour with a landing above Olokele Canyon was $339. Its pages do not all agree, so go by the booking page.",
+          "src": "Fifth in the 2026 reader vote. Prices from safarihelicopters.com, checked Dec 26, 2026.",
+          "site": "https://safarihelicopters.com/kauai-helicopter-tours/",
+          "site_label": "safarihelicopters.com"
+        }
+      ]
+    },
+    "best/best-helicopter-tours-on-the-east-side": {
+      "h1": "Helicopter Tours From Līhuʻe: Check In, Weight and Age Rules",
+      "intro": "Four of the five companies check guests in on Ahukini Road beside Līhuʻe Airport, and Safari does it in town. Be there 45 minutes before the flight. Everyone is weighed, with clothes, shoes and bags, and the crew decides who sits where. From about 240 pounds most of them sell you a second seat. The list goes by name.",
+      "note": "For a flight without doors wear closed shoes and a light jacket, tie long hair back, and leave hats, scarves and loose things behind. The rules come from each company's own website, read through web search on December 26, 2026. The pages of one company do not always agree, so go by your booking.",
+      "crumb": "Helicopter tours from Līhuʻe",
+      "rows": [
+        {
+          "name": "Blue Hawaiian Helicopters",
+          "where": "3730 Ahukini Road, Līhuʻe Heliport 8",
+          "text": "Check in 45 minutes before the tour, even on a day when the weather looks bad. A guest over 240 pounds pays for the seat beside. In the front row one person has to be 15 or older. Phone (808) 245-5800.",
+          "src": "Rules from bluehawaiian.com, checked Dec 26, 2026.",
+          "site": "https://www.bluehawaiian.com/en/about/faq",
+          "site_label": "bluehawaiian.com",
+          "maps_q": "Blue Hawaiian Helicopters, 3730 Ahukini Road, Lihue"
+        },
+        {
+          "name": "Island Helicopters",
+          "where": "3788 Ahukini Road, Līhuʻe",
+          "text": "Be there at least 45 minutes before. From 240 pounds, or 420 for two people together, you buy one more seat. A child under 2 flies free on a lap.",
+          "src": "Rules from islandhelicopters.com, checked Dec 26, 2026.",
+          "site": "https://islandhelicopters.com/faq/",
+          "site_label": "islandhelicopters.com",
+          "maps_q": "Island Helicopters, 3788 Ahukini Road, Lihue"
+        },
+        {
+          "name": "Jack Harter Helicopters",
+          "where": "4231 Ahukini Road, Līhuʻe",
+          "text": "Its pages say 30 or 45 minutes before, so plan for 45. Over 250 pounds, or 400 for two people together, you buy one more seat. Without doors the youngest age is 10. With doors there is none. Phone (808) 245-3774.",
+          "src": "Rules from helicopters-kauai.com, checked Dec 26, 2026.",
+          "site": "https://helicopters-kauai.com/faq/",
+          "site_label": "helicopters-kauai.com",
+          "maps_q": "Jack Harter Helicopters, 4231 Ahukini Road, Lihue"
+        },
+        {
+          "name": "Mauna Loa Helicopter Tours",
+          "where": "3748 Ahukini Road, Līhuʻe",
+          "text": "Check in 40 minutes before. Later than 35 counts as a cancellation, at full price. The limit is 275 pounds a person on most of its pages, and 650 for the group. From age 7, and from 12 beside an open door. Phone (808) 245-7500.",
+          "src": "Rules from maunaloahelicoptertours.com, checked Dec 26, 2026.",
+          "site": "https://maunaloahelicoptertours.com/tour-policies/",
+          "site_label": "maunaloahelicoptertours.com",
+          "maps_q": "Mauna Loa Helicopter Tours, 3748 Ahukini Road, Lihue"
+        },
+        {
+          "name": "Safari Helicopters",
+          "where": "3225 Akahi Street, Līhuʻe",
+          "text": "The office is in town, a mile from the airport. Check in 45 minutes before. Over 250 pounds, or 420 for two people together, you buy one more seat.",
+          "src": "Rules from its listing on a booking site, checked Dec 26, 2026.",
+          "site": "https://safarihelicopters.com/faqs/",
+          "site_label": "safarihelicopters.com",
+          "maps_q": "Safari Helicopters, 3225 Akahi Street, Lihue"
+        }
+      ]
+    },
+    "best/best-luau-kauai": {
+      "h1": "Kauaʻi Lūʻau by Night of the Week: 7 Shows",
+      "intro": "Readers of HAWAIʻI Magazine voted Smith's first and Kalamaku second in 2026. Monday: Smith's, ʻAuliʻi and Ahi Lele. Tuesday: Kalamaku, Ka Hikina and Wailua Nui. Wednesday: Smith's, ʻAuliʻi and Ahi Lele. Thursday: Drums & Dances and Ka Hikina. Friday: Smith's, Kalamaku and Wailua Nui. Sunday: Wailua Nui. We found none on a Saturday. Smith's nights are those of November to January.",
+      "note": "ʻAuliʻi was fifth in that vote, the 2026 Readers' Choice Awards, and the others follow by name. Third was the lūʻau at the Grand Hyatt in Poʻipū, which has been paused since September 17, 2026, after Hurricane Lowell, with no date to return. Fourth was Tahiti Nui in Hanalei, on Wednesdays. Its listings disagree on the price and on reservations, so call (808) 826-6277. Nights and prices were read through web search on December 26, 2026. Check before you book.",
+      "crumb": "Lūʻau on Kauaʻi",
+      "rows": [
+        {
+          "name": "Smith Family Garden Lūʻau",
+          "id": "smiths_luau",
+          "kind": "act",
+          "where": "Monday, Wednesday and Friday · Wailua, East Side",
+          "text": "In the family's garden by the Wailua River: a tram ride among the ponds, the imu ceremony, a buffet, then a show across a lagoon. It starts at 4:45 pm from November to February and at 5 pm in other months. $150 for adults through December 31, 2026, then $170. Ages 7 to 13 $45, ages 3 to 6 $35. The State park fee is extra.",
+          "src": "First in the 2026 reader vote. Prices from smithskauai.com, nights from two listings, checked Dec 26, 2026.",
+          "site": "https://www.smithskauai.com/garden-luau/",
+          "site_label": "smithskauai.com"
+        },
+        {
+          "name": "Lūʻau Kalamaku",
+          "id": "luau_kalamaku",
+          "kind": "act",
+          "where": "Tuesday and Friday · Kilohana, Līhuʻe, East Side",
+          "text": "A show in the round about a voyage from Tahiti, under a roof, so rain does not stop it. Craft fair at 5 pm, then the buffet, and the show at 7:30 pm. From $189, or $72 for the show without dinner. It runs on some Mondays too, in summer and winter.",
+          "src": "Second in the 2026 reader vote. From luaukalamaku.com, checked Dec 26, 2026.",
+          "site": "https://www.luaukalamaku.com",
+          "site_label": "luaukalamaku.com"
+        },
+        {
+          "name": "ʻAuliʻi Lūʻau",
+          "id": "aulii_luau",
+          "kind": "act",
+          "where": "Monday and Wednesday · Poʻipū, South Shore",
+          "text": "At the Sheraton Kauaʻi. It came back on October 12, 2026 after Hurricane Lowell, on another lawn for now. Check in is at 5 pm from October to February. Adults $210, teens $145, children $117, plus tax.",
+          "src": "Fifth in the 2026 reader vote. Nights from auliiluau.com, prices from a listing, checked Dec 26, 2026.",
+          "site": "https://auliiluau.com",
+          "site_label": "auliiluau.com"
+        },
+        {
+          "name": "Ahi Lele Fire Show",
+          "id": "ahi_lele",
+          "kind": "act",
+          "where": "Monday and Wednesday · Kīlauea, North Shore",
+          "text": "Dinner and a fire show at Anaina Hou, the only one of these on the north shore. 5:30 to 8:30 pm, rain or shine. From $89.",
+          "src": "From anainahou.org, checked Dec 26, 2026.",
+          "site": "https://anainahou.org",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Drums & Dances of Polynesia",
+          "id": "drums_and_dances",
+          "kind": "act",
+          "where": "Thursday · Kalapakī Beach, Līhuʻe, East Side",
+          "text": "At the Royal Sonesta, 5:30 to 8:30 pm, with a buffet and an open bar. $180 for adults, $140 for ages 13 to 20, $85 for ages 5 to 12, plus tax. From late June to the middle of August there is a second one on Tuesday.",
+          "src": "From the resort's website, checked Dec 26, 2026.",
+          "site": "https://kauairesort.sonesta.com/kauai-luau",
+          "site_label": "kauairesort.sonesta.com"
+        },
+        {
+          "name": "Lūʻau Ka Hikina",
+          "id": "luau_ka_hikina",
+          "kind": "act",
+          "where": "Tuesday and Thursday · Kapaʻa, East Side",
+          "text": "At the Sheraton Coconut Beach, with seating from 5:30 pm. With tax about $194 for adults, $131 for ages 7 to 13 and $89 for ages 3 to 6.",
+          "src": "From the hotel's website and a listing, checked Dec 26, 2026.",
+          "maps_q": "Sheraton Kauai Coconut Beach Resort, Kapaa"
+        },
+        {
+          "name": "Wailua Nui Lūʻau",
+          "id": "wailua_nui_luau",
+          "kind": "act",
+          "where": "Sunday, Tuesday and Friday · Wailua, East Side",
+          "text": "At the Hilton Garden Inn beside Lydgate Beach Park. It starts about 5 pm and moves with the sunset. $175 for adults and $95 for children, plus fees.",
+          "src": "From the hotel's website, checked Dec 26, 2026.",
+          "site": "https://www.hgikauai.com/wailua-nui-lau",
+          "site_label": "hgikauai.com"
+        }
+      ]
+    },
+    "best/best-luau-cultural-shows-on-the-east-side": {
+      "h1": "Lūʻau and Hula on Kauaʻi's East Side: 6 Shows",
+      "intro": "The free one is at Coconut Marketplace in Kapaʻa: hula with a fire knife dancer, Wednesday and Friday at 5 pm. Five lūʻau run between Kapaʻa and Līhuʻe, and one of them is on every night but Saturday. The list goes from Kapaʻa south to Līhuʻe.",
+      "note": "Smith's nights are those of November to January. Nights and prices come from each show's own website or its listings, read through web search on December 26, 2026. They change with the season, so check before you book.",
+      "crumb": "Lūʻau and hula on the east side",
+      "rows": [
+        {
+          "name": "Free Hula Show at Coconut Marketplace",
+          "id": "coconut_hula",
+          "kind": "act",
+          "where": "Wednesday and Friday at 5 pm, Thursday at noon · Kapaʻa, East Side",
+          "text": "Hālau Hula ʻO Leilani dances on the center stage for about half an hour, with a fire knife dancer on Wednesday and Friday. On Thursday it follows live music, between noon and 1 pm. Free to watch.",
+          "src": "From coconutmarketplace.com, checked Dec 26, 2026.",
+          "site": "https://www.coconutmarketplace.com/live-local-entertainment/",
+          "site_label": "coconutmarketplace.com"
+        },
+        {
+          "name": "Lūʻau Ka Hikina",
+          "id": "luau_ka_hikina",
+          "kind": "act",
+          "where": "Tuesday and Thursday · Kapaʻa, East Side",
+          "text": "At the Sheraton Coconut Beach, with seating from 5:30 pm. With tax about $194 for adults, $131 for ages 7 to 13 and $89 for ages 3 to 6.",
+          "src": "From the hotel's website and a listing, checked Dec 26, 2026.",
+          "maps_q": "Sheraton Kauai Coconut Beach Resort, Kapaa"
+        },
+        {
+          "name": "Smith Family Garden Lūʻau",
+          "id": "smiths_luau",
+          "kind": "act",
+          "where": "Monday, Wednesday and Friday · Wailua, East Side",
+          "text": "In the family's garden by the Wailua River: a tram ride among the ponds, the imu ceremony, a buffet, then a show across a lagoon. It starts at 4:45 pm from November to February and at 5 pm in other months. $150 for adults through December 31, 2026, then $170. Ages 7 to 13 $45, ages 3 to 6 $35. The State park fee is extra.",
+          "src": "First in the 2026 reader vote. Prices from smithskauai.com, nights from two listings, checked Dec 26, 2026.",
+          "site": "https://www.smithskauai.com/garden-luau/",
+          "site_label": "smithskauai.com"
+        },
+        {
+          "name": "Wailua Nui Lūʻau",
+          "id": "wailua_nui_luau",
+          "kind": "act",
+          "where": "Sunday, Tuesday and Friday · Wailua, East Side",
+          "text": "At the Hilton Garden Inn beside Lydgate Beach Park. It starts about 5 pm and moves with the sunset. $175 for adults and $95 for children, plus fees.",
+          "src": "From the hotel's website, checked Dec 26, 2026.",
+          "site": "https://www.hgikauai.com/wailua-nui-lau",
+          "site_label": "hgikauai.com"
+        },
+        {
+          "name": "Drums & Dances of Polynesia",
+          "id": "drums_and_dances",
+          "kind": "act",
+          "where": "Thursday · Kalapakī Beach, Līhuʻe, East Side",
+          "text": "At the Royal Sonesta, 5:30 to 8:30 pm, with a buffet and an open bar. $180 for adults, $140 for ages 13 to 20, $85 for ages 5 to 12, plus tax. From late June to the middle of August there is a second one on Tuesday.",
+          "src": "From the resort's website, checked Dec 26, 2026.",
+          "site": "https://kauairesort.sonesta.com/kauai-luau",
+          "site_label": "kauairesort.sonesta.com"
+        },
+        {
+          "name": "Lūʻau Kalamaku",
+          "id": "luau_kalamaku",
+          "kind": "act",
+          "where": "Tuesday and Friday · Kilohana, Līhuʻe, East Side",
+          "text": "A show in the round about a voyage from Tahiti, under a roof, so rain does not stop it. Craft fair at 5 pm, then the buffet, and the show at 7:30 pm. From $189, or $72 for the show without dinner. It runs on some Mondays too, in summer and winter.",
+          "src": "Second in the 2026 reader vote. From luaukalamaku.com, checked Dec 26, 2026.",
+          "site": "https://www.luaukalamaku.com",
+          "site_label": "luaukalamaku.com"
+        }
+      ]
+    },
+    "best/best-na-pali-coast-boat-tour-kauai": {
+      "h1": "Nā Pali Coast Boat Tours: Catamaran or Raft, 5 Companies",
+      "intro": "A catamaran is the gentler ride, with a meal on board. A raft is small and fast, goes into sea caves when the ocean lets it, and hits the swell hard. Captain Andy's takes nobody on a raft who is under 6, pregnant, or has a back, neck or joint injury. In winter north swell makes this coast rough, and captains turn back early or cancel. The first four stand in the order of the 2026 reader vote of HAWAIʻI Magazine, where a helicopter company was fourth.",
+      "note": "Ask two things before you pay: what happens to your money if the captain cancels, and which harbor your boat leaves from. The harbor at Kīkīaola is only partly open since Hurricane Lowell. Prices come from each company's own website, read through web search on December 26, 2026. They change often.",
+      "crumb": "Nā Pali boat tours on Kauaʻi",
+      "rows": [
+        {
+          "name": "Captain Andy's",
+          "where": "Port Allen, ʻEleʻele, West Side",
+          "text": "Catamarans and rafts. The catamaran snorkel trip with a barbecue lunch takes 5.5 hours and costs $260, children $240. The dinner sail at sunset is about 4 hours for the same price. Raft trips are 4 hours for $229 or 6 hours from $285.",
+          "src": "First in the 2026 reader vote. From napali.com, checked Dec 26, 2026.",
+          "site": "https://www.napali.com",
+          "site_label": "napali.com"
+        },
+        {
+          "name": "Blue Dolphin Charters",
+          "where": "Port Allen, ʻEleʻele, West Side",
+          "text": "A snorkel trip of 5.5 hours for $215, a sunset dinner sail of 4 hours for $195, and a raft trip of 5 hours for $189, from age 8. The boat to Niʻihau takes 7.5 hours and costs $299, from age 5.",
+          "src": "Second in the 2026 reader vote. From bluedolphinkauai.com, checked Dec 26, 2026.",
+          "site": "https://bluedolphinkauai.com/",
+          "site_label": "bluedolphinkauai.com"
+        },
+        {
+          "name": "Holo Holo Charters",
+          "where": "Port Allen, ʻEleʻele, West Side",
+          "text": "Niʻihau and Nā Pali in 7 hours from $295, ages 5 to 12 $275. The Nā Pali snorkel trip is about 5 hours with breakfast and lunch: $235, ages 5 to 12 $215. Its boats have sailed again since October 15, 2026.",
+          "src": "Third in the 2026 reader vote. From holoholokauaiboattours.com, checked Dec 26, 2026.",
+          "site": "https://www.holoholokauaiboattours.com",
+          "site_label": "holoholokauaiboattours.com"
+        },
+        {
+          "name": "Kauai Sea Tours",
+          "where": "Port Allen, ʻEleʻele, West Side",
+          "text": "A sunset trip of 4.5 hours all year for $240, ages 3 to 12 $220. From May to October its raft trip lands at Nuʻalolo Kai, from age 7, when the State allows landings. One of its boats, the ʻImiloa Express, has been out of service since Hurricane Lowell.",
+          "src": "Fifth in the 2026 reader vote. From kauaiseatours.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaiseatours.com",
+          "site_label": "kauaiseatours.com"
+        },
+        {
+          "name": "Makana Charters",
+          "where": "Kīkīaola Harbor, Kekaha, West Side",
+          "text": "Smaller boats from the harbor nearest to the coast on this side, 4.5 to 5 hours. $199 for adults and $169 for children from 4 on its largest boat, $219 and $189 on the smaller ones, plus tax. The harbor is only partly open, so ask where your boat leaves from.",
+          "src": "Prices from makanacharters.com, harbor from the State, checked Dec 26, 2026.",
+          "site": "https://makanacharters.com/our-boats/",
+          "site_label": "makanacharters.com"
+        }
+      ]
+    },
+    "best/best-na-pali-boat-tours-on-the-west-side": {
+      "h1": "Nā Pali Boat Tours by Harbor: Port Allen, Kīkīaola or Hanalei",
+      "intro": "The catamarans leave from Port Allen on the west side all year. Rafts and smaller boats leave from Kīkīaola, which is closer to the cliffs. Boats from Hanalei go in the calmer months, about March to October, and have the shortest ride. So in winter it is the west side, and north swell can still shorten a trip or cancel it.",
+      "note": "Hurricane Lowell damaged the west side harbors in September 2026. The State's harbor pages and the companies' own websites were read through web search on December 26, 2026. Ask the company on the day before.",
+      "crumb": "Nā Pali boats by harbor",
+      "rows": [
+        {
+          "name": "Port Allen",
+          "where": "ʻEleʻele, West Side",
+          "text": "Captain Andy's, Blue Dolphin, Holo Holo and Kauai Sea Tours leave from here, and check in at the Port Allen Marina Center, 4353 Waialo Road. Guides put the ride to the first cliffs anywhere from 30 to 90 minutes. The large harbor has been back to normal since September 30, 2026. The small boat harbor beside it still has its slips closed.",
+          "src": "Harbor status from the State, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dobor/kauai-island-facilities/",
+          "site_label": "dlnr.hawaii.gov",
+          "maps_q": "Port Allen Marina Center, 4353 Waialo Road, Eleele"
+        },
+        {
+          "name": "Kīkīaola Small Boat Harbor",
+          "where": "Between Waimea and Kekaha, West Side",
+          "text": "The nearest harbor to the coast on this side, which saves 20 to 30 minutes of the ride by one guide. Makana Charters and some raft trips use it. The State calls it a limited reopening until further notice, so ask where your boat leaves from. From Poʻipū it is about 45 minutes by car.",
+          "src": "Harbor status from the State, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dobor/kauai-island-facilities/",
+          "site_label": "dlnr.hawaii.gov",
+          "maps_q": "Kikiaola Small Boat Harbor, Kekaha"
+        },
+        {
+          "name": "Hanalei Bay",
+          "where": "North Shore",
+          "text": "Small boats reach the cliffs in 15 to 20 minutes. Na Pali Coast Hanalei Tours runs snorkel trips from March to October, from age 4, and Na Pali Catamaran starts again on March 1. There is no dock: you climb a ladder from the beach. In winter surf keeps most boats out of the bay.",
+          "src": "From napalitours.com and two other companies, checked Dec 26, 2026.",
+          "site": "https://www.napalitours.com",
+          "site_label": "napalitours.com",
+          "maps_q": "Hanalei Bay, Hanalei"
+        }
+      ]
+    },
+    "best/best-zipline-kauai": {
+      "h1": "Kauaʻi Ziplines: 3 Courses, With Ages and Weight Limits",
+      "intro": "Three courses take guests, in the order of the 2026 reader vote of HAWAIʻI Magazine. Each has its own age and weight limits, and you are weighed before you ride. Shaka Zipline in Poʻipū, fourth in that vote, has closed: its Yelp and Google listings both say so.",
+      "note": "One guide says that Just Live in Līhuʻe no longer takes bookings, and Princeville Ranch has had no ziplines for years. Prices and limits come from each company's website, its listings and guest reviews, read through web search on December 26, 2026. Check before you book.",
+      "crumb": "Ziplines on Kauaʻi",
+      "rows": [
+        {
+          "name": "Kauai Backcountry Adventures",
+          "where": "Hanamāʻulu, East Side",
+          "text": "Seven lines in the hills above Līhuʻe, about 3 hours with lunch, for $169. From age 12, and 100 to 250 pounds. It goes in rain too, Monday to Friday. Phone (808) 245-2506.",
+          "src": "First in the 2026 reader vote. From kauaibackcountry.com, checked Dec 26, 2026.",
+          "site": "https://kauaibackcountry.com/",
+          "site_label": "kauaibackcountry.com",
+          "maps_q": "Kauai Backcountry Adventures, 3-4131 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "Kōloa Zipline",
+          "where": "Kōloa, South Shore",
+          "text": "Eight lines, one of them half a mile long, about 3.5 hours, from $162. From age 7, and 70 to 280 pounds. A guest found only four lines open in October 2026, after the hurricane, so ask how many run. Monday to Saturday. Phone (808) 742-2734.",
+          "src": "Second in the 2026 reader vote. From koloazipline.com and a guest review, checked Dec 26, 2026.",
+          "site": "https://koloazipline.com/",
+          "site_label": "koloazipline.com"
+        },
+        {
+          "name": "Outfitters Kauai",
+          "where": "Kīpū, west of Līhuʻe, East Side",
+          "text": "Two rides run now: the FlyLine, $69, and a line that ends in the water. Its two longer courses are paused after Hurricane Lowell. From age 7 and 4 feet tall, and 60 to 275 pounds.",
+          "src": "Third in the 2026 reader vote. From outfitterskauai.com, checked Dec 26, 2026.",
+          "site": "https://outfitterskauai.com/",
+          "site_label": "outfitterskauai.com"
+        }
+      ]
+    },
+    "best/best-ziplines-adventure-on-the-east-side": {
+      "h1": "Adventure Tours on Kauaʻi's East Side: 4 to Book",
+      "intro": "Mountain tubing takes the youngest children, from 5, and goes in rain too. The State told tour companies that the walk to Secret Falls would reopen on December 16, 2026, but its own web pages still said closed on December 26, so ask when you book. The list goes by name.",
+      "note": "Heavy rain can stop any of these on the day. Prices and ages come from each company's website and its listings, read through web search on December 26, 2026. Check before you book.",
+      "crumb": "Adventure tours on the east side",
+      "rows": [
+        {
+          "name": "Kauai Backcountry Adventures: tubing",
+          "where": "Hanamāʻulu, East Side",
+          "text": "Float down the old irrigation ditches of a sugar plantation and through its tunnels, with a headlamp. About 3 hours with lunch, $169. From age 5 and 43 inches tall, up to 300 pounds. It sells out, so book first. Phone (808) 245-2506.",
+          "src": "From kauaibackcountry.com, checked Dec 26, 2026.",
+          "site": "https://kauaibackcountry.com/",
+          "site_label": "kauaibackcountry.com",
+          "maps_q": "Kauai Backcountry Adventures, 3-4131 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "Kayak Wailua: Secret Falls",
+          "where": "4565 Haleilio Road, Wailua, East Side",
+          "text": "A guide leads you two miles up the Wailua River by kayak and a mile on foot to Uluwehi Falls, known as Secret Falls. $115 to $125, Monday to Friday. The trail crosses streams that rise fast in rain. The State park fee of $5 a person may be extra. Phone (808) 822-3388.",
+          "src": "Hours from its listings, prices from Beat of Hawaii, checked Dec 26, 2026.",
+          "site": "https://kayakwailua.com",
+          "site_label": "kayakwailua.com",
+          "maps_q": "Kayak Wailua, 4565 Haleilio Road, Kapaa"
+        },
+        {
+          "name": "Kīpū Ranch Adventures",
+          "where": "Kīpū, west of Līhuʻe, East Side",
+          "text": "A cattle ranch by off road vehicle, about three hours with a guide, from about $185 to $190. From age 9, and drivers from 18. Tuesday to Friday. It has welcomed guests again since September 22, 2026.",
+          "src": "From kiputours.com and two booking sites, checked Dec 26, 2026.",
+          "site": "https://kiputours.com/",
+          "site_label": "kiputours.com",
+          "maps_q": "Kipu Ranch Adventures, Lihue"
+        },
+        {
+          "name": "Outfitters Kauai",
+          "where": "Kīpū, west of Līhuʻe, East Side",
+          "text": "Two zipline rides run now: the FlyLine, $69, and a line that ends in the water. Its longer courses are paused after Hurricane Lowell. From age 7 and 4 feet tall, and 60 to 275 pounds.",
+          "src": "From outfitterskauai.com, checked Dec 26, 2026.",
+          "site": "https://outfitterskauai.com/",
+          "site_label": "outfitterskauai.com"
+        }
+      ]
+    },
+    "best/best-things-to-do-kauai-with-kids": {
+      "h1": "Things to Do on Kauaʻi With Kids: 10 Ideas",
+      "intro": "Start at Lydgate on the east side. A rock wall keeps most of the surf out of its two ponds, lifeguards watch from 8 am to 6 pm, and the big wooden playground is next door, all free. The rest of the list goes from the north shore down to Līhuʻe, and four of the ten cost nothing.",
+      "note": "For older children there is mountain tubing at Kauai Backcountry from age 5 and a zipline course in Kōloa from age 7. Look at the ocean on the day you go, and keep small children within reach at every beach. Hours and prices come from each place's own website or its listings, checked on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Things to do on Kauaʻi with kids",
+      "rows": [
+        {
+          "name": "Lydgate Park and Kamalani Playground",
+          "id": "lydgate_park",
+          "kind": "act",
+          "where": "Wailua, East Side",
+          "text": "A wooden castle of a playground beside the beach park with the two rock walled ponds. Picnic tables, restrooms and showers. Free.",
+          "src": "Lifeguard hours from the County, checked Dec 26, 2026.",
+          "maps_q": "Kamalani Playground, Lydgate Beach Park"
+        },
+        {
+          "name": "Kīlauea Point refuge",
+          "id": "kilauea_lighthouse",
+          "kind": "act",
+          "where": "Kīlauea, North Shore",
+          "text": "Seabirds on the cliffs all around the old lighthouse, and humpback whales offshore in winter. $11 for ages 16 and up, free for younger. Wednesday to Saturday 10 am to 4 pm, only with a reservation from recreation.gov. The path is paved and takes five minutes.",
+          "src": "From the refuge's pages, checked Dec 26, 2026.",
+          "site": "https://www.recreation.gov/timed-entry/10086745",
+          "site_label": "recreation.gov"
+        },
+        {
+          "name": "Anaina Hou Playground",
+          "id": "anaina_hou",
+          "kind": "act",
+          "where": "Kīlauea, North Shore",
+          "text": "A large playground, part of it made from recycled milk jugs, open 9 am to 7 pm. Free. The farmers market in the same park is on Saturday and Sunday morning.",
+          "src": "From anainahou.org, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Kauai Miniature Golf",
+          "id": "kauai_mini_golf",
+          "kind": "act",
+          "where": "Kīlauea, North Shore",
+          "text": "18 holes through a garden of Hawaiian plants, beside that playground. $19.50 from age 13, $15.75 for ages 4 to 12, free for 3 and under. Closed Tuesday.",
+          "src": "From anainahou.org, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/mini-golf/",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Kapaʻa Beach Park and the coastal path",
+          "id": "kapaa_beach_park",
+          "kind": "act",
+          "where": "Kapaʻa, East Side",
+          "text": "A playground beside the paved path along the ocean, which is flat enough for a first bike ride. Shops in town rent children's bikes and trailers. Free.",
+          "src": "From our map, checked Dec 26, 2026.",
+          "maps_q": "Kapaa Beach Park, Kapaa"
+        },
+        {
+          "name": "Free Hula Show at Coconut Marketplace",
+          "id": "coconut_hula",
+          "kind": "act",
+          "where": "Kapaʻa, East Side",
+          "text": "Hula with a fire knife dancer for about half an hour, Wednesday and Friday at 5 pm. On Thursday there is live music and hula between noon and 1 pm. Free.",
+          "src": "From coconutmarketplace.com, checked Dec 26, 2026.",
+          "site": "https://www.coconutmarketplace.com/live-local-entertainment/",
+          "site_label": "coconutmarketplace.com"
+        },
+        {
+          "name": "Fern Grotto river boat",
+          "id": "fern_grotto",
+          "kind": "act",
+          "where": "Wailua, East Side",
+          "text": "A covered boat goes up the Wailua River to a cave hung with ferns, with music and hula on the way. About 80 minutes, at 9:30 am, 11 am, 2 pm and 3:30 pm. $35 for adults, $17.50 for ages 3 to 13. The State park fee is extra.",
+          "src": "From smithskauai.com, checked Dec 26, 2026.",
+          "site": "https://www.smithskauai.com/fern-grotto/",
+          "site_label": "smithskauai.com"
+        },
+        {
+          "name": "Smith's Tropical Paradise garden",
+          "id": "smiths_garden",
+          "kind": "act",
+          "where": "Wailua, East Side",
+          "text": "Peacocks walk free among the ponds of this garden beside the river. $10 for adults, $5 for ages 3 to 12, plus the State park fee. 8:30 am to 4 pm, last entry 3 pm. One listing has it closed at the weekend, so call (808) 821-6895.",
+          "src": "From smithskauai.com, checked Dec 26, 2026.",
+          "site": "https://www.smithskauai.com/tropical-paradise-garden/",
+          "site_label": "smithskauai.com"
+        },
+        {
+          "name": "Kauai Plantation Railway",
+          "id": "plantation_railway",
+          "kind": "act",
+          "where": "Kilohana, Līhuʻe, East Side",
+          "text": "A small train through a farm, with a stop to feed the animals. About 40 minutes, daily from 10 am to 2 pm on the hour. $23.50 for adults, $16.50 for ages 3 to 12. The hurricane in September damaged two of its cars, so call (808) 245-7245 before you drive.",
+          "src": "From kilohanakauai.com, checked Dec 26, 2026.",
+          "site": "https://www.kilohanakauai.com/plantation-train",
+          "site_label": "kilohanakauai.com"
+        },
+        {
+          "name": "Kauai Bowl",
+          "id": "kauai_bowl",
+          "kind": "act",
+          "where": "4303 Rice Street, Līhuʻe, East Side",
+          "text": "Bowling for a wet afternoon or evening. A lane is about $35 an hour for up to six, and shoes are $5. Closed Tuesday. Phone (808) 245-5263.",
+          "src": "From kauaibowl.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaibowl.com",
+          "site_label": "kauaibowl.com"
+        }
+      ]
+    },
+    "best/things-to-do-kauai-when-it-rains": {
+      "h1": "Things to Do on Kauaʻi When It Rains: 6 Under a Roof",
+      "intro": "Rain here is often local. When it pours in Hanalei, Poʻipū and Waimea can be dry, so look at the map first and drive to the dry side. For a day that is wet everywhere, these six have a roof. After heavy rain leave streams, waterfalls and brown sea water alone, because streams rise fast and carry runoff.",
+      "note": "Also good in rain: the tasting counter at Kauai Coffee in Kalāheo, open daily 9 am to 5 pm, and the mountain tubing at Kauai Backcountry, which goes in rain too. Hours and prices come from each place's own website or its listings, checked on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "What to do on Kauaʻi when it rains",
+      "rows": [
+        {
+          "name": "Kauaʻi Museum",
+          "id": "kauai_museum",
+          "kind": "act",
+          "where": "4428 Rice Street, Līhuʻe, East Side",
+          "text": "The history of Kauaʻi and Niʻihau in a stone building downtown, with a shop for local crafts. $15 for adults, $10 for ages 8 to 17. Monday to Friday 9 am to 4 pm, Saturday 9 am to 2 pm, closed Sunday.",
+          "src": "From kauaimuseum.org, checked Dec 26, 2026.",
+          "site": "https://www.kauaimuseum.org/",
+          "site_label": "kauaimuseum.org"
+        },
+        {
+          "name": "Grove Farm",
+          "id": "grove_farm",
+          "kind": "act",
+          "where": "Līhuʻe, East Side",
+          "text": "A sugar planter's home from 1864 with everything still in it. The guided tour takes two hours, Monday, Wednesday and Thursday at 10 am and 1 pm. $20 for adults, $10 for ages 5 to 12. Reserve at (808) 245-3202.",
+          "src": "From grovefarm.org, checked Dec 26, 2026.",
+          "site": "https://grovefarm.org/",
+          "site_label": "grovefarm.org"
+        },
+        {
+          "name": "Kauai Bowl",
+          "id": "kauai_bowl",
+          "kind": "act",
+          "where": "4303 Rice Street, Līhuʻe, East Side",
+          "text": "Lanes at about $35 an hour for up to six, and shoes at $5. Monday, Wednesday and Thursday from 3 pm, Friday to Sunday from 11 am, closed Tuesday. Phone (808) 245-5263.",
+          "src": "From kauaibowl.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaibowl.com",
+          "site_label": "kauaibowl.com"
+        },
+        {
+          "name": "Fern Grotto river boat",
+          "id": "fern_grotto",
+          "kind": "act",
+          "where": "Wailua, East Side",
+          "text": "A covered boat goes up the Wailua River to a cave hung with ferns, with music and hula on the way. About 80 minutes, at 9:30 am, 11 am, 2 pm and 3:30 pm. $35 for adults, $17.50 for ages 3 to 13, plus the State park fee. The walk at the landing is short but open to the rain, and a flooded river stops the boats.",
+          "src": "From smithskauai.com, checked Dec 26, 2026.",
+          "site": "https://www.smithskauai.com/fern-grotto/",
+          "site_label": "smithskauai.com"
+        },
+        {
+          "name": "Lūʻau Kalamaku",
+          "id": "luau_kalamaku",
+          "kind": "act",
+          "where": "Tuesday and Friday · Kilohana, Līhuʻe, East Side",
+          "text": "A lūʻau in a theater with a roof. Craft fair at 5 pm, buffet, and the show at 7:30 pm. From $189, or $72 for the show without dinner.",
+          "src": "From luaukalamaku.com, checked Dec 26, 2026.",
+          "site": "https://www.luaukalamaku.com",
+          "site_label": "luaukalamaku.com"
+        },
+        {
+          "name": "Ahi Lele Fire Show",
+          "id": "ahi_lele",
+          "kind": "act",
+          "where": "Monday and Wednesday · Kīlauea, North Shore",
+          "text": "Dinner and a fire show at Anaina Hou, 5:30 to 8:30 pm, rain or shine. From $89.",
+          "src": "From anainahou.org, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/",
+          "site_label": "anainahou.org"
+        }
+      ]
+    },
+    "best/stroller-and-wheelchair-accessible-things-to-do-kauai": {
+      "h1": "Kauaʻi With a Wheelchair or Stroller: 10 Places",
+      "intro": "The County lends beach wheelchairs with wide tires at Lydgate and at Poʻipū Beach Park. Call County Parks at (808) 241-4460 before you go. Several of the big views need no walk: ʻŌpaekaʻa Falls, Wailua Falls, Hanalei Valley and Spouting Horn are seen from beside the parking lot, and Waimea Canyon Lookout has a ramp.",
+      "note": "The Fern Grotto river boat has five or six steps with help from the crew, and a paved path at the landing. Vans with a ramp can be rented on the island. What each place offers comes from its website, the County and travel guides for wheelchair users, read through web search on December 26, 2026. Call ahead, because we have not measured any of it.",
+      "crumb": "Kauaʻi with a wheelchair or stroller",
+      "rows": [
+        {
+          "name": "Lydgate Park",
+          "id": "lydgate_park",
+          "kind": "act",
+          "where": "Wailua, East Side",
+          "text": "Lifeguards, a paved path, a big playground and two ponds behind a rock wall. One of the two parks where the County lends a beach wheelchair.",
+          "src": "From the County's list of park facilities, checked Dec 26, 2026.",
+          "maps_q": "Lydgate Beach Park, Wailua"
+        },
+        {
+          "name": "The coastal path at Kapaʻa",
+          "id": "kapaa_beach_park",
+          "kind": "act",
+          "where": "Kapaʻa, East Side",
+          "text": "Paved and mostly flat along the ocean, from town north past Keālia. A gap of about two miles separates it from the part at Lydgate. Restrooms at the parks on the way.",
+          "src": "From guides to the path, checked Dec 26, 2026.",
+          "maps_q": "Ke Ala Hele Makalae, Kapaa"
+        },
+        {
+          "name": "ʻŌpaekaʻa Falls Lookout",
+          "id": "opaekaa_falls",
+          "kind": "act",
+          "where": "Kuamoʻo Road, Wailua, East Side",
+          "text": "A ramp and a paved platform above the road, with the waterfall across the valley. Visitors pay $5 a person and $10 a vehicle, and the ticket covers Wailua Falls too.",
+          "src": "Access from two travel guides, checked Dec 26, 2026.",
+          "maps_q": "Opaekaa Falls Lookout, Kuamoo Road"
+        },
+        {
+          "name": "Wailua Falls",
+          "id": "wailua_falls",
+          "kind": "act",
+          "where": "End of Māʻalo Road, near Līhuʻe, East Side",
+          "text": "The falls are right below the roadside. A visitor who uses a wheelchair wrote that they could be seen over the wall, and better with the seat raised.",
+          "src": "Access from two travel guides, checked Dec 26, 2026.",
+          "maps_q": "Wailua Falls, Maalo Road"
+        },
+        {
+          "name": "Kauaʻi Museum",
+          "id": "kauai_museum",
+          "kind": "act",
+          "where": "4428 Rice Street, Līhuʻe, East Side",
+          "text": "Ramps, an accessible entrance and accessible restrooms by two guides. One of them says to call about the elevator: (808) 245-6931.",
+          "src": "Access from two travel guides, checked Dec 26, 2026.",
+          "site": "https://www.kauaimuseum.org/",
+          "site_label": "kauaimuseum.org"
+        },
+        {
+          "name": "Hanalei Valley Lookout",
+          "id": "hanalei_lookout",
+          "kind": "act",
+          "where": "Kūhiō Highway, Princeville, North Shore",
+          "text": "Taro fields and the river from a pullout beside the highway. Free, with nothing to climb.",
+          "src": "From our map, checked Dec 26, 2026.",
+          "maps_q": "Hanalei Valley Lookout, Princeville"
+        },
+        {
+          "name": "Kīlauea Point refuge",
+          "id": "kilauea_lighthouse",
+          "kind": "act",
+          "where": "Kīlauea, North Shore",
+          "text": "A paved path of about five minutes, slightly uphill, and a ride in a golf cart if you ask. Seabirds, and whales in winter. Wednesday to Saturday with a reservation from recreation.gov, $11 for ages 16 and up. The inside of the lighthouse is closed.",
+          "src": "From the refuge's pages, checked Dec 26, 2026.",
+          "site": "https://www.recreation.gov/timed-entry/10086745",
+          "site_label": "recreation.gov"
+        },
+        {
+          "name": "Kauai Miniature Golf",
+          "id": "kauai_mini_golf",
+          "kind": "act",
+          "where": "Kīlauea, North Shore",
+          "text": "The whole course can be played from a wheelchair, by its own website. $19.50 from age 13, $15.75 for ages 4 to 12. Closed Tuesday. Phone (808) 828-2118.",
+          "src": "From anainahou.org, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/mini-golf/",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Spouting Horn",
+          "id": "spouting_horn",
+          "kind": "act",
+          "where": "Lāwaʻi Road, South Shore",
+          "text": "A blowhole seen from a railing a few steps from the parking lot. Free.",
+          "src": "Its listing showed it open, checked Dec 26, 2026.",
+          "maps_q": "Spouting Horn Park, Lawai Road, Koloa"
+        },
+        {
+          "name": "Waimea Canyon Lookout",
+          "id": "waimea_canyon_lookout",
+          "kind": "act",
+          "where": "Near mile marker 10, West Side",
+          "text": "A ramp goes to the lower view, steep in one part. Stairs lead to the upper decks. Accessible restrooms and parking. Visitors pay $5 a person and $10 a vehicle.",
+          "src": "Access from three travel guides, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
+          "site_label": "dlnr.hawaii.gov"
         }
       ]
     }

@@ -3304,7 +3304,7 @@ let B=[
    caution:"No lifeguard here, so you are watching your own kids. The inner bay is shallow and protected, which is what makes it good for little ones, but it deepens and the current picks up toward the harbor mouth, and Nawiliwili is a working harbor with boat traffic. Keep them in close, and give the water a day to clear after heavy rain.",
    facing:135,reef:false,morph:'bay',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:7,scenic:7,len:600,
    depth:4,stream:false,rain_mm:35,tidal:false,west:false,kid:true,black:false,water_temp:78,ada:true,
-   access_level:'easy',parking:'Marriott resort lot — beach is public. Paved path to sand.',
+   access_level:'easy',parking:'Public beach parking is in the upper lot of the Royal Sonesta, the old Marriott: follow the shoreline access signs. A few more stalls near Anchor Cove. Paved path to the sand.',
    intents:['swim','snorkel','walk'],
    tip:'Wheelchair-accessible beach. Protected bay, usually gentle enough for kids and beginners.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Kalapaki_Beach_Sunset_-_Kauai_-_Hawaii_%2854032044730%29.jpg/1280px-Kalapaki_Beach_Sunset_-_Kauai_-_Hawaii_%2854032044730%29.jpg',photo_credit:'Tony Webster / CC BY-SA 2.0',pois:[]},
@@ -3365,131 +3365,131 @@ let B=[
   {id:'hanamaulu',name:'Hanamāʻulu Beach Park',n:'Hanamaulu',r:'East Side',lat:21.992716,lon:-159.34108,facing:100,reef:false,morph:'open_beach',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Lydgate.',sq:2,scenic:6,len:400,depth:4,stream:true,rain_mm:30,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'County lot at the park off Hehi Rd, with restrooms and camping.',intents:['walk'],tip:'A sheltered bay at the mouth of Hanamāʻulu Stream near Līhuʻe, used for camping and picnics.',pois:[],warning_only:false,caution:"The County closed this park for maintenance from November 9 through December 4, 2026. We found no later notice that it opened again (read Dec 26, 2026). Call County Parks at (808) 241-4460 before you go.",danger:'No lifeguard. The stream makes the water murky most of the time and brown after rain. Not a swim beach.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Hanamāʻulu Beach Park). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY Closure: County releases of Nov 2 and Nov 27, 2026 at kauai.gov, read through web search Dec 26 2026.'}
 ];
 
-// POIS — full detail data, each card taps to detail sheet
+// POIS: the company cards on a beach's sheet, each opens its own sheet.
+// Every fact below was read on Dec 26 2026 at the company's own pages through web search, and a phone number only where a second source agrees. Until then
+// the sunscreen card gave the Grand Hyatt's number, two boats had the price of years ago and one card invited people to a "spinner dolphin zone": boats and
+// swimmers keep 50 yards from spinner dolphins by federal rule. No brand, no "best", no paid code.
 const P={
   sunscreen:{
-    name:'Longs Drugs — Koloa',type:'Reef-Safe Sunscreen',
+    name:'Longs Drugs',type:'Mineral Sunscreen',
     icon:'☀️',
     hero_col:'#fef3c7',
-    desc:'Hawaii Act 104 compliant sunscreen — in stock year round',
-    address:'Kukui Grove Center area, Koloa',
-    hours:'Mon–Fri 8am–9pm, Sat–Sun 9am–6pm',
-    price_from:'From $12 — Raw Elements, Stream2Sea, Thinksport',
-    phone:'(808) 742-1234',
-    distance:'Near Poipu, en route from airport',
+    desc:'A drugstore with four shops on Kauaʻi. Read the label for zinc oxide or titanium dioxide',
+    address:'Kukui Grove Center, 3-2600 Kaumualiʻi Highway, Līhuʻe',
+    hours:'Hours differ by shop, so call first',
+    phone:'(808) 245-8871',
+    distance:'Līhuʻe, Kapaʻa, ʻEleʻele and Poʻipū',
+    inc_h:'Shops on Kauaʻi',
     includes:[
-      'Raw Elements mineral SPF 30 and 50 — stick and tube',
-      'Stream2Sea SPF 20 and 30 — reef-safe + biodegradable',
-      'Kids mineral formulas with no chemical filters',
-      'Lip balm SPF — often forgotten, critical at beach',
-      'Aloe vera for after-sun care'
+      'Līhuʻe: Kukui Grove Center, (808) 245-8871',
+      'Kapaʻa: 645 Aleka Loop, (808) 822-4918',
+      'ʻEleʻele: 4469 Waialo Road, (808) 335-0700',
+      'Poʻipū: The Shops at Kukuiʻula, (808) 742-0350'
     ],
-    tip:"Hawaii law (Act 104) bans oxybenzone and octinoxate — the active ingredients in most mainland sunscreens. Check your labels. If it has either ingredient, you legally cannot use it in Hawaii waters. Mineral sunscreens with zinc oxide or titanium dioxide are fine.",
-    cta:'Get directions',url:'https://maps.google.com/?q=Longs+Drugs+Koloa+Kauai',code:'',cl:''
+    tip:"Hawaiʻi has banned the sale of sunscreen with oxybenzone or octinoxate since 2021, to protect coral. Many mainland brands still hold one of them, so read the label before you pack. Mineral sunscreen uses zinc oxide or titanium dioxide instead. A long sleeved swim shirt and a hat cover you without any.",
+    cta:'Get directions',url:'https://maps.google.com/?q=Longs+Drugs+Kukui+Grove+Center+Lihue+Kauai',code:'',cl:''
   },
   holoholo:{
     name:'Holo Holo Charters',type:'Boat Tour',
     icon:'⛵',
     hero_col:'#e0f2f7',
-    desc:"Voted Kauaʻi's best boat tour — 50ft catamaran built on island",
-    address:'Port Allen Marina, Hanapepe',
-    hours:'Morning departures 7:30am',
-    price_from:'From $179/person',
+    desc:'Boat trips to the Nā Pali coast from Port Allen, on the west side',
+    address:'Port Allen Marina Center, 4353 Waialo Road, ʻEleʻele',
+    hours:'Snorkel trip checks in at 6:45am',
+    price_from:'From $210 a person',
     phone:'(808) 335-0815',
     distance:'Departs Port Allen, west side',
+    inc_h:'Trips and prices',
     includes:[
-      'Nā Pali Coast snorkel sail — 5 hours',
-      'Two snorkel sites chosen daily based on conditions',
-      'Continental breakfast and hot BBQ lunch',
-      'Open bar (beer, wine, mai tais, soft drinks)',
-      'Snorkel gear, flotation devices, expert crew',
-      'Provides free Raw Elements reef-safe sunscreen aboard'
+      'Nā Pali snorkel trip, about 5 hours, with breakfast and lunch: $235, ages 5 to 12 $215',
+      'Nā Pali sunset dinner cruise, 3.5 to 4.5 hours: $210, children $190',
+      'Niʻihau and Nā Pali, 7 hours: from $295, ages 5 to 12 $275',
+      'Taxes are extra'
     ],
-    tip:"They banned toxic sunscreen on all tours — they supply compliant SPF. Morning tours have best visibility and calmer seas. Book 2–3 days in advance in high season.",
-    cta:'Book tour',url:'https://holoholokauaiboattours.com',code:'',cl:''
+    tip:"Winter swell makes the Nā Pali coast rough, and the captain may change the route or cancel on the day. Ask what happens to your money if that happens. If you get seasick, take something for it before you board.",
+    cta:'Book tour',url:'https://www.holoholokauaiboattours.com',code:'',cl:''
   },
   captandys:{
     name:"Capt Andy's Sailing",type:'Boat Tour',
     icon:'🚤',
     hero_col:'#e0f2f7',
-    desc:'Nā Pali raft expedition — sea caves, dolphins, snorkel',
-    address:'Port Allen Marina, Hanapepe',
-    hours:'Morning 7am and afternoon 1pm departures',
-    price_from:'From $139/person (raft) · $225 (catamaran)',
+    desc:'Raft and catamaran trips along the Nā Pali coast',
+    address:'Port Allen Marina Center, 4353 Waialo Road, ʻEleʻele',
+    hours:'Morning and afternoon trips',
+    price_from:'From $194 a person',
     phone:'(808) 335-6833',
-    distance:'Departs Port Allen, west side',
+    distance:'Catamarans depart Port Allen, west side',
+    inc_h:'Trips and prices',
     includes:[
-      'Rigid inflatable raft into sea caves — adventurous option',
-      'Snorkel stop at spinner dolphin zone',
-      'Whale watching Dec–Apr included',
-      'Catamaran option with snack bar and bar',
-      'Smaller groups on raft (max 16) — more personal'
+      'Raft snorkel trip, 4 hours: $229, children $204',
+      'Raft day trip, 6 hours: $285 to $295, children $245 to $255',
+      'Catamaran snorkel trip with a barbecue lunch, 5.5 hours: $260, children $240',
+      'Catamaran dinner sail at sunset, about 4 hours: $260, children $240',
+      'Rafts may leave from another harbor, so read your booking'
     ],
-    tip:"Raft tours get you INTO the sea caves — the catamaran can't. If the sea is calm enough (typically summer), the raft tour is the more memorable experience. Not recommended if prone to seasickness.",
-    cta:'Book tour',url:'https://napali.com',code:'',cl:''
+    tip:"The raft is small and fast and hits the swell hard. The company takes nobody on a raft who is under 6, pregnant, or has a back, neck or joint injury. The catamaran is the gentler ride. Boats keep 50 yards from spinner dolphins, by federal rule.",
+    cta:'Book tour',url:'https://www.napali.com',code:'',cl:''
   },
   napali:{
-    name:'Nā Pali Coast Tours',type:'Boat Tour',
+    name:'Na Pali Coast Hanalei Tours',type:'Boat Tour',
     icon:'⛵',
     hero_col:'#e0f2f7',
-    desc:'North shore departure — closest to Ke\'e and Hanalei',
-    address:'Hanalei Bay / Kekaha (seasonal)',
-    hours:'Summer north shore departures 8am',
-    price_from:'From $150/person',
-    phone:'(808) 826-6100',
-    distance:'Departs Hanalei Bay — 2 min from beach',
+    desc:'Small boats along the Nā Pali coast, from Hanalei Bay in the calmer months',
+    address:'4997 Weke Road, Hanalei',
+    hours:'Snorkel trips from March to October',
+    price_from:'About $220 to $300 a person',
+    phone:'(808) 826-6114',
+    distance:'Hanalei, north shore',
+    inc_h:'Good to know',
     includes:[
-      'Two snorkel sites selected based on daily conditions',
-      'Departs from both Hanalei Bay and Kekaha — seasonal',
-      'Small group charter — typically under 20 guests',
-      'Morning snorkel + coastal geology commentary',
-      'Snorkel gear and safety equipment provided'
+      'Snorkel trip along the Nā Pali coast, about 4 hours',
+      'Ages 4 and up, weight limit 275 pounds',
+      'Small boats with no bathroom aboard',
+      'Short sightseeing trips in winter, when the sea allows'
     ],
-    tip:"North shore departures only operate May–Sept when Hanalei Bay is calm. This is the most scenic launch — you see the full Nā Pali cliffs from the water. Combines perfectly with a Ke'e morning snorkel.",
-    cta:'Book tour',url:'https://napalitours.com',code:'',cl:''
+    tip:"Winter surf keeps most boats out of Hanalei Bay. When the swell builds, this company may leave from Kekaha on the west side instead, about two hours away by car. Ask where your trip leaves from before you pay.",
+    cta:'Book tour',url:'https://www.napalitours.com',code:'',cl:''
   },
   kayakwailua:{
     name:'Kayak Wailua',type:'Kayak Tour',
     icon:'🛶',
     hero_col:'#dcfce7',
-    // Read Dec 26 2026. State Parks (Oct 30 notice and the Wailua River park page): hiking past the trailhead and access to Uluwehi Falls
-    // remain closed after Hurricane Lowell. Two kayak companies told Beat of Hawaii that the trail opened again on Dec 16 or 17. Until the State
-    // says so too, the card gives both. Price: Beat of Hawaii, December 2026 ($115 to $125). Until Dec 26 this card called the hike better in rain: do not bring that back.
-    desc:'Guided paddle up the Wailua River. Ask if the hike to Secret Falls is open',
-    address:'Wailua River State Park, Kapaa',
-    hours:'Departures 8am and 12:30pm daily',
+    // The falls trail: the State emailed the tour companies that it would open again on Dec 16 2026 (Kauaʻi Now, Dec 19 2026). The State's web pages still said
+    // closed on Dec 26. Price: Beat of Hawaii, December 2026 ($115 to $125). Until Dec 26 this card called the hike better in rain: do not bring that back.
+    desc:'Guided paddle up the Wailua River and a hike to Secret Falls',
+    address:'4565 Haleilio Road, Kapaʻa',
+    hours:'Monday to Friday, by reservation',
     price_from:'From $115 a person, guide included',
     phone:'(808) 822-3388',
-    distance:'20 min from north shore, 30 min from Poipu',
+    distance:'Wailua, east side',
     includes:[
       '2-mile kayak up the Wailua River (freshwater)',
-      '2-mile round trip hike to Uluwehi Falls (Secret Falls) when the trail is open',
+      '2-mile round trip hike to Uluwehi (Secret) Falls',
       'Guided tour with local cultural history commentary',
-      'Kayak, paddle, life vest, dry bag provided',
-      'Swimming in the falls pool when the trail is open'
+      'Kayak, paddle, life vest, dry bag provided'
     ],
-    tip:"Two kayak companies say the trail to Uluwehi (Secret) Falls opened again on December 16 or 17, 2026. The State's page still listed it as closed when we read it on December 26, 2026. Ask what your day includes before you pay. The trail crosses streams, which rise fast in heavy rain, so go by the guide's word. Bring water shoes: river rocks are slippery.",
+    tip:"The trail to Uluwehi (Secret) Falls opened again in mid December 2026, the State told the tour companies. It was closed after Hurricane Lowell, and the State's own web pages still said closed on December 26. The trail crosses streams, which rise fast in heavy rain, so go by the guide's word and ask what happens to your day if it rains. Bring water shoes: river rocks are slippery. Visitors pay a State park fee of $5 a person at the river, so ask if your price includes it.",
     cta:'Book tour',url:'https://kayakwailua.com',code:'',cl:''
   },
   kauaisea:{
     name:'Kauai Sea Tours',type:'Sunset Cruise',
     icon:'🌅',
     hero_col:'#fef3c7',
-    desc:'Sunset dinner sail — cocktails, dinner, wildlife, west coast glow',
-    address:'Port Allen Marina, Hanapepe',
-    hours:'Afternoon departure 4pm, returns ~7pm',
-    price_from:'From $120/person',
+    // The company's site, read Dec 26 2026: its third boat, the ʻImiloa Express, is out of service since Hurricane Lowell damaged Port Allen, with no date.
+    desc:'Sunset trips along the Nā Pali coast from Port Allen',
+    address:'Port Allen Marina Center, 4353 Waialo Road, ʻEleʻele',
+    hours:'Sunset trips check in at 1:15pm or 2:15pm',
+    price_from:'From $215 a person',
     phone:'(808) 826-7254',
     distance:'Departs Port Allen, west side',
+    inc_h:'Trips and prices',
     includes:[
-      '3-hour sunset cruise along the Nā Pali coast',
-      'Hot dinner served onboard',
-      'Open bar — beer, wine, tropical cocktails',
-      'Seasonal humpback whale watching Dec–Apr',
-      'Sunset views from the water — best on the west side'
+      'Lady Kailani sunset trip, 4.5 hours, all year: $240, ages 3 to 12 $220',
+      'Lucky Lady sunset trip with snorkeling, 5.5 hours: $215, ages 3 to 12 $195',
+      'One of its boats, the ʻImiloa Express, is out of service since Hurricane Lowell'
     ],
-    tip:"Port Allen faces west, which means the sunset is directly in front of you on the return trip. Book the summer window (May–Sept) for clear horizon sunsets. The 4pm departure puts you offshore for the golden hour and back at dock by dark.",
-    cta:'Book tour',url:'https://kauaiseatours.com',code:'',cl:''
+    tip:"The sunset boats check in early in the afternoon, so plan the day around it. Humpback whales pass from December to April. Winter swell can cancel a trip, so ask what happens to your money if it does.",
+    cta:'Book tour',url:'https://www.kauaiseatours.com',code:'',cl:''
   }
 };
 
@@ -3635,12 +3635,14 @@ let ACTS=[
    tip:'Bouncy footbridge across Hanapepe River — great for kid thrills. Combine with Friday Night Art Walk.',
    tags:['town','free','little_kid','school_age']},
   {id:'limahuli',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Limahuli_Garden_and_Preserve,_Kauai,_Hawaii_-_general_view.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Limahuli Garden',n:'Limahuli Garden',r:'North Shore',lat:22.220039,lon:-159.575684,
-   type:'cultural',price:'$30 adults',hours:"8:00am–4:00pm Tue–Thu & Sat; 8:30am–4:00pm Fri (last entry 2:15pm)",duration_min:90,
-   tip:'Native Hawaiian botanical garden in a stunning valley. Self-guided trail is gentle.',
+   type:'cultural',price:'$30 ages 13 and up',hours:'Enter 8:15am to 2:15pm Tue to Thu, 8:45am to 2:15pm Fri. The garden closes at 4pm. Closed Sat to Mon',duration_min:90,
+   tip:'Garden of native and Polynesian plants in a valley below the cliffs near Hāʻena. A self guided trail with some steep steps, free for ages 12 and under. Reserve first: parking spots open 30 days ahead, and the North Shore Shuttle stops here.',
+   source_notes:'ntbg.org/gardens/limahuli, read through web search on Dec 26, 2026: open Tuesday to Friday, closed Saturdays until further notice, gate closes 2:15 pm.',
    tags:['cultural','wildlife','school_age','teen']},
   {id:'kauai_museum',name:'Kauai Museum',n:'Kauai Museum',r:'East Side',lat:21.974966,lon:-159.368286,
-   type:'cultural',price:'$15 adults',hours:'9am–4pm Mon-Sat',duration_min:60,
-   tip:'Best rainy day option. Hawaiian artifacts, history exhibits, gift shop with local crafts.',
+   type:'cultural',price:'$15 adults, $10 ages 8 to 17',hours:'9am to 4pm Mon to Fri, 9am to 2pm Sat, closed Sun',duration_min:60,
+   tip:'The history of Kauaʻi and Niʻihau in one stone building in downtown Līhuʻe: Hawaiian artifacts, exhibits and a shop with local crafts. Indoors, so it suits a wet day.',
+   source_notes:'kauaimuseum.org and gohawaii.com, read through web search on Dec 26, 2026.',
    tags:['indoor','cultural','rain_ok','school_age','teen']},
   // "Anini Fishing Pier" (id fish_pier) came off on Dec 26, 2026. The State lists a boat ramp at ʻAnini and no pier
   // (dlnr.hawaii.gov/dobor/anini-ramp), and no guide or map names one. Its pin stood beside the channel with the current.
@@ -3670,8 +3672,9 @@ let ACTS=[
    tip:'Coastal cliff walk from Shipwreck Beach, about 2 miles each way. Hawaiian monk seals haul out on the beaches below. Sea cliffs, blowholes, and ancient sand dunes.',
    tags:['wildlife','scenic','free','school_age','teen','little_kid']},
   {id:'smiths_garden',name:"Smith's Tropical Paradise",n:"Smith's Garden",r:'East Side',lat:22.0470,lon:-159.3445,
-   type:'wildlife',price:'$15 adults / $7 kids',hours:'8:30am–4pm daily',duration_min:90,
-   tip:'30-acre botanical garden along the Wailua River with peacocks roaming free, tropical birds, and Polynesian village exhibits. Tram tour available.',
+   type:'wildlife',price:'$10 adults, $5 ages 3 to 12',hours:'8:30am to 4pm, last entry 3pm',duration_min:90,
+   tip:'30-acre garden beside the Wailua River with peacocks roaming free, ponds and tropical birds. One listing has it closed on weekends, so call (808) 821-6895 first. The State park fee is extra. The family runs a lūʻau here in the evening.',
+   source_notes:'smithskauai.com/tropical-paradise-garden, read through web search on Dec 26, 2026. Yelp lists Saturday and Sunday as closed. The card said $15 and $7.',
    tags:['wildlife','garden','restrooms','stroller','toddler','little_kid','school_age']},
   {id:'hanapepe_salt_ponds',name:'Hanapēpē Salt Ponds',n:'Salt Ponds',r:'West Side',lat:21.9006,lon:-159.6055,
    type:'wildlife',price:'Free',hours:'Daylight only',duration_min:30,
@@ -3687,6 +3690,16 @@ let ACTS=[
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:"Daily 7:00am to 7:45pm. Credit card only. The same ticket covers Wailua Falls",duration_min:15,
    tip:'151-ft waterfall viewable from a roadside lookout above the Wailua River. Cross the road for the river-valley view. Quick stop on the Kuamoʻo Road tour.',
    tags:['scenic','ada','stroller','parking_easy','toddler','little_kid']},
+  {id:'waimea_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',lat:22.07176,lon:-159.66168,
+   type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:30,
+   tip:'The widest view of the canyon, with Waipoʻo Falls on the far wall. Near mile marker 10, about 3,400 feet up. The largest lot on the road, with restrooms and a ramp to the lower view. Stairs lead to the upper decks. One payment covers Kōkeʻe and Waimea Canyon.',
+   source_notes:'dlnr.hawaii.gov: open since November 7, 2026. The ramp and the stairs from two travel guides, read through web search on Dec 26, 2026.',
+   tags:['scenic','ada','stroller','restrooms','parking_easy','little_kid','school_age','teen']},
+  {id:'puu_hinahina',name:'Puʻu Hinahina Lookout',n:'Puʻu Hinahina',r:'West Side',lat:22.10898,lon:-159.66943,
+   type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:20,
+   tip:'The canyon from its upper end, looking down it toward the ocean, between mile markers 13 and 14. A second viewpoint from the same lot faces the island of Niʻihau. One payment covers Kōkeʻe and Waimea Canyon.',
+   source_notes:'dlnr.hawaii.gov: open since November 7, 2026.',
+   tags:['scenic','restrooms','parking_easy','little_kid','school_age','teen']},
   {id:'kalalau_lookout',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/NaPali_overlook_Kalalau_Valley.jpg?width=1600',photo_credit:'Dcrjsr / CC BY 3.0',name:'Kalalau Lookout',n:'Kalalau Lookout',r:'West Side',lat:22.151121,lon:-159.645844,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:30,
    tip:'4,000-ft view down into Kalalau Valley on the Nā Pali Coast. The most photographed view on the island. Often clouded by mid-afternoon, so go early. One payment covers Kōkeʻe and Waimea Canyon.',
@@ -3703,7 +3716,7 @@ let ACTS=[
   // TOWN
   {id:'old_koloa',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Koloa,_Kauai.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Old Kōloa Town',n:'Old Kōloa',r:'South Shore',lat:21.904295,lon:-159.464981,
    type:'town',price:'Free',hours:'Most shops 10am–6pm',duration_min:60,
-   tip:'Kauaʻi\'s first sugar plantation town, restored. Walkable Main Street with ice cream, locally-made souvenirs, the original Kōloa Mill ruins, and Kōloa Mango shave ice.',
+   tip:'Kauaʻi\'s first sugar plantation town, restored. One walkable street of cafes and small shops under big trees, with what is left of the old mill across the road.',
    tags:['town','free','shaded','restrooms','little_kid','school_age','teen','rain_ok']},
   {id:'hanalei_town',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Hanalei,_Kauai_HI.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Hanalei Town',n:'Hanalei Town',r:'North Shore',lat:22.203154,lon:-159.49678,
    type:'town',price:'Free',hours:'Most shops 10am–6pm',duration_min:90,
@@ -3716,17 +3729,110 @@ let ACTS=[
 
   // CULTURAL
   {id:'allerton_garden',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Allerton_Garden,_Kauai,_Hawaii_-_view_into_valley.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Allerton Garden',n:'Allerton Garden',r:'South Shore',lat:21.886705,lon:-159.493454,
-   type:'cultural',price:'$50 adults',hours:"Tours Tue–Sat, select times 9am–4:30pm (advance reservation required)",duration_min:150,
-   tip:'2.5-hour guided walk through movie-set valley (the giant Jurassic Park fig trees) and historic estate gardens. Reserve in advance — tours sell out.',
+   type:'cultural',price:'$65 adults',hours:'Guided tours Tue, Thu and Sat on select dates, by reservation',duration_min:150,
+   tip:'Guided walk of about 2.5 hours through the valley and the old estate gardens, with the giant fig trees seen in Jurassic Park. Tours sell out, so reserve first. A shuttle leaves from the visitor center on Lāwaʻi Road.',
+   source_notes:'ntbg.org, read through web search on Dec 26, 2026: $65, select Tuesdays, Thursdays and Saturdays, prices up in January 2027.',
    tags:['cultural','garden','reservations','school_age','teen']},
   {id:'wailua_heiau',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Holoholok%C5%AB_Heiau_(14730222126).jpg?width=1600',photo_credit:'Teemu008 / CC BY-SA 2.0',name:'Wailua Heiau Complex',n:'Wailua Heiau',r:'East Side',lat:22.0424,lon:-159.3354,
    type:'cultural',price:'$5/person + $10 parking (nonresidents)',hours:"Daily during daylight hours. Credit card only, at the kiosks",duration_min:30,
    tip:'String of seven sacred sites along the Wailua River — Hawaiian royalty\'s spiritual capital. Hikinaakalā Heiau and Holoholokū Heiau are roadside-accessible.',
    tags:['cultural','school_age','teen','parking_easy']},
   {id:'grove_farm',name:'Grove Farm Homestead Museum',n:'Grove Farm',r:'East Side',lat:21.965469,lon:-159.369171,
-   type:'cultural',price:'$25 adults / $10 kids',hours:'Tours 10am & 1pm Mon, Wed, Thu',duration_min:120,
-   tip:'Preserved 1864 sugar plantation home — original furnishings, kitchens, outbuildings. 2-hour guided tour, reservations required. Good rainy day option.',
-   tags:['cultural','indoor','rain_ok','reservations','school_age','teen']}
+   type:'cultural',price:'$20 adults, $10 ages 5 to 12',hours:'10am to 3pm Mon, Wed and Thu, tours at 10am and 1pm by reservation',duration_min:120,
+   tip:'A sugar plantation home from 1864 with its own furniture, kitchens and outbuildings. The guided tour takes two hours and needs a reservation: (808) 245-3202. Mostly indoors, so it suits a wet day.',
+   source_notes:'grovefarm.org, read through web search on Dec 26, 2026.',
+   tags:['cultural','indoor','rain_ok','reservations','school_age','teen']},
+
+  // ---- Added Dec 26, 2026: well known places the map did not hold, each read that day at its own site through web search. ----
+  // LŪʻAU. None runs every night: `hours` holds the nights. The Grand Hyatt's lūʻau has been paused since September 17, 2026 and has no card.
+  // The day plan never offers one, because its slots are at 10 am and 3 pm and it reads `hours`.
+  {id:'smiths_luau',phone:'(808) 821-6895',website:'https://www.smithskauai.com/garden-luau/',name:'Smith Family Garden Lūʻau',n:"Smith's Lūʻau",r:'East Side',lat:22.04719,lon:-159.34424,
+   type:'cultural',price:'$150 adults ($170 from Jan 1, 2027)',hours:'5pm to 9pm Mon, Wed and Fri (November to January). The nights change with the season, so see its calendar',duration_min:240,
+   tip:'Lūʻau in the family garden beside the Wailua River: a walk or tram ride among the ponds, the imu ceremony, a buffet and a show in the lagoon theater. From November to February it starts at 4:45pm. Ages 7 to 13 pay $45 and ages 3 to 6 $35. The State park fee of $5 a person is extra.',
+   source_notes:'smithskauai.com/garden-luau. Nights: Veltra and hawaiitravelwithkids.com for November to January. Its storm page says it is open.',
+   tags:['cultural','reservations','little_kid','school_age','teen']},
+  {id:'luau_kalamaku',website:'https://www.luaukalamaku.com',name:'Lūʻau Kalamaku',n:'Kalamaku',r:'East Side',lat:21.97129,lon:-159.39215,
+   type:'cultural',price:'From $189 adults',hours:'5pm to 8:30pm Tue and Fri, and some Mondays in summer and winter',duration_min:210,
+   tip:'Lūʻau in the round at Kilohana, an old plantation estate west of Līhuʻe. Craft fair first, then a buffet and a show about a voyage from Tahiti. The theater has a roof, so rain does not stop it. The show without dinner is $72.',
+   source_notes:'luaukalamaku.com: Tuesday and Friday, select Mondays. Owners told The Garden Island on October 20, 2026 that the lūʻau was running again after Hurricane Lowell.',
+   tags:['cultural','rain_ok','reservations','little_kid','school_age','teen']},
+  {id:'wailua_nui_luau',phone:'(808) 823-6000',website:'https://www.hgikauai.com/wailua-nui-lau',name:'Wailua Nui Lūʻau',n:'Wailua Nui',r:'East Side',lat:22.04234,lon:-159.33711,
+   type:'cultural',price:'$175 adults, $95 children, plus fees',hours:'5pm to 8pm Sun, Tue and Fri',duration_min:180,
+   tip:'Lūʻau at the Hilton Garden Inn beside Lydgate Beach Park. The start follows the sunset, so check the time on your booking.',
+   source_notes:"The hotel's lūʻau page: Sundays, Tuesdays and Fridays at 5 PM, determined by sunset time.",
+   tags:['cultural','reservations','little_kid','school_age','teen']},
+  {id:'luau_ka_hikina',phone:'(808) 822-3455',name:'Lūʻau Ka Hikina',n:'Ka Hikina',r:'East Side',lat:22.0566,lon:-159.32234,
+   type:'cultural',price:'About $194 adults, with tax',hours:'5:30pm to 8:30pm Tue and Thu',duration_min:180,
+   tip:'Lūʻau at the Sheraton Coconut Beach in Kapaʻa. Check in is a little before the seating at 5:30pm.',
+   source_notes:"The hotel's own overview page, oazis.app and lovebigisland.com. One listing adds some Fridays.",
+   tags:['cultural','reservations','little_kid','school_age','teen']},
+  {id:'drums_and_dances',website:'https://kauairesort.sonesta.com/kauai-luau',name:'Drums & Dances of Polynesia',n:'Drums & Dances',r:'East Side',lat:21.96271,lon:-159.3502,
+   type:'cultural',price:'$180 adults, $85 ages 5 to 12, plus tax',hours:'5:30pm to 8:30pm Thu',duration_min:180,
+   tip:'Lūʻau at the Royal Sonesta on Kalapakī Beach in Līhuʻe, with a buffet and an open bar. A second night, Tuesday, runs only from late June to the middle of August.',
+   source_notes:'kauairesort.sonesta.com/kauai-luau and the page on the resort: Thursdays, and Tuesdays from June 23 to August 18.',
+   tags:['cultural','reservations','little_kid','school_age','teen']},
+  {id:'aulii_luau',website:'https://auliiluau.com',name:'ʻAuliʻi Lūʻau',n:'ʻAuliʻi',r:'South Shore',lat:21.8764,lon:-159.4614,
+   type:'cultural',price:'$210 adults, $117 children, plus tax',hours:'5:30pm to 8:30pm Mon and Wed',duration_min:180,
+   tip:'Lūʻau at the Sheraton Kauaʻi in Poʻipū, back since October 12, 2026 on another lawn while its own grounds are rebuilt after Hurricane Lowell. From October to February check in is at 5pm.',
+   source_notes:'auliiluau.com. The other lawn and the prices: adventureinhawaii.com, October 26, 2026.',
+   tags:['cultural','reservations','little_kid','school_age','teen']},
+  {id:'ahi_lele',phone:'(808) 828-2118',website:'https://anainahou.org',name:'Ahi Lele Fire Show',n:'Ahi Lele',r:'North Shore',lat:22.2106,lon:-159.4158,
+   type:'cultural',price:'From $89',hours:'5:30pm to 8:30pm Mon and Wed',duration_min:180,
+   tip:'Dinner and a fire show at Anaina Hou in Kīlauea, on the north shore. It runs rain or shine.',
+   source_notes:'anainahou.org: Mondays and Wednesdays, $129 adults and $99 children, from $89 on its own site, rain or shine.',
+   tags:['cultural','rain_ok','reservations','little_kid','school_age','teen']},
+  // GARDENS, HISTORY AND THE RIVER
+  {id:'fern_grotto',phone:'(808) 821-6895',website:'https://www.smithskauai.com/fern-grotto/',name:'Fern Grotto River Boat',n:'Fern Grotto',r:'East Side',lat:22.04571,lon:-159.34056,
+   type:'scenic',price:'$35 adults, $17.50 ages 3 to 13',hours:'Boats leave at 9:30am, 11am, 2pm and 3:30pm',duration_min:80,
+   tip:'Covered river boat up the Wailua to a cave hung with ferns, with a short walk, music and hula. About 80 minutes there and back, on flat river water. The State park fee is extra. The 3:30pm boat pairs with the lūʻau next door.',
+   source_notes:'smithskauai.com/fern-grotto. Its storm page of 2026 says the tours are running again.',
+   tags:['scenic','restrooms','little_kid','school_age','teen']},
+  {id:'mcbryde_garden',phone:'(808) 742-2623',website:'https://ntbg.org/gardens/mcbryde/',name:'McBryde Garden',n:'McBryde Garden',r:'South Shore',lat:21.88691,lon:-159.49283,
+   type:'cultural',price:'$35 adults, $17.50 ages 2 to 12',hours:'Shuttles from 10:30am to 2:30pm Tue, Thu and Sat, by reservation',duration_min:150,
+   tip:'Self guided walk in Lāwaʻi Valley among native Hawaiian plants, palms and spices. The shuttle from the visitor center on Lāwaʻi Road is part of the ticket and leaves at 10:30am, 12:30pm and 2:30pm. Wear closed shoes.',
+   source_notes:'ntbg.org/gardens/mcbryde: about 2.5 hours, 15 minute shuttle each way.',
+   tags:['cultural','garden','reservations','school_age','teen']},
+  {id:'na_aina_kai',phone:'(808) 828-0525',website:'https://naainakai.org/tours/',name:'Nā ʻĀina Kai Botanical Gardens',n:'Nā ʻĀina Kai',r:'North Shore',lat:22.21123,lon:-159.38139,
+   type:'cultural',price:'Guided $45 to $65, self guided $25',hours:'Guided tours on Tue, Wed and Fri, by reservation. Self guided walks on other days, so ask',duration_min:120,
+   tip:'Gardens, bronze sculptures and a forest above the sea near Kīlauea, on foot or by open tram. Guided tours are for ages 13 and up. Call to reserve, because most fill up.',
+   source_notes:'naainakai.org/tours (2026): The Ride $65, about 3 hours. The Stroll $45. Self guided $25. Closed on January 1.',
+   tags:['cultural','garden','reservations','teen']},
+  {id:'waioli_mission_house',website:'https://grovefarm.org/waioli-mission-house/',name:'Waiʻoli Mission House',n:'Mission House',r:'North Shore',lat:22.1996,lon:-159.5012,
+   type:'cultural',price:'By donation',hours:'10am to 2pm Tue, Thu and Sat, tours at 10am and 1pm',duration_min:45,
+   tip:'Missionary home from the 1830s behind the green church in Hanalei, shown by a guide. First come, first served.',
+   source_notes:'grovefarm.org/waioli-mission-house: Tuesdays, Thursdays and Saturdays at 10 and 1.',
+   tags:['cultural','indoor','rain_ok','school_age','teen']},
+  {id:'hindu_monastery',website:'https://www.himalayanacademy.com/visit/',name:"Kauaʻi's Hindu Monastery",n:'Hindu Monastery',r:'East Side',lat:22.05771,lon:-159.39287,
+   type:'cultural',hours:'9am to noon daily, by reservation only',duration_min:60,
+   tip:'A working monastery with a stone temple above the Wailua River. Reserve on its website before you drive up. No shorts, short dresses, T-shirts or tank tops, and no pictures inside the temple.',
+   source_notes:'himalayanacademy.com/visit and /dress-code. It says that it does not officially offer public tours now.',
+   tags:['cultural','reservations','teen']},
+  {id:'alakoko_overlook',name:'Alakoko (Menehune) Fishpond Overlook',n:'Alakoko Overlook',r:'East Side',lat:21.94937,lon:-159.36852,
+   type:'scenic',price:'Free',hours:'Always open',duration_min:15,
+   tip:'Pullout on Hulemalu Road above an old Hawaiian fishpond on the Hulēʻia River. Look from the road only: the pond is not open to visitors. The nonprofit Mālama Hulēʻia is restoring it. No restrooms.',
+   source_notes:'gohawaii.com and lonelyplanet.com for the overlook, malamahuleia.org for the pond.',
+   tags:['scenic','free','little_kid','school_age','teen']},
+  // INDOORS AND GAMES
+  {id:'kauai_mini_golf',phone:'(808) 828-2118',website:'https://anainahou.org/mini-golf',name:'Kauai Miniature Golf',n:'Mini Golf',r:'North Shore',lat:22.21135,lon:-159.4166,
+   type:'playground',price:'$19.50 adults, $15.75 ages 4 to 12',hours:'10am to 6pm Sun, Mon and Wed, 10am to 9pm Thu and Fri, 9am to 9pm Sat, closed Tue',duration_min:75,
+   tip:'18 holes through a botanical garden of Hawaiian plants at Anaina Hou in Kīlauea, beside the big playground. Wheelchairs can play the course, and children 3 and under play free.',
+   source_notes:'anainahou.org/mini-golf, updated in December 2026.',
+   tags:['ada','parking_easy','little_kid','school_age','teen']},
+  {id:'kauai_bowl',phone:'(808) 245-5263',website:'https://www.kauaibowl.com',name:'Kauai Bowl',n:'Kauai Bowl',r:'East Side',lat:21.97219,lon:-159.36635,
+   type:'playground',price:'About $35 an hour for a lane',hours:'3pm to 9pm Mon, Wed and Thu, 11am to 11pm Fri and Sat, 11am to 9pm Sun, closed Tue',duration_min:90,
+   tip:'Bowling lanes on Rice Street in Līhuʻe, and one of the few places on the island to play indoors on a wet evening. A lane holds up to six, and shoes are $5.',
+   source_notes:'kauaibowl.com. The price page is over a year old.',
+   tags:['indoor','rain_ok','little_kid','school_age','teen']},
+  {id:'plantation_railway',phone:'(808) 245-7245',website:'https://www.kilohanakauai.com/plantation-train',name:'Kauai Plantation Railway',n:'Plantation Train',r:'East Side',lat:21.97146,lon:-159.39226,
+   type:'cultural',price:'$23.50 adults, $16.50 ages 3 to 12',hours:'10am to 3pm daily, trains at 10am, 11am, noon, 1pm and 2pm',duration_min:40,
+   tip:'A small train through the farm at Kilohana, west of Līhuʻe, with a stop to feed the animals. In September 2026 trees brought down by Hurricane Lowell damaged two of its cars. Kilohana says on its website that it is open again, so call before you drive.',
+   source_notes:'kilohanakauai.com/plantation-train and its home page. The damage: Kauai Shores Hotel guide, about November 1, 2026.',
+   tags:['cultural','toddler','little_kid','school_age']},
+  {id:'coconut_hula',phone:'(808) 822-3641',website:'https://www.coconutmarketplace.com/live-local-entertainment/',name:'Free Hula Show at Coconut Marketplace',n:'Free Hula Show',r:'East Side',lat:22.0544,lon:-159.3287,
+   type:'cultural',price:'Free',hours:'5pm to 5:30pm Wed and Fri, 12pm to 1pm Thu',duration_min:30,
+   tip:'Hālau Hula ʻO Leilani dances on the center stage of this shopping court in Kapaʻa, with a fire knife dancer on Wednesday and Friday. On Thursday live music comes first. Free to watch.',
+   source_notes:'The events calendar at coconutmarketplace.com lists dates in December 2026.',
+   tags:['cultural','free','toddler','little_kid','school_age','teen']}
 ];
 
 // ────────────────────────────────────────────────────────────────────────
@@ -7294,10 +7400,14 @@ const RULES = {
   rainLikely:  pct => c => (c.precip_chance || 0) > pct,
   cloudAbove:  pct => c => c.cloud > pct,
   brown:       ()  => c => !!c.brown,
-  hourBetween: (a,b) => c => { const h = (c.h !== undefined ? c.h : new Date().getHours()); return h >= a && h < b; },
-  hourBelow:   h   => c => (c.h !== undefined ? c.h : new Date().getHours()) < h,
-  hourFrom:    h   => c => (c.h !== undefined ? c.h : new Date().getHours()) >= h
+  hourBetween: (a,b) => c => { const h = _tourHour(c); return h >= a && h < b; },
+  hourBelow:   h   => c => _tourHour(c) < h,
+  hourFrom:    h   => c => _tourHour(c) >= h,
+  notOn:       (...days) => c => !days.includes(_tourDay(c))   // 'mon', 'tue' ...: the days a show runs
 };
+// A tour leaves on Hawaiʻi time, whatever the visitor's own clock says. Today is the hour it is there now, a later day is read at 11 AM.
+function _tourHour(c){ return c && c.day_idx ? 11 : Math.floor(pcHnow()); }
+function _tourDay(c){ return ['sun','mon','tue','wed','thu','fri','sat'][new Date(Date.now() - 36e6 + ((c && c.day_idx) || 0) * 864e5).getUTCDay()]; }
 
 // Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
 function matchTour(t, c){
@@ -7320,7 +7430,8 @@ let TOURS_LIBRARY = [
     icon: '◌',
     color: '#0f4c5c',
     g: 'scuba-mask',
-    n: 'Nā Pali Snorkel', lat: 21.9026, lon: -159.5892, place: 'Departs Port Allen Harbor · ʻEleʻele',
+    // Read Dec 26 2026 on the tour's own page: guests meet at Kīkīaola Small Boat Harbor, near mile marker 24. The card and the pin said Port Allen.
+    n: 'Nā Pali Snorkel', lat: 21.9594, lon: -159.6919, place: 'Meets at Kīkīaola Small Boat Harbor · Kekaha',
     when: 'Best on calm water with low swell',
     rules: [
       { if: RULES.brown(),       level:'no',    reason:'Brown water advisory — try Waimea Canyon instead' },
@@ -7337,7 +7448,7 @@ let TOURS_LIBRARY = [
     icon: '✈',
     color: '#35657a',
     g: 'helicopter',
-    n: 'Helicopter Tour', lat: 21.9760, lon: -159.3410, place: 'Departs Līhuʻe Airport heliport',
+    n: 'Helicopter Tour', lat: 21.98054, lon: -159.36691, place: 'Check in at 3225 Akahi Street · Līhuʻe',   // Safari Helicopters' office, not the heliport
     when: 'Best on clear, dry, low-wind days',
     rules: [
       { if: RULES.windAbove(28),   level:'no',    reason:'Too windy — flights typically grounded' },
@@ -7372,33 +7483,33 @@ let TOURS_LIBRARY = [
     icon: '✦',
     color: '#b7791f',
     g: 'campfire',
-    n: 'Luau Kalamaku', lat: 21.9690, lon: -159.4032, place: 'Kilohana Plantation · Puhi',
+    n: 'Luau Kalamaku', lat: 21.97129, lon: -159.39215, place: 'Kilohana Plantation · Puhi',
     when: 'Evening cultural experience, covered amphitheater',
+    // Read Dec 26 2026 on luaukalamaku.com: Tuesday and Friday, and some Mondays in summer and winter. Until then this card said "runs nightly at 5 PM".
     rules: [
-      { if: RULES.hourBetween(14,16), level:'yes',   reason:'Tonight at 5 PM — book by 3 PM for pickup' },
-      { if: RULES.hourFrom(16),       level:'maybe', reason:'Tonight is tight — try tomorrow' }
+      { if: RULES.notOn('tue','fri'), level:'maybe', reason:'Runs on Tuesday and Friday, and some Mondays. Book ahead' },
+      { if: RULES.hourFrom(16),       level:'maybe', reason:'Starts at 5 PM today. Ask if seats are left' }
     ],
-    default: { level:'maybe', reason:'Plan ahead — runs nightly at 5 PM' }
+    default: { level:'yes', reason:'A night the lūʻau runs. It starts at 5 PM' }
   },
   {
     id: '726812', category: 'water',
     title: 'Wailua River Kayak & Secret Falls Hike',
-    // Read Dec 26 2026 on the tour's page: $145, 4.7 (329 reviews), not for children under 13. Guests in October and November 2026
-    // paddled only, because the trail was closed. Two kayak companies say it opened again on Dec 16 or 17 2026, while State Parks (Oct 30 2026)
-    // still lists hiking past the trailhead and Uluwehi Falls as closed. When the State says it is open, take the question out of the subtitle
-    // and set default back to level 'yes'.
-    subtitle: '4 to 5 hours · From $145 · ★ 4.7 (329) · Ask if the falls trail is open',
+    // Read Dec 26 2026 on the tour's page: $145, 4.7 (329 reviews), not for children under 13. The falls trail was closed after Hurricane Lowell
+    // from September 2026. The State emailed the tour companies that it would open again on Dec 16 2026 (Kauaʻi Now, Dec 19 2026). Its web pages
+    // still said closed on Dec 26. The company, Duke's Kayak Adventures, checks guests in at its office, not at the marina.
+    subtitle: '4 to 5 hours · From $145 · ★ 4.7 (329)',
     icon: '~',
     color: '#16a34a',
     g: 'kayak',
-    n: 'Wailua Kayak', lat: 22.0466, lon: -159.3390, place: 'Wailua River Marina · Kapaʻa',
+    n: 'Wailua Kayak', lat: 22.05204, lon: -159.33377, place: 'Check in at 4-361 Kūhiō Highway · Wailua',
     when: 'Calm river paddling',
     rules: [
       { if: RULES.rainActive(0.4),                       level:'no',    reason:'Heavy rain — trail to falls gets dangerously muddy' },
       { if: c => c.brown && (c.precip || 0) > 0.1,       level:'maybe', reason:'River may be high after recent rain' },
       { if: RULES.hourFrom(13),                          level:'maybe', reason:'Most tours run mornings — check tomorrow' }
     ],
-    default: { level:'maybe', reason:'The State still lists the falls trail as closed. Two companies say it opened in December' }
+    default: { level:'yes', reason:'The falls trail opened again in December 2026. Ask about it after heavy rain' }
   },
   {
     id: '507192', category: 'water',
@@ -7407,16 +7518,17 @@ let TOURS_LIBRARY = [
     icon: '⤳',
     color: '#e07856',
     g: 'sailboat',
-    n: 'Sunset Cruise', lat: 21.9012, lon: -159.5915, place: 'Departs Port Allen Harbor · ʻEleʻele',
+    // Read Dec 26 2026 on the tour's own page: the Kalapaki Kai II sails from Nāwiliwili Small Boat Harbor, slip 100. The card and the pin said Port Allen,
+    // on the other side of the island. The sail follows the sunset, so no hour is named here.
+    n: 'Sunset Cruise', lat: 21.9504, lon: -159.3580, place: 'Departs Nāwiliwili Small Boat Harbor · Līhuʻe',
     when: 'Best when wind and swell are low',
     rules: [
       { if: RULES.bigSurf(6),         level:'no',    reason:'Too rough — boat may cancel sunset run' },
       { if: RULES.windAbove(22),      level:'maybe', reason:'Windy — could be a chilly evening on deck' },
       { if: RULES.cloudAbove(80),     level:'maybe', reason:'Heavy cloud cover may dim the sunset' },
-      { if: RULES.hourBetween(12,17), level:'yes',   reason:'Sail leaves at 5 PM — book by 3 PM' },
-      { if: RULES.hourBelow(12),      level:'yes',   reason:'Plenty of time to book today\u2019s 5 PM sail' }
+      { if: RULES.hourBelow(15),      level:'yes',   reason:'It sails near sunset. There is time to book' }
     ],
-    default: { level:'maybe', reason:'Tonight\u2019s sail likely past booking — try tomorrow' }
+    default: { level:'maybe', reason:'It sails near sunset. Ask if there is room today, or book tomorrow' }
   },
   {
     id: '1051894', category: 'land',
@@ -7425,7 +7537,7 @@ let TOURS_LIBRARY = [
     icon: '⟶',
     color: '#7c3a05',
     g: 'aerial-lift',
-    n: 'Kōloa Zipline', lat: 21.9072, lon: -159.4690, place: 'Kōloa · South Shore',
+    n: 'Kōloa Zipline', lat: 21.90387, lon: -159.46434, place: 'Kōloa · South Shore',
     when: 'Sunny side · Great when surf is rough',
     rules: [
       { if: RULES.windAbove(28),                  level:'no',    reason:'Too windy — ziplines pause in high wind' },
@@ -7441,7 +7553,7 @@ let TOURS_LIBRARY = [
     icon: '❀',
     color: '#365314',
     g: 'flower',
-    n: 'Allerton Garden', lat: 21.8990, lon: -159.5030, place: 'Lāwaʻi · South Shore',
+    n: 'Allerton Garden', lat: 21.88674, lon: -159.49272, place: 'Garden visitor center, 4425 Lāwaʻi Road · Poʻipū',
     when: 'Cultural · Mostly sheltered · Great rainy-day pick',
     rules: [
       { if: c => c.brown || c.es > 6,             level:'yes',   reason:'Skip the ocean today — gardens are at their best when rinsed by rain' },
@@ -7485,6 +7597,7 @@ function getDayConditions(dayIdx){
     precip_chance: typeof f.precip_chance === 'number' ? f.precip_chance : 0,
     uv: f.uv,
     h: dayIdx === 0 ? new Date().getHours() : 11, // for today use real hour; for future days use mid-morning so time-gated rules behave reasonably
+    day_idx: dayIdx,                              // which day: the tour rules read the weekday from it
     tempMax: f.tempMax,
     tempMin: f.tempMin
   };
@@ -8290,13 +8403,13 @@ function renderToursSheetContent(){
     .sort((a,b) => scoreOf(b.m.level) - scoreOf(a.m.level))
     .map(({t, m}) => {
       const badge = m.level === 'yes'
-        ? {color:'#16a34a', bg:'#dcfce7', text:'Calmer today'}
+        ? {color:'#16a34a', bg:'#dcfce7', text:t.category==='water'?'Calmer today':'Good today'}
         : m.level === 'maybe'
         ? {color:'#ca8a04', bg:'#fef9c3', text:'Use caution'}
         : {color:'#9ca3af', bg:'#f3f4f6', text:'Not recommended'};
       // Adjust badge text for non-today selections
       if(useForecast && _selectedDayIdx > 0){
-        if(m.level === 'yes') badge.text = `Calmer ${FORECAST[_selectedDayIdx].dayName}`;
+        if(m.level === 'yes') badge.text = `${t.category==='water'?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
         else if(m.level === 'maybe') badge.text = `Caution ${FORECAST[_selectedDayIdx].dayName}`;
       }
       return `
@@ -9394,7 +9507,7 @@ function poiCard(pid){
 
 function openPoiSheet(pid){
   const p=P[pid];if(!p)return;
-  const incHTML=(p.includes||[]).map(i=>`<div class="poi-inc-item"><div class="poi-inc-dot"></div><div>${i}</div></div>`).join('');
+  const incHTML=(p.includes||[]).filter(i=>!window.OS_WIDGET||!i.includes('$')).map(i=>`<div class="poi-inc-item"><div class="poi-inc-dot"></div><div>${i}</div></div>`).join('');
   const tipHTML=p.tip?`<div class="poi-local-tip"><span style="font-size:14px;flex-shrink:0">◈</span><span>${p.tip}</span></div>`:'';
   const codeHTML=p.code?`<div class="pcode" style="margin-top:12px"><span class="pcodelbl">CODE&nbsp;</span><span class="pcodev">${p.code}</span><span class="pcodelbl">&nbsp;—&nbsp;${p.cl}</span></div>`:'';
   const dirURL=`https://maps.google.com/?q=${encodeURIComponent(p.address+', Kauai')}`;
@@ -9410,7 +9523,7 @@ function openPoiSheet(pid){
       ${p.distance?`<div class="poi-cell"><div class="poi-cell-l">Location</div><div class="poi-cell-v">${p.distance}</div></div>`:''}
       ${p.phone?`<div class="poi-cell"><div class="poi-cell-l">Phone</div><div class="poi-cell-v"><a href="tel:${p.phone}" style="color:var(--ocean)">${p.phone}</a></div></div>`:''}
     </div>
-    ${incHTML?`<div class="poi-includes"><div class="slbl" style="margin-top:14px">What's included</div>${incHTML}</div>`:''}
+    ${incHTML?`<div class="poi-includes"><div class="slbl" style="margin-top:14px">${p.inc_h||"What's included"}</div>${incHTML}</div>`:''}
     ${tipHTML}
     ${codeHTML}
     <div class="poi-cta-row">
