@@ -3225,7 +3225,7 @@ function nwsFetch(){
   }).finally(()=>{ clearTimeout(t); NWS.busy=null; });
   return NWS.busy;
 }
-function _nwsB(b){ return {zone:BEACH_NWS_ZONE[b.id],facing:b.facing,isl:(window.ACTIVE&&ACTIVE.slug)||'kauai'}; }
+function _nwsB(b){ return {zone:b.zone||BEACH_NWS_ZONE[b.id],facing:b.facing,isl:(window.ACTIVE&&ACTIVE.slug)||'kauai'}; }
 // The alert that covers this beach: now, or at any moment between t0 and t1.
 function nwsFor(b,t0,t1){ return nwsFind(NWS.list,_nwsB(b),t0==null?Date.now():t0,t1); }
 // The alert that starts at this beach within 24 hours. null when it runs on from a, the one in force: nwsSay names that one.
@@ -3297,6 +3297,27 @@ function nwsAreaNote(region){
   if(n) return _nwsBox(false,`<b>${n.ev}</b><br>${nwsSayAhead(n)} <span>High surf alerts will cover ${n.n} of the ${n.m} beaches we list here.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
+// TRAILS AND ACTIVITIES BY THE SEA. sea on a record: the shores it lies on, or its path runs along, each as [the forecast zone, the
+// way the shore faces in degrees], as a beach has them. beach_id: the place is one of the beaches here and has what that one has.
+// A record carries one of the two when the place itself comes within reach of the waves, never for a view of the sea from above
+// (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
+// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
+// stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+function nwsPlace(x){
+  const l=(x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
+  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
+  return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
+}
+// The notice on the card of a trail or an activity, the counterpart of nwsNote. At a beach it is the note of that beach, with the
+// State's water advisory when there is one.
+function nwsPlaceNote(kind,x){
+  const s=nwsPlace(x), un=x.sea||x.beach_id?nwsUn():'', b=x.beach_id&&B.find(y=>y.id===x.beach_id);
+  if(b) return nwsNote(b)+_stateAdvNotice(b,{water:waterFor(b)});
+  const at=`<span>${kind==='hike'?'Part of this trail is close to the water.':'This place is close to the water.'}</span>`;
+  if(s&&s.a) return _nwsBox(true,`<b>${s.a.ev}</b><br>${nwsSay(s.a,s.b)} ${at} <span>Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.</span>${s.n?' '+nwsSayAhead(s.n):''}${un?'<br>'+un:''}`);
+  if(s) return _nwsBox(false,`<b>${s.n.ev}</b><br>${nwsSayAhead(s.n)} ${at}${un?'<br>'+un:''}`);
+  return un?_nwsBox(false,un):'';
+}
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
 // alert starts, ends or comes within 24 hours, or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
@@ -3305,7 +3326,7 @@ function nwsPaint(){
   if(bar&&un) bar.innerHTML=nwsUnchecked();
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('');
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('')+_nwsPlaces();
   if(was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from-NWS_AHEAD,a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
@@ -3314,7 +3335,9 @@ function nwsPaint(){
 function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
 // What the alerts say of one beach: the one in force (a), the one that follows it, the one to come (n).
 function _nwsMark(b,a,n){ return a||n?b.id+[a,a&&nwsNext(NWS.list,a,_nwsB(b)),n].map(x=>x?x.ev+x.from+'-'+x.to:'').join('|'):''; }
-function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join(''); }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join('')+_nwsPlaces(); }
+// A trail or a lookout can lie in a zone, or face a way, that no beach here does, so they have marks of their own.
+function _nwsPlaces(){ return HIKES.concat(ACTS).filter(x=>x.sea).map(x=>{ const s=nwsPlace(x); return s?_nwsMark(s.b,s.a,s.n):''; }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(!map) return;   // boot() is still loading the island. It rescores once the map exists, alerts included.
@@ -3324,12 +3347,13 @@ async function nwsTick(){
 function nwsRedraw(){
   if(typeof DESK!=='undefined'&&DESK) return;   // the Dashboard preview draws its own sample card
   const sh=document.getElementById('sheet'), sc=document.getElementById('sc'); if(!sh||!sc||!sh.classList.contains('on')) return;
-  const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]');
+  const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]'), at=sc.querySelector('[data-nws-place]');
   if(id){
     const dt=['bcDetail'].filter(x=>(document.getElementById(x)||{}).open);
     window._nwsQuiet=true; try{ openSheet(id.getAttribute('data-nws-beach')); }finally{ window._nwsQuiet=false; }
     dt.forEach(x=>{ const e=document.getElementById(x); if(e) e.open=true; });
   }
+  else if(at){ const [kind,x]=at.dataset.nwsPlace.split(':'); at.innerHTML=nwsPlaceNote(kind,(kind==='hike'?HIKES:ACTS).find(y=>y.id===x)); }
   else if(sh.classList.contains('sheet-outlook')) renderOutlookSheet();
   else if(sc.querySelector('.plan-head')) renderPlanDay();
   sc.scrollTop=y; sh.scrollTop=box;

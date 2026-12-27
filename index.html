@@ -3140,8 +3140,9 @@ window.switchLang = function(code){
       var w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes=[], n;
       while((n=w.nextNode())) nodes.push(n);
       nodes.forEach(tnode);
-      var els=root.querySelectorAll?root.querySelectorAll('[placeholder],[aria-label],[title]'):[];
-      Array.prototype.forEach.call(els,function(el){ ['placeholder','aria-label','title'].forEach(function(a){ var v=el.getAttribute(a); if(!v) return; var k=norm(v), t=DICT[k]; if(t==null && PATS.length) t=tpat(k); if(t!=null&&t!==k) el.setAttribute(a,t); }); });
+      // The element itself counts too: a button that is added on its own carries its own label.
+      var els=root.querySelectorAll?[root].concat(Array.prototype.slice.call(root.querySelectorAll('[placeholder],[aria-label],[title]'))):[];
+      els.forEach(function(el){ ['placeholder','aria-label','title'].forEach(function(a){ var v=el.getAttribute(a); if(!v) return; var k=norm(v), t=DICT[k]; if(t==null && PATS.length) t=tpat(k); if(t!=null&&t!==k) el.setAttribute(a,t); }); });
     }catch(e){}
   }
   window._i18nSweep=sweep;
@@ -3547,7 +3548,7 @@ let CHANNELS=[
 
 // HIKES — top Kauai trails
 let HIKES=[
-  {id:'kalalau_2mi',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Hanakapiai_Beach%2C_Kalalau_Trail%2C_Napali_Coast%2C_Kapaa_-_panoramio.jpg?width=1600',photo_credit:'Bob Linsdell / CC BY 3.0',name:'Kalalau Trail (Hanakāpīʻai)',n:'Kalalau 2mi',r:'Napali Coast',lat:22.2186,lon:-159.5832,
+  {id:'kalalau_2mi',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Hanakapiai_Beach%2C_Kalalau_Trail%2C_Napali_Coast%2C_Kapaa_-_panoramio.jpg?width=1600',photo_credit:'Bob Linsdell / CC BY 3.0',name:'Kalalau Trail (Hanakāpīʻai)',n:'Kalalau 2mi',r:'Napali Coast',lat:22.2186,lon:-159.5832,sea:[['HIZ029',330]],
    difficulty:'strenuous',length_mi:4,elevation_ft:800,duration_hr:'4-5',
    tip:'No camping permit needed for the first 2 miles, to Hanakāpīʻai Beach. DO NOT swim there: many people have drowned at this beach. The falls are 2 more miles inland.',
    warning:'Slippery when wet, flash flood risk in stream crossings. Strong currents at beach.',
@@ -3582,7 +3583,7 @@ let HIKES=[
    warning:'Can be muddy after rain. Mosquitoes in summer.',
    parking:'Keahua Arboretum at end of Kuamoo Rd.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kuilau-trail/91",status:{k:"closed",t:"The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kuilau-trail/91"}},
-  {id:'mahaulepu_trail',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Maha%27ulepu_Heritage_Trail%2C_Koloa_%28503154%29_%2816940059470%29.jpg?width=1600',photo_credit:'Robert Linsdell / CC BY 2.0',name:'Māhāʻulepū Heritage Trail',n:'Mahaulepu Trail',r:'South Shore',lat:21.8744,lon:-159.4370,
+  {id:'mahaulepu_trail',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Maha%27ulepu_Heritage_Trail%2C_Koloa_%28503154%29_%2816940059470%29.jpg?width=1600',photo_credit:'Robert Linsdell / CC BY 2.0',name:'Māhāʻulepū Heritage Trail',n:'Mahaulepu Trail',r:'South Shore',lat:21.8744,lon:-159.4370,sea:[['HIZ031',150]],
    difficulty:'easy',length_mi:4,elevation_ft:100,duration_hr:'2',
    tip:'Coastal walk from Shipwreck Beach over sand, rock and packed earth, with cliffs and a blowhole. About 2 miles each way, and you can turn back at any point. Not a path for strollers.',
    warning:'Cliff edges have no railings. Keep kids back from edge.',
@@ -3626,11 +3627,11 @@ let ACTS=[
    type:'wildlife',price:'$11 adults / under 16 free',hours:"Wed to Sat 10am to 4pm, last entry 3:30pm. Reservation required, from recreation.gov. Closed most major federal holidays",duration_min:60,
    tip:'Wildlife refuge with seabirds, dolphins, whales (winter). Stroller path to viewing platforms.',
    tags:['wildlife','ada','stroller','restrooms','little_kid','school_age']},
-  {id:'lydgate_park',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg/1280px-Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg',photo_credit:'Grace808 / CC BY-SA 3.0',name:'Lydgate Park (Kamalani Playground)',n:'Lydgate Playground',r:'East Side',lat:22.040668,lon:-159.336449,
+  {id:'lydgate_park',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg/1280px-Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg',photo_credit:'Grace808 / CC BY-SA 3.0',name:'Lydgate Park (Kamalani Playground)',n:'Lydgate Playground',r:'East Side',lat:22.040668,lon:-159.336449,beach_id:'lydgate',
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Massive wooden castle playground next to the lifeguarded lagoon at Lydgate. Best combo on island.',
    tags:['playground','beach','free','lifeguard','calm','restrooms','toddler','little_kid']},
-  {id:'spouting_horn',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Spouting_horn_blowhole_Kauai_Hawaii.jpg?width=1600',photo_credit:'Ron Clausen / CC BY-SA 4.0',name:'Spouting Horn Blowhole',n:'Spouting Horn',r:'South Shore',lat:21.8850,lon:-159.4936,
+  {id:'spouting_horn',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Spouting_horn_blowhole_Kauai_Hawaii.jpg?width=1600',photo_credit:'Ron Clausen / CC BY-SA 4.0',name:'Spouting Horn Blowhole',n:'Spouting Horn',r:'South Shore',lat:21.8850,lon:-159.4936,sea:[['HIZ031',180]],
    type:'scenic',price:'Free',hours:'Always open',duration_min:30,
    tip:'Lava tube shoots seawater 50ft into the air. Loudest at high tide with south swell.',
    tags:['scenic','free','ada','stroller','parking_easy','toddler','little_kid','school_age']},
@@ -3652,7 +3653,7 @@ let ACTS=[
   // (dlnr.hawaii.gov/dobor/anini-ramp), and no guide or map names one. Its pin stood beside the channel with the current.
   // ---- Added family POIs (matched to existing typed subtabs: playground / wildlife / scenic / town / cultural) ----
   // PLAYGROUNDS
-  {id:'salt_pond_park',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Beach_at_Salt_Pond_Park,_Kauai,_Hawaii_(41862317925).jpg?width=1600',photo_credit:'Christoph Strässler / CC BY-SA 2.0',name:'Salt Pond Beach Park',n:'Salt Pond Park',r:'West Side',lat:21.900307,lon:-159.607315,
+  {id:'salt_pond_park',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Beach_at_Salt_Pond_Park,_Kauai,_Hawaii_(41862317925).jpg?width=1600',photo_credit:'Christoph Strässler / CC BY-SA 2.0',name:'Salt Pond Beach Park',n:'Salt Pond Park',r:'West Side',lat:21.900307,lon:-159.607315,beach_id:'salt_pond',
    park_closed:{by:'County of Kauaʻi',on:'2026-12-18',url:'https://www.kauai.gov/Government/Departments-Agencies/Parks'},
    type:'playground',price:'Free',hours:'Closed until further notice (County of Kauaʻi notice, updated Dec 18, 2026)',duration_min:120,
    tip:'The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell (parks notice updated Dec 18, 2026). Call County Parks at (808) 241-4460 before you go. In normal times: a big grassy lawn, a playground, a swim area inside the reef, pavilions and BBQ grills.',
@@ -3661,7 +3662,7 @@ let ACTS=[
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:45,
    tip:'Quiet local park before the long drive to Polihale. Shaded playground, rest stop, basketball court. Good leg-stretch on the west side.',
    tags:['playground','free','restrooms','shaded','toddler','little_kid','parking_easy']},
-  {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaʻa Beach Park',r:'East Side',lat:22.074245,lon:-159.316452,
+  {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaʻa Beach Park',r:'East Side',lat:22.074245,lon:-159.316452,beach_id:'kapaa_beach_park',
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Playground next to the coastal multi-use path — bike rentals nearby for the 8-mile Kapaʻa-to-Donkey Beach ride. Restrooms, pavilion, ocean across the path.',
    tags:['playground','beach','free','restrooms','little_kid','school_age','teen','parking_easy']},
@@ -3671,7 +3672,7 @@ let ACTS=[
   // HIKES entry at line ~1695. Same coastal walk, but the Family-tab card frames it around
   // seal-watching and the dramatic cliffs rather than the hike stats. Old saves under the
   // 'act:mahaulepu_trail' key are migrated by getSavedSet() so users don't lose them.
-  {id:'mahaulepu_wildlife',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Makawehi_Bluff,_Maha%27ulepu_Heritage_Trail,_Koloa_(503149)_(16913372967).jpg?width=1600',photo_credit:'Robert Linsdell / CC BY 2.0',name:'Mahaʻulepū Wildlife Walk',n:'Mahaʻulepu Wildlife',r:'South Shore',lat:21.8744,lon:-159.4370,
+  {id:'mahaulepu_wildlife',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Makawehi_Bluff,_Maha%27ulepu_Heritage_Trail,_Koloa_(503149)_(16913372967).jpg?width=1600',photo_credit:'Robert Linsdell / CC BY 2.0',name:'Mahaʻulepū Wildlife Walk',n:'Mahaʻulepu Wildlife',r:'South Shore',lat:21.8744,lon:-159.4370,sea:[['HIZ031',150]],
    type:'wildlife',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Coastal cliff walk from Shipwreck Beach, about 2 miles each way. Hawaiian monk seals haul out on the beaches below. Sea cliffs, blowholes, and ancient sand dunes.',
    tags:['wildlife','scenic','free','school_age','teen','little_kid']},
@@ -6168,7 +6169,7 @@ function nwsFetch(){
   }).finally(()=>{ clearTimeout(t); NWS.busy=null; });
   return NWS.busy;
 }
-function _nwsB(b){ return {zone:BEACH_NWS_ZONE[b.id],facing:b.facing,isl:(window.ACTIVE&&ACTIVE.slug)||'kauai'}; }
+function _nwsB(b){ return {zone:b.zone||BEACH_NWS_ZONE[b.id],facing:b.facing,isl:(window.ACTIVE&&ACTIVE.slug)||'kauai'}; }
 // The alert that covers this beach: now, or at any moment between t0 and t1.
 function nwsFor(b,t0,t1){ return nwsFind(NWS.list,_nwsB(b),t0==null?Date.now():t0,t1); }
 // The alert that starts at this beach within 24 hours. null when it runs on from a, the one in force: nwsSay names that one.
@@ -6240,6 +6241,27 @@ function nwsAreaNote(region){
   if(n) return _nwsBox(false,`<b>${n.ev}</b><br>${nwsSayAhead(n)} <span>High surf alerts will cover ${n.n} of the ${n.m} beaches we list here.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
+// TRAILS AND ACTIVITIES BY THE SEA. sea on a record: the shores it lies on, or its path runs along, each as [the forecast zone, the
+// way the shore faces in degrees], as a beach has them. beach_id: the place is one of the beaches here and has what that one has.
+// A record carries one of the two when the place itself comes within reach of the waves, never for a view of the sea from above
+// (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
+// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
+// stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+function nwsPlace(x){
+  const l=(x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
+  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
+  return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
+}
+// The notice on the card of a trail or an activity, the counterpart of nwsNote. At a beach it is the note of that beach, with the
+// State's water advisory when there is one.
+function nwsPlaceNote(kind,x){
+  const s=nwsPlace(x), un=x.sea||x.beach_id?nwsUn():'', b=x.beach_id&&B.find(y=>y.id===x.beach_id);
+  if(b) return nwsNote(b)+_stateAdvNotice(b,{water:waterFor(b)});
+  const at=`<span>${kind==='hike'?'Part of this trail is close to the water.':'This place is close to the water.'}</span>`;
+  if(s&&s.a) return _nwsBox(true,`<b>${s.a.ev}</b><br>${nwsSay(s.a,s.b)} ${at} <span>Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.</span>${s.n?' '+nwsSayAhead(s.n):''}${un?'<br>'+un:''}`);
+  if(s) return _nwsBox(false,`<b>${s.n.ev}</b><br>${nwsSayAhead(s.n)} ${at}${un?'<br>'+un:''}`);
+  return un?_nwsBox(false,un):'';
+}
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
 // alert starts, ends or comes within 24 hours, or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
@@ -6248,7 +6270,7 @@ function nwsPaint(){
   if(bar&&un) bar.innerHTML=nwsUnchecked();
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('');
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('')+_nwsPlaces();
   if(was!==NWS.sig) nwsRedraw();
   const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from-NWS_AHEAD,a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
@@ -6257,7 +6279,9 @@ function nwsPaint(){
 function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
 // What the alerts say of one beach: the one in force (a), the one that follows it, the one to come (n).
 function _nwsMark(b,a,n){ return a||n?b.id+[a,a&&nwsNext(NWS.list,a,_nwsB(b)),n].map(x=>x?x.ev+x.from+'-'+x.to:'').join('|'):''; }
-function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join(''); }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join('')+_nwsPlaces(); }
+// A trail or a lookout can lie in a zone, or face a way, that no beach here does, so they have marks of their own.
+function _nwsPlaces(){ return HIKES.concat(ACTS).filter(x=>x.sea).map(x=>{ const s=nwsPlace(x); return s?_nwsMark(s.b,s.a,s.n):''; }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(!map) return;   // boot() is still loading the island. It rescores once the map exists, alerts included.
@@ -6267,12 +6291,13 @@ async function nwsTick(){
 function nwsRedraw(){
   if(typeof DESK!=='undefined'&&DESK) return;   // the Dashboard preview draws its own sample card
   const sh=document.getElementById('sheet'), sc=document.getElementById('sc'); if(!sh||!sc||!sh.classList.contains('on')) return;
-  const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]');
+  const y=sc.scrollTop, box=sh.scrollTop, id=sc.querySelector('[data-nws-beach]'), at=sc.querySelector('[data-nws-place]');
   if(id){
     const dt=['bcDetail'].filter(x=>(document.getElementById(x)||{}).open);
     window._nwsQuiet=true; try{ openSheet(id.getAttribute('data-nws-beach')); }finally{ window._nwsQuiet=false; }
     dt.forEach(x=>{ const e=document.getElementById(x); if(e) e.open=true; });
   }
+  else if(at){ const [kind,x]=at.dataset.nwsPlace.split(':'); at.innerHTML=nwsPlaceNote(kind,(kind==='hike'?HIKES:ACTS).find(y=>y.id===x)); }
   else if(sh.classList.contains('sheet-outlook')) renderOutlookSheet();
   else if(sc.querySelector('.plan-head')) renderPlanDay();
   sc.scrollTop=y; sh.scrollTop=box;
@@ -8293,9 +8318,9 @@ function openHikeSheet(id){
   const kids = shut?'Not while closed':hk.difficulty==='easy'?'All ages':hk.difficulty==='moderate'?'8 and up':'Teens and up';
   const diff = hk.difficulty.charAt(0).toUpperCase()+hk.difficulty.slice(1);
   const by = TRAIL_STEWARD[hk.steward];
-  // Same card as every other place, with the closure note first and what to know before you go above Close by.
+  // Same card as every other place, with the closure note first, then a surf alert, and what to know before you go above Close by.
   placeCard({kind:'hike', item:hk, typeLabel:'Trail', icon:'tab-hikes', badge:_housePickBadge(hk.id), share:true, heroAttr:` data-trail="${hk.id}"`,
-    notice: trailStatusHtml(hk) + (window._cultureTrailLine?_cultureTrailLine(hk):''),
+    notice: trailStatusHtml(hk) + `<div data-nws-place="hike:${hk.id}">${nwsPlaceNote('hike',hk)}</div>` + (window._cultureTrailLine?_cultureTrailLine(hk):''),
     status: {dot:diffCol, html:`<span>${diff}</span>${bestTime?` <span class="m">&middot; <span>Best time</span>: <span>${bestTime}</span></span>`:''}`},
     tiles:[
       {img:'tab-hikes', v:`${hk.length_mi} mi`, s:hk.shape||'Distance'},
@@ -9458,6 +9483,7 @@ function openActSheet(id){
   const indoor = tags.includes('indoor'), rainOk = tags.includes('rain_ok');
   const ACT_ICON = {playground:'tab-acts', wildlife:'pin-wildlife', scenic:'pin-scenic', town:'pin-town', cultural:'pin-cultural'};
   placeCard({kind:'act', item:a, typeLabel:a.type, icon:ACT_ICON[a.type]||'pin-family', badge:_housePickBadge(a.id), share:true,
+    notice: `<div data-nws-place="act:${a.id}">${nwsPlaceNote('act',a)}</div>`,
     hoursBar: pcHoursBar(pcDailyRange(a.hours), 'Open'),
     status: a.hours ? {html: pcHours(a.hours)} : null,
     tiles:[
@@ -12264,8 +12290,8 @@ function bestBeachesForRegion(regionStr){
     .slice(0, 5);
 }
 
-// Best trails in a given region — filters HIKES whose region maps to the outlook region.
-// Skips strenuous trails when there's been heavy rain. Sorted easy → moderate → strenuous.
+// Best trails in a given region: the trails of that side of the island, easy ones first. None with a closure note, no strenuous
+// one after heavy rain, and none by the sea while a surf alert covers its shore, starts there within 24 hours or could not be checked.
 function bestTrailsForRegion(regionStr){
   // Outlook regions use 'North Shore' / etc; HIKES.r uses things like 'Napali Coast' or 'Kokee'.
   // Map them so the trail filter aligns with the side of island the user picked.
@@ -12283,7 +12309,7 @@ function bestTrailsForRegion(regionStr){
   const c = (typeof getRegionConditions === 'function') ? getRegionConditions(regionStr) : null;
   const rainMm = (c && typeof c.rain === 'number') ? c.rain/10 : 0;
   return hikes
-    .filter(h => !h.status && !(rainMm > 8 && h.difficulty === 'strenuous'))
+    .filter(h => !h.status && !(h.sea && (nwsUn() || nwsPlace(h))) && !(rainMm > 8 && h.difficulty === 'strenuous'))
     .sort((a, b) => {
       const dOrder = {easy:0, moderate:1, strenuous:2};
       return (dOrder[a.difficulty] ?? 3) - (dOrder[b.difficulty] ?? 3);
