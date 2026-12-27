@@ -26,7 +26,7 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0, () => res(s)); });
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const NOW = '2026-12-27T10:20:00-10:00', left = new Map(), count = { ja: 0, hi: 0 }; let errs = [];
+const NOW = '2026-12-27T10:20:00-10:00', left = new Map(), count = { ja: 0, hi: 0 }, swaps = { ja: 0, hi: 0 }; let errs = [];
 const days = (f) => JSON.parse(fs.readFileSync(path.join(root, 'tests/nws', f), 'utf8')), BIG = days('big.json'), SURF = days('cases.json').find((c) => c.name === 'follows');
 
 /** Every text and label under `sel` that a visitor can see or hear, once the translation layer is done with it. */
@@ -65,6 +65,12 @@ async function visit(isl, lang) {
       const k = `${lang} "${t.slice(0, 200)}"`; if (!left.has(k)) left.set(k, `${isl}, ${where}`);
     }
   };
+  /** Opens the day plan, and then the Swap list of one of its stops, another one each time. */
+  let turn = 0; const plan = async (a, d, where) => {
+    await page.evaluate(([a, d]) => { openPlanSheet(); _planArea = a; _planDay = d; _planSlots = null; renderPlanDay(); }, [a, d]); await take(`the day plan, ${a}, day ${d}, ${where}`);
+    if (await page.evaluate((k) => { const l = [...document.querySelectorAll('#sc .plan-day .plan-slot')].filter((e, i) => _planSlots[i].ref && _planSlots[i].kind !== 'tour'); if (l.length) l[k % l.length].click(); return l.length; }, turn++)) { swaps[lang]++; await take(`the Swap list, ${a}, day ${d}, ${where}`, '#sc .plan-dd'); }
+    await page.evaluate(() => closeSheet());
+  };
   const day = (more) => page.evaluate(async (more) => {
     fetchLiveFeed = async () => {
       LIVE = { wind: 12, wd: 60, cloud: 30, uv: 7, rain: 0, rain72: 0, surf: 1, surf_unknown: false, swell_dir: 320, period: 12, tide: 1.2, tt: 'rising', tide_live: true, temp: 78, live: true, wx_live: true, precip_chance: 10, rain_state: 'off', rain_at: null, ...more };
@@ -86,7 +92,7 @@ async function visit(isl, lang) {
   for (const more of [{ wet: 1, rain_state: 'on', rain_until: new Date(2026, 11, 27, 15), rain: 12 }, { rain_state: 'off', rain_at: new Date(2026, 11, 27, 14), uv: 0 }, { surf: null, surf_unknown: true }, { surf: 5, wind: 27, wd: 180 }]) {
     await day(more); const f = JSON.stringify(more).slice(0, 60); await take(`the map with ${f}`, '#topbar,#offline-bar,.leaflet-marker-pane');
     for (const r of await page.evaluate(() => OUTLOOK_REGIONS.map((x) => x.key))) { await page.evaluate((r) => { window._outlookRegion = r; openOutlookSheet('surf'); }, r); await take(`the outlook, ${r}, ${f}`); await page.evaluate(() => closeSheet()); }
-    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key))) for (const d of [0, 2, 4]) { await page.evaluate(([a, d]) => { openPlanSheet(); _planArea = a; _planDay = d; _planSlots = null; renderPlanDay(); }, [a, d]); await take(`the day plan, ${a}, day ${d}, ${f}`); await page.evaluate(() => closeSheet()); }
+    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key))) for (const d of [0, 2, 4]) await plan(a, d, f);
     await page.evaluate(() => { const s = B.filter((b) => !b.warning_only).slice(0, 5); s.forEach((b) => { if (!isSaved('beach', b.id)) toggleSaved('beach', b.id); }); openSavedSheet(); }); await take(`the saved list, ${f}`); await page.evaluate(() => closeSheet());
   }
   await day({}); for (const id of await page.evaluate(() => CHANNELS.map((c) => c.id))) { await page.evaluate((id) => openChannelSheet(id), id); await take(`the current ${id}`); await page.evaluate(() => closeSheet()); }
@@ -98,16 +104,24 @@ async function visit(isl, lang) {
     for (const id of ids) await card(`a beach card, ${c.name}`, id, {});
     for (const [fn, id] of places) { await page.evaluate(([fn, id]) => window[fn](id), [fn, id]); await take(`${fn} ${id}, ${c.name}`); await page.evaluate(() => closeSheet()); }
     for (const r of await page.evaluate(() => OUTLOOK_REGIONS.map((x) => x.key))) { await page.evaluate((r) => { window._outlookRegion = r; openOutlookSheet('surf'); }, r); await take(`the outlook, ${r}, ${c.name}`); await page.evaluate(() => closeSheet()); }
-    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key).slice(0, 2))) for (const d of [0, 1, 2]) { await page.evaluate(([a, d]) => { openPlanSheet(); _planArea = a; _planDay = d; _planSlots = null; renderPlanDay(); }, [a, d]); await take(`the day plan, ${a}, day ${d}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key).slice(0, 2))) for (const d of [0, 1, 2]) await plan(a, d, c.name);
     for (const d of [0, 1, 2]) { await page.evaluate((d) => openToursSheet(d), d); await take(`the tours, day ${d}, ${c.name}`); await page.evaluate(() => closeSheet()); }
     await page.evaluate(() => openSavedSheet()); await take(`the saved list, ${c.name}`); await page.evaluate(() => closeSheet());
     await page.evaluate(() => openIslandGate()); await page.waitForTimeout(200); await take(`the first screen, ${c.name}`, '#islandGate'); await page.evaluate(() => _gateClose());
+  }
+  // Code is no text. On a slow connection the last script of the page can arrive after the dictionary, in pieces, and a translated piece does not run.
+  const code = await page.evaluate(async () => { const s = document.createElement('script'), t = '// one · two\nwindow.late = 1;'; s.type = 'text/plain'; s.textContent = t; document.body.append(s); await new Promise((r) => setTimeout(r, 300)); return s.textContent === t ? '' : s.textContent; });
+  if (code) errs.push(`${lang} ${isl}: the translation layer rewrote a script: ${code}`);
+  // The greeting for a visitor who has saved places from before.
+  for (const n of [5, 1]) {
+    await page.evaluate((n) => { const l = getSavedCards(); l.slice(n).forEach((c) => toggleSaved(c.kind, c.id)); }, n); await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#kbgSavesCarryBanner', { timeout: 20000, state: 'attached' }); await take(`the greeting, ${n} saved`, '#kbgSavesCarryBanner');
   }
   await page.context().close();
 }
 await Promise.all([['kauai', 'ja'], ['oahu', 'ja'], ['maui', 'hi'], ['hawaii', 'hi']].map(([i, l]) => visit(i, l)));
 await br.close(); srv.close();
-console.log(`${count.ja} Japanese and ${count.hi} Hindi texts read on the app's own screens`);
+console.log(`${count.ja} Japanese and ${count.hi} Hindi texts read on the app's own screens, ${swaps.ja} and ${swaps.hi} Swap lists of the day plan among them`);
 if (left.size) console.log([...left].slice(0, process.argv.includes('--print') ? 999 : 60).map(([t, w]) => `${t}   ${w}`).join('\n'));
-if (errs.length || left.size || count.ja < 2000 || count.hi < 2000) { console.log(`FAIL: ${left.size} texts in English, ${errs.length} page errors ${errs.slice(0, 3).join(' | ')}`); process.exit(1); }
+if (errs.length || left.size || count.ja < 2000 || count.hi < 2000 || swaps.ja < 60 || swaps.hi < 60) { console.log(`FAIL: ${left.size} texts in English, ${errs.length} page errors ${errs.slice(0, 3).join(' | ')}`); process.exit(1); }
 console.log('PASS');
