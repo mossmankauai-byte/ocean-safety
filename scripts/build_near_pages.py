@@ -323,6 +323,16 @@ TOPICS = [
 ]
 
 
+FEES = json.loads((ROOT / "scripts/data/visitor_fees.json").read_text(encoding="utf-8"))["places"]
+
+
+def paid_note(path):
+    """The line on a free list that names the parks which charge visitors, so nobody looks for them there."""
+    names = [p["say"] for p in FEES if p["island"] == path]
+    return (f'<p class="intro">Visitors from out of state pay at {e(", ".join(names[:-1]))} and {e(names[-1])}, so those are not on this list. '
+            '<a href="/hawaii/state-park-fees">What each park charges</a></p>\n')
+
+
 def topic_pages(k, acts):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
@@ -352,7 +362,7 @@ def topic_pages(k, acts):
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"
         if exists(root):
             more += f'<a class="chip" href="/{root}">All things to do on {e(short)}</a>'
-        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(cards)
+        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + (paid_note(path) if slug.startswith("free-") else "") + "\n".join(cards)
                 + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on this list is on the map, free and no signup</small></a>'
                 + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
         ld = json.dumps({"@context": "https://schema.org", "@graph": [

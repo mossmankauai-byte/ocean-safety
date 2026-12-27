@@ -569,6 +569,10 @@
     "label": "Diamond Head reservations"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/oahu/beaches/box-jellyfish-calendar-oahu",
     "label": "Box jellyfish calendar"
    }
@@ -635,6 +639,10 @@
    {
     "href": "/oahu/guide/oahu-driving-times-between-towns",
     "label": "Oʻahu driving times"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/oahu/today/",
@@ -2220,6 +2228,10 @@
    {
     "href": "/oahu/trails/diamond-head",
     "label": "Diamond Head trail"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/oahu/today/",

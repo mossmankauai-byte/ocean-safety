@@ -37,5 +37,7 @@ jobs:
         run: python3 scripts/test_open_notes.py
       - name: No page gives a lifeguard to a beach that has none
         run: python3 scripts/test_tower_lines.py
+      - name: No card or list calls a park free that charges visitors
+        run: python3 scripts/test_visitor_fees.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs

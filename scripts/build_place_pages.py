@@ -230,6 +230,16 @@ def market_page(key, p, style, ctx):
                       style, name, body, cta)
 
 
+def act_desc(name, lab, price, hours):
+    """The search description of one activity: the price first, then the hours, in 160 characters or fewer."""
+    say = [x.rstrip(".") + "." for x in (price, hours) if x]
+    head = f"{name} on {lab}: " + (" ".join(say) or "hours and price.")
+    while len(head) > 160 and ". " in head: head = head[:head.rindex(". ") + 1]
+    for tail in (" Who it suits, and a link that opens the live map on it.", " Open it on the live map."):
+        if len(head + tail) <= 160: return head + tail
+    return head
+
+
 def act_page(key, p, style, ctx):
     lab = S.ISLANDS[key]["label"]
     name = T.clean(p["name"])
@@ -267,7 +277,7 @@ def act_page(key, p, style, ctx):
     cta = (f'<a class="cta" href="{e(link)}">Open {e(name)} on the live map →'
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
     title = f"{name}, {lab}: hours, price and map | OceanSafe"
-    desc = f"{name} on {lab}: {hours + '. ' if hours else ''}Price, who it suits, and a link that opens the live map on it."
+    desc = act_desc(name, lab, price, hours)
     return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
                       style, name, body, cta)
 

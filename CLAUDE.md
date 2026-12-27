@@ -147,6 +147,14 @@ read at an offset around the hit.
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
   `data/convert-pages.json`, and "closed for now (December 2026)" in `scripts/data/guide_content_hawaii.json` with its eight guide
   pages, in `big-island/llms.txt` and in `big-island/today/dangerous-beaches.html`.
+- What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 21 places, 14 of them state parks,
+  read at the State, county and national park sites on the day in `read`. `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
+  from it and `scripts/build_near_pages.py` writes the line on the three lists of free things to do. The cards hold the price in their own words
+  (`price`, `parking`, `tip` in `index.html` and `data/*.js`, each with its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js`),
+  and `cards` in the file says which. A resident price is not the price: a park that charges visitors is never "Free" and never on a free list.
+  To change one: read the park's own page, change the file and its day, change the cards it names, then run
+  `python3 scripts/build_hawaii_pages.py --only=state-park-fees`, the builders of the pages those cards are on, `python3 scripts/live_map.py`
+  and `python3 scripts/test_visitor_fees.py`, which reads every card and page. Hāʻena is booked at gohaena.com, not on the State's site.
 - A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
   Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it

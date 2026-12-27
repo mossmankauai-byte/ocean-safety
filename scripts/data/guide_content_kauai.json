@@ -993,6 +993,10 @@
     "label": "Beaches near Hanalei"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/today/",
     "label": "Kauaʻi beach conditions today"
    }
@@ -1112,6 +1116,10 @@
    {
     "href": "/kauai/trails/",
     "label": "Kauaʻi trails"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/today/",
