@@ -33,7 +33,8 @@ else if (process.argv.includes('--check')) {
   const q = JSON.parse(readFileSync(0, 'utf8')), now = Date.parse(q.now), list = q.al || (q.features ? nwsRead({ features: q.features }) : null), out = {};
   for (const [k, D] of Object.entries(q.islands)) {
     const zones = new Set(D.b.map((b) => b.z)), al = (list || []).filter((a) => a.to > now && (!a.zones.length || a.zones.some((z) => zones.has(z)))).map((a) => ({ ...a, zones: a.zones.filter((z) => zones.has(z)) }));
-    out[k] = { ...calmNow(D, al, list !== null, now), al, ok: list !== null };
+    // One island that fails must not take the answer off the other three.
+    try { out[k] = { ...calmNow(D, al, list !== null, now), al, ok: list !== null }; } catch (e) { console.error(`no answer for ${k}: ${e.stack}`); }
   }
   console.log(JSON.stringify(out));
 }

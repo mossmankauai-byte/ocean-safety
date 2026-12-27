@@ -18,6 +18,8 @@
  *    until midnight, a Warning right after it. No time reads "12:00 AM", which is taken for either night.
  * 9. A beach whose park is closed is never picked and never in the open list, whatever the surf. Its row says who closed
  *    it and when, in place of lifeguard hours.
+ * 10. A part of the forecast that could not be read takes its beaches out of the answer, which says so, and nothing more.
+ *    On December 27, 2026 the page of Hawaiʻi Island had none for its Kona side and stopped at the first beach without one.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -158,6 +160,19 @@ for (const k of K) {
   const every = write('all closed', close(...records.today.b.map((b) => b.i)), []);
   ok(!every.open.length && !every.named.length && every.topText.includes('every Kauaʻi beach in this guide is under a surf alert, is closed or is not a swimming beach'), `every park closed: "${every.topText.slice(0, 300)}"`);
 }
+
+// ── a part of the forecast that could not be read ──
+let parts = 0;
+for (const k of K) for (const z of new Set(records[k].b.map((b) => b.z))) for (const al of [alerts, []]) for (let h = 0; h < 40; h += 5) {
+  const D = copy(records[k]), at = `${k} without a forecast for ${z}, hour ${h}, ${al.length} alerts`; D.b.forEach((b) => { if (b.z === z) b.r = null; });
+  let r; try { r = write(k, D, al, true, NOW + h * H); } catch (e) { ok(false, `${at}: ${e.message}`); continue; }
+  parts++;
+  const none = r.open.filter((x) => !beach(D, x).r), said = / of the beaches below could not be read/.exec(r.topText);
+  if (!/: the lowest surf /.test(r.topText)) { ok(!said, `${at}: speaks of a part of the forecast without an answer`); continue; }
+  ok(r.named.every((x) => beach(D, x).r), `${at}: picks ${r.named.filter((x) => !beach(D, x).r)}, which has no forecast`);
+  ok(none.length ? r.topText.includes(`The forecast for ${none.length} of the beaches below could not be read, so this answer leaves ${none.length > 1 ? 'them' : 'it'} out.`) : !said, `${at}: ${none.length} beaches without a forecast, and it says "${r.topText.slice(0, 400)}"`);
+}
+ok(parts > 200, `only ${parts} days with a part of the forecast missing were read`);
 
 // ── wording ──
 for (const [k, h] of said) {
