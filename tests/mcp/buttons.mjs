@@ -133,6 +133,15 @@ for (const [name, args] of [['find_beaches', { island: 'maui', kid_friendly: tru
   check(await f.locator('.ls.warn', { hasText: 'no swimming' }).count() === marked, `${name}: a no swimming place does not say so on its row`);
 }
 
+// A closed park says so on its row and on its own card, and is never marked as a lifeguarded beach.
+{
+  const d = (await rpc('tools/call', { name: 'find_beaches', arguments: { island: 'kauai' } })).structuredContent, one = { ...d.beaches[0], closed: true, closure_notice: 'The park is closed until further notice (test).', lifeguard: undefined, lifeguard_hours: undefined };
+  f = await open({ ...d, beaches: [d.beaches[1], one] });
+  check(await f.locator('.lrow .chip', { hasText: 'Park closed' }).count() === 1 && await f.locator('.lrow .nb.no').count() >= 1, 'a closed park does not say so on its row');
+  f = await open({ beach: one, readings: {}, alerts: [], unavailable: [] });
+  check(await f.locator('.row', { hasText: 'closed until further notice (test)' }).count() === 1 && await f.locator('.row', { hasText: 'Lifeguard' }).count() === 0, 'a closed park does not say so on its card');
+}
+
 // A failed call says so and keeps the card.
 f = await open(list);
 await page.evaluate(() => { window.fail = true; });

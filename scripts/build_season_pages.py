@@ -30,6 +30,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
+import prerender_conditions as P  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 STATE_SEASONS = "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/"
@@ -136,7 +137,7 @@ def faqs(key, isl, season, by):
     other = "summer" if season == "winter" else "winter"
     calm = S["usual"]
     calm_rows = [b for b in by[calm] if not b.get("warning_only")]
-    calm_guarded = [b for b in calm_rows if T.guarded(b)]
+    calm_guarded = [b for b in calm_rows if T.guarded(b) and not b.get("park_closed")]      # no tower is claimed at a closed park
     m = S["month_list"]
     out = []
     pick = calm_guarded or calm_rows
@@ -198,7 +199,7 @@ def season_page(key, isl, season, beaches, style):
         items = "".join(
             f'<a class="row" href="{href(isl, b)}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(nm(b))}</span><span class="rd">{e(T.clean(b["r"]))} · '
-            f'{"Lifeguard tower" if T.guarded(b) else "No lifeguard"}'
+            f'{"Park closed (" + P.shut_words(b) + ")" if b.get("park_closed") else "Lifeguard tower" if T.guarded(b) else "No lifeguard"}'
             f'{" · Reef or breakwater in front" if T.sheltered(b) else ""}{" · Hazard warning" if b.get("warning_only") else ""}'
             '</span></span><span class="rarrow">→</span></a>' for b in rows)
         sections += (f'<div class="grp"><h2>{e(SHORE_LABEL[s])} in {S["label"].lower()}</h2>'

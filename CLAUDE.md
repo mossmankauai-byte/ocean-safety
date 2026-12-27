@@ -89,6 +89,52 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
+- Seven Kaua'i lists in `/best/` (happy hour, fish tacos, Hawaiian BBQ, south shore bars, mai tais and the two fine dining
+  lists) are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row was read at the place's
+  own website on the day in `checked`, and the row says where and when. The same file lists the places found closed (RumFire
+  and The Beach House, after Hurricane Lowell in September 2026), and no page in `/best/` may name one of them as a row. A row
+  links to the place's card on the map only while the card agrees with the website: `map: false` holds the link back, with the
+  reason beside it. The script also sets each page's search title and description from `scripts/data/ctr_meta_overrides.json`.
+  To change a row, read the place's website again, change the file and its `checked` day, then run
+  `python3 scripts/build_kauai_lists.py` and `python3 scripts/test_kauai_lists.py`. The other lists in `/best/` are still as
+  delivered in June 2026, before the hurricane: check a place at its own website before leaning on one.
+- A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
+  record in `index.html`, set by hand from the agency's own notice (`on` is the day of the notice). Salt Pond Park on
+  Kaua'i has it since Dec 26 2026 (County parks notice updated Dec 18, after Hurricane Lowell). The app gives such a beach
+  no go: "Park closed" as its verdict, a grey pin, no lifeguard hours, no kids pick, no day plan stop, and
+  `.github/checks/scoring-check.js` fails if a plan holds one. The same field is read by `scripts/prerender_conditions.py`
+  and `scripts/today_script.py` (search description, glance box, no "calmer nearby" link to it), `scripts/calm_now.inc.js`
+  (its own group on the island pages), the shore, near, best, season, statewide and language page builders (a list leaves
+  the beach out and says so in one line), the connector (`netlify/functions/mcp.mjs`, where a closed park is also no kids
+  pick) and the partner widget (`scripts/build_embed_data.mjs` writes the closure into `embed/badge.js` and
+  `embed/multi.js`, which say it before anything else; `node tests/nws/cards.mjs` reads both). Whether a lifeguard tower is
+  staffed inside a closed park is not something a parks notice says: claim neither way. The day the notice comes off:
+  take `park_closed` off both records with the `caution`, `lg_hours`, `parking`, `hours` and `tip` wording that names the
+  closure, restore the tip of `hanapepe_salt_ponds` and the `lg_hours` of `pakala`, take `OPEN_NOTES["salt_pond"]` out of
+  `scripts/build_today_pages.py` and run `python3 scripts/add_open_today_faq.py`, take the entry out of `closed` in
+  `scripts/data/kauai_lists.json` and the Salt Pond lines out of `say` and `guard` in `data/convert-pages.json` (pick a
+  new line for Text your group), then run `node scripts/build_assistant_data.mjs`, `node scripts/calm_now.mjs --asset`,
+  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs` and the
+  builders above. Pages kept by hand that
+  name the closure hold "lists Salt Pond Park", "park is closed" or "Park closed": `today/salt_pond.html`,
+  `today/kekaha.html`, `today/pakala.html`, `today/polihale.html` (these three also lost their "Calmer beach nearby" link
+  to Salt Pond, which is in the pages as of commit `eb0a3d7f`), `today/dangerous-beaches.html` (its two "Swim instead"
+  rows too), `kauai-beaches.html`, `best/safest-beach-kauai-for-kids-and-toddlers.html`, six month guides and
+  `guide/where-to-stay-on-kauai.html` (those seven guides also in `scripts/data/guide_content_kauai.json`). A link the page
+  hides is still read by search engines and assistants, so a closed park's link comes out of the page.
+- A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
+  a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
+  Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it
+  cannot parse as open.
+- A page builder run by hand writes more than the change you made. Afterwards run
+  `python3 scripts/build_page_cards.py --no-draw` and `python3 scripts/live_map.py`, and after
+  `scripts/build_best_pages.py` or `scripts/build_season_pages.py` run `python3 scripts/add_list_map_question.py` first.
+  Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
+  from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
+  rewrite every page they own, so keep only the pages your change is on.
+- A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
+  The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
+  built in the afternoon said "Updated" with tomorrow's date.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

@@ -14,6 +14,8 @@
  * 6. Every built page holds the words its own record gives.
  * 7. "The lowest surf on" an island is never said when another shore on the page is forecast lower. The answer then
  *    speaks of the beaches, and the lower shore says why it was passed over.
+ * 8. A beach whose park is closed is never picked and never in the open list, whatever the surf. Its row says who closed
+ *    it and when, in place of lifeguard hours.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +35,7 @@ function write(k, D, al = alerts, fresh = true, now = NOW) {
   const r = calmNow(D, al, fresh, now); r.html = r.top + r.list; said.push([k, r.html]);
   const groups = r.html.split('<tr class="cn-g">'), rows = (s) => [...s.matchAll(/<tr><td><a href="([^"]+)">/g)].map((m) => m[1]);
   const g = (name) => rows(groups.find((x) => x.includes(name)) || '');
-  return { ...r, text: text(r.html), topText: text(r.top), named: [...r.top.matchAll(/<a href="(\/[^"]+)">/g)].map((m) => m[1]), open: rows(groups[0]), under: g('Under a surf alert'), never: g('Not swimming beaches') };
+  return { ...r, text: text(r.html), topText: text(r.top), named: [...r.top.matchAll(/<a href="(\/[^"]+)">/g)].map((m) => m[1]), open: rows(groups[0]), under: g('Under a surf alert'), never: g('Not swimming beaches'), shut: g('Park closed until further notice') };
 }
 const beach = (D, h) => D.b.find((b) => b.h === h);
 const covered = (D, b, now = NOW) => { const n = { zone: b.z, facing: b.f, isl: D.k }; return !!(nwsFind(alerts, n, now) || nwsFind(alerts, n, now, now + 24 * H)); };
@@ -121,6 +123,22 @@ for (const k of K) {
   const S = { ...copy(records['maui/today']), q: 'snorkel' }; S.b = S.b.filter((b, i) => i % 3 === 0); const s = write('snorkel', S);
   ok(s.topText.includes('the lowest surf at Maui snorkel beaches is forecast on') && s.text.includes('Every Maui snorkel beach, lowest surf first') && /at every snorkel beach (it covers|they cover) \(\d+ on this list\)/.test(s.topText), `snorkel: "${s.topText.slice(0, 400)}"`);
   const Q = copy(records.today); Q.b[0].n = '<img src=x onerror=1>"'; ok(!/<img/.test(write('escape', Q).html), 'a name is written as markup');
+}
+
+// ── a park that is closed (Salt Pond, by the County of Kauaʻi on December 18, 2026, after the hurricane) ──
+{
+  const say = 'County of Kauaʻi, December 18', close = (...ids) => { const D = copy(records.today); D.b.forEach((b) => { if (ids.includes(b.i)) { b.shut = say; delete b.g; } }); return D; };
+  const at = (r, n) => (r.list.split('<tr>').find((x) => x.includes(`>${n}</a>`)) || '');
+  const quiet = write('closed, no alert', close('salt_pond'), []);
+  ok(quiet.shut.join() === '/today/salt_pond' && !quiet.open.includes('/today/salt_pond') && !quiet.named.includes('/today/salt_pond'), `a closed park is still offered: ${quiet.named} / ${quiet.shut}`);
+  ok(quiet.open.length + quiet.under.length + quiet.never.length + quiet.shut.length === records.today.b.length, 'closed: a beach is missing or listed twice');
+  ok(at(quiet, 'Salt Pond Beach').includes(`park closed (${say})`) && !/lifeguard/.test(at(quiet, 'Salt Pond Beach')), `closed: its row says "${text(at(quiet, 'Salt Pond Beach'))}"`);
+  const alert = write('closed, under an alert', close('salt_pond'));      // the alert stays the first thing said about it
+  ok(alert.under.includes('/today/salt_pond') && !alert.shut.length && at(alert, 'Salt Pond Beach').includes(`park closed (${say})`), 'closed and under an alert: not under the alert, or the row does not say closed');
+  const south = records.today.b.filter((b) => b.o === 'south' && b.c !== 'noswim').map((b) => b.i), none = write('closed shore', close(...south), []);
+  ok(!none.named.some((h) => south.includes(h.split('/').pop())) && /at Kauaʻi swimming beaches is forecast on /.test(none.topText) && /south facing, 2 to 4 feet, where [^;.]*Poʻipū Beach Park[^;.]* are closed[;.]/.test(none.topText), `the lowest shore is closed: "${none.topText.slice(0, 700)}"`);
+  const every = write('all closed', close(...records.today.b.map((b) => b.i)), []);
+  ok(!every.open.length && !every.named.length && every.topText.includes('every Kauaʻi beach in this guide is under a surf alert, is closed or is not a swimming beach'), `every park closed: "${every.topText.slice(0, 300)}"`);
 }
 
 // ── wording ──

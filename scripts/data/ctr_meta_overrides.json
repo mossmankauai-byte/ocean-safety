@@ -9,8 +9,8 @@
     "desc": "Kona to Hilo is 1.5 to 2 hours over Saddle Road. Hilo to Volcanoes National Park is 45 minutes, Kona to the park 2 to 2.5 hours. Real drive times between towns, and the roads that run slow."
   },
   "best/best-happy-hour-kauai": {
-    "title": "Kauaʻi Happy Hours: Times and Deals at 3 Spots (Kauai)",
-    "desc": "Brennecke's in Poʻipū (daily 3 to 5 pm, across from the beach), RumFire Poʻipū ($11 cocktails, $6 draft, sunset view) and Kauai Island Brewing (daily 3 to 5 pm). Checked open, on the live map."
+    "title": "Kauaʻi Happy Hours: Days and Times at 6 Places (Kauai)",
+    "desc": "Happy hour days and times at six Kauaʻi places, read on each one's own website on Dec 26, 2026: four in Poʻipū and Kōloa, Lava Lava in Kapaʻa, Tiki Iniki in Princeville. RumFire is closed."
   },
   "big-island/guide/mauna-kea-summit-and-stargazing": {
     "title": "Mauna Kea Summit and Stargazing: Can You Drive to the Top?",
@@ -37,8 +37,8 @@
     "desc": "Lydgate's walled lagoons and Poʻipū (lifeguards) for any season; ʻAnini (lifeguard) and Tunnels (no lifeguard) on the North Shore in summer only. Check today's waves for each on the live map."
   },
   "best/best-fish-tacos-kauai": {
-    "title": "Best Fish Tacos on Kauaʻi: Tiki Tacos and Chalupa's (Kauai)",
-    "desc": "Tiki Tacos in Kapaʻa (handmade corn tortillas, fresh ahi, gluten free) and the Baja Chalupa's truck in old Kōloa Town. Both checked open, with directions on the live map."
+    "title": "Best Fish Tacos on Kauaʻi: 7 Places, Town by Town (Kauai)",
+    "desc": "Our two picks, Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa, plus five more with fish tacos on their own menus: Kīlauea Fish Market, Verde, Savage Shrimp, Da Crack and Island Taco."
   },
   "guide/kauai-surf-season-when-each-shore-is-calm": {
     "title": "Kauaʻi Surf Season: Which Shore Is Calm, and When",
@@ -57,8 +57,8 @@
     "desc": "Punaluʻu black sand beach, Kahaluʻu in Kona, and the Hilo side coves at Richardson and Carlsmith. Green turtles (honu) bask on the sand; stay 10 feet away on land and in the water."
   },
   "best/best-hawaiian-bbq-kauai": {
-    "title": "Hawaiian BBQ on Kauaʻi: Chicken in a Barrel Plates (Kauai)",
-    "desc": "Chicken in a Barrel smokes ribs, pulled pork and chicken for mixed plates in Kapaʻa, with spots at Coconut Marketplace, Waimea and Hanalei. The BBQ sampler is the order. On the live map."
+    "title": "Hawaiian BBQ and Mixed Plates on Kauaʻi: 4 Places (Kauai)",
+    "desc": "Chicken in a Barrel, our pick, smokes chicken and ribs at four Kauaʻi locations. Also Pono Market in Kapaʻa for Hawaiian plates, Mark's Place in Puhi for mixed plates and Porky's in Kōloa."
   },
   "best/do-i-need-a-reservation-for-haena-state-park-kee-beach": {
     "title": "Keʻe Beach Reservation: Do You Need One? (Hāʻena, Kauai)",
@@ -295,5 +295,21 @@
   "oahu/guide/oahu-luaus-compared": {
     "title": "Best Luau on Oʻahu? 8 Compared by Place, Days and Show",
     "desc": "Eight Oʻahu luaus side by side from their own sites: Waikīkī, Kapolei, North Shore and Lāʻie, the days each runs, buffet or served, and the show. Paradise Cove has closed."
+  },
+  "best/best-bars-breweries-on-the-south-shore": {
+    "title": "Poʻipū and Kōloa Bars and Breweries: 3 Places (Kauai)",
+    "desc": "Brennecke's across from Poʻipū Beach Park, Kalapaki Joe's Poʻipū and the Kauai Island Brewing taproom in Kōloa Village, each open by its own website on Dec 26, 2026. RumFire is closed."
+  },
+  "best/best-mai-tai-kauai": {
+    "title": "Best Mai Tais on Kauaʻi: Tahiti Nui and Brennecke's (Kauai)",
+    "desc": "Tahiti Nui in Hanalei, our pick, and Brennecke's in Poʻipū, where a mai tai is $13 at happy hour (3 to 5 pm). RumFire at the Sheraton is closed after Hurricane Lowell. Checked Dec 26, 2026."
+  },
+  "best/best-fine-dining-sunset-restaurant-kauai": {
+    "title": "Kauaʻi Fine Dining at Sunset: Merriman's and Tidepools (Kauai)",
+    "desc": "The Beach House in Poʻipū is closed after Hurricane Lowell, with no opening expected before later in 2027. Open for dinner: Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt."
+  },
+  "best/best-fine-dining-sunset-dining-on-the-south-shore": {
+    "title": "South Shore Kauaʻi Fine Dining: Merriman's and Tidepools",
+    "desc": "The Beach House is closed after Hurricane Lowell, with no opening expected before later in 2027. Open for dinner on the south shore: Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt."
   }
 }

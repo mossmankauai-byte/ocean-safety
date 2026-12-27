@@ -205,6 +205,36 @@ def test_island_page_opens_with_the_answer():
     assert "Surf alerts could not be read" in top and "surf forecast for Kauaʻi could not be read" in top and "with a lifeguard tower:" not in top
 
 
+def test_a_closed_park():
+    """park_closed on the app's record (Salt Pond Park, by the County of Kauaʻi on December 18, 2026, after the hurricane)."""
+    rec = {"lifeguard": "full_time", "lifeguard_hours": "8am to 6pm daily", "park_closed": {"by": "County of Kauaʻi", "on": "2026-12-18", "url": "https://x.gov/parks"}}
+    assert P.shut_words(rec) == "County of Kauaʻi, December 18" and P.shut_words({}) == ""
+    B = {"nws": {"zone": "HIZ031", "facing": 180, "isl": "kauai"}, "lat": 21.9, "lon": -159.6, "category": "swim"}
+    D = P.hub_data("today", "kauai", [("salt_pond", "Salt Pond Beach", B, FULL), ("poipu", "Poʻipū Beach Park", B, FULL)], SF.parse(DEC26),
+                   {"/today/salt_pond": rec, "/today/poipu": {**rec, "park_closed": None}})
+    shut, still = D["b"]
+    assert shut["shut"] == "County of Kauaʻi, December 18" and not shut.get("g") and still.get("g") == "8 AM to 6 PM" and "shut" not in still
+    page = "".join(f'<a class="row" href="/today/{i}"><span class="rdot rg"></span><span class="rmain"><span class="rnm">x</span><span class="rd">y</span>' for i in ("salt_pond", "poipu"))
+    got = P.with_rows(page, D)
+    assert "Park closed (County of Kauaʻi, December 18)" in got and got.count("Lifeguard 8 AM to 6 PM") == 1 and got.count('rdot rn') == 2, got
+    files = {f: (ROOT / f).read_text() for f in ("today/salt_pond.html", "today/kekaha.html", "today/pakala.html")}
+    recs, real = P.beach_records(), P.beach_records
+    recs = {k: {**b, "park_closed": rec["park_closed"] if k == "/today/salt_pond" else None} for k, b in recs.items()}
+    P.beach_records = lambda: recs
+    try:
+        out = _run("today", files, dict(FIXTURE, features=[]))
+    finally:
+        P.beach_records = real
+    box = lambda f: re.sub(r"\s+", " ", text(re.search(r'<div class="tldr" id="tldr".*?</div>(?=\s*<)', out[f], re.S)[0])).replace(" ,", ",").strip()
+    assert box("today/salt_pond.html").startswith("Park closed until further notice (official: County of Kauaʻi, notice of December 18, 2026)."), box("today/salt_pond.html")[:200]
+    assert "Park closed" not in box("today/kekaha.html")
+    for f in ("today/kekaha.html", "today/pakala.html"):                 # never offered as the beach nearby
+        assert not re.search(r'<a class="alt" href="/today/salt_pond"', out[f]), f"{f}: still offers the closed park"
+        near = P.NEAR_RE.search(out[f])
+        assert not near or "/today/salt_pond" not in near[0], f"{f}: lists the closed park nearby"
+    house_rules(re.search(r'<div class="tldr" id="tldr".*?</div>(?=\s*<)', out["today/salt_pond.html"], re.S)[0], "closed park box")
+
+
 def test_freshness_alarm_reads_the_record():
     page = lambda rec: f'<script type="application/json" id="calm-data">{json.dumps(rec)}</script>'
     assert F.read_time(page({"at": MS("2026-12-26T05:15")})).strftime("%Y-%m-%d %H:%M") == "2026-12-26 05:15"
@@ -260,6 +290,9 @@ def test_dated_description():
     assert han("2026-12-20T05:00", {}) == "Dec 20: Sun, open today, entry 6:45 a.m. to 1:30 p.m. (read 5:00 AM HST). "
     assert han("2026-12-22T05:00", {}) == "Dec 22: Tue, closed today (read 5:00 AM HST). " and han("2026-12-25T05:00", {}).startswith("Dec 25: Fri, closed today")
     assert han("2026-12-01T05:00", surf) == "Dec 1: Tue, closed today; NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). "
+    shut = {"by": "County of Kauaʻi", "on": "2026-12-18"}
+    assert P.dated_lead("X", FULL, {}, shut) == "Dec 1: Tue, closed today and until further notice by the County of Kauaʻi (read 5:00 AM HST). "
+    assert P.dated_lead("X", FULL, surf, shut) == "Dec 1: Tue, closed today and until further notice by the County of Kauaʻi; NWS High Surf Advisory until Wed 6:00 AM (read 5:00 AM HST). "
     assert P.dated_lead("X", FULL, None) == "" and P.dated_lead("X", dict(FULL, at=None), surf) == ""
     for x in (surf, {}, None):
         lead = P.dated_lead("Hanauma Bay", FULL, x)

@@ -24,7 +24,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
-TODAY = datetime.date.today().isoformat()
+# Today in Hawaiʻi. The machines that build these pages keep UTC, where it is already tomorrow after 2 PM Hawaiʻi time.
+TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()
 FOLDER = {"kauai": "kauai", "maui": "maui", "oahu": "oahu", "hawaii": "big-island"}
 ISLAND_ORDER = ["kauai", "oahu", "maui", "hawaii"]
 ENGLISH_PAGE = re.compile(r"^https://oceansafety\.app/(?:(maui|oahu|big-island)/)?today/[a-z0-9_-]+$")
@@ -36,6 +37,7 @@ L = {
         "title": "{name}（{island}）遊泳・シュノーケル情報：ライフガード、危険、駐車場 | OceanSafe",
         "desc": "{island}{side}の{name}。ライフガード：{lg}。注意すべき危険、駐車場、向いていること、地元のヒント。今日の波・風・潮はOceanSafeの地図で日本語で見られます。無料、登録不要。",
         "lg": {"full_time": "毎日ライフガードあり", "seasonal_active": "季節によりライフガードあり", "none": "ライフガードなし"},
+        "shut": "公園は当面のあいだ閉鎖中（{by}の{on}付の告知）", "by": {"County of Kauaʻi": "カウアイ郡"},
         "acts": {"swim": "遊泳", "snorkel": "シュノーケル", "surf": "サーフィン", "walk": "散歩", "photography": "写真", "tidepools": "潮だまり",
                  "bodyboard": "ボディボード", "kayak": "カヤック", "sup": "SUP", "fishing": "釣り"},
         "cta": "今日の波・風・潮を地図で見る",
@@ -70,6 +72,7 @@ L = {
         "title": "{name}, {island}: तैराकी, लाइफ़गार्ड, ख़तरे और पार्किंग | OceanSafe",
         "desc": "{island} के {side} में {name}। लाइफ़गार्ड: {lg}। किन ख़तरों का ध्यान रखें, पार्किंग, किसके लिए अच्छा है और स्थानीय सुझाव। आज की लहरें, हवा और ज्वार OceanSafe मानचित्र पर हिंदी में देखें। मुफ़्त, बिना लॉगिन।",
         "lg": {"full_time": "रोज़ लाइफ़गार्ड", "seasonal_active": "मौसम के हिसाब से लाइफ़गार्ड", "none": "लाइफ़गार्ड नहीं"},
+        "shut": "अगली सूचना तक पार्क बंद है ({by} की {on} की सूचना)", "by": {"County of Kauaʻi": "काउआʻई काउंटी"},
         "acts": {"swim": "तैराकी", "snorkel": "स्नॉर्कल", "surf": "सर्फ़िंग", "walk": "सैर", "photography": "फ़ोटो", "tidepools": "टाइडपूल",
                  "bodyboard": "बॉडीबोर्ड", "kayak": "कयाक", "sup": "SUP", "fishing": "मछली पकड़ना"},
         "cta": "आज की लहरें, हवा और ज्वार मानचित्र पर देखें",
@@ -116,6 +119,20 @@ def load_dicts():
 
 def esc(s):
     return html.escape(s or "", quote=True)
+
+
+HI_MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+
+
+def shut_line(b, lang):
+    """The line that stands where the lifeguard line would be while the agency that runs the park has it closed
+    (park_closed on the record: by, on, url). None for an open park."""
+    p = b.get("park_closed")
+    if not p:
+        return None
+    day = datetime.date.fromisoformat(p["on"])
+    on = f"{day.year}年{day.month}月{day.day}日" if lang == "ja" else f"{day.day} {HI_MONTHS[day.month - 1]} {day.year}"
+    return L[lang]["shut"].format(by=L[lang]["by"].get(p["by"], p["by"]), on=on)
 
 
 def map_link(b, lang):
@@ -210,11 +227,12 @@ def beach_page(b, lang, D, others):
     name = tr(b["name"]) or b["name"]
     island = t["islands"][b["island"]]
     side = tr(b["side"]) or b["side"]
-    lg = t["lg"].get(b["lifeguard"], t["lg"]["none"])
-    hours = tr(b.get("lifeguard_hours"))
+    shut = shut_line(b, lang)
+    lg = shut or t["lg"].get(b["lifeguard"], t["lg"]["none"])
+    hours = None if shut else tr(b.get("lifeguard_hours"))
     hazard = tr(b.get("hazard")) or tr(b.get("caution"))
     parking, tip = tr(b.get("parking")), tr(b.get("tip"))
-    acts = [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
+    acts = [] if shut else [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
     url, en = page_url(b, lang), english_url(b)
     alts = [("ja", page_url(b, "ja")), ("hi", page_url(b, "hi"))] + ([("en", en), ("x-default", en)] if en else [("x-default", page_url(b, "ja"))])
     title = t["title"].format(name=name, island=island)
@@ -225,8 +243,9 @@ def beach_page(b, lang, D, others):
     qa = [(t["q_today"].format(name=name), t["a_today"].format(lg=lg_line))]
     qa.append((t["q_lg"].format(name=name), lg_line + ("。" if lang == "ja" else "।")))
     if parking: qa.append((t["q_park"].format(name=name), parking))
-    qa.append((t["q_kid"].format(name=name), t["kid_yes"] if b.get("kid_friendly") else t["kid_no"]))
-    if "snorkel" in b.get("good_for", []): qa.append((t["q_snorkel"].format(name=name), t["a_snorkel"]))
+    # a closed park is not offered for children or for snorkeling: those lines and questions are left off
+    if not shut: qa.append((t["q_kid"].format(name=name), t["kid_yes"] if b.get("kid_friendly") else t["kid_no"]))
+    if "snorkel" in b.get("good_for", []) and not shut: qa.append((t["q_snorkel"].format(name=name), t["a_snorkel"]))
     qa.append((t["q_rip"].format(name=name), t["a_rip"]))
 
     parts = [f'<p class="crumb"><a href="{SITE}{HUB_PATH[lang]}">{esc(t["crumb_home"])}</a>{esc(t["sep"])}{esc(island)}</p>',
@@ -236,7 +255,7 @@ def beach_page(b, lang, D, others):
     if hz: parts.append(f'<section class="warn"><h2>{esc(t["h_hz"])}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in hz) + "</section>")
     parts.append(f'<section><h2>{esc(t["h_lg"])}</h2><p>{esc(lg_line)}</p></section>')
     if acts: parts.append(f'<section><h2>{esc(t["h_good"])}</h2><div class="chips">' + "".join(f'<span class="chip">{esc(a)}</span>' for a in acts) + "</div></section>")
-    parts.append(f'<section><h2>{esc(t["h_kid"])}</h2><p>{esc(t["kid_yes"] if b.get("kid_friendly") else t["kid_no"])}</p></section>')
+    if not shut: parts.append(f'<section><h2>{esc(t["h_kid"])}</h2><p>{esc(t["kid_yes"] if b.get("kid_friendly") else t["kid_no"])}</p></section>')
     if parking: parts.append(f'<section><h2>{esc(t["h_park"])}</h2><p>{esc(parking)}</p></section>')
     if tip: parts.append(f'<section><h2>{esc(t["h_tip"])}</h2><p>{esc(tip)}</p></section>')
     parts.append(f'<section><h2>{esc(t["h_faq"])}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in qa) + "</section>")
@@ -280,7 +299,8 @@ def hub_page(lang, beaches, D):
             block.append(f"<h3>{esc(d.get(s) or s)}</h3><ul class=\"list\">")
             for b in [x for x in rows if x["side"] == s]:
                 nm = d.get(b["name"]) or b["name"]
-                block.append(f'<li><a href="{page_url(b, lang)}">{esc(nm)}</a> <small>{esc(t["lg"].get(b["lifeguard"], t["lg"]["none"]))}</small></li>')
+                label = d.get("Park closed") if b.get("park_closed") else None
+                block.append(f'<li><a href="{page_url(b, lang)}">{esc(nm)}</a> <small>{esc(label or t["lg"].get(b["lifeguard"], t["lg"]["none"]))}</small></li>')
                 items.append((nm, page_url(b, lang)))
             block.append("</ul>")
         block.append("</section>")

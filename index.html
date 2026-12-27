@@ -1516,6 +1516,7 @@ a{text-decoration:none;color:inherit}
 .lg-badge.green{background:rgba(255,255,255,.94);color:#2f7d32}
 .lg-badge.amber{background:rgba(255,255,255,.94);color:#9a6a13}
 .lg-badge.red{background:#c0392b;color:#fff}
+.lg-badge.grey{background:rgba(255,255,255,.94);color:#475569}
 /* House pick — co-branded gold pill that sits in the hero-text, just above the
    beach name, on a place the hotel marked "★ Featured". Same cream-glass voice
    as .stbadge, gold accent. States a fact only (the hotel's pick) — never a
@@ -3186,9 +3187,11 @@ let B=[
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Aerial-Poipu-Beach-Park-Kauai.jpg/1280px-Aerial-Poipu-Beach-Park-Kauai.jpg',photo_credit:'Polihale / CC BY-SA 3.0',
    pois:['holoholo','captandys']},
   {id:'salt_pond',name:'Salt Pond Beach',n:'Salt Pond',r:'West Side',lat:21.9077,lon:-159.5985,
-   facing:200,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (Kauaʻi Ocean Safety Bureau)',sq:6,scenic:7,len:800,
+   park_closed:{by:'County of Kauaʻi',on:'2026-12-18',url:'https://www.kauai.gov/Government/Departments-Agencies/Parks'},
+   caution:"The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell (parks notice updated Dec 18, 2026). The notice does not say whether the lifeguard tower is staffed. Call County Parks at (808) 241-4460 before you go.",
+   facing:200,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily in normal times, not confirmed while the park is closed (Kauaʻi Ocean Safety Bureau)',sq:6,scenic:7,len:800,
    depth:4,stream:false,rain_mm:50,tidal:false,west:true,kid:true,black:false,water_temp:77,
-   parking:'Large county park lot — rarely full. Restrooms and showers on site.',
+   parking:'Large county park lot, rarely full. Restrooms and showers on site. The County lists the park as closed until further notice (notice updated Dec 18, 2026).',
    intents:['snorkel','swim','sunset','walk'],
    tip:"Kauaʻi's best-kept secret. Two protected coves, very calm water. Best sunset on the west side.",
    photo:'https://upload.wikimedia.org/wikipedia/commons/3/3d/Beach_at_Salt_Pond_Park%2C_Kauai%2C_Hawaii_%2841862317925%29.jpg',photo_credit:'Christoph Strässler / CC BY-SA 2.0',
@@ -3327,7 +3330,7 @@ let B=[
    tip:'Long sandy stretch on the west side. Strong currents most of the year — swim only when calm and lifeguards confirm. Sunsets here are exceptional.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Kekaha_Beach_Park_Kauai_Hawaii_%2845554285104%29.jpg/1280px-Kekaha_Beach_Park_Kauai_Hawaii_%2845554285104%29.jpg',photo_credit:'dronepicr / CC BY 2.0',pois:[]},
   {id:'pakala',name:'Pakala (Infinities)',n:'Pakala',r:'West Side',lat:21.9305,lon:-159.6028,
-   facing:200,reef:true,morph:'channel_reef',sb:4,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest tower is Salt Pond Beach Park.',scenic:7,len:400,
+   facing:200,reef:true,morph:'channel_reef',sb:4,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest tower is Salt Pond Beach Park, which the County lists as closed until further notice (notice updated Dec 18, 2026).',scenic:7,len:400,
    depth:5,stream:false,rain_mm:30,tidal:false,west:true,kid:false,black:false,water_temp:78,
    access_level:'difficult',parking:'Roadside pullout on Kaumualiʻi Hwy near Makaweli. The path crosses private land, so access is not guaranteed.',
    intents:['surf','photography'],
@@ -3612,7 +3615,7 @@ let ACTS=[
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Massive wooden castle playground next to safe lifeguarded swim lagoon. Best combo on island.',
    tags:['playground','beach','free','lifeguard','calm','restrooms','toddler','little_kid']},
-  {id:'spouting_horn',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Spouting_horn_blowhole_Kauai_Hawaii.jpg?width=1600',photo_credit:'Ron Clausen / CC BY-SA 4.0',name:'Spouting Horn Blowhole',n:'Spouting Horn',r:'South Shore',lat:21.8800,lon:-159.4886,
+  {id:'spouting_horn',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Spouting_horn_blowhole_Kauai_Hawaii.jpg?width=1600',photo_credit:'Ron Clausen / CC BY-SA 4.0',name:'Spouting Horn Blowhole',n:'Spouting Horn',r:'South Shore',lat:21.8850,lon:-159.4936,
    type:'scenic',price:'Free',hours:'Always open',duration_min:30,
    tip:'Lava tube shoots seawater 50ft into the air. Loudest at high tide with south swell.',
    tags:['scenic','free','ada','stroller','parking_easy','toddler','little_kid','school_age']},
@@ -3635,8 +3638,9 @@ let ACTS=[
   // ---- Added family POIs (matched to existing typed subtabs: playground / wildlife / scenic / town / cultural) ----
   // PLAYGROUNDS
   {id:'salt_pond_park',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Beach_at_Salt_Pond_Park,_Kauai,_Hawaii_(41862317925).jpg?width=1600',photo_credit:'Christoph Strässler / CC BY-SA 2.0',name:'Salt Pond Beach Park',n:'Salt Pond Park',r:'West Side',lat:21.9098,lon:-159.6048,
-   type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:120,
-   tip:'Big grassy lawn, playground, lifeguarded swim pool inside the reef. One of the calmest swim spots on the west side. Pavilions and BBQ grills.',
+   park_closed:{by:'County of Kauaʻi',on:'2026-12-18',url:'https://www.kauai.gov/Government/Departments-Agencies/Parks'},
+   type:'playground',price:'Free',hours:'Closed until further notice (County of Kauaʻi notice, updated Dec 18, 2026)',duration_min:120,
+   tip:'The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell (parks notice updated Dec 18, 2026). Call County Parks at (808) 241-4460 before you go. In normal times: a big grassy lawn, a playground, a swim area inside the reef, pavilions and BBQ grills.',
    tags:['playground','beach','free','lifeguard','calm','restrooms','toddler','little_kid','parking_easy']},
   {id:'kekaha_park',name:'Kekaha Neighborhood Center Park',n:'Kekaha Park',r:'West Side',lat:21.9692,lon:-159.7146,
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:45,
@@ -3662,7 +3666,7 @@ let ACTS=[
    tags:['wildlife','garden','restrooms','stroller','toddler','little_kid','school_age']},
   {id:'hanapepe_salt_ponds',name:'Hanapēpē Salt Ponds',n:'Salt Ponds',r:'West Side',lat:21.9101,lon:-159.6079,
    type:'wildlife',price:'Free',hours:'Daylight only',duration_min:30,
-   tip:'One of the last places in Hawaiʻi where families harvest sea salt the traditional way. View-only — the working ponds are sacred. Adjacent to Salt Pond Beach Park.',
+   tip:'One of the last places in Hawaiʻi where families harvest sea salt the traditional way. View only: the working ponds are sacred. Next to Salt Pond Park, which the County of Kauaʻi lists as closed until further notice after Hurricane Lowell (parks notice updated Dec 18, 2026). Storm surge from the hurricane pushed sand into the salt making area (KHON2, October 2026).',
    tags:['cultural','wildlife','free','school_age','teen']},
 
   // SCENIC
@@ -4122,12 +4126,10 @@ let FOODS=[
    type:'fine dining / hawaiian',price:'$$$$',hours:"Breakfast 7am–11am daily; Dinner & Sushi 5pm–8:30pm daily",
    tip:'Poʻipū fine dining in the Koa Kea boutique resort. Local fish, Kauai shrimp, an extensive wine list. Sunset reservations book up first.',
    tags:['date_night','fine_dining','reservations','sunset','indoor'],reservations:true,restRid:'88134'},
-  {id:'beach_house',phone:'(808) 742-1424',website:'https://the-beach-house.com',name:'The Beach House Restaurant',n:'Beach House',r:'South Shore',lat:21.881199,lon:-159.475443,
-   type:'pacific rim / sunset',price:'$$$',hours:'5pm–9pm daily',
-   tip:'Most famous sunset view on Kauaʻi — oceanfront in Lawaʻi. Book a 6 PM table 30+ days out in summer. Macadamia-crusted mahi is the move.',
-   tags:['sunset','date_night','oceanfront','reservations','indoor'],reservations:true,restRid:'14856'},
+  // The Beach House Restaurant (id beach_house) is off the map while it is closed after Hurricane Lowell. Its own website,
+  // read Dec 26 2026, says it does not expect to open until later in 2027. The record is in git history under that date.
   {id:'merrimans_kauai',photo:'https://live.staticflickr.com/65535/48493879092_b0ee4bb328_b.jpg',photo_credit:'Haydn Blackey / CC BY-SA 2.0',phone:'(808) 742-8385',website:'https://merrimanshawaii.com',name:"Merriman's Fish House",n:"Merriman's",r:'South Shore',lat:21.883493,lon:-159.46971,
-   type:'farm-to-table',price:'$$$$',hours:"5pm–8:30pm daily",
+   type:'farm-to-table',price:'$$$$',hours:"4:30pm to 9pm daily",
    tip:'Peter Merriman\u2019s upstairs fish house in the Shops at Kukuiʻula. Sustainable local seafood. The downstairs Gourmet Pizza is the casual sister option without reservations.',
    tags:['farm_to_table','date_night','reservations','seafood'],reservations:true,restRid:'76544',venue:'kukuiula_village'},
   {id:'wranglers_steakhouse',phone:'(808) 338-1218',name:"Wrangler's Steakhouse",n:'Wranglers',r:'West Side',lat:21.9573,lon:-159.6685,
@@ -4209,10 +4211,10 @@ let FOODS=[
 let FOOD_TRUCKS=[
   {id:'ft_porkys',phone:"(808) 631-3071",name:"Porky's Kauai",n:"Porky's",r:"South Shore",lat:21.903,lon:-159.461,
    type:'food truck',price:'$$',hours:"11am–7:30pm Mon–Sat",
-   tip:'Pulled-pork sandwiches and loco moco, often parked at the Hanalei Center pad. Cash + cards.',
+   tip:'Hawaiian style pulled pork with grilled onions and fresh pineapple, on a pineapple pork sausage or a beef frank in a toasted cheese bun, in a grilled cheese, or over rice. At Kōloa Village, 5460 Kōloa Road.',
    tags:['food truck','bbq','quick','lunch','dinner']},
-  {id:'ft_fishmarket',name:'Koloa Fish Market',n:'Koloa Fish',r:'South Shore',lat:21.9075,lon:-159.4669,
-   type:'food truck',price:'$$',hours:'10a-6p Mon-Sat',
+  {id:'ft_fishmarket',phone:'(808) 742-6199',website:'https://www.koloafishmarket.com/',name:'Koloa Fish Market',n:'Koloa Fish',r:'South Shore',lat:21.9075,lon:-159.4669,
+   type:'food truck',price:'$$',hours:'10am to 3pm Mon, Tue, Wed, Fri and Sat; closed Thu and Sun',
    tip:'Walk-up window with the best poke bowls south of Hanalei. Cash-only on busy days — bring small bills.',
    tags:['food truck','poke','fish','quick','lunch']},
   {id:'ft_kickshaws',name:'Kickshaws',n:'Kickshaws',r:"South Shore",lat:21.906,lon:-159.594,
@@ -4231,10 +4233,6 @@ let FOOD_TRUCKS=[
    type:'food truck',price:'$',hours:"9:30am–7pm daily",
    tip:'Vintage truck across from Hanalei Pier — homemade syrups, organic toppings. Worth the line.',
    tags:['food truck','dessert','snack','family']},
-  {id:'ft_da_crack',name:'Da Crack',n:'Da Crack',r:'South Shore',lat:21.9020,lon:-159.4644,
-   type:'food truck',price:'$',hours:'11a-9p daily',
-   tip:'Walk-up Mexican window — fish tacos and burritos. Cash-pref, line moves fast. Eat at the Koloa park across the street.',
-   tags:['food truck','mexican','quick','lunch','dinner']},
   {id:'ft_smokeystreatery',name:"Smokey's Smokery",n:"Smokey's",r:'West Side',lat:22.0011,lon:-159.6628,
    type:'food truck',price:'$$',hours:'11a-5p Thu-Sun',
    tip:'BBQ trailer near Hanapepe — brisket, smoked turkey, sides. Pair with the Friday Night Art Walk.',
@@ -4385,8 +4383,8 @@ let DRINKS=[
    tip:'Organic cold-pressed juice and kombucha on tap with exotic local-fruit flavors. Locations in Kapaʻa, Kīlauea, and Kōloa.',
    tags:['juice','kombucha','organic','vegan','kapaa']},
   {id:'little_fish_coffee',website:'https://littlefishcoffee.com/',name:'Little Fish Coffee',n:'Little Fish',r:'South Shore',lat:21.8770,lon:-159.4560,
-   type:'coffee & açaí bowls',price:'$$',hours:'From 7am',
-   tip:'Locally roasted coffee plus fruit-loaded açaí bowls, popular enough to draw a morning line at the 7am open. Also in Hanapēpē.',
+   type:'coffee & açaí bowls',price:'$$',hours:'7:30am to 1pm daily',
+   tip:'Locally roasted coffee plus fruit-loaded açaí bowls, popular enough to draw a morning line at the 7:30am open. Also in Hanapēpē, 6am to 5:30pm daily.',
    tags:['coffee','acai','smoothies','poipu']},
   {id:'java_kai',name:'Java Kai',n:'Java Kai',r:'East Side',lat:22.0792,lon:-159.3192,
    type:'coffeehouse',price:'$$',hours:'Mornings daily',
@@ -4404,16 +4402,16 @@ let DRINKS=[
    type:'açaí & juice',price:'$$',hours:'Daytime daily',
    tip:'Creamy açaí, including the loaded "King Kong" bowl, served under the Anahola mountains. A beloved local spot.',
    tags:['acai','juice','local','anahola']},
-  {id:'anakes_juice_bar',name:'Anake’s Juice Bar',n:'Anake’s',r:'South Shore',lat:21.8832,lon:-159.4718,
-   type:'açaí & juice',price:'$$',hours:'8am–4pm daily',
-   tip:'Creative açaí and dragonfruit bowls plus fresh juices, tucked inside Kukuiʻula Market in Poʻipū.',
-   tags:['acai','juice','dragonfruit','poipu'],venue:'kukuiula_village'},
+  {id:'anakes_juice_bar',phone:'(808) 742-1602',name:'Anake’s Juice Bar',n:'Anake’s',r:'South Shore',lat:21.88493,lon:-159.46822,
+   type:'açaí & juice',price:'$$',hours:'8am to 3pm daily',
+   tip:'Creative açaí and dragonfruit bowls plus fresh juices, tucked inside Kukuiʻula Market at 2827 Poʻipū Road.',
+   tags:['acai','juice','dragonfruit','poipu']},
   {id:'gs_juicebar',name:'G’s Juicebar',n:'G’s Juicebar',r:'West Side',lat:21.9573,lon:-159.6685,
    type:'açaí & smoothies',price:'$$',hours:'Daytime daily',
    tip:'Brazilian-style açaí bowls and smoothies with generous portions, next to the Waimea Theater on the West Side.',
    tags:['acai','smoothies','brazilian','waimea']},
-  {id:'tahiti_nui',name:'Tahiti Nui',n:'Tahiti Nui',r:'North Shore',lat:22.2046,lon:-159.4999,
-   type:'tiki bar & mai tais',price:'$$',hours:"Mon–Fri & Sun 12pm–9pm; closed Saturday",
+  {id:'tahiti_nui',phone:'(808) 826-6277',name:'Tahiti Nui',n:'Tahiti Nui',r:'North Shore',lat:22.2046,lon:-159.4999,
+   type:'tiki bar & mai tais',price:'$$',hours:"Call for hours. Its Google Maps listing on Dec 26, 2026 showed 12pm to 8:30pm Mon to Fri and 12pm to 4pm Sat and Sun.",
    tip:'The secret-recipe "World Famous" mai tai, a top-three island pick, in a classic 1963 Hanalei tiki setting with live music.',
    tags:['bar','mai_tai','tiki','live_music','hanalei']},
   {id:'kauai_island_brewing',website:'https://kauaiislandbrewing.com/',name:'Kauai Island Brewing Co.',n:'Island Brewing',r:'West Side',lat:21.9036,lon:-159.5866,
@@ -4424,17 +4422,15 @@ let DRINKS=[
    type:'beach bar & happy hour',price:'$$',hours:'Happy hour 3–5pm daily',
    tip:'Oceanfront Poʻipū Beach happy hour daily 3–5pm, with mai tais and lilikoʻi mimosas across from the sand.',
    tags:['bar','happy_hour','oceanview','poipu']},
-  {id:'rumfire_poipu',website:'https://www.rumfirekauai.com/',name:'RumFire Poipu Beach',n:'RumFire',r:'South Shore',lat:21.8730,lon:-159.4586,
-   type:'sunset cocktail bar',price:'$$$',hours:"Thu–Sun 5pm–9pm; closed Mon–Wed. Happy hour 5–6pm Thu–Sun.",
-   tip:'A 180-degree Poʻipū Beach sunset view with a craft-cocktail happy hour (about $11 cocktails, $6 draft) at the Sheraton.',
-   tags:['bar','cocktails','sunset','happy_hour','poipu']},
+  // RumFire Poipu Beach (id rumfire_poipu) is off the map while it is closed after Hurricane Lowell. Its own website,
+  // read Dec 26 2026, says closed until further notice. The record is in git history under that date.
   {id:'kauai_coffee_co',website:'https://kauaicoffee.com/',name:'Kauai Coffee Company',n:'Kauai Coffee',r:'South Shore',lat:21.8980,lon:-159.5680,
    type:'coffee farm & tasting',price:'$',hours:'9am–5pm daily',
    tip:'A free self-guided plantation walk and tasting room at the largest coffee farm in the U.S., in Kalāheo. Open daily.',
    tags:['coffee','farm','tasting','tour','kalaheo']}
 ,
   {id:'koloa_rum_tasting_room',website:'https://koloarum.com',phone:'(808) 246-8900',name:'Koloa Rum Company Tasting Room',n:'Koloa Rum',r:'Lihue',lat:21.97114,lon:-159.39158,type:'rum distillery tasting room',price:'$',hours:'Mon-Sat 11 AM-4 PM; closed Sun',tip:'Kauai-made rum tastings at the historic Kilohana Plantation just west of Lihue. Free guided tastings run about every hour; book online since walk-ins are not guaranteed. Must be 21+ with photo ID.',tags:['rum','tasting','21+']},
-  {id:'lava_lava_beach_club',website:'https://www.lavalavabeachclub.com/kauai',phone:'(808) 241-5282',name:'Lava Lava Beach Club',n:'Lava Lava',r:'East Side',lat:22.05196,lon:-159.32898,type:'beachfront bar & grill',price:'$$',hours:'Daily 7-11 AM and 12-9 PM; happy hour 3-5 PM',tip:'Toes-in-the-sand bar and restaurant on the beach at Kauai Shores in Wailua, with tables set right on the sand. Happy hour 3 to 5 PM and live music into the evening. No reservations; waits run 20 to 30 minutes on busy nights.',tags:['beachfront','cocktails','happy hour','live music']},
+  {id:'lava_lava_beach_club',website:'https://www.lavalavabeachclub.com/kauai',phone:'(808) 241-5282',name:'Lava Lava Beach Club',n:'Lava Lava',r:'East Side',lat:22.05196,lon:-159.32898,type:'beachfront bar & grill',price:'$$',hours:'Daily 7-11 AM and 12-9 PM; happy hour 3-4:30 PM',tip:'Toes-in-the-sand bar and restaurant on the beach at Kauai Shores in Wailua, with tables set right on the sand. Happy hour 3 to 4:30 PM and live music into the evening. No reservations; waits run 20 to 30 minutes on busy nights.',tags:['beachfront','cocktails','happy hour','live music']},
   // COCONUT MARKETPLACE — see VENUES below; folded into the venue's single fixed pin.
   // A bar belongs in DRINKS, not FOODS (cf. Tahiti Nui, RumFire) — the Drinks subtab is
   // where a visitor looks for it, and it is what puts the venue pin on that subtab's map.
@@ -5019,6 +5015,9 @@ function gate(b,c){
   // An active National Weather Service High Surf Advisory or Warning for this shore comes first:
   // forecasters see big surf the wave model reads low, most of all behind reefs.
   if(c.nws)return 'Surf Too High';
+  // park_closed: the agency that runs the park has closed it (by, on, url: set by hand on the record, taken off the day
+  // it opens). Whatever the water does, it is no pick: the pin goes slate and every list of picks leaves it out.
+  if(b.park_closed)return PARK_SHUT;
   // Hard fail-safe: if live surf is unknown (fetch failure / null marine payload), no
   // beach can show a "go". This returns a non-null reason → score() yields status:'hidden'
   // with this reason, the map pin falls through to teal ("no live data"), and the detail
@@ -5033,6 +5032,8 @@ function gate(b,c){
   if(b.black&&!b.intents.length)return 'No Safe Activities';
   return null;
 }
+const PARK_SHUT = 'Park closed';
+function parkShutSay(b){ const p = b.park_closed, d = new Date(p.on + 'T12:00:00'); return `Closed until further notice (${p.by}, ${d.toLocaleDateString('en-US', {month:'long', day:'numeric'})}). Check with them before you go.`; }
 // North-facing beaches (within 45° of due north) take Kauaʻi's winter swell. Nov–Mar
 // (c.mo 10,11,0,1,2) is the accepted North Shore high-surf season — Hanalei's own caption
 // reads "closes to swimming roughly November through March". c.mo is today's month.
@@ -5062,7 +5063,7 @@ function kidHazardFloor(b,c){
   if(b.drown&&b.lg!=='full_time'&&northWinter(b,c))return true;
   return false;
 }
-function kidOK(b,c){return !c.nws&&b.kid&&b.sandy&&!kidHazardFloor(b,c)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&!waterStop(b,c)&&c.rating<=1&&!b.black&&!(c.jelly&&c.jelly.peak)}
+function kidOK(b,c){return !c.nws&&!b.park_closed&&b.kid&&b.sandy&&!kidHazardFloor(b,c)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&!waterStop(b,c)&&c.rating<=1&&!b.black&&!(c.jelly&&c.jelly.peak)}
 function score(b,c,ints){
   // Warning-only beaches always show, never hidden
   if(b.warning_only)return{status:'warning',reason:b.danger,sc:{},kid:false,top:[]};
@@ -6907,7 +6908,7 @@ function renderActs(){
   // Beaches: kid-friendly beach pins only — first filter, default for the Family tab.
   if(sub === 'beaches'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only || kidHazardFloor(b,{mo:new Date().getMonth()}))return; // floor-aware: drop the kid pin for intrinsically/seasonally unsafe beaches (condition-independent, so stable during data outages)
+      if(!b.kid || b.warning_only || b.park_closed || kidHazardFloor(b,{mo:new Date().getMonth()}))return; // floor-aware: drop the kid pin for intrinsically/seasonally unsafe beaches (condition-independent, so stable during data outages)
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -6925,7 +6926,7 @@ function renderActs(){
   });
   if(sub === 'all'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only || kidHazardFloor(b,{mo:new Date().getMonth()}))return; // floor-aware: drop the kid pin for intrinsically/seasonally unsafe beaches (condition-independent, so stable during data outages)
+      if(!b.kid || b.warning_only || b.park_closed || kidHazardFloor(b,{mo:new Date().getMonth()}))return; // floor-aware: drop the kid pin for intrinsically/seasonally unsafe beaches (condition-independent, so stable during data outages)
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -7436,7 +7437,7 @@ function _planLandPick(area,used){
   var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'walk')[0];
   if(w) return {kind:(w.kind||'walk'),ref:w};
   if(_planIsKauai() && area==='East Side' && PLAN_BIKE[0]) return {kind:'bike',ref:PLAN_BIKE[0]};
-  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
+  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
   if(a) return {kind:'act',ref:a};
   return null;
 }
@@ -7473,7 +7474,7 @@ function _planDayOutlook(){
 }
 function _planGoodBeaches(){
   var ints=_planVibeObj().ints;
-  var cands=B.filter(function(b){return b.r===_planArea && !b.warning_only && !_planBeachNws(b) && b.intents.some(function(i){return ints.indexOf(i)>=0;});});
+  var cands=B.filter(function(b){return b.r===_planArea && !b.warning_only && !b.park_closed && !_planBeachNws(b) && b.intents.some(function(i){return ints.indexOf(i)>=0;});});
   var ready=(typeof scored!=='undefined' && scored && Object.keys(scored).length>0);
   cands.sort(function(a,b){
     var sa=isSaved('beach',a.id)?1:0,sb=isSaved('beach',b.id)?1:0; if(sb!==sa) return sb-sa;
@@ -7490,7 +7491,7 @@ function _planGoodBeaches(){
 }
 function _planAfternoon(slots){
   if(_planIsKauai() && _planArea==='West Side'){
-    if(_planDayOutlook()==='ok'){ var sp=B.filter(function(b){return b.id==='salt_pond' && !_planBeachNws(b);})[0]; if(sp) return {when:'Afternoon',kind:'beach',ref:sp}; }
+    if(_planDayOutlook()==='ok'){ var sp=B.filter(function(b){return b.id==='salt_pond' && !b.park_closed && !_planBeachNws(b);})[0]; if(sp) return {when:'Afternoon',kind:'beach',ref:sp}; }
     var ww=_planChoose(_planSavedFirst(_planWalks().filter(function(x){return x.r==='West Side';}),'walk'));
     if(ww) return {when:'Afternoon',kind:'walk',ref:ww}; // a West thing-to-do (canyon lookout, Hanapēpē, Glass Beach, Russian Fort)
     var usedH=slots.filter(function(s){return s.kind==='hike';}).map(function(s){return s.ref.id;});
@@ -7748,7 +7749,7 @@ function planRandomize(){ _planRandom=true; planRebuild(); }
 function planSwap(idx){
   _planPickSlot=idx;
   var s=_planSlots[idx], kind=s.kind, area=_planArea, opts=[];
-  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !_planBeachNws(b);}).map(function(b){return {kind:'beach',it:b};});
+  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b);}).map(function(b){return {kind:'beach',it:b};});
   else if(kind==='drink'){ var SDRINKS=DRINKS.filter(function(x){return !x.venue;}); var dl=SDRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!dl.length)dl=SDRINKS.filter(function(x){return x.r===area;}); opts=dl.map(function(x){return {kind:'drink',it:x};}); }
   else if(kind==='food'){ var SFOODS=FOODS.filter(function(x){return !x.venue;}); var fpart=(s.when==='Morning')?'morning':(s.when==='Evening')?'dinner':'lunch'; var fl=SFOODS.filter(function(x){return x.r===area && _planOpenFor(x,fpart);}); if(!fl.length)fl=SFOODS.filter(function(x){return x.r===area;}); opts=fl.map(function(x){return {kind:'food',it:x};}); }
   else if(kind==='walk'||kind==='bike') opts=WALKS.filter(function(x){return x.r===area && !_planShoreNws(x);}).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));
@@ -8362,7 +8363,7 @@ function renderMap(){
       if(r.status==='hidden' && !_hiddenBrown){
         if(window._activeSub !== 'all' && !(b.intents||[]).some(i=>ints.includes(i)))return;
         const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High',WATER_REASON.bacteria,WATER_REASON.sewage].indexOf(r.reason) >= 0;
-        r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' ? 'nodata' : 'yellow'), _gated: true});
+        r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' || r.reason === PARK_SHUT ? 'nodata' : 'yellow'), _gated: true});
       }
       // OS_SHOW: the beaches a link is about (?at=, ?near=, a shore in a page of ours) are drawn even when they are hazard only.
       if(r.status==='warning' && !showDanger && !r._gated && !(window.OS_SHOW && OS_SHOW.has(b.id) && (window._activeSub==='all' || b.id===window.OS_AT)))return;
@@ -9203,7 +9204,7 @@ function _qaGuarded(x){ return x && (x.lg === 'full_time' || x.lg === 'seasonal_
 function _qaNearest(b, test){
   let best = null, bd = 1e9;
   (B || []).forEach(x => {
-    if(!x || x.id === b.id || x.warning_only || !test(x)) return;
+    if(!x || x.id === b.id || x.warning_only || x.park_closed || !test(x)) return;
     const dy = x.lat - b.lat, dx = (x.lon - b.lon) * Math.cos(b.lat * Math.PI / 180), d = Math.sqrt(dx*dx + dy*dy) * 111;
     if(d < bd){ bd = d; best = x; }
   });
@@ -9219,7 +9220,10 @@ function _qaGreen(x, key){
 function beachQA(b, c, r, intentV){
   const qa = [];
   // Lifeguard
-  if(_qaGuarded(b)){
+  if(b.park_closed){
+    const n = _qaNearest(b, _qaGuarded);
+    qa.push(['Lifeguard?', `The park is closed until further notice, and we have not seen it confirmed that the tower here is staffed.${n ? ` The nearest open beach with a tower is ${_qaLink(n.b)}, about ${n.mi} mi away.` : ''}`]);
+  } else if(_qaGuarded(b)){
     qa.push(['Lifeguard?', `Yes. There is a county lifeguard tower here${b.lg_hours ? ': ' + b.lg_hours.replace(/\s*[\u2013\u2014]\s*/g, ' to ') : ''}. Swim near the tower and ask the guards about today's currents. Hours can change.`]);
   } else {
     const n = _qaNearest(b, _qaGuarded);
@@ -9229,6 +9233,7 @@ function beachQA(b, c, r, intentV){
   const today = (key, label) => {
     if(b.warning_only) return `OceanSafe flags this as a hazard beach, so we don't suggest getting in here.`;
     if(c && c.nws) return `<span>Not today.</span> ${nwsSay(c.nws)} ${nwsWhy(b,c.nws)}`;
+    if(b.park_closed) return `Not here. The park is closed until further notice (${b.park_closed.by}).`;
     if(!c || c.surf_unknown) return `Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.`;
     const nums = `Surf about ${(+c.es).toFixed(1)} ft, wind ${c.wind} mph.`;
     if(waterStop(b, c)) return `Not today. A State water quality advisory covers this beach, so stay out of the water here. ${nums}`;
@@ -9245,8 +9250,8 @@ function beachQA(b, c, r, intentV){
   if(ints.includes('snorkel')) qa.push(['Snorkel today?', today('snorkel', 'snorkeling')]);
   // Kids
   if(b.kid && !b.warning_only){
-    const why = [_qaGuarded(b) && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
-    const st = (c && c.nws) ? `<span>Not today.</span> <span>A ${c.nws.ev} is in effect, so keep children out of the water here.</span>` : (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && !nwsUn() && shWater(b, c) > 0 ? 'Conditions are calm today.' : r && (r.status === 'yellow' || r.status === 'green') ? 'Use caution today.' : 'It is rough here today.';
+    const why = [_qaGuarded(b) && !b.park_closed && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
+    const st = (c && c.nws) ? `<span>Not today.</span> <span>A ${c.nws.ev} is in effect, so keep children out of the water here.</span>` : b.park_closed ? 'The park is closed until further notice.' : (!c || c.surf_unknown) ? "Today's conditions are unavailable, so check with the lifeguard." : r && r.status === 'green' && !nwsUn() && shWater(b, c) > 0 ? 'Conditions are calm today.' : r && (r.status === 'yellow' || r.status === 'green') ? 'Use caution today.' : 'It is rough here today.';
     qa.push(['Good for kids?', `OceanSafe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}. ${st} The tag describes the beach, not the day, so keep children within arm's reach.`]);
   } else {
     const n = _qaNearest(b, x => x.kid);
@@ -9333,8 +9338,9 @@ function openSheet(id){
   const bg=b.photo?`url("${b.photo}"),${generativeBg(b)}`:generativeBg(b);
   const stlbl={green:'Calm conditions today',yellow:'Use caution'}[r.status]||'';
   const kid=r.kid?`<div class="kidbadge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="5" cy="2.5" r="1.5"/><path d="M2 9 Q5 6.5 8 9"/></svg>Family Friendly</div>`:'';
-  const _lgCfg=b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Seasonal guard'}:{c:'red',t:'No lifeguard'};
-  const _lgHrs=(b.lg!=='none'&&b.lg_hours)?' · '+b.lg_hours.replace(/\s*(daily|seasonal)\s*$/i,'').trim():'';
+  // A closed park says so here: nobody has confirmed that its tower is staffed.
+  const _lgCfg=b.park_closed?{c:'grey',t:PARK_SHUT}:b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Seasonal guard'}:{c:'red',t:'No lifeguard'};
+  const _lgHrs=(b.lg!=='none'&&b.lg_hours&&!b.park_closed)?' · '+b.lg_hours.replace(/\s*(daily|seasonal)\s*$/i,'').trim():'';
   const _lgIcon=b.lg==='none'?`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none"/></svg>`:`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><line x1="12" y1="3.5" x2="12" y2="8.6"/><line x1="12" y1="15.4" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="8.6" y2="12"/><line x1="15.4" y1="12" x2="20.5" y2="12"/></svg>`;
   const lgBadge=`<div class="lg-badge ${_lgCfg.c}">${_lgIcon}${_lgCfg.t}${_lgHrs}</div>`;
   const ibs=r.top.map(i=>`<div class="ib">${itlbl[i]||i}</div>`).join('');
@@ -9363,6 +9369,7 @@ function openSheet(id){
     if(b.warning_only) return 'red';
     if(waterStop(b, c)) return 'red';
     if(c && (c.brown || c.nws)) return 'red';
+    if(b.park_closed) return 'shut'; // no colour: a closed park is not a reading of the water
     const surfFt = (c && typeof c.es === 'number') ? c.es : SURF_UNAVAILABLE; // missing → 99 sentinel (red verdict), never calm 0
     const windMph = (c && typeof c.wind === 'number') ? c.wind : 0;
     const cloudPct = (c && typeof c.cloud === 'number') ? c.cloud : 0;
@@ -9594,6 +9601,8 @@ function openSheet(id){
   let _bcV;
   if(c && c.nws)
     _bcV = {k:'red', t:'Stay out of the water today', s:nwsSay(c.nws)};
+  else if(b.park_closed)
+    _bcV = {k:'grey', t:PARK_SHUT, s:parkShutSay(b)};
   else if(c && c.surf_unknown || _bcStale || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
     _bcV = {k:'grey', t:'Conditions unavailable', s:'We do not have current surf data. Ask a lifeguard before you go in.'};
   else if(r.status === 'hidden')
@@ -9622,7 +9631,7 @@ function openSheet(id){
   if(_bcAdv) _bcChips.push(['info', WATER_REASON[_bcAdv.type]]);
   else if(c && c.brown) _bcChips.push(['info', 'Brown water likely']);
   if(c && c.jelly && c.jelly.active) _bcChips.push(['info', 'Box jellyfish likely']);
-  if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
+  if(b.park_closed) _bcChips.push(['info', PARK_SHUT]); else if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else _bcChips.push(['ok', _lgCfg.t]);
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
   // What the Share button sends for this beach: the same call, readings and hazard chips as above.
   window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};
@@ -9650,7 +9659,7 @@ function openSheet(id){
     ${photoCreditLine(b)}
     ${window._cultureLandLine?_cultureLandLine(b):''}
     <div data-nws-beach="${b.id}">${_bcVerdict}${nwsFor(b) || _bcV.un || !nwsUn() ? '' : nwsNote(b)}</div>
-    ${b.lg==='full_time' ? pcHoursBar(pcDailyRange(b.lg_hours), 'Lifeguard') : ''}
+    ${b.lg==='full_time' && !b.park_closed ? pcHoursBar(pcDailyRange(b.lg_hours), 'Lifeguard') : ''}
     ${_bcTilesHTML}
     ${_bcChipsHTML}
     ${weatherBar(c)}
@@ -10305,7 +10314,7 @@ function subtabCountsFor(tabName){
 }
 
 function familyFilterCounts(){
-  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only && !kidHazardFloor(b, {mo:new Date().getMonth()})).length : 0;
+  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only && !b.park_closed && !kidHazardFloor(b, {mo:new Date().getMonth()})).length : 0;
   const hazards  = (typeof B !== 'undefined') ? B.filter(b => b.warning_only).length : 0;
   const easyHikes = (typeof HIKES !== 'undefined') ? HIKES.filter(h => h.difficulty === 'easy' && !trailShut(h)).length : 0;
   const c = (t) => ACTS.filter(a => a.type === t).length;
@@ -11936,6 +11945,7 @@ function savedVerdict(c){
   const b = c.item, sc = scored[c.id], cc = sc._c;
   // Known-dangerous beaches stay flagged no matter how fresh the feed is.
   if(b.warning_only) return {status:'warning', color: OS_VERDICT_COL.warning, reason: 'Dangerous conditions'};
+  if(b.park_closed) return {status:'unknown', color:'#94a3b8', reason: PARK_SHUT};
   if(cc && cc.nws) return {status:'red', color: OS_VERDICT_COL.red, reason: cc.nws.ev + ' in effect'};
   // FAIL SAFE — reuse the app's own freshness budget (surfDataStale / MAX_DATA_AGE_MS,
   // 90 min). Its rule: "stale never yields a calm 'go'." Old or never-fetched data must
@@ -14697,7 +14707,7 @@ function updateFreshnessIndicator(){
         if (b) list.push(b);
       });
     }
-    if (!list.length) list = B.filter(function(b){ return !b.warning_only && b.lg && b.lg !== 'none'; });
+    if (!list.length) list = B.filter(function(b){ return !b.warning_only && !b.park_closed && b.lg && b.lg !== 'none'; });
     return list;
   }
 

@@ -121,7 +121,7 @@ def close_by(key, p, ctx):
     if beaches:
         name = T.clean(p["name"])
         qa = (f"What beaches are close to {name}?",
-              " ".join(f"{S.nm(b)}, {dist(d)} away: {SH.lg(b)}." for d, b in beaches)
+              " ".join(f"{S.nm(b)}, {dist(d)} away: {SH.lg(b).rstrip('.')}." for d, b in beaches)   # a record line may end in its own full stop
               + " Each beach has its own page with today's wave height and wind.")
     return html_, qa
 

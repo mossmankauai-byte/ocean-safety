@@ -3,7 +3,10 @@
 
 Those pages are kept by hand and by sync_today_pages.mjs, not by build_today_pages.py,
 so the question that the builder adds on Maui and Oʻahu is placed here. Safe to run
-again: a page that already has the question is left alone.
+again: a page that already has the question is left alone, unless its beach has a line
+in OPEN_NOTES (build_today_pages.py) and the answer on the page is not the one that line
+gives. Then the answer is written again, on the page and in its FAQ data, so a note that
+is added, changed or taken out reaches the page.
 
     python3 scripts/add_open_today_faq.py            # write
     python3 scripts/add_open_today_faq.py --check    # report only
@@ -41,18 +44,49 @@ def add(path, agency):
     return page
 
 
+OPEN_Q = re.compile(r"<dt>(Is ([^<]+) open today\?)</dt><dd>(.*?)</dd>", re.S)
+NOTED = pathlib.Path(__file__).resolve().parent / "data" / "open_notes_on_pages.json"
+
+
+def renote(path, agency, noted):
+    """A page that has the question, for a beach with a note now or a note the last time: bring its answer in step."""
+    if path.stem not in T.OPEN_NOTES and path.stem not in noted:
+        return None
+    page = path.read_text(encoding="utf-8")
+    m = OPEN_Q.search(page)
+    if not m:
+        return None
+    q, a = T.open_qa(path.stem, html.unescape(m.group(2)), agency)
+    if html.unescape(m.group(3)) == a:
+        return None
+    page = page[:m.start(3)] + html.escape(a) + page[m.end(3):]
+    ld_m = LD.search(page)
+    ld = json.loads(ld_m.group(2))
+    for g in ld["@graph"]:
+        if g.get("@type") == "FAQPage":
+            for ent in g["mainEntity"]:
+                if ent.get("name") == html.unescape(m.group(1)):
+                    ent["acceptedAnswer"]["text"] = a
+    return page[:ld_m.start(2)] + json.dumps(ld, ensure_ascii=False) + page[ld_m.end(2):]
+
+
 def main(write):
     n = 0
+    # The beaches whose answer carried a note after the last run: taking a note out of OPEN_NOTES has to reach the page too.
+    noted = set(json.loads(NOTED.read_text(encoding="utf-8"))) if NOTED.exists() else set()
     for tree, agency in TREES.items():
         for path in sorted((T.ROOT / tree).glob("*.html")):
             if path.name in SKIP:
                 continue
-            page = add(path, agency)
+            page = add(path, agency) or renote(path, agency, noted)
             if page is None:
                 continue
             n += 1
             if write:
                 path.write_text(page, encoding="utf-8")
+    if write:
+        here = sorted(k for k in T.OPEN_NOTES if any((T.ROOT / tree / f"{k}.html").exists() for tree in TREES))
+        NOTED.write_text(json.dumps(here, indent=2) + "\n", encoding="utf-8")
     print(f"{n} pages {'updated' if write else 'would change'}")
 
 

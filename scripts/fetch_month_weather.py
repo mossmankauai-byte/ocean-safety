@@ -203,7 +203,7 @@ def main():
     sst = sst_all(points, cache)
     data = {
         "_about": "Built by scripts/fetch_month_weather.py. Do not edit by hand: change the script and run it again.",
-        "built": datetime.date.today().isoformat(),
+        "built": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat(),    # today in Hawaiʻi
         "sources": {
             "normals": {"name": "NOAA NCEI U.S. Climate Normals 1991 to 2020", "url": "https://www.ncei.noaa.gov/access/us-climate-normals/"},
             "sst": {"name": "NOAA Coral Reef Watch CoralTemp sea surface temperature", "years": list(SST_YEARS),

@@ -35,7 +35,8 @@ from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
-TODAY = datetime.date.today().isoformat()
+# Today in Hawaiʻi. The machines that build these pages keep UTC, where it is already tomorrow after 2 PM Hawaiʻi time.
+TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()
 e = html.escape
 
 ISLANDS = {
@@ -265,6 +266,11 @@ OPEN_NOTES = {
            "State (dlnr.hawaii.gov/dsp/haena), and the park can close after heavy rain.",
     "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
                    "and reservations on this page.",
+    # Read 26 Dec 2026 at kauai.gov/Government/Departments-Agencies/Parks. Take this line out when the County takes the park
+    # off its closure notice, together with park_closed and the caution on the salt_pond record in index.html.
+    "salt_pond": "The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell, "
+                 "in the closure notice on its Parks and Recreation page at kauai.gov, updated December 18, 2026. The notice does not "
+                 "say whether the lifeguard tower is staffed. Call County Parks at (808) 241-4460 for the current status.",
 }
 
 

@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""The Kauaʻi lists in /best/ whose places were read again at each place's own website.
+
+Why: these pages were written in June 2026 and said "verified open as of 2026-06-13". Hurricane Lowell damaged the
+south shore in September 2026, and on Dec 26 2026 two places they ranked (RumFire Poipu Beach, The Beach House)
+said on their own websites that they were closed. The same pages were also the most shown lists in search while
+naming only one to three places.
+
+How a page is made
+  * scripts/data/kauai_lists.json holds each page's rows. Every fact in a row was read on the day in `checked`,
+    at the source the row names. A place with no website of its own was checked at its Google Maps listing,
+    and the row says so. A fact that comes from our June note says that too.
+  * The page says what it is ordered by (best/DELIVERY.yml). Kauaʻi lists may name a pick.
+  * A row whose place has a record on the map carries data-place, and links the map card (?food=, which opens
+    food, food truck and drink records). `map: false` holds that link while the card still says something the
+    place's website no longer does.
+  * A place in `closed` is never a row on any page in /best/. The page that used to rank it says so in its
+    opening lines instead.
+  * The questions block in the page's data is dropped: its text named the old first pick, and nothing on the
+    page showed it.
+
+A post-processor: it rewrites the page's data block, title line, opening lines and rows in place, leaves the
+rest alone (the live map block stays where scripts/live_map.py put it) and is safe to run twice. The search
+title and description of each page are in scripts/data/ctr_meta_overrides.json, and this script applies them
+to its own pages the way scripts/ctr_page_meta.py does, so one run leaves a page whole.
+
+Usage: python3 scripts/build_kauai_lists.py [--check]
+Test:  python3 scripts/test_kauai_lists.py
+"""
+import argparse
+import datetime
+import html
+import json
+import pathlib
+import re
+import sys
+import urllib.parse
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ctr_page_meta as meta  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = ROOT / "scripts/data/kauai_lists.json"
+SITE = "https://oceansafety.app"
+e = lambda s: html.escape(str(s), quote=True)
+
+LD_RE = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+H1_RE = re.compile(r"<h1>.*?</h1>", re.S)
+TWO_WORDS = re.compile(r"Ocean[\s\u00a0]+Safe(?!ty)")   # the name is one word; scripts/one_name.py reads this file too
+CRUMB_RE = re.compile(r'(<nav class="crumb">[^\n]*&rsaquo; )[^<]*(</nav>)')
+INTRO_RE = re.compile(r'<p class="intro">.*?</p>', re.S)
+NOTE_STYLE = 'font-size:12px;color:var(--mute);margin:-6px 0 16px'
+NOTE_RE = re.compile(r'<p style="' + re.escape(NOTE_STYLE) + r'">.*?</p>', re.S)
+ROW_START = '<div class="pick"'
+RECORDS = ("FOODS", "FOOD_TRUCKS", "DRINKS")
+DASH = re.compile("[\u2012\u2013\u2014\u2015]")
+# An ʻokina typed as an apostrophe in a Hawaiian place name.
+PLAIN_OKINA = re.compile(r"Kaua'i|Po'ip|Kapa'a|Lihu'e|Līhu'e|O'ahu|Hawai'i|Kaumuali'i|'Ele'ele")
+
+
+def load():
+    d = json.loads(DATA.read_text(encoding="utf-8"))
+    datetime.date.fromisoformat(d["checked"])
+    return d
+
+
+def map_ids():
+    """The ids of the Kauaʻi food, food truck and drink records, which ?food= opens in the app."""
+    ix = (ROOT / "index.html").read_text(encoding="utf-8")
+    ids = set()
+    for name in RECORDS:
+        i = ix.index(f"let {name}=[")
+        ids.update(re.findall(r"\{id:'([\w-]+)'", ix[i:ix.index("\n];", i)]))
+    return ids
+
+
+def on_map(row):
+    return bool(row.get("id")) and row.get("map", True)
+
+
+def links(row):
+    out = []
+    if row.get("site"):
+        out.append(f'<a href="{e(row["site"])}" target="_blank" rel="noopener">{e(row["site_label"])} ↗</a>')
+    if row.get("maps_q"):
+        q = urllib.parse.quote_plus(row["maps_q"])
+        out.append(f'<a href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">Google Maps ↗</a>')
+    if on_map(row):
+        out.append(f'<a href="/?island=kauai&amp;food={e(row["id"])}">Open in OceanSafe →</a>')
+    return out
+
+
+def row_html(n, row):
+    place = f' data-place="{e(row["id"])}"' if row.get("id") else ""
+    pills = links(row)
+    return (f'<div class="pick"{place}><div class="pick-h"><span class="pick-rank">{n}</span>'
+            f'<span class="pick-name">{e(row["name"])}</span></div>'
+            f'<div class="pick-meta">{e(row["where"])}</div>'
+            f'<div class="pick-why">{e(row["text"])} {e(row["src"])}</div>'
+            + (f'<div class="pick-links">{"".join(pills)}</div>' if pills else "") + "</div>")
+
+
+def check_data(d, ids):
+    """Stop on anything a page must never carry."""
+    problems = []
+    closed = [re.compile(c["match"], re.I) for c in d["closed"]]
+    for path, page in d["pages"].items():
+        if not (ROOT / f"{path}.html").is_file():
+            problems.append(f"{path}: no such page")
+        if len(page["rows"]) < 2:
+            problems.append(f"{path}: fewer than two places is not a list")
+        for row in page["rows"]:
+            who = f'{path}: {row.get("name", "?")}'
+            for f in ("name", "where", "text", "src"):
+                if not row.get(f):
+                    problems.append(f"{who}: no {f}")
+            if any(c.search(row.get("name", "")) for c in closed):
+                problems.append(f"{who}: a closed place is a row")
+            if row.get("id") and row["id"] not in ids:
+                problems.append(f'{who}: no record {row["id"]} on the Kauaʻi map')
+            if row.get("map") is False and not row.get("map_note"):
+                problems.append(f"{who}: the map link is held with no reason")
+            if row.get("site") and (not row["site"].startswith("https://") or not row.get("site_label")):
+                problems.append(f"{who}: the website needs https and a label")
+            if not links(row):
+                problems.append(f"{who}: nothing to open")
+        text = json.dumps(page, ensure_ascii=False)
+        if DASH.search(text):
+            problems.append(f"{path}: a dash in the copy")
+        if PLAIN_OKINA.search(text):
+            problems.append(f"{path}: an ʻokina typed as an apostrophe")
+        if TWO_WORDS.search(text):
+            problems.append(f"{path}: the name is OceanSafe, one word")
+        if re.search(r"\bsafe\b", page["intro"] + page["note"], re.I):
+            problems.append(f"{path}: nothing here is called safe")
+    if problems:
+        sys.exit("kauai_lists.json:\n  " + "\n  ".join(problems))
+
+
+def one(rx, h, new, path, what):
+    if len(rx.findall(h)) != 1:
+        sys.exit(f"{path}: expected one {what}, found {len(rx.findall(h))}")
+    return rx.sub(lambda _: new, h, count=1)
+
+
+def data_block(raw, page, path, checked):
+    g = json.loads(raw)
+    graph = [n for n in g["@graph"] if n.get("@type") != "FAQPage"]
+    kinds = [n.get("@type") for n in graph]
+    if kinds != ["WebPage", "BreadcrumbList", "ItemList"]:
+        sys.exit(f"{path}: the page's data holds {kinds}, not a page, its path and a list")
+    web, crumbs, items = graph
+    web["name"] = items["name"] = page["h1"]
+    if page.get("crumb"):
+        crumbs["itemListElement"][-1]["name"] = page["crumb"]
+    web["dateModified"] = checked
+    items["numberOfItems"] = len(page["rows"])
+    items["itemListElement"] = [{"@type": "ListItem", "position": i, "name": r["name"]} for i, r in enumerate(page["rows"], 1)]
+    g["@graph"] = graph
+    return json.dumps(g, ensure_ascii=False)
+
+
+def titled(h, path, over):
+    """The search title and description, as scripts/ctr_page_meta.py would set them."""
+    v = over.get(path)
+    if not v:
+        sys.exit(f"{path}: no title and description in ctr_meta_overrides.json")
+    h = meta.TITLE_RE.sub(lambda _: f"<title>{e(v['title'])}</title>", h, count=1)
+    h = meta.OGT_RE.sub(lambda m: m.group(1) + e(v["title"]) + m.group(2), h)
+    return meta.DESC_RE.sub(lambda m: m.group(1) + e(v["desc"]) + m.group(2), h)
+
+
+def build(h, page, path, checked, over):
+    h = titled(h, path, over)
+    m = LD_RE.search(h)
+    if not m or len(LD_RE.findall(h)) != 1:
+        sys.exit(f"{path}: expected one data block")
+    h = h[:m.start(2)] + data_block(m.group(2), page, path, checked) + h[m.end(2):]
+    h = one(H1_RE, h, f'<h1>{e(page["h1"])}</h1>', path, "title line")
+    if page.get("crumb"):
+        m = CRUMB_RE.search(h)
+        if not m or len(CRUMB_RE.findall(h)) != 1:
+            sys.exit(f"{path}: expected one path line")
+        h = h[:m.end(1)] + e(page["crumb"]) + h[m.start(2):]
+    h = one(INTRO_RE, h, f'<p class="intro">{e(page["intro"])}</p>', path, "opening paragraph")
+    h = one(NOTE_RE, h, f'<p style="{NOTE_STYLE}">{e(page["note"])}</p>', path, "line under the opening paragraph")
+    lines = h.split("\n")
+    rows = [i for i, line in enumerate(lines) if line.startswith(ROW_START)]
+    if not rows or rows != list(range(rows[0], rows[-1] + 1)):
+        sys.exit(f"{path}: the rows are not one run of lines")
+    lines[rows[0]:rows[-1] + 1] = [row_html(n, r) for n, r in enumerate(page["rows"], 1)]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="write nothing and exit 1 if a page would change")
+    args = ap.parse_args()
+    d = load()
+    check_data(d, map_ids())
+    over = json.loads(meta.DATA.read_text(encoding="utf-8"))
+    changed = 0
+    for path, page in d["pages"].items():
+        p = ROOT / f"{path}.html"
+        h = p.read_text(encoding="utf-8")
+        new = build(h, page, path, d["checked"], over)
+        if new != h:
+            changed += 1
+            if args.check:
+                print(f"would change: {path}")
+            else:
+                p.write_text(new, encoding="utf-8")
+    print(f'{len(d["pages"])} Kauaʻi lists | {"would change" if args.check else "changed"}: {changed}')
+    sys.exit(1 if args.check and changed else 0)
+
+
+if __name__ == "__main__":
+    main()
