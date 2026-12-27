@@ -33,6 +33,7 @@ CTA_BEACH = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?
 PLACE_RE = re.compile(r'"about": \{"@type": "Place", "name": "([^"]+)"')
 CTA_PLACE = re.compile(r'<a class="cta"[^>]* href="(?:https://oceansafety\.app)?/\?island=(\w+)&(?:amp;)?(?:hike|act|market)=([\w-]+)"')
 H1_RE = re.compile(r"<h1>([^<:]+?)(?: on (?:Maui|Oʻahu|the Big Island))?(?::|</h1>)")          # a list's name, without the island and the count
+ROW_BEACH = re.compile(r'<a class="row" href="/((?:[\w-]+/)?today/[\w-]+)"')          # a beach on a list, by its own page
 ROW_LINK = re.compile(r'href="/(?:\?[^"]*?(?:food|act)=([\w-]+)|([\w-]+/(?:trails|activities)/[\w-]+))"')
 ABOUT_RE = re.compile(r'"about": \{"@type": "\w+", "name": "([^"]+)"')
 GEO_RE = re.compile(r'"latitude": ?(-?[\d.]+), ?"longitude": ?(-?[\d.]+)')
@@ -115,9 +116,12 @@ KIND = [
     (r"waterfalls", "tab=family&sub=scenic", "Waterfalls and lookouts", PLACES),
     (r"things-to-do", "tab=family", "Things to do", PLACES),
 ]
+# What a list of beaches is called over its map, where the nearest filter of the app has another name.
+CALLED = {"beaches-with-lifeguards": "Beaches with lifeguards", "beaches-for-kids-and-toddlers": "Beaches for kids and toddlers",
+          "boogie-boarding-beaches": "Boogie boarding beaches", "beginner-surf-beaches": "Beginner surf beaches", "black-sand-beaches": "Black sand beaches"}
 # Kauaʻi lists in /best/ (scripts/data/kauai_lists.json) whose every row has a card of one kind: the map shows those places and no others.
 LISTS = json.loads((ROOT / "scripts/data/kauai_lists.json").read_text(encoding="utf-8"))["pages"]
-PINNED = {"food": ("tab=food", PLACES), "hike": ("tab=trails", TRAILS), "act": ("tab=family", PLACES)}
+PINNED = {"food": ("tab=food&", PLACES), "hike": ("tab=trails&", TRAILS), "act": ("tab=family&", PLACES), "beach": ("", BEACHES)}
 # Pages about one trail, activity or market, and the lists of them: (the tab and filter, the list's name, the line under the map).
 PIN = {
     "trails": ("tab=trails", "trails", TRAILS),
@@ -157,7 +161,8 @@ def view(rel, h):
         isl = FOLDER[folder]
         if stem in SHORE:
             return (isl, f"side={SHORE[stem][0]}", SHORE[stem][1], BEACHES, "shore")
-        return with_kind(isl, stem, "shore")
+        v = with_kind(isl, stem, "shore")
+        return only_listed(v, stem, h) if "snorkel" in stem else v
     if inner in PIN:
         isl, (q, many, line), m = FOLDER[folder], PIN[inner], CTA_PLACE.search(h)
         if not m and inner == "trails" and stem != "index":
@@ -181,6 +186,8 @@ def view(rel, h):
             return (isl, "tab=food&sub=crafts", FOOD["crafts"], PLACES, "list")
         if inner == "things-to-do":
             return (isl, f"tab=family&pins={listed(rel, h)}", "Things to do", PLACES, "list")
+        if inner == "best" and folder and stem != "index" and stem not in PLACE:
+            return only_listed(with_kind(isl, stem, "list"), stem, h)
         return with_kind(isl, stem, {"best": "list", "food": "food"}.get(inner, "month" if re.search(r"-in-(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", stem) else "guide"))
     if top in ("hawaii", "seasons"):
         named = [k for k in FOLDER if re.search(rf"(?:^|-){k}(?:-|$)", stem)]
@@ -202,8 +209,20 @@ def kauai_list(rel):
     kinds = {r.get("kind", "food") if r.get("id") and r.get("map", True) else "" for r in page["rows"]} if page else {""}
     if len(kinds) > 1 or not kinds <= set(PINNED):
         return None
-    q, line = PINNED[kinds.pop()]
-    return ("kauai", f"{q}&pins={','.join(r['id'] for r in page['rows'])}", page["h1"].split(":")[0], line, "list")
+    kind = kinds.pop()
+    q, line = PINNED[kind]
+    name = with_kind("kauai", rel.rsplit("/", 1)[-1][:-5], "list")[2] if kind == "beach" else page["h1"].split(":")[0]
+    return ("kauai", f"{q}pins={','.join(r['id'] for r in page['rows'])}", name, line, "list")
+
+
+def only_listed(v, stem, h):
+    """The view of a page that lists beaches, on exactly those beaches. A filter of the app would show other ones: it
+    leaves out the beaches the app draws under Hazards alone, and holds some that are on no list."""
+    isl, _, name, line, kind = v
+    ids = {CTA_BEACH.search((ROOT / f"{page}.html").read_text(encoding="utf-8"))[2] for page in ROW_BEACH.findall(h[h.index("<h1>"):])}
+    if not ids:
+        sys.exit(f"{stem}: a list of beaches with no beach on it")
+    return (isl, f"pins={','.join(sorted(ids))}", next((n for words, n in CALLED.items() if stem.endswith(words)), name), line, kind)
 
 
 def listed(rel, h):

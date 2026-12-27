@@ -42,7 +42,9 @@ read at an offset around the hit.
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
   `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point, `pins=` a list:
-  the food, trail and things to do lists show exactly the places they name, food trucks, bars, coffee and shops included). In `index.html`
+  the food, trail and things to do lists show exactly the places they name, food trucks, bars, coffee and shops included. `pins=` without a
+  `tab=` is a list of beaches: the beach lists in `<island>/best/` and the snorkel pages open on exactly theirs, hazard beaches too, until a
+  visitor taps a filter). In `index.html`
   that mode is `OS_PAGE`: no header, no offers, nothing counted until a real tap, click, key or drag on the map. Half of
   browsers get the map until the count is read in January 2027: open a page with `?lm=a` to see it and `?lm=b` to hide it
   (not on the four landing pages, which hand any question mark on to the app). `/hawaii-map/` and the trail, activity and
@@ -103,9 +105,18 @@ read at an offset around the hit.
   activity goes into `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price
   that fits its small tile, and Japanese and Hindi for price, hours and tip. The tour cards of the other three islands have not been checked for
   where guests meet.
-- In which months the sun goes down into the ocean at a beach is worked out by `scripts/sunset_months.py` from the outline of the island, not from
-  `facing`. The sunset list on Kaua'i gives those months, and `python3 scripts/test_kauai_lists.py` holds them to it. It does not see a neighbor
-  island: say in words when one stands on the horizon.
+- On which days the sun goes down into the ocean at a beach, behind a neighbor island or behind land is worked out by
+  `scripts/sunset_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter. It takes the outline
+  of the island and, for Lānaʻi, Molokaʻi, Kahoʻolawe, Molokini and Niʻihau, their heights (`scripts/data/neighbor_heights.json`, from the
+  US Geological Survey model that PacIOOS serves). A day counts when at least half of the beach sees it. Trees, buildings and clouds are
+  not in it, and the pages say so. The result is in `scripts/data/sunset_dates.json`, and these read it: the sunset page of each island
+  (`sunset_list` in `scripts/build_best_pages.py`), the question "Can you see the sunset from ...?" on 92 beach pages (`sunset_qa` in
+  `scripts/build_today_pages.py`, placed on all four islands by `scripts/add_sunset_faq.py`), the question on the 48 month pages (`sunset` in
+  `scripts/build_month_weather.py`) and, by hand, the sunset list in `scripts/data/kauai_lists.json`. `GATES` in the script holds the hour a
+  State or county park closes: where that is before sunset, a page says so and does not send anyone there. `NOT_AT_DUSK` holds the ledges
+  that are never offered as a place to watch from (Queen's Bath, China Walls). A lifeguard's hours are never given as if they lasted until
+  sunset. After a pin moves, a park changes its hours or a beach is added, run `python3 scripts/sunset_months.py --write`, the three builders,
+  `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -142,7 +153,8 @@ read at an offset around the hit.
   A new or changed card line needs its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js` (and in
   `scripts/data/lang-beach-text.json` when the beach has a page in those languages). After a change here run
   `python3 scripts/test_open_notes.py` and `node tests/lang/run.mjs`.
-  The day Polihale reopens, take out: its lines in `OPEN_NOTES` and `LIST_NOTES`, the `caution` on the `polihale` record, the
+  The day Polihale reopens, take out: its lines in `OPEN_NOTES` and `LIST_NOTES` (then run `python3 scripts/add_sunset_faq.py` too, which
+  repeats the second), the `caution` on the `polihale` record, the
   second sentence of the intro and the last sentence of "How do you get to Polihale?" on `today/polihale.html` (page and data),
   and the gate in `guide/is-polihale-open-today.html`,
   `guide/where-to-stay-on-kauai.html` (both also in `scripts/data/guide_content_kauai.json`) and

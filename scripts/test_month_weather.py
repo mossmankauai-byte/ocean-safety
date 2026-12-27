@@ -91,7 +91,7 @@ def test_fresh_page_takes_the_blocks_and_keeps_its_own_lines():
     art = g["@graph"][0]
     assert art["headline"].startswith("Big Island Weather in August") and art["dateModified"] == "2027-01-02" and art["datePublished"] == "2026-12-21"
     faq = [n for n in g["@graph"] if n["@type"] == "FAQPage"]
-    assert len(faq) == 1 and len(faq[0]["mainEntity"]) == 3
+    assert len(faq) == 1 and len(faq[0]["mainEntity"]) == 4
     assert out.count('href="https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php"') == 1
     assert out.count("ncei.noaa.gov/access/us-climate-normals/\"") == 1
 
@@ -128,13 +128,14 @@ def test_wettest_and_driest_are_true_of_the_table():
             assert f"at {B.inches(wet)}. Average highs near sea level" in w, (isl, m)
 
 
-def test_three_questions_answer_from_the_record():
+def test_four_questions_answer_from_the_record():
     for isl, I in DATA.items():
         for m in range(12):
             qs = B.questions(isl, I, m)
-            assert [q.split(" ")[0] for q, _, _ in qs] == ["Does", "How", "What"] and all(q.endswith(f"in {B.MONTHS[m]}?") for q, _, _ in qs)
+            assert [q.split(" ")[0] for q, _, _ in qs] == ["Does", "How", "What", "What"] and all(f"in {B.MONTHS[m]}" in q for q, _, _ in qs)
             for q, a_html, a_text in qs:
-                assert "<" not in a_text and 60 <= len(a_text) <= 600, (isl, m, q, len(a_text))
+                assert "<" not in a_text and 60 <= len(a_text) <= (750 if "sunset" in q else 600), (isl, m, q, len(a_text))
+                assert re.sub(r"<[^>]+>", "", a_html) == B.e(a_text), (isl, m, q)                 # the page says what the data says
                 assert not re.search(r"\b1 days\b|under 1 day|about 0 days", a_text), (isl, m, a_text)
 
 

@@ -79,13 +79,13 @@ ok(!pages.some((p) => p.shut), `closed, and the page says so only under its map:
 const KNOWS = {};
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const p = await visit(`/?island=${isl}`); await p.waitForFunction(() => window._mapPainted, null, { timeout: 30000, polling: 100 });
-  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FMARKETS.map((b) => b.id) }, pins: { trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FOODS.concat(FOOD_TRUCKS, DRINKS, LOCAL_CRAFTS, GROCERIES).map((b) => b.id) }, box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
+  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FMARKETS.map((b) => b.id) }, pins: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FOODS.concat(FOOD_TRUCKS, DRINKS, LOCAL_CRAFTS, GROCERIES).map((b) => b.id) }, box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
 }));
 const TAB = { trails: 'hikes', family: 'acts', food: 'shopping' };
 for (const { f, q } of pages) {
   const K = KNOWS[q.get('island')]; if (!ok(K, `${f}: no island ${q.get('island')}`)) continue;
   const spot = (q.get('near') || q.get('ll') || '').split(',').map(Number);
-  ok([...q.keys()].every((k) => ['island', 'at', 'near', 'll', 'side', 'show', 'tab', 'sub', 'pins'].includes(k)) && (!q.has('pins') || q.get('pins').split(',').every((id) => K.pins[q.get('tab')].includes(id))) && (!q.has('at') || K.at[q.get('tab') || 'beaches'].includes(q.get('at'))) && (!q.has('side') || K.side.includes(q.get('side'))) && (!q.has('show') || K.sub.beaches.includes(q.get('show'))) &&
+  ok([...q.keys()].every((k) => ['island', 'at', 'near', 'll', 'side', 'show', 'tab', 'sub', 'pins'].includes(k)) && (!q.has('pins') || q.get('pins').split(',').every((id) => K.pins[q.get('tab') || 'beaches'].includes(id))) && (!q.has('at') || K.at[q.get('tab') || 'beaches'].includes(q.get('at'))) && (!q.has('side') || K.side.includes(q.get('side'))) && (!q.has('show') || K.sub.beaches.includes(q.get('show'))) &&
     (!q.has('tab') || (TAB[q.get('tab')] && (!q.has('sub') || K.sub[TAB[q.get('tab')]].includes(q.get('sub'))))) && (spot.length < 2 || (spot[0] > K.box.latMin - .05 && spot[0] < K.box.latMax + .05 && spot[1] > K.box.lonMin - .05 && spot[1] < K.box.lonMax + .05)), `${f}: the app does not know this view, ${q}`);
 }
 say(`${pages.length} pages, each on a view the app knows`);
@@ -109,13 +109,13 @@ await pool([...new Set([...pick, ...HAZARD])].map((v) => Object.assign(async () 
   ok(await fr.evaluate(() => { const [back, ...rest] = ['os-zone-back', 'layersBtn', 'cultureToggle'].map((id) => document.getElementById(id)).filter(Boolean).map((e) => e.getBoundingClientRect()); return !document.getElementById('os-zone-back') || rest.every((b) => !b.width || !back.width || b.left >= back.right || b.right <= back.left || b.top >= back.bottom || b.bottom <= back.top); }), `${v.url}: the button back to the island covers the map buttons`);
   if (v.q.has('near')) ok(await fr.evaluate(() => { const h = document.querySelector('.os-here'); return h && h.textContent.length > 2; }), `${v.url}: the place is not marked`);
   if (v.q.has('pins')) {   // a list: its places and no others, each inside the part of the map that nothing covers, and a tap on a filter ends it
-    const want = v.q.get('pins').split(',').sort().join(), of = `Object.values({ trails: hikeMkrs, family: actMkrs, food: foodMkrs }.${v.q.get('tab')})`, keys = of.replace('values', 'keys');
+    const tab = v.q.get('tab') || 'beaches', want = v.q.get('pins').split(',').sort().join(), of = `Object.values({ beaches: mkrs, trails: hikeMkrs, family: actMkrs, food: foodMkrs }.${tab})`, keys = of.replace('values', 'keys');
     const got = await fr.evaluate(`${keys}.sort().join()`); ok(got === want, `${v.url}: the page lists ${want}, its map holds ${got}`);
     const out = await fr.evaluate(`(() => { const s = map.getSize(), foot = document.getElementById('tabs').getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top; return ${of}.map((m) => map.latLngToContainerPoint(m.getLatLng())).filter((c) => c.x < 0 || c.x > s.x || c.y < 0 || c.y > foot).length; })()`);
     ok(!out, `${v.url}: ${out} places of the list are off the map`);
     if (!ONLY || v.q.get('pins').includes('ft_')) {
       const id = v.q.get('pins').split(',').find((x) => x.startsWith('ft_')) || v.q.get('pins').split(',')[0];
-      ok(await fr.evaluate(([id, tab]) => { ({ trails: openHikeSheet, family: openActSheet, food: openFoodSheet })[tab](id); const on = document.getElementById('sheet').classList.contains('on'); closeSheet(); return on; }, [id, v.q.get('tab')]), `${v.url}: no card opens for ${id}`);
+      ok(await fr.evaluate(([id, tab]) => { ({ beaches: openSheet, trails: openHikeSheet, family: openActSheet, food: openFoodSheet })[tab](id); const on = document.getElementById('sheet').classList.contains('on'); closeSheet(); return on; }, [id, tab]), `${v.url}: no card opens for ${id}`);
     }
     await fr.evaluate(() => document.querySelector('#subtabs .subtab').click()); ok(await fr.evaluate(`${keys}.sort().join()`) !== want, `${v.url}: a tap on a filter leaves the list on the map`);
   }
