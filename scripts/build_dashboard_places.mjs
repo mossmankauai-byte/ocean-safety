@@ -9,6 +9,8 @@
  * lifeguard hours. This writes every value again from the record with the same id. A place the map no
  * longer has comes out of all three. The tables list a part of the guide: a new place is added by hand,
  * its id alone is enough ({"id":"x"} in DATA, "x":{"k":"food"} in INFO.P), and this fills in the rest.
+ * A park the County closed (park_closed), a trail the State closed (status) and the Weather Service zone of each
+ * beach (z) come along, and the desk reads them before the weather: node tests/dashboard/run.mjs.
  * creator-pois.json, the pick list of creator-dash.html on three islands, is kept the same way.
  * Run it after any change to a Kauaʻi record. scripts/test_pins.py runs the check.
  */
@@ -31,6 +33,9 @@ const by = (...names) => Object.fromEntries(names.flatMap(list).map((r) => [r.id
 // north swell bending onto a west beach: the beaches swellFloor() in index.html covers
 const BEND = vm.runInNewContext('(' + app.match(/const BEND=(\{.*\});/)[1] + ')');
 const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.facing >= BEND.faceLo && b.facing <= BEND.faceHi;
+// the Weather Service forecast zone of each beach, and the zones of each island
+const NWS_ZONE = vm.runInNewContext('(' + app.match(/^const BEACH_NWS_ZONE=(\{.*\});/m)[1] + ')');
+const ISLAND_ZONES = vm.runInNewContext('(' + app.match(/^var GATE_ZONES = (\{.*?\});/m)[1] + ')');
 const BEACH = by('B'), TRAIL = by('HIKES'), RIP = by('CHANNELS');
 const PLACE = by('ACTS', 'FMARKETS', 'FOODS', 'FOOD_TRUCKS', 'DRINKS', 'GAS_STATIONS', 'LOCAL_CRAFTS', 'GROCERIES', 'VENUES');
 
@@ -48,19 +53,22 @@ const copy = (rec, fields, first) => {
   return out;
 };
 
-const INFO_BEACH = ['caution', 'tip', 'parking', 'lg_hours', 'photo', 'photo_credit', 'depth', 'water_temp', 'lat', 'lon', 'sandy', 'name'];
-const INFO_TRAIL = ['difficulty', 'tip', 'warning', 'parking', 'photo', 'photo_credit', 'length_mi', 'elevation_ft', 'duration_hr', 'lat', 'lon', 'name'];
-const INFO_PLACE = ['name', 'r', 'type', 'day', 'days', 'start_min', 'end_min', 'also', 'hours', 'address', 'parking', 'tip', 'phone', 'lat', 'lon'];
+const INFO_BEACH = ['park_closed', 'caution', 'tip', 'parking', 'lg_hours', 'photo', 'photo_credit', 'depth', 'water_temp', 'lat', 'lon', 'sandy', 'name'];
+const INFO_TRAIL = ['status', 'difficulty', 'tip', 'warning', 'parking', 'photo', 'photo_credit', 'length_mi', 'elevation_ft', 'duration_hr', 'lat', 'lon', 'name'];
+const INFO_PLACE = ['park_closed', 'name', 'r', 'type', 'day', 'days', 'start_min', 'end_min', 'also', 'hours', 'address', 'parking', 'tip', 'phone', 'lat', 'lon'];
 
 let html = before;
 const gone = [];
 const swap = (name, value) => { const m = table(html, name); html = html.slice(0, m.index) + `  var ${name} = ${value};` + html.slice(m.index + m[0].length); };
 
+swap('ZONES', JSON.stringify(ISLAND_ZONES));
+
 // EXP: what the desk works out a beach's call from
 const exp = vm.runInNewContext('(' + table(html, 'EXP')[1] + ')');
 swap('EXP', '{' + Object.keys(exp).filter((id) => BEACH[id] || (gone.push('beach ' + id), false)).map((id) => {
   const b = BEACH[id], on = (k, v) => (v ? `,${k}:1` : ''), good = (b.intents || []).join(',');
-  return `${id}:{f:${b.facing}${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
+  if (!NWS_ZONE[id]) throw new Error('build_dashboard_places: no Weather Service zone for ' + id);
+  return `${id}:{f:${b.facing},z:'${NWS_ZONE[id]}'${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
 }).join(',') + '}');
 
 // INFO: what the desk prints

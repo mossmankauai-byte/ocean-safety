@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Copy the surf alert block from index.html into the older app copies, steward.html and p/demo.html,
-and the matcher in scripts/nws_surf.inc.js into netlify/functions/data/nws_surf.mjs for the assistant connector.
+and the matcher in scripts/nws_surf.inc.js into netlify/functions/data/nws_surf.mjs for the assistant connector and
+into dashboard.html for the Home card and the Today tab.
 It also puts scripts/data/today_cond_script.js, with that matcher, on every beach today page (today_script.py).
 
 index.html and the matcher file are the sources. --check changes nothing and exits 1 when a copy is out of date."""
@@ -33,6 +34,15 @@ s = '// Written by scripts/sync_nws_copies.py from scripts/nws_surf.inc.js. Do n
     + (ROOT / 'scripts/nws_surf.inc.js').read_text() + 'export { nwsRead, nwsDirs, nwsCovers, nwsFind };\n'
 if not f.exists() or f.read_text() != s:
     stale.append('netlify/functions/data/nws_surf.mjs')
+    if '--check' not in sys.argv:
+        f.write_text(s)
+# The Dashboard keeps the matcher between the same two marks as index.html.
+f = ROOT / 'dashboard.html'
+old = f.read_text()
+a, z = 'NWS SURF MATCH start: copy of scripts/nws_surf.inc.js */\n', '/* NWS SURF MATCH end */'
+s = old[:old.index(a) + len(a)] + (ROOT / 'scripts/nws_surf.inc.js').read_text() + old[old.index(z):]
+if s != old:
+    stale.append('dashboard.html')
     if '--check' not in sys.argv:
         f.write_text(s)
 stale += today_script.write_pages(check='--check' in sys.argv)

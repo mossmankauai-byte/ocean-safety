@@ -1,4 +1,4 @@
-// /data/maui.js — Maui dataset for OceanSafety (lazy-loaded; sets ISLANDS.maui.data).
+// /data/maui.js: Maui dataset for OceanSafe (lazy-loaded; sets ISLANDS.maui.data).
 // AUTHORED 2026-06-22 by the OceanSafe growth-firm "maui-dataset" workflow:
 //   region authors -> ADVERSARIAL ocean-safety auditors (lifeguard/facing/danger refuted
 //   against mauicounty.gov Ocean Safety + oceansafety.hawaii.gov) -> high-Yelp ancillary.

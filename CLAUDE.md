@@ -312,6 +312,15 @@ read at an offset around the hit.
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
+- The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not
+  reach them. Until Dec 27 2026 the tab never named a surf alert, put a park the County had closed and two trails the State had closed in front of
+  hotel staff as good picks, and on another island read Kauaʻi's beaches with that island's surf. What an agency says now comes before the weather
+  there. `OS_NOTICES` in `dashboard.html` holds the surf alerts, the State's water advisories and the river gauges: under an alert no wave height is
+  shown, an answer older than 45 minutes never reads as "no alert", and a boat, a hike along the water or a beach that is calm now names an alert that
+  starts later today. A closed park or trail (`park_closed` and `status`, copied from the records by the script above) is in no list and stands in the
+  line "Not today". The rule for which beach an alert covers is a copy that `python3 scripts/sync_nws_copies.py` writes. The picks are for Kauaʻi only,
+  as the tables are. After a change to the tab, to the alert rule or to a closure, run `node tests/dashboard/run.mjs`: it opens the tab on made up days,
+  without a browser.
 - A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards
   had one. Where a fact was read goes in `source_notes`. A place that no source knows comes off: the map had an ʻAnini fishing pier that is not
   there and four food trucks nobody lists. `python3 scripts/test_pins.py` reads every card for both.

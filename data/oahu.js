@@ -1,4 +1,4 @@
-// /data/oahu.js — Oʻahu dataset for OceanSafety (lazy-loaded; sets ISLANDS.oahu.data).
+// /data/oahu.js: Oʻahu dataset for OceanSafe (lazy-loaded; sets ISLANDS.oahu.data).
 // AUTHORED 2026-06-22 by the OceanSafe growth-firm "build-oahu-hawaii" workflow (38 agents:
 //   region authors -> ADVERSARIAL ocean-safety auditors -> high-Yelp ancillary).
 // !! NOT HUMAN-SIGNED-OFF. Every beach carries NEEDS-HUMAN-VERIFY; ancillary carries [verify].
