@@ -18,6 +18,7 @@ How a page is made
     the NOAA normals in scripts/data/climate_normals.json, the season lines from the State page, and the
     drive times and park facts from each island's guide pages. The "pick" lines are by trip, never a verdict on water.
   * Waterfalls, black sand and beginner surf on all four islands, from the activity, trail and beach records.
+  * What the parks charge visitors: every state, county and federal place with a fee, from scripts/data/visitor_fees.json.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
 
 Usage:
@@ -460,8 +461,67 @@ def waterfalls(data):
     return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | OceanSafe",
                  f"{len(items)} waterfalls and waterfall hikes on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: which have a roadside lookout, what they cost, hours and hike length.",
                  "Hawaiʻi waterfalls, island by island", "Waterfalls",
-                 f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
+                 f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. Visitors from out of state pay to enter the state and national parks on it: <a href=\"/hawaii/state-park-fees\">what the parks charge</a>. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
                  body, qa, items)
+
+
+# ── what the parks charge visitors ──────────────────────────────────────────
+FEES = json.loads((ROOT / "scripts/data/visitor_fees.json").read_text(encoding="utf-8"))
+WHO = {"state": "State Parks page", "county": "County page", "national": "Federal page"}
+
+
+def park_fees():
+    """Every park and lot that charges visitors from out of state, one table for each island, from scripts/data/visitor_fees.json."""
+    rows = FEES["places"]
+    n = sum(p["parks"] for p in rows if p["by"] == "state")
+    words = "Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split()
+    many = words[n - 10] if 10 <= n <= 20 else str(n)
+    few = dict(enumerate("zero one two three four five six seven eight nine ten".split()))
+    book = [p for p in rows if p["by"] == "state" and p.get("reserve")]
+    state = [x for p in rows if p["by"] == "state" for x in p["name"].replace(" State Parks", " State Park").split(" and ")]
+    short = [x.replace(" State Park", "").replace(" State Monument", "").replace(" State Wayside", "").replace(" State Recreation Area", "") for x in state]
+    body = ""
+    for key in ORDER:
+        mine = [p for p in rows if p["island"] == key]
+        trs = "".join(f'<tr><td><a href="{p["link"]}">{e(p["name"])}</a><br>{e(p["at"])}</td>'
+                      f'<td><strong>{e(p["pays"])}</strong><br>{e(p["note"])} <a href="{e(p["src"])}" rel="noopener">{e(p.get("src_name") or WHO[p["by"]])}</a></td></tr>' for p in mine)
+        body += (f'<div class="grp"><h2>{e(ISL[key]["label"])}: what visitors pay</h2>'
+                 f'<table class="rd"><tbody style="vertical-align:top"><tr><th>Place</th><th>Visitors pay</th></tr>{trs}</tbody></table></div>')
+    booked = "".join(f'<li><a href="{p["link"]}">{e(p["name"])}</a>: {e(p["reserve"])}</li>' for p in rows if p.get("reserve"))
+    free = " &middot; ".join(f'<a href="/{u}">{e(t)}</a>' for u, t in
+                             [("best/best-free-things-to-do-kauai", "Kauaʻi"), ("maui/things-to-do/free-things-to-do-maui", "Maui"),
+                              ("oahu/things-to-do/free-things-to-do-oahu", "Oʻahu"), ("big-island/things-to-do/free-things-to-do-big-island", "the Big Island")]
+                             if (ROOT / f"{u}.html").exists())
+    body += (f'<div class="grp"><h2>Book these before you go</h2><ul class="list">{booked}</ul>'
+             '<p class="note">A reservation does not mean the park is open that day. Read the park\'s own page in the morning.</p></div>'
+             '<div class="grp"><h2>How paying works</h2><ul class="list">'
+             '<li>Hawaiʻi residents enter the state parks free with a Hawaiʻi driver license or state ID.</li>'
+             '<li>Children 3 and under do not pay the entry fee at the state parks. At Hanauma Bay it is 12 and under.</li>'
+             '<li>Bring a credit card. Several state parks take nothing else. The Hanauma Bay lot is the other way round: cash only.</li>'
+             '<li>The America the Beautiful pass covers the national parks and Kīlauea Point. It does not cover state or county parks.</li>'
+             '<li>The $100 charge for visitors from other countries that began in 2026 is for 11 national parks. None of them is in Hawaiʻi.</li></ul></div>'
+             f'<div class="grp"><h2>Where there is no fee</h2><p class="note">We found no visitor fee at the beach parks of Kauaʻi County, or at Honolulu\'s city beach parks other than Hanauma Bay, as of {B.human(FEES["read"])}. '
+             f'Hotels and private lots set their own prices and are not on this page. Free places on our map: {free}.</p></div>'
+             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {B.human(FEES["read"])}. '
+             'Prices change, and the sign or the booking page is the one that counts.</p></div>')
+    qa = [("Which Hawaiʻi state parks charge visitors?",
+           f"{many}: {', '.join(short[:-1])} and {short[-1]}. Hawaiʻi residents with a state ID do not pay."),
+          ("How much do Hawaiʻi state parks cost for non-residents?",
+           "Most ask $5 a person and $10 a vehicle. The Nuʻuanu Pali and Puʻu ʻUalakaʻa (Tantalus) lookouts on Oʻahu ask $7 a vehicle and nothing for each person. Children 3 and under do not pay for entry."),
+          ("Which Hawaiʻi state parks need a reservation?",
+           f"{few[len(book)].capitalize()} of them for visitors from out of state: {', '.join(p['name'] for p in book[:-1])} and {book[-1]['name']}. The others sell entry and parking on the day."),
+          ("Do you have to pay to see Rainbow Falls or Wailua Falls?",
+           "Yes, visitors do since early 2026. Rainbow Falls in Hilo and Wailua Falls on Kauaʻi are both in state parks that ask $5 a person and $10 a vehicle, by credit card. The same payment covers Boiling Pots in Hilo, and ʻŌpaekaʻa Falls on Kauaʻi."),
+          ("Do visitors pay to park at the Kamaʻole beaches in Kīhei?",
+           "Yes, in the paved lots at Kamaʻole Beach Parks I and III, since July 15, 2026. It is $10 a day, $50 a week or $150 a month. Before 10am on weekends and county holidays those lots are for residents only."),
+          ("Are Hawaiʻi's beaches free?",
+           "Most are. Where there is a fee it is charged by the park or its parking lot, and the ones we found are on this page: Hāʻena, Mākena, Waiʻānapanapa, Hāpuna and Kua Bay among the state parks, and Hanauma Bay, Kahaluʻu and two of the Kamaʻole parks among the county ones.")]
+    lede = (f"{many} Hawaiʻi state parks charge visitors who live outside Hawaiʻi. Most ask $5 a person and $10 a vehicle, and {few[len(book)]} need a reservation before you come. "
+            "The counties charge at Hanauma Bay, Kahaluʻu and two Kamaʻole beach parks, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
+    return shell("state-park-fees", f"Hawaiʻi State Park Fees for Non-Residents: All {n} Parks",
+                 f"What visitors pay at Hawaiʻi's {n} state parks with a fee, at Hanauma Bay and the Kamaʻole beaches, and at the national parks. Which need a reservation.",
+                 "What Hawaiʻi's parks charge visitors", "Park fees for visitors", lede, body, qa,
+                 [(f"{p['name']}, {ISL[p['island']]['label']}", SITE + p["link"]) for p in rows])
 
 
 def by_activity(data, slug, title, desc, h1, short, lede, pick, kind, qa, order=lambda b: (B.warn(b), not T.guarded(b), S.nm(b))):
@@ -768,6 +828,7 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
+         ("state-park-fees", "What the parks charge visitors"),
          ("black-sand-beaches", "Black sand beaches"),
          ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
@@ -796,6 +857,7 @@ def build():
              "hawaii/calm-beaches-in-winter.html": calm_side(data),
              "hawaii/check-a-beach-before-you-go.html": check_page(),
              "hawaii/waterfalls.html": waterfalls(data),
+             "hawaii/state-park-fees.html": park_fees(),
              "hawaii/black-sand-beaches.html": sand(data),
              "hawaii/beginner-surf-beaches.html": learn(data),
              **{f"hawaii/{pair_slug(a, b)}.html": versus(data, a, b) for a, b in PAIRS},

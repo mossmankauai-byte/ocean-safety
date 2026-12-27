@@ -258,7 +258,7 @@ OPEN_NOTES = {
     "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
                    "hazardous ocean conditions, and announces it in press releases at kauai.gov. A locked gate means do not go around it.",
     "kee": "Keʻe Beach is inside Hāʻena State Park. Visitors who are not Hawaiʻi residents need an advance reservation from the "
-           "State (dlnr.hawaii.gov/dsp/haena), and the park can close after heavy rain.",
+           "State (gohaena.com), and the park can close after heavy rain.",
     "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
                    "and reservations on this page.",
     # Read 26 Dec 2026 at kauai.gov/Government/Departments-Agencies/Parks. Take this line out when the County takes the park

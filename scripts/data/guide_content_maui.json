@@ -787,6 +787,10 @@
     "label": "Cell service on Maui"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/maui/today/",
     "label": "Today's Maui beach conditions"
    }
@@ -859,6 +863,10 @@
    {
     "href": "/maui/guide/cell-service-connectivity-maui",
     "label": "Cell service on Maui"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/maui/guide/haleakala-sunrise-reservations",
@@ -2325,6 +2333,10 @@
     "label": "Maui travel guide"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/maui/today/",
     "label": "Maui beach conditions today"
    }
@@ -2380,6 +2392,10 @@
    {
     "href": "/maui/beaches/east-maui-hana-beaches",
     "label": "East Maui and Hāna beaches"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/maui/today/",
