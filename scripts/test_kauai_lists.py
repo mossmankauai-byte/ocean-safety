@@ -28,7 +28,7 @@ CRUMB = re.compile(r'<nav class="crumb">[^\n]*&rsaquo; ([^<]*)</nav>')
 TITLE = re.compile(r"<title>([^<]*)</title>")
 DESC = re.compile(r'<meta name="description" content="([^"]*)"')
 COUNT = re.compile(r"\b(\d+) Places\b")
-MAP_LINK = re.compile(r'href="/\?island=kauai&amp;food=([a-z0-9_]+)"')
+MAP_LINK = re.compile(r'href="/\?island=kauai&amp;(food|hike|beach|act)=([a-z0-9_]+)"')
 DASH = re.compile("[\u2013\u2014]")
 CHIP = re.compile(r'<a class="chip" href="[^"]+">([^<]*)</a>')
 CUT_AT = 40   # the delivery that made these pages cut a path label at 40 characters, mid word
@@ -94,9 +94,9 @@ def test_pages(d, ids, over):
                 continue
             ok(day in text(why), f"{path}: the row for {row['name']} does not say it was read on {day}")
             link = MAP_LINK.findall(links)
-            want = [row["id"]] if row.get("id") and row.get("map", True) else []
+            want = [(K.kind_of(row), row["id"])] if row.get("id") and row.get("map", True) else []
             ok(link == want, f"{path}: {row['name']} map link is {link}, expected {want}")
-            ok(not link or link[0] in ids, f"{path}: {row['name']} links to a record the map does not have")
+            ok(not link or link[0][1] in ids[link[0][0]], f"{path}: {row['name']} links to a record the map does not have")
             ok(("data-place" in attrs) == bool(row.get("id")), f"{path}: {row['name']} data-place does not follow its record id")
             ok(row.get("map", True) or row.get("map_note"), f"{path}: {row['name']} holds its map link back without saying why")
             ok('target="_blank"' not in links or 'rel="noopener"' in links, f"{path}: {row['name']} opens a new tab without rel=noopener")
@@ -116,12 +116,12 @@ def test_no_closed_place(d, over):
             # and the kids list named Salt Pond Beach Park in its description while the County listed the park as closed
             for what, m in (("title", TITLE.search(h)), ("description", DESC.search(h))):
                 s = html.unescape(m.group(1)) if m else ""
-                ok(not rx.search(s) or "closed" in s, f"best/{p.name}: the {what} names {c['name']} without saying it is closed")
+                ok(not rx.search(s) or "closed" in s.lower(), f"best/{p.name}: the {what} names {c['name']} without saying it is closed")
         for path, v in over.items():
             if path.startswith("best/"):
                 for field in ("title", "desc"):
                     s = v[field]
-                    ok(not rx.search(s) or "closed" in s, f"{path}: the {field} names {c['name']} without saying it is closed")
+                    ok(not rx.search(s) or "closed" in s.lower(), f"{path}: the {field} names {c['name']} without saying it is closed")
     # the patterns find the places they are for, and leave the beach beside the restaurant alone
     hit = lambda name: [c["name"] for c in d["closed"] if re.search(c["match"], name, re.I)]
     ok(hit("The Beach House") == ["The Beach House Restaurant"] and hit("RumFire Poipu Beach") == ["RumFire Poipu Beach"]

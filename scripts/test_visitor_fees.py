@@ -11,7 +11,7 @@ scripts/data/visitor_fees.json is the one place a price is kept. This reads the 
 
 - the card of each place on the map (price and tags of an activity, parking line of a beach or trail),
 - the page of all fees, hawaii/state-park-fees.html,
-- the lists of free things to do,
+- the lists of free things to do, and the guides with a line of free places,
 - pages that still give a price from before.
 
 After a price change: read the agency's page, change the JSON and its `read` day, change the
@@ -109,6 +109,21 @@ def the_free_lists(recs):
             ok(hit is None, f"{f.relative_to(ROOT)}: lists {href} as free, and {hit} charges visitors")
 
 
+def the_free_sentences(recs):
+    """The guides that say "Free on the map: this place, that place"."""
+    seen = 0
+    paid = {recs[c]["name"]: p for p in FEES["places"] for c in p["cards"] if c in recs}
+    for path in sorted(ROOT.rglob("*.html")):
+        if SKIP & set(path.relative_to(ROOT).parts):
+            continue
+        for said in re.findall(r"Free on the map: ([^<]*)", path.read_text(encoding="utf-8", errors="ignore")):
+            seen += 1
+            said = html.unescape(said)
+            for name, p in paid.items():
+                ok(name not in said, f"{path.relative_to(ROOT)}: says {name} is free, and it charges visitors {p['pays']}")
+    ok(seen >= 2, "no guide with a line of free places was found: its words changed, so this check reads nothing")
+
+
 def old_prices():
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT)
@@ -125,6 +140,7 @@ def main():
     the_cards(recs)
     the_page()
     the_free_lists(recs)
+    the_free_sentences(recs)
     old_prices()
     age = (datetime.date.today() - datetime.date.fromisoformat(FEES["read"])).days
     if age > 180:

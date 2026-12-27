@@ -11,9 +11,11 @@ How a page is made
     at the source the row names. A place with no website of its own was checked at its Google Maps listing,
     and the row says so. A fact that comes from our June note says that too.
   * The page says what it is ordered by (best/DELIVERY.yml). Kauaʻi lists may name a pick.
-  * A row whose place has a record on the map carries data-place, and links the map card (?food=, which opens
-    food, food truck and drink records). `map: false` holds that link while the card still says something the
-    place's website no longer does.
+  * A row whose place has a record on the map carries data-place, and links the map card. `kind` says which list the
+    record is in: food (the default: food, food truck and drink records), hike, beach or act. `map: false` holds that
+    link while the card still says something the place's website no longer does.
+  * A trail row follows its record: a trail the State lists as closed is never a row, and a row for one that is
+    partly open says so.
   * A place in `closed` is never a row on any page in /best/. The page that used to rank it says so in its
     opening lines instead.
   * The questions block in the page's data is dropped: its text named the old first pick, and nothing on the
@@ -52,7 +54,7 @@ INTRO_RE = re.compile(r'<p class="intro">.*?</p>', re.S)
 NOTE_STYLE = 'font-size:12px;color:var(--mute);margin:-6px 0 16px'
 NOTE_RE = re.compile(r'<p style="' + re.escape(NOTE_STYLE) + r'">.*?</p>', re.S)
 ROW_START = '<div class="pick"'
-RECORDS = ("FOODS", "FOOD_TRUCKS", "DRINKS")
+RECORDS = {"food": ("FOODS", "FOOD_TRUCKS", "DRINKS"), "hike": ("HIKES",), "beach": ("B",), "act": ("ACTS",)}   # by the word the app opens them with
 DASH = re.compile("[\u2012\u2013\u2014\u2015]")
 # An ʻokina typed as an apostrophe in a Hawaiian place name.
 PLAIN_OKINA = re.compile(r"Kaua'i|Po'ip|Kapa'a|Lihu'e|Līhu'e|O'ahu|Hawai'i|Kaumuali'i|'Ele'ele")
@@ -65,13 +67,25 @@ def load():
 
 
 def map_ids():
-    """The ids of the Kauaʻi food, food truck and drink records, which ?food= opens in the app."""
+    """The ids of the Kauaʻi records by kind: what ?food=, ?hike=, ?beach= and ?act= open in the app."""
     ix = (ROOT / "index.html").read_text(encoding="utf-8")
-    ids = set()
-    for name in RECORDS:
-        i = ix.index(f"let {name}=[")
-        ids.update(re.findall(r"\{id:'([\w-]+)'", ix[i:ix.index("\n];", i)]))
+    ids = {}
+    for kind, names in RECORDS.items():
+        ids[kind] = set()
+        for name in names:
+            i = ix.index(f"let {name}=[")
+            ids[kind].update(re.findall(r"""\{"?id"?:['"]([\w-]+)['"]""", ix[i:ix.index("\n];", i)]))
     return ids
+
+
+def kind_of(row):
+    return row.get("kind", "food")
+
+
+def trail_status():
+    """Kauaʻi trails with a closure or a notice on their record, by id."""
+    rows = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["trails"]
+    return {t["id"]: t["status"] for t in rows if t["island"] == "kauai" and t.get("status")}
 
 
 def on_map(row):
@@ -86,7 +100,7 @@ def links(row):
         q = urllib.parse.quote_plus(row["maps_q"])
         out.append(f'<a href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">Google Maps ↗</a>')
     if on_map(row):
-        out.append(f'<a href="/?island=kauai&amp;food={e(row["id"])}">Open in OceanSafe →</a>')
+        out.append(f'<a href="/?island=kauai&amp;{kind_of(row)}={e(row["id"])}">Open in OceanSafe →</a>')
     return out
 
 
@@ -104,6 +118,7 @@ def check_data(d, ids):
     """Stop on anything a page must never carry."""
     problems = []
     closed = [re.compile(c["match"], re.I) for c in d["closed"]]
+    trails = trail_status()
     for path, page in d["pages"].items():
         if not (ROOT / f"{path}.html").is_file():
             problems.append(f"{path}: no such page")
@@ -116,8 +131,14 @@ def check_data(d, ids):
                     problems.append(f"{who}: no {f}")
             if any(c.search(row.get("name", "")) for c in closed):
                 problems.append(f"{who}: a closed place is a row")
-            if row.get("id") and row["id"] not in ids:
-                problems.append(f'{who}: no record {row["id"]} on the Kauaʻi map')
+            if kind_of(row) not in RECORDS:
+                problems.append(f'{who}: no such kind {row["kind"]}')
+            elif row.get("id") and row["id"] not in ids[kind_of(row)]:
+                problems.append(f'{who}: no {kind_of(row)} record {row["id"]} on the Kauaʻi map')
+            if kind_of(row) == "hike" and trails.get(row.get("id")) == "closed":
+                problems.append(f"{who}: the State lists this trail as closed")
+            if kind_of(row) == "hike" and trails.get(row.get("id")) == "partial" and "open only" not in row["text"].lower():
+                problems.append(f"{who}: part of this trail is closed and the row does not say so")
             if row.get("map") is False and not row.get("map_note"):
                 problems.append(f"{who}: the map link is held with no reason")
             if row.get("site") and (not row["site"].startswith("https://") or not row.get("site_label")):

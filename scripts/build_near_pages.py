@@ -185,7 +185,8 @@ def page(k, place, data, all_places):
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
     food = near(data["food"], lat, lon, 6, cap=8)
     acts = near(data["acts"], lat, lon, 6, cap=10)
-    trails = near(data["trails"], lat, lon, 4, cap=12)
+    trails = near(data["trails"], lat, lon, 99, cap=12)
+    trails = sorted(trails, key=lambda t: t[1].get("status") == "closed")[:4]   # a trail its agency lists as closed comes after every open one
     markets = near(data["markets"], lat, lon, 4, cap=10)
 
     # The Hawaiʻi Island port pages are the first built under the no ranking rule. Older pages follow in their own pass.
@@ -251,7 +252,7 @@ def page(k, place, data, all_places):
         def tr_href(t):
             s = t["id"].replace("_", "-")
             return f"/{path}/trails/{s}" if exists(f"{path}/trails/{s}") else f"/?island={k}&amp;hike={e(t['id'])}"
-        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}") for d, t in trails)
+        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}{'. ' + e(t['status_note']) if t.get('status_note') else ''}") for d, t in trails)
         secs.append(f'<section class="sec"><h2>Trails nearby</h2><ul>{rows}</ul></section>')
     if markets:
         rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {DAYS[m['day']]}s") for d, m in markets if isinstance(m.get("day"), int))

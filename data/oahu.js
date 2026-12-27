@@ -160,7 +160,7 @@
       "walk",
       "photography"
     ],
-    "tip": "The most sheltered, family-oriented North Shore beach park and the safest local swim option, especially in summer — but it is still North Shore: respect the harbor channel current and never swim when winter surf is up. Keep kids in the guarded, sheltered pocket only.",
+    "tip": "The most sheltered, family-oriented beach park on the North Shore, at its gentlest in summer. It is still the North Shore: respect the harbor channel current and never swim when winter surf is up. Keep kids in the guarded, sheltered pocket only.",
     "photo": "",
     "pois": [],
     "warning_only": false,
@@ -277,7 +277,7 @@
       "tidepools",
       "photography"
     ],
-    "tip": "Named for three flat reef tables that surface at low tide — excellent, easy summer snorkeling next to Sharks Cove. Like its neighbor, it is only safe on flat summer days; any swell makes the shallow reef dangerous. People die here every winter trying to swim during big swells.",
+    "tip": "Named for three flat reef tables that surface at low tide. Excellent, easy summer snorkeling next to Sharks Cove. Like its neighbor, it is only for flat summer days: any swell makes the shallow reef dangerous. People have died here trying to swim in big winter swells.",
     "photo": "",
     "pois": [],
     "warning_only": true,
@@ -845,7 +845,7 @@
       "sunset",
       "photography"
     ],
-    "tip": "Four man-made, breakwater-protected lagoons — the calmest, most kid-safe water on the Leeward coast. No city lifeguards; the resort posts swim at your own risk. The water is calm, but calm water still drowns young kids and older swimmers. Watch your own people closely and never leave kids alone in the water.",
+    "tip": "Four man-made lagoons behind breakwaters, usually the calmest water on the Leeward coast. No city lifeguards; the resort posts swim at your own risk. Calm water still drowns young kids and older swimmers. Watch your own people closely and never leave kids alone in the water.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Ko_Olina_Lagoon_3.jpg?width=800", "photo_credit": "Farragutful / CC BY-SA 4.0",
     "pois": [],
     "source_notes": "lg=none confirmed via koolina.com (no lifeguards on duty, swim at own risk) and absence from Honolulu Ocean Safety tower list (towers 40-50 cover the public Waianae parks, not Ko Olina) + oceansafety.hawaii.gov lifeguarded-beaches list; Ko Olina faces west per koolina.com/destination/lagoons, facing ~225 (WSW/lagoon openings) is consistent; coords plausible for Lagoon area. Lowest-risk water on this coast but still unguarded. NEEDS-HUMAN-VERIFY"
@@ -1084,7 +1084,7 @@
     "tip": "The last beach before Kaʻena Point — stunning and wild. Treat it as a photography and sunset spot, not a swim spot, unless the ocean is dead flat.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Keawaula_Beach_(27198349524).jpg?width=800", "photo_credit": "Thomas Woodtli / CC BY-SA 2.0",
     "pois": [],
-    "source_notes": "Tower 50 'Keawaʻula Beach Park (Kaena Point State Park)' (81-601 Farrington Hwy) on honolulu.gov/hosd list + 'Keawaula Beach' on oceansafety.hawaii.gov (8am–6:30pm) — kept warning_only because site is remote/often unstaffed and notorious for drownings. CITATION CORRECTION: the draft cited Honolulu Civil Beat's 2025 'deadly Oʻahu beach' feature as evidence — that article is actually about KE IKI BEACH (North Shore), NOT Yokohama; removed as support. Real recent fatalities: Oct 2025 two 17-year-olds (Siufanua, Hampp-Iriarte) swept off rocks near Yokohama/Kaena Point (Hoodline/Star-Advertiser). Faces W/WNW open to full west swell; sb high for dumping shorebreak. Coords plausible for Keawaula. NEEDS-HUMAN-VERIFY"
+    "source_notes": "Tower 50 'Keawaʻula Beach Park (Kaena Point State Park)' (81-601 Farrington Hwy) on honolulu.gov/hosd list + 'Keawaula Beach' on oceansafety.hawaii.gov (8am–6:30pm) — kept warning_only because site is remote/often unstaffed and notorious for drownings. CITATION CORRECTION: the draft cited Honolulu Civil Beat's 2025 'deadly Oʻahu beach' feature as evidence — that article is actually about KE IKI BEACH (North Shore), NOT Yokohama; removed as support. Real recent fatalities: Oct 2025 two 17-year-olds swept off rocks near Yokohama/Kaena Point (Hoodline/Star-Advertiser). Faces W/WNW open to full west swell; sb high for dumping shorebreak. Coords plausible for Keawaula. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "duke_kahanamoku",
