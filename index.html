@@ -3132,6 +3132,7 @@ window.switchLang = function(code){
   function tnode(node){
     var raw=node.nodeValue; if(!raw) return; var key=norm(raw); if(!key) return;
     var el=node.parentNode, k=el&&el.getAttribute&&el.getAttribute('data-k');
+    if(el&&/^(?:SCRIPT|STYLE)$/.test(el.nodeName)) return;   // code: on a slow connection the last script of the page can arrive after the dictionary, in pieces
     var t=k?DICT[k]:null; if(t==null) t=DICT[key]; if(t==null && PATS.length) t=tpat(key); if(t!=null && t!==key){ var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0]; node.nodeValue=lead+t+trail; }
   }
   function sweep(root){
@@ -6636,7 +6637,7 @@ function pcCredit(item){
 // PLAN tab data — beach walks + the Ke Ala Hele Makalae bike path (beaches/food/drinks reuse B/FOODS/DRINKS).
 const WALKS=[
   {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
-  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in about 2 miles from Shipwreck Beach. Wild sea cliffs, caves and dunes; no lifeguard, bring water.'},
+  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.'},
   {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',note:'Flat seaside walk on the coastal path; shave ice in town.'},
   {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',note:'Protected, family-easy walk by the rock-walled pools.'},
   {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',note:'Two-mile crescent bay to the historic pier.'},
@@ -8948,10 +8949,12 @@ function _planOpenFor(item,part){
 var _PLAN_SNACK=/^(?:shave ice|ice cream|desserts?|donuts|juice|a[cç]a[ií]|coffee|old-school bakery|bakery \/ (?:malasadas|donuts|coffee))/i;
 // Is a place in the area of the plan? A record can name a town or a district instead of a side: `also` in ISLANDS says which side has it.
 function _planIn(x){ return x.r===_planArea || ((window.ACTIVE&&ACTIVE.regions)||[]).some(function(g){ return g.r===_planArea && (g.also||[]).indexOf(x.r)>=0; }); }
+// The places of a list that are in it, the side's own first: from Pāʻia, coffee in Wailuku is a drive of 20 minutes.
+function _planHere(list){ return list.filter(_planIn).sort(function(a,b){ return (b.r===_planArea)-(a.r===_planArea); }); }
 // The places to eat or drink that a plan can offer in its area at one part of the day. Vendors inside a venue (Coconut Marketplace)
 // stay out: most have no sourced hours, and unknown hours read as open. They stay reachable on Town through the venue pin.
 function _planPlaces(list,part){
-  return list.filter(function(x){ return _planIn(x) && !x.venue && _planOpenFor(x,part) && !((part==='lunch'||part==='dinner') && _PLAN_SNACK.test(x.type||'')); });
+  return _planHere(list).filter(function(x){ return !x.venue && _planOpenFor(x,part) && !((part==='lunch'||part==='dinner') && _PLAN_SNACK.test(x.type||'')); });
 }
 // Pick the top choice normally, or a random valid one when Shuffle is on.
 function _planChoose(list){ if(!list||!list.length) return null; return (_planRandom && list.length>1) ? list[Math.floor(Math.random()*list.length)] : list[0]; }
@@ -8979,7 +8982,7 @@ function _planWalks(part){
 }
 function _planActs(part){
   var rough=_planRough(), wet=_planWet();
-  var l=ACTS.filter(function(x){ return _planIn(x) && !x.beach_id && !(rough&&x.sea) && !(wet&&x.type==='hike') && !x.park_closed && _planOpenFor(x,part) && !_planShoreNws(x); });
+  var l=_planHere(ACTS).filter(function(x){ return !x.beach_id && !(rough&&x.sea) && !(wet&&x.type==='hike') && !x.park_closed && _planOpenFor(x,part) && !_planShoreNws(x); });
   var roof=function(x){ return (x.tags||[]).some(function(k){ return k==='rain_ok'||k==='indoor'; })?2:x.type==='scenic'||x.type==='playground'?0:1; };
   return wet ? l.sort(function(a,b){ return roof(b)-roof(a); }) : l;
 }
@@ -8987,7 +8990,7 @@ function _planActs(part){
 function _planTrails(){
   if(_planIsKauai()) return _planArea==='West Side' ? _planWestHikes() : [];
   var o={easy:0,moderate:1}, rough=_planRough();
-  return _planWet() ? [] : HIKES.filter(function(h){ return _planIn(h) && !h.status && h.difficulty in o && !(rough&&h.sea) && !_planShoreNws(h); }).sort(function(a,b){ return o[a.difficulty]-o[b.difficulty]; });
+  return _planWet() ? [] : _planHere(HIKES).filter(function(h){ return !h.status && h.difficulty in o && !(rough&&h.sea) && !_planShoreNws(h); }).sort(function(a,b){ return o[a.difficulty]-o[b.difficulty]; });
 }
 // The one to offer: a walk or the bike path of Kauaʻi, else something to do, else a trail, else null, and the day has one stop less.
 function _planLandPick(part,used){
@@ -9103,13 +9106,12 @@ function buildPlanDay(){
 function _planSlotSub(s){
   var it=s.ref;
   if(s.kind==='beach'){
-    var word, _pn=_planBeachNws(it);
+    // The call on the beach's own card. For a later day there is none, only what the beach is known for.
+    var word='', _pn=_planBeachNws(it), _sc=_planDay===0 && typeof scored!=='undefined' && scored[it.id], ints=_planVibeObj().ints;
     if(_pn) word=_pn.ev+'. Stay out of the water';
-    else if(_planDay===0 && typeof scored!=='undefined' && scored[it.id]){
-      var st=waterScore(it).status; if(st==='green' && nwsUn()) st='yellow';
-      word=st==='green'?('Good for '+_planVibeObj().label.toLowerCase()+' today'):st==='yellow'?'Okay today, use caution':st==='warning'?(it.danger||'Use caution'):'Calmer water elsewhere today';
-    } else word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
-    return word+' · '+it.r;
+    else if(_sc) word=it.warning_only||outWhy(it,_sc._c)?'Stay out of the water today':waterScore(it).status==='green'&&!nwsUn()?'Good today':'Okay, use caution';
+    else if((it.intents||[]).some(function(k){return ints.indexOf(k)>=0;})) word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
+    return (word?word+' · ':'')+it.r;
   }
   if(s.kind==='drink'||s.kind==='food') return (it.type||'')+' · '+it.r+(it.price?' · '+it.price:'');
   if(s.kind==='walk'||s.kind==='bike') return _planClip(it.note||'',80)+' · '+it.r;
@@ -9311,7 +9313,7 @@ function planRandomize(){ _planRandom=true; planRebuild(); }
 function planSwap(idx){
   _planPickSlot=idx;
   var s=_planSlots[idx], kind=s.kind, area=_planArea, part=s.when==='Afternoon'?'afternoon':'late', opts=[];
-  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b);}).map(function(b){return {kind:'beach',it:b};});
+  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b) && _planWaterRank(b)>0;}).sort(function(a,b){return _planWaterRank(b)-_planWaterRank(a);}).map(function(b){return {kind:'beach',it:b};});
   else if(kind==='drink') opts=_planPlaces(DRINKS,'morning').map(function(x){return {kind:'drink',it:x};});
   else if(kind==='food') opts=_planPlaces(FOODS,s.when==='Morning'?'morning':s.when==='Evening'?'dinner':'lunch').map(function(x){return {kind:'food',it:x};});
   else if(kind==='walk'||kind==='bike') opts=_planWalks(part).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));

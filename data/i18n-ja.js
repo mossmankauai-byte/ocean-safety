@@ -1356,7 +1356,7 @@ window.I18N.ja=Object.assign({"Light":"弱い風",
 "No accounts and no signup. We never learn your name. We use privacy-respecting analytics and, on partner links, a visit counter; both turn off if your browser sends Do Not Track. If you tap Locate Me, a ~1 km-rounded position goes to our server to fetch your local forecast. Full detail:":"アカウントも登録も不要です。お名前を知ることはありません。プライバシーに配慮したアクセス解析と、提携先のリンクでは訪問カウンターを使用します。ブラウザーが「Do Not Track」を送信している場合、どちらも無効になります。「現在地を取得」をタップすると、約1 km単位に丸めた位置情報が、現地の予報を取得するために当方のサーバーへ送られます。詳細：",
 "I Understand, Continue":"理解しました。続ける",
 "Easy oceanfront stroll past the blowhole; flat and short, great at sunset.":"潮吹き穴のそばを通る、海沿いのやさしい散歩道。平らで短く、夕日の時間が特におすすめです。",
-"Wild sea-cliff coast past sea caves and dunes; no facilities or lifeguard, bring water.":"海食洞や砂丘を通る、手つかずの海の崖の道。設備もライフガードもないので、水を持参してください。",
+"Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.":"道路は土曜から月曜のみ開放。他の日はシップレック・ビーチから約3.2km歩きます。",
 "Māhāʻulepū cliff walk":"マハウレプの崖の道",
 "Flat seaside walk on the coastal path; shave ice in town.":"海岸遊歩道の平らな散歩。町でシェイブアイスも楽しめます。",
 "Kapaʻa coastal path stroll":"カパア海岸遊歩道の散歩",
@@ -1908,11 +1908,17 @@ window.I18N.ja=Object.assign({"Lifeguards by day. Keep children on the shallow s
 "Lifeguards by day. Surf breaks just offshore: watch for boards. Wide beach in front of Kapiʻolani Park, a longtime LGBTQ gathering spot.":"日中はライフガードがいます。すぐ沖で波が割れるので、ボードに注意してください。カピオラニ公園の前の広いビーチで、昔からLGBTQの人たちが集まる場所です。",
 "Lifeguards by day. Monk seals rest here: stay at least 50 feet away. Locals' beach by the old natatorium, inside a reef.":"日中はライフガードがいます。モンクアザラシが休みに来ます。50フィート（約15メートル）以上離れてください。古いナタトリウム（海水プール跡）のそばにある地元の人のビーチで、リーフの内側にあります。",
 "Lifeguards by day. Swim in the marked zone: surfers use the break just offshore. Restrooms, showers and shade right behind the sand.":"日中はライフガードがいます。表示された遊泳区域で泳いでください。すぐ沖のポイントはサーファーが使っています。砂浜のすぐ裏にトイレ、シャワー、日陰があります。"},window.I18N.ja);
-// The Swap list of the day plan (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+// The Swap list of the day plan and the greeting for a visitor with saved places (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
 window.I18N.ja=Object.assign({"morning":"朝",
 "late morning":"午前遅め",
 "lunch":"昼食",
 "afternoon":"午後",
 "evening":"夕方",
+"Good today":"今日におすすめ",
+"Eat":"食事",
+"Ride":"サイクリング",
+"Hike":"ハイキング",
+"Open the list":"開く",
+"You have 1 saved place from before":"以前に保存した場所が1件あります",
 "Tap the heart to save a place, saved first.":"ハートをタップすると保存できます。保存した場所が先に表示されます。"},window.I18N.ja);
-window.I18N_PAT.ja=[["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}の{1}の行き先を変更"]].concat(window.I18N_PAT.ja||[]);
+window.I18N_PAT.ja=[["You have (\\d+) saved places from before","以前に保存した場所が{1}件あります"],["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}の{1}の行き先を変更"]].concat(window.I18N_PAT.ja||[]);

@@ -370,10 +370,26 @@ read at an offset around the hit.
   activities, sunset among them, and a side was green at 2 feet of surf with every beach on it under a caution. The day plan says "water
   looks calm" only of a green side. `_planWaterRank` decides which beach it may name: never a ledge, a surf break or a beach for walking, and on a
   later day none where the forecast is over the height at which a card says stay out. `node tests/nws/calls.mjs` compares all of it with the cards.
+- A day plan that keeps people on land has its stops on land. `_planLandPick` takes a walk or the bike path (Kauaʻi), then an activity, then an easy or
+  moderate trail. Never a beach with a second card among the activities (`beach_id`). In big surf or brown water nothing with a shore of its own (`sea`,
+  `_PLAN_SHORE_WALK`), after a day of heavy rain no trail but the easy ones of Kauaʻi's west side, and what stands under a roof first. Nothing on a shore
+  that an alert covers that day (`_planShoreNws`). With nothing left the day has one stop less. Until Dec 27 2026 a plan could say "We kept the day on
+  land" and send people to Hoʻokipa or Lanikai, on eleven of the twelve sides of Maui, Oʻahu and Hawaiʻi Island. The Swap list of a stop goes by the same
+  rules, and holds a beach only when `_planWaterRank` lets a plan name it. A record whose `r` is a town or a district (Honolulu, Central Maui) belongs to
+  the side that names it in `also` (`ISLANDS`), after that side's own places: without it 34 places were in no plan. A plan shows 80 characters of the
+  `note` of a walk (`WALKS`) and reads its `hours`, never the hours in its text. Kōkeʻe Natural History Museum is out of `WALKS` until someone
+  confirms that it is open again after Hurricane Lowell. After a change run `node tests/plan-shore/land.mjs` and `node tests/plan-shore/run.mjs`.
+- A saved place (the heart, "Save this day") is in one set for all four islands, `kbg_saves_v1`, by kind and id. It shows on the island whose lists have it
+  (`_savedItem` in `index.html`), and the badge, the greeting at the start and "Clear all" go by what this island's list shows. Nothing is deleted because a
+  list does not have it: it can be another island's, a partner's pin that has not landed yet, or a restaurant that opens again. The table of kinds
+  (`KBG_SAVED_KIND_META`) asks for its lists when it needs them, because `repointIslandGlobals` swaps them. Until Dec 27 2026 it held Kauaʻi's, so on Maui,
+  Oʻahu and Hawaiʻi Island a heart lit up and the place was gone at once. No id may stand on two islands. `steward.html` and `p/demo.html` have copies.
+  After a change run `node tests/saves/run.mjs`: it taps one place of every kind on four islands, reloads, changes the island and comes back.
 - The translation layer in `index.html` swaps one text node at a time. So a sentence that changes stands in an element of its own, and a text with a number
   needs a pattern (`I18N_PAT`): what a pattern catches is looked up in the dictionary only. `data-k` on an element names the entry to look up first, for a
   short word with two meanings. Labels (`aria-label`, `title`, `placeholder`) are translated when their element is added: one that is set later goes
-  through `shT(...)` where it is written. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
+  through `shT(...)` where it is written. It leaves `script` and `style` alone, because a script that arrives in pieces after the dictionary would not run
+  once a piece is translated. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
   out in English in Japanese and Hindi. After a change to a text of the app run `node tests/lang/run.mjs`, then `node tests/lang/screens.mjs`,
   which opens the app's own screens in both languages and lists every text still in English.
 - The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not

@@ -4158,8 +4158,9 @@ function nwsAreaNote(region){
 // (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
 // a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
 // stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+function _seaShores(x){ return (x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)); }
 function nwsPlace(x){
-  const l=(x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
+  const l=_seaShores(x).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
   const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
   return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
 }
@@ -4546,7 +4547,7 @@ function pcCredit(item){
 // PLAN tab data — beach walks + the Ke Ala Hele Makalae bike path (beaches/food/drinks reuse B/FOODS/DRINKS).
 const WALKS=[
   {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
-  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in about 2 miles from Shipwreck Beach. Wild sea cliffs, caves and dunes; no lifeguard, bring water.'},
+  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.'},
   {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',note:'Flat seaside walk on the coastal path; shave ice in town.'},
   {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',note:'Protected, family-easy walk by the rock-walled pools.'},
   {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',note:'Two-mile crescent bay to the historic pier.'},

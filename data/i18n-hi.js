@@ -1548,7 +1548,7 @@ window.I18N.hi=Object.assign({"Light":"हल्की हवा",
 "No accounts and no signup. We never learn your name. We use privacy-respecting analytics and, on partner links, a visit counter; both turn off if your browser sends Do Not Track. If you tap Locate Me, a ~1 km-rounded position goes to our server to fetch your local forecast. Full detail:":"कोई अकाउंट नहीं, कोई साइन-अप नहीं। हमें आपका नाम कभी पता नहीं चलता। हम निजता का ध्यान रखने वाला एनालिटिक्स और, पार्टनर लिंक पर, विज़िट काउंटर इस्तेमाल करते हैं; अगर आपका ब्राउज़र Do Not Track भेजता है, तो दोनों बंद हो जाते हैं। अगर आप “मुझे ढूँढें” पर टैप करते हैं, तो करीब 1 किमी तक गोल की गई स्थिति आपका स्थानीय पूर्वानुमान लाने के लिए हमारे सर्वर पर जाती है। पूरी जानकारी:",
 "I Understand, Continue":"समझ लिया, आगे बढ़ें",
 "Easy oceanfront stroll past the blowhole; flat and short, great at sunset.":"ब्लोहोल के पास से गुज़रती समुद्र किनारे की आसान सैर; समतल और छोटी, सूर्यास्त के समय बहुत सुंदर।",
-"Wild sea-cliff coast past sea caves and dunes; no facilities or lifeguard, bring water.":"समुद्री गुफाओं और रेत के टीलों के पास से गुज़रता जंगली चट्टानी तट; न सुविधाएँ, न लाइफ़गार्ड, पानी साथ लाएँ।",
+"Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.":"सड़क केवल शनिवार से सोमवार खुलती है; बाकी दिन शिपरेक बीच से 2 मील पैदल चलें।",
 "Māhāʻulepū cliff walk":"माहाउलेपू की चट्टानी सैर",
 "Flat seaside walk on the coastal path; shave ice in town.":"तटीय पथ पर समुद्र किनारे समतल सैर; कस्बे में शेव आइस।",
 "Kapaʻa coastal path stroll":"कपाʻआ तटीय पथ की सैर",
@@ -2101,11 +2101,17 @@ window.I18N.hi=Object.assign({"Lifeguards by day. Keep children on the shallow s
 "Lifeguards by day. Surf breaks just offshore: watch for boards. Wide beach in front of Kapiʻolani Park, a longtime LGBTQ gathering spot.":"दिन में लाइफ़गार्ड। लहरें ठीक सामने टूटती हैं: सर्फ़बोर्डों से सावधान रहें। कापिʻओलानी पार्क के सामने चौड़ा बीच, लंबे समय से LGBTQ समुदाय के मिलने की जगह।",
 "Lifeguards by day. Monk seals rest here: stay at least 50 feet away. Locals' beach by the old natatorium, inside a reef.":"दिन में लाइफ़गार्ड। यहाँ मॉन्क सील आराम करती हैं: कम से कम 50 फ़ुट दूर रहें। पुराने नैटाटोरियम के पास स्थानीय लोगों का बीच, रीफ़ के अंदर।",
 "Lifeguards by day. Swim in the marked zone: surfers use the break just offshore. Restrooms, showers and shade right behind the sand.":"दिन में लाइफ़गार्ड। चिह्नित क्षेत्र में ही तैरें: ठीक सामने की लहरों पर सर्फ़र होते हैं। रेत के ठीक पीछे शौचालय, शावर और छाया।"},window.I18N.hi);
-// The Swap list of the day plan (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+// The Swap list of the day plan and the greeting for a visitor with saved places (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
 window.I18N.hi=Object.assign({"morning":"सुबह",
 "late morning":"देर सुबह",
 "lunch":"दोपहर के खाने",
 "afternoon":"दोपहर",
 "evening":"शाम",
+"Good today":"आज अच्छा",
+"Eat":"खाना",
+"Ride":"साइकिल",
+"Hike":"हाइकिंग",
+"Open the list":"खोलें",
+"You have 1 saved place from before":"आपकी पहले से सहेजी हुई 1 जगह है",
 "Tap the heart to save a place, saved first.":"किसी जगह को सहेजने के लिए दिल पर टैप करें। सहेजी हुई जगहें पहले आती हैं।"},window.I18N.hi);
-window.I18N_PAT.hi=[["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}: {1} का ठिकाना बदलें।"]].concat(window.I18N_PAT.hi||[]);
+window.I18N_PAT.hi=[["You have (\\d+) saved places from before","आपकी पहले से सहेजी हुई {1} जगहें हैं"],["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}: {1} का ठिकाना बदलें।"]].concat(window.I18N_PAT.hi||[]);
