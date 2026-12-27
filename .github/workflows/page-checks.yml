@@ -47,7 +47,11 @@ jobs:
         run: python3 scripts/test_closed_trails.py
       - name: Nothing is called close by when no road joins the two
         run: python3 scripts/test_close_by.py
+      - name: Rip current cards are in the right place, point out to sea and read in three languages
+        run: python3 scripts/test_rip_cards.py
       - name: A farmers market shows on each day it runs, and nowhere once it has stopped
         run: python3 scripts/test_markets.py
+      - name: An answer in a page's structured data is the answer on the page
+        run: python3 scripts/test_faq_data.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs

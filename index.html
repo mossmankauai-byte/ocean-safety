@@ -3170,7 +3170,7 @@ window.switchLang = function(code){
 
 let B=[
   {id:'anini',landmark:true,name:'ʻAnini Beach',n:'Anini',r:'North Shore',lat:22.2233,lon:-159.4620,
-   caution:"Calm inside Kauaʻi's biggest reef in summer, but the channel and outer water turn dangerous in winter swell, and there have been drownings here. Stay inside the reef and check today's surf.",
+   caution:"The channel at the west end, toward Princeville, has strong currents and a history of drownings. Stay at the beach park end, inside the reef. In winter swell the channel and the outer water turn dangerous, so check today's surf.",
    facing:0,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (tower at the Wanini end, opened Oct 2026)',sq:8,scenic:9,len:2200,
    depth:5,stream:false,rain_mm:40,tidal:false,west:false,kid:true,drown:true,drown_zone:'channel',black:false,water_temp:78,
    parking:'Small lot off Anini Rd. Fills fast on weekends — arrive before 8am. Careful of cats driving in.',
@@ -3496,41 +3496,47 @@ const P={
 // dir_deg = direction water EXITS (flows toward)
 // severity = base 0-1 before tide/swell modulation
 let CHANNELS=[
-  {id:'kee_exit',name:"Ke'e Reef Exit",beach_id:'kee',
-   lat:22.2218,lon:-159.5824,dir_deg:350,severity:.70,
+  {id:'kee_exit',name:"Keʻe Reef Exit",beach_id:'kee',
+   lat:22.2212,lon:-159.5845,dir_deg:300,severity:.70,
    type:'reef_exit',
-   desc:"Water funnels out through a gap at the north end of the lagoon. The channel is most active on falling tide and when north swell is running. Stay inside the lagoon — do not swim through the reef gap.",
-   rule:"Stay inside the lagoon. The exit channel is outside the reef line.",
+   desc:"Water that washes over the reef runs back out through a channel at the west end of the beach, the end nearest the Nā Pali cliffs. It is strongest in winter and whenever waves break over the reef, and on a falling tide. Outside the reef a strong current can carry a swimmer along the Nā Pali coast.",
+   rule:"Stay inside the lagoon and away from its west end. Do not swim out through the channel or past the reef. When waves wash over the reef into the lagoon, stay out of the water. The lifeguard tower is open 8am to 6pm: ask there before you go in.",
+   source_notes:"Channel at the west end: Kauai Explorer and Frommer's. Read through web search on Dec 26, 2026. Pin and arrow set against the OpenStreetMap coastline on Dec 26, 2026.",
    tidal_amplify:true},
-  {id:'anini_gap',name:'ʻAnini Reef Gap',beach_id:'anini',
-   lat:22.2229,lon:-159.4563,dir_deg:15,severity:.45,
+  {id:'anini_gap',name:"ʻAnini Back Channel",beach_id:'anini',
+   lat:22.2243,lon:-159.4625,dir_deg:5,severity:.65,
    type:'reef_gap',
-   desc:"A natural gap in the fringing reef at the east end of Anini. Gentle flow on most days. Strengthens when north swell pushes over the reef and water seeks the path out.",
-   rule:"Stay west of the reef gap. Snorkel along the inside of the reef, not the outer edge.",
+   desc:"The lagoon drains out to sea through a channel at the west end of ʻAnini, the Princeville side. People here call it the Back Channel. Kauaʻi County says it is known for strong currents and has a history of drownings. High surf on the north shore makes it much stronger, while the water by the beach park can still look calm.",
+   rule:"Stay at the beach park end, in the shallow water inside the reef, and keep well away from the west end. Do not follow the reef west while snorkeling. The lifeguard tower is at that west end, 8am to 6pm daily: ask there before you go in. In high surf, stay out of the water.",
+   source_notes:"Back Channel at the west (Wanini) end, strong currents, history of drownings: County of Kauaʻi release of Oct 2026 on the new tower (kauai.gov/County-Press-Releases/New-lifeguard-tower-installed-at-Wanini-Beach-2026), The Garden Island of Oct 17, 2026, Hawaii News Now of Nov 20, 2026. Same end in Frommer's and Kauai Beach Scoop. Until Dec 26, 2026 this card put the channel at the east end and told people to stay west of it. The pin is good to about 200 yards. Read through web search on Dec 26, 2026. Pin and arrow set against the OpenStreetMap coastline on Dec 26, 2026.",
    tidal_amplify:true},
-  {id:'hanalei_rip',name:'Hanalei River Rip',beach_id:'hanalei',
-   lat:22.21431,lon:-159.49753,dir_deg:340,severity:.80,
+  {id:'hanalei_rip',name:"Hanalei River Rip",beach_id:'hanalei',
+   lat:22.2149,lon:-159.4983,dir_deg:285,severity:.80,
    type:'river_rip',
-   desc:"The Hanalei River mouth creates a consistent rip current running north along the west side of the bay. Strengthens significantly after rain when river flow increases. This is a primary factor in Hanalei Bay swim closures.",
-   rule:"Stay away from the river mouth. If caught in the current, swim parallel to shore east toward the pier — do not fight it.",
+   desc:"The Hanalei River meets the bay at its northeast corner, beside Black Pot Beach Park and just north of the pier. The river pushes a current straight out into the bay, and it gets much stronger after rain, when the water also turns brown. The County then advises everyone to stay out of Hanalei Bay.",
+   rule:"Keep away from the river mouth, and do not swim or wade across it. If the current takes you, do not fight it: float, wave an arm, and swim along the shore, south toward the pier, until it lets go. After heavy rain stay out of the bay.",
+   source_notes:"River mouth and pier from OpenStreetMap: the pier is south of the mouth. Advisories for runoff and brown water in Hanalei Bay: County of Kauaʻi, May 15, July 9 and July 17, 2026. Read through web search on Dec 26, 2026. Pin and arrow set against the OpenStreetMap coastline on Dec 26, 2026.",
    tidal_amplify:true},
-  {id:'tunnels_channel',name:'Tunnels Channel',beach_id:'kee',
-   lat:22.2200,lon:-159.5593,dir_deg:330,severity:.75,
+  {id:'tunnels_channel',name:"Tunnels Channel",beach_id:'tunnels',
+   lat:22.2247,lon:-159.5625,dir_deg:300,severity:.75,
    type:'reef_channel',
-   desc:"A deep channel cuts through the reef at Tunnels (Makua Beach). Strong rip current runs offshore through this passage, especially during north swell. One of the most powerful channels on the north shore.",
-   rule:"Enter and exit the water away from the channel. If swept out, stay calm and signal for help — do not attempt to swim against it.",
+   desc:"A wide, deep channel runs between the inner reef, close to the sand, and the outer reef. The current in it usually runs toward Hāʻena Beach Park, and in high surf a strong rip current runs out to sea through it. There is no lifeguard at Tunnels: the nearest tower is at Hāʻena Beach Park.",
+   rule:"Stay on the inner reef next to the sand, and do not cross the channel to the outer reef. Come in if you notice you are drifting. If it takes you out, float and signal, do not swim against it. From fall to spring, or whenever there are waves on the reef, stay out.",
+   source_notes:"Two reefs with the channel between them, current toward Hāʻena Beach Park: Hawaii Guide. Read through web search on Dec 26, 2026. Pin and arrow set against the OpenStreetMap coastline on Dec 26, 2026.",
    tidal_amplify:true},
-  {id:'poipu_channel',name:'Poʻipū Channel',beach_id:'poipu',
-   lat:21.8724,lon:-159.4592,dir_deg:195,severity:.50,
-   type:'reef_channel',
-   desc:"A reef channel runs between Poipu Beach and Brennecke Beach. Moderate flow most days — increases on south swell. The channel is why Brennecke is rougher than Poipu despite being adjacent. Do not attempt to swim between the two beaches.",
-   rule:"Stay on the Poipu side of the channel. The water between the two beaches is not safe to swim.",
+  {id:'poipu_channel',name:"Nukumoi Point Current",beach_id:'poipu',
+   lat:21.8729,lon:-159.4552,dir_deg:195,severity:.50,
+   type:'point_current',
+   desc:"A strip of sand usually joins Poʻipū Beach to Nukumoi Point, the rocky islet in front of it. When waves wash that sand away, a strong rip current can run from the beach out to the point. Lifeguards closed the water there in 2013 after a storm. In 2017 a snorkeler off this beach was carried west toward Waiohai Beach and died.",
+   rule:"Swim in front of the lifeguard tower, and stay off the point and the sand that leads to it when waves are crossing it. Do not swim around the point or along the rocks to Brennecke Beach: walk. South swell, most common in summer, makes all of this stronger.",
+   source_notes:"Sand washed out and rip toward the point: The Garden Island of Aug 3, 2013 and Hawaii News Now, after Flossie. Snorkeler carried toward Waiohai: KHON2, 2017. Until Dec 26, 2026 this card named a reef channel to Brennecke Beach that no source has. Read through web search on Dec 26, 2026. Pin and arrow set against the OpenStreetMap coastline on Dec 26, 2026.",
    tidal_amplify:false},
   {id:'queens_surge',name:"Queen's Bath Surge",beach_id:'queens_bath',
    lat:22.2292,lon:-159.4875,dir_deg:20,severity:.95,
    type:'surge_zone',
-   desc:"Wave surge sweeps across the lava shelf at Queen's Bath from the north. Water accelerates through the narrow passages between rock formations. Multiple fatalities have occurred here — people are swept off the ledge when waves arrive unexpectedly.",
+   desc:"Wave surge sweeps across the lava shelf at Queen's Bath from the north. The water speeds up through the narrow gaps between the rocks. People have died here after waves swept them off the ledge without warning.",
    rule:"Never stand on the ocean-facing lava ledge. Waves arrive without warning and are larger than they appear from shore.",
+   source_notes:"Text kept from the first card, without its toll. Read through web search on Dec 26, 2026.",
    tidal_amplify:true}
 ];
 
@@ -8659,8 +8665,10 @@ function channelStrength(ch){
 let chMkrs={};
 let chHeat={};  // Heat map polygons by channel id
 
-// ʻANINI REEF CHANNEL OUTLINE
-// Hand-traced from the actual gap in the fringing reef at the east end of Anini.
+// ʻANINI REEF CHANNEL OUTLINE. NOT DRAWN, AND WRONG: do not turn it back on.
+// Checked against the coastline on Dec 26 2026: these points lie on land at the west end of ʻAnini. The channel
+// (the Back Channel, off the ʻAnini Stream mouth) is about a third of a mile west of here, see anini_gap in CHANNELS.
+// Hand-traced as the gap in the fringing reef at the east end of Anini, which is where it is not.
 // Coordinates run from the inside (lagoon, narrow) to the outside (open ocean, wide).
 // Two walls — west (left/curved) and east (right/straighter) — joined to form a closed polygon.
 // Channel direction: ~15° true (NNE outflow on falling tide).
@@ -8834,7 +8842,7 @@ function openChannelSheet(id){
   const sev=str>=.7?'high':str>=.4?'mod':'low';
   const sevlbl={high:'Strong Current',mod:'Moderate Current',low:'Mild Current'}[sev];
   const typeIcon={reef_exit:'~',reef_gap:'o',river_rip:'r',reef_channel:'c',surge_zone:'!'}[ch.type]||'~';
-  const typeLabel={reef_exit:'Reef Exit Channel',reef_gap:'Reef Gap',river_rip:'River Rip',reef_channel:'Reef Channel',surge_zone:'Surge Zone'}[ch.type]||ch.type;
+  const typeLabel={reef_exit:'Reef Exit Channel',reef_gap:'Reef Gap',river_rip:'River Rip',reef_channel:'Reef Channel',surge_zone:'Surge Zone',point_current:'Point Current',rip:'Rip Current',shorebreak_rip:'Shorebreak and Rip Current',surge:'Surge'}[ch.type]||'Current';
   const heroCol={high:'#fee2e2',mod:'#fef3c7',low:'#e0f2f7'}[sev];
   const b=B.find(x=>x.id===ch.beach_id);
   const cond=b&&scored[b.id]?scored[b.id]._c:null;

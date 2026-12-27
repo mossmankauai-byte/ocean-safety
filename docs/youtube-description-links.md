@@ -17,7 +17,7 @@ How these were picked: One beach or mapped current for each check in the video, 
 ```
 See today's readings for these beaches on the live OceanSafe map:
 Hanalei River Rip (Kauaʻi): https://oceansafety.app/?island=kauai&channel=hanalei_rip
-Sandy Beach Shorebreak & Rip (Oʻahu): https://oceansafety.app/?island=oahu&channel=sandy_beach_shorebreak_rip
+Sandy Beach Shorebreak and Rip (Oʻahu): https://oceansafety.app/?island=oahu&channel=sandy_beach_shorebreak_rip
 Black Rock Point Current (Maui): https://oceansafety.app/?island=maui&channel=blackrock_point_current
 Waikīkī Beach (Beach Center) (Oʻahu): https://oceansafety.app/?island=oahu&beach=waikiki
 Hanalei Bay (Kauaʻi): https://oceansafety.app/?island=kauai&beach=hanalei
@@ -61,7 +61,7 @@ Pōkaʻī Bay Beach Park (Oʻahu): https://oceansafety.app/?island=oahu&beach=po
 Richardson Ocean Park (Hawaiʻi Island): https://oceansafety.app/?island=hawaii&beach=richardson
 Samuel M. Spencer Beach Park (Hawaiʻi Island): https://oceansafety.app/?island=hawaii&beach=spencer
 Black Rock Point Current (Maui): https://oceansafety.app/?island=maui&channel=blackrock_point_current
-Hanauma Bay Witch's Brew / Molokai Express (Oʻahu): https://oceansafety.app/?island=oahu&channel=hanauma_bay_witch_brew
+Hanauma Bay Reef Channels and Witch's Brew (Oʻahu): https://oceansafety.app/?island=oahu&channel=hanauma_bay_witch_brew
 All four islands: https://oceansafety.app
 ```
 

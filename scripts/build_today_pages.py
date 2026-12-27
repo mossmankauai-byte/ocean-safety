@@ -324,6 +324,10 @@ LIST_NOTES = {
 TOWER_SHUT = {
     "punaluu": "The State list names it, but the County lifeguard station there is closed for now, because the area has no water "
                "service (mayor's office, December 14, 2026).",
+    # Read 26 Dec 2026 through a web search of mauicounty.gov/463/Ocean-Safety: "Hana Bay" is on the County's list "on Fridays
+    # during Summer and Winter PALS Program days only". The record says lg:"none" for the same reason.
+    "hana_bay": "The State list names it, but Maui County staffs the tower only on Fridays of its summer and winter PALS program "
+                "for children (County Ocean Safety page, read December 26, 2026).",
 }
 
 
@@ -341,6 +345,13 @@ TOWER_NOTES = {
     **{k: SHORT_STAFFED + "this tower is among the least staffed, so look for a lifeguard in it before you get in."
        for k in ("spencer", "onekahakaha", "carlsmith")},
     "hapuna": SHORT_STAFFED + "the north tower here is among the least staffed, so get in only in front of a tower with a lifeguard in it.",
+    # Maui County changes its hours with the season, and has since April 6, 2025: its Ocean Safety page (mauicounty.gov/463),
+    # Maui Now of April 16, 2025 and the notice on mauirecovers.com agree, read 26 Dec 2026. The State list still shows 8am to
+    # 4:45pm. The records hold the hours that are true on every day of the year, and this line gives the two seasons. Mākena
+    # (Big Beach) is a State park tower, is not on the County page, and keeps the State's hours.
+    **{k: "Maui County lists 7:30am to 6:15pm from September 16 to March 15 and 8am to 6:45pm from March 16 to September 15 "
+          "(read December 26, 2026), so 8am to 6:15pm holds all year."
+       for k in ("dt_fleming", "hanakaoo", "kanaha", "baldwin", "hookipa", "kamaole_i", "kamaole_ii", "kamaole_iii")},
 }
 
 
@@ -409,10 +420,12 @@ def faqs(b, kw, chans, isl):
         why = [w for w, ok in (("a county lifeguard tower", guarded(b)),
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
+        shows = (", ".join(why[:-1]) + " and " + why[-1] if len(why) > 1 else why[0]) if why else ""
+        first = (f"{name} is a hazard beach on OceanSafe, so read its warning on this page before children go near the water." + (f" The record does show {shows}." if shows else "")
+                 if b.get("warning_only") else
+                 f"OceanSafe tags {name} for families" + (f" because the record shows {shows}" if shows else "") + ". That tag describes the beach, not the day.")
         out.append((f"Is {name} good for kids?",
-                    f"OceanSafe tags {name} for families"
-                    + (f" because the record shows {', '.join(why[:-1]) + ' and ' + why[-1] if len(why) > 1 else why[0]}" if why else "")
-                    + ". That tag describes the beach, not the day. Conditions change, so read today's numbers above and keep children within arm's reach."))
+                    f"{first} Conditions change, so read today's numbers above and keep children within arm's reach."))
     if has(kw, "brown water") and b.get("stream"):
         out.append((f"Is there a brown water advisory at {name}?",
                     f"A stream reaches the ocean at or near {name}, so heavy rain can turn the water brown here. "

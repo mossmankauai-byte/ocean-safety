@@ -139,7 +139,7 @@ def lifeguards(data):
            "Each county runs its own: the Kauaʻi Ocean Safety Bureau, Maui County Ocean Safety, the City and County of Honolulu "
            "Ocean Safety on Oʻahu, and Hawaiʻi County Ocean Safety. The State of Hawaiʻi keeps one list of lifeguarded beaches for all of them."),
           ("What are the usual lifeguard hours?",
-           "Most towers list hours close to 9am to 5pm or 8am to 6:30pm, every day. Some open only part of the year. "
+           "Most towers on Kauaʻi, Maui and Oʻahu list hours close to 8am to 6pm or 6:30pm, every day. On Hawaiʻi Island most list 9:30am to 4:45pm. Some open only part of the year. "
            "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
            "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
