@@ -17,7 +17,7 @@
 
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
-import { nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
+import { NWS_WORDS, nwsRank, nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
@@ -440,20 +440,22 @@ async function stateAlerts() {
 
 // The alerts for one beach. A surf alert follows the same rule as the app (scripts/nws_surf.inc.js): the zone, then
 // the shores the bulletin names, and anything unclear counts as covered. One that names only other shores is
-// kept apart, so the answer never says there is no advisory in the area.
+// kept apart, so the answer never says there is no advisory in the area. A tsunami, hurricane or tropical storm alert
+// covers the whole island, whichever of its zones or counties it names.
 function alertsFor(b, state, point) {
   const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
   // The same alert usually sits in both lists as two objects, so it is told apart by its id.
   const keyOf = (f) => f.properties.id || JSON.stringify(f.properties), atPoint = new Set(point.map(keyOf));
   const inZone = (f) => { const z = f.properties.geocode?.UGC; return Array.isArray(z) && z.includes(b.nws_zone); };
   const zoned = state.filter(inZone);
-  for (const f of [...state.filter((x) => /^High Surf/.test(x.properties.event)), ...zoned, ...point]) {
-    const p = f.properties, key = keyOf(f);
-    const end = Date.parse(p.ends || p.expires || '');
+  for (const f of [...state.filter((x) => nwsRank({ ev: x.properties.event })), ...zoned, ...point]) {
+    const p = f.properties, key = keyOf(f), wide = NWS_WORDS[p.event];
+    // A tsunami or a storm alert runs until the Weather Service takes it back: expires is only the end of its bulletin.
+    const ends = p.ends || (wide ? undefined : p.expires), end = Date.parse(ends || '');
     if (seen.has(key) || (p.status && p.status !== 'Actual') || p.messageType === 'Cancel' || end <= now) continue;
     seen.add(key);
-    const a = { event: p.event, headline: p.headline, ends: p.ends || p.expires, source: 'National Weather Service' };
-    if (Date.parse(p.onset) > now) a.starts = p.onset;
+    const a = { event: p.event, headline: p.headline, ends, source: 'National Weather Service' };
+    if (wide) a.what_to_do = `${wide.call}. ${wide.why} ${wide.act}`; else if (Date.parse(p.onset) > now) a.starts = p.onset;
     const surf = (nwsRead({ features: [f] }) || [])[0];
     if (surf) {
       const faces = nwsDirs(surf.tx, b.island);
@@ -469,8 +471,16 @@ function alertsFor(b, state, point) {
   return { on: on.sort((x, y) => alertRank(x.event) - alertRank(y.event)), other };
 }
 // Gravest first, so a short list never hides a warning behind an advisory.
-const alertRank = (e) => (/^Tsunami/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurricane|Typhoon|Storm Surge|Extreme Wind|Tornado|Flash Flood)/.test(e) ? 1 : /^High Surf/.test(e) ? 2 : 3)
+const alertRank = (e) => (/^Tsunami (Warning|Advisory|Watch)$/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurricane|Tropical Storm|Typhoon|Storm Surge|Extreme Wind|Tornado|Flash Flood)/.test(e) ? 1 : /^High Surf/.test(e) ? 2 : 3)
   : /Watch$/.test(e) ? 4 : /^High Surf/.test(e) ? 5 : /Advisory$/.test(e) ? 6 : 7);
+
+// A tsunami or a storm alert opens the note, one line for each island, so it is said before any reading.
+function alertFirst(got) {
+  const by = new Map();
+  for (const [b, alerts] of got) { const a = alerts.find((x) => x.what_to_do); if (a && !by.has(b.island)) by.set(b.island, a); }
+  return [...by].map(([island, a]) => `A National Weather Service ${a.event} is in effect for ${ISLANDS[island]}. Say this first: ${a.what_to_do} `
+    + (nwsRank({ ev: a.event }) > 0 ? 'Do not suggest a beach, a trail or a tour while it is in effect. ' : '')).join('');
+}
 
 async function conditions(b, statewide = stateAlerts()) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
@@ -511,7 +521,7 @@ async function conditions(b, statewide = stateAlerts()) {
   if (hazardsOf(b)) out.known_hazards = hazardsOf(b);
   out.parking = b.parking || undefined;
   out.around = around(b);
-  out.note = liveNote(out.unavailable);
+  out.note = alertFirst([[b, out.alerts]]) + liveNote(out.unavailable);
   return out;
 }
 
@@ -620,7 +630,7 @@ async function conditionsFor(names) {
     })),
     asked: { island: islands.length === 1 ? ISLANDS[islands[0]] : undefined },
     not_found: missing.length ? missing : undefined, unavailable,
-    note: liveNote(unavailable),
+    note: alertFirst(got.map((c, i) => [found[i], c.alerts])) + liveNote(unavailable),
   };
   out.island_map = islands.length === 1 ? islandMap(islands[0]) : SITE;
   return out;

@@ -326,6 +326,21 @@ read at an offset around the hit.
   Point, and 37 activity cards, 26 of them beaches with a second card on the Family tab, said nothing under a High Surf Warning. A new trail or activity
   gets one of the two, or a reason in `OUT` of `scripts/test_sea_places.py`, which measures every pin and path against the coast. After a change run it
   and `node tests/nws/places.mjs`, which opens all 218 cards on 18 made up days.
+- A tsunami, a hurricane and a tropical storm alert go by island, not by shore, and come before everything else. Until Dec 27 2026 no card and no page of
+  ours read one: on a made up day with a Tsunami Warning and small surf the app said "Calm conditions today". `NWS_RANK` in `scripts/nws_surf.inc.js`
+  puts all nine alerts in order of strength, and `NWS_WORDS` holds what every surface says of the seven that go by island: the call, why, and what to do,
+  after the Weather Service's own definitions. Change a word there and in the two dictionaries, nowhere else, then run the scripts of the next paragraph.
+  One without an end of its own runs until the Weather Service takes it back: it counts for a day after our last answer, a storm for two. While one is
+  out (`nwsHalt()` in `index.html`, all but the two storm watches) the app offers nothing to do on that day: no beach, trail, tour or day plan, no
+  directions to the shore, no lifeguard hours, and no tide under a tsunami alert, because a sea that draws back then is no falling tide. Under a storm
+  watch nothing is green, today stays open and the two days after it get no plan. A new card, list or button asks `nwsHalt()` before it sends anyone
+  anywhere, and holds `nwsBigHere()` when it covers the bar under the header. The lobby screen (`?mode=screen`) shows the alert in place of the beaches,
+  the Dashboard in place of its picks, the connector as `what_to_do`. The trail, activity and market pages do not read alerts yet.
+  `tests/nws/big.json` holds seven made up days. After a change run `node tests/nws/big.mjs`, which opens the app on each of them on four islands, and
+  the tests of the next paragraph, which read the same days, with `tests/mcp/run.mjs`, `tests/tours/run.mjs` and `tests/lang/screens.mjs`.
+- The beach rows of the Waikīkī lists (`zones` of Oʻahu in `index.html`) print no condition of their own: `b` names our record of the beach, and the row
+  says what its card says. Until Dec 27 2026 sixteen of them were "calm" on any day. The tip of a row opens with the lifeguard, because a phone shows two
+  lines of it, and has its Japanese and Hindi.
 - Which beach an alert covers is decided in `scripts/nws_surf.inc.js`, which stands word for word in `index.html`. After a change there or in the alert
   block of `index.html` run `python3 scripts/sync_nws_copies.py` (Dashboard, 154 beach pages, `steward.html`, `p/demo.html`),
   `node scripts/build_embed_data.mjs` (the partner cards are built from `scripts/embed_badge.tpl.js` and `scripts/embed_multi.tpl.js`: an edit in

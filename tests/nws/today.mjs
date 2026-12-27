@@ -9,6 +9,9 @@
  * 3. A failed, malformed or old check says so, never reads calm, and suggests nothing.
  * 4. An alert that starts, ends or arrives while the page is open changes the page on time.
  * 5. Alerts come from our own server. The sentences are the app's own words.
+ * 6. On the seven made up days of big.json every page of an island under a tsunami or a storm alert says it and what to do,
+ *    in the rule's words, and nothing calmer. Under a storm watch it still names the surf alert of its beach. The pages of
+ *    the other islands do not hear of it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,7 +51,7 @@ async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
 const LOOK = () => {
   const t = (q) => (document.querySelector(q) || { innerText: '' }).innerText, a = document.querySelector('a.alt');
   return { slot: t('#nws-today'), body: t('#cond-body'), good: !!document.querySelector('.cond .good'), alt: a ? getComputedStyle(a).display !== 'none' : null,
-    glance: ([...document.querySelectorAll('#tldr p')].find((p) => /surf alert|Surf advisories|High Surf/.test(p.textContent) && !/^Official/.test(p.textContent)) || { textContent: '' }).textContent };
+    glance: ([...document.querySelectorAll('#tldr p')].find((p) => /surf alert|Surf advisories|High Surf|NWS alert/.test(p.textContent) && !/^Official/.test(p.textContent)) || { textContent: '' }).textContent };
 };
 const look = (page) => page.evaluate(LOOK);
 async function open(t, p) {
@@ -93,6 +96,21 @@ for (const c of cases) {
   console.log(`${c.name.padEnd(16)} ${String(n).padStart(3)} pages name an alert, ${k} the one that follows, ${m} say one starts within 24 hours`);
   ok(c.name !== 'follows' || (k > 0 && m > 0), 'follows: no page with an alert that follows or one to come, so those checks prove nothing');
 }
+// Tsunami and storm alerts, for a whole island.
+const big = JSON.parse(read('tests/nws/big.json')), WORDS = new Function(`${read('scripts/nws_surf.inc.js')}; return NWS_WORDS;`)(), told = {}; let surfToo = 0;
+for (const c of big) await each(pages, c.now, body(c), {}, (p, r) => {
+  const ev = c.big[p.isl], w = WORDS[ev], watch = /^(Hurricane|Tropical Storm) Watch$/.test(ev), surf = /High Surf \w+ is in effect/.test(r.slot), at = `${c.name}, ${p.isl}/${p.id}: "${r.slot}" "${r.glance}" "${r.body}" alt ${r.alt}`;
+  if (!ev) return ok(!/Tsunami|Hurricane|Tropical Storm/.test(r.slot + r.glance + r.body), `names an alert that is not for this island: ${at}`);
+  told[ev] = (told[ev] || 0) + 1; if (watch && surf) surfToo++;
+  ok(r.slot.includes(`A National Weather Service ${ev} is in effect`) && (watch && surf || r.slot.includes(w.act)), `does not say it or what to do: ${at}`);
+  ok(watch || (r.slot.trim().startsWith(ev) && r.slot.includes(w.call + '.') && !evs(r.slot)), `the call is not first, or another alert stands beside it: ${at}`);
+  ok(r.glance.includes(`${ev} in effect`) && !/No NWS|could not/.test(r.glance), `the box at the top does not say it: ${at}`);
+  ok(!CALM.test(r.body) && !r.good && !r.alt && (watch && !surf || !/\d ft/.test(r.body)), `reads calm, gives a wave height or sends people to another beach: ${at}`);
+});
+for (const e of Object.keys(WORDS)) ok(told[e] > 20, `${e}: read on ${told[e] || 0} pages only`);
+ok(surfToo > 5, `a surf alert beside a storm watch was read on ${surfToo} pages only`);
+console.log('island alerts    ' + Object.entries(told).map(([e, n]) => `${e} ${n}`).join(', ') + ` pages, ${surfToo} of them with a surf alert too`);
+
 const c0 = by.dec16_warning, bad = { 'server error': { status: 502, body: '{}' }, malformed: { status: 200, body: '{"features": [' }, 'wrong shape': body(c0, [{ x: 1 }]), 'no answer': null, '46 minutes old': body(c0, [], 46 * 6e4), 'no time on it': { status: 200, body: '{"features":[]}' } };
 for (const [k, f] of Object.entries(bad)) await each(k === 'server error' ? pages : pages.filter((p, i) => i % 6 === 0 || p.html.includes('class="alt"')), c0.now, f, {}, (p, r) => {
   ok(/could not be checked/.test(r.slot) && /could not be checked/.test(r.glance) && !/^No /.test(r.glance) && !CALM.test(r.body) && !r.good && !r.alt, `${k} ${p.t}/${p.id}: "${r.slot}" "${r.glance}" "${r.body}" alt ${r.alt}`);

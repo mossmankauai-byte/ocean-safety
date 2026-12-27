@@ -403,7 +403,7 @@ LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 
 
 def surf_cover(feats, beaches, now):
-    """beach key -> its NWS surf alert, {} when it has none, by the app's own rule (scripts/nws_surf.inc.js,
+    """beach key -> its NWS alert, {} when it has none, by the app's own rule (scripts/nws_surf.inc.js,
     run through scripts/nws_cover.mjs). None when the alerts were not read. Matching by the beach and not by the
     island keeps a page from naming a Warning for one shore and an Advisory for another as if both were its own."""
     if feats is None:
@@ -424,15 +424,27 @@ def surf_when(ms, short=False, end=False):
     return f"{t.strftime('%a')} {hm}" if short else f"{hm} HST {t.strftime('%A, %B')} {t.day}"
 
 
+def till(x, short=False):
+    return f" until {surf_when(x['to'], short, True)}" if x["end"] else ""
+
+
 def surf_text(a, short=False):
     """'High Surf Warning in effect until 6:00 AM HST Saturday, December 26, then High Surf Advisory until ...'. The end time is
     always there when NWS gives one, so the line still reads true after the alert is over. The alert that follows is named,
     because the end of an Advisory is no end of the high surf when a Warning comes next."""
     if not a["now"]:
         return f"{a['ev']} {'from' if short else 'starts'} {surf_when(a['from'], short)}"
-    till = lambda x: f" until {surf_when(x['to'], short, True)}" if x["end"] else ""
     n = a.get("next")
-    return a["ev"] + ("" if short else " in effect") + till(a) + (f", then {n['ev'].replace('High Surf ', '') if short else n['ev']}{till(n)}" if n else "")
+    return a["ev"] + ("" if short else " in effect") + till(a, short) + (f", then {n['ev'].replace('High Surf ', '') if short else n['ev']}{till(n, short)}" if n else "")
+
+
+def alert_text(a):
+    """The alert line of the summary box: a storm watch, then the alert, their source, and for the ones that go by island what
+    to do. The page's own script (scripts/data/today_cond_script.js) writes the same words over it."""
+    w, call = a.get("watch"), a.get("call")
+    says = ([f"NWS alert: {w['ev']} in effect{till(w)}"] if w else []) + ([f"NWS {'' if call else 'surf '}alert: {surf_text(a)}"] if a.get("ev") else [])
+    do = call or (w["call"] if w and not a.get("ev") else "")
+    return f"{e('. '.join(says))} (official: {link(NWS_HFO)})." + (f" {do}." if do else "")
 
 
 def forecast_line(srf, nws, now):
@@ -476,7 +488,8 @@ def open_bit(name, t):
 
 def dated_lead(name, c, surf, shut=None):
     """The dated first sentence of the search listing and of link previews: an open or closed day, a closed park (shut, the
-    record's park_closed) and a surf alert with its end time, else nothing. No wave or wind number (Nick, 21 Dec 2026, for previews; 26 Dec for search): Google shows its
+    record's park_closed) and a surf alert with its end time, else nothing. A tsunami or a storm alert is left out: it can be
+    called off within the hour. No wave or wind number (Nick, 21 Dec 2026, for previews; 26 Dec for search): Google shows its
     copy for about a week, so last week's low number could stand under a warning. Never "no alert", for the same reason.
     The app's link previews read this sentence back (netlify/edge-functions/share-preview.js, parseLead), so after
     changing its shape run: node tests/share-preview/run.mjs"""
@@ -485,7 +498,7 @@ def dated_lead(name, c, surf, shut=None):
     except (TypeError, ValueError):
         return ""                    # no time from the feed, so no dated line
     gate = f"{t:%a}, closed today and until further notice by the {shut['by']}" if shut else open_bit(name, t)
-    says = [x for x in (gate, f"NWS {surf_text(surf, True)}" if surf else "") if x]
+    says = [x for x in (gate, f"NWS {surf_text(surf, True)}" if surf and surf.get("ev") and not surf.get("call") else "") if x]
     return f"{t.strftime('%b')} {t.day}: {'; '.join(says)} (read {t.strftime('%I:%M %p').lstrip('0')} HST). " if says else ""
 
 
@@ -573,9 +586,9 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None):
         ob = open_bit(name, t) if t else ""
         head = (f"{t.strftime('%a')}, {t.strftime('%b')} {t.day}, read {t.strftime('%I:%M %p').lstrip('0')} HST" if t else "Today")
     if surf:                                         # alerts are read apart from the wave model, so they show without it
-        line = f"NWS surf alert: {e(surf_text(surf))} (official: {link(NWS_HFO)})."
-        if surf["end"]: top = line
-        else: rows.append(line)
+        line = alert_text(surf)
+        if surf.get("end") and not surf.get("call") and not surf.get("watch"): top = line
+        else: rows.append(line)                      # a tsunami or a storm alert is taken back when it is over, not at a time given now
     if fc: rows.append(fc)
     if surf == {}:
         rows.append(f"No NWS surf alert in effect for this beach at that time (official: {link(NWS_HFO)}).")
@@ -641,7 +654,7 @@ SNORKEL_RE = re.compile(r'\n<section id="snorkel-now">.*?</section><!--/snorkel-
 SNORKEL_AT = "<!-- /convert -->"                    # under the map button and the message button, written by build_convert.py
 SNORKEL_CSS = ("<style>#snorkel-now p{font-size:14.5px;color:#33403f;margin:0 0 7px}html:is([data-surf=on],[data-surf=soon]) .sn-r p{display:none}"
                "html:is([data-surf=on],[data-surf=soon]) .sn-r::before{display:block;font-size:14.5px;font-weight:600;color:#7f1d1d;margin:0 0 7px;"
-               "content:'A surf alert covers this beach. It is at the top of this page. Stay out of the water, even where it looks calm inside the reef.'}</style>")
+               "content:'An alert covers this beach. It is at the top of this page. Stay out of the water, even where it looks calm inside the reef.'}</style>")
 
 
 def snorkel_now(tree, stem, c, surf, fc, tide):
@@ -651,7 +664,8 @@ def snorkel_now(tree, stem, c, surf, fc, tide):
     if (tree, stem) not in SNORKEL:
         return ""
     label, key, island, know = SNORKEL[tree, stem]
-    alert = (f"{e(surf_text(surf))} (official: {link(NWS_HFO)}). Stay out of the water, even where it looks calm inside the reef." if surf else "")
+    alert = (f"{e(surf_text(surf))} (official: {link(NWS_HFO)}). " + (f"{surf['call']}." if surf.get("call") else "Stay out of the water, even where it looks calm inside the reef.")
+             if surf and surf.get("ev") else "")
     at = stamp((c or {}).get("at"))
     wave = (e(f"Waves and wind: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
               + f" ({OPEN_METEO[0]}, read {at or 'at a time the feed did not give'}).") if c else "Waves and wind: no reading this time.")
@@ -805,11 +819,17 @@ def with_rows(h, D):
     return ROW_RE.sub(one, h)
 
 
-def landing_block(island, tree, ans):
-    """The same answer on the island's landing page, without the list of beaches."""
-    if not ans.get("top"):
+def landing_block(island, tree, ans, now):
+    """The same answer on the island's landing page, without the list of beaches. No script keeps this one live, so a tsunami
+    or a storm alert, which can be called off within the hour, is given with the time it was read."""
+    top = ans.get("top")
+    if not top:
         return SUM_EMPTY
-    return (f'<div id="island-summary"><h2>Where is the water calmest on {e(island)} right now?</h2>{ans["top"]}'
+    if ans.get("box"):
+        at = stamp(now.strftime("%Y-%m-%dT%H:%M"))
+        top = top.replace(ans["box"], f'<div class="cn-alert"><b>When this was read, at {at}, a National Weather Service {e(ans["ev"])} was in effect for {e(island)}.</b> '
+                                      f"Before you go near the water, look at what is in effect now: {link(NWS_HFO)}.</div>", 1)
+    return (f'<div id="island-summary"><h2>Where is the water calmest on {e(island)} right now?</h2>{top}'
             f'<p class="cn-p"><a href="/{tree}/">Every {e(island)} beach, lowest surf first</a></p></div><!--/island-summary-->')
 
 
@@ -946,7 +966,7 @@ def main():
             land = ROOT / f
             if not land.exists() or not SUM_RE.search(l0 := land.read_text(encoding="utf-8")):
                 continue
-            l1 = with_css(SUM_RE.sub(lambda _: landing_block(TREES[tree][0], tree, ans), l0, count=1))
+            l1 = with_css(SUM_RE.sub(lambda _: landing_block(TREES[tree][0], tree, ans, now), l0, count=1))
             if l1 != l0:
                 l1 = MOD_RE.sub(rf"\g<1>{today}\g<2>", l1)
                 changed_urls.append(f"{SITE}/{f.replace('index.html', '').replace('.html', '')}")

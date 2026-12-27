@@ -13,7 +13,7 @@
     var now=Date.now(),hit=null,I0=DATA[ik]||{};
     if(!al)return '';
     if(zone)hit=nwsFind(al,{zone:zone,facing:fc,isl:ik},now);
-    else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
+    else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||nwsRank(a)>nwsRank(hit)))hit=a;});
     return hit?hit.ev:'';
   }
   // The sentence for one that starts within 24 hours where none is in effect now, or ''. The surf is not in the calm color
@@ -23,9 +23,19 @@
     if(!al)return '';
     (zone?[[fc,zone]]:Object.keys(I0).map(function(k){return [I0[k][5],I0[k][8]];})).forEach(function(x){
       var b={zone:x[1],facing:x[0],isl:ik},a=nwsFind(al,b,now)?null:nwsSoon(al,b,now,now+864e5);
-      if(a&&(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn)))hit=a;
+      if(a&&(!hit||a.from<hit.from||(a.from===hit.from&&nwsRank(a)>nwsRank(hit))))hit=a;
     });
     if(!hit)return '';
     var d=new Date(hit.from+(hit.from%864e5===36e6?6e4:0)),o={timeZone:'Pacific/Honolulu',weekday:'short',month:'short',day:'numeric'};
     return 'A '+hit.ev+' starts '+d.toLocaleDateString('en-US',o).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:o.timeZone,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ')+' (National Weather Service). ';
+  }
+  // What a card says of the alerts. ev: the one in effect, or ''. big: its words when it is a tsunami or a storm alert, which the
+  // card then gives in place of everything else. tell: the sentences for what is in effect. due: for a storm watch on its own and
+  // for one that starts within 24 hours, and the surf is not in the calm color then. flag: a few words for a row of the list.
+  function nwsSay(al,zone,fc){
+    var ev=nwsFor(al,zone,fc),big=NWS_WORDS[ev],w=al?nwsWatch(al,{isl:ik},Date.now()):null,is=function(x){return 'A '+x+' is in effect (National Weather Service). ';},due=ev?'':nwsDue(al,zone,fc);
+    if(big&&w&&(w.ev!=='Hurricane Watch'||!/^Tropical/.test(ev)))w=null;
+    var ww=w&&NWS_WORDS[w.ev];
+    return {ev:ev,big:big,tell:ev?is(ev)+(big?big.call+'. '+big.act+' ':'')+(w?is(w.ev):''):'',due:(w&&!ev?is(w.ev)+ww.call+'. '+ww.act+' ':'')+due,
+      flag:big?ev:ev?'High surf':w?w.ev:due?'High surf expected':''};
   }

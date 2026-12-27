@@ -2,7 +2,8 @@
   // daily job (scripts/calm_now.mjs) and again in the visitor's browser (assets/calm-now.js), so the page says the
   // same thing with scripts on or off. It needs the surf alert matcher (scripts/nws_surf.inc.js) above it.
   //
-  // calmNow(D, al, fresh, now) returns {top, list, alert}: the answer, every beach in a table, the alerts in words.
+  // calmNow(D, al, fresh, now) returns {top, list, alert, box, ev}: the answer, every beach in a table, the alerts in
+  // words, and the part of the answer about a tsunami or a storm alert with the name of that alert.
   //   D      the island's record, written into the page by scripts/prerender_conditions.py. D.q names the kind of
   //          beach when the page lists only some of them ("snorkel" on the snorkel conditions pages)
   //   al     surf alerts from nwsRead. fresh: they were read just now, not left over from an earlier check
@@ -11,6 +12,8 @@
   // hours, a beach whose park is closed (b.shut, who says so and the date), and a beach we never send swimmers to, is
   // kept out of the list. No fresh alerts, no beach picked. The page
   // never says there is no alert: Google can show a sentence for a week, past the next warning.
+  // A tsunami or a storm alert covers the whole island. The answer is then what to do, and no beach is named. Under a
+  // storm watch that comes first and the answer follows.
   function calmNow(D,al,fresh,now){
     var DAY=864e5,tz='Pacific/Honolulu',HFO='<a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>';
     function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -47,6 +50,13 @@
       s.nx.filter(function(x){return x!==one;}).sort(function(p,q){return (q.a.warn-p.a.warn)||(p.a.from-q.a.from);}).forEach(function(x){var w=shores(x.a);s.t+=', then a '+x.a.ev+(w===s.w?'':w)+till(x.a);});
     });
     var alert=said.map(function(s){return s.t;}).join('. ');
+    var me={isl:D.k},big=nwsFind((al||[]).filter(function(x){return NWS_WORDS[x.ev];}),me,now),watch=nwsWatch(al,me,now),box='';
+    function tell(x,cls){
+      var w=NWS_WORDS[x.ev];
+      return '<div class="cn-alert'+cls+'"><b>'+esc(x.ev)+' in effect for '+esc(D.n)+till(x)+'. '+w.call+'.</b> '+w.why+' '+w.act+(/^Tsunami/.test(x.ev)?' Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener">tsunami.coast.noaa.gov</a>.':'')+' Source: '+HFO+'.</div>';
+    }
+    if(big)box=tell(big,'');
+    if(watch&&(!big||(watch.ev==='Hurricane Watch'&&/^Tropical/.test(big.ev))))box+=tell(watch,' cn-wait');
 
     function up(r,e){return r?r[e]:99;}
     function low(p,q){return up(p.r,1)-up(q.r,1)||up(p.r,0)-up(q.r,0)||up(p.x,1)-up(q.x,1)||(p.b.v==null)-(q.b.v==null)||p.b.v-q.b.v||(!p.b.g)-(!q.b.g)||(p.b.n<q.b.n?-1:1);}
@@ -55,8 +65,8 @@
       open=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&!o.b.shut;}).sort(low);
 
     // The answer.
-    var h='',when=(part(now)==='overnight'?'Early '+day(now):day(now)+', '+part(now)),mo=+fmt(now,{month:'numeric'}),winter=mo>=11||mo<=3;
-    if(said.length)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at every '+kind+'beach '+(said.length>1?'they cover':'it covers')+' ('+under.length+' on this list), even where it looks calm. Source: '+HFO+'.</div>';
+    var h=box,when=(part(now)==='overnight'?'Early '+day(now):day(now)+', '+part(now)),mo=+fmt(now,{month:'numeric'}),winter=mo>=11||mo<=3;
+    if(said.length&&!big)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at every '+kind+'beach '+(said.length>1?'they cover':'it covers')+' ('+under.length+' on this list), even where it looks calm. Source: '+HFO+'.</div>';
     if(!fresh)h+='<div class="cn-alert cn-wait">Surf alerts could not be read at '+clock(now)+' '+day(now)+'. Look at '+HFO+' before you go in.</div>';
     // Beaches a visitor can use: a swimming beach, a tower with set hours, open that day, not a north shore beach in winter.
     var use=open.filter(function(o){return o.b.c==='swim'&&o.b.g&&!(winter&&o.b.w)&&!(o.b.off&&o.b.off.indexOf(new Date(now-36e6).getUTCDay())>=0);});
@@ -65,7 +75,8 @@
       var top=l.filter(function(o){return l[0].r?o.r&&o.r[1]===l[0].r[1]&&o.r[0]===l[0].r[0]:o.b.v-l[0].b.v<=0.5;}),show=top.slice(0,4),same=show.every(function(o){return o.b.g===show[0].b.g;});
       return list(show.map(function(o){return a(o.b)+(same?'':' ('+esc(o.b.g)+')');}))+(same?', '+(show.length>1?'each ':'')+esc(show[0].b.g):'')+(top.length>show.length?'. '+(top.length-show.length)+' more in the list':'');
     }
-    if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide is under a surf alert'+(shut.length?', is closed':'')+' or is not a swimming beach.</b></p>';
+    if(big);
+    else if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide is under a surf alert'+(shut.length?', is closed':'')+' or is not a swimming beach.</b></p>';
     else if(pi>=0&&open[0].r){
       // blind: beaches on the list whose part of the forecast could not be read.
       var blind=open.filter(function(o){return !o.r;}).length,lo=open.filter(function(o){return !o.b.hz&&o.r;})[0]||open[0],rest=F.s.filter(function(s){return !(s.o===lo.b.o&&(s.a||'')===(lo.b.a||''));}).sort(function(p,q){return p.r[pi][1]-q.r[pi][1];});
@@ -88,7 +99,7 @@
       h+='<p class="cn-a"><b>'+esc(when)+': the Weather Service surf forecast for '+esc(D.n)+' could not be read.</b> The list below is in order of our own model reading only.</p>';
       if(fresh&&use.length&&use[0].b.v!=null)h+='<p class="cn-p">Lowest model waves at a swimming beach with a lifeguard tower: '+towers(use)+'.</p>';
     }
-    h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
+    if(!big)h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
 
     var top=h;
     h='';
@@ -96,14 +107,14 @@
     // One row for each beach.
     function row(o){
       var b=o.b;
-      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r?ft(o.r):'n/a')+'</td><td>'
-        +(o.al?(o.al.warn?'Warning':'Advisory'):b.v==null?'n/a':b.v.toFixed(1)+' ft')+'</td><td>'+(b.d==null?'n/a':Math.round(b.d)+' mph')+'</td></tr>';
+      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r&&!big?ft(o.r):'n/a')+'</td><td>'
+        +(o.al?o.al.ev.split(' ').pop():b.v==null?'n/a':b.v.toFixed(1)+' ft')+'</td><td>'+(b.d==null?'n/a':Math.round(b.d)+' mph')+'</td></tr>';
     }
     function group(t,l){return l.length?(t?'<tr class="cn-g"><th colspan="4">'+t+'</th></tr>':'')+l.map(row).join(''):'';}
     var p0=pi<0?'':' '+(part(now)==='overnight'?'overnight':part(now)==='evening'?'tonight':'this '+part(now));
-    h+='<h2>Every '+esc(D.n)+' '+kind+'beach, lowest surf first</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Model reading</th><th>Wind</th></tr>'
-      +group('',open)+group('Under a surf alert: stay out of the water',under)+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
+    h+='<h2>Every '+esc(D.n)+' '+kind+'beach'+(big?'':', lowest surf first')+'</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Model reading</th><th>Wind</th></tr>'
+      +group('',open)+group(big?'Under the '+big.ev+': '+NWS_WORDS[big.ev].call.replace(/^./,function(c){return c.toLowerCase();}):'Under a surf alert: stay out of the water',under)+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
     h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
       +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
-    return {top:top,list:h,alert:alert};
+    return {top:top,list:h,alert:alert,box:box,ev:(big||watch||{}).ev||''};
   }

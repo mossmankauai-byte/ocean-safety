@@ -18,6 +18,9 @@
  * 7. A park its agency has closed says so first on both cards and in the list, never sends anyone to a
  *    lifeguard, and keeps every warning. No open park is called closed. Run again on made up closures,
  *    so the path stays tested on the day no park is closed.
+ * 8. On the seven made up days of big.json every card of an island under a tsunami alert, a hurricane warning or a tropical
+ *    storm warning says that and what to do, in the rule's words, and nothing else: no wave height, no closed park, no estimate.
+ *    A storm watch stands beside the rest and keeps the surf out of the calm color. The other islands do not hear of it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,7 +94,7 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
 }
 async function pool(jobs, n = 6) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
 
-const sum = {}, soon = {};
+const sum = {}, soon = {}, met0 = { wind_speed_10m: 6, uv_index: 3 };
 await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }), app = want[c.name][isl]; let n = 0, d = 0;
   for (const { id } of beaches[isl]) {
@@ -114,6 +117,28 @@ await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
 })));
 for (const c of cases) console.log(`${c.name.padEnd(16)} ${String(sum[c.name]).padStart(3)} beaches flagged on both cards${soon[c.name] ? `, ${soon[c.name]} more before one starts` : ''}`);
 ok(soon.not_started > 0 && soon.follows > 0, 'no card with an alert on the way, so those checks prove nothing');
+
+// Tsunami and storm alerts, for a whole island.
+const big = JSON.parse(read('tests/nws/big.json')), WORDS = new Function(`${read('scripts/nws_surf.inc.js')}; return NWS_WORDS;`)(), inEffect = (e) => `A ${e} is in effect (National Weather Service). `, told = {};
+await pool(big.flatMap((c) => Object.keys(beaches).flatMap((isl) => [[0.8, met0], [null, null]].map(([sea, met]) => async () => {
+  const ev = c.big[isl], w = WORDS[ev], watch = /^(Hurricane|Tropical Storm) Watch$/.test(ev), r = await cards(isl, c.now, { status: 200, body: { features: c.features } }, sea, met), down = sea === null;
+  for (const [k, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], at = `${c.name}, ${isl}/${id}, ${k}${down ? ', no reading' : ''}: surf box "${x.chip}", row "${x.row}", "${x.note}"`, both = w && !watch && inEffect(ev) + `${w.call}. ${w.act} `;
+    if (!ev) { ok(!/Tsunami|Hurricane|Tropical Storm/.test(x.note + x.all + (x.row || '')), `names an alert that is not for this island: ${at}`); continue; }
+    told[ev] = (told[ev] || 0) + 1;
+    if (watch) {
+      ok(x.note.includes(inEffect(ev)) && (x.ev || x.note.includes(`${w.call}. ${w.act}`)) && !/modeled estimate|calmer/i.test(x.note) && (down ? x.chip === 'none' : x.chip === (x.ev ? 'b' : 'w')), `the watch is lost or the surf reads calm: ${at}`);
+      ok(!x.row || x.row.includes(x.ev ? 'igh surf' : ev), `the list row does not say it: ${at}`);
+      if (id !== 'over') closure(r, isl, id, c.name);
+    } else {
+      ok(x.note.startsWith(both) && x.note.slice(both.length).replace(/A Hurricane Watch is in effect \(National Weather Service\)\. /, '').trim() === '', `does not say the alert and only that: ${at}`);
+      ok(down ? x.all === '' : x.chip === 'b' && x.all.includes(ev.split(' ').pop()) && !/\dft/.test(x.all), `the surf box still speaks of surf, "${x.all}": ${at}`);
+      ok(x.row === null || x.row === undefined || x.row === ev, `the list row says something else: ${at}`);
+    }
+  }
+}))));
+for (const e of Object.keys(WORDS)) ok(told[e] > 40, `${e}: read on ${told[e] || 0} cards only`);
+console.log('island alerts    ' + Object.entries(told).map(([e, n]) => `${e} ${n}`).join(', ') + ' cards, with and without a reading');
 
 const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null, 'copy 46 minutes old': { status: 200, age: 46 * 60e3, body: { features: cases[0].features } }, 'copy with no time': { status: 200, body: { at: null, features: cases[0].features } } };
 await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((isl) => async () => {
@@ -141,7 +166,7 @@ await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.
 })));
 console.log('feeds down       ' + Object.keys(down).join('; ') + ': no hidden warning, no zero, no calm reading');
 // The app's feed answers. Any part that failed or is too old keeps the surf out of the calm color.
-const MIN = 60e3, met0 = { wind_speed_10m: 6, uv_index: 3 };
+const MIN = 60e3;
 const parts = {
   'all fresh': [0.3, met0, { live: 0.3 }, 'calm'],
   'open ocean wave down': [null, met0, { live: 0.3 }, 'w'],
