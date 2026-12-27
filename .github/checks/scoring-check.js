@@ -22,6 +22,7 @@
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 let pw;
 try { pw = require(path.join(__dirname, '..', 'tools', 'node', 'node_modules', 'playwright')); }
 catch (e) { pw = require('playwright'); }
@@ -63,8 +64,10 @@ function serve() {
   const fails = [];
   const verdicts = {};
   let closingDays = 0;
-  for (const island of ISLANDS) {
-    for (const [name, g] of Object.entries(GOLDEN)) {
+  // One load: one island under one fixed condition, in its own browser context. It shares nothing
+  // with the other loads, so several run side by side. It returns its own failures and verdicts.
+  const load = async (island, name, g) => {
+      const fails = [];
       const ctx = await br.newContext({ serviceWorkers: 'block' });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(g.t));
@@ -184,11 +187,21 @@ function serve() {
       }, { base: BASE, live: g.live, ints: INTS, checkRules: name !== 'heavy_rain' });
       if (out.island && out.island !== island) fails.push(`${island}: page loaded ${out.island} instead`);
       out.fails.forEach(f => fails.push(`${island} ${name}: ${f}`));
-      verdicts[`${island}/${name}`] = out.golden;
-      closingDays += out.closingDays;
       await ctx.close();
-    }
-  }
+      return { key: `${island}/${name}`, fails, golden: out.golden, closingDays: out.closingDays };
+  };
+  // Every wait inside a load is the same as before. Only the order in time changes: as many loads
+  // at once as the machine has cores (4 on a GitHub runner), never more, so a load is not slowed by
+  // its neighbours while its fixed waits run. Results are kept by position and joined in the old
+  // order (island, then condition), so the failure list and the golden file come out byte for byte
+  // as when the loads ran in a row.
+  const jobs = [];
+  for (const island of ISLANDS) for (const [name, g] of Object.entries(GOLDEN)) jobs.push([island, name, g]);
+  const done = new Array(jobs.length);
+  let next = 0;
+  const worker = async () => { for (let i = next++; i < jobs.length; i = next++) done[i] = await load(...jobs[i]); };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(4, os.cpus().length, jobs.length)) }, worker));
+  for (const r of done) { fails.push(...r.fails); verdicts[r.key] = r.golden; closingDays += r.closingDays; }
   await br.close(); srv.close();
   if (!closingDays) fails.push('no plan holds a place with a closing day, so rule i was not tested');
 
