@@ -1,25 +1,59 @@
-  // NWS SURF MATCH. The one rule for "does a National Weather Service High Surf Advisory or
-  // Warning cover this beach right now". index.html carries this block word for word between the
-  // NWS SURF MATCH markers, and tests/nws/run.mjs fails if the two differ. Change it here first.
+  // NWS SURF MATCH. The one rule for "does a National Weather Service alert cover this beach right
+  // now". index.html carries this block word for word between the NWS SURF MATCH markers, and
+  // tests/nws/run.mjs fails if the two differ. Change it here first.
   //
-  // A beach is covered when the alert lists its NWS forecast zone AND the alert text does not
-  // clearly say that only other shores of that island are meant. Anything unclear counts as
-  // covered. The number of feet in the bulletin is never read.
+  // High Surf Advisories and Warnings go by shore. A beach is covered when the alert lists its NWS
+  // forecast zone AND the alert text does not clearly say that only other shores of that island are
+  // meant. Anything unclear counts as covered. The number of feet in the bulletin is never read.
   //
-  // nwsRead(json): the api.weather.gov active alerts answer in, a list of surf alerts out.
-  // null means the answer could not be read, which is not the same as [] (no surf alert).
+  // Tsunami, hurricane and tropical storm alerts go by island. A tsunami wraps around an island, and
+  // the wind and surf of a storm reach every side of it, so an alert for any part of an island covers
+  // all of its beaches. The two storm watches say that a storm is possible within about 48 hours.
+  // They close no beach, so nwsFind, nwsSoon and nwsNext pass over them: nwsWatch finds them, and
+  // while one is out nothing on the island reads green.
+  //
+  // How strong each alert is. The strongest one at a beach is the one its card names.
+  var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
+  function nwsRank(a){return NWS_RANK[a.ev]||0;}
+  // What the ones that go by island mean and what to do, after the Weather Service's own definitions of
+  // them (weather.gov/safety/tsunami-alerts, nhc.noaa.gov/aboutgloss.shtml) and what Hawaii's counties
+  // ask of people under one. Every surface takes its words from here. High Surf has none: what it says
+  // depends on the beach. call: the line at the top of a card. why and act: a sentence each.
+  var NWS_WORDS={
+    'Tsunami Warning':{call:'Leave the shore now',why:'Dangerous flooding of the coast and powerful currents are possible for several hours, and the first wave may not be the largest.',act:'Move to high ground or inland, out of the tsunami evacuation zone, and stay there until officials say you can go back.'},
+    'Tsunami Advisory':{call:'Stay off the beach and out of the water',why:'Strong currents and waves that are dangerous to anyone in or near the water are expected for several hours.',act:'Keep away from beaches, harbors and stream mouths until officials say you can go back.'},
+    'Tsunami Watch':{call:'Be ready to leave the shore',why:'A tsunami is possible. The watch can still become a warning or an advisory, or be called off.',act:'Stay out of the water, follow the news and know your way to high ground.'},
+    'Hurricane Warning':{call:'Stay away from the shore',why:'Hurricane winds of 74 mph or more are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Tropical Storm Warning':{call:'Stay away from the shore',why:'Tropical storm winds of 39 to 73 mph are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Hurricane Watch':{call:'Use caution today',why:'Hurricane winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'},
+    'Tropical Storm Watch':{call:'Use caution today',why:'Tropical storm winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'}
+  };
+  // nwsRead(json): the api.weather.gov active alerts answer in, a list of the alerts above out.
+  // null means the answer could not be read, which is not the same as [] (no alert).
+  // A tsunami or a storm alert counts from the moment it is in the list: its onset can be the hour the
+  // first wave or the wind is due. It runs until the Weather Service takes it back, so without ends it
+  // has no end here (end false). expires is only the end of the bulletin and is never shown as one. to
+  // is then how long it counts when no newer answer comes in: a day, or two for a storm.
   function nwsRead(j){
     if(!j||!Array.isArray(j.features))return null;
-    var out=[],i,p,a,z;
+    var out=[],i,p,a,z,big;
     for(i=0;i<j.features.length;i++){
       p=j.features[i]&&j.features[i].properties;
       if(!p||typeof p.event!=='string')return null;
-      if(!/^High Surf (Advisory|Warning)$/.test(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
-      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||p.expires||'');
+      if(!NWS_RANK.hasOwnProperty(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      big=NWS_WORDS.hasOwnProperty(p.event);
+      a=big?0:Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||(!big&&p.expires)||'');
       out.push({ev:p.event,warn:/Warning/.test(p.event),zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],
-        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z),tx:nwsWhere(p.description)});
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+(big&&!/^Tsunami/.test(p.event)?1728e5:864e5),end:isFinite(z),tx:big?'':nwsWhere(p.description)});
     }
     return out;
+  }
+  // The land zones of each island (api.weather.gov/zones?area=HI, and the numbers of its older map) and
+  // its county. An alert whose codes are none of Hawaii's, or that has none, counts for every island.
+  var NWS_ZI={kauai:/^HI(Z0(0[2-4]|29|3[01])|C007)$/,oahu:/^HI(Z0(0[5-9]|1[01]|3[2-6])|C003)$/,maui:/^HI(Z0(1[7-9]|2[0-2]|4[5-9]|50)|C009)$/,hawaii:/^HI(Z0(2[3-8]|5[1-4])|C001)$/};
+  function nwsOnIsland(a,isl){
+    var own=NWS_ZI[isl],l=a.zones.filter(function(z){return /^HI(Z0|C00)\d/.test(z);});
+    return !own||!l.length||l.some(function(z){return own.test(z);});
   }
   // The WHERE part of the bulletin when it has one, else all of it, in plain capitals.
   function nwsWhere(d){
@@ -53,6 +87,7 @@
   }
   // b: {zone, facing, isl}. a: one alert from nwsRead. The time window is checked apart.
   function nwsCovers(a,b){
+    if(NWS_WORDS[a.ev])return nwsOnIsland(a,b.isl);
     if(a.zones.length&&b.zone){if(a.zones.indexOf(b.zone)<0)return false;}
     else if(NWS_ANY.test(a.tx)&&!NWS_ISL[b.isl].test(a.tx)&&!NWS_ALL.test(a.tx))return false;
     var d=nwsDirs(a.tx,b.isl);
@@ -60,12 +95,20 @@
     return d.some(function(x){return Math.abs(((b.facing-x)%360+540)%360-180)<=90;});
   }
   // The alert covering beach b at any moment from t0 to t1 (one moment when t1 is left out).
-  // A Warning wins over an Advisory, then the one that ends last.
+  // The strongest one wins, then the one that ends last.
   function nwsFind(list,b,t0,t1){
     var hit=null;t1=t1==null?t0:t1;
     (list||[]).forEach(function(a){
-      if(t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
-      if(!hit||(a.warn&&!hit.warn)||(a.warn===hit.warn&&a.to>hit.to))hit=a;
+      if(nwsRank(a)<0||t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
+      if(!hit||nwsRank(a)>nwsRank(hit)||(a.ev===hit.ev&&a.to>hit.to))hit=a;
+    });
+    return hit;
+  }
+  // The storm watch that is out for the island of b at any moment from t0 to t1, a Hurricane Watch first.
+  function nwsWatch(list,b,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      if(nwsRank(a)<0&&t1>=a.from&&t0<a.to&&nwsCovers(a,b)&&(!hit||nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
@@ -73,8 +116,8 @@
   function nwsSoon(list,b,t0,t1){
     var hit=null;
     (list||[]).forEach(function(a){
-      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
-      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+      if(nwsRank(a)<0||a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
@@ -83,7 +126,7 @@
   function nwsNext(list,a,b){
     var hit=null;
     if(a&&a.end)(list||[]).forEach(function(x){
-      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+      if(nwsRank(x)>0&&x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
     });
     return hit;
   }

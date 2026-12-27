@@ -12,8 +12,8 @@
 // /ja/ or /hi/ to scripts/data/lang-beach-text.json too.
 //
 // It also reads what the app itself says before anyone goes in: the safety notice, the first screen ("Which island are you
-// on?"), how to get out of a rip current and the notes on jellyfish, reefs, runoff and State advisories. Until December 27, 2026
-// all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
+// on?"), how to get out of a rip current, what to do under a tsunami or a storm alert, and the notes on jellyfish, reefs, runoff
+// and State advisories. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
 //
 // No network. Run from the repo root:  node tests/lang/run.mjs
 import fs from 'node:fs';
@@ -79,6 +79,9 @@ const own = {
   'State advisories': strings(literal('_W_ADV = {', '{', '}')),
   'runoff near one beach': Object.values(literal('WQ_NOTES = {', '{', '}')).flatMap((w) => [w.ww, w.chronic].filter(Boolean)),
   'the notes on a beach card': texts(between('const _bigSurfNotice', '// WATER-QUALITY / BACTERIA note')),
+  // The event stands alone, the call with and without its full stop, and each sentence in an element of its own.
+  'tsunami and storm alerts': Object.entries(vm.runInNewContext(`${read('scripts/nws_surf.inc.js')}; NWS_WORDS`, {})).flatMap(([ev, w]) => [ev, w.call, `${w.call}.`, w.why, w.act]),
+  'the beaches of the Waikīkī lists': [...APP.matchAll(/\{id:'ws-[^\n]*?cat:'beach'[^\n]*?,tip:('(?:[^'\\]|\\.)*')/g)].map((m) => vm.runInNewContext(m[1], {})),
 };
 let said = 0;
 for (const [where, list] of Object.entries(own)) {

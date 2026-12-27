@@ -185,18 +185,35 @@ footer a{color:var(--mute)}
 <script>
 (function(){
   var B={"short": "Koki", "lat": 20.7286, "lon": -155.9853, "facing": 120, "category": "noswim", "sheltered": false, "brown": false, "winter": false, "waterTemp": 79, "shoreLow": "East/Hāna of Maui", "nws": {"zone": "HIZ047", "facing": 120, "isl": "maui", "reef": false}};
+  var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
+  function nwsRank(a){return NWS_RANK[a.ev]||0;}
+  var NWS_WORDS={
+    'Tsunami Warning':{call:'Leave the shore now',why:'Dangerous flooding of the coast and powerful currents are possible for several hours, and the first wave may not be the largest.',act:'Move to high ground or inland, out of the tsunami evacuation zone, and stay there until officials say you can go back.'},
+    'Tsunami Advisory':{call:'Stay off the beach and out of the water',why:'Strong currents and waves that are dangerous to anyone in or near the water are expected for several hours.',act:'Keep away from beaches, harbors and stream mouths until officials say you can go back.'},
+    'Tsunami Watch':{call:'Be ready to leave the shore',why:'A tsunami is possible. The watch can still become a warning or an advisory, or be called off.',act:'Stay out of the water, follow the news and know your way to high ground.'},
+    'Hurricane Warning':{call:'Stay away from the shore',why:'Hurricane winds of 74 mph or more are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Tropical Storm Warning':{call:'Stay away from the shore',why:'Tropical storm winds of 39 to 73 mph are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Hurricane Watch':{call:'Use caution today',why:'Hurricane winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'},
+    'Tropical Storm Watch':{call:'Use caution today',why:'Tropical storm winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'}
+  };
   function nwsRead(j){
     if(!j||!Array.isArray(j.features))return null;
-    var out=[],i,p,a,z;
+    var out=[],i,p,a,z,big;
     for(i=0;i<j.features.length;i++){
       p=j.features[i]&&j.features[i].properties;
       if(!p||typeof p.event!=='string')return null;
-      if(!/^High Surf (Advisory|Warning)$/.test(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
-      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||p.expires||'');
+      if(!NWS_RANK.hasOwnProperty(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      big=NWS_WORDS.hasOwnProperty(p.event);
+      a=big?0:Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||(!big&&p.expires)||'');
       out.push({ev:p.event,warn:/Warning/.test(p.event),zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],
-        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z),tx:nwsWhere(p.description)});
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+(big&&!/^Tsunami/.test(p.event)?1728e5:864e5),end:isFinite(z),tx:big?'':nwsWhere(p.description)});
     }
     return out;
+  }
+  var NWS_ZI={kauai:/^HI(Z0(0[2-4]|29|3[01])|C007)$/,oahu:/^HI(Z0(0[5-9]|1[01]|3[2-6])|C003)$/,maui:/^HI(Z0(1[7-9]|2[0-2]|4[5-9]|50)|C009)$/,hawaii:/^HI(Z0(2[3-8]|5[1-4])|C001)$/};
+  function nwsOnIsland(a,isl){
+    var own=NWS_ZI[isl],l=a.zones.filter(function(z){return /^HI(Z0|C00)\d/.test(z);});
+    return !own||!l.length||l.some(function(z){return own.test(z);});
   }
   function nwsWhere(d){
     var t=String(d||'').toUpperCase().replace(/[\u02BB\u2018\u2019'`]/g,'').replace(/\u0100/g,'A').replace(/\u014C/g,'O').replace(/\u016A/g,'U').replace(/\u012A/g,'I').replace(/-/g,' ').replace(/\s+/g,' ');
@@ -223,6 +240,7 @@ footer a{color:var(--mute)}
     return dirs.length&&!me.test(rest)&&!/ FACING /.test(rest)?dirs:null;
   }
   function nwsCovers(a,b){
+    if(NWS_WORDS[a.ev])return nwsOnIsland(a,b.isl);
     if(a.zones.length&&b.zone){if(a.zones.indexOf(b.zone)<0)return false;}
     else if(NWS_ANY.test(a.tx)&&!NWS_ISL[b.isl].test(a.tx)&&!NWS_ALL.test(a.tx))return false;
     var d=nwsDirs(a.tx,b.isl);
@@ -232,23 +250,30 @@ footer a{color:var(--mute)}
   function nwsFind(list,b,t0,t1){
     var hit=null;t1=t1==null?t0:t1;
     (list||[]).forEach(function(a){
-      if(t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
-      if(!hit||(a.warn&&!hit.warn)||(a.warn===hit.warn&&a.to>hit.to))hit=a;
+      if(nwsRank(a)<0||t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
+      if(!hit||nwsRank(a)>nwsRank(hit)||(a.ev===hit.ev&&a.to>hit.to))hit=a;
+    });
+    return hit;
+  }
+  function nwsWatch(list,b,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      if(nwsRank(a)<0&&t1>=a.from&&t0<a.to&&nwsCovers(a,b)&&(!hit||nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
   function nwsSoon(list,b,t0,t1){
     var hit=null;
     (list||[]).forEach(function(a){
-      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
-      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+      if(nwsRank(a)<0||a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
   function nwsNext(list,a,b){
     var hit=null;
     if(a&&a.end)(list||[]).forEach(function(x){
-      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+      if(nwsRank(x)>0&&x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
     });
     return hit;
   }
@@ -264,6 +289,8 @@ footer a{color:var(--mute)}
   function on(b){return nwsFind(N.list,b,Date.now());}
   function soon(b){var t=Date.now();return nwsSoon(N.list,b,t,t+DAY);}
   function till(a){return a.end?' until '+when(a.to,1):'';}
+  function says(x,z){return 'A National Weather Service '+x.ev+' is in effect'+till(z||x)+'. ';}
+  function more(x){return /^Tsunami/.test(x.ev)?'Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener" style="color:inherit;font-weight:700">tsunami.coast.noaa.gov</a>.':'The latest from the Weather Service: '+LINK+'.';}
   function unchecked(){return 'Surf advisories could not be checked. '+(N.at?'Last checked '+when(N.at)+'. ':'')+'Before you go in, look at '+LINK+'.';}
   function getAlerts(){
     if(N.busy)return;
@@ -280,30 +307,37 @@ footer a{color:var(--mute)}
   }
   var slot=document.createElement('div');slot.id='nws-today';slot.setAttribute('role','status');body.parentNode.insertBefore(slot,body);
   var alt=document.querySelector('a.alt');
-  var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS surf alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
+  var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS (surf )?alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
   if(!glance&&box){glance=box.cloneNode(false);box.parentNode.insertBefore(glance,box.nextSibling);}
   var SRC=' (official: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>).';
   function draw(){
-    var st=state(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,n=f?null:soon(B.nws),h='',now=Date.now();
-    if(a)h+=lean('<b>'+a.ev+'</b><br>A National Weather Service '+a.ev+' is in effect'+till(one?f:a)+'. '+(f&&!one?'A '+f.ev+' follows'+till(f)+'. ':'')
-      +(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
-      +' Stay out of the water, even if it looks calm.','bad');
+    var st=state(),now=Date.now(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,big=a&&NWS_WORDS[a.ev],n=f||big?null:soon(B.nws),w=nwsWatch(N.list,B.nws,now),h='';
+    if(big&&w&&(w.ev!=='Hurricane Watch'||!/^Tropical/.test(a.ev)))w=null;
+    var ww=w&&NWS_WORDS[w.ev];
+    if(w&&!a)h+=lean('<b>'+w.ev+'</b> '+ww.call+'.<br>'+says(w)+ww.why+' '+ww.act+' '+more(w),'warn');
+    if(a)h+=lean('<b>'+a.ev+'</b>'+(big?' '+big.call+'.':'')+'<br>'+says(a,one&&f)+(f&&!one?'A '+f.ev+' follows'+till(f)+'. ':'')
+      +(big?big.why+' '+big.act+' '+more(a):(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
+      +' Stay out of the water, even if it looks calm.')+(w?' '+says(w)+ww.why:''),'bad');
     if(n)h+=lean('A National Weather Service '+n.ev+' starts '+when(n.from)+'. Surf can build before then.','warn');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
-    if(alt)alt.style.display=st==='ok'&&!a&&!n&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
+    var act=big||(!a&&ww);slot.setAttribute('data-do',act?act.call+'. '+act.act:'');
+    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
     if(glance&&st!=='wait'){
-      if(a)glance.innerHTML='NWS surf alert: '+a.ev+' in effect'+till(one?f:a)+(f&&!one?', then '+f.ev+till(f):'')+SRC;
-      else if(n)glance.innerHTML='NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
+      var g=w?'NWS alert: '+w.ev+' in effect'+till(w)+(a||n?'. ':SRC+' '+ww.call+'.'):'';
+      if(big)glance.innerHTML=g+'NWS alert: '+a.ev+' in effect'+till(one?f:a)+SRC+' '+big.call+'.';
+      else if(a)glance.innerHTML=g+'NWS surf alert: '+a.ev+' in effect'+till(one?f:a)+(f&&!one?', then '+f.ev+till(f):'')+SRC;
+      else if(n)glance.innerHTML=g+'NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
+      else if(w)glance.innerHTML=g;
       else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
       else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');
       var tl=document.getElementById('tldr');
-      if((a||n)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
-      glance.style.fontWeight=a||n?'600':'';
+      if((a||n||w)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
+      glance.style.fontWeight=a||n||w?'600':'';
     }
-    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':st);
-    if(W)weather(st,a,n);
+    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':w?'watch':st);
+    if(W)weather(st,a,n||w);
     var next=Math.min.apply(null,(N.list||[]).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
     clearTimeout(timer);timer=setTimeout(draw,next-now+250);
   }
@@ -314,7 +348,8 @@ footer a{color:var(--mute)}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
     var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
-    if(a){html+=metric('Surf','<span style="font-size:14px">'+(a.warn?'Warning':'Advisory')+'</span>','bad');}
+    var big=a&&NWS_WORDS[a.ev];
+    if(a){html+=metric(big?a.ev.replace(/ \w+$/,''):'Surf','<span style="font-size:14px">'+a.ev.split(' ').pop()+'</span>','bad');}
     else if(wave==null){html+=metric('Surf','n/a');}
     else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
     html+=metric('Wind',wind+' mph',wind>22?'warn':'');
@@ -324,6 +359,7 @@ footer a{color:var(--mute)}
     var brown=(B.brown&&precip>0.08)||precip>0.25;
     if(brown){html+=metric('Runoff','Brown','bad');}
     html='<div class="metrics">'+html+'</div>';
+    if(big){body.innerHTML=html;return;}
     if(B.category==='noswim'){
       body.innerHTML=html+lean('These numbers are for context only. '+B.short+' is not a swimming beach, and that does not change no matter how calm it looks.','bad');
       return;

@@ -21,6 +21,9 @@
   // An alert that covers the beach and starts in the next 24 hours.
   function soon(b){var t=Date.now();return nwsSoon(N.list,b,t,t+DAY);}
   function till(a){return a.end?' until '+when(a.to,1):'';}
+  // A tsunami or a storm alert brings its own words (NWS_WORDS in the matcher). more: where to look next.
+  function says(x,z){return 'A National Weather Service '+x.ev+' is in effect'+till(z||x)+'. ';}
+  function more(x){return /^Tsunami/.test(x.ev)?'Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener" style="color:inherit;font-weight:700">tsunami.coast.noaa.gov</a>.':'The latest from the Weather Service: '+LINK+'.';}
   function unchecked(){return 'Surf advisories could not be checked. '+(N.at?'Last checked '+when(N.at)+'. ':'')+'Before you go in, look at '+LINK+'.';}
   function getAlerts(){
     if(N.busy)return;
@@ -38,34 +41,43 @@
   var slot=document.createElement('div');slot.id='nws-today';slot.setAttribute('role','status');body.parentNode.insertBefore(slot,body);
   var alt=document.querySelector('a.alt');
   // The alert line in the "Today at a glance" box was written when the page was built. Keep it in step.
-  var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS surf alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
+  var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS (surf )?alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
   if(!glance&&box){glance=box.cloneNode(false);box.parentNode.insertBefore(glance,box.nextSibling);}
   var SRC=' (official: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>).';
   function draw(){
     // f: the alert that follows the one in force. Two of one kind in a row read as one that lasts longer.
-    var st=state(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,n=f?null:soon(B.nws),h='',now=Date.now();
-    if(a)h+=lean('<b>'+a.ev+'</b><br>A National Weather Service '+a.ev+' is in effect'+till(one?f:a)+'. '+(f&&!one?'A '+f.ev+' follows'+till(f)+'. ':'')
-      +(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
-      +' Stay out of the water, even if it looks calm.','bad');
+    // big: the one in force is a tsunami or a storm alert. w: a storm watch. Beside big only a Hurricane Watch still says more.
+    var st=state(),now=Date.now(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,big=a&&NWS_WORDS[a.ev],n=f||big?null:soon(B.nws),w=nwsWatch(N.list,B.nws,now),h='';
+    if(big&&w&&(w.ev!=='Hurricane Watch'||!/^Tropical/.test(a.ev)))w=null;
+    var ww=w&&NWS_WORDS[w.ev];
+    if(w&&!a)h+=lean('<b>'+w.ev+'</b> '+ww.call+'.<br>'+says(w)+ww.why+' '+ww.act+' '+more(w),'warn');
+    if(a)h+=lean('<b>'+a.ev+'</b>'+(big?' '+big.call+'.':'')+'<br>'+says(a,one&&f)+(f&&!one?'A '+f.ev+' follows'+till(f)+'. ':'')
+      +(big?big.why+' '+big.act+' '+more(a):(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
+      +' Stay out of the water, even if it looks calm.')+(w?' '+says(w)+ww.why:''),'bad');
     if(n)h+=lean('A National Weather Service '+n.ev+' starts '+when(n.from)+'. Surf can build before then.','warn');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
+    // What to do under a tsunami or a storm alert, for the message of the Text your group button (convert.js).
+    var act=big||(!a&&ww);slot.setAttribute('data-do',act?act.call+'. '+act.act:'');
     // The suggested beach shows only when a good check finds no alert, now or in the next 24 hours, at either beach.
-    if(alt)alt.style.display=st==='ok'&&!a&&!n&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
+    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
     if(glance&&st!=='wait'){
-      if(a)glance.innerHTML='NWS surf alert: '+a.ev+' in effect'+till(one?f:a)+(f&&!one?', then '+f.ev+till(f):'')+SRC;
-      else if(n)glance.innerHTML='NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
+      var g=w?'NWS alert: '+w.ev+' in effect'+till(w)+(a||n?'. ':SRC+' '+ww.call+'.'):'';
+      if(big)glance.innerHTML=g+'NWS alert: '+a.ev+' in effect'+till(one?f:a)+SRC+' '+big.call+'.';
+      else if(a)glance.innerHTML=g+'NWS surf alert: '+a.ev+' in effect'+till(one?f:a)+(f&&!one?', then '+f.ev+till(f):'')+SRC;
+      else if(n)glance.innerHTML=g+'NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
+      else if(w)glance.innerHTML=g;
       else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
       else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');
       // An alert goes first in the box, above the forecast and our own reading.
       var tl=document.getElementById('tldr');
-      if((a||n)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
-      glance.style.fontWeight=a||n?'600':'';
+      if((a||n||w)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
+      glance.style.fontWeight=a||n||w?'600':'';
     }
     // The snorkel section some pages have takes its numbers down when this says on or soon.
-    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':st);
-    if(W)weather(st,a,n);
+    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':w?'watch':st);
+    if(W)weather(st,a,n||w);
     // Draw again at the next moment an alert starts, ends or comes within 24 hours, or the check gets too old.
     var next=Math.min.apply(null,(N.list||[]).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
     clearTimeout(timer);timer=setTimeout(draw,next-now+250);
@@ -78,7 +90,8 @@
     var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
     // Under an alert the alert stands where the model's wave height would be. Nothing is green without a good check.
-    if(a){html+=metric('Surf','<span style="font-size:14px">'+(a.warn?'Warning':'Advisory')+'</span>','bad');}
+    var big=a&&NWS_WORDS[a.ev];
+    if(a){html+=metric(big?a.ev.replace(/ \w+$/,''):'Surf','<span style="font-size:14px">'+a.ev.split(' ').pop()+'</span>','bad');}
     else if(wave==null){html+=metric('Surf','n/a');}
     else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
     html+=metric('Wind',wind+' mph',wind>22?'warn':'');
@@ -88,6 +101,7 @@
     var brown=(B.brown&&precip>0.08)||precip>0.25;
     if(brown){html+=metric('Runoff','Brown','bad');}
     html='<div class="metrics">'+html+'</div>';
+    if(big){body.innerHTML=html;return;}
     if(B.category==='noswim'){
       body.innerHTML=html+lean('These numbers are for context only. '+B.short+' is not a swimming beach, and that does not change no matter how calm it looks.','bad');
       return;

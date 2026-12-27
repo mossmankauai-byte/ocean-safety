@@ -400,6 +400,41 @@ def test_an_alert_names_the_one_that_follows():
     assert lead == "Dec 27: NWS High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM (read 8:00 AM HST). ", lead
 
 
+def test_tsunami_and_storm_alerts_go_by_island():
+    """They cover every beach of an island, they are not in a search description, which Google keeps for a week, and where no
+    script keeps the words live they carry the time they were read."""
+    pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
+    hub = json.loads(P.CALM_JSON_RE.search((ROOT / "today/index.html").read_text(encoding="utf-8"))[1])
+    seen = set()
+    for c in json.loads((ROOT / "tests/nws/big.json").read_text()):
+        now = P.datetime.datetime.fromisoformat(c["now"])
+        got = P.surf_cover(c["features"], pages, now)
+        assert got is not None and len(got) == 154
+        for k, a in got.items():
+            want, isl = c["big"][k.split("/")[0]], k.split("/")[0]
+            watch = (a.get("watch") or {}).get("ev", "")
+            assert (a.get("ev") if a.get("call") else watch) == want or (want == "" and not watch and not a.get("call")), f"{c['name']} {k}: {a}"
+            if not want:
+                continue
+            line = text(P.alert_text(a))
+            assert f"NWS alert: {want} in effect" in line and "(official: " in line, line
+            assert ("Leave the shore now." in line) == (want == "Tsunami Warning") and ("Use caution today." in line) == (not a.get("ev")), line
+            box = P.tldr("A Beach", "<p></p>", FULL, a)
+            assert box.index("NWS alert: ") > box.index("data-nosnippet") and "No NWS" not in box, box
+            lead = P.dated_lead("Hanalei Bay", {"at": c["now"]}, a)
+            assert not re.search("Tsunami|Hurricane|Tropical", lead) and ("High Surf" in lead) == ("High Surf" in a.get("ev", "")), lead
+            assert "calmer" not in text(P.nearby_html(_spots()[0], _spots(), True, {"kee"}, dict(NONE, hanalei=a))).lower()
+            sn = text(P.snorkel_now("today", "tunnels", FULL, a, "NWS surf forecast: 1 to 2 ft.", ""))
+            assert ("waves near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
+            seen.add(want)
+        ans = P.calm_answers(now, {"today": hub}, c["features"])["today"]
+        land, want = text(P.landing_block("Kauaʻi", "today", ans, now)), c["big"]["kauai"]
+        assert ans["ev"] == want and (f"a National Weather Service {want} was in effect for Kauaʻi." in land) == bool(want), land
+        assert not want or f"When this was read, at {P.stamp(c['now'][:16])}, " in land and f"{want} in effect" not in land, land
+        assert ("the lowest surf" in land) == (want not in ("Tsunami Warning", "Tsunami Watch")), land
+    assert seen == {"Tsunami Warning", "Tsunami Advisory", "Tsunami Watch", "Hurricane Warning", "Tropical Storm Warning", "Hurricane Watch", "Tropical Storm Watch"}, seen
+
+
 def test_nearby_other_islands_readings_only():
     sp = _spots()
     t = text(P.nearby_html(sp[0], sp, False, {"kee"}))

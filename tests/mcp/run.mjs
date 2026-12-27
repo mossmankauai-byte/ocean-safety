@@ -232,6 +232,28 @@ Date.now = () => NOW; Object.assign(nws, good);
   check(apart.length > 0 && apart.every((r) => r.alerts_for_other_shores.every((a) => /^High Surf/.test(a.event) && a.shores && /other shores/.test(a.note))), 'alerts for other shores', 'not named, or not explained');
   Date.now = () => NOW; Object.assign(nws, good);
 }
+{ // Tsunami, hurricane and tropical storm alerts (tests/nws/big.json) cover a whole island, by zone or by county, on every beach, and come first.
+  // The lookup by point answers nothing here, so the statewide list has to be enough.
+  nws.point = { features: [] };
+  for (const d of JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8'))) {
+    Date.now = () => Date.parse(d.now); nws.state = { features: d.features };
+    for (const b of ALL) {
+      const r = await ask({ beach: b.id }), a = r.alerts[0], ev = d.big[b.island], where = `${d.name}, ${b.island}/${b.id}`;
+      if (!ev) { check(!r.alerts.some((x) => x.what_to_do || /^(Tsunami|Hurricane|Tropical Storm) (Warning|Advisory|Watch)$/.test(x.event)) && !/Say this first/.test(r.note), where, `an alert that does not count here is listed: ${r.alerts.map((x) => x.event)}`); continue; }
+      const big = r.alerts.find((x) => x.what_to_do), src = d.features.find((f) => f.properties.event === ev).properties;
+      check(big?.event === ev && (/ Watch$/.test(ev) && !/^Tsunami/.test(ev) || a === big), where, `the alerts are ${r.alerts.map((x) => x.event)}`);
+      check(big?.ends === (src.ends || undefined) && !big?.starts, where, 'an end or a start the Weather Service did not give');
+      check(r.note.startsWith(`A National Weather Service ${ev} is in effect for ${b.island_name}. Say this first: ${big?.what_to_do} `) && /Do not suggest a beach/.test(r.note) === !/^(Hurricane|Tropical Storm) Watch$/.test(ev), where, `the note says "${r.note.slice(0, 200)}"`);
+    }
+    houseRules(JSON.stringify(await ask({ beaches: ['hanalei', 'hapuna', 'kaanapali', 'waikiki'] })), d.name);
+  }
+  // Beaches on several islands in one answer: each island's alert is said once.
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8'))[3];
+  Date.now = () => Date.parse(d.now); nws.state = { features: d.features };
+  const all = await ask({ beaches: ['hanalei', 'hapuna', 'kahaluu', 'waikiki'] });
+  check((all.note.match(/Say this first/g) || []).length === 2 && /Hurricane Warning is in effect for Hawaiʻi Island/.test(all.note) && /Hurricane Watch is in effect for Oʻahu/.test(all.note), 'a hurricane day on three islands', all.note.slice(0, 700));
+  Date.now = () => NOW; Object.assign(nws, good);
+}
 // A lookup that fails, or answers with something unreadable, is said out loud, and a known alert that has not ended stays.
 for (const [what, bad] of [['down', 'down'], ['malformed', { title: 'hi' }], ['a feature with no event', { features: [{ properties: {} }] }]]) {
   Object.assign(nws, good); await ask({ beach: 'hanalei' });

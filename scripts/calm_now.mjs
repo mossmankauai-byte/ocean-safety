@@ -1,5 +1,5 @@
 // The "where the water is calmest" answer for the Python page writer. Reads {now, features, islands: {key: D}} on
-// stdin and prints {key: {top, list, alert, al, ok}}. features is null when the alerts could not be read. al is the
+// stdin and prints {key: {top, list, alert, box, ev, al, ok}}. features is null when the alerts could not be read. al is the
 // short list of surf alerts the page keeps, so a browser that cannot reach the alerts still shows the ones already
 // known. A page built from another page's record passes that list back as al, in place of features.
 //
@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const at = (f) => new URL(f, import.meta.url), src = (f) => readFileSync(at(f), 'utf8');
 const both = src('nws_surf.inc.js') + src('calm_now.inc.js');
-const { nwsRead, calmNow } = new Function(`${both}; return { nwsRead, calmNow };`)();
+const { NWS_WORDS, nwsOnIsland, nwsRead, calmNow } = new Function(`${both}; return { NWS_WORDS, nwsOnIsland, nwsRead, calmNow };`)();
 
 const ASSET = at('../assets/calm-now.js');
 const asset = '// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, calm_now.inc.js and calm_now_live.inc.js. Do not edit here.\n(function(){\n'
@@ -32,7 +32,9 @@ else if (process.argv.includes('--check')) {
 } else {
   const q = JSON.parse(readFileSync(0, 'utf8')), now = Date.parse(q.now), list = q.al || (q.features ? nwsRead({ features: q.features }) : null), out = {};
   for (const [k, D] of Object.entries(q.islands)) {
-    const zones = new Set(D.b.map((b) => b.z)), al = (list || []).filter((a) => a.to > now && (!a.zones.length || a.zones.some((z) => zones.has(z)))).map((a) => ({ ...a, zones: a.zones.filter((z) => zones.has(z)) }));
+    // Of its zones an alert keeps the ones of the beaches listed. One that goes by island keeps the ones of the island.
+    const zones = new Set(D.b.map((b) => b.z)), mine = (a) => (z) => NWS_WORDS[a.ev] ? nwsOnIsland({ zones: [z] }, D.k) : zones.has(z);
+    const al = (list || []).filter((a) => a.to > now && (!a.zones.length || a.zones.some(mine(a)))).map((a) => ({ ...a, zones: a.zones.filter(mine(a)) }));
     // One island that fails must not take the answer off the other three.
     try { out[k] = { ...calmNow(D, al, list !== null, now), al, ok: list !== null }; } catch (e) { console.error(`no answer for ${k}: ${e.stack}`); }
   }

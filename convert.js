@@ -31,28 +31,31 @@
   function get(s, k) { try { return s ? s.getItem(k) : null; } catch (e) { return null; } }
   function set(s, k, v) { try { if (s) s.setItem(k, v); } catch (e) { /* private mode */ } }
 
-  /* The message says what this page says now: a surf alert first, else the beach's one line and its lifeguard
+  /* The message says what this page says now: an alert first, else the beach's one line and its lifeguard
      hours, which scripts/build_convert.py wrote on the button. It carries no wave or wind number and never calls
-     the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. */
+     the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. Under a
+     tsunami or a storm alert the page hands over what to do (data-do), and the message ends there: nobody is told to
+     look at the live reading before they go. */
   function message(btn) {
     var place = btn.getAttribute('data-place'), say = btn.getAttribute('data-say') || '', h1 = document.querySelector('h1');
     if (!place) return (h1 ? h1.textContent.trim() : document.title) + ': ';
     if (what.kind === 'list') return place + '. ' + say.replace(/\.$/, '') + ': ';
     var text = function (id) { var el = document.getElementById(id); return el ? el.textContent : ''; };
     var now = text('nws-today'), glance = text('tldr');
-    var on = /A National Weather Service [^.]+ is in effect[^.]*\./.exec(now);
-    var next = /A High Surf [^.]+ follows[^.]*\./.exec(now);
+    var act = (document.getElementById('nws-today') || btn).getAttribute('data-do') || '';
+    var on = now.match(/A National Weather Service [^.]+ is in effect[^.]*\./g);
+    var next = /A (?:High Surf|Tsunami|Hurricane|Tropical Storm) [^.]+ follows[^.]*\./.exec(now);
     var soon = /A National Weather Service [^.]+ starts [^.]+\./.exec(now);
     // Not checked yet, or the check failed: the alert this page was written with, and when that was.
-    var was = !on && !soon && /NWS surf alert: ([^(]+?) \(/.exec(glance), at = /\(([^()]+), read ([^()]+)\)/.exec(glance);
+    var was = !on && !soon && /NWS (?:surf )?alert: ([^(]+?) \(/.exec(glance), at = /\(([^()]+), read ([^()]+)\)/.exec(glance);
     var parts = [place + '.'];
-    if (on) parts.push(on[0]);
+    if (on) parts.push(on.join(' '));
     if (on && next) parts.push(next[0]);
     if (soon) parts.push(soon[0]);
     if (!on && !soon && /could not be checked/.test(now)) parts.push('Surf advisories could not be checked just now.');
     if (was) parts.push('Earlier reading' + (at ? ' (' + at[1] + ', ' + at[2] + ')' : '') + ': ' + was[1] + '.');
-    parts.push(on || was ? 'Stay out of the water, even if it looks calm.' : say);
-    parts.push('Conditions change, so open the live reading before you go: ');
+    parts.push(act || (on || was ? 'Stay out of the water, even if it looks calm.' : say));
+    parts.push(act ? 'Open the live page: ' : 'Conditions change, so open the live reading before you go: ');
     return parts.filter(Boolean).join(' ');
   }
   function link(via) {

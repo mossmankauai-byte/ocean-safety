@@ -4,7 +4,10 @@
  * Until December 27, 2026 the safety notice every visitor accepts, the first screen ("Which island are you on?") and the box
  * jellyfish, runoff and reef warnings came out in English, and nothing said so.
  *
- *   node tests/lang/screens.mjs [--print]        About 30 seconds.
+ * It opens them on ordinary days and under alerts: the made up tsunami and storm days of tests/nws/big.json, where every screen
+ * has to say what to do, and the real surf alerts of December 27, 2026.
+ *
+ *   node tests/lang/screens.mjs [--print]        About 50 seconds.
  *
  * A name, or a line of a record that has no translation yet, may be in English. Everything the app itself says may not, and a
  * sentence put together from a pattern may not keep an English word inside. When this fails, add the text to data/i18n-ja.js and
@@ -24,6 +27,7 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
 }).listen(0, () => res(s)); });
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const NOW = '2026-12-27T10:20:00-10:00', left = new Map(), count = { ja: 0, hi: 0 }; let errs = [];
+const days = (f) => JSON.parse(fs.readFileSync(path.join(root, 'tests/nws', f), 'utf8')), BIG = days('big.json'), SURF = days('cases.json').find((c) => c.name === 'follows');
 
 /** Every text and label under `sel` that a visitor can see or hear, once the translation layer is done with it. */
 const read = async (sel) => {
@@ -37,14 +41,14 @@ const read = async (sel) => {
   return [...new Set(out)].filter(Boolean);
 };
 /** Every line of every record, because a name may stay as it is, and every translation as the dictionary holds it, names and all. */
-const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') s.add(v.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
-const KEEP = /OceanSafe|weather\.gov\/hfo|oceansafety\.app(?:\/\w+)?|High Surf (?:Advisory|Warning)|Open-Meteo|Open Beauty Facts|Longs Drugs|Viator|GetYourGuide|Google|OpenStreetMap|CartoDB|Leaflet|Act 104|English|(?:\b|(?<=\d))(?:AM|PM|LIVE|ft|mph|mi|mm|mL|UV|NWS|NOAA|USGS|EN|II|III|SPF)\b/g;
+const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, PLAN_BIKE, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') s.add(v.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
+const KEEP = /OceanSafe|weather\.gov\/hfo|oceansafety\.app(?:\/\w+)?|tsunami\.coast\.noaa\.gov|High Surf (?:Advisory|Warning)|Tsunami (?:Warning|Advisory|Watch)|(?:Hurricane|Tropical Storm) (?:Warning|Watch)|Open-Meteo|Open Beauty Facts|Longs Drugs|Viator|GetYourGuide|Google|OpenStreetMap|CartoDB|Leaflet|Act 104|English|(?:\b|(?<=\d))(?:AM|PM|LIVE|ft|mph|mi|mm|mL|UV|NWS|NOAA|USGS|EN|II|III|SPF)\b/g;
 
 async function open(isl, lang, tz) {
-  const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: tz }), page = await ctx.newPage();
+  const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: tz }), page = await ctx.newPage(); page.day = { now: NOW, features: [] };
   page.on('pageerror', (e) => errs.push(`${lang} ${isl}: ${e.message}`)); await page.clock.setFixedTime(new Date(NOW));
   await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
-  await page.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(NOW).toISOString(), features: [] }) }));
+  await page.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(page.day.now).toISOString(), features: page.day.features }) }));
   if (isl) await page.addInitScript((i) => { try { localStorage.setItem('os_island', i); } catch (e) {} }, isl);
   await page.goto(`${host}/?${isl ? `island=${isl}&` : ''}lang=${lang}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof B !== 'undefined' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0 && window._i18nText && _i18nText('Stay out of the water today'), null, { timeout: 30000, polling: 100 });
@@ -54,8 +58,10 @@ async function visit(isl, lang) {
   const page = await open(isl, lang, lang === 'ja' ? 'Asia/Tokyo' : 'Asia/Kolkata'), own = new Set(await page.evaluate(records, lang));
   const take = async (where, sel = '#sc') => {
     for (const t of await page.evaluate(read, sel)) {
-      count[lang]++; const c = t.replace(/^[\d.]+ ?(?:mi|マイル|मील) ?[·・] ?/, ''), cut = c.replace(/…$/, '');
-      if (!/[A-Za-z]{3,}/.test(t.replace(KEEP, '')) || own.has(t) || own.has(c) || cut !== c && [...own].some((o) => o.startsWith(cut)) || /^Photo:/.test(t)) continue;
+      count[lang]++; const c = t.replace(/^[\d.]+ ?(?:mi|マイル|मील) ?[·・] ?/, '');
+      // A stop of the day plan prints a clipped tip, the side of the island and a price in one line: each part has to pass by itself.
+      const fine = (x) => { const cut = x.replace(/…$/, ''); return !/[A-Za-z]{3,}/.test(x.replace(KEEP, '')) || own.has(x) || cut !== x && [...own].some((o) => o.startsWith(cut)); };
+      if (fine(t) || fine(c) || c.split(/ · |・/).every(fine) || /^Photo:/.test(t)) continue;
       const k = `${lang} "${t.slice(0, 200)}"`; if (!left.has(k)) left.set(k, `${isl}, ${where}`);
     }
   };
@@ -84,6 +90,19 @@ async function visit(isl, lang) {
     await page.evaluate(() => { const s = B.filter((b) => !b.warning_only).slice(0, 5); s.forEach((b) => { if (!isSaved('beach', b.id)) toggleSaved('beach', b.id); }); openSavedSheet(); }); await take(`the saved list, ${f}`); await page.evaluate(() => closeSheet());
   }
   await day({}); for (const id of await page.evaluate(() => CHANNELS.map((c) => c.id))) { await page.evaluate((id) => openChannelSheet(id), id); await take(`the current ${id}`); await page.evaluate(() => closeSheet()); }
+  const places = await page.evaluate(() => { const one = (l, g) => (l.find(g) || {}).id; return [['openHikeSheet', one(HIKES, (h) => h.sea)], ['openHikeSheet', one(HIKES, (h) => !h.sea && !h.beach_id)], ['openActSheet', one(ACTS, (a) => a.sea)], ['openActSheet', one(ACTS, (a) => a.beach_id)], ['openActSheet', one(ACTS, (a) => !a.sea && !a.beach_id)], ['openFoodSheet', FOODS[0].id], ['openMarketSheet', FMARKETS[0].id], ['openChannelSheet', CHANNELS[0].id]].filter((x) => x[1]); });
+  for (const c of [...BIG.filter((c) => c.big[isl]), SURF]) {
+    page.day = c; await page.clock.setFixedTime(new Date(c.now));
+    await page.evaluate(async () => { while (NWS.busy) await NWS.busy; clearTimeout(NWS.retry); NWS.list = null; NWS.at = 0; NWS.failed = false; localStorage.removeItem(NWS_KEY); await nwsFetch(); });
+    await day({}); await take(`the map, ${c.name}`, '#topbar,#tabs,#subtabs,#nws-bar,#offline-bar,.leaflet-marker-pane,#shoreBar,.shore-bar');
+    for (const id of ids) await card(`a beach card, ${c.name}`, id, {});
+    for (const [fn, id] of places) { await page.evaluate(([fn, id]) => window[fn](id), [fn, id]); await take(`${fn} ${id}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    for (const r of await page.evaluate(() => OUTLOOK_REGIONS.map((x) => x.key))) { await page.evaluate((r) => { window._outlookRegion = r; openOutlookSheet('surf'); }, r); await take(`the outlook, ${r}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key).slice(0, 2))) for (const d of [0, 1, 2]) { await page.evaluate(([a, d]) => { openPlanSheet(); _planArea = a; _planDay = d; _planSlots = null; renderPlanDay(); }, [a, d]); await take(`the day plan, ${a}, day ${d}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    for (const d of [0, 1, 2]) { await page.evaluate((d) => openToursSheet(d), d); await take(`the tours, day ${d}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    await page.evaluate(() => openSavedSheet()); await take(`the saved list, ${c.name}`); await page.evaluate(() => closeSheet());
+    await page.evaluate(() => openIslandGate()); await page.waitForTimeout(200); await take(`the first screen, ${c.name}`, '#islandGate'); await page.evaluate(() => _gateClose());
+  }
   await page.context().close();
 }
 await Promise.all([['kauai', 'ja'], ['oahu', 'ja'], ['maui', 'hi'], ['hawaii', 'hi']].map(([i, l]) => visit(i, l)));
