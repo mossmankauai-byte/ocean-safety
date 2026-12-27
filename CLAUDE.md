@@ -379,8 +379,9 @@ read at an offset around the hit.
 - The screen holds still while a page loads, and each piece of that is a measured number. In the app the header, the filter row
   and the forecast strip keep their room before the live answer lands: `LIVE DATA ROOM` in the CSS of `index.html`, and the
   script in `<head>` that sets `os-norow` for a tour link and for a map in our own pages that gets no filter row. After a change
-  to the header, a chip, the filter row or the strip, measure the jump again on a slow connection, because on a fast one
-  everything lands before the first paint and reads as zero. On the pages, `assets/brand.css` draws device fonts at the width of
+  to the header, a chip, the filter row or the strip, run `node tests/speed/run.mjs`: it opens the app on a slow connection it
+  makes up, because on a fast one everything lands before the first paint and reads as zero, and it fails when the map or a
+  button on it moves by more than 2px. On the pages, `assets/brand.css` draws device fonts at the width of
   DM Sans and Fraunces until those arrive (measure again if either font changes), and a species photo has its width and height
   on the tag from `scripts/data/species_photo_sizes.json`: after adding a species or changing its photo run
   `python3 scripts/species_photo_sizes.py`. The page checks run it with `--check`.
@@ -388,7 +389,8 @@ read at an offset around the hit.
   page is still arriving, and `_early()` hands each answer to the request that would have asked for it, only when the address
   is the same letter for letter. So an address changes in both places: the head script, and `fetchLiveFeed`, `nwsFetch` or
   `waterFetch`. `_early` stands inside the surf alert block because `scripts/sync_nws_copies.py` copies that block into
-  `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time.
+  `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time. `node tests/speed/run.mjs`
+  counts the requests of a start: a kind asked twice means the two places no longer name the same address.
 - `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
   `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
   with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.
