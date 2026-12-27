@@ -11,7 +11,7 @@
    "pays": "$5 a person and $10 a vehicle", "note": "One payment covers both parks. Open during daylight hours.",
    "money": ["$5", "$10"], "link": "/guide/is-waimea-canyon-open-today",
    "src": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
-   "cards": ["kauai/act/kalalau_lookout", "kauai/act/puu_o_kila", "kauai/hike/canyon", "kauai/hike/pihea", "kauai/hike/awaawapuhi", "kauai/hike/nualolo"]},
+   "cards": ["kauai/act/waimea_canyon_lookout", "kauai/act/puu_hinahina", "kauai/act/kalalau_lookout", "kauai/act/puu_o_kila", "kauai/hike/canyon", "kauai/hike/pihea", "kauai/hike/awaawapuhi", "kauai/hike/nualolo"]},
   {"island": "kauai", "name": "Wailua River State Park", "say": "Wailua Falls and ʻŌpaekaʻa Falls", "at": "Wailua Falls, ʻŌpaekaʻa Falls and the heiau", "by": "state", "parks": 1,
    "pays": "$5 a person and $10 a vehicle", "note": "Since February 2026. Open 7:00am to 7:45pm. Credit card only.",
    "money": ["$5", "$10"], "link": "/kauai/activities/wailua-falls",
