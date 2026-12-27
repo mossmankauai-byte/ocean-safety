@@ -315,6 +315,16 @@ check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, 
   check(!ALL.some((b) => b.park_closed && !(b.park_closed.by && /^\d{4}-\d\d-\d\d$/.test(b.park_closed.on))), 'closed park', 'a closure without its agency or date');
 }
 
+// ── a beach with a standing hazard and a caution as well (Polihale, Yokohama Bay): the caution can be a closure notice ──
+{
+  const both = ALL.filter((b) => b.hazard && b.caution);
+  check(both.length > 0, 'hazard and caution', 'no beach has both, so this block checks nothing');
+  for (const b of both) for (const [tool, get] of [['get_beach_conditions', (s) => s.known_hazards], ['get_rip_channels', (s) => s.known_hazards], ['get_beach', (s) => `${s.hazard} ${s.caution}`]]) {
+    const r = await rpc('tools/call', { name: tool, arguments: { beach: b.id, island: b.island } }), said = get(r.structuredContent) || '';
+    check(said.includes(b.hazard) && said.includes(b.caution), `${tool} ${b.id}`, 'leaves out the hazard or the caution');
+  }
+}
+
 // ── fail closed: with every feed down, no reading may be left in the answer ──
 feedsUp = false;
 for (const [tool, args] of [['get_beach_conditions', { beach: 'Hanalei Bay' }], ['get_tides', { beach: 'Hanalei Bay' }], ['get_tides', { island: 'hawaii' }], ['get_beach_conditions', { beaches: ['Hanalei Bay', 'Poipu'] }]]) {

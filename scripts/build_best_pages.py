@@ -349,6 +349,7 @@ def page(key, isl, L, rows, all_b, style):
         about = said(b, L["say"]) if L.get("say") else ""
         if about: line += f'<span class="rd" style="display:block;margin-top:3px">{e(about)}</span>'
         if warn(b): line += f'<span class="rd hz">Hazard warning: {e(hazard(b))}</span>'
+        if b["id"] in T.LIST_NOTES: line += f'<span class="rd hz">{e(T.LIST_NOTES[b["id"]])}</span>'
         items += (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if warn(b) else "rn"}"></span>'
                   f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}</span><span class="rarrow">→</span></a>')
     winter = ""

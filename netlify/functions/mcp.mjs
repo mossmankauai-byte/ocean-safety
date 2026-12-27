@@ -370,6 +370,8 @@ const channelCard = (c) => ({
 
 // A park its agency has closed is no kids pick, as in the app (kidOK), whatever the record says in normal times.
 const kidPick = (b) => Boolean(b.kid_friendly) && !b.park_closed;
+// The standing hazard and the caution, which can hold an agency's closure notice (Polihale, Yokohama Bay). A beach can have both.
+const hazardsOf = (b) => [b.hazard, b.caution].filter(Boolean).join(' ');
 const longDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 function card(b) {
   return {
@@ -506,7 +508,7 @@ async function conditions(b, statewide = stateAlerts()) {
   if (mine.other.length) out.alerts_for_other_shores = mine.other;
   // Either lookup missing means an alert could be missing, so the answer says alerts could not be read.
   if (!state.value.checked || !pointOk) out.unavailable.push('alerts');
-  if (b.hazard || b.caution) out.known_hazards = b.hazard || b.caution;
+  if (hazardsOf(b)) out.known_hazards = hazardsOf(b);
   out.parking = b.parking || undefined;
   out.around = around(b);
   out.note = liveNote(out.unavailable);
@@ -829,7 +831,7 @@ async function callTool(name, args = {}) {
     const list = channelsAt(b);
     return {
       beach: card(b), count: list.length, channels: list.map(channelCard),
-      known_hazards: b.hazard || b.caution || undefined,
+      known_hazards: hazardsOf(b) || undefined,
       note: (list.length ? '' : 'OceanSafe has no mapped rip current for this beach. That does not mean there is none. ')
         + 'Rip currents move with swell and tide. ' + NOTE,
     };

@@ -3268,10 +3268,12 @@ let B=[
    intents:[],tip:'Locals only spot. Watch the stream mouth carefully if entering.',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/2021-10-08_10_46_09_View_east_from_Kalihikai_Beach_in_Kalihiwai%2C_Kauai%2C_Hawaii.jpg/1280px-2021-10-08_10_46_09_View_east_from_Kalihikai_Beach_in_Kalihiwai%2C_Kauai%2C_Hawaii.jpg',photo_credit:'Famartin / CC BY-SA 4.0',pois:[]},
   {id:'polihale',name:'Polihale State Park',n:'Polihale',r:'West Side',lat:22.0810,lon:-159.7625,
    warning_only:true,danger:'Brutal shorebreak, no lifeguard, 5+ deaths. Treacherous all year.',
+   // No park_closed field here, because the park's own page shows its usual hours and no notice. Where this was read: OPEN_NOTES in scripts/build_today_pages.py.
+   caution:"State Parks closed Polihale and locked the main gate in September 2026 for Hurricane Lowell. Its notice of November 12, 2026 lists the Kauaʻi parks that reopened, and Polihale is not among them. We found no later notice that reopens it (read Dec 26, 2026). Call State Parks on Kauaʻi at (808) 274-3444 before you drive out.",
    facing:270,reef:false,morph:'open',sb:9,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:9,scenic:10,len:11000,
    depth:9,stream:false,rain_mm:5,tidal:false,west:true,kid:false,black:false,water_temp:78,
-   access_level:'difficult',parking:'5-mile dirt road, 4WD only. No facilities.',
-   intents:[],tip:'Spectacular sunset and stargazing — but stay out of the water entirely.',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/PolihaleStatePark.jpg/1280px-PolihaleStatePark.jpg',photo_credit:'YuriVict / CC BY 3.0',pois:[]},
+   access_level:'difficult',parking:'Five mile dirt road that can flood after rain. The State recommends four wheel drive and says rental companies may not allow their cars on it. It lists restrooms and showers at the park.',
+   intents:[],tip:'Spectacular sunset and stargazing, but stay out of the water entirely.',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/PolihaleStatePark.jpg/1280px-PolihaleStatePark.jpg',photo_credit:'YuriVict / CC BY 3.0',pois:[]},
 
   // === SCOREABLE BEACHES (new additions with full data) ===
   {id:'tunnels',landmark:true,name:'Tunnels (Mākua)',n:'Tunnels',r:'North Shore',lat:22.2238,lon:-159.5609,
@@ -3450,7 +3452,9 @@ const P={
     name:'Kayak Wailua',type:'Kayak Tour',
     icon:'🛶',
     hero_col:'#dcfce7',
-    desc:'Secret Falls kayak + hike — best rain day activity on island',
+    // State Parks, Oct 30 2026 (read Dec 26 2026): hiking past the trailhead and access to Uluwehi Falls remain closed after
+    // Hurricane Lowell. The company's site still offers the hike. Until Dec 26 this card called the hike better in rain: do not bring that back.
+    desc:'Guided paddle up the Wailua River. The State lists the hike to Secret Falls as closed',
     address:'Wailua River State Park, Kapaa',
     hours:'Departures 8am and 12:30pm daily',
     price_from:'From $95/person — includes guide',
@@ -3458,12 +3462,12 @@ const P={
     distance:'20 min from north shore, 30 min from Poipu',
     includes:[
       '2-mile kayak up the Wailua River (freshwater)',
-      '2-mile round trip hike to Uluwehi Falls (Secret Falls)',
+      '2-mile round trip hike to Uluwehi Falls (Secret Falls) when the trail is open',
       'Guided tour with local cultural history commentary',
       'Kayak, paddle, life vest, dry bag provided',
-      'Swimming in the falls pool at end of hike'
+      'Swimming in the falls pool when the trail is open'
     ],
-    tip:"This tour is BETTER in rain — the waterfall is fed by rainfall and runs fullest after wet weather. When ocean beaches go brown or rough, this is the move. The river is protected from wind and swell. Bring water shoes — river rocks are slippery.",
+    tip:"State Parks lists the trail to Uluwehi (Secret) Falls as closed after Hurricane Lowell (notice of Oct 30, 2026, read Dec 26, 2026), while the company's site still offers the hike. Ask what your day includes before you pay. The trail crosses streams, which rise fast in heavy rain, so go by the guide's word. Bring water shoes: river rocks are slippery.",
     cta:'Book tour',url:'https://kayakwailua.com',code:'',cl:''
   },
   kauaisea:{
@@ -3964,9 +3968,9 @@ let FMARKETS=[
    lat:21.9686,lon:-159.7140,
    address:'Kekaha Neighborhood Center',
    day:6,start_min:9*60,end_min:10*60+30,
-   tip:'Earliest market of the week. Combine with a Polihale visit (just be smart about water — see the Polihale warning).',
+   tip:'Earliest market of the week. Kekaha Beach Park, with a lifeguard tower, is under half a mile away.',
    parking:'Free.',
-   story:'Earliest market of the week — rope drops at 9 AM sharp. Smallest Saturday market but worth pairing with a Polihale visit on the way back (read the Polihale water warning first).',
+   story:'Earliest market of the week: the rope drops at 9 AM sharp. It is the smallest Saturday market. Polihale, up the road, was still on the State closed list in its notice of Nov 12, 2026, so check before you drive on.',
    vendors:[],
    look_for:['west-side seasonal produce',
      'cold coconuts']},
@@ -7095,18 +7099,21 @@ let TOURS_LIBRARY = [
   {
     id: '726812', category: 'water',
     title: 'Wailua River Kayak & Secret Falls Hike',
-    subtitle: '4–5 hours · From $119 · ★ 4.9 (223)',
+    // Read Dec 26 2026 on the tour's page: $145, 4.7 (329 reviews), not for children under 13. Guests in October and November 2026
+    // paddled only, because the trail was closed. State Parks, Oct 30 2026: hiking past the trailhead and Uluwehi Falls remain closed.
+    // When State Parks reopens the trail, take the closure out of the subtitle and set default back to level 'yes'.
+    subtitle: '4 to 5 hours · From $145 · ★ 4.7 (329) · Falls hike listed as closed',
     icon: '~',
     color: '#16a34a',
     g: 'kayak',
     n: 'Wailua Kayak', lat: 22.0466, lon: -159.3390, place: 'Wailua River Marina · Kapaʻa',
-    when: 'Family-friendly · Calm river paddling',
+    when: 'Calm river paddling',
     rules: [
       { if: RULES.rainActive(0.4),                       level:'no',    reason:'Heavy rain — trail to falls gets dangerously muddy' },
       { if: c => c.brown && (c.precip || 0) > 0.1,       level:'maybe', reason:'River may be high after recent rain' },
       { if: RULES.hourFrom(13),                          level:'maybe', reason:'Most tours run mornings — check tomorrow' }
     ],
-    default: { level:'yes', reason:'Calm river day, great paddle to the falls' }
+    default: { level:'maybe', reason:'The State lists the falls hike as closed. Ask what the tour covers before you book' }
   },
   {
     id: '507192', category: 'water',
@@ -9294,6 +9301,7 @@ function openSheet(id){
         <div><div class="poi-hero-name" style="color:#fff">${_bw.name}</div><div class="poi-hero-type" style="color:rgba(255,255,255,.9)">${_bw.r} • Caution beach</div></div>
       </div>
       <div style="background:#fef3c7;border-left:3px solid #d97706;padding:12px 14px;margin-bottom:14px;border-radius:8px;color:#78530a;font-weight:600;font-size:14px;line-height:1.4"><span style="margin-right:6px">ⓘ</span>${_bw.danger}</div>
+      ${_bw.caution?`<div style="background:#fef3c7;border-left:3px solid #d97706;padding:12px 14px;margin-bottom:14px;border-radius:8px;color:#78530a;font-weight:600;font-size:14px;line-height:1.4"><span style="margin-right:6px">ⓘ</span>${_bw.caution}</div>`:''}
       <div data-nws-beach="${_bw.id}">${nwsNote(_bw)}</div>
       ${(function(){
         // Current Hazards — the named rip/reef-exit/shorebreak channels attached to this beach.

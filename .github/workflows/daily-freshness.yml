@@ -51,6 +51,10 @@ jobs:
       - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
         if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_map_pages.py
+      - name: Bring the "is it open today" answers in step (a park notice with a last day comes off after it)
+        if: steps.fresh.outputs.skip != '1'
+        continue-on-error: true
+        run: python3 scripts/add_open_today_faq.py
       - name: Put each page's own share picture back (the builders write the default)
         run: python3 scripts/build_page_cards.py --no-draw
       - name: Put the live map back on the pages the builders wrote afresh
@@ -61,7 +65,7 @@ jobs:
         run: |
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai-beaches.html maui-beaches.html oahu-beaches.html big-island-beaches.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
+          git add sitemap.xml scripts/data/open_notes_on_pages.json today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai-beaches.html maui-beaches.html oahu-beaches.html big-island-beaches.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
           if git diff --staged --quiet; then
             echo "Nothing to refresh."
           else

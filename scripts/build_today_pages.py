@@ -271,11 +271,64 @@ OPEN_NOTES = {
     "salt_pond": "The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell, "
                  "in the closure notice on its Parks and Recreation page at kauai.gov, updated December 18, 2026. The notice does not "
                  "say whether the lifeguard tower is staffed. Call County Parks at (808) 241-4460 for the current status.",
+    # Read 26 Dec 2026 on the State Parks notices page (entries of Sept 3, Oct 5 and Nov 12, 2026) and on the park's own page,
+    # which shows its usual hours and no notice. Not confirmed either way since Nov 12, so the park carries no park_closed.
+    # Take this line out when State Parks says the park is open, together with the one in LIST_NOTES below. CLAUDE.md lists
+    # the other places that say it.
+    "polihale": "State Parks closed Polihale State Park and locked the main gate in September 2026 for Hurricane Lowell. Its notice "
+                "of November 12, 2026 lists the Kauaʻi parks that reopened, and Polihale is not among them. We found no later notice "
+                "that reopens it on the State Parks notices page (dlnr.hawaii.gov/dsp/important-park-notices) as of December 26, 2026. "
+                "The park's own page there still shows its usual hours, so call State Parks on Kauaʻi at (808) 274-3444 before "
+                "you drive the five mile dirt road.",
+    # Read 26 Dec 2026: the red notice bar at the top of every dlnr.hawaii.gov/dsp page (entry of 12/23/26, a bar that holds
+    # notices the notices page does not list), the notices page (reopened 12/11 and 12/17) and the Kaʻena Point State Park page
+    # (12/16/26). This closure follows the surf and lasts a day or two, so the line gives its date and where to read today's
+    # word, and the beach carries no park_closed. The same date is in the caution on the yokohama_bay record and in the status
+    # of the kaena_point_waianae trail, both in data/oahu.js.
+    "yokohama_bay": "State Parks listed the Keawaʻula Section of Kaʻena Point State Park, where this beach is, as closed for dangerous "
+                    "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 26, 2026). It also closed for surf on "
+                    "December 9 and December 16 and reopened within two days each time, so read the red notice bar at the top of "
+                    "dlnr.hawaii.gov/dsp before you drive out.",
+}
+
+
+def gates_early(park, part=""):
+    """State Parks notice of 12/22/26, read 26 Dec 2026 in the red notice bar on dlnr.hawaii.gov/dsp: "Early park closures at
+    5:00pm on December 31, 2026, all visitors must exit by 5:00pm when gates are locked", naming Kekaha Kai (Mahaiʻula and
+    Manini Owali), Kīholo and Hāpuna (Hāpuna and Waialea). A note with a last day, see open_note."""
+    return (f"On Thursday, December 31, 2026, {park}{f', {part},' if part else ''} closes early: State Parks locks the gates at "
+            "5:00 PM, before sunset, and all visitors must be out by then (State Parks notice of December 22, 2026).", "2026-12-31")
+
+
+OPEN_NOTES.update({
+    "hapuna": gates_early("Hāpuna Beach State Recreation Area"),
+    "waialea": gates_early("Hāpuna Beach State Recreation Area", "which includes Waialea Bay"),
+    "kua_bay": gates_early("Kekaha Kai State Park", "which includes Kua Bay (Maniniʻōwali)"),
+    "mahaiula": gates_early("Kekaha Kai State Park", "which includes Mahaiʻula"),
+    "makalawena": gates_early("Kekaha Kai State Park", "where the walk to Makalawena starts"),
+    "kekaha_kai": gates_early("Kekaha Kai State Park"),
+    "kiholo": gates_early("Kīholo State Park Reserve"),
+})
+
+
+def open_note(bid, day=None):
+    """The agency's line for this beach. '' when it has none, or when the line was written with a last day, as
+    (text, "2026-12-31"), and that day has passed in Hawaiʻi. The next run of add_open_today_faq.py then takes it off the page."""
+    note = OPEN_NOTES.get(bid, "")
+    if isinstance(note, tuple):
+        note = note[0] if (day or TODAY) <= note[1] else ""
+    return note
+
+
+# One short line for a beach's row on a list page (build_best_pages.py, build_shore_pages.py), where the answer above is too
+# long. Only for a gate that stays shut for weeks: a surf closure lasts a day or two, and most lists are not built daily.
+LIST_NOTES = {
+    "polihale": "State Parks locked the gate in September 2026, and we found no notice that reopens it as of December 26, 2026.",
 }
 
 
 def open_qa(bid, name, agency):
-    note = OPEN_NOTES.get(bid, "")
+    note = open_note(bid)
     return (f"Is {name} open today?",
             (note + " " if note else "")
             + f"OceanSafe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "

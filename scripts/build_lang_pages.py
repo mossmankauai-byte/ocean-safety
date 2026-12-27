@@ -230,7 +230,7 @@ def beach_page(b, lang, D, others):
     shut = shut_line(b, lang)
     lg = shut or t["lg"].get(b["lifeguard"], t["lg"]["none"])
     hours = None if shut else tr(b.get("lifeguard_hours"))
-    hazard = tr(b.get("hazard")) or tr(b.get("caution"))
+    hz = [x for x in (tr(b.get("hazard")), tr(b.get("caution"))) if x]      # a hazard and a closure notice can both stand
     parking, tip = tr(b.get("parking")), tr(b.get("tip"))
     acts = [] if shut else [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
     url, en = page_url(b, lang), english_url(b)
@@ -251,7 +251,6 @@ def beach_page(b, lang, D, others):
     parts = [f'<p class="crumb"><a href="{SITE}{HUB_PATH[lang]}">{esc(t["crumb_home"])}</a>{esc(t["sep"])}{esc(island)}</p>',
              f"<h1>{esc(name)}</h1>", f'<p class="sub">{esc(island)}{esc(t["sep"])}{esc(side)}</p>',
              f'<a class="cta" href="{mp}">{esc(t["cta"])}<small>{esc(t["cta_sub"])}</small></a>']
-    hz = [hazard] if hazard else []
     if hz: parts.append(f'<section class="warn"><h2>{esc(t["h_hz"])}</h2>' + "".join(f"<p>{esc(x)}</p>" for x in hz) + "</section>")
     parts.append(f'<section><h2>{esc(t["h_lg"])}</h2><p>{esc(lg_line)}</p></section>')
     if acts: parts.append(f'<section><h2>{esc(t["h_good"])}</h2><div class="chips">' + "".join(f'<span class="chip">{esc(a)}</span>' for a in acts) + "</div></section>")
