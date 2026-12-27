@@ -48,19 +48,19 @@ for (const src of [
   "  return Number.isFinite(b.swell_facing)?Math.max(v,effShore(D,Object.assign({},b,{facing:b.swell_facing,swell_facing:null}))):v;",
   "surf: surfValid ? +Math.max(s.current.wave_height, s.current.wave_height*FEED_CAL.surf.factor).toFixed(1) : null,",
 ]) if (!app.includes(src)) throw new Error('build_embed_data: the app surf math changed in index.html (missing: ' + src.trim().slice(0, 60) + '). Update scripts/embed_surf.inc.js to match, then this check.');
-// Kauaʻi beach records sit inside index.html. Facing, reef and shore are read from there by id.
+// Kauaʻi beach records sit inside index.html. The pin, facing, reef and shore are read from there by id.
 for (const [id, b] of Object.entries(all.kauai)) {
   const i = app.indexOf("{id:'" + id + "',");
-  // A place the app has no beach record for carries its own facing and reef in embed-kauai.json.
+  // A place the app has no beach record for carries its own pin, facing and reef in embed-kauai.json.
   // Without them its card could only ever print n/a for surf, so the build stops.
   if (i < 0) {
     if (!Number.isFinite(b.facing) || typeof b.reef !== 'boolean' || !b.r) throw new Error('build_embed_data: ' + id + ' is not in index.html. Give it facing, reef and r in scripts/data/embed-kauai.json, or its card shows no surf.');
     continue;
   }
   const j = app.indexOf("{id:'", i + 5), rec = app.slice(i, j < 0 ? i + 3000 : j);
-  const fc = rec.match(/[,{\s]facing:(\d+)/), rg = rec.match(/[,{\s]r:'([^']+)'/);
-  if (!fc || !rg) throw new Error('build_embed_data: no facing or shore for ' + id + ' in index.html');
-  b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
+  const fc = rec.match(/[,{\s]facing:(\d+)/), rg = rec.match(/[,{\s]r:'([^']+)'/), at = rec.match(/[,{\s]lat:([\d.]+),\s*lon:(-[\d.]+)/);
+  if (!fc || !rg || !at) throw new Error('build_embed_data: no facing, shore or pin for ' + id + ' in index.html');
+  b.lat = +(+at[1]).toFixed(4); b.lon = +(+at[2]).toFixed(4); b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
   b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1];
   const pc = rec.match(/[,{\s]park_closed:\{by:'([^']+)',on:'([^']+)'/);
   if (/[,{\s]park_closed:/.test(rec) && !pc) throw new Error('build_embed_data: cannot read park_closed for ' + id + ' in index.html');

@@ -77,7 +77,6 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
 # one of these: it is taken out of the record itself (scripts/test_safe_words.py), or the card keeps it.
 REWORD = [
     ("centre", "center"),          # US spelling in page copy; the record is left as written
-    ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
     ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
     ("metres", "meters"),
     ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
@@ -279,6 +278,26 @@ OPEN_NOTES = {
                "area has no water service, and the mayor's office said in mid December 2026 that there are no lifeguards. The County's "
                "lease on the park ended on August 29, 2026. A temporary one began in early December and runs to April 2, 2027, while "
                "the County works to buy the land (Hawaiʻi Tribune-Herald, December 14, 2026).",
+    # Read 26 Dec 2026 through a web search: the County's releases of Nov 2 and Nov 27, 2026 (closed Nov 9 to 30 for upkeep, then
+    # "extended through December 4") and no later one. The County's closure notice updated Dec 18, 2026 does not name the park,
+    # so it carries no park_closed. Take this line out, with the caution on the hanamaulu record and the one in LIST_NOTES, when
+    # the County says it is open.
+    "hanamaulu": "The County of Kauaʻi closed Hanamāʻulu Beach Park for maintenance from November 9 through December 4, 2026. We found "
+                 "no later notice that it opened again as of December 26, 2026, and the County's closure notice updated December 18 does "
+                 "not name it. Call County Parks at (808) 241-4460 for the current status.",
+    # Read 26 Dec 2026 through a web search: Big Island Now and Big Island Video News of Nov 30, 2026, both quoting the County
+    # ("closed Monday due to debris cleanup", all other beach parks open again). No later word either way, so no park_closed.
+    # Take it out with the caution on the onekahakaha record and the one in LIST_NOTES when the County says it is open.
+    "onekahakaha": "Hawaiʻi County closed Onekahakaha Beach Park after the high surf of Thanksgiving week 2026, and on November 30 it "
+                   "was still closed for debris cleanup. We found no later notice that it opened again as of December 26, 2026. The "
+                   "County closes this park in high surf, so check its closures page at parks.hawaiicounty.gov before you go.",
+    # The County's own calendar, "Closure Dates for Park Maintenance" at parks.hawaiicounty.gov, read 26 Dec 2026 through a web
+    # search: Isaac Kepoʻokalani Hale Beach Park on the third Thursday, open again at 9am the next day, and Kahaluʻu Beach Park
+    # until 10am on the first Thursday, both through December 2027. The same two facts are in the parking line of the records.
+    "pohoiki": "The County closes Isaac Hale Beach Park, where this beach is, for upkeep on the third Thursday of each month and opens it "
+               "again at 9am the next day (County schedule through December 2027).",
+    "kahaluu": "The County keeps Kahaluʻu Beach Park closed for upkeep until 10am on the first Thursday of each month (County schedule "
+               "through December 2027).",
 }
 
 
@@ -316,6 +335,8 @@ def open_note(bid, day=None):
 LIST_NOTES = {
     "mahaulepu": "The road in is open to the public on Saturday, Sunday and Monday only, until 6pm.",
     "polihale": "State Parks locked the gate in September 2026, and we found no notice that reopens it as of December 26, 2026.",
+    "hanamaulu": "The County closed the park for maintenance through December 4, 2026, and we found no later notice that it opened again.",
+    "onekahakaha": "The County had the park closed for debris cleanup on November 30, 2026, and we found no later notice that it opened again.",
 }
 
 

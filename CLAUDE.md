@@ -134,6 +134,12 @@ read at an offset around the hit.
   `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
   Falls reopens: `kayakwailua` and tour `726812` in `index.html`, `kayak` in `dashboard.html`, and the third pick on
   `best/best-ziplines-adventure-on-the-east-side.html`. Then the builders of the pages that carry them.
+- The counties post park closures on four pages, and a hurricane, a storm or high surf can shut a beach park for months: Kauaʻi on its Parks and Recreation
+  page at kauai.gov and in its press releases, Maui at mauicounty.gov/3252 (Park Closures and Updates), Hawaiʻi County at
+  `parks.hawaiicounty.gov/facilities-parks/parks-and-facilities-closures` with a calendar of monthly maintenance days (Kahaluʻu, Pohoiki), and Honolulu in its
+  parks news at `honolulu.gov/dpr/news`. Read on Dec 26 2026 through web search. Two parks had no word of a reopening and carry a dated `caution` with a line in
+  `OPEN_NOTES` and `LIST_NOTES`: Hanamāʻulu (Kauaʻi, closed for maintenance through Dec 4) and Onekahakaha (Hilo, closed for debris cleanup on Nov 30). The
+  lot at Kalepolepo Park in Kīhei is closed too, which is in the `parking` of `sugar_beach_kihei`. Take each line out when the County says it is open.
 - A lifeguard station the county has closed for now (Punaluʻu, Dec 26 2026: no water service, so no lifeguards and no restrooms)
   is `lg:"none"` on the beach record, with an `lg_hours` that opens "No lifeguard for now.", the county's own words in `caution`
   and `danger`, a line in `OPEN_NOTES`, and the beach in `TOWER_SHUT` (both in `scripts/build_today_pages.py`): the lists of
@@ -175,11 +181,15 @@ read at an offset around the hit.
   `node scripts/build_assistant_data.mjs`, the builders in `build_trail_pages.py`, `build_near_pages.py`, `build_place_pages.py` and
   `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_closed_trails.py`. Pages kept by hand that name one:
   `guide/is-waimea-canyon-open-today.html`, `things-to-do-big-island.html` and `things-to-do-oahu.html`, with their copies in `scripts/data/guide_content_*.json`.
-- What a page calls close by is measured in a straight line and says so, and a place no road joins to it is left out. `scripts/no_road.py` holds the
-  stretches where a straight line lies: the North Shore of Kauaʻi and Kōkeʻe, the Waiʻanae coast and what is over the range from it, the top of
-  Haleakalā and Hāna, Pololū and Waipiʻo, the national park coast and lower Puna. Until Dec 26 2026 Keʻe was the first beach "close to" Kalalau Lookout, with its lifeguard hours.
-  The town, place and trail builders and the daily job (`nearest` in `scripts/prerender_conditions.py`) read it. After a change there run the three
-  builders, `python3 scripts/live_map.py` and `python3 scripts/test_close_by.py`.
+- What a page calls close by is measured in a straight line and says so, and a place on the far side of a mountain, a cliff or a river is left
+  out. `scripts/no_road.py` holds those walls for each island, as pairs of areas: Keʻe and Kōkeʻe, Wailea and ʻUlupalakua (3 miles on the map,
+  40 by road), Mānoa and Kailua, Waipiʻo and Pololū, and so on. The list was drawn up on Dec 26 2026 by measuring the drive between every two of our
+  places under 15 miles apart on open road data: a wall stands where the drive is some two and a half times the straight line and nine miles longer
+  or more. The road data itself is not in the repo, because of its licence. The town, place and trail builders and the daily job (`nearest` in
+  `scripts/prerender_conditions.py`) read the list. After a change there run the three builders, `python3 scripts/live_map.py` and
+  `python3 scripts/test_close_by.py`.
+- A trail's pin stands where the walk starts, at the lot or the gate, never at the lookout or the far tip: the card and the page give directions to
+  it. Until Dec 26 2026 the pin of the Kaʻena Point trail from Mokulēʻia stood at the tip, and directions led to the closed Waiʻanae side.
 - "Calmer nearby?" on a Kauaʻi beach page, and the readings in that same line, never offer a beach whose record is `warning_only`: a reader takes
   the line as somewhere to swim instead. The daily job leaves those out (`calmer` in `scripts/prerender_conditions.py`), and
   `python3 scripts/test_close_by.py` reads every beach page for one.
@@ -205,7 +215,7 @@ read at an offset around the hit.
   send its page to the island's market list in `_redirects`, take it out of `sitemap.xml` and delete the page. After any change run
   `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_map_pages.py`, `build_near_pages.py`,
   `build_trail_pages.py` and `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_markets.py`,
-  and copy the record into `DATA.markets` and `INFO.P` in `dashboard.html`. The Kauaʻi list
+  and `node scripts/build_dashboard_places.mjs`. The Kauaʻi list
   `best/best-farmers-markets-kauai-and-what-days.html` takes its days and hours from the records. To read again: Princeville (a
   trial through February 2027), the North Shore Country Market and Queen Kaʻahumanu (their calendars ended on Dec 30 2026), and
   Hanalei and Keālia, which the County's October 2026 list does not name.
@@ -219,6 +229,20 @@ read at an offset around the hit.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
   rewrite every page they own, so keep only the pages your change is on.
+- A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
+  stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
+  to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test
+  because of it. A beach pin goes on the sand by the lifeguard tower, or where most people get in. Read the spot at the State's own testing station
+  (`scripts/build_water_stations.py` knows where they are), at the agency, or from the street address, and draw it on a map before you trust it: two
+  of our sources had the same wrong point. After moving one run `node scripts/build_assistant_data.mjs`, `python3 scripts/build_water_stations.py`,
+  `node scripts/build_embed_data.mjs`, `node scripts/build_card_points.mjs` and `build_embed_data.mjs` again, `node scripts/build_dashboard_places.mjs`,
+  the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
+- The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
+  `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
+  takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
+- A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards
+  had one. Where a fact was read goes in `source_notes`. A place that no source knows comes off: the map had an ʻAnini fishing pier that is not
+  there and four food trucks nobody lists. `python3 scripts/test_pins.py` reads every card for both.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.

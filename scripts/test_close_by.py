@@ -8,7 +8,7 @@ and the drive between the two goes most of the way around Kauaʻi. An assistant 
 This reads every row with a distance on those pages, and the readings at nearby beaches on the
 beach pages, and checks three things against the records:
 
-- no road is missing between the page's place and the place on the row (scripts/no_road.py),
+- no mountain, cliff or river stands between the page's place and the place on the row (scripts/no_road.py),
 - a town, trail, market or activity page that gives distances says they are straight lines and the
   drive is longer,
 - the line a Kauaʻi beach page writes under "Calmer nearby?" never offers a beach the map keeps only for
@@ -24,7 +24,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from no_road import WALLS, apart  # noqa: E402
+from no_road import WALLS, apart, inside  # noqa: E402
 import build_near_pages as N  # noqa: E402
 
 FOLDER = {"kauai": "kauai", "maui": "maui", "oahu": "oahu", "hawaii": "big-island"}
@@ -70,10 +70,10 @@ def never_offered():
 def main():
     at = points()
     ok(len(at) > 300, f"only {len(at)} places found in the connector data: its shape changed, so this check reads nothing")
-    for w in WALLS:                      # a wall with nobody on one side guards nothing
-        for side in (w[2], w[4]):
-            ok(any(side[0] < p[0] <= side[1] and side[2] <= p[1] < side[3] for p in at.values()),
-               f"no_road.py: no place on our map is in {w[1] if side is w[2] else w[3]}")
+    for w in WALLS:                      # a wall with nobody on one side guards nothing, and one with a place on both parts neighbors
+        for name, side in ((w[1], w[2]), (w[3], w[4])):
+            ok(any(inside(p, side) for p in at.values()), f"no_road.py: no place on our map is in {name}")
+        ok(not [rel for rel, p in at.items() if inside(p, w[2]) and inside(p, w[4])], f"no_road.py: {w[1]} and {w[3]} overlap")
     pages = [(rel, p) for rel, p in at.items() if "/today/" not in rel and not rel.startswith("today/")]
     for isl, spots in N.PLACES.items():
         pages += [(f"{FOLDER.get(isl, isl)}/near/{N.F.slugify(s[0])}", (s[2], s[3])) for s in spots]
@@ -87,7 +87,7 @@ def main():
         rows += len(found)
         for href, there in found:
             w = apart(here, there)
-            ok(not w, f"{rel}: lists {href} as close by, and no road joins {w and w[1]} and {w and w[3]}")
+            ok(not w, f"{rel}: lists {href} as close by, and the drive goes a long way round: {w and w[1]} and {w and w[3]}")
         if found:
             seen = text(page)
             ok("straight line" in seen and "drive is longer" in seen, f"{rel}: gives distances and does not say they are straight lines")
@@ -100,7 +100,7 @@ def main():
                 if there := at.get(href):
                     beaches += 1
                     w = apart(here, there)
-                    ok(not w, f"{rel}: gives a reading at {href} as a nearby beach, and no road joins {w and w[1]} and {w and w[3]}")
+                    ok(not w, f"{rel}: gives a reading at {href} as a nearby beach, and the drive goes a long way round: {w and w[1]} and {w and w[3]}")
     ok(beaches > 250, f"only {beaches} readings at nearby beaches found on the beach pages: this check reads nothing there")
     never, lines = never_offered(), 0
     ok(len(never) > 5, f"only {len(never)} hazard only beaches found on Kauaʻi: the connector data changed, so this check reads nothing")

@@ -82,7 +82,7 @@ def says(*keys):
 
 # One place that the map holds twice, as a restaurant and as a truck or a bar. A dish list names it once.
 SAME = {"ft_giovannis": "giovannis_shrimp_kahuku", "monkeypod_kitchen_koolina": "monkeypod_kapolei",
-        "ft_gesteshrimp": "geste_shrimp", "ft_tinroof": "tin_roof_maui"}
+        "ft_gesteshrimp": "geste_shrimp"}
 
 # slug stem, heading, what the list is, test
 KINDS = [
