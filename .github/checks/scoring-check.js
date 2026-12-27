@@ -11,6 +11,8 @@
  *   f. a per shore marine reading (LIVE.shores) can only make a beach read worse
  *   g. a park its agency has closed (park_closed) is hidden, has no kid tag and is in no day plan
  *   h. a place whose hours open with "Closed for now" is in no day plan
+ *   i. a place that its own hours call closed on a weekday is in no plan for that day, and the
+ *      app's reader of those hours (_openAt) gets a set of real examples right
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -60,6 +62,7 @@ function serve() {
   const br = await pw.chromium.launch();
   const fails = [];
   const verdicts = {};
+  let closingDays = 0;
   for (const island of ISLANDS) {
     for (const [name, g] of Object.entries(GOLDEN)) {
       const ctx = await br.newContext({ serviceWorkers: 'block' });
@@ -80,7 +83,7 @@ function serve() {
           for (const b of B) { const c = await getCond(b); r[b.id] = { s: score(b, c, ints), w: !!b.warning_only }; }
           return r;
         };
-        const res = { island: (typeof ISLAND !== 'undefined' && ISLAND.meta && ISLAND.meta.id) || null, fails: [], golden: {} };
+        const res = { island: (typeof ISLAND !== 'undefined' && ISLAND.meta && ISLAND.meta.id) || null, fails: [], golden: {}, closingDays: 0 };
         const now = await run(live);
         for (const [id, x] of Object.entries(now)) {
           const s = x.s, best = Object.values(s.sc || {});
@@ -116,6 +119,33 @@ function serve() {
           for (const s of planned()) if (took.includes(s.ref)) res.fails.push(`${s.id}: its hours say closed for now, and it is in ${s.at}`);
           took.forEach((x, i) => { x.hours = kept[i]; });
           if (!took.length) res.fails.push('no plan holds a place to eat or a thing to do, so the closed for now rule was not tested');
+          const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], today = new Date(Date.now() - 36e6).getUTCDay();
+          const closedOn = (hours) => {      // "closed Mon to Wed, Sat" is 1, 2, 3 and 6. Read here a second way, on purpose.
+            const m = /\bclosed ((?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*(?:,? (?:and |to )?| ?[-\u2013] ?)?)+)/i.exec(hours || ''), days = new Set();
+            const text = m ? m[1].toLowerCase() : '', names = '(sun|mon|tue|wed|thu|fri|sat)[a-z]*';
+            for (const r of text.matchAll(new RegExp(names, 'g'))) days.add(WD.indexOf(r[1]));
+            for (const r of text.matchAll(new RegExp(`${names}(?: to | ?[-\\u2013] ?)${names}`, 'g'))) for (let d = WD.indexOf(r[1]); d !== WD.indexOf(r[2]); d = (d + 1) % 7) days.add(d);
+            return days;
+          };
+          for (const area of regions) for (let day = 0; day < 7; day++) {
+            _planArea = area; _planVibe = 'chill'; _planDay = day;
+            for (const s of buildPlanDay()) {
+              const off = closedOn(s.ref && s.ref.hours); res.closingDays += off.size;
+              if (off.has((today + day) % 7)) res.fails.push(`${s.ref.id}: "${s.ref.hours}", and it is in the plan for ${area} on a ${WD[(today + day) % 7]}`);
+            }
+          }
+          for (const [hours, open, shutAt] of [      // [weekday, hour]: open from that hour for an hour, or not
+            ['7am to 1:30pm Tue to Sun, closed Mon', [[2, 9], [0, 12.5]], [[1, 9], [2, 13], [2, 18]]],
+            ['Tue-Sat 11am-2pm, 5pm-9pm', [[2, 12.5], [6, 18]], [[0, 12.5], [3, 15]]],
+            ['Mon-Fri 6am-2pm; Sat-Sun 7am-1pm', [[1, 12.5], [6, 9]], [[1, 15], [0, 12.5]]],
+            ['Daily 4pm to midnight', [[0, 18], [3, 23]], [[0, 9], [3, 12.5]]],
+            ['Sat 9am-1pm', [[6, 10]], [[0, 10], [5, 10]]],
+            ['Open 24 hours', [[1, 9], [4, 18]], []],
+            ['Hours change with the season', [[1, 9], [4, 18]], []]
+          ]) {
+            for (const [d, t] of open) if (!_openAt(hours, d, t)) res.fails.push(`"${hours}" reads as shut on ${WD[d]} at ${t}`);
+            for (const [d, t] of shutAt) if (_openAt(hours, d, t)) res.fails.push(`"${hours}" reads as open on ${WD[d]} at ${t}`);
+          }
           _planDayOutlook = outlook;
           const shoreBig = await run(Object.assign({}, live, { shores: shoreSet(3) }));
           const big = await run(Object.assign({}, live, { surf: (live.surf || base.surf) * 2 + 1 }));
@@ -155,10 +185,12 @@ function serve() {
       if (out.island && out.island !== island) fails.push(`${island}: page loaded ${out.island} instead`);
       out.fails.forEach(f => fails.push(`${island} ${name}: ${f}`));
       verdicts[`${island}/${name}`] = out.golden;
+      closingDays += out.closingDays;
       await ctx.close();
     }
   }
   await br.close(); srv.close();
+  if (!closingDays) fails.push('no plan holds a place with a closing day, so rule i was not tested');
 
   if (update) {
     fs.writeFileSync(goldenPath, JSON.stringify(verdicts, null, 1) + '\n');

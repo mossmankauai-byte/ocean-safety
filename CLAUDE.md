@@ -42,7 +42,7 @@ read at an offset around the hit.
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
   `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point, `pins=` a list:
-  the food, trail and things to do lists show exactly the places they name, food trucks and bars included). In `index.html`
+  the food, trail and things to do lists show exactly the places they name, food trucks, bars, coffee and shops included). In `index.html`
   that mode is `OS_PAGE`: no header, no offers, nothing counted until a real tap, click, key or drag on the map. Half of
   browsers get the map until the count is read in January 2027: open a page with `?lm=a` to see it and `?lm=b` to hide it
   (not on the four landing pages, which hand any question mark on to the app). `/hawaii-map/` and the trail, activity and
@@ -83,17 +83,19 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
-- Twenty-one Kaua'i lists in `/best/` (happy hour, fish tacos, Hawaiian BBQ, bars, mai tais, fine dining, markets, food trucks, easy hikes,
-  Nā Pali views, snorkeling, turtles, sunset, waterfalls, Waimea lookouts, free things, getting around and the Keʻe reservation) are written from
+- Forty Kaua'i lists in `/best/` (every list of food, drink and shops, and markets, easy hikes, Nā Pali views, snorkeling, turtles, sunset,
+  waterfalls, Waimea lookouts, free things, getting around and the Keʻe reservation) are written from
   `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row says where its facts were read and on which day (`checked`): at the
   place's own website, or, where the cloud session cannot open that site, through web search with the source named. Never write that a website was
-  read when only a search result was. The same file lists the places found closed (RumFire and The Beach House, after Hurricane Lowell in September
-  2026), and no page in `/best/` may name one of them as a row. A row links to the place's card on the map only while the card agrees with the
+  read when only a search result was. The same file lists the places found closed (RumFire, The Beach House, both Uncle's Shave Ice shops, Banana Joe's, Kauai Handmade
+  and more), and no page in `/best/` may name one of them as a row. Where a list gives an order, it is the 2026 Readers' Choice vote of HAWAIʻI
+  Magazine and says so. When every row has a card of one kind (food and shops, trails, or activities), the page's live map shows exactly those places. A row links to the place's card on the map only while the card agrees with the
   website: `map: false` holds the link back, with the reason beside it. The script also sets each page's search title and description from
   `scripts/data/ctr_meta_overrides.json` (65 and 160 characters at most), the page's name on `best/index.html` and its day in `sitemap.xml`.
   To change a row, read the place's website again, change the file and its `checked` day, then run `python3 scripts/build_kauai_lists.py` and
-  `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. The other lists in `/best/` are still as delivered
-  in June 2026, before the hurricane: check a place at its own website before leaning on one.
+  `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. The ten lists of
+  tours and activities (helicopters, boats, lūʻau, ziplines, rain, kids, wheelchairs) are still as delivered in June 2026, before the hurricane:
+  check a place at its own website before leaning on one.
 - In which months the sun goes down into the ocean at a beach is worked out by `scripts/sunset_months.py` from the outline of the island, not from
   `facing`. The sunset list on Kaua'i gives those months, and `python3 scripts/test_kauai_lists.py` holds them to it. It does not see a neighbor
   island: say in words when one stands on the horizon.
@@ -230,8 +232,14 @@ read at an offset around the hit.
   Hanalei and Keālia, which the County's October 2026 list does not name.
 - A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
-  Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it
+  Poipu Beach, The Beach House, Java Kai in Hanalei, Banana Joe's and Kauai Handmade, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it
   cannot parse as open.
+- The day plan goes by `hours`. `_readHours` in `index.html` reads the text clause by clause, and a plan offers a place only on a day and at an hour
+  the text gives: 9 for coffee and breakfast, 12:30 for lunch, 6 for dinner, 10 and 3 for a thing to do. A text, a day or a time it cannot read counts
+  as open. Write `7am to 1:30pm Tue to Sun, closed Mon`, with "to" and no dash, and put a doubt behind a comma ("some listings say later"). Shave
+  ice, sweets, juice and coffee are never a lunch (`_PLAN_SNACK` goes by `type`). The area in `r` has to be one of the island's own ("East Side", never
+  "Lihue"): five Līhuʻe places were in no plan and no list until Dec 26 2026. `.github/checks/scoring-check.js` fails when a plan holds a place on a
+  day its hours call it closed.
 - On Maui, Oʻahu and Hawaiʻi Island a closed shop, restaurant or truck is in `scripts/data/places_closed.json`, with who says so and on which day
   (Kauaʻi's are in `closed` of `scripts/data/kauai_lists.json`). Its records are out of `data/*.js`, and its `line` stands under the intro of every
   food or gift list that would hold it, because guidebooks still send people there. A place that expects to open again may keep one card, in `acts`,

@@ -79,7 +79,7 @@ ok(!pages.some((p) => p.shut), `closed, and the page says so only under its map:
 const KNOWS = {};
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const p = await visit(`/?island=${isl}`); await p.waitForFunction(() => window._mapPainted, null, { timeout: 30000, polling: 100 });
-  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FMARKETS.map((b) => b.id) }, pins: { trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FOODS.concat(FOOD_TRUCKS, DRINKS).map((b) => b.id) }, box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
+  KNOWS[isl] = await p.evaluate(() => ({ side: ACTIVE.regions.map((r) => r.key), at: { beaches: B.map((b) => b.id), trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FMARKETS.map((b) => b.id) }, pins: { trails: HIKES.map((b) => b.id), family: ACTS.map((b) => b.id), food: FOODS.concat(FOOD_TRUCKS, DRINKS, LOCAL_CRAFTS, GROCERIES).map((b) => b.id) }, box: ACTIVE.geoBox, sub: Object.fromEntries(Object.entries(SUBTABS).map(([k, v]) => [k, v.items.map((i) => i.sub)])) })); await done(p, `the app on ${isl}`);
 }));
 const TAB = { trails: 'hikes', family: 'acts', food: 'shopping' };
 for (const { f, q } of pages) {

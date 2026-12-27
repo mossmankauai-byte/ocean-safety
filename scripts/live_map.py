@@ -115,6 +115,9 @@ KIND = [
     (r"waterfalls", "tab=family&sub=scenic", "Waterfalls and lookouts", PLACES),
     (r"things-to-do", "tab=family", "Things to do", PLACES),
 ]
+# Kauaʻi lists in /best/ (scripts/data/kauai_lists.json) whose every row has a card of one kind: the map shows those places and no others.
+LISTS = json.loads((ROOT / "scripts/data/kauai_lists.json").read_text(encoding="utf-8"))["pages"]
+PINNED = {"food": ("tab=food", PLACES), "hike": ("tab=trails", TRAILS), "act": ("tab=family", PLACES)}
 # Pages about one trail, activity or market, and the lists of them: (the tab and filter, the list's name, the line under the map).
 PIN = {
     "trails": ("tab=trails", "trails", TRAILS),
@@ -172,8 +175,8 @@ def view(rel, h):
             return (isl, "tab=food", FOOD["food"], PLACES, "food")
         if inner == "food":
             return (isl, f"tab=food&pins={listed(rel, h)}", html.unescape(H1_RE.search(h)[1]), PLACES, "food")
-        if stem == "best-food-trucks-kauai":        # the food tab on Kauaʻi leaves the trucks out, so the page names its own
-            return (isl, f"tab=food&pins={listed(rel, h)}", "Kauaʻi food trucks", PLACES, "list")
+        if v := kauai_list(rel):
+            return v
         if stem.startswith("gifts-"):
             return (isl, "tab=food&sub=crafts", FOOD["crafts"], PLACES, "list")
         if inner == "things-to-do":
@@ -191,6 +194,16 @@ def view(rel, h):
     if m:
         return with_kind(FOLDER[m[1]], stem, "guide")
     return None
+
+
+def kauai_list(rel):
+    """The view of a Kauaʻi list that names nothing but places with a card of one kind, or None."""
+    page = LISTS.get(rel[:-5])
+    kinds = {r.get("kind", "food") if r.get("id") and r.get("map", True) else "" for r in page["rows"]} if page else {""}
+    if len(kinds) > 1 or not kinds <= set(PINNED):
+        return None
+    q, line = PINNED[kinds.pop()]
+    return ("kauai", f"{q}&pins={','.join(r['id'] for r in page['rows'])}", page["h1"].split(":")[0], line, "list")
 
 
 def listed(rel, h):
