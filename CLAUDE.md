@@ -134,6 +134,12 @@ read at an offset around the hit.
   `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
   Falls reopens: `kayakwailua` and tour `726812` in `index.html`, `kayak` in `dashboard.html`, and the third pick on
   `best/best-ziplines-adventure-on-the-east-side.html`. Then the builders of the pages that carry them.
+- The counties post park closures on four pages, and a hurricane, a storm or high surf can shut a beach park for months: Kauaʻi on its Parks and Recreation
+  page at kauai.gov and in its press releases, Maui at mauicounty.gov/3252 (Park Closures and Updates), Hawaiʻi County at
+  `parks.hawaiicounty.gov/facilities-parks/parks-and-facilities-closures` with a calendar of monthly maintenance days (Kahaluʻu, Pohoiki), and Honolulu in its
+  parks news at `honolulu.gov/dpr/news`. Read on Dec 26 2026 through web search. Two parks had no word of a reopening and carry a dated `caution` with a line in
+  `OPEN_NOTES` and `LIST_NOTES`: Hanamāʻulu (Kauaʻi, closed for maintenance through Dec 4) and Onekahakaha (Hilo, closed for debris cleanup on Nov 30). The
+  lot at Kalepolepo Park in Kīhei is closed too, which is in the `parking` of `sugar_beach_kihei`. Take each line out when the County says it is open.
 - A lifeguard station the county has closed for now (Punaluʻu, Dec 26 2026: no water service, so no lifeguards and no restrooms)
   is `lg:"none"` on the beach record, with an `lg_hours` that opens "No lifeguard for now.", the county's own words in `caution`
   and `danger`, a line in `OPEN_NOTES`, and the beach in `TOWER_SHUT` (both in `scripts/build_today_pages.py`): the lists of
@@ -175,11 +181,15 @@ read at an offset around the hit.
   `node scripts/build_assistant_data.mjs`, the builders in `build_trail_pages.py`, `build_near_pages.py`, `build_place_pages.py` and
   `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_closed_trails.py`. Pages kept by hand that name one:
   `guide/is-waimea-canyon-open-today.html`, `things-to-do-big-island.html` and `things-to-do-oahu.html`, with their copies in `scripts/data/guide_content_*.json`.
-- What a page calls close by is measured in a straight line and says so, and a place no road joins to it is left out. `scripts/no_road.py` holds the
-  stretches where a straight line lies: the North Shore of Kauaʻi and Kōkeʻe, the Waiʻanae coast and what is over the range from it, the top of
-  Haleakalā and Hāna, Pololū and Waipiʻo, the national park coast and lower Puna. Until Dec 26 2026 Keʻe was the first beach "close to" Kalalau Lookout, with its lifeguard hours.
-  The town, place and trail builders and the daily job (`nearest` in `scripts/prerender_conditions.py`) read it. After a change there run the three
-  builders, `python3 scripts/live_map.py` and `python3 scripts/test_close_by.py`.
+- What a page calls close by is measured in a straight line and says so, and a place on the far side of a mountain, a cliff or a river is left
+  out. `scripts/no_road.py` holds those walls for each island, as pairs of areas: Keʻe and Kōkeʻe, Wailea and ʻUlupalakua (3 miles on the map,
+  40 by road), Mānoa and Kailua, Waipiʻo and Pololū, and so on. The list was drawn up on Dec 26 2026 by measuring the drive between every two of our
+  places under 15 miles apart on open road data: a wall stands where the drive is some two and a half times the straight line and nine miles longer
+  or more. The road data itself is not in the repo, because of its licence. The town, place and trail builders and the daily job (`nearest` in
+  `scripts/prerender_conditions.py`) read the list. After a change there run the three builders, `python3 scripts/live_map.py` and
+  `python3 scripts/test_close_by.py`.
+- A trail's pin stands where the walk starts, at the lot or the gate, never at the lookout or the far tip: the card and the page give directions to
+  it. Until Dec 26 2026 the pin of the Kaʻena Point trail from Mokulēʻia stood at the tip, and directions led to the closed Waiʻanae side.
 - "Calmer nearby?" on a Kauaʻi beach page, and the readings in that same line, never offer a beach whose record is `warning_only`: a reader takes
   the line as somewhere to swim instead. The daily job leaves those out (`calmer` in `scripts/prerender_conditions.py`), and
   `python3 scripts/test_close_by.py` reads every beach page for one.
