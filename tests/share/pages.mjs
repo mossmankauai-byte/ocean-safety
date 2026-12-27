@@ -7,7 +7,8 @@
  * 2. What each of the 154 beaches sends on a day with no alert, and under a warning: the alert the app
  *    names for that beach, its end, and stay out, with the beach's own line left out.
  * 3. An alert that starts later, one that arrives while the page is open, and a check that failed or is
- *    still waiting, on a page written with an alert and on one without.
+ *    still waiting, on a page written with an alert and on one without. A tsunami or a storm alert on the
+ *    days of tests/nws/big.json: the message says what to do and ends there.
  * 4. The counts: one share_tap for a tap, share_sent only when the menu was finished, one share_landing for
  *    a visit on a shared link, and the same mark on the rest of that visit (ph.js).
  * 5. With no share menu, the button copies the whole message.
@@ -117,12 +118,28 @@ await each(some, later.now, answer(later), {}, (p, r) => {
   ok(ev ? new RegExp(`^A National Weather Service ${ev} starts \\w{3} \\w{3} \\d+, [\\d:]+ [AP]M\\. `).test(words(p, r.text)) && words(p, r.text).endsWith(p.say) : words(p, r.text) === p.say, `${x}: ${r.text}`);
 });
 
+// A tsunami or a storm alert covers every beach of an island. The message names it, says what to do in the words of the app and
+// sends nobody to look at a reading before they go. Beside a storm watch the high surf keeps its own words.
+const { NWS_WORDS } = await import('../../netlify/functions/data/nws_surf.mjs');
+let bigs = 0;
+for (const c of JSON.parse(read('tests/nws/big.json'))) await each(some, c.now, answer(c), {}, (p, r) => {
+  const x = `${c.name}, ${p.t}/${p.id}`, ev = c.big[p.isl], w = NWS_WORDS[ev], surf = /High Surf \w+ is in effect/.test(r.text), named = r.text.match(/Tsunami|Hurricane|Tropical Storm/g) || [];
+  if (!ev) return ok(!named.length && r.text.includes(TAIL), `${x}: nothing there, but sends ${r.text}`);
+  bigs++;
+  ok(r.text.startsWith(`${p.place}. `) && r.text.includes(`A National Weather Service ${ev} is in effect`), `${x}: ${ev} is not named: ${r.text}`);
+  if (/Watch$/.test(ev) && !/^Tsunami/.test(ev) && surf) return ok(words(p, r.text).endsWith(OUT), `${x}: high surf beside a storm watch: ${r.text}`);
+  ok(!surf && r.text.endsWith(` ${w.call}. ${w.act} Open the live page: ${HOST}${p.url}?via=msg`), `${x}: ${r.text}`);
+  ok(!r.text.includes(p.say) && !/before you go/.test(r.text) && r.text.length <= 420, `${x}: ${r.text.length} characters: ${r.text}`);
+});
+ok(bigs > 60, `a tsunami or a storm alert on ${bigs} messages, so those checks prove little`);
+
 // The check failed or has not come back: the page falls back on what it was written with.
 const hana = beaches.find((p) => p.id === 'hanalei'), UN = 'Surf advisories could not be checked just now.';
-const glance = (h, line) => h.replace(/(<strong>Today at a glance<\/strong>) \([^)]*\)/, '$1 (Wed, Dec 16, read 9:45 AM HST)').replace(/(<p[^>]*>)(?:No )?NWS surf alert[^(]*\(/, `$1${line} (`);
-const WROTE = { alert: 'NWS surf alert: High Surf Warning in effect until 6:00 AM HST Thursday, December 17', none: 'No NWS surf alert in effect for this beach at that time' };
+const glance = (h, line) => h.replace(/(<strong>Today at a glance<\/strong>) \([^)]*\)/, '$1 (Wed, Dec 16, read 9:45 AM HST)').replace(/(<p[^>]*>)(?:No )?NWS (?:surf )?alert[^(]*\(/, `$1${line} (`);
+const WROTE = { alert: 'NWS surf alert: High Surf Warning in effect until 6:00 AM HST Thursday, December 17', none: 'No NWS surf alert in effect for this beach at that time', big: 'NWS alert: Tsunami Warning in effect' };
 const EARLIER = 'Earlier reading (Wed, Dec 16, 9:45 AM HST): High Surf Warning in effect until 6:00 AM HST Thursday, December 17. ' + OUT;
-for (const [state, wrote, say] of [[null, 'alert', `${UN} ${EARLIER}`], ['wait', 'alert', EARLIER], [null, 'none', `${UN} ${hana.say}`], ['wait', 'none', hana.say]]) {
+for (const [state, wrote, say] of [[null, 'alert', `${UN} ${EARLIER}`], ['wait', 'alert', EARLIER], [null, 'none', `${UN} ${hana.say}`], ['wait', 'none', hana.say],
+  [null, 'big', `${UN} Earlier reading (Wed, Dec 16, 9:45 AM HST): Tsunami Warning in effect. ${OUT}`]]) {
   const t = await tab(by.dec16_warning.now, state); t.s.html = glance(hana.html, WROTE[wrote]);
   ok(t.s.html.includes(WROTE[wrote]), 'the glance box has another shape than this test expects');
   await open(t, hana); const r = await tap(t); common(hana, r.text, `${state || 'failed'} ${wrote}`);

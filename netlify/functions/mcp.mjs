@@ -11,13 +11,15 @@
 // and the in chat card from data/card.json (source: card/beach-card.html). Both are built by
 // scripts/build_assistant_data.mjs. Ahupuaʻa and native species come from data/culture.json, built by
 // python3 scripts/build_culture_pages.py --assistant. The surf alert rule in data/nws_surf.mjs is the app's own,
-// copied by scripts/sync_nws_copies.py. No stays, tours or other paid listings are served.
+// copied by scripts/sync_nws_copies.py, and the line it makes for one place in data/nws_lines.mjs is the one on our
+// pages, written by scripts/page_alert.mjs. No stays, tours or other paid listings are served.
 // The card follows the MCP Apps extension (spec 2026-01-26): a ui:// resource the beach tools point to.
 // Hosts without card support get the same text and structuredContent as before.
 
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
-import { nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
+import { NWS_WORDS, nwsRank, nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
+import { list as inWords, mark, line } from './data/nws_lines.mjs';
 import { meteo } from './data/open_meteo.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 
@@ -30,14 +32,15 @@ const ACT_KINDS = ['playground', 'wildlife', 'scenic', 'town', 'cultural', 'muse
 const SPECIES_GROUPS = { plant: 'P', bird: 'B', fish: 'F', 'shell or snail': 'S', 'insect or spider': 'I', 'sea life': 'O' };
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, seasonal', none: 'No lifeguard' };
-const NOTE = 'Readings and records only, not a safety verdict. Conditions change by the hour. '
-  + 'Swim near a lifeguard, and if in doubt, stay out. OceanSafe rates each beach on its page.';
+const SWIM = 'Swim near a lifeguard, and if in doubt, stay out. ';
+const NOTE = `Readings and records only, not a safety verdict. Conditions change by the hour. ${SWIM}OceanSafe rates each beach on its page.`;
 
 const INSTRUCTIONS = 'OceanSafe answers questions about Hawaiʻi beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: '
   + 'which beaches fit an activity, lifeguard staffing, parking, known hazards, mapped rip currents, tide times, '
   + 'box jellyfish days, coastal trails, and live surf, swell, wind, rain and NWS alerts for one beach or several at once. '
   + 'It also answers what else is on the same map: farmers markets by day, things to do with kids and on a rainy day, '
   + 'the ahupuaʻa (traditional land division) a place sits in, and native plants and animals recorded there. '
+  + 'When an answer opens with say_first, a National Weather Service alert is in effect there: say that before anything else. '
   + 'It never says a beach is safe. Pass on its caution text, and give the map link from '
   + 'each answer so the person can open that place on the live OceanSafe map. '
   + 'When the person writes in Japanese or Hindi, pass lang "ja" or "hi" to any tool: every map link then opens the app '
@@ -61,7 +64,7 @@ const CARD_META = {
   'openai/widgetDescription': 'An OceanSafe card: for a beach, its photo, a map the person can pan and open full screen with '
     + 'nearby beaches, mapped rip currents and the swell direction, the latest readings with their time, NWS alerts, lifeguard '
     + 'hours, known hazard and parking, and buttons for a next question that change the card in place; for box jellyfish, a month calendar; for rip currents, trails and tides, a list. '
-    + 'The card already shows all of this, so answer in one or two sentences, pass on the caution, and do not repeat the '
+    + 'The card already shows all of this, so answer in one or two sentences, pass on any alert and the caution, and do not repeat the '
     + 'numbers or draw a calendar or map of your own. Readings only, no verdict.',
 };
 const CARD_RESOURCE = {
@@ -71,6 +74,7 @@ const CARD_RESOURCE = {
 };
 // widgetAccessible is ChatGPT's own key for letting the card's buttons run a tool.
 const SHOWS_CARD = { ui: { resourceUri: CARD_URI, visibility: ['model', 'app'] }, 'openai/outputTemplate': CARD_URI, 'openai/widgetAccessible': true };
+// openWorldHint is true on the tools that read a live public feed. All but the two on culture read the alerts.
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
 
 // NOAA tide prediction stations. Same stations the app uses, plus Hilo for the east side of Hawaiʻi Island.
@@ -91,7 +95,7 @@ const TOOLS = [
       + '(Big Island) are good for swimming, snorkeling, surfing, tide pools, kayaking or a walk, which are kid friendly, '
       + 'which have a lifeguard tower, and which are on a given side of the island (North Shore, South Maui, West Side). '
       + 'Returns up to 40 beaches with name, id, island, side, lifeguard staffing, a link that opens each beach on the '
-      + 'live OceanSafe map, and a link to the island map, plus each beach\'s known hazard, parking and what it is good for, '
+      + 'live OceanSafe map, and a link to the island map, plus each beach\'s known hazard, any surf alert in effect there, parking and what it is good for, '
       + 'so one call answers a list question and the card maps every beach, with no need to look up each beach one by one. '
       + 'Hazard only beaches (no swimming) are left out unless asked. '
       + 'Answers questions such as: best snorkel beaches on Maui, kid friendly beaches on Oʻahu, which Kauaʻi beaches have a lifeguard, where to swim on the Big Island in winter, calm beaches on the North Shore. Free, no sign in.',
@@ -107,7 +111,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -124,7 +128,7 @@ const TOOLS = [
       required: ['beach'],
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -182,7 +186,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -201,7 +205,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -209,7 +213,7 @@ const TOOLS = [
     title: 'Find Hawaiʻi trails',
     description: 'For visitors picking a hike on Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island): which trails are easy, '
       + 'moderate or strenuous, how long, how much climbing, where to park, and what to watch for (mud, flash floods, '
-      + 'heat, cliff edges). Returns up to 30 trails with any closure notice and its date, name, side of the island, difficulty, miles, feet of climb, hours, '
+      + 'heat, cliff edges). Returns up to 30 trails with any closure notice and its date, any surf alert on a trail by the sea, name, side of the island, difficulty, miles, feet of climb, hours, '
       + 'the warning, parking, the local tip, and a link that opens each trail on the live OceanSafe map. '
       + 'Answers questions such as: easy hikes on Kauaʻi, is the Kalalau Trail hard, best short hike on Maui with kids, where to park for Mānoa Falls. Free, no sign in.',
     inputSchema: {
@@ -221,7 +225,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -229,7 +233,7 @@ const TOOLS = [
     title: 'Farmers markets by day',
     description: 'For visitors asking which farmers markets are open in Hawaiʻi today or on a given day: the markets on '
       + 'Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island) that OceanSafe has on its map, by day of the week and side of '
-      + 'the island. Returns each market with its day, opening and closing time in Hawaiʻi time, address, parking, what to '
+      + 'the island. Returns each market with the days it runs, opening and closing time in Hawaiʻi time, address, parking, what to '
       + 'look for, whether it is open today, and a link that opens it on the live OceanSafe map. Days and hours are from '
       + 'OceanSafe records and can change on holidays. '
       + 'Answers questions such as: farmers markets on Kauaʻi today, is there a market in Hanalei on Saturday, where to buy local fruit on Maui tomorrow. Free, no sign in.',
@@ -242,7 +246,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -267,7 +271,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { ...READ_ONLY, openWorldHint: false },
+    annotations: { ...READ_ONLY, openWorldHint: true },
     _meta: SHOWS_CARD,
   },
   {
@@ -392,11 +396,11 @@ const km = (a, b) => {
   const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
   return Math.sqrt(x * x + y * y) * 6371;
 };
-function around(b) {
+function around(b, book) {
   const near = (list, maxKm, n) => list.filter((x) => x.island === b.island && x.id !== b.id && km(b, x) <= maxKm)
     .sort((p, q) => km(b, p) - km(b, q)).slice(0, n);
   return {
-    beaches: near(DATA.beaches.filter((x) => !x.hazard_only && !x.park_closed), 12, 8).map((x) => ({ name: x.name, id: x.id, lat: x.lat, lon: x.lon, map: mapLink(x) })),
+    beaches: near(DATA.beaches.filter((x) => !x.hazard_only && !x.park_closed), 12, 8).map((x) => ({ name: x.name, id: x.id, alert: book.at(x), lat: x.lat, lon: x.lon, map: mapLink(x) })),
     rip_channels: [...new Set([...channelsAt(b), ...near(DATA.channels, 4, 6)])].map((c) => ({ name: c.name, lat: c.lat, lon: c.lon, rule: c.rule, map: placeLink('channel', c) })),
   };
 }
@@ -418,8 +422,8 @@ const COMPASS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest'
 const dir = (d) => (d == null ? null : COMPASS[Math.round(((d % 360) + 360) % 360 / 45) % 8]);
 const ft = (m) => (m == null ? null : Math.round(m * 3.281 * 10) / 10);
 
-async function getJson(url, headers = {}) {
-  const r = await fetch(url, { headers: { 'user-agent': 'oceansafety.app connector', ...headers }, signal: AbortSignal.timeout(8000) });
+async function getJson(url, headers = {}, wait = 8000) {
+  const r = await fetch(url, { headers: { 'user-agent': 'oceansafety.app connector', ...headers }, signal: AbortSignal.timeout(wait) });
   if (!r.ok) throw new Error(`${r.status}`);
   return r.json();
 }
@@ -429,32 +433,36 @@ async function getJson(url, headers = {}) {
 // So the statewide list is read too and matched to the zone on the beach record.
 // checked is false when the list could not be read. The last good answer then still counts: an alert in it
 // that has not ended is shown, never dropped.
-let lastAlerts = [];
-async function stateAlerts() {
+let lastAlerts = [], readAt = 0;
+async function stateAlerts(wait) {
   try {
-    const j = await getJson('https://api.weather.gov/alerts/active?area=HI', { accept: 'application/geo+json' });
+    const j = await getJson('https://api.weather.gov/alerts/active?area=HI', { accept: 'application/geo+json' }, wait);
     if (nwsRead(j) === null) throw new Error('unreadable');
-    lastAlerts = j.features;
+    lastAlerts = j.features; readAt = Date.now();
     return { checked: true, features: j.features };
   } catch { return { checked: false, features: lastAlerts }; }
 }
+// An answer from our records takes a list up to a minute old, and waits 2.5 seconds for a new one, so it stays quick.
+const recentAlerts = async () => (Math.abs(Date.now() - readAt) < 6e4 ? { checked: true, features: lastAlerts } : stateAlerts(2500));
 
 // The alerts for one beach. A surf alert follows the same rule as the app (scripts/nws_surf.inc.js): the zone, then
 // the shores the bulletin names, and anything unclear counts as covered. One that names only other shores is
-// kept apart, so the answer never says there is no advisory in the area.
+// kept apart, so the answer never says there is no advisory in the area. A tsunami, hurricane or tropical storm alert
+// covers the whole island, whichever of its zones or counties it names.
 function alertsFor(b, state, point) {
   const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
   // The same alert usually sits in both lists as two objects, so it is told apart by its id.
   const keyOf = (f) => f.properties.id || JSON.stringify(f.properties), atPoint = new Set(point.map(keyOf));
   const inZone = (f) => { const z = f.properties.geocode?.UGC; return Array.isArray(z) && z.includes(b.nws_zone); };
   const zoned = state.filter(inZone);
-  for (const f of [...state.filter((x) => /^High Surf/.test(x.properties.event)), ...zoned, ...point]) {
-    const p = f.properties, key = keyOf(f);
-    const end = Date.parse(p.ends || p.expires || '');
+  for (const f of [...state.filter((x) => nwsRank({ ev: x.properties.event })), ...zoned, ...point]) {
+    const p = f.properties, key = keyOf(f), wide = NWS_WORDS[p.event];
+    // A tsunami or a storm alert runs until the Weather Service takes it back: expires is only the end of its bulletin.
+    const ends = p.ends || (wide ? undefined : p.expires), end = Date.parse(ends || '');
     if (seen.has(key) || (p.status && p.status !== 'Actual') || p.messageType === 'Cancel' || end <= now) continue;
     seen.add(key);
-    const a = { event: p.event, headline: p.headline, ends: p.ends || p.expires, source: 'National Weather Service' };
-    if (Date.parse(p.onset) > now) a.starts = p.onset;
+    const a = { event: p.event, headline: p.headline, ends, source: 'National Weather Service' };
+    if (wide) a.what_to_do = `${wide.call}. ${wide.why} ${wide.act}`; else if (Date.parse(p.onset) > now) a.starts = p.onset;
     const surf = (nwsRead({ features: [f] }) || [])[0];
     if (surf) {
       const faces = nwsDirs(surf.tx, b.island);
@@ -467,11 +475,100 @@ function alertsFor(b, state, point) {
     }
     on.push(a);
   }
-  return { on: on.sort((x, y) => alertRank(x.event) - alertRank(y.event)), other };
+  on.sort((x, y) => !!x.starts - !!y.starts || alertRank(x.event) - alertRank(y.event)); // what is in force before what is to come
+  // One call for one place: the strongest alert gives it, and any other adds why and what to do. A Hurricane Watch can be
+  // out beside a Tropical Storm Warning, and its own call is the weaker one.
+  for (const a of on.filter((x) => x.what_to_do).slice(1)) a.what_to_do = `${NWS_WORDS[a.event].why} ${NWS_WORDS[a.event].act}`;
+  return { on, other };
 }
 // Gravest first, so a short list never hides a warning behind an advisory.
-const alertRank = (e) => (/^Tsunami/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurricane|Typhoon|Storm Surge|Extreme Wind|Tornado|Flash Flood)/.test(e) ? 1 : /^High Surf/.test(e) ? 2 : 3)
+const alertRank = (e) => (/^Tsunami (Warning|Advisory|Watch)$/.test(e) ? 0 : /Warning$/.test(e) ? (/^(Hurricane|Tropical Storm|Typhoon|Storm Surge|Extreme Wind|Tornado|Flash Flood)/.test(e) ? 1 : /^High Surf/.test(e) ? 2 : 3)
   : /Watch$/.test(e) ? 4 : /^High Surf/.test(e) ? 5 : /Advisory$/.test(e) ? 6 : 7);
+
+// A tsunami or a storm alert comes first in an answer, once for all the islands that have it, so it is said before any reading.
+// got: [island, the alerts there].
+function bigFirst(got) {
+  const by = new Map();
+  for (const [island, alerts] of got) {
+    const a = alerts.find((x) => x.what_to_do), watch = a && /^Tropical/.test(a.event) && alerts.find((x) => x.event === 'Hurricane Watch');
+    if (!a) continue;
+    const key = a.event + (watch ? ' and a watch' : '');
+    if (!by.has(key)) by.set(key, { a, watch, on: new Set() });
+    by.get(key).on.add(ISLANDS[island]);
+  }
+  const all = [...by.values()].sort((x, y) => graver(x.a, y.a)), keepAway = all.filter((x) => nwsRank({ ev: x.a.event }) > 0);
+  const said = all.map(({ a, watch, on }) => `A National Weather Service ${a.event} is in effect for ${inWords([...on])}. ${a.what_to_do}`
+    + (watch ? ` A Hurricane Watch is in effect there as well. ${watch.what_to_do}` : ''));
+  if (keepAway.length) said.push(`Do not suggest a beach, a trail or a tour on ${inWords(keepAway.flatMap((x) => [...x.on]))} until ${keepAway.length > 1 ? 'those alerts end' : 'that alert ends'}. `
+    + 'Hours in this answer, lifeguard hours included, are those of a normal day.');
+  return said;
+}
+// The same alerts for the card, each once with the islands that have it.
+function bigList(got) {
+  const by = new Map();
+  for (const [island, alerts] of got) for (const a of alerts.filter((x) => x.what_to_do)) {
+    const key = JSON.stringify(a);
+    if (!by.has(key)) by.set(key, { ...a, islands: [] });
+    const { islands } = by.get(key);
+    if (!islands.includes(ISLANDS[island])) islands.push(ISLANDS[island]);
+  }
+  return by.size ? [...by.values()].sort(graver) : undefined;
+}
+const graver = (x, y) => nwsRank({ ev: y.event }) - nwsRank({ ev: x.event });
+
+// THE ALERTS IN AN ANSWER FROM OUR RECORDS. A list of beaches or trails sends people to the shore as much as a reading does.
+// So the row of each place names the alert there, and places under a surf alert stand behind the others. What the assistant has to
+// say about the alerts is in say_first, the first thing it reads. The card does not show that: it has the alerts and the rows.
+// A list of alerts that could not be read is said, and never taken for no alert.
+const BEACHES = new Map(DATA.beaches.map((b) => [b.id, b]));
+// The shores of a place as [forecast zone, facing, zone, facing ...]: a beach has one, a rip current that of its beach, a trail those it runs along.
+const shores = (x) => (x.nws_zone ? [x.nws_zone, x.facing_deg] : x.beach_id ? shores(BEACHES.get(x.beach_id)) : (x.sea || []).flat());
+const OUT = 'do not suggest getting in the water there until it ends, even if it looks calm', BACK = 'tell people to stay well back from the shore there until it ends, even if the sea looks calm';
+// Under an alert to keep away from the shore the note does not say where to swim.
+function saying(lines, out) {
+  if ((out.alerts || []).some((a) => a.what_to_do && nwsRank({ ev: a.event }) > 0)) out.note = out.note.replace(SWIM, '');
+  return lines.length ? { say_first: `Say this first. ${lines.join(' ')}`, ...out } : out;
+}
+function bookOf({ checked, features }) {
+  const now = Date.now(), high = (nwsRead({ features }) || []).filter((a) => /^High Surf/.test(a.ev)), byIsland = {}, byPlace = new Map();
+  const wide = (island) => (byIsland[island] ||= alertsFor({ island }, features, []).on.filter((a) => a.what_to_do));
+  // The surf alert in force at one place, the one that follows it, or one that starts within 24 hours, in the words of our pages.
+  const surf = (x) => {
+    if (!byPlace.has(x)) { const s = shores(x), m = s.length ? mark(high, x.island, ['', 0, ...s], now) : null; byPlace.set(x, m ? line(m) : ''); }
+    return byPlace.get(x);
+  };
+  // rows: the records an answer names. what: the word for them. then: what to say of the ones under a surf alert.
+  const surfOn = (rows, what, then) => {
+    const hit = rows.filter(surf).length;
+    return hit ? [`A National Weather Service high surf alert is in effect, or starts within 24 hours, at ${hit} of the ${rows.length} ${what} in this answer. Each has it in its row, under alert. Give it with every one of them you name, and ${then}.`] : [];
+  };
+  const unread = checked ? '' : ' ' + UNREAD;
+  return {
+    wide, surfOn,
+    at: (x) => [...wide(x.island).map((a) => a.event), surf(x)].filter(Boolean).join(', ') || undefined,
+    // Closed places last, and places under a surf alert before them, so a pick never starts with either.
+    order(list, closed) { const by = [[], [], []]; for (const x of list) by[closed(x) ? 2 : surf(x) ? 1 : 0].push(x); return by.flat(); },
+    // The answer on several places, on one island or, when none was asked for, on all four.
+    onList(out, island, rows = [], what = '', then = '') {
+      const got = (island ? [island] : Object.keys(ISLANDS)).map((i) => [i, wide(i)]);
+      out.alerts = bigList(got);
+      if (!checked) out.unavailable = [...(out.unavailable || []), 'alerts'];
+      out.note += unread;
+      return saying([...bigFirst(got), ...surfOn(rows, what, then)], out);
+    },
+    // The answer on one beach: its alerts in full, as the live conditions give them.
+    onBeach(out, b) {
+      const got = alertsFor(b, features, []);
+      if (got.on.length) out.alerts = got.on;
+      if (got.other.length) out.alerts_for_other_shores = got.other;
+      if (!checked) out.unavailable = [...(out.unavailable || []), 'alerts'];
+      out.note += unread;
+      return saying(this.first(b, got.on), out);
+    },
+    // What to say first about one beach.
+    first: (b, alerts) => [...bigFirst([[b.island, alerts]]), ...(surf(b) ? [`National Weather Service, for ${b.name}: ${surf(b)}. Give that, and ${OUT}.`] : [])],
+  };
+}
 
 async function conditions(b, statewide = stateAlerts()) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
@@ -504,21 +601,21 @@ async function conditions(b, statewide = stateAlerts()) {
     if (b.stream_mouth) out.readings.weather.brown_water_note = 'This beach sits by a stream mouth. Heavy rain carries runoff here; the State advises staying out of brown water.';
   } else out.unavailable.push('weather');
   const pointOk = point.status === 'fulfilled' && nwsRead(point.value) !== null;
-  const mine = alertsFor(b, state.value.features, pointOk ? point.value.features : []);
+  const mine = alertsFor(b, state.value.features, pointOk ? point.value.features : []), book = bookOf(state.value);
   out.alerts = mine.on;
   if (mine.other.length) out.alerts_for_other_shores = mine.other;
   // Either lookup missing means an alert could be missing, so the answer says alerts could not be read.
   if (!state.value.checked || !pointOk) out.unavailable.push('alerts');
   if (hazardsOf(b)) out.known_hazards = hazardsOf(b);
   out.parking = b.parking || undefined;
-  out.around = around(b);
+  out.around = around(b, book);
   out.note = liveNote(out.unavailable);
-  return out;
+  return saying(book.first(b, out.alerts), out);
 }
 
+const UNREAD = 'National Weather Service alerts could not be fully checked, so do not say there are none. Check https://www.weather.gov/hfo/ for current alerts.';
 const liveNote = (gone) => (!gone.length ? NOTE
-  : `Some live data could not be read (${gone.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.`
-    + (gone.includes('alerts') ? ' National Weather Service alerts could not be fully checked, so do not say there are none. Check https://www.weather.gov/hfo/ for current alerts.' : ''));
+  : `Some live data could not be read (${gone.join(', ')}). Do not guess the missing readings; check the beach page or the lifeguard on duty.` + (gone.includes('alerts') ? ' ' + UNREAD : ''));
 
 // Today's date in Hawaiʻi (UTC minus 10, no daylight saving).
 const hstDay = (ms = Date.now()) => new Date(ms - 36e5 * 10).toISOString().slice(0, 10);
@@ -610,9 +707,9 @@ async function conditionsFor(names) {
   }
   if (!found.length) return { error: `No OceanSafe beach matches ${missing.map((m) => `"${m}"`).join(', ')}. Try full names, or list beaches by island.`, map: SITE };
   const statewide = stateAlerts(); // one read for the whole list
-  const got = await Promise.all(found.map((b) => conditions(b, statewide)));
+  const got = await Promise.all(found.map((b) => conditions(b, statewide))), book = bookOf(await statewide);
   const unavailable = [...new Set(got.flatMap((c) => c.unavailable))];
-  const islands = [...new Set(found.map((b) => b.island))];
+  const islands = [...new Set(found.map((b) => b.island))], alerts = got.map((c, i) => [found[i].island, c.alerts]);
   const out = {
     count: found.length, read_today: true,
     beaches: got.map((c, i) => ({
@@ -620,11 +717,11 @@ async function conditionsFor(names) {
       known_hazards: c.known_hazards, parking: c.parking, kid_friendly: kidPick(found[i]) || undefined,
     })),
     asked: { island: islands.length === 1 ? ISLANDS[islands[0]] : undefined },
-    not_found: missing.length ? missing : undefined, unavailable,
+    not_found: missing.length ? missing : undefined, alerts: bigList(alerts), unavailable,
     note: liveNote(unavailable),
   };
   out.island_map = islands.length === 1 ? islandMap(islands[0]) : SITE;
-  return out;
+  return saying([...bigFirst(alerts), ...book.surfOn(found, 'beaches', OUT)], out);
 }
 
 const cultureMap = (island) => `${SITE}/?island=${island}&theme=culture`;
@@ -636,51 +733,58 @@ const placeAt = (list, args) => {
 
 // "3:00 PM" as minutes after midnight, or null.
 const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(t || ''); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
-function markets(args, nowMs = Date.now()) {
+function markets(args, book, nowMs = Date.now()) {
   const hst = new Date(nowMs - 36e5 * 10), todayIdx = hst.getUTCDay(), nowMin = hst.getUTCHours() * 60 + hst.getUTCMinutes();
   // Where a market stands today by the Hawaiʻi clock, so a market that has shut is never called open.
-  const status = (m) => {
-    if (m.day !== todayIdx) return undefined;
-    const o = clockMin(m.opens), c = clockMin(m.closes);
+  const status = (t) => {
+    const o = clockMin(t.opens), c = clockMin(t.closes);
     if (o != null && nowMin < o) return 'opens later today';
     if (c != null && nowMin >= c) return 'closed for today';
     return c != null ? 'open now' : 'on today';
   };
-  let list = placeAt(DATA.markets, args), want = null;
+  let want = null;
   if (args.day === 'today') want = todayIdx;
   else if (args.day === 'tomorrow') want = (todayIdx + 1) % 7;
   else if (args.day) want = WEEK.findIndex((d) => d.toLowerCase() === args.day);
-  if (want != null && want >= 0) list = list.filter((m) => m.day === want);
-  // Soonest first: today's markets, then the days that follow.
-  list = [...list].sort((a, b) => ((a.day - todayIdx + 7) % 7) - ((b.day - todayIdx + 7) % 7) || a.opens.localeCompare(b.opens));
+  // A market can run several days, some with hours of their own. Each answer gives one day with its hours, the one asked
+  // for or else the next one (0 is today), and `schedule` has them all.
+  const asked = want != null && want >= 0;
+  const on = (m, d) => m.times.find((t) => t.days.includes(WEEK[d]));
+  const list = placeAt(DATA.markets, args).map((m) => {
+    const ahead = (asked ? [(want - todayIdx + 7) % 7] : [0, 1, 2, 3, 4, 5, 6]).find((k) => on(m, (todayIdx + k) % 7));
+    return ahead == null ? null : { m, ahead, t: on(m, (todayIdx + ahead) % 7) };
+  }).filter(Boolean).sort((a, b) => a.ahead - b.ahead || clockMin(a.t.opens) - clockMin(b.t.opens));
   const out = {
     today: WEEK[todayIdx], time_in_hawaii: `${(hst.getUTCHours() % 12) || 12}:${String(hst.getUTCMinutes()).padStart(2, '0')} ${hst.getUTCHours() < 12 ? 'AM' : 'PM'}`, count: list.length,
-    markets: list.slice(0, 20).map((m) => ({
-      name: m.name, id: m.id, island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
-      day: m.day_name, opens: m.opens, closes: m.closes || undefined, open_today: m.day === todayIdx, today_status: status(m),
+    markets: list.slice(0, 20).map(({ m, ahead, t }) => ({
+      name: m.name, id: m.id, alert: book.at(m), island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
+      day: WEEK[(todayIdx + ahead) % 7], opens: t.opens, closes: t.closes || undefined, open_today: !!on(m, todayIdx), today_status: ahead ? undefined : status(t),
+      schedule: m.times.map((x) => `${x.days.length === 7 ? 'Every day' : x.days.join(', ')}: ${x.opens}${x.closes ? ' to ' + x.closes : ''}`),
       address: m.address || undefined, parking: m.parking || undefined, look_for: m.look_for.length ? m.look_for : undefined,
       local_tip: m.tip || undefined, website: m.website || undefined, map: placeLink('market', m),
     })),
-    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, day: want != null && want >= 0 ? WEEK[want] : undefined },
+    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, day: asked ? WEEK[want] : undefined },
+    no_longer_run: args.island ? DATA.markets_gone[args.island] : undefined,
     source: `OceanSafe market records (updated ${DATA.built})`,
     note: 'Days and hours are from OceanSafe records. Markets close on some holidays and in bad weather, so check with the market before you drive.',
   };
   const shut = out.markets.filter((m) => m.today_status === 'closed for today').length;
   if (shut) out.note = `${shut === 1 ? 'One market on this list has' : shut + ' markets on this list have'} already closed for today (see today_status). Say so, and do not call a closed market open. ` + out.note;
   out.island_map = args.island ? islandMap(args.island) : SITE;
-  return out;
+  return book.onList(out, args.island);
 }
 
-function thingsToDo(args) {
+function thingsToDo(args, book) {
   let list = placeAt(DATA.activities, args);
   if (args.kind) list = list.filter((a) => a.kind === args.kind);
   if (args.rainy_day) list = list.filter((a) => a.rain_ok);
   if (args.free) list = list.filter((a) => a.free);
   if (args.age) list = list.filter((a) => a.ages.includes(args.age));
-  const out = {
+  list = book.order(list, () => false);
+  const shown = list.slice(0, 20), out = {
     count: list.length,
-    activities: list.slice(0, 20).map((a) => ({
-      name: a.name, id: a.id, island: a.island_name, side: a.side, kind: a.kind, lat: a.lat, lon: a.lon,
+    activities: shown.map((a) => ({
+      name: a.name, id: a.id, alert: book.at(a), island: a.island_name, side: a.side, kind: a.kind, lat: a.lat, lon: a.lon,
       price: a.price || undefined, hours: a.hours || undefined, visit_minutes: a.minutes || undefined,
       ages: a.ages.length ? a.ages : undefined, indoors: a.indoor || undefined, fine_in_rain: a.rain_ok || undefined,
       free: a.free || undefined, stroller: a.stroller || undefined,
@@ -691,7 +795,7 @@ function thingsToDo(args) {
     note: 'Prices and hours are from OceanSafe records and can change. Check with the place before you go.',
   };
   out.island_map = args.island ? islandMap(args.island) : SITE;
-  return out;
+  return book.onList(out, args.island, shown, 'places', BACK);
 }
 
 const AHU_SOURCE = 'Boundaries: Hawaiʻi Statewide GIS Program, Ahupuaa layer. Elevation: U.S. Geological Survey. Rain: Rainfall Atlas of Hawaiʻi. '
@@ -763,8 +867,6 @@ function nativeSpecies(args) {
 }
 
 async function callTool(name, args = {}) {
-  if (name === 'find_farmers_markets') return markets(args);
-  if (name === 'find_things_to_do') return thingsToDo(args);
   if (name === 'get_ahupuaa') return ahupuaa(args);
   if (name === 'find_native_species') return nativeSpecies(args);
   if (name === 'get_beach_conditions' && Array.isArray(args.beaches) && args.beaches.length) {
@@ -773,6 +875,21 @@ async function callTool(name, args = {}) {
     args = { beach: names[0] };
   }
   if (name === 'get_beach_conditions' && !args.beach) return { error: 'Name a beach, or two to six beaches.', map: SITE };
+  const b = args.beach ? findBeach(args.beach) : null;
+  if (args.beach && !b && !name.startsWith('find_')) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
+  if (name === 'get_beach_conditions') return conditions(b);
+
+  // The answers below come from our records, the tide predictions and the moon. The alerts in force go into each of them.
+  if (name === 'get_tides') {
+    if (!b && !args.island) return { error: 'Name a beach, or an island: kauai, maui, oahu or hawaii.', map: SITE };
+    const island = b ? b.island : args.island, [out, state] = await Promise.all([tides(island, b), recentAlerts()]), book = bookOf(state);
+    // Water that draws back under a tsunami alert is no low tide, so no times go out then, as in the app.
+    if (book.wide(island).some((a) => /^Tsunami/.test(a.event))) Object.assign(out, { stations: [], note: 'Tide times are left out while a tsunami alert is in effect, because the predictions do not hold then. ' + NOTE });
+    return b ? book.onBeach(out, b) : book.onList(out, island);
+  }
+  const book = bookOf(await recentAlerts());
+  if (name === 'find_farmers_markets') return markets(args, book);
+  if (name === 'find_things_to_do') return thingsToDo(args, book);
   if (name === 'find_beaches') {
     let list = DATA.beaches;
     if (args.island) list = list.filter((b) => b.island === args.island);
@@ -781,23 +898,21 @@ async function callTool(name, args = {}) {
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
     if (args.kid_friendly) list = list.filter(kidPick);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none' && !b.park_closed);
-    // Closed parks go last, as closed trails do, so a pick never starts with one.
-    list = [...list.filter((b) => !b.park_closed), ...list.filter((b) => b.park_closed)];
-    const out = { count: list.length, beaches: list.slice(0, 40).map((b) => ({ ...card(b), good_for: b.good_for, kid_friendly: kidPick(b) || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
+    list = book.order(list, (b) => b.park_closed);
+    const shown = list.slice(0, 40), out = { count: list.length, beaches: shown.map((b) => ({ ...card(b), alert: book.at(b), good_for: b.good_for, kid_friendly: kidPick(b) || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
-    return out;
+    return book.onList(out, args.island, shown, 'beaches', OUT);
   }
   if (name === 'find_trails') {
     let list = DATA.trails;
     if (args.island) list = list.filter((t) => t.island === args.island);
     if (args.side) { const s = fold(args.side); list = list.filter((t) => fold(t.side).includes(s)); }
     if (args.difficulty) list = list.filter((t) => t.difficulty === args.difficulty);
-    // Trails the land manager lists as closed go last, so a pick never starts with one.
-    list = [...list.filter((t) => t.status !== 'closed'), ...list.filter((t) => t.status === 'closed')];
-    const out = {
+    list = book.order(list, (t) => t.status === 'closed'); // closed by the land manager
+    const shown = list.slice(0, 30), out = {
       count: list.length,
-      trails: list.slice(0, 30).map((t) => ({
-        name: t.name, id: t.id, island: t.island_name, side: t.side, difficulty: t.difficulty, lat: t.lat, lon: t.lon,
+      trails: shown.map((t) => ({
+        name: t.name, id: t.id, alert: book.at(t), island: t.island_name, side: t.side, difficulty: t.difficulty, lat: t.lat, lon: t.lon,
         closure_notice: t.status_note || undefined, closure_source: t.status_source || undefined, closed: t.status === 'closed' || undefined,
         length_miles: t.length_miles, length_is: t.shape || undefined, climb_feet: t.climb_feet, hours: t.hours,
         also_allowed: t.allowed, at_the_trail: t.at_the_trail,
@@ -808,41 +923,38 @@ async function callTool(name, args = {}) {
       note: 'Records only, not a trail report. Weather, mud and closures change by the day. Check the official site or the trailhead signs before you go.',
     };
     if (args.island) out.island_map = islandMap(args.island);
-    return out;
+    return book.onList(out, args.island, shown, 'trails', BACK);
   }
-  if (!args.beach && (name === 'get_tides' || name === 'get_rip_channels' || name === 'get_box_jellyfish_days')) {
-    if (name === 'get_box_jellyfish_days') return jellyDays(args.island, null);
-    if (!args.island) return { error: 'Name a beach, or an island: kauai, maui, oahu or hawaii.', map: SITE };
-    if (name === 'get_tides') return tides(args.island, null);
+  if (name === 'get_box_jellyfish_days') return b ? book.onBeach(jellyDays(b.island, b), b) : book.onList(jellyDays(args.island, null), args.island);
+  if (!b && !args.island) return { error: 'Name a beach, or an island: kauai, maui, oahu or hawaii.', map: SITE };
+  if (name === 'get_beach') return b ? book.onBeach({ ...facts(b), around: around(b, book), note: NOTE }, b) : { error: 'Name a beach.', map: SITE };
+  if (name === 'get_rip_channels' && !b) {
     const list = DATA.channels.filter((c) => c.island === args.island);
-    return {
+    return book.onList({
       island: ISLANDS[args.island], count: list.length,
-      channels: list.map((c) => ({ ...channelCard(c), beach: DATA.beaches.find((x) => x.island === c.island && x.id === c.beach_id)?.name })),
+      channels: list.map((c) => ({ ...channelCard(c), alert: book.at(c), beach: BEACHES.get(c.beach_id).name })),
       island_map: islandMap(args.island),
       note: 'These are the currents OceanSafe has mapped. A beach with none mapped can still have rip currents. ' + NOTE,
-    };
+    }, args.island, list, 'rip currents', OUT);
   }
-  const b = findBeach(args.beach);
-  if (!b) return { error: `No OceanSafe beach matches "${args.beach}". Try the beach's full name, or list beaches by island.`, map: SITE };
-  if (name === 'get_beach') return { ...facts(b), around: around(b), note: NOTE };
-  if (name === 'get_beach_conditions') return conditions(b);
-  if (name === 'get_tides') return tides(b.island, b);
-  if (name === 'get_box_jellyfish_days') return jellyDays(b.island, b);
   if (name === 'get_rip_channels') {
     const list = channelsAt(b);
-    return {
+    return book.onBeach({
       beach: card(b), count: list.length, channels: list.map(channelCard),
       known_hazards: hazardsOf(b) || undefined,
       note: (list.length ? '' : 'OceanSafe has no mapped rip current for this beach. That does not mean there is none. ')
         + 'Rip currents move with swell and tide. ' + NOTE,
-    };
+    }, b);
   }
   return null;
 }
 
-// One plain line ahead of the JSON so an assistant has the map link in words it can pass on as is.
+// Plain lines ahead of the JSON: what to say first when an alert is in effect, and the map link in words an assistant can pass on as is.
 function lead(data) {
   if (!data || data.error) return [];
+  return [...(data.say_first ? [{ type: 'text', text: data.say_first }] : []), ...mapLine(data)];
+}
+function mapLine(data) {
   const b = data.beach || (data.id ? data : null);
   if (b && b.map) return [{ type: 'text', text: `Open ${b.name} on the OceanSafe map: ${b.map}` }];
   if (data.island_map) return [{ type: 'text', text: `Open these on the OceanSafe map: ${data.island_map}` }];

@@ -30,14 +30,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 import build_food_pages as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+from no_road import apart  # noqa: E402
+from market_times import when  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
 F.ISLANDS["kauai"] = dict(label="Kauaʻi", path="kauai")
 ISLANDS = F.ISLANDS
 TODAY_DIR = {"kauai": "today"}
+# The Kauaʻi lists of places to eat (/best/) that go with a page, by its address: those of the town itself, or of the town its hotel,
+# port or airport is in. On the other islands the list is the one for the side of the island (scripts/build_food_pages.py).
+EAT = {**{town: [f"where-to-eat-in-{town}"] for town in ("hanalei", "princeville", "kilauea", "kapaa", "wailua", "lihue", "poipu", "koloa", "hanapepe")},
+       "waimea": ["where-to-eat-near-waimea-canyon"], "lihue-airport-lih": ["breakfast-and-coffee-near-lihue-airport", "where-to-eat-in-lihue"],
+       "nawiliwili-harbor-cruise-port": ["where-to-eat-in-lihue"], "1-hotel-hanalei-bay": ["where-to-eat-in-princeville"],
+       "grand-hyatt-kauai": ["where-to-eat-in-poipu"], "sheraton-kauai": ["where-to-eat-in-poipu"], "royal-sonesta-kauai": ["where-to-eat-in-lihue"],
+       "hilton-garden-inn-kauai": ["where-to-eat-in-wailua"], "waipouli-beach-resort": ["where-to-eat-in-kapaa"]}
+H1_RE = re.compile(r"<h1>(.*?)</h1>", re.S)
 NOT_US = "OceanSafe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
-DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 # kind: town (a place people stay or visit), airport, port (cruise), resort
 PLACES = {
@@ -91,7 +100,9 @@ def miles(a, b, c, d):
 
 
 def near(rows, lat, lon, n, cap=None):
-    got = sorted(((miles(lat, lon, r["lat"], r["lon"]), r) for r in rows if r.get("lat") and r.get("lon")), key=lambda t: t[0])
+    """The closest `n`, leaving out what no road joins to here (no_road.py)."""
+    got = sorted(((miles(lat, lon, r["lat"], r["lon"]), r) for r in rows if r.get("lat") and r.get("lon")
+                  and not apart((lat, lon), (r["lat"], r["lon"]))), key=lambda t: t[0])
     return [(d, r) for d, r in got if cap is None or d <= cap][:n]
 
 
@@ -169,6 +180,16 @@ def li(href, name, rest):
     return f'<li><a href="{href}">{e(F.name_of(name))}</a>: {rest}</li>'
 
 
+def eat_lists(k, slug, closest):
+    """Links to every place to eat in the same town, or on the same side of the island as the closest one."""
+    lists = [f"best/{s}" for s in EAT[slug]] if k == "kauai" else [f"{ISLANDS[k]['path']}/food/{F.side_list(k, closest['r'])}"]
+    out = ""
+    for rel in filter(exists, lists):
+        name = H1_RE.search((ROOT / f"{rel}.html").read_text(encoding="utf-8"))[1]
+        out += f'<a href="/{rel}">{name.split(":")[0] if k == "kauai" else name}</a>. '      # without the count, which can change before this page does
+    return out
+
+
 def page(k, place, data, all_places):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
@@ -184,8 +205,9 @@ def page(k, place, data, all_places):
     close = near(data["beaches"] if kind == "hotel" else swim, lat, lon, 10, cap=10)
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
     food = near(data["food"], lat, lon, 6, cap=8)
-    acts = near(data["acts"], lat, lon, 6, cap=10)
-    trails = near(data["trails"], lat, lon, 4, cap=12)
+    acts = near([a for a in data["acts"] if not a.get("shut")], lat, lon, 6, cap=10)      # not a place that is closed for now (export_places.mjs)
+    trails = near(data["trails"], lat, lon, 99, cap=12)
+    trails = sorted(trails, key=lambda t: t[1].get("status") == "closed")[:4]   # a trail its agency lists as closed comes after every open one
     markets = near(data["markets"], lat, lon, 4, cap=10)
 
     # The Hawaiʻi Island port pages are the first built under the no ranking rule. Older pages follow in their own pass.
@@ -239,8 +261,8 @@ def page(k, place, data, all_places):
                     f'See <a href="/{path}/today/dangerous-beaches">why each one is on the list</a>.</p></section>')
     if food:
         rows = "".join(li(f"/?island={k}&amp;food={e(p['id'])}" if p["_kind"] == "food" else f"/{path}/food/", p["name"],
-                          f"{dist(d)} away. {e(F.clean(p.get('type', '')))}{', ' + e(p['price']) if p.get('price') else ''}") for d, p in food)
-        secs.append(f'<section class="sec"><h2>Where to eat nearby</h2><ul>{rows}</ul><p><a href="/{path}/food/">All {e(lab)} food lists</a>.</p></section>')
+                          f"{dist(d)} away. {e(F.kind(p))}{', ' + e(p['price']) if p.get('price') else ''}") for d, p in food)
+        secs.append(f'<section class="sec"><h2>Where to eat nearby</h2><ul>{rows}</ul><p>{eat_lists(k, slug, food[0][1])}<a href="/{path}/food/">All {e(lab)} food lists</a>.</p></section>')
     if acts:
         def act_href(a):
             s = a["id"].replace("_", "-")
@@ -251,10 +273,10 @@ def page(k, place, data, all_places):
         def tr_href(t):
             s = t["id"].replace("_", "-")
             return f"/{path}/trails/{s}" if exists(f"{path}/trails/{s}") else f"/?island={k}&amp;hike={e(t['id'])}"
-        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}") for d, t in trails)
+        rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}{'. ' + e(t['status_note']) if t.get('status_note') else ''}") for d, t in trails)
         secs.append(f'<section class="sec"><h2>Trails nearby</h2><ul>{rows}</ul></section>')
     if markets:
-        rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {DAYS[m['day']]}s") for d, m in markets if isinstance(m.get("day"), int))
+        rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {when(m)}") for d, m in markets if when(m))
         if rows:
             secs.append(f'<section class="sec"><h2>Farmers markets nearby</h2><ul>{rows}</ul></section>')
     n_g = len([1 for d, b in near(towers, lat, lon, 50, cap=8)])
@@ -323,6 +345,16 @@ TOPICS = [
 ]
 
 
+FEES = json.loads((ROOT / "scripts/data/visitor_fees.json").read_text(encoding="utf-8"))["places"]
+
+
+def paid_note(path):
+    """The line on a free list that names the parks which charge visitors, so nobody looks for them there."""
+    names = [p["say"] for p in FEES if p["island"] == path]
+    return (f'<p class="intro">Visitors from out of state pay at {e(", ".join(names[:-1]))} and {e(names[-1])}, so those are not on this list. '
+            '<a href="/hawaii/state-park-fees">What each park charges</a></p>\n')
+
+
 def topic_pages(k, acts):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
@@ -352,7 +384,7 @@ def topic_pages(k, acts):
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"
         if exists(root):
             more += f'<a class="chip" href="/{root}">All things to do on {e(short)}</a>'
-        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(cards)
+        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + (paid_note(path) if slug.startswith("free-") else "") + "\n".join(cards)
                 + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on this list is on the map, free and no signup</small></a>'
                 + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
         ld = json.dumps({"@context": "https://schema.org", "@graph": [

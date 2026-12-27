@@ -5,8 +5,15 @@ name: Page checks
 # in the numbers, so nobody can tell whether a search visitor ever landed there. And the
 # name is OceanSafe, one word, everywhere: a page that says it another way fails here.
 # And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
+# And the alert on the pages people land on goes by the shores, the names and the words the app has today.
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
+# And no page gives a lifeguard to a beach whose record says there is none.
+# And no card or page calls a beach safe, and a closed trail says so wherever it is listed.
+# And a farmers market is on every page on each day it runs, and nowhere once it has stopped.
+# And a page that says the sun sets into the ocean is right about the day, the hour and the beach.
+# And every Kaua'i list and guide is named in llms.txt, the page list that assistants read.
+# And the Dashboard names a surf alert, a closed park and a closed trail to hotel staff, and never offers one of them.
 
 on:
   pull_request:
@@ -28,13 +35,45 @@ jobs:
         run: python3 scripts/one_name.py --check
       - name: The live map is on every page that should have it
         run: python3 scripts/live_map.py --check
+      - name: The alert scripts of the pages follow the matcher, the records and the words of the app
+        run: node scripts/page_alert.mjs --check
       - name: Every sitemap page stays on its own address
         run: python3 scripts/check_no_jump.py
       - name: Every weather reading comes through our own server
         run: node tests/nws/pages_feed.mjs
       - name: Kaua'i lists name no closed place and match the day they were read
         run: python3 scripts/test_kauai_lists.py
+      - name: Every Kaua'i list and guide is named in llms.txt
+        run: python3 scripts/build_llms_lists.py --check
       - name: Park notices are on their pages and off again after their last day
         run: python3 scripts/test_open_notes.py
+      - name: No page gives a lifeguard to a beach that has none
+        run: python3 scripts/test_tower_lines.py
+      - name: No card or list calls a park free that charges visitors
+        run: python3 scripts/test_visitor_fees.py
+      - name: No card or page calls a beach safe
+        run: python3 scripts/test_safe_words.py
+      - name: A closed trail says so on its page and on every list
+        run: python3 scripts/test_closed_trails.py
+      - name: Nothing is called close by when no road joins the two
+        run: python3 scripts/test_close_by.py
+      - name: Rip current cards are in the right place, point out to sea and read in three languages
+        run: python3 scripts/test_rip_cards.py
+      - name: Pins stand at the place they name, and what reads them has followed
+        run: python3 scripts/test_pins.py
+      - name: A trail or an activity by the sea carries its shore, so its card names a surf alert there
+        run: python3 scripts/test_sea_places.py
+      - name: Sunset days, hours and beaches are the ones worked out from the map, on every page that gives them
+        run: python3 scripts/test_sunset.py
+      - name: A farmers market shows on each day it runs, and nowhere once it has stopped
+        run: python3 scripts/test_markets.py
+      - name: An answer in a page's structured data is the answer on the page
+        run: python3 scripts/test_faq_data.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs
+      - name: A tour card names the tour that is sold, where it meets, and the days and hours it runs
+        run: node tests/tours/run.mjs
+      - name: The Dashboard puts surf alerts, water advisories and closures before the weather
+        run: node tests/dashboard/run.mjs
+      - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules
+        run: node tests/mcp/run.mjs

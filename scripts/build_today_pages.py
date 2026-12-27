@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 
+import sunset_months as M
 import today_script
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
@@ -72,18 +73,11 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
          "reef_shielded": "A reef sits in front of the beach", "pocket": "Small pocket cove",
          "bay": "Bay", "lagoon": "Lagoon behind a breakwater or reef"}
 
-# Wording in the beach records that reads as a verdict. The records are left alone
-# (the app uses them); the pages get these words instead.
+# Wording in the beach records that reads as a ranking or as a note to ourselves. The records are left
+# alone (the app uses them); the pages get these words instead. A word that calls a place safe is not
+# one of these: it is taken out of the record itself (scripts/test_safe_words.py), or the card keeps it.
 REWORD = [
     ("centre", "center"),          # US spelling in page copy; the record is left as written
-    (' and both visitor guides list "no lifeguards"', ""),   # a research note, not a source a reader can check
-    ("a safe default for families", "a common first pick for families"),
-    ("for a safe scenic stroll", "for a scenic stroll"),
-    ("is the safe place to be", "is where to swim"),
-    ("and the safest local swim option", "and the most protected local swim option"),
-    ("it is only safe on flat summer days", "it is only swimmable on flat summer days"),
-    ("most kid-safe water", "most kid-friendly water"),
-    ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
     ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
     ("metres", "meters"),
     ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),
@@ -96,33 +90,16 @@ REWORD = [
     ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
     ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
     ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
-    ("instead of on a reef — the wave plunges", "instead of on a reef. The wave plunges"),
-    ("waist-deep water — that shallow", "waist-deep water. That shallow"),
-    ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
     ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
     ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
     ("for walking and photos only — the water has", "for walking and photos only. The water has"),
-    ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
-    (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
-    ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
-    ("; draft 'Manini Beach' label is incorrect)", ")"),
-    (" NOTE: this is a duplicate/umbrella entry that geographically overlaps the Mahaiʻula and Makalawena records.", ""),
-    ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but it leads Hawaiʻi in shorebreak spinal injuries. The southern end is gentler."),
-    ("The calmest, most protected swimming on the Kohala coast — an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
+    ("The calmest, most protected swimming on the Kohala coast: an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
-    ("The calm brackish lagoon is the safest swim; do not", "The calm brackish lagoon is the sheltered water; do not"),
     ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
-    ("makes this the safest spot for toddlers near Hilo", "makes this a sheltered spot for toddlers near Hilo"),
-    ("The walled keiki pool is the safest Hilo spot for small children, but", "The walled keiki pool is sheltered for small children, but"),
-    ("; safest treated as look-don't-touch", "; treat it as look-don't-touch"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),
-    # Pololū: the record's own summary says to stay out of the ocean entirely, so the rip note must not invite wading.
-    ("not a swimming beach \u2014 wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
-    ("not a swimming beach, wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
-    ("do not treat Hāpuna as the safe alternative", "do not treat Hāpuna as the fallback"),
     (", the named Halaʻea Current, called after a chief carried off to his death, meeting", ", the named Halaʻea Current, meeting"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"
@@ -263,7 +240,7 @@ OPEN_NOTES = {
     "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
                    "hazardous ocean conditions, and announces it in press releases at kauai.gov. A locked gate means do not go around it.",
     "kee": "Keʻe Beach is inside Hāʻena State Park. Visitors who are not Hawaiʻi residents need an advance reservation from the "
-           "State (dlnr.hawaii.gov/dsp/haena), and the park can close after heavy rain.",
+           "State (gohaena.com), and the park can close after heavy rain.",
     "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
                    "and reservations on this page.",
     # Read 26 Dec 2026 at kauai.gov/Government/Departments-Agencies/Parks. Take this line out when the County takes the park
@@ -289,6 +266,39 @@ OPEN_NOTES = {
                     "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 26, 2026). It also closed for surf on "
                     "December 9 and December 16 and reopened within two days each time, so read the red notice bar at the top of "
                     "dlnr.hawaii.gov/dsp before you drive out.",
+    # Read 26 Dec 2026 at grovefarm.com through a web search: the front page says 8am to 6pm, another page there 7am to 6pm, both
+    # on Saturday, Sunday and Monday, so the line gives the days and the closing time. The same days are in the parking line of
+    # the mahaulepu record in index.html and in "How do you get to Māhāʻulepū?" on today/mahaulepu.html.
+    "mahaulepu": "The road in crosses Grove Farm land. The company's website says it is open to the public on Saturday, Sunday and "
+                 "Monday only, and closes at 6pm (read December 26, 2026). On other days the beach is reached on foot from Shipwreck "
+                 "Beach, about 2 miles each way.",
+    # Read 26 Dec 2026: Hawaii Tribune-Herald of Dec 14, 2026 and Honolulu Star-Advertiser of Dec 17, 2026, both quoting the
+    # mayor's office. Take this line out when the County staffs the tower again, together with the one in TOWER_SHUT below.
+    # CLAUDE.md lists the other places that say it.
+    "punaluu": "The beach stays open to the public. The County lifeguard station and the restrooms are closed for now, because the "
+               "area has no water service, and the mayor's office said in mid December 2026 that there are no lifeguards. The County's "
+               "lease on the park ended on August 29, 2026. A temporary one began in early December and runs to April 2, 2027, while "
+               "the County works to buy the land (Hawaiʻi Tribune-Herald, December 14, 2026).",
+    # Read 26 Dec 2026 through a web search: the County's releases of Nov 2 and Nov 27, 2026 (closed Nov 9 to 30 for upkeep, then
+    # "extended through December 4") and no later one. The County's closure notice updated Dec 18, 2026 does not name the park,
+    # so it carries no park_closed. Take this line out, with the caution on the hanamaulu record and the one in LIST_NOTES, when
+    # the County says it is open.
+    "hanamaulu": "The County of Kauaʻi closed Hanamāʻulu Beach Park for maintenance from November 9 through December 4, 2026. We found "
+                 "no later notice that it opened again as of December 26, 2026, and the County's closure notice updated December 18 does "
+                 "not name it. Call County Parks at (808) 241-4460 for the current status.",
+    # Read 26 Dec 2026 through a web search: Big Island Now and Big Island Video News of Nov 30, 2026, both quoting the County
+    # ("closed Monday due to debris cleanup", all other beach parks open again). No later word either way, so no park_closed.
+    # Take it out with the caution on the onekahakaha record and the one in LIST_NOTES when the County says it is open.
+    "onekahakaha": "Hawaiʻi County closed Onekahakaha Beach Park after the high surf of Thanksgiving week 2026, and on November 30 it "
+                   "was still closed for debris cleanup. We found no later notice that it opened again as of December 26, 2026. The "
+                   "County closes this park in high surf, so check its closures page at parks.hawaiicounty.gov before you go.",
+    # The County's own calendar, "Closure Dates for Park Maintenance" at parks.hawaiicounty.gov, read 26 Dec 2026 through a web
+    # search: Isaac Kepoʻokalani Hale Beach Park on the third Thursday, open again at 9am the next day, and Kahaluʻu Beach Park
+    # until 10am on the first Thursday, both through December 2027. The same two facts are in the parking line of the records.
+    "pohoiki": "The County closes Isaac Hale Beach Park, where this beach is, for upkeep on the third Thursday of each month and opens it "
+               "again at 9am the next day (County schedule through December 2027).",
+    "kahaluu": "The County keeps Kahaluʻu Beach Park closed for upkeep until 10am on the first Thursday of each month (County schedule "
+               "through December 2027).",
 }
 
 
@@ -321,9 +331,49 @@ def open_note(bid, day=None):
 
 
 # One short line for a beach's row on a list page (build_best_pages.py, build_shore_pages.py), where the answer above is too
-# long. Only for a gate that stays shut for weeks: a surf closure lasts a day or two, and most lists are not built daily.
+# long. Only for a gate that stays shut for weeks or keeps its own days: a surf closure lasts a day or two, and most lists are
+# not built daily.
 LIST_NOTES = {
+    "mahaulepu": "The road in is open to the public on Saturday, Sunday and Monday only, until 6pm.",
     "polihale": "State Parks locked the gate in September 2026, and we found no notice that reopens it as of December 26, 2026.",
+    "hanamaulu": "The County closed the park for maintenance through December 4, 2026, and we found no later notice that it opened again.",
+    "onekahakaha": "The County had the park closed for debris cleanup on November 30, 2026, and we found no later notice that it opened again.",
+}
+
+
+# A tower on the State list that nobody staffs for now. The record says lg:"none" and why; this is the line on the lists of
+# guarded beaches, which leave the beach out. Take it out the day the tower is staffed again.
+TOWER_SHUT = {
+    "punaluu": "The State list names it, but the County lifeguard station there is closed for now, because the area has no water "
+               "service (mayor's office, December 14, 2026).",
+    # Read 26 Dec 2026 through a web search of mauicounty.gov/463/Ocean-Safety: "Hana Bay" is on the County's list "on Fridays
+    # during Summer and Winter PALS Program days only". The record says lg:"none" for the same reason.
+    "hana_bay": "The State list names it, but Maui County staffs the tower only on Fridays of its summer and winter PALS program "
+                "for children (County Ocean Safety page, read December 26, 2026).",
+}
+
+
+def tower_shut(beaches):
+    """'Left out for now: Punaluʻu Black Sand Beach. The State list names it, but ...', or '' when every listed tower is staffed."""
+    return " ".join(f"Left out for now: {clean(b['name'])}. {TOWER_SHUT[b['id']]}" for b in beaches if b["id"] in TOWER_SHUT)
+
+
+# Towers the County itself named as the ones it leaves without a guard most often: Fire Commission meeting of Aug 27, 2026, in
+# the Hawaii Tribune-Herald and West Hawaii Today of Sept 10, 2026 (72 officers for 17 towers, nine posts vacant, guards moved
+# from quiet beaches to busy ones). Goes in the lifeguard answer, after the hours. The same fact is in the danger line or the
+# tip of these four records in data/hawaii.js. Read again when the County says the posts are filled.
+SHORT_STAFFED = "Hawaiʻi County said in August 2026 that it is short of lifeguards and that "
+TOWER_NOTES = {
+    **{k: SHORT_STAFFED + "this tower is among the least staffed, so look for a lifeguard in it before you get in."
+       for k in ("spencer", "onekahakaha", "carlsmith")},
+    "hapuna": SHORT_STAFFED + "the north tower here is among the least staffed, so get in only in front of a tower with a lifeguard in it.",
+    # Maui County changes its hours with the season, and has since April 6, 2025: its Ocean Safety page (mauicounty.gov/463),
+    # Maui Now of April 16, 2025 and the notice on mauirecovers.com agree, read 26 Dec 2026. The State list still shows 8am to
+    # 4:45pm. The records hold the hours that are true on every day of the year, and this line gives the two seasons. Mākena
+    # (Big Beach) is a State park tower, is not on the County page, and keeps the State's hours.
+    **{k: "Maui County lists 7:30am to 6:15pm from September 16 to March 15 and 8am to 6:45pm from March 16 to September 15 "
+          "(read December 26, 2026), so 8am to 6:15pm holds all year."
+       for k in ("dt_fleming", "hanakaoo", "kanaha", "baldwin", "hookipa", "kamaole_i", "kamaole_ii", "kamaole_iii")},
 }
 
 
@@ -335,6 +385,24 @@ def open_qa(bid, name, agency):
             "What it shows is the ocean: today's wave height, wind and any National Weather Service alerts are at the top of this page. "
             "Lifeguards and park staff post warning signs, or close the water, for high surf, strong currents, sharks or brown water. "
             f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
+
+
+def sunset_qa(b, name, island):
+    """On which days you can watch the sun go down over the water from this beach (scripts/sunset_months.py), or None: where the land
+    is in the way all year, in a closed park, and at a place that is no spot to be at dusk."""
+    r = M.load(island).get(b["id"])
+    whole, _ = M.seen(r)
+    if not whole or b.get("park_closed") or b["id"] in M.NOT_AT_DUSK:
+        return None
+    (early, d1), (late, d2) = M.ends(r["pin"])
+    kinds = {run[0] for run in M.smooth(r["days"])}
+    return (f"Can you see the sunset from {name}?", " ".join(x for x in (
+        "Yes." if len(kinds) == 1 else "Yes, all year." if whole == 365 else "For part of the year.",
+        M.sentence(r), LIST_NOTES.get(b["id"], ""),
+        f"Sunset here is at {M.hour(early)} at the earliest, in {' '.join(M.part(d1))}, and at {M.hour(late)} at the latest, in {' '.join(M.part(d2))}.",
+        M.shut(island, b["id"]), M.leave(island, b["id"], lg_text(b)) if guarded(b) else "",
+        "" if b.get("sandy") else "The shore here is mostly rock, so stand well back from the water.",
+        "The dates are worked out from maps, without trees, buildings or clouds.") if x))
 
 
 def map_qa(name, app):
@@ -368,7 +436,8 @@ def faqs(b, kw, chans, isl):
     out.append(open_qa(b["id"], name, isl["agency"]))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
-        a = (f"{end(lg)} Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
+        watch = TOWER_NOTES.get(b["id"], "")
+        a = (f"{end(lg)} {watch + ' ' if watch else ''}Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
              if guarded(b) else
              f"{end(lg)} The State of Hawaiʻi keeps the list of lifeguarded beaches, and {isl['agency']} runs the towers on {isl['label']}.")
         out.append((q, a))
@@ -391,10 +460,12 @@ def faqs(b, kw, chans, isl):
         why = [w for w, ok in (("a county lifeguard tower", guarded(b)),
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
+        shows = (", ".join(why[:-1]) + " and " + why[-1] if len(why) > 1 else why[0]) if why else ""
+        first = (f"{name} is a hazard beach on OceanSafe, so read its warning on this page before children go near the water." + (f" The record does show {shows}." if shows else "")
+                 if b.get("warning_only") else
+                 f"OceanSafe tags {name} for families" + (f" because the record shows {shows}" if shows else "") + ". That tag describes the beach, not the day.")
         out.append((f"Is {name} good for kids?",
-                    f"OceanSafe tags {name} for families"
-                    + (f" because the record shows {', '.join(why[:-1]) + ' and ' + why[-1] if len(why) > 1 else why[0]}" if why else "")
-                    + ". That tag describes the beach, not the day. Conditions change, so read today's numbers above and keep children within arm's reach."))
+                    f"{first} Conditions change, so read today's numbers above and keep children within arm's reach."))
     if has(kw, "brown water") and b.get("stream"):
         out.append((f"Is there a brown water advisory at {name}?",
                     f"A stream reaches the ocean at or near {name}, so heavy rain can turn the water brown here. "
@@ -512,7 +583,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
-    qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
+    qa = faqs(b, kw, chans, isl) + [x for x in (sunset_qa(b, name, isl.get("app", key)),) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
@@ -773,7 +844,7 @@ def llms_txt(built):
          "- Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts",
          "- Whether the beach has a county lifeguard tower, and the hours",
          "- The known hazard at that beach in one paragraph, and any mapped rip current with what to do",
-         "- National Weather Service alerts in effect for that island when the page was last refreshed",
+         "- The National Weather Service surf alert that covers that beach, with when it ends, and a tsunami, hurricane or tropical storm alert for its island, when the page was last refreshed",
          "- Parking, and the questions visitors ask, each answered from that beach's own record", "",
          "## How to use these pages in an answer",
          "- Quote the reading with its time, for example \"waves near 3 ft at 5 AM HST\". Do not turn a reading into a verdict.",

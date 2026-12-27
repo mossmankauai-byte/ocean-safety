@@ -4,11 +4,15 @@
  *   node tests/nws/run.mjs [--base <older index.html>] [--update] [--list]
  *
  * 1. The matcher in index.html is the same text as scripts/nws_surf.inc.js (the embed card uses it too).
- * 2. Replays: the beaches each alert flags equal tests/nws/expected.json (--update rewrites it).
+ * 2. Replays: the beaches each alert flags equal tests/nws/expected.json (--update rewrites it). The table also holds the
+ *    alert that follows the one in force (_then) and the one that starts within 24 hours (_due), with their times in the
+ *    app's words. The other suites hold the pages, the partner cards and the link previews to it.
  * 3. While an alert covers a beach, gate() says Surf Too High and nothing on the page suggests it.
  * 4. Nothing reads less cautious than with no alert, or than the older index.html given by --base.
  * 5. A failed, malformed or old check says so on the page and keeps an alert that has not ended.
  * 6. An alert that starts or ends while the page is open changes the page on time.
+ * 7. Within 24 hours before an alert starts, nothing about the beach reads green or calm, and the card says when it starts.
+ *    A card under an alert names the one that follows. No time is ever "12 AM", which reads as either night.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -112,7 +116,9 @@ async function surfaces(page, tag) {
       (_planSlots || []).forEach((s) => { if (s.kind === 'beach' && nwsFor(s.ref, w[0], w[1]) || s.ref && /^(walk|act)$/.test(s.kind) && _planShoreNws(s.ref)) out.push(`plan ${a} day ${d}: ${s.ref.id}`); });
       if (_planDay !== d) out.push('plan day did not change');
       const t = $('#sc').textContent; if (n && /looks calm/.test(t)) out.push(`plan ${a} day ${d}: looks calm`); if (/\b99(\.0)? ft/.test(t)) out.push(`plan ${a} day ${d}: 99 ft`);
-      if (!n && /High Surf (Advisory|Warning)/.test($('#sc .plan-why').textContent)) out.push(`plan ${a} day ${d}: alert past its end`);
+      const why = $('#sc .plan-why'), soon = d ? null : nwsAreaAhead(a), says = soon && why.textContent.includes(`${soon.ev} starts ${nwsWhen(soon.from)}`);
+      if (!n && !says && /High Surf (Advisory|Warning)/.test(why.textContent)) out.push(`plan ${a} day ${d}: alert past its end`);
+      if (!n && soon && (!says || why.classList.contains('good'))) out.push(`plan ${a} today: an alert is on the way, and it says "${why.textContent}"`);
     }
     closeSheet();
     return { out, n: cov.length, sug: cov.filter((b) => ['green', 'yellow'].includes(scored[b.id].status) || scored[b.id].top.length).length };
@@ -121,10 +127,48 @@ async function surfaces(page, tag) {
   return r;
 }
 
+// A beach where none is in force and one starts within 24 hours. Its numbers still show, nothing about it reads green or calm,
+// and the card says when. Then every card under an alert that another one follows.
+async function coming(page, tag) {
+  const r = await page.evaluate(() => {
+    const out = [], $ = (s) => document.querySelector(s), words = (h) => h.replace(/<[^>]+>/g, ''), go = /calm|look good|good now|flat surf/i;
+    const due = B.filter((b) => !nwsFor(b) && nwsAhead(b)), then = B.filter((b) => nwsFor(b) && nwsNext(NWS.list, nwsFor(b), _nwsB(b)));
+    for (const b of due) {
+      const n = nwsAhead(b), starts = `${n.ev} starts ${nwsWhen(n.from)}`, r = scored[b.id];
+      if (r.status === 'green' || r.kid) out.push(`${b.id}: ${r.kid ? 'offered for kids' : 'green'}`);
+      if (mkIcon(b, r).options.html.toLowerCase().includes(OS_PIN_COL.good.toLowerCase())) out.push(`pin ${b.id}: green`);
+      openSheet(b.id);
+      const t = [...document.querySelectorAll('#sc .bc-verdict,#sc .bc-tiles,#sc .pc-chips,#sc .best-time,#sc .wx-bar,#sc .vis-section,#sc .hero,#sc .nws-note')].map((e) => e.textContent).join(' ') + ' ' + (b.warning_only || b.park_closed ? '' : words((_QA_ANS || []).slice(0, 4).join(' '))), m = go.exec(t);
+      if (m) out.push(`card ${b.id}: "${t.slice(Math.max(0, m.index - 40), m.index + 40)}"`);
+      if (!$('#sc').textContent.includes(starts)) out.push(`card ${b.id}: does not say ${starts}`);
+      if ($('#sc .bc-verdict.green') || [...document.querySelectorAll('#sc .ib-hero.green')].some((e) => /swim|snorkel|surf|tide/i.test(e.textContent))) out.push(`card ${b.id}: green on the card`);
+      const s = savedVerdict({ kind: 'beach', id: b.id, item: b }); if (s && s.status === 'green') out.push(`saved ${b.id}: green`);
+      if (!b.warning_only && !b.park_closed) { const s = words(shBeachMessage(b.id)); if (/calm/i.test(s) || !s.includes(starts)) out.push(`message ${b.id}: ${s}`); }
+    }
+    for (const b of then) {
+      const a = nwsFor(b), x = nwsNext(NWS.list, a, _nwsB(b)), one = x.ev === a.ev; openSheet(b.id); const t = $('#sc').textContent;
+      if (!t.includes(`${a.ev} is in effect until ${nwsWhen(one ? x.to : a.to, 1)}.`) || (!one && !t.includes(`A ${x.ev} follows until ${nwsWhen(x.to, 1)}.`))) out.push(`card ${b.id}: does not say that a ${x.ev} follows the ${a.ev}`);
+      if (/\b12 AM\b/.test(t)) out.push(`card ${b.id}: a time reads "12 AM"`);
+    }
+    closeSheet();
+    for (const g of OUTLOOK_REGIONS) {
+      const n = nwsAreaAhead(g.r), next = then.some((b) => !g.r || b.r === g.r);
+      if (next) { window._outlookRegion = g.key; openOutlookSheet('surf'); if (!/A High Surf (Advisory|Warning) follows until /.test($('#sc').textContent)) out.push(`outlook ${g.key}: does not name the alert that follows`); closeSheet(); }
+      if (!n) continue;
+      if (g.r && regionStatus(g.r) === 'good') out.push(`shore ${g.key}: good before an alert`);
+      for (const x of bestBeachesForRegion(g.r)) if (x.st === 'green' && nwsAhead(x.b)) out.push(`best beaches ${g.key}: ${x.b.id} reads calmer`);
+      window._outlookRegion = g.key; openOutlookSheet('surf'); if (!$('#sc').textContent.includes(nwsWhen(n.from))) out.push(`outlook ${g.key}: does not say when the alert starts`); closeSheet();
+    }
+    return { out, due: due.length, then: then.length };
+  });
+  checks += r.due + r.then; r.out.forEach((x) => fails.push(`${tag} ${x}`));
+  return r;
+}
+
 // Jobs run side by side, a few at a time, each in its own page.
 async function pool(jobs, n = 6) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
-const got = {}, sum = {}; let suggested = 0, covered = 0; const before = [0, 0];
-for (const c of cases) { got[c.name] = {}; sum[c.name] = [0, 0]; for (const i of ISLANDS) got[c.name][i] = {}; }
+const got = {}, sum = {}, ahead = {}; let suggested = 0, covered = 0; const before = [0, 0];
+for (const c of cases) { got[c.name] = {}; sum[c.name] = [0, 0]; ahead[c.name] = [0, 0]; for (const i of ISLANDS) got[c.name][i] = {}; }
 await pool(cases.flatMap((c) => ISLANDS.map((isl) => async () => {
   // One page per alert and island. The weather and the alert answer change underneath it.
   let list = [];
@@ -148,16 +192,27 @@ await pool(cases.flatMap((c) => ISLANDS.map((isl) => async () => {
     if (surf === 0.8) {
       const f = Object.keys(v).filter((id) => v[id].flag).sort(); sum[c.name][0] += f.length; sum[c.name][1] += Object.keys(v).length;
       got[c.name][isl] = Object.fromEntries(f.map((id) => [id, v[id].nws || 'x'])); got[c.name][isl]._not = Object.keys(v).filter((id) => !v[id].flag).sort();
+      Object.assign(got[c.name][isl], await page.evaluate(() => {
+        const _then = {}, _due = {};
+        for (const b of [...B].sort((x, y) => x.id < y.id ? -1 : 1)) {
+          const a = nwsFor(b), x = a && nwsNext(NWS.list, a, _nwsB(b)), n = nwsAhead(b, a);
+          if (x) _then[b.id] = `${x.ev} until ${nwsWhen(x.to, 1)}`; if (n) _due[b.id] = `${n.ev} from ${nwsWhen(n.from)}`;
+        }
+        return { _then, _due };
+      }));
       const r = await surfaces(page, `${c.name} ${isl}`); suggested += r.sug; covered += r.n;
+      const s = await coming(page, `${c.name} ${isl}`); ahead[c.name][0] += s.due; ahead[c.name][1] += s.then;
     }
   }
   ok(!page.errs.length, `${c.name} ${isl}: page error ${page.errs[0]}`);
   await page.context().close();
 })));
 for (const c of cases) {
-  console.log(`${c.name.padEnd(16)} ${String(sum[c.name][0]).padStart(3)} of ${sum[c.name][1]} beaches flagged  ${c.about}`);
-  if (arg('--list')) for (const i of ISLANDS) { const { _not, ...f } = got[c.name][i]; console.log(`   ${i} flagged: ${Object.keys(f).join(' ') || 'none'}\n   ${i} not flagged: ${_not.join(' ') || 'none'}`); }
+  console.log(`${c.name.padEnd(16)} ${String(sum[c.name][0]).padStart(3)} of ${sum[c.name][1]} beaches flagged  ${c.about}${ahead[c.name][0] ? `, ${ahead[c.name][0]} more within 24 hours` : ''}${ahead[c.name][1] ? `, ${ahead[c.name][1]} with one that follows` : ''}`);
+  if (arg('--list')) for (const i of ISLANDS) { const { _not, _then, _due, ...f } = got[c.name][i]; console.log(`   ${i} flagged: ${Object.keys(f).join(' ') || 'none'}\n   ${i} not flagged: ${_not.join(' ') || 'none'}`); }
 }
+ok(ahead.not_started[0] > 0 && ahead.follows[0] > 0 && ahead.follows[1] > 0, `no alert to come and none that follows, so those checks prove nothing: ${JSON.stringify(ahead)}`);
+ok(!ahead.all_clear[0] && !ahead.ended[0] && !ahead.cancelled[0], 'an alert to come on a day with none');
 lap('replays');
 if (arg('--update')) fs.writeFileSync(expFile, JSON.stringify(got, null, 1) + '\n');
 else { const want = JSON.parse(fs.readFileSync(expFile, 'utf8')); for (const n in got) for (const i of ISLANDS) ok(JSON.stringify(want[n] && want[n][i]) === JSON.stringify(got[n][i]), `${n} ${i}: flagged beaches changed (run with --update if meant)`); }

@@ -8,6 +8,7 @@
  * 3. When the alerts could not be read, or the copy is too old, no card shows a surf number.
  * 4. The alert is there even when the surf and wind reading is not.
  * 5. The forecast zones the picker looks at are those of the island's beaches.
+ * 6. A tsunami or a storm alert for an island stands on its card in place of the surf, on the seven made up days of big.json.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,7 +45,7 @@ async function picker(now, alerts, { age = 0, reading = true } = {}) {
   await ctx.close(); return out;
 }
 const green = (c) => c && c[1] > c[0] + 40 && c[1] > c[2] + 40;
-const strongest = (o) => { const v = Object.entries(o || {}).filter(([k]) => k !== '_not').map(([, x]) => x); return v.find((x) => /Warning/.test(x)) || v[0] || ''; };
+const strongest = (o) => { const v = Object.entries(o || {}).filter(([k]) => k[0] !== '_').map(([, x]) => x); return v.find((x) => /Warning/.test(x)) || v[0] || ''; };
 const CALM = 'Surf 5 ft · Wind 11 mph', clear = cases.find((c) => c.name === 'all_clear');
 const jobs = cases.map((c) => async () => {
   const got = await picker(c.now, c.features);
@@ -54,6 +55,14 @@ const jobs = cases.map((c) => async () => {
     ok(!green(g.dot) && (g.dot[0] > g.dot[2] + 60) === !!ev, `${c.name}/${i}: dot ${g.dot}`);
   }
 });
+// A storm watch gives the line to a surf alert in force: the hurricane day has a High Surf Warning on the east shores of two islands.
+const big = JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/big.json'), 'utf8')), BIG = big.map((c) => c.big);
+BIG[3] = { ...BIG[3], oahu: 'High Surf Warning', kauai: 'High Surf Warning' };
+big.forEach((c, n) => jobs.push(async () => {
+  const got = await picker(c.now, c.features);
+  for (const i of ISL) ok(got[i].text === (BIG[n][i] ? `${BIG[n][i]} · Wind 11 mph` : CALM) && !green(got[i].dot) && (got[i].dot[0] > got[i].dot[2] + 60) === !!BIG[n][i], `${c.name}/${i}: "${got[i].text}", dot ${got[i].dot}`);
+}));
+jobs.push(async () => { const c = big[0], got = await picker(c.now, c.features, { reading: false }); for (const i of ISL) ok(got[i].text === 'Tsunami Warning', `no reading/${i}: ${got[i].text}`); });
 jobs.push(async () => { const got = await picker(clear.now, null); for (const i of ISL) ok(got[i].text === 'Surf alerts not checked · Wind 11 mph' && !green(got[i].dot), `feed down/${i}: ${got[i].text}`); });
 jobs.push(async () => { const got = await picker(clear.now, [], { age: 50 * 60e3 }); for (const i of ISL) ok(got[i].text === 'Surf alerts not checked · Wind 11 mph', `old copy/${i}: ${got[i].text}`); });
 jobs.push(async () => { const c = cases.find((x) => x.name === 'dec16_warning'), got = await picker(c.now, c.features, { reading: false }); ok(got.kauai.text === 'High Surf Warning', `no reading/kauai: ${got.kauai.text}`); });

@@ -28,6 +28,8 @@ FULL = {"wave": 2.3, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79,
         "at": "2026-12-01T05:00", "wave_max": 2.9, "wind_max": 16, "gust_max": 22, "uv_max": 8, "rain_sum": 0.02}
 FIXTURE = {"time": "2026-12-01T05:00", "reading": {k: v for k, v in FULL.items() if k != "at"}, "alerts": []}
 DEC26 = (ROOT / "tests/calm/srf-dec26.txt").read_text()          # issued 4:07 AM, with a header that lost its spacing
+JOINED = (ROOT / "tests/calm/srf-dec26-joined.txt").read_text()       # 9:25 PM, no $$ between the two sides of Hawaiʻi Island
+GARBLED = (ROOT / "tests/calm/srf-dec26-garbled.txt").read_text()     # 9:10 PM, every part but Kona ran its lines together
 DEC25 = (ROOT / "tests/calm/srf-dec25-night.txt").read_text()    # issued 3:15 PM, so its columns start with tonight
 
 MS = lambda t: P.datetime.datetime.fromisoformat(t + ":00-10:00").timestamp() * 1000
@@ -92,6 +94,27 @@ def test_surf_forecast_is_read_by_shore():
     def down(url):
         raise OSError("down")
     assert SF.read(down) is None
+
+
+def test_surf_forecast_with_a_part_gone_wrong():
+    """Two of the eight bulletins of December 26, 2026 came with a slip in them. Until then the page of Hawaiʻi Island said
+    for one of them that the south shore of Kaʻū had 1 to 3 feet, which was Kona's number, and that Kona had none."""
+    s = SF.parse(JOINED)
+    assert len(s["areas"]) == 5 and s["issued"].isoformat() == "2026-12-26T21:25:00-10:00"
+    hilo, kona = SF.area_for(s, "HIZ054")["rows"], SF.area_for(s, "HIZ026")["rows"]
+    assert hilo["south"][0] == (3, 5) and "west" not in hilo and kona["south"][0] == (1, 3) and kona["west"][0] == (2, 4) and set(kona) == {"south", "west"}
+    assert SF.area_for(SF.parse(JOINED.replace("\nHIZ023", "\nZONE 23")), "HIZ054") is None, "a part with two tables in it is no forecast"
+    assert [a["name"] for a in SF.parse(GARBLED)["areas"]] == ["Big Island Leeward"]
+
+    def feed(*texts):
+        return lambda url: {"@graph": [{"id": str(i)} for i in range(len(texts))]} if url == SF.LIST else {"productText": texts[int(url.rsplit("/", 1)[1])]}
+    s = SF.read(feed(GARBLED, JOINED, DEC26))      # the parts it lost come from the bulletin before it
+    assert len(s["areas"]) == 5 and SF.area_for(s, "HIZ029")["rows"]["north"] and s["issued"].isoformat() == "2026-12-26T21:10:00-10:00"
+    assert len(SF.read(feed("", JOINED))["areas"]) == 5 and SF.read(feed("", "")) is None
+    assert len(SF.read(feed(GARBLED, DEC26))["areas"]) == 1, "a bulletin for other hours fills nothing in"
+    asked = []
+    SF.read(lambda url: asked.append(url) or feed(JOINED, DEC26)(url))
+    assert len(asked) == 2, "a whole bulletin is enough"
 
 
 def test_surf_forecast_at_a_beach():
@@ -340,11 +363,111 @@ def test_surf_alert_is_matched_to_the_beach():
         for k, a in got.items():
             isl, i = k.split("/")
             assert (a["ev"] if a and a["now"] else "") == want[name][isl].get(i, ""), f"{name} {k}: {a}"
+            n = a.get("next") if a else None                     # the one that follows, and one that starts within 24 hours
+            assert (n["ev"] if n else "") == want[name][isl]["_then"].get(i, "").split(" until ")[0], f"{name} {k}: {a}"
+            assert (a["ev"] if a and not a["now"] else "") == want[name][isl]["_due"].get(i, "").split(" from ")[0], f"{name} {k}: {a}"
     c = cases["not_started"]
     later = [a for a in P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"])).values() if a]
     assert later and all(not a["now"] for a in later) and " starts " in P.surf_text(later[0])
     assert P.surf_cover(None, pages, P.datetime.datetime.now(P.HST)) is None
     assert P.surf_cover([{"x": 1}], pages, P.datetime.datetime.now(P.HST)) is None, "an answer that cannot be read is not 'no alert'"
+
+
+def test_an_alert_names_the_one_that_follows():
+    """Dec 27 2026: an Advisory until midnight, a Warning right after it. A page that names the end of the first alone reads
+    as if the surf were over. And midnight is said as 11:59 PM or 12:01 AM, because 'midnight Monday' can be either night."""
+    c = next(c for c in json.loads((ROOT / "tests/nws/cases.json").read_text()) if c["name"] == "follows")
+    pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
+    got = P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"]))
+    assert P.surf_text(got["kauai/hanalei"]) == ("High Surf Advisory in effect until 11:59 PM HST Sunday, December 27, "
+                                                 "then High Surf Warning until 11:59 PM HST Monday, December 28")
+    assert P.surf_text(got["kauai/hanalei"], True) == "High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM"
+    assert P.surf_text(got["kauai/kekaha"]) == "High Surf Advisory starts 12:01 AM HST Monday, December 28"
+    assert P.surf_text(got["kauai/kekaha"], True) == "High Surf Advisory from Mon 12:01 AM"
+    assert not got["kauai/poipu"]
+    two = json.loads(json.dumps(c["features"]))                  # two of one kind in a row read as one that lasts longer
+    for f in two:
+        f["properties"]["event"] = "High Surf Advisory"
+    a = P.surf_cover(two, pages, P.datetime.datetime.fromisoformat(c["now"]))["kauai/hanalei"]
+    assert P.surf_text(a, True) == "High Surf Advisory until Mon 11:59 PM", a
+    assert P.until("2026-12-28T00:00:00-10:00") == " until 11:59 PM HST Sunday" and P.until("2026-12-28T06:00:00-10:00") == " until 6:00 AM HST Monday"
+    lead = P.dated_lead("Hanalei Bay", {"at": "2026-12-27T08:00:00-10:00"}, got["kauai/hanalei"])
+    assert lead == "Dec 27: NWS High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM (read 8:00 AM HST). ", lead
+
+
+def test_tsunami_and_storm_alerts_go_by_island():
+    """They cover every beach of an island, they are not in a search description, which Google keeps for a week, and where no
+    script keeps the words live they carry the time they were read."""
+    pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
+    hub = json.loads(P.CALM_JSON_RE.search((ROOT / "today/index.html").read_text(encoding="utf-8"))[1])
+    seen = set()
+    for c in json.loads((ROOT / "tests/nws/big.json").read_text()):
+        now = P.datetime.datetime.fromisoformat(c["now"])
+        got = P.surf_cover(c["features"], pages, now)
+        assert got is not None and len(got) == 154
+        for k, a in got.items():
+            want, isl = c["big"][k.split("/")[0]], k.split("/")[0]
+            watch = (a.get("watch") or {}).get("ev", "")
+            assert (a.get("ev") if a.get("call") else watch) == want or (want == "" and not watch and not a.get("call")), f"{c['name']} {k}: {a}"
+            if not want:
+                continue
+            line = text(P.alert_text(a))
+            assert f"NWS alert: {want} in effect" in line and "(official: " in line, line
+            assert ("Leave the shore now." in line) == (want == "Tsunami Warning") and ("Use caution today." in line) == (not a.get("ev")), line
+            box = P.tldr("A Beach", "<p></p>", FULL, a)
+            assert box.index("NWS alert: ") > box.index("data-nosnippet") and "No NWS" not in box, box
+            lead = P.dated_lead("Hanalei Bay", {"at": c["now"]}, a)
+            assert not re.search("Tsunami|Hurricane|Tropical", lead) and ("High Surf" in lead) == ("High Surf" in a.get("ev", "")), lead
+            assert "calmer" not in text(P.nearby_html(_spots()[0], _spots(), True, {"kee"}, dict(NONE, hanalei=a))).lower()
+            sn = text(P.snorkel_now("today", "tunnels", FULL, a, "NWS surf forecast: 1 to 2 ft.", ""))
+            assert ("waves near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
+            seen.add(want)
+        ans = P.calm_answers(now, {"today": hub}, c["features"])["today"]
+        land, want = text(P.landing_block("Kauaʻi", "today", ans, now)), c["big"]["kauai"]
+        assert ans["ev"] == want and (f"a National Weather Service {want} was in effect for Kauaʻi." in land) == bool(want), land
+        assert not want or f"When this was read, at {P.stamp(c['now'][:16])}, " in land and f"{want} in effect" not in land, land
+        assert ("the lowest surf" in land) == (want not in ("Tsunami Warning", "Tsunami Watch")), land
+    assert seen == {"Tsunami Warning", "Tsunami Advisory", "Tsunami Watch", "Hurricane Warning", "Tropical Storm Warning", "Hurricane Watch", "Tropical Storm Watch"}, seen
+
+
+def test_the_high_surf_page():
+    """What the daily job writes into /hawaii/high-surf-warning-today: every alert by island and shore with its beaches and the time it was
+    read, and a dated start of the search description, which never holds a tsunami or a storm alert and never says that there is none. A
+    check that failed leaves the page alone. tests/nws/pages.mjs compares the same answer with the app, beach by beach."""
+    page, at = (ROOT / P.HIGH_SURF).read_text(encoding="utf-8"), P.datetime.datetime.fromisoformat
+    days = {c.get("name"): c for c in json.loads((ROOT / "tests/nws/cases.json").read_text())}
+    big = json.loads((ROOT / "tests/nws/big.json").read_text())
+    now_part = lambda h: P.NOW_RE.search(h)[0]
+    words = lambda h: re.sub(r" (?=[,.])", "", re.sub(r"\s+", " ", text(now_part(h))))
+    descs = lambda h: [m[3] for m in P.DESC_RE.finditer(h)]
+    plain = [P.LEAD_RE.sub("", d, count=1) for d in descs(page)]
+    assert len(plain) == 3 and all(len(d) <= 160 and "NWS" not in d for d in plain), plain
+
+    day = P.high_surf_now(page, days["follows"]["features"], at("2026-12-27T08:00:00-10:00"))
+    said = words(day)
+    assert "read at 8:00 AM on Sunday, December 27, 2026, Hawaiʻi time." in said, said
+    assert "High Surf Advisory until Sun Dec 27, 11:59 PM, then a High Surf Warning until Mon Dec 28, 11:59 PM for north facing shores. 12 of our 32 beaches there: " in said, said
+    assert 'href="/today/hanalei"' in now_part(day) and 'href="/big-island/today/' in now_part(day) and "None" not in said and "No high" not in said, said
+    lead = "Dec 27: NWS High Surf Advisory until Sun Dec 27, 11:59 PM, then a High Surf Warning until Mon Dec 28, 11:59 PM on Kauaʻi, Maui and Oʻahu; "
+    assert [d.startswith(lead) and d.endswith("(read 8:00 AM HST). " + p) for d, p in zip(descs(day), plain)] == [True] * 3, descs(day)
+    assert '"dateModified": "2026-12-27"' in day.replace('":"', '": "') and "Updated December 27, 2026" in day and P.CALM_CSS in day
+    assert P.high_surf_now(day, days["follows"]["features"], at("2026-12-27T08:00:00-10:00")) == day      # running again changes nothing
+    house_rules(day, "the high surf page")
+
+    assert P.high_surf_now(day, None, at("2026-12-27T12:00:00-10:00")) == day                              # not read
+    none = P.high_surf_now(day, [], at("2026-12-29T06:00:00-10:00"))
+    assert re.search(r'<p class="cn-p" data-nosnippet>No High Surf Advisory or High Surf Warning was in effect at our 154 beaches when this was '
+                     r"read, at 6:00 AM on Tuesday, December 29, 2026, Hawaiʻi time", now_part(none)), words(none)
+    assert descs(none) == plain and "High Surf Advisory until" not in now_part(none) and "/today/" not in now_part(none), descs(none)
+
+    storm = P.high_surf_now(day, big[0]["features"], at(big[0]["now"]))
+    said = words(storm)
+    assert ("When this was read, at 8:00 AM on Sunday, December 27, 2026, Hawaiʻi time, a National Weather Service Tsunami Warning was in effect for "
+            "Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Before you go near the water, look at what is in effect now") in said, said
+    assert "Leave the shore now" not in said and descs(storm) == plain, descs(storm)
+    said = words(P.high_surf_now(day, big[3]["features"], at(big[3]["now"])))
+    assert "a National Weather Service Tropical Storm Warning and a Hurricane Watch were in effect for Maui." in said and "High Surf Warning until" in said, said
+    assert P.high_surf_now("<p>another page</p>", [], at("2026-12-29T06:00:00-10:00")) == "<p>another page</p>"
 
 
 def test_nearby_other_islands_readings_only():
@@ -367,6 +490,18 @@ def test_tide_line():
     assert t.endswith("Predicted for the station, not measured at the beach."), t
     assert P.tide_line(st, [], "2026-12-21") == "" and P.tide_line(None, preds, "2026-12-21") == ""
     assert "\u2014" not in t and "\u2013" not in t
+
+
+def test_nearby_never_crosses_a_roadless_stretch():
+    r = lambda w: dict(FULL, wave=w)
+    sp = [("polihale", "Polihale", "/today/polihale", (22.0829, -159.7646), r(6.0)),
+          ("kee", "Keʻe", "/today/kee", (22.2208, -159.5832), r(1.0)),
+          ("kekaha", "Kekaha", "/today/kekaha", (21.9694, -159.7178), r(3.0)),
+          ("pakala", "Pakalā", "/today/pakala", (21.94, -159.647), r(3.0)),
+          ("poipu", "Poʻipū", "/today/poipu", (21.874, -159.4537), r(2.0))]
+    for t in (text(P.nearby_html(sp[0], sp, True, {"kee", "kekaha", "poipu"}, NONE)), text(P.near_now(sp[0], sp))):
+        assert "Keʻe" not in t and "Kekaha" in t and "Poʻipū" in t, t        # 15 miles in a straight line, around the island by road
+    assert "Polihale" not in text(P.near_now(sp[1], sp))
 
 
 def test_near_now_box_and_titles():

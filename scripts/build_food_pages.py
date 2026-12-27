@@ -18,6 +18,8 @@ How a page is made
   * Review site scores and "verify" notes in a record are dropped, and dashes
     in hours become "to". The build stops if a dash is left on a page.
   * A food record links to its card on the live map (?island=&food=).
+  * A place that closed while guides still send people to it is no row. A line under the
+    intro says so, with who says it and when (scripts/data/places_closed.json).
   * The hub links the island's other list families (gifts, markets, trails, beach
     lists) when their pages are on disk, so build_gift_pages.py runs before this.
 
@@ -82,7 +84,7 @@ def says(*keys):
 
 # One place that the map holds twice, as a restaurant and as a truck or a bar. A dish list names it once.
 SAME = {"ft_giovannis": "giovannis_shrimp_kahuku", "monkeypod_kitchen_koolina": "monkeypod_kapolei",
-        "ft_gesteshrimp": "geste_shrimp", "ft_tinroof": "tin_roof_maui"}
+        "ft_gesteshrimp": "geste_shrimp"}
 
 # slug stem, heading, what the list is, test
 KINDS = [
@@ -115,9 +117,17 @@ DISHES = [
 ]
 
 
+KITCHEN = re.compile(r"\b(?:american|bbq|chinese|filipino|hawaiian|italian|japanese|korean|mexican|thai|venezuelan|vietnamese)\b")
+
+
 def slugify(s):
     s = s.lower().replace("ʻ", "").replace("ā", "a").replace("ī", "i").replace("ū", "u").replace("ō", "o").replace("ē", "e")
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def kind(p):
+    """What a place is, from its record, with the capitals that many records leave out: hawaiian / seafood is Hawaiian / seafood."""
+    return KITCHEN.sub(lambda m: "BBQ" if m[0] == "bbq" else m[0].capitalize(), clean(p.get("type", "")))
 
 
 def load():
@@ -133,6 +143,21 @@ def load():
                 rows.append(dict(p, _kind=kind, name=name_of(p["name"])))
         out[k] = rows
     return out
+
+
+SHUT = json.loads((ROOT / "scripts/data/places_closed.json").read_text(encoding="utf-8"))
+
+
+def shut_line(k, stem):
+    """What this list says about the places that would be on it if they were open. `stem` is the list's address without the island."""
+    said = [x["line"] for x in SHUT.get(k, []) if any(stem == s or stem.startswith(s + "-") for s in x["lists"])]
+    return f'<p class="intro">{e(" ".join(said))}</p>\n' if said else ""
+
+
+def side_list(k, side):
+    """The address of the list of every place to eat on one side of an island."""
+    lab = slugify(ISLANDS[k].get("short", ISLANDS[k]["label"]))
+    return f"where-to-eat-{slugify(side)}" + ("" if lab in slugify(side) else f"-{lab}")
 
 
 def lists_for(k, rows):
@@ -152,8 +177,7 @@ def lists_for(k, rows):
         got = [p for p in rows if p["r"] == side]
         if len(got) >= 3:
             where = side if any(w in side for w in ("Maui", "Honolulu", "Kona", "Kohala", "Kaʻū", "Hilo", "Hāna")) else f"{side}, {lab}"
-            tail = "" if slugify(lab) in slugify(side) else f"-{slugify(lab)}"
-            out.append(dict(slug=f"where-to-eat-{slugify(side)}{tail}", h1=f"Where to eat: {where}",
+            out.append(dict(slug=side_list(k, side), h1=f"Where to eat: {where}",
                             what=f"are in {side} on the map", rows=got))
     return out
 
@@ -207,7 +231,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 
 
 def card(k, p):
-    meta = " · ".join(x for x in (clean(p.get("type", "")), p.get("r", ""), p.get("price", "")) if x)
+    meta = " · ".join(x for x in (kind(p), p.get("r", ""), p.get("price", "")) if x)
     links = [f'<a href="/?island={k}&amp;food={e(p["id"])}">Open on the live map</a>']
     if str(p.get("website", "")).startswith("https://"):
         links.append(f'<a href="{e(p["website"])}" target="_blank" rel="noopener nofollow">Website</a>')
@@ -234,7 +258,7 @@ def page(k, lst, others):
              f"Hours come from our map and can change, so call or check the website first."
              + (f" {lst['note']}" if lst.get("note") else ""))
     more = "".join(f'<a class="chip" href="/{isl["path"]}/food/{o["slug"]}">{e(o["h1"])}</a>' for o in others if o["slug"] != lst["slug"])
-    body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(k, p) for p in lst["rows"])
+    body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + shut_line(k, lst["slug"]) + "\n".join(card(k, p) for p in lst["rows"])
             + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">More {e(lab)} food lists</div><div class="chips">{more}</div></div>')
     items = []

@@ -120,6 +120,35 @@ def test_food(sitemap):
     ok(any(p["name"] == "Star Noodle" for p in data["maui"]), "Maui: Star Noodle lost its name again")
 
 
+def test_shut():
+    """A place that is closed is a row on no list, and each list that would hold it says so in the words of places_closed.json."""
+    for k in ("maui", "oahu", "hawaii"):
+        path, raw = F.ISLANDS[k]["path"], (ROOT / f"data/{k}.js").read_text(encoding="utf-8")
+        for x in F.SHUT[k]:
+            who = f"places_closed.json, {x['name']}"
+            ok(x["state"] in ("for_now", "gone") and x["sources"] and re.fullmatch(r"\d{4}-\d\d-\d\d", x["checked"]), f"{who}: state, sources or day")
+            ok(re.search(r"\b20\d\d\b", x["line"]) and not re.search(r"[\u2013\u2014]", x["line"]), f"{who}: the line needs a date, and no dash")
+            for rid in x["records"]:
+                ok(f'"id":"{rid}"' not in raw, f"{who}: the record {rid} is still in data/{k}.js")
+            for stem in x["lists"]:
+                sub = "things-to-do" if stem.startswith("gifts") else "food"
+                hits = [f for f in (ROOT / path / sub).glob(f"{stem}*.html") if f.stem == stem or f.stem.startswith(stem + "-")]
+                ok(hits, f"{who}: no list {stem} in /{path}/{sub}/")
+                for f in hits:
+                    page = f.read_text(encoding="utf-8")
+                    ok(x["line"] in text_of(page), f"{f.relative_to(ROOT)}: does not say that {x['name']} is closed")
+            for f in [*(ROOT / path / "food").glob("*.html"), *(ROOT / path / "things-to-do").glob("*.html"), *(ROOT / path / "near").glob("*.html")]:
+                page = html.unescape(f.read_text(encoding="utf-8"))
+                ok(f"<h2>{x['name']}</h2>" not in page and f'"name": "{x["name"]}"' not in page, f"{f.relative_to(ROOT)}: {x['name']} is a row, and it is closed")
+            if x.get("card"):
+                m = re.search(r'\{"id":"%s"[^{}]*?"hours":"([^"]*)"' % x["card"], raw)
+                ok(m and m.group(1).lower().startswith("closed for now"), f"{who}: the hours of {x['card']} have to open with \"Closed for now\"")
+                ok(len(x["desc"]) <= 160, f"{who}: desc is {len(x['desc'])} characters")
+        cards = {x.get("card") for x in F.SHUT[k]}
+        for rid in re.findall(r'\{"id":"([^"]+)"[^{}]*?"hours":"Closed for now', raw):
+            ok(rid in cards, f"data/{k}.js: {rid} is closed for now, and places_closed.json does not name it as a card")
+
+
 def test_gifts(sitemap):
     pages = G.build()
     ok(len(pages) == 3, f"gift lists: {len(pages)} pages, not 3")
@@ -216,6 +245,7 @@ def test_names_on_disk():
 def main():
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     test_food(sitemap)
+    test_shut()
     test_gifts(sitemap)
     test_trails(sitemap)
     test_names_on_disk()

@@ -11,6 +11,10 @@
 // (a new block at the end, as the last ones do it), and for a beach that has a page under
 // /ja/ or /hi/ to scripts/data/lang-beach-text.json too.
 //
+// It also reads what the app itself says before anyone goes in: the safety notice, the first screen ("Which island are you
+// on?"), how to get out of a rip current, what to do under a tsunami or a storm alert, and the notes on jellyfish, reefs, runoff
+// and State advisories. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
+//
 // No network. Run from the repo root:  node tests/lang/run.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,9 +64,33 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
     }
   }
 }
+// What the app itself says. Texts with a number or a name in them are read by tests/lang/screens.mjs.
+const APP = read('index.html'), PAT = Object.fromEntries(['ja', 'hi'].map((l) => [l, (box.window.I18N_PAT[l] || []).map((p) => new RegExp(`^${p[0]}$`))]));
+const between = (a, b) => { const s = APP.indexOf(a), e = APP.indexOf(b, s); if (s < 0 || e < 0) throw new Error(`index.html: "${a}" to "${b}" not found`); return APP.slice(s, e); };
+const plain = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** The texts between the tags of a piece of markup, without comments, drawings and texts put together by code. */
+const texts = (html) => html.replace(/<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>|^\s*\/\/.*$/gm, '').split(/<[a-z!\/][^>]*>|' : '/i).map(plain).filter((s) => /[A-Za-z]{3,}/.test(s) && !/[`{}$]|^['"]| \? | \+ |^\S+\.app\/\w+$/.test(s));
+const strings = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []);
+const literal = (name, open, close) => { const src = between(`const ${name}`, `\n${close}`); return vm.runInNewContext(`(${src.slice(src.indexOf(open))}\n${close})`, {}); };
+const own = {
+  'the safety notice': texts(between('<div id="disclaimerModal"', '<div id="loader">')),
+  'the first screen': texts(between('<div class="ig-inner">', '<a class="ig-how"')),
+  'how to escape a rip current': strings(literal('RIP_ESC_STEPS=', '[', ']').map((s) => s.t)),
+  'State advisories': strings(literal('_W_ADV = {', '{', '}')),
+  'runoff near one beach': Object.values(literal('WQ_NOTES = {', '{', '}')).flatMap((w) => [w.ww, w.chronic].filter(Boolean)),
+  'the notes on a beach card': texts(between('const _bigSurfNotice', '// WATER-QUALITY / BACTERIA note')),
+  // The event stands alone, the call with and without its full stop, and each sentence in an element of its own.
+  'tsunami and storm alerts': Object.entries(vm.runInNewContext(`${read('scripts/nws_surf.inc.js')}; NWS_WORDS`, {})).flatMap(([ev, w]) => [ev, w.call, `${w.call}.`, w.why, w.act]),
+  'the beaches of the Waikīkī lists': [...APP.matchAll(/\{id:'ws-[^\n]*?cat:'beach'[^\n]*?,tip:('(?:[^'\\]|\\.)*')/g)].map((m) => vm.runInNewContext(m[1], {})),
+};
+let said = 0;
+for (const [where, list] of Object.entries(own)) {
+  if (list.length < 3) fails.push(`${where}: only ${list.length} texts read`);
+  for (const text of new Set(list)) for (const lang of ['ja', 'hi']) { said++; if (text !== 'OceanSafe' && !Object.hasOwn(DICT[lang], text) && !PAT[lang].some((p) => p.test(text))) fails.push(`${lang} ${where}: ${text.slice(0, 160)}`); }
+}
 if (notes.length) console.log(`${notes.length} tips or parking lines come out in English:\n  ` + notes.join('\n  '));
 if (fails.length) {
-  console.error(`FAIL: ${fails.length} of the lines that warn, close or name a lifeguard have no translation\n  ` + fails.join('\n  '));
+  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard or stand on the app's own screens have no translation\n  ` + fails.join('\n  '));
   process.exit(1);
 }
-console.log(`language check passed: ${lines} beach card lines, Japanese and Hindi`);
+console.log(`language check passed: ${lines} beach card lines and ${said / 2} texts of the app's own, Japanese and Hindi`);

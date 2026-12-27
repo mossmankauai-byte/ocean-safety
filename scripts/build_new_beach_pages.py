@@ -35,7 +35,7 @@ PAGES = {
 ISL = {
     "kauai": dict(label="Kauaʻi", grid="Kauaʻi", agency="Kauaʻi Ocean Safety Bureau",
                   agency_url="https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"),
-    "big-island": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", agency="Hawaiʻi County Ocean Safety", agency_url=T.STATE_LIST),
+    "big-island": dict(label="Hawaiʻi Island", app="hawaii", grid="Hawaiʻi Island", agency="Hawaiʻi County Ocean Safety", agency_url=T.STATE_LIST),
 }
 REGION = {"Kohala": "Kohala (North)", "Kona": "Kona (West)"}
 

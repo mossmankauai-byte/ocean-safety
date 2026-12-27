@@ -142,6 +142,12 @@ for (const island of Object.keys(ISLAND)) {
 }
 // Rip channels and trails, same sources. A channel whose beach is not in the list is dropped.
 const ids = new Set(out.map((b) => `${b.island}/${b.id}`));
+// The shores a trail or an activity lies on, each as [forecast zone, degrees it faces], or the beach that it is: by these the
+// connector finds the surf alert that covers it, as the app does (nwsPlace in index.html).
+function shore(island, x) {
+  if (x.beach_id && !ids.has(`${island}/${x.beach_id}`)) throw new Error(`${x.id} names the beach ${x.beach_id}, which is not there`);
+  return x.beach_id ? { beach_id: x.beach_id } : x.sea ? { sea: x.sea } : {};
+}
 const channels = [], trails = [];
 for (const island of Object.keys(ISLAND)) {
   for (const c of load(island, 'channels')) {
@@ -157,7 +163,7 @@ for (const island of Object.keys(ISLAND)) {
       id: h.id, island, island_name: ISLAND[island], name: clean(h.name), side: h.r, lat: h.lat, lon: h.lon,
       difficulty: h.difficulty, length_miles: h.length_mi, climb_feet: h.elevation_ft,
       hours: clean(String(h.duration_hr ?? '')), tip: noRatings(clean(h.tip || '')), warning: clean(h.warning || ''),
-      parking: clean(h.parking || ''), official_site: h.website || '',
+      parking: clean(h.parking || ''), official_site: h.website || '', ...shore(island, h),
       ...(h.shape ? { shape: h.shape } : {}), ...(h.steward ? { steward: h.steward } : {}),
       ...((h.uses || []).length ? { allowed: h.uses } : {}), ...((h.has || []).length ? { at_the_trail: h.has } : {}),
       ...(h.status ? { status: h.status.k, status_note: clean(h.status.t), status_source: h.status.u } : {}),
@@ -178,13 +184,16 @@ const plain = (v) => {
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const hm = (m) => `${(Math.floor(m / 60) % 12) || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
 const site = (u) => (typeof u === 'string' && /^https:\/\//.test(u) && !/[?&](ref|aid|partner_id|adid)=/i.test(u) ? u : '');
+// Every day a market runs with the hours of that day: `day` or `days` for the main hours, `also` for days with their own.
+const marketTimes = (m) => [{ days: m.days || [m.day], start_min: m.start_min, end_min: m.end_min }, ...(m.also || [])]
+  .map((s) => ({ days: s.days.map((d) => DAY[+d]), opens: hm(+s.start_min), closes: s.end_min != null ? hm(+s.end_min) : '' }));
 const markets = [], activities = [];
 for (const island of Object.keys(ISLAND)) {
   for (const m of PLACES[island].markets) {
     if (!m.lat || m.day == null || m.start_min == null) continue;
     markets.push({
       id: m.id, island, island_name: ISLAND[island], name: plain(m.name), side: m.r, lat: m.lat, lon: m.lon,
-      address: String(m.address || '').replace(/[\u2012-\u2015]/g, '-').replace(/\s+/g, ' ').trim(), day: +m.day, day_name: DAY[+m.day], opens: hm(+m.start_min), closes: m.end_min != null ? hm(+m.end_min) : '',
+      address: String(m.address || '').replace(/[\u2012-\u2015]/g, '-').replace(/\s+/g, ' ').trim(), times: marketTimes(m),
       tip: plain(m.tip || ''), parking: plain(m.parking || ''),
       look_for: (Array.isArray(m.look_for) ? m.look_for : []).map(plain).filter(Boolean), website: site(m.website),
     });
@@ -198,7 +207,7 @@ for (const island of Object.keys(ISLAND)) {
       tip: plain(a.tip || ''), indoor: tags.includes('indoor'), rain_ok: tags.includes('indoor') || tags.includes('rain_ok'),
       free: tags.includes('free'), stroller: tags.includes('stroller'),
       ages: ['toddler', 'little_kid', 'school_age', 'teen'].filter((t) => tags.includes(t)).map((t) => t.replace('_', ' ')),
-      website: site(a.website),
+      website: site(a.website), ...shore(island, a),
     });
   }
 }
@@ -206,7 +215,11 @@ for (const island of Object.keys(ISLAND)) {
 // The in chat card: one HTML file, shipped as JSON because that is the import the function bundler takes.
 const cardHtml = fs.readFileSync(path.join(ROOT, 'netlify/functions/card/beach-card.html'), 'utf8');
 
-const all = { beaches: out, channels, trails, markets, activities };
+// Markets that older guides still list and that no longer run: { island: one line }.
+const gone = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/markets_gone.json'), 'utf8'));
+const markets_gone = Object.fromEntries(Object.keys(ISLAND).filter((k) => gone[k]).map((k) => [k, gone[k].line]));
+
+const all = { beaches: out, channels, trails, markets, markets_gone, activities };
 const bad = /[\u2012-\u2015\u2212]/.test(JSON.stringify(all) + cardHtml);
 const dir = path.join(ROOT, 'netlify/functions/data');
 fs.mkdirSync(dir, { recursive: true });

@@ -62,23 +62,25 @@ __FEED_FN__
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
+  // Under a tsunami or a storm alert (A.big) the card says that and what to do, and nothing else.
+  function fail(al){var A=nwsSay(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=A.big?A.tell:shutSay+(n?'Not a swimming beach. ':'')+(A.tell||A.due)+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
+    var al=res[2],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due;
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
-    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=high?'b':((!al||!R.calm||lv>=th[0])?'w':'');
-    var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
-    html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
+    var high=!!ev||lv>=th[1];var hs=ev?A.tell:'Surf is high today. '+due;
+    var c=high?'b':((!al||due||!R.calm||lv>=th[0])?'w':'');
+    var gap=due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    html+=A.big?chip(ev.replace(/ \w+$/,''),ev.split(' ').pop(),'b'):chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
     // A closed park: the readings stay, and nobody is sent to a lifeguard who may not be there.
-    if(shut){note.innerHTML=shutSay+(high?hs:gap)+'Open the full map before you go.';}
+    if(A.big)note.innerHTML=A.tell;
+    else if(shut){note.innerHTML=shutSay+(high?hs:gap)+'Open the full map before you go.';}
     else if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}

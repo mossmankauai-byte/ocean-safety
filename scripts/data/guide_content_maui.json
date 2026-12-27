@@ -12,7 +12,7 @@
    },
    {
     "h2": "Hoʻokipa Beach Park, north shore",
-    "body": "<p>Hoʻokipa is on the Hāna Highway east of Pāʻia. OceanSafe's beach record lists it as a turtle basking beach and as Maui's best known windsurfing spot. It is a place to watch from the sand, not a place to swim: the same record flags the water here as dangerous for swimmers.</p><p>County lifeguards staff two towers from 8 a.m. to 4:45 p.m. daily. Stay well back from any turtle on the sand and leave it a clear path to the water. <a href=\"/maui/today/hookipa\">See today's conditions at Hoʻokipa</a>.</p><p>A turtle lying still on the sand is resting, not stranded. NOAA Fisheries says basking is thought to help green turtles regulate their body temperature, which may also aid digestion.</p>"
+    "body": "<p>Hoʻokipa is on the Hāna Highway east of Pāʻia. OceanSafe's beach record lists it as a turtle basking beach and as Maui's best known windsurfing spot. It is a place to watch from the sand, not a place to swim: the same record flags the water here as dangerous for swimmers.</p><p>County lifeguards staff two towers every day from 8 a.m. to at least 6:15 p.m. Stay well back from any turtle on the sand and leave it a clear path to the water. <a href=\"/maui/today/hookipa\">See today's conditions at Hoʻokipa</a>.</p><p>A turtle lying still on the sand is resting, not stranded. NOAA Fisheries says basking is thought to help green turtles regulate their body temperature, which may also aid digestion.</p>"
    },
    {
     "h2": "Maluaka Beach, Mākena",
@@ -399,7 +399,7 @@
    },
    {
     "h2": "How to use this on a beach day",
-    "body": "<p>Pick the shore that is out of season for swell, go in the morning before the wind fills in, and choose a beach with a lifeguard if you are not sure. Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower.</p><p>Then check the day. A south swell can arrive in winter and a north swell can arrive in May. <a href=\"/maui/today/\">Today's Maui conditions</a> show the surf, wind and any National Weather Service surf alert for each beach.</p>"
+    "body": "<p>Pick the shore that is out of season for swell, go in the morning before the wind fills in, and choose a beach with a lifeguard if you are not sure. Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard.</p><p>Then check the day. A south swell can arrive in winter and a north swell can arrive in May. <a href=\"/maui/today/\">Today's Maui conditions</a> show the surf, wind and any National Weather Service surf alert for each beach.</p>"
    }
   ],
   "keyFacts": [
@@ -408,7 +408,7 @@
    "South shores get large swells frequently in summer and are flat to small in winter.",
    "West shores can get wrapped north swell in both seasons, and east shores get rough trade wind waves in both seasons.",
    "Trade winds make Māʻalaea and north Kīhei windy most afternoons. Mornings are calmer.",
-   "Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower."
+   "Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard."
   ],
   "cautions": [
    "Season tells you the odds, not the day. Check conditions for the exact beach on the exact day.",
@@ -679,7 +679,7 @@
    },
    {
     "h2": "Rules that lower your odds",
-    "body": "<p>The study's own tips are short. Swim at a lifeguarded beach. If you cannot swim, do not snorkel. Try your gear in shallow water first. Go with a buddy and watch each other. Stay where you can stand until you are confident. Check where you are every 30 seconds. Do not exert yourself while breathing through a snorkel.</p><p>Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower. Go in the morning before the wind, and check <a href=\"/maui/today/\">live conditions</a> for the exact beach first.</p>"
+    "body": "<p>The study's own tips are short. Swim at a lifeguarded beach. If you cannot swim, do not snorkel. Try your gear in shallow water first. Go with a buddy and watch each other. Stay where you can stand until you are confident. Check where you are every 30 seconds. Do not exert yourself while breathing through a snorkel.</p><p>Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard. Go in the morning before the wind, and check <a href=\"/maui/today/\">live conditions</a> for the exact beach first.</p>"
    }
   ],
   "keyFacts": [
@@ -688,7 +688,7 @@
    "The Snorkel Safety Study found that breathing through a snorkel can cause rapid onset pulmonary edema, often in calm water with no visible struggle.",
    "The study recommends considering a 2 to 3 day wait after long air travel before snorkeling.",
    "If you become short of breath: remove the mask, get on your back, signal for help and get out.",
-   "Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower. Black Rock is not one of them."
+   "Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard. Black Rock is not one of them."
   ],
   "cautions": [
    "Calm water is not a sign that snorkeling is low risk. Many of these deaths happen on calm days.",
@@ -787,6 +787,10 @@
     "label": "Cell service on Maui"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/maui/today/",
     "label": "Today's Maui beach conditions"
    }
@@ -861,6 +865,10 @@
     "label": "Cell service on Maui"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/maui/guide/haleakala-sunrise-reservations",
     "label": "Haleakalā sunrise reservations"
    }
@@ -898,7 +906,7 @@
    },
    {
     "h2": "The ocean is the real risk",
-    "body": "<p>Drowning is the leading cause of fatal injury for visitors in Hawaiʻi, and snorkeling is the activity involved most often. Of the 45 Maui beaches OceanSafe tracks, only 10 have a lifeguard tower, and the big resort beaches at Kāʻanapali and Wailea are not among them.</p><p>The simple rules: pick a beach with a lifeguard when you can, go in the morning before the wind, watch the water for ten minutes before getting in, never turn your back on the waves, and stay out of shorebreak. Check <a href=\"/maui/today/\">today's conditions</a> for the exact beach first.</p>"
+    "body": "<p>Drowning is the leading cause of fatal injury for visitors in Hawaiʻi, and snorkeling is the activity involved most often. Of the 45 Maui beaches OceanSafe tracks, only 9 have a daily lifeguard, and the big resort beaches at Kāʻanapali and Wailea are not among them.</p><p>The simple rules: pick a beach with a lifeguard when you can, go in the morning before the wind, watch the water for ten minutes before getting in, never turn your back on the waves, and stay out of shorebreak. Check <a href=\"/maui/today/\">today's conditions</a> for the exact beach first.</p>"
    },
    {
     "h2": "Respect Lahaina and the wildlife",
@@ -909,7 +917,7 @@
    "West Maui and South Maui are the two main resort coasts, about an hour apart.",
    "Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley require advance reservations for visitors.",
    "Maui County allows only mineral sunscreen: zinc oxide or titanium dioxide.",
-   "Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower.",
+   "Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard.",
    "Winter brings big surf to the north and northwest shores. Summer brings swell to the south shore.",
    "Federal law requires staying 100 yards from humpback whales."
   ],
@@ -974,7 +982,7 @@
    },
    {
     "h2": "Day 2: Haleakalā or Hāna, not both",
-    "body": "<p><strong>Haleakalā.</strong> The summit is at 10,023 feet and is regularly below freezing before dawn. The Park Service gives the drive as 2.5 hours from Kahului, 3 from Wailea and 3.5 from Lahaina. There is no gas in the park, and the last gas is Pukalani. If you miss a sunrise reservation, a daytime or sunset visit needs none.</p><p><strong>Hāna.</strong> Hāna is about 52 miles from Kahului and takes 2.5 to 3 hours each way without stops. Fill up in Pāʻia. Cell service drops for long stretches, so download your map first. The black sand beach at Waiʻānapanapa has no lifeguard and a strong shorebreak. Most people look from the sand. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> has a lifeguard tower.</p><p>Either way you will be back late. Keep the evening open.</p>"
+    "body": "<p><strong>Haleakalā.</strong> The summit is at 10,023 feet and is regularly below freezing before dawn. The Park Service gives the drive as 2.5 hours from Kahului, 3 from Wailea and 3.5 from Lahaina. There is no gas in the park, and the last gas is Pukalani. If you miss a sunrise reservation, a daytime or sunset visit needs none.</p><p><strong>Hāna.</strong> Hāna is about 52 miles from Kahului and takes 2.5 to 3 hours each way without stops. Fill up in Pāʻia. Cell service drops for long stretches, so download your map first. The black sand beach at Waiʻānapanapa has no lifeguard and a strong shorebreak. Most people look from the sand. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> is more sheltered, and on most days it has no lifeguard.</p><p>Either way you will be back late. Keep the evening open.</p>"
    },
    {
     "h2": "Day 3: Snorkel in the morning, then an easy afternoon",
@@ -1052,7 +1060,7 @@
    },
    {
     "h2": "Day 4: Road to Hāna",
-    "body": "<p>Leave early and fill up in Pāʻia. Hāna is about 52 miles from Kahului and 2.5 to 3 hours each way without stops, on a narrow road with one lane bridges. Download your map, because <a href=\"/maui/guide/cell-service-connectivity-maui\">cell service drops</a> for long stretches.</p><p><a href=\"/maui/trails/twin-falls\">Twin Falls</a> is the first easy stop. Waiʻānapanapa needs the reservation above. Its black sand beach has no lifeguard and a strong shorebreak. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> has a tower. If you continue to Kīpahulu for the <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail</a>, the Park Service puts that district about 4 hours from Kahului, so start very early or stay the night in Hāna.</p><p>Streams on this coast rise fast in rain. Stay out of stream beds and pools when it is raining upslope.</p>"
+    "body": "<p>Leave early and fill up in Pāʻia. Hāna is about 52 miles from Kahului and 2.5 to 3 hours each way without stops, on a narrow road with one lane bridges. Download your map, because <a href=\"/maui/guide/cell-service-connectivity-maui\">cell service drops</a> for long stretches.</p><p><a href=\"/maui/trails/twin-falls\">Twin Falls</a> is the first easy stop. Waiʻānapanapa needs the reservation above. Its black sand beach has no lifeguard and a strong shorebreak. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> is more sheltered, and on most days it has no lifeguard. If you continue to Kīpahulu for the <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail</a>, the Park Service puts that district about 4 hours from Kahului, so start very early or stay the night in Hāna.</p><p>Streams on this coast rise fast in rain. Stay out of stream beds and pools when it is raining upslope.</p>"
    },
    {
     "h2": "Day 5: ʻĪao Valley or the north shore, then pack",
@@ -1065,7 +1073,7 @@
    "The Park Service gives the Haleakalā summit drive as 3 hours from Wailea and 3.5 from Lahaina.",
    "Hāna is about 52 miles from Kahului, 2.5 to 3 hours each way without stops.",
    "The Park Service puts the Kīpahulu District about 4 hours from Kahului.",
-   "Maui beaches with county lifeguard towers include the three Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming, Kanahā and Hāna Bay."
+   "Maui beaches with county lifeguard towers include the three Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming and Kanahā."
   ],
   "cautions": [
    "Do not do Haleakalā sunrise and the Road to Hāna on back to back days if you can avoid it.",
@@ -1126,7 +1134,7 @@
    },
    {
     "h2": "The ocean, read this first",
-    "body": "<p>Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower, and the big resort beaches at Kāʻanapali and Wailea are not among them. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi.</p><p>Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>, and see <a href=\"/maui-beaches\">the guide to every Maui shore</a> and <a href=\"/maui/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
+    "body": "<p>Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard, and the big resort beaches at Kāʻanapali and Wailea are not among them. Snorkeling is the activity involved most often in visitor drownings in Hawaiʻi.</p><p>Check the exact beach on the morning you go at <a href=\"/maui/today/\">Maui beach conditions today</a>. Read <a href=\"/maui/guide/maui-snorkel-safety-where-people-get-in-trouble\">snorkel safety on Maui</a>, and see <a href=\"/maui-beaches\">the guide to every Maui shore</a> and <a href=\"/maui/today/dangerous-beaches\">the beaches to watch from shore</a>.</p>"
    },
    {
     "h2": "What to do and where to eat",
@@ -1141,7 +1149,7 @@
    "West Maui and South Maui are the two main resort coasts, about an hour apart.",
    "Kahului averages under 1 inch of rain a month from May through October.",
    "Haleakalā sunrise, Waiʻānapanapa State Park and ʻĪao Valley require advance reservations for visitors.",
-   "Of the 45 Maui beaches OceanSafe tracks, 10 have a lifeguard tower.",
+   "Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard.",
    "Maui County allows only mineral sunscreen.",
    "Hāna is about 52 miles from Kahului, 2.5 to 3 hours each way."
   ],
@@ -1313,11 +1321,11 @@
   "targetQuery": "maui beaches",
   "slug": "maui-beaches",
   "set": "pillar",
-  "intro": "OceanSafe tracks 45 beaches and shoreline spots on Maui. 23 are places people swim, snorkel or walk, and 22 are places to watch from shore. 10 have a full time county lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
+  "intro": "OceanSafe tracks 45 beaches and shoreline spots on Maui. 23 are places people swim, snorkel or walk, and 22 are places to watch from shore. 9 have a full time lifeguard tower. This guide runs the coast side by side, and every named beach links to its page with today's conditions.",
   "sections": [
    {
     "h2": "West Maui beaches",
-    "body": "<p>The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/kaanapali\">Kāʻanapali Beach</a>: no lifeguard. Long, calm leeward beach in summer; the gentlest swimming is at the south/central stretch.</li><li><a href=\"/maui/today/kahekili_airport\">Kahekili Beach Park (Airport Beach)</a>: no lifeguard. One of West Maui's best easy-entry snorkel reefs (part of the Kahekili Herbivore Fisheries Reserve); enter from the sandy patches and float over the reef, calmest in the morning.</li><li><a href=\"/maui/today/kapalua_bay\">Kapalua Bay</a>: no lifeguard. Two rocky points shelter this C-shaped crescent into one of Maui's calmest, most family-friendly swim and snorkel bays; reef and turtles are right off the sand.</li><li><a href=\"/maui/today/napili_bay\">Nāpili Bay</a>: no lifeguard. A sandy pocket bay with good morning snorkeling at the points and frequent green sea turtles; small shorebreak can form at the center when a south or west swell runs, so enter near the rocks.</li><li><a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>: county lifeguard tower. Beautiful guarded beach (one of only two lifeguarded beaches in West Maui), but it faces more north and catches winter and NW swell that build a powerful shorebreak and rip currents, swim near the lifeguard tower and heed the flags.</li><li><a href=\"/maui/today/honokowai\">Honokōwai Beach Park</a>: no lifeguard. A shallow, reef-sheltered wading pool that is very calm and good for small children at higher tides; it gets rocky and bottoms out at low tide, so time your visit to the tide.</li><li><a href=\"/maui/today/launiupoko\">Launiupoko Beach Park</a>: no lifeguard. A lava-rock-walled wading pool keeps the water flat and warm for toddlers, while a gentle outside break draws beginner surfers; the West Maui Mountains backdrop makes for great sunset photos.</li><li><a href=\"/maui/today/olowalu\">Olowalu Beach</a>: no lifeguard. Shallow, calm reef known as a turtle-cleaning station, with easy entry, but Olowalu is the ONLY Maui beach with permanent shark-warning signs (a reef-shark pupping ground).</li><li><a href=\"/maui/today/ukumehame\">Ukumehame Beach Park</a>: no lifeguard. A long, shaded sand-and-pebble beach with a beginner surf break offshore (Thousand Peaks); swimming is reasonable on calm days but the bottom drops off and south swells bring shorebreak, so watch conditions.</li><li><a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>: county lifeguard tower. The one guarded tower on the Kāʻanapali coast, at the south end past the Hyatt.</li><li><a href=\"/maui/today/wahikuli\">Wahikuli Wayside Park</a>: no lifeguard. Small sandy pockets with a shallow reef just offshore between Lahaina and Kāʻanapali.</li><li><a href=\"/maui/today/kahana_pohaku\">Pōhaku Beach Park (S-Turns)</a>: no lifeguard. Kahana's small beach park, best known as the S-Turns surf spot.</li></ul><p><a href=\"/maui/beaches/west-maui-beaches\">More on West Maui beaches, with rip currents and today's readings</a>.</p>"
+    "body": "<p>The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/kaanapali\">Kāʻanapali Beach</a>: no lifeguard. Long leeward beach, usually gentlest in summer along the south and central stretch.</li><li><a href=\"/maui/today/kahekili_airport\">Kahekili Beach Park (Airport Beach)</a>: no lifeguard. One of West Maui's best easy-entry snorkel reefs (part of the Kahekili Herbivore Fisheries Reserve); enter from the sandy patches and float over the reef, calmest in the morning.</li><li><a href=\"/maui/today/kapalua_bay\">Kapalua Bay</a>: no lifeguard. Two rocky points shelter this C-shaped crescent into one of Maui's calmest, most family-friendly swim and snorkel bays; reef and turtles are right off the sand.</li><li><a href=\"/maui/today/napili_bay\">Nāpili Bay</a>: no lifeguard. A sandy pocket bay with good morning snorkeling at the points and frequent green sea turtles; small shorebreak can form at the center when a south or west swell runs, so enter near the rocks.</li><li><a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>: county lifeguard tower. Beautiful guarded beach (one of only two lifeguarded beaches in West Maui), but it faces more north and catches winter and NW swell that build a powerful shorebreak and rip currents, swim near the lifeguard tower and heed the flags.</li><li><a href=\"/maui/today/honokowai\">Honokōwai Beach Park</a>: no lifeguard. A shallow wading pool behind the reef, usually calm enough for small children at higher tides; it gets rocky and bottoms out at low tide, so time your visit to the tide.</li><li><a href=\"/maui/today/launiupoko\">Launiupoko Beach Park</a>: no lifeguard. A wading pool walled in lava rock usually keeps the water flat and warm for toddlers, while a gentle outside break draws beginner surfers; the West Maui Mountains backdrop makes for great sunset photos.</li><li><a href=\"/maui/today/olowalu\">Olowalu Beach</a>: no lifeguard. Shallow reef, usually calm, known as a turtle-cleaning station, with easy entry, but Olowalu is the ONLY Maui beach with permanent shark-warning signs (a reef-shark pupping ground).</li><li><a href=\"/maui/today/ukumehame\">Ukumehame Beach Park</a>: no lifeguard. A long, shaded sand-and-pebble beach with a beginner surf break offshore (Thousand Peaks); swimming is reasonable on calm days but the bottom drops off and south swells bring shorebreak, so watch conditions.</li><li><a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>: county lifeguard tower. The one guarded tower on the Kāʻanapali coast, at the south end past the Hyatt.</li><li><a href=\"/maui/today/wahikuli\">Wahikuli Wayside Park</a>: no lifeguard. Small sandy pockets with a shallow reef just offshore between Lahaina and Kāʻanapali.</li><li><a href=\"/maui/today/kahana_pohaku\">Pōhaku Beach Park (S-Turns)</a>: no lifeguard. Kahana's small beach park, best known as the S-Turns surf spot.</li></ul><p><a href=\"/maui/beaches/west-maui-beaches\">More on West Maui beaches, with rip currents and today's readings</a>.</p>"
    },
    {
     "h2": "South Maui beaches",
@@ -1329,11 +1337,11 @@
    },
    {
     "h2": "East/Hāna beaches",
-    "body": "<p>The Road to Hāna coast. Open ocean, few lifeguards and a long way from help. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/hana_bay\">Hāna Bay</a>: county lifeguard tower. The most protected, family-friendly water in the Hāna region, the breakwater and Kaʻuiki Head shelter the bay.</li></ul><p><a href=\"/maui/beaches/east-maui-hana-beaches\">More on East/Hāna beaches, with rip currents and today's readings</a>.</p>"
+    "body": "<p>The Road to Hāna coast. Open ocean, few lifeguards and a long way from help. 4 more spots on this side are on the list of <a href=\"/maui/today/dangerous-beaches\">beaches to watch from shore</a>.</p><ul><li><a href=\"/maui/today/hana_bay\">Hāna Bay</a>: no lifeguard on most days. The most protected, family-friendly water in the Hāna region, the breakwater and Kaʻuiki Head shelter the bay.</li></ul><p><a href=\"/maui/beaches/east-maui-hana-beaches\">More on East/Hāna beaches, with rip currents and today's readings</a>.</p>"
    },
    {
     "h2": "Lifeguards, and where they are",
-    "body": "<p>Of the 45 Maui beaches and shoreline spots OceanSafe tracks, 10 have a full time county lifeguard tower: <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>, <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>, <a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>, <a href=\"/maui/today/big_beach_makena\">Big Beach (Oneloa, Mākena State Park)</a>, <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, <a href=\"/maui/today/baldwin\">H.A. Baldwin Beach Park</a>, <a href=\"/maui/today/hookipa\">Hoʻokipa Beach Park</a>, <a href=\"/maui/today/hana_bay\">Hāna Bay</a>, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/maui/best/maui-beaches-with-lifeguards\">Maui beaches with lifeguards</a>.</p>"
+    "body": "<p>Of the 45 Maui beaches and shoreline spots OceanSafe tracks, 9 have a full time lifeguard tower: <a href=\"/maui/today/dt_fleming\">D.T. Fleming Beach Park</a>, <a href=\"/maui/today/kamaole_i\">Kamaʻole Beach Park I</a>, <a href=\"/maui/today/kamaole_ii\">Kamaʻole Beach Park II</a>, <a href=\"/maui/today/kamaole_iii\">Kamaʻole Beach Park III</a>, <a href=\"/maui/today/big_beach_makena\">Big Beach (Oneloa, Mākena State Park)</a>, <a href=\"/maui/today/kanaha\">Kanahā Beach Park</a>, <a href=\"/maui/today/baldwin\">H.A. Baldwin Beach Park</a>, <a href=\"/maui/today/hookipa\">Hoʻokipa Beach Park</a>, <a href=\"/maui/today/hanakaoo\">Hanakaʻōʻō Beach Park (Canoe Beach)</a>. <a href=\"/maui/today/hana_bay\">Hāna Bay</a> has a tower too, but Maui County staffs it only on Fridays of its summer and winter program for children.</p><p>A tower does not make a beach calm. It means trained people are watching and will tell you where to swim that day. Ask them. See <a href=\"/maui/best/maui-beaches-with-lifeguards\">Maui beaches with lifeguards</a>.</p>"
    },
    {
     "h2": "How to choose, and what to check",
@@ -1342,7 +1350,7 @@
   ],
   "keyFacts": [
    "OceanSafe tracks 45 Maui beaches and shoreline spots.",
-   "10 Maui beaches on the map have a full time county lifeguard tower.",
+   "9 Maui beaches on the map have a full time lifeguard tower.",
    "22 Maui spots are listed as places to watch from shore, not to swim.",
    "West Maui: The Kāʻanapali to Kapalua resort coast. It is usually calmest in summer, and the north end takes winter swell.",
    "South Maui: Kīhei, Wailea and Mākena. The dry side, usually the calmer coast in winter, with afternoon wind most days.",
@@ -1394,11 +1402,11 @@
    },
    {
     "h2": "Central Maui",
-    "body": "<ul><li><a href=\"/maui/activities/iao-valley\">Iao Valley State Monument</a>: Wailuku (Central Maui). Iconic 1,200-ft Iao Needle green spire with short paved trails and a stream.</li><li><a href=\"/maui/activities/maui-nui-garden\">Maui Nui Botanical Gardens</a>: Kahului (Central Maui). Only Hawaii garden focused on native Maui Nui and Polynesian-introduced plants, taro, sugarcane, sweet potato varieties, in a coastal dune setting.</li><li><a href=\"/maui/activities/haleakala-summit\">Haleakalā National Park (Summit)</a>: Kula (Upcountry). Drive to the 10,023-ft summit for an above-the-clouds crater view; the famous sunrise (3-7am window) requires an advance reservation at recreation.gov plus the park fee.</li><li><a href=\"/maui/activities/maui-wine-ulupalakua\">Maui Wine at Ulupalakua Ranch</a>: Ulupalakua (Upcountry, ~45 min past Kula on the back side of Haleakalā). Maui's only winery, on a historic cattle ranch, known for its pineapple wine and estate reds; shaded grounds with huge old trees and ranch-country views.</li><li><a href=\"/maui/activities/makawao-town\">Makawao Town</a>: Makawao (Upcountry). Historic paniolo (cowboy) town with false-front buildings, art galleries, boutiques, and Komoda Store &amp; Bakery's famous cream puffs.</li><li><a href=\"/maui/activities/bailey-house-museum\">Bailey House Museum (Hale Hōʻikeʻike)</a>: Wailuku (Central Maui). 1830s missionary home, now the Maui Historical Society museum, with Hawaiian artifacts, Bailey's landscape paintings, a koa-wood collection, and gardens at the mouth of ʻĪao Valley.</li></ul>"
+    "body": "<ul><li><a href=\"/maui/activities/iao-valley\">Iao Valley State Monument</a>: Wailuku (Central Maui). ʻĪao Needle, a green spire about 1,200 feet tall, with short paved trails and a stream.</li><li><a href=\"/maui/activities/maui-nui-garden\">Maui Nui Botanical Gardens</a>: Kahului (Central Maui). Only Hawaii garden focused on native Maui Nui and Polynesian-introduced plants, taro, sugarcane, sweet potato varieties, in a coastal dune setting.</li><li><a href=\"/maui/activities/haleakala-summit\">Haleakalā National Park (Summit)</a>: Kula (Upcountry). Drive to the 10,023-ft summit for an above-the-clouds crater view; the famous sunrise (3-7am window) requires an advance reservation at recreation.gov plus the park fee.</li><li><a href=\"/maui/activities/maui-wine-ulupalakua\">Maui Wine at Ulupalakua Ranch</a>: Ulupalakua (Upcountry, ~45 min past Kula on the back side of Haleakalā). Maui's only winery, on a historic cattle ranch, known for its pineapple wine and estate reds; shaded grounds with huge old trees and ranch-country views.</li><li><a href=\"/maui/activities/makawao-town\">Makawao Town</a>: Makawao (Upcountry). Historic paniolo (cowboy) town with false-front buildings, art galleries, boutiques, and Komoda Store &amp; Bakery's famous cream puffs.</li><li><a href=\"/maui/activities/bailey-house-museum\">Bailey House Museum (Hale Hōʻikeʻike)</a>: Wailuku (Central Maui). 1830s missionary home, now the Maui Historical Society museum, with Hawaiian artifacts, Bailey's landscape paintings, a koa-wood collection, and gardens at the mouth of ʻĪao Valley.</li></ul>"
    },
    {
     "h2": "West Maui",
-    "body": "<ul><li><a href=\"/?island=maui&act=kaanapali_beach\">Kaanapali Beach (Black Rock)</a>: Lahaina/Kaanapali. Three-mile golden beach with a beachfront boardwalk of shops and dining; Black Rock at the north end is a famous snorkel and cliff-dive spot.</li><li><a href=\"/?island=maui&act=napili_bay\">Napili Bay</a>: Napili (West Maui). Calm, well-protected crescent bay, one of the best family snorkel/beginner beaches on the west side, with green sea turtles near Honokeana Cove.</li><li><a href=\"/?island=maui&act=honokowai_beach_park\">Honokōwai Beach Park</a>: Honokōwai (West Maui). Small county park with a playground, grassy lawn, and a shallow reef-protected pool that is one of the calmest keiki wading spots on the west side.</li></ul>"
+    "body": "<ul><li><a href=\"/?island=maui&act=kaanapali_beach\">Kaanapali Beach (Black Rock)</a>: Lahaina/Kaanapali. Three-mile golden beach with a beachfront boardwalk of shops and dining; Black Rock at the north end is a famous snorkel and cliff-dive spot.</li><li><a href=\"/?island=maui&act=napili_bay\">Napili Bay</a>: Napili (West Maui). Crescent bay between two rocky points, usually gentle when no swell is running, with green sea turtles near Honokeana Cove. No lifeguard.</li><li><a href=\"/?island=maui&act=honokowai_beach_park\">Honokōwai Beach Park</a>: Honokōwai (West Maui). Small county park with a playground, grassy lawn, and a shallow reef-protected pool that is one of the calmest keiki wading spots on the west side.</li></ul>"
    },
    {
     "h2": "North Shore",
@@ -1406,15 +1414,15 @@
    },
    {
     "h2": "East/Hāna",
-    "body": "<ul><li><a href=\"/?island=maui&act=waianapanapa\">Waianapanapa State Park</a>: Hana. Honokalani black-sand beach with sea caves, lava arches, blowholes, and a coastal trail.</li><li><a href=\"/maui/activities/garden-of-eden\">Garden of Eden Arboretum</a>: Haiku, Road to Hana mile ~10.5. 30-acre arboretum with ~2 miles of trails, 700+ labeled plants, waterfall and ocean overlooks, plus the 'Jurassic Park' opening-shot rock.</li><li><a href=\"/maui/activities/twin-falls-maui\">Twin Falls (Road to Hāna)</a>: Hāʻikū (East/Hāna, mile-marker ~2 on Hāna Hwy, the first major stop). Easy short trails to waterfalls and pools on private land, with a popular farm stand at the trailhead (smoothies, banana bread).</li><li><a href=\"/maui/activities/keanae-arboretum\">Keʻanae Arboretum &amp; Peninsula</a>: Keʻanae (East/Hāna, mile-marker ~16-17 on Hāna Hwy). A free state arboretum with a flat shaded trail past rainbow eucalyptus and taro, plus a short drive out to the dramatic lava-rock peninsula where surf explodes on black rock (do not enter the water).</li><li><a href=\"/maui/activities/oheo-gulch-kipahulu\">ʻŌheo Gulch (Kīpahulu, Haleakalā NP)</a>: Kīpahulu (East/Hāna, ~10 mi past Hāna town). The Kīpahulu coastal district of Haleakalā NP, with the tiered 'Seven Sacred Pools' and the Pīpīwai Trail to 400-ft Waimoku Falls through a bamboo forest.</li><li><a href=\"/?island=maui&act=hana_bay_beach_park\">Hāna Bay Beach Park</a>: Hāna (East/Hāna). Sheltered black-sand bay that is the calmest, most protected swimming in the Hāna area, gentle for young kids on settled days.</li><li><a href=\"/maui/activities/hana-town\">Hāna Town</a>: Hāna (East/Hāna). Tiny, timeless rural town at the end of the Road to Hāna, the historic Hasegawa General Store, Hāna Ranch store, a cultural center, and a small church.</li></ul>"
+    "body": "<ul><li><a href=\"/?island=maui&act=waianapanapa\">Waianapanapa State Park</a>: Hana. Honokalani black-sand beach with sea caves, lava arches, blowholes, and a coastal trail.</li><li><a href=\"/maui/activities/garden-of-eden\">Garden of Eden Arboretum</a>: Haiku, Road to Hana mile ~10.5. 30-acre arboretum with ~2 miles of trails, 700+ labeled plants, waterfall and ocean overlooks, plus the 'Jurassic Park' opening-shot rock.</li><li><a href=\"/maui/activities/twin-falls-maui\">Twin Falls (Road to Hāna)</a>: Hāʻikū (East/Hāna, mile-marker ~2 on Hāna Hwy, the first major stop). Easy short trails to waterfalls and pools on private land, with a popular farm stand at the trailhead (smoothies, banana bread).</li><li><a href=\"/maui/activities/keanae-arboretum\">Keʻanae Arboretum &amp; Peninsula</a>: Keʻanae (East/Hāna, mile-marker ~16-17 on Hāna Hwy). A free state arboretum with a flat shaded trail past rainbow eucalyptus and taro, plus a short drive out to the dramatic lava-rock peninsula where surf explodes on black rock (do not enter the water).</li><li><a href=\"/maui/activities/oheo-gulch-kipahulu\">ʻŌheo Gulch (Kīpahulu, Haleakalā NP)</a>: Kīpahulu (East/Hāna, ~10 mi past Hāna town). The Kīpahulu coastal district of Haleakalā NP, with the tiered 'Seven Sacred Pools' and the Pīpīwai Trail to 400-ft Waimoku Falls through a bamboo forest.</li><li><a href=\"/?island=maui&act=hana_bay_beach_park\">Hāna Bay Beach Park</a>: Hāna (East/Hāna). Sheltered black-sand bay, usually the calmest and most protected swimming in the Hāna area. On most days there is no lifeguard.</li><li><a href=\"/maui/activities/hana-town\">Hāna Town</a>: Hāna (East/Hāna). Tiny, timeless rural town at the end of the Road to Hāna, the historic Hasegawa General Store, Hāna Ranch store, a cultural center, and a small church.</li></ul>"
    },
    {
     "h2": "Trails and walks",
-    "body": "<p>OceanSafe maps 10 trails on Maui: <a href=\"/maui/trails/hoapili-kings-hwy\">Hoapili Trail (King&#x27;s Highway): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/honomanu-jaw-view\">Garden of Eden Arboretum (Keʻanae Overlook walk): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/iao-needle\">ʻĪao Needle Lookout &amp; Ethnobotanical Loop: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/lahaina-pali-west\">Lahaina Pali Trail (West / Ukumehame): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail (Bamboo Forest / Waimoku Falls): length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/sliding-sands\">Keoneheʻeheʻe (Sliding Sands) Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/twin-falls\">Twin Falls Trail: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-coastal-dunes\">Waiheʻe Coastal Dunes &amp; Wetlands Refuge: length, climb, parking and what to watch for</a>, <a href=\"/maui/trails/waihee-ridge\">Waiheʻe Ridge Trail: length, climb, parking and what to watch for</a>.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/maui/trails/\">all Maui trails</a>.</p>"
+    "body": "<p>Trails on the OceanSafe map for Maui include <a href=\"/maui/trails/hoapili-kings-hwy\">Hoapili Trail (King&#x27;s Highway)</a>, <a href=\"/maui/trails/honomanu-jaw-view\">Garden of Eden Arboretum (Keʻanae Overlook walk)</a>, <a href=\"/maui/trails/iao-needle\">ʻĪao Needle Lookout &amp; Ethnobotanical Loop</a>, <a href=\"/maui/trails/kapalua-coastal\">Kapalua Coastal Trail</a>, <a href=\"/maui/trails/lahaina-pali-west\">Lahaina Pali Trail (West / Ukumehame)</a>, <a href=\"/maui/trails/pipiwai-trail\">Pīpīwai Trail (Bamboo Forest / Waimoku Falls)</a>, <a href=\"/maui/trails/sliding-sands\">Keoneheʻeheʻe (Sliding Sands) Trail</a>, <a href=\"/maui/trails/twin-falls\">Twin Falls Trail</a>, <a href=\"/maui/trails/waihee-coastal-dunes\">Waiheʻe Coastal Dunes &amp; Wetlands Refuge</a> and <a href=\"/maui/trails/waihee-ridge\">Waiheʻe Ridge Trail</a>. Each page has the length, the climb, where to park and what to watch for.</p><p>Start early, carry water, and turn around if a stream is rising. See <a href=\"/maui/trails/\">all Maui trails</a>.</p>"
    },
    {
     "h2": "Free days and rainy days",
-    "body": "<p>Free on the map: Kaanapali Beach (Black Rock), Napili Bay, Hookipa Beach Park, Wailea Beach Path (Coastal Walk), Big Beach (Oneloa), Makena State Park, La Perouse Bay (ʻAhihi-Kīnaʻu Reserve), Keʻanae Arboretum &amp; Peninsula, Kalama Park, Keōpūolani Regional Park, Honokōwai Beach Park, Baldwin Beach Park, Hāna Bay Beach Park.</p><p>Good when it rains: Maui Ocean Center, Bailey House Museum (Hale Hōʻikeʻike).</p><p>After heavy rain the ocean near stream mouths turns brown. Stay out of brown water and check <a href=\"/maui/today/\">today's conditions</a>.</p>"
+    "body": "<p>Free on the map: Kaanapali Beach (Black Rock), Napili Bay, Hookipa Beach Park, Wailea Beach Path (Coastal Walk), La Perouse Bay (ʻAhihi-Kīnaʻu Reserve), Keʻanae Arboretum &amp; Peninsula, Kalama Park, Keōpūolani Regional Park, Honokōwai Beach Park, Baldwin Beach Park, Hāna Bay Beach Park.</p><p>Good when it rains: Maui Ocean Center, Bailey House Museum (Hale Hōʻikeʻike).</p><p>After heavy rain the ocean near stream mouths turns brown. Stay out of brown water and check <a href=\"/maui/today/\">today's conditions</a>.</p>"
    }
   ],
   "keyFacts": [
@@ -2235,7 +2243,7 @@
    },
    {
     "h2": "Hāna",
-    "body": "<p>Hāna is about 52 miles and 2.5 to 3 hours from Kahului. Staying a night or two turns the Road to Hāna from a long day into an easy one and puts Kīpahulu within reach. Hāna Bay has a lifeguard tower. Most other beaches on this coast are open ocean with none. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
+    "body": "<p>Hāna is about 52 miles and 2.5 to 3 hours from Kahului. Staying a night or two turns the Road to Hāna from a long day into an easy one and puts Kīpahulu within reach. Hāna Bay is the sheltered one, but on most days it has no lifeguard: Maui County staffs the tower there only on Fridays of its summer and winter program for children. Most other beaches on this coast are open ocean with none. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
    },
    {
     "h2": "How to choose",
@@ -2245,7 +2253,7 @@
   "keyFacts": [
    "South Maui is about 20 to 35 minutes from Kahului Airport. West Maui is about 45 minutes to an hour.",
    "South Maui is usually the calmer coast in winter. West Maui snorkel spots are usually calmest in summer.",
-   "The Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming, Kanahā and Hāna Bay have county lifeguard towers.",
+   "The Kamaʻole parks, Hanakaʻōʻō, D.T. Fleming and Kanahā have county lifeguard towers.",
    "Kāʻanapali Beach and the Wailea resort beaches have no county lifeguard tower.",
    "Hāna is about 52 miles and 2.5 to 3 hours from Kahului."
   ],
@@ -2325,6 +2333,10 @@
     "label": "Maui travel guide"
    },
    {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
     "href": "/maui/today/",
     "label": "Maui beach conditions today"
    }
@@ -2355,7 +2367,7 @@
    },
    {
     "h2": "The beach",
-    "body": "<p>The black sand beach at Paʻiloa has no lifeguard and a strong shorebreak, and the bottom drops off quickly. Most people look from the sand. The nearest lifeguard tower is at <a href=\"/maui/today/hana_bay\">Hāna Bay</a>. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
+    "body": "<p>The black sand beach at Paʻiloa has no lifeguard and a strong shorebreak, and the bottom drops off quickly. Most people look from the sand. No beach near Hāna has a lifeguard on most days, <a href=\"/maui/today/hana_bay\">Hāna Bay</a> included. See <a href=\"/maui/near/hana\">what is near Hāna</a>.</p>"
    }
   ],
   "keyFacts": [
@@ -2380,6 +2392,10 @@
    {
     "href": "/maui/beaches/east-maui-hana-beaches",
     "label": "East Maui and Hāna beaches"
+   },
+   {
+    "href": "/hawaii/state-park-fees",
+    "label": "What each Hawaiʻi park charges visitors"
    },
    {
     "href": "/maui/today/",

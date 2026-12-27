@@ -7,7 +7,7 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
-//   /api/wx?k=alerts                                    -> { at, features } (NWS High Surf Advisories and Warnings for Hawaii)
+//   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane and tropical storm alerts for Hawaii)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
 //   /api/wx?k=beaches&island=maui                       -> { at, time, b: { <beach id>: { wave, wind, ... } } } (our beach and island pages, and the daily job that writes them)
 //   /api/wx?k=rain&island=maui                          -> [{ utc_offset_seconds, hourly }] (the app's rain layer, one per grid point)
@@ -20,6 +20,7 @@
 
 import CARD_POINTS from './data/card_points.mjs';
 import { meteo, meteoPlan } from './data/open_meteo.mjs';
+import { nwsRank } from './data/nws_surf.mjs';
 
 const TZ = 'Pacific%2FHonolulu';
 
@@ -89,18 +90,20 @@ const inHawaii = (lats, lons) => {
   return la.length === lo.length && la.length <= 8 && la.every((v) => v >= 18.8 && v <= 22.4) && lo.every((v) => v >= -160.3 && v <= -154.7);
 };
 
-// National Weather Service alerts for Hawaii, trimmed to High Surf Advisories and Warnings and to
-// the fields the app reads. `at` is when this copy was read from the Weather Service, so the app can
-// tell an old cached copy from a fresh one. An answer we cannot read is an error and is never
-// cached, because the app must not take "we could not look" for "there is no alert".
+// National Weather Service alerts for Hawaii, trimmed to the kinds the app reads (High Surf, tsunami,
+// hurricane and tropical storm: NWS_RANK in scripts/nws_surf.inc.js) and to the fields it reads. `at`
+// is when this copy was read from the Weather Service, so the app can tell an old cached copy from a
+// fresh one. An answer we cannot read is an error and is never cached, because the app must not take
+// "we could not look" for "there is no alert". The text of a bulletin is sent for High Surf only,
+// which needs it to tell the shores apart: a storm bulletin can be pages long.
 const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
-const NWS_EVENT = /^High Surf (Advisory|Warning)$/;
-const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires', 'description'];
+const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires'];
 export function trimAlerts(d, at = new Date().toISOString()) {
   if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
-  const features = d.features.map((f) => f.properties).filter((p) => NWS_EVENT.test(p.event)).map((p) => {
+  const features = d.features.map((f) => f.properties).filter((p) => nwsRank({ ev: p.event })).map((p) => {
     const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
     for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
+    properties.description = /^High Surf/.test(p.event) ? p.description ?? null : null;
     return { properties };
   });
   return { at, features };
@@ -110,7 +113,7 @@ async function alerts() {
   return new Response(JSON.stringify(out || { error: 'upstream' }), {
     status: out ? 200 : 502,
     headers: { ...HEADERS, 'cache-control': 'no-store',
-      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=120, stale-while-revalidate=300' : 'no-store' },
+      'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=60, stale-while-revalidate=60' : 'no-store' },
   });
 }
 
@@ -156,9 +159,9 @@ async function cards(url) {
 // temperature could differ between them, by the height of the land, and these are all beaches.
 // `time` is when the readings are for, Hawaiʻi time: the older of the two feeds, so no page calls one newer than it is.
 const PAGE_ONLY = {
-  kauai: { anahola: [22.146, -159.301], baby_beach_kapaa: [22.0866, -159.3112], baby_beach_poipu: [21.8796, -159.4716], haena: [22.2223, -159.5715],
-           hanamaulu: [22.0063, -159.3373], hideaways: [22.2233, -159.4954], kapaa_beach_park: [22.0743, -159.3175], lawai_beach: [21.8818, -159.4778],
-           moloaa: [22.1945, -159.3339], wainiha: [22.2185, -159.5415], waipouli: [22.0608, -159.3199] },
+  kauai: { anahola: [22.146, -159.301], baby_beach_kapaa: [22.0685, -159.3171], baby_beach_poipu: [21.8796, -159.4716], haena: [22.2198, -159.5661],
+           hanamaulu: [21.9927, -159.3411], hideaways: [22.2233, -159.4954], kapaa_beach_park: [22.0743, -159.3175], lawai_beach: [21.8818, -159.4778],
+           moloaa: [22.1945, -159.3339], wainiha: [22.2139, -159.5399], waipouli: [22.0608, -159.3199] },
 };
 export const PAGE_POINTS = Object.fromEntries(Object.entries(CARD_POINTS).map(([isl, c]) => {
   const more = Object.entries(PAGE_ONLY[isl] || {}), at = more.map(([, p]) => p), { _island, ...b } = c.b;

@@ -59,7 +59,8 @@ for (const [isl, tree] of Object.entries(TREES)) {
     const h = read(`${tree}/${f}`), B = /var B=(\{.*?\});/.exec(h); if (!B) continue;
     const b = JSON.parse(B[1]), id = f.slice(0, -5), pt = P.b[id], got = j.b[id]; pages++;
     ok(b.id === id && b.nws.isl === isl, `${isl}/${id}: the page asks for ${b.nws.isl}/${b.id}`);
-    ok(pt && pt[2] === b.lat && pt[3] === b.lon, `${isl}/${id}: no reading for this page, or the beach moved. Add it to PAGE_ONLY in wx.mjs, or run scripts/build_card_points.mjs`);
+    // The points are kept to four digits, some eleven meters.
+    ok(pt && Math.abs(pt[2] - b.lat) < 0.00006 && Math.abs(pt[3] - b.lon) < 0.00006, `${isl}/${id}: no reading for this page, or the beach moved. Put its spot in PAGE_ONLY in wx.mjs, or run scripts/build_card_points.mjs`);
     for (const [k, field] of Object.entries(W)) assert.equal(got[k], codes.get(`${field}@${P.w[pt[0]].join()}`), `${isl}/${id} ${k}`);
     for (const [k, field] of Object.entries(M)) assert.equal(got[k], codes.get(`${field}@${P.m[pt[1]].join()}`), `${isl}/${id} ${k}`);
     checks += 13;

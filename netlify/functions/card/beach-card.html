@@ -213,6 +213,13 @@ h1:focus{outline:none}
     var h = +m[4], ap = h < 12 ? 'AM' : 'PM';
     return (h % 12 || 12) + ':' + m[5] + ' ' + ap + ' Hawaiʻi time, ' + MON[+m[2] - 1] + ' ' + (+m[3]);
   }
+  // An alert that ends at midnight ends at 11:59 PM of the day before, and one that starts then starts at 12:01 AM, as on our
+  // pages: "12 AM, Dec 28" is taken for either night.
+  function edge(t, end) {
+    var s = str(t);
+    if (!/T00:00/.test(s)) return when(s);
+    return end ? '11:59 PM Hawaiʻi time, ' + day(new Date(Date.parse(s.slice(0, 10) + 'T00:00:00Z') - 864e5).toISOString()) : when(s.replace('T00:00', 'T00:01'));
+  }
   function clock(t) { var m = /[T ](\d\d):(\d\d)/.exec(str(t)); if (!m) return ''; var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM'); }
   function day(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(str(d)); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : ''; }
 
@@ -349,14 +356,20 @@ h1:focus{outline:none}
     var s = el('span', '', text);
     if (link) { s.appendChild(document.createTextNode(' ')); var a = el('a', '', 'Map'); a.href = ownLink(link); a.addEventListener('click', go); s.appendChild(a); }
     d.appendChild(s); r.appendChild(d); $('rows').appendChild(r);
+    return d;
   }
+  // A tsunami, hurricane or tropical storm alert that tells people to keep away from the shore: a storm watch is not one. Under it
+  // the card gives no lifeguard hours, no advice on where to swim and no button to another beach, as the app does.
+  var AWAY = /Tsunami (Warning|Advisory|Watch)|(Hurricane|Tropical Storm) Warning/;
+  function away(data) { return arr(data.alerts).some(function (a) { return AWAY.test(str(a.event)); }); }
   function alerts(list) {
     var box = $('alerts'); box.textContent = '';
     list.forEach(function (a) {
       if (!str(a.event)) return;
-      var d = el('div', 'alert'), t = el('div', '', str(a.event));
+      var d = el('div', 'alert'), t = el('div', '', [str(a.event)].concat(Array.isArray(a.islands) ? a.islands.map(str) : []).join(', '));
       d.appendChild(art('hazard'));
-      t.appendChild(el('small', '', 'National Weather Service' + (when(a.starts) ? ', starts ' + when(a.starts) : '') + (when(a.ends) ? ', until ' + when(a.ends) : '')));
+      t.appendChild(el('small', '', 'National Weather Service' + (edge(a.starts) ? ', starts ' + edge(a.starts) : '') + (edge(a.ends, true) ? ', until ' + edge(a.ends, true) : '')));
+      if (str(a.what_to_do)) t.appendChild(el('small', '', str(a.what_to_do)));   // a tsunami or a storm alert
       d.appendChild(t); box.appendChild(d);
     });
   }
@@ -366,6 +379,8 @@ h1:focus{outline:none}
     $('readings').hidden = true; $('missing').hidden = true; $('map').hidden = true; $('swell').hidden = true; $('full').hidden = true;
     $('opentext').textContent = 'Open in OceanSafe'; $('note').textContent = NOTE;
   }
+  // The alert at one place, on its row in a list.
+  function under(d, x) { if (str(x.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(x.alert))); }
   function missing(data) {
     var gone = Array.isArray(data.unavailable) ? data.unavailable.filter(function (x) { return typeof x === 'string'; }) : [];
     $('missing').hidden = !gone.length;
@@ -410,10 +425,8 @@ h1:focus{outline:none}
     }
     $('readings').hidden = !grid.childNodes.length;
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
-    missing(data);
-    alerts(arr(data.alerts));
     row('hazard', 'Park closed', str(b.closure_notice));
-    row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
+    if (!away(data)) row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));
@@ -471,16 +484,18 @@ h1:focus{outline:none}
     if (b && num(b.lat) != null) marks.push({ lat: b.lat, lon: b.lon, kind: 'main', name: str(b.name), href: b.map });
     if (marks.length) { showMap(marks, [['#e2a332', 'Rip current']]); fit(marks); if (marks.length === 1) M.z = 14; $('full').hidden = !canFull(); }
     if (!list.length) $('top').appendChild(el('p', 'none', 'OceanSafe has no mapped rip current here. That does not mean there is none.'));
-    list.slice(0, 12).forEach(function (c) { row('lyr-rip', str(c.name) + (str(c.beach) ? ', ' + str(c.beach) : ''), [str(c.rule) || str(c.what_happens), c.stronger_on_falling_tide ? 'Stronger on a falling tide.' : ''].filter(Boolean).join(' '), c.map); });
+    list.slice(0, 12).forEach(function (c) {
+      var d = row('lyr-rip', str(c.name) + (str(c.beach) ? ', ' + str(c.beach) : ''), [str(c.rule) || str(c.what_happens), c.stronger_on_falling_tide ? 'Stronger on a falling tide.' : ''].filter(Boolean).join(' '), c.map);
+      if (d) under(d, c);
+    });
     if (b) row('hazard', 'Known hazard', str(data.known_hazards));
   }
 
   var ACT = { swim: 'swimming', snorkel: 'snorkeling', surf: 'surfing', walk: 'a walk', photography: 'photos', tidepools: 'tide pools', bodyboard: 'bodyboarding', kayak: 'kayaking', sup: 'paddleboarding', fishing: 'fishing' };
   function beachList(data) {
     var list = arr(data.beaches), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
-    var isl = str(q.island) || (list.length ? str(list[0].island) : '');
     var title = data.read_today ? 'Beaches today' : q.activity && ACT[str(q.activity)] ? 'Beaches for ' + ACT[str(q.activity)] : q.kid_friendly ? 'Beaches for kids' : q.lifeguard_only ? 'Beaches with a lifeguard' : 'Beaches';
-    hero(title, [str(q.side), isl].filter(Boolean).join(', ') + (num(data.count) != null ? ', ' + data.count + ' from OceanSafe' : ''), null, null);
+    hero(title, where(data, list), null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
     $('opentext').textContent = 'Open them on the OceanSafe map';
     // A closed park gets the pale mark and says it is closed. Nothing is claimed about its tower.
@@ -493,20 +508,20 @@ h1:focus{outline:none}
       d.appendChild(el('div', 'ln', str(b.name)));
       if (str(b.side)) d.appendChild(el('div', 'ls', str(b.side)));
       line.appendChild(el('span', 'chip' + (noLg(b) ? ' no' : ''), shut(b) ? 'Park closed' : noLg(b) ? 'No lifeguard' : 'Lifeguard'));
-      var hrs = noLg(b) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
+      var hrs = noLg(b) || AWAY.test(str(b.alert)) ? '' : str(b.lifeguard_hours).replace(/\s*\([^)]*\)/g, '').replace(/(\d)(?::00)?\s*(am|pm)/gi, function (m0, h, ap) { return m0.replace(/:00/, '').replace(/\s*(am|pm)$/i, ' ' + ap.toLowerCase()); });
       if (hrs && hrs.length < 48) line.appendChild(el('span', 'hrs', hrs));
       d.appendChild(line);
       // A place the app marks no swimming says so on its row, whichever list it turns up in.
       var no = str(b.caution) || str(b.known_hazards);
       if (/marks this place as no swimming/.test(no)) d.appendChild(el('div', 'ls warn', no));
       if (str(b.now)) d.appendChild(el('div', 'ls now', str(b.now)));
-      if (str(b.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(b.alert)));
+      under(d, b);
       r.appendChild(d);
       if (b.map) { var a = el('a', 'mapbtn', 'Map'); a.href = ownLink(b.map); a.addEventListener('click', go); r.appendChild(a); }
       $('rows').appendChild(r);
     });
     if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
-    if (data.read_today) { missing(data); $('note').textContent = str(data.note) || $('note').textContent; }
+    if (data.read_today) $('note').textContent = str(data.note) || $('note').textContent;
   }
 
   // A numbered list of places with a pin for each: farmers markets and things to do.
@@ -526,24 +541,29 @@ h1:focus{outline:none}
       if (got[1]) line.appendChild(el('span', 'hrs', got[1]));
       d.appendChild(line);
       if (got[3]) d.appendChild(el('div', 'ls', got[3]));
+      under(d, p);
       r.appendChild(d);
       if (p.map) { var a = el('a', 'mapbtn', 'Map'); a.href = ownLink(p.map); a.addEventListener('click', go); r.appendChild(a); }
       $('rows').appendChild(r);
     });
     if (list.length > 12) $('rows').appendChild(el('p', 'stamp', 'And ' + (list.length - 12) + ' more on the map.'));
   }
-  function where(q, list, count) {
-    var isl = str(q.island) || (list.length ? str(list[0].island) : '');
-    return [str(q.side), isl].filter(Boolean).join(', ') + (num(count) != null ? (isl || str(q.side) ? ', ' : '') + count + ' from OceanSafe' : '');
+  // The line under the title of a list: the side and the island asked for, or the islands its rows are on, and how many places there
+  // are. When there are more of them than rows and no island was asked for, they are on all four.
+  function where(data, list) {
+    var q = data.asked && typeof data.asked === 'object' ? data.asked : {}, n = num(data.count), on = [];
+    list.forEach(function (x) { if (str(x.island) && on.indexOf(str(x.island)) < 0) on.push(str(x.island)); });
+    var isl = ISL[islandOf(data)] || (n > list.length ? 'All islands' : on.join(', '));
+    return [str(q.side), isl, n != null ? n + ' from OceanSafe' : ''].filter(Boolean).join(', ');
   }
   var hm = function (t) { return str(t).replace(/:00/, '').replace(/\s*(AM|PM)$/, function (m0, ap) { return ' ' + ap.toLowerCase(); }); };
   function marketList(data) {
     var list = arr(data.markets), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
     var title = str(q.day) ? (str(q.day) === str(data.today) ? 'Farmers markets today' : str(q.day) + ' farmers markets') : 'Farmers markets';
-    places(list, title, where(q, list, data.count), data.island_map, 'Farmers market', function (m) {
-      var st = str(m.today_status), shut = st === 'closed for today';
-      var chip = !m.open_today ? str(m.day) : shut ? 'Closed for today' : st === 'open now' ? 'Open now' : st === 'opens later today' ? 'Opens today' : 'Today';
-      return [chip, [hm(m.opens), hm(m.closes)].filter(Boolean).join(' to '), !m.open_today || shut, str(m.address).slice(0, 70)];
+    places(list, title, where(data, list), data.island_map, 'Farmers market', function (m) {
+      var st = str(m.today_status), shut = st === 'closed for today', now = str(m.day) === str(data.today);
+      var chip = !now ? str(m.day) : shut ? 'Closed for today' : st === 'open now' ? 'Open now' : st === 'opens later today' ? 'Opens today' : 'Today';
+      return [chip, [hm(m.opens), hm(m.closes)].filter(Boolean).join(' to '), !now || shut, str(m.address).slice(0, 70)];
     });
     $('note').textContent = str(data.note) || $('note').textContent;
   }
@@ -551,7 +571,7 @@ h1:focus{outline:none}
   function actList(data) {
     var list = arr(data.activities), q = data.asked && typeof data.asked === 'object' ? data.asked : {};
     var title = q.rainy_day ? 'Rainy day ideas' : q.free ? 'Free things to do' : 'Things to do';
-    places(list, title, where(q, list, data.count), data.island_map, 'Place', function (a) {
+    places(list, title, where(data, list), data.island_map, 'Place', function (a) {
       return [KIND[str(a.kind)] || str(a.kind), [str(a.price), str(a.hours)].filter(function (x) { return x && x.length < 40; }).join(', '), false, a.indoors ? 'Indoors' : ''];
     });
     $('note').textContent = str(data.note) || $('note').textContent;
@@ -619,8 +639,7 @@ h1:focus{outline:none}
 
   function trails(data) {
     var list = arr(data.trails);
-    var isl = list.length ? str(list[0].island) : '';
-    hero('Trails', (isl ? isl + ', ' : '') + list.length + ' from OceanSafe', null, null);
+    hero('Trails', where(data, list), null, null);
     $('open').href = ownLink(data.island_map || (list[0] && list[0].map));
     var marks = list.filter(function (t) { return num(t.lat) != null; }).map(function (t) { return { lat: t.lat, lon: t.lon, kind: 'trail', name: str(t.name), href: t.map }; });
     if (marks.length) { showMap(marks, [['#3949ab', 'Trailhead']]); fit(marks); $('full').hidden = !canFull(); }
@@ -632,6 +651,7 @@ h1:focus{outline:none}
       s.appendChild(document.createTextNode([num(t.length_miles) != null ? t.length_miles + ' mi' : '', num(t.climb_feet) != null ? t.climb_feet + ' ft climb' : '', str(t.side)].filter(Boolean).join(', ')));
       s.style.display = 'block'; d.appendChild(s);
       if (str(t.closure_notice)) d.appendChild(el('b', '', str(t.closure_notice)));
+      under(d, t);
       if (str(t.warning)) d.appendChild(el('span', '', str(t.warning)));
       var a = el('a', '', 'Open on the map'); a.href = ownLink(t.map); a.addEventListener('click', go); d.appendChild(a);
       r.appendChild(d); $('rows').appendChild(r);
@@ -648,7 +668,6 @@ h1:focus{outline:none}
       arr(s.tides).forEach(function (t) { var k = day(t.time); (by[k] = by[k] || []).push((t.kind === 'high' ? 'High ' : 'Low ') + clock(t.time) + ' (' + t.height_ft + ' ft)'); });
       Object.keys(by).forEach(function (k) { row('int-tide', str(s.station) + ', ' + k, by[k].join(' · ')); });
     });
-    missing(data);
     $('note').textContent = str(data.note) || $('note').textContent;
   }
 
@@ -669,6 +688,8 @@ h1:focus{outline:none}
     else if (Array.isArray(data.channels)) rips(data);
     else if (b && str(b.name)) beach(data, b);
     else return;
+    alerts(arr(data.alerts)); missing(data);
+    if (away(data)) $('note').textContent = $('note').textContent.replace(' Swim near a lifeguard, and if in doubt, stay out.', '');
     shown = data; askNext(data);
     $('back').hidden = !trail.length;
     if (trail.length) $('backtext').textContent = 'Back to ' + trail[trail.length - 1].title;
@@ -693,8 +714,11 @@ h1:focus{outline:none}
     var add = function (to, label, say, tool, args) { to.push({ label: label, say: say, tool: tool, args: args }); };
     var ids = function (l) { return l.map(function (x) { return str(x.id); }).filter(Boolean).slice(0, 6); };
     var filters = function () { var a = {}; ['activity', 'kid_friendly', 'lifeguard_only'].forEach(function (k) { if (q[k]) a[k] = q[k]; }); return a; };
+    var off = {}; // the islands where people are told to keep away from the shore
+    arr(data.alerts).forEach(function (a) { if (AWAY.test(str(a.event))) (Array.isArray(a.islands) ? a.islands : [on]).forEach(function (i) { off[i] = true; }); });
+    if (off[on]) return { asks: [], where: [] };
     if (list.length && !isl) Object.keys(ISL).forEach(function (k) {
-      if (!list.some(function (x) { return str(x.island) === ISL[k]; })) return;
+      if (off[ISL[k]] || !list.some(function (x) { return str(x.island) === ISL[k]; })) return;
       var a = filters(); a.island = k; add(where, ISL[k], 'beaches on ' + ISL[k], 'find_beaches', a);
     });
     if (list.length && isl && !data.read_today) {
@@ -796,7 +820,8 @@ h1:focus{outline:none}
   function tell(x, data) {
     if (!(ready && caps.updateModelContext)) return;
     var names = arr(data.beaches).concat(arr(data.channels)).slice(0, 12).map(function (n) { return str(n.name) + (str(n.now) ? ' (' + str(n.now) + ')' : ''); });
-    var text = (x ? 'The person tapped "' + x.label + '" on the OceanSafe card. ' : 'The person went back on the OceanSafe card. ')
+    var text = (typeof data.say_first === 'string' ? data.say_first.slice(0, 1500) + ' ' : '')
+      + (x ? 'The person tapped "' + x.label + '" on the OceanSafe card. ' : 'The person went back on the OceanSafe card. ')
       + 'It now shows ' + $('name').textContent + ', ' + $('where').textContent + (names.length ? ': ' + names.join('; ') : '') + '. Map: ' + $('open').href;
     request('ui/update-model-context', { content: [{ type: 'text', text: text }] }).catch(function () {});
   }

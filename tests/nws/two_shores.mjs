@@ -1,0 +1,4 @@
+// Made up alerts for places with two shores, for places.mjs and pages.mjs. A trail around a point has two, here Kaʻena on Oʻahu and
+// Kapalua on Maui: one shore is under the first alert, the second alert starts at the other one in ten hours.
+export const alert = (ev, from, to, zones, where) => ({ properties: { event: 'High Surf ' + ev, status: 'Actual', messageType: 'Alert', onset: from, ends: to, description: `* WHAT...Large breaking waves.\n* WHERE...${where}`, geocode: { UGC: zones } } });
+export const two = (now, then) => ({ name: `two shores, ${now} then ${then}`, now: '2026-12-23T08:00:00-10:00', features: [alert(now, '2026-12-23T06:00:00-10:00', '2026-12-24T06:00:00-10:00', ['HIZ007', 'HIZ017'], 'North facing shores of Oahu and Maui.'), alert(then, '2026-12-23T18:00:00-10:00', '2026-12-24T18:00:00-10:00', ['HIZ006', 'HIZ018'], 'West facing shores of Oahu and Maui.')] });

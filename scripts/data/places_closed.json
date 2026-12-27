@@ -1,0 +1,41 @@
+{
+ "about": "Shops, restaurants and food trucks on Maui, Oʻahu and Hawaiʻi Island that are closed while many guides still send people to them. Kauaʻi's are in the `closed` list of kauai_lists.json. Read by scripts/build_food_pages.py and scripts/build_gift_pages.py (the `line` under the intro of each list in `lists`), scripts/build_place_pages.py (the page of a `card`) and scripts/test_list_pages.py. `state` is for_now (expected back) or gone. `records` are the ids taken out of data/<island>.js. `card` is the one activity record that stays on the map, with hours that open with \"Closed for now\", and `desc` is the search description of its page. `checked` is the day the sources were read. A line says who says so and when, and it carries no guess about the reason.",
+ "maui": [
+  {
+   "name": "Jawz Tacos",
+   "state": "gone",
+   "checked": "2026-12-26",
+   "records": ["ft_jawztacos"],
+   "sources": [["Yelp", "https://www.yelp.com/biz/jawz-tacos-big-beach-kihei"], ["Yelp, the shop in Kīhei", "https://www.yelp.com/biz/jawz-tacos-kihei-2"]],
+   "lists": ["fish-tacos", "food-trucks", "where-to-eat-south-maui"],
+   "line": "The Jawz Tacos truck by Big Beach is not on this list: Yelp lists it as closed (November 2026), and its shop in Kīhei too."
+  }
+ ],
+ "oahu": [
+  {
+   "name": "Ono Steaks and Shrimp Shack",
+   "state": "for_now",
+   "checked": "2026-12-26",
+   "records": ["ft_ono_steaks_shrimp"],
+   "sources": [["Yelp", "https://www.yelp.com/biz/ono-steaks-and-shrimp-shack-waimanalo"]],
+   "lists": ["garlic-shrimp", "food-trucks", "plate-lunch", "where-to-eat-windward"],
+   "line": "Ono Steaks and Shrimp Shack in Waimānalo is not on this list: Yelp lists it as temporarily closed (December 2026)."
+  }
+ ],
+ "hawaii": [
+  {
+   "name": "Punaluʻu Bake Shop",
+   "state": "for_now",
+   "checked": "2026-12-26",
+   "records": ["punaluu_bake_shop"],
+   "card": "hi_punaluu_bake_shop",
+   "desc": "Punaluʻu Bake Shop is closed for now after Hurricane Lala flooded it in August 2026. The gift shop and lunch counter were still closed on December 25, 2026.",
+   "sources": [
+    ["Hawaii News Now, December 25, 2026", "https://www.hawaiinewsnow.com/2026/12/25/punaluu-bake-shop-reopens-holidays-recovery-hurricane-lala-continues/"],
+    ["the bakery's own page about the storm", "https://www.bakeshophawaii.com/pages/help-support-the-punalu-u-bake-shop-ohana-after-hurricane-lala"]
+   ],
+   "lists": ["malasadas", "shave-ice-and-sweets", "cheap-eats", "coffee", "where-to-eat-kau", "gifts-and-souvenirs"],
+   "line": "Punaluʻu Bake Shop in Nāʻālehu is closed for now. Hurricane Lala flooded it in August 2026. The bakery is baking again and its bread is back in grocery stores, but the gift shop and lunch counter were still closed on December 25, 2026."
+  }
+ ]
+}

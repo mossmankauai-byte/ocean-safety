@@ -31,12 +31,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
+from no_road import apart  # noqa: E402
+from market_times import DAYS, days, runs, say_days, slots, week, when  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 DATA_KEY = SH.DATA_KEY                      # url folder -> record island
-DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 RATING = re.compile(r"(yelp|google|tripadvisor|alltrails|stars?\b|★|reviews?\b|travelers' choice)", re.I)
 VERIFY = re.compile(r"\bverify\b", re.I)
 KIND = {"playground": "Playground", "wildlife": "Wildlife", "scenic": "Scenic stop", "cultural": "Culture and history",
@@ -68,17 +69,6 @@ def slug(p):
     return p["id"].replace("_", "-")
 
 
-def hm(m):
-    h, mm = divmod(int(m), 60)
-    return f"{(h % 12) or 12}:{mm:02d} {'AM' if h < 12 else 'PM'}"
-
-
-def when(p):
-    if p.get("day") is None or p.get("start_min") is None: return ""
-    w = f"{DAYS[int(p['day'])]}s, {hm(p['start_min'])}"
-    return w + (f" to {hm(p['end_min'])}" if p.get("end_min") else "")
-
-
 # ── close by: the nearest beaches, trails, markets and activities from our own records ──
 import math  # noqa: E402
 
@@ -92,12 +82,24 @@ def miles(a, b):
 
 
 def near(p, items, n, skip=None):
-    rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip]
-    return sorted(rows, key=lambda r: r[0])[:n]
+    """The closest `n`, by straight line, leaving out what no road joins to here (no_road.py).
+    A trail its agency lists as closed comes after every open one, and so does a place that is closed for now (`shut`, export_places.mjs)."""
+    here = (float(p["lat"]), float(p["lon"]))
+    rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip
+            and not apart(here, (float(x["lat"]), float(x["lon"])))]
+    return sorted(rows, key=lambda r: (r[1].get("status") == "closed" or bool(r[1].get("shut")), r[0]))[:n]
 
 
 def dist(d):
     return "under half a mile" if d < 0.5 else f"{d:.1f} miles"
+
+
+STRAIGHT = "These distances are straight lines, so the drive is longer."
+
+
+def about(b):
+    """A beach on somebody else's page: its lifeguard line, then the note a list gives it (LIST_NOTES in build_today_pages.py)."""
+    return f"{SH.lg(b).rstrip('.')}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else SH.lg(b)
 
 
 def close_by(key, p, ctx):
@@ -106,9 +108,9 @@ def close_by(key, p, ctx):
     beaches = near(p, ctx["beaches"], 3)
     groups = []
     if beaches:
-        li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(SH.lg(b))}</li>' for d, b in beaches)
+        li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(about(b))}</li>' for d, b in beaches)
         groups.append(("Beaches close by", li))
-    for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: ""),
+    for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: x.get("status_note") or ""),
                                     ("Farmers markets close by", ctx["markets"], "markets", when),
                                     ("Family activities close by", ctx["acts"], "activities", lambda x: field(x, "hours"))):
         rows = [(d, x) for d, x in near(p, items, 2, skip=p.get("id")) if d < 15]
@@ -117,12 +119,14 @@ def close_by(key, p, ctx):
                          + (f". {e(sub(x))}" if sub(x) else "") + "</li>" for d, x in rows)
             groups.append((label, li))
     html_ = "".join(f'<div class="grp"><h2>{e(h)}</h2><ul class="list">{li}</ul></div>' for h, li in groups)
+    if groups: html_ = html_[:-len("</div>")] + f'<p class="note">{STRAIGHT}</p></div>'
     qa = None
     if beaches:
         name = T.clean(p["name"])
         qa = (f"What beaches are close to {name}?",
-              " ".join(f"{S.nm(b)}, {dist(d)} away: {SH.lg(b).rstrip('.')}." for d, b in beaches)   # a record line may end in its own full stop
-              + " Each beach has its own page with today's wave height and wind.")
+              "In a straight line, closest first: "
+              + " ".join(f"{S.nm(b)}, {dist(d)}: {about(b).rstrip('.')}." for d, b in beaches)   # a record line may end in its own full stop
+              + " The drive is longer. Each beach has its own page with today's wave height and wind.")
     return html_, qa
 
 
@@ -193,6 +197,29 @@ def updated():
     return f'<p class="upd">Updated {SH.human(datetime.date.fromisoformat(TODAY))}</p>'
 
 
+def market_title(name, lab, p):
+    """The market's name, days and hours: as much as fits in the 65 characters Google shows."""
+    w, brief, ds = when(p), when(p, short=True), days(p)
+    tries = ([f"{name}, {lab}: {x}" for x in (w + ", parking and map", w, w.replace(":00 ", " "), brief)] + [f"{name}: {brief}"]
+             + [f"{x}: {say_days(ds, s)}" for s in (False, True) for x in (f"{name}, {lab}", name)])
+    return next((t for t in tries if len(t) <= 65), tries[-1])
+
+
+def market_desc(name, lab, p):
+    """The search description of one market: its days and hours, then what the page has, in 160 characters or fewer."""
+    tails = (" Where it is, parking, what to look for, and a link that opens the live map on it.", " Where it is, parking and a link to the live map.", " Address and map.", "")
+    return next(t for t in (f"{name} on {lab}: {w}.{x}" for w in (when(p), when(p, short=True)) for x in tails) if len(t) <= 160)
+
+
+# Markets that older guides still list and that no longer run, by island (scripts/data/markets_gone.json).
+MARKETS_GONE = {k: v for k, v in json.loads((ROOT / "scripts/data/markets_gone.json").read_text(encoding="utf-8")).items() if isinstance(v, dict)}
+
+
+def gone_qa(key):
+    g = MARKETS_GONE.get(key)
+    return [(g["question"], g["answer"])] if g else []
+
+
 def market_page(key, p, style, ctx):
     lab = S.ISLANDS[key]["label"]
     name = T.clean(p["name"])
@@ -211,7 +238,7 @@ def market_page(key, p, style, ctx):
     if near_qa: qa.append(near_qa)
     qa.append(map_answer(name, full, "its day, hours and parking"))
     body = f"""<h1>{e(name)}: day, hours, parking and what to buy</h1>
-<p class="lede">{e(name)} is a farmers market on {e(lab)}{", " + e(w) if w else ""}. {e(tip)}</p>
+<p class="lede">{e(name)} is a farmers market on {e(lab)}. It runs {e(runs(p))}. {e(tip)}</p>
 {updated()}
 <table class="rd">{rows}</table>
 {f'<div class="grp"><h2>About this market</h2><p class="note">{e(story)}</p></div>' if story else ''}
@@ -224,10 +251,23 @@ def market_page(key, p, style, ctx):
 </ul></div>"""
     cta = (f'<a class="cta" href="{e(link)}">Open {e(name)} on the live map →'
            f'<small>The map opens on this market, with the beaches nearby. Free, no signup</small></a>')
-    title = f"{name}, {lab}: {w or 'day and hours'}, parking and map | OceanSafe"
-    desc = f"{name} on {lab}: {w + '. ' if w else ''}Where it is, parking, what to look for, and a link that opens the live map on it."
-    return url, shell(key, "markets", title, desc, url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
+    return url, shell(key, "markets", market_title(name, lab, p), market_desc(name, lab, p), url, name, ld(name, url, key, "markets", "farmers markets", qa, full, p, "Place"),
                       style, name, body, cta)
+
+
+# Places that are closed for now, by the id of the card they keep: the line for the reader and where it was read.
+CLOSED = {x["card"]: x for v in json.loads((ROOT / "scripts/data/places_closed.json").read_text(encoding="utf-8")).values() if isinstance(v, list)
+          for x in v if x.get("card")}
+
+
+def act_desc(name, lab, price, hours):
+    """The search description of one activity: the price first, then the hours, in 160 characters or fewer."""
+    say = [x.rstrip(".") + "." for x in (price, hours) if x]
+    head = f"{name} on {lab}: " + (" ".join(say) or "hours and price.")
+    while len(head) > 160 and ". " in head: head = head[:head.rindex(". ") + 1]
+    for tail in (" Who it suits, and a link that opens the live map on it.", " Open it on the live map."):
+        if len(head + tail) <= 160: return head + tail
+    return head
 
 
 def act_page(key, p, style, ctx):
@@ -237,7 +277,8 @@ def act_page(key, p, style, ctx):
     link = f"/?island={S.ISLANDS[key]['app']}&act={p['id']}"
     full = SITE + link
     price, hours, tip = field(p, "price"), field(p, "hours"), field(p, "tip")
-    mins = p.get("duration_min")
+    shut = CLOSED[p["id"]] if p.get("shut") else None      # no entry stops the build: a closure needs its source
+    mins = p.get("duration_min") if not shut else None
     tags = set(p.get("tags") or [])
     good = [t for k, t in [("toddler", "toddlers"), ("little_kid", "little kids"), ("school_age", "school age kids"), ("teen", "teens")] if k in tags]
     has = [t for k, t in [("stroller", "stroller friendly"), ("ada", "wheelchair access"), ("restrooms", "restrooms"),
@@ -247,14 +288,15 @@ def act_page(key, p, style, ctx):
                     ("Time to allow", f"About {int(mins)} minutes" if mins else ""), ("Side of the island", T.clean(p.get("r", ""))),
                     ("Good for", ", ".join(good)), ("Has", ", ".join(has))] if v)
     qa = []
-    if hours or price: qa.append((f"What are the hours and price for {name}?",
+    if shut: qa.append((f"Is {name} open?", f"No, by what we read on {SH.human(datetime.date.fromisoformat(shut['checked']))}. {shut['line']}"))
+    elif hours or price: qa.append((f"What are the hours and price for {name}?",
                                   " ".join(x for x in [f"Hours: {hours}." if hours else "", f"Price: {price}." if price else ""] if x)
                                   + " These change, so check with them before you go."))
     if good: qa.append((f"Is {name} good for kids?", f"OceanSafe's record lists it for {', '.join(good)}" + (f", with {', '.join(has)}." if has else ".")))
     near_html, near_qa = close_by(key, p, ctx)
     if near_qa: qa.append(near_qa)
-    qa.append(map_answer(name, full, "its hours and price"))
-    body = f"""<h1>{e(name)}: hours, price and what to know with kids</h1>
+    qa.append(map_answer(name, full, "the closure" if shut else "its hours and price"))
+    body = f"""<h1>{e(name)}: {"closed for now" if shut else "hours, price and what to know with kids"}</h1>
 <p class="lede">{e(name)} is on {e(lab)}. {e(tip)}</p>
 {updated()}
 <table class="rd">{rows}</table>
@@ -262,12 +304,12 @@ def act_page(key, p, style, ctx):
 {SH.faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Hours, price and what it has: OceanSafe's own record, the same one the app shows.</li>
-{site_li(p)}
+{"".join(f'<li>The closure: <a href="{e(u)}" rel="noopener">{e(w)}</a></li>' for w, u in shut["sources"]) if shut else ""}{site_li(p)}
 </ul></div>"""
     cta = (f'<a class="cta" href="{e(link)}">Open {e(name)} on the live map →'
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
-    title = f"{name}, {lab}: hours, price and map | OceanSafe"
-    desc = f"{name} on {lab}: {hours + '. ' if hours else ''}Price, who it suits, and a link that opens the live map on it."
+    title = f"Is {name} open? Closed for now, {lab} | OceanSafe" if shut else f"{name}, {lab}: hours, price and map | OceanSafe"
+    desc = shut["desc"] if shut else act_desc(name, lab, price, hours)
     return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
                       style, name, body, cta)
 
@@ -278,10 +320,10 @@ def hub(key, kind, items, style):
     url = f"{SITE}/{key}/{kind}/"
     param = "market" if kind == "markets" else "act"
     if kind == "markets":
-        items = sorted(items, key=lambda p: (int(p.get("day") or 0), int(p.get("start_min") or 0)))
+        items = sorted(items, key=lambda p: (week(days(p)[0]), slots(p)[0][1]))
     rows = ""
     for p in items:
-        sub = when(p) if kind == "markets" else " · ".join(x for x in [KIND.get(p.get("type"), ""), field(p, "price")] if x)
+        sub = when(p) if kind == "markets" else " · ".join(x for x in [KIND.get(p.get("type"), ""), "Closed for now" if p.get("shut") else field(p, "price")] if x)
         rows += (f'<a class="row" href="/{key}/{kind}/{slug(p)}"><span class="rdot rn"></span><span class="rmain">'
                  f'<span class="rnm">{e(T.clean(p["name"]))}</span><span class="rd">{e(sub)}</span></span><span class="rarrow">→</span></a>')
     maps = "".join(f'<li><a href="/?island={isl["app"]}&amp;{param}={p["id"]}">{e(T.clean(p["name"]))} on the live map</a></li>' for p in items)
@@ -289,7 +331,7 @@ def hub(key, kind, items, style):
     if kind == "markets":
         h1 = f"{lab} farmers markets: every market by day and time"
         what = "farmers markets"
-        qa = [(f"What farmers markets are on {lab}?",
+        qa = gone_qa(key) + [(f"What farmers markets are on {lab}?",
                f"{len(items)} in OceanSafe's records: " + "; ".join(f"{T.clean(p['name'])} ({when(p)})" for p in items if when(p)) + "."),
               (f"Is there a map of {lab} farmers markets?",
                f"Yes. The free OceanSafe map shows them next to the beaches: {SITE}/?island={isl['app']} . Each market page has a link that opens the map on that market.")]
@@ -301,10 +343,13 @@ def hub(key, kind, items, style):
                f"Yes. The free OceanSafe map shows them next to the beaches: {SITE}/?island={isl['app']} . Each page has a link that opens the map on that place.")]
     day_link = (f'<a href="/{key}/markets/today">Which {e(lab)} farmers markets are open today</a>' if kind == "markets"
                 else f'<a href="/{key}/activities/rainy-day">What to do on {e(lab)} when it rains</a>')
+    if kind == "markets" and key == "kauai":   # the only island whose lists name a pick (best/DELIVERY.yml)
+        day_link += ' · <a href="/best/best-farmers-markets-kauai-and-what-days">Our pick for each day</a>'
+    gone = f'\n<p class="note">{e(MARKETS_GONE[key]["line"])}</p>' if kind == "markets" and key in MARKETS_GONE else ""
     body = f"""<h1>{e(h1)}</h1>
 <p class="lede">{len(items)} {e(lab)} {what} in OceanSafe's records. Each one links to its page, and to the live map opened on that place.</p>
 {updated()}
-<p class="note">{day_link}</p>
+<p class="note">{day_link}</p>{gone}
 <div class="grp">{rows}</div>
 <div class="grp"><h2>Open each one on the live map</h2><p class="note">Each link opens the free OceanSafe map on that exact place. No sign in.</p><ul class="list">{maps}</ul></div>
 {SH.faq_block(qa)}"""
@@ -317,6 +362,9 @@ def hub(key, kind, items, style):
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     title = f"{h1} | OceanSafe"
     desc = f"{len(items)} {lab} {what} from OceanSafe's records, each with a link that opens the live map on that place."
+    if kind == "markets":
+        title = f"{lab} Farmers Markets by Day: All {len(items)} With Hours and Map"
+        desc = f"Every farmers market we know on {lab}, by day of the week, with hours, address and parking, each one on a free live map."
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in OceanSafe →'
            f'<small>{e(what.capitalize())}, beaches and today\'s conditions on one map. Free, no signup</small></a>')
     return url, shell(key, kind, title, desc, url, h1, json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False),

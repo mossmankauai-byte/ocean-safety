@@ -7,7 +7,8 @@
 // It fails when a preview could mislead or the function could hurt the app page:
 // a wave or wind number in a preview, an open days note shown on another day than the page's
 // own, a surf alert named on a beach the app does not mark for it (tests/nws/expected.json,
-// thirteen past days on every beach) or left out where it does, a preview that changes with
+// fourteen past days on every beach) or left out where it does, one that starts within 24 hours or
+// follows the one in force left out, a midnight written "12 AM", a preview that changes with
 // how the link was sent, the word "safe" as a verdict, "open" written as anything but a dated
 // open days note, a dash character, text from the link echoed into the page, any byte of the
 // app page changed outside the preview tags, or a slow or failing lookup holding the page back.
@@ -121,6 +122,8 @@ check(L1 && L1.date === 'Dec 21' && L1.open === '' && L1.sentence.endsWith('(rea
 const L2 = parseLead('Dec 23: Wed, open today, entry 6:45 a.m. to 1:30 p.m. (read 12:15 PM HST). ');
 check(L2 && L2.date === 'Dec 23' && L2.open === 'open today, entry 6:45 a.m. to 1:30 p.m.', 'lead', 'open days note not read');
 const L3 = parseLead('Dec 21: Mon, closed today; NWS High Surf Advisory from Mon 6:00 PM (read 5:02 AM HST). More.');
+const L4 = parseLead('Dec 27: NWS High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM (read 8:00 AM HST). More.');
+check(L4 && L4.date === 'Dec 27' && L4.open === '' && L4.sentence.endsWith('(read 8:00 AM HST)'), 'lead', 'an alert that another one follows must be read as the dated sentence');
 check(L3 && L3.open === 'closed today' && L3.sentence.endsWith('(read 5:02 AM HST)'), 'lead', 'a closed day with an alert not read');
 for (const bad of ['', 'Swimming conditions today: live waves', 'Dec 21: calm and lovely (read 5 AM HST).', 'Dec 21: NWS High Surf Warning until Wed 6:00 AM.', 'Dec 21: (read 5:02 AM HST).', 'Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST).', null])
   check(parseLead(bad) === null, 'lead', `"${bad}" must not be read as a dated sentence`);
@@ -230,6 +233,23 @@ check(across && across.title === 'Poʻipū Beach Park, Kauaʻi: live surf and wi
 const noSwimAlert = await pv('/?island=kauai&beach=lumahai&via=copy');
 say.push(noSwimAlert);
 check(noSwimAlert && noSwimAlert.title === 'Lumahaʻi Beach, Kauaʻi: not a swimming beach. NWS High Surf Warning until Wed Dec 23, 6 AM' && noSwimAlert.desc === LUMAHAI_SAYS, 'not a swimming beach', `on an alert day: "${noSwimAlert && noSwimAlert.title}" / "${noSwimAlert && noSwimAlert.desc}"`);
+// One that starts within 24 hours is named with its start, one further off is not. Midnight can be read as either night,
+// so an end there is said as 11:59 PM and a start as 12:01 AM. Two of one kind in a row read as one.
+const fromTo = (ev, a, b) => { const [f] = oneAlert(ev, 'HIZ029', 'North facing shores of Kauai', when(b)); f.properties.onset = when(a); return f; };
+for (const [why, list, says] of [
+  ['starts in 23.5 hours', [fromTo('High Surf Advisory', 23.5, 60)], 'NWS High Surf Advisory from Tue Dec 22, 2 PM'],
+  ['starts in 25.5 hours', [fromTo('High Surf Advisory', 25.5, 60)], 'live surf and wind reading'],
+  ['starts at midnight', [fromTo('High Surf Warning', 9.5, 60)], 'NWS High Surf Warning from Tue Dec 22, 12:01 AM'],
+  ['ends at midnight', [fromTo('High Surf Warning', -2, 9.5)], 'NWS High Surf Warning until Mon Dec 21, 11:59 PM'],
+  ['another kind follows', [fromTo('High Surf Advisory', -2, 9.5), fromTo('High Surf Warning', 9.5, 33.5)], 'NWS High Surf Advisory until Mon Dec 21, 11:59 PM, then Warning until Tue Dec 22, 11:59 PM'],
+  ['the same kind follows', [fromTo('High Surf Advisory', -2, 9.5), fromTo('High Surf Advisory', 9.5, 33.5)], 'NWS High Surf Advisory until Tue Dec 22, 11:59 PM'],
+  ['another one, after a day without', [fromTo('High Surf Advisory', -2, 3.5), fromTo('High Surf Warning', 40, 60)], 'NWS High Surf Advisory until Mon Dec 21, 6 PM'],
+]) {
+  alerts = alertsAt(NOW, list);
+  const r = await pv('/?island=kauai&beach=kee');
+  say.push(r);
+  check(r && r.title === `Keʻe Beach, Kauaʻi: ${says}`, 'alert', `${why}: title was "${r && r.title}"`);
+}
 alerts = alertsAt(NOW, oneAlert('High Surf Advisory', 'HIZ032', 'South facing shores of Oahu', when(6.25)));
 const shutAlert = await pv('/?island=oahu&beach=hanauma_bay');
 say.push(shutAlert);
@@ -238,6 +258,36 @@ alerts = alertsAt(NOW, oneAlert('High Surf Warning', 'HIZ029', 'North facing sho
 const noEnd = await pv('/?island=kauai&beach=kee');
 say.push(noEnd);
 check(noEnd && noEnd.title === 'Keʻe Beach, Kauaʻi: NWS High Surf Warning, Dec 21', 'alert', `an alert with no end time must carry the day, was "${noEnd && noEnd.title}"`);
+// A tsunami, hurricane or tropical storm alert covers a whole island: beaches on every shore, trails, activities and
+// markets. Without an end it carries the day. A storm watch is named after the alert in effect at the place. No preview
+// says what the alert asks of people: it is still in the chat days later.
+const wide = (ev, zones, ends = null, from = -2) => { const [f] = oneAlert(ev, '', '', ends); Object.assign(f.properties, { onset: when(from), geocode: { UGC: zones }, description: `A ${ev} is in effect.` }); return f; };
+const K = ['HIZ029', 'HIZ030'], M = ['HIZ017', 'HIZ022'], O = ['HIC003'];
+for (const [why, list, link, title] of [
+  ['a tsunami warning on a south shore', [wide('Tsunami Warning', [...K, ...O])], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['one whose first wave is due in three hours', [wide('Tsunami Warning', K, null, 3)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['a trail', [wide('Tsunami Warning', K)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['a market', [wide('Tropical Storm Warning', K)], 'island=kauai&market=fm_hanalei_sat', 'Hanalei Farmers Market, Kauaʻi: NWS Tropical Storm Warning, Dec 21'],
+  ['an activity, by county code', [wide('Hurricane Warning', O)], 'island=oahu&act=tantalus', 'Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu: NWS Hurricane Warning, Dec 21'],
+  ['a trail under high surf only', northern, 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi'],
+  ['another island', [wide('Tsunami Warning', M)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: live surf and wind reading'],
+  ['a trail on another island', [wide('Tsunami Warning', M)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi'],
+  ['an end', [wide('Tsunami Advisory', K, when(3.5))], 'island=kauai&beach=anini', 'ʻAnini Beach, Kauaʻi: NWS Tsunami Advisory until Mon Dec 21, 6 PM'],
+  ['stronger than high surf', [...northern, wide('Tsunami Watch', K)], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS Tsunami Watch, Dec 21'],
+  ['a storm watch', [wide('Tropical Storm Watch', K)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tropical Storm Watch, Dec 21'],
+  ['a storm watch on a trail', [wide('Hurricane Watch', K)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi: NWS Hurricane Watch, Dec 21'],
+  ['a storm watch beside high surf', [wide('Hurricane Watch', K), ...northern], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS High Surf Warning until Wed Dec 23, 6 AM. NWS Hurricane Watch, Dec 21'],
+  ['a storm watch beside high surf on the way', [wide('Hurricane Watch', K), fromTo('High Surf Advisory', 9.5, 60)], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS High Surf Advisory from Tue Dec 22, 12:01 AM. NWS Hurricane Watch, Dec 21'],
+  ['both a storm warning and a hurricane watch', [wide('Hurricane Watch', M), wide('Tropical Storm Warning', M)], 'island=maui&beach=kapalua', 'Kapalua Bay, Maui: NWS Tropical Storm Warning, Dec 21. NWS Hurricane Watch, Dec 21'],
+  ['a hurricane warning says more than a watch', [wide('Hurricane Watch', M), wide('Hurricane Warning', M)], 'island=maui&beach=kapalua', 'Kapalua Bay, Maui: NWS Hurricane Warning, Dec 21'],
+  ['a test message', [(() => { const f = wide('Tsunami Warning', K); f.properties.status = 'Test'; return f; })()], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: live surf and wind reading'],
+]) {
+  alerts = alertsAt(NOW, list);
+  const r = await pv('/?' + link);
+  say.push(r);
+  check(r && r.title === title, 'island alert', `${why}: title was "${r && r.title}"`);
+  check(r && !/shore now|high ground|stay off|stay away/i.test(r.title + r.desc), 'island alert', `${why}: the preview tells people what to do: "${r && r.desc}"`);
+}
 // When the feed cannot be read, or its copy is older than the app would trust, nothing is said of
 // alerts and the rest of the preview stays.
 for (const [why, answer, named] of [
@@ -534,26 +584,30 @@ for (const [isl, todayDir, dir, islandName] of ISLANDS) {
     }
   }
 }
-// Thirteen past days of alerts on every beach: a preview names an alert exactly where the app
-// marks one (tests/nws/expected.json, which tests/nws/run.mjs holds the app to), with its end.
+// Fourteen past days of alerts on every beach: a preview names an alert exactly where the app
+// marks one (tests/nws/expected.json, which tests/nws/run.mjs holds the app to), with its end
+// and the one that follows it there, and one that starts within 24 hours with its start.
 const marked = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/expected.json'), 'utf8'));
-const ENDS_AT = { dec16_warning: 'Thu Dec 17, 6 AM', dec23_advisory: 'Fri Dec 25, 5 AM', south_summer: 'Sun Jul 26, 6 AM', east_trades: 'Sat May 23, 6 PM', overlap: 'Tue Sep 8, 6 PM', split_shores: 'Tue Feb 24, 6 PM', portions: 'Sun Jul 26, 6 PM', no_shore_named: 'Thu Dec 24, 2 PM', pooled: 'Thu Dec 24, 2 PM' };
-let named = 0, unnamed = 0;
+const ENDS_AT = { dec16_warning: 'Thu Dec 17, 6 AM', dec23_advisory: 'Fri Dec 25, 5 AM', south_summer: 'Sun Jul 26, 6 AM', east_trades: 'Sat May 23, 6 PM', overlap: 'Tue Sep 8, 6 PM', split_shores: 'Tue Feb 24, 6 PM', portions: 'Sun Jul 26, 6 PM', no_shore_named: 'Thu Dec 24, 2 PM', pooled: 'Thu Dec 24, 2 PM', follows: 'Sun Dec 27, 11:59 PM' };
+// December 27: on Hawaiʻi Island the same Advisory ran a day longer.
+const endsAt = (name, isl) => name === 'follows' && isl === 'hawaii' ? 'Mon Dec 28, 11:59 PM' : ENDS_AT[name];
+let named = 0, unnamed = 0, soon = 0, then = 0;
 for (const c of cases) for (const [isl, , , islandName] of ISLANDS) {
   alerts = alertsAt(c.now, c.features);
-  const { _not, ...hit } = marked[c.name][isl];
+  const { _not, _then, _due, ...hit } = marked[c.name][isl];
   for (const id of [...Object.keys(hit), ..._not]) {
     const r = await pv(`/?island=${isl}&beach=${id}`, new Date(c.now)), where = `${c.name} ${isl} ${id}`;
     if (!check(!!r, where, 'no preview')) continue;
-    const wantAlert = hit[id] ? `NWS ${hit[id]} until ${ENDS_AT[c.name]}` : '';
-    if (wantAlert) named++; else unnamed++;
+    const wantAlert = hit[id] ? `NWS ${hit[id]} until ${endsAt(c.name, isl)}${_then[id] ? `, then ${_then[id].replace('High Surf ', '')}` : ''}` : _due[id] ? `NWS ${_due[id]}` : '';
+    if (hit[id]) named++; else if (_due[id]) soon++; else unnamed++;
+    if (_then[id]) then++;
     check(wantAlert ? r.title.endsWith(wantAlert) && r.title.includes(`, ${islandName}`) : !/NWS|High Surf/.test(r.title), where, `the app says "${wantAlert || 'no alert'}", the title was "${r.title}"`);
     check(noReading(r) && !/\bsafe\b|calm/i.test(r.title), where, `the preview was "${r.title}" / "${r.desc}"`);
     if (r.title.length > longest.length) longest = r.title;
   }
 }
 alerts = null;
-check(named >= 300 && unnamed >= 300, 'real pages', `only ${named} previews with an alert and ${unnamed} without`);
+check(named >= 300 && unnamed >= 300 && soon >= 40 && then >= 30, 'real pages', `only ${named} previews with an alert, ${soon} with one to come, ${then} with one that follows and ${unnamed} without`);
 feed = 'up';
 // Hanauma Bay carries one every day, for its open days. The others only while a surf alert covers them.
 check(beaches >= 100 && dated >= 1, 'real pages', `only ${beaches} beach pages found, ${dated} with a dated sentence`);
@@ -576,4 +630,4 @@ if (failures.length) {
   for (const f of failures) console.error('  ' + f);
   process.exit(1);
 }
-console.log(`PASS: ${checks} checks. Real pages run through: ${beaches} beaches (${notSwimming} not swimming beaches), ${places} trails, activities and markets, ${others} other pages refused. Past alerts: named on ${named} beach previews, left off ${unnamed}. No network.`);
+console.log(`PASS: ${checks} checks. Real pages run through: ${beaches} beaches (${notSwimming} not swimming beaches), ${places} trails, activities and markets, ${others} other pages refused. Past alerts: named on ${named} beach previews (${then} with the one that follows), ${soon} more before one starts, left off ${unnamed}. No network.`);

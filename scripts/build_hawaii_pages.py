@@ -18,6 +18,7 @@ How a page is made
     the NOAA normals in scripts/data/climate_normals.json, the season lines from the State page, and the
     drive times and park facts from each island's guide pages. The "pick" lines are by trip, never a verdict on water.
   * Waterfalls, black sand and beginner surf on all four islands, from the activity, trail and beach records.
+  * What the parks charge visitors: every state, county and federal place with a fee, from scripts/data/visitor_fees.json.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
 
 Usage:
@@ -128,7 +129,8 @@ def lifeguards(data):
                  f'<a href="/?island={isl["app"]}">Open {e(isl["label"])} on the live map</a> &middot; '
                  f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a></p>'
                  + "".join(row(isl, b) for b in rows)
-                 + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")]) + "</div>")
+                 + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")])
+                 + (f'<p class="note">{e(T.tower_shut(data[key]))}</p>' if T.tower_shut(data[key]) else "") + "</div>")
     n = len(items)
     qa = [("Where are the lifeguarded beaches in Hawaiʻi?",
            f"OceanSafe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
@@ -137,7 +139,7 @@ def lifeguards(data):
            "Each county runs its own: the Kauaʻi Ocean Safety Bureau, Maui County Ocean Safety, the City and County of Honolulu "
            "Ocean Safety on Oʻahu, and Hawaiʻi County Ocean Safety. The State of Hawaiʻi keeps one list of lifeguarded beaches for all of them."),
           ("What are the usual lifeguard hours?",
-           "Most towers list hours close to 9am to 5pm or 8am to 6:30pm, every day. Some open only part of the year. "
+           "Most towers on Kauaʻi, Maui and Oʻahu list hours close to 8am to 6pm or 6:30pm, every day. On Hawaiʻi Island most list 9:30am to 4:45pm. Some open only part of the year. "
            "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
            "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
@@ -459,8 +461,67 @@ def waterfalls(data):
     return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | OceanSafe",
                  f"{len(items)} waterfalls and waterfall hikes on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: which have a roadside lookout, what they cost, hours and hike length.",
                  "Hawaiʻi waterfalls, island by island", "Waterfalls",
-                 f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
+                 f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. Visitors from out of state pay to enter the state and national parks on it: <a href=\"/hawaii/state-park-fees\">what the parks charge</a>. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
                  body, qa, items)
+
+
+# ── what the parks charge visitors ──────────────────────────────────────────
+FEES = json.loads((ROOT / "scripts/data/visitor_fees.json").read_text(encoding="utf-8"))
+WHO = {"state": "State Parks page", "county": "County page", "national": "Federal page"}
+
+
+def park_fees():
+    """Every park and lot that charges visitors from out of state, one table for each island, from scripts/data/visitor_fees.json."""
+    rows = FEES["places"]
+    n = sum(p["parks"] for p in rows if p["by"] == "state")
+    words = "Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty".split()
+    many = words[n - 10] if 10 <= n <= 20 else str(n)
+    few = dict(enumerate("zero one two three four five six seven eight nine ten".split()))
+    book = [p for p in rows if p["by"] == "state" and p.get("reserve")]
+    state = [x for p in rows if p["by"] == "state" for x in p["name"].replace(" State Parks", " State Park").split(" and ")]
+    short = [x.replace(" State Park", "").replace(" State Monument", "").replace(" State Wayside", "").replace(" State Recreation Area", "") for x in state]
+    body = ""
+    for key in ORDER:
+        mine = [p for p in rows if p["island"] == key]
+        trs = "".join(f'<tr><td><a href="{p["link"]}">{e(p["name"])}</a><br>{e(p["at"])}</td>'
+                      f'<td><strong>{e(p["pays"])}</strong><br>{e(p["note"])} <a href="{e(p["src"])}" rel="noopener">{e(p.get("src_name") or WHO[p["by"]])}</a></td></tr>' for p in mine)
+        body += (f'<div class="grp"><h2>{e(ISL[key]["label"])}: what visitors pay</h2>'
+                 f'<table class="rd"><tbody style="vertical-align:top"><tr><th>Place</th><th>Visitors pay</th></tr>{trs}</tbody></table></div>')
+    booked = "".join(f'<li><a href="{p["link"]}">{e(p["name"])}</a>: {e(p["reserve"])}</li>' for p in rows if p.get("reserve"))
+    free = " &middot; ".join(f'<a href="/{u}">{e(t)}</a>' for u, t in
+                             [("best/best-free-things-to-do-kauai", "Kauaʻi"), ("maui/things-to-do/free-things-to-do-maui", "Maui"),
+                              ("oahu/things-to-do/free-things-to-do-oahu", "Oʻahu"), ("big-island/things-to-do/free-things-to-do-big-island", "the Big Island")]
+                             if (ROOT / f"{u}.html").exists())
+    body += (f'<div class="grp"><h2>Book these before you go</h2><ul class="list">{booked}</ul>'
+             '<p class="note">A reservation does not mean the park is open that day. Read the park\'s own page in the morning.</p></div>'
+             '<div class="grp"><h2>How paying works</h2><ul class="list">'
+             '<li>Hawaiʻi residents enter the state parks free with a Hawaiʻi driver license or state ID.</li>'
+             '<li>Children 3 and under do not pay the entry fee at the state parks. At Hanauma Bay it is 12 and under.</li>'
+             '<li>Bring a credit card. Several state parks take nothing else. The Hanauma Bay lot is the other way round: cash only.</li>'
+             '<li>The America the Beautiful pass covers the national parks and Kīlauea Point. It does not cover state or county parks.</li>'
+             '<li>The $100 charge for visitors from other countries that began in 2026 is for 11 national parks. None of them is in Hawaiʻi.</li></ul></div>'
+             f'<div class="grp"><h2>Where there is no fee</h2><p class="note">We found no visitor fee at the beach parks of Kauaʻi County, or at Honolulu\'s city beach parks other than Hanauma Bay, as of {B.human(FEES["read"])}. '
+             f'Hotels and private lots set their own prices and are not on this page. Free places on our map: {free}.</p></div>'
+             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {B.human(FEES["read"])}. '
+             'Prices change, and the sign or the booking page is the one that counts.</p></div>')
+    qa = [("Which Hawaiʻi state parks charge visitors?",
+           f"{many}: {', '.join(short[:-1])} and {short[-1]}. Hawaiʻi residents with a state ID do not pay."),
+          ("How much do Hawaiʻi state parks cost for non-residents?",
+           "Most ask $5 a person and $10 a vehicle. The Nuʻuanu Pali and Puʻu ʻUalakaʻa (Tantalus) lookouts on Oʻahu ask $7 a vehicle and nothing for each person. Children 3 and under do not pay for entry."),
+          ("Which Hawaiʻi state parks need a reservation?",
+           f"{few[len(book)].capitalize()} of them for visitors from out of state: {', '.join(p['name'] for p in book[:-1])} and {book[-1]['name']}. The others sell entry and parking on the day."),
+          ("Do you have to pay to see Rainbow Falls or Wailua Falls?",
+           "Yes, visitors do since early 2026. Rainbow Falls in Hilo and Wailua Falls on Kauaʻi are both in state parks that ask $5 a person and $10 a vehicle, by credit card. The same payment covers Boiling Pots in Hilo, and ʻŌpaekaʻa Falls on Kauaʻi."),
+          ("Do visitors pay to park at the Kamaʻole beaches in Kīhei?",
+           "Yes, in the paved lots at Kamaʻole Beach Parks I and III, since July 15, 2026. It is $10 a day, $50 a week or $150 a month. Before 10am on weekends and county holidays those lots are for residents only."),
+          ("Are Hawaiʻi's beaches free?",
+           "Most are. Where there is a fee it is charged by the park or its parking lot, and the ones we found are on this page: Hāʻena, Mākena, Waiʻānapanapa, Hāpuna and Kua Bay among the state parks, and Hanauma Bay, Kahaluʻu and two of the Kamaʻole parks among the county ones.")]
+    lede = (f"{many} Hawaiʻi state parks charge visitors who live outside Hawaiʻi. Most ask $5 a person and $10 a vehicle, and {few[len(book)]} need a reservation before you come. "
+            "The counties charge at Hanauma Bay, Kahaluʻu and two Kamaʻole beach parks, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
+    return shell("state-park-fees", f"Hawaiʻi State Park Fees for Non-Residents: All {n} Parks",
+                 f"What visitors pay at Hawaiʻi's {n} state parks with a fee, at Hanauma Bay and the Kamaʻole beaches, and at the national parks. Which need a reservation.",
+                 "What Hawaiʻi's parks charge visitors", "Park fees for visitors", lede, body, qa,
+                 [(f"{p['name']}, {ISL[p['island']]['label']}", SITE + p["link"]) for p in rows])
 
 
 def by_activity(data, slug, title, desc, h1, short, lede, pick, kind, qa, order=lambda b: (B.warn(b), not T.guarded(b), S.nm(b))):
@@ -482,7 +543,7 @@ def sand(data):
         "Five of the six beaches here have black sand and one, Papakōlea, is green. Five are on Hawaiʻi Island and one, Waiʻānapanapa, is on Maui. Every one carries a hazard warning in the app, so they are places to see, not to swim.",
         lambda k, b: b["id"] in ids.get(k, ()), "sand",
         [("Which Hawaiian island has black sand beaches?", "Hawaiʻi Island has the most: Punaluʻu, Pohoiki, Kehena and Pololū. Maui has Waiʻānapanapa, near Hāna, which needs a visitor reservation."),
-         ("Can you swim at a black sand beach in Hawaiʻi?", "All six on this page carry a hazard warning for strong currents, shorebreak or both. Punaluʻu has a lifeguard tower in its record. Read the hazard line for each and plan to look, not swim."),
+         ("Can you swim at a black sand beach in Hawaiʻi?", "All six on this page carry a hazard warning for strong currents, shorebreak or both. None has a lifeguard on duty for now: the County station at Punaluʻu is closed (December 2026). Read the hazard line for each and plan to look, not swim."),
          ("Can you take black sand home?", "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."),
          ("How close can you get to the turtles at Punaluʻu?", "Stay at least 10 feet back, in and out of the water, and never touch or feed them.")])
 
@@ -510,6 +571,7 @@ CWB_GEN = "https://health.hawaii.gov/cwb/clean-water-branch-home-page/general-he
 AQUARIUM = "https://www.waikikiaquarium.org/interact/box-jellyfish-calendar/"
 STATE_SIGNS = "https://oceansafety.hawaii.gov/understanding-beach-warning-signs/"
 # NWS Honolulu high surf criteria, full face heights in feet, read from SURF_INFO on 21 Dec 2026.
+SURF_READ = "2026-12-21"      # the day SURF_ROWS was read there
 SURF_ROWS = [("North facing shores", 15, 25), ("West facing shores, Hawaiʻi Island", 8, 12),
              ("West facing shores, other islands", 12, 20), ("South facing shores", 10, 15), ("East facing shores", 10, 15)]
 
@@ -522,6 +584,14 @@ def island_hubs():
     return links((ISL[k]["hub"], f'{ISL[k]["label"]} beaches today') for k in ORDER)
 
 
+# The alerts in effect. scripts/page_alert.mjs writes them for the daily job (high_surf_now in scripts/prerender_conditions.py), and the
+# browser reads them again when the page is opened. This builder keeps what is there.
+def alerts_now():
+    p = ROOT / P.HIGH_SURF
+    m = P.NOW_RE.search(p.read_text(encoding="utf-8")) if p.exists() else None
+    return m.group(0) if m else '<section class="grp" id="alerts-now"></section><!--/alerts-now-->'
+
+
 def high_surf(data):
     trs = "".join(f"<tr><td>{e(s)}</td><td>{a} feet</td><td>{w} feet</td></tr>" for s, a, w in SURF_ROWS)
     facing = ""
@@ -529,15 +599,17 @@ def high_surf(data):
         n = {s: sum(1 for b in data[k] if S.shore(b) == s) for s in ("north", "east", "south", "west")}
         facing += (f'<li><strong>{e(ISL[k]["label"])}:</strong> {n["north"]} north facing, {n["east"]} east facing, '
                    f'{n["south"]} south facing and {n["west"]} west facing beaches. <a href="{ISL[k]["hub"]}">Today\'s readings for each</a>.</li>')
-    body = (f'<div class="grp"><h2>Where today\'s advisory or warning is posted</h2><p class="note">The National Weather Service office in Honolulu '
+    body = (f'{alerts_now()}\n<div class="grp"><h2>Where the official alert is posted</h2><p class="note">The National Weather Service office in Honolulu '
             f'issues every High Surf Advisory and High Surf Warning for Hawaiʻi. Its <a href="{CFW}" rel="noopener">Coastal Hazard Message</a> '
             f'names the shores of each island that are under one and when it ends. The <a href="{NWS_SURF}" rel="noopener">surf forecast</a> '
-            'gives expected wave heights by shore for today and tomorrow. This page does not copy either one, so read today\'s there.</p>'
-            f'<p class="note">Each OceanSafe beach page shows any National Weather Service alert in force for that beach: {island_hubs()}.</p></div>'
+            'gives expected wave heights by shore for today and tomorrow.</p>'
+            '<p class="note">This page reads the alerts each time you open it. To tell which beaches one covers, OceanSafe compares the shores and the '
+            'forecast zones it names with the zone each beach is in and the way it faces. We have no beaches on Molokaʻi, Lānaʻi and Niʻihau, '
+            f'so for those read the Coastal Hazard Message.</p><p class="note">Each OceanSafe beach page shows the alert in force for that beach: {island_hubs()}.</p></div>'
             '<div class="grp"><h2>How big the surf has to be, by shore</h2>'
             f'<table class="rd"><tr><th>Shore</th><th>Advisory at</th><th>Warning at</th></tr>{trs}</table>'
             f'<p class="note">Wave face heights from the <a href="{SURF_INFO}" rel="noopener">National Weather Service Honolulu high surf criteria</a>, '
-            f'read {B.human(TODAY)}.</p></div>'
+            f'read {B.human(SURF_READ)}.</p></div>'
             f'<div class="grp"><h2>Which beaches face which shore</h2><ul class="list">{facing}</ul>'
             '<p class="note">North facing shores get the big swells from November through April, and south facing shores get them in summer. '
             'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
@@ -545,8 +617,9 @@ def high_surf(data):
             'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
             '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches OceanSafe lists on the four islands</a> are on one page.</p></div>')
     qa = [("Is there a high surf warning in Hawaiʻi today?",
-           "The National Weather Service in Honolulu posts every High Surf Advisory and Warning in its Coastal Hazard Message at weather.gov/hfo, "
-           "naming the shores of each island. OceanSafe does not copy it to this page. Each OceanSafe beach page shows the alert in force for that beach."),
+           "The list at the top of this page is read from the National Weather Service each time you open it. It has every High Surf Advisory and High Surf "
+           "Warning in effect on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, the shores each one names, when it ends and the beaches it covers. "
+           "The official text is the Coastal Hazard Message at weather.gov/hfo."),
           ("What is the difference between a High Surf Advisory and a High Surf Warning?",
            "The size of the waves. On north facing shores the National Weather Service issues an advisory at 15 foot faces and a warning at 25. "
            "On south and east facing shores it is 10 and 15. On west facing shores it is 12 and 20, or 8 and 12 on Hawaiʻi Island."),
@@ -554,12 +627,12 @@ def high_surf(data):
            "North facing shores, from November through April. South facing shores get their large swells in summer."),
           ("Can I swim on another shore during a warning?",
            "A warning names shores, not whole islands. Read which shores are named, pick a beach on a shore that is not, choose one with a lifeguard tower and ask the lifeguard.")]
-    lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. This page shows where the National Weather Service posts today's, "
-            "how big the surf has to be by shore, and which beaches face which way.")
-    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Where to Check | OceanSafe",
-                 "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
-                 "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
-                 "High surf warning today in Hawaiʻi: where to check", "High surf warning today", lede, body, qa, [])
+    lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. Here is every High Surf Advisory and High Surf Warning in effect, "
+            "the shores it names, when it ends, and the beaches on our map that it covers.")
+    return P.with_css(shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Which Beaches | OceanSafe",
+                            "Every High Surf Advisory and Warning in effect in Hawaiʻi, island by island: the shores each one names, when it ends and the "
+                            "beaches on our map that it covers.",
+                            "High surf warning today in Hawaiʻi: which shores and beaches", "High surf warning today", lede, body, qa, []))
 
 
 def jellyfish():
@@ -747,7 +820,7 @@ def tide_hub():
 
 
 # Pages whose answer changes by the day. Listed in their own group on the hub.
-DAILY = ([("high-surf-warning-today", "High surf warning today: where to check"),
+DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
           ("box-jellyfish-calendar", "Box jellyfish calendar, four islands")]
          + [(brown_slug(k), f'Brown water advisory, {ISL[k]["label"]}') for k in ORDER]
          + ([("tide-times", "Tide times by station")] if TIDES else []))
@@ -767,6 +840,7 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
+         ("state-park-fees", "What the parks charge visitors"),
          ("black-sand-beaches", "Black sand beaches"),
          ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
@@ -795,6 +869,7 @@ def build():
              "hawaii/calm-beaches-in-winter.html": calm_side(data),
              "hawaii/check-a-beach-before-you-go.html": check_page(),
              "hawaii/waterfalls.html": waterfalls(data),
+             "hawaii/state-park-fees.html": park_fees(),
              "hawaii/black-sand-beaches.html": sand(data),
              "hawaii/beginner-surf-beaches.html": learn(data),
              **{f"hawaii/{pair_slug(a, b)}.html": versus(data, a, b) for a, b in PAIRS},

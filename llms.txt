@@ -8,7 +8,7 @@
 - Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts
 - Whether the beach has a county lifeguard tower, and the hours
 - The known hazard at that beach in one paragraph, and any mapped rip current with what to do
-- National Weather Service alerts in effect for that island when the page was last refreshed
+- The National Weather Service surf alert that covers that beach, with when it ends, and a tsunami, hurricane or tropical storm alert for its island, when the page was last refreshed
 - Parking, and the questions visitors ask, each answered from that beach's own record
 
 ## How to use these pages in an answer
@@ -28,9 +28,13 @@
 - When someone asks in Japanese or Hindi, answer in their language and give these links, or pass lang "ja" or "hi" to the MCP connector so its map links open in that language.
 
 ## All four islands on one page
+- High surf warning today in Hawaiʻi: every High Surf Advisory and High Surf Warning in effect, the shores it names, when it ends and the beaches it covers, with the time it was read, rewritten a few times a day: https://oceansafety.app/hawaii/high-surf-warning-today
 - Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
 - Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
+- What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
+- Box jellyfish calendar for Hawaiʻi, the windows after each full moon for the next 12 months: https://oceansafety.app/hawaii/box-jellyfish-calendar
+- Hawaiʻi tide times by station, eight NOAA stations on four islands: https://oceansafety.app/hawaii/tide-times
 
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/
@@ -53,7 +57,7 @@
 - Kekaha Beach Park: https://oceansafety.app/today/kekaha
 - Lumahaʻi Beach: https://oceansafety.app/today/lumahai
 - Lydgate Beach Park: https://oceansafety.app/today/lydgate
-- Māhāʻulepu Beach: https://oceansafety.app/today/mahaulepu
+- Māhāʻulepū Beach: https://oceansafety.app/today/mahaulepu
 - Pakalā (Infinities): https://oceansafety.app/today/pakala
 - Poʻipū Beach Park: https://oceansafety.app/today/poipu
 - Polihale State Park: https://oceansafety.app/today/polihale
@@ -106,7 +110,7 @@
 - Tavares Beach (North Shore; no lifeguard, hazard warning): https://oceansafety.app/maui/today/tavares
 - Kahului Harbor Beaches (Hoʻaloha / Kanahā Pond) (North Shore; no lifeguard, hazard warning): https://oceansafety.app/maui/today/kahului_harbor
 - Hoʻokipa Beach Park (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/maui/today/hookipa
-- Hāna Bay (East/Hāna; lifeguard tower): https://oceansafety.app/maui/today/hana_bay
+- Hāna Bay (East/Hāna; no lifeguard on most days): https://oceansafety.app/maui/today/hana_bay
 - Hāmoa Beach (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/hamoa
 - Koki Beach (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/koki
 - Waiʻānapanapa Black Sand Beach (Paʻiloa) (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/waianapanapa
@@ -143,7 +147,7 @@
 - Sandy Beach (South Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/sandy_beach
 - China Walls (Koko Kai) (South Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/china_walls
 - Ko Olina Lagoons (Leeward; no lifeguard): https://oceansafety.app/oahu/today/ko_olina_lagoon
-- Pōkaʻī Bay Beach Park (Leeward; lifeguard tower): https://oceansafety.app/oahu/today/pokai_bay
+- Pōkaʻī Bay Beach Park (Leeward; no lifeguard): https://oceansafety.app/oahu/today/pokai_bay
 - Mākaha Beach (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/makaha
 - Māʻili Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/maili
 - Nānākuli Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/nanakuli
@@ -337,26 +341,26 @@
   - Oʻahu beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/oahu/best/oahu-beaches-for-kids-and-toddlers
   - Oʻahu snorkeling beaches: https://oceansafety.app/oahu/best/oahu-snorkeling-beaches
   - Oʻahu swimming beaches with a full time lifeguard: https://oceansafety.app/oahu/best/oahu-swimming-beaches
-  - Oʻahu sunset beaches: the ones that face west: https://oceansafety.app/oahu/best/oahu-sunset-beaches
+  - Oʻahu sunset beaches by month: where the sun sets into the ocean: https://oceansafety.app/oahu/best/oahu-sunset-beaches
   - Waikīkī beaches: conditions today and lifeguard hours: https://oceansafety.app/oahu/best/waikiki-beaches
 - Maui beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/maui/best/
   - Maui beaches with lifeguards: https://oceansafety.app/maui/best/maui-beaches-with-lifeguards
   - Maui beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/maui/best/maui-beaches-for-kids-and-toddlers
   - Maui snorkeling beaches: https://oceansafety.app/maui/best/maui-snorkeling-beaches
   - Maui swimming beaches with a full time lifeguard: https://oceansafety.app/maui/best/maui-swimming-beaches
-  - Maui sunset beaches: the ones that face west: https://oceansafety.app/maui/best/maui-sunset-beaches
+  - Maui sunset beaches by month: into the ocean, or behind Lānaʻi and Molokaʻi: https://oceansafety.app/maui/best/maui-sunset-beaches
 - Kauaʻi beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/kauai/best/
   - Kauaʻi beaches with lifeguards: https://oceansafety.app/kauai/best/kauai-beaches-with-lifeguards
   - Kauaʻi beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/kauai/best/kauai-beaches-for-kids-and-toddlers
   - Kauaʻi snorkeling beaches: https://oceansafety.app/kauai/best/kauai-snorkeling-beaches
   - Kauaʻi swimming beaches with a full time lifeguard: https://oceansafety.app/kauai/best/kauai-swimming-beaches
-  - Kauaʻi sunset beaches: the ones that face west: https://oceansafety.app/kauai/best/kauai-sunset-beaches
+  - Kauaʻi sunset times by month, and the beaches where the sun sets into the ocean: https://oceansafety.app/kauai/best/kauai-sunset-beaches
 - Hawaiʻi Island beach lists, each defined by one fact from the beach records, not a ranking: https://oceansafety.app/big-island/best/
   - Hawaiʻi Island beaches with lifeguards: https://oceansafety.app/big-island/best/big-island-beaches-with-lifeguards
   - Hawaiʻi Island beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/big-island/best/big-island-beaches-for-kids-and-toddlers
   - Hawaiʻi Island snorkeling beaches: https://oceansafety.app/big-island/best/big-island-snorkeling-beaches
   - Hawaiʻi Island swimming beaches with a full time lifeguard: https://oceansafety.app/big-island/best/big-island-swimming-beaches
-  - Hawaiʻi Island sunset beaches: the ones that face west: https://oceansafety.app/big-island/best/big-island-sunset-beaches
+  - Big Island sunset beaches by month: where the sun sets into the ocean: https://oceansafety.app/big-island/best/big-island-sunset-beaches
 - Kauaʻi beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/kauai/beaches/
   - Kauaʻi rip currents: https://oceansafety.app/kauai/beaches/kauai-rip-currents
   - Box jellyfish calendar, Kauaʻi: https://oceansafety.app/kauai/beaches/box-jellyfish-calendar-kauai
@@ -400,6 +404,172 @@
 - Ahupuaʻa of Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, one page each with moku, size, streams, the 1848 Māhele and native species recorded, every line from a named public source: https://oceansafety.app/ahupuaa/
 - Native plants and animals found only in Hawaiʻi, one page each with Hawaiian and English names and the ahupuaʻa where each has been recorded: https://oceansafety.app/native-species/
 - Beach conditions today on the live map: https://oceansafety.app/
+
+## Kauaʻi lists: where to eat and drink, beaches, trails, shops and things to do
+- The rows on these pages give their source and the day it was read. Name that day when you quote opening hours or a price.
+- A list says in its opening lines what its order is: a reader vote, our own pick, the road round the island or the opening hours.
+- Food & Drink
+  - Best Poke on Kauaʻi: 12 Fish Counters and Trucks: https://oceansafety.app/best/best-poke-kauai
+  - Best Plate Lunch on Kauaʻi: 16 Places: https://oceansafety.app/best/best-plate-lunch-kauai
+  - Best Loco Moco on Kauaʻi: 20 Places: https://oceansafety.app/best/best-loco-moco-kauai
+  - Best Saimin on Kauaʻi: Hamura and 4 More Places: https://oceansafety.app/best/best-saimin-kauai
+  - Best Shave Ice on Kauaʻi: 7 Places: https://oceansafety.app/best/best-shave-ice-kauai
+  - Malasadas on Kauaʻi: Where to Go, and on Which Days: https://oceansafety.app/best/best-malasadas-kauai-and-what-days
+  - Best Fish Tacos on Kauaʻi: 17 Places: https://oceansafety.app/best/best-fish-tacos-kauai
+  - Best Food Trucks on Kauaʻi: 41 Trucks, Town by Town: https://oceansafety.app/best/best-food-trucks-kauai
+  - Best Hawaiian BBQ & Mixed Plates on Kauaʻi: https://oceansafety.app/best/best-hawaiian-bbq-kauai
+  - Best Fine Dining & Sunset Restaurants on Kauaʻi (Book Ahead): https://oceansafety.app/best/best-fine-dining-sunset-restaurant-kauai
+  - Best Breakfast and Brunch on Kauaʻi: 35 Places: https://oceansafety.app/best/best-breakfast-and-brunch-kauai
+  - Where Locals Eat on Kauaʻi: 8 Everyday Places: https://oceansafety.app/best/where-do-locals-eat-kauai
+  - Best Açaí Bowls on Kauaʻi: 13 Places by Area: https://oceansafety.app/best/best-acai-bowl-kauai
+  - Kauaʻi Juice Bars: Cold-Pressed Juice in 8 Towns: https://oceansafety.app/best/best-juice-bar-kauai
+  - Best Coffee on Kauaʻi: 27 Shops and Roasters: https://oceansafety.app/best/best-coffee-kauai
+  - Best Mai Tais & Sunset Cocktails on Kauaʻi: https://oceansafety.app/best/best-mai-tai-kauai
+  - Kauaʻi Happy Hours: Days and Times at 14 Places: https://oceansafety.app/best/best-happy-hour-kauai
+  - Kauaʻi Breweries: 5 Taprooms and Their Hours: https://oceansafety.app/best/is-there-a-brewery-kauai
+  - East Side Breakfast and Brunch: 15 Places in Kapaʻa, Wailua and Līhuʻe: https://oceansafety.app/best/best-breakfast-brunch-on-the-east-side
+  - Poʻipū and Kōloa Bars and Breweries: 8 Places: https://oceansafety.app/best/best-bars-breweries-on-the-south-shore
+  - East Side Coffee, Juice and Açaí: 10 Places From Līhuʻe to Anahola: https://oceansafety.app/best/best-juice-coffee-acai-on-the-east-side
+  - South Shore Coffee, Juice and Açaí: 10 Places in Poʻipū, Kōloa and Kalāheo: https://oceansafety.app/best/best-juice-coffee-acai-on-the-south-shore
+  - Best Fine Dining & Sunset Dining on the South Shore, Kauaʻi: https://oceansafety.app/best/best-fine-dining-sunset-dining-on-the-south-shore
+  - East Side Poke and Plate Lunch: 5 Places From Līhuʻe to Kapaʻa: https://oceansafety.app/best/best-poke-plate-lunch-on-the-east-side
+  - East Side Shave Ice and Sweets: 6 Places From Līhuʻe to Kapaʻa: https://oceansafety.app/best/best-shave-ice-sweets-on-the-east-side
+  - Best Restaurants on Kauaʻi: the 2026 Reader Vote, With Hours: https://oceansafety.app/best/best-restaurants-kauai
+  - Best Burgers on Kauaʻi: 19 Places: https://oceansafety.app/best/best-burgers-kauai
+  - Best Pizza on Kauaʻi: 13 Places: https://oceansafety.app/best/best-pizza-kauai
+  - Best Garlic Shrimp on Kauaʻi: 9 Places: https://oceansafety.app/best/best-garlic-shrimp-kauai
+  - Hawaiian Food on Kauaʻi: 12 Places for Laulau, Kālua Pork and Poi: https://oceansafety.app/best/best-hawaiian-food-kauai
+  - Best Sushi on Kauaʻi: 17 Places: https://oceansafety.app/best/best-sushi-kauai
+  - Best Seafood Restaurants on Kauaʻi: 16 Places: https://oceansafety.app/best/best-seafood-restaurants-kauai
+  - Best Mexican Food on Kauaʻi: 18 Places: https://oceansafety.app/best/best-mexican-food-kauai
+  - Best Thai Food on Kauaʻi: 14 Places: https://oceansafety.app/best/best-thai-food-kauai
+  - Vegan Restaurants on Kauaʻi: 14 Places: https://oceansafety.app/best/vegan-restaurants-kauai
+- Where to Eat, by Town and by Hour
+  - Where to Eat in Hanalei: 22 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-hanalei
+  - Where to Eat in Princeville: 14 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-princeville
+  - Where to Eat in Kīlauea, by the Lighthouse: 11 Places: https://oceansafety.app/best/where-to-eat-in-kilauea
+  - Where to Eat in Kapaʻa: 37 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-kapaa
+  - Where to Eat in Wailua, Kauaʻi: 19 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-wailua
+  - Where to Eat in Līhuʻe: 38 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-lihue
+  - Breakfast and Coffee Near Līhuʻe Airport: 16 Places: https://oceansafety.app/best/breakfast-and-coffee-near-lihue-airport
+  - Where to Eat in Poʻipū: 26 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-poipu
+  - Where to Eat in Kōloa: 21 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-koloa
+  - Where to Eat in Kalāheo and Lāwaʻi: 10 Places and Their Hours: https://oceansafety.app/best/where-to-eat-in-kalaheo
+  - Where to Eat in Hanapēpē and Port Allen: 11 Places: https://oceansafety.app/best/where-to-eat-in-hanapepe
+  - Where to Eat Near Waimea Canyon, Kauaʻi: 16 Places and Their Hours: https://oceansafety.app/best/where-to-eat-near-waimea-canyon
+  - Oceanfront Restaurants on Kauaʻi: 18 Places That Are Open: https://oceansafety.app/best/oceanfront-restaurants-kauai
+  - Kauaʻi Restaurants Open on Sunday and Monday Night: 42 Places: https://oceansafety.app/best/restaurants-open-sunday-monday-kauai
+  - Open Late on Kauaʻi: 21 Places After 9 PM: https://oceansafety.app/best/late-night-food-kauai
+  - Kauaʻi Restaurants That Have Closed: 44 Places: https://oceansafety.app/best/kauai-restaurants-closed
+- Tours & Activities
+  - Nā Pali Coast Boat Tours: Catamaran or Raft, 5 Companies: https://oceansafety.app/best/best-na-pali-coast-boat-tour-kauai
+  - Kauaʻi Helicopter Tours: 5 Companies Compared: https://oceansafety.app/best/best-helicopter-tour-kauai
+  - Kauaʻi Lūʻau by Night of the Week: 7 Shows: https://oceansafety.app/best/best-luau-kauai
+  - Best Luau on Kauaʻi: Smith's vs Luau Kalamaku: https://oceansafety.app/best/best-luau-kauai-smith-s-vs-kalamaku
+  - Things to Do on Kauaʻi When It Rains: 6 Under a Roof: https://oceansafety.app/best/things-to-do-kauai-when-it-rains
+  - Kauaʻi Ziplines: 3 Courses, With Ages and Weight Limits: https://oceansafety.app/best/best-zipline-kauai
+  - Free Things to Do on Kauaʻi: 6 That Cost Nothing: https://oceansafety.app/best/best-free-things-to-do-kauai
+  - Do You Need a Reservation for Keʻe Beach and Hāʻena State Park?: https://oceansafety.app/best/do-i-need-a-reservation-for-haena-state-park-kee-beach
+  - Do You Need a Car on Kauaʻi? What the Bus and the Shuttle Reach: https://oceansafety.app/best/do-i-need-a-rental-car-kauai-how-to-get-around
+  - Helicopter Tours From Līhuʻe: Check In, Weight and Age Rules: https://oceansafety.app/best/best-helicopter-tours-on-the-east-side
+  - Lūʻau and Hula on Kauaʻi's East Side: 6 Shows: https://oceansafety.app/best/best-luau-cultural-shows-on-the-east-side
+  - Nā Pali Boat Tours by Harbor: Port Allen, Kīkīaola or Hanalei: https://oceansafety.app/best/best-na-pali-boat-tours-on-the-west-side
+  - Adventure Tours on Kauaʻi's East Side: 4 to Book: https://oceansafety.app/best/best-ziplines-adventure-on-the-east-side
+- Hikes & Nature
+  - Easy Kauaʻi Hikes With Kids: 4 Picks, and One That Is Closed: https://oceansafety.app/best/best-easy-family-hikes-kauai
+  - Kauaʻi Waterfalls You Can Drive To: 3 With No Hike: https://oceansafety.app/best/kauai-waterfalls-you-can-drive-to
+  - Nā Pali Coast View Hikes Without a Camping Permit: 3 That Are Open: https://oceansafety.app/best/best-na-pali-view-hike-without-backpacking
+  - Best Waimea Canyon Lookouts, by Mile Marker: https://oceansafety.app/best/best-lookouts-in-waimea-canyon
+- Beaches & Ocean
+  - Best Snorkeling on Kauaʻi for Beginners: 4 Beaches With Lifeguards: https://oceansafety.app/best/best-snorkeling-kauai-for-beginners
+  - Where to See Sea Turtles on Kauaʻi, and How Close You May Get: https://oceansafety.app/best/where-to-see-sea-turtles-kauai
+  - Best Beaches on Kauaʻi for Kids & Toddlers: https://oceansafety.app/best/safest-beach-kauai-for-kids-and-toddlers
+  - Best Beaches for Sunset on Kauaʻi, by Month: https://oceansafety.app/best/best-beach-for-sunset-kauai
+  - Best Snorkeling Near Poʻipū, on the South Shore of Kauaʻi: https://oceansafety.app/best/best-snorkeling-near-poipu-south-shore
+  - Best Snorkeling on the North Shore of Kauaʻi: https://oceansafety.app/best/best-snorkeling-on-the-north-shore
+- Shopping & Gifts
+  - Gifts From Kauaʻi: 10 Shops for Local Souvenirs: https://oceansafety.app/best/best-souvenirs-and-hawaiian-made-gifts-kauai
+  - Best Farmers Markets on Kauaʻi: Our Pick for Each Day: https://oceansafety.app/best/best-farmers-markets-kauai-and-what-days
+  - What to Bring Home From Kauaʻi: Coffee, Chocolate, Salt and Rum: https://oceansafety.app/best/where-to-buy-kauai-coffee-chocolate-and-salt-to-bring-home
+- Family & Kids
+  - Things to Do on Kauaʻi With Kids: 10 Ideas: https://oceansafety.app/best/best-things-to-do-kauai-with-kids
+  - Kauaʻi With a Wheelchair or Stroller: 10 Places: https://oceansafety.app/best/stroller-and-wheelchair-accessible-things-to-do-kauai
+
+## Kauaʻi and Hawaiʻi Island guides
+- Kauaʻi: Plan your trip
+  - 3 Days on Kauaʻi: A Calm, Realistic Itinerary: https://oceansafety.app/guide/3-days-on-kauai
+  - 5 Days on Kauaʻi: The Unhurried Version: https://oceansafety.app/guide/5-days-on-kauai
+  - 1 Day on Kauaʻi: A Cruise Port Plan for Nawiliwili: https://oceansafety.app/guide/1-day-on-kauai-cruise-port
+  - First Time on Kauaʻi: What to Know Before You Go: https://oceansafety.app/guide/first-time-on-kauai-what-to-know
+  - Is Hāʻena State Park Open Today? Keʻe Beach Hours, Reservations and Closures: https://oceansafety.app/guide/is-haena-state-park-open-today
+  - Is the Kalalau Trail Open Today? Permits, Day Hikes and Closures: https://oceansafety.app/guide/is-the-kalalau-trail-open-today
+  - Are Waimea Canyon and Kōkeʻe Open Today? Hours, Fees and Closures: https://oceansafety.app/guide/is-waimea-canyon-open-today
+  - Is Polihale Open Today? The Access Road, Hours and Closures: https://oceansafety.app/guide/is-polihale-open-today
+  - Is Secret Falls Open Today? The Trail and the Wailua River: https://oceansafety.app/guide/is-secret-falls-open-today
+- Kauaʻi: When to go & weather
+  - Best Time to Visit Kauaʻi: https://oceansafety.app/guide/best-time-to-visit-kauai
+  - Kauaʻi Weather Month by Month: https://oceansafety.app/guide/kauai-weather-month-by-month
+  - Kauaʻi Surf Season: When Each Shore Is Calm: https://oceansafety.app/guide/kauai-surf-season-when-each-shore-is-calm
+  - Kauaʻi Weather in January: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-january
+  - Kauaʻi Weather in February: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-february
+  - Kauaʻi Weather in March: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-march
+  - Kauaʻi Weather in April: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-april
+  - Kauaʻi Weather in May: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-may
+  - Kauaʻi Weather in June: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-june
+  - Kauaʻi Weather in July: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-july
+  - Kauaʻi Weather in August: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-august
+  - Kauaʻi Weather in September: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-september
+  - Kauaʻi Weather in October: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-october
+  - Kauaʻi Weather in November: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-november
+  - Kauaʻi Weather in December: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-december
+- Kauaʻi: Wildlife & nature
+  - Sea Turtles on Kauaʻi: Where to See Honu and the 10-Foot Rule: https://oceansafety.app/guide/see-sea-turtles-kauai
+  - Hawaiian monk seals on Kauaʻi (and the legal viewing distance): https://oceansafety.app/guide/hawaiian-monk-seals-kauai
+  - Whale watching on Kauaʻi: https://oceansafety.app/guide/whale-watching-kauai
+  - Kauaʻi birds and the nēnē: https://oceansafety.app/guide/kauai-birds-and-nene
+- Kauaʻi: Getting around & practical
+  - Kauaʻi Reef-Safe Sunscreen Law (Act 104): What You Can and Cannot Bring: https://oceansafety.app/guide/reef-safe-sunscreen-kauai-act-104
+  - What to Pack for Kauaʻi: A Local's Honest List: https://oceansafety.app/guide/what-to-pack-for-kauai
+  - Driving Times Between Kauaʻi Towns (And Why There Is No Loop Road): https://oceansafety.app/guide/kauai-driving-times-between-towns
+  - Cell Service and Connectivity on Kauaʻi: Where You Will and Will Not Have Signal: https://oceansafety.app/guide/cell-service-connectivity-kauai
+  - Poʻipū vs Princeville: Which Side of Kauaʻi to Stay On: https://oceansafety.app/guide/poipu-vs-princeville
+  - Where to Stay on Kauaʻi: Each Side, Honestly: https://oceansafety.app/guide/where-to-stay-on-kauai
+- Hawaiʻi Island: Plan your trip
+  - 3 Days on the Big Island: An Honest First-Timer Itinerary: https://oceansafety.app/big-island/guide/3-days-on-the-big-island
+  - 5 Days on the Big Island: The Full-Island Itinerary: https://oceansafety.app/big-island/guide/5-days-on-the-big-island
+  - 1 Day on the Big Island from the Kona or Hilo Cruise Port: https://oceansafety.app/big-island/guide/1-day-on-the-big-island-cruise-port
+  - Is Hawaiʻi Volcanoes National Park Open Today? Hours, Fees and Closures: https://oceansafety.app/big-island/guide/is-hawaii-volcanoes-national-park-open-today
+  - Is Waipiʻo Valley Road Open Today? Who Can Go Down and How to Check: https://oceansafety.app/big-island/guide/is-waipio-valley-road-open-today
+- Hawaiʻi Island: When to go & weather
+  - The Best Time to Visit the Big Island: Season by Season: https://oceansafety.app/big-island/guide/best-time-to-visit-the-big-island
+  - Big Island Weather Month by Month: What to Actually Expect: https://oceansafety.app/big-island/guide/big-island-weather-month-by-month
+  - Big Island Surf Season: When Each Shore Is Calm (and When It Is Not): https://oceansafety.app/big-island/guide/big-island-surf-season-when-each-shore-is-calm
+  - Mauna Kea: Summit Access, Stargazing, and What to Bring: https://oceansafety.app/big-island/guide/mauna-kea-summit-and-stargazing
+  - Big Island Weather in January: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-january
+  - Big Island Weather in February: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-february
+  - Big Island Weather in March: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-march
+  - Big Island Weather in April: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-april
+  - Big Island Weather in May: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-may
+  - Big Island Weather in June: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-june
+  - Big Island Weather in July: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-july
+  - Big Island Weather in August: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-august
+  - Big Island Weather in September: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-september
+  - Big Island Weather in October: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-october
+  - Big Island Weather in November: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-november
+  - Big Island Weather in December: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-december
+- Hawaiʻi Island: Wildlife & nature
+  - The Kona Manta Ray Night Snorkel: How It Works and How to Do It Safely: https://oceansafety.app/big-island/guide/manta-ray-night-snorkel-big-island
+  - Whale Watching on the Big Island: Season, Where, and How: https://oceansafety.app/big-island/guide/whale-watching-big-island
+  - Where to See Sea Turtles on the Big Island (Respectfully): https://oceansafety.app/big-island/guide/see-sea-turtles-big-island
+  - Snorkel Safety on the Big Island: Where People Get in Trouble: https://oceansafety.app/big-island/guide/big-island-snorkel-safety-where-people-get-in-trouble
+- Hawaiʻi Island: Getting around & practical
+  - Vog on the Big Island: What It Is and How to Plan Around It: https://oceansafety.app/big-island/guide/vog-and-air-quality-on-the-big-island
+  - What to Pack for the Big Island (Including the Cold Parts): https://oceansafety.app/big-island/guide/what-to-pack-for-the-big-island
+  - Big Island Driving Times: Between Towns, and Around the Island: https://oceansafety.app/big-island/guide/big-island-driving-times-between-towns
+  - First Time on the Big Island: What to Know Before You Land: https://oceansafety.app/big-island/guide/first-time-on-the-big-island-what-to-know
+  - Cell Service on the Big Island: Where You Lose Signal: https://oceansafety.app/big-island/guide/cell-service-connectivity-big-island
+  - Big Island Sunscreen Law: What Hawaiʻi County Bans: https://oceansafety.app/big-island/guide/reef-safe-sunscreen-big-island-law
+  - Kona vs Hilo: Which Side of the Big Island to Stay On: https://oceansafety.app/big-island/guide/kona-vs-hilo
 
 ## Sources
 - Wave, wind, UV and rain: Open-Meteo marine and forecast models (https://open-meteo.com/)
