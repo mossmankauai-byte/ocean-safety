@@ -266,9 +266,15 @@ def fetch_alerts():
     return out, feats
 
 
+def off_midnight(t, end):
+    """'Midnight on Monday' is read as either night, so an alert that ends at midnight ends at 11:59 PM of the day before,
+    and one that starts then starts at 12:01 AM. The app says it the same way (nwsWhen in index.html)."""
+    return t + datetime.timedelta(minutes=-1 if end else 1) if (t.hour, t.minute) == (0, 0) else t
+
+
 def until(iso):
     try:
-        t = datetime.datetime.fromisoformat(iso).astimezone(HST)
+        t = off_midnight(datetime.datetime.fromisoformat(iso).astimezone(HST), True)
     except (TypeError, ValueError):
         return ""
     return f" until {t.strftime('%I:%M %p').lstrip('0')} HST {t.strftime('%A')}"
@@ -412,18 +418,21 @@ def surf_cover(feats, beaches, now):
     return None if got is None else {k: got.get(k, {}) for k in beaches}
 
 
-def surf_when(ms, short=False):
-    t = datetime.datetime.fromtimestamp(ms / 1000, HST)
+def surf_when(ms, short=False, end=False):
+    t = off_midnight(datetime.datetime.fromtimestamp(ms / 1000, HST), end)
     hm = t.strftime("%I:%M %p").lstrip("0")
     return f"{t.strftime('%a')} {hm}" if short else f"{hm} HST {t.strftime('%A, %B')} {t.day}"
 
 
 def surf_text(a, short=False):
-    """'High Surf Warning in effect until 6:00 AM HST Saturday, December 26'. The end time is always there when NWS gives one,
-    so the line still reads true after the alert is over."""
+    """'High Surf Warning in effect until 6:00 AM HST Saturday, December 26, then High Surf Advisory until ...'. The end time is
+    always there when NWS gives one, so the line still reads true after the alert is over. The alert that follows is named,
+    because the end of an Advisory is no end of the high surf when a Warning comes next."""
     if not a["now"]:
         return f"{a['ev']} {'from' if short else 'starts'} {surf_when(a['from'], short)}"
-    return a["ev"] + ("" if short else " in effect") + (f" until {surf_when(a['to'], short)}" if a["end"] else "")
+    till = lambda x: f" until {surf_when(x['to'], short, True)}" if x["end"] else ""
+    n = a.get("next")
+    return a["ev"] + ("" if short else " in effect") + till(a) + (f", then {n['ev'].replace('High Surf ', '') if short else n['ev']}{till(n)}" if n else "")
 
 
 def forecast_line(srf, nws, now):

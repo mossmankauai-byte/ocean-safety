@@ -170,6 +170,24 @@
     });
     return hit;
   }
+  // The first alert for beach b that starts after t0 and by t1.
+  function nwsSoon(list,b,t0,t1){
+    var hit=null;
+    (list||[]).forEach(function(a){
+      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+    });
+    return hit;
+  }
+  // The alert that goes on at beach b when alert a ends. A Warning is often followed by an Advisory, and an Advisory
+  // by a Warning, so the end of one is not the end of the high surf. Up to an hour between the two counts as no gap.
+  function nwsNext(list,a,b){
+    var hit=null;
+    if(a&&a.end)(list||[]).forEach(function(x){
+      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+    });
+    return hit;
+  }
   // NWS on the cards. The matcher above is scripts/nws_surf.inc.js, the same text the app carries,
   // so a card and the app flag the same beaches. One request for all of Hawaii, to the same
   // copy on our server the app reads, so the weather service never sees the visitor. The request
@@ -187,6 +205,19 @@
     if(zone)hit=nwsFind(al,{zone:zone,facing:fc,isl:ik},now);
     else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
     return hit?hit.ev:'';
+  }
+  // The sentence for one that starts within 24 hours where none is in effect now, or ''. The surf is not in the calm color
+  // then: it can build before the alert starts. Midnight is said as 12:01 AM, so nobody has to guess which night.
+  function nwsDue(al,zone,fc){
+    var now=Date.now(),hit=null,I0=DATA[ik]||{};
+    if(!al)return '';
+    (zone?[[fc,zone]]:Object.keys(I0).map(function(k){return [I0[k][5],I0[k][8]];})).forEach(function(x){
+      var b={zone:x[1],facing:x[0],isl:ik},a=nwsFind(al,b,now)?null:nwsSoon(al,b,now,now+864e5);
+      if(a&&(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn)))hit=a;
+    });
+    if(!hit)return '';
+    var d=new Date(hit.from+(hit.from%864e5===36e6?6e4:0)),o={timeZone:'Pacific/Honolulu',weekday:'short',month:'short',day:'numeric'};
+    return 'A '+hit.ev+' starts '+d.toLocaleDateString('en-US',o).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:o.timeZone,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ')+' (National Weather Service). ';
   }
   // READINGS: everything on the card comes from our own server, so no weather service sees the
   // visitor. Two requests, each for the whole island: /api/wx?k=live is the app's feed, for the surf
@@ -217,16 +248,16 @@
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null),due=ev?'':nwsDue(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':due)+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
+    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null),due=ev?'':nwsDue(al,b?b.z:null,b?b.fc:null);
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
-    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=high?'b':((!al||!R.calm||lv>=th[0])?'w':'');
-    var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. '+due;
+    var c=high?'b':((!al||due||!R.calm||lv>=th[0])?'w':'');
+    var gap=due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));

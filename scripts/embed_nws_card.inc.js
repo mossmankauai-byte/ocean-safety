@@ -16,3 +16,16 @@
     else Object.keys(I0).forEach(function(k){var a=nwsFind(al,{zone:I0[k][8],facing:I0[k][5],isl:ik},now);if(a&&(!hit||(a.warn&&!hit.warn)))hit=a;});
     return hit?hit.ev:'';
   }
+  // The sentence for one that starts within 24 hours where none is in effect now, or ''. The surf is not in the calm color
+  // then: it can build before the alert starts. Midnight is said as 12:01 AM, so nobody has to guess which night.
+  function nwsDue(al,zone,fc){
+    var now=Date.now(),hit=null,I0=DATA[ik]||{};
+    if(!al)return '';
+    (zone?[[fc,zone]]:Object.keys(I0).map(function(k){return [I0[k][5],I0[k][8]];})).forEach(function(x){
+      var b={zone:x[1],facing:x[0],isl:ik},a=nwsFind(al,b,now)?null:nwsSoon(al,b,now,now+864e5);
+      if(a&&(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn)))hit=a;
+    });
+    if(!hit)return '';
+    var d=new Date(hit.from+(hit.from%864e5===36e6?6e4:0)),o={timeZone:'Pacific/Honolulu',weekday:'short',month:'short',day:'numeric'};
+    return 'A '+hit.ev+' starts '+d.toLocaleDateString('en-US',o).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:o.timeZone,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ')+' (National Weather Service). ';
+  }

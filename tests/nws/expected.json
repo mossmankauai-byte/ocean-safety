@@ -34,7 +34,9 @@
     "shipwreck",
     "wailua",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "chuns_reef": "High Surf Warning",
@@ -78,7 +80,9 @@
     "waikiki",
     "waimanalo_bay",
     "white_plains"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "baby_beach_paia": "High Surf Warning",
@@ -127,7 +131,9 @@
     "ukumehame",
     "wahikuli",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -168,7 +174,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "dec23_advisory": {
@@ -206,7 +214,9 @@
     "shipwreck",
     "wailua",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "chuns_reef": "High Surf Advisory",
@@ -250,7 +260,9 @@
     "waikiki",
     "waimanalo_bay",
     "white_plains"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "baby_beach_paia": "High Surf Advisory",
@@ -299,7 +311,9 @@
     "ukumehame",
     "wahikuli",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -340,7 +354,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "south_summer": {
@@ -378,7 +394,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "ala_moana": "High Surf Advisory",
@@ -422,7 +440,9 @@
     "three_tables",
     "waimanalo_bay",
     "waimea_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "ahihi_laperouse": "High Surf Advisory",
@@ -471,7 +491,9 @@
     "sugar_cove",
     "tavares",
     "waianapanapa"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "honaunau_two_step": "High Surf Advisory",
@@ -512,7 +534,9 @@
     "richardson",
     "spencer",
     "waialea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "east_trades": {
@@ -550,7 +574,9 @@
     "polihale",
     "salt_pond",
     "shipwreck"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "bellows": "High Surf Advisory",
@@ -594,7 +620,9 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "hamoa": "High Surf Advisory",
@@ -643,7 +671,9 @@
     "ukumehame",
     "wahikuli",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "carlsmith": "High Surf Advisory",
@@ -684,7 +714,9 @@
     "puako",
     "spencer",
     "waialea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "overlap": {
@@ -722,7 +754,9 @@
     "secret",
     "tunnels",
     "wainiha"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "ala_moana": "High Surf Warning",
@@ -766,7 +800,9 @@
     "sunset_beach",
     "three_tables",
     "waimea_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "ahihi_laperouse": "High Surf Warning",
@@ -815,7 +851,9 @@
     "spreckelsville",
     "sugar_cove",
     "tavares"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "a_bay": "High Surf Warning",
@@ -855,7 +893,9 @@
    "spencer": "High Surf Warning",
    "waialea": "High Surf Warning",
    "whittington": "High Surf Warning",
-   "_not": []
+   "_not": [],
+   "_then": {},
+   "_due": {}
   }
  },
  "split_shores": {
@@ -893,7 +933,9 @@
     "poipu",
     "salt_pond",
     "shipwreck"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "bellows": "High Surf Warning",
@@ -937,7 +979,9 @@
     "waikiki",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "baby_beach_paia": "High Surf Warning",
@@ -986,7 +1030,9 @@
     "polo",
     "sugar_beach_kihei",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "a_bay": "High Surf Advisory",
@@ -1027,7 +1073,9 @@
     "punaluu",
     "south_point",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "portions": {
@@ -1065,7 +1113,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "ala_moana": "High Surf Advisory",
@@ -1109,7 +1159,9 @@
     "three_tables",
     "waimanalo_bay",
     "waimea_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "ahihi_laperouse": "High Surf Advisory",
@@ -1158,7 +1210,9 @@
     "sugar_cove",
     "tavares",
     "waianapanapa"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "honaunau_two_step": "High Surf Advisory",
@@ -1199,7 +1253,9 @@
     "richardson",
     "spencer",
     "waialea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "no_shore_named": {
@@ -1237,7 +1293,9 @@
     "shipwreck",
     "wailua",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "chuns_reef": "High Surf Advisory",
@@ -1281,7 +1339,9 @@
     "waikiki",
     "waimanalo_bay",
     "white_plains"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "baby_beach_paia": "High Surf Advisory",
@@ -1330,7 +1390,9 @@
     "ukumehame",
     "wahikuli",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -1371,7 +1433,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "pooled": {
@@ -1409,7 +1473,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "_not": [
@@ -1453,7 +1519,9 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "baby_beach_paia": "High Surf Advisory",
@@ -1502,7 +1570,9 @@
     "ukumehame",
     "wahikuli",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "a_bay": "High Surf Advisory",
@@ -1543,7 +1613,9 @@
     "punaluu",
     "richardson",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "not_started": {
@@ -1581,7 +1653,25 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {
+    "anini": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "haena": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "hanalei": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "hideaways": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kalihiwai": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kee": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kekaha": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "lumahai": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "pakala": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "polihale": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "queens_bath": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "salt_pond": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "secret": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "tunnels": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "wainiha": "High Surf Advisory from Wed Dec 23, 6 AM"
+   }
   },
   "oahu": {
    "_not": [
@@ -1625,7 +1715,27 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {
+    "chuns_reef": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "ehukai_pipeline": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "electric_beach": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "haleiwa_alii": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "haleiwa_beach_park": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "ko_olina_lagoon": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kuilima_cove": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "laniakea": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "maili": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "makaha": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "nanakuli": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "pokai_bay": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "sharks_cove": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "sunset_beach": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "three_tables": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "waimea_bay": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "yokohama_bay": "High Surf Advisory from Wed Dec 23, 6 AM"
+   }
   },
   "maui": {
    "_not": [
@@ -1674,7 +1784,25 @@
     "wahikuli",
     "waianapanapa",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {
+    "baby_beach_paia": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "baldwin": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "dt_fleming": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "hana_bay": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "honolua_bay": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "hookipa": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kahului_harbor": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kaihalulu_red_sand": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "kanaha": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "oneloa_ironwoods": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "slaughterhouse_mokuleia": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "spreckelsville": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "sugar_cove": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "tavares": "High Surf Advisory from Wed Dec 23, 6 AM",
+    "waianapanapa": "High Surf Advisory from Wed Dec 23, 6 AM"
+   }
   },
   "hawaii": {
    "_not": [
@@ -1715,7 +1843,241 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
+  }
+ },
+ "follows": {
+  "kauai": {
+   "anini": "High Surf Advisory",
+   "haena": "High Surf Advisory",
+   "hanalei": "High Surf Advisory",
+   "hideaways": "High Surf Advisory",
+   "kalihiwai": "High Surf Advisory",
+   "kee": "High Surf Advisory",
+   "lumahai": "High Surf Advisory",
+   "polihale": "High Surf Advisory",
+   "queens_bath": "High Surf Advisory",
+   "secret": "High Surf Advisory",
+   "tunnels": "High Surf Advisory",
+   "wainiha": "High Surf Advisory",
+   "_not": [
+    "anahola",
+    "baby_beach_kapaa",
+    "baby_beach_poipu",
+    "brennecke",
+    "donkey",
+    "hanamaulu",
+    "kalapaki",
+    "kapaa_beach_park",
+    "kealia",
+    "kekaha",
+    "lawai_beach",
+    "lydgate",
+    "mahaulepu",
+    "moloaa",
+    "pakala",
+    "poipu",
+    "salt_pond",
+    "shipwreck",
+    "wailua",
+    "waipouli"
+   ],
+   "_then": {
+    "anini": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "haena": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "hanalei": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "hideaways": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kalihiwai": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kee": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "lumahai": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "polihale": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "queens_bath": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "secret": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "tunnels": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "wainiha": "High Surf Warning until Mon Dec 28, 11:59 PM"
+   },
+   "_due": {
+    "kekaha": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "pakala": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "salt_pond": "High Surf Advisory from Mon Dec 28, 12:01 AM"
+   }
+  },
+  "oahu": {
+   "chuns_reef": "High Surf Advisory",
+   "ehukai_pipeline": "High Surf Advisory",
+   "haleiwa_alii": "High Surf Advisory",
+   "haleiwa_beach_park": "High Surf Advisory",
+   "kuilima_cove": "High Surf Advisory",
+   "laniakea": "High Surf Advisory",
+   "sharks_cove": "High Surf Advisory",
+   "sunset_beach": "High Surf Advisory",
+   "three_tables": "High Surf Advisory",
+   "waimea_bay": "High Surf Advisory",
+   "_not": [
+    "ala_moana",
+    "bellows",
+    "china_walls",
+    "diamond_head_beach",
+    "duke_kahanamoku",
+    "electric_beach",
+    "fort_derussy",
+    "grays_beach",
+    "hanauma_bay",
+    "kailua_beach_park",
+    "kaimana",
+    "kalama_beach",
+    "ko_olina_lagoon",
+    "kualoa",
+    "kuhio_beach",
+    "lanikai",
+    "magic_island",
+    "maili",
+    "makaha",
+    "makapuu",
+    "nanakuli",
+    "pokai_bay",
+    "pounders",
+    "queens_surf",
+    "sandy_beach",
+    "waialae_kahala",
+    "waikiki",
+    "waimanalo_bay",
+    "white_plains",
+    "yokohama_bay"
+   ],
+   "_then": {
+    "chuns_reef": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "ehukai_pipeline": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "haleiwa_alii": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "haleiwa_beach_park": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kuilima_cove": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "laniakea": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "sharks_cove": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "sunset_beach": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "three_tables": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "waimea_bay": "High Surf Warning until Mon Dec 28, 11:59 PM"
+   },
+   "_due": {
+    "electric_beach": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "ko_olina_lagoon": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "maili": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "makaha": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "nanakuli": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "pokai_bay": "High Surf Advisory from Mon Dec 28, 12:01 AM",
+    "yokohama_bay": "High Surf Advisory from Mon Dec 28, 12:01 AM"
+   }
+  },
+  "maui": {
+   "baby_beach_paia": "High Surf Advisory",
+   "baldwin": "High Surf Advisory",
+   "dt_fleming": "High Surf Advisory",
+   "hana_bay": "High Surf Advisory",
+   "honolua_bay": "High Surf Advisory",
+   "hookipa": "High Surf Advisory",
+   "kahului_harbor": "High Surf Advisory",
+   "kaihalulu_red_sand": "High Surf Advisory",
+   "kanaha": "High Surf Advisory",
+   "oneloa_ironwoods": "High Surf Advisory",
+   "slaughterhouse_mokuleia": "High Surf Advisory",
+   "spreckelsville": "High Surf Advisory",
+   "sugar_cove": "High Surf Advisory",
+   "tavares": "High Surf Advisory",
+   "waianapanapa": "High Surf Advisory",
+   "_not": [
+    "ahihi_laperouse",
+    "big_beach_makena",
+    "blackrock_puukekaa",
+    "charley_young",
+    "hamoa",
+    "hanakaoo",
+    "honokowai",
+    "kaanapali",
+    "kahana_pohaku",
+    "kahekili_airport",
+    "kamaole_i",
+    "kamaole_ii",
+    "kamaole_iii",
+    "kapalua_bay",
+    "keawakapu",
+    "kihei_cove_park",
+    "koki",
+    "launiupoko",
+    "little_beach_puu_olai",
+    "makena_landing",
+    "maluaka",
+    "mokapu_ulua",
+    "napili_bay",
+    "olowalu",
+    "palauea_white_rock",
+    "polo",
+    "sugar_beach_kihei",
+    "ukumehame",
+    "wahikuli",
+    "wailea"
+   ],
+   "_then": {
+    "baby_beach_paia": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "baldwin": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "dt_fleming": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "hana_bay": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "honolua_bay": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "hookipa": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kahului_harbor": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kaihalulu_red_sand": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "kanaha": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "oneloa_ironwoods": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "slaughterhouse_mokuleia": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "spreckelsville": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "sugar_cove": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "tavares": "High Surf Warning until Mon Dec 28, 11:59 PM",
+    "waianapanapa": "High Surf Warning until Mon Dec 28, 11:59 PM"
+   },
+   "_due": {}
+  },
+  "hawaii": {
+   "carlsmith": "High Surf Advisory",
+   "honolii": "High Surf Advisory",
+   "leleiwi": "High Surf Advisory",
+   "onekahakaha": "High Surf Advisory",
+   "pololu": "High Surf Advisory",
+   "richardson": "High Surf Advisory",
+   "_not": [
+    "a_bay",
+    "hapuna",
+    "honaunau_two_step",
+    "honuapo",
+    "hookena",
+    "kaalualu",
+    "kahaluu",
+    "kamakahonu",
+    "kaunaoa",
+    "kealakekua_manini",
+    "kehena",
+    "kekaha_kai",
+    "kiholo",
+    "kohanaiki",
+    "kua_bay",
+    "kukio_kikaua",
+    "magic_sands",
+    "mahaiula",
+    "mahukona",
+    "makalawena",
+    "mauna_lani_makaiwa",
+    "mauumae",
+    "old_kona_airport",
+    "papakolea",
+    "pohoiki",
+    "puako",
+    "punaluu",
+    "south_point",
+    "spencer",
+    "waialea",
+    "whittington"
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "ended": {
@@ -1753,7 +2115,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "_not": [
@@ -1797,7 +2161,9 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "_not": [
@@ -1846,7 +2212,9 @@
     "wahikuli",
     "waianapanapa",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -1887,7 +2255,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "cancelled": {
@@ -1925,7 +2295,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "_not": [
@@ -1969,7 +2341,9 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "_not": [
@@ -2018,7 +2392,9 @@
     "wahikuli",
     "waianapanapa",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -2059,7 +2435,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  },
  "all_clear": {
@@ -2097,7 +2475,9 @@
     "wailua",
     "wainiha",
     "waipouli"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "oahu": {
    "_not": [
@@ -2141,7 +2521,9 @@
     "waimea_bay",
     "white_plains",
     "yokohama_bay"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "maui": {
    "_not": [
@@ -2190,7 +2572,9 @@
     "wahikuli",
     "waianapanapa",
     "wailea"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   },
   "hawaii": {
    "_not": [
@@ -2231,7 +2615,9 @@
     "spencer",
     "waialea",
     "whittington"
-   ]
+   ],
+   "_then": {},
+   "_due": {}
   }
  }
 }

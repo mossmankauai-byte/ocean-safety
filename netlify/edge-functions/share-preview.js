@@ -54,7 +54,7 @@
 // for and sent. If a range that starts at byte 0 comes back anyway, its head is rewritten
 // and its Content-Range is corrected by the bytes the head grew.
 
-import { nwsRead, nwsFind } from '../functions/data/nws_surf.mjs';
+import { nwsRead, nwsFind, nwsSoon, nwsNext } from '../functions/data/nws_surf.mjs';
 import { SHORES } from '../functions/data/beach_shores.mjs';
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
@@ -223,16 +223,22 @@ async function surfAlerts(origin, now) {
   return j && now - Date.parse(j.at) <= ALERT_MAX_AGE ? nwsRead(j) : null;
 }
 
-// The alert covering this beach now, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
+// The alert covering this beach now or within 24 hours, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
 // app's own way of writing the time), or ''. One with no end time carries today's date.
 function alertOn(list, isl, beach, now) {
   const [zone, facing] = SHORES[isl][beach] || [];
-  const a = zone ? nwsFind(list, { zone, facing, isl }, now) : null;
+  const at = { zone, facing, isl }, a = zone ? nwsFind(list, at, now) : null, soon = zone && !a ? nwsSoon(list, at, now, now + 864e5) : null;
+  // Midnight reads as either night: an end there is 11:59 PM of the day before, a start is 12:01 AM, as in the app.
+  const when = (t, end) => {
+    const say = (o) => new Date(t % 864e5 === 36e6 ? t + (end ? -6e4 : 6e4) : t).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o });
+    return say({ weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '') + ', '
+      + say({ hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, ' ');
+  };
+  if (soon) return 'NWS ' + soon.ev + ' from ' + when(soon.from);
   if (!a) return '';
   if (!a.end) return 'NWS ' + a.ev + ', ' + hawaiiToday(new Date(now));
-  const say = (o) => new Date(a.to).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o });
-  return 'NWS ' + a.ev + ' until ' + say({ weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '') + ', '
-    + say({ hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, ' ');
+  const n = nwsNext(list, a, at), one = n && n.ev === a.ev, till = (x) => (x.end ? ' until ' + when(x.to, true) : '');
+  return 'NWS ' + a.ev + till(one ? n : a) + (n && !one ? ', then ' + n.ev.replace('High Surf ', '') + till(n) : '');
 }
 
 export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS) {

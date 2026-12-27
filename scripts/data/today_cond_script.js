@@ -15,10 +15,12 @@
   // Alerts the app or another page already read on this phone. An alert with time left stays up.
   try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});N.at=+s0.at||0;}}catch(e){}
   function state(){return N.failed?'down':N.list&&Date.now()-N.at<=MAX?'ok':N.busy?'wait':'down';}
-  function when(t){var o={timeZone:tz},d=new Date(t);return d.toLocaleDateString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');}
+  // Midnight reads as either night, so an end (end) at midnight is 11:59 PM of the day before, and a start is 12:01 AM.
+  function when(t,end){var d=new Date(t%864e5===36e6?t+(end?-6e4:6e4):t);return d.toLocaleDateString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');}
   function on(b){return nwsFind(N.list,b,Date.now());}
   // An alert that covers the beach and starts in the next 24 hours.
-  function soon(b){var t=Date.now();return nwsFind((N.list||[]).filter(function(a){return a.from>t;}),b,t,t+DAY);}
+  function soon(b){var t=Date.now();return nwsSoon(N.list,b,t,t+DAY);}
+  function till(a){return a.end?' until '+when(a.to,1):'';}
   function unchecked(){return 'Surf advisories could not be checked. '+(N.at?'Last checked '+when(N.at)+'. ':'')+'Before you go in, look at '+LINK+'.';}
   function getAlerts(){
     if(N.busy)return;
@@ -40,9 +42,9 @@
   if(!glance&&box){glance=box.cloneNode(false);box.parentNode.insertBefore(glance,box.nextSibling);}
   var SRC=' (official: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>).';
   function draw(){
-    var st=state(),a=on(B.nws),n=soon(B.nws),h='',now=Date.now();
-    if(n&&a&&(a.warn||!n.warn))n=null;
-    if(a)h+=lean('<b>'+a.ev+'</b><br>A National Weather Service '+a.ev+' is in effect'+(a.end?' until '+when(a.to):'')+'. '
+    // f: the alert that follows the one in force. Two of one kind in a row read as one that lasts longer.
+    var st=state(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,n=f?null:soon(B.nws),h='',now=Date.now();
+    if(a)h+=lean('<b>'+a.ev+'</b><br>A National Weather Service '+a.ev+' is in effect'+till(one?f:a)+'. '+(f&&!one?'A '+f.ev+' follows'+till(f)+'. ':'')
       +(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
       +' Stay out of the water, even if it looks calm.','bad');
     if(n)h+=lean('A National Weather Service '+n.ev+' starts '+when(n.from)+'. Surf can build before then.','warn');
@@ -52,7 +54,7 @@
     // The suggested beach shows only when a good check finds no alert, now or in the next 24 hours, at either beach.
     if(alt)alt.style.display=st==='ok'&&!a&&!n&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
     if(glance&&st!=='wait'){
-      if(a)glance.innerHTML='NWS surf alert: '+a.ev+' in effect'+(a.end?' until '+when(a.to):'')+SRC;
+      if(a)glance.innerHTML='NWS surf alert: '+a.ev+' in effect'+till(one?f:a)+(f&&!one?', then '+f.ev+till(f):'')+SRC;
       else if(n)glance.innerHTML='NWS surf alert: '+n.ev+' starts '+when(n.from)+SRC;
       else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
       else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');

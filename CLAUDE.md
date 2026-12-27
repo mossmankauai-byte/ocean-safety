@@ -312,12 +312,59 @@ read at an offset around the hit.
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
+- A surf alert counts from 24 hours before it starts. In that time nothing on a beach it covers reads green or "calm", its pin, its shore chip and the
+  kids picks included, and the card says when the alert starts (`nwsAhead`, `c.nws_soon` and `nwsHold` in `index.html`). The wave height stays. A card
+  under an alert also names the one that follows (`nwsNext`): on Dec 27 2026 an Advisory ran until midnight and a Warning took over. Only the island
+  picker and the chip at the top of the map speak of alerts in force alone. An end at midnight reads "until Sun Dec 27, 11:59 PM" and a start then
+  "Mon Dec 28, 12:01 AM" (`nwsWhen`), because "Mon, 12 AM" is taken for either night.
+- A trail or an activity by the sea names the surf alert on its card, as a beach does. It carries `sea`, the shores it lies on or its path runs along,
+  each as `[forecast zone, degrees the shore faces]`, or `beach_id` when the place is one of our beaches: then the card says word for word what that
+  beach's card says, the State's water advisory included. `nwsPlace` in `index.html` reads both, and "Best trails now" leaves out a trail while an alert
+  covers its shore, starts there within 24 hours or could not be checked. Until Dec 27 2026 only a beach did it: 19 trails, among them Kalalau and Kaʻena
+  Point, and 37 activity cards, 26 of them beaches with a second card on the Family tab, said nothing under a High Surf Warning. A new trail or activity
+  gets one of the two, or a reason in `OUT` of `scripts/test_sea_places.py`, which measures every pin and path against the coast. After a change run it
+  and `node tests/nws/places.mjs`, which opens all 218 cards on 18 made up days.
+- Which beach an alert covers is decided in `scripts/nws_surf.inc.js`, which stands word for word in `index.html`. After a change there or in the alert
+  block of `index.html` run `python3 scripts/sync_nws_copies.py` (Dashboard, 154 beach pages, `steward.html`, `p/demo.html`),
+  `node scripts/build_embed_data.mjs` (the partner cards are built from `scripts/embed_badge.tpl.js` and `scripts/embed_multi.tpl.js`: an edit in
+  `embed/badge.js` is lost), `node scripts/calm_now.mjs --asset`, then `node scripts/calm_now.mjs --pages` (the island and snorkel pages hold the
+  answer and the address of their script). The tests share the days in `tests/nws/cases.json` and what each beach has on them in `expected.json`,
+  written by `node tests/nws/run.mjs --update`: the alert, `_then` the one that follows and `_due` the one to come. Run `run.mjs`, `calls.mjs`,
+  `cards.mjs`, `picker.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`, `tests/share/run.mjs`,
+  `tests/share-preview/run.mjs`, `tests/dashboard/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
+- The line at the top of a beach card is the app's one answer about getting in the water, and nothing else the app says about that beach is bolder.
+  Until Dec 27 2026 that line changed with the filter (with Snorkel on, most cards said "Stay out" on a flat day), a quick answer said "look good" under
+  a caution, a saved beach read "Calmer today" at 5 feet of surf, and the mark for surfing was green at any height. `outWhy` (the reason to stay out)
+  and `listStatus` (green in a list only when swimming or snorkeling scores green) hold the rule, and a mark in `_intentV` is never green by default.
+  A wave height has one word in the app and on the Dashboard: `surfWord` (Flat, Small, Moderate, Big surf). "Calm" and "calmer" are calls, never
+  heights. A sentence on the card needs an element of its own, or it stays in English in Japanese and Hindi. `node tests/nws/calls.mjs` opens every card
+  on four islands at seven wave heights and reads it in all three languages.
+- `new Date()` is the clock of the phone, and half of the visitors plan from another time zone. `hstNow()` in `index.html` is Hawaiʻi's clock,
+  and `hstClock()` writes an hour of it, with "Hawaiʻi time" behind it on a phone elsewhere. Until Dec 27 2026 someone in New York saw night on
+  every pin from 1 PM in Hawaiʻi, another tide, and tomorrow's forecast as today's. The tide on a card is NOAA's own hourly predictions
+  (`LIVE.tide_day`, `tideAt`), never a drawn wave. `node tests/clock/run.mjs` opens the app in five time zones at nine moments and holds the list of
+  lines that may read the phone's clock (`PHONE`): a new one needs its reason there.
+- A wind, a UV index and a current have one word each in the app, as a wave height has: `windWord`, `uvWord`, `channelLevel`. No current is green, and only
+  a wind from the northeast or the east under 22 mph is called trade winds. The map's filter colors the pins of the map and nothing else: the
+  Family tab, the day plan and the Outlook ask `waterScore`, which rates a beach for swimming and snorkeling.
+- The color of a side of the island (`regionStatus`, in the shore bar and the Outlook) is made of the calls of its own beaches: green with at least half
+  of its swim and snorkel beaches green and 3 feet or less beside it, red over 6 feet or with no beach to go in at. On Kauaʻi's west side and on Oʻahu's
+  leeward side the height beside it is that of the most exposed beach, so calm lagoons never turn 8 feet green. Until Dec 27 2026 it counted six
+  activities, sunset among them, and a side was green at 2 feet of surf with every beach on it under a caution. The day plan says "water
+  looks calm" only of a green side. `_planWaterRank` decides which beach it may name: never a ledge, a surf break or a beach for walking, and on a
+  later day none where the forecast is over the height at which a card says stay out. `node tests/nws/calls.mjs` compares all of it with the cards.
+- The translation layer in `index.html` swaps one text node at a time. So a sentence that changes stands in an element of its own, and a text with a number
+  needs a pattern (`I18N_PAT`): what a pattern catches is looked up in the dictionary only. `data-k` on an element names the entry to look up first, for a
+  short word with two meanings. Labels (`aria-label`, `title`, `placeholder`) are translated when their element is added: one that is set later goes
+  through `shT(...)` where it is written. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
+  out in English in Japanese and Hindi. After a change to a text of the app run `node tests/lang/run.mjs`, then `node tests/lang/screens.mjs`,
+  which opens the app's own screens in both languages and lists every text still in English.
 - The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not
   reach them. Until Dec 27 2026 the tab never named a surf alert, put a park the County had closed and two trails the State had closed in front of
   hotel staff as good picks, and on another island read Kauaʻi's beaches with that island's surf. What an agency says now comes before the weather
   there. `OS_NOTICES` in `dashboard.html` holds the surf alerts, the State's water advisories and the river gauges: under an alert no wave height is
-  shown, an answer older than 45 minutes never reads as "no alert", and a boat, a hike along the water or a beach that is calm now names an alert that
-  starts later today. A closed park or trail (`park_closed` and `status`, copied from the records by the script above) is in no list and stands in the
+  shown, an answer older than 45 minutes never reads as "no alert", and a boat or a beach names an alert that starts within 24 hours and is not green
+  until then, as in the guide. A closed park or trail (`park_closed` and `status`, copied from the records by the script above) is in no list and stands in the
   line "Not today". The rule for which beach an alert covers is a copy that `python3 scripts/sync_nws_copies.py` writes. The picks are for Kauaʻi only,
   as the tables are. After a change to the tab, to the alert rule or to a closure, run `node tests/dashboard/run.mjs`: it opens the tab on made up days,
   without a browser.

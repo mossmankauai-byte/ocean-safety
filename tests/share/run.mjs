@@ -63,14 +63,14 @@ async function open(island, now, { surf = 0.8, qs = '', feed, tick = false } = {
 // Every message the page can send now, beside what the app itself knows about each place.
 const read = (page) => page.evaluate(() => {
   const beaches = B.filter((b) => !b.warning_only).map((b) => {
-    openSheet(b.id); const a = nwsFor(b), c = scored[b.id]._c, k = window._shBeach.k;
-    return { id: b.id, name: b.name, shut: b.park_closed ? `${document.getElementById('sheet').innerText} ${_QA_ANS.join(' ')}`.replace(/<[^>]+>|\s+/g, ' ') : '', m: shBeachMessage(b.id), ev: a ? a.ev : '', k, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
+    openSheet(b.id); const a = nwsFor(b), c = scored[b.id]._c, k = window._shBeach.k, n = nwsAhead(b, a), x = a && nwsNext(NWS.list, a, _nwsB(b));
+    return { id: b.id, name: b.name, shut: b.park_closed ? `${document.getElementById('sheet').innerText} ${_QA_ANS.join(' ')}`.replace(/<[^>]+>|\s+/g, ' ') : '', m: shBeachMessage(b.id), ev: a ? a.ev : '', due: n ? `A National Weather Service ${n.ev} starts ${nwsWhen(n.from)}. Surf can build before then.` : '', then: x ? `A ${x.ev} follows until ${nwsWhen(x.to, 1)}.` : '', k, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
   });
   closeSheet();
   const sides = OUTLOOK_REGIONS.map((g) => {
-    const a = nwsArea(g.r, Date.now()), here = B.filter((b) => !b.warning_only && (!g.r || b.r === g.r));
-    return { key: g.key, m: shOutlookMessage(g), ev: a ? a.ev : '', all: !!(a && a.all),
-      calmer: here.filter((b) => !noLifeguard(b) && !nwsFor(b) && score(b, scored[b.id]._c, ['snorkel', 'swim']).status === 'green').map((b) => b.name), names: here.map((b) => b.name) };
+    const a = nwsArea(g.r, Date.now()), n = nwsAreaAhead(g.r), here = B.filter((b) => !b.warning_only && (!g.r || b.r === g.r));
+    return { key: g.key, m: shOutlookMessage(g), ev: a ? a.ev : '', due: n ? nwsWhen(n.from) : '', then: a && a.next ? `A ${a.next.ev} follows until ${nwsWhen(a.next.to, 1)}.` : '', all: !!(a && a.all),
+      calmer: here.filter((b) => !noLifeguard(b) && !nwsFor(b) && !nwsAhead(b) && score(b, scored[b.id]._c, ['snorkel', 'swim']).status === 'green').map((b) => b.name), names: here.map((b) => b.name) };
   });
   return { beaches, sides };
 });
@@ -106,17 +106,20 @@ function judge(tag, r, isl, L, state = '') {
     if (b.ev) {
       ok(b.m.includes(`): ${w.out}`) && !w.calm.test(b.m), `${t}: covered, but says ${b.m}`);
       if (!L) ok(b.m.includes(`A National Weather Service ${b.ev} is in effect until `), `${t}: alert or its end not named: ${b.m}`);
+      if (!L) ok(b.m.includes(b.then), `${t}: the alert that follows is not named: ${b.m}`);
       ok(!/\d ?ft\b/.test(b.m), `${t}: a surf number under an alert: ${b.m}`);
       if (state === 'stale') ok(!/mph/.test(b.m), `${t}: an old wind reading went out: ${b.m}`);
     } else {
       ok(b.m.includes(`${b.es.toFixed(1)} ft`), `${t}: surf is not the card's ${b.es}: ${b.m}`);
-      if (state || !b.water) ok(!w.calm.test(b.m), `${t}: calm with ${state || 'swim and snorkel below green'}: ${b.m}`);
+      if (b.due) ok(b.k === 'amber' && (L || b.m.includes(b.due)), `${t}: an alert is on the way, the card is ${b.k} and the message says ${b.m}`);
+      if (state || !b.water || b.due) ok(!w.calm.test(b.m), `${t}: calm with ${state || 'swim and snorkel below green'}: ${b.m}`);
       ok(b.m.includes(w.un) === (state === 'failed'), `${t}: wrong about the alert check: ${b.m}`);
       if (!state && !L && b.k === 'green') ok(b.m.includes('): Calm conditions today. '), `${t}: not the card's call: ${b.m}`);
     }
   }
   for (const s of r.sides) {
     const t = `${tag} side ${s.key}`;
+    if (!L && state !== 'stale') ok(s.m.includes(s.due) && s.m.includes(s.then), `${t}: the alert to come or the one that follows is not named: ${s.m}`);
     if (state === 'stale' && !s.ev) { ok(s.m === '', `${t}: an old reading went out: ${s.m}`); continue; }
     if (!ok(s.m.startsWith(place), `${t}: does not open with the island: ${s.m}`)) continue;
     common(t, s.m, w, L, names);
@@ -133,13 +136,14 @@ const done = async (p, tag) => { ok(!p.errs.length, `${tag}: page error ${p.errs
 const say = (m) => console.log(m);
 
 // 1. Every beach and side, with real alerts and with none.
-const RUNS = [...['dec16_warning', 'dec23_advisory', 'south_summer', 'split_shores', 'all_clear'].map((c) => [c, '']), ...['dec23_advisory', 'dec16_warning', 'all_clear'].flatMap((c) => [[c, 'ja'], [c, 'hi']])];
-const seen = {};
+const RUNS = [...['dec16_warning', 'dec23_advisory', 'south_summer', 'split_shores', 'not_started', 'follows', 'all_clear'].map((c) => [c, '']), ...['dec23_advisory', 'dec16_warning', 'follows', 'all_clear'].flatMap((c) => [[c, 'ja'], [c, 'hi']])];
+const seen = {}, ahead = { due: 0, then: 0 };
 await pool(RUNS.flatMap(([name, L]) => Object.keys(ISLANDS).map((isl) => async () => {
   const c = cases[name], tag = `${name} ${isl} ${L || 'en'}`, p = await open(isl, c.now, { qs: L && '&lang=' + L, feed: () => answer(c) });
   await inLang(p, L); const r = await read(p); judge(tag, r, isl, L);
   if (name === 'all_clear') ok(r.beaches.every((b) => !b.ev) && r.sides.some((s) => s.names.some((n) => s.m.includes(n))), `${tag}: no calmer beach named on a clear day, so the checks above prove nothing`);
   seen[`${name} ${L || 'en'}`] = (seen[`${name} ${L || 'en'}`] || 0) + r.beaches.filter((b) => b.ev).length;
+  ahead.due += r.beaches.filter((b) => b.due).length; ahead.then += r.beaches.filter((b) => b.then).length;
   if (list && isl === 'kauai') say([r.beaches.find((b) => b.ev), r.beaches.find((b) => !b.ev), ...r.sides].filter(Boolean).map((x) => '   ' + x.m).join('\n'));
   // The surf is up and no alert is out: green on walking alone must not read calm in a text.
   if (name === 'all_clear' && !L) { await p.evaluate(setFeed, 6); await p.evaluate(async () => { await fetchLive(); await rescore(); }); judge(tag + ' surf 6', await read(p), isl, L); }
@@ -147,6 +151,8 @@ await pool(RUNS.flatMap(([name, L]) => Object.keys(ISLANDS).map((isl) => async (
 })));
 for (const k in seen) say(`messages         ${k}: ${seen[k]} covered beaches`);
 ok(seen['dec23_advisory en'] > 0 && seen['dec16_warning en'] > 0, 'no beach was covered, so the alert checks prove nothing');
+ok(ahead.due > 0 && ahead.then > 0, `no alert to come (${ahead.due}) or none that follows (${ahead.then}), so those checks prove nothing`);
+say(`messages         ${ahead.due} before an alert starts, ${ahead.then} name the one that follows`);
 
 // 2. The alert check failed or has not answered, and the surf reading is old or missing.
 await pool(['', 'ja', 'hi'].flatMap((L) => [
@@ -178,12 +184,12 @@ await pool([['starts', '2026-12-23T05:50:00-10:00', cases.not_started], ['ends',
   for (const what of ['card', 'outlook']) {
     if (what === 'card') await p.evaluate(() => { openSheet('anini'); pcShare(document.querySelector('#sc button[data-name]')); });
     else await p.evaluate(() => { shClose(); window._outlookRegion = 'north'; openOutlookSheet('surf'); shOutlook(document.querySelector('#sc .sh-ol')); });
-    const a = /National Weather Service/, first = await shown();
-    ok(a.test(first) === (k === 'ends'), `alert ${k}, ${what}: wrong before: ${first}`);
+    const on = /National Weather Service High Surf \w+ is in effect/, due = /starts Wed Dec 23, 6 AM\. Surf can build before then\./, first = await shown();
+    ok(on.test(first) === (k === 'ends') && due.test(first) === (k === 'starts') && !/could not be checked/.test(first), `alert ${k}, ${what}: wrong before: ${first}`);
     t += 11 * 6e4; await p.clock.runFor(11 * 6e4); await new Promise((r) => setTimeout(r, 400));
-    const then = await shown(); ok(a.test(then) === (k === 'starts'), `alert ${k}, ${what}: the open share sheet still says ${then}`);
+    const then = await shown(); ok(on.test(then) === (k === 'starts') && !due.test(then), `alert ${k}, ${what}: the open share sheet still says ${then}`);
     // Back to where it began, for the Outlook sheet.
-    t = Date.parse(now); await p.clock.setSystemTime(new Date(t)); await p.evaluate(async () => { closeSheet(); await nwsFetch(); await fetchLive(); await rescore(); });
+    t = Date.parse(now); await p.clock.setSystemTime(new Date(t)); await p.evaluate(async () => { closeSheet(); NWS.at = 0; await nwsFetch(); await fetchLive(); await rescore(); });
   }
   say(`open share sheet alert ${k}: the message changed by itself`); await done(p, `alert ${k}`);
 }));
