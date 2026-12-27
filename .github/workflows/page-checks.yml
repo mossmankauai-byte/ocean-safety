@@ -63,3 +63,5 @@ jobs:
         run: python3 scripts/test_faq_data.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs
+      - name: A tour card names the tour that is sold, where it meets, and the days and hours it runs
+        run: node tests/tours/run.mjs

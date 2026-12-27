@@ -7,6 +7,33 @@
   var ISL = (typeof window !== 'undefined' && window.ISLANDS) ? window.ISLANDS
           : (typeof ISLANDS !== 'undefined' ? ISLANDS : null);
   if (!ISL || !ISL.oahu) { try { console.warn('[oahu] ISLANDS.oahu not ready'); } catch(e){} return; }
+  // TOURS. What each GetYourGuide id sells, who runs it, where guests meet and when it leaves was read on Dec 27 2026: scripts/data/tours_sold.json says
+  // where. An id sells what it sells, whatever the title here says. Until then 18 of the 22 cards of Maui and Oʻahu named another tour, company or harbor.
+  // `place` is where guests meet, with a pin (`lat`, `lon`, `n`) when that is one place. `runs` holds the days, months and hour, read by _tourRuns in index.html.
+  // The rules read surf in feet, wind in miles an hour and, as `precip`, the rain of the whole day in millimeters: under 2 is light, from 8 on heavy.
+  // Use the rule names that stand here and no new one: a phone can hold this file with an older index.html, and a name it lacks stops the whole island.
+  // A new sentence needs its Japanese and Hindi. After a change run node tests/tours/run.mjs.
+  var rough = function(c){ return !!(c.brown || c.nws || (c.es > 6 && !c.surf_unknown)); };   // a day without a surf reading counts as 99 feet
+  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast. A day on land fits better" };
+  var LAND_OK = { level:"yes", reason:"This one does not depend on the ocean" };
+  var WET_STOPS = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. The stops and trails will be wet" };
+  var WET_DECK = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. You will get wet" };
+  var WET_SEA = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. There may be less to see under water" };
+  var BOAT_OK = { level:"yes", reason:"No big surf, strong wind or brown water in the forecast" };
+  var SUNSET = [
+    { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. The sunset sail may be canceled" },
+    { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. The deck may be cold and bumpy" },
+    WET_DECK,
+    { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
+  ];
+  var SUNSET_OK = { level:"yes", reason:"No big surf or strong wind in the forecast" };
+  var FLIGHT = [
+    { if:RULES.windAbove(28), level:"no", reason:"Strong wind in the forecast. Flights may be canceled" },
+    { if:RULES.rainActive(8), level:"no", reason:"Heavy rain in the forecast. Flights may be canceled" },
+    { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. A flight may have to wait for clear air" },
+    { if:RULES.cloudAbove(60), level:"maybe", reason:"Cloudy in the forecast. The views inland may be hidden" },
+    { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect a bumpy flight" }
+  ];
   ISL.oahu.data = {
     beaches: [
   {
@@ -1574,6 +1601,99 @@
 {"id":"green_world_coffee_farm","website":"https://www.greenworldcoffeefarm.com/","name":"Green World Coffee Farm","n":"Green World","r":"North Shore","lat":21.51297,"lon":-158.04122,"type":"coffee farm cafe","price":"$","hours":"Open daily 7am-6pm","tip":"Working coffee farm and roastery on Kamehameha Highway just past Wahiawa, the classic caffeine stop en route to the North Shore. Free tastings and a stroll through the coffee trees.","tags":["coffee","farm","roadtrip","tastings","north_shore"]},
 {"id":"chadlous_coffee_kailua","website":"https://www.chadlouscoffeeroasters.com/","phone":"(808) 263-7930","name":"ChadLou's Coffee Roasters","n":"ChadLou's","r":"Windward","lat":21.39451,"lon":-157.74495,"type":"coffee roaster","price":"$","hours":"Open daily 6:30am-4pm","tip":"Kailua's small-batch roaster pouring Hawaii-grown single origins and strong espresso. A local alternative to the busier beach-town cafes. Grab a bag of beans to take home.","tags":["coffee","roaster","kailua","local","quick"]}
 ],
-    tours: [{"id":"421872","category":"land","title":"Diamond Head Crater Hike & Summit","subtitle":"1.5–2 hrs · From $64 · ★ 4.4 (452)","icon":"△","color":"#a16207","r":"South Shore","when":"Best early morning before heat and crowds; clear, low-rain days","rules":[{"if":RULES.rainActive(0.3),"level":"no","reason":"Active rain — exposed crater trail gets slick and views vanish"},{"if":(c => (c.uv||0) >= 9),"level":"maybe","reason":"Very high UV — go at sunrise and bring water"},{"if":RULES.hourFrom(13),"level":"maybe","reason":"Afternoon heat on an exposed trail — mornings are far better"}],"default":{"level":"yes","reason":"Clear, dry conditions — classic Honolulu summit hike"},"_note":"Diamond Head State Monument (Lēʻahi), Honolulu. Reservation required for out-of-state visitors via gostateparks.hawaii.gov. Rating ~4.6 widely reported but [verify rating]. Affiliate tour id [verify] — many GetYourGuide/Viator operators run guided Diamond Head trips."},{"id":"646097","category":"water","title":"Hanauma Bay Snorkel Experience","subtitle":"Half day · From $85 · ★ 4.0 (120)","icon":"◌","color":"#0f4c5c","r":"South Shore","when":"Best on calm, clear days with low swell and good visibility","rules":[{"if":RULES.brown(),"level":"no","reason":"Brown water advisory — visibility gone, try a land tour instead"},{"if":RULES.bigSurf(5),"level":"no","reason":"Surf too big — reef entry unsafe and bay may close"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Windy — surface chop reduces snorkel visibility"}],"default":{"level":"yes","reason":"Calm, clear water — premier protected snorkel reef"},"_note":"Hanauma Bay Nature Preserve, Honolulu. Closed Mon & Tue; reservations required via pros.hnl.info. Rating ~4.7 [verify rating]. Affiliate tour id [verify]; many operators sell snorkel-gear + transport packages."},{"id":"1323888","category":"land","title":"Kualoa Ranch Jurassic Adventure Tour","subtitle":"1.5–2 hrs · From $63 · ★ 4.6 (669)","icon":"△","color":"#365314","r":"Windward","when":"Sheltered valley tour — good rainy-day or rough-surf alternative","rules":[{"if":c => c.brown || c.es > 6,"level":"yes","reason":"Ocean is rough today — perfect day for the valley instead"},{"if":RULES.rainActive(0.5),"level":"maybe","reason":"Heavy rain — runs rain-or-shine but trails get muddy"}],"default":{"level":"yes","reason":"Great day for the famous movie-site valley tour"},"_note":"Kualoa Ranch, Kāneʻohe (Windward Oʻahu). Very high review volume on Tripadvisor/Google, ~4.7 [verify exact count]. Affiliate tour id [verify]."},{"id":"1323789","category":"water","title":"Kāneʻohe Bay Sandbar Snorkel & Turtle Sail","subtitle":"3–4 hrs · From $63 · ★ 4.1 (7)","icon":"⤳","color":"#16a34a","r":"Windward","when":"Best when trade winds and swell are low; calm bay days","rules":[{"if":RULES.bigSurf(5),"level":"no","reason":"Too rough — sandbar boats may cancel"},{"if":RULES.windAbove(25),"level":"maybe","reason":"Strong trades — choppy, chilly ride across the bay"},{"if":RULES.brown(),"level":"maybe","reason":"Recent heavy rain may cloud the bay water"}],"default":{"level":"yes","reason":"Calm bay day — great for the sandbar and turtles"},"_note":"Kāneʻohe Bay / Ahu o Laka sandbar, Windward Oʻahu. Multiple operators (Captain Bob's, Holokai, etc.) rate ~4.8 [verify rating]. Affiliate tour id [verify]."},{"id":"1340607","category":"water","title":"North Shore Turtle & Reef Snorkel Tour","subtitle":"2–3 hrs · From $151 · New on GetYourGuide","icon":"◌","color":"#0f4c5c","r":"North Shore","when":"Best in summer when North Shore surf lies flat and clear","rules":[{"if":RULES.bigSurf(4),"level":"no","reason":"North Shore surf up — snorkeling unsafe, save it for summer"},{"if":RULES.brown(),"level":"no","reason":"Brown water — visibility gone, pick a land tour today"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Windy — surface chop will cut visibility"}],"default":{"level":"yes","reason":"Flat, clear North Shore day — great turtle snorkeling"},"_note":"Haleʻiwa / North Shore reefs (e.g. Pūpūkea / Three Tables in summer). Operators rate ~4.8 [verify rating]. Winter North Shore surf is large/dangerous — rules reflect that. Affiliate tour id [verify]."},{"id":"883668","category":"land","title":"North Shore Food & Surf-Town Day Tour from Waikīkī","subtitle":"7–8 hrs · From $146 · ★ 5.0 (3)","icon":"△","color":"#7a6e4d","r":"North Shore","when":"All-day circle-island style tour — good even when surf is rough","rules":[{"if":c => c.brown || c.es > 6,"level":"yes","reason":"Rough ocean today — a land day tour is the smart play"},{"if":RULES.rainActive(0.4),"level":"maybe","reason":"Heavy rain may dampen the outdoor stops"},{"if":RULES.hourFrom(9),"level":"maybe","reason":"Full-day tours leave early — book ahead for tomorrow"}],"default":{"level":"maybe","reason":"Good beach day — consider a water tour first, this later"},"_note":"Haleʻiwa town, Matsumoto Shave Ice, Dole Plantation, Waimea-area stops. Rating ~4.7 [verify rating]. Affiliate tour id [verify]."},{"id":"11476","category":"water","title":"Waikīkī Catamaran Sunset Sail","subtitle":"1.5 hrs · From $99 · ★ 4.7 (364)","icon":"⤳","color":"#e07856","r":"South Shore","when":"Best when wind and swell are low and skies are clear at sunset","rules":[{"if":RULES.bigSurf(6),"level":"no","reason":"Too rough — sunset sail may cancel"},{"if":RULES.windAbove(24),"level":"maybe","reason":"Windy — chilly, bumpy evening on deck"},{"if":RULES.cloudAbove(80),"level":"maybe","reason":"Heavy cloud cover may dim the sunset"},{"if":RULES.hourBetween(12,17),"level":"yes","reason":"Sail leaves around 5 PM — book this afternoon"},{"if":RULES.hourFrom(18),"level":"maybe","reason":"Tonight's sail likely gone — try tomorrow"}],"default":{"level":"yes","reason":"Calm evening — classic Waikīkī sunset on the water"},"_note":"Off Waikīkī Beach, Honolulu. Operators (Maita'i, Holokai, Manu Kai) rate ~4.8 [verify rating]. Affiliate tour id [verify]."},{"id":"163488","category":"air","title":"Oʻahu Doors-Off Helicopter Tour","subtitle":"45–55 min · From $146 · ★ 4.9 (436)","icon":"✈","color":"#5a4217","r":"South Shore","when":"Best on clear, dry, low-wind days for ridgeline and coast views","rules":[{"if":RULES.windAbove(28),"level":"no","reason":"Too windy — flights typically grounded"},{"if":RULES.rainActive(0.2),"level":"no","reason":"Active rain — heli tours don't fly through showers"},{"if":RULES.rainLikely(55),"level":"no","reason":"High rain chance — interior likely socked in"},{"if":RULES.cloudAbove(60),"level":"maybe","reason":"Heavy cloud cover — ridgeline views may be hidden"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Bumpy ride likely — confirm with operator"}],"default":{"level":"yes","reason":"Clear flying conditions over the island"},"_note":"Departs Daniel K. Inouye Intl (Honolulu). Operators (Magnum, Rainbow, Paradise) rate ~4.9 [verify rating]. Affiliate tour id [verify]."},{"id":"188769","category":"land","title":"Pearl Harbor & USS Arizona Memorial Tour","subtitle":"Half day · From $160 · ★ 4.4 (217)","icon":"✦","color":"#365314","r":"Leeward","when":"Indoor/sheltered historical tour — great any-weather, rough-surf pick","rules":[{"if":c => c.brown || c.es > 6,"level":"yes","reason":"Ocean is rough today — perfect day for a sheltered history tour"},{"if":RULES.rainActive(0.3),"level":"yes","reason":"Mostly covered — a solid rainy-day choice"},{"if":RULES.hourFrom(13),"level":"maybe","reason":"Morning slots fill fast — book ahead for tomorrow"}],"default":{"level":"maybe","reason":"Great history tour — beach first, Pearl Harbor later"},"_note":"Pearl Harbor National Memorial, ʻAiea (Leeward/Central Oʻahu). USS Arizona Memorial program is free via recreation.gov; guided/transport tours are paid. Rating ~4.8 [verify rating]. Affiliate tour id [verify]."},{"id":"1189852","category":"land","title":"Polynesian Cultural Center Day & Lūʻau","subtitle":"All day / evening · From $105 · ★ 5.0 (5)","icon":"✦","color":"#7a6e4d","r":"Windward","when":"Cultural villages by day, lūʻau and night show — good rainy-day pick","rules":[{"if":c => c.brown || c.es > 6,"level":"yes","reason":"Skip the rough ocean — a full cultural day is a strong call"},{"if":RULES.rainActive(0.3),"level":"maybe","reason":"Mostly outdoor villages — light rain is fine, downpours less so"},{"if":RULES.hourFrom(14),"level":"maybe","reason":"Plan ahead — full-day program starts midday"}],"default":{"level":"maybe","reason":"Plan ahead — runs most days, big evening show"},"_note":"Polynesian Cultural Center, Lāʻie (Windward/North Oʻahu). Closed Sundays. Rating ~4.7 [verify rating]. Affiliate tour id [verify]."},{"id":"652208","category":"water","title":"Waiʻanae Coast Dolphin Watch & Snorkel Sail","subtitle":"2.5–3 hrs · From $214 · ★ 4.2 (16)","icon":"⤳","color":"#0f4c5c","r":"Leeward","when":"Best on calm leeward-coast mornings with low wind and swell","rules":[{"if":RULES.bigSurf(5),"level":"no","reason":"Too rough — leeward catamaran may cancel"},{"if":RULES.windAbove(24),"level":"maybe","reason":"Windy — chop reduces dolphin sightings and snorkel clarity"},{"if":RULES.hourFrom(12),"level":"maybe","reason":"Dolphin sails run mornings — check tomorrow's early departure"}],"default":{"level":"yes","reason":"Calm leeward morning — great for dolphins and snorkeling"},"_note":"Departs Waiʻanae Boat Harbor, Leeward (west) Oʻahu. Operators (Wild Side, Ko Olina-area boats) rate ~4.7 [verify rating]. Note: spinner-dolphin swim regs apply (NOAA 50-yd approach rule); reputable boats are watch-only. Affiliate tour id [verify]."},{"id":"266737","category":"land","title":"Manoa Falls Rainforest Hike","subtitle":"1.5–2 hrs · From $146 · ★ 4.8 (429)","icon":"❀","color":"#16a34a","r":"South Shore","when":"Lush rainforest hike — good when surf is rough; can get muddy","rules":[{"if":RULES.rainActive(0.5),"level":"no","reason":"Heavy rain — trail gets dangerously muddy and slick"},{"if":c => c.es > 6 || c.brown,"level":"yes","reason":"Ocean is rough — a shaded waterfall hike is a good swap"},{"if":RULES.hourFrom(15),"level":"maybe","reason":"Late start — finish before dusk in the valley"}],"default":{"level":"yes","reason":"Good day for a shaded rainforest waterfall walk"},"_note":"Mānoa Falls Trail, Honolulu (above UH Mānoa). Rating ~4.5 [verify rating]. Trail muddy after rain; flash-flood risk in heavy rain. Affiliate tour id [verify]."}]
+    tours: [
+  { id:"421872", category:"land", g:"mountain", color:"#a16207", title:"Diamond Head Hike with a Ride from Waikīkī",
+    subtitle:"3 hours · From $64 · ★ 4.3 (508)", when:"Pickup at about 5 AM, back by about 8 AM. You walk the trail on your own",
+    place:"Picks you up in Waikīkī", runs:{ leaves:5 },
+    rules:[
+      { if:RULES.rainActive(8), level:"no", reason:"Heavy rain in the forecast. The trail will be slick" },
+      { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. The trail may be slick" }
+    ], default:{ level:"yes", reason:"Little or no rain in the forecast. The walk is early, before the heat" } },
+  { id:"646097", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Hanauma Bay Ticket with Snorkel Gear",
+    subtitle:"Ticket and gear · From $85 · ★ 4.0 (120)", when:"No ride to the bay included",
+    place:"Pick up the gear in Waikīkī",
+    runs:{ days:["wed","thu","fri","sat","sun"], off:["12-25","01-01"], ahead:3,
+      say:"Sold at least 60 hours ahead. The bay is closed on Monday, Tuesday, Christmas Day and New Year's Day" },
+    rules:[
+      { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. The bay may close to swimmers" },
+      { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. The bay may close to swimmers" },
+      { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+      WET_SEA
+    ], default:BOAT_OK },
+  // 1323888 stood here and is on no page of GetYourGuide we could find. This is the movie site tour the ranch sells there.
+  { id:"452202", category:"land", g:"mountain", color:"#365314", title:"Kualoa Ranch Movie Sites Tour",
+    subtitle:"1.5 hours · From $63 · ★ 4.5 (337)", when:"By bus through the valley. Check in 45 minutes before",
+    n:"Kualoa Movie Sites", lat:21.52072, lon:-157.83762, place:"Kualoa Ranch, 49-560 Kamehameha Highway · Kāneʻohe",
+    runs:{ leaves:14.75, off:["12-25","01-01"], say:"The ranch is closed on Christmas Day and New Year's Day. Pick another day" },
+    rules:[ WET_STOPS, ON_LAND ], default:{ level:"yes", reason:"No heavy rain in the forecast" } },
+  { id:"1323789", category:"water", g:"sailboat", color:"#16a34a", title:"Moliʻi Fishpond and Kāneʻohe Bay Catamaran",
+    subtitle:"1.5 hours · From $63 · ★ 4.1 (7)", when:"No swim stop. You climb stairs to board. Check in 45 minutes before",
+    n:"Kāneʻohe Bay Boat", lat:21.52050, lon:-157.83735, place:"Kualoa Ranch, 49-560 Kamehameha Highway · Kāneʻohe",
+    runs:{ leaves:14, days:["mon","tue","wed","thu","fri","sat"], say:"Not on Sunday or on a federal holiday. Pick another day",
+      off:["12-25","01-01","2027-01-18","2027-02-15","2027-05-31","2027-06-18","2027-06-19","2027-07-05","2027-09-06","2027-10-11","2027-11-11","2027-11-25","2027-12-24"] },
+    rules:[
+      { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. Expect a bumpy ride" },
+      WET_DECK
+    ], default:SUNSET_OK },
+  // 1340607 stood here and is on no page of GetYourGuide we could find. This boat goes out from the same harbor.
+  { id:"399303", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"North Shore Snorkel Tour from Haleʻiwa",
+    subtitle:"2 hours · From $110 · ★ 4.7 (57)", when:"From May 1 to October 31. Check in 30 minutes before, at the yellow boat",
+    n:"Haleʻiwa Snorkel", lat:21.59267, lon:-158.10533, place:"Ocean Outfitters, slip 19 · Haleʻiwa Harbor",
+    runs:{ leaves:14, months:["05-01","10-31"], say:"It runs from May 1 to October 31" },
+    rules:[
+      { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
+      { if:RULES.bigSurf(4), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+      WET_SEA
+    ], default:BOAT_OK },
+  { id:"883668", category:"land", g:"mountain", color:"#7a6e4d", title:"North Shore Beaches, Turtles and Dole Plantation",
+    subtitle:"8 hours · From $146 · ★ 5.0 (3)", when:"Small bus, up to 10 people. Pickup between 7:10 and 7:25 AM",
+    place:"Picks you up at Waikīkī hotels", runs:{ leaves:7 },
+    rules:[ WET_STOPS, ON_LAND ], default:LAND_OK },
+  { id:"11476", category:"water", g:"sailboat", color:"#e07856", title:"Waikīkī Sunset Catamaran Cocktail Cruise",
+    subtitle:"1.5 hours · From $99 · ★ 4.7 (375)", when:"Sails at 5 PM in winter and 5:30 PM in summer. Check in 20 minutes before",
+    n:"Sunset Cruise", lat:21.29405, lon:-157.85687, place:"Honu Lani, slip F28 · Kewalo Basin Harbor",
+    runs:{ days:["sat","sun","mon","tue","wed","thu"], leaves:16.5, off:["12-25","01-01"], say:"It does not sail on Friday, Christmas Day or New Year's Day. Pick another day" },
+    rules:SUNSET, default:SUNSET_OK },
+  { id:"163488", category:"air", g:"helicopter", color:"#5a4217", title:"Oʻahu Helicopter Tour, Doors Off or On",
+    subtitle:"60 minutes · ★ 4.9 (483)", when:"Check in 45 minutes before the flight",
+    n:"Helicopter Tour", lat:21.32051, lon:-157.91005, place:"Rainbow Helicopters, 155 Kapalulu Place · Honolulu",
+    runs:{ leaves:16 },
+    rules:FLIGHT, default:{ level:"yes", reason:"No strong wind, heavy cloud or more than light rain in the forecast" } },
+  { id:"188769", category:"land", g:"mountain", color:"#365314", title:"Pearl Harbor and USS Arizona Memorial Tour",
+    subtitle:"6 hours · From $79 · ★ 4.3 (223)", when:"The boat out to the memorial is not guaranteed",
+    place:"Picks you up at Waikīkī hotels",
+    // no hour is given, and six hours do not fit after noon
+    runs:{ leaves:12, off:["12-25","01-01","2027-11-25"], say:"The memorial is closed on Thanksgiving, Christmas Day and New Year's Day. Pick another day" },
+    rules:[
+      ON_LAND,
+      { if:RULES.rainActive(2), level:"yes", reason:"Rain in the forecast. The museums are indoors" }
+    ], default:LAND_OK },
+  { id:"1189852", category:"land", g:"campfire", color:"#7a6e4d", title:"Polynesian Cultural Center with Buffet and Show",
+    subtitle:"Afternoon and evening · From $158 · ★ 4.6 (17)", when:"Villages from 12:30 to 5:30 PM, the show at 7:15 PM",
+    n:"Cultural Center", lat:21.64057, lon:-157.92108, place:"55-370 Kamehameha Highway · Lāʻie",
+    // polynesia.com, Dec 27 2026: in a week with one of the three holidays the Wednesday is open, as Dec 30 2026 is
+    runs:{ days:["mon","tue","thu","fri","sat"], leaves:16, off:["12-25","01-01","2027-11-25"], also:["2026-12-30","2027-11-24"],
+      say:"Closed on Sunday, most Wednesdays, Thanksgiving, Christmas Day and New Year's Day" },
+    rules:[ { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. The villages are mostly outdoors" }, ON_LAND ], default:LAND_OK },
+  { id:"652208", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Ko Olina Snorkel Cruise and Dolphin Watch",
+    subtitle:"2.5 to 3.5 hours · From $214 · ★ 4.2 (16)", when:"Check in at 7:30 AM for 8 AM",
+    n:"Ko Olina Snorkel", lat:21.32674, lon:-158.12074, place:"Ocean Joy Cruises, 92-100 Waipahe Place · Ko Olina Marina", runs:{ leaves:7.5 },
+    rules:[
+      { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
+      { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.windAbove(24), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+      WET_SEA
+    ], default:BOAT_OK },
+  { id:"266737", category:"land", g:"mountain", color:"#16a34a", title:"Mānoa Falls Hike with Lunch and a Ride",
+    subtitle:"5 hours · From $119 · ★ 4.8 (429)", when:"Starts at about 9 AM. One listing says Monday to Friday only",
+    place:"Picks you up in Waikīkī", runs:{ leaves:9 },
+    rules:[
+      { if:RULES.rainActive(8), level:"no", reason:"Heavy rain in the forecast. The stream and the trail may flood" },
+      { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. The trail will be muddy" },
+      ON_LAND
+    ], default:{ level:"yes", reason:"Little or no rain in the forecast" } }
+]
   };
 })();

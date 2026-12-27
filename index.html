@@ -7515,7 +7515,7 @@ const TOUR_GLYPH_BY_CAT = { water:'ripple', land:'mountain', air:'helicopter' };
 // TOUR MARKER — teardrop pin in the tour's own accent colour with its glyph. Tours ship no PNG
 // asset, so this uses the SVG-generated pin path (the same shape mkHikeIcon falls back to).
 // data-glyph="tour" keeps it clusterable and, unlike "danger", never exempts it from declutter.
-const OS_TOUR_ICON = { 'scuba-mask':'scuba_diving', 'helicopter':'helicopter', 'mountain':'landscape', 'campfire':'camping', 'ripple':'sailing', 'sailboat':'sailing', 'aerial-lift':'landscape', 'kayak':'kayaking', 'flower':'local_florist' };
+const OS_TOUR_ICON = { 'scuba-mask':'scuba_diving', 'helicopter':'helicopter', 'mountain':'landscape', 'campfire':'camping', 'ripple':'sailing', 'sailboat':'sailing', 'aerial-lift':'landscape', 'kayak':'kayaking', 'flower':'local_florist', 'surf':'surfing' };
 const OS_TOUR_ICON_BY_CAT = { water:'sailing', land:'landscape', air:'flight' };
 // Drawn icon for a tour, from its glyph key or its category. Replaces the typed symbol in tour cards.
 function osTourImg(t, px){
@@ -7585,14 +7585,14 @@ function renderHikes(){
 
 // ── TOUR LOCATION PINS ──────────────────────────────────────────────────────
 // Drops a pin at each tour's departure/meeting point when the Tours tab is active, so a guest
-// can see where every listed tour actually starts. Tours without coordinates (e.g. an island
-// whose data/<slug>.js tours predate this field) are simply skipped — no pin, no error.
+// can see where every listed tour actually starts. A tour that picks guests up, or that leaves from
+// more than one place, has no coordinates and no pin. Nor has a tour out of its season.
 let tourMkrs={};
 function renderTours(){
   Object.values(tourMkrs).forEach(m=>m.remove()); tourMkrs={};
   if(window._activeTab !== 'tours') return;
   (TOURS_LIBRARY||[]).forEach(t=>{
-    if(typeof t.lat!=='number' || typeof t.lon!=='number') return;
+    if(typeof t.lat!=='number' || typeof t.lon!=='number' || (_tourRuns(t)||{}).level==='no') return;
     const mk=L.marker([t.lat,t.lon],{icon:mkTourIcon(t),zIndexOffset:200}).addTo(map);
     mk.on('click',()=>{ if(typeof openToursSheet==='function') openToursSheet(); scrollToTourCard(t.id); });
     tourMkrs[t.id]=mk;
@@ -7635,7 +7635,7 @@ function _tourLocRow(t){
   const tappable = (typeof t.lat==='number' && typeof t.lon==='number');
   const cta = tappable ? ' · <span style="text-decoration:underline">See on map</span>' : '';
   const attr = tappable ? `onclick="event.stopPropagation();closeToursAndFly('${t.id}')" style="cursor:pointer;"` : 'style="cursor:default;"';
-  return `<div ${attr} class="tour-loc" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:10.5px;color:var(--ocean);font-weight:600">${pin}<span>${t.place}${cta}</span></div>`;
+  return `<div ${attr} class="tour-loc" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:10.5px;color:var(--ocean);font-weight:600">${pin}<span><span>${t.place}</span>${cta}</span></div>`;
 }
 // WHEN A MARKET RUNS. `days` holds every day that keeps start_min to end_min (`day` when there is one), and `also` the
 // days with hours of their own, so a market is one pin however many days it runs. The day and the clock are Hawaiʻi's,
@@ -8223,6 +8223,9 @@ function openHikeSheet(id){
 let _gygScriptLoaded = false;
 
 // Reusable predicate factories — compose tour `rules` lists from these so adding/removing a condition is one line.
+// What they read: surf in feet, wind in miles an hour, and `precip` is the rain of the whole day in millimeters: under 2 is a light rain, from 8 on
+// a heavy one, as on the rain chip. Until Dec 27 2026 the limits were 0.2 to 0.6, so a few drops took the helicopter and the kayak off the list on most days.
+// The island files (data/<slug>.js) call these by name, and a phone can hold an older one of them, so a name in use is never taken out.
 const RULES = {
   windAbove:   max => c => c.wind > max,
   bigSurf:     ft  => c => c.es > ft,
@@ -8232,13 +8235,28 @@ const RULES = {
   brown:       ()  => c => !!c.brown,
   hourBetween: (a,b) => c => { const h = _tourHour(c); return h >= a && h < b; },
   hourBelow:   h   => c => _tourHour(c) < h,
-  hourFrom:    h   => c => _tourHour(c) >= h,
-  notOn:       (...days) => c => !days.includes(_tourDay(c))   // 'mon', 'tue' ...: the days a show runs
+  hourFrom:    h   => c => _tourHour(c) >= h
 };
+// Rough water for a day on land. A day without a surf reading counts as 99 feet, to keep boats off the list: that is not rough water.
+const _roughOut = c => !!(c.brown || c.nws || (c.es > 6 && !c.surf_unknown));
 // A tour leaves on Hawaiʻi time, whatever the visitor's own clock says. Today is the hour it is there now, a later day is read at 11 AM.
 function _tourHour(c){ return c && c.day_idx ? 11 : Math.floor(pcHnow()); }
 function _tourDay(c){ return ['sun','mon','tue','wed','thu','fri','sat'][new Date(Date.now() - 36e6 + ((c && c.day_idx) || 0) * 864e5).getUTCDay()]; }
 
+// WHEN A TOUR RUNS, in Hawaiʻi time. `runs` on a record: `months` its season (['05-01','10-31']), `days` its weekdays, `off` single days it does not
+// run ('12-25' every year, '2027-11-25' once) and `also` single days it runs besides, `ahead` how many days before it has to be booked, `leaves` the
+// hour from which it is too late for today (8.5 is 8:30 AM), `say` the sentence for a day it does not run.
+// A field and not a rule: a phone can hold an older app with a newer island file. A rule that app does not know would stop the whole island,
+// a field it does not know changes nothing.
+function _tourRuns(t, c){
+  const r = t && t.runs, day = (c && c.day_idx) || 0;
+  if(!r) return null;
+  const [from, to] = r.months || [], date = new Date(Date.now() - 36e6 + day * 864e5).toISOString().slice(0, 10), md = date.slice(5);
+  const on = list => (list || []).some(d => d === md || d === date);
+  if(from && (from <= to ? md < from || md > to : md < from && md > to)) return { level:'no', reason:r.say };
+  if(on(r.off) || (r.days && !r.days.includes(_tourDay(c)) && !on(r.also)) || day < (r.ahead || 0)) return { level:'maybe', badge:'Another day', reason:r.say };
+  return !day && pcHnow() >= r.leaves ? { level:'maybe', badge:'Another day', reason:'Too late for today. Book another day' } : null;
+}
 // Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
 function matchTour(t, c){
   const m = _matchTour(t, c);
@@ -8248,28 +8266,34 @@ function matchTour(t, c){
   return nwsUn() ? { level:'maybe', reason:'Surf advisories are not checked yet. Ask the operator before you book' } : m;
 }
 function _matchTour(t, c){
-  if(t && t.rules) for(const r of t.rules){ if(r.if(c)) return { level: r.level, reason: r.reason }; }
+  const out = _tourRuns(t, c), hit = ((t && t.rules) || []).find(r => r.if(c));
+  // Weather that takes a tour off the list comes before a day it does not run, and that day before the rest of the weather.
+  if(out && (out.level === 'no' || !hit || hit.level !== 'no')) return out;
+  if(hit) return { level: hit.level, reason: hit.reason };
   return (t && t.default) ? t.default : { level:'yes', reason:'Conditions look fine' };
 }
 
+// What each GetYourGuide id sells, who runs it and where it was read is in scripts/data/tours_sold.json. After a change here, in the island files
+// or in that file run node tests/tours/run.mjs. A new sentence needs its Japanese and Hindi.
 let TOURS_LIBRARY = [
   {
     id: '951413', category: 'water',
-    title: 'Na Pali Coast Snorkel Tour',
+    title: 'Nā Pali Coast Snorkel Tour with Lunch',
     subtitle: '5 hours · From $215 · ★ 5.0',
     icon: '◌',
     color: '#0f4c5c',
     g: 'scuba-mask',
-    // Read Dec 26 2026 on the tour's own page: guests meet at Kīkīaola Small Boat Harbor, near mile marker 24. The card and the pin said Port Allen.
+    // Read Dec 26 2026 on the tour's own page: guests meet at Kīkīaola Small Boat Harbor, near mile marker 24, at 9:45 AM. The card and the pin said Port Allen.
     n: 'Nā Pali Snorkel', lat: 21.9594, lon: -159.6919, place: 'Meets at Kīkīaola Small Boat Harbor · Kekaha',
-    when: 'Best on calm water with low swell',
-    rules: [
-      { if: RULES.brown(),       level:'no',    reason:'Brown water advisory — try Waimea Canyon instead' },
-      { if: RULES.bigSurf(7),    level:'no',    reason:'Surf too big — boat will likely reroute or cancel' },
-      { if: RULES.bigSurf(4),    level:'maybe', reason:'Moderate swell — expect a bumpy ride' },
-      { if: RULES.windAbove(22), level:'maybe', reason:'Windy today — visibility may be reduced' }
+    when: 'Meets at 9:45 AM. Best with a low swell',
+    runs: { leaves: 9.75 },
+    rules: [   // no rule on rain: the reading is Līhuʻe's, and this harbor is on the dry west side
+      { if: RULES.brown(),       level:'no',    reason:'Brown water in the forecast. A boat may change its stop or cancel' },
+      { if: RULES.bigSurf(7),    level:'no',    reason:'Big surf in the forecast. A boat may change its route or cancel' },
+      { if: RULES.bigSurf(4),    level:'maybe', reason:'Some swell in the forecast. Expect a bumpy ride' },
+      { if: RULES.windAbove(22), level:'maybe', reason:'Windy in the forecast. Expect chop, and less to see under water' }
     ],
-    default: { level:'yes', reason:'Calm conditions, great visibility forecast' }
+    default: { level:'yes', reason:'No big surf, strong wind or brown water in the forecast' }
   },
   {
     id: '408685', category: 'air',
@@ -8280,31 +8304,32 @@ let TOURS_LIBRARY = [
     g: 'helicopter',
     n: 'Helicopter Tour', lat: 21.98054, lon: -159.36691, place: 'Check in at 3225 Akahi Street · Līhuʻe',   // Safari Helicopters' office, not the heliport
     when: 'Best on clear, dry, low-wind days',
+    runs: { leaves: 15.9 },   // the last flight of a reseller's list, 4:40 PM, and 45 minutes for the check in
     rules: [
-      { if: RULES.windAbove(28),   level:'no',    reason:'Too windy — flights typically grounded' },
-      { if: RULES.rainActive(0.2), level:'no',    reason:'Active rain — heli tours don’t fly through showers' },
-      { if: RULES.rainLikely(55),  level:'no',    reason:'High rain chance — interior likely socked in' },
-      { if: RULES.cloudAbove(60),  level:'maybe', reason:'Heavy cloud cover — interior views may be hidden' },
-      { if: RULES.rainLikely(30),  level:'maybe', reason:'Marginal — call operator before booking' },
-      { if: RULES.windAbove(22),   level:'maybe', reason:'Bumpy ride likely — confirm with operator' }
+      { if: RULES.windAbove(28),  level:'no',    reason:'Strong wind in the forecast. Flights may be canceled' },
+      { if: RULES.rainActive(8),  level:'no',    reason:'Heavy rain in the forecast. Flights may be canceled' },
+      { if: RULES.rainActive(2),  level:'maybe', reason:'Rain in the forecast. A flight may have to wait for clear air' },
+      { if: RULES.cloudAbove(60), level:'maybe', reason:'Cloudy in the forecast. The views inland may be hidden' },
+      { if: RULES.windAbove(22),  level:'maybe', reason:'Windy in the forecast. Expect a bumpy flight' }
     ],
-    default: { level:'yes', reason:'Clear flying conditions over the island' }
+    default: { level:'yes', reason:'No strong wind, heavy cloud or more than light rain in the forecast' }
   },
   {
     id: '464641', category: 'land',
     title: 'Waimea Canyon & Waterfall Day Tour',
-    subtitle: '7 hours · From $190 · ★ 4.6',
+    subtitle: '7 hours · From $190 · ★ 4.7 (34)',
     icon: '△',
     color: '#a16207',
     g: 'mountain',
-    n: 'Waimea Canyon', lat: 22.0700, lon: -159.6613, place: 'Waimea Canyon · West Side',
-    when: 'Best when ocean is rough or there is brown water',
+    // Read Dec 27 2026 on the tour's page: lunch and the ride are included, and it picks guests up. The pin stood at the canyon, where nobody meets it.
+    place: 'Picks you up at your hotel, the airport or Nāwiliwili Harbor',
+    when: 'Lunch included. Hanapēpē town, the canyon and Kalalau Lookout',
+    runs: { leaves: 12 },   // no hour is given, and seven hours do not fit after noon
     rules: [
-      { if: RULES.brown(),         level:'yes',   reason:'Brown water today — perfect day to skip the ocean' },
-      { if: RULES.bigSurf(6),      level:'yes',   reason:'High surf — a land tour is the smart play' },
-      { if: RULES.rainActive(0.3), level:'maybe', reason:'Heavy rain may obscure canyon views' }
+      { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The canyon may be hidden' },
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
     ],
-    default: { level:'maybe', reason:'Beach conditions are good — water tours rate higher today' }
+    default: { level:'yes', reason:'This one does not depend on the ocean' }
   },
   {
     id: '75874', category: 'land',
@@ -8316,9 +8341,9 @@ let TOURS_LIBRARY = [
     n: 'Luau Kalamaku', lat: 21.97129, lon: -159.39215, place: 'Kilohana Plantation · Puhi',
     when: 'Evening cultural experience, covered amphitheater',
     // Read Dec 26 2026 on luaukalamaku.com: Tuesday and Friday, and some Mondays in summer and winter. Until then this card said "runs nightly at 5 PM".
+    runs: { days: ['tue','fri'], leaves: 17, say: 'Runs on Tuesday and Friday, and some Mondays. Book ahead' },
     rules: [
-      { if: RULES.notOn('tue','fri'), level:'maybe', reason:'Runs on Tuesday and Friday, and some Mondays. Book ahead' },
-      { if: RULES.hourFrom(16),       level:'maybe', reason:'Starts at 5 PM today. Ask if seats are left' }
+      { if: RULES.hourFrom(16), level:'maybe', reason:'Starts at 5 PM today. Ask if seats are left' }
     ],
     default: { level:'yes', reason:'A night the lūʻau runs. It starts at 5 PM' }
   },
@@ -8333,13 +8358,14 @@ let TOURS_LIBRARY = [
     color: '#16a34a',
     g: 'kayak',
     n: 'Wailua Kayak', lat: 22.05204, lon: -159.33377, place: 'Check in at 4-361 Kūhiō Highway · Wailua',
-    when: 'Calm river paddling',
+    when: 'A river paddle and a muddy walk to the falls. Most leave in the morning',
+    runs: { leaves: 13 },
     rules: [
-      { if: RULES.rainActive(0.4),                       level:'no',    reason:'Heavy rain — trail to falls gets dangerously muddy' },
-      { if: c => c.brown && (c.precip || 0) > 0.1,       level:'maybe', reason:'River may be high after recent rain' },
-      { if: RULES.hourFrom(13),                          level:'maybe', reason:'Most tours run mornings — check tomorrow' }
+      { if: RULES.rainActive(8), level:'no',    reason:'Heavy rain in the forecast. The river may rise and the falls trail turns to mud' },
+      { if: RULES.brown(),       level:'maybe', reason:'River may be high after recent rain' },
+      { if: RULES.rainActive(2), level:'maybe', reason:'Rain in the forecast. The trail to the falls will be muddy' }
     ],
-    default: { level:'yes', reason:'The falls trail opened again in December 2026. Ask about it after heavy rain' }
+    default: { level:'yes', reason:'The State told tour companies that the falls trail would open again on December 16, 2026. Ask before you book' }
   },
   {
     id: '507192', category: 'water',
@@ -8351,14 +8377,15 @@ let TOURS_LIBRARY = [
     // Read Dec 26 2026 on the tour's own page: the Kalapaki Kai II sails from Nāwiliwili Small Boat Harbor, slip 100. The card and the pin said Port Allen,
     // on the other side of the island. The sail follows the sunset, so no hour is named here.
     n: 'Sunset Cruise', lat: 21.9504, lon: -159.3580, place: 'Departs Nāwiliwili Small Boat Harbor · Līhuʻe',
-    when: 'Best when wind and swell are low',
+    when: 'Sails near sunset. Best when wind and swell are low',
+    runs: { leaves: 16 },
     rules: [
-      { if: RULES.bigSurf(6),         level:'no',    reason:'Too rough — boat may cancel sunset run' },
-      { if: RULES.windAbove(22),      level:'maybe', reason:'Windy — could be a chilly evening on deck' },
-      { if: RULES.cloudAbove(80),     level:'maybe', reason:'Heavy cloud cover may dim the sunset' },
-      { if: RULES.hourBelow(15),      level:'yes',   reason:'It sails near sunset. There is time to book' }
+      { if: RULES.bigSurf(6),     level:'no',    reason:'Big surf in the forecast. The sunset sail may be canceled' },
+      { if: RULES.windAbove(22),  level:'maybe', reason:'Windy in the forecast. The deck may be cold and bumpy' },
+      { if: RULES.rainActive(8),  level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
+      { if: RULES.cloudAbove(80), level:'maybe', reason:'Cloudy in the forecast. The sunset may be hidden' }
     ],
-    default: { level:'maybe', reason:'It sails near sunset. Ask if there is room today, or book tomorrow' }
+    default: { level:'yes', reason:'No big surf or strong wind in the forecast' }
   },
   {
     id: '1051894', category: 'land',
@@ -8368,29 +8395,31 @@ let TOURS_LIBRARY = [
     color: '#7c3a05',
     g: 'aerial-lift',
     n: 'Kōloa Zipline', lat: 21.90387, lon: -159.46434, place: 'Kōloa · South Shore',
-    when: 'Sunny side · Great when surf is rough',
+    when: 'On the sunny side of the island. Check in 30 minutes before',
+    // Monday to Saturday, the last tour at 2:45 PM: two resellers' pages, read through web search on Dec 27 2026.
+    runs: { days: ['mon','tue','wed','thu','fri','sat'], leaves: 14.25, say: 'Closed on Sunday. Pick another day' },
     rules: [
-      { if: RULES.windAbove(28),                  level:'no',    reason:'Too windy — ziplines pause in high wind' },
-      { if: RULES.rainActive(0.5),                level:'maybe', reason:'Heavy rain — runs rain-or-shine but you\u2019ll get wet' },
-      { if: c => c.es > 6 || c.brown,             level:'yes',   reason:'Ocean is rough — perfect day to fly through trees instead' }
+      { if: RULES.windAbove(28), level:'no',    reason:'Strong wind in the forecast. Ziplines stop in high wind' },
+      { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
     ],
-    default: { level:'yes', reason:'Conditions are good for an adrenaline day' }
+    default: { level:'yes', reason:'No heavy rain or strong wind in the forecast' }
   },
   {
     id: '264217', category: 'land',
-    title: 'Allerton Garden Sunset Tour',
+    title: 'Allerton Garden Tour with Sunset Dinner',
     subtitle: '3 hours · From $106 · ★ 4.6 (60)',
     icon: '❀',
     color: '#365314',
     g: 'flower',
     n: 'Allerton Garden', lat: 21.88674, lon: -159.49272, place: 'Garden visitor center, 4425 Lāwaʻi Road · Poʻipū',
-    when: 'Cultural · Mostly sheltered · Great rainy-day pick',
+    when: 'Starts late in the afternoon. A garden walk, then dinner at the estate house',
+    runs: { leaves: 15.5 },
     rules: [
-      { if: c => c.brown || c.es > 6,             level:'yes',   reason:'Skip the ocean today — gardens are at their best when rinsed by rain' },
-      { if: RULES.rainActive(0.2),                level:'yes',   reason:'Light rain makes the garden lush and quiet' },
-      { if: RULES.hourBetween(13,16),             level:'yes',   reason:'Tour starts late afternoon — perfect time to book' }
+      { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The garden paths will be wet' },
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
     ],
-    default: { level:'maybe', reason:'Good day for the beach first, garden later' }
+    default: { level:'yes', reason:'This one does not depend on the ocean' }
   }
 ];
 
@@ -8527,12 +8556,12 @@ function getShoreConditions(region, dayIdx){
   return Object.assign({}, day, {es: hazardOnly ? Math.max(day.es, es) : es});
 }
 
-// Pick today's featured tour by scoring each tour's match against current conditions
+// Pick today's featured tour by scoring each tour's match against current conditions.
 function pickFeaturedTour(c){
   let best = TOURS_LIBRARY[0], bestScore = -1;
   TOURS_LIBRARY.forEach(t => {
     const m = matchTour(t, c);
-    const s = m.level === 'yes' ? 2 : m.level === 'maybe' ? 1 : 0;
+    const s = m.level === 'yes' ? 3 : m.level !== 'maybe' ? 0 : m.badge ? 1 : 2;   // a tour one can take that day before one that runs on another
     if(s > bestScore){ bestScore = s; best = t; }
   });
   return best;
@@ -8617,11 +8646,18 @@ let _selectedDayIdx = 0; // index into FORECAST; 0 = today
 function selectTourDate(idx){
   _selectedDayIdx = idx;
   renderToursSheetContent();
+  const chip = document.querySelector('#sc [aria-pressed="true"]');
+  if(chip) chip.parentNode.scrollLeft = chip.offsetLeft - chip.parentNode.offsetLeft - 120;   // the strip is drawn again from its start
 }
-function openToursSheet(){
+// The list opens on today, and on tomorrow once every tour of today has left.
+function _tourFirstDay(){
+  if(!FORECAST || FORECAST.length < 2) return 0;
+  const c = getDayConditions(0);
+  return TOURS_LIBRARY.some(t => { const m = matchTour(t, c); return m.level !== 'no' && !m.badge; }) ? 0 : 1;
+}
+function openToursSheet(day){
   if(window.OS_WIDGET) return;   // nothing is sold inside the widget
-  _selectedDayIdx = 0;
-  renderToursSheetContent();
+  selectTourDate(day == null ? _tourFirstDay() : day);
   document.getElementById('sheet').classList.add('on');
   document.getElementById('overlay').classList.add('on');
 }
@@ -8914,11 +8950,13 @@ function _planOffer(){
   if(_planDayOutlook()==='unknown') return '';
   // Follow the water call: when the card is not a calm green, only land or air tours qualify.
   var c=getDayConditions(_planDay), calm=_planWhyTone()==='good', t=null, m=null;
-  TOURS_LIBRARY.some(function(x){ if(!calm && x.category==='water') return false; var r=matchTour(x,c); if(r && r.level==='yes'){ t=x; m=r; return true; } return false; });
+  // One that meets within about an hour's drive of the day's first stop goes before the rest. A tour that picks guests up has no pin, so it keeps its place in the list.
+  var at=(_planSlots||[]).filter(_planHasLL)[0], far=function(x){ return at && _planHasLL({ref:x}) && _planDriveMin(at,{ref:x})<=60 ? 0 : 1; };
+  TOURS_LIBRARY.slice().sort(function(a,b){return far(a)-far(b);}).some(function(x){ if(!calm && x.category==='water') return false; var r=matchTour(x,c); if(r && r.level==='yes'){ t=x; m=r; return true; } return false; });
   if(!t) return '';
   var sub=String(t.subtitle||'').replace(/–|—/g,' to ');
-  return '<div class="plan-offer" onclick="openToursSheet()"><div class="plan-offer-k">Want a guide instead</div>'+
-    '<div class="plan-offer-n">'+t.title+'</div><div class="plan-offer-s">'+(m.reason?m.reason+'. ':'')+sub+'</div>'+
+  return '<div class="plan-offer" onclick="openToursSheet('+_planDay+');scrollToTourCard(\''+t.id+'\')"><div class="plan-offer-k">Want a guide instead</div>'+
+    '<div class="plan-offer-n">'+t.title+'</div><div class="plan-offer-s">'+(m.reason?'<span>'+m.reason+'</span> · ':'')+'<span>'+sub+'</span></div>'+
     '<div class="plan-offer-d">Paid link. OceanSafe may earn a small commission at no extra cost to you. It never changes the water call above.</div></div>';
 }
 function planToggleCtl(){ _planCtlOpen=!_planCtlOpen; renderPlanDay(); }
@@ -9183,7 +9221,7 @@ function renderToursSheetContent(){
           ? `<div style="font-size:9px;margin-top:2px;color:${sel ? 'rgba(255,255,255,.85)' : '#3b82f6'};font-weight:600">${pc}%</div>`
           : '';
         return `
-          <div style="flex:0 0 auto;min-width:62px;padding:8px 6px;border-radius:10px;background:${sel ? 'var(--ocean)' : '#fff'};color:${sel ? '#fff' : 'var(--ink)'};border:1px solid ${sel ? 'var(--ocean)' : 'var(--border)'};text-align:center;box-shadow:${sel ? '0 4px 10px rgba(15,76,92,.25)' : '0 1px 2px rgba(0,0,0,.04)'}">
+          <div onclick="selectTourDate(${i})" role="button" aria-pressed="${sel}" style="cursor:pointer;flex:0 0 auto;min-width:62px;padding:8px 6px;border-radius:10px;background:${sel ? 'var(--ocean)' : '#fff'};color:${sel ? '#fff' : 'var(--ink)'};border:1px solid ${sel ? 'var(--ocean)' : 'var(--border)'};text-align:center;box-shadow:${sel ? '0 4px 10px rgba(15,76,92,.25)' : '0 1px 2px rgba(0,0,0,.04)'}">
             <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:${sel ? '.95' : '.7'}">${f.label}</div>
             <div style="font-size:9px;opacity:${sel ? '.75' : '.5'};margin-top:1px">${f.shortDate}</div>
             <div style="width:22px;height:22px;margin:5px auto 3px;color:${sel ? '#fff' : 'var(--ocean)'}">${weatherIconSVG(f.weatherCode)}</div>
@@ -9197,16 +9235,19 @@ function renderToursSheetContent(){
   // Conditions strip + outlook chips for the selected day.
   // Today's Outlook chips render whatever cond-* icons apply to this day's forecast,
   // so each tap of the day strip refreshes them inline.
-  const condStrip = `${c.nws ? c.nws.ev + (c.nws.all ? ' in effect' : ' on some shores') : c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf'} · ${Math.round(c.wind)} mph wind · ${c.brown ? 'Brown water' : 'Clear'}`;
+  // Each part in a tag of its own, so that its Japanese and Hindi are found.
+  const condStrip = [c.nws ? c.nws.ev + (c.nws.all ? ' in effect' : ' on some shores') : c.surf_unknown ? 'Surf data unavailable' : c.es.toFixed(1) + ' ft surf',
+    Math.round(c.wind) + ' mph wind', c.brown ? 'Brown water' : 'No brown water'].map(s => `<span>${s}</span>`).join(' · ');
   const outlookChips = outlookChipsHtml(c);
   const dateContext = useForecast
-    ? `Forecast for ${FORECAST[_selectedDayIdx].dayName}, ${FORECAST[_selectedDayIdx].shortDate}: ${condStrip}`
-    : `Recommendation based on today: ${condStrip}`;
+    ? `<span>Forecast for ${FORECAST[_selectedDayIdx].dayName}, ${FORECAST[_selectedDayIdx].shortDate}</span>: ${condStrip}`
+    : `<span>Recommendation based on today</span>: ${condStrip}`;
 
   // Word the prefilled tour-desk SMS uses for the condition color's day: the
   // day the guest actually has selected, never "today" for a Thursday badge.
   const askDay = (useForecast && _selectedDayIdx > 0) ? FORECAST[_selectedDayIdx].dayName : 'today';
 
+  const good = featuredMatch.level === 'yes';   // a green tick only for a yes, or a caution reads as a reason to book
   const featuredCard = `
     <div class="poi-hero" id="tourcard-${featured.id}" style="background:linear-gradient(135deg,${featured.color},#1a7a8a)">
       <div class="poi-hero-icon" style="width:40px;height:40px;border-radius:10px;background:#fdf6e6;display:flex;align-items:center;justify-content:center">${osTourImg(featured,32)}</div>
@@ -9215,9 +9256,9 @@ function renderToursSheetContent(){
         <div class="poi-hero-type" style="color:rgba(255,255,255,.85)">${featured.title}</div>
       </div>
     </div>
-    <div class="poi-local-tip" style="background:#dcfce7;border-left:3px solid #16a34a;color:#14532d">
-      <span style="font-size:14px;flex-shrink:0">✓</span>
-      <span><strong>Why ${useForecast && _selectedDayIdx > 0 ? 'this day' : 'now'}:</strong> ${featuredMatch.reason}</span>
+    <div class="poi-local-tip" style="${good ? 'background:#dcfce7;border-left:3px solid #16a34a;color:#14532d' : 'background:#fef9c3;border-left:3px solid #ca8a04;color:#713f12'}">
+      <span style="font-size:14px;flex-shrink:0">${good ? '✓' : '!'}</span>
+      <span><strong>${good ? (useForecast && _selectedDayIdx > 0 ? 'Why this day:' : 'Why now:') : (featuredMatch.badge || 'Use caution') + ':'}</strong> ${featuredMatch.reason}</span>
     </div>
     ${_tourLocRow(featured)}
     <div style="margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;min-height:170px">
@@ -9226,6 +9267,8 @@ function renderToursSheetContent(){
     ${_tourAskRow(featured.title, featuredMatch.level, askDay)}`;
 
   const scoreOf = lvl => lvl === 'yes' ? 2 : lvl === 'maybe' ? 1 : 0;
+  // "Calmer" only with a surf reading and no rough water: the river kayak also runs on a day of big surf.
+  const sea = t => t.category === 'water' && !c.surf_unknown && !_roughOut(c);
   const tourSections = TOURS_LIBRARY
     .filter(t => t.id !== featured.id)
     .map(t => ({t, m: matchTour(t, c)}))
@@ -9233,14 +9276,14 @@ function renderToursSheetContent(){
     .sort((a,b) => scoreOf(b.m.level) - scoreOf(a.m.level))
     .map(({t, m}) => {
       const badge = m.level === 'yes'
-        ? {color:'#16a34a', bg:'#dcfce7', text:t.category==='water'?'Calmer today':'Good today'}
+        ? {color:'#16a34a', bg:'#dcfce7', text:sea(t)?'Calmer today':'Good today'}
         : m.level === 'maybe'
-        ? {color:'#ca8a04', bg:'#fef9c3', text:'Use caution'}
+        ? {color:'#ca8a04', bg:'#fef9c3', text:m.badge||'Use caution'}
         : {color:'#9ca3af', bg:'#f3f4f6', text:'Not recommended'};
       // Adjust badge text for non-today selections
       if(useForecast && _selectedDayIdx > 0){
-        if(m.level === 'yes') badge.text = `${t.category==='water'?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
-        else if(m.level === 'maybe') badge.text = `Caution ${FORECAST[_selectedDayIdx].dayName}`;
+        if(m.level === 'yes') badge.text = `${sea(t)?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
+        else if(m.level === 'maybe' && !m.badge) badge.text = `Caution ${FORECAST[_selectedDayIdx].dayName}`;
       }
       return `
         <div id="tourcard-${t.id}" style="margin-top:14px;padding:12px;background:var(--warm);border:1px solid var(--border);border-radius:12px">
@@ -12256,7 +12299,7 @@ function renderOutlookSheet(){
     ? pickFeaturedTour(c) : null;
   const featuredMatch = featured ? matchTour(featured, c) : null;
   const featuredColor = featured ? (featured.color || 'var(--ocean)') : 'var(--ocean)';
-  const tourPickCard = featured ? `
+  const tourPickCard = featured && !featuredMatch.badge ? `
     <div class="slbl" style="margin-top:18px">Top tour pick today</div>
     <div onclick="openToursSheet()" style="display:flex;align-items:center;gap:12px;padding:14px;background:linear-gradient(135deg,${featuredColor}1a,var(--ocean-lt));border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:transform .12s">
       <div style="width:42px;height:42px;border-radius:50%;background:#fdf6e6;box-shadow:0 0 0 2px ${featuredColor};display:flex;align-items:center;justify-content:center;flex-shrink:0">${osTourImg(featured,32)}</div>

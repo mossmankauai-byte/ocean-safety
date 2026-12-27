@@ -111,12 +111,26 @@ read at an offset around the hit.
   is linked from another list, and a town's page in `kauai/near/` links the list of its places to eat (`EAT` in `scripts/build_near_pages.py`). After a
   change run `python3 scripts/build_kauai_lists.py`, `python3 scripts/live_map.py`, `python3 scripts/build_llms_lists.py` (it names every Kaua'i list and
   guide in `llms.txt`) and `python3 scripts/test_kauai_lists.py`.
-- A tour card (`TOURS_LIBRARY`), a company card (the six in `P`) and the tour desk of the Dashboard (`TOURS` in `dashboard.html`) say where guests
-  check in, read at the tour's own page. Until Dec 26 2026 two of the eight tour cards named the wrong harbor and the lūʻau card said it runs every
-  night. A tour that runs on some days carries `RULES.notOn('tue','fri')`, which goes by the day in Hawaiʻi, never by the visitor's clock. A new
-  activity goes into `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price
-  that fits its small tile, and Japanese and Hindi for price, hours and tip. The tour cards of the other three islands have not been checked for
-  where guests meet.
+- A tour card sells what its GetYourGuide number sells, whatever its title says. Until Dec 27 2026 18 of the 22 tour cards of Maui and Oʻahu named another
+  tour, company or harbor than the one behind their booking box, and two numbers sold nothing we could find. `scripts/data/tours_sold.json` holds, for all
+  45, what the number sells, who runs it, whether guests meet at one place, are picked up or choose, and where that was read. To add or change a tour, read
+  its page first, then write the table, the card (`TOURS_LIBRARY` in `index.html`, `tours` in `data/*.js`) and its Japanese and Hindi, and run
+  `node tests/tours/run.mjs`. Only a tour with one meeting place has a pin (`lat`, `lon`, `n`).
+- On which days, in which months and until which hour a tour runs is its `runs` field, read by `_tourRuns` in `index.html` by the clock in Hawaiʻi. It is a
+  field and not a rule on purpose: a phone can hold an older `index.html` with a newer island file, and a rule name that app lacks stops the whole island.
+  So the island files call only the nine rule names they always had. Out of season a tour is off the list and off the map, on another day its badge says
+  "Another day". `off` holds single days it does not run (`12-25` for every year, `2027-11-25` for one), `also` the extra ones it does, and `ahead` how many
+  days before one has to book. Once every tour of today has left, the list opens on tomorrow. The federal holidays of the Moliʻi Fishpond tour are written in
+  for 2027 only.
+- The tour rules read rain in millimeters for the whole day (`precip`, from Open-Meteo), as the rain chip does: over 2 is rain, over 8 is heavy rain. Until
+  Dec 27 2026 their limits were 0.2 to 0.6, set for an hour, and took the helicopter and the kayak off the list on some 86 of 99 days on Kauaʻi. A day without
+  a surf reading counts as 99 feet, which keeps boats off the list and is never called rough water (`_roughOut`). A reason says what the rule checked, not
+  that the water is calm. The Dashboard has its own copy of Kauaʻi's rules (`TOURS` in `dashboard.html`): the same check compares the two. A top pick that
+  comes with a warning has an amber box, never the green one with a tick. The tour offered under a day plan is a plain yes for that day, one that meets
+  within about an hour's drive of the first stop when there is one, and a tap opens the list on that day and that tour.
+- A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
+  `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
+  Japanese and Hindi for price, hours and tip.
 - On which days the sun goes down into the ocean at a beach, behind a neighbor island or behind land is worked out by
   `scripts/sunset_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter. It takes the outline
   of the island and, for Lānaʻi, Molokaʻi, Kahoʻolawe, Molokini and Niʻihau, their heights (`scripts/data/neighbor_heights.json`, from the
