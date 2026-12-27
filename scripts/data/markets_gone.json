@@ -1,0 +1,28 @@
+{
+ "about": "Farmers markets that older guides still list and that no longer run, by island. Read by scripts/build_place_pages.py (the market list and the open today page), scripts/build_assistant_data.mjs (the connector) and scripts/test_markets.py. `checked` is the day the sources were read. `named` is every name the closed markets went by, and `pages` their old addresses, which _redirects sends to the island's market list.",
+ "kauai": {
+  "checked": "2026-12-26",
+  "sources": [
+   "https://www.kauai.gov/Government/Departments-Agencies/OED/Kauai-Sunshine-Markets",
+   "https://www.kauai.gov/files/assets/public/v/1/office-of-the-mayor/documents/annual-reports/fy24/4_oed_ar-fy24.pdf"
+  ],
+  "named": [
+   "Kōloa Sunshine Market",
+   "Kalāheo Sunshine Market",
+   "Kīlauea Sunshine Market",
+   "Līhuʻe Sunshine Market",
+   "Hanapēpē Sunshine Market",
+   "Kekaha Sunshine Market"
+  ],
+  "pages": [
+   "fm-koloa-mon",
+   "fm-kalaheo-tue",
+   "fm-kilauea-thu",
+   "fm-lihue-fri",
+   "fm-kekaha-sat"
+  ],
+  "line": "Only one County Sunshine Market is left, in Kapaʻa on Wednesdays. The ones in Kōloa, Kalāheo, Kīlauea, Līhuʻe, Hanapēpē and Kekaha no longer run.",
+  "question": "Which Kauaʻi Sunshine Markets are still open?",
+  "answer": "One. The County of Kauaʻi runs the Kapaʻa Sunshine Market on Wednesdays, 3:00 PM to 4:30 PM, at Kapaʻa Beach Park. Its markets in Kōloa, Kalāheo, Kīlauea, Līhuʻe, Hanapēpē and Kekaha no longer run, though many guides still list them. Checked on December 26, 2026 with the County's Sunshine Markets page and its annual report."
+ }
+}

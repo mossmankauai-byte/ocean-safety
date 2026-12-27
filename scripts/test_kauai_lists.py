@@ -28,7 +28,7 @@ CRUMB = re.compile(r'<nav class="crumb">[^\n]*&rsaquo; ([^<]*)</nav>')
 TITLE = re.compile(r"<title>([^<]*)</title>")
 DESC = re.compile(r'<meta name="description" content="([^"]*)"')
 COUNT = re.compile(r"\b(\d+) Places\b")
-MAP_LINK = re.compile(r'href="/\?island=kauai&amp;(food|hike|beach|act)=([a-z0-9_]+)"')
+MAP_LINK = re.compile(r'href="/\?island=kauai&amp;(food|hike|beach|act|market)=([a-z0-9_]+)"')
 DASH = re.compile("[\u2013\u2014]")
 CHIP = re.compile(r'<a class="chip" href="[^"]+">([^<]*)</a>')
 CUT_AT = 40   # the delivery that made these pages cut a path label at 40 characters, mid word

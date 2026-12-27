@@ -405,6 +405,134 @@
           "site_label": "gohaena.com"
         }
       ]
+    },
+    "best/best-farmers-markets-kauai-and-what-days": {
+      "h1": "Best Farmers Markets on Kauaʻi: Our Pick for Each Day",
+      "crumb": "Best farmers markets by day",
+      "intro": "Our pick for each day: Kukui Grove on Monday, Waipā on Tuesday, the Kauai Culinary Market on Wednesday, Coconut Marketplace on Thursday, Keālia on Friday, and Anaina Hou on Saturday or Sunday, where everything on sale is grown or made on Kauaʻi. All 12 markets follow by day, with the hours and what each one is good for.",
+      "note": "Only one County Sunshine Market is left, in Kapaʻa. The ones in Kōloa, Kalāheo, Kīlauea, Līhuʻe, Hanapēpē and Kekaha no longer run, so a schedule that lists them is out of date. Two night markets run once a month from 4 pm to 8 pm: downtown Līhuʻe on the second Saturday and Princeville Center on the second Sunday. Bring cash in small bills.",
+      "rows": [
+        {
+          "name": "Pau Hana Monday Market",
+          "id": "fm_kukui_grove_mon",
+          "kind": "market",
+          "where": "Līhuʻe",
+          "text": "In the south parking lot of Kukui Grove Center, across from Costco, run by the center with the Kauaʻi County Farm Bureau. Fruit, vegetables, plants, flowers and prepared food. It is the closest market to the airport, so it works on the day you land.",
+          "src": "From the center's events page, checked Dec 26, 2026.",
+          "site": "https://www.kukuigrovecenter.com/events/",
+          "site_label": "kukuigrovecenter.com"
+        },
+        {
+          "name": "Keālia Farm Market",
+          "id": "fm_kealia_farm",
+          "kind": "market",
+          "where": "Keālia, next to Kapaʻa",
+          "text": "A small market at the farm, behind the Keālia Post Office and across the highway from Keālia Beach. Produce, Kauaʻi honey, poi and baked goods. It is the only market on a Friday. The County's October list of markets open after the hurricane does not name it, so call (808) 635-4100 before a long drive.",
+          "src": "From the farm's own Instagram page, checked Dec 26, 2026.",
+          "site": "https://www.instagram.com/kealiafarms/",
+          "site_label": "Keālia Farms on Instagram"
+        },
+        {
+          "name": "Anahola Farmers Market",
+          "id": "fm_anahola_mon",
+          "kind": "market",
+          "where": "Anahola",
+          "text": "New in June 2026, at Anahola Marketplace on the highway between Kapaʻa and Kīlauea, on Hawaiian Homelands. Farm produce, local art and handmade goods beside the food trucks, so it works for an early dinner. Older guides give a Friday market here.",
+          "src": "From the Kauaʻi Festivals calendar, which lists it every Monday into January 2027, checked Dec 26, 2026.",
+          "site": "https://www.anaholamarketplace.com/",
+          "site_label": "anaholamarketplace.com"
+        },
+        {
+          "name": "Coconut Marketplace Farmers' Market",
+          "id": "fm_coconut_mktpl",
+          "kind": "market",
+          "where": "Kapaʻa",
+          "text": "In the front parking lot of the marketplace, handy if you stay in Wailua or Kapaʻa. Fruit, produce, flowers and baked goods. The only market on a weekday morning.",
+          "src": "From the Kauaʻi Now community calendar, checked Dec 26, 2026.",
+          "site": "https://kauainownews.com/community-calendar/event/a3a6z1y5g1w8u",
+          "site_label": "kauainownews.com"
+        },
+        {
+          "name": "Waipā Farmers Market",
+          "id": "fm_waipa_tue",
+          "kind": "market",
+          "where": "Hanalei",
+          "text": "Between the one lane bridges just west of Hanalei town: turn in and park in the field. Mostly organic vegetables, fruit, flowers, food and crafts, some of it from the Waipā Foundation's own gardens. Come before 5, because the foundation gives the end as 5 pm on one page and dusk on another.",
+          "src": "From the Waipā Foundation, checked Dec 26, 2026.",
+          "site": "https://waipafoundation.org/farmers-market/",
+          "site_label": "waipafoundation.org"
+        },
+        {
+          "name": "Kapaʻa Sunshine Market",
+          "id": "fm_kapaa_wed",
+          "kind": "market",
+          "where": "Kapaʻa",
+          "text": "The last of the County's Sunshine Markets, at Kapaʻa Beach Park by the highway. It lasts an hour and a half and is called off in bad weather, so come at 3 with small bills.",
+          "src": "From the County of Kauaʻi, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/OED/Kauai-Sunshine-Markets",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Kauai Culinary Market",
+          "id": "fm_kauai_culinary_market",
+          "kind": "market",
+          "where": "Poʻipū",
+          "text": "At the Shops at Kukuiʻula, run with the Kauaʻi County Farm Bureau. Produce, baked goods and prepared food, and some weeks a chef cooks with what is on the stands.",
+          "src": "From the Shops at Kukuiʻula, checked Dec 26, 2026.",
+          "site": "https://theshopsatkukuiula.com/",
+          "site_label": "theshopsatkukuiula.com"
+        },
+        {
+          "name": "Hale Puna Farmers' Market",
+          "id": "fm_hanapepe_thu",
+          "kind": "market",
+          "where": "Waimea",
+          "text": "In front of the old sugar mill on the highway in Waimea, on the way down from the canyon. This is the market that used to be in Hanapēpē. It takes SNAP, EBT and DA BUX. There is no market on Thanksgiving Day.",
+          "src": "From Hale Puna, the nonprofit that runs it, checked Dec 26, 2026.",
+          "site": "https://www.halepuna.org/farmers-market",
+          "site_label": "halepuna.org"
+        },
+        {
+          "name": "Anaina Hou Farmers Market",
+          "id": "fm_anaina_hou_sat",
+          "kind": "market",
+          "where": "Kīlauea",
+          "text": "More than 30 vendors, and everything is grown or made on Kauaʻi. The playground and mini golf on the same grounds make it the easy one with kids. It is also the only market on a Sunday.",
+          "src": "From Anaina Hou Community Park, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/farmers-market/",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Grove Farm Market",
+          "id": "fm_lihue_sat",
+          "kind": "market",
+          "where": "Puhi, next to Līhuʻe",
+          "text": "Dozens of vendors at Puhi Park with produce, fish, prepared food and crafts. It starts at 9:30 sharp and runs until the stands sell out, so come at the start. A craft fair joins it on the first Saturday of even months.",
+          "src": "From Grove Farm, checked Dec 26, 2026.",
+          "site": "https://www.grovefarm.com/grovefarmmarket",
+          "site_label": "grovefarm.com"
+        },
+        {
+          "name": "Hanalei Farmers Market",
+          "id": "fm_hanalei_sat",
+          "kind": "market",
+          "where": "Hanalei",
+          "text": "At the Hale Halawai community center, with live music, prepared food, produce and crafts. Kūpuna shop first from 9 am. The center's website says the market is back, but the County's October list of open markets does not name it, so call (808) 826-1011 before a long drive.",
+          "src": "From Hale Halawai, checked Dec 26, 2026.",
+          "site": "https://halehalawai.org/",
+          "site_label": "halehalawai.org"
+        },
+        {
+          "name": "Princeville Farmers & Arts Market",
+          "id": "fm_princeville_sat",
+          "kind": "market",
+          "where": "Princeville",
+          "text": "Farmers, food vendors and artists at the Princeville Community Center. It is a trial, approved through February 2027. The County closed the old market here in January 2025, and this one opened on November 21, 2026.",
+          "src": "From a Kauaʻi Now report of November 30, 2026, checked Dec 26, 2026.",
+          "site": "https://kauainownews.com/2026/11/30/new-weekly-pilot-princeville-market-approved-through-february-after-closure/",
+          "site_label": "kauainownews.com"
+        }
+      ]
     }
   }
 }

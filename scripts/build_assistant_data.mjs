@@ -178,13 +178,16 @@ const plain = (v) => {
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const hm = (m) => `${(Math.floor(m / 60) % 12) || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
 const site = (u) => (typeof u === 'string' && /^https:\/\//.test(u) && !/[?&](ref|aid|partner_id|adid)=/i.test(u) ? u : '');
+// Every day a market runs with the hours of that day: `day` or `days` for the main hours, `also` for days with their own.
+const marketTimes = (m) => [{ days: m.days || [m.day], start_min: m.start_min, end_min: m.end_min }, ...(m.also || [])]
+  .map((s) => ({ days: s.days.map((d) => DAY[+d]), opens: hm(+s.start_min), closes: s.end_min != null ? hm(+s.end_min) : '' }));
 const markets = [], activities = [];
 for (const island of Object.keys(ISLAND)) {
   for (const m of PLACES[island].markets) {
     if (!m.lat || m.day == null || m.start_min == null) continue;
     markets.push({
       id: m.id, island, island_name: ISLAND[island], name: plain(m.name), side: m.r, lat: m.lat, lon: m.lon,
-      address: String(m.address || '').replace(/[\u2012-\u2015]/g, '-').replace(/\s+/g, ' ').trim(), day: +m.day, day_name: DAY[+m.day], opens: hm(+m.start_min), closes: m.end_min != null ? hm(+m.end_min) : '',
+      address: String(m.address || '').replace(/[\u2012-\u2015]/g, '-').replace(/\s+/g, ' ').trim(), times: marketTimes(m),
       tip: plain(m.tip || ''), parking: plain(m.parking || ''),
       look_for: (Array.isArray(m.look_for) ? m.look_for : []).map(plain).filter(Boolean), website: site(m.website),
     });
@@ -206,7 +209,11 @@ for (const island of Object.keys(ISLAND)) {
 // The in chat card: one HTML file, shipped as JSON because that is the import the function bundler takes.
 const cardHtml = fs.readFileSync(path.join(ROOT, 'netlify/functions/card/beach-card.html'), 'utf8');
 
-const all = { beaches: out, channels, trails, markets, activities };
+// Markets that older guides still list and that no longer run: { island: one line }.
+const gone = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/markets_gone.json'), 'utf8'));
+const markets_gone = Object.fromEntries(Object.keys(ISLAND).filter((k) => gone[k]).map((k) => [k, gone[k].line]));
+
+const all = { beaches: out, channels, trails, markets, markets_gone, activities };
 const bad = /[\u2012-\u2015\u2212]/.test(JSON.stringify(all) + cardHtml);
 const dir = path.join(ROOT, 'netlify/functions/data');
 fs.mkdirSync(dir, { recursive: true });

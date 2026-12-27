@@ -3650,7 +3650,7 @@ let ACTS=[
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:45,
    tip:'Quiet local park before the long drive to Polihale. Shaded playground, rest stop, basketball court. Good leg-stretch on the west side.',
    tags:['playground','free','restrooms','shaded','toddler','little_kid','parking_easy']},
-  {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaʻa Beach Park',r:'East Side',lat:22.0826,lon:-159.3260,
+  {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaʻa Beach Park',r:'East Side',lat:22.0803,lon:-159.3131,
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Playground next to the coastal multi-use path — bike rentals nearby for the 8-mile Kapaʻa-to-Donkey Beach ride. Restrooms, pavilion, ocean across the path.',
    tags:['playground','beach','free','restrooms','little_kid','school_age','teen','parking_easy']},
@@ -3706,7 +3706,7 @@ let ACTS=[
    tags:['town','free','restrooms','little_kid','school_age','teen']},
   {id:'kilauea_town',name:'Kīlauea Town Center',n:'Kīlauea Town',r:'North Shore',lat:22.2168,lon:-159.4036,
    type:'town',price:'Free',hours:'Most shops 9am–6pm',duration_min:60,
-   tip:'Tiny town anchored by the historic Kong Lung building. Bakery, pizza, ice cream, gift shops. Combine with the Kīlauea Lighthouse trip and the Thursday Sunshine Market.',
+   tip:'Tiny town anchored by the historic Kong Lung building. Bakery, pizza, ice cream, gift shops. Combine with the Kīlauea Lighthouse, or with the Anaina Hou market down the road on Saturday or Sunday.',
    tags:['town','free','restrooms','little_kid','school_age','teen','parking_easy']},
 
   // CULTURAL
@@ -3894,148 +3894,145 @@ function openStaySheet(id){
 
 // FARMERS MARKETS — only display during active hours
 let FMARKETS=[
-  // SUNSHINE MARKETS (Kauai County) — open 1.5 hrs from start
-  {id:'fm_kilauea_thu',name:'Kīlauea Sunshine Market',n:'Kīlauea Mkt',r:'North Shore',
-   lat:22.2153,lon:-159.4082,
-   address:'Kīlauea Neighborhood Center, 2460 Keneke St',
-   day:4,start_min:16*60+30,end_min:18*60,
-   tip:'County-run market. Tropical fruit, veggies, flowers, coconut, bakery. Strict 4:30 PM start — vendors line up before. Cash preferred, small bills.',
-   parking:'Free at neighborhood center.',
-   story:'County-run Sunshine Market with a strict 4:30 PM rope drop — vendors are required to wait, and you\'ll see locals lined up before. Produce only — no resellers. About 20 farmers from across the north shore.',
+  // Each market was checked on Dec 26, 2026 with its organizer's page, or with the County's list of markets open after
+  // Hurricane Lowell (kauai.gov, Oct 20, 2026). `days` holds every day a market keeps the same hours, `also` the days
+  // with hours of their own: mktSlots below, scripts/market_times.py and the connector read both.
+  // COUNTY SUNSHINE MARKETS: one is left, in Kapaʻa. The County's Office of Economic Development counts it as the
+  // last one (annual report for fiscal 2024, and its Sunshine Markets page, read Dec 26, 2026). Kōloa, Kalāheo,
+  // Kīlauea, Līhuʻe and Kekaha no longer run and came off the map that day. Hanapēpē moved to Waimea (Hale Puna).
+  {id:'fm_kapaa_wed',website:'https://www.kauai.gov/Government/Departments-Agencies/OED/Kauai-Sunshine-Markets',name:'Kapaʻa Sunshine Market',n:'Kapaʻa Mkt',r:'East Side',
+   lat:22.0808,lon:-159.3133,
+   address:'Kapaʻa Beach Park, 4-1604 Kūhiō Hwy, Kapaʻa',
+   day:3,start_min:15*60,end_min:16*60+30,
+   tip:'The last County-run Sunshine Market on Kauaʻi, for an hour and a half on Wednesday afternoon. It is called off in bad weather. Bring small bills.',
+   parking:'Park lot.',
+   story:'The County used to run Sunshine Markets in Kōloa, Kalāheo, Kīlauea, Līhuʻe, Hanapēpē and Kekaha too. Its own reports now count Kapaʻa as the only one left, so a guide that sends you to the others is out of date.',
    vendors:[],
-   look_for:['tropical fruit (papaya, mango, dragon fruit)',
-     'fresh-cut flowers',
-     'young coconuts',
-     'leafy greens']},
-  {id:'fm_hanapepe_thu',hours:"Thursday 3:00–5:00 pm",name:"Hale Puna Farmers' Market (formerly Hanapepe Sunshine Market)",n:'Hanapepe Mkt',r:"West Side",
-   lat:21.9100,lon:-159.5908,
-   address:'Hanapepe Park, Hanapepe',
-   day:4,start_min:15*60,end_min:16*60+30,
-   tip:'Pair with Hanapepe Friday Night Art Walk if visiting later that week. Local mangoes, papayas, lilikoi when in season.',
-   parking:'Park lot, free.',
-   story:'Smaller west-side Sunshine Market — pairs well with Hanapepe\'s Friday Night Art Walk if you\'re staying nearby. EBT/SNAP processing first two weeks of the month via Mālama Kauaʻi.',
+   look_for:['fresh greens',
+     'tropical fruit']},
+  {id:'fm_hanapepe_thu',website:'https://www.halepuna.org/farmers-market',name:"Hale Puna Farmers' Market",n:'Hale Puna Mkt',r:"West Side",
+   lat:21.9578,lon:-159.6730,
+   address:'Old Waimea Sugar Mill, 9630 Kaumualiʻi Hwy, Waimea',
+   day:4,start_min:15*60,end_min:17*60,
+   tip:'In front of the old sugar mill on the highway in Waimea, an easy stop after the canyon. It takes SNAP, EBT and DA BUX.',
+   parking:'In front of the mill.',
+   story:'This is the market that used to be in Hanapēpē. It moved to Waimea and is run by the nonprofit Hale Puna. There is no market on Thanksgiving Day.',
    vendors:[],
    look_for:['mangoes (in season)',
      'papayas',
      'lilikoʻi (passion fruit)',
      'west-side seasonal greens']},
-  {id:'fm_koloa_mon',name:'Kōloa Sunshine Market',n:'Kōloa Mkt',r:'South Shore',
-   lat:21.9091,lon:-159.4709,
-   address:"Knudsen Park, Maluhia Rd, Kōloa",
-   day:1,start_min:12*60,end_min:13*60+30,
-   tip:'Big variety on the south side. Macadamia nuts, fresh eggs, tropical flowers. Bring exact change.',
-   parking:'Free at park.',
-   story:'Largest south-side Sunshine Market — county-run with a strict noon rope drop. Vendors are farmers, not resellers. EBT/SNAP processing first two weeks of the month.',
-   vendors:[],
-   look_for:['Kauaʻi macadamia nuts',
-     'fresh eggs',
-     'tropical flowers',
-     'apple bananas']},
-  {id:'fm_kalaheo_tue',name:'Kalāheo Sunshine Market',n:'Kalāheo Mkt',r:'South Shore',
-   lat:21.9230,lon:-159.5270,
-   address:'Kalāheo Neighborhood Center',
-   day:2,start_min:15*60+30,end_min:17*60,
-   tip:"Smaller market, but great for finding what's in season locally without crowds.",
-   parking:'Free.',
-   story:'One of the smaller, quieter Sunshine Markets — fewer crowds, smaller selection, but you can actually talk story with farmers without rushing.',
-   vendors:[],
-   look_for:['whatever\'s in season locally that week',
-     'fresh herbs']},
-  {id:'fm_kapaa_wed',name:'Kapaʻa Sunshine Market',n:'Kapaʻa Mkt',r:'East Side',
-   lat:22.0826,lon:-159.3187,
-   address:"Kapa'a New Town Park",
-   day:3,start_min:15*60,end_min:16*60+30,
-   tip:'Most accessible east side market. Often has live music and prepared local food in addition to produce.',
-   parking:'Park lot.',
-   story:'Most accessible east-side Sunshine Market — produce only, vendors are farmers not resellers. Often has live music. Weekly EBT/SNAP processing via Mālama Kauaʻi.',
-   vendors:[],
-   look_for:['fresh greens',
-     'tropical fruit',
-     'local prepared food (some weeks)']},
-  {id:'fm_lihue_fri',name:'Līhuʻe Sunshine Market',n:'Līhuʻe Mkt',r:'East Side',
-   lat:21.9700,lon:-159.3614,
-   address:'Vidinha Stadium parking lot, Hoolako St',
-   day:5,start_min:15*60,end_min:16*60+30,
-   tip:'Largest weekday Sunshine Market. Big crowd at 3 PM start — rope drops dramatically at exactly 3:00.',
-   parking:'Stadium lot, plenty of space.',
-   story:'Largest weekday Sunshine Market — about 35 farmers. The 3 PM rope drop is dramatic; regulars start lining up at 2:30. Voted best Sunshine Market by Garden Island readers in past years. Weekly EBT/SNAP processing.',
-   vendors:[],
-   look_for:['island-wide produce variety (vendors come from all sides)',
-     'apple bananas',
-     'sunrise papayas',
-     'rambutan (in season)']},
-  {id:'fm_kekaha_sat',name:'Kekaha Sunshine Market',n:'Kekaha Mkt',r:'West Side',
-   lat:21.9686,lon:-159.7140,
-   address:'Kekaha Neighborhood Center',
-   day:6,start_min:9*60,end_min:10*60+30,
-   tip:'Earliest market of the week. Kekaha Beach Park, with a lifeguard tower, is under half a mile away.',
-   parking:'Free.',
-   story:'Earliest market of the week: the rope drops at 9 AM sharp. It is the smallest Saturday market. Polihale, up the road, was still on the State closed list in its notice of Nov 12, 2026, so check before you drive on.',
-   vendors:[],
-   look_for:['west-side seasonal produce',
-     'cold coconuts']},
   // INDEPENDENT MARKETS
-  {id:'fm_hanalei_sat',name:'Hanalei Farmers Market',n:'Hanalei Mkt',r:'North Shore',
-   lat:22.2099,lon:-159.4988,
-   address:'Hanalei Neighborhood Center, 5-5299 Kūhiō Hwy',
+  {id:'fm_kukui_grove_mon',website:'https://www.kukuigrovecenter.com/events/',name:'Pau Hana Monday Market',n:'Monday Mkt',r:'East Side',
+   lat:21.9684,lon:-159.3787,
+   address:'Kukui Grove Center, south parking lot on Kalepa Road, 3-2600 Kaumualiʻi Hwy, Līhuʻe',
+   day:1,start_min:15*60,end_min:17*60+30,
+   tip:'In the lot across from Costco and a short drive from the airport, so it works for fruit on the day you land.',
+   parking:'Kukui Grove Center lot.',
+   story:'A weekly after work market that Kukui Grove Center runs with the Kauaʻi County Farm Bureau. Farmers come from Kekaha to Hanalei.',
+   vendors:[],
+   look_for:['tropical fruit',
+     'local vegetables',
+     'plants and flowers',
+     'prepared food']},
+  {id:'fm_anahola_mon',website:'https://www.anaholamarketplace.com/',phone:'(808) 431-4067',name:'Anahola Farmers Market',n:'Anahola Mkt',r:'East Side',
+   lat:22.1334,lon:-159.3037,
+   address:'Anahola Marketplace, 4523 Ioane Rd, Anahola',
+   day:1,start_min:15*60,end_min:18*60,
+   tip:'At Anahola Marketplace, on the highway between Kapaʻa and Kīlauea. Its food trucks make it an easy early dinner on the way back to Princeville.',
+   story:'A new market, on Hawaiian Homelands, that started on June 1, 2026. Kauaʻi Festivals, the island\'s events calendar, lists it every Monday into January 2027. Older guides give a Friday market here.',
+   vendors:[],
+   look_for:['farm produce',
+     'food truck meals',
+     'local art and handmade goods']},
+  {id:'fm_kealia_farm',website:'https://www.instagram.com/kealiafarms/',phone:'(808) 635-4100',name:'Keālia Farm Market',n:'Keālia Mkt',r:'East Side',
+   lat:22.1000,lon:-159.3064,
+   address:'2345 Keālia Rd, behind the Keālia Post Office, across the highway from Keālia Beach',
+   day:1,days:[1,5],start_min:15*60,end_min:18*60,
+   tip:'The only market on a Friday. It is a small one at the farm, a few minutes north of Kapaʻa.',
+   story:'The farm\'s own Instagram page gives Monday and Friday, 3 to 6 pm. The County\'s October 2026 list of markets open after Hurricane Lowell does not name it, so call before a long drive.',
+   vendors:[],
+   look_for:['farm produce',
+     'Kauaʻi honey',
+     'poi and taro treats',
+     'baked goods']},
+  {id:'fm_waipa_tue',website:'https://waipafoundation.org/farmers-market/',name:'Waipā Farmers Market',n:'Waipā Mkt',r:'North Shore',
+   lat:22.2032,lon:-159.5131,
+   address:'5-5785 Kūhiō Hwy, between the one lane Waiʻoli and Waipā bridges, just west of Hanalei',
+   day:2,start_min:14*60,end_min:17*60,
+   tip:'Tuesdays from 2 pm. The Waipā Foundation gives the end as 5 pm on one page and dusk on another, so come before 5.',
+   parking:'In the field right after you turn in.',
+   story:'Run by the Waipā Foundation on the land it looks after: mostly organic vegetables, fruit, flowers, food and crafts, some of it from the foundation\'s own gardens.',
+   vendors:[],
+   look_for:['organic vegetables',
+     'tropical fruit',
+     'flowers',
+     'lilikoʻi poi cheesecake']},
+  {id:'fm_hanalei_sat',website:'https://halehalawai.org/',phone:'(808) 826-1011',name:'Hanalei Farmers Market',n:'Hanalei Mkt',r:'North Shore',
+   lat:22.2014,lon:-159.4991,
+   address:'Hale Halawai, 5-5299 Kūhiō Hwy, Hanalei',
    day:6,start_min:9*60+30,end_min:12*60,
-   tip:'Largest north shore market. Live music, prepared foods (poke bowls, smoothies), produce, crafts, local honey. Get there early for best selection.',
+   tip:'Kūpuna shop first from 9 am and everyone else from 9:30. Live music, prepared food, produce, crafts and local honey. Get there early for the best selection.',
    parking:'Limited on-site, overflow on roadside.',
-   story:'Privately run by Hale Halawai ʻOhana O Hanalei (the community center) — proceeds support the center. About 50 stalls on a grassy lawn surrounded by mountain peaks. Most farmers use organic methods (some certified, some working toward it). Unlike county Sunshine Markets, vendors are allowed to offer samples — say yes when offered.',
-   vendors:['Akamai Juice Co. — cold-pressed organic juices, signature Cucumber-Mint Slushy (lime, honey, pineapple)',
-     'Sal\'s Salsa — fresh salsas using local chili peppers; won 1st place in traditional category at the 1998 Newman Festival',
-     'Warung Bali — Indonesian rice plates and curries',
-     'Poʻokela Sausage Co. — locally sourced meats',
-     'Tambor Acai — acai bowls',
-     'Lighthouse Kombucha — kombucha brewed on Kauaʻi',
-     'Dave\'s Breakfast Burritos — Saturday morning institution'],
+   story:'Run by Hale Halawai ʻOhana O Hanalei, the community center, and the proceeds support it. Its website says the market is back on Saturdays. The County\'s October 2026 list of markets open after Hurricane Lowell does not name it, so call before a long drive.',
+   vendors:['Akamai Juice Co.: cold-pressed organic juices, signature Cucumber-Mint Slushy (lime, honey, pineapple)',
+     'Sal\'s Salsa: fresh salsas using local chili peppers; won 1st place in traditional category at the 1998 Newman Festival',
+     'Warung Bali: Indonesian rice plates and curries',
+     'Poʻokela Sausage Co.: locally sourced meats',
+     'Tambor Acai: acai bowls',
+     'Lighthouse Kombucha: kombucha brewed on Kauaʻi',
+     'Dave\'s Breakfast Burritos: Saturday morning institution'],
    look_for:['ice-cold coconuts opened with a straw',
      'apple bananas',
      'mangoes & papayas (in season)',
      'lauhala woven baskets',
      'Niʻihau shell jewelry',
      'starfruit hot sauce']},
-  {id:'fm_anaina_hou_sat',name:'Anaina Hou Saturday Market',n:'Anaina Hou Mkt',r:'North Shore',
-   lat:22.2110,lon:-159.4090,
-   address:'Anaina Hou Community Park, Kīlauea',
-   day:6,start_min:9*60,end_min:13*60,
-   tip:'At the same campus as the playground — easy combo with kids. Local produce, baked goods, food trucks.',
+  {id:'fm_princeville_sat',name:'Princeville Farmers & Arts Market',n:'Princeville Mkt',r:'North Shore',
+   lat:22.2149,lon:-159.4716,
+   address:'Princeville Community Center, 4334 Emmalani Dr, Princeville',
+   day:6,start_min:9*60+30,end_min:12*60+30,
+   tip:'A weekly trial that the community association approved through February 2027. Check that it is still on if you come later than that.',
+   parking:'At the community center, with attendants.',
+   story:'The market was shut in early 2025 after a complaint. It came back on Saturday mornings in November 2026 with farmers, food vendors and artists.',
+   vendors:[],
+   look_for:['local produce',
+     'prepared food',
+     'art and crafts']},
+  {id:'fm_anaina_hou_sat',website:'https://anainahou.org/farmers-market/',phone:'(808) 828-2118',name:'Anaina Hou Farmers Market',n:'Anaina Hou Mkt',r:'North Shore',
+   lat:22.2109,lon:-159.4160,
+   address:'Anaina Hou Community Park, 5-2723 Kūhiō Hwy, Kīlauea',
+   day:6,start_min:9*60,end_min:13*60,also:[{days:[0],start_min:10*60,end_min:14*60}],
+   tip:'It runs on Sunday as well as Saturday, the only market on this map that does on Kauaʻi. It is on the same grounds as the playground, so it is an easy combo with kids.',
    parking:'Free, large lot.',
-   story:'40+ vendors, all Kauaʻi-grown produce or Kauaʻi-made crafts — strictly enforced. Set on the 600-acre Anaina Hou grounds (also has mini-golf, hiking trails, and the Stone Dam swimming hole — make a half-day of it). Regulars know each other by name; strong North Shore community feel.',
-   vendors:['One Song Farm — exceptional greens, well-known islandwide',
-     'Midnight Bear Bakery — old-fashioned naturally-leavened sourdough and breads'],
+   story:'More than 30 vendors, and every one sells Kauaʻi-grown produce or Kauaʻi-made crafts. The park also has mini golf and a playground.',
+   vendors:['One Song Farm: exceptional greens, well-known islandwide',
+     'Midnight Bear Bakery: old-fashioned naturally-leavened sourdough and breads'],
    look_for:['Okinawan purple sweet potatoes',
      'dragon green beans',
      'kumquats and tangelos (winter)',
      'rambutan & soursop (summer)',
      'cacao pods',
      'fresh turmeric']},
-  {id:'fm_lihue_sat',name:'Kauai Community Market',n:'Community Mkt',r:'East Side',
-   lat:21.9785,lon:-159.4036,
-   address:'Kauaʻi Community College, Puhi',
-   day:6,start_min:9*60+30,end_min:13*60,
-   tip:'Higher-end Saturday market. Organic produce, artisan bread, value-added products, prepared foods. Vendors curated by the college.',
-   parking:'Plenty of free parking at the college.',
-   story:'The big one. Voted best farmers market on Kauaʻi multiple years running by Garden Island readers. 100+ vendors on most Saturdays. Partnership between Kauaʻi County Farm Bureau and Kauaʻi Community College — KCC\'s Sustainable Farming students sell produce they grew at the college. The white pineapple frosty (frozen Sugarloaf with no additives) is the must-try.',
-   vendors:['Sugarloaf — white pineapple sold whole, plus the famous frozen pineapple "ice cream" (just frozen pineapple, nothing added)',
-     'Hanalei Taro & Juice Co. — poi, kūlolo, Hawaiian plate lunches',
-     'Moloaʻa Bay Coffee — Kauaʻi-grown, fresh-roasted',
-     'Kunana Dairy — goat cheese',
-     'Salty Wahine — locally produced spice and salt blends',
-     'Wabi Sabi — vegetarian banh mi'],
-   look_for:['Sugarloaf white pineapple (sweet, low-acid)',
-     'apple bananas',
-     'sunrise papayas',
-     'local honey',
-     'macadamia nut products',
-     'dog biscuits made with Kauaʻi produce']},
-  // Inside Coconut Marketplace — see VENUES below; venue:'coconut_marketplace' pulls this
+  {id:'fm_lihue_sat',website:'https://www.grovefarm.com/grovefarmmarket',name:'Grove Farm Market',n:'Grove Farm Mkt',r:'East Side',
+   lat:21.9655,lon:-159.3953,
+   address:'Puhi Park, 4411 Kīkōwaena St, Līhuʻe',
+   day:6,start_min:9*60+30,end_min:12*60+30,
+   tip:'It starts at 9:30 am sharp and runs until the stands sell out, so come at the start. A craft fair joins it on the first Saturday of even months.',
+   parking:'All the way around the park, with accessible stalls off Kīkōwaena Street.',
+   story:'Dozens of local vendors with produce, fish, prepared food and crafts. The Kauaʻi Community Market at the college across the highway is no longer on the County\'s or the Farm Bureau\'s list of markets, so a guide that sends you there is out of date.',
+   vendors:[],
+   look_for:['local produce',
+     'fresh fish',
+     'prepared food',
+     'local crafts']},
+  // Inside Coconut Marketplace: see VENUES below; venue:'coconut_marketplace' pulls this
   // off its own pin and folds it into the venue's single fixed pin.
   {id:'fm_coconut_mktpl',name:"Coconut Marketplace Farmers' Market",n:'Coconut Mkt',r:'East Side',
    lat:22.0544,lon:-159.3287,
    address:'Coconut Marketplace, 4-484 Kūhiō Hwy, Kapaʻa, HI 96746',
    day:2,days:[2,4],start_min:9*60,end_min:13*60,
-   tip:'Held in the front parking lot at Coconut Marketplace. Small but central — easy stop if you are staying in the Kapaʻa/Wailua corridor.',
+   tip:'In the front parking lot at Coconut Marketplace. Small and central, an easy stop if you are staying in Kapaʻa or Wailua.',
    parking:'Free in the Coconut Marketplace lot.',
    vendors:[],
    look_for:['tropical fruit',
@@ -4043,12 +4040,12 @@ let FMARKETS=[
      'flowers',
      'baked goods'],
    venue:'coconut_marketplace'},
-  // KUKUIʻULA VILLAGE — see VENUES below; folded into the venue's single fixed pin.
-  {id:'fm_kauai_culinary_market',name:'Kauai Culinary Market',n:'Culinary Mkt',r:'South Shore',
+  // KUKUIʻULA VILLAGE: see VENUES below; folded into the venue's single fixed pin.
+  {id:'fm_kauai_culinary_market',website:'https://theshopsatkukuiula.com/',name:'Kauai Culinary Market',n:'Culinary Mkt',r:'South Shore',
    lat:21.8839,lon:-159.4696,
    address:'The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka St, Poʻipū, HI 96756',
-   day:3,days:[3],start_min:15*60+30,end_min:18*60,
-   tip:'Weekly culinary market at the Shops at Kukuiʻula — local farmers and artisans alongside on-site chef demos.',
+   day:3,start_min:15*60+30,end_min:18*60,
+   tip:'Local farmers and makers at the Shops at Kukuiʻula, run with the Kauaʻi County Farm Bureau. Some weeks a chef cooks with what is on the stands.',
    parking:'Free in the Shops at Kukuiʻula lot.',
    vendors:[],
    look_for:['local produce',
@@ -4223,11 +4220,11 @@ let FOOD_TRUCKS=[
    tags:['food truck','poke','fish','quick','lunch']},
   {id:'ft_kickshaws',name:'Kickshaws',n:'Kickshaws',r:"South Shore",lat:21.906,lon:-159.594,
    type:'food truck',price:'$$',hours:"Wed–Fri 11am–3pm at Lāna'i Ma Ka Wai; additional evening locations vary",
-   tip:'Asian street food rotation — banh mi, dumplings, ramen. Parked at the Kapaʻa community market.',
+   tip:'Asian street food rotation: banh mi, dumplings, ramen.',
    tags:['food truck','asian','lunch']},
-  {id:'ft_garden_island_chocolate',name:'Garden Island Chocolate',n:'GI Chocolate',r:'North Shore',lat:22.2243,lon:-159.4159,
-   type:'food truck',price:'$',hours:'Sat 9a-1p (Kīlauea farmers market)',
-   tip:'Single-origin Kauaʻi cacao bars and hot cocoa. Find them at Kīlauea Sunshine Markets.',
+  {id:'ft_garden_island_chocolate',name:'Garden Island Chocolate',n:'GI Chocolate',r:'North Shore',lat:22.2102,lon:-159.4149,
+   type:'food truck',price:'$',hours:'Sat 9am to 1pm, at the Anaina Hou Farmers Market in Kīlauea',
+   tip:'Single-origin Kauaʻi cacao bars and hot cocoa, at the Anaina Hou market in Kīlauea.',
    tags:['food truck','dessert','market','snack']},
   {id:'ft_alohamixplate',name:'Aloha Mixplate',n:'Aloha Mixplate',r:'North Shore',lat:22.2069,lon:-159.5005,
    type:'food truck',price:'$$',hours:'11a-8p daily',
@@ -6428,20 +6425,34 @@ function _tourLocRow(t){
   const attr = tappable ? `onclick="event.stopPropagation();closeToursAndFly('${t.id}')" style="cursor:pointer;"` : 'style="cursor:default;"';
   return `<div ${attr} class="tour-loc" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:10.5px;color:var(--ocean);font-weight:600">${pin}<span>${t.place}${cta}</span></div>`;
 }
+// WHEN A MARKET RUNS. `days` holds every day that keeps start_min to end_min (`day` when there is one), and `also` the
+// days with hours of their own, so a market is one pin however many days it runs. The day and the clock are Hawaiʻi's,
+// wherever the phone is.
+const MKT_DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const mktSlots=m=>[{days:m.days||[m.day],start_min:m.start_min,end_min:m.end_min}].concat(m.also||[]);
+function mktNow(){ const h=new Date(Date.now()-36e6); return {day:h.getUTCDay(),min:h.getUTCHours()*60+h.getUTCMinutes()}; }
+const mktIsOpen=(m,now)=>mktSlots(m).some(s=>s.days.includes(now.day) && now.min>=s.start_min && now.min<s.end_min);
+// The hours to show: today's until they end, then those of the next day the market runs.
+function mktNext(m,now){
+  for(let k=0;k<8;k++){ const s=mktSlots(m).find(x=>x.days.includes((now.day+k)%7)); if(s && (k || now.min<s.end_min)) return s; }
+}
+// "Sat", "Tue and Thu", "Mon to Sat", "Every day"
+function mktDays(days){
+  const d=[...days].sort((a,b)=>(a+6)%7-(b+6)%7);
+  if(d.length===7) return 'Every day';
+  if(d.length>2 && d.every((x,i)=>!i || (x+6)%7===(d[i-1]+6)%7+1)) return `${MKT_DAY[d[0]]} to ${MKT_DAY[d[d.length-1]]}`;
+  return d.map(x=>MKT_DAY[x]).join(', ').replace(/, ([^,]*)$/,' and $1');
+}
 let mktMkrs={};
 function renderMarkets(){
   Object.values(mktMkrs).forEach(m=>m.remove()); mktMkrs={};
   if(window._activeTab !== 'shopping' || window._activeSub !== 'farmers') return;
   // Show every farmers market — currently-open ones at full color, closed ones grayed out.
   // Tapping either opens the market sheet (which shows next-open day/time).
-  const now = new Date();
-  const day = now.getDay();
-  const min = now.getHours()*60 + now.getMinutes();
+  const now = mktNow();
   FMARKETS.forEach(m=>{
     if(_venueCovers(m.venue, 'farmers')) return;   // reached through the venue's single pin instead
-    // Most markets run one day a week (`day`); a few run several (`days`). Read both or the
-    // pin greys out on a day the market is actually open.
-    const isOpen = (m.days || [m.day]).includes(day) && (min >= m.start_min) && (min <= m.end_min);
+    const isOpen = mktIsOpen(m, now);
     const mk = L.marker([m.lat,m.lon],{icon:mkMarketIcon(m, isOpen),zIndexOffset:isOpen ? 500 : 100}).addTo(map);
     mk.on('click',()=>openMarketSheet(m.id));
     mktMkrs[m.id]=mk;
@@ -6853,14 +6864,8 @@ function placeCard(o){
 
 function openMarketSheet(id){
   const m=FMARKETS.find(x=>x.id===id);if(!m)return;
-  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const fmtTime=(mins)=>{const h=Math.floor(mins/60),mm=mins%60;const ap=h>=12?'pm':'am';const h12=h%12||12;return mm?`${h12}:${mm.toString().padStart(2,'0')} ${ap}`:`${h12} ${ap}`;};
-  const now=new Date();
-  // Most markets run one day a week (`day`); a few run several (`days`). Both the Open-now
-  // line and the Day tile read this, so the sheet can't claim closed on a day it lists.
-  const marketDays = m.days || [m.day];
-  const isOpen = marketDays.includes(now.getDay()) && (now.getHours()*60+now.getMinutes()) >= m.start_min && (now.getHours()*60+now.getMinutes()) <= m.end_min;
-  const dayStr = marketDays.map(d=>days[d]).join(' and ');
+  const fmtTime=mins=>pcFmtH(mins/60), now=mktNow(), slot=mktNext(m,now), today=slot.days.includes(now.day) && now.min<slot.end_min;
+  const when=s=>`${mktDays(s.days)}, ${fmtTime(s.start_min)} to ${fmtTime(s.end_min)}`;
   const extra = `
     ${m.story ? `<div style="margin-top:14px;padding:12px 14px;background:var(--ocean-lt);border-radius:10px;font-size:13.5px;line-height:1.55;color:var(--ink)">${m.story}</div>` : ''}
     ${m.look_for && m.look_for.length ? `
@@ -6875,19 +6880,22 @@ function openMarketSheet(id){
         <div style="font:600 11px DM Sans,sans-serif;color:var(--ocean);letter-spacing:.06em;margin-bottom:8px;text-transform:uppercase">Notable vendors</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           ${m.vendors.map(v => {
-            const dashIdx = v.indexOf(' — ');
-            const name = dashIdx > -1 ? v.substring(0, dashIdx) : v;
-            const desc = dashIdx > -1 ? v.substring(dashIdx + 3) : '';
+            const cut = v.indexOf(': ');
+            const name = cut > -1 ? v.substring(0, cut) : v;
+            const desc = cut > -1 ? v.substring(cut + 2) : '';
             return `<div style="border-left:2px solid var(--gold);padding:4px 0 4px 10px"><div style="font:600 13px Poppins,sans-serif;color:var(--ink);margin-bottom:1px">${name}</div>${desc ? `<div style="font-size:12.5px;color:var(--mute);line-height:1.45">${desc}</div>` : ''}</div>`;
           }).join('')}
         </div>
       </div>` : ''}
-    <div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>`;
+    ${m.parking ? `<div style="font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5"><b>Parking:</b> ${m.parking}</div>` : ''}`;
   placeCard({kind:'market', item:m, typeLabel:'Farmers market', icon:'pin-farmers', share:true, plainTags:true,
-    hoursBar: marketDays.includes(now.getDay()) ? pcHoursBar({open:m.start_min/60, close:m.end_min/60}, 'Open', 'Market day today') : '',
-    status: isOpen ? {dot:'#16a34a', html:`Open now <span class="m">until ${fmtTime(m.end_min)}</span>`} : {html:`${dayStr}, ${fmtTime(m.start_min)} to ${fmtTime(m.end_min)}`},
-    tiles:[ {img:'tab-plan', v:dayStr, s:'market day'}, {svg:'time', v:fmtTime(m.start_min), s:'to '+fmtTime(m.end_min)} ],
-    chips: m.address ? [{type:'plain', label:m.address}] : [],
+    // Once today's hours are over the bar goes: it would say the market opens again tomorrow, and most run once a week.
+    hoursBar: today ? pcHoursBar({open:slot.start_min/60, close:slot.end_min/60}, 'Open', 'Market day today') : '',
+    status: {html:when(slot)},
+    tiles:[ {img:'tab-plan', v:mktDays(slot.days), s:'market day'}, {svg:'time', v:fmtTime(slot.start_min), s:'to '+fmtTime(slot.end_min)} ],
+    // 'text' and not 'plain': a plain chip puts a capital on every word, and "9 Am To 1 Pm" is hard to read.
+    chips: mktSlots(m).filter(s=>when(s)!==when(slot)).map(s=>({type:'text', label:'Also '+when(s)}))
+      .concat(m.address ? [{type:'text', label:m.address}] : []),
     extra: extra, extraLabel:'Market'});
   pushItemRoute('market', m.id, m.name);
 }
@@ -10715,7 +10723,7 @@ const TOWN_SUB_SRC = {
 // so fall back through the ones that actually say something rather than printing 'undefined'.
 function _townRowSub(x){
   const bits = [x.r];
-  if(x.day) bits.push(x.day);                       // farmers markets
+  if(x.start_min!=null) bits.push(mktDays(mktSlots(x).flatMap(s=>s.days)));   // farmers markets
   else if(x.brand) bits.push(x.brand);              // gas
   else if(x.type) bits.push(String(x.type).replace(/_/g,' '));
   if(x.price) bits.push(x.price);

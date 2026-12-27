@@ -31,6 +31,7 @@ import build_today_pages as T  # noqa: E402
 import build_food_pages as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 from no_road import apart  # noqa: E402
+from market_times import when  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
@@ -38,7 +39,6 @@ F.ISLANDS["kauai"] = dict(label="Kauaʻi", path="kauai")
 ISLANDS = F.ISLANDS
 TODAY_DIR = {"kauai": "today"}
 NOT_US = "OceanSafe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
-DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 # kind: town (a place people stay or visit), airport, port (cruise), resort
 PLACES = {
@@ -258,7 +258,7 @@ def page(k, place, data, all_places):
         rows = "".join(li(tr_href(t), t["name"], f"{dist(d)} away, {e(str(t.get('difficulty', '')))}, {t.get('length_miles')} mile{'' if t.get('length_miles') == 1 else 's'}{'. ' + e(t['status_note']) if t.get('status_note') else ''}") for d, t in trails)
         secs.append(f'<section class="sec"><h2>Trails nearby</h2><ul>{rows}</ul></section>')
     if markets:
-        rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {DAYS[m['day']]}s") for d, m in markets if isinstance(m.get("day"), int))
+        rows = "".join(li(f"/?island={k}&amp;market={e(m['id'])}", m["name"], f"{dist(d)} away, {when(m)}") for d, m in markets if when(m))
         if rows:
             secs.append(f'<section class="sec"><h2>Farmers markets nearby</h2><ul>{rows}</ul></section>')
     n_g = len([1 for d, b in near(towers, lat, lon, 50, cap=8)])
