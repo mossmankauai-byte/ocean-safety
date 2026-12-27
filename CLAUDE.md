@@ -122,6 +122,24 @@ read at an offset around the hit.
   rows too), `kauai-beaches.html`, `best/safest-beach-kauai-for-kids-and-toddlers.html`, six month guides and
   `guide/where-to-stay-on-kauai.html` (those seven guides also in `scripts/data/guide_content_kauai.json`). A link the page
   hides is still read by search engines and assistants, so a closed park's link comes out of the page.
+- State Parks posts closures in two places that do not match: the notices page (`dlnr.hawaii.gov/dsp/important-park-notices`) and
+  a red bar at the top of every `dlnr.hawaii.gov/dsp` page. Read both. A park that is closed until further notice gets
+  `park_closed` (above). One that nobody has confirmed either way (Polihale: gate locked in September 2026, not among the parks
+  the State listed as reopened on Nov 12, nothing later) or that shuts for a day or two with the surf (Keawaʻula, which is
+  Yokohama Bay) gets a dated `caution` on its record and a line in `OPEN_NOTES` (`scripts/build_today_pages.py`). The line opens
+  the page's "Is it open today" answer: `scripts/add_open_today_faq.py` writes it, by hand and in the daily job, and a line
+  written as `(text, "2026-12-31")` comes off after that day. `LIST_NOTES` beside it is the short form for a row on a list page.
+  A new or changed card line needs its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js` (and in
+  `scripts/data/lang-beach-text.json` when the beach has a page in those languages). After a change here run
+  `python3 scripts/test_open_notes.py` and `node tests/lang/run.mjs`.
+  The day Polihale reopens, take out: its lines in `OPEN_NOTES` and `LIST_NOTES`, the `caution` on the `polihale` record, the
+  second sentence of the intro and the last sentence of "How do you get to Polihale?" on `today/polihale.html` (page and data),
+  the last sentence of the `story` of `fm_kekaha_sat`, and the gate in `guide/is-polihale-open-today.html`,
+  `guide/where-to-stay-on-kauai.html` (both also in `scripts/data/guide_content_kauai.json`) and
+  `guide/kauai-driving-times-between-towns.html`. The day the Waiʻanae side of the Kaʻena Point trail reopens: the status on
+  `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
+  Falls reopens: `kayakwailua` and tour `726812` in `index.html`, `kayak` in `dashboard.html`, and the third pick on
+  `best/best-ziplines-adventure-on-the-east-side.html`. Then the builders of the pages that carry them.
 - A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
   Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it

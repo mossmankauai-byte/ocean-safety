@@ -44,6 +44,7 @@ import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+from add_list_map_question import TITLE as BIG_ISLAND  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 NOAA_RIP = "https://www.nhc.noaa.gov/rip-currents/survive.html"
@@ -263,7 +264,7 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
     isl = S.ISLANDS[key]
     lab = isl["label"]
     more = " &middot; ".join(f'<a href="{h}">{e(t)}</a>' for t, h in links(key) if not url.endswith(h))
-    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
+    page = T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=ld, style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Beaches by Shore</small></span></a></header>
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/{key}/beaches/">{e(lab)} beaches by shore</a> &rsaquo; {e(crumb)}</nav>
@@ -277,6 +278,8 @@ def shell(key, title, desc, url, og, ld, style, crumb, body):
 </body>
 </html>
 """
+    # Visitors type "Big Island". The daily job runs this script and not add_list_map_question.py, whose rule this is.
+    return BIG_ISLAND.sub(r"\1Big Island ", page) if key == "big-island" else page
 
 
 def links(key):
@@ -428,7 +431,8 @@ def side_page(key, side, beaches, chans, style):
                  f'<blockquote class="q">Summer, May through October: {e(S.SEASONS["summer"]["lines"][s])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
                  f'<p class="note">The National Weather Service Honolulu issues a High Surf Advisory for {e(s)} facing shores at {adv} foot '
                  f'wave faces and a warning at {warn} feet.</p></div>')
-    items = "".join(row(key, b, ("Hazard warning: " + hazard(b)) if b.get("warning_only") and hazard(b) else "") for b in rows)
+    items = "".join(row(key, b, " ".join(x for x in (("Hazard warning: " + hazard(b)) if b.get("warning_only") and hazard(b) else "",
+                                                     T.LIST_NOTES.get(b["id"])) if x)) for b in rows)
     guarded = [b for b in rows if T.guarded(b) and not b.get("park_closed")]      # no tower is claimed at a closed park
     mine = [c for c in chans if c["beach_id"] in {b["id"] for b in rows}]
     main = shores[0]
