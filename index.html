@@ -140,6 +140,17 @@
 })();
 </script>
 <script>
+// NO BROKEN PICTURES. With no signal the stored app has the small pictures that were on screen before. A
+// card opened for the first time has its words and its call, and the browser drew a broken picture in each
+// tile. One of our small pictures that does not come now leaves its place empty, and shows if it loads later.
+document.addEventListener('error', function(e){
+  var i = e.target;
+  if(!i || i.nodeName !== 'IMG' || i.src.indexOf(location.origin + '/icons/') !== 0) return;
+  i.style.visibility = 'hidden';
+  i.addEventListener('load', function(){ i.style.visibility = ''; }, { once: true });
+}, true);
+</script>
+<script>
 // EARLY CONDITIONS. The app starts by asking three things: live conditions for the island, surf
 // alerts and water advisories. It used to ask only once this whole large page had arrived, so on
 // a slow connection the answers came a round trip after the map showed. Here they are sent while
