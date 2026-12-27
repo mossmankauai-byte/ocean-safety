@@ -30,6 +30,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 import build_food_pages as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+from no_road import apart  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
@@ -91,7 +92,9 @@ def miles(a, b, c, d):
 
 
 def near(rows, lat, lon, n, cap=None):
-    got = sorted(((miles(lat, lon, r["lat"], r["lon"]), r) for r in rows if r.get("lat") and r.get("lon")), key=lambda t: t[0])
+    """The closest `n`, leaving out what no road joins to here (no_road.py)."""
+    got = sorted(((miles(lat, lon, r["lat"], r["lon"]), r) for r in rows if r.get("lat") and r.get("lon")
+                  and not apart((lat, lon), (r["lat"], r["lon"]))), key=lambda t: t[0])
     return [(d, r) for d, r in got if cap is None or d <= cap][:n]
 
 
