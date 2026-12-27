@@ -36,8 +36,10 @@ read at an offset around the hit.
 - The answer under the title of the four island pages (`today/index.html` and the other three) and the
   four snorkel conditions pages is written by `scripts/calm_now.inc.js`, for the daily job and for the
   browser alike, in two parts: the answer (`#calm-now`: the surf alert, the Weather Service surf forecast by shore from
-  `scripts/surf_forecast.py`, the lowest surf right now) and the list (`#calm-list`: every beach, lowest surf first). After a change to any of these, run
-  `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs`.
+  `scripts/surf_forecast.py`, the lowest surf right now) and the list (`#calm-list`: every beach, lowest surf first). The bulletin behind it can carry a slip: two of
+  the eight of Dec 26 2026 did, and one gave Kaʻū the lower surf of Kona. `scripts/surf_forecast.py` ends a part where the next
+  zone code starts and takes a part it cannot read from the bulletin before. After a change to any of these, run
+  `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,

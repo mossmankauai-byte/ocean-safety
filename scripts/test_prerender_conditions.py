@@ -33,6 +33,8 @@ FIXTURE = {"forecast": {"current": {"time": "2026-12-01T05:00", "temperature_2m"
            "marine": {"current": {"wave_height": 2.3, "wave_period": 11}, "daily": {"wave_height_max": [2.9]}},
            "alerts": []}
 DEC26 = (ROOT / "tests/calm/srf-dec26.txt").read_text()          # issued 4:07 AM, with a header that lost its spacing
+JOINED = (ROOT / "tests/calm/srf-dec26-joined.txt").read_text()       # 9:25 PM, no $$ between the two sides of Hawaiʻi Island
+GARBLED = (ROOT / "tests/calm/srf-dec26-garbled.txt").read_text()     # 9:10 PM, every part but Kona ran its lines together
 DEC25 = (ROOT / "tests/calm/srf-dec25-night.txt").read_text()    # issued 3:15 PM, so its columns start with tonight
 
 MS = lambda t: P.datetime.datetime.fromisoformat(t + ":00-10:00").timestamp() * 1000
@@ -97,6 +99,27 @@ def test_surf_forecast_is_read_by_shore():
     def down(url):
         raise OSError("down")
     assert SF.read(down) is None
+
+
+def test_surf_forecast_with_a_part_gone_wrong():
+    """Two of the eight bulletins of December 26, 2026 came with a slip in them. Until then the page of Hawaiʻi Island said
+    for one of them that the south shore of Kaʻū had 1 to 3 feet, which was Kona's number, and that Kona had none."""
+    s = SF.parse(JOINED)
+    assert len(s["areas"]) == 5 and s["issued"].isoformat() == "2026-12-26T21:25:00-10:00"
+    hilo, kona = SF.area_for(s, "HIZ054")["rows"], SF.area_for(s, "HIZ026")["rows"]
+    assert hilo["south"][0] == (3, 5) and "west" not in hilo and kona["south"][0] == (1, 3) and kona["west"][0] == (2, 4) and set(kona) == {"south", "west"}
+    assert SF.area_for(SF.parse(JOINED.replace("\nHIZ023", "\nZONE 23")), "HIZ054") is None, "a part with two tables in it is no forecast"
+    assert [a["name"] for a in SF.parse(GARBLED)["areas"]] == ["Big Island Leeward"]
+
+    def feed(*texts):
+        return lambda url: {"@graph": [{"id": str(i)} for i in range(len(texts))]} if url == SF.LIST else {"productText": texts[int(url.rsplit("/", 1)[1])]}
+    s = SF.read(feed(GARBLED, JOINED, DEC26))      # the parts it lost come from the bulletin before it
+    assert len(s["areas"]) == 5 and SF.area_for(s, "HIZ029")["rows"]["north"] and s["issued"].isoformat() == "2026-12-26T21:10:00-10:00"
+    assert len(SF.read(feed("", JOINED))["areas"]) == 5 and SF.read(feed("", "")) is None
+    assert len(SF.read(feed(GARBLED, DEC26))["areas"]) == 1, "a bulletin for other hours fills nothing in"
+    asked = []
+    SF.read(lambda url: asked.append(url) or feed(JOINED, DEC26)(url))
+    assert len(asked) == 2, "a whole bulletin is enough"
 
 
 def test_surf_forecast_at_a_beach():
