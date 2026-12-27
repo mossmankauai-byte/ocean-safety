@@ -1,40 +1,1533 @@
 {
-  "_why": "Kauaʻi lists in /best/ whose places were read again at each place's own website. scripts/build_kauai_lists.py writes these rows into the pages. Every fact in a row was read on the day in `checked`, at the source the row names. A place with no website of its own was checked at its Google Maps listing, and the row says so. `id` is the place's record on the Kauaʻi map, and `kind` the list it is in: food (left out: FOODS, FOOD_TRUCKS or DRINKS in index.html), hike, beach or act. A trail the State lists as closed is never a row. `map: false` holds the link to the map card while the card still says something the place's website no longer does, with the reason in `map_note`. Titles and descriptions of these pages are in ctr_meta_overrides.json. `crumb` is the page's label in its path line, given only where the delivered label was cut short. In `closed`, `match` is a pattern for the place's name, any case: Lāwaʻi Beach is also called Beach House after the restaurant beside it, written in brackets, so the pattern for the restaurant skips a name in brackets.",
+  "_why": "Kauaʻi lists in /best/ whose places were read again at each place's own website. scripts/build_kauai_lists.py writes these rows into the pages. Every fact in a row was read on the day in `checked`, at the source the row names. A place with no website of its own was checked at its Google Maps listing, and the row says so. `id` is the place's record on the Kauaʻi map, and `kind` the list it is in: food (left out: FOODS, FOOD_TRUCKS or DRINKS in index.html), hike, beach or act. A trail the State lists as closed is never a row. `map: false` holds the link to the map card while the card still says something the place's website no longer does, with the reason in `map_note`. Titles and descriptions of these pages are in ctr_meta_overrides.json. `crumb` is the page's label in its path line, given only where the delivered label was cut short. In `closed`, `match` is a pattern for the place's name, any case: Lāwaʻi Beach is also called Beach House after the restaurant beside it, written in brackets, so the pattern for the restaurant skips a name in brackets. A row with no `src` takes its hours, phone and website from the place's card on the map, and its town, its address, what it is and where the hours were read from `places`: the top of scripts/build_kauai_lists.py says how, and what `text`, `vote`, `also`, `order`, `open` and `rows_from` do. An entry of `closed` with a `where` is a row of best/kauai-restaurants-closed.",
   "checked": "2026-12-26",
+  "places": {
+    "hanalei_bread_company": {
+      "town": "Hanalei",
+      "at": "5-5183 Kūhiō Highway",
+      "what": "Bakery and breakfast",
+      "read": "2026-12-26"
+    },
+    "wake_up_delicious": {
+      "town": "Hanalei",
+      "at": "5-5144 Kūhiō Highway",
+      "what": "Garlic shrimp plates",
+      "read": "2026-12-27"
+    },
+    "ft_fresh_bite": {
+      "town": "Hanalei",
+      "at": "5-5100 Kūhiō Highway",
+      "what": "Salads, wraps and bowls, food truck",
+      "read": "2026-12-26"
+    },
+    "big_nicks_hanalei": {
+      "town": "Hanalei",
+      "at": "5-5088 Kūhiō Highway",
+      "what": "Burgers and Hawaiian plates",
+      "read": "2026-12-27"
+    },
+    "ft_hanalei_burger": {
+      "town": "Hanalei",
+      "at": "5-5100 Kūhiō Highway",
+      "what": "Burgers, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_pats_taqueria": {
+      "town": "Hanalei",
+      "at": "Hanalei Pier, by Black Pot Beach",
+      "what": "Tacos, food truck",
+      "read": "2026-12-27"
+    },
+    "hanalei_poke": {
+      "town": "Hanalei",
+      "at": "5-5190 Kūhiō Highway",
+      "what": "Poke bowls",
+      "read": "2026-12-26"
+    },
+    "hanalei_taro": {
+      "town": "Hanalei",
+      "at": "5-5070 Kūhiō Highway",
+      "what": "Hawaiian plates and taro",
+      "read": "2026-12-26"
+    },
+    "hanalei_gourmet": {
+      "town": "Hanalei",
+      "at": "5-5161 Kūhiō Highway",
+      "what": "Burgers and fish sandwiches",
+      "read": "2026-12-27"
+    },
+    "hanalei_pizza_shop": {
+      "town": "Hanalei",
+      "at": "5-5190 Kūhiō Highway",
+      "what": "Pizza",
+      "read": "2026-12-27"
+    },
+    "chicken_in_a_barrel_hanalei": {
+      "town": "Hanalei",
+      "at": "5-5190 Kūhiō Highway",
+      "what": "Smoked chicken and ribs",
+      "read": "2026-12-27"
+    },
+    "federicos_hanalei": {
+      "town": "Hanalei",
+      "at": "5-5161 Kūhiō Highway",
+      "what": "Mexican",
+      "read": "2026-12-27"
+    },
+    "hanalei_dolphin": {
+      "town": "Hanalei",
+      "at": "5-5016 Kūhiō Highway",
+      "what": "Seafood and sushi",
+      "read": "2026-12-27"
+    },
+    "ama_hanalei": {
+      "town": "Hanalei",
+      "at": "5-5161 Kūhiō Highway",
+      "what": "Ramen",
+      "read": "2026-12-27"
+    },
+    "postcards_hanalei": {
+      "town": "Hanalei",
+      "at": "5-5075 Kūhiō Highway",
+      "what": "Seafood and vegan dishes",
+      "read": "2026-12-27"
+    },
+    "bar_acuda": {
+      "town": "Hanalei",
+      "at": "5-5161 Kūhiō Highway",
+      "what": "Tapas and wine",
+      "read": "2026-12-27"
+    },
+    "tahiti_nui": {
+      "town": "Hanalei",
+      "at": "5-5134 Kūhiō Highway",
+      "what": "Tiki bar and restaurant",
+      "read": "2026-12-27"
+    },
+    "gaia_haena": {
+      "town": "Hāʻena",
+      "at": "5-7132 Kūhiō Highway",
+      "what": "Small plates by the ocean",
+      "read": "2026-12-27"
+    },
+    "trilogy_coffee": {
+      "town": "Kīlauea",
+      "at": "4270 Kīlauea Road",
+      "what": "Coffee and pastries",
+      "read": "2026-12-26",
+      "from": "trilogycoffeekauai.com"
+    },
+    "ft_saenz_ohana": {
+      "town": "Princeville",
+      "at": "4488 Hanalei Plantation Road",
+      "what": "Breakfast, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_taste_of_asia": {
+      "town": "Princeville",
+      "at": "4970 Pepelani Loop",
+      "what": "Local plates, food truck",
+      "read": "2026-12-27"
+    },
+    "kilauea_bakery": {
+      "town": "Kīlauea",
+      "at": "2484 Keneke Street",
+      "what": "Bakery and pizza",
+      "read": "2026-12-26",
+      "from": "kilaueabakery.com"
+    },
+    "nourish_hanalei": {
+      "town": "Princeville",
+      "at": "5225 Hanalei Plantation Road",
+      "what": "Bowls and garden café",
+      "read": "2026-12-26",
+      "from": "nourishhanalei.com"
+    },
+    "kilauea_fish_market": {
+      "town": "Kīlauea",
+      "at": "4270 Kīlauea Road",
+      "what": "Poke and fish plates",
+      "read": "2026-12-26",
+      "from": "kilaueafishmarket.com"
+    },
+    "the_bistro_kilauea": {
+      "town": "Kīlauea",
+      "at": "2484 Keneke Street",
+      "what": "Fish and bistro dishes",
+      "read": "2026-12-27"
+    },
+    "allys_cocina": {
+      "town": "Kīlauea",
+      "at": "5-2723 Kūhiō Highway",
+      "what": "Venezuelan arepas",
+      "read": "2026-12-27"
+    },
+    "pacos_tacos_kilauea": {
+      "town": "Kīlauea",
+      "at": "4460 Hoʻokuʻi Road",
+      "what": "Mexican",
+      "read": "2026-12-27"
+    },
+    "kenji_kilauea": {
+      "town": "Kīlauea",
+      "at": "2555 Ala Namahana Parkway",
+      "what": "Burgers and sushi burritos",
+      "read": "2026-12-27"
+    },
+    "sushigirl_kauai": {
+      "town": "Kīlauea",
+      "at": "2482 Keneke Street",
+      "what": "Sushi burritos and poke bowls",
+      "read": "2026-12-27"
+    },
+    "red_hot_mamas": {
+      "town": "Princeville",
+      "at": "5-4280 Kūhiō Highway",
+      "what": "Mexican",
+      "read": "2026-12-27"
+    },
+    "nanea_princeville": {
+      "town": "Princeville",
+      "at": "3838 Wyllie Road",
+      "what": "Hotel restaurant",
+      "read": "2026-12-27"
+    },
+    "hideaways_pizza_pub": {
+      "town": "Princeville",
+      "at": "5300 Ka Haku Road",
+      "what": "Pizza and beer",
+      "read": "2026-12-27"
+    },
+    "wikipizza": {
+      "town": "Princeville",
+      "at": "5380 Honoiki Road",
+      "what": "Pizza",
+      "read": "2026-12-27"
+    },
+    "sandbox_princeville": {
+      "town": "Princeville",
+      "at": "5520 Ka Haku Road",
+      "what": "Pizza by the pool",
+      "read": "2026-12-27",
+      "from": "1hotels.com"
+    },
+    "one_kitchen_hanalei": {
+      "town": "Princeville",
+      "at": "5520 Ka Haku Road",
+      "what": "Hotel restaurant with a view of the bay",
+      "read": "2026-12-27",
+      "from": "1hotels.com"
+    },
+    "bs_kitchen_princeville": {
+      "town": "Princeville",
+      "at": "5-4280 Kūhiō Highway",
+      "what": "Pizza and seafood",
+      "read": "2026-12-27"
+    },
+    "tiki_iniki": {
+      "town": "Princeville",
+      "at": "5-4280 Kūhiō Highway",
+      "what": "Tiki bar and restaurant",
+      "read": "2026-12-26",
+      "from": "tikiiniki.com"
+    },
+    "welina_terrace": {
+      "town": "Princeville",
+      "at": "5520 Ka Haku Road",
+      "what": "Bar and small plates over the bay",
+      "read": "2026-12-27",
+      "from": "1hotels.com"
+    },
+    "palate_wine_bar": {
+      "town": "Kīlauea",
+      "at": "2474 Keneke Street",
+      "what": "Wine bar",
+      "read": "2026-12-27"
+    },
+    "avalon_gastropub": {
+      "town": "Kīlauea",
+      "at": "2555 Ala Namahana Parkway",
+      "what": "Small plates and cocktails",
+      "read": "2026-12-27"
+    },
+    "kountry_kitchen": {
+      "town": "Kapaʻa",
+      "at": "4-1485 Kūhiō Highway",
+      "what": "Breakfast and brunch",
+      "read": "2026-12-26"
+    },
+    "waipouli_deli": {
+      "town": "Kapaʻa",
+      "at": "4-771 Kūhiō Highway",
+      "what": "Local diner",
+      "read": "2026-12-26"
+    },
+    "lava_lava_beach_club": {
+      "town": "Wailua",
+      "at": "420 Papaloa Road",
+      "what": "Tables on the sand",
+      "read": "2026-12-26",
+      "from": "lavalavabeachclub.com"
+    },
+    "pono_market": {
+      "town": "Kapaʻa",
+      "at": "4-1300 Kūhiō Highway",
+      "what": "Poke and plate lunch",
+      "read": "2026-12-26"
+    },
+    "duanes_ono_char_burger": {
+      "town": "Anahola",
+      "at": "4-4350 Kūhiō Highway",
+      "what": "Burgers",
+      "read": "2026-12-27"
+    },
+    "mandala_living_foods": {
+      "town": "Anahola",
+      "at": "4523 Ioane Road",
+      "what": "Raw vegan",
+      "read": "2026-12-27"
+    },
+    "tiki_tacos": {
+      "town": "Kapaʻa",
+      "at": "4-971 Kūhiō Highway",
+      "what": "Tacos",
+      "read": "2026-12-26"
+    },
+    "ft_al_pastor": {
+      "town": "Kapaʻa",
+      "at": "4-1620 Kūhiō Highway",
+      "what": "Tacos, food truck",
+      "read": "2026-12-26"
+    },
+    "ft_el_rey_del_mar": {
+      "town": "Kapaʻa",
+      "at": "4-1542 Kūhiō Highway",
+      "what": "Tacos, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_el_taco_feliz": {
+      "town": "Kapaʻa",
+      "at": "4-1395 Kūhiō Highway",
+      "what": "Tacos, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_little_fatties": {
+      "town": "Kapaʻa",
+      "at": "4-1161 Kūhiō Highway",
+      "what": "Filipino tacos, food truck",
+      "read": "2026-12-27"
+    },
+    "fillos": {
+      "town": "Wailua",
+      "at": "4-361 Kūhiō Highway, Suite 103",
+      "what": "Tacos",
+      "read": "2026-12-27"
+    },
+    "pacos_tacos_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1292 Kūhiō Highway",
+      "what": "Mexican",
+      "read": "2026-12-26",
+      "from": "pacostacoskauai.com"
+    },
+    "bubba_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1421 Kūhiō Highway",
+      "what": "Burgers",
+      "read": "2026-12-27"
+    },
+    "ft_shakalafel": {
+      "town": "Kapaʻa",
+      "at": "4-1306 Kūhiō Highway",
+      "what": "Falafel, food truck",
+      "read": "2026-12-27"
+    },
+    "vegetate_kapaa": {
+      "town": "Wailua",
+      "at": "4-369 Kūhiō Highway",
+      "what": "Vegan",
+      "read": "2026-12-27"
+    },
+    "cm_bobby_vs": {
+      "town": "Wailua",
+      "at": "4-484 Kūhiō Highway",
+      "what": "Pizza and pasta",
+      "read": "2026-12-27"
+    },
+    "cm_coconut_thai_chinese": {
+      "town": "Wailua",
+      "at": "4-484 Kūhiō Highway",
+      "what": "Thai and Chinese",
+      "read": "2026-12-27"
+    },
+    "chicken_in_a_barrel_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1586 Kūhiō Highway",
+      "what": "Smoked chicken and ribs",
+      "read": "2026-12-27"
+    },
+    "big_monster_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1105 Kūhiō Highway",
+      "what": "Sushi and Thai",
+      "read": "2026-12-27"
+    },
+    "ft_anattas_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1306 Kūhiō Highway",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_kauai_myanmar": {
+      "town": "Kapaʻa",
+      "at": "4-1481 Kūhiō Highway",
+      "what": "Burmese and sushi, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_8e88": {
+      "town": "Kapaʻa",
+      "at": "4-776 Kūhiō Highway",
+      "what": "Thai and poke, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_kauai_thai_food": {
+      "town": "Kapaʻa",
+      "at": "4-1620 Kūhiō Highway",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_da_melting_pot": {
+      "town": "Kapaʻa",
+      "at": "4-1602 Kūhiō Highway",
+      "what": "Garlic shrimp and burgers, food truck",
+      "read": "2026-12-27"
+    },
+    "mamahunes": {
+      "town": "Wailua",
+      "at": "3-5920 Kūhiō Highway",
+      "what": "Poke bowls and burgers by the bay",
+      "read": "2026-12-27"
+    },
+    "sleeping_giant_grill": {
+      "town": "Wailua",
+      "at": "440 Aleka Place",
+      "what": "Fish tacos and plates",
+      "read": "2026-12-27"
+    },
+    "wailua_drive_in": {
+      "town": "Kapaʻa",
+      "at": "4-733 Kūhiō Highway",
+      "what": "Plate lunch",
+      "read": "2026-12-27"
+    },
+    "fish_bar_deli": {
+      "town": "Kapaʻa",
+      "at": "4-1380 Kūhiō Highway",
+      "what": "Fish market and bar",
+      "read": "2026-12-27"
+    },
+    "zumo_sushi": {
+      "town": "Kapaʻa",
+      "at": "4-831 Kūhiō Highway",
+      "what": "Sushi",
+      "read": "2026-12-27"
+    },
+    "sensei_sushi": {
+      "town": "Kapaʻa",
+      "at": "4-939 Kūhiō Highway",
+      "what": "Sushi and grill",
+      "read": "2026-12-27"
+    },
+    "napali_brewing": {
+      "town": "Wailua",
+      "at": "4-361 Kūhiō Highway",
+      "what": "Brewery and kitchen",
+      "read": "2026-12-26",
+      "from": "napalibrewing.com"
+    },
+    "namaka_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-831 Kūhiō Highway",
+      "what": "Seafood and bar",
+      "read": "2026-12-27"
+    },
+    "jo2_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-971 Kūhiō Highway",
+      "what": "Farm to table",
+      "read": "2026-12-27"
+    },
+    "naisla_kitchen": {
+      "town": "Wailua",
+      "at": "4-369 Kūhiō Highway",
+      "what": "Italian and Japanese",
+      "read": "2026-12-27"
+    },
+    "kintaro": {
+      "town": "Wailua",
+      "at": "4-370 Kūhiō Highway",
+      "what": "Teppanyaki and sushi",
+      "read": "2026-12-27"
+    },
+    "hukilau_lanai": {
+      "town": "Wailua",
+      "at": "520 Aleka Loop",
+      "what": "Local fish and farm food",
+      "read": "2026-12-27",
+      "from": "hukilaukauai.com"
+    },
+    "moa_moa": {
+      "town": "Wailua",
+      "at": "650 Aleka Loop",
+      "what": "Fish house facing the ocean",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "crooked_surf": {
+      "town": "Wailua",
+      "at": "650 Aleka Loop",
+      "what": "Bar by the beach",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "panchos_pizza": {
+      "town": "Kapaʻa",
+      "at": "4-1415 Kūhiō Highway",
+      "what": "Pizza",
+      "read": "2026-12-27"
+    },
+    "big_wave_daves": {
+      "town": "Kapaʻa",
+      "at": "4-1373 Kūhiō Highway",
+      "what": "Late bar",
+      "read": "2026-12-27"
+    },
+    "ft_musubi_truck": {
+      "town": "Kapaʻa",
+      "at": "4548 Kukui Street",
+      "what": "Musubi and poke bowls, food truck",
+      "read": "2026-12-26"
+    },
+    "imua_coffee": {
+      "town": "Wailua",
+      "at": "440 Aleka Place",
+      "what": "Coffee and a vegan menu",
+      "read": "2026-12-26"
+    },
+    "java_kai": {
+      "town": "Kapaʻa",
+      "at": "4-1384 Kūhiō Highway",
+      "what": "Coffee",
+      "read": "2026-12-26",
+      "from": "javakai.com"
+    },
+    "kauai_bakery": {
+      "town": "Līhuʻe",
+      "at": "3-2600 Kaumualiʻi Highway",
+      "what": "Malasadas and pastries",
+      "read": "2026-12-26"
+    },
+    "tip_top": {
+      "town": "Līhuʻe",
+      "at": "3173 Akahi Street",
+      "what": "Breakfast and oxtail soup",
+      "read": "2026-12-26"
+    },
+    "kauai_diner_lihue": {
+      "town": "Līhuʻe",
+      "at": "4201 Rice Street",
+      "what": "Diner",
+      "read": "2026-12-27"
+    },
+    "daddy_os": {
+      "town": "Līhuʻe",
+      "at": "4303 Rice Street",
+      "what": "Local breakfast",
+      "read": "2026-12-26"
+    },
+    "marks_place": {
+      "town": "Puhi",
+      "at": "1610 Haleukana Street",
+      "what": "Plate lunch",
+      "read": "2026-12-26",
+      "from": "marksplacekauai.com"
+    },
+    "fish_express": {
+      "town": "Līhuʻe",
+      "at": "3-3343 Kūhiō Highway",
+      "what": "Poke and fish plates",
+      "read": "2026-12-26"
+    },
+    "konohiki_seafoods": {
+      "town": "Līhuʻe",
+      "at": "3-4301 Kūhiō Highway",
+      "what": "Poke and bentos",
+      "read": "2026-12-26"
+    },
+    "smileys_local_grinds": {
+      "town": "Līhuʻe",
+      "at": "4100 Rice Street",
+      "what": "Plate lunch",
+      "read": "2026-12-27"
+    },
+    "garden_island_bbq": {
+      "town": "Līhuʻe",
+      "at": "4252 Rice Street",
+      "what": "Chinese and barbecue plates",
+      "read": "2026-12-27"
+    },
+    "greenery_cafe": {
+      "town": "Līhuʻe",
+      "at": "3146 Akahi Street",
+      "what": "Soul food and salads",
+      "read": "2026-12-27"
+    },
+    "ft_shaka_burgers": {
+      "town": "Līhuʻe",
+      "at": "2403 Ulu Maika Street",
+      "what": "Burgers, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_kauai_sushi_station": {
+      "town": "Līhuʻe",
+      "at": "2405 Ulu Maika Street",
+      "what": "Sushi, food truck",
+      "read": "2026-12-27"
+    },
+    "hamura_saimin": {
+      "town": "Līhuʻe",
+      "at": "2956 Kress Street",
+      "what": "Saimin",
+      "read": "2026-12-26"
+    },
+    "verde_lihue": {
+      "town": "Līhuʻe",
+      "at": "4454 Nuhou Street",
+      "what": "Tacos",
+      "read": "2026-12-26",
+      "from": "verdehawaii.com"
+    },
+    "kenji_lihue": {
+      "town": "Līhuʻe",
+      "at": "4454 Nuhou Street",
+      "what": "Burgers and sushi burritos",
+      "read": "2026-12-27"
+    },
+    "kauai_pasta_lihue": {
+      "town": "Līhuʻe",
+      "at": "4028 Rice Street",
+      "what": "Pasta",
+      "read": "2026-12-27"
+    },
+    "plantation_house_gaylords": {
+      "town": "Puhi",
+      "at": "3-2087 Kaumualiʻi Highway",
+      "what": "Plantation house dining",
+      "read": "2026-12-27"
+    },
+    "dukes_kauai": {
+      "town": "Līhuʻe",
+      "at": "3610 Rice Street",
+      "what": "Steak and seafood on the beach",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "hualanis": {
+      "town": "Līhuʻe",
+      "at": "3770 Alaʻoli Way",
+      "what": "Farm food by the ocean",
+      "read": "2026-12-27"
+    },
+    "smittys_smash_burger": {
+      "town": "Līhuʻe",
+      "at": "3490 Paʻena Loop",
+      "what": "Burgers and bar",
+      "read": "2026-12-27"
+    },
+    "robs_good_times_grill": {
+      "town": "Līhuʻe",
+      "at": "4303 Rice Street",
+      "what": "Sports bar",
+      "read": "2026-12-27"
+    },
+    "kukuis_kalapaki": {
+      "town": "Līhuʻe",
+      "at": "3610 Rice Street",
+      "what": "Hotel restaurant on the beach",
+      "read": "2026-12-27"
+    },
+    "sushi_blue_wave": {
+      "town": "Līhuʻe",
+      "at": "3-3142 Kūhiō Highway",
+      "what": "Sushi",
+      "read": "2026-12-27"
+    },
+    "ocean_house_kauai": {
+      "town": "Līhuʻe",
+      "at": "4331 Kauaʻi Beach Drive",
+      "what": "Seafood by the ocean",
+      "read": "2026-12-27",
+      "from": "outrigger.com"
+    },
+    "driftwood_kauai": {
+      "town": "Līhuʻe",
+      "at": "4331 Kauaʻi Beach Drive",
+      "what": "Bar by the pool and the beach",
+      "read": "2026-12-27",
+      "from": "outrigger.com"
+    },
+    "hst_brewing": {
+      "town": "Līhuʻe",
+      "at": "2970 Kress Street",
+      "what": "Taproom with food trucks",
+      "read": "2026-12-26",
+      "from": "hstbrewing.com"
+    },
+    "lawaia_fish_co": {
+      "town": "Līhuʻe",
+      "at": "3082 A Peleke Street",
+      "what": "Fish market and poke",
+      "read": "2026-12-27"
+    },
+    "big_monster_lihue": {
+      "town": "Līhuʻe",
+      "at": "3-3204 Kūhiō Highway",
+      "what": "Sushi and Thai",
+      "read": "2026-12-27"
+    },
+    "pho_kauai": {
+      "town": "Līhuʻe",
+      "at": "4303 Rice Street",
+      "what": "Vietnamese",
+      "read": "2026-12-27"
+    },
+    "lilikoi_lihue": {
+      "town": "Līhuʻe",
+      "at": "3501 Rice Street",
+      "what": "Breakfast to dinner, and a bar",
+      "read": "2026-12-27"
+    },
+    "alisa_lihue": {
+      "town": "Līhuʻe",
+      "at": "3501 Rice Street",
+      "what": "Sushi and Thai",
+      "read": "2026-12-27"
+    },
+    "kiibo_lihue": {
+      "town": "Līhuʻe",
+      "at": "2991 Umi Street",
+      "what": "Japanese",
+      "read": "2026-12-27"
+    },
+    "cafe_portofino": {
+      "town": "Līhuʻe",
+      "at": "3481 Hoʻolaulea Way",
+      "what": "Italian above the beach",
+      "read": "2026-12-27"
+    },
+    "naughty_rooster": {
+      "town": "Līhuʻe",
+      "at": "3416 Rice Street, Suite 306",
+      "what": "Irish pub",
+      "read": "2026-12-27"
+    },
+    "ft_thai_street_food": {
+      "town": "Līhuʻe",
+      "at": "4100 Rice Street",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_da_seafood_boil_lihue": {
+      "town": "Līhuʻe",
+      "at": "3501 Rice Street",
+      "what": "Seafood boil, food truck",
+      "read": "2026-12-27"
+    },
+    "aloha_aina_juice": {
+      "town": "Līhuʻe",
+      "at": "4454 Nuhou Street",
+      "what": "Açaí bowls and juice",
+      "read": "2026-12-26"
+    },
+    "kiahuna_sunrise_cafe": {
+      "town": "Poʻipū",
+      "at": "2253 Poʻipū Road",
+      "what": "Breakfast and brunch",
+      "read": "2026-12-27",
+      "from": "The Garden Island and Kauaʻi Now"
+    },
+    "anuenue_cafe": {
+      "town": "Poʻipū",
+      "at": "2360 Kiahuna Plantation Drive",
+      "what": "Breakfast",
+      "read": "2026-12-26"
+    },
+    "little_fish_coffee": {
+      "town": "Poʻipū",
+      "at": "2294 Poʻipū Road",
+      "what": "Coffee and açaí bowls",
+      "read": "2026-12-26",
+      "from": "littlefishcoffee.com"
+    },
+    "holoholo_grill": {
+      "town": "Poʻipū",
+      "at": "2641 Poʻipū Road",
+      "what": "Hotel restaurant",
+      "read": "2026-12-27"
+    },
+    "kv_kauai_diner_koloa": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Diner and noodles",
+      "read": "2026-12-26",
+      "from": "the shopping center's website"
+    },
+    "kauai_poke_co": {
+      "town": "Poʻipū",
+      "at": "2250 ʻĀinakō Street",
+      "what": "Poke bowls",
+      "read": "2026-12-27",
+      "from": "kauaipokeco.com"
+    },
+    "puka_dog": {
+      "town": "Poʻipū",
+      "at": "2100 Hoʻone Road",
+      "what": "Hot dogs",
+      "read": "2026-12-27"
+    },
+    "da_crack": {
+      "town": "Poʻipū",
+      "at": "2827 Poʻipū Road",
+      "what": "Tacos and burritos",
+      "read": "2026-12-26",
+      "from": "dacrackkauai.com"
+    },
+    "kv_savage_shrimp": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Garlic shrimp",
+      "read": "2026-12-26",
+      "from": "savageshrimp.com"
+    },
+    "kv_bubba_burgers": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Burgers",
+      "read": "2026-12-27",
+      "from": "the shopping center's website"
+    },
+    "kv_scotty_browns": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Burgers and comfort food",
+      "read": "2026-12-27",
+      "from": "the shopping center's website"
+    },
+    "pacos_tacos_poipu": {
+      "town": "Poʻipū",
+      "at": "2545 Kiahuna Plantation Drive",
+      "what": "Mexican",
+      "read": "2026-12-26",
+      "from": "pacostacoskauai.com"
+    },
+    "bangkok_happy_bowl": {
+      "town": "Poʻipū",
+      "at": "2360 Kiahuna Plantation Drive",
+      "what": "Thai and sushi",
+      "read": "2026-12-27"
+    },
+    "isola_cucina": {
+      "town": "Poʻipū",
+      "at": "2360 Kiahuna Plantation Drive",
+      "what": "Italian",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "ft_anattas_poipu": {
+      "town": "Poʻipū",
+      "at": "2815 Poʻipū Road",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "keokis_paradise": {
+      "town": "Poʻipū",
+      "at": "2360 Kiahuna Plantation Drive",
+      "what": "Fish and hula pie in a garden",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "brenneckes_broiler": {
+      "town": "Poʻipū",
+      "at": "2100 Hoʻone Road",
+      "what": "Restaurant and bar by the beach park",
+      "read": "2026-12-26",
+      "from": "brenneckes.com"
+    },
+    "kalapaki_joes_poipu": {
+      "town": "Poʻipū",
+      "at": "1941 Poʻipū Road",
+      "what": "Sports bar",
+      "read": "2026-12-26",
+      "from": "kalapakijoes.com"
+    },
+    "eating_house_1849": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Roy Yamaguchi's plantation food",
+      "read": "2026-12-27"
+    },
+    "merrimans_kauai": {
+      "town": "Poʻipū",
+      "at": "The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street",
+      "what": "Farm to table and fish",
+      "read": "2026-12-26",
+      "from": "merrimanshawaii.com"
+    },
+    "tidepools": {
+      "town": "Poʻipū",
+      "at": "1571 Poʻipū Road",
+      "what": "Seafood over a lagoon",
+      "read": "2026-12-26",
+      "from": "the hotel's page on hyatt.com"
+    },
+    "seaview_terrace": {
+      "town": "Poʻipū",
+      "at": "1571 Poʻipū Road",
+      "what": "Bar with small plates and music",
+      "read": "2026-12-27",
+      "from": "hyatt.com"
+    },
+    "stevensons_library": {
+      "town": "Poʻipū",
+      "at": "1571 Poʻipū Road",
+      "what": "Bar with sushi",
+      "read": "2026-12-27",
+      "from": "hyatt.com"
+    },
+    "ilima_terrace": {
+      "town": "Poʻipū",
+      "at": "1571 Poʻipū Road",
+      "what": "Hotel breakfast and lunch",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "red_salt": {
+      "town": "Poʻipū",
+      "at": "Koʻa Kea Resort, 2251 Poʻipū Road",
+      "what": "Fine dining and sushi",
+      "read": "2026-12-27",
+      "from": "redsaltkauai.com"
+    },
+    "ft_fishmarket": {
+      "town": "Kōloa",
+      "at": "3390 Poʻipū Road",
+      "what": "Poke and plate lunch",
+      "read": "2026-12-26",
+      "from": "koloafishmarket.com"
+    },
+    "sueoka_snack_shop": {
+      "town": "Kōloa",
+      "at": "5392 Kōloa Road",
+      "what": "Plate lunch",
+      "read": "2026-12-26",
+      "from": "sueokastore.com"
+    },
+    "leahi_health_koloa": {
+      "town": "Kōloa",
+      "at": "3450 Poʻipū Road",
+      "what": "Vegan",
+      "read": "2026-12-27"
+    },
+    "ft_chalupas": {
+      "town": "Kōloa",
+      "at": "3477 Weliweli Road",
+      "what": "Tacos and burritos, food truck",
+      "read": "2026-12-26"
+    },
+    "ft_taco_libre": {
+      "town": "Kōloa",
+      "at": "5371 Kōloa Road",
+      "what": "Tacos, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_craving_thai": {
+      "town": "Kōloa",
+      "at": "3477 Weliweli Road",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_smash_cafe": {
+      "town": "Kōloa",
+      "at": "5371 Kōloa Road",
+      "what": "Burgers, food truck",
+      "read": "2026-12-27"
+    },
+    "kenji_koloa": {
+      "town": "Kōloa",
+      "at": "5404 Kōloa Road",
+      "what": "Burgers and sushi burritos",
+      "read": "2026-12-27"
+    },
+    "ft_porkys": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road",
+      "what": "Pulled pork",
+      "read": "2026-12-26",
+      "from": "porkyskauai.com"
+    },
+    "koloa_pizza_kitchen": {
+      "town": "Kōloa",
+      "at": "5408 Kōloa Road",
+      "what": "Pizza",
+      "read": "2026-12-27"
+    },
+    "monicos_koloa": {
+      "town": "Kōloa",
+      "at": "5470 Kōloa Road",
+      "what": "Mexican",
+      "read": "2026-12-27"
+    },
+    "koloa_thai_bistro": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road",
+      "what": "Thai, sushi and hibachi",
+      "read": "2026-12-27"
+    },
+    "mucho_aloha_brewhouse": {
+      "town": "Kōloa",
+      "at": "5330 Kōloa Road",
+      "what": "Brewery with a Mexican kitchen",
+      "read": "2026-12-26",
+      "from": "muchoalohabrewhouse.com"
+    },
+    "kauai_island_brewing_koloa": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road",
+      "what": "Taproom",
+      "read": "2026-12-26",
+      "from": "kauaiislandbrewing.com"
+    },
+    "la_spezia": {
+      "town": "Kōloa",
+      "at": "5492 Kōloa Road",
+      "what": "Italian and wine bar",
+      "read": "2026-12-27"
+    },
+    "mura_izakaya": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road",
+      "what": "Japanese shared plates",
+      "read": "2026-12-27",
+      "from": "OpenTable"
+    },
+    "tasting_room_koloa": {
+      "town": "Kōloa",
+      "at": "5476 Kōloa Road",
+      "what": "Wine bar",
+      "read": "2026-12-27"
+    },
+    "break_feast": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road",
+      "what": "Brunch",
+      "read": "2026-12-27",
+      "from": "breakandfeast.com"
+    },
+    "java_kai_koloa": {
+      "town": "Kōloa",
+      "at": "5356 Kōloa Road",
+      "what": "Coffee",
+      "read": "2026-12-26",
+      "from": "javakai.com"
+    },
+    "dark_horse_coffee": {
+      "town": "Kōloa",
+      "at": "5521 Kōloa Road",
+      "what": "Coffee",
+      "read": "2026-12-26",
+      "from": "darkhorsecoffeeroasters.com"
+    },
+    "kokee_lodge": {
+      "town": "Kōkeʻe",
+      "at": "3600 Kōkeʻe Road",
+      "what": "Burgers and loco moco in the park",
+      "read": "2026-12-27",
+      "from": "kokeelodge.com"
+    },
+    "ginas_anykine_grinds": {
+      "town": "Waimea",
+      "at": "9691 Kaumualiʻi Highway",
+      "what": "Local breakfast and lunch",
+      "read": "2026-12-27"
+    },
+    "ft_mama_bears": {
+      "town": "Waimea",
+      "at": "9935 Kaumualiʻi Highway",
+      "what": "Breakfast and lunch, food truck",
+      "read": "2026-12-27"
+    },
+    "da_booze_shop": {
+      "town": "Waimea",
+      "at": "9883 Waimea Road",
+      "what": "Plate lunch",
+      "read": "2026-12-27"
+    },
+    "shrimp_station_waimea": {
+      "town": "Waimea",
+      "at": "9652 Kaumualiʻi Highway",
+      "what": "Shrimp plates",
+      "read": "2026-12-27"
+    },
+    "da_seafood_boil_waimea": {
+      "town": "Waimea",
+      "at": "9600 Kaumualiʻi Highway",
+      "what": "Seafood boil",
+      "read": "2026-12-27"
+    },
+    "island_taco": {
+      "town": "Waimea",
+      "at": "9643 Kaumualiʻi Highway",
+      "what": "Tacos",
+      "read": "2026-12-26",
+      "from": "islandfishtaco.com"
+    },
+    "tiki_tacos_waimea": {
+      "town": "Waimea",
+      "at": "9875 Waimea Road",
+      "what": "Tacos",
+      "read": "2026-12-27"
+    },
+    "coconut_corner": {
+      "town": "Waimea",
+      "at": "9640 Kaumualiʻi Highway",
+      "what": "Thai and smoothies",
+      "read": "2026-12-27"
+    },
+    "wranglers_steakhouse": {
+      "town": "Waimea",
+      "at": "9852 Kaumualiʻi Highway",
+      "what": "Steakhouse",
+      "read": "2026-12-27"
+    },
+    "saddle_room": {
+      "town": "Waimea",
+      "at": "9852 Kaumualiʻi Highway",
+      "what": "Bar and burgers",
+      "read": "2026-12-27"
+    },
+    "aloha_thai_waimea": {
+      "town": "Waimea",
+      "at": "9899 Waimea Road",
+      "what": "Thai",
+      "read": "2026-12-27"
+    },
+    "chicken_in_a_barrel_waimea": {
+      "town": "Waimea",
+      "at": "9400 Kaumualiʻi Highway",
+      "what": "Smoked chicken and ribs",
+      "read": "2026-12-27"
+    },
+    "jps_pizza": {
+      "town": "Kaumakani",
+      "at": "1-2500 Kaumualiʻi Highway",
+      "what": "Pizza to take away",
+      "read": "2026-12-27"
+    },
+    "japanese_grandma": {
+      "town": "Hanapēpē",
+      "at": "3871 Hanapēpē Road",
+      "what": "Sushi and Japanese",
+      "read": "2026-12-27"
+    },
+    "bobbies_hanapepe": {
+      "town": "Hanapēpē",
+      "at": "3820 Hanapēpē Road",
+      "what": "Local plates",
+      "read": "2026-12-27"
+    },
+    "unkos_kitchen": {
+      "town": "Hanapēpē",
+      "at": "1-3749 Kaumualiʻi Highway",
+      "what": "Weekend breakfast",
+      "read": "2026-12-27"
+    },
+    "little_fish_hanapepe": {
+      "town": "Hanapēpē",
+      "at": "1-3566 Kaumualiʻi Highway",
+      "what": "Coffee and açaí bowls",
+      "read": "2026-12-26",
+      "from": "littlefishcoffee.com"
+    },
+    "kauai_ramen": {
+      "town": "ʻEleʻele",
+      "at": "4469 Waialo Road",
+      "what": "Ramen",
+      "read": "2026-12-27"
+    },
+    "kauai_island_brewing": {
+      "town": "Port Allen",
+      "at": "4350 Waialo Road",
+      "what": "Brewery with an ocean view",
+      "read": "2026-12-26",
+      "from": "kauaiislandbrewing.com"
+    },
+    "ft_kickshaws": {
+      "town": "Hanapēpē",
+      "at": "4556 ʻĀwaʻawa Road",
+      "what": "Burgers and fish sandwiches, food truck",
+      "read": "2026-12-27"
+    },
+    "kalaheo_cafe_coffee": {
+      "town": "Kalāheo",
+      "at": "2-2560 Kaumualiʻi Highway",
+      "what": "Breakfast and lunch",
+      "read": "2026-12-26"
+    },
+    "casa_kalaheo": {
+      "town": "Kalāheo",
+      "at": "4444 Papalina Road",
+      "what": "Mexican",
+      "read": "2026-12-27"
+    },
+    "brick_oven_pizza": {
+      "town": "Kalāheo",
+      "at": "2-2555 Kaumualiʻi Highway",
+      "what": "Pizza",
+      "read": "2026-12-27"
+    },
+    "right_slice": {
+      "town": "Kalāheo",
+      "at": "2-2459 Kaumualiʻi Highway",
+      "what": "Pies",
+      "read": "2026-12-27"
+    },
+    "kauai_kookie_kitchen": {
+      "town": "Kalāheo",
+      "at": "2-2436 Kaumualiʻi Highway",
+      "what": "Bakery and local plates",
+      "read": "2026-12-27"
+    },
+    "pacos_tacos_kalaheo": {
+      "town": "Kalāheo",
+      "at": "854 Puʻu Road",
+      "what": "Mexican at the golf course",
+      "read": "2026-12-27"
+    },
+    "ft_lanna_thai": {
+      "town": "Kalāheo",
+      "at": "2435 Puʻu Road",
+      "what": "Thai, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_kauai_dawgs": {
+      "town": "Kalāheo",
+      "at": "2435 Puʻu Road",
+      "what": "Hot dogs, food truck",
+      "read": "2026-12-27"
+    },
+    "drift_lawai": {
+      "town": "Lāwaʻi",
+      "at": "3540 Kōloa Road",
+      "what": "Salads, sandwiches and cocktails",
+      "read": "2026-12-27"
+    },
+    "midnight_bear_breads": {
+      "town": "Lāwaʻi",
+      "at": "2-3687 Kaumualiʻi Highway",
+      "what": "Sourdough, pastries and coffee",
+      "read": "2026-12-26"
+    },
+    "jojos_shave": {
+      "town": "Waimea",
+      "at": "9734 Kaumualiʻi Highway",
+      "what": "Shave ice",
+      "read": "2026-12-26"
+    },
+    "jammin_banana": {
+      "town": "Līhuʻe",
+      "at": "3416 Rice Street",
+      "what": "Bakery and coffee",
+      "read": "2026-12-27"
+    },
+    "aloha_liege": {
+      "town": "Līhuʻe",
+      "at": "3483 Rice Street",
+      "what": "Waffles and coffee",
+      "read": "2026-12-27"
+    },
+    "kind_koffee": {
+      "town": "Līhuʻe",
+      "at": "3366 Waʻapā Road",
+      "what": "Coffee and breakfast",
+      "read": "2026-12-27"
+    },
+    "rainbeau_jos": {
+      "town": "Līhuʻe",
+      "at": "4379 Rice Street",
+      "what": "Coffee and bagels",
+      "read": "2026-12-27"
+    },
+    "aloha_craft_cafe": {
+      "town": "Līhuʻe",
+      "at": "2970 Kele Street",
+      "what": "Coffee and sandwiches",
+      "read": "2026-12-27"
+    },
+    "keokis_lihue": {
+      "town": "Līhuʻe",
+      "at": "3009 Peleke Street",
+      "what": "Local breakfast and plate lunch",
+      "read": "2026-12-27"
+    },
+    "puakea_grill": {
+      "town": "Līhuʻe",
+      "at": "4150 Nuhou Street",
+      "what": "Golf course grill",
+      "read": "2026-12-27",
+      "from": "puakeagolf.com"
+    },
+    "e_ala_cafe": {
+      "town": "Wailua",
+      "at": "4-361 Kūhiō Highway",
+      "what": "Breakfast and coffee",
+      "read": "2026-12-27"
+    },
+    "lotus_ramen": {
+      "town": "Wailua",
+      "at": "4-356 Kūhiō Highway",
+      "what": "Ramen and hibachi",
+      "read": "2026-12-27"
+    },
+    "paia_fish_market_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1546 Kūhiō Highway",
+      "what": "Fresh fish plates",
+      "read": "2026-12-27",
+      "from": "paiafishmarket.com"
+    },
+    "da_reef_cafe": {
+      "town": "Kapaʻa",
+      "at": "4-1516 Kūhiō Highway",
+      "what": "Breakfast",
+      "read": "2026-12-27"
+    },
+    "wailua_bakeshop": {
+      "town": "Kapaʻa",
+      "at": "4-1298 Kūhiō Highway",
+      "what": "Bakery",
+      "read": "2026-12-27",
+      "from": "wailuabakeshop.com"
+    },
+    "haole_girl_sweets": {
+      "town": "Kapaʻa",
+      "at": "934 B Kipuni Way",
+      "what": "Bakery",
+      "read": "2026-12-27"
+    },
+    "anahola_cafe": {
+      "town": "Anahola",
+      "at": "4523 Ioane Road",
+      "what": "Burgers and saimin",
+      "read": "2026-12-27"
+    },
+    "breezys_princeville": {
+      "town": "Princeville",
+      "at": "3811 Edward Road",
+      "what": "Coffee and breakfast, cart",
+      "read": "2026-12-27"
+    },
+    "kuuleis_gourmet": {
+      "town": "Hanapēpē",
+      "at": "3830 Hanapēpē Road",
+      "what": "Soups and lunch",
+      "read": "2026-12-27",
+      "from": "hanapepe.org"
+    },
+    "menehune_kitchen": {
+      "town": "Hanapēpē",
+      "at": "3734 Hanapēpē Road",
+      "what": "Malasadas and plate lunch",
+      "read": "2026-12-27"
+    },
+    "brew_braddahs": {
+      "town": "Waimea",
+      "at": "9633 Kaumualiʻi Highway",
+      "what": "Coffee and breakfast",
+      "read": "2026-12-27"
+    },
+    "ft_da_fazenda": {
+      "town": "Hanalei",
+      "at": "5-5100 Kūhiō Highway",
+      "what": "Brazilian, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_cafe_turmeric": {
+      "town": "Hanalei",
+      "at": "5-5100 Kūhiō Highway",
+      "what": "Indian, food truck",
+      "read": "2026-12-27"
+    },
+    "ft_caba": {
+      "town": "Hanapēpē",
+      "at": "3840 Hanapēpē Road",
+      "what": "Sandwiches, food truck",
+      "read": "2026-12-27",
+      "from": "hanapepe.org"
+    },
+    "blue_bird_kauai": {
+      "town": "Līhuʻe",
+      "at": "4180 Rice Street",
+      "what": "Coffee, trailer",
+      "read": "2026-12-27"
+    },
+    "melrose_lihue": {
+      "town": "Līhuʻe",
+      "at": "3-3178 Kūhiō Highway",
+      "what": "Coffee",
+      "read": "2026-12-27"
+    },
+    "ha_coffee": {
+      "town": "Līhuʻe",
+      "at": "4286 Rice Street",
+      "what": "Coffee, from a bus",
+      "read": "2026-12-27"
+    },
+    "aloha_roastery_lihue": {
+      "town": "Līhuʻe",
+      "at": "3-3100 Kūhiō Highway",
+      "what": "Coffee roaster",
+      "read": "2026-12-27"
+    },
+    "ft_tonys_catch": {
+      "town": "Kapaʻa",
+      "at": "4-1602 Kūhiō Highway",
+      "what": "Fish tacos and poke bowls, food truck",
+      "read": "2026-12-26"
+    },
+    "ft_pineapple_express": {
+      "town": "Kapaʻa",
+      "at": "4-1161 Kūhiō Highway",
+      "what": "Plate lunch, food truck",
+      "read": "2026-12-27"
+    },
+    "holey_grail": {
+      "town": "Kapaʻa",
+      "at": "4-1543 Kūhiō Highway",
+      "what": "Taro donuts, food truck",
+      "read": "2026-12-26",
+      "from": "holeygraildonuts.com"
+    },
+    "positive_coffee": {
+      "town": "Kapaʻa",
+      "at": "4-971 Kūhiō Highway",
+      "what": "Drive-through coffee",
+      "read": "2026-12-26"
+    },
+    "passion_bakery": {
+      "town": "Wailua",
+      "at": "4-356 Kūhiō Highway",
+      "what": "Bakery and malasadas",
+      "read": "2026-12-26",
+      "from": "passionbakeries.com"
+    },
+    "cm_chicken_in_a_barrel": {
+      "town": "Wailua",
+      "at": "4-484 Kūhiō Highway",
+      "what": "Smoked chicken and ribs",
+      "read": "2026-12-26",
+      "from": "chickeninabarrel.com"
+    },
+    "aloha_roastery": {
+      "town": "Wailua",
+      "at": "4-369 Kūhiō Highway",
+      "what": "Coffee roaster",
+      "read": "2026-12-27"
+    },
+    "granola_house": {
+      "town": "Līhuʻe",
+      "at": "3-3601 Kūhiō Highway",
+      "what": "Açaí bowls",
+      "read": "2026-12-27"
+    },
+    "the_haven_wainiha": {
+      "town": "Wainiha",
+      "at": "5-6607 Kūhiō Highway",
+      "what": "Coffee and matcha",
+      "read": "2026-12-27"
+    },
+    "wishing_well_coffee": {
+      "town": "Hanalei",
+      "at": "5-5080 Kūhiō Highway",
+      "what": "Coffee and tea",
+      "read": "2026-12-27"
+    },
+    "alii_coffee_koloa": {
+      "town": "Kōloa",
+      "at": "5460 Kōloa Road, Suite C101",
+      "what": "Coffee and breakfast",
+      "read": "2026-12-27"
+    },
+    "eden_coffee": {
+      "town": "Poʻipū",
+      "at": "2815 Poʻipū Road",
+      "what": "Coffee, trailer",
+      "read": "2026-12-27"
+    },
+    "pilina_coffee": {
+      "town": "Hanapēpē",
+      "at": "3900 Hanapēpē Road",
+      "what": "Coffee",
+      "read": "2026-12-27"
+    },
+    "milk_and_honey_kekaha": {
+      "town": "Kekaha",
+      "at": "8206 Kekaha Road",
+      "what": "Coffee",
+      "read": "2026-12-27"
+    },
+    "spot_hanalei": {
+      "town": "Princeville",
+      "at": "5-4280 Kūhiō Highway",
+      "what": "Açaí bowls and breakfast",
+      "read": "2026-12-27"
+    },
+    "kai_bar_kilauea": {
+      "town": "Kīlauea",
+      "at": "2555 Ala Namahana Parkway",
+      "what": "Coffee and smoothies",
+      "read": "2026-12-27"
+    },
+    "small_town_coffee": {
+      "town": "Kapaʻa",
+      "at": "4-1543 Kūhiō Highway",
+      "what": "Coffee",
+      "read": "2026-12-27"
+    },
+    "ft_fresh_shave": {
+      "town": "Hanalei",
+      "at": "5-5080 Kūhiō Highway",
+      "what": "Shave ice, food truck",
+      "read": "2026-12-26"
+    },
+    "aloha_always_kapaa": {
+      "town": "Kapaʻa",
+      "at": "4-1065 Kūhiō Highway",
+      "what": "Açaí bowls and shave ice, food truck",
+      "read": "2026-12-26"
+    },
+    "aloha_always_koloa": {
+      "town": "Kōloa",
+      "at": "5371 Kōloa Road",
+      "what": "Açaí bowls and shave ice, food truck",
+      "read": "2026-12-26"
+    }
+  },
   "closed": [
-    {
-      "name": "RumFire Poipu Beach",
-      "match": "\\brum ?fire\\b",
-      "said": "Due to Hurricane Lowell, RumFire Poipu Beach is closed until further notice.",
-      "source": "https://www.rumfirekauai.com/",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "The Beach House Restaurant",
-      "match": "(?<!\\()\\bbeach house\\b",
-      "said": "Beach House is currently closed due to the devastating damage sustained during Hurricane Lowell. Due to the scale of damage, we do not currently anticipate opening until later in 2027.",
-      "source": "https://www.the-beach-house.com/kauai/",
-      "read": "2026-12-26"
-    },
     {
       "name": "Salt Pond Park",
       "match": "\\bsalt pond\\b",
       "said": "the following Department of Parks and Recreation (DOPR) facilities are CLOSED until further notice: ... Salt Pond Park and pavilions",
       "source": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Kalypso",
-      "match": "\\bkalypso\\b",
-      "said": "WE ARE TEMPORARILY CLOSED FOR RECONSTRUCTION",
-      "source": "https://www.kalypsokauai.com/",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Kauai Beer Company",
-      "match": "\\bkauai beer co",
-      "said": "Closed for good! Thank you for an amazing 13 years!",
-      "source": "https://www.kauaibeer.com/",
       "read": "2026-12-26"
     },
     {
@@ -52,45 +1545,10 @@
       "read": "2026-12-26"
     },
     {
-      "name": "Uncle's Shave Ice",
-      "match": "\\buncle.?s shave ice",
-      "said": "Both shops are marked CLOSED on Yelp (Updated November 2026), and other listings say the same.",
-      "source": "https://www.yelp.com/biz/uncles-shave-ice-koloa-2",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Banana Joe's Fruit Stand",
-      "match": "\\bbanana joe",
-      "said": "Marked CLOSED on Yelp (Updated July 2026) and closed for good on Wanderlog.",
-      "source": "https://www.yelp.com/biz/banana-joes-kilauea",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Java Kai in Hanalei",
-      "match": "\\bjava kai\\b.*\\bhanalei",
-      "said": "The shop is no longer on javakai.com, and two other listings call it permanently closed.",
-      "source": "https://javakai.com/",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Joe's on the Green",
-      "match": "\\bjoe.?s on the green",
-      "said": "Marked CLOSED on Yelp (Updated March 2026).",
-      "source": "https://www.yelp.com/biz/joes-on-the-green-koloa",
-      "read": "2026-12-26"
-    },
-    {
       "name": "Kauai Handmade",
       "match": "\\bkaua.?i handmade",
       "said": "Its Yelp listing says the owner closed the shop at Coconut Marketplace in July 2026 and sells online.",
       "source": "https://www.yelp.com/biz/kauai-handmade-kapaa-3",
-      "read": "2026-12-26"
-    },
-    {
-      "name": "Ishihara Market",
-      "match": "\\bishihara",
-      "said": "Closed for good in March 2023 (The Garden Island).",
-      "source": "https://www.thegardenisland.com/",
       "read": "2026-12-26"
     },
     {
@@ -106,19 +1564,872 @@
       "said": "A guide to ziplines says in November 2026 that it can no longer be booked.",
       "source": "https://www.thrillgrounds.com/",
       "read": "2026-12-26"
+    },
+    {
+      "name": "Kalypso",
+      "match": "\\bkalypso\\b",
+      "said": "WE ARE TEMPORARILY CLOSED FOR RECONSTRUCTION",
+      "source": "https://www.kalypsokauai.com/",
+      "read": "2026-12-26",
+      "where": "Hanalei, North Shore",
+      "text": "Closed for now, for reconstruction. It was third for burgers in the 2026 reader vote.",
+      "by": "Its own website says so",
+      "source_label": "kalypsokauai.com",
+      "instead": [
+        {
+          "id": "hanalei_gourmet",
+          "name": "The Hanalei Gourmet"
+        },
+        {
+          "id": "big_nicks_hanalei",
+          "name": "Big Nick's"
+        }
+      ]
+    },
+    {
+      "name": "Java Kai in Hanalei",
+      "match": "\\bjava kai\\b.*\\bhanalei",
+      "said": "The shop is no longer on javakai.com, and two other listings call it permanently closed.",
+      "source": "https://javakai.com/",
+      "read": "2026-12-26",
+      "where": "Hanalei, North Shore",
+      "text": "The coffee shop is gone from the company's own list of shops. Java Kai is open in Kapaʻa and Kōloa, and its sister Kai Bar in Kīlauea.",
+      "by": "Two other listings call it closed for good",
+      "source_label": "javakai.com",
+      "instead": [
+        {
+          "id": "hanalei_bread_company",
+          "name": "Hanalei Bread Company"
+        },
+        {
+          "id": "wishing_well_coffee",
+          "name": "Wishing Well Coffee & Tea"
+        }
+      ]
+    },
+    {
+      "name": "Hanalei Bay Pizzeria",
+      "match": "\\bhanalei bay pizzeria",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/hanalei-bay-pizzeria-hanalei",
+      "read": "2026-12-27",
+      "where": "Hanalei, North Shore",
+      "text": "5-5190 Kūhiō Highway. Hanalei Pizza Shop is in its place now, with a new owner and a new menu.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "hanalei_pizza_shop",
+          "name": "Hanalei Pizza Shop"
+        }
+      ]
+    },
+    {
+      "name": "NorthSide Grill",
+      "match": "\\bnorth ?side grill",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/northside-grill-princeville-2",
+      "read": "2026-12-27",
+      "where": "Hanalei, North Shore",
+      "text": "5-5190 Kūhiō Highway, in Ching Young Village.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "hanalei_gourmet",
+          "name": "The Hanalei Gourmet"
+        },
+        {
+          "id": "tahiti_nui",
+          "name": "Tahiti Nui"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Burger",
+      "match": "^kauai burger\\b",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/kauai-burger-hanalei",
+      "read": "2026-12-27",
+      "where": "Hanalei, North Shore",
+      "text": "A truck at 5-5100 Kūhiō Highway. Hanalei Burger, a different truck at the same address, is open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_hanalei_burger",
+          "name": "Hanalei Burger"
+        }
+      ]
+    },
+    {
+      "name": "Banana Joe's Fruit Stand",
+      "match": "\\bbanana joe",
+      "said": "Marked CLOSED on Yelp (Updated July 2026) and closed for good on Wanderlog.",
+      "source": "https://www.yelp.com/biz/banana-joes-kilauea",
+      "read": "2026-12-26",
+      "where": "Kīlauea, North Shore",
+      "text": "The stand on the highway with frozen fruit and smoothies.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kai_bar_kilauea",
+          "name": "Kai Bar"
+        },
+        {
+          "id": "trilogy_coffee",
+          "name": "Trilogy Coffee"
+        }
+      ]
+    },
+    {
+      "name": "Puʻuwai Kitchen & Bakeshop",
+      "match": "\\bpu.?uwai kitchen",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/puuwai-kitchen-and-bakeshop-anahola-2",
+      "read": "2026-12-27",
+      "where": "Anahola, East Side",
+      "text": "In Anahola, on the way from Kapaʻa to the north shore.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "anahola_cafe",
+          "name": "Anahola Cafe"
+        },
+        {
+          "id": "duanes_ono_char_burger",
+          "name": "Duane's Ono Char Burger"
+        }
+      ]
+    },
+    {
+      "name": "Sam's Ocean View",
+      "match": "\\bsam.?s ocean view",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/sams-ocean-view-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-1546 Kūhiō Highway. Paia Fish Market Ocean View has the place now.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "paia_fish_market_kapaa",
+          "name": "Paia Fish Market Ocean View"
+        }
+      ]
+    },
+    {
+      "name": "The Local Kauai",
+      "match": "\\bthe local kaua.?i",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/the-local-kauai-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-1380 Kūhiō Highway. Fish Bar Deli has the place now.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "fish_bar_deli",
+          "name": "Fish Bar Deli"
+        }
+      ]
+    },
+    {
+      "name": "Olympic Cafe",
+      "match": "\\bolympic caf",
+      "said": "Both marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/olympic-cafe-kapaa-2",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side and Poʻipū, South Shore",
+      "text": "Both are closed: the one at 4-1354 Kūhiō Highway in Kapaʻa and the one in Poʻipū Shopping Village.",
+      "by": "Both marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kountry_kitchen",
+          "name": "Kountry Kitchen"
+        },
+        {
+          "id": "anuenue_cafe",
+          "name": "Ānuenue Café"
+        }
+      ]
+    },
+    {
+      "name": "The Shrimp Station in Kapaʻa",
+      "match": "\\bshrimp station\\b.*\\bkapa.?a",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/the-shrimp-station-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-985 Kūhiō Highway. The Shrimp Station in Waimea is open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_da_melting_pot",
+          "name": "Da Melting Pot"
+        },
+        {
+          "id": "wailua_drive_in",
+          "name": "Wailua Drive In"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Pasta in Kapaʻa",
+      "match": "\\bkauai pasta\\b.*\\bkapa.?a",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/kauai-pasta-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-939 Kūhiō Highway. The Kauai Pasta on Rice Street in Līhuʻe is open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "cm_bobby_vs",
+          "name": "Bobby V's Italian Restaurant & Pizzeria"
+        }
+      ]
+    },
+    {
+      "name": "Sukhothai Cafe",
+      "match": "\\bsukhothai",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/sukhothai-cafe-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "Thai food in Kapaʻa.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_anattas_kapaa",
+          "name": "Anatta's Thai Street Food Kapaʻa"
+        },
+        {
+          "id": "big_monster_kapaa",
+          "name": "Big Monster Sushi & Thai Kapaʻa"
+        }
+      ]
+    },
+    {
+      "name": "Shivalik Indian Cuisine",
+      "match": "\\bshivalik indian",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/shivalik-indian-cuisine-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "The one Indian kitchen on our map now is Cafe Turmeric, a truck in Hanalei.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_kauai_myanmar",
+          "name": "Kauai Myanmar Food & Sushi"
+        }
+      ]
+    },
+    {
+      "name": "Oasis on the Beach",
+      "match": "\\boasis on the beach",
+      "said": "Marked closed for now on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/oasis-on-the-beach-kapaa",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-820 Kūhiō Highway, at the Waipouli Beach Resort. No day is given for opening again.",
+      "by": "Marked closed for now on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "lava_lava_beach_club",
+          "name": "Lava Lava Beach Club"
+        },
+        {
+          "id": "moa_moa",
+          "name": "Moa Moa Hawaiian Fish House"
+        }
+      ]
+    },
+    {
+      "name": "Bull Shed",
+      "match": "\\bbull ?shed",
+      "said": "Kauaʻi Now said so on July 30, 2026 (page read 2026-12-27).",
+      "source": "https://kauainownews.com/2026/07/30/iconic-kaua%CA%BBi-steakhouse-bull-shed-expands-to-hawai%CA%BBi-island/",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "4-796 Kūhiō Highway. The steakhouse is closed for renovations. A second one opened in Hilo in 2026.",
+      "by": "Kauaʻi Now said so on July 30, 2026",
+      "source_label": "kauainownews.com",
+      "instead": [
+        {
+          "id": "kintaro",
+          "name": "Kintaro"
+        },
+        {
+          "id": "hukilau_lanai",
+          "name": "Hukilau Lanai"
+        }
+      ]
+    },
+    {
+      "name": "Monico's Taqueria in Kapaʻa",
+      "match": "\\bmonico.*\\bkapa.?a",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/monicos-taqueria-kapaa-2",
+      "read": "2026-12-27",
+      "where": "Kapaʻa, East Side",
+      "text": "It left 4-733 Kūhiō Highway and is open in Kōloa Village.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "tiki_tacos",
+          "name": "Tiki Tacos"
+        },
+        {
+          "id": "pacos_tacos_kapaa",
+          "name": "Paco's Tacos Cantina Kapaʻa"
+        }
+      ]
+    },
+    {
+      "name": "Sushi Bushido",
+      "match": "\\bsushi bushido",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/sushi-bushido-kapaa",
+      "read": "2026-12-27",
+      "where": "Wailua, East Side",
+      "text": "In the Coconut Marketplace, 4-484 Kūhiō Highway.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kintaro",
+          "name": "Kintaro"
+        },
+        {
+          "id": "sensei_sushi",
+          "name": "Sensei Sushi Bar & Grill"
+        }
+      ]
+    },
+    {
+      "name": "Aloha Kauai Pizza",
+      "match": "\\baloha kaua.?i pizza",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/aloha-kauai-pizza-kapaa",
+      "read": "2026-12-27",
+      "where": "Wailua, East Side",
+      "text": "In the Coconut Marketplace. Bobby V's in the same center makes pizza.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "cm_bobby_vs",
+          "name": "Bobby V's Italian Restaurant & Pizzeria"
+        }
+      ]
+    },
+    {
+      "name": "Russell's by Eat Healthy",
+      "match": "\\brussell.?s by eat healthy",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/russell-s-by-eat-healthy-kauai-kapaa",
+      "read": "2026-12-27",
+      "where": "Wailua, East Side",
+      "text": "4-369 Kūhiō Highway. Vegetate, at the same address, is all vegan.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "vegetate_kapaa",
+          "name": "Vegetate"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Family Cafe",
+      "match": "\\bkaua.?i family caf",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/kauai-family-cafe-kapaa",
+      "read": "2026-12-27",
+      "where": "Wailua, East Side",
+      "text": "4-361 Kūhiō Highway. E ala Cafe, at the same address, serves breakfast and lunch.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "e_ala_cafe",
+          "name": "E ala Cafe"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Beer Company",
+      "match": "\\bkauai beer co",
+      "said": "Closed for good! Thank you for an amazing 13 years!",
+      "source": "https://www.kauaibeer.com/",
+      "read": "2026-12-26",
+      "where": "Līhuʻe, East Side",
+      "text": "The brewery closed for good after 13 years.",
+      "by": "Its own website says so",
+      "source_label": "kauaibeer.com",
+      "instead": [
+        {
+          "id": "hst_brewing",
+          "name": "Hawaiʻi Standard Time Brewing"
+        },
+        {
+          "id": "robs_good_times_grill",
+          "name": "Rob's Good Times Grill"
+        }
+      ]
+    },
+    {
+      "name": "Pietro's Pizza",
+      "match": "\\bpietro.?s",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/pietros-pizza-kauai-l%C4%ABhue",
+      "read": "2026-12-27",
+      "where": "Līhuʻe, East Side",
+      "text": "The pizza of Līhuʻe is now downstairs from Cafe Portofino, on Kalapakī Beach.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "cafe_portofino",
+          "name": "Cafe Portofino"
+        }
+      ]
+    },
+    {
+      "name": "Scorpacciata",
+      "match": "\\bscorpacciata",
+      "said": "Both marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/scorpacciata-restaurant-and-bar-lihue",
+      "read": "2026-12-27",
+      "where": "Līhuʻe and Kapaʻa, East Side",
+      "text": "Both are closed: the restaurant at 3501 Rice Street in Līhuʻe and the pizza truck in Kapaʻa.",
+      "by": "Both marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kauai_pasta_lihue",
+          "name": "Kauai Pasta Līhuʻe"
+        },
+        {
+          "id": "panchos_pizza",
+          "name": "Pancho's Pizza"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Boba & Barbeque in Līhuʻe",
+      "match": "\\bkaua.?i boba.*\\bl[iī]hu",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/kauai-boba-and-barbeque-lihue",
+      "read": "2026-12-27",
+      "where": "Līhuʻe, East Side",
+      "text": "The shop in Līhuʻe has closed. The one in Kīlauea is still listed as open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "garden_island_bbq",
+          "name": "Garden Island Barbecue & Chinese Restaurant"
+        }
+      ]
+    },
+    {
+      "name": "Ha Coffee Bar",
+      "match": "\\bha coffee bar",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/ha-coffee-bar-lihue-4",
+      "read": "2026-12-27",
+      "where": "Līhuʻe, East Side",
+      "text": "4265 Rice Street. Ha Coffee is now a black school bus on Cress Street, close to the old place.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ha_coffee",
+          "name": "Ha Coffee"
+        }
+      ]
+    },
+    {
+      "name": "Mauka Sushi",
+      "match": "\\bmauka sushi",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/mauka-sushi-lihue",
+      "read": "2026-12-27",
+      "where": "Puhi, west of Līhuʻe, East Side",
+      "text": "1824 Haleukana Street.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_kauai_sushi_station",
+          "name": "Kauaʻi Sushi Station"
+        },
+        {
+          "id": "alisa_lihue",
+          "name": "ALISA Sushi & Thai Bistro"
+        }
+      ]
+    },
+    {
+      "name": "Aloha Roastery in Kōloa",
+      "match": "\\baloha roastery\\b.*\\bk[oō]loa",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/aloha-roastery-specialty-coffee-koloa",
+      "read": "2026-12-27",
+      "where": "Kōloa, South Shore",
+      "text": "5356 Kōloa Road. Java Kai has the place now, and the roaster's cafés in Wailua and Līhuʻe are open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "java_kai_koloa",
+          "name": "Java Kai Kōloa"
+        }
+      ]
+    },
+    {
+      "name": "Kauai Food Truck",
+      "match": "^kaua.?i food truck$",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/kauai-food-truck-koloa",
+      "read": "2026-12-27",
+      "where": "Kōloa, South Shore",
+      "text": "5374 Kōloa Road.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_smash_cafe",
+          "name": "Smash Cafe Kauaʻi"
+        },
+        {
+          "id": "ft_porkys",
+          "name": "Porky's Kauai"
+        }
+      ]
+    },
+    {
+      "name": "The Beach House Restaurant",
+      "match": "(?<!\\()\\bbeach house\\b",
+      "said": "Beach House is currently closed due to the devastating damage sustained during Hurricane Lowell. Due to the scale of damage, we do not currently anticipate opening until later in 2027.",
+      "source": "https://www.the-beach-house.com/kauai/",
+      "read": "2026-12-26",
+      "where": "Poʻipū, South Shore",
+      "text": "Hurricane Lowell did heavy damage in September 2026, and the restaurant does not expect to open until later in 2027.",
+      "by": "Its own website says so",
+      "source_label": "the-beach-house.com",
+      "instead": [
+        {
+          "id": "red_salt",
+          "name": "Red Salt at Koʻa Kea"
+        },
+        {
+          "id": "seaview_terrace",
+          "name": "Seaview Terrace"
+        }
+      ]
+    },
+    {
+      "name": "RumFire Poipu Beach",
+      "match": "\\brum ?fire\\b",
+      "said": "Due to Hurricane Lowell, RumFire Poipu Beach is closed until further notice.",
+      "source": "https://www.rumfirekauai.com/",
+      "read": "2026-12-26",
+      "where": "Poʻipū, South Shore",
+      "text": "The restaurant at the Sheraton Kauaʻi is closed until further notice since Hurricane Lowell in September 2026.",
+      "by": "Its own website says so",
+      "source_label": "rumfirekauai.com",
+      "instead": [
+        {
+          "id": "brenneckes_broiler",
+          "name": "Brennecke’s Beach Broiler"
+        },
+        {
+          "id": "seaview_terrace",
+          "name": "Seaview Terrace"
+        }
+      ]
+    },
+    {
+      "name": "Joe's on the Green",
+      "match": "\\bjoe.?s on the green",
+      "said": "Marked CLOSED on Yelp (Updated March 2026).",
+      "source": "https://www.yelp.com/biz/joes-on-the-green-koloa",
+      "read": "2026-12-26",
+      "where": "Poʻipū, South Shore",
+      "text": "Breakfast by the Kiahuna golf course.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kiahuna_sunrise_cafe",
+          "name": "Kiahuna Sunrise Cafe"
+        },
+        {
+          "id": "anuenue_cafe",
+          "name": "Ānuenue Café"
+        }
+      ]
+    },
+    {
+      "name": "BHB Burgers",
+      "match": "\\bbhb\\b",
+      "said": "Marked closed for now on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/bhb-burgers-koloa-3",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "2253 Poʻipū Road. No day is given for opening again.",
+      "by": "Marked closed for now on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kv_bubba_burgers",
+          "name": "Bubba Burgers"
+        },
+        {
+          "id": "puka_dog",
+          "name": "Puka Dog"
+        }
+      ]
+    },
+    {
+      "name": "Merriman's Gourmet Pizza & Burgers",
+      "match": "\\bmerriman.*\\bpizza",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/gourmet-pizza-and-burgers-by-merrimans-koloa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "The place downstairs at The Shops at Kukuiʻula. Merriman's dining room upstairs is open.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "merrimans_kauai",
+          "name": "Merriman's Fish House"
+        },
+        {
+          "id": "kv_bubba_burgers",
+          "name": "Bubba Burgers"
+        }
+      ]
+    },
+    {
+      "name": "Volcano Pizza",
+      "match": "\\bvolcano pizza",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/volcano-pizza-kauai-koloa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "2360 Kiahuna Plantation Drive, in Poʻipū Shopping Village.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "koloa_pizza_kitchen",
+          "name": "Kōloa Pizza Kitchen + Bar"
+        },
+        {
+          "id": "isola_cucina",
+          "name": "Isola Cucina Poʻipū"
+        }
+      ]
+    },
+    {
+      "name": "La Playa Mexicana",
+      "match": "\\bla playa mexicana",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/la-playa-mexicana-koloa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "Mexican food in Poʻipū.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "pacos_tacos_poipu",
+          "name": "Paco's Tacos Cantina Poʻipū"
+        },
+        {
+          "id": "da_crack",
+          "name": "Da Crack"
+        }
+      ]
+    },
+    {
+      "name": "Makai Sushi",
+      "match": "\\bmakai sushi",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/makai-sushi-koloa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "2827 Poʻipū Road. A listing says it has been closed since 2020.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "bangkok_happy_bowl",
+          "name": "Bangkok Happy Bowl"
+        },
+        {
+          "id": "red_salt",
+          "name": "Red Salt at Koʻa Kea"
+        }
+      ]
+    },
+    {
+      "name": "Poipu Poke Shack",
+      "match": "\\bpoipu poke shack",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/poipu-poke-shack-koloa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "Kōloa Fish Market and Kauaʻi Poke Co. sell poke close by.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "ft_fishmarket",
+          "name": "Kōloa Fish Market"
+        },
+        {
+          "id": "kauai_poke_co",
+          "name": "Kauaʻi Poke Co."
+        }
+      ]
+    },
+    {
+      "name": "Haole Girl Island Sweets in Poʻipū",
+      "match": "\\bhaole girl\\b.*\\bpo.?ip",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://m.yelp.com/biz/haole-girl-island-sweets-kapaa",
+      "read": "2026-12-27",
+      "where": "Poʻipū, South Shore",
+      "text": "2827 Poʻipū Road. The bakery is open in Kapaʻa.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "little_fish_coffee",
+          "name": "Little Fish Coffee"
+        }
+      ]
+    },
+    {
+      "name": "Uncle's Shave Ice",
+      "match": "\\buncle.?s shave ice",
+      "said": "Both shops are marked CLOSED on Yelp (Updated November 2026), and other listings say the same.",
+      "source": "https://www.yelp.com/biz/uncles-shave-ice-koloa-2",
+      "read": "2026-12-26",
+      "where": "Poʻipū, South Shore and Līhuʻe, East Side",
+      "text": "Both shops have closed. It was still fourth for shave ice in the 2026 reader vote.",
+      "by": "Both marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kv_jojos_shave_ice",
+          "name": "JoJo's Shave Ice Kukuiʻula"
+        }
+      ]
+    },
+    {
+      "name": "Grinds Cafe",
+      "match": "^grinds caf",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/grinds-cafe-eleele",
+      "read": "2026-12-27",
+      "where": "ʻEleʻele, West Side",
+      "text": "4469 Waialo Road, in the ʻEleʻele Shopping Center.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "kauai_ramen",
+          "name": "Kauaʻi Ramen"
+        },
+        {
+          "id": "little_fish_hanapepe",
+          "name": "Little Fish Coffee Hanapēpē"
+        }
+      ]
+    },
+    {
+      "name": "Waimea Brewing Company",
+      "match": "\\bwaimea brewing",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/waimea-brewing-company-waimea",
+      "read": "2026-12-27",
+      "where": "Waimea, West Side",
+      "text": "9400 Kaumualiʻi Highway. Chicken in a Barrel is at the address now.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "chicken_in_a_barrel_waimea",
+          "name": "Chicken in a Barrel Waimea"
+        }
+      ]
+    },
+    {
+      "name": "4tea Kauai Bakeshop",
+      "match": "\\b4tea\\b",
+      "said": "Marked closed on Yelp (page read 2026-12-27).",
+      "source": "https://www.yelp.com/biz/4tea-kauai-bakeshop-and-variety-store-waimea",
+      "read": "2026-12-27",
+      "where": "Waimea, West Side",
+      "text": "9633 Kaumualiʻi Highway. Brew Braddahs is at the address now.",
+      "by": "Marked closed on Yelp",
+      "source_label": "yelp.com",
+      "instead": [
+        {
+          "id": "brew_braddahs",
+          "name": "Brew Braddahs"
+        }
+      ]
+    },
+    {
+      "name": "Ishihara Market",
+      "match": "\\bishihara",
+      "said": "Closed for good in March 2023 (The Garden Island).",
+      "source": "https://www.thegardenisland.com/",
+      "read": "2026-12-26",
+      "where": "Waimea, West Side",
+      "text": "The market, known for its poke, closed for good in March 2023.",
+      "by": "Reported by The Garden Island",
+      "source_label": "thegardenisland.com",
+      "instead": [
+        {
+          "id": "da_booze_shop",
+          "name": "Da Booze Shop"
+        }
+      ]
     }
   ],
   "pages": {
     "best/best-happy-hour-kauai": {
-      "h1": "Kauaʻi Happy Hours: Days and Times at 7 Places",
-      "intro": "Seven Kauaʻi bars and restaurants post a happy hour on their own websites. They are listed by area: Poʻipū and Kōloa first, then Kapaʻa, then Princeville. The earliest starts at 2 pm, at Mucho Aloha Brewhouse in Kōloa, and most run from 3 to 5 pm. RumFire in Poʻipū is not here. Its website says it is closed until further notice after Hurricane Lowell, which damaged the south shore in September 2026.",
-      "note": "Every row names the website its days and times come from. We read them on December 26, 2026, Mucho Aloha's through web search. Hours change, so check before you drive. Also left off: Kalypso in Hanalei, whose website says it is temporarily closed for reconstruction, and Kauai Beer Company in Līhuʻe, whose website says it has closed for good.",
+      "checked": "2026-12-27",
+      "h1": "Kauaʻi Happy Hours: Days and Times at 14 Places",
+      "intro": "Fourteen Kauaʻi bars and restaurants have a happy hour at set times. Seven are in Poʻipū and Kōloa, and they come first. Then follow Lāwaʻi, Līhuʻe, Wailua and Princeville. The earliest start at 2 pm, at Mucho Aloha Brewhouse in Kōloa and at Bobby V's in Wailua. Most run from 3 to 5 pm. The latest is 5 to 6 pm at Red Salt in Poʻipū. RumFire in Poʻipū is not here, because its website says it is closed until further notice after Hurricane Lowell, which damaged the south shore in September 2026.",
+      "note": "Every row says where its times come from: the place's own website, or its listings read through web search, on December 26 and 27, 2026. A happy hour changes more often than opening hours do, so call before you drive for one. Kalypso in Hanalei is closed for reconstruction, and Kauai Beer Company in Līhuʻe has closed for good.",
       "rows": [
         {
           "name": "Brennecke's Beach Broiler",
           "id": "brenneckes_broiler",
           "where": "Poʻipū, South Shore",
-          "text": "Happy hour 3 to 5 pm, for drinks and for pupus (small plates). Its December 2026 happy hour menu lists a mai tai at $13, a local draft pint at $7 and coconut shrimp at $13. The menu does not say which days. The website says the restaurant is open 7 days a week and that hours may vary. 2100 Hoone Road, across from Poʻipū Beach Park.",
+          "text": "Happy hour 3 to 5 pm, for drinks and for pupus (small plates). Its December 2026 happy hour menu lists a mai tai at $13, a local draft pint at $7 and coconut shrimp at $13. The menu does not say which days. The website says the restaurant is open 7 days a week and that hours may vary. 2100 Hoʻone Road, across from Poʻipū Beach Park.",
           "src": "Read at brenneckes.com on Dec 26, 2026.",
           "site": "https://www.brenneckes.com/",
           "site_label": "brenneckes.com"
@@ -133,13 +2444,21 @@
           "site_label": "kalapakijoes.com"
         },
         {
-          "name": "Kauai Island Brewing Co.",
-          "id": "kauai_island_brewing",
-          "where": "Kōloa and Port Allen",
-          "text": "Happy hour 3 to 5 pm daily at both taprooms, each open daily 11 am to 9 pm: Kōloa Village (5460 Kōloa Road) and the brewery at Port Allen (4350 Waialo Road, ʻEleʻele).",
-          "src": "Read at kauaiislandbrewing.com on Dec 26, 2026.",
-          "site": "https://kauaiislandbrewing.com/",
-          "site_label": "kauaiislandbrewing.com"
+          "name": "Paco's Tacos Cantina",
+          "id": "pacos_tacos_poipu",
+          "where": "Poʻipū, Kalāheo and Kapaʻa",
+          "text": "Happy hour 3 to 5 pm at three of its Kauaʻi locations: Poʻipū (2545 Kiahuna Plantation Drive, open daily 7 am to 9 pm), Kalāheo (854 Puʻu Road, daily 8 am to 5 pm) and Kapaʻa (4-1292 Kūhiō Highway, daily 11 am to 9 pm). Its Kīlauea location lists no happy hour.",
+          "src": "Read at pacostacoskauai.com on Dec 26, 2026.",
+          "site": "https://www.pacostacoskauai.com/",
+          "site_label": "pacostacoskauai.com"
+        },
+        {
+          "id": "isola_cucina",
+          "text": "An Italian restaurant in Poʻipū Shopping Village, with live music from 6 to 8 pm, after the happy hour."
+        },
+        {
+          "id": "red_salt",
+          "text": "Happy hour 5 to 6 pm at the hotel Koʻa Kea, with windows on the pool and the ocean."
         },
         {
           "name": "Mucho Aloha Brewhouse",
@@ -151,22 +2470,42 @@
           "site_label": "muchoalohabrewhouse.com"
         },
         {
-          "name": "Paco's Tacos Cantina",
-          "id": "pacos_tacos_poipu",
-          "where": "Poʻipū, Kalāheo and Kapaʻa",
-          "text": "Happy hour 3 to 5 pm at three of its Kauaʻi locations: Poʻipū (2545 Kiahuna Plantation Drive, open daily 7 am to 9 pm), Kalāheo (854 Puʻu Road, daily 8 am to 5 pm) and Kapaʻa (4-1292 Kūhiō Highway, daily 11 am to 9 pm). Its Kīlauea location lists no happy hour.",
-          "src": "Read at pacostacoskauai.com on Dec 26, 2026.",
-          "site": "https://www.pacostacoskauai.com/",
-          "site_label": "pacostacoskauai.com"
+          "name": "Kauai Island Brewing Co.",
+          "id": "kauai_island_brewing",
+          "where": "Kōloa and Port Allen",
+          "text": "Happy hour 3 to 5 pm daily at both taprooms, each open daily 11 am to 9 pm: Kōloa Village (5460 Kōloa Road) and the brewery at Port Allen (4350 Waialo Road, ʻEleʻele).",
+          "src": "Read at kauaiislandbrewing.com on Dec 26, 2026.",
+          "site": "https://kauaiislandbrewing.com/",
+          "site_label": "kauaiislandbrewing.com"
+        },
+        {
+          "id": "drift_lawai",
+          "text": "Cocktails, salads and toasted sandwiches in a small bar between Kōloa and Kalāheo."
+        },
+        {
+          "id": "robs_good_times_grill",
+          "text": "Happy hour 3 to 6 pm on every day it is open, in a sports bar going since 1992. Poke nachos and French dip, trivia on Thursday."
+        },
+        {
+          "id": "driftwood_kauai",
+          "text": "Happy hour 3 to 4 pm by the pool and the beach of the Outrigger, between Līhuʻe and Wailua."
+        },
+        {
+          "id": "cm_bobby_vs",
+          "text": "Happy hour 2 to 5 pm in the Coconut Marketplace, with New York style pizza, pasta and subs."
         },
         {
           "name": "Lava Lava Beach Club",
           "id": "lava_lava_beach_club",
-          "where": "Kapaʻa, East Side",
+          "where": "Wailua, East Side",
           "text": "Happy hour 3 to 4:30 pm at a beachfront restaurant. Breakfast 7 to 11 am, lunch noon to 3 pm, dinner 4:30 to 9 pm, and live music on the beach 6 to 9 pm daily when the weather allows. No reservations. 420 Papaloa Road.",
           "src": "Read at lavalavabeachclub.com on Dec 26, 2026, where holiday hours are also posted.",
           "site": "https://www.lavalavabeachclub.com/kauai",
           "site_label": "lavalavabeachclub.com"
+        },
+        {
+          "id": "crooked_surf",
+          "text": "Happy hour 4 to 6 pm in an open air bar between the pool and the beach of the Sheraton in Wailua."
         },
         {
           "name": "Tiki Iniki",
@@ -180,16 +2519,17 @@
       ]
     },
     "best/best-fish-tacos-kauai": {
-      "h1": "Best Fish Tacos on Kauaʻi",
-      "intro": "Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa have been our two picks since June 2026. Five more places name fish tacos on their own menus, which we read on December 26, 2026. They follow the picks in order around the island, from Kīlauea in the north to Waimea in the west.",
+      "checked": "2026-12-27",
+      "h1": "Best Fish Tacos on Kauaʻi: 17 Places",
+      "intro": "Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa have been our two picks since June 2026. Fifteen more places have fish tacos on the menu, by their own websites or their listings, which we read on December 26 and 27, 2026. They follow the picks in the order of the road, from Hanalei in the north to Waimea in the west.",
       "note": "Every row says where and when we checked it. The two picks have no website of their own, so we checked their Google Maps listings. Hours change, so check before you drive.",
       "rows": [
         {
           "name": "Tiki Tacos",
           "id": "tiki_tacos",
           "where": "Kapaʻa, East Side",
-          "text": "Our first pick since June 2026. Our note from then: thick handmade corn tortillas piled with fresh ahi. 4-971 Kūhiō Highway, phone (808) 823-8226.",
-          "src": "It has no website of its own. Its Google Maps listing showed it open until 7 pm on Dec 26, 2026, with a seared ahi fish taco on the menu.",
+          "text": "Our first pick since June 2026. Our note from then: thick handmade corn tortillas piled with fresh ʻahi. 4-971 Kūhiō Highway, phone (808) 823-8226.",
+          "src": "It has no website of its own. Its Google Maps listing showed it open until 7 pm on Dec 26, 2026, with a seared ʻahi fish taco on the menu.",
           "maps_q": "Tiki Tacos 4-971 Kuhio Hwy Kapaa HI"
         },
         {
@@ -201,6 +2541,22 @@
           "maps_q": "Chalupa's 3477 Weliweli Rd Koloa HI"
         },
         {
+          "id": "ft_pats_taqueria",
+          "text": "Fish, kālua pork and carne asada tacos from a truck by the pier, at lunch. Bring cash."
+        },
+        {
+          "id": "federicos_hanalei",
+          "text": "Fish tacos in the middle of Hanalei town, at a family place open since 2009."
+        },
+        {
+          "id": "hanalei_gourmet",
+          "text": "Fish tacos next to burgers and fish sandwiches, in the old Hanalei schoolhouse."
+        },
+        {
+          "id": "sandbox_princeville",
+          "text": "Fish tacos at tables by the pool of 1 Hotel Hanalei Bay."
+        },
+        {
           "name": "Kīlauea Fish Market",
           "id": "kilauea_fish_market",
           "where": "Kīlauea, North Shore",
@@ -210,13 +2566,37 @@
           "site_label": "kilaueafishmarket.com"
         },
         {
+          "id": "ft_al_pastor",
+          "text": "Fish tacos and pork al pastor tacos from the truck that readers of HAWAIʻI Magazine voted third on Kauaʻi in 2026."
+        },
+        {
+          "id": "ft_tonys_catch",
+          "text": "Fish tacos, poke bowls and fish and chips, in the row of trucks at the north end of town. It can close early when it sells out."
+        },
+        {
+          "id": "fillos",
+          "text": "Tacos with grilled mahimahi, or with carne asada."
+        },
+        {
+          "id": "sleeping_giant_grill",
+          "text": "Fish tacos and ʻahi wraps. It sells no alcohol, and you may bring your own."
+        },
+        {
+          "id": "mamahunes",
+          "text": "Fish tacos at tables that look out on Wailua Bay, in the Hilton Garden Inn."
+        },
+        {
           "name": "Verde",
           "id": "verde_lihue",
           "where": "Līhuʻe, East Side",
-          "text": "Fish tacos with seared rare ahi on flour tortillas with cabbage, guacamole and pico de gallo, $25.50 on its ordering menu, which also lists furikake mahi mahi tacos. Open daily 11 am to 9 pm in Hokulei Village, 4454 Nuhou Street.",
+          "text": "Fish tacos with seared rare ʻahi on flour tortillas with cabbage, guacamole and pico de gallo, $25.50 on its ordering menu, which also lists furikake mahimahi tacos. Open daily 11 am to 9 pm in Hōkūlei Village, 4454 Nuhou Street.",
           "src": "Read at verdehawaii.com and its ordering menu on Dec 26, 2026.",
           "site": "https://www.verdehawaii.com/",
           "site_label": "verdehawaii.com"
+        },
+        {
+          "id": "monicos_koloa",
+          "text": "Tacos with seared ʻahi in Kōloa Village, where it moved from Kapaʻa. There is a bar."
         },
         {
           "name": "Savage Shrimp",
@@ -240,7 +2620,7 @@
           "name": "Island Taco",
           "id": "island_taco",
           "where": "Waimea, West Side",
-          "text": "Tacos on flour tortillas made in house, with seared wasabi ahi ($14.25 on its menu) or blackened mahi mahi. Open daily 10 am to 4 pm at 9643 Kaumualiʻi Highway, phone (808) 338-9895.",
+          "text": "Tacos on flour tortillas made in house, with seared wasabi ʻahi ($14.25 on its menu) or blackened mahimahi. Open daily 10 am to 4 pm at 9643 Kaumualiʻi Highway, phone (808) 338-9895.",
           "src": "Read at islandfishtaco.com on Dec 26, 2026.",
           "site": "https://www.islandfishtaco.com/",
           "site_label": "islandfishtaco.com"
@@ -248,27 +2628,49 @@
       ]
     },
     "best/best-hawaiian-bbq-kauai": {
+      "checked": "2026-12-27",
       "h1": "Best Hawaiian BBQ & Mixed Plates on Kauaʻi",
-      "intro": "Chicken in a Barrel has been our pick since June 2026. Three more places serve Hawaiian plates, mixed plates or Hawaiian style pulled pork, by their own menus, which we read on December 26, 2026. They follow the pick from Kapaʻa south to Kōloa.",
-      "note": "Every row names the website where we read its menu and hours. Hours change, so check before you drive.",
+      "intro": "Chicken in a Barrel has been our pick since June 2026. Eight more places serve barbecue, Hawaiian plates, mixed plates or Hawaiian style pulled pork. We read their menus and listings on December 26 and 27, 2026. They follow the pick from Kīlauea round to Hanapēpē.",
+      "note": "Every row says where its hours come from. They change, so check before you drive.",
       "rows": [
         {
           "name": "Chicken in a Barrel BBQ",
           "id": "cm_chicken_in_a_barrel",
           "where": "Hanalei, Kapaʻa and Waimea",
-          "text": "Our pick since June 2026: chicken, ribs and more, smoked in steel drum barrels at four locations. Hanalei, in the Ching Young Center: Monday to Saturday 11 am to 8 pm, Sunday noon to 7 pm. Kapaʻa, at the north end of town (4-1586 Kūhiō Highway): Monday to Saturday 11 am to 7:30 pm, Sunday 11 am to 7 pm. Coconut Marketplace (4-484 Kūhiō Highway): Monday to Saturday 11 am to 8 pm. Waimea (9400 Kaumualiʻi Highway): daily 8:30 am to 9 pm.",
+          "text": "Our pick since June 2026: chicken, ribs and more, smoked in steel drum barrels at four locations. Hanalei, in the Ching Young Center: Monday to Saturday 11 am to 8 pm, Sunday noon to 7 pm. Kapaʻa, at the north end of town (4-1586 Kūhiō Highway): Monday to Saturday 11 am to 7:30 pm, Sunday 11 am to 7 pm. Coconut Marketplace (4-484 Kūhiō Highway): Monday to Saturday 11 am to 8 pm. Waimea (9400 Kaumualiʻi Highway): daily 8:30 am to 9 pm, or to 8 pm from Monday to Thursday by its listings.",
           "src": "Read at chickeninabarrel.com on Dec 26, 2026. The map opens its Coconut Marketplace location.",
           "site": "https://chickeninabarrel.com/",
-          "site_label": "chickeninabarrel.com"
+          "site_label": "chickeninabarrel.com",
+          "also": [
+            "chicken_in_a_barrel_hanalei",
+            "chicken_in_a_barrel_kapaa",
+            "chicken_in_a_barrel_waimea"
+          ]
+        },
+        {
+          "id": "kilauea_fish_market",
+          "text": "Kalbi (Korean short ribs), garlic shrimp and fish plates, open into the evening."
         },
         {
           "name": "Pono Market",
           "id": "pono_market",
           "where": "Kapaʻa, East Side",
-          "text": "A Hawaiian plate and one or two choice plates from a counter whose dishes include kalua pig, pork and chicken laulau and sweet and sour spare ribs. Open Monday to Friday 6 am to 2 pm, closed Saturday and Sunday. 4-1300 Kūhiō Highway.",
+          "text": "A Hawaiian plate and one or two choice plates from a counter whose dishes include kālua pig, pork and chicken laulau and sweet and sour spare ribs. Open Monday to Friday 6 am to 2 pm, closed Saturday and Sunday. 4-1300 Kūhiō Highway.",
           "src": "Read at ponomarketkauai.com on Dec 26, 2026.",
           "site": "https://www.ponomarketkauai.com/",
           "site_label": "ponomarketkauai.com"
+        },
+        {
+          "id": "wailua_drive_in",
+          "text": "Chili fried chicken, laulau, ʻahi katsu and loco moco plates, with a drive through."
+        },
+        {
+          "id": "smileys_local_grinds",
+          "text": "Kalbi (Korean short ribs), chicken katsu, kālua pork and laulau plates to take away."
+        },
+        {
+          "id": "garden_island_bbq",
+          "text": "Barbecue plates next to Chinese dishes, open all day every day."
         },
         {
           "name": "Mark's Place",
@@ -287,19 +2689,25 @@
           "src": "Read at porkyskauai.com on Dec 26, 2026.",
           "site": "https://www.porkyskauai.com/",
           "site_label": "porkyskauai.com"
+        },
+        {
+          "id": "bobbies_hanapepe",
+          "text": "Big plates of loco moco, laulau, kālua pork and katsu. Cash only."
         }
       ]
     },
     "best/best-bars-breweries-on-the-south-shore": {
-      "h1": "Poʻipū and Kōloa Bars and Breweries: 4 Places",
-      "intro": "Four south shore bars and taprooms, each open by its own website in December 2026. Brennecke's has been our pick since June 2026, and the others follow in alphabetical order. Two of them brew their own beer. RumFire at the Sheraton, long on this list, is closed until further notice after Hurricane Lowell, which damaged Poʻipū in September 2026.",
-      "note": "Every row names the website its hours come from. We read them on December 26, 2026, Mucho Aloha's through web search. Hours change, so check before you drive.",
+      "checked": "2026-12-27",
+      "h1": "Poʻipū and Kōloa Bars and Breweries: 8 Places",
+      "crumb": "Bars and breweries in Poʻipū and Kōloa",
+      "intro": "Eight south shore bars and taprooms that were open in December 2026. Brennecke's has been our pick since June 2026. Two of them brew their own beer, and two are in the Grand Hyatt, where the music is Hawaiian and the tables look out on the ocean. RumFire at the Sheraton, long on this list, is closed until further notice after Hurricane Lowell, which damaged Poʻipū in September 2026.",
+      "note": "Every row says where its hours come from. We read them on December 26 and 27, 2026, some of them through web search. Hours change, so check before you drive.",
       "rows": [
         {
           "name": "Brennecke's Beach Broiler",
           "id": "brenneckes_broiler",
           "where": "Poʻipū, South Shore",
-          "text": "Our pick since June 2026: a bar and restaurant across from Poʻipū Beach Park. Happy hour 3 to 5 pm, with a mai tai at $13 and a local draft pint at $7 on its December 2026 menu. Live music Wednesday to Friday from 7:30 pm. Open 7 days a week, and the website says hours may vary. 2100 Hoone Road.",
+          "text": "Our pick since June 2026: a bar and restaurant across from Poʻipū Beach Park. Happy hour 3 to 5 pm, with a mai tai at $13 and a local draft pint at $7 on its December 2026 menu. Live music Wednesday to Friday from 7:30 pm. Open 7 days a week, and the website says hours may vary. 2100 Hoʻone Road.",
           "src": "Read at brenneckes.com on Dec 26, 2026.",
           "site": "https://www.brenneckes.com/",
           "site_label": "brenneckes.com"
@@ -312,6 +2720,14 @@
           "src": "Read at kalapakijoes.com on Dec 26, 2026. The street address is from its Google Maps listing.",
           "site": "https://www.kalapakijoes.com/",
           "site_label": "kalapakijoes.com"
+        },
+        {
+          "id": "seaview_terrace",
+          "text": "The open terrace of the Grand Hyatt, facing the ocean, with Hawaiian music in the evening. It takes no bookings, so come before sunset for a table."
+        },
+        {
+          "id": "stevensons_library",
+          "text": "Cocktails and sushi in the wood panelled bar of the Grand Hyatt. An older page of the hotel has it closed on Monday and Tuesday, so call on those days."
         },
         {
           "name": "Kauai Island Brewing Co., Kōloa Village",
@@ -330,9 +2746,16 @@
           "src": "Hours from muchoalohabrewhouse.com, checked Dec 26, 2026.",
           "site": "https://muchoalohabrewhouse.com/",
           "site_label": "muchoalohabrewhouse.com"
+        },
+        {
+          "id": "tasting_room_koloa",
+          "text": "A wine bar with cheese boards and small plates, next to the family's own wine shop."
+        },
+        {
+          "id": "drift_lawai",
+          "text": "Cocktails, salads and toasted sandwiches in a small bar at Warehouse 3540, between Kōloa and Kalāheo."
         }
-      ],
-      "crumb": "Bars and breweries in Poʻipū and Kōloa"
+      ]
     },
     "best/best-mai-tai-kauai": {
       "h1": "Best Mai Tais & Sunset Cocktails on Kauaʻi",
@@ -343,7 +2766,7 @@
           "name": "Tahiti Nui",
           "id": "tahiti_nui",
           "where": "Hanalei, North Shore",
-          "text": "Our pick since June 2026 for its house mai tai, in a Hanalei bar that opened in 1963. 5122 Kūhiō Highway, phone (808) 826-6277.",
+          "text": "Our pick since June 2026 for its house mai tai, in a Hanalei bar that opened in 1963. 5-5134 Kūhiō Highway, phone (808) 826-6277.",
           "src": "Its website did not load for us on Dec 26, 2026. Its Google Maps listing showed it open that day, with a mai tai on the menu.",
           "maps_q": "Tahiti Nui 5122 Kuhio Hwy Hanalei HI"
         },
@@ -351,7 +2774,7 @@
           "name": "Brennecke's Beach Broiler",
           "id": "brenneckes_broiler",
           "where": "Poʻipū, South Shore",
-          "text": "A mai tai is $13 on its December 2026 happy hour menu, served 3 to 5 pm across from Poʻipū Beach Park. The menu does not say which days. Open 7 days a week, and the website says hours may vary. 2100 Hoone Road.",
+          "text": "A mai tai is $13 on its December 2026 happy hour menu, served 3 to 5 pm across from Poʻipū Beach Park. The menu does not say which days. Open 7 days a week, and the website says hours may vary. 2100 Hoʻone Road.",
           "src": "Read at brenneckes.com on Dec 26, 2026.",
           "site": "https://www.brenneckes.com/",
           "site_label": "brenneckes.com"
@@ -359,9 +2782,10 @@
       ]
     },
     "best/best-fine-dining-sunset-restaurant-kauai": {
+      "checked": "2026-12-27",
       "h1": "Best Fine Dining & Sunset Restaurants on Kauaʻi (Book Ahead)",
       "crumb": "fine dining and sunset restaurants on Kauaʻi",
-      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Two south shore dinner places remain, both checked on December 26, 2026.",
+      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Nine dinner places to book are open. The first four are in Poʻipū, and the others follow the road from Hāʻena to Līhuʻe. For a sunset over the water choose Poʻipū in winter and Princeville or Hāʻena in summer. In Wailua, Kapaʻa and Līhuʻe the ocean is to the east.",
       "note": "Every row says where and when we checked it. Hours change, so check before you book.",
       "rows": [
         {
@@ -381,13 +2805,42 @@
           "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
           "site": "https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa",
           "site_label": "hyatt.com"
+        },
+        {
+          "id": "red_salt",
+          "text": "Dinner and a sushi bar with windows on the pool and the ocean. At Poʻipū Beach, a short walk from here, the sun goes down into the ocean from early September to early April."
+        },
+        {
+          "id": "eating_house_1849",
+          "text": "Roy Yamaguchi's restaurant at The Shops at Kukuiʻula, with dishes from the plantation days. Book ahead."
+        },
+        {
+          "id": "gaia_haena",
+          "text": "Small plates by the ocean at Hanalei Colony Resort. Come before sunset, because after dark there is no view."
+        },
+        {
+          "id": "one_kitchen_hanalei",
+          "text": "Dinner on the eighth floor of 1 Hotel Hanalei Bay. At Hideaways, the beach beside the hotel, the sun goes down into the ocean from late March to mid September."
+        },
+        {
+          "id": "jo2_kapaa",
+          "text": "Dinner with vegetables grown on Kauaʻi: scallop ravioli, crispy duck salad, beef cheek."
+        },
+        {
+          "id": "hukilau_lanai",
+          "text": "Open air dinner with fish from local fishermen, and live music on most evenings."
+        },
+        {
+          "id": "hualanis",
+          "text": "Lunch and dinner by the ocean at Timbers Kauaʻi, with vegetables from the farm there."
         }
       ]
     },
     "best/best-fine-dining-sunset-dining-on-the-south-shore": {
+      "checked": "2026-12-27",
       "h1": "Best Fine Dining & Sunset Dining on the South Shore, Kauaʻi",
       "crumb": "fine dining and sunset dining on the South Shore",
-      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Two south shore dinner places remain, both checked on December 26, 2026.",
+      "intro": "The Beach House in Poʻipū, long the first pick on this list, is closed. Its website says the restaurant took devastating damage in Hurricane Lowell in September 2026 and that it does not expect to open until later in 2027. Six places for a special evening are open. At Poʻipū Beach, close to Red Salt, the sun goes down into the ocean from early September to early April. In summer it sets behind the land.",
       "note": "Every row says where and when we checked it. Hours change, so check before you book.",
       "rows": [
         {
@@ -407,6 +2860,22 @@
           "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
           "site": "https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa",
           "site_label": "hyatt.com"
+        },
+        {
+          "id": "red_salt",
+          "text": "Dinner and a sushi bar with windows on the pool and the ocean. Book a table by the window for sunset."
+        },
+        {
+          "id": "eating_house_1849",
+          "text": "Roy Yamaguchi's restaurant at The Shops at Kukuiʻula, with dishes from the plantation days. Book ahead."
+        },
+        {
+          "id": "seaview_terrace",
+          "text": "Drinks and small plates on the open terrace of the Grand Hyatt, facing the ocean, with Hawaiian music. It takes no bookings, so come before sunset for a table."
+        },
+        {
+          "id": "la_spezia",
+          "text": "An Italian restaurant and wine bar in Kōloa: pappardelle with oxtail, tiramisu. Book or walk in."
         }
       ]
     },
@@ -1061,9 +3530,11 @@
       "crumb": "Best Waimea Canyon lookouts"
     },
     "best/best-food-trucks-kauai": {
-      "h1": "Best Food Trucks on Kauaʻi",
-      "intro": "Our pick is The Musubi Truck in Kapaʻa, which HAWAIʻI Magazine readers voted the best food truck on Kauaʻi in 2026. Fresh Bite in Hanalei came second and Al Pastor Tacos in Kapaʻa third. Three more follow: Tony's Catch and Chalupa's, named in the same vote, and Porky's in Kōloa.",
-      "note": "Trucks move, sell out and take days off, so call before a long drive. Half of these park in Kapaʻa, two of them in the row of trucks at the north end of town.",
+      "checked": "2026-12-27",
+      "h1": "Best Food Trucks on Kauaʻi: 41 Trucks, Town by Town",
+      "crumb": "Best food trucks on Kauaʻi",
+      "intro": "Our pick is The Musubi Truck in Kapaʻa, which HAWAIʻI Magazine readers voted the best food truck on Kauaʻi in 2026. Fresh Bite in Hanalei came second and Al Pastor Tacos in Kapaʻa third. Then come Tony's Catch and Chalupa's, named in the same vote, and Porky's in Kōloa. The other 35 follow the road from Hanalei to Waimea.",
+      "note": "15 of these 41 park in Kapaʻa, most of them in the row at the north end of town, around 4-1600 Kūhiō Highway, or in the middle of town. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. Trucks move, sell out and take days off, so call before a long drive.",
       "rows": [
         {
           "name": "The Musubi Truck",
@@ -1096,7 +3567,7 @@
           "name": "Tony's Catch",
           "id": "ft_tonys_catch",
           "where": "Kapaʻa, East Side",
-          "text": "Fish tacos, poke bowls, ahi tostadas and fish and chips. 4-1602 Kūhiō Highway. Monday to Friday 10:30 am to 4 pm, Sunday to 3 pm, closed Saturday. It can close early when it sells out.",
+          "text": "Fish tacos, poke bowls, ʻahi tostadas and fish and chips. 4-1602 Kūhiō Highway. Monday to Friday 10:30 am to 4 pm, Sunday to 3 pm, closed Saturday. It can close early when it sells out.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "Tony's Catch 4-1602 Kuhio Hwy Kapaa HI"
         },
@@ -1116,9 +3587,113 @@
           "src": "Hours from porkyskauai.com, checked Dec 26, 2026.",
           "site": "https://www.porkyskauai.com/",
           "site_label": "porkyskauai.com"
+        },
+        {
+          "id": "ft_pats_taqueria"
+        },
+        {
+          "id": "ft_da_fazenda"
+        },
+        {
+          "id": "ft_hanalei_burger"
+        },
+        {
+          "id": "ft_cafe_turmeric"
+        },
+        {
+          "id": "hanalei_poke"
+        },
+        {
+          "id": "ft_fresh_shave"
+        },
+        {
+          "id": "ft_taste_of_asia"
+        },
+        {
+          "id": "ft_saenz_ohana"
+        },
+        {
+          "id": "sushigirl_kauai"
+        },
+        {
+          "id": "ft_kauai_thai_food"
+        },
+        {
+          "id": "ft_da_melting_pot"
+        },
+        {
+          "id": "holey_grail"
+        },
+        {
+          "id": "ft_el_rey_del_mar"
+        },
+        {
+          "id": "ft_kauai_myanmar"
+        },
+        {
+          "id": "ft_el_taco_feliz"
+        },
+        {
+          "id": "ft_anattas_kapaa"
+        },
+        {
+          "id": "ft_shakalafel"
+        },
+        {
+          "id": "ft_little_fatties"
+        },
+        {
+          "id": "ft_pineapple_express"
+        },
+        {
+          "id": "aloha_always_kapaa"
+        },
+        {
+          "id": "ft_8e88"
+        },
+        {
+          "id": "ft_kauai_sushi_station"
+        },
+        {
+          "id": "ft_shaka_burgers"
+        },
+        {
+          "id": "ft_thai_street_food"
+        },
+        {
+          "id": "ft_da_seafood_boil_lihue"
+        },
+        {
+          "id": "ft_craving_thai"
+        },
+        {
+          "id": "ft_taco_libre"
+        },
+        {
+          "id": "ft_smash_cafe"
+        },
+        {
+          "id": "aloha_always_koloa"
+        },
+        {
+          "id": "ft_anattas_poipu"
+        },
+        {
+          "id": "ft_lanna_thai"
+        },
+        {
+          "id": "ft_kauai_dawgs"
+        },
+        {
+          "id": "ft_caba"
+        },
+        {
+          "id": "ft_kickshaws"
+        },
+        {
+          "id": "ft_mama_bears"
         }
-      ],
-      "crumb": "Best food trucks on Kauaʻi"
+      ]
     },
     "best/best-souvenirs-and-hawaiian-made-gifts-kauai": {
       "h1": "Gifts From Kauaʻi: 10 Shops for Local Souvenirs",
@@ -1284,10 +3859,11 @@
       ]
     },
     "best/best-acai-bowl-kauai": {
-      "h1": "Best Açaí Bowls on Kauaʻi: 10 Places by Area",
-      "intro": "Near Poʻipū our pick is Little Fish Coffee, where a bowl is $14.50 to $17.50 on its own menu. In Kapaʻa go to Ïwacaʻi, in Anahola to Kalalea Juice Hale, in Hanalei to Aloha Juice Bar and in Waimea to G's Juicebar. Near the airport there is Aloha ʻĀina Juice Cafe. The ten places below run from the south shore round the island to the west.",
-      "note": "Several close by 3 or 4 pm and take a day off in the week, so look at the day before you drive. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Açaí Bowls on Kauaʻi: 13 Places by Area",
       "crumb": "Best açaí bowls on Kauaʻi",
+      "intro": "Near Poʻipū our pick is Little Fish Coffee, where a bowl is $14.50 to $17.50 on its own menu. In Kapaʻa go to Ïwacaʻi, in Anahola to Kalalea Juice Hale, in Hanalei to Aloha Juice Bar and in Waimea to G's Juicebar. Near the airport there is Aloha ʻĀina Juice Cafe. The thirteen places below run from the south shore round the island to the west.",
+      "note": "Several close by 3 or 4 pm and take a day off in the week, so look at the day before you drive. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Little Fish Coffee",
@@ -1296,7 +3872,10 @@
           "text": "The pick near the south shore beaches. The Pakalā bowl comes with granola, peanut butter, banana, blueberries, almonds and chocolate chips. Expect a line at opening time, or order online. 2294 Poʻipū Road, open daily 7:30 am to 1 pm. The west side shop, at 1-3566 Kaumualiʻi Highway in Hanapēpē, opens daily 6 am to 5:30 pm.",
           "src": "Hours from littlefishcoffee.com, checked Dec 26, 2026.",
           "site": "https://littlefishcoffee.com/locations",
-          "site_label": "littlefishcoffee.com"
+          "site_label": "littlefishcoffee.com",
+          "also": [
+            "little_fish_hanapepe"
+          ]
         },
         {
           "name": "Kauai Acai",
@@ -1332,12 +3911,20 @@
           "maps_q": "Aloha Aina Juice Cafe, 4454 Nuhou Street, Lihue"
         },
         {
+          "id": "granola_house",
+          "text": "Bowls with granola, as the name says, in the valley just north of Līhuʻe. Open every day."
+        },
+        {
           "name": "Ïwacaʻi",
           "id": "iwacai",
           "where": "Kapaʻa, East Side",
           "text": "Bowls in the middle of Kapaʻa town, with gluten free choices. 4-1306 Kūhiō Highway. Tuesday to Friday 8:30 am to 4:30 pm, Saturday 11 am to 4 pm, closed Sunday and Monday.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "Iwacai, 4-1306 Kuhio Highway, Kapaa"
+        },
+        {
+          "id": "aloha_always_kapaa",
+          "text": "Açaí bowls and shave ice from a truck, the sister of the one in Kōloa."
         },
         {
           "name": "Kalalea Juice Hale",
@@ -1355,6 +3942,10 @@
           "src": "Hours from nourishhanalei.com, checked Dec 26, 2026.",
           "site": "https://www.nourishhanalei.com/menu",
           "site_label": "nourishhanalei.com"
+        },
+        {
+          "id": "spot_hanalei",
+          "text": "Açaí and egg bowls in the Princeville Shopping Center. One listing calls it closed for now while its own website shows these hours, so call before you drive."
         },
         {
           "name": "Aloha Juice Bar",
@@ -1638,10 +4229,11 @@
       ]
     },
     "best/best-breakfast-and-brunch-kauai": {
-      "h1": "Best Breakfast and Brunch on Kauaʻi: 8 Places",
-      "intro": "HAWAIʻI Magazine readers voted Lava Lava Beach Club in Wailua the best breakfast on Kauaʻi in 2026, ahead of Kountry Kitchen in Kapaʻa and Kalāheo Café. On the north shore go to Hanalei Bread Company. Most kitchens close by 1 or 2 pm, and four of these eight are closed on Monday or Tuesday.",
-      "note": "The first five are in the order of the vote. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Breakfast and Brunch on Kauaʻi: 35 Places",
       "crumb": "Best breakfast and brunch on Kauaʻi",
+      "intro": "HAWAIʻI Magazine readers voted Lava Lava Beach Club in Wailua the best breakfast on Kauaʻi in 2026, ahead of Kountry Kitchen in Kapaʻa and Kalāheo Café. On the north shore go to Hanalei Bread Company. Most of the small kitchens close by 1 or 2 pm, and many take Monday or Tuesday off. The hotels and diners are open every day.",
+      "note": "The first five are in the order of the vote. The last 27 follow the road from Princeville to Waimea. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Lava Lava Beach Club",
@@ -1715,14 +4307,96 @@
           "text": "Coconut pancakes, loco moco and oxtail soup in downtown Līhuʻe. 4303 Rice Street, phone (808) 245-6778. Tuesday to Sunday 7 am to noon, and dinner Tuesday to Friday 4 to 8 pm. Closed Monday.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "Daddy O's, 4303 Rice Street, Lihue"
+        },
+        {
+          "id": "one_kitchen_hanalei"
+        },
+        {
+          "id": "spot_hanalei"
+        },
+        {
+          "id": "nourish_hanalei"
+        },
+        {
+          "id": "ft_saenz_ohana"
+        },
+        {
+          "id": "da_reef_cafe"
+        },
+        {
+          "id": "waipouli_deli"
+        },
+        {
+          "id": "e_ala_cafe"
+        },
+        {
+          "id": "vegetate_kapaa"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "keokis_lihue"
+        },
+        {
+          "id": "puakea_grill"
+        },
+        {
+          "id": "aloha_liege"
+        },
+        {
+          "id": "kukuis_kalapaki"
+        },
+        {
+          "id": "break_feast"
+        },
+        {
+          "id": "alii_coffee_koloa"
+        },
+        {
+          "id": "kiahuna_sunrise_cafe"
+        },
+        {
+          "id": "kv_kauai_diner_koloa"
+        },
+        {
+          "id": "ilima_terrace"
+        },
+        {
+          "id": "red_salt"
+        },
+        {
+          "id": "holoholo_grill"
+        },
+        {
+          "id": "kalapaki_joes_poipu"
+        },
+        {
+          "id": "kauai_kookie_kitchen"
+        },
+        {
+          "id": "unkos_kitchen"
+        },
+        {
+          "id": "brew_braddahs"
+        },
+        {
+          "id": "ginas_anykine_grinds"
+        },
+        {
+          "id": "ft_mama_bears"
         }
       ]
     },
     "best/best-breakfast-brunch-on-the-east-side": {
-      "h1": "East Side Breakfast and Brunch: 6 Places in Kapaʻa, Wailua and Līhuʻe",
-      "intro": "Three of the five best breakfasts in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi are on this side: Lava Lava Beach Club in Wailua, Kountry Kitchen in Kapaʻa and Tip Top in Līhuʻe. On a Monday Tip Top is closed, and on a Tuesday or Wednesday so is Kountry Kitchen.",
-      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "East Side Breakfast and Brunch: 15 Places in Kapaʻa, Wailua and Līhuʻe",
       "crumb": "Breakfast and brunch on the East Side",
+      "intro": "Three of the five best breakfasts in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi are on this side: Lava Lava Beach Club in Wailua, Kountry Kitchen in Kapaʻa and Tip Top in Līhuʻe. On a Monday Tip Top is closed, and on a Tuesday or Wednesday so is Kountry Kitchen. Kauaʻi Diner in Līhuʻe opens at 6 am every day.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Lava Lava Beach Club",
@@ -1776,14 +4450,42 @@
           "src": "Hours from passionbakeries.com, checked Dec 26, 2026.",
           "site": "https://passionbakeries.com/",
           "site_label": "passionbakeries.com"
+        },
+        {
+          "id": "da_reef_cafe"
+        },
+        {
+          "id": "e_ala_cafe"
+        },
+        {
+          "id": "vegetate_kapaa"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "keokis_lihue"
+        },
+        {
+          "id": "puakea_grill"
+        },
+        {
+          "id": "aloha_liege"
+        },
+        {
+          "id": "kukuis_kalapaki"
         }
       ]
     },
     "best/best-coffee-kauai": {
-      "h1": "Best Coffee on Kauaʻi: 10 Shops and Roasters",
-      "intro": "Java Kai in Kapaʻa came first in HAWAIʻI Magazine's 2026 reader vote for coffee shops on Kauaʻi. Little Fish Coffee in Poʻipū, Midnight Bear Breads in Lāwaʻi and Trilogy Coffee in Kīlauea follow. To see where the beans grow, walk through the Kauai Coffee farm in Kalāheo, which costs nothing.",
-      "note": "Collab Café, fifth in the vote, was listed as closed for now on December 26, 2026, so it is not here. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Coffee on Kauaʻi: 27 Shops and Roasters",
       "crumb": "Best coffee on Kauaʻi",
+      "intro": "Java Kai in Kapaʻa came first in HAWAIʻI Magazine's 2026 reader vote for coffee shops on Kauaʻi. Little Fish Coffee in Poʻipū, Midnight Bear Breads in Lāwaʻi and Trilogy Coffee in Kīlauea follow. To see where the beans grow, walk through the Kauai Coffee farm in Kalāheo, which costs nothing.",
+      "note": "The first four are in the order of the vote. The last 17 follow the road from Wainiha to Kekaha. Collab Café, fifth in the vote, was listed as closed for now on December 26, 2026, so it is not here. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Java Kai",
@@ -1792,7 +4494,10 @@
           "text": "A coffeehouse on the highway through town, open early, with a second shop in Old Kōloa Town and a sister, Kai Bar, in Kīlauea. 4-1384 Kūhiō Highway, open daily 6 am to 5 pm.",
           "src": "First in the 2026 reader vote. Hours from javakai.com, checked Dec 26, 2026.",
           "site": "https://javakai.com/",
-          "site_label": "javakai.com"
+          "site_label": "javakai.com",
+          "also": [
+            "java_kai_koloa"
+          ]
         },
         {
           "name": "Little Fish Coffee",
@@ -1801,7 +4506,10 @@
           "text": "Coffee and açaí bowls near the Poʻipū beaches. 2294 Poʻipū Road, open daily 7:30 am to 1 pm. The west side shop, at 1-3566 Kaumualiʻi Highway in Hanapēpē, opens daily 6 am to 5:30 pm.",
           "src": "Second in the 2026 reader vote. Hours from littlefishcoffee.com, checked Dec 26, 2026.",
           "site": "https://littlefishcoffee.com/locations",
-          "site_label": "littlefishcoffee.com"
+          "site_label": "littlefishcoffee.com",
+          "also": [
+            "little_fish_hanapepe"
+          ]
         },
         {
           "name": "Midnight Bear Breads",
@@ -1872,14 +4580,66 @@
           "src": "Hours from kauaicoffee.com, checked Dec 26, 2026.",
           "site": "https://kauaicoffee.com/",
           "site_label": "kauaicoffee.com"
+        },
+        {
+          "id": "the_haven_wainiha"
+        },
+        {
+          "id": "wishing_well_coffee"
+        },
+        {
+          "id": "breezys_princeville"
+        },
+        {
+          "id": "kai_bar_kilauea"
+        },
+        {
+          "id": "aloha_roastery_lihue"
+        },
+        {
+          "id": "melrose_lihue"
+        },
+        {
+          "id": "blue_bird_kauai"
+        },
+        {
+          "id": "ha_coffee"
+        },
+        {
+          "id": "kind_koffee"
+        },
+        {
+          "id": "aloha_liege"
+        },
+        {
+          "id": "rainbeau_jos"
+        },
+        {
+          "id": "aloha_craft_cafe"
+        },
+        {
+          "id": "alii_coffee_koloa"
+        },
+        {
+          "id": "eden_coffee"
+        },
+        {
+          "id": "pilina_coffee"
+        },
+        {
+          "id": "brew_braddahs"
+        },
+        {
+          "id": "milk_and_honey_kekaha"
         }
       ]
     },
     "best/best-loco-moco-kauai": {
-      "h1": "Best Loco Moco on Kauaʻi: 8 Places",
-      "intro": "Our pick is Tip Top in Līhuʻe, a breakfast counter going since 1916. Kountry Kitchen in Kapaʻa makes several kinds, and Mark's Place in Puhi serves it as a plate lunch. A loco moco is rice under a hamburger patty, a fried egg and brown gravy. The three prices we found in 2026 run from $17 to $22.17.",
-      "note": "Tip Top is closed on Monday, Kountry Kitchen on Tuesday and Wednesday, and Mark's Place at the weekend. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Loco Moco on Kauaʻi: 20 Places",
       "crumb": "Best loco moco on Kauaʻi",
+      "intro": "Our pick is Tip Top in Līhuʻe, a breakfast counter going since 1916. Kountry Kitchen in Kapaʻa makes several kinds, and Mark's Place in Puhi serves it as a plate lunch. A loco moco is rice under a hamburger patty, a fried egg and brown gravy. The three prices we found in 2026 run from $17 to $22.17.",
+      "note": "Tip Top is closed on Monday, Kountry Kitchen on Tuesday and Wednesday, and Mark's Place at the weekend. The last twelve follow the road from Princeville to Kōkeʻe. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Tip Top Cafe",
@@ -1947,14 +4707,63 @@
           "text": "From the takeout window beside Sueoka Store in Old Kōloa Town. 5392 Kōloa Road, phone (808) 742-1112. Open daily 8:30 am to 2 pm.",
           "src": "Hours from sueokastore.com, checked Dec 26, 2026.",
           "maps_q": "Sueoka's Snack Shop, 5392 Koloa Road, Koloa"
+        },
+        {
+          "id": "ft_taste_of_asia",
+          "text": "From a truck with local breakfasts and plates."
+        },
+        {
+          "id": "ft_pineapple_express",
+          "text": "From a truck in Kapaʻa, on weekdays."
+        },
+        {
+          "id": "wailua_drive_in",
+          "text": "At a plate lunch counter with a drive through."
+        },
+        {
+          "id": "vegetate_kapaa",
+          "text": "The version made from plants, in an all vegan kitchen with seats in a garden."
+        },
+        {
+          "id": "kauai_diner_lihue",
+          "text": "At a diner that is open from 6 am until 9:30 pm."
+        },
+        {
+          "id": "smileys_local_grinds",
+          "text": "To take away, next to garlic shrimp and kalbi (Korean short ribs)."
+        },
+        {
+          "id": "ft_shaka_burgers",
+          "text": "With local grass fed beef, from a burger truck. It also caters, so it is not always at its spot."
+        },
+        {
+          "id": "kiahuna_sunrise_cafe",
+          "text": "On the breakfast menu at Kiahuna Plantation in Poʻipū, open since April 2026."
+        },
+        {
+          "id": "unkos_kitchen",
+          "text": "At the weekend, next to French toast and fried chicken."
+        },
+        {
+          "id": "bobbies_hanapepe",
+          "text": "On a big plate in Hanapēpē town. Cash only."
+        },
+        {
+          "id": "da_booze_shop",
+          "text": "At a plate lunch counter in Waimea, with seats outside."
+        },
+        {
+          "id": "kokee_lodge",
+          "text": "Up in the parks, until the kitchen closes at 4 pm."
         }
       ]
     },
     "best/best-malasadas-kauai-and-what-days": {
+      "checked": "2026-12-27",
       "h1": "Malasadas on Kauaʻi: Where to Go, and on Which Days",
-      "intro": "Kauaʻi Bakery in Līhuʻe came second in the whole state in HAWAIʻI Magazine's 2026 reader vote for malasadas. It opens Tuesday to Saturday at 6 am and sells out early. Passion Bakery in Wailua makes them on Tuesday, Thursday and Saturday. On a Sunday or Monday, go to Kīlauea Bakery.",
-      "note": "A malasada is a Portuguese doughnut without a hole, rolled in sugar, plain or filled. Holey Grail's taro doughnuts are a different thing, but people ask for both. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
       "crumb": "Malasadas on Kauaʻi and which days",
+      "intro": "Kauaʻi Bakery in Līhuʻe came second in the whole state in HAWAIʻI Magazine's 2026 reader vote for malasadas. It opens Tuesday to Saturday at 6 am and sells out early. Passion Bakery in Wailua makes them on Tuesday, Thursday and Saturday. On a Sunday or Monday, go to Kīlauea Bakery. On the west side Kauaʻi Menehune Kitchen in Hanapēpē makes them from Friday to Sunday.",
+      "note": "A malasada is a Portuguese doughnut without a hole, rolled in sugar, plain or filled. Holey Grail's taro doughnuts are a different thing, but people ask for both. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Kauaʻi Bakery",
@@ -1983,6 +4792,10 @@
           "site_label": "kilaueabakery.com"
         },
         {
+          "id": "menehune_kitchen",
+          "text": "Malasadas and custards in Hanapēpē town, on the way to Waimea Canyon."
+        },
+        {
           "name": "Holey Grail Donuts",
           "id": "holey_grail",
           "where": "Kapaʻa, East Side",
@@ -1994,10 +4807,11 @@
       ]
     },
     "best/best-plate-lunch-kauai": {
-      "h1": "Best Plate Lunch on Kauaʻi: 7 Places",
-      "intro": "HAWAIʻI Magazine readers voted Kōloa Fish Market the best plate lunch on Kauaʻi in 2026. Hanalei Taro & Juice Co. came second, Pono Market in Kapaʻa third and Mark's Place in Puhi fourth. Favorites sell out, so go before noon. A plate is two scoops of rice, macaroni salad and the main dish.",
-      "note": "The first five are in the order of the vote. At the weekend Pono Market and Mark's Place are closed. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Plate Lunch on Kauaʻi: 16 Places",
       "crumb": "Best plate lunch on Kauaʻi",
+      "intro": "HAWAIʻI Magazine readers voted Kōloa Fish Market the best plate lunch on Kauaʻi in 2026. Hanalei Taro & Juice Co. came second, Pono Market in Kapaʻa third and Mark's Place in Puhi fourth. Favorites sell out, so go before noon. A plate is two scoops of rice, macaroni salad and the main dish.",
+      "note": "The first five are in the order of the vote, and the others follow the road from Hanalei to Waimea. At the weekend Pono Market and Mark's Place are closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Kōloa Fish Market",
@@ -2048,6 +4862,14 @@
           "maps_q": "Sueoka's Snack Shop, 5392 Koloa Road, Koloa"
         },
         {
+          "id": "big_nicks_hanalei",
+          "text": "Hawaiian plates next to burgers and sandwiches, every day at lunch."
+        },
+        {
+          "id": "ft_taste_of_asia",
+          "text": "Loco moco, Korean chicken, ʻahi katsu and laulau plates from a truck."
+        },
+        {
           "name": "Kīlauea Fish Market",
           "id": "kilauea_fish_market",
           "where": "Kīlauea, North Shore",
@@ -2056,20 +4878,49 @@
           "maps_q": "Kilauea Fish Market, 4270 Kilauea Road, Kilauea"
         },
         {
+          "id": "ft_pineapple_express",
+          "text": "Plate lunches and loco moco from a truck, on weekdays."
+        },
+        {
+          "id": "wailua_drive_in",
+          "text": "A laulau plate, chili fried chicken, ʻahi katsu and loco moco, with a drive through."
+        },
+        {
           "name": "The Fish Express",
           "id": "fish_express",
           "where": "Līhuʻe, East Side",
           "text": "Cooked fish plates from the grill from about 10 am to 2 pm, at a fish market near the airport. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
+        },
+        {
+          "id": "keokis_lihue",
+          "text": "Local breakfast until 10 am, then plate lunches, near the airport."
+        },
+        {
+          "id": "smileys_local_grinds",
+          "text": "Garlic shrimp, laulau, kālua pork, kalbi and chicken katsu to take away. No tables."
+        },
+        {
+          "id": "menehune_kitchen",
+          "text": "Plate lunches and malasadas at the end of the week. The menu changes from week to week."
+        },
+        {
+          "id": "bobbies_hanapepe",
+          "text": "Big plates of loco moco, laulau, kālua pork, katsu and fried noodles. Cash only."
+        },
+        {
+          "id": "da_booze_shop",
+          "text": "Mahimahi katsu, chicken katsu, loco moco and burgers, with seats outside."
         }
       ]
     },
     "best/best-poke-kauai": {
-      "h1": "Best Poke on Kauaʻi: 7 Fish Counters and Trucks",
-      "intro": "Foodland, a supermarket, came first in HAWAIʻI Magazine's 2026 reader vote for poke on Kauaʻi. Its one store on Kauaʻi is in Princeville. Hanalei Poke came second and Kōloa Fish Market third. Buy it by the pound to take to the beach, or as a bowl over rice, and go before mid afternoon for the full choice.",
-      "note": "The first five are in the order of the vote. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "checked": "2026-12-27",
+      "h1": "Best Poke on Kauaʻi: 12 Fish Counters and Trucks",
       "crumb": "Best poke on Kauaʻi",
+      "intro": "Foodland, a supermarket, came first in HAWAIʻI Magazine's 2026 reader vote for poke on Kauaʻi. Its one store on Kauaʻi is in Princeville. Hanalei Poke came second and Kōloa Fish Market third. Buy it by the pound to take to the beach, or as a bowl over rice, and go before mid afternoon for the full choice.",
+      "note": "The first five are in the order of the vote. The others follow the road from Kīlauea to Poʻipū. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
       "rows": [
         {
           "name": "Foodland Princeville",
@@ -2114,11 +4965,23 @@
           "name": "Pono Market",
           "id": "pono_market",
           "where": "Kapaʻa, East Side",
-          "text": "Sesame ahi and spicy ahi by the pound, in the middle of Kapaʻa town. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
+          "text": "Sesame ʻahi and spicy ʻahi by the pound, in the middle of Kapaʻa town. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
           "src": "Fifth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
           "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
           "site_label": "hawaiimagazine.com",
           "maps_q": "Pono Market, 4-1300 Kuhio Highway, Kapaa"
+        },
+        {
+          "id": "sushigirl_kauai",
+          "text": "Poke bowls and sushi burritos from a trailer behind the Kong Lung center, with tables in the courtyard."
+        },
+        {
+          "id": "ft_tonys_catch",
+          "text": "Poke bowls from a truck that also makes fish tacos. It can close early when it sells out."
+        },
+        {
+          "id": "ft_8e88",
+          "text": "Poke next to Thai plates, from a truck that is open into the evening."
         },
         {
           "name": "Konohiki Seafoods",
@@ -2132,9 +4995,17 @@
           "name": "The Fish Express",
           "id": "fish_express",
           "where": "Līhuʻe, East Side",
-          "text": "Ahi cut every day, by the pound or in a bowl, near the airport. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
+          "text": "ʻAhi cut every day, by the pound or in a bowl, near the airport. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
+        },
+        {
+          "id": "lawaia_fish_co",
+          "text": "Poke bowls, sashimi and plate lunches at a fish market and deli near the airport, with a few picnic tables."
+        },
+        {
+          "id": "kauai_poke_co",
+          "text": "Poke bowls at the Poʻipū Bay golf course, near the Grand Hyatt. It used to be a truck in Lāwaʻi, and some maps still send you there."
         }
       ]
     },
@@ -2175,7 +5046,7 @@
           "name": "The Fish Express",
           "id": "fish_express",
           "where": "Līhuʻe, East Side",
-          "text": "Ahi cut every day, and cooked fish plates from about 10 am to 2 pm. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
+          "text": "ʻAhi cut every day, and cooked fish plates from about 10 am to 2 pm. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
           "src": "Hours from its listings, checked Dec 26, 2026.",
           "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
         },
@@ -3175,6 +6046,1873 @@
           "site_label": "dlnr.hawaii.gov"
         }
       ]
+    },
+    "best/best-burgers-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Burgers on Kauaʻi: 19 Places",
+      "crumb": "Best burgers on Kauaʻi",
+      "intro": "HAWAIʻI Magazine readers voted Bubba Burgers the best burger on Kauaʻi in 2026 and Kenji Burger second. Kalypso in Hanalei came third and is closed for reconstruction. Shaka Burgers was fourth and Smash Cafe fifth. After those four come 15 more places with a burger on the menu, in the order of the road from Hanalei to Kōkeʻe.",
+      "note": "BHB Burgers in Poʻipū is marked closed for now on Yelp, and the pizza and burger place downstairs from Merriman's has closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "bubba_kapaa",
+          "name": "Bubba Burgers",
+          "also": [
+            "kv_bubba_burgers"
+          ],
+          "text": "Burgers of local grass fed beef: the Double Bubba, the Big Bubba and one with teriyaki sauce. The Poʻipū shop also has chicken, fish and vegan ones.",
+          "vote": "First in the 2026 reader vote."
+        },
+        {
+          "id": "kenji_lihue",
+          "name": "Kenji Burger",
+          "also": [
+            "kenji_koloa",
+            "kenji_kilauea"
+          ],
+          "text": "Japanese style burgers of Kauaʻi beef, next to sushi burritos and rice bowls.",
+          "vote": "Second in the 2026 reader vote."
+        },
+        {
+          "id": "ft_shaka_burgers",
+          "text": "A truck with smash burgers, a truffle burger and a loco moco, all of local grass fed beef. It also caters, so it is not always at its spot.",
+          "vote": "Fourth in the 2026 reader vote."
+        },
+        {
+          "id": "ft_smash_cafe",
+          "text": "Smash burgers, original or teriyaki, a veggie burger and a small menu for children.",
+          "vote": "Fifth in the 2026 reader vote."
+        },
+        {
+          "id": "hanalei_gourmet",
+          "text": "Burgers and fish sandwiches in the old Hanalei schoolhouse. It closed in May 2026 and is open again under new owners."
+        },
+        {
+          "id": "big_nicks_hanalei",
+          "text": "Burgers and sandwiches for lunch in Hanalei, every day."
+        },
+        {
+          "id": "ft_hanalei_burger",
+          "text": "Burgers of local grass fed beef, one of them teriyaki, from a truck that closes when the food is gone."
+        },
+        {
+          "id": "duanes_ono_char_burger",
+          "text": "A roadside stand with tables outside: the Local Boy, a teriyaki burger and a blue cheese burger."
+        },
+        {
+          "id": "anahola_cafe",
+          "text": "Burgers, one of them made with taro, next to saimin (noodle soup) in the Anahola Marketplace."
+        },
+        {
+          "id": "ft_da_melting_pot",
+          "text": "A truck with burgers next to its garlic shrimp, at lunch on weekdays."
+        },
+        {
+          "id": "mamahunes",
+          "text": "A wagyu burger at tables that look out on the ocean, in the Hilton Garden Inn on Wailua Bay."
+        },
+        {
+          "id": "puakea_grill",
+          "text": "Burgers, plate lunches and bowls at the Puakea golf course. Anyone can eat there."
+        },
+        {
+          "id": "smittys_smash_burger",
+          "text": "Smash burgers and onion rings in a bar near Kalapakī Beach. It began as a food truck."
+        },
+        {
+          "id": "sueoka_snack_shop",
+          "text": "Burgers and plate lunches from the window at the side of Sueoka Store."
+        },
+        {
+          "id": "kv_scotty_browns",
+          "text": "Burgers and comfort food with local ingredients."
+        },
+        {
+          "id": "ft_kickshaws",
+          "text": "A burger on a menu that changes every week, sometimes every day. The truck moves, so look at its Instagram before you drive."
+        },
+        {
+          "id": "saddle_room",
+          "text": "Burgers in the bar beside Wrangler's Steakhouse, for dinner."
+        },
+        {
+          "id": "da_booze_shop",
+          "text": "Burgers at a plate lunch counter in Waimea, with seats outside."
+        },
+        {
+          "id": "kokee_lodge",
+          "text": "A burger of local beef up in the parks, on the way to the last lookouts. The kitchen closes at 4 pm."
+        }
+      ]
+    },
+    "best/best-pizza-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Pizza on Kauaʻi: 13 Places",
+      "crumb": "Best pizza on Kauaʻi",
+      "intro": "Brick Oven Pizza in Kalāheo won the 2026 vote of HAWAIʻI Magazine readers for the best pizza on Kauaʻi. Kīlauea Bakery came second, Kōloa Pizza Kitchen third, Hideaways in Princeville fourth and JP's in Kaumakani fifth. The other eight follow the road from Hanalei to Līhuʻe.",
+      "note": "Hanalei Bay Pizzeria, Pietro's in Līhuʻe, Volcano Pizza in Poʻipū and Aloha Kauai Pizza in Wailua have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "brick_oven_pizza",
+          "text": "The pizza house on the road back from Waimea Canyon, going for more than 40 years.",
+          "vote": "First in the 2026 reader vote."
+        },
+        {
+          "id": "kilauea_bakery",
+          "text": "A bakery first, with pizza from 10:30 am, in the Kong Lung center on the way to the lighthouse.",
+          "vote": "Second in the 2026 reader vote."
+        },
+        {
+          "id": "koloa_pizza_kitchen",
+          "text": "A garlicky white pizza, and one with kālua pork and papaya barbecue sauce. It used to be Pizzetta, and it takes no bookings.",
+          "vote": "Third in the 2026 reader vote."
+        },
+        {
+          "id": "hideaways_pizza_pub",
+          "text": "Pizza and beer every evening, with a gluten free crust.",
+          "vote": "Fourth in the 2026 reader vote."
+        },
+        {
+          "id": "jps_pizza",
+          "text": "New York style pizza to take away, made on the west side on four afternoons a week.",
+          "vote": "Fifth in the 2026 reader vote."
+        },
+        {
+          "id": "hanalei_pizza_shop",
+          "text": "The pizza shop of Hanalei town, in Ching Young Village. It took over from Hanalei Bay Pizzeria."
+        },
+        {
+          "id": "wikipizza",
+          "text": "Pizza at Hanalei Bay Resort, five evenings a week, Sunday and Monday among them."
+        },
+        {
+          "id": "bs_kitchen_princeville",
+          "text": "Neapolitan style pizza from an open kitchen, with seafood and cocktails."
+        },
+        {
+          "id": "sandbox_princeville",
+          "text": "Wood fired pizza at tables by the pool of 1 Hotel Hanalei Bay."
+        },
+        {
+          "id": "avalon_gastropub",
+          "text": "Pizza on a menu of small plates, steak and cocktails, four evenings a week."
+        },
+        {
+          "id": "panchos_pizza",
+          "text": "Pizza in Kapaʻa town, from 2 pm on most days."
+        },
+        {
+          "id": "cm_bobby_vs",
+          "text": "New York style pizza, pasta and subs, with a happy hour from 2 pm to 5 pm."
+        },
+        {
+          "id": "cafe_portofino",
+          "name": "Pizzeria Portofino",
+          "text": "Thin crust pizza downstairs from Cafe Portofino, at the Royal Sonesta on Kalapakī Beach. One listing has it closed on Friday."
+        }
+      ]
+    },
+    "best/best-garlic-shrimp-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Garlic Shrimp on Kauaʻi: 9 Places",
+      "crumb": "Best garlic shrimp on Kauaʻi",
+      "intro": "Garlic shrimp is a plate of shrimp cooked in garlic and butter, with rice. No vote ranks it on Kauaʻi, so these 9 places are in the order of the road, from Hanalei to Waimea. Wake Up Delicious serves it from early in the morning, and Da Melting Pot in Kapaʻa cooks only at lunch on weekdays.",
+      "note": "The Shrimp Station in Kapaʻa has closed. The one in Waimea is open. In Princeville the Shrimp Paradise truck, 4970 Pepelani Loop, posts no hours, so it is not a row here. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "wake_up_delicious",
+          "text": "Garlic shrimp with the heads on, about $22 a plate, from early in the morning."
+        },
+        {
+          "id": "kilauea_fish_market",
+          "text": "Garlic shrimp next to poke and fish plates, $21.99 when we looked."
+        },
+        {
+          "id": "ft_da_melting_pot",
+          "text": "A truck with garlic shrimp and burgers, at lunch on weekdays only."
+        },
+        {
+          "id": "wailua_drive_in",
+          "text": "A garlic shrimp plate at a plate lunch counter with a drive through."
+        },
+        {
+          "id": "smileys_local_grinds",
+          "text": "A garlic shrimp plate to take away, next to loco moco and kalbi (Korean short ribs)."
+        },
+        {
+          "id": "ft_da_seafood_boil_lihue",
+          "text": "Shrimp and other shellfish boiled with spice, from a truck by Harbor Mall."
+        },
+        {
+          "id": "kv_savage_shrimp",
+          "text": "Shrimp with garlic, fried or in tacos."
+        },
+        {
+          "id": "shrimp_station_waimea",
+          "text": "Sweet chile garlic shrimp, coconut shrimp, Cajun shrimp and shrimp tacos. No listing gives Sunday hours."
+        },
+        {
+          "id": "da_seafood_boil_waimea",
+          "text": "The restaurant of the same name as the Līhuʻe truck, with shrimp and other shellfish in spice."
+        }
+      ]
+    },
+    "best/best-hawaiian-food-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Hawaiian Food on Kauaʻi: 12 Places for Laulau, Kālua Pork and Poi",
+      "crumb": "Hawaiian food on Kauaʻi",
+      "intro": "Laulau is pork or fish wrapped in taro leaves and steamed. Kālua pork is cooked in an underground oven, or smoked to taste like it. Poi is taro pounded into a paste. These 12 places serve them on a plate. The first three are the top three for plate lunch in the 2026 vote of HAWAIʻI Magazine readers, and the others follow the road from Hanalei to Hanapēpē.",
+      "note": "For the same food with hula, see our list of Kauaʻi lūʻau by night of the week. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_fishmarket",
+          "text": "Kālua pork or laulau plates to take away, next to poke by the pound.",
+          "vote": "First for plate lunch in the 2026 reader vote."
+        },
+        {
+          "id": "hanalei_taro",
+          "text": "Laulau of pork or fish, kālua pork, lomi salmon and poi from the family's own taro, with kūlolo (taro and coconut pudding) and taro mochi after.",
+          "vote": "Second for plate lunch in the 2026 reader vote."
+        },
+        {
+          "id": "pono_market",
+          "text": "Laulau of pork or chicken, and kālua pork. The hot plates come out about 10:30 am and go until they are gone.",
+          "vote": "Third for plate lunch in the 2026 reader vote."
+        },
+        {
+          "id": "big_nicks_hanalei",
+          "text": "Hawaiian plates next to burgers and sandwiches, for lunch."
+        },
+        {
+          "id": "ft_taste_of_asia",
+          "text": "A laulau plate from a truck by the Bali Hai Villas, next to loco moco and ʻahi katsu."
+        },
+        {
+          "id": "wailua_drive_in",
+          "text": "A laulau plate at a plate lunch counter with a drive through."
+        },
+        {
+          "id": "smileys_local_grinds",
+          "text": "Kālua pork and laulau plates to take away."
+        },
+        {
+          "id": "kauai_diner_lihue",
+          "text": "A Hawaiian plate with kālua pork and laulau, from early morning until 9:30 pm."
+        },
+        {
+          "id": "aloha_aina_juice",
+          "text": "A bowl with poi from Hanalei, and Hawaiian plates with laulau, in a juice café."
+        },
+        {
+          "id": "marks_place",
+          "text": "Laulau that the guide hawaii-guide.com singles out, at a plate lunch counter with picnic tables."
+        },
+        {
+          "id": "bobbies_hanapepe",
+          "text": "Kālua pork, laulau and loco moco. Cash only."
+        },
+        {
+          "id": "unkos_kitchen",
+          "text": "Dishes with kālua pork at a kitchen that opens for breakfast at the weekend."
+        }
+      ]
+    },
+    "best/best-sushi-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Sushi on Kauaʻi: 17 Places",
+      "crumb": "Best sushi on Kauaʻi",
+      "intro": "Kauaʻi Sushi Station, a truck in Līhuʻe, was first on Yelp's 2024 list of the top 100 places for sushi in the United States, so it leads this list. The others follow the road from Hanalei to Hanapēpē: sushi bars, two hotel bars, and fish counters with sushi to take away.",
+      "note": "Sushi Bushido in Wailua, Makai Sushi in Poʻipū and Mauka Sushi in Līhuʻe have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_kauai_sushi_station",
+          "text": "A truck with tables outside, known for its Ginger Crazy Roll and a soft shell crab tempura roll."
+        },
+        {
+          "id": "hanalei_dolphin",
+          "text": "A sushi lounge beside the dining room on the Hanalei River, with the restaurant's own fish market next door."
+        },
+        {
+          "id": "sushigirl_kauai",
+          "text": "Sushi burritos and poke bowls from a trailer at the back of the Kong Lung center."
+        },
+        {
+          "id": "ft_kauai_myanmar",
+          "text": "Sushi rolls and Burmese dishes from a truck, open until 9 pm."
+        },
+        {
+          "id": "big_monster_kapaa",
+          "name": "Big Monster Sushi & Thai",
+          "also": [
+            "big_monster_lihue"
+          ],
+          "text": "Sushi rolls and Thai dishes on one menu, in two towns."
+        },
+        {
+          "id": "sensei_sushi",
+          "text": "A sushi bar and grill, open for lunch and dinner every day."
+        },
+        {
+          "id": "zumo_sushi",
+          "text": "Sushi and a few Thai dishes in Kauaʻi Village, open since 2024."
+        },
+        {
+          "id": "kintaro",
+          "text": "A sushi bar, and teppanyaki tables where the cook works in front of you. Book ahead."
+        },
+        {
+          "id": "konohiki_seafoods",
+          "text": "Sushi rolls, bentos and poke to take away. Things sell out by the afternoon."
+        },
+        {
+          "id": "sushi_blue_wave",
+          "text": "Seats at the counter and a menu the chef chooses (omakase)."
+        },
+        {
+          "id": "alisa_lihue",
+          "text": "Sushi and Thai food upstairs in Harbor Mall, every day."
+        },
+        {
+          "id": "mura_izakaya",
+          "text": "Sushi, ramen and shared plates with sake, upstairs in Kōloa Village. The room is small, so book."
+        },
+        {
+          "id": "koloa_thai_bistro",
+          "text": "Sushi next to Thai dishes and hibachi tables, in Kōloa Village."
+        },
+        {
+          "id": "bangkok_happy_bowl",
+          "text": "Sushi rolls and Thai dishes in Poʻipū Shopping Village."
+        },
+        {
+          "id": "red_salt",
+          "text": "The sushi bar of the hotel Koʻa Kea, open at dinner, with windows on the pool and the ocean."
+        },
+        {
+          "id": "stevensons_library",
+          "text": "Sushi and cocktails in the wood panelled bar of the Grand Hyatt. An older page of the hotel has it closed on Monday and Tuesday, so call on those days."
+        },
+        {
+          "id": "japanese_grandma",
+          "text": "Sushi and other Japanese dishes in Hanapēpē town, at lunch and dinner."
+        }
+      ]
+    },
+    "best/best-seafood-restaurants-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Seafood Restaurants on Kauaʻi: 16 Places",
+      "crumb": "Best seafood restaurants on Kauaʻi",
+      "intro": "The Beach House won the 2026 vote of HAWAIʻI Magazine readers for seafood on Kauaʻi. Hurricane Lowell closed it in September 2026, and it does not expect to open until later in 2027. Duke's, Merriman's, Tidepools and Red Salt came next. The other 12 follow the road from Hanalei to Waimea, from hotel dining rooms to fish counters.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "dukes_kauai",
+          "vote": "Second for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "merrimans_kauai",
+          "vote": "Third for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "tidepools",
+          "vote": "Fourth for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "red_salt"
+        },
+        {
+          "id": "hanalei_dolphin"
+        },
+        {
+          "id": "postcards_hanalei"
+        },
+        {
+          "id": "the_bistro_kilauea"
+        },
+        {
+          "id": "kilauea_fish_market"
+        },
+        {
+          "id": "paia_fish_market_kapaa"
+        },
+        {
+          "id": "fish_bar_deli"
+        },
+        {
+          "id": "namaka_kapaa"
+        },
+        {
+          "id": "hukilau_lanai"
+        },
+        {
+          "id": "moa_moa"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "lawaia_fish_co"
+        },
+        {
+          "id": "da_seafood_boil_waimea"
+        }
+      ]
+    },
+    "best/best-mexican-food-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Mexican Food on Kauaʻi: 18 Places",
+      "crumb": "Best Mexican food on Kauaʻi",
+      "intro": "Tacos on Kauaʻi come from trucks, from takeout windows and from a few kitchens with tables and a bar. No vote ranks Mexican food, so these 18 places are in the order of the road, from Hanalei to Waimea. Al Pastor Tacos in Kapaʻa came third for food trucks in the 2026 vote of HAWAIʻI Magazine readers.",
+      "note": "La Playa Mexicana in Poʻipū has closed, and Monico's moved from Kapaʻa to Kōloa. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_pats_taqueria"
+        },
+        {
+          "id": "federicos_hanalei"
+        },
+        {
+          "id": "red_hot_mamas"
+        },
+        {
+          "id": "ft_al_pastor"
+        },
+        {
+          "id": "ft_el_rey_del_mar"
+        },
+        {
+          "id": "ft_el_taco_feliz"
+        },
+        {
+          "id": "pacos_tacos_kapaa",
+          "name": "Paco's Tacos Cantina",
+          "also": [
+            "pacos_tacos_poipu",
+            "pacos_tacos_kalaheo",
+            "pacos_tacos_kilauea"
+          ],
+          "text": "Tacos and burritos in four towns. The Poʻipū one serves breakfast too."
+        },
+        {
+          "id": "ft_little_fatties"
+        },
+        {
+          "id": "tiki_tacos",
+          "also": [
+            "tiki_tacos_waimea"
+          ],
+          "text": "Tacos piled high on thick handmade corn tortillas. Seared ʻahi is among the fillings."
+        },
+        {
+          "id": "fillos"
+        },
+        {
+          "id": "verde_lihue"
+        },
+        {
+          "id": "ft_chalupas"
+        },
+        {
+          "id": "ft_taco_libre"
+        },
+        {
+          "id": "monicos_koloa"
+        },
+        {
+          "id": "mucho_aloha_brewhouse"
+        },
+        {
+          "id": "da_crack"
+        },
+        {
+          "id": "casa_kalaheo"
+        },
+        {
+          "id": "island_taco"
+        }
+      ]
+    },
+    "best/best-thai-food-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Thai Food on Kauaʻi: 14 Places",
+      "crumb": "Best Thai food on Kauaʻi",
+      "intro": "Six of these 14 Thai kitchens on Kauaʻi are trucks, and five more share the menu with sushi. No vote ranks them, so they are in the order of the road, from Kapaʻa to Waimea. The north shore has none on our map.",
+      "note": "Sukhothai Cafe in Kapaʻa has closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_kauai_thai_food"
+        },
+        {
+          "id": "ft_anattas_kapaa",
+          "name": "Anatta's Thai Street Food",
+          "also": [
+            "ft_anattas_poipu"
+          ],
+          "text": "Thai plates from two trucks, every day."
+        },
+        {
+          "id": "big_monster_kapaa",
+          "name": "Big Monster Sushi & Thai",
+          "also": [
+            "big_monster_lihue"
+          ],
+          "text": "Thai dishes and sushi rolls on one menu, in two towns."
+        },
+        {
+          "id": "zumo_sushi"
+        },
+        {
+          "id": "ft_8e88"
+        },
+        {
+          "id": "cm_coconut_thai_chinese"
+        },
+        {
+          "id": "alisa_lihue"
+        },
+        {
+          "id": "ft_thai_street_food"
+        },
+        {
+          "id": "koloa_thai_bistro"
+        },
+        {
+          "id": "ft_craving_thai"
+        },
+        {
+          "id": "bangkok_happy_bowl"
+        },
+        {
+          "id": "ft_lanna_thai"
+        },
+        {
+          "id": "coconut_corner"
+        },
+        {
+          "id": "aloha_thai_waimea"
+        }
+      ]
+    },
+    "best/vegan-restaurants-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Vegan Restaurants on Kauaʻi: 14 Places",
+      "crumb": "Vegan restaurants on Kauaʻi",
+      "intro": "Four kitchens on Kauaʻi cook only vegan food: Vegetate and Imua Coffee in Wailua, Leahi Health in Kōloa and Mandala Living Foods in Anahola. They come first. The other ten have vegan or vegetarian dishes on a menu that also has meat or fish, so ask what is in the sauce.",
+      "note": "Russell's by Eat Healthy in Wailua has closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "vegetate_kapaa",
+          "text": "All vegan, with seats in a garden: breakfast, a chickpea salad, and a loco moco and a poke bowl made from plants."
+        },
+        {
+          "id": "leahi_health_koloa",
+          "text": "All vegan, at a counter: a mock tuna taco and bowl, breakfast tacos and smoothies."
+        },
+        {
+          "id": "imua_coffee",
+          "text": "A coffee roaster with an all vegan menu, in the morning."
+        },
+        {
+          "id": "mandala_living_foods",
+          "text": "All vegan and raw, in the afternoon and evening."
+        },
+        {
+          "id": "postcards_hanalei",
+          "text": "Vegan dishes and fish on the same dinner menu, in an old plantation cottage."
+        },
+        {
+          "id": "ft_fresh_bite",
+          "text": "A truck with vegan and vegetarian salads, wraps and bowls. Listings differ on its hours, so call first."
+        },
+        {
+          "id": "ama_hanalei",
+          "text": "A vegetarian ramen, for dinner."
+        },
+        {
+          "id": "ft_shakalafel",
+          "text": "Falafel, with vegan and vegetarian plates, from a truck."
+        },
+        {
+          "id": "ft_little_fatties",
+          "text": "Filipino tacos from a truck, some with kabocha squash or tofu."
+        },
+        {
+          "id": "sleeping_giant_grill",
+          "text": "Vegetarian and vegan plates next to fish tacos."
+        },
+        {
+          "id": "bangkok_happy_bowl",
+          "text": "Vegetarian Thai dishes. Ask whether fish sauce goes in."
+        },
+        {
+          "id": "kv_bubba_burgers",
+          "text": "A vegan burger next to the beef ones."
+        },
+        {
+          "id": "ft_smash_cafe",
+          "text": "A veggie burger from a truck."
+        },
+        {
+          "id": "puka_dog",
+          "text": "A veggie dog tucked into a baked bun with fruit relish, across from Poʻipū Beach Park."
+        }
+      ]
+    },
+    "best/oceanfront-restaurants-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Oceanfront Restaurants on Kauaʻi: 18 Places That Are Open",
+      "crumb": "Oceanfront restaurants on Kauaʻi",
+      "intro": "The Beach House and RumFire in Poʻipū have been closed since Hurricane Lowell in September 2026. These 18 places by the ocean are open, from Hāʻena to Port Allen. Each row says what lies between your table and the water. The ones in Kapaʻa, Wailua and Līhuʻe face east, so the sun does not go down over the water there.",
+      "note": "Oasis on the Beach and the Bull Shed in Kapaʻa are closed for now. Some restaurants by other water are not here: the Hanalei Dolphin is on the river, Tidepools on a lagoon and Keoki's among garden ponds. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "gaia_haena",
+          "text": "Small plates in a dining room by the ocean at Hanalei Colony Resort, the last restaurant on our map before the end of the road. After dark there is no view, so come before sunset."
+        },
+        {
+          "id": "one_kitchen_hanalei",
+          "text": "The eighth floor of 1 Hotel Hanalei Bay, with the bay and the mountains below."
+        },
+        {
+          "id": "welina_terrace",
+          "text": "A bar on the ninth floor of the same hotel, looking out over Hanalei Bay. For sunset, book well ahead."
+        },
+        {
+          "id": "paia_fish_market_kapaa",
+          "text": "A view of the ocean from Kapaʻa town, at a fish counter with tables."
+        },
+        {
+          "id": "crooked_surf",
+          "text": "An open air bar between the pool and the beach of the Sheraton in Wailua."
+        },
+        {
+          "id": "moa_moa",
+          "text": "Fish dinners at the same hotel, on a lānai (porch) that faces the ocean."
+        },
+        {
+          "id": "lava_lava_beach_club",
+          "text": "Tables right on the sand. It takes no bookings, and the wait is 20 to 30 minutes on busy nights."
+        },
+        {
+          "id": "mamahunes",
+          "text": "Tables that look out on Wailua Bay, at the Hilton Garden Inn."
+        },
+        {
+          "id": "ocean_house_kauai",
+          "text": "On the oceanfront at the Outrigger, between Wailua and Līhuʻe. It opened in June 2026, with breakfast, dinner and live music at the bar."
+        },
+        {
+          "id": "driftwood_kauai",
+          "text": "Lunch and drinks by the pool and the beach of the same hotel."
+        },
+        {
+          "id": "dukes_kauai",
+          "text": "Right on Kalapakī Beach, with the bar downstairs and the dining room upstairs."
+        },
+        {
+          "id": "kukuis_kalapaki",
+          "text": "Open air, by the pool of the Royal Sonesta, with Kalapakī Beach in front."
+        },
+        {
+          "id": "cafe_portofino",
+          "text": "Italian dinners above Kalapakī Beach."
+        },
+        {
+          "id": "hualanis",
+          "text": "By the ocean at Timbers Kauaʻi, east of Kalapakī, with vegetables from the farm there."
+        },
+        {
+          "id": "brenneckes_broiler",
+          "text": "Upstairs, across the road from Poʻipū Beach Park."
+        },
+        {
+          "id": "red_salt",
+          "text": "Windows on the pool and the ocean at Koʻa Kea."
+        },
+        {
+          "id": "seaview_terrace",
+          "text": "The open terrace of the Grand Hyatt, facing the ocean, with Hawaiian music in the evening. It takes no bookings."
+        },
+        {
+          "id": "kauai_island_brewing",
+          "text": "A taproom above the harbor at Port Allen, with a view of the ocean."
+        }
+      ]
+    },
+    "best/late-night-food-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Open Late on Kauaʻi: 21 Places After 9 PM",
+      "crumb": "Open late on Kauaʻi",
+      "intro": "Of the {map} places to eat and drink on our Kauaʻi map whose hours we know, only these 21 are open after 9 pm on at least one night of the week. The latest come first. At some of them only the bar is open at the end of the evening, so call and ask when the kitchen stops.",
+      "note": "Safeway at Hōkūlei Village in Līhuʻe, 4454 Nuhou Street, is open 24 hours by its own store page. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "big_wave_daves"
+        },
+        {
+          "id": "naughty_rooster"
+        },
+        {
+          "id": "tiki_iniki"
+        },
+        {
+          "id": "robs_good_times_grill"
+        },
+        {
+          "id": "smittys_smash_burger"
+        },
+        {
+          "id": "hst_brewing"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "welina_terrace"
+        },
+        {
+          "id": "seaview_terrace"
+        },
+        {
+          "id": "stevensons_library"
+        },
+        {
+          "id": "crooked_surf"
+        },
+        {
+          "id": "kukuis_kalapaki"
+        },
+        {
+          "id": "namaka_kapaa"
+        },
+        {
+          "id": "hamura_saimin"
+        },
+        {
+          "id": "dukes_kauai"
+        },
+        {
+          "id": "hideaways_pizza_pub"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "kauai_ramen"
+        },
+        {
+          "id": "sensei_sushi"
+        },
+        {
+          "id": "kintaro"
+        },
+        {
+          "id": "bar_acuda"
+        }
+      ],
+      "order": "closes",
+      "open": {
+        "past": 21,
+        "all": true
+      }
+    },
+    "best/restaurants-open-sunday-monday-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Kauaʻi Restaurants Open on Sunday and Monday Night: 42 Places",
+      "crumb": "Open Sunday and Monday night",
+      "intro": "Of the {map 18} places on our Kauaʻi map that are open at 6 pm on some day of the week, {map 18 Sun} are closed at that hour on Sunday, {map 18 Mon} on Monday and {map 18 Sun Mon} on both. Bar Acuda, Postcards and AMA in Hanalei and JO2 in Kapaʻa are closed on both days. These 42 restaurants are open at 6 pm on both. They are in the order of the road, from Hanalei to Waimea.",
+      "note": "Food trucks, burger and taco counters and bars are left out here. Many of them are open on both nights too, and the lists by town have them. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "hanalei_dolphin"
+        },
+        {
+          "id": "hanalei_gourmet"
+        },
+        {
+          "id": "hanalei_pizza_shop"
+        },
+        {
+          "id": "federicos_hanalei"
+        },
+        {
+          "id": "one_kitchen_hanalei"
+        },
+        {
+          "id": "nanea_princeville"
+        },
+        {
+          "id": "hideaways_pizza_pub"
+        },
+        {
+          "id": "bs_kitchen_princeville"
+        },
+        {
+          "id": "wikipizza"
+        },
+        {
+          "id": "kenji_kilauea"
+        },
+        {
+          "id": "palate_wine_bar"
+        },
+        {
+          "id": "paia_fish_market_kapaa"
+        },
+        {
+          "id": "fish_bar_deli"
+        },
+        {
+          "id": "sensei_sushi"
+        },
+        {
+          "id": "naisla_kitchen"
+        },
+        {
+          "id": "lotus_ramen"
+        },
+        {
+          "id": "moa_moa"
+        },
+        {
+          "id": "lava_lava_beach_club"
+        },
+        {
+          "id": "mamahunes"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "alisa_lihue"
+        },
+        {
+          "id": "pho_kauai"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "dukes_kauai"
+        },
+        {
+          "id": "kukuis_kalapaki"
+        },
+        {
+          "id": "cafe_portofino"
+        },
+        {
+          "id": "hualanis"
+        },
+        {
+          "id": "la_spezia"
+        },
+        {
+          "id": "koloa_thai_bistro"
+        },
+        {
+          "id": "kenji_koloa"
+        },
+        {
+          "id": "merrimans_kauai"
+        },
+        {
+          "id": "eating_house_1849"
+        },
+        {
+          "id": "isola_cucina"
+        },
+        {
+          "id": "keokis_paradise"
+        },
+        {
+          "id": "holoholo_grill"
+        },
+        {
+          "id": "red_salt"
+        },
+        {
+          "id": "tidepools"
+        },
+        {
+          "id": "casa_kalaheo"
+        },
+        {
+          "id": "brick_oven_pizza"
+        },
+        {
+          "id": "kauai_ramen"
+        },
+        {
+          "id": "japanese_grandma"
+        },
+        {
+          "id": "chicken_in_a_barrel_waimea"
+        }
+      ],
+      "open": {
+        "days": [
+          0,
+          1
+        ],
+        "at": 18
+      }
+    },
+    "best/best-restaurants-kauai": {
+      "checked": "2026-12-27",
+      "h1": "Best Restaurants on Kauaʻi: the 2026 Reader Vote, With Hours",
+      "crumb": "Best restaurants on Kauaʻi",
+      "intro": "In 2026 the readers of HAWAIʻI Magazine voted Duke's in Līhuʻe the best restaurant on Kauaʻi. The Beach House came second and is closed since Hurricane Lowell. Tidepools was third, Hukilau Lānai fourth and Merriman's fifth. Below them are Red Salt and the winners for steak, noodles, plate lunch, burgers, pizza, breakfast, baking, coffee, food trucks and shave ice.",
+      "note": "The vote closed in December 2025, nine months before the hurricane. First for poke was Foodland, a supermarket. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "dukes_kauai",
+          "text": "Steak, seafood and hula pie on Kalapakī Beach. The bar downstairs takes no bookings, the dining room upstairs does.",
+          "vote": "First for best restaurant and second for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "tidepools",
+          "text": "Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt. Book ahead.",
+          "vote": "Third for best restaurant and fourth for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "hukilau_lanai",
+          "text": "Open air dinner with fish from local fishermen and much of the menu from Kauaʻi farms. Book ahead.",
+          "vote": "Fourth for best restaurant and second for farm to table in the 2026 reader vote."
+        },
+        {
+          "id": "merrimans_kauai",
+          "text": "Fish and vegetables from Hawaiʻi in an upstairs dining room. OpenTable gives dinner from 5 pm to 8:30 pm, so book.",
+          "vote": "Fifth for best restaurant, first for farm to table and third for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "red_salt",
+          "text": "Dinner and a sushi bar at Koʻa Kea, with windows on the pool and the ocean.",
+          "vote": "Fifth for seafood in the 2026 reader vote."
+        },
+        {
+          "id": "wranglers_steakhouse",
+          "text": "The steakhouse of old Waimea town. Dinner only.",
+          "vote": "First for steak in the 2026 reader vote."
+        },
+        {
+          "id": "hamura_saimin",
+          "text": "A saimin counter open since the early 1950s, with lilikoʻi chiffon pie. Cash only.",
+          "vote": "First for noodles in the 2026 reader vote."
+        },
+        {
+          "id": "ft_fishmarket",
+          "text": "Kālua pork or laulau plates and poke to take away.",
+          "vote": "First for plate lunch in the 2026 reader vote."
+        },
+        {
+          "id": "bubba_kapaa",
+          "name": "Bubba Burgers",
+          "also": [
+            "kv_bubba_burgers"
+          ],
+          "text": "Burgers of local grass fed beef.",
+          "vote": "First for burgers in the 2026 reader vote."
+        },
+        {
+          "id": "brick_oven_pizza",
+          "text": "The pizza house on the road back from Waimea Canyon.",
+          "vote": "First for pizza in the 2026 reader vote."
+        },
+        {
+          "id": "lava_lava_beach_club",
+          "text": "Breakfast, lunch and dinner at tables on the sand. No bookings.",
+          "vote": "First for breakfast in the 2026 reader vote."
+        },
+        {
+          "id": "kauai_bakery",
+          "text": "Malasadas with lilikoʻi or guava filling. They sell out early.",
+          "vote": "First among the bakeries of Kauaʻi and second in the whole State for malasadas in the 2026 reader vote."
+        },
+        {
+          "id": "java_kai",
+          "name": "Java Kai",
+          "also": [
+            "java_kai_koloa"
+          ],
+          "text": "Coffee, smoothies and breakfast.",
+          "vote": "First for coffee in the 2026 reader vote."
+        },
+        {
+          "id": "ft_musubi_truck",
+          "text": "Musubi, poke bowls and bentos from a truck.",
+          "vote": "First for food trucks in the 2026 reader vote."
+        },
+        {
+          "id": "jojos_shave",
+          "text": "Shave ice on the way down from the canyon. More shops are in Hanalei and Poʻipū.",
+          "vote": "First for shave ice in the 2026 reader vote."
+        }
+      ]
+    },
+    "best/breakfast-and-coffee-near-lihue-airport": {
+      "checked": "2026-12-27",
+      "h1": "Breakfast and Coffee Near Līhuʻe Airport: 16 Places",
+      "crumb": "Breakfast near Līhuʻe airport",
+      "intro": "These 16 places in Līhuʻe are within about three miles of the airport in a straight line, and the drive is a little longer. The earliest come first. Open by 6:30 am on most days: {by 6.5}. Open at 8 am on Sunday: {Sun 8}. Open at 8 am on Monday: {Mon 8}.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "kauai_bakery"
+        },
+        {
+          "id": "jammin_banana"
+        },
+        {
+          "id": "aloha_liege"
+        },
+        {
+          "id": "blue_bird_kauai"
+        },
+        {
+          "id": "rainbeau_jos"
+        },
+        {
+          "id": "kind_koffee"
+        },
+        {
+          "id": "melrose_lihue"
+        },
+        {
+          "id": "ha_coffee"
+        },
+        {
+          "id": "granola_house"
+        },
+        {
+          "id": "aloha_craft_cafe"
+        },
+        {
+          "id": "puakea_grill"
+        },
+        {
+          "id": "keokis_lihue"
+        },
+        {
+          "id": "aloha_roastery_lihue"
+        },
+        {
+          "id": "tip_top"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "daddy_os"
+        }
+      ],
+      "order": "opens",
+      "town": "Līhuʻe"
+    },
+    "best/kauai-restaurants-closed": {
+      "checked": "2026-12-27",
+      "h1": "Kauaʻi Restaurants That Have Closed: 44 Places",
+      "crumb": "Kauaʻi restaurants that have closed",
+      "map_name": "Open places close to the closed ones",
+      "intro": "These 44 restaurants, trucks and food shops on Kauaʻi are closed. Hurricane Lowell closed The Beach House and RumFire in September 2026. Kalypso, Oasis on the Beach, the Bull Shed and BHB Burgers are closed for now. The others have closed for good, or have moved. Guides and maps still send people to some of them, so each row names an open place close by. The list follows the road from Hanalei to Waimea.",
+      "note": "Each row says who calls the place closed and the day we read it, December 26 or 27, 2026. A place can open again, so look at its own website before you count on this list.",
+      "rows_from": "closed"
+    },
+    "best/where-to-eat-in-hanalei": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Hanalei: 22 Places and Their Hours",
+      "crumb": "Where to eat in Hanalei",
+      "intro": "Hanalei's restaurants and food trucks stand along Kūhiō Highway, within walking distance of one another. Gaia and The Haven are farther on, in Hāʻena and Wainiha. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Kalypso is closed for reconstruction. Java Kai's Hanalei shop, Hanalei Bay Pizzeria, NorthSide Grill and the Kauai Burger truck have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "hanalei_bread_company"
+        },
+        {
+          "id": "wake_up_delicious"
+        },
+        {
+          "id": "ft_fresh_bite"
+        },
+        {
+          "id": "big_nicks_hanalei"
+        },
+        {
+          "id": "ft_hanalei_burger"
+        },
+        {
+          "id": "ft_pats_taqueria"
+        },
+        {
+          "id": "hanalei_poke"
+        },
+        {
+          "id": "hanalei_taro"
+        },
+        {
+          "id": "hanalei_gourmet"
+        },
+        {
+          "id": "hanalei_pizza_shop"
+        },
+        {
+          "id": "chicken_in_a_barrel_hanalei"
+        },
+        {
+          "id": "federicos_hanalei"
+        },
+        {
+          "id": "hanalei_dolphin"
+        },
+        {
+          "id": "ama_hanalei"
+        },
+        {
+          "id": "postcards_hanalei"
+        },
+        {
+          "id": "bar_acuda"
+        },
+        {
+          "id": "tahiti_nui"
+        },
+        {
+          "id": "gaia_haena"
+        },
+        {
+          "id": "the_haven_wainiha"
+        },
+        {
+          "id": "wishing_well_coffee"
+        },
+        {
+          "id": "ft_da_fazenda"
+        },
+        {
+          "id": "ft_cafe_turmeric"
+        }
+      ],
+      "order": "opens",
+      "town": "Hanalei"
+    },
+    "best/where-to-eat-in-princeville": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Princeville: 14 Places and Their Hours",
+      "crumb": "Where to eat in Princeville",
+      "intro": "Most places to eat in Princeville are in the shopping center at 5-4280 Kūhiō Highway or in its hotels and resorts. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_saenz_ohana"
+        },
+        {
+          "id": "ft_taste_of_asia"
+        },
+        {
+          "id": "nourish_hanalei"
+        },
+        {
+          "id": "spot_hanalei"
+        },
+        {
+          "id": "breezys_princeville"
+        },
+        {
+          "id": "red_hot_mamas"
+        },
+        {
+          "id": "nanea_princeville"
+        },
+        {
+          "id": "hideaways_pizza_pub"
+        },
+        {
+          "id": "wikipizza"
+        },
+        {
+          "id": "sandbox_princeville"
+        },
+        {
+          "id": "one_kitchen_hanalei"
+        },
+        {
+          "id": "bs_kitchen_princeville"
+        },
+        {
+          "id": "tiki_iniki"
+        },
+        {
+          "id": "welina_terrace"
+        }
+      ],
+      "order": "opens",
+      "town": "Princeville"
+    },
+    "best/where-to-eat-in-kilauea": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Kīlauea, by the Lighthouse: 11 Places",
+      "crumb": "Where to eat in Kīlauea",
+      "intro": "Kīlauea is the town on the road to the lighthouse, on the north shore of Kauaʻi. Most of its kitchens are in three small centers, on Keneke Street, at 4270 Kīlauea Road and at 2555 Ala Namahana Parkway. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Banana Joe's, the fruit stand on the highway, has closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "trilogy_coffee"
+        },
+        {
+          "id": "kilauea_bakery"
+        },
+        {
+          "id": "kilauea_fish_market"
+        },
+        {
+          "id": "the_bistro_kilauea"
+        },
+        {
+          "id": "allys_cocina"
+        },
+        {
+          "id": "pacos_tacos_kilauea"
+        },
+        {
+          "id": "kenji_kilauea"
+        },
+        {
+          "id": "sushigirl_kauai"
+        },
+        {
+          "id": "palate_wine_bar"
+        },
+        {
+          "id": "avalon_gastropub"
+        },
+        {
+          "id": "kai_bar_kilauea"
+        }
+      ],
+      "order": "opens",
+      "town": "Kīlauea"
+    },
+    "best/where-to-eat-in-kapaa": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Kapaʻa: 37 Places and Their Hours",
+      "crumb": "Where to eat in Kapaʻa",
+      "intro": "Kapaʻa's places to eat line Kūhiō Highway from Waipouli to the north end of town, and 14 of these 37 are food trucks. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Oasis on the Beach and the Bull Shed are closed for now. Olympic Cafe, Kauai Pasta's Kapaʻa restaurant, The Shrimp Station, The Local and Sukhothai Cafe have closed. North of town, Anahola has Duane's Ono Char Burger, Anahola Cafe and Mandala Living Foods. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "kountry_kitchen"
+        },
+        {
+          "id": "waipouli_deli"
+        },
+        {
+          "id": "pono_market"
+        },
+        {
+          "id": "java_kai"
+        },
+        {
+          "id": "small_town_coffee"
+        },
+        {
+          "id": "ft_musubi_truck"
+        },
+        {
+          "id": "tiki_tacos"
+        },
+        {
+          "id": "pacos_tacos_kapaa"
+        },
+        {
+          "id": "ft_al_pastor"
+        },
+        {
+          "id": "ft_el_rey_del_mar"
+        },
+        {
+          "id": "ft_el_taco_feliz"
+        },
+        {
+          "id": "ft_little_fatties"
+        },
+        {
+          "id": "bubba_kapaa"
+        },
+        {
+          "id": "chicken_in_a_barrel_kapaa"
+        },
+        {
+          "id": "ft_shakalafel"
+        },
+        {
+          "id": "ft_da_melting_pot"
+        },
+        {
+          "id": "panchos_pizza"
+        },
+        {
+          "id": "big_monster_kapaa"
+        },
+        {
+          "id": "zumo_sushi"
+        },
+        {
+          "id": "sensei_sushi"
+        },
+        {
+          "id": "ft_kauai_myanmar"
+        },
+        {
+          "id": "ft_anattas_kapaa"
+        },
+        {
+          "id": "ft_kauai_thai_food"
+        },
+        {
+          "id": "ft_8e88"
+        },
+        {
+          "id": "wailua_drive_in"
+        },
+        {
+          "id": "fish_bar_deli"
+        },
+        {
+          "id": "namaka_kapaa"
+        },
+        {
+          "id": "jo2_kapaa"
+        },
+        {
+          "id": "big_wave_daves"
+        },
+        {
+          "id": "paia_fish_market_kapaa"
+        },
+        {
+          "id": "da_reef_cafe"
+        },
+        {
+          "id": "wailua_bakeshop"
+        },
+        {
+          "id": "haole_girl_sweets"
+        },
+        {
+          "id": "ft_tonys_catch"
+        },
+        {
+          "id": "ft_pineapple_express"
+        },
+        {
+          "id": "holey_grail"
+        },
+        {
+          "id": "positive_coffee"
+        }
+      ],
+      "order": "opens",
+      "town": "Kapaʻa"
+    },
+    "best/where-to-eat-in-wailua": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Wailua, Kauaʻi: 19 Places and Their Hours",
+      "crumb": "Where to eat in Wailua",
+      "intro": "Wailua lies between the river and Kapaʻa. Its hotels are on the beach, so this is where the tables by the ocean are: Lava Lava Beach Club, Mamahune's, Moa Moa and The Crooked Surf. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Sushi Bushido, Aloha Kauai Pizza, Kauai Family Cafe and Russell's by Eat Healthy have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "lava_lava_beach_club"
+        },
+        {
+          "id": "mamahunes"
+        },
+        {
+          "id": "moa_moa"
+        },
+        {
+          "id": "crooked_surf"
+        },
+        {
+          "id": "hukilau_lanai"
+        },
+        {
+          "id": "kintaro"
+        },
+        {
+          "id": "naisla_kitchen"
+        },
+        {
+          "id": "vegetate_kapaa"
+        },
+        {
+          "id": "napali_brewing"
+        },
+        {
+          "id": "fillos"
+        },
+        {
+          "id": "cm_bobby_vs"
+        },
+        {
+          "id": "cm_coconut_thai_chinese"
+        },
+        {
+          "id": "sleeping_giant_grill"
+        },
+        {
+          "id": "imua_coffee"
+        },
+        {
+          "id": "lotus_ramen"
+        },
+        {
+          "id": "e_ala_cafe"
+        },
+        {
+          "id": "aloha_roastery"
+        },
+        {
+          "id": "passion_bakery"
+        },
+        {
+          "id": "cm_chicken_in_a_barrel"
+        }
+      ],
+      "order": "opens",
+      "town": "Wailua"
+    },
+    "best/where-to-eat-in-lihue": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Līhuʻe: 38 Places and Their Hours",
+      "crumb": "Where to eat in Līhuʻe",
+      "intro": "Līhuʻe has the airport, the cruise harbor and Kalapakī Beach, and Rice Street runs from the middle of town down to the beach. For coffee and breakfast near the airport we have a list of its own. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Kauai Beer Company, Pietro's Pizza, Scorpacciata and Mauka Sushi have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "tip_top"
+        },
+        {
+          "id": "kauai_diner_lihue"
+        },
+        {
+          "id": "daddy_os"
+        },
+        {
+          "id": "marks_place"
+        },
+        {
+          "id": "fish_express"
+        },
+        {
+          "id": "konohiki_seafoods"
+        },
+        {
+          "id": "smileys_local_grinds"
+        },
+        {
+          "id": "garden_island_bbq"
+        },
+        {
+          "id": "greenery_cafe"
+        },
+        {
+          "id": "ft_shaka_burgers"
+        },
+        {
+          "id": "ft_kauai_sushi_station"
+        },
+        {
+          "id": "hamura_saimin"
+        },
+        {
+          "id": "verde_lihue"
+        },
+        {
+          "id": "kenji_lihue"
+        },
+        {
+          "id": "kauai_pasta_lihue"
+        },
+        {
+          "id": "plantation_house_gaylords"
+        },
+        {
+          "id": "dukes_kauai"
+        },
+        {
+          "id": "hualanis"
+        },
+        {
+          "id": "smittys_smash_burger"
+        },
+        {
+          "id": "robs_good_times_grill"
+        },
+        {
+          "id": "kukuis_kalapaki"
+        },
+        {
+          "id": "sushi_blue_wave"
+        },
+        {
+          "id": "ocean_house_kauai"
+        },
+        {
+          "id": "driftwood_kauai"
+        },
+        {
+          "id": "hst_brewing"
+        },
+        {
+          "id": "lawaia_fish_co"
+        },
+        {
+          "id": "big_monster_lihue"
+        },
+        {
+          "id": "pho_kauai"
+        },
+        {
+          "id": "lilikoi_lihue"
+        },
+        {
+          "id": "alisa_lihue"
+        },
+        {
+          "id": "kiibo_lihue"
+        },
+        {
+          "id": "cafe_portofino"
+        },
+        {
+          "id": "naughty_rooster"
+        },
+        {
+          "id": "ft_thai_street_food"
+        },
+        {
+          "id": "ft_da_seafood_boil_lihue"
+        },
+        {
+          "id": "aloha_aina_juice"
+        },
+        {
+          "id": "puakea_grill"
+        },
+        {
+          "id": "keokis_lihue"
+        }
+      ],
+      "order": "opens",
+      "town": "Līhuʻe"
+    },
+    "best/where-to-eat-in-poipu": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Poʻipū: 26 Places and Their Hours",
+      "crumb": "Where to eat in Poʻipū",
+      "intro": "Poʻipū's restaurants are in the hotels, in Poʻipū Shopping Village and at The Shops at Kukuiʻula. The Beach House and RumFire have been closed since Hurricane Lowell in September 2026. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "BHB Burgers is marked closed for now. Joe's on the Green, Olympic Cafe, Volcano Pizza, La Playa Mexicana and Poipu Poke Shack have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "kiahuna_sunrise_cafe"
+        },
+        {
+          "id": "anuenue_cafe"
+        },
+        {
+          "id": "little_fish_coffee"
+        },
+        {
+          "id": "holoholo_grill"
+        },
+        {
+          "id": "kv_kauai_diner_koloa"
+        },
+        {
+          "id": "kauai_poke_co"
+        },
+        {
+          "id": "puka_dog"
+        },
+        {
+          "id": "da_crack"
+        },
+        {
+          "id": "kv_savage_shrimp"
+        },
+        {
+          "id": "kv_bubba_burgers"
+        },
+        {
+          "id": "kv_scotty_browns"
+        },
+        {
+          "id": "pacos_tacos_poipu"
+        },
+        {
+          "id": "bangkok_happy_bowl"
+        },
+        {
+          "id": "isola_cucina"
+        },
+        {
+          "id": "ft_anattas_poipu"
+        },
+        {
+          "id": "keokis_paradise"
+        },
+        {
+          "id": "brenneckes_broiler"
+        },
+        {
+          "id": "kalapaki_joes_poipu"
+        },
+        {
+          "id": "eating_house_1849"
+        },
+        {
+          "id": "merrimans_kauai"
+        },
+        {
+          "id": "tidepools"
+        },
+        {
+          "id": "seaview_terrace"
+        },
+        {
+          "id": "stevensons_library"
+        },
+        {
+          "id": "ilima_terrace"
+        },
+        {
+          "id": "red_salt"
+        },
+        {
+          "id": "eden_coffee"
+        }
+      ],
+      "order": "opens",
+      "town": "Poʻipū"
+    },
+    "best/where-to-eat-in-koloa": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Kōloa: 21 Places and Their Hours",
+      "crumb": "Where to eat in Kōloa",
+      "intro": "Old Kōloa Town and the newer Kōloa Village are on Kōloa Road, inland from the beaches of Poʻipū. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "The Aloha Roastery café and the Kauai Food Truck in Kōloa have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "ft_fishmarket"
+        },
+        {
+          "id": "sueoka_snack_shop"
+        },
+        {
+          "id": "leahi_health_koloa"
+        },
+        {
+          "id": "ft_chalupas"
+        },
+        {
+          "id": "ft_taco_libre"
+        },
+        {
+          "id": "ft_craving_thai"
+        },
+        {
+          "id": "ft_smash_cafe"
+        },
+        {
+          "id": "kenji_koloa"
+        },
+        {
+          "id": "ft_porkys"
+        },
+        {
+          "id": "koloa_pizza_kitchen"
+        },
+        {
+          "id": "monicos_koloa"
+        },
+        {
+          "id": "koloa_thai_bistro"
+        },
+        {
+          "id": "mucho_aloha_brewhouse"
+        },
+        {
+          "id": "kauai_island_brewing_koloa"
+        },
+        {
+          "id": "la_spezia"
+        },
+        {
+          "id": "mura_izakaya"
+        },
+        {
+          "id": "tasting_room_koloa"
+        },
+        {
+          "id": "break_feast"
+        },
+        {
+          "id": "java_kai_koloa"
+        },
+        {
+          "id": "dark_horse_coffee"
+        },
+        {
+          "id": "alii_coffee_koloa"
+        }
+      ],
+      "order": "opens",
+      "town": "Kōloa"
+    },
+    "best/where-to-eat-in-kalaheo": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Kalāheo and Lāwaʻi: 10 Places and Their Hours",
+      "crumb": "Where to eat in Kalāheo and Lāwaʻi",
+      "intro": "Kalāheo and Lāwaʻi are on the highway between Poʻipū and Waimea Canyon, so they work as a stop on the way up or back. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "kalaheo_cafe_coffee"
+        },
+        {
+          "id": "kauai_kookie_kitchen"
+        },
+        {
+          "id": "brick_oven_pizza"
+        },
+        {
+          "id": "casa_kalaheo"
+        },
+        {
+          "id": "pacos_tacos_kalaheo"
+        },
+        {
+          "id": "ft_lanna_thai"
+        },
+        {
+          "id": "ft_kauai_dawgs"
+        },
+        {
+          "id": "right_slice"
+        },
+        {
+          "id": "midnight_bear_breads"
+        },
+        {
+          "id": "drift_lawai"
+        }
+      ],
+      "order": "opens",
+      "town": "Kalāheo"
+    },
+    "best/where-to-eat-in-hanapepe": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat in Hanapēpē and Port Allen: 11 Places",
+      "crumb": "Where to eat in Hanapēpē",
+      "intro": "Hanapēpē is the old town just off the highway to Waimea Canyon, with ʻEleʻele and the boats of Port Allen across the river. On Friday some of its kitchens stay open for Art Night. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Grinds Cafe in ʻEleʻele has closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "little_fish_hanapepe"
+        },
+        {
+          "id": "unkos_kitchen"
+        },
+        {
+          "id": "bobbies_hanapepe"
+        },
+        {
+          "id": "japanese_grandma"
+        },
+        {
+          "id": "kauai_ramen"
+        },
+        {
+          "id": "kauai_island_brewing"
+        },
+        {
+          "id": "ft_kickshaws"
+        },
+        {
+          "id": "kuuleis_gourmet"
+        },
+        {
+          "id": "menehune_kitchen"
+        },
+        {
+          "id": "ft_caba"
+        },
+        {
+          "id": "pilina_coffee"
+        }
+      ],
+      "order": "opens",
+      "town": "Hanapēpē"
+    },
+    "best/where-to-eat-near-waimea-canyon": {
+      "checked": "2026-12-27",
+      "h1": "Where to Eat Near Waimea Canyon, Kauaʻi: 16 Places and Their Hours",
+      "crumb": "Where to eat near Waimea Canyon",
+      "intro": "Waimea is the last town with a choice of kitchens before the road climbs to Waimea Canyon. Up in the parks there is one, Kōkeʻe Lodge, and its kitchen stops at 4 pm. JP's Pizza is in Kaumakani and Milk & Honey Coffee in Kekaha. The earliest to open come first. Open by 8 am on most days: {by 8}. Open past 9 pm on some nights: {past 21}. Open at 6 pm on Sunday: {Sun 18}. Open at 6 pm on Monday: {Mon 18}.",
+      "note": "Waimea Brewing Company, Ishihara Market and 4tea have closed. Hours come from each place's own website or its listings, checked through web search on December 26 and 27, 2026. They change, so call before a long drive.",
+      "rows": [
+        {
+          "id": "jps_pizza"
+        },
+        {
+          "id": "ginas_anykine_grinds"
+        },
+        {
+          "id": "ft_mama_bears"
+        },
+        {
+          "id": "da_booze_shop"
+        },
+        {
+          "id": "shrimp_station_waimea"
+        },
+        {
+          "id": "da_seafood_boil_waimea"
+        },
+        {
+          "id": "island_taco"
+        },
+        {
+          "id": "tiki_tacos_waimea"
+        },
+        {
+          "id": "coconut_corner"
+        },
+        {
+          "id": "wranglers_steakhouse"
+        },
+        {
+          "id": "saddle_room"
+        },
+        {
+          "id": "aloha_thai_waimea"
+        },
+        {
+          "id": "chicken_in_a_barrel_waimea"
+        },
+        {
+          "id": "brew_braddahs"
+        },
+        {
+          "id": "milk_and_honey_kekaha"
+        },
+        {
+          "id": "kokee_lodge"
+        }
+      ],
+      "order": "opens",
+      "town": "Waimea"
     }
   }
 }

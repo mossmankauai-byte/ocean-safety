@@ -85,7 +85,7 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
-- The 51 Kaua'i lists in `/best/` are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. One page there is kept by
+- The 77 Kaua'i lists in `/best/` are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. One page there is kept by
   hand, the comparison of two lūʻau (`best/best-luau-kauai-smith-s-vs-kalamaku.html`): change it with the list of seven, `best/best-luau-kauai.html`. Every row says where its facts were read and on which day (`checked`): at the
   place's own website, or, where the cloud session cannot open that site, through web search with the source named. Never write that a website was
   read when only a search result was. The same file lists the places found closed (RumFire, The Beach House, both Uncle's Shave Ice shops, Banana Joe's, Kauai Handmade,
@@ -99,6 +99,18 @@ read at an offset around the hit.
   rain and for wheelchairs hold activity rows (`kind` is `act`). The helicopter list gives the days of past crashes and no count, and praises
   nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 from January 1, 2027 and its nights are those
   of November to January, the lūʻau of the Grand Hyatt is paused, and Tahiti Nui's listings disagree.
+- Most food rows on those lists hold no facts of their own since Dec 27 2026: a row without `src` takes its hours, phone and website from the place's
+  card in `index.html`, and its town, its address and where and when its hours were read from `places` in `scripts/data/kauai_lists.json`. So when a
+  place changes its hours, change its card and the day in `places`, run the builder, and every list it is on follows. A row with a `text` says what
+  the place has for that list, and a claim about a dish needs a menu or a listing that names it. The lists of places open late and open on Sunday and
+  Monday night stop the build when a card's new hours no longer fit. The opening lines of the eleven town pages name who is open early, late, on
+  Sunday and on Monday from the cards (`{by 8}`, `{past 21}`, `{Sun 18}`), and leave out a place whose listings differ on the days. A new food card goes
+  on the page of its town and on the list of its dish, and the number in a title is the number of rows. A place that closes: its card comes off the
+  map, its rows and its `places` entry come out, and it goes into `closed` with `where`, `text`, `by`, `source_label` and, in `instead`, one or two open
+  places close to it. That alone puts it on `best/kauai-restaurants-closed.html`, which is the one page there that names closed places. Every list
+  is linked from another list, and a town's page in `kauai/near/` links the list of its places to eat (`EAT` in `scripts/build_near_pages.py`). After a
+  change run `python3 scripts/build_kauai_lists.py`, `python3 scripts/live_map.py`, `python3 scripts/build_llms_lists.py` (it names every Kaua'i list and
+  guide in `llms.txt`) and `python3 scripts/test_kauai_lists.py`.
 - A tour card (`TOURS_LIBRARY`), a company card (the six in `P`) and the tour desk of the Dashboard (`TOURS` in `dashboard.html`) say where guests
   check in, read at the tour's own page. Until Dec 26 2026 two of the eight tour cards named the wrong harbor and the lūʻau card said it runs every
   night. A tour that runs on some days carries `RULES.notOn('tue','fri')`, which goes by the day in Hawaiʻi, never by the visitor's clock. A new

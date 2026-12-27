@@ -17,10 +17,11 @@ A post-processor, like build_convert.py: safe to run twice, and it has to run ag
 """
 import argparse
 import html
-import json
 import pathlib
 import re
 import sys
+
+import build_kauai_lists as kauai
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 e = html.escape
@@ -120,7 +121,7 @@ KIND = [
 CALLED = {"beaches-with-lifeguards": "Beaches with lifeguards", "beaches-for-kids-and-toddlers": "Beaches for kids and toddlers",
           "boogie-boarding-beaches": "Boogie boarding beaches", "beginner-surf-beaches": "Beginner surf beaches", "black-sand-beaches": "Black sand beaches"}
 # Kauaʻi lists in /best/ (scripts/data/kauai_lists.json) whose every row has a card of one kind: the map shows those places and no others.
-LISTS = json.loads((ROOT / "scripts/data/kauai_lists.json").read_text(encoding="utf-8"))["pages"]
+LISTS = kauai.load()["pages"]
 PINNED = {"food": ("tab=food&", PLACES), "hike": ("tab=trails&", TRAILS), "act": ("tab=family&", PLACES), "beach": ("", BEACHES)}
 # Pages about one trail, activity or market, and the lists of them: (the tab and filter, the list's name, the line under the map).
 PIN = {
@@ -206,13 +207,13 @@ def view(rel, h):
 def kauai_list(rel):
     """The view of a Kauaʻi list that names nothing but places with a card of one kind, or None."""
     page = LISTS.get(rel[:-5])
-    kinds = {r.get("kind", "food") if r.get("id") and r.get("map", True) else "" for r in page["rows"]} if page else {""}
+    kinds = {kauai.kind_of(r) if kauai.pins(r) else "" for r in page["rows"]} if page else {""}
     if len(kinds) > 1 or not kinds <= set(PINNED):
         return None
     kind = kinds.pop()
     q, line = PINNED[kind]
-    name = with_kind("kauai", rel.rsplit("/", 1)[-1][:-5], "list")[2] if kind == "beach" else page["h1"].split(":")[0]
-    return ("kauai", f"{q}pins={','.join(r['id'] for r in page['rows'])}", name, line, "list")
+    name = page.get("map_name") or (with_kind("kauai", rel.rsplit("/", 1)[-1][:-5], "list")[2] if kind == "beach" else page["h1"].split(":")[0])
+    return ("kauai", f"{q}pins={','.join(dict.fromkeys(i for r in page['rows'] for i in kauai.pins(r)))}", name, line, "list")
 
 
 def only_listed(v, stem, h):

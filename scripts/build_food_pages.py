@@ -117,9 +117,17 @@ DISHES = [
 ]
 
 
+KITCHEN = re.compile(r"\b(?:american|bbq|chinese|filipino|hawaiian|italian|japanese|korean|mexican|thai|venezuelan|vietnamese)\b")
+
+
 def slugify(s):
     s = s.lower().replace("ʻ", "").replace("ā", "a").replace("ī", "i").replace("ū", "u").replace("ō", "o").replace("ē", "e")
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def kind(p):
+    """What a place is, from its record, with the capitals that many records leave out: hawaiian / seafood is Hawaiian / seafood."""
+    return KITCHEN.sub(lambda m: "BBQ" if m[0] == "bbq" else m[0].capitalize(), clean(p.get("type", "")))
 
 
 def load():
@@ -146,6 +154,12 @@ def shut_line(k, stem):
     return f'<p class="intro">{e(" ".join(said))}</p>\n' if said else ""
 
 
+def side_list(k, side):
+    """The address of the list of every place to eat on one side of an island."""
+    lab = slugify(ISLANDS[k].get("short", ISLANDS[k]["label"]))
+    return f"where-to-eat-{slugify(side)}" + ("" if lab in slugify(side) else f"-{lab}")
+
+
 def lists_for(k, rows):
     lab = ISLANDS[k].get("short", ISLANDS[k]["label"])
     out = []
@@ -163,8 +177,7 @@ def lists_for(k, rows):
         got = [p for p in rows if p["r"] == side]
         if len(got) >= 3:
             where = side if any(w in side for w in ("Maui", "Honolulu", "Kona", "Kohala", "Kaʻū", "Hilo", "Hāna")) else f"{side}, {lab}"
-            tail = "" if slugify(lab) in slugify(side) else f"-{slugify(lab)}"
-            out.append(dict(slug=f"where-to-eat-{slugify(side)}{tail}", h1=f"Where to eat: {where}",
+            out.append(dict(slug=side_list(k, side), h1=f"Where to eat: {where}",
                             what=f"are in {side} on the map", rows=got))
     return out
 
@@ -218,7 +231,7 @@ def shell(k, title, desc, url, crumb, body, ld):
 
 
 def card(k, p):
-    meta = " · ".join(x for x in (clean(p.get("type", "")), p.get("r", ""), p.get("price", "")) if x)
+    meta = " · ".join(x for x in (kind(p), p.get("r", ""), p.get("price", "")) if x)
     links = [f'<a href="/?island={k}&amp;food={e(p["id"])}">Open on the live map</a>']
     if str(p.get("website", "")).startswith("https://"):
         links.append(f'<a href="{e(p["website"])}" target="_blank" rel="noopener nofollow">Website</a>')
