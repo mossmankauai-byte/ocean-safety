@@ -4419,7 +4419,10 @@ function score(b,c,ints){
 // CONDITIONS — OFFLINE SNAPSHOT (2026-04-25, Kauai late April)
 // Live data replaced with snapshot. Edit SNAP below to test different scenarios.
 // LIVE CONDITIONS — Open-Meteo (free, no API key)
-// Save layer — persistable favorites keyed by `${kind}:${id}` so any entity type can be saved.
+// Save layer: the places a visitor has tapped the heart of, kept on this device and keyed by `${kind}:${id}`. One set
+// holds all islands. A place shows on the island whose lists have it (_savedItem), and no id stands on two islands.
+// What is not in the lists right now is not shown and not counted, and it is never deleted: it can be a place of another
+// island, a partner's pin that has not landed yet, or a restaurant that opens again.
 const KBG_SAVES_KEY = 'kbg_saves_v1';
 // Old → new key renames. Run on load so users who saved before an ID changed don't
 // see their entry vanish ("id not in data") after a data-shape cleanup.
@@ -4536,15 +4539,14 @@ function pcCredit(item){
   return `<div class="pc-credit" title="Photo: ${safe}">Photo: ${safe}</div>`;
 }
 
-// Single source of truth for which kinds are savable and how to resolve their IDs.
-// Used by openSavedSheet (to render cards) AND cleanOrphanedSaves (to drop stale keys
-// on boot — important: prevents the badge count from being inflated by leftover entries
-// from earlier dev iterations where kinds were renamed or items removed).
-// All referenced arrays (B, HIKES, ACTS, etc.) are declared above this line.
+// Single source of truth for which kinds are savable and how to resolve their IDs (_savedItem).
+// The lists are asked for when they are needed: B, HIKES and the rest stand for another island's lists after
+// repointIslandGlobals. Until Dec 27 2026 this table held Kauaʻi's, so a heart tapped on Maui, Oʻahu or Hawaiʻi
+// Island lit up, and the place was dropped at once because Kauaʻi does not have it.
 // PLAN tab data — beach walks + the Ke Ala Hele Makalae bike path (beaches/food/drinks reuse B/FOODS/DRINKS).
 const WALKS=[
   {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
-  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Wild sea-cliff coast past sea caves and dunes; no facilities or lifeguard, bring water.'},
+  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in about 2 miles from Shipwreck Beach. Wild sea cliffs, caves and dunes; no lifeguard, bring water.'},
   {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',note:'Flat seaside walk on the coastal path; shave ice in town.'},
   {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',note:'Protected, family-easy walk by the rock-walled pools.'},
   {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',note:'Two-mile crescent bay to the historic pier.'},
@@ -4552,8 +4554,9 @@ const WALKS=[
   {id:'wwk_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',area:'Waimea Canyon',kind:'walk',note:'Drive-up overlook of the “Grand Canyon of the Pacific”; short paved path to the rail. Go in the morning before the clouds build.'},
   {id:'wwk_swinging_bridge',name:'Hanapēpē Swinging Bridge',n:'Swinging Bridge',r:'West Side',area:'Hanapēpē',kind:'walk',note:'Historic wobbly footbridge over the Hanapēpē River in the old art town.'},
   {id:'wwk_art_night',name:'Hanapēpē Friday Art Night',n:'Art Night',r:'West Side',area:'Hanapēpē',kind:'walk',note:'Fridays 5–9pm: galleries open late, food trucks and live music in Kauaʻi’s art town.'},
-  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'},
-  {id:'wwk_kokee_museum',name:'Kōkeʻe Natural History Museum',n:'Kōkeʻe Museum',r:'West Side',area:'Kōkeʻe',kind:'walk',note:'Small museum and trail maps at ~3,600 ft; a good first stop before the canyon trails.'}
+  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'}
+  // Kōkeʻe Natural History Museum (id wwk_kokee_museum) is out until someone confirms that it is open again after Hurricane Lowell of September 2026.
+  // Its website lists 10:30am to 3:30pm Mon to Fri, 10:30am to 4pm Sat and Sun (read through web search on Dec 27 2026).
 ];
 const PLAN_BIKE=[
   {id:'bike_kahm',name:'Ke Ala Hele Makalae coastal path',n:'Coastal bike path',r:'East Side',area:'Kapaʻa',kind:'bike',note:'~8 mi paved oceanfront path (Lydgate to Ahihi Point), flat and family-easy. Walk it or rent a bike in Kapaʻa. Whales and monk seals Dec–Mar.'}
@@ -4585,42 +4588,24 @@ function openWsPoiDirections(id){
 }
 
 const KBG_SAVED_KIND_META = {
-  beach:   {arr: B,            open: 'openSheet',         label: 'Beach',   color: '#0f4c5c'},
-  hike:    {arr: HIKES,        open: 'openHikeSheet',     label: 'Trail',   color: '#4a7c59'},
-  act:     {arr: ACTS,         open: 'openActSheet',      label: 'Family',  color: '#c9a84c'},
-  food:    {arr: FOODS,        open: 'openFoodSheet',     label: 'Food',    color: '#e07856'},
-  grocery: {arr: GROCERIES,    open: 'openGrocerySheet',  label: 'Grocery', color: '#1a7a8a'},
-  gas:     {arr: GAS_STATIONS, open: 'openGasSheet',      label: 'Gas',     color: '#d97706'},
-  craft:   {arr: LOCAL_CRAFTS, open: 'openCraftSheet',    label: 'Craft',   color: '#a855f7'},
-  market:  {arr: FMARKETS,     open: 'openMarketSheet',   label: 'Market',  color: '#16a34a'},
-  drink:   {arr: DRINKS,       open: 'openDrinkSheet',    label: 'Drinks',  color: '#4f46e5'},
-  walk:    {arr: WALKS,        open: 'openPlanInfo',      label: 'Walk',    color: '#4a7c59'},
-  bike:    {arr: PLAN_BIKE,    open: 'openPlanInfo',      label: 'Bike',    color: '#16a34a'},
-  wspoi:   {arr: WS_DISTRICT_POIS, open: 'openWsPoiDirections', label: 'Waikīkī', color: '#0f4c5c'}
+  beach:   {get arr(){ return B; },            open: 'openSheet',         label: 'Beach',   color: '#0f4c5c'},
+  hike:    {get arr(){ return HIKES; },        open: 'openHikeSheet',     label: 'Trail',   color: '#4a7c59'},
+  act:     {get arr(){ return ACTS; },         open: 'openActSheet',      label: 'Family',  color: '#c9a84c'},
+  food:    {get arr(){ return FOODS; },        open: 'openFoodSheet',     label: 'Food',    color: '#e07856'},
+  grocery: {get arr(){ return GROCERIES; },    open: 'openGrocerySheet',  label: 'Grocery', color: '#1a7a8a'},
+  gas:     {get arr(){ return GAS_STATIONS; }, open: 'openGasSheet',      label: 'Gas',     color: '#d97706'},
+  craft:   {get arr(){ return LOCAL_CRAFTS; }, open: 'openCraftSheet',    label: 'Craft',   color: '#a855f7'},
+  market:  {get arr(){ return FMARKETS; },     open: 'openMarketSheet',   label: 'Market',  color: '#16a34a'},
+  drink:   {get arr(){ return DRINKS; },       open: 'openDrinkSheet',    label: 'Drinks',  color: '#4f46e5'},
+  walk:    {get arr(){ return ACTIVE.slug === 'kauai' ? WALKS : []; },      open: 'openPlanInfo',      label: 'Walk',    color: '#4a7c59'},
+  bike:    {get arr(){ return ACTIVE.slug === 'kauai' ? PLAN_BIKE : []; },  open: 'openPlanInfo',      label: 'Bike',    color: '#16a34a'},
+  wspoi:   {get arr(){ return ACTIVE.slug === 'oahu' ? WS_DISTRICT_POIS : []; }, open: 'openWsPoiDirections', label: 'Waikīkī', color: '#0f4c5c'}
 };
 
-// Walk saved keys and drop any whose kind:id no longer resolves to a real item.
-// Returns the number of keys removed (for debug log). Safe to call repeatedly.
-function cleanOrphanedSaves(){
-  const s = getSavedSet();
-  const before = Object.keys(s).length;
-  let removed = 0;
-  Object.keys(s).forEach(k => {
-    const idx = k.indexOf(':');
-    if(idx < 0){ delete s[k]; removed++; return; }
-    const kind = k.slice(0, idx);
-    const id = k.slice(idx + 1);
-    const meta = KBG_SAVED_KIND_META[kind];
-    if(!meta || !Array.isArray(meta.arr) || !meta.arr.find(x => x.id === id)){
-      delete s[k];
-      removed++;
-    }
-  });
-  if(removed > 0){
-    persistSavedSet(s);
-    if(window._debugMode) console.log('[saves] cleaned', removed, 'orphan(s) — was', before, 'now', before - removed);
-  }
-  return removed;
+// The place a saved key names, or null when this island's lists do not have it.
+function _savedItem(kind, id){
+  const meta = KBG_SAVED_KIND_META[kind], arr = meta && meta.arr;
+  return (Array.isArray(arr) && arr.find(x => x.id === id)) || null;
 }
 const SNAP={wind:14, wd:75, cloud:30, uv:11, rain:6, precip_chance:15, surf:2.5, swell_dir:320, period:10, tide:1.9, tt:'rising'};
 
@@ -9606,13 +9591,9 @@ function updateLiveNow(){
 }
 
 function updateSavedBadge(){
-  // Clean orphans before counting so the badge can never report stale entries that no
-  // longer resolve to a real item. This is what was making "first save" read as 2 or 3.
-  cleanOrphanedSaves();
-  const saved = getSavedSet();
-  const count = Object.keys(saved).length;
+  // Counts what the list shows: the saved places of this island.
   const badge = document.getElementById('savedCount');
-  if(badge) badge.textContent = count;
+  if(badge) badge.textContent = getSavedCards().length;
   // Pill stays visible at all times (count of 0 reads as a clear "tap-to-save" affordance).
 }
 
@@ -9668,16 +9649,19 @@ const OS_VERDICT_COL = {green:'#16a34a', yellow:'#d97706', red:'#b91c1c', warnin
 const KIND_LABEL = {beach:'Beaches', hike:'Trails', act:'Family', food:'Food', grocery:'Grocery', gas:'Gas', craft:'Crafts', market:'Markets', drink:'Drinks'};
 
 function getSavedCards(){
-  cleanOrphanedSaves();
   const saved = getSavedSet();
   return Object.keys(saved).map(k => {
     const idx = k.indexOf(':'); const kind = k.slice(0, idx); const id = k.slice(idx + 1);
-    const meta = KBG_SAVED_KIND_META[kind];
-    if(!meta || !Array.isArray(meta.arr)) return null;
-    const item = meta.arr.find(x => x.id === id);
-    if(!item) return null;
-    return {kind, id, item, meta, savedAt: saved[k], key: k};
+    const item = _savedItem(kind, id);
+    return item && {kind, id, item, meta: KBG_SAVED_KIND_META[kind], savedAt: saved[k], key: k};
   }).filter(Boolean);
+}
+// "Clear all" takes off what this island's list shows and leaves the other islands' places alone.
+function clearSaved(){
+  const s = getSavedSet();
+  getSavedCards().forEach(c => { delete s[c.key]; });
+  persistSavedSet(s);
+  updateSavedBadge(); renderSavedSheetBody();
 }
 
 // Live verdict for a saved beach: {status, color, reason}. Non-beach -> null.
@@ -9781,7 +9765,7 @@ function renderNowBody(allCards){
   html += sec('Not recommended', '#b91c1c', notRec, 'Warnings or dangerous conditions &mdash; treat as do-not-enter.');
   html += sec('Conditions unknown', '#64748b', unknown, 'Live data isn&rsquo;t current, so these aren&rsquo;t rated &mdash; check conditions on site before you go.');
   html += sec('More saved', 'var(--mute)', others);
-  html += `<button onclick="if(confirm('Clear all ${allCards.length} saved place${allCards.length === 1 ? '' : 's'}? This cannot be undone.')){ localStorage.removeItem(KBG_SAVES_KEY); updateSavedBadge(); renderSavedSheetBody(); }" style="width:100%;margin-top:16px;padding:8px;background:none;color:var(--mute);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">Clear all saved</button>`;
+  html += `<button onclick="if(confirm('Clear all ${allCards.length} saved place${allCards.length === 1 ? '' : 's'}? This cannot be undone.')){ clearSaved(); }" style="width:100%;margin-top:16px;padding:8px;background:none;color:var(--mute);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">Clear all saved</button>`;
   return html;
 }
 
@@ -11004,6 +10988,7 @@ function _townInject(rows){
     arr.push(_townToPoi(row)); n++;
   });
   try { if(typeof renderAll==='function') renderAll(); else if(typeof renderFoods==='function') renderFoods(); } catch(e){}
+  updateSavedBadge();   // a saved partner place counts from now on
   return n;
 }
 
@@ -11117,9 +11102,6 @@ async function boot(){
       }
     }
   } catch(e){}
-  // Drop stale localStorage saves before anything else paints — otherwise the badge,
-  // saved sheet, and any heart-state checks would all read inflated counts.
-  cleanOrphanedSaves();
   // Paint the saved-badge count from localStorage on first load. Without this the
   // badge sits at its HTML default (0) even when 8 items are saved, which mismatches
   // the count visible inside the Saved sheet — that's the "badge says 0 but sheet
@@ -11131,15 +11113,14 @@ async function boot(){
   // user sees "you already have N saved" without needing to open the console. Easy to clear
   // via the banner's CTA → opens the saved sheet (which has Clear all in its hero).
   (function(){
-    const s = getSavedSet();
-    const keys = Object.keys(s);
-    if(window._debugMode) console.log('[saves] loaded with', keys.length, 'saved key(s):', keys);
-    if(keys.length > 0){
+    const n = getSavedCards().length;
+    if(window._debugMode) console.log('[saves] loaded with', Object.keys(getSavedSet()).length, 'saved key(s),', n, 'on this island');
+    if(n > 0){
       setTimeout(() => {
         const banner = document.createElement('div');
         banner.id = 'kbgSavesCarryBanner';
         banner.style.cssText = 'position:fixed;top:env(safe-area-inset-top,16px);left:50%;transform:translateX(-50%) translateY(-100%);background:#0f4c5c;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;z-index:10000;max-width:92vw;transition:transform .35s ease;cursor:pointer';
-        banner.innerHTML = `<span style="font-size:16px">♥</span><span>You have ${keys.length} saved ${keys.length===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)">Open</span>`;
+        banner.innerHTML = `<span style="font-size:16px">♥</span><span>You have ${n} saved ${n===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)">Open</span>`;
         banner.onclick = () => { banner.remove(); if(typeof openSavedSheet === 'function') openSavedSheet(); };
         document.body.appendChild(banner);
         requestAnimationFrame(() => { banner.style.transform = 'translateX(-50%) translateY(0)'; });

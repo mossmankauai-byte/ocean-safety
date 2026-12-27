@@ -1908,3 +1908,11 @@ window.I18N.ja=Object.assign({"Lifeguards by day. Keep children on the shallow s
 "Lifeguards by day. Surf breaks just offshore: watch for boards. Wide beach in front of Kapiʻolani Park, a longtime LGBTQ gathering spot.":"日中はライフガードがいます。すぐ沖で波が割れるので、ボードに注意してください。カピオラニ公園の前の広いビーチで、昔からLGBTQの人たちが集まる場所です。",
 "Lifeguards by day. Monk seals rest here: stay at least 50 feet away. Locals' beach by the old natatorium, inside a reef.":"日中はライフガードがいます。モンクアザラシが休みに来ます。50フィート（約15メートル）以上離れてください。古いナタトリウム（海水プール跡）のそばにある地元の人のビーチで、リーフの内側にあります。",
 "Lifeguards by day. Swim in the marked zone: surfers use the break just offshore. Restrooms, showers and shade right behind the sand.":"日中はライフガードがいます。表示された遊泳区域で泳いでください。すぐ沖のポイントはサーファーが使っています。砂浜のすぐ裏にトイレ、シャワー、日陰があります。"},window.I18N.ja);
+// The Swap list of the day plan (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+window.I18N.ja=Object.assign({"morning":"朝",
+"late morning":"午前遅め",
+"lunch":"昼食",
+"afternoon":"午後",
+"evening":"夕方",
+"Tap the heart to save a place, saved first.":"ハートをタップすると保存できます。保存した場所が先に表示されます。"},window.I18N.ja);
+window.I18N_PAT.ja=[["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}の{1}の行き先を変更"]].concat(window.I18N_PAT.ja||[]);

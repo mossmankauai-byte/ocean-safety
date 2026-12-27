@@ -1,0 +1,98 @@
+/* When the day plan keeps the day on land, its stops are on land. Until December 27, 2026 a plan could say "We kept the day on land" and
+ * then name the first activity of that side of the island, which on ten of the twelve sides of Maui, Oʻahu and Hawaiʻi Island was a beach
+ * under another name: Hoʻokipa at 8 feet of surf. Its Swap button did nothing. Opens index.html on the four islands on made up days, with
+ * every outside request blocked and the clock pinned.
+ *
+ *   node tests/plan-shore/land.mjs        About 20 seconds.
+ *
+ * 1. A plan names a beach only as a beach, which comes with the call on its water.
+ * 2. In big surf or brown water no stop is by the sea: no walk along the sand, no place and no trail with a shore of its own. After heavy
+ *    rain there is no trail, but for the easy ones on the west side of Kauaʻi.
+ * 3. No stop is on a shore that a surf alert covers that day.
+ * 4. "Ocean conditions unavailable" stands only where the surf is not known. No place comes twice, each is open at its hour, and no trail
+ *    is strenuous or has a closure notice, but for the strenuous ones on the west side of Kauaʻi.
+ * 5. The card on top fits the stops: a coastal walk is the better call only over a walk or the bike path.
+ * 6. Swap opens a list on every stop, with that stop in it, and all in it goes by these rules. A tap on another one puts it in the plan.
+ * 7. Every place to eat or drink, every activity and every trail is on a side of its island that has a plan.
+ */
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const TYPE = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
+const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
+  const p = decodeURIComponent(q.url.split('?')[0]), f = path.join(root, p === '/' ? 'index.html' : p);
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+}).listen(0, () => res(s)); });
+const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const cases = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8')).map((c) => [c.name, c]));
+const fails = [], seen = {}; let checks = 0;
+/** The alerts of a day in tests/nws/cases.json, moved to the days of this test. */
+const alerts = (name) => { const by = Date.parse(cases.follows.now) - Date.parse(cases[name].now); return JSON.parse(JSON.stringify(cases[name].features).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)/g, (s) => new Date(Date.parse(s) + by).toISOString())); };
+
+/** Runs on the page: the surf, the rain and the alerts of a day, then every plan of the week for every side and every mood. */
+const read = async (live) => {
+  const now = Date.now(), bad = new Set(), n = { plans: 0, checks: 0, beaches: 0, land: 0, rough: 0, wet: 0, alert: 0, unknown: 0, none: 0, coast: 0, swaps: 0 };
+  fetchLiveFeed = async () => {
+    LIVE = { wind: 8, wd: 60, cloud: 30, uv: 7, rain: 0, rain72: 0, surf: 1, surf_unknown: false, swell_dir: 320, period: 13, tide: 1.2, tt: 'rising', tide_live: true, temp: 78, live: true, wx_live: true, precip_chance: 10, rain_state: 'off', rain_at: null, ...live }; window._liveFetchedAt = new Date();
+    // A week of its own: flat, small, no beach to go in at, big, brown, not known, small.
+    FORECAST = [1, 1, 4.6, 9, 1, 99, 2].map((es, i) => ({ date: new Date(now - 36e6 + i * 864e5).toISOString().slice(0, 10), label: `Day ${i}`, dayName: 'Day', shortDate: '', tempMax: 80, tempMin: 70, es, surf_unknown: es === 99, swell_dir: [320, 180, 0, 320, 0, 0, 90][i], period: 13, shores: null, wind: 8, cloud: 30, precip: i === 4 ? 40 : 0, precip_chance: 5, uv: 6, weatherCode: 1, brown: i === 4 }));
+  };
+  while (NWS.busy) await NWS.busy; await fetchLive(); await rescore();
+  const kauai = _planIsKauai(), PART = { Morning: 'morning', 'Late morning': 'late', Lunch: 'lunch', Afternoon: 'afternoon', Evening: 'dinner' }, sc = document.getElementById('sc');
+  const rule = (kind, x, when, at) => {
+    n.checks++; const say = (m) => bad.add(`${at}: ${x.id} ${m}`), rough = _planDayOutlook() === 'rough', wet = !!getShoreConditions(_planArea, _planDay).brown, west = kauai && _planArea === 'West Side', [t0, t1] = _nwsDay(_planDay);
+    if (kind === 'beach') { n.beaches++; if (rough) say('is a beach, on a day kept on land'); if (nwsFor(x, t0, t1)) say('is under a surf alert that day'); return; }
+    if (!_planOpenFor(x, PART[when])) say(`is not open at ${when}`); if (kind === 'food' || kind === 'drink') return;
+    n.land++; if (x.beach_id || B.some((b) => b.id === x.id)) say(`is a beach, and the plan calls it ${kind}`);
+    const shores = [...(x.sea || []).map(([zone, facing]) => ({ id: x.id, zone, facing })), ...B.filter((b) => b.id === _PLAN_SHORE_WALK[x.id])]; if (shores.length) n.coast++;
+    if (shores.some((b) => nwsFor(b, t0, t1))) say('is on a shore under a surf alert that day');
+    if (rough) { n.rough++; if (shores.length) say(`is by the sea, on a day of ${wet ? 'brown water' : 'big surf'}`); }
+    if (wet) { n.wet++; if ((kind === 'hike' || x.type === 'hike') && !(west && (x.difficulty === 'easy' || at.includes('Swap')))) say('is a trail, after heavy rain'); }
+    if (kind === 'hike' && (x.status || (x.difficulty === 'strenuous' && !west))) say(x.status ? 'is a closed trail' : 'is a strenuous trail');
+  };
+  openPlanSheet();
+  for (const a of _planAreas()) for (const v of PLAN_VIBES) for (let d = 0; d < 7; d++) for (const shuffle of [false, true]) {
+    _planArea = a.key; _planVibe = v.key; _planDay = d; _planRandom = shuffle; planRebuild(); n.plans++;
+    const at = `${a.key}, ${v.key}, day ${d}${shuffle ? ', shuffled' : ''}`, stops = _planSlots, why = sc.querySelector('.plan-why').textContent, ids = stops.filter((s) => s.ref && s.kind !== 'food').map((s) => s.ref.id), out = _planDayOutlook();
+    for (const s of stops) if (s.ref) rule(s.kind, s.ref, s.when, at); else { n.unknown++; n.checks++; if (out !== 'unknown' || !/Ocean conditions unavailable/.test(sc.textContent)) bad.add(`${at}: no stop at ${s.when}, and the surf is known`); }
+    if (new Set(ids).size !== ids.length) bad.add(`${at}: the same place twice, ${ids.join(' ')}`);
+    if (stops.filter((s) => s.kind === 'food' || s.kind === 'drink').length < 3) bad.add(`${at}: fewer than three meals`);
+    const ten = stops.find((s) => s.when === 'Late morning'), walk = !!ten && (ten.kind === 'walk' || ten.kind === 'bike'); if (!ten) n.none++; if (_planNws()) n.alert++;
+    if (/A coastal walk is the better call/.test(why) && !walk) bad.add(`${at}: "${why}" over ${ten ? ten.ref.id : 'no stop'}`);
+    if (/We kept the day on land/.test(why) && stops.some((s) => s.kind === 'beach')) bad.add(`${at}: "${why}" over ${ids.join(' ')}`);
+    if (shuffle || v !== PLAN_VIBES[d % PLAN_VIBES.length]) continue;
+    for (let i = 0; i < stops.length; i++) {
+      const s = stops[i]; if (!s.ref || s.kind === 'tour') continue;
+      planRebuild(); const row = sc.querySelectorAll('.plan-day .plan-slot')[i]; row.click(); const opts = [...sc.querySelectorAll('.plan-dd .plan-opt')], of = (e) => /planApply\(\d+,'(\w+)','([^']+)'\)/.exec(e.getAttribute('onclick')).slice(1), list = opts.map(of); n.swaps++;
+      if (!list.some(([k, id]) => k === s.kind && id === s.ref.id)) { bad.add(`${at}: Swap at ${s.when} lists ${list.length} places, and not ${s.ref.id}`); continue; }
+      for (const [k, id] of list) rule(k, _savedItem(k, id), s.when, `${at}, Swap at ${s.when}`);
+      const to = opts[opts.length - 1], [k, id] = of(to); to.click(); if (_planSlots[i].kind !== k || _planSlots[i].ref.id !== id || !sc.querySelectorAll('.plan-day .plan-slot')[i].textContent.includes(_planSlots[i].ref.name)) bad.add(`${at}: a tap on ${id} in the Swap list does not put it in the plan`);
+    }
+  }
+  _planRandom = false; _planDay = 0; closeSheet();
+  const side = (x) => _planAreas().some((a) => { _planArea = a.key; return _planIn(x); }), lost = [...FOODS, ...DRINKS, ...ACTS, ...(kauai ? [] : HIKES)].filter((x) => !side(x)).map((x) => `${x.id} (${x.r}) is on no side of the island, so no plan has it`);
+  return { bad: [...bad, ...lost], n };
+};
+const DAYS = [['a flat day', {}], ['a north swell', { surf: 9, swell_dir: 340 }], ['a south swell', { surf: 9, swell_dir: 190 }], ['an east swell', { surf: 9, swell_dir: 80 }], ['middling surf', { surf: 4.6, swell_dir: 10 }], ['heavy rain', { surf: 1.5, rain: 600, rain72: 90, rain_state: 'on' }], ['no surf reading', { surf: null, surf_unknown: true }]];
+await Promise.all(['kauai', 'maui', 'oahu', 'hawaii'].map(async (isl) => {
+  const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: 'Pacific/Honolulu' }), page = await ctx.newPage(), c = cases.follows; let out = [];
+  page.on('pageerror', (e) => fails.push(`${isl}: page error ${e.message}`)); await page.clock.setFixedTime(new Date(c.now));
+  await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
+  await page.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(c.now).toISOString(), features: out }) }));
+  await page.goto(`${host}/?island=${isl}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof B !== 'undefined' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0, null, { timeout: 30000, polling: 100 });
+  for (const [day, live, features] of [...DAYS.map((d) => [...d, []]), ...['follows', 'dec16_warning', 'south_summer', 'east_trades'].map((k) => [`the surf alerts of ${k}`, {}, alerts(k)])]) {
+    out = features; const { bad, n } = await page.evaluate(read, live); for (const k in n) seen[k] = (seen[k] || 0) + n[k]; checks += n.checks + n.plans;
+    bad.forEach((m) => fails.push(`${isl}, ${day}. ${m}`));
+  }
+  await ctx.close();
+}));
+await br.close(); srv.close();
+console.log(`${seen.plans} plans: ${seen.beaches} beaches, ${seen.land} stops on land (${seen.coast} by the sea), ${seen.rough} of them on days of big surf or brown water, ${seen.wet} after heavy rain, ${seen.alert} plans under a surf alert, ${seen.unknown} stops with no surf reading, ${seen.none} plans without a stop at ten, ${seen.swaps} swaps`);
+for (const [k, least] of Object.entries({ plans: 8000, beaches: 3000, land: 8000, coast: 500, rough: 2000, wet: 800, alert: 300, unknown: 300, none: 5, swaps: 1500 })) if (!(seen[k] >= least)) fails.push(`only ${seen[k]} of "${k}" were seen, too few to prove much`);
+if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length}, ${checks} checks`); process.exit(1); }
+console.log(`PASS, ${checks} checks`);

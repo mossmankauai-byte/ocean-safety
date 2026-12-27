@@ -2101,3 +2101,11 @@ window.I18N.hi=Object.assign({"Lifeguards by day. Keep children on the shallow s
 "Lifeguards by day. Surf breaks just offshore: watch for boards. Wide beach in front of Kapiʻolani Park, a longtime LGBTQ gathering spot.":"दिन में लाइफ़गार्ड। लहरें ठीक सामने टूटती हैं: सर्फ़बोर्डों से सावधान रहें। कापिʻओलानी पार्क के सामने चौड़ा बीच, लंबे समय से LGBTQ समुदाय के मिलने की जगह।",
 "Lifeguards by day. Monk seals rest here: stay at least 50 feet away. Locals' beach by the old natatorium, inside a reef.":"दिन में लाइफ़गार्ड। यहाँ मॉन्क सील आराम करती हैं: कम से कम 50 फ़ुट दूर रहें। पुराने नैटाटोरियम के पास स्थानीय लोगों का बीच, रीफ़ के अंदर।",
 "Lifeguards by day. Swim in the marked zone: surfers use the break just offshore. Restrooms, showers and shade right behind the sand.":"दिन में लाइफ़गार्ड। चिह्नित क्षेत्र में ही तैरें: ठीक सामने की लहरों पर सर्फ़र होते हैं। रेत के ठीक पीछे शौचालय, शावर और छाया।"},window.I18N.hi);
+// The Swap list of the day plan (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+window.I18N.hi=Object.assign({"morning":"सुबह",
+"late morning":"देर सुबह",
+"lunch":"दोपहर के खाने",
+"afternoon":"दोपहर",
+"evening":"शाम",
+"Tap the heart to save a place, saved first.":"किसी जगह को सहेजने के लिए दिल पर टैप करें। सहेजी हुई जगहें पहले आती हैं।"},window.I18N.hi);
+window.I18N_PAT.hi=[["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}: {1} का ठिकाना बदलें।"]].concat(window.I18N_PAT.hi||[]);
