@@ -128,7 +128,8 @@ def lifeguards(data):
                  f'<a href="/?island={isl["app"]}">Open {e(isl["label"])} on the live map</a> &middot; '
                  f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a></p>'
                  + "".join(row(isl, b) for b in rows)
-                 + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")]) + "</div>")
+                 + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")])
+                 + (f'<p class="note">{e(T.tower_shut(data[key]))}</p>' if T.tower_shut(data[key]) else "") + "</div>")
     n = len(items)
     qa = [("Where are the lifeguarded beaches in Hawaiʻi?",
            f"OceanSafe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
@@ -482,7 +483,7 @@ def sand(data):
         "Five of the six beaches here have black sand and one, Papakōlea, is green. Five are on Hawaiʻi Island and one, Waiʻānapanapa, is on Maui. Every one carries a hazard warning in the app, so they are places to see, not to swim.",
         lambda k, b: b["id"] in ids.get(k, ()), "sand",
         [("Which Hawaiian island has black sand beaches?", "Hawaiʻi Island has the most: Punaluʻu, Pohoiki, Kehena and Pololū. Maui has Waiʻānapanapa, near Hāna, which needs a visitor reservation."),
-         ("Can you swim at a black sand beach in Hawaiʻi?", "All six on this page carry a hazard warning for strong currents, shorebreak or both. Punaluʻu has a lifeguard tower in its record. Read the hazard line for each and plan to look, not swim."),
+         ("Can you swim at a black sand beach in Hawaiʻi?", "All six on this page carry a hazard warning for strong currents, shorebreak or both. None has a lifeguard on duty for now: the County station at Punaluʻu is closed (December 2026). Read the hazard line for each and plan to look, not swim."),
          ("Can you take black sand home?", "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."),
          ("How close can you get to the turtles at Punaluʻu?", "Stay at least 10 feet back, in and out of the water, and never touch or feed them.")])
 

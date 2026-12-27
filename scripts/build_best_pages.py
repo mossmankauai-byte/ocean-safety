@@ -195,10 +195,11 @@ def members(key, beaches, L):
 def left_out(beaches, L):
     """A line for the beaches a list would hold if their park were open, with who closed it and when. '' when there are none."""
     shut = [b for b in beaches if L["pick"](b) and b.get("park_closed")]
-    if not shut:
-        return ""
     said = "; ".join(f"{S.nm(b)} ({P.shut_words(b)})" for b in shut)
-    return f"Left out while the park is closed until further notice: {said}."
+    lines = [f"Left out while the park is closed until further notice: {said}."] if shut else []
+    if L["slug"].endswith("-beaches-with-lifeguards"):      # a tower on the State list that nobody staffs for now
+        lines += [x for x in (T.tower_shut(beaches),) if x]
+    return " ".join(lines)
 
 
 def lists_for(key, beaches):
@@ -295,8 +296,8 @@ def faqs(key, isl, L, rows, all_b):
                     "rocks without warning, so keep facing the ocean and stay off wet, dark rock. Look, and leave the animals where they are."))
     if L.get("say") == "sand":
         out.append(("Can you swim at the Big Island's black sand beaches?",
-                    "All five here carry a hazard warning in the app for strong currents, shorebreak or both. Punaluʻu is the one with a "
-                    "lifeguard tower in its record. Read each one's hazard line and go for the sand and the view."))
+                    "All five here carry a hazard warning in the app for strong currents, shorebreak or both. None has a lifeguard on duty for now: "
+                    "the County station at Punaluʻu is closed (December 2026). Read each one's hazard line and go for the sand and the view."))
         out.append(("Can you take black sand home?",
                     "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."))
     if L["slug"] == "waikiki-beaches":
