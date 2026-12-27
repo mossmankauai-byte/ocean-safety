@@ -99,14 +99,17 @@ read at an offset around the hit.
   `.github/checks/scoring-check.js` fails if a plan holds one. The same field is read by `scripts/prerender_conditions.py`
   and `scripts/today_script.py` (search description, glance box, no "calmer nearby" link to it), `scripts/calm_now.inc.js`
   (its own group on the island pages), the shore, near, best, season, statewide and language page builders (a list leaves
-  the beach out and says so in one line) and the connector (`netlify/functions/mcp.mjs`). Whether a lifeguard tower is
+  the beach out and says so in one line), the connector (`netlify/functions/mcp.mjs`, where a closed park is also no kids
+  pick) and the partner widget (`scripts/build_embed_data.mjs` writes the closure into `embed/badge.js` and
+  `embed/multi.js`, which say it before anything else; `node tests/nws/cards.mjs` reads both). Whether a lifeguard tower is
   staffed inside a closed park is not something a parks notice says: claim neither way. The day the notice comes off:
   take `park_closed` off both records with the `caution`, `lg_hours`, `parking`, `hours` and `tip` wording that names the
   closure, restore the tip of `hanapepe_salt_ponds` and the `lg_hours` of `pakala`, take `OPEN_NOTES["salt_pond"]` out of
   `scripts/build_today_pages.py` and run `python3 scripts/add_open_today_faq.py`, take the entry out of `closed` in
   `scripts/data/kauai_lists.json` and the Salt Pond lines out of `say` and `guard` in `data/convert-pages.json` (pick a
   new line for Text your group), then run `node scripts/build_assistant_data.mjs`, `node scripts/calm_now.mjs --asset`,
-  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py` and the builders above. Pages kept by hand that
+  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs` and the
+  builders above. Pages kept by hand that
   name the closure hold "lists Salt Pond Park", "park is closed" or "Park closed": `today/salt_pond.html`,
   `today/kekaha.html`, `today/pakala.html`, `today/polihale.html` (these three also lost their "Calmer beach nearby" link
   to Salt Pond, which is in the pages as of commit `eb0a3d7f`), `today/dangerous-beaches.html` (its two "Swim instead"
@@ -123,6 +126,9 @@ read at an offset around the hit.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
   rewrite every page they own, so keep only the pages your change is on.
+- A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
+  The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
+  built in the afternoon said "Updated" with tomorrow's date.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

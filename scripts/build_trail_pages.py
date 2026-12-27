@@ -421,7 +421,9 @@ def hub(key, trails, style):
 
 
 def build():
-    style = T.hub_style() + SH.EXTRA_STYLE
+    # An answer prints the land manager's page as a bare address so it reads the same as the page's structured data.
+    # A long address has no place to break, and on a phone it pushed three trail pages wider than the screen.
+    style = T.hub_style() + SH.EXTRA_STYLE + ".faq dd{overflow-wrap:anywhere}\n"
     trails = json.loads(DATA.read_text(encoding="utf-8"))["trails"]
     data = P.places()
     pages, urls = {}, []

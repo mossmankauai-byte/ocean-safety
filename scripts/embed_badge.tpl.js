@@ -9,6 +9,8 @@
   var ISL={"kauai":["Kauaʻi","/today/",22.0964,-159.5261],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
   // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
   var DATA=__DATA__;
+  // island: {beach id: who closed the park and the date of the notice}. A closed park says so before anything else.
+  var SHUT=__SHUT__;
   var S=document.currentScript;
   if(!S){var ss=document.getElementsByTagName('script');for(var i=ss.length-1;i>=0;i--){if((ss[i].src||'').indexOf('badge.js')>-1){S=ss[i];break;}}}
   function qp(n){try{return new URLSearchParams(location.search).get(n)}catch(e){return null}}
@@ -19,6 +21,7 @@
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
   var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]}:null;
+  var shut=(b&&(SHUT[ik]||{})[key])||'',shutSay=shut?'Park closed until further notice ('+shut+'). ':'';
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
     st.textContent=".osb-card{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:340px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(11,72,91,.08);overflow:hidden;color:#1c1c1c;line-height:1.4}"+
@@ -59,7 +62,7 @@ __FEED_FN__
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n?'.':' in.');}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
     var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
@@ -74,7 +77,9 @@ __FEED_FN__
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
-    if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
+    // A closed park: the readings stay, and nobody is sent to a lifeguard who may not be there.
+    if(shut){note.innerHTML=shutSay+(high?hs:gap)+'Open the full map before you go.';}
+    else if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
     else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
     else{note.innerHTML=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}

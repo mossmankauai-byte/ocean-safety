@@ -11,6 +11,13 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const DIRS = { maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
 const SHELTERED = ['lagoon', 'reef_shielded', 'pocket', 'pocket_beach', 'bay'];
 const all = { kauai: JSON.parse(fs.readFileSync(path.join(root, 'scripts/data/embed-kauai.json'), 'utf8')) };
+// A park its agency has closed (park_closed on the app's record): the cards say so first, with who says it and the
+// date of the notice, in the same words as the pages (shut_words in scripts/prerender_conditions.py).
+const shutWords = (c) => {
+  if (!c) return undefined;
+  if (!c.by || !/^\d{4}-\d\d-\d\d$/.test(c.on) || /[<>&"']/.test(c.by)) throw new Error('build_embed_data: park_closed needs by and on (a date), and by is printed as it stands: ' + JSON.stringify(c));
+  return c.by + ', ' + new Date(c.on + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
 // SURF. The cards print the app's own surf number, so the calibration, the exposure floor, the
 // reef constants and each beach's facing come from index.html, the one place they are kept.
 // If the app's math is reworded this stops, so the cards can never drift from it quietly.
@@ -55,6 +62,9 @@ for (const [id, b] of Object.entries(all.kauai)) {
   if (!fc || !rg) throw new Error('build_embed_data: no facing or shore for ' + id + ' in index.html');
   b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
   b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1];
+  const pc = rec.match(/[,{\s]park_closed:\{by:'([^']+)',on:'([^']+)'/);
+  if (/[,{\s]park_closed:/.test(rec) && !pc) throw new Error('build_embed_data: cannot read park_closed for ' + id + ' in index.html');
+  b.shut = shutWords(pc && { by: pc[1], on: pc[2] });
 }
 for (const [k, dir] of Object.entries(DIRS)) {
   const ctx = { window: { ISLANDS: { [k]: {} } }, RULES: new Proxy({}, { get: () => () => () => false }), console };
@@ -66,7 +76,7 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, shut: shutWords(b.park_closed) };
   }
   all[k] = out;
 }
@@ -86,6 +96,9 @@ for (const [k, beaches] of Object.entries(all)) {
     if (b.swell_facing) compact[k][id].push(b.swell_facing);
   }
 }
+// island: {beach id: who closed the park and the date of the notice}. Empty when no park is closed.
+const SHUT = {};
+for (const [k, beaches] of Object.entries(all)) for (const [id, b] of Object.entries(beaches)) if (b.shut) (SHUT[k] = SHUT[k] || {})[id] = b.shut;
 const surfFn = fs.readFileSync(path.join(root, 'scripts/embed_surf.inc.js'), 'utf8').replace(/\n$/, '').replace('__SURF__', JSON.stringify(SURF));
 // The cards treat an alert copy as too old at the app's own limit.
 if (!app.includes('const NWS_MAX_AGE=45*60*1000')) throw new Error('build_embed_data: the app changed how old an alert copy may be. Update scripts/embed_nws_card.inc.js to match.');
@@ -96,11 +109,13 @@ const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'ut
 const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that
 // do not declare UTF-8.
-const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+if (!tpl.includes('__SHUT__')) throw new Error('build_embed_data: scripts/embed_badge.tpl.js has no place for the closed parks');
+const js = tpl.replace('__DATA__', JSON.stringify(compact)).replace('__SHUT__', JSON.stringify(SHUT)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 fs.writeFileSync(path.join(root, 'embed/badge.js'), js);
 // The several beach widget carries the same list, from its own template.
 const tplMulti = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
-fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
+if (!tplMulti.includes('__SHUT__')) throw new Error('build_embed_data: scripts/embed_multi.tpl.js has no place for the closed parks');
+fs.writeFileSync(path.join(root, 'embed/multi.js'), tplMulti.replace('__DATA__', JSON.stringify(compact)).replace('__SHUT__', JSON.stringify(SHUT)).replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
 const list = {};
 for (const [k, beaches] of Object.entries(all)) {
   list[k] = Object.entries(beaches).map(([id, b]) => ({ id, name: b.name, r: b.r || '' }))
