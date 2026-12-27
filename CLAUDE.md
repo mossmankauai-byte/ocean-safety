@@ -164,6 +164,13 @@ read at an offset around the hit.
   Haleakalā and Hāna, Pololū and Waipiʻo, the national park coast and lower Puna. Until Dec 26 2026 Keʻe was the first beach "close to" Kalalau Lookout, with its lifeguard hours.
   The town, place and trail builders and the daily job (`nearest` in `scripts/prerender_conditions.py`) read it. After a change there run the three
   builders, `python3 scripts/live_map.py` and `python3 scripts/test_close_by.py`.
+- "Calmer nearby?" on a Kauaʻi beach page, and the readings in that same line, never offer a beach whose record is `warning_only`: a reader takes
+  the line as somewhere to swim instead. The daily job leaves those out (`calmer` in `scripts/prerender_conditions.py`), and
+  `python3 scripts/test_close_by.py` reads every beach page for one.
+- The road to Māhāʻulepū crosses Grove Farm land, and the company opens it to the public on Saturday, Sunday and Monday only, until 6pm (its
+  website, read Dec 26 2026). The days are written in: `parking` of `mahaulepu` in `index.html` with its Japanese and Hindi, `OPEN_NOTES` and
+  `LIST_NOTES` in `scripts/build_today_pages.py`, and "How do you get to Māhāʻulepū?" on `today/mahaulepu.html` (page and data). It is no sunset
+  spot: the road closes first.
 - What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 21 places, 14 of them state parks,
   read at the State, county and national park sites on the day in `read`. `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
   from it and `scripts/build_near_pages.py` writes the line on the three lists of free things to do. The cards hold the price in their own words
