@@ -376,6 +376,11 @@ read at an offset around the hit.
   through `shT(...)` where it is written. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
   out in English in Japanese and Hindi. After a change to a text of the app run `node tests/lang/run.mjs`, then `node tests/lang/screens.mjs`,
   which opens the app's own screens in both languages and lists every text still in English.
+- The translation layer never looks up the text of a script or a style block. The page's last script (the sunscreen check of a beach card)
+  comes after the one that loads the dictionary, and until Dec 27 2026 a Japanese pattern (`(.+?) · (.+)`) matched its text when the dictionary
+  landed before the end of the page: the text went back on one line, its first `//` comment took the rest and the script never ran. A pattern is
+  anchored at both ends and `.+` takes anything, so a new one can match more than the text it was written for. After a change to the layer or
+  to the end of the page run `node tests/lang/late.mjs`, which holds the end of the page back until the dictionary has been sent.
 - The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not
   reach them. Until Dec 27 2026 the tab never named a surf alert, put a park the County had closed and two trails the State had closed in front of
   hotel staff as good picks, and on another island read Kauaʻi's beaches with that island's surf. What an agency says now comes before the weather
