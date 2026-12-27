@@ -74,7 +74,10 @@ const HEADERS = {
   // Netlify edge: fresh 10 min, then serve stale up to 1h while it revalidates in the background.
   'netlify-cdn-cache-control': 'public, durable, s-maxage=600, stale-while-revalidate=3600',
 };
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
+// An error from a service behind this function is never kept, by a browser or by the CDN. With the headers
+// above a phone held the 502 for two minutes: a reload asked nobody, and the first ask after the service was
+// back still got the error. A request this function refuses (400) may be kept: the same question, the same answer.
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: status >= 500 ? { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'no-store' } : HEADERS });
 // An answer with a sea reading missing is kept for one minute only. At the full 10 minutes plus an
 // hour stale, one missed call to the wave model left every card and visitor on the island with no surf.
 const BRIEF = { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'public, durable, s-maxage=60' };
