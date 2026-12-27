@@ -97,6 +97,9 @@ CALM_CSS = ('<style id="cn-css">.cn-alert{background:#fef2f2;border-left:4px sol
             '#calm-list h2,#island-summary h2{font-size:18px;margin:22px 0 6px}.cn-t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb}'
             '.cn-t th,.cn-t td{text-align:left;vertical-align:top;padding:8px 7px;border-bottom:1px solid #e5e7eb}.cn-t td:first-child{overflow-wrap:anywhere}.cn-t th{font-size:12px;color:#5b6b6a}'
             '.cn-t td+td{white-space:nowrap}.cn-t small{display:block;font-size:12px;color:#5b6b6a}.cn-t .cn-g th{background:#fdf2d6;color:#0b485b;font-size:13px}</style>')
+HIGH_SURF = "hawaii/high-surf-warning-today.html"
+NOW_RE = re.compile(r'(<section class="grp" id="alerts-now">).*?(</section><!--/alerts-now-->)', re.S)     # on that page
+UPD_RE = re.compile(r'(<p class="upd">Updated )[^<]*(</p>)')
 SUM_RE = re.compile(r'<div id="island-summary">.*?</div><!--/island-summary-->', re.S)     # on the island landing pages
 SUM_EMPTY = '<div id="island-summary"></div><!--/island-summary-->'
 ROW_RE = re.compile(r'<a class="row" href="([^"]+)"><span class="rdot \w+"></span><span class="rmain"><span class="rnm">[^<]*</span><span class="rd">[^<]*</span>')
@@ -833,6 +836,24 @@ def landing_block(island, tree, ans, now):
             f'<p class="cn-p"><a href="/{tree}/">Every {e(island)} beach, lowest surf first</a></p></div><!--/island-summary-->')
 
 
+def high_surf_now(h, feats, now):
+    """The page that answers "high surf warning today in Hawaiʻi": every alert in effect by island and shore with the beaches it covers, and
+    the dated start of its search description. The words come from scripts/page_alert.inc.js, which the browser runs again when the
+    page is opened. When the alerts were not read the page stays as it was: each alert on it has its end and the time it was read."""
+    if feats is None or not NOW_RE.search(h):
+        return h
+    try:
+        r = subprocess.run(["node", str(pathlib.Path(__file__).resolve().parent / "page_alert.mjs"), "--page"], check=True, capture_output=True, text=True,
+                           timeout=60, input=json.dumps({"now": now.isoformat(), "features": feats}))
+        got = json.loads(r.stdout)
+    except Exception as ex:
+        print(f"  high surf page not written: {ex.__class__.__name__} {getattr(ex, 'stderr', '') or ''}"[:300])
+        return h
+    h = with_desc(NOW_RE.sub(lambda m: m[1] + got["html"] + m[2], h, count=1), got["lead"])
+    h = MOD_RE.sub(rf"\g<1>{now.date().isoformat()}\g<2>", h)
+    return with_css(UPD_RE.sub(rf"\g<1>{now.strftime('%B')} {now.day}, {now.year}\g<2>", h, count=1))
+
+
 RAIN_OUT = pathlib.Path(tempfile.gettempdir()) / "oceansafe-rain-by-side.json"   # same machine, next step of the daily job
 
 
@@ -972,6 +993,12 @@ def main():
                 changed_urls.append(f"{SITE}/{f.replace('index.html', '').replace('.html', '')}")
                 if not args.dry_run:
                     land.write_text(l1, encoding="utf-8")
+
+    page = ROOT / HIGH_SURF
+    if page.exists() and (new := high_surf_now(old := page.read_text(encoding="utf-8"), feats, now)) != old:
+        changed_urls.append(f"{SITE}/{HIGH_SURF.replace('.html', '')}")
+        if not args.dry_run:
+            page.write_text(new, encoding="utf-8")
 
     if not args.dry_run and not args.hubs_only:
         write_rain_by_side(pages, readings, today)

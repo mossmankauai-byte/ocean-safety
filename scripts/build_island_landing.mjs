@@ -130,7 +130,7 @@ const tideRows = has('hawaii') ? readdirSync('hawaii').filter(f => f.startsWith(
 const snorkelRows = has(`${PATH}/beaches`) ? readdirSync(`${PATH}/beaches`).filter(f => f.endsWith('-snorkel-conditions-today.html'))
   .map(f => row(`/${PATH}/beaches/${f.replace('.html', '')}`, `${LABEL} snorkel conditions today`, 'Today\'s waves, wind and rain at the snorkel beaches.')).join('') : '';
 const dailyRows = snorkelRows +
-  fam('hawaii/high-surf-warning-today.html', '/hawaii/high-surf-warning-today', 'High surf warning today: where to check', 'Where the National Weather Service posts it, and the wave heights that trigger one.') +
+  fam('hawaii/high-surf-warning-today.html', '/hawaii/high-surf-warning-today', 'High surf warning today: which shores', 'Every alert in effect, the shores it names, when it ends and the beaches it covers.') +
   fam(`hawaii/brown-water-advisory-${DAILY_SLUG}.html`, `/hawaii/brown-water-advisory-${DAILY_SLUG}`, `Brown water advisory, ${LABEL}`, 'Where the State posts today\'s list, and the beaches with a stream.') +
   fam('hawaii/box-jellyfish-calendar.html', '/hawaii/box-jellyfish-calendar', 'Box jellyfish calendar', 'The moon windows for the next 12 months.') +
   tideRows;

@@ -11,6 +11,13 @@
 (function () {
   'use strict';
   var el = document.getElementById('live-map');
+  // The surf, tsunami and storm alerts, on every page with this box (scripts/page_alert.mjs). The beach pages and the pages
+  // with the calm list have a script of their own for them.
+  if (el && el.getAttribute('data-kind') !== 'beach' && !document.getElementById('calm-now')) {
+    var alerts = document.createElement('script');
+    alerts.src = '/assets/page-alert.js';
+    document.head.appendChild(alerts);
+  }
   if (!el || window.parent !== window) return;
   var on = !el.hidden, box = el.querySelector('.lm-box'), full = el.querySelector('.lm-full');
   var view = el.getAttribute('data-view'), frame = null, used = false;

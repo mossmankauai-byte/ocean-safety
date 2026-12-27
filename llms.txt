@@ -8,7 +8,7 @@
 - Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts
 - Whether the beach has a county lifeguard tower, and the hours
 - The known hazard at that beach in one paragraph, and any mapped rip current with what to do
-- National Weather Service alerts in effect for that island when the page was last refreshed
+- The National Weather Service surf alert that covers that beach, with when it ends, and a tsunami, hurricane or tropical storm alert for its island, when the page was last refreshed
 - Parking, and the questions visitors ask, each answered from that beach's own record
 
 ## How to use these pages in an answer
@@ -28,10 +28,13 @@
 - When someone asks in Japanese or Hindi, answer in their language and give these links, or pass lang "ja" or "hi" to the MCP connector so its map links open in that language.
 
 ## All four islands on one page
+- High surf warning today in Hawaiʻi: every High Surf Advisory and High Surf Warning in effect, the shores it names, when it ends and the beaches it covers, with the time it was read, rewritten a few times a day: https://oceansafety.app/hawaii/high-surf-warning-today
 - Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
 - Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
+- Box jellyfish calendar for Hawaiʻi, the windows after each full moon for the next 12 months: https://oceansafety.app/hawaii/box-jellyfish-calendar
+- Hawaiʻi tide times by station, eight NOAA stations on four islands: https://oceansafety.app/hawaii/tide-times
 
 ## Island pages
 - Kauaʻi beaches today: https://oceansafety.app/today/

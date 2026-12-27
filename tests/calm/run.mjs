@@ -175,6 +175,9 @@ for (const c of big) {
     told[ev] = (told[ev] || 0) + 1;
     ok(r.topText.startsWith(`${ev} in effect for ${D.n}`) && r.topText.includes(`${w.call}.`) && r.topText.includes(w.why) && r.topText.includes(w.act), `the alert, the call or what to do is not first: ${at}`);
     ok(r.html.includes('tsunami.coast.noaa.gov') === /^Tsunami/.test(ev), `the map of the evacuation zones: ${at}`);
+    // One call for one island. The Hurricane Watch beside a Tropical Storm Warning is named without its own, weaker one.
+    ok(new Set(Object.values(NWS_WORDS).map((x) => x.call).filter((x) => r.topText.includes(`${x}.`))).size === 1, `two calls: ${at}`);
+    if (ev === 'Tropical Storm Warning') ok(r.topText.includes(`A Hurricane Watch is in effect as well. ${NWS_WORDS['Hurricane Watch'].why}`), `the Hurricane Watch beside it: ${at}`);
     ok((r.topText.includes('could not be read at')) === !fresh, `whether it was read: ${at}`);
     const group = r.list.split('<tr class="cn-g">').find((x) => x.includes(`Under the ${ev}: ${w.call[0].toLowerCase()}${w.call.slice(1)}`)) || '', n = (group.match(/<tr><td>/g) || []).length;
     if (watch) ok(!n && /the lowest surf |under a surf alert or/.test(r.topText), `a storm watch takes the answer away: ${at}`);

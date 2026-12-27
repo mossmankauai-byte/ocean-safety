@@ -335,19 +335,35 @@ read at an offset around the hit.
   directions to the shore, no lifeguard hours, and no tide under a tsunami alert, because a sea that draws back then is no falling tide. Under a storm
   watch nothing is green, today stays open and the two days after it get no plan. A new card, list or button asks `nwsHalt()` before it sends anyone
   anywhere, and holds `nwsBigHere()` when it covers the bar under the header. The lobby screen (`?mode=screen`) shows the alert in place of the beaches,
-  the Dashboard in place of its picks, the connector as `what_to_do`. The trail, activity and market pages do not read alerts yet.
+  the Dashboard in place of its picks, the connector as `what_to_do`. A Hurricane Watch beside a Tropical Storm Warning adds its two sentences and never
+  its own call, which is the weaker one.
   `tests/nws/big.json` holds seven made up days. After a change run `node tests/nws/big.mjs`, which opens the app on each of them on four islands, and
   the tests of the next paragraph, which read the same days, with `tests/mcp/run.mjs`, `tests/tours/run.mjs` and `tests/lang/screens.mjs`.
+- The pages people land on from search (764 with the live map: trails, activities, markets, lists, food, towns, guides, months, seasons, statewide) and
+  the 319 pages in Japanese and Hindi name the alert in force right under their title. Until Dec 27 2026 none of them did. `scripts/page_alert.inc.js`
+  holds what is said on which page: a tsunami or a storm alert on every page of its island; a surf alert on the page of a place it covers, in the words
+  of that place's card in the app; on a page whose text links to such places, their names; on a page about the sea that names none, how many of our
+  beaches are under one; on a page about food, a market or another month, nothing. No page says that there is no alert, and a check that failed changes
+  nothing. `scripts/page_alert_live.inc.js` reads from the page itself what it is about. `node scripts/page_alert.mjs --asset` puts the two together with
+  the matcher, our beaches, the trails and activities by the sea and the app's own words in the two languages, into `assets/page-alert.js`,
+  `page-alert-ja.js` and `page-alert-hi.js`. `live-map.js` loads the first on every page with the map block that has no alert line of its own (the beach
+  pages and the pages with the calm list have one), the language builders write the tag of the others. Run `--asset` after a change to the matcher, to the
+  name, zone or facing of a beach, to `sea` or `beach_id`, or to a word of an alert in either dictionary, then `node tests/nws/pages.mjs`: it opens every
+  page and compares each box with the app on the days of the other alert tests (`--only=/trails/` for a part).
+- `/hawaii/high-surf-warning-today` answers its own question: each alert by island and shore, until when, with a link to every beach it covers
+  (`alertsNow` in `scripts/page_alert.inc.js`). The daily job writes the answer and a dated start of the search description into the page
+  (`high_surf_now` in `scripts/prerender_conditions.py`), the browser writes it again from the alerts it has just read. `scripts/build_hawaii_pages.py`
+  keeps the answer that stands in the page. A search description never holds a tsunami or a storm alert and never says that there is none.
 - The beach rows of the Waikīkī lists (`zones` of Oʻahu in `index.html`) print no condition of their own: `b` names our record of the beach, and the row
   says what its card says. Until Dec 27 2026 sixteen of them were "calm" on any day. The tip of a row opens with the lifeguard, because a phone shows two
   lines of it, and has its Japanese and Hindi.
 - Which beach an alert covers is decided in `scripts/nws_surf.inc.js`, which stands word for word in `index.html`. After a change there or in the alert
   block of `index.html` run `python3 scripts/sync_nws_copies.py` (Dashboard, 154 beach pages, `steward.html`, `p/demo.html`),
   `node scripts/build_embed_data.mjs` (the partner cards are built from `scripts/embed_badge.tpl.js` and `scripts/embed_multi.tpl.js`: an edit in
-  `embed/badge.js` is lost), `node scripts/calm_now.mjs --asset`, then `node scripts/calm_now.mjs --pages` (the island and snorkel pages hold the
-  answer and the address of their script). The tests share the days in `tests/nws/cases.json` and what each beach has on them in `expected.json`,
+  `embed/badge.js` is lost), `node scripts/calm_now.mjs --asset`, `node scripts/page_alert.mjs --asset`, then `node scripts/calm_now.mjs --pages` (the
+  island and snorkel pages hold the answer and the address of their script). The tests share the days in `tests/nws/cases.json` and what each beach has on them in `expected.json`,
   written by `node tests/nws/run.mjs --update`: the alert, `_then` the one that follows and `_due` the one to come. Run `run.mjs`, `calls.mjs`,
-  `cards.mjs`, `picker.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`, `tests/share/run.mjs`,
+  `cards.mjs`, `picker.mjs`, `pages.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`, `tests/share/run.mjs`,
   `tests/share-preview/run.mjs`, `tests/dashboard/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
 - The line at the top of a beach card is the app's one answer about getting in the water, and nothing else the app says about that beach is bolder.
   Until Dec 27 2026 that line changed with the filter (with Snorkel on, most cards said "Stay out" on a flat day), a quick answer said "look good" under

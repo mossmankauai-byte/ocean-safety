@@ -19,6 +19,7 @@ import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { alert, two } from './two_shores.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8'));
@@ -48,10 +49,7 @@ const DEC27 = {
   oahu: { kaena_point_north: 'Advisory > Warning', kaena_point_waianae: 'Advisory > Warning', kaena_point_trail: 'Advisory > Warning', halona_blowhole_lookout: '', laie_point_state_wayside: '' },
   hawaii: { pololu_valley: 'Advisory', kaawaloa_captain_cook: '', papakolea_green_sand: '', place_of_refuge: '', kaloko_honokohau: '', kiholo_bay: '', onomea_donkey: 'Advisory', puna_trail: 'Advisory', ala_kahakai: '', hi_puuhonua_honaunau: '', hi_liliuokalani_gardens: 'Advisory', hi_hawaii_tropical_garden: 'Advisory' },
 };
-// Made up: a trail around a point has two shores, here Kaʻena on Oʻahu and Kapalua on Maui. One shore is under the first alert, the
-// second alert starts at the other one in ten hours. It is named only when it is the stronger one.
-const alert = (ev, from, to, zones, where) => ({ properties: { event: 'High Surf ' + ev, status: 'Actual', messageType: 'Alert', onset: from, ends: to, description: `* WHAT...Large breaking waves.\n* WHERE...${where}`, geocode: { UGC: zones } } });
-const two = (now, then) => ({ name: `two shores, ${now} then ${then}`, now: '2026-12-23T08:00:00-10:00', features: [alert(now, '2026-12-23T06:00:00-10:00', '2026-12-24T06:00:00-10:00', ['HIZ007', 'HIZ017'], 'North facing shores of Oahu and Maui.'), alert(then, '2026-12-23T18:00:00-10:00', '2026-12-24T18:00:00-10:00', ['HIZ006', 'HIZ018'], 'West facing shores of Oahu and Maui.')] });
+// Two shores: the alert that starts at the other one is named only when it is the stronger one.
 const TWO = { 'two shores, Advisory then Warning': 'Advisory + Warning', 'two shores, Advisory then Advisory': 'Advisory', 'two shores, Warning then Advisory': 'Warning' }, POINTS = ['kaena_point_north', 'kaena_point_waianae', 'kaena_point_trail', 'kapalua_coastal'];
 
 async function open(isl, c, lang) {
