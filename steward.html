@@ -3969,10 +3969,28 @@ const NWS={list:null,at:0,failed:false,sig:'',timer:0,retry:0,busy:null};
 const NWS_MAX_AGE=45*60*1000, NWS_EVERY=5*60*1000, NWS_KEY='os_nws_v1';
 try{ const _n=JSON.parse(localStorage.getItem(NWS_KEY)||'null'); if(_n&&Array.isArray(_n.list)&&_n.at<=Date.now()){ NWS.list=_n.list.filter(a=>a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now()); NWS.at=+_n.at||0; } }catch(e){}
 function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NWS_MAX_AGE; }
+// EARLY CONDITIONS, the app's half. The script of that name in <head> may already have sent this
+// request while the page was arriving. ask() is the caller's own request, unchanged. The first
+// call of each kind gets the early answer when the address is letter for letter its own and it
+// left under a minute ago. With no early request, another address, an older one, one that never
+// reached the server, or ctrl giving up first, ask() runs on the caller's own clock, as it always
+// did. An early request the server answered with an error gives null and is not sent again: the
+// caller's own request would have met the same error, and each caller already treats null as no
+// answer. Every later call runs ask(). got(at) says an early answer was used, and when it arrived.
+// fetchLiveFeed and waterFetch use it too. It stands inside the surf alert block because
+// scripts/sync_nws_copies.py copies this block into steward.html and p/demo.html, and nwsFetch
+// has to find it there. Those two pages send no early request, so in them it only runs ask().
+function _early(kind, url, ctrl, ask, got){
+  const all = window._osEarly || (window._osEarly = {}), e = all[kind];
+  all[kind] = null;
+  if(!e || e.url !== url || Date.now() - e.sent > 60000) return ask();
+  ctrl.signal.addEventListener('abort', () => e.ctrl.abort());
+  return e.p.then(j => { if(!j) return e.status ? null : ask(); if(got) got(e.at); return j; });
+}
 function nwsFetch(){
   if(NWS.busy) return NWS.busy;
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),6000);
-  NWS.busy=fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{
     const list=nwsRead(j), at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
     // An answer older than the one we hold tells us nothing new, so it does not replace it.
     if(list && at && Date.now()-at<=NWS_MAX_AGE && at>=NWS.at){
