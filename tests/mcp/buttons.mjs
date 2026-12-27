@@ -3,14 +3,15 @@
 // Loads the card in a frame with a stand in for the chat app, presses every button on every kind of card
 // for all four islands, and checks that each press brings back a card with a map, then that Back returns.
 // Live feeds are mocked. Needs Playwright with Chromium. Run from the repo root:
-//   node tests/mcp/buttons.mjs [--shots <folder>]
+//   node tests/mcp/buttons.mjs [--shots <folder>] [--alerts]
+// With --alerts it opens the cards of the days with an alert and presses no other button, which takes ten seconds and not a minute.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
+const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '', quick = process.argv.includes('--alerts');
 const FEEDS = {
   'marine-api.open-meteo.com': { current: { time: '2026-12-16T08:00', wave_height: 1.4, wave_direction: 320, wave_period: 11.5, swell_wave_height: 1.1, swell_wave_direction: 315, swell_wave_period: 13.2 } },
   'api.open-meteo.com': { current: { time: '2026-12-16T08:00', wind_speed_10m: 12.3, wind_gusts_10m: 19.8, wind_direction_10m: 60, precipitation: 0, uv_index: 2.4 }, daily: { precipitation_sum: [6.2, 0.3] } },
@@ -18,7 +19,7 @@ const FEEDS = {
   'api.tidesandcurrents.noaa.gov': { predictions: [{ t: '2026-12-16 03:12', v: '1.734', type: 'H' }, { t: '2026-12-16 10:05', v: '0.212', type: 'L' }] },
 };
 globalThis.fetch = async (url) => {
-  const feed = FEEDS[new URL(url).host];
+  const u = new URL(url), feed = u.searchParams.has('point') ? { features: [] } : FEEDS[u.host]; // the lookup by point finds nothing of its own
   if (!feed) throw new Error('feed down');
   return new Response(JSON.stringify(feed), { status: 200 });
 };
@@ -96,7 +97,7 @@ async function pressAll(start, where) {
 }
 
 const BEACH = { kauai: 'poipu', maui: 'wailea', oahu: 'waikiki', hawaii: 'hapuna' };
-for (const [island, beach] of Object.entries(BEACH)) {
+if (!quick) for (const [island, beach] of Object.entries(BEACH)) {
   for (const [name, args] of [
     ['find_beaches', { island }], ['find_beaches', { island, kid_friendly: true, lifeguard_only: true }], ['find_beaches', { island, activity: 'snorkel', lifeguard_only: true }],
     ['find_beaches', { island, lifeguard_only: true }], ['get_beach', { beach }], ['get_beach_conditions', { beach }], ['get_rip_channels', { island }], ['get_rip_channels', { beach }],
@@ -140,6 +141,80 @@ for (const [name, args] of [['find_beaches', { island: 'maui', kid_friendly: tru
   check(await f.locator('.lrow .chip', { hasText: 'Park closed' }).count() === 1 && await f.locator('.lrow .nb.no').count() >= 1, 'a closed park does not say so on its row');
   f = await open({ beach: one, readings: {}, alerts: [], unavailable: [] });
   check(await f.locator('.row', { hasText: 'closed until further notice (test)' }).count() === 1 && await f.locator('.row', { hasText: 'Lifeguard' }).count() === 0, 'a closed park does not say so on its card');
+}
+
+// THE ALERTS ON THE CARD, on the made up days of the app's own tests: at the top the tsunami and storm alerts with their islands, on each
+// row the alert of that place, and under an alert to keep away from the shore no button to a beach and no lifeguard hours.
+{
+  const days = [...JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/cases.json'), 'utf8')), ...JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8'))];
+  const clock = Date.now, call = async (name, args) => (await rpc('tools/call', { name, arguments: args })).structuredContent;
+  const goTo = async (name) => {
+    const d = days.find((x) => x.name.startsWith(name)), off = Date.parse(d.now) - clock();
+    Date.now = () => clock() + off; FEEDS['api.weather.gov'] = { features: d.features };
+    await call('get_beach_conditions', { beach: 'hanalei' }); // reads the alerts again
+  };
+  const strips = (f) => f.locator('#alerts .alert').allInnerTexts(), rowsOf = (d) => (d.beaches || d.trails || d.channels || d.activities || d.markets).slice(0, 12);
+  const onRows = async (d, where) => {
+    const f = await open(d), want = rowsOf(d).filter((x) => x.alert).map((x) => 'National Weather Service: ' + x.alert);
+    check(JSON.stringify(await f.locator('.row .warn', { hasText: 'National Weather Service: ' }).allTextContents()) === JSON.stringify(want), `${where}: the alerts on the rows are not those of the answer`);
+    return { f, want };
+  };
+
+  await goTo('follows');
+  let n = 0;
+  for (const [name, args] of [['find_beaches', { island: 'kauai', side: 'North Shore' }], ['get_beach_conditions', { beaches: ['hanalei', 'poipu', 'kekaha'] }], ['find_trails', { island: 'oahu', difficulty: 'easy' }], ['get_rip_channels', { island: 'kauai' }], ['find_things_to_do', { island: 'oahu', side: 'North Shore' }], ['find_farmers_markets', { island: 'kauai' }]]) {
+    const d = await call(name, args), { f, want } = await onRows(d, `surf alerts, ${name}`);
+    n += want.length;
+    check(!(await strips(f)).length && await f.locator('.ask').count() > 0, `surf alerts, ${name}: a surf alert is shown as one for the whole island, or takes the buttons away`);
+  }
+  check(n > 12, `surf alerts: only ${n} rows had one`);
+  const one = await call('get_beach_conditions', { beach: 'hanalei' });
+  f = await open(one);
+  check((await strips(f))[0] === 'High Surf Advisory\nNational Weather Service, until 11:59 PM Hawaiʻi time, Dec 27' && /^High Surf Warning\nNational Weather Service, starts 12:01 AM Hawaiʻi time, Dec 28, until 11:59 PM Hawaiʻi time, Dec 28$/.test((await strips(f))[1]), `surf alerts on one beach: ${JSON.stringify(await strips(f))}`);
+  check(await f.locator('.row', { hasText: 'Lifeguard' }).count() > 0, 'a surf alert took the lifeguard hours away');
+
+  await goTo('Tsunami Warning for the State');
+  for (const [name, args] of [['find_beaches', { island: 'kauai' }], ['find_beaches', {}], ['find_trails', { island: 'maui' }], ['get_beach', { beach: 'hanalei' }], ['get_beach_conditions', { beaches: ['hanalei', 'poipu'] }], ['get_tides', { island: 'oahu' }], ['get_box_jellyfish_days', { island: 'oahu' }], ['find_farmers_markets', { island: 'hawaii' }]]) {
+    const d = await call(name, args), where = `tsunami, ${name} ${JSON.stringify(args)}`;
+    f = await open(d);
+    const top = await strips(f), on = args.island ? [{ kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }[args.island]] : name === 'find_beaches' ? ['Kauaʻi', 'Maui', 'Oʻahu', 'Hawaiʻi Island'] : args.beaches ? ['Kauaʻi'] : [];
+    check(top.length === 1 && top[0].startsWith(['Tsunami Warning', ...on].join(', ') + '\n') && /Leave the shore now\./.test(top[0]), `${where}: at the top stands ${JSON.stringify(top)}`);
+    check(await f.locator('.ask').count() === 0, `${where}: a button leads to a beach`);
+    check(await f.locator('.hrs').count() === 0 || name === 'find_farmers_markets', `${where}: gives lifeguard hours`);
+    if (args.beach) check(await f.locator('.row', { hasText: 'Lifeguard' }).count() === 0, `${where}: gives lifeguard hours`);
+    if (name === 'get_tides') check(await f.locator('.row').count() === 0 && /left out while a tsunami alert/.test(await f.locator('#note').textContent()), `${where}: tide times, or no word on why there are none`);
+    check(!/Say this first/.test(await f.locator('#card').textContent()), `${where}: shows what is meant for the assistant`);
+    check(!/Swim near/.test(await f.locator('#note').textContent()), `${where}: says where to swim`);
+  }
+
+  await goTo('Tsunami Watch for the State');
+  f = await open(await call('find_beaches', { island: 'maui' }));
+  check(await f.locator('.ask').count() === 0 && await f.locator('.hrs').count() === 0 && /^Tsunami Watch, Maui\n[^]*Be ready to leave the shore\./.test((await strips(f))[0]), 'a tsunami watch: a button leads to a beach, a row gives lifeguard hours, or the call is missing');
+
+  await goTo('A hurricane from the southeast');
+  f = await open(await call('find_beaches', {}));
+  check(JSON.stringify((await strips(f)).map((x) => x.split('\n')[0])) === JSON.stringify(['Hurricane Warning, Hawaiʻi Island', 'Tropical Storm Warning, Maui', 'Hurricane Watch, Maui', 'Hurricane Watch, Oʻahu']), `hurricane: ${JSON.stringify(await strips(f))}`);
+  const isles = (await labels(f)).filter((x) => /^(Kauaʻi|Maui|Oʻahu|Hawaiʻi Island)$/.test(x));
+  check(isles.length > 0 && !isles.includes('Maui') && !isles.includes('Hawaiʻi Island'), `hurricane: a button leads to an island where people are told to stay away from the shore: ${isles}`);
+  f = await open(await call('find_beaches', { island: 'oahu' }));
+  check(await f.locator('.ask').count() > 0 && await f.locator('.hrs').count() > 0, 'a storm watch takes the buttons or the lifeguard hours away');
+  await f.locator('.ask').first().click();
+  await f.locator('#back:not([hidden])').waitFor({ timeout: 5000 });
+  check(await page.evaluate(() => log.some((x) => x.method === 'ui/update-model-context' && /^Say this first\. A National Weather Service Hurricane Watch is in effect for Oʻahu\./.test(x.content[0].text))), 'the chat is not told of the alert behind a press');
+
+  // The line under the title: the island asked for, all of them when there are more places than rows, or those of the rows.
+  for (const [name, args, says] of [['find_beaches', {}, /^All islands, \d\d+ from OceanSafe$/], ['find_trails', {}, /^All islands, \d\d+ from/], ['find_things_to_do', {}, /^All islands, \d+ from/], ['find_beaches', { island: 'maui', side: 'South Maui' }, /^South Maui, Maui, \d+ from/],
+    ['get_beach_conditions', { beaches: ['hanalei', 'waikiki'] }, /^Kauaʻi, Oʻahu, 2 from OceanSafe$/], ['find_trails', { island: 'hawaii' }, /^Hawaiʻi Island, \d+ from/], ['find_farmers_markets', { island: 'kauai', day: 'saturday' }, /^Kauaʻi, \d+ from/]]) {
+    f = await open(await call(name, args));
+    check(says.test(await f.locator('#where').textContent()), `${name} ${JSON.stringify(args)}: the line under the title says "${await f.locator('#where').textContent()}"`);
+  }
+
+  FEEDS['api.weather.gov'] = { title: 'hi' };
+  await call('get_beach_conditions', { beach: 'hanalei' });
+  Date.now = ((t) => () => t() + 2 * 6e4)(Date.now);
+  f = await open(await call('find_trails', { island: 'maui' }));
+  check(await f.locator('#missing').isVisible() && /alerts/.test(await f.locator('#missing').textContent()), 'a list does not say that the alerts could not be checked');
+  Date.now = clock; FEEDS['api.weather.gov'] = { features: [] };
 }
 
 // A failed call says so and keeps the card.

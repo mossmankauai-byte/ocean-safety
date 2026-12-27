@@ -350,6 +350,15 @@ read at an offset around the hit.
   pages and the pages with the calm list have one), the language builders write the tag of the others. Run `--asset` after a change to the matcher, to the
   name, zone or facing of a beach, to `sea` or `beach_id`, or to a word of an alert in either dictionary, then `node tests/nws/pages.mjs`: it opens every
   page and compares each box with the app on the days of the other alert tests (`--only=/trails/` for a part).
+- What ChatGPT and Claude get from us (`netlify/functions/mcp.mjs`) names the alert too. Until Dec 27 2026 only the live readings of a beach did: a list of
+  beaches, trails, things to do or rip currents, the facts of one beach and the tide times came without a word on a High Surf Warning or a Tsunami Warning.
+  `bookOf` in that file holds the rule. `say_first` opens the answer, `alert` stands on the row of each place, places with none come first, and `alerts` is
+  for the card. Under an alert to keep away from the shore no answer says where to swim, one on tides gives no times (tsunami), and the card has no lifeguard
+  hours and no button to a beach. An answer from our records reads the alerts at most once a minute and waits 2.5 seconds for them. The line of a place comes
+  from the functions of our pages: `node scripts/page_alert.mjs --asset` writes them to `netlify/functions/data/nws_lines.mjs`. The card is
+  `netlify/functions/card/beach-card.html`: after an edit run `node scripts/build_assistant_data.mjs`, which copies it to `data/card.json`. After a change to
+  any of these run `node tests/mcp/run.mjs` and `node tests/mcp/buttons.mjs` (with `--alerts` only the cards under an alert, ten seconds).
+  A change to `docs/server.json` on main is published to the public MCP registry.
 - `/hawaii/high-surf-warning-today` answers its own question: each alert by island and shore, until when, with a link to every beach it covers
   (`alertsNow` in `scripts/page_alert.inc.js`). The daily job writes the answer and a dated start of the search description into the page
   (`high_surf_now` in `scripts/prerender_conditions.py`), the browser writes it again from the alerts it has just read. `scripts/build_hawaii_pages.py`

@@ -3,7 +3,8 @@
 // This puts them together with the matcher (scripts/nws_surf.inc.js), a table of our beaches and of the trails and activities
 // by the sea, and for Japanese and Hindi the words the app itself uses (data/i18n-ja.js, data/i18n-hi.js).
 //
-//   node scripts/page_alert.mjs --asset   writes assets/page-alert.js, page-alert-ja.js and page-alert-hi.js for the browser
+//   node scripts/page_alert.mjs --asset   writes assets/page-alert.js, page-alert-ja.js and page-alert-hi.js for the browser, and
+//                                         netlify/functions/data/nws_lines.mjs, the line of one place for the assistant connector
 //   node scripts/page_alert.mjs --check   exits 1 when one of them is out of date
 //   node scripts/page_alert.mjs --page    reads {now, features} on stdin and prints {html, lead} for the page above: the answer
 //                                         and the start of its search description. The daily job puts both into the page
@@ -82,10 +83,18 @@ if (!/^\.cn-alert\{.*\.cn-alert a\{.*\.cn-wait\{/.test(CSS)) throw new Error('pa
 const STYLE = `  if(!document.getElementById('cn-css')){var css=document.createElement('style');css.id='cn-css';css.textContent=${JSON.stringify(CSS + '.cn-alert+.cn-alert{margin-top:8px}')};document.head.appendChild(css);}\n`;
 const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_surf.inc.js, page_alert.inc.js and page_alert_live.inc.js. Do not edit here.\n(function(){\n'
   + `  var T=${JSON.stringify(T)},\n    W=${JSON.stringify(lang ? words(lang) : null)};\n` + bare(match + page + live.replace("  if(!title||!window.fetch)return;\n", (s) => s + STYLE)) + '})();\n';
-const FILES = { 'assets/page-alert.js': '', 'assets/page-alert-ja.js': 'ja', 'assets/page-alert-hi.js': 'hi' };
 
 // The functions themselves, for the daily job and for the tests.
-export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, sorted, beaches, bigOnes, line, mark, list, when, T, NAME, ISLES };')(T, lang ? words(lang) : null);
+export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, sorted, beaches, bigOnes, line, mark, list, when, till, T, NAME, ISLES };')(T, lang ? words(lang) : null);
+
+// What an alert says of one place, as a line, for the assistant connector: the same functions, so an answer and a page never differ.
+function lines() {
+  const A = make('');
+  return '// Written by scripts/page_alert.mjs from scripts/page_alert.inc.js. Do not edit here.\n'
+    + "import { nwsFind, nwsNext, nwsSoon } from './nws_surf.mjs';\nconst DAY = 864e5, TZ = 'Pacific/Honolulu';\n"
+    + bare([A.list, A.when, A.till, A.mark, A.line].join('\n').replace(/^  /gm, '')) + '\nexport { list, mark, line };\n';
+}
+const FILES = { 'assets/page-alert.js': asset(''), 'assets/page-alert-ja.js': asset('ja'), 'assets/page-alert-hi.js': asset('hi'), 'netlify/functions/data/nws_lines.mjs': lines() };
 
 // "Dec 27: NWS High Surf Warning until Mon Dec 28, 11:59 PM on Kauaʻi and Oʻahu (read 11:47 AM HST). ", or nothing. Google shows its
 // copy for about a week, so each alert has its end, a tsunami or a storm alert is left out, and that there is none is never said.
@@ -97,11 +106,11 @@ export function lead(A, al, now) {
 }
 
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {
-  if (process.argv.includes('--asset')) for (const [f, lang] of Object.entries(FILES)) fs.writeFileSync(at(f), asset(lang));
+  if (process.argv.includes('--asset')) for (const [f, text] of Object.entries(FILES)) fs.writeFileSync(at(f), text);
   else if (process.argv.includes('--check')) {
-    const old = Object.entries(FILES).filter(([f, lang]) => !fs.existsSync(at(f)) || read(f) !== asset(lang)).map(([f]) => f);
+    const old = Object.entries(FILES).filter(([f, text]) => !fs.existsSync(at(f)) || read(f) !== text).map(([f]) => f);
     if (old.length) { console.log(`out of date: ${old.join(', ')}. Run node scripts/page_alert.mjs --asset`); process.exit(1); }
-    console.log('the alert scripts of the pages are up to date');
+    console.log('the alert scripts of the pages and the connector are up to date');
   } else if (process.argv.includes('--page')) {
     const q = JSON.parse(fs.readFileSync(0, 'utf8')), now = Date.parse(q.now), A = make(''), al = A.nwsRead({ features: q.features }).filter((a) => a.to > now);
     console.log(JSON.stringify({ html: A.alertsNow(al, now, now, false), lead: lead(A, al, now) }));
