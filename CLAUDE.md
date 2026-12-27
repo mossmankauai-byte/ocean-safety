@@ -141,7 +141,7 @@ read at an offset around the hit.
   short of staff (Spencer, Onekahakaha, Carlsmith and the north tower at Hāpuna, County Fire Commission, August 2026): the line is
   in the page's lifeguard answer and in the `tip` or `danger` of the record. The State list of guarded beaches does not show either
   case, so read the county's news too. `python3 scripts/test_tower_lines.py` fails when a list, a beach page or an island page gives
-  a lifeguard to a beach whose record says none. The day the Punaluʻu station reopens, take back from git history (the change is
+  a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record. The day the Punaluʻu station reopens, take back from git history (the change is
   the commit that added this paragraph): `lg`, `lg_hours`, `danger`, `caution`, `tip` and `parking` of `punaluu`, the last words of
   the `desc` and `rule` of `punaluu_bay_mouth_rip`, the price, tip and tags of `hi_punaluu_black_sand`, the two tables above, the
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
@@ -153,6 +153,22 @@ read at an offset around the hit.
   is read on a phone at the water's edge: `desc` and `rule` stay under 520 characters each, and the sources they were written from go in
   `source_notes`, which nobody is shown. A count of deaths needs a source that says that number, so give the dates that a county, the police or
   the press reported, or none. `python3 scripts/test_safe_words.py` reads every card and page.
+- A rip current card puts the current where it is, and its arrow (`dir_deg`) points the way the water runs. Until Dec 26 2026 the ʻAnini card had the
+  channel at the east end and told people to stay west of it. The channel is at the west end. Before changing `lat`, `lon` or `dir_deg`, draw the point on
+  a map with the shore, and write where each fact was read in `source_notes`. Every `type` needs a label in `typeLabel` (`openChannelSheet` in
+  `index.html`), and `desc`, `rule` and the label need their Japanese and Hindi. A severity of .7 or more with `tidal_amplify` turns the beach's own pin red
+  on every falling tide (`isDangerCondition`), which is why ʻAnini holds .65. The spinal injury counts on the cards and the beach records are the State
+  Health Department's, each with its years: two tables cover different years, so a count without them reads as a contradiction. After a change run
+  `node scripts/build_assistant_data.mjs`, `build_today_pages.py`, `build_shore_pages.py` and `build_lang_pages.py`, `python3 scripts/live_map.py`, then
+  `python3 scripts/test_rip_cards.py`.
+- An answer in a page's structured data is the answer on the page, word for word. A page corrected by hand has the sentence twice: once in the `FAQPage`
+  block in the head, once in the text. `python3 scripts/test_faq_data.py` compares all of them.
+- Maui County's lifeguard hours change with the season: 7:30am to 6:15pm from September 16 to March 15, and 8am to 6:45pm from March 16 to September 15
+  (its Ocean Safety page, mauicounty.gov/463, read Dec 26 2026). The State list still shows 8am to 4:45pm, so for Maui it is not the source. The eight County
+  beaches hold `8am to 6:15pm daily`, which is true on every day of the year and is what the app, the pages and "Text your group" can all read, and
+  `TOWER_NOTES` in `scripts/build_today_pages.py` gives the two seasons. Big Beach (Mākena) is a State park tower and keeps 8am to 4:45pm. The tower at
+  Hāna Bay is staffed only on Fridays of the County's summer and winter program for children, so its record is `lg:"none"` and the beach is in
+  `TOWER_SHUT`. The guides that count Maui's guarded beaches are in `scripts/data/guide_content_maui.json`, each with its page.
 - A trail the State or a county has closed says so wherever a visitor meets its name. It is set in one place, `status:{k,t,u}` on the trail's record:
   `k` is `closed`, `partial` or `check`, `t` is the notice with its day, `u` is where it was read. `scripts/build_trail_pages.py` puts it in the page's own title and search description, and the
   town, place and list builders put open trails first and the notice on the row. After a change to a `status`, run

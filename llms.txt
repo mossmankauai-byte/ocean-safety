@@ -107,7 +107,7 @@
 - Tavares Beach (North Shore; no lifeguard, hazard warning): https://oceansafety.app/maui/today/tavares
 - Kahului Harbor Beaches (Hoʻaloha / Kanahā Pond) (North Shore; no lifeguard, hazard warning): https://oceansafety.app/maui/today/kahului_harbor
 - Hoʻokipa Beach Park (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/maui/today/hookipa
-- Hāna Bay (East/Hāna; lifeguard tower): https://oceansafety.app/maui/today/hana_bay
+- Hāna Bay (East/Hāna; no lifeguard on most days): https://oceansafety.app/maui/today/hana_bay
 - Hāmoa Beach (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/hamoa
 - Koki Beach (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/koki
 - Waiʻānapanapa Black Sand Beach (Paʻiloa) (East/Hāna; no lifeguard, hazard warning): https://oceansafety.app/maui/today/waianapanapa
@@ -144,7 +144,7 @@
 - Sandy Beach (South Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/sandy_beach
 - China Walls (Koko Kai) (South Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/china_walls
 - Ko Olina Lagoons (Leeward; no lifeguard): https://oceansafety.app/oahu/today/ko_olina_lagoon
-- Pōkaʻī Bay Beach Park (Leeward; lifeguard tower): https://oceansafety.app/oahu/today/pokai_bay
+- Pōkaʻī Bay Beach Park (Leeward; no lifeguard): https://oceansafety.app/oahu/today/pokai_bay
 - Mākaha Beach (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/makaha
 - Māʻili Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/maili
 - Nānākuli Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/nanakuli
