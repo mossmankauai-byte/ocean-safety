@@ -57,58 +57,76 @@ if (workbox) {
   // changes: the document and every icon, changed or not. On a first visit that was the
   // 500 KB document a second time, moments after the page itself had loaded it.
   //
-  // So when an entry is missing at install, first look for a copy that is already here:
-  //   the one the previous version precached (a version bump), and
-  //   the one in the browser's own cache: the same file, or, for the document, the page
-  //   that is open right now (isAppPage: they are all this one file).
-  // Take the newest and ask the host for the entry's headers alone (HEAD, no file). When
-  // the ETag in its answer is that copy's, the file it serves now is that copy, and the
-  // copy's body goes into the precache under the headers the host has just sent. With any
-  // other answer Workbox downloads the file as it always did. Either way the precache ends
-  // up with exactly what the host serves at install time, body and headers, which is what
-  // cache: 'reload' gave. Only a file that changed is downloaded.
+  // So when an entry is missing at install, ask the host for the entry's headers alone
+  // (HEAD, no file): the ETag in its answer names the file it serves now. Then look for
+  // that file where this phone may already hold it, the cheapest place first:
+  //   the copy the previous version precached (a version bump), then
+  //   the browser's own cache: the same file, or, for the document, the page that is open
+  //   right now (isAppPage: they are all this one file).
+  // The first copy that carries that ETag is the file, and its body goes into the precache
+  // under the headers the host has just sent. With no such copy Workbox downloads the file
+  // as it always did. Either way the precache ends up with exactly what the host serves at
+  // install time, body and headers, which is what cache: 'reload' gave. Only a file that
+  // changed is downloaded.
+  //
+  // The look into the browser's own cache is cache: 'only-if-cached', which by the standard
+  // never goes to the network. Not every browser keeps to that: WebKit on Linux downloads
+  // the file instead (measured Dec 27 2026, when every address was asked before one was
+  // chosen: two documents per install). So the search stops at the first copy that is the
+  // file, and the entry's own address is asked first. Such a browser then downloads the file
+  // once, which is what Workbox would have done, and a browser that keeps to the standard
+  // downloads nothing.
   //
   // HEAD and not If-None-Match: the host's 304 carries none of the values that _headers
   // sets, the content security policy among them. A copy kept on a 304 would go on being
   // served under the headers of the day it was first downloaded, so a policy corrected in
   // _headers would not reach a phone until index.html itself changed.
   //
-  // This cannot put a different document in the precache: a copy is used only when the host
-  // itself says it is the current /index.html. A shared place link, whose preview tags are
-  // rewritten on the way out (netlify/edge-functions/share-preview.js), carries no ETag and
-  // is never used. No copy, no ETag, a redirect, or any error: nothing is returned, and
-  // Workbox downloads the file exactly as it did before.
-  const usable = (r) => !!r && r.status === 200 && !r.redirected && !!r.headers.get('etag');
-  const servedAt = (r) => Date.parse(r.headers.get('date') || '') || 0;
-  async function newestCopy(precache, entryUrl) {
-    const copies = [];
+  // This cannot put a different document in the precache: a copy is used only when it
+  // carries the ETag the host has just given for /index.html. A shared place link, whose
+  // preview tags are rewritten on the way out (netlify/edge-functions/share-preview.js),
+  // carries no ETag and is never used. No ETag from the host, no copy with it, a redirect,
+  // or any error: nothing is returned, and Workbox downloads the file exactly as it did
+  // before.
+  const isFile = (r, etag) => !!r && r.status === 200 && !r.redirected && r.headers.get('etag') === etag;
+  async function heldCopy(precache, entryUrl, etag) {
     for (const key of await precache.keys()) {
-      if (new URL(key.url).pathname === entryUrl.pathname) copies.push(await precache.match(key));
+      if (new URL(key.url).pathname !== entryUrl.pathname) continue;
+      const copy = await precache.match(key);
+      if (isFile(copy, etag)) return copy;
     }
     const held = [entryUrl.href];
     if (entryUrl.pathname === '/index.html') {
       for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
         const at = new URL(client.url);
         at.hash = '';
-        if (isAppPage(at)) held.push(at.href);
+        if (isAppPage(at) && !held.includes(at.href)) held.push(at.href);
       }
     }
+    let others = 0;
     for (const href of held) {
-      copies.push(await fetch(href, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => null));
+      const copy = await fetch(href, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => null);
+      if (isFile(copy, etag)) return copy;
+      if (!copy) continue;
+      // An answer that is not the file: an older copy, or a place link. In a browser that
+      // downloads here it was a download, so let go of it, and after two stop asking.
+      if (copy.body) copy.body.cancel().catch(() => {});
+      if (++others === 2) break;
     }
-    return copies.filter(usable).sort((a, b) => servedAt(b) - servedAt(a))[0] || null;
+    return null;
   }
   workbox.precaching.addPlugins([{
     cachedResponseWillBeUsed: async ({ cacheName, request, cachedResponse, event }) => {
       if (cachedResponse || !event || event.type !== 'install') return cachedResponse;
       try {
-        const precache = await caches.open(cacheName);
         const entryUrl = new URL(request.url);
         entryUrl.search = '';
-        const copy = await newestCopy(precache, entryUrl);
-        if (!copy) return cachedResponse;
         const now = await fetch(entryUrl.href, { method: 'HEAD', cache: 'no-store' });
-        if (now.status !== 200 || now.redirected || now.headers.get('etag') !== copy.headers.get('etag')) return cachedResponse;
+        const etag = now.status === 200 && !now.redirected && now.headers.get('etag');
+        if (!etag) return cachedResponse;
+        const precache = await caches.open(cacheName);
+        const copy = await heldCopy(precache, entryUrl, etag);
+        if (!copy) return cachedResponse;
         const keep = new Response(copy.body, { status: 200, headers: now.headers });
         await precache.put(request, keep.clone());
         return keep;
