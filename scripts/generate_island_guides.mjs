@@ -31,7 +31,7 @@ const PATH  = ISLAND_META[island].path;
 const GUIDE = ISLAND_META[island].guide || `${PATH}/guide`;
 const BEACHES = ISLAND_META[island].today || `${PATH}/today`;
 const SITE = 'https://oceansafety.app';
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+const BUILD_DATE = new Date(Date.now() - 36e6).toISOString().slice(0, 10); // today in Hawaiʻi, 10 hours behind UTC
 const PAGES = JSON.parse(readFileSync(`scripts/data/guide_content_${island}.json`, 'utf8'));
 
 const esc = (s) => String(s).replace(/&(?![a-z#0-9]+;)/g, '&amp;').replace(/</g, (m, o, str) => '<'); // body carries limited HTML; only escape stray ampersands

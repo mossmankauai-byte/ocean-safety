@@ -24,7 +24,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
-TODAY = datetime.date.today().isoformat()
+# Today in Hawaiʻi. The machines that build these pages keep UTC, where it is already tomorrow after 2 PM Hawaiʻi time.
+TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()
 FOLDER = {"kauai": "kauai", "maui": "maui", "oahu": "oahu", "hawaii": "big-island"}
 ISLAND_ORDER = ["kauai", "oahu", "maui", "hawaii"]
 ENGLISH_PAGE = re.compile(r"^https://oceansafety\.app/(?:(maui|oahu|big-island)/)?today/[a-z0-9_-]+$")

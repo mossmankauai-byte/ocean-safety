@@ -305,6 +305,10 @@ check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, 
     const list = (await call('find_beaches', { island: b.island })).beaches, open = list.filter((x) => !x.closed).length;
     check(list.findIndex((x) => x.closed) === open, where, 'is listed before an open beach');
     check(!(await call('find_beaches', { island: b.island, lifeguard_only: true })).beaches.some((x) => x.id === b.id), where, 'is on the lifeguard list');
+    check(facts.kid_friendly !== true && !list.some((x) => x.closed && x.kid_friendly), where, 'is still called kid friendly');
+    check(!(await call('find_beaches', { island: b.island, kid_friendly: true })).beaches.some((x) => x.id === b.id), where, 'is on the kids list');
+    const two = (await call('get_beach_conditions', { beaches: [b.id, ALL.find((x) => x.island === b.island && !x.park_closed && x.kid_friendly).id] })).beaches;
+    check(two.length === 2 && two[0].kid_friendly !== true && two[1].kid_friendly === true, where, 'is called kid friendly beside an open beach');
     for (const n of ALL.filter((x) => x.island === b.island)) check(!(await call('get_beach', { beach: n.id })).around.beaches.some((x) => x.id === b.id), where, `is offered near ${n.id}`);
     houseRules(JSON.stringify([facts, live]), where);
   }

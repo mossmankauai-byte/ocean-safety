@@ -65,7 +65,7 @@ def build(island, beaches, css):
                     f'<div class="d">Lifeguard tower{": " + e(b["lifeguard_hours"]) if b.get("lifeguard_hours") else ""}. '
                     f'Check today\'s conditions before you go.</div></a>' for b in guarded)
     ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq}, ensure_ascii=False)
-    today = datetime.date.today().isoformat()
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()    # today in Hawaiʻi, not on the build machine
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0f4c5c">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -85,7 +85,7 @@ def main():
     css = re.search(r"<style>(.*?)</style>", (ROOT / "big-island/today/dangerous-beaches.html").read_text(encoding="utf-8"), re.S).group(1)
     sm_path = ROOT / "sitemap.xml"
     sm = sm_path.read_text(encoding="utf-8")
-    today = datetime.date.today().isoformat()
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()    # today in Hawaiʻi, not on the build machine
     for island in ISLANDS:
         url, n = build(island, beaches, css)
         if f"<loc>{url}</loc>" not in sm:

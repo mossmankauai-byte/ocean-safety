@@ -35,7 +35,8 @@ from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
-TODAY = datetime.date.today().isoformat()
+# Today in Hawaiʻi. The machines that build these pages keep UTC, where it is already tomorrow after 2 PM Hawaiʻi time.
+TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-10))).date().isoformat()
 e = html.escape
 
 ISLANDS = {

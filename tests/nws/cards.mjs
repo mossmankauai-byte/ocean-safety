@@ -14,6 +14,9 @@
  *    No card ever asks anyone but our server.
  * 5. A feed that is down or empty never hides high surf, never prints a zero, never reads calm.
  * 6. When one part is missing or too old, the surf is never in the calm color.
+ * 7. A park its agency has closed says so first on both cards and in the list, never sends anyone to a
+ *    lifeguard, and keeps every warning. No open park is called closed. Run again on made up closures,
+ *    so the path stays tested on the day no park is closed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,11 +28,25 @@ const cases = JSON.parse(read('tests/nws/cases.json')), want = JSON.parse(read('
 const beaches = JSON.parse(read('embed/beaches.json')), js = { badge: read('embed/badge.js'), multi: read('embed/multi.js') };
 const direct = [], fails = [], noApp = new Set(); let checks = 0;
 const ok = (c, m) => { checks++; if (!c) fails.push(m); };
+// Parks an agency has closed, as the cards carry them: island -> {beach id: who says so and the date of the notice}.
+const SHUT_RE = /var SHUT=(\{.*?\});/, shutIn = (s) => { const m = SHUT_RE.exec(s); return m ? JSON.parse(m[1]) : null; };
+const SHUT = shutIn(js.badge);
+ok(SHUT && JSON.stringify(SHUT) === JSON.stringify(shutIn(js.multi)), 'the two cards carry different closed parks, or no list of them');
+const lead = (isl, id, S = SHUT) => ((S || {})[isl] || {})[id] ? `Park closed until further notice (${S[isl][id]}). ` : '';
+// Both cards and the list row for one beach: the closure comes first, or is not there at all.
+function closure(r, isl, id, where, S = SHUT) {
+  const l = lead(isl, id, S);
+  for (const [w, x] of [['one beach card', r.badge[id]], ['several beaches card', r.multi[id]]]) {
+    ok(l ? x.note.startsWith(l) && !/ask a lifeguard|modeled estimate/i.test(x.note) && /before you go\.$/.test(x.note) : !/park closed/i.test(x.note), `${where} ${isl}/${id}: ${w} ${l ? 'does not open with the closure, or sends people to a lifeguard' : 'calls an open park closed'}: "${x.note}"`);
+  }
+  ok(r.multi[id].row === null || /^Park closed/.test(r.multi[id].row) === !!l, `${where} ${isl}/${id}: list row "${r.multi[id].row}"`);
+}
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 // Calm sea and light wind, so the only thing that can raise a warning is the alert.
 // live is the app's feed: null when it is down, else the wave height at the island point.
-async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0 } = {}) {
+async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0, shut = null } = {}) {
+  const src = (f) => shut ? js[f].replace(SHUT_RE, () => 'var SHUT=' + JSON.stringify(shut) + ';') : js[f];
   const ids = beaches[isl].map((b) => b.id), groups = [];
   for (let i = 0; i < ids.length; i += 12) groups.push(ids.slice(i, i + 12));
   const tag = (f, d) => `<script src="https://cards.test/${f}.js" data-island="${isl}" ${d}></script>`;
@@ -40,7 +57,7 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
   await page.route('**/*', (r) => {
     const u = r.request().url(), send = (o, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: typeof o === 'string' ? o : JSON.stringify(o) });
     if (u === 'https://cards.test/') return r.fulfill({ contentType: 'text/html', body: html });
-    const f = /cards\.test\/(badge|multi)\.js/.exec(u); if (f) return r.fulfill({ contentType: 'text/javascript', body: js[f[1]] });
+    const f = /cards\.test\/(badge|multi)\.js/.exec(u); if (f) return r.fulfill({ contentType: 'text/javascript', body: src(f[1]) });
     if (!/^https:\/\/(cards\.test|oceansafety\.app)\//.test(u)) { direct.push(u); return r.abort(); }
     if (u.includes('/api/wx?k=alerts')) return nws === null ? r.abort() : send(typeof nws.body === 'string' ? nws.body : { at: new Date(Date.parse(now) - (nws.age || 0)).toISOString(), ...nws.body }, nws.status);
     if (u.includes('/api/wx?k=cards')) {
@@ -83,6 +100,7 @@ await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
     ok(r.badge[id].ev === w, `${c.name} ${isl}/${id}: one beach card says "${r.badge[id].ev}", the app says "${w}", note "${r.badge[id].note}"`);
     ok(r.multi[id].ev === w, `${c.name} ${isl}/${id}: several beaches card says "${r.multi[id].ev}", the app says "${w}", note "${r.multi[id].note}"`);
     if (r.badge[id].ev) { n++; ok(r.badge[id].chip === 'b' && r.multi[id].chip === 'b' && (r.multi[id].row === null || /high surf/i.test(r.multi[id].row)), `${c.name} ${isl}/${id}: alert without the red surf box or list flag`); }
+    closure(r, isl, id, c.name);
   }
   const any = Object.keys(app).filter((k) => k !== '_not').length > 0;
   ok(!!r.badge.over.ev === any, `${c.name} ${isl}: overview says "${r.badge.over.ev}", the app covers ${any ? 'some' : 'no'} beaches`);
@@ -142,6 +160,18 @@ await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.ke
   }
 })));
 console.log('one part missing ' + Object.keys(parts).join('; ') + ': no calm reading unless everything is fresh, no high surf warning lost');
+// Made up closures on the first and last beach of each island, under calm water, high surf and a failed lookup.
+// Every warning the open card gives is still there, and the closure is in front of it.
+const made = Object.fromEntries(Object.keys(beaches).map((isl) => [isl, Object.fromEntries([beaches[isl][0], beaches[isl][beaches[isl].length - 1]].map((b) => [b.id, 'County of Test, January 2']))]));
+const shutRuns = { 'calm': [none, 0.3, { live: 0.3 }, null], 'open ocean 4 ft': [none, 4, {}, /surf is high today/i], 'no answer on alerts': [null, 0.3, { live: 0.3 }, /could not check for a surf advisory/i], 'all down': [none, null, {}, /check live conditions/i] };
+await pool(Object.entries(shutRuns).flatMap(([k, [nws, sea, o, must]]) => Object.keys(beaches).map((isl) => async () => {
+  const r = await cards(isl, cases[0].now, nws, sea, sea === null ? null : met0, { ...o, shut: made });
+  for (const { id } of beaches[isl]) {
+    closure(r, isl, id, `made up closure, ${k},`, made);
+    if (must && lead(isl, id, made)) for (const x of [r.badge[id], r.multi[id]]) ok(must.test(x.note), `made up closure, ${k}, ${isl}/${id}: a warning was lost behind the closure: "${x.note}"`);
+  }
+})));
+console.log('closed parks     ' + (Object.entries(SHUT || {}).flatMap(([isl, m]) => Object.keys(m).map((id) => `${isl}/${id}`)).join(', ') || 'none today') + '; made up closures under ' + Object.keys(shutRuns).join(', ') + ': the closure comes first, no warning lost');
 await br.close();
 ok(!direct.length, `a card asked someone other than our server: ${direct[0]}`);
 if (noApp.size) console.log('no app record to compare, both cards agree with each other: ' + [...noApp].join(', '));

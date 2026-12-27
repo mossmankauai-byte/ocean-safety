@@ -212,7 +212,7 @@ const dir = path.join(ROOT, 'netlify/functions/data');
 fs.mkdirSync(dir, { recursive: true });
 // --keep-date rewrites the data without moving the built date (used by the test's stale check).
 const prev = fs.existsSync(path.join(dir, 'beaches.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'beaches.json'), 'utf8')) : null;
-const built = process.argv.includes('--keep-date') && prev ? prev.built : new Date().toISOString().slice(0, 10);
+const built = process.argv.includes('--keep-date') && prev ? prev.built : new Date(Date.now() - 36e6).toISOString().slice(0, 10); // today in Hawaiʻi, 10 hours behind UTC
 const target = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : dir;
 fs.mkdirSync(target, { recursive: true });
 fs.writeFileSync(path.join(target, 'beaches.json'), JSON.stringify({ built, ...all }));

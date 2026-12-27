@@ -155,7 +155,7 @@ const pillarRows = pillars.map(p =>
 const desc = `Today's surf, wind and lifeguard information on ${pageCount} ${LABEL} beach pages: readings by coast, the beaches to watch from shore, beach lists and trip guides.`;
 const TITLE = `${LABEL} Beaches Today: Conditions, Lifeguards & Guides`;
 
-const MODIFIED = ((existsSync(OUT) ? readFileSync(OUT, 'utf8') : '').match(/"dateModified":"([0-9-]{10})"/) || [])[1] || new Date().toISOString().slice(0, 10);
+const MODIFIED = ((existsSync(OUT) ? readFileSync(OUT, 'utf8') : '').match(/"dateModified":"([0-9-]{10})"/) || [])[1] || new Date(Date.now() - 36e6).toISOString().slice(0, 10); // today in Hawaiʻi, 10 hours behind UTC
 
 const jsonld = {
   '@context': 'https://schema.org', '@graph': [

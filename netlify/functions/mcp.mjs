@@ -368,6 +368,8 @@ const channelCard = (c) => ({
   stronger_on_falling_tide: c.stronger_on_falling_tide || undefined, map: placeLink('channel', c),
 });
 
+// A park its agency has closed is no kids pick, as in the app (kidOK), whatever the record says in normal times.
+const kidPick = (b) => Boolean(b.kid_friendly) && !b.park_closed;
 const longDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 function card(b) {
   return {
@@ -403,7 +405,7 @@ function facts(b) {
     parking: b.parking || undefined,
     rip_channels: channelsAt(b).map((c) => ({ name: c.name, rule: c.rule, map: placeLink('channel', c) })),
     reef: b.reef, sandy_entry: b.sandy_entry, stream_mouth: b.stream_mouth,
-    good_for: b.good_for, kid_friendly: b.kid_friendly, local_tip: b.tip || undefined,
+    good_for: b.good_for, kid_friendly: kidPick(b), local_tip: b.tip || undefined,
     faces_deg: b.facing_deg,
     source: `OceanSafe beach records (updated ${DATA.built})`,
   };
@@ -612,7 +614,7 @@ async function conditionsFor(names) {
     count: found.length, read_today: true,
     beaches: got.map((c, i) => ({
       ...c.beach, ...nowLine(c), readings: c.readings, alerts: c.alerts, alerts_for_other_shores: c.alerts_for_other_shores,
-      known_hazards: c.known_hazards, parking: c.parking, kid_friendly: found[i].kid_friendly || undefined,
+      known_hazards: c.known_hazards, parking: c.parking, kid_friendly: kidPick(found[i]) || undefined,
     })),
     asked: { island: islands.length === 1 ? ISLANDS[islands[0]] : undefined },
     not_found: missing.length ? missing : undefined, unavailable,
@@ -774,11 +776,11 @@ async function callTool(name, args = {}) {
     if (args.side) { const s = fold(args.side); list = list.filter((b) => fold(b.side).includes(s)); }
     if (!args.include_hazard_only) list = list.filter((b) => !b.hazard_only);
     if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
-    if (args.kid_friendly) list = list.filter((b) => b.kid_friendly);
+    if (args.kid_friendly) list = list.filter(kidPick);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none' && !b.park_closed);
     // Closed parks go last, as closed trails do, so a pick never starts with one.
     list = [...list.filter((b) => !b.park_closed), ...list.filter((b) => b.park_closed)];
-    const out = { count: list.length, beaches: list.slice(0, 40).map((b) => ({ ...card(b), good_for: b.good_for, kid_friendly: b.kid_friendly || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
+    const out = { count: list.length, beaches: list.slice(0, 40).map((b) => ({ ...card(b), good_for: b.good_for, kid_friendly: kidPick(b) || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
     return out;
   }
