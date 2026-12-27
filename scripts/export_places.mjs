@@ -21,4 +21,7 @@ const grab = name => {
   return vm.runInNewContext('(' + ix.slice(i + name.length + 5, j) + ')');
 };
 out.kauai = { acts: grab('ACTS'), markets: grab('FMARKETS'), foods: grab('FOODS') };
+// A place that is shut for a while and expected back keeps its record: its hours open with the words "Closed for now". Here it is
+// marked `shut` and loses its tags, so no rainy day, kids, free or accessible list offers it. The app does the same in _shutNow.
+for (const k of Object.keys(out)) out[k].acts = out[k].acts.map((a) => (/^closed for now/i.test(a.hours || '') ? { ...a, shut: true, tags: [] } : a));
 process.stdout.write(JSON.stringify(out));

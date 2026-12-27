@@ -108,7 +108,7 @@ def page(k, rows):
                         (f"things-to-do-{s}-when-it-rains", f"Things to do on {short} when it rains")):
         if exists(f"{path}/things-to-do/{stem}.html"):
             more += f'<a class="chip" href="/{path}/things-to-do/{stem}">{e(label)}</a>'
-    body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(p) for p in rows)
+    body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + F.shut_line(k, slug_of(k)) + "\n".join(card(p) for p in rows)
             + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Shops, food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
     items = []

@@ -2619,7 +2619,7 @@
   "sections": [
    {
     "h2": "Hours and fees",
-    "body": "<p>The National Park Service lists the park as open 24 hours a day, 7 days a week. The Kahuku Unit, on Highway 11 between mile markers 70 and 71, keeps its own hours: Thursday through Sunday, 8:00 a.m. to 4:00 p.m.</p><p>The park charges an entrance fee by vehicle, by motorcycle or by person. The gate takes cards only. The park fees page lists the current amounts. Hours were read on December 21, 2026.</p>"
+    "body": "<p>The National Park Service lists the park as open 24 hours a day, 7 days a week. The Kahuku Unit, on Highway 11 between mile markers 70 and 71, keeps its own hours: Thursday through Sunday, 8:00 a.m. to 4:00 p.m. The Kīlauea Visitor Center opened again on December 1, 2026 after a renovation. It is open daily, 9:00 a.m. to 5:00 p.m.</p><p>The park charges an entrance fee by vehicle, by motorcycle or by person. The gate takes cards only. The park fees page lists the current amounts. Hours were read on December 21, 2026.</p>"
    },
    {
     "h2": "How to check for a closure today",
@@ -2639,6 +2639,7 @@
    "Entry needs no reservation.",
    "The park charges an entrance fee. The gate takes cards only.",
    "The park lists the Kahuku Unit as open Thursday through Sunday, 8:00 a.m. to 4:00 p.m.",
+   "The Kīlauea Visitor Center opened again on December 1, 2026. It is open daily, 9:00 a.m. to 5:00 p.m.",
    "The park posts closures and alerts at the top of its conditions page."
   ],
   "cautions": [
@@ -2673,6 +2674,7 @@
   ],
   "sources": [
    "https://www.nps.gov/havo/planyourvisit/hours.htm",
+   "https://www.nps.gov/havo/learn/news/20261127-nr-kvc-to-reopen-dec-1.htm",
    "https://www.nps.gov/havo/planyourvisit/fees.htm",
    "https://www.nps.gov/havo/planyourvisit/conditions.htm",
    "https://www.nps.gov/havo/planyourvisit/lava2.htm"

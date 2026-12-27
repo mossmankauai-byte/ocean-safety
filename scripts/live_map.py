@@ -73,6 +73,7 @@ PLACE = {
     "is-haena-state-park-open-today": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "do-i-need-a-reservation-for-haena-state-park-kee-beach": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "is-polihale-open-today": ("at=polihale", "Polihale", BEACHES),
+    "is-secret-falls-open-today": ("tab=family&ll=22.045,-159.355,12.5", "The Wailua River", PLACES),
     "is-the-kalalau-trail-open-today": ("tab=trails&ll=22.215,-159.57,12", "The Kalalau Trail", TRAILS),
     "best-na-pali-view-hike-without-backpacking": ("tab=trails&ll=22.13,-159.66,11.5", "Nā Pali view hikes", TRAILS),
     "is-waimea-canyon-open-today": ("tab=trails&ll=22.08,-159.67,11.5", "Waimea Canyon", TRAILS),
