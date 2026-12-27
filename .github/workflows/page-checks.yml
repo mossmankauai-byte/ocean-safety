@@ -9,6 +9,7 @@ name: Page checks
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 # And no page gives a lifeguard to a beach whose record says there is none.
 # And no card or page calls a beach safe, and a closed trail says so wherever it is listed.
+# And a farmers market is on every page on each day it runs, and nowhere once it has stopped.
 
 on:
   pull_request:
@@ -46,5 +47,7 @@ jobs:
         run: python3 scripts/test_closed_trails.py
       - name: Nothing is called close by when no road joins the two
         run: python3 scripts/test_close_by.py
+      - name: A farmers market shows on each day it runs, and nowhere once it has stopped
+        run: python3 scripts/test_markets.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs

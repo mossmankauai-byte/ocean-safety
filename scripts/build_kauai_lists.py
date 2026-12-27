@@ -12,8 +12,10 @@ How a page is made
     and the row says so. A fact that comes from our June note says that too.
   * The page says what it is ordered by (best/DELIVERY.yml). Kauaʻi lists may name a pick.
   * A row whose place has a record on the map carries data-place, and links the map card. `kind` says which list the
-    record is in: food (the default: food, food truck and drink records), hike, beach or act. `map: false` holds that
-    link while the card still says something the place's website no longer does.
+    record is in: food (the default: food, food truck and drink records), hike, beach, act or market. `map: false`
+    holds that link while the card still says something the place's website no longer does.
+  * The days and hours of a market are not typed here: the builder reads them from its record, so the list, the map and
+    the market's own page cannot disagree.
   * A trail row follows its record: a trail the State lists as closed is never a row, and a row for one that is
     partly open says so.
   * A place in `closed` is never a row on any page in /best/. The page that used to rank it says so in its
@@ -35,11 +37,13 @@ import html
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ctr_page_meta as meta  # noqa: E402
+import market_times as times  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts/data/kauai_lists.json"
@@ -54,7 +58,8 @@ INTRO_RE = re.compile(r'<p class="intro">.*?</p>', re.S)
 NOTE_STYLE = 'font-size:12px;color:var(--mute);margin:-6px 0 16px'
 NOTE_RE = re.compile(r'<p style="' + re.escape(NOTE_STYLE) + r'">.*?</p>', re.S)
 ROW_START = '<div class="pick"'
-RECORDS = {"food": ("FOODS", "FOOD_TRUCKS", "DRINKS"), "hike": ("HIKES",), "beach": ("B",), "act": ("ACTS",)}   # by the word the app opens them with
+RECORDS = {"food": ("FOODS", "FOOD_TRUCKS", "DRINKS"), "hike": ("HIKES",), "beach": ("B",), "act": ("ACTS",),
+           "market": ("FMARKETS",)}   # by the word the app opens them with
 DASH = re.compile("[\u2012\u2013\u2014\u2015]")
 # An ʻokina typed as an apostrophe in a Hawaiian place name.
 PLAIN_OKINA = re.compile(r"Kaua'i|Po'ip|Kapa'a|Lihu'e|Līhu'e|O'ahu|Hawai'i|Kaumuali'i|'Ele'ele")
@@ -67,7 +72,7 @@ def load():
 
 
 def map_ids():
-    """The ids of the Kauaʻi records by kind: what ?food=, ?hike=, ?beach= and ?act= open in the app."""
+    """The ids of the Kauaʻi records by kind: what ?food=, ?hike=, ?beach=, ?act= and ?market= open in the app."""
     ix = (ROOT / "index.html").read_text(encoding="utf-8")
     ids = {}
     for kind, names in RECORDS.items():
@@ -86,6 +91,19 @@ def trail_status():
     """Kauaʻi trails with a closure or a notice on their record, by id."""
     rows = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["trails"]
     return {t["id"]: t["status"] for t in rows if t["island"] == "kauai" and t.get("status")}
+
+
+def market_records():
+    """The Kauaʻi farmers markets on the map, by id."""
+    out = subprocess.run(["node", str(ROOT / "scripts/export_places.mjs")], capture_output=True, text=True, check=True).stdout
+    return {m["id"]: m for m in json.loads(out)["kauai"]["markets"]}
+
+
+def with_hours(page, markets):
+    """The page with each market row's days and hours in front of its town."""
+    said = lambda r: times.when(markets[r["id"]]).replace(":00 ", " ")
+    rows = [{**r, "where": f'{said(r)} · {r["where"]}'} if kind_of(r) == "market" else r for r in page["rows"]]
+    return {**page, "rows": rows}
 
 
 def on_map(row):
@@ -135,6 +153,8 @@ def check_data(d, ids):
                 problems.append(f'{who}: no such kind {row["kind"]}')
             elif row.get("id") and row["id"] not in ids[kind_of(row)]:
                 problems.append(f'{who}: no {kind_of(row)} record {row["id"]} on the Kauaʻi map')
+            if kind_of(row) == "market" and not row.get("id"):
+                problems.append(f"{who}: a market row needs its record, which holds the days and hours")
             if kind_of(row) == "hike" and trails.get(row.get("id")) == "closed":
                 problems.append(f"{who}: the State lists this trail as closed")
             if kind_of(row) == "hike" and trails.get(row.get("id")) == "partial" and "open only" not in row["text"].lower():
@@ -220,11 +240,12 @@ def main():
     d = load()
     check_data(d, map_ids())
     over = json.loads(meta.DATA.read_text(encoding="utf-8"))
+    markets = market_records()
     changed = 0
     for path, page in d["pages"].items():
         p = ROOT / f"{path}.html"
         h = p.read_text(encoding="utf-8")
-        new = build(h, page, path, d["checked"], over)
+        new = build(h, with_hours(page, markets), path, d["checked"], over)
         if new != h:
             changed += 1
             if args.check:

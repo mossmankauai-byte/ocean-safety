@@ -128,7 +128,7 @@ read at an offset around the hit.
   `python3 scripts/test_open_notes.py` and `node tests/lang/run.mjs`.
   The day Polihale reopens, take out: its lines in `OPEN_NOTES` and `LIST_NOTES`, the `caution` on the `polihale` record, the
   second sentence of the intro and the last sentence of "How do you get to Polihale?" on `today/polihale.html` (page and data),
-  the last sentence of the `story` of `fm_kekaha_sat`, and the gate in `guide/is-polihale-open-today.html`,
+  and the gate in `guide/is-polihale-open-today.html`,
   `guide/where-to-stay-on-kauai.html` (both also in `scripts/data/guide_content_kauai.json`) and
   `guide/kauai-driving-times-between-towns.html`. The day the Waiʻanae side of the Kaʻena Point trail reopens: the status on
   `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
@@ -179,6 +179,20 @@ read at an offset around the hit.
   To change one: read the park's own page, change the file and its day, change the cards it names, then run
   `python3 scripts/build_hawaii_pages.py --only=state-park-fees`, the builders of the pages those cards are on, `python3 scripts/live_map.py`
   and `python3 scripts/test_visitor_fees.py`, which reads every card and page. Hāʻena is booked at gohaena.com, not on the State's site.
+- A farmers market is one record and one pin, however many days it runs: `day` is the first day, `days` every day that keeps
+  `start_min` to `end_min`, and `also` the days with hours of their own. Never read `day` alone. The app reads all three through
+  `mktSlots`, the pages through `scripts/market_times.py`, the connector through `times` in its data, the Dashboard through
+  `marketSlots`. Until Dec 26 2026 the pages and the connector read `day`, and Hilo Farmers Market, open daily, was missing from
+  "open today" six days a week. The 44 markets were read that day at the organizer, at the County's list of markets open after
+  Hurricane Lowell or at two calendars. A tip holds no review score. A market that stops: take the record out (`FMARKETS` in
+  `index.html`, `fmarkets` in `data/*.js`), put its name, its page and a line for the reader in `scripts/data/markets_gone.json`,
+  send its page to the island's market list in `_redirects`, take it out of `sitemap.xml` and delete the page. After any change run
+  `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_map_pages.py`, `build_near_pages.py`,
+  `build_trail_pages.py` and `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_markets.py`,
+  and copy the record into `DATA.markets` and `INFO.P` in `dashboard.html`. The Kauaʻi list
+  `best/best-farmers-markets-kauai-and-what-days.html` takes its days and hours from the records. To read again: Princeville (a
+  trial through February 2027), the North Shore Country Market and Queen Kaʻahumanu (their calendars ended on Dec 30 2026), and
+  Hanalei and Keālia, which the County's October 2026 list does not name.
 - A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
   Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it

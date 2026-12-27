@@ -2600,31 +2600,11 @@
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
-    <loc>https://oceansafety.app/kauai/markets/fm-kilauea-thu</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
     <loc>https://oceansafety.app/kauai/markets/fm-hanapepe-thu</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
-    <loc>https://oceansafety.app/kauai/markets/fm-koloa-mon</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
-    <loc>https://oceansafety.app/kauai/markets/fm-kalaheo-tue</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
     <loc>https://oceansafety.app/kauai/markets/fm-kapaa-wed</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
-    <loc>https://oceansafety.app/kauai/markets/fm-lihue-fri</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
-    <loc>https://oceansafety.app/kauai/markets/fm-kekaha-sat</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
@@ -3097,10 +3077,6 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/activities/hi-puukohola-heiau</loc>
-    <lastmod>2026-12-26</lastmod>
-  </url>
-  <url>
-    <loc>https://oceansafety.app/big-island/activities/hi-kona-farmers-market</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
   <url>
@@ -5230,6 +5206,46 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hawaii/state-park-fees</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/markets/fm-kukui-grove-mon</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/markets/fm-anahola-mon</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/markets/fm-kealia-farm</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/markets/fm-waipa-tue</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/markets/fm-princeville-sat</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/markets/fm-queen-kaahumanu</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/markets/fm-honolulu-wed</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/markets/fm-kailua-town-sun</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/markets/fm-kona-village</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/markets/fm-hamakua-sun</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
 </urlset>

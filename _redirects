@@ -144,6 +144,21 @@
 /today/koloa_landing       /today/dangerous-beaches   301
 /today/koloa_landing.html  /today/dangerous-beaches   301
 
+# Farmers markets that no longer run (2026-12-26, scripts/data/markets_gone.json), and the Kona market, which the map
+# lists with the markets now and not with the activities.
+/kauai/markets/fm-kilauea-thu        /kauai/markets/   301
+/kauai/markets/fm-kilauea-thu.html   /kauai/markets/   301
+/kauai/markets/fm-koloa-mon        /kauai/markets/   301
+/kauai/markets/fm-koloa-mon.html   /kauai/markets/   301
+/kauai/markets/fm-kalaheo-tue        /kauai/markets/   301
+/kauai/markets/fm-kalaheo-tue.html   /kauai/markets/   301
+/kauai/markets/fm-lihue-fri        /kauai/markets/   301
+/kauai/markets/fm-lihue-fri.html   /kauai/markets/   301
+/kauai/markets/fm-kekaha-sat        /kauai/markets/   301
+/kauai/markets/fm-kekaha-sat.html   /kauai/markets/   301
+/big-island/activities/hi-kona-farmers-market        /big-island/markets/fm-kona-village   301
+/big-island/activities/hi-kona-farmers-market.html   /big-island/markets/fm-kona-village   301
+
 # --- Operator Dashboard: one file, five segments (merged 2026-08-13) ---
 # The clean routes are what operators were given and what is printed on cards.
 # They do not change; only the file behind them did.

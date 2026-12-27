@@ -228,7 +228,7 @@ const TOOLS = [
     title: 'Farmers markets by day',
     description: 'For visitors asking which farmers markets are open in Hawaiʻi today or on a given day: the markets on '
       + 'Kauaʻi, Maui, Oʻahu or Hawaiʻi Island (Big Island) that OceanSafe has on its map, by day of the week and side of '
-      + 'the island. Returns each market with its day, opening and closing time in Hawaiʻi time, address, parking, what to '
+      + 'the island. Returns each market with the days it runs, opening and closing time in Hawaiʻi time, address, parking, what to '
       + 'look for, whether it is open today, and a link that opens it on the live OceanSafe map. Days and hours are from '
       + 'OceanSafe records and can change on holidays. '
       + 'Answers questions such as: farmers markets on Kauaʻi today, is there a market in Hanalei on Saturday, where to buy local fruit on Maui tomorrow. Free, no sign in.',
@@ -638,29 +638,35 @@ const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(t || '');
 function markets(args, nowMs = Date.now()) {
   const hst = new Date(nowMs - 36e5 * 10), todayIdx = hst.getUTCDay(), nowMin = hst.getUTCHours() * 60 + hst.getUTCMinutes();
   // Where a market stands today by the Hawaiʻi clock, so a market that has shut is never called open.
-  const status = (m) => {
-    if (m.day !== todayIdx) return undefined;
-    const o = clockMin(m.opens), c = clockMin(m.closes);
+  const status = (t) => {
+    const o = clockMin(t.opens), c = clockMin(t.closes);
     if (o != null && nowMin < o) return 'opens later today';
     if (c != null && nowMin >= c) return 'closed for today';
     return c != null ? 'open now' : 'on today';
   };
-  let list = placeAt(DATA.markets, args), want = null;
+  let want = null;
   if (args.day === 'today') want = todayIdx;
   else if (args.day === 'tomorrow') want = (todayIdx + 1) % 7;
   else if (args.day) want = WEEK.findIndex((d) => d.toLowerCase() === args.day);
-  if (want != null && want >= 0) list = list.filter((m) => m.day === want);
-  // Soonest first: today's markets, then the days that follow.
-  list = [...list].sort((a, b) => ((a.day - todayIdx + 7) % 7) - ((b.day - todayIdx + 7) % 7) || a.opens.localeCompare(b.opens));
+  // A market can run several days, some with hours of their own. Each answer gives one day with its hours, the one asked
+  // for or else the next one (0 is today), and `schedule` has them all.
+  const asked = want != null && want >= 0;
+  const on = (m, d) => m.times.find((t) => t.days.includes(WEEK[d]));
+  const list = placeAt(DATA.markets, args).map((m) => {
+    const ahead = (asked ? [(want - todayIdx + 7) % 7] : [0, 1, 2, 3, 4, 5, 6]).find((k) => on(m, (todayIdx + k) % 7));
+    return ahead == null ? null : { m, ahead, t: on(m, (todayIdx + ahead) % 7) };
+  }).filter(Boolean).sort((a, b) => a.ahead - b.ahead || clockMin(a.t.opens) - clockMin(b.t.opens));
   const out = {
     today: WEEK[todayIdx], time_in_hawaii: `${(hst.getUTCHours() % 12) || 12}:${String(hst.getUTCMinutes()).padStart(2, '0')} ${hst.getUTCHours() < 12 ? 'AM' : 'PM'}`, count: list.length,
-    markets: list.slice(0, 20).map((m) => ({
+    markets: list.slice(0, 20).map(({ m, ahead, t }) => ({
       name: m.name, id: m.id, island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
-      day: m.day_name, opens: m.opens, closes: m.closes || undefined, open_today: m.day === todayIdx, today_status: status(m),
+      day: WEEK[(todayIdx + ahead) % 7], opens: t.opens, closes: t.closes || undefined, open_today: !!on(m, todayIdx), today_status: ahead ? undefined : status(t),
+      schedule: m.times.map((x) => `${x.days.length === 7 ? 'Every day' : x.days.join(', ')}: ${x.opens}${x.closes ? ' to ' + x.closes : ''}`),
       address: m.address || undefined, parking: m.parking || undefined, look_for: m.look_for.length ? m.look_for : undefined,
       local_tip: m.tip || undefined, website: m.website || undefined, map: placeLink('market', m),
     })),
-    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, day: want != null && want >= 0 ? WEEK[want] : undefined },
+    asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, day: asked ? WEEK[want] : undefined },
+    no_longer_run: args.island ? DATA.markets_gone[args.island] : undefined,
     source: `OceanSafe market records (updated ${DATA.built})`,
     note: 'Days and hours are from OceanSafe records. Markets close on some holidays and in bad weather, so check with the market before you drive.',
   };

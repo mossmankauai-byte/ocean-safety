@@ -281,6 +281,17 @@ const late = (await rpc('tools/call', { name: 'find_farmers_markets', arguments:
 Date.now = () => NOW;
 check(late.today === 'Wednesday' && late.markets.length > 0 && late.markets.every((m) => m.today_status === 'closed for today'), 'markets late', 'a market that has shut is not marked closed for today');
 check(/already closed for today/.test(late.note), 'markets late', 'the note does not say the markets have closed');
+// A market that runs on several days is there on each of them, with that day's own hours: Hilo is open every day, Anaina Hou
+// opens later on Sunday than on Saturday. And an island with markets that have stopped says which.
+{
+  const on = async (island, day) => (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island, day: day.toLowerCase() } })).structuredContent;
+  for (const day of ['Monday', 'Wednesday', 'Sunday']) check((await on('hawaii', day)).markets.some((m) => m.id === 'fm_hilo_wed_sat' && m.day === day), 'markets every day', `Hilo Farmers Market is missing on ${day}`);
+  const hou = async (day) => (await on('kauai', day)).markets.find((m) => m.id === 'fm_anaina_hou_sat');
+  const sat = await hou('Saturday'), sun = await hou('Sunday');
+  check(sat && sat.opens === '9:00 AM' && sun && sun.opens === '10:00 AM' && sun.day === 'Sunday', 'markets own hours', `Anaina Hou opens at ${sat && sat.opens} on Saturday and ${sun && sun.opens} on Sunday`);
+  check(sun && sun.schedule.length === 2 && !(await hou('Friday')), 'markets schedule', 'the whole week of a market is not in the answer, or it shows on a day it is shut');
+  check(/Only one County Sunshine Market is left/.test((await on('kauai', 'today')).no_longer_run || ''), 'markets gone', 'the Kauaʻi answer does not say which markets no longer run');
+}
 const rainy = (await rpc('tools/call', { name: 'find_things_to_do', arguments: { island: 'oahu', rainy_day: true } })).structuredContent;
 check(rainy.activities.length > 0 && rainy.activities.every((a) => a.fine_in_rain), 'rainy day', 'a place that is not marked fine in rain came back');
 
