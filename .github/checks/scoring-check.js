@@ -10,6 +10,7 @@
  *   e. heavy rain never makes a beach read better
  *   f. a per shore marine reading (LIVE.shores) can only make a beach read worse
  *   g. a park its agency has closed (park_closed) is hidden, has no kid tag and is in no day plan
+ *   h. a place whose hours open with "Closed for now" is in no day plan
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -101,10 +102,20 @@ function serve() {
           const shut = [...B, ...(typeof ACTS !== 'undefined' ? ACTS : [])].filter(x => x.park_closed).map(x => x.id);
           for (const id of shut) if (now[id] && (now[id].s.status !== 'hidden' || now[id].s.kid)) res.fails.push(`${id}: a closed park reads ${now[id].s.status}`);
           const outlook = _planDayOutlook; _planDayOutlook = () => 'ok';      // the water at its best, so the plan reaches for a beach
-          if (shut.length) for (const area of regions) for (const vibe of PLAN_VIBES) for (const day of [0, 1, 4]) {
+          const planned = () => regions.flatMap(area => PLAN_VIBES.flatMap(vibe => [0, 1, 4].flatMap(day => {
             _planArea = area; _planVibe = vibe.key; _planDay = day;
-            for (const s of buildPlanDay()) if (s.ref && shut.includes(s.ref.id)) res.fails.push(`${s.ref.id}: a closed park is in the ${vibe.key} plan for ${area}, day ${day}`);
+            return buildPlanDay().filter(s => s.ref).map(s => ({ ref: s.ref, id: s.ref.id, at: `the ${vibe.key} plan for ${area}, day ${day}` }));
+          })));
+          const places = [...ACTS, ...FOODS, ...DRINKS], forNow = places.filter(_shutNow).map(x => x.id), first = planned();
+          for (const s of first) {
+            if (shut.includes(s.id)) res.fails.push(`${s.id}: a closed park is in ${s.at}`);
+            if (forNow.includes(s.id)) res.fails.push(`${s.id}: closed for now, and in ${s.at}`);
           }
+          const took = places.filter(x => first.some(s => s.ref === x)), kept = took.map(x => x.hours);      // now shut every place a plan took
+          took.forEach(x => { x.hours = 'Closed for now. A test'; });
+          for (const s of planned()) if (took.includes(s.ref)) res.fails.push(`${s.id}: its hours say closed for now, and it is in ${s.at}`);
+          took.forEach((x, i) => { x.hours = kept[i]; });
+          if (!took.length) res.fails.push('no plan holds a place to eat or a thing to do, so the closed for now rule was not tested');
           _planDayOutlook = outlook;
           const shoreBig = await run(Object.assign({}, live, { shores: shoreSet(3) }));
           const big = await run(Object.assign({}, live, { surf: (live.surf || base.surf) * 2 + 1 }));

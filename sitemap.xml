@@ -4898,7 +4898,7 @@
 <url><loc>https://oceansafety.app/guide/is-waimea-canyon-open-today</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://oceansafety.app/guide/is-polihale-open-today</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/is-haleakala-summit-open-today</loc><lastmod>2026-12-22</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/guide/is-hawaii-volcanoes-national-park-open-today</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/guide/is-hawaii-volcanoes-national-park-open-today</loc><lastmod>2026-12-26</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/is-waipio-valley-road-open-today</loc><lastmod>2026-12-22</lastmod></url>
   <url>
     <loc>https://oceansafety.app/hawaii/high-surf-warning-today</loc>
@@ -5242,6 +5242,23 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-hamakua-sun</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+<url><loc>https://oceansafety.app/guide/is-secret-falls-open-today</loc><lastmod>2026-12-26</lastmod></url>
+  <url>
+    <loc>https://oceansafety.app/big-island/activities/hi-kilauea-visitor-center</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/activities/hi-lyman-museum</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/activities/hi-mokupapapa-center</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/activities/hi-hulihee-palace</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
 </urlset>

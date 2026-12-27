@@ -88,7 +88,7 @@
   {"island": "big-island", "name": "Hawaiʻi Volcanoes National Park", "say": "Hawaiʻi Volcanoes National Park", "at": "Kīlauea and Chain of Craters Road", "by": "national",
    "pays": "$30 a vehicle for 7 days, or $15 a person on foot or by bike", "note": "Open day and night.",
    "money": ["$30"], "link": "/big-island/guide/is-hawaii-volcanoes-national-park-open-today",
-   "src": "https://www.nps.gov/havo/planyourvisit/fees.htm", "cards": ["hawaii/hike/kilauea_iki"]},
+   "src": "https://www.nps.gov/havo/planyourvisit/fees.htm", "cards": ["hawaii/hike/kilauea_iki", "hawaii/act/hi_kilauea_visitor_center"]},
   {"island": "big-island", "name": "Puʻuhonua o Hōnaunau National Historical Park", "say": "Puʻuhonua o Hōnaunau", "at": "The Place of Refuge", "by": "national",
    "pays": "$20 a vehicle for 7 days, or $10 a person on foot or by bike", "note": "No cash.",
    "money": ["$20"], "link": "/big-island/activities/hi-puuhonua-honaunau",

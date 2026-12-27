@@ -3452,12 +3452,13 @@ const P={
     name:'Kayak Wailua',type:'Kayak Tour',
     icon:'🛶',
     hero_col:'#dcfce7',
-    // State Parks, Oct 30 2026 (read Dec 26 2026): hiking past the trailhead and access to Uluwehi Falls remain closed after
-    // Hurricane Lowell. The company's site still offers the hike. Until Dec 26 this card called the hike better in rain: do not bring that back.
-    desc:'Guided paddle up the Wailua River. The State lists the hike to Secret Falls as closed',
+    // Read Dec 26 2026. State Parks (Oct 30 notice and the Wailua River park page): hiking past the trailhead and access to Uluwehi Falls
+    // remain closed after Hurricane Lowell. Two kayak companies told Beat of Hawaii that the trail opened again on Dec 16 or 17. Until the State
+    // says so too, the card gives both. Price: Beat of Hawaii, December 2026 ($115 to $125). Until Dec 26 this card called the hike better in rain: do not bring that back.
+    desc:'Guided paddle up the Wailua River. Ask if the hike to Secret Falls is open',
     address:'Wailua River State Park, Kapaa',
     hours:'Departures 8am and 12:30pm daily',
-    price_from:'From $95/person — includes guide',
+    price_from:'From $115 a person, guide included',
     phone:'(808) 822-3388',
     distance:'20 min from north shore, 30 min from Poipu',
     includes:[
@@ -3467,7 +3468,7 @@ const P={
       'Kayak, paddle, life vest, dry bag provided',
       'Swimming in the falls pool when the trail is open'
     ],
-    tip:"State Parks lists the trail to Uluwehi (Secret) Falls as closed after Hurricane Lowell (notice of Oct 30, 2026, read Dec 26, 2026), while the company's site still offers the hike. Ask what your day includes before you pay. The trail crosses streams, which rise fast in heavy rain, so go by the guide's word. Bring water shoes: river rocks are slippery.",
+    tip:"Two kayak companies say the trail to Uluwehi (Secret) Falls opened again on December 16 or 17, 2026. The State's page still listed it as closed when we read it on December 26, 2026. Ask what your day includes before you pay. The trail crosses streams, which rise fast in heavy rain, so go by the guide's word. Bring water shoes: river rocks are slippery.",
     cta:'Book tour',url:'https://kayakwailua.com',code:'',cl:''
   },
   kauaisea:{
@@ -6736,7 +6737,7 @@ function pcNearby(it){
     {arr:(typeof FOODS!=='undefined'?FOODS:[]).filter(x=>!x.venue), open:'openFoodSheet', label:x=>x.type||'food', icon:x=>(x.tags||[]).includes('coffee')?'pin-coffee':'pin-food'}
   ];
   const all=[];
-  pools.forEach(p=>p.arr.forEach(x=>{ if(x.id===it.id || x.lat==null) return; const d=milesBetween(it.lat,it.lon,x.lat,x.lon); if(d<=5) all.push({x,d,p}); }));
+  pools.forEach(p=>p.arr.forEach(x=>{ if(x.id===it.id || x.lat==null || x.park_closed || _shutNow(x)) return; const d=milesBetween(it.lat,it.lon,x.lat,x.lon); if(d<=5) all.push({x,d,p}); }));
   all.sort((a,b)=>a.d-b.d);
   // Nick 2026-12-16: pictures on these tiles, and a row you scroll through. Up to eight, nearest
   // first. A tile shows the place's own credited photo (same licence gate as every hero, with
@@ -7120,9 +7121,10 @@ let TOURS_LIBRARY = [
     id: '726812', category: 'water',
     title: 'Wailua River Kayak & Secret Falls Hike',
     // Read Dec 26 2026 on the tour's page: $145, 4.7 (329 reviews), not for children under 13. Guests in October and November 2026
-    // paddled only, because the trail was closed. State Parks, Oct 30 2026: hiking past the trailhead and Uluwehi Falls remain closed.
-    // When State Parks reopens the trail, take the closure out of the subtitle and set default back to level 'yes'.
-    subtitle: '4 to 5 hours · From $145 · ★ 4.7 (329) · Falls hike listed as closed',
+    // paddled only, because the trail was closed. Two kayak companies say it opened again on Dec 16 or 17 2026, while State Parks (Oct 30 2026)
+    // still lists hiking past the trailhead and Uluwehi Falls as closed. When the State says it is open, take the question out of the subtitle
+    // and set default back to level 'yes'.
+    subtitle: '4 to 5 hours · From $145 · ★ 4.7 (329) · Ask if the falls trail is open',
     icon: '~',
     color: '#16a34a',
     g: 'kayak',
@@ -7133,7 +7135,7 @@ let TOURS_LIBRARY = [
       { if: c => c.brown && (c.precip || 0) > 0.1,       level:'maybe', reason:'River may be high after recent rain' },
       { if: RULES.hourFrom(13),                          level:'maybe', reason:'Most tours run mornings — check tomorrow' }
     ],
-    default: { level:'maybe', reason:'The State lists the falls hike as closed. Ask what the tour covers before you book' }
+    default: { level:'maybe', reason:'The State still lists the falls trail as closed. Two companies say it opened in December' }
   },
   {
     id: '507192', category: 'water',
@@ -7426,6 +7428,9 @@ var _planDay=0, _planArea=null, _planVibe='chill', _planTours=false, _planPickSl
 // Layout A (2026-12-12): controls fold into one summary line, route map folds shut on open.
 var _planCtlOpen=false, _planMapOpen=false, _planMiniMap=null;
 function _planById(arr,id){return arr.filter(function(x){return x.id===id;})[0];}
+// A place that is shut for a while and expected back keeps its card, because guidebooks still send people there. Its hours open
+// with the words "Closed for now", and no plan and no "Close by" row offers it (Punaluʻu Bake Shop after Hurricane Lala, 2026).
+function _shutNow(x){ return /^closed for now/i.test((x && x.hours) || ''); }
 function _planParseHours(h){
   if(!h) return null;
   var s=(''+h).toLowerCase(), re=/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/g, m, t=[];
@@ -7436,6 +7441,7 @@ function _planParseHours(h){
 // Is `item` plausibly open at a daypart (morning≈9a, lunch≈12:30p, dinner≈6p)? Unknown hours → true
 // (don't over-filter). Fixes a lunch-only spot (e.g. Pono Market 6a–2p) being suggested for dinner.
 function _planOpenFor(item, part){
+  if(_shutNow(item)) return false;
   var hr=_planParseHours(item && item.hours);
   if(!hr) return true;
   var target = part==='morning'?9 : part==='lunch'?12.5 : 18;
@@ -7464,7 +7470,7 @@ function _planLandPick(area,used){
   var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'walk')[0];
   if(w) return {kind:(w.kind||'walk'),ref:w};
   if(_planIsKauai() && area==='East Side' && PLAN_BIKE[0]) return {kind:'bike',ref:PLAN_BIKE[0]};
-  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
+  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && !_shutNow(x) && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
   if(a) return {kind:'act',ref:a};
   return null;
 }
@@ -7542,7 +7548,7 @@ function buildPlanDay(){
   // "unknown hours → true" fallback would let all of them clear every daypart — putting a
   // shave-ice window in the Evening meal slot and a bourbon bar in the 9 AM drink slot once
   // Shuffle is on. They stay fully reachable on Town through the venue pin.
-  var PFOODS=FOODS.filter(function(x){return !x.venue;}), PDRINKS=DRINKS.filter(function(x){return !x.venue;});
+  var PFOODS=FOODS.filter(function(x){return !x.venue && !_shutNow(x);}), PDRINKS=DRINKS.filter(function(x){return !x.venue && !_shutNow(x);});
   var drList=PDRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!drList.length) drList=PDRINKS.filter(function(x){return x.r===area;});
   var morn=null, mornKind='drink';
   if(_planIsKauai() && area==='North Shore'){ var tri=_planById(PFOODS,'trilogy_coffee'); if(tri){ morn=tri; mornKind='food'; } } // Trilogy Coffee lives in FOODS — save as 'food' so the heart resolves
@@ -9583,7 +9589,7 @@ function openSheet(id){
   const channels=(b.channels||[]).map(channelCard).join('');
   const cs=channels?`<div class="slbl hazard">Current Hazards</div><div class="prow">${channels}</div>`:'';
   // Nearby family-friendly activities — within 5 mi, expanding to 10 mi if fewer than 3 results
-  const nearbyActs = nearbyItems(b.lat, b.lon, ACTS, 3, 5, 10);
+  const nearbyActs = nearbyItems(b.lat, b.lon, ACTS.filter(a=>!a.park_closed && !_shutNow(a)), 3, 5, 10);
   const nas = nearbyActs.length
     ? `<div class="slbl">Nearby Activities</div><div class="prow">${nearbyActs.slice(0,5).map(x=>nearbyActCard(x.i,x.d)).join('')}</div>`
     : '';

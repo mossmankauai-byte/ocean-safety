@@ -18,6 +18,8 @@ How a page is made
   * Review site scores and "verify" notes in a record are dropped, and dashes
     in hours become "to". The build stops if a dash is left on a page.
   * A food record links to its card on the live map (?island=&food=).
+  * A place that closed while guides still send people to it is no row. A line under the
+    intro says so, with who says it and when (scripts/data/places_closed.json).
   * The hub links the island's other list families (gifts, markets, trails, beach
     lists) when their pages are on disk, so build_gift_pages.py runs before this.
 
@@ -135,6 +137,15 @@ def load():
     return out
 
 
+SHUT = json.loads((ROOT / "scripts/data/places_closed.json").read_text(encoding="utf-8"))
+
+
+def shut_line(k, stem):
+    """What this list says about the places that would be on it if they were open. `stem` is the list's address without the island."""
+    said = [x["line"] for x in SHUT.get(k, []) if any(stem == s or stem.startswith(s + "-") for s in x["lists"])]
+    return f'<p class="intro">{e(" ".join(said))}</p>\n' if said else ""
+
+
 def lists_for(k, rows):
     lab = ISLANDS[k].get("short", ISLANDS[k]["label"])
     out = []
@@ -234,7 +245,7 @@ def page(k, lst, others):
              f"Hours come from our map and can change, so call or check the website first."
              + (f" {lst['note']}" if lst.get("note") else ""))
     more = "".join(f'<a class="chip" href="/{isl["path"]}/food/{o["slug"]}">{e(o["h1"])}</a>' for o in others if o["slug"] != lst["slug"])
-    body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + "\n".join(card(k, p) for p in lst["rows"])
+    body = (f'<h1>{e(lst["h1"])}</h1>\n<p class="intro">{e(intro)}</p>\n' + shut_line(k, lst["slug"]) + "\n".join(card(k, p) for p in lst["rows"])
             + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Food, beaches and today\'s ocean conditions for {e(lab)}, free and no signup</small></a>'
             + f'\n<div class="crosslinks"><div class="lbl">More {e(lab)} food lists</div><div class="chips">{more}</div></div>')
     items = []

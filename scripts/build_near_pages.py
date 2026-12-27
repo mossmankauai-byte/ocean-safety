@@ -187,7 +187,7 @@ def page(k, place, data, all_places):
     close = near(data["beaches"] if kind == "hotel" else swim, lat, lon, 10, cap=10)
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
     food = near(data["food"], lat, lon, 6, cap=8)
-    acts = near(data["acts"], lat, lon, 6, cap=10)
+    acts = near([a for a in data["acts"] if not a.get("shut")], lat, lon, 6, cap=10)      # not a place that is closed for now (export_places.mjs)
     trails = near(data["trails"], lat, lon, 99, cap=12)
     trails = sorted(trails, key=lambda t: t[1].get("status") == "closed")[:4]   # a trail its agency lists as closed comes after every open one
     markets = near(data["markets"], lat, lon, 4, cap=10)

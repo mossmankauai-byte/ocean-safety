@@ -138,9 +138,11 @@ read at an offset around the hit.
   and the gate in `guide/is-polihale-open-today.html`,
   `guide/where-to-stay-on-kauai.html` (both also in `scripts/data/guide_content_kauai.json`) and
   `guide/kauai-driving-times-between-towns.html`. The day the Waiʻanae side of the Kaʻena Point trail reopens: the status on
-  `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
-  Falls reopens: `kayakwailua` and tour `726812` in `index.html`, `kayak` in `dashboard.html`, and the third pick on
-  `best/best-ziplines-adventure-on-the-east-side.html`. Then the builders of the pages that carry them.
+  `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. Uluwehi (Secret)
+  Falls is in dispute: two kayak companies say the trail opened on Dec 16 or 17 2026, the State's pages still list it as closed (read Dec 26).
+  Every place that names it gives both. The day the State says it is open: `kayakwailua` and tour `726812` in `index.html` with their Japanese
+  and Hindi, `kayak` in `dashboard.html`, the third pick on `best/best-ziplines-adventure-on-the-east-side.html`, and
+  `guide/is-secret-falls-open-today.html` with its copy in `scripts/data/guide_content_kauai.json`. Then the builders of the pages that carry them.
 - The counties post park closures on four pages, and a hurricane, a storm or high surf can shut a beach park for months: Kauaʻi on its Parks and Recreation
   page at kauai.gov and in its press releases, Maui at mauicounty.gov/3252 (Park Closures and Updates), Hawaiʻi County at
   `parks.hawaiicounty.gov/facilities-parks/parks-and-facilities-closures` with a calendar of monthly maintenance days (Kahaluʻu, Pohoiki), and Honolulu in its
@@ -230,6 +232,16 @@ read at an offset around the hit.
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
   Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it
   cannot parse as open.
+- On Maui, Oʻahu and Hawaiʻi Island a closed shop, restaurant or truck is in `scripts/data/places_closed.json`, with who says so and on which day
+  (Kauaʻi's are in `closed` of `scripts/data/kauai_lists.json`). Its records are out of `data/*.js`, and its `line` stands under the intro of every
+  food or gift list that would hold it, because guidebooks still send people there. A place that expects to open again may keep one card, in `acts`,
+  with hours that open "Closed for now": the app reads those words (`_shutNow` in `index.html`), so no day plan and no row of places nearby offers it,
+  `scripts/export_places.mjs` takes its tags off, so no list for kids or rain holds it, and its page asks "Is it open?" first. Punaluʻu Bake Shop is the
+  one, since Hurricane Lala flooded it in August 2026. The restaurants, trucks, bars and shops of the three islands were looked up on Dec 26 2026, the
+  supermarkets only in part. The search that finds a closure: the name with yelp.com as the only site, because Yelp puts CLOSED or TEMP. CLOSED and the
+  month in the title. A listing lags, so say who says it. The day a place opens: put its records back from git history, the old hours, price and tip on the card, take it out of the file, then run
+  `node scripts/build_assistant_data.mjs`, `build_gift_pages.py`, `build_food_pages.py`, `build_place_pages.py`, `build_near_pages.py`,
+  `python3 scripts/live_map.py` and `python3 scripts/test_list_pages.py`.
 - A page builder run by hand writes more than the change you made. Afterwards run
   `python3 scripts/build_page_cards.py --no-draw` and `python3 scripts/live_map.py`, and after
   `scripts/build_best_pages.py` or `scripts/build_season_pages.py` run `python3 scripts/add_list_map_question.py` first.
