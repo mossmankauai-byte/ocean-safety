@@ -11,7 +11,7 @@ scripts/data/visitor_fees.json is the one place a price is kept. This reads the 
 
 - the card of each place on the map (price and tags of an activity, parking line of a beach or trail),
 - the page of all fees, hawaii/state-park-fees.html,
-- the lists of free things to do, and the guides with a line of free places,
+- the lists of free things to do (the Kauaʻi one in /best/ too), and the guides with a line of free places,
 - pages that still give a price from before.
 
 After a price change: read the agency's page, change the JSON and its `read` day, change the
@@ -36,7 +36,8 @@ OLD = [("Park entry $5/car", "Kōkeʻe and Waimea Canyon charge $5 a person and 
        ("Free lot at the park plus roadside on S. Kīhei Rd", "the Kamaʻole I lot charges visitors $10 a day"),
        ("$10 adults / kids free", "Kīlauea Point is $11 with the booking fee"),
        ("book via gostateparks.hawaii.gov. No permit, no entry", "Hāʻena is booked at gohaena.com"),
-       ("reservation through gostateparks.hawaii.gov. No reservation, no entry", "Hāʻena is booked at gohaena.com")]
+       ("reservation through gostateparks.hawaii.gov. No reservation, no entry", "Hāʻena is booked at gohaena.com"),
+       ("Free (reservation required)", "Keʻe Beach is in Hāʻena State Park, which charges visitors $5 a person")]
 SKIP = {"node_modules", "tests", "tools", "docs"}
 
 FAILS = []
@@ -103,6 +104,13 @@ def the_free_lists(recs):
             if kind == "act":
                 paid[f"/{FOLDER[island]}/activities/{i.replace('_', '-')}"] = p["name"]
                 paid[f"act={i}"] = p["name"]
+    # the Kauaʻi list in /best/ has rows of its own: scripts/build_kauai_lists.py
+    kauai = (ROOT / "best/best-free-things-to-do-kauai.html").read_text(encoding="utf-8")
+    rows = re.findall(r'<div class="pick-links">(.*?)</div>', kauai)
+    ok(len(rows) >= 5, f"best/best-free-things-to-do-kauai.html: only {len(rows)} rows found, so this check reads nothing")
+    for href in re.findall(r'href="(/\?[^"]*)"', "".join(rows)):
+        hit = next((n for u, n in paid.items() if html.unescape(href).endswith(u)), None)
+        ok(hit is None, f"best/best-free-things-to-do-kauai.html: lists {href} as free, and {hit} charges visitors")
     for f in lists:
         for href in re.findall(r'<h2><a href="([^"]+)"', f.read_text(encoding="utf-8")):
             hit = next((n for u, n in paid.items() if html.unescape(href).endswith(u)), None)

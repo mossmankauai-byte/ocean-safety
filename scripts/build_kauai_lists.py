@@ -26,7 +26,12 @@ How a page is made
 A post-processor: it rewrites the page's data block, title line, opening lines and rows in place, leaves the
 rest alone (the live map block stays where scripts/live_map.py put it) and is safe to run twice. The search
 title and description of each page are in scripts/data/ctr_meta_overrides.json, and this script applies them
-to its own pages the way scripts/ctr_page_meta.py does, so one run leaves a page whole.
+to its own pages the way scripts/ctr_page_meta.py does, so one run leaves a page whole. It also names each list
+on best/index.html the way the list names itself, and moves the page's day in sitemap.xml up to the day in `checked`.
+
+A new list starts as a copy of a finished list page with the address changed in its head and its data block. Then add its
+row to best/index.html, its entry to the two data files, run this script, scripts/build_page_cards.py (it draws the share
+picture) and scripts/live_map.py.
 
 Usage: python3 scripts/build_kauai_lists.py [--check]
 Test:  python3 scripts/test_kauai_lists.py
@@ -47,6 +52,8 @@ import market_times as times  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts/data/kauai_lists.json"
+INDEX = ROOT / "best/index.html"
+SITEMAP = ROOT / "sitemap.xml"
 SITE = "https://oceansafety.app"
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -233,6 +240,28 @@ def build(h, page, path, checked, over):
     return "\n".join(lines)
 
 
+def index_page(d):
+    """best/index.html with each list named the way the list names itself."""
+    h = INDEX.read_text(encoding="utf-8")
+    for path, page in d["pages"].items():
+        rx = re.compile(rf'(<a class="row" href="/{re.escape(path)}"><span class="nm">)[^<]*(</span>)')
+        if len(rx.findall(h)) != 1:
+            sys.exit(f"best/index.html: expected one link to {path}")
+        h = rx.sub(lambda m: m.group(1) + html.escape(page["h1"], quote=False) + m.group(2), h)
+    return h
+
+
+def sitemap(d):
+    """sitemap.xml with no list dated before the day its places were read. A later day stays."""
+    x = SITEMAP.read_text(encoding="utf-8")
+    for path in d["pages"]:
+        rx = re.compile(rf"(<loc>{re.escape(SITE)}/{re.escape(path)}</loc>\s*<lastmod>)([^<]*)(</lastmod>)")
+        if len(rx.findall(x)) != 1:
+            sys.exit(f"sitemap.xml: expected one entry for {path}")
+        x = rx.sub(lambda m: m.group(1) + max(m.group(2), d["checked"]) + m.group(3), x)
+    return x
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="write nothing and exit 1 if a page would change")
@@ -241,15 +270,15 @@ def main():
     check_data(d, map_ids())
     over = json.loads(meta.DATA.read_text(encoding="utf-8"))
     markets = market_records()
+    built = {ROOT / f"{path}.html": build((ROOT / f"{path}.html").read_text(encoding="utf-8"), with_hours(page, markets), path, d["checked"], over)
+             for path, page in d["pages"].items()}
+    built.update({INDEX: index_page(d), SITEMAP: sitemap(d)})
     changed = 0
-    for path, page in d["pages"].items():
-        p = ROOT / f"{path}.html"
-        h = p.read_text(encoding="utf-8")
-        new = build(h, with_hours(page, markets), path, d["checked"], over)
-        if new != h:
+    for p, new in built.items():
+        if new != p.read_text(encoding="utf-8"):
             changed += 1
             if args.check:
-                print(f"would change: {path}")
+                print(f"would change: {p.relative_to(ROOT)}")
             else:
                 p.write_text(new, encoding="utf-8")
     print(f'{len(d["pages"])} Kauaʻi lists | {"would change" if args.check else "changed"}: {changed}')

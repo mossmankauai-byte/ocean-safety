@@ -83,15 +83,22 @@ read at an offset around the hit.
   shop or trail record or to one of these, run `python3 scripts/build_gift_pages.py`, `python3 scripts/build_food_pages.py`
   and `python3 scripts/build_trail_pages.py` in that order, then `python3 scripts/live_map.py`, because they write each
   page whole and the map goes back in last, then `python3 scripts/test_list_pages.py`.
-- Seven Kaua'i lists in `/best/` (happy hour, fish tacos, Hawaiian BBQ, south shore bars, mai tais and the two fine dining
-  lists) are written from `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row was read at the place's
-  own website on the day in `checked`, and the row says where and when. The same file lists the places found closed (RumFire
-  and The Beach House, after Hurricane Lowell in September 2026), and no page in `/best/` may name one of them as a row. A row
-  links to the place's card on the map only while the card agrees with the website: `map: false` holds the link back, with the
-  reason beside it. The script also sets each page's search title and description from `scripts/data/ctr_meta_overrides.json`.
-  To change a row, read the place's website again, change the file and its `checked` day, then run
-  `python3 scripts/build_kauai_lists.py` and `python3 scripts/test_kauai_lists.py`. The other lists in `/best/` are still as
-  delivered in June 2026, before the hurricane: check a place at its own website before leaning on one.
+- Twenty-one Kaua'i lists in `/best/` (happy hour, fish tacos, Hawaiian BBQ, bars, mai tais, fine dining, markets, food trucks, easy hikes,
+  Nā Pali views, snorkeling, turtles, sunset, waterfalls, Waimea lookouts, free things, getting around and the Keʻe reservation) are written from
+  `scripts/data/kauai_lists.json` by `scripts/build_kauai_lists.py`. Every row says where its facts were read and on which day (`checked`): at the
+  place's own website, or, where the cloud session cannot open that site, through web search with the source named. Never write that a website was
+  read when only a search result was. The same file lists the places found closed (RumFire and The Beach House, after Hurricane Lowell in September
+  2026), and no page in `/best/` may name one of them as a row. A row links to the place's card on the map only while the card agrees with the
+  website: `map: false` holds the link back, with the reason beside it. The script also sets each page's search title and description from
+  `scripts/data/ctr_meta_overrides.json` (65 and 160 characters at most), the page's name on `best/index.html` and its day in `sitemap.xml`.
+  To change a row, read the place's website again, change the file and its `checked` day, then run `python3 scripts/build_kauai_lists.py` and
+  `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. The other lists in `/best/` are still as delivered
+  in June 2026, before the hurricane: check a place at its own website before leaning on one.
+- In which months the sun goes down into the ocean at a beach is worked out by `scripts/sunset_months.py` from the outline of the island, not from
+  `facing`. The sunset list on Kaua'i gives those months, and `python3 scripts/test_kauai_lists.py` holds them to it. It does not see a neighbor
+  island: say in words when one stands on the horizon.
+- No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
+  open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
   record in `index.html`, set by hand from the agency's own notice (`on` is the day of the notice). Salt Pond Park on
   Kaua'i has it since Dec 26 2026 (County parks notice updated Dec 18, after Hurricane Lowell). The app gives such a beach
