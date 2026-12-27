@@ -73,6 +73,7 @@ for (const [isl, tree] of Object.entries(TREES)) {
   a = await call('k=beaches&island=' + isl, { m: 'down', w: 'down' }); ok(a.r.status === 200 && BRIEF.test(a.edge) && a.j.b === null && a.j.time === null, `${isl}: nothing answered`);
 }
 ok(pages === 154, `${pages} beach pages, expected 154`);
+for (const [isl, P] of Object.entries(PAGE_POINTS)) for (const [l, k] of [[P.w, 0], [P.m, 1]]) ok(l.every((_, i) => Object.values(P.b).some((v) => v[k] === i)), `${isl}: a point no page reads is asked for`);
 
 // ── 2. the rain layer and the day planner ──
 const app = read('index.html'), old = read('steward.html'), demo = read('p/demo.html');

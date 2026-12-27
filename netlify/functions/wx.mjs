@@ -139,15 +139,28 @@ export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = [num(W && W[wi].wind_speed_10m), num(W && W[wi].uv_index), num(M && M[mi].wave_height)];
   return { at, b, whole: Object.values(b).every((r) => r.every((v) => v !== null)) };
 }
+// Waves at these points. A beach that shares a point (card_points.mjs) is asked for at its own pin when that point has
+// no waves while others do. On Dec 27 2026 one had lost them, and two beaches with waves of their own read "n/a".
+// Gives back the points and the answer together, since such a beach then stands on a row of its own.
+async function waves(pts, fields) {
+  const read = (l, ...time) => getSea(meteo('marine', `${q(l)}${fields}&length_unit=imperial`), ...time);
+  const m = await read(pts.m), rows = [].concat(m || []), pin = (id) => pts.b[id].slice(2);
+  if (rows.length !== pts.m.length || !hasSea(rows)) return [pts, m];
+  const lost = Object.keys(pts.b).filter((id) => !hasSea(rows[pts.b[id][1]]) && String(pin(id)) !== String(pts.m[pts.b[id][1]]));
+  const own = lost.length ? [].concat(await read(lost.map(pin), 2500, 1200) || []) : [];
+  if (!lost.length || own.length !== lost.length) return [pts, m];
+  const b = { ...pts.b, ...Object.fromEntries(lost.map((id, i) => [id, [pts.b[id][0], rows.length + i, ...pin(id)]])) };
+  return [{ ...pts, m: [...pts.m, ...lost.map(pin)], b }, [...rows, ...own]];
+}
 async function cards(url) {
   const island = url.searchParams.get('island') || '';
   const pts = Object.hasOwn(CARD_POINTS, island) && url.search === '?k=cards&island=' + island ? CARD_POINTS[island] : null;
   if (!pts) return answer({ error: 'bad request' }, 400);
-  const [w, m] = await Promise.all([
+  const [w, [at, m]] = await Promise.all([
     getJSON(meteo('forecast', `${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`), 6000),
-    getSea(meteo('marine', `${q(pts.m)}&current=wave_height&length_unit=imperial`)),
+    waves(pts, '&current=wave_height'),
   ]);
-  const out = cardReadings(pts, w, m);
+  const out = cardReadings(at, w, m);
   if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, SHORT);
   return answer({ at: out.at, b: out.b }, 200, out.whole ? LONG : SHORT);
 }
@@ -155,7 +168,7 @@ async function cards(url) {
 // Readings at every beach that has a page, for those pages, the island pages and the daily job that writes them.
 // One answer for the whole island, so opening a page sends nothing to Open-Meteo and costs no call of its own.
 // Answered, kept and refused as the cards are above. The points are the cards' own, plus the beaches that have a
-// page and no card. Beaches that share a card point sit in the same cell of both models, so only the air
+// page and no card. Beaches that share a card point read the same and lie within 4 km of it, so only the air
 // temperature could differ between them, by the height of the land, and these are all beaches.
 // `time` is when the readings are for, Hawaiʻi time: the older of the two feeds, so no page calls one newer than it is.
 const PAGE_ONLY = {
@@ -165,8 +178,10 @@ const PAGE_ONLY = {
 };
 export const PAGE_POINTS = Object.fromEntries(Object.entries(CARD_POINTS).map(([isl, c]) => {
   const more = Object.entries(PAGE_ONLY[isl] || {}), at = more.map(([, p]) => p), { _island, ...b } = c.b;
-  more.forEach(([id, p], i) => { b[id] = [c.w.length + i, c.m.length + i, ...p]; });
-  return [isl, { w: [...c.w, ...at], m: [...c.m, ...at], b }];
+  // The overview has no page. A point of its own comes last in the file, so it falls off here.
+  const [w, m] = [c.w, c.m].map((l, k) => l.slice(0, Math.max(...Object.values(b).map((v) => v[k])) + 1));
+  more.forEach(([id, p], i) => { b[id] = [w.length + i, m.length + i, ...p]; });
+  return [isl, { w: [...w, ...at], m: [...m, ...at], b }];
 }));
 const BEACH_W = { current: { air: 'temperature_2m', rain: 'precipitation', wind: 'wind_speed_10m', gust: 'wind_gusts_10m', dir: 'wind_direction_10m', uv: 'uv_index' },
                   daily: { wind_max: 'wind_speed_10m_max', gust_max: 'wind_gusts_10m_max', uv_max: 'uv_index_max', rain_sum: 'precipitation_sum' } };
@@ -191,11 +206,11 @@ async function beaches(url) {
   const island = url.searchParams.get('island') || '';
   const pts = Object.hasOwn(PAGE_POINTS, island) && url.search === '?k=beaches&island=' + island ? PAGE_POINTS[island] : null;
   if (!pts) return answer({ error: 'bad request' }, 400);
-  const [w, m] = await Promise.all([
+  const [w, [at, m]] = await Promise.all([
     getJSON(meteo('forecast', `${q(pts.w)}${ask(BEACH_W)}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch`), 6000),
-    getSea(meteo('marine', `${q(pts.m)}${ask(BEACH_M)}&length_unit=imperial`)),
+    waves(pts, ask(BEACH_M)),
   ]);
-  const out = pageReadings(pts, w, m);
+  const out = pageReadings(at, w, m);
   if (!out) return answer({ at: new Date().toISOString(), time: null, b: null }, 200, SHORT);
   return answer({ at: out.at, time: out.time, b: out.b }, 200, out.whole ? LONG : SHORT);
 }
