@@ -77,7 +77,6 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
 # one of these: it is taken out of the record itself (scripts/test_safe_words.py), or the card keeps it.
 REWORD = [
     ("centre", "center"),          # US spelling in page copy; the record is left as written
-    ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
     ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
     ("metres", "meters"),
     ("One of the most photographed black-sand coves in Hawaiʻi", "A black-sand cove"),

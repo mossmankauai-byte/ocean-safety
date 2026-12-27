@@ -58,9 +58,6 @@ export const GAUGES = {
   },
 };
 
-// Beaches whose map pin sits more than 500 m from the sand, so matching uses the shore instead.
-const SHORE_PT = { hanamaulu: [21.9930, -159.3397], mahaulepu: [21.8888, -159.4159], kalapaki: [21.9604, -159.3506] };
-
 const HOUR = 3600e3;
 const RIVER_STALE = 6 * HOUR;   // gauges report about hourly; an older last reading is not "now"
 const ADV_KM = 0.5;
@@ -145,10 +142,7 @@ export function readAdvisories(j, island, beaches) {
     if (!e.isStatewide && e.islandId !== STATE_ISLAND[island]) continue;
     const wide = !!(e.isStatewide || e.isIslandWide);
     const locs = (e.locations || []).filter((l) => l && l.geometry);
-    const ids = wide ? [] : beaches.filter((b) => {
-      const [la, lo] = SHORE_PT[b.id] || [b.lat, b.lon];
-      return locs.some((l) => wktKm(l.geometry, la, lo) <= ADV_KM);
-    }).map((b) => b.id);
+    const ids = wide ? [] : beaches.filter((b) => locs.some((l) => wktKm(l.geometry, b.lat, b.lon) <= ADV_KM)).map((b) => b.id);
     if (!wide && !ids.length) continue;
     const ms = stateMs(e.postedDate);
     const place = e.locationName || ((/ at (.+?),[^,]*$/.exec(e.title || '') || [])[1]) || '';

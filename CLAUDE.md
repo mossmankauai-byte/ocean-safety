@@ -205,7 +205,7 @@ read at an offset around the hit.
   send its page to the island's market list in `_redirects`, take it out of `sitemap.xml` and delete the page. After any change run
   `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_map_pages.py`, `build_near_pages.py`,
   `build_trail_pages.py` and `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_markets.py`,
-  and copy the record into `DATA.markets` and `INFO.P` in `dashboard.html`. The Kauaʻi list
+  and `node scripts/build_dashboard_places.mjs`. The Kauaʻi list
   `best/best-farmers-markets-kauai-and-what-days.html` takes its days and hours from the records. To read again: Princeville (a
   trial through February 2027), the North Shore Country Market and Queen Kaʻahumanu (their calendars ended on Dec 30 2026), and
   Hanalei and Keālia, which the County's October 2026 list does not name.
@@ -219,6 +219,20 @@ read at an offset around the hit.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
   rewrite every page they own, so keep only the pages your change is on.
+- A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
+  stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
+  to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test
+  because of it. A beach pin goes on the sand by the lifeguard tower, or where most people get in. Read the spot at the State's own testing station
+  (`scripts/build_water_stations.py` knows where they are), at the agency, or from the street address, and draw it on a map before you trust it: two
+  of our sources had the same wrong point. After moving one run `node scripts/build_assistant_data.mjs`, `python3 scripts/build_water_stations.py`,
+  `node scripts/build_embed_data.mjs`, `node scripts/build_card_points.mjs` and `build_embed_data.mjs` again, `node scripts/build_dashboard_places.mjs`,
+  the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
+- The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
+  `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
+  takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
+- A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards
+  had one. Where a fact was read goes in `source_notes`. A place that no source knows comes off: the map had an ʻAnini fishing pier that is not
+  there and four food trucks nobody lists. `python3 scripts/test_pins.py` reads every card for both.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.
