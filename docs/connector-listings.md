@@ -27,6 +27,7 @@ Wait until the pull request that adds the card and the new tools is merged and l
 | find_native_species | Find native species | Plants and animals found only in Hawaiʻi, with where they are recorded and notes with a named source |
 
 All eleven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
+An answer on beaches, trails, markets, rip currents, tides or things to do opens with the National Weather Service surf, storm or tsunami alert in effect there, and the row of each place names its own.
 
 ## 1. Claude connector directory
 
@@ -118,8 +119,8 @@ Review information the form asks for:
   1. "Is it safe to swim at Waimea Bay today?" It gives readings and the known hazard, and says it does not give a verdict.
   2. "What is the surf at Bondi Beach?" It says no OceanSafe beach matches. Hawaiʻi only.
   3. "Book me a snorkel tour on Maui." It has no booking tool and no paid links.
-- A short video walkthrough link and release notes ("First release: seven read only tools and a beach card").
-- Tool annotations, for the justification boxes: every tool is read only (readOnlyHint true, destructiveHint false, idempotentHint true). It never writes, books or changes anything. openWorldHint is true on the two tools that fetch live public feeds (beach conditions: Open-Meteo and NWS; tides: NOAA) and false on the five that only read our own beach, rip channel, jellyfish and trail records.
+- A short video walkthrough link and release notes ("First release: eleven read only tools and a map card for each answer").
+- Tool annotations, for the justification boxes: every tool is read only (readOnlyHint true, destructiveHint false, idempotentHint true). It never writes, books or changes anything. openWorldHint is true on the nine tools that read a live public feed and false on the two that only read our own records (ahupuaʻa and native species). Every one of the nine reads the National Weather Service alerts, so an answer on beaches, trails, markets or things to do names an alert in effect there. Beach conditions also read Open-Meteo, and tides also read NOAA.
 - Personal data: none is asked for or returned. Requests carry a beach or island name only.
 - The card: one inline card, no nested frames. It loads map tile images from https://server.arcgisonline.com and nothing else. It makes no network calls.
 

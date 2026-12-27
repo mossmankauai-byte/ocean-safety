@@ -5,6 +5,7 @@ name: Page checks
 # in the numbers, so nobody can tell whether a search visitor ever landed there. And the
 # name is OceanSafe, one word, everywhere: a page that says it another way fails here.
 # And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
+# And the alert on the pages people land on goes by the shores, the names and the words the app has today.
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 # And no page gives a lifeguard to a beach whose record says there is none.
@@ -35,6 +36,8 @@ jobs:
         run: python3 scripts/one_name.py --check
       - name: The live map is on every page that should have it
         run: python3 scripts/live_map.py --check
+      - name: The alert scripts of the pages follow the matcher, the records and the words of the app
+        run: node scripts/page_alert.mjs --check
       - name: Every sitemap page stays on its own address
         run: python3 scripts/check_no_jump.py
       - name: Kaua'i lists name no closed place and match the day they were read
@@ -73,3 +76,5 @@ jobs:
         run: node tests/tours/run.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
+      - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules
+        run: node tests/mcp/run.mjs

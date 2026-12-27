@@ -571,6 +571,7 @@ CWB_GEN = "https://health.hawaii.gov/cwb/clean-water-branch-home-page/general-he
 AQUARIUM = "https://www.waikikiaquarium.org/interact/box-jellyfish-calendar/"
 STATE_SIGNS = "https://oceansafety.hawaii.gov/understanding-beach-warning-signs/"
 # NWS Honolulu high surf criteria, full face heights in feet, read from SURF_INFO on 21 Dec 2026.
+SURF_READ = "2026-12-21"      # the day SURF_ROWS was read there
 SURF_ROWS = [("North facing shores", 15, 25), ("West facing shores, Hawaiʻi Island", 8, 12),
              ("West facing shores, other islands", 12, 20), ("South facing shores", 10, 15), ("East facing shores", 10, 15)]
 
@@ -583,6 +584,14 @@ def island_hubs():
     return links((ISL[k]["hub"], f'{ISL[k]["label"]} beaches today') for k in ORDER)
 
 
+# The alerts in effect. scripts/page_alert.mjs writes them for the daily job (high_surf_now in scripts/prerender_conditions.py), and the
+# browser reads them again when the page is opened. This builder keeps what is there.
+def alerts_now():
+    p = ROOT / P.HIGH_SURF
+    m = P.NOW_RE.search(p.read_text(encoding="utf-8")) if p.exists() else None
+    return m.group(0) if m else '<section class="grp" id="alerts-now"></section><!--/alerts-now-->'
+
+
 def high_surf(data):
     trs = "".join(f"<tr><td>{e(s)}</td><td>{a} feet</td><td>{w} feet</td></tr>" for s, a, w in SURF_ROWS)
     facing = ""
@@ -590,15 +599,17 @@ def high_surf(data):
         n = {s: sum(1 for b in data[k] if S.shore(b) == s) for s in ("north", "east", "south", "west")}
         facing += (f'<li><strong>{e(ISL[k]["label"])}:</strong> {n["north"]} north facing, {n["east"]} east facing, '
                    f'{n["south"]} south facing and {n["west"]} west facing beaches. <a href="{ISL[k]["hub"]}">Today\'s readings for each</a>.</li>')
-    body = (f'<div class="grp"><h2>Where today\'s advisory or warning is posted</h2><p class="note">The National Weather Service office in Honolulu '
+    body = (f'{alerts_now()}\n<div class="grp"><h2>Where the official alert is posted</h2><p class="note">The National Weather Service office in Honolulu '
             f'issues every High Surf Advisory and High Surf Warning for Hawaiʻi. Its <a href="{CFW}" rel="noopener">Coastal Hazard Message</a> '
             f'names the shores of each island that are under one and when it ends. The <a href="{NWS_SURF}" rel="noopener">surf forecast</a> '
-            'gives expected wave heights by shore for today and tomorrow. This page does not copy either one, so read today\'s there.</p>'
-            f'<p class="note">Each OceanSafe beach page shows any National Weather Service alert in force for that beach: {island_hubs()}.</p></div>'
+            'gives expected wave heights by shore for today and tomorrow.</p>'
+            '<p class="note">This page reads the alerts each time you open it. To tell which beaches one covers, OceanSafe compares the shores and the '
+            'forecast zones it names with the zone each beach is in and the way it faces. We have no beaches on Molokaʻi, Lānaʻi and Niʻihau, '
+            f'so for those read the Coastal Hazard Message.</p><p class="note">Each OceanSafe beach page shows the alert in force for that beach: {island_hubs()}.</p></div>'
             '<div class="grp"><h2>How big the surf has to be, by shore</h2>'
             f'<table class="rd"><tr><th>Shore</th><th>Advisory at</th><th>Warning at</th></tr>{trs}</table>'
             f'<p class="note">Wave face heights from the <a href="{SURF_INFO}" rel="noopener">National Weather Service Honolulu high surf criteria</a>, '
-            f'read {B.human(TODAY)}.</p></div>'
+            f'read {B.human(SURF_READ)}.</p></div>'
             f'<div class="grp"><h2>Which beaches face which shore</h2><ul class="list">{facing}</ul>'
             '<p class="note">North facing shores get the big swells from November through April, and south facing shores get them in summer. '
             'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
@@ -606,8 +617,9 @@ def high_surf(data):
             'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
             '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches OceanSafe lists on the four islands</a> are on one page.</p></div>')
     qa = [("Is there a high surf warning in Hawaiʻi today?",
-           "The National Weather Service in Honolulu posts every High Surf Advisory and Warning in its Coastal Hazard Message at weather.gov/hfo, "
-           "naming the shores of each island. OceanSafe does not copy it to this page. Each OceanSafe beach page shows the alert in force for that beach."),
+           "The list at the top of this page is read from the National Weather Service each time you open it. It has every High Surf Advisory and High Surf "
+           "Warning in effect on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, the shores each one names, when it ends and the beaches it covers. "
+           "The official text is the Coastal Hazard Message at weather.gov/hfo."),
           ("What is the difference between a High Surf Advisory and a High Surf Warning?",
            "The size of the waves. On north facing shores the National Weather Service issues an advisory at 15 foot faces and a warning at 25. "
            "On south and east facing shores it is 10 and 15. On west facing shores it is 12 and 20, or 8 and 12 on Hawaiʻi Island."),
@@ -615,12 +627,12 @@ def high_surf(data):
            "North facing shores, from November through April. South facing shores get their large swells in summer."),
           ("Can I swim on another shore during a warning?",
            "A warning names shores, not whole islands. Read which shores are named, pick a beach on a shore that is not, choose one with a lifeguard tower and ask the lifeguard.")]
-    lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. This page shows where the National Weather Service posts today's, "
-            "how big the surf has to be by shore, and which beaches face which way.")
-    return shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Where to Check | OceanSafe",
-                 "Where the National Weather Service posts today's High Surf Advisory or Warning for Hawaiʻi, the wave heights that trigger one by shore, "
-                 "and which beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island face that shore.",
-                 "High surf warning today in Hawaiʻi: where to check", "High surf warning today", lede, body, qa, [])
+    lede = ("High surf alerts in Hawaiʻi are issued by shore, not by island. Here is every High Surf Advisory and High Surf Warning in effect, "
+            "the shores it names, when it ends, and the beaches on our map that it covers.")
+    return P.with_css(shell("high-surf-warning-today", "High Surf Warning Today in Hawaiʻi: Which Beaches | OceanSafe",
+                            "Every High Surf Advisory and Warning in effect in Hawaiʻi, island by island: the shores each one names, when it ends and the "
+                            "beaches on our map that it covers.",
+                            "High surf warning today in Hawaiʻi: which shores and beaches", "High surf warning today", lede, body, qa, []))
 
 
 def jellyfish():
@@ -808,7 +820,7 @@ def tide_hub():
 
 
 # Pages whose answer changes by the day. Listed in their own group on the hub.
-DAILY = ([("high-surf-warning-today", "High surf warning today: where to check"),
+DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
           ("box-jellyfish-calendar", "Box jellyfish calendar, four islands")]
          + [(brown_slug(k), f'Brown water advisory, {ISL[k]["label"]}') for k in ORDER]
          + ([("tide-times", "Tide times by station")] if TIDES else []))

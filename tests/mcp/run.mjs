@@ -7,7 +7,8 @@
 // It fails when an answer, a tool description or the card breaks a house rule:
 // a dash character, the word "safe" as a verdict, a count of drownings or rescues,
 // a place with no map link, utm_source, paid links, an island outside the four,
-// a reading left in an answer whose feed was down, or card data that is stale.
+// a reading left in an answer whose feed was down, card data that is stale, or a
+// surf, storm or tsunami alert that an answer does not open with and name at each place.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,7 +34,7 @@ const WANT = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/expected.json
 const marineAlert = (now) => ({ features: [{ properties: { id: 'sca', event: 'Small Craft Advisory', headline: 'Small Craft Advisory', status: 'Actual', messageType: 'Alert', ends: new Date(now + 864e5).toISOString(), geocode: { UGC: ['PHZ116'] } } }] });
 const nws = { state: { features: CASES.find((c) => c.name === 'dec16_warning').features }, point: marineAlert(NOW) };
 const asked = [], nwsAsked = [];
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, opts) => {
   const host = new URL(url).host;
   asked.push(host);
   if (!feedsUp) throw new Error('feed down');
@@ -41,6 +42,10 @@ globalThis.fetch = async (url) => {
     const kind = String(url).includes('point=') ? 'point' : 'state';
     nwsAsked.push(kind);
     if (nws[kind] === 'down') return new Response('{}', { status: 503 });
+    if (nws[kind] === 'hangs') return new Promise((_, no) => { // the timer keeps Node running until the connector gives up
+      const up = setTimeout(() => {}, 2e4);
+      opts.signal.addEventListener('abort', () => { clearTimeout(up); no(new Error('timed out')); });
+    });
     return new Response(JSON.stringify(nws[kind]), { status: 200, headers: { 'content-type': 'application/json' } });
   }
   if (!FEEDS[host]) throw new Error('feed down');
@@ -118,7 +123,8 @@ for (const t of tools) {
   for (const other of names) if (other !== t.name) check(!t.description.includes(other), where, `description names another tool (${other})`);
   check(/^For visitors|^Facts for|^Ocean conditions/.test(t.description), where, 'description does not open with the audience or the answer');
   const a = t.annotations || {};
-  check(a.readOnlyHint === true && a.destructiveHint === false && typeof a.openWorldHint === 'boolean', where, 'readOnlyHint, destructiveHint and openWorldHint must all be set');
+  check(a.readOnlyHint === true && a.destructiveHint === false, where, 'readOnlyHint and destructiveHint must be set');
+  check(a.openWorldHint === !/^(get_ahupuaa|find_native_species)$/.test(t.name), where, 'openWorldHint must be true on a tool that reads a live feed, and false on one that does not');
 }
 
 const { resources } = await rpc('resources/list');
@@ -210,6 +216,7 @@ for (const c of CASES) {
     check(r.alerts.some((a) => a.event === 'Small Craft Advisory'), where, 'the marine alert was lost');
     check(r.unavailable.length === 0, where, `reads as unavailable: ${r.unavailable}`);
     check([...r.alerts, ...(r.alerts_for_other_shores || [])].every((a) => !(Date.parse(a.ends) <= now)), where, 'an alert that has ended is listed');
+    check(r.alerts.every((a, i) => !i || !r.alerts[i - 1].starts || a.starts), where, 'an alert still to come is listed before one in force');
   }
 }
 { // An alert that has not started is listed with its start.
@@ -239,11 +246,12 @@ Date.now = () => NOW; Object.assign(nws, good);
     Date.now = () => Date.parse(d.now); nws.state = { features: d.features };
     for (const b of ALL) {
       const r = await ask({ beach: b.id }), a = r.alerts[0], ev = d.big[b.island], where = `${d.name}, ${b.island}/${b.id}`;
-      if (!ev) { check(!r.alerts.some((x) => x.what_to_do || /^(Tsunami|Hurricane|Tropical Storm) (Warning|Advisory|Watch)$/.test(x.event)) && !/Say this first/.test(r.note), where, `an alert that does not count here is listed: ${r.alerts.map((x) => x.event)}`); continue; }
+      if (!ev) { check(!r.alerts.some((x) => x.what_to_do || /^(Tsunami|Hurricane|Tropical Storm) (Warning|Advisory|Watch)$/.test(x.event)) && !/Tsunami|Hurricane|Tropical/.test(r.say_first), where, `an alert that does not count here is listed: ${r.alerts.map((x) => x.event)}`); continue; }
       const big = r.alerts.find((x) => x.what_to_do), src = d.features.find((f) => f.properties.event === ev).properties;
       check(big?.event === ev && (/ Watch$/.test(ev) && !/^Tsunami/.test(ev) || a === big), where, `the alerts are ${r.alerts.map((x) => x.event)}`);
       check(big?.ends === (src.ends || undefined) && !big?.starts, where, 'an end or a start the Weather Service did not give');
-      check(r.note.startsWith(`A National Weather Service ${ev} is in effect for ${b.island_name}. Say this first: ${big?.what_to_do} `) && /Do not suggest a beach/.test(r.note) === !/^(Hurricane|Tropical Storm) Watch$/.test(ev), where, `the note says "${r.note.slice(0, 200)}"`);
+      check(/Swim near a lifeguard/.test(r.note) === /^(Hurricane|Tropical Storm) Watch$/.test(ev), where, 'the note says where to swim under an alert to keep away from the shore, or not under a storm watch');
+      check(r.say_first?.startsWith(`Say this first. A National Weather Service ${ev} is in effect for ${b.island_name}. ${big?.what_to_do}`) && /Do not suggest a beach/.test(r.say_first) === !/^(Hurricane|Tropical Storm) Watch$/.test(ev), where, `the answer starts with "${r.say_first?.slice(0, 200)}"`);
     }
     houseRules(JSON.stringify(await ask({ beaches: ['hanalei', 'hapuna', 'kaanapali', 'waikiki'] })), d.name);
   }
@@ -251,7 +259,103 @@ Date.now = () => NOW; Object.assign(nws, good);
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8'))[3];
   Date.now = () => Date.parse(d.now); nws.state = { features: d.features };
   const all = await ask({ beaches: ['hanalei', 'hapuna', 'kahaluu', 'waikiki'] });
-  check((all.note.match(/Say this first/g) || []).length === 2 && /Hurricane Warning is in effect for Hawaiʻi Island/.test(all.note) && /Hurricane Watch is in effect for Oʻahu/.test(all.note), 'a hurricane day on three islands', all.note.slice(0, 700));
+  check(/^Say this first\. A National Weather Service Hurricane Warning is in effect for Hawaiʻi Island\. .* A National Weather Service Hurricane Watch is in effect for Oʻahu\. .* Do not suggest a beach, a trail or a tour on Hawaiʻi Island until that alert ends\./.test(all.say_first) && all.say_first.match(/A National Weather Service/g).length === 2, 'a hurricane day on three islands', all.say_first);
+  check(JSON.stringify(all.alerts.map((a) => [a.event, a.islands])) === '[["Hurricane Warning",["Hawaiʻi Island"]],["Hurricane Watch",["Oʻahu"]]]', 'a hurricane day on three islands', `the card is given ${JSON.stringify(all.alerts)}`);
+  Date.now = () => NOW; Object.assign(nws, good);
+}
+{ // THE ALERTS IN THE ANSWERS FROM OUR RECORDS: lists of beaches, trails, things to do, markets and rip currents, tides and jellyfish days.
+  // What each place has is worked out here from the app's records, in the table behind the alert line of our pages, and for a beach
+  // compared with what the app says (tests/nws/expected.json).
+  const { make } = await import(path.join(ROOT, 'scripts/page_alert.mjs')), A = make('');
+  const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8')), CODE = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
+  const call = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); return { s: r.structuredContent, text: r.content.map((c) => c.text) }; };
+  const tableRow = (island, key) => { const x = A.T[island][key]; return typeof x === 'string' ? A.T[island][x] : x; };
+  const LISTS = [['find_beaches', 'beaches', 'b', 'beaches'], ['find_trails', 'trails', 't', 'trails'], ['find_things_to_do', 'activities', 'a', 'places'], ['find_farmers_markets', 'markets'], ['get_rip_channels', 'channels', 'c', 'rip currents']];
+  const BIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8')), CALLS = /^(Leave the shore now|Stay off the beach and out of the water|Be ready to leave the shore|Stay away from the shore|Use caution today)\./, seen = { surf: 0, big: 0, last: 0 };
+  for (const d of [...CASES, ...BIG]) {
+    const now = Date.parse(d.now), high = A.nwsRead({ features: d.features }).filter((a) => /^High Surf/.test(a.ev));
+    Date.now = () => now; nws.state = { features: d.features }; nws.point = { features: [] };
+    await ask({ beach: 'hanalei' }); // reads the list again: an answer from our records takes one up to a minute old
+    nwsAsked.length = 0;
+    // The tsunami and storm alerts on an island. Only Maui on the hurricane day has two.
+    const big = (island) => [d.big?.[island], island === 'maui' && d.big?.hawaii === 'Hurricane Warning' && 'Hurricane Watch'].filter(Boolean);
+    const surf = (island, kind, id) => {
+      const x = kind && tableRow(island, kind === 'c' ? 'b:' + DATA.channels.find((c) => c.id === id).beach_id.replace(/_/g, '-') : `${kind}:${id.replace(/_/g, '-')}`), m = x && A.mark(high, island, x, now);
+      return m ? A.line(m) : '';
+    };
+    for (const b of ALL) { // the table and the app agree on the beaches
+      const w = WANT[d.name]?.[b.island], said = surf(b.island, 'b', b.id);
+      if (w) check(w[b.id] ? said.startsWith(w[b.id]) && (!w._then[b.id] || said.endsWith(w._then[b.id])) : said === (w._due[b.id] || ''), `${d.name}, ${b.island}/${b.id}`, `the pages say "${said}", the app ${w[b.id]}, ${w._then[b.id]}, ${w._due[b.id]}`);
+    }
+    // What opens the answer, and the alerts the card gets.
+    const opens = (s, text, islands, hit, of, what, where) => {
+      const on = islands.filter((i) => big(i).length), first = s.say_first || '';
+      check(!!first === !!(on.length || hit) && (!first || (text[0] === first && first.startsWith('Say this first. A National Weather Service '))), where, `it opens with "${text[0].slice(0, 120)}"`);
+      check(hit ? first.includes(`at ${hit} of the ${of} ${what} in this answer`) : !/high surf alert/.test(first), where, `${hit} of ${of} have a surf alert, and it says "${first.slice(-330)}"`);
+      const got = Object.fromEntries(islands.map((i) => [i, (s.alerts || []).filter((a) => a.islands.includes(CODE[i]))]));
+      for (const i of islands) {
+        check(got[i].map((a) => a.event).join() === big(i).join(), where, `the card shows ${got[i].map((a) => a.event)} for ${i}, not ${big(i)}`);
+        check(got[i].filter((a) => CALLS.test(a.what_to_do)).length === (big(i).length ? 1 : 0), where, `${i} has more than one call, or none`);
+        if (big(i).length) check(new RegExp(`${big(i)[0]} is in effect for [^.]*${CODE[i]}`).test(first), where, `it does not open with the ${big(i)[0]} of ${i}`);
+      }
+      check((s.alerts || []).every((a) => a.islands.length && a.islands.every((n) => islands.some((i) => CODE[i] === n))), where, 'an alert names an island that is not in the question');
+      check(/Do not suggest a beach/.test(first) === on.some((i) => !/^(Hurricane|Tropical Storm) Watch$/.test(big(i)[0])), where, 'the advice to suggest no beach is missing, or stands where it should not');
+      check(!s.unavailable?.includes('alerts') && !/could not be fully checked/.test(s.note), where, 'reads as unchecked');
+      if (/Do not suggest a beach/.test(first)) check(!/Swim near/.test(s.note), where, 'the note says where to swim under an alert to keep away from the shore');
+      houseRules(text.join('\n'), where);
+      seen.big += on.length; seen.surf += hit;
+    };
+    for (const island of ['kauai', 'maui', 'oahu', 'hawaii', undefined]) {
+      const islands = island ? [island] : Object.keys(CODE);
+      for (const [tool, key, kind, what] of LISTS) {
+        if (!island && tool === 'get_rip_channels') continue;
+        const { s, text } = await call(tool, { island }), where = `${d.name}, ${tool} ${island || 'on all islands'}`, codes = [];
+        for (const x of s[key]) {
+          const i = island || Object.keys(CODE).find((k) => CODE[k] === x.island), own = surf(i, kind, x.id), want = [...big(i), own].filter(Boolean).join(', ') || undefined;
+          check(x.alert === want, where, `${x.id} has "${x.alert}", not "${want}"`);
+          codes.push(x.closed ? 2 : own ? 1 : 0);
+        }
+        opens(s, text, islands, codes.filter((_, n) => kind && surf(island || Object.keys(CODE).find((k) => CODE[k] === s[key][n].island), kind, s[key][n].id)).length, s[key].length, what, where);
+        if (/^find_(beaches|trails|things)/.test(tool)) { check(codes.every((c, n) => !n || c >= codes[n - 1]), where, `places under an alert, or closed, stand before others: ${codes.join('')}`); seen.last += new Set(codes).size > 1; }
+      }
+      const jelly = await call('get_box_jellyfish_days', { island });
+      opens(jelly.s, jelly.text, islands, 0, 0, '', `${d.name}, jellyfish ${island || 'on all islands'}`);
+      if (!island) continue;
+      const tide = await call('get_tides', { island }), where = `${d.name}, tides ${island}`, wave = big(island).some((e) => /^Tsunami/.test(e));
+      opens(tide.s, tide.text, islands, 0, 0, '', where);
+      check(wave ? !tide.s.stations.length && /left out while a tsunami alert/.test(tide.s.note) && !/"height_ft"/.test(tide.text.join()) : tide.s.stations.length > 0, where, wave ? 'gives tide times under a tsunami alert' : 'gives no tide times');
+    }
+    // One beach: every beach by its facts, and one on each island by the other answers.
+    for (const b of ALL) for (const tool of ['get_beach', ...(['hanalei', 'hapuna', 'kaanapali', 'waikiki'].includes(b.id) ? ['get_tides', 'get_rip_channels', 'get_box_jellyfish_days'] : [])]) {
+      const { s, text } = await call(tool, { beach: b.id }), where = `${d.name}, ${tool} ${b.id}`, own = surf(b.island, 'b', b.id), bigs = big(b.island), first = s.say_first || '';
+      check((s.alerts || []).filter((a) => a.what_to_do).map((a) => a.event).join() === bigs.join(), where, `alerts: ${(s.alerts || []).map((a) => a.event)}`);
+      check(!!first === !!(own || bigs.length) && (!first || text[0] === first) && first.includes(own) && (!own || /do not suggest getting in the water there until it ends/.test(first)), where, `it opens with "${first}"`);
+      if (bigs.length) check(first.startsWith(`Say this first. A National Weather Service ${bigs[0]} is in effect for ${b.island_name}. `), where, `it opens with "${first.slice(0, 160)}"`);
+      if (own && !/ from /.test(own.slice(0, 26))) check(s.alerts.some((a) => own.startsWith(a.event) && !a.starts), where, 'the surf alert in force is not among its alerts');
+      if (tool === 'get_beach') for (const x of s.around.beaches) check(x.alert === ([...bigs, surf(b.island, 'b', x.id)].filter(Boolean).join(', ') || undefined), where, `nearby ${x.id} has "${x.alert}"`);
+      if (tool === 'get_tides') check(s.stations.length > 0 === !/^Tsunami/.test(bigs[0]), where, 'tide times under a tsunami alert, or none without one');
+    }
+    check(!nwsAsked.length, d.name, `the alerts were read ${nwsAsked.length} more times within a minute`);
+    // Several beaches read now, on two islands.
+    for (const [i, k] of [['kauai', 'oahu'], ['maui', 'hawaii'], ['oahu', 'maui']]) {
+      const some = [...ALL.filter((b) => b.island === i).slice(3, 7), ...ALL.filter((b) => b.island === k).slice(-2)], { s, text } = await call('get_beach_conditions', { beaches: some.map((b) => b.id) });
+      opens(s, text, [i, k], some.filter((b) => surf(b.island, 'b', b.id)).length, 6, 'beaches', `${d.name}, six beaches on ${i} and ${k}`);
+    }
+  }
+  check(seen.surf > 500 && seen.big > 150 && seen.last > 100, 'alerts in the lists', `too few cases to mean anything: ${JSON.stringify(seen)}`);
+  // A list a minute old is read again. One that does not come is not waited for longer than 2.5 seconds, and is said, with the last alerts we know.
+  Object.assign(nws, good); Date.now = () => NOW; await ask({ beach: 'hanalei' });
+  nwsAsked.length = 0; Date.now = () => NOW + 59e3; await call('find_beaches', { island: 'kauai' });
+  check(!nwsAsked.length, 'alerts within a minute', 'read again too soon');
+  Date.now = () => NOW + 61e3; await call('find_beaches', { island: 'kauai' });
+  check(nwsAsked.join() === 'state', 'alerts after a minute', `asked for: ${nwsAsked}`);
+  for (const bad of ['hangs', 'down', { title: 'hi' }]) {
+    nws.state = bad; Date.now = () => NOW + 3 * 61e3;
+    const t0 = performance.now(), { s, text } = await call('find_beaches', { island: 'kauai' }), took = performance.now() - t0, where = `a list of beaches while the alerts are ${typeof bad === 'string' ? bad : 'malformed'}`;
+    check(took < 3500, where, `took ${Math.round(took)} ms`);
+    check(s.unavailable.includes('alerts') && /do not say there are none/.test(s.note) && s.beaches.length > 9, where, 'does not say that the alerts could not be checked');
+    check(/^High Surf Warning/.test(s.beaches.find((b) => b.id === 'hanalei').alert) && /high surf alert/.test(text[0]), where, 'the warning we knew of was dropped');
+  }
   Date.now = () => NOW; Object.assign(nws, good);
 }
 // A lookup that fails, or answers with something unreadable, is said out loud, and a known alert that has not ended stays.
@@ -387,7 +491,7 @@ const tKona = (await rpc('tools/call', { name: 'get_tides', arguments: { beach: 
 check(tHilo.stations[0]?.station_id === '1617760' && tKona.stations[0]?.station_id === '1617433', 'tides', 'wrong station for Hawaiʻi Island');
 
 // ── the test files and docs follow the same dash rule ──
-for (const f of ['tests/mcp/prompts.json', 'tests/mcp/run.mjs', 'netlify/functions/mcp.mjs', 'netlify/functions/data/nws_surf.mjs', 'scripts/sync_nws_copies.py', 'scripts/build_assistant_data.mjs', 'scripts/fix_today_map_links.py', 'docs/connector-listings.md', 'docs/youtube-description-links.md', 'docs/server.json', 'llms.txt', 'assistant.html']) {
+for (const f of ['tests/mcp/prompts.json', 'tests/mcp/run.mjs', 'netlify/functions/mcp.mjs', 'netlify/functions/data/nws_surf.mjs', 'netlify/functions/data/nws_lines.mjs', 'netlify/functions/card/beach-card.html', 'tests/mcp/buttons.mjs', 'scripts/sync_nws_copies.py', 'scripts/build_assistant_data.mjs', 'scripts/fix_today_map_links.py', 'docs/connector-listings.md', 'docs/youtube-description-links.md', 'docs/server.json', 'llms.txt', 'assistant.html']) {
   const p = path.join(ROOT, f);
   if (!fs.existsSync(p)) { check(false, f, 'file is missing'); continue; }
   const t = fs.readFileSync(p, 'utf8').replace(/\\u20\d\d/g, '');

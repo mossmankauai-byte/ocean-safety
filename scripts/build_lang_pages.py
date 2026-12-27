@@ -208,6 +208,7 @@ def shell(lang, title, desc, url, alts, ld, body):
 {CSS.replace('FONT', t['font'])}
 </style>
 <script src="/ph.js" defer></script>
+<script src="/assets/page-alert-{lang}.js" defer></script>
 <link rel="stylesheet" href="/assets/brand.css">
 </head>
 <body>

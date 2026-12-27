@@ -126,12 +126,12 @@
     });
     var alert=said.map(function(s){return s.t;}).join('. ');
     var me={isl:D.k},big=nwsFind((al||[]).filter(function(x){return NWS_WORDS[x.ev];}),me,now),watch=nwsWatch(al,me,now),box='';
-    function tell(x,cls){
+    function tell(x,cls,plus){
       var w=NWS_WORDS[x.ev];
-      return '<div class="cn-alert'+cls+'"><b>'+esc(x.ev)+' in effect for '+esc(D.n)+till(x)+'. '+w.call+'.</b> '+w.why+' '+w.act+(/^Tsunami/.test(x.ev)?' Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener">tsunami.coast.noaa.gov</a>.':'')+' Source: '+HFO+'.</div>';
+      return '<div class="cn-alert'+cls+'"><b>'+esc(x.ev)+' in effect for '+esc(D.n)+till(x)+'. '+w.call+'.</b> '+w.why+' '+w.act+(plus?' A '+plus.ev+' is in effect as well'+till(plus)+'. '+NWS_WORDS[plus.ev].why:'')+(/^Tsunami/.test(x.ev)?' Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener">tsunami.coast.noaa.gov</a>.':'')+' Source: '+HFO+'.</div>';
     }
-    if(big)box=tell(big,'');
-    if(watch&&(!big||(watch.ev==='Hurricane Watch'&&/^Tropical/.test(big.ev))))box+=tell(watch,' cn-wait');
+    if(big)box=tell(big,'',watch&&watch.ev==='Hurricane Watch'&&/^Tropical/.test(big.ev)?watch:null);
+    else if(watch)box=tell(watch,' cn-wait');
 
     function up(r,e){return r?r[e]:99;}
     function low(p,q){return up(p.r,1)-up(q.r,1)||up(p.r,0)-up(q.r,0)||up(p.x,1)-up(q.x,1)||(p.b.v==null)-(q.b.v==null)||p.b.v-q.b.v||(!p.b.g)-(!q.b.g)||(p.b.n<q.b.n?-1:1);}

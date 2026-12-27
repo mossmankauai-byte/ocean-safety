@@ -435,6 +435,46 @@ def test_tsunami_and_storm_alerts_go_by_island():
     assert seen == {"Tsunami Warning", "Tsunami Advisory", "Tsunami Watch", "Hurricane Warning", "Tropical Storm Warning", "Hurricane Watch", "Tropical Storm Watch"}, seen
 
 
+def test_the_high_surf_page():
+    """What the daily job writes into /hawaii/high-surf-warning-today: every alert by island and shore with its beaches and the time it was
+    read, and a dated start of the search description, which never holds a tsunami or a storm alert and never says that there is none. A
+    check that failed leaves the page alone. tests/nws/pages.mjs compares the same answer with the app, beach by beach."""
+    page, at = (ROOT / P.HIGH_SURF).read_text(encoding="utf-8"), P.datetime.datetime.fromisoformat
+    days = {c.get("name"): c for c in json.loads((ROOT / "tests/nws/cases.json").read_text())}
+    big = json.loads((ROOT / "tests/nws/big.json").read_text())
+    now_part = lambda h: P.NOW_RE.search(h)[0]
+    words = lambda h: re.sub(r" (?=[,.])", "", re.sub(r"\s+", " ", text(now_part(h))))
+    descs = lambda h: [m[3] for m in P.DESC_RE.finditer(h)]
+    plain = [P.LEAD_RE.sub("", d, count=1) for d in descs(page)]
+    assert len(plain) == 3 and all(len(d) <= 160 and "NWS" not in d for d in plain), plain
+
+    day = P.high_surf_now(page, days["follows"]["features"], at("2026-12-27T08:00:00-10:00"))
+    said = words(day)
+    assert "read at 8:00 AM on Sunday, December 27, 2026, Hawaiʻi time." in said, said
+    assert "High Surf Advisory until Sun Dec 27, 11:59 PM, then a High Surf Warning until Mon Dec 28, 11:59 PM for north facing shores. 12 of our 32 beaches there: " in said, said
+    assert 'href="/today/hanalei"' in now_part(day) and 'href="/big-island/today/' in now_part(day) and "None" not in said and "No high" not in said, said
+    lead = "Dec 27: NWS High Surf Advisory until Sun Dec 27, 11:59 PM, then a High Surf Warning until Mon Dec 28, 11:59 PM on Kauaʻi, Maui and Oʻahu; "
+    assert [d.startswith(lead) and d.endswith("(read 8:00 AM HST). " + p) for d, p in zip(descs(day), plain)] == [True] * 3, descs(day)
+    assert '"dateModified": "2026-12-27"' in day.replace('":"', '": "') and "Updated December 27, 2026" in day and P.CALM_CSS in day
+    assert P.high_surf_now(day, days["follows"]["features"], at("2026-12-27T08:00:00-10:00")) == day      # running again changes nothing
+    house_rules(day, "the high surf page")
+
+    assert P.high_surf_now(day, None, at("2026-12-27T12:00:00-10:00")) == day                              # not read
+    none = P.high_surf_now(day, [], at("2026-12-29T06:00:00-10:00"))
+    assert re.search(r'<p class="cn-p" data-nosnippet>No High Surf Advisory or High Surf Warning was in effect at our 154 beaches when this was '
+                     r"read, at 6:00 AM on Tuesday, December 29, 2026, Hawaiʻi time", now_part(none)), words(none)
+    assert descs(none) == plain and "High Surf Advisory until" not in now_part(none) and "/today/" not in now_part(none), descs(none)
+
+    storm = P.high_surf_now(day, big[0]["features"], at(big[0]["now"]))
+    said = words(storm)
+    assert ("When this was read, at 8:00 AM on Sunday, December 27, 2026, Hawaiʻi time, a National Weather Service Tsunami Warning was in effect for "
+            "Kauaʻi, Maui, Oʻahu and Hawaiʻi Island. Before you go near the water, look at what is in effect now") in said, said
+    assert "Leave the shore now" not in said and descs(storm) == plain, descs(storm)
+    said = words(P.high_surf_now(day, big[3]["features"], at(big[3]["now"])))
+    assert "a National Weather Service Tropical Storm Warning and a Hurricane Watch were in effect for Maui." in said and "High Surf Warning until" in said, said
+    assert P.high_surf_now("<p>another page</p>", [], at("2026-12-29T06:00:00-10:00")) == "<p>another page</p>"
+
+
 def test_nearby_other_islands_readings_only():
     sp = _spots()
     t = text(P.nearby_html(sp[0], sp, False, {"kee"}))
