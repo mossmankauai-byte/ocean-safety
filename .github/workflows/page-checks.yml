@@ -8,6 +8,7 @@ name: Page checks
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 # And no page gives a lifeguard to a beach whose record says there is none.
+# And no card or page calls a beach safe, and a closed trail says so wherever it is listed.
 
 on:
   pull_request:
@@ -39,5 +40,9 @@ jobs:
         run: python3 scripts/test_tower_lines.py
       - name: No card or list calls a park free that charges visitors
         run: python3 scripts/test_visitor_fees.py
+      - name: No card or page calls a beach safe
+        run: python3 scripts/test_safe_words.py
+      - name: A closed trail says so on its page and on every list
+        run: python3 scripts/test_closed_trails.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs

@@ -72,17 +72,11 @@ MORPH = {"open_beach": "Open beach", "open": "Open beach",
          "reef_shielded": "A reef sits in front of the beach", "pocket": "Small pocket cove",
          "bay": "Bay", "lagoon": "Lagoon behind a breakwater or reef"}
 
-# Wording in the beach records that reads as a verdict. The records are left alone
-# (the app uses them); the pages get these words instead.
+# Wording in the beach records that reads as a ranking or as a note to ourselves. The records are left
+# alone (the app uses them); the pages get these words instead. A word that calls a place safe is not
+# one of these: it is taken out of the record itself (scripts/test_safe_words.py), or the card keeps it.
 REWORD = [
     ("centre", "center"),          # US spelling in page copy; the record is left as written
-    (' and both visitor guides list "no lifeguards"', ""),   # a research note, not a source a reader can check
-    ("a safe default for families", "a common first pick for families"),
-    ("for a safe scenic stroll", "for a scenic stroll"),
-    ("is the safe place to be", "is where to swim"),
-    ("and the safest local swim option", "and the most protected local swim option"),
-    ("it is only safe on flat summer days", "it is only swimmable on flat summer days"),
-    ("most kid-safe water", "most kid-friendly water"),
     ("There is NO lifeguard — Kāʻanapali has among the most snorkel-related drownings in Hawaiʻi, with strong currents concentrated", "There is NO lifeguard. Strong currents run"),
     ("World-class snorkeling on the protected inner reef", "Snorkeling is on the protected inner reef"),
     ("metres", "meters"),
@@ -96,28 +90,16 @@ REWORD = [
     ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
     ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
     ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
-    ("instead of on a reef — the wave plunges", "instead of on a reef. The wave plunges"),
-    ("waist-deep water — that shallow", "waist-deep water. That shallow"),
-    ("makes rescue slow — bystanders", "makes rescue slow. Bystanders"),
     ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
     ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
     ("for walking and photos only — the water has", "for walking and photos only. The water has"),
-    ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
-    ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but it leads Hawaiʻi in shorebreak spinal injuries. The southern end is gentler."),
     ("The calmest, most protected swimming on the Kohala coast: an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
-    ("The calm brackish lagoon is the safest swim; do not", "The calm brackish lagoon is the sheltered water; do not"),
     ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
-    ("makes this the safest spot for toddlers near Hilo", "makes this a sheltered spot for toddlers near Hilo"),
-    ("; safest treated as look-don't-touch", "; treat it as look-don't-touch"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),
-    # Pololū: the record's own summary says to stay out of the ocean entirely, so the rip note must not invite wading.
-    ("not a swimming beach \u2014 wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
-    ("not a swimming beach, wade no deeper than your knees, and keep", "not a swimming beach. Stay out of the water, and keep"),
-    ("do not treat Hāpuna as the safe alternative", "do not treat Hāpuna as the fallback"),
     (", the named Halaʻea Current, called after a chief carried off to his death, meeting", ", the named Halaʻea Current, meeting"),
 ]
 COUNT = re.compile(r"~?\d[\d,]*\+?\s+(?:documented |recorded |known |reported )?(?:drown|death|fatal|rescue)"

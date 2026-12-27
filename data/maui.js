@@ -497,7 +497,7 @@
       "walk",
       "sunset"
     ],
-    "tip": "The northernmost and most protected of the three Kamaʻole parks. Lifeguarded, sandy entry, gentle in summer — a safe default for families. Still check with the lifeguard, as south swells can bring shorebreak and rip currents. This Kīhei strip has a snorkeling-fatality history, so snorkel close to shore and never alone.",
+    "tip": "The northernmost and most protected of the three Kamaʻole parks. Lifeguarded, with a sandy entry, and gentle on most summer days. Still check with the lifeguard, as south swells can bring shorebreak and rip currents. This Kīhei strip has a snorkeling-fatality history, so snorkel close to shore and never alone.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kamaole_Beach_Park_I_Maui.jpg?width=800", "photo_credit": "Skier Dude / CC BY-SA 3.0",
     "pois": [],
     "source_notes": "lg=full_time CONFIRMED on official Hawaii Ocean Safety lifeguarded-beaches list (oceansafety.hawaii.gov), hours 8am–4:45pm daily. facing ~WSW correct for SW-facing leeward Kīhei coast. Conditions per hawaii-guide / Auntie Snorkel / safebeachday. NEEDS-HUMAN-VERIFY"
@@ -730,7 +730,7 @@
       "photography",
       "snorkel"
     ],
-    "tip": "Postcard resort beach with snorkeling off the south point — but it has a serious recent drowning history and NO lifeguard, despite looking calm. Treat the water with respect: swim only when flat, stay near shore, never alone. The paved Wailea coastal walk links it to Ulua and Polo for a safe scenic stroll.",
+    "tip": "Postcard resort beach with snorkeling off the south point, but it has a serious recent drowning history and NO lifeguard, despite looking calm. Treat the water with respect: swim only when flat, stay near shore, never alone. The paved Wailea coastal walk links it to Ulua and Polo for a scenic stroll.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Wailea_Beach_Maui,_Hawaii_(31869685918).jpg?width=800", "photo_credit": "dronepicr / CC BY 2.0",
     "pois": [],
     "source_notes": "DOWNGRADED to warning_only — draft framed a multi-fatality unguarded beach as a family default. lg=none CONFIRMED — not on official Hawaii Ocean Safety list (oceansafety.hawaii.gov). TWO drownings May 2025 (rip current, father/son visitors) + snorkeler death 2022 + prior rip-current rescues (Maui Now 2025-06-08, Honolulu Civil Beat, Star-Advertiser). facing ~WSW correct for SW-facing leeward coast. NEEDS-HUMAN-VERIFY"
@@ -966,7 +966,7 @@
     "tip": "World-class kite/windsurf launch with a guarded swim section inside the reef. Swimmers must stay in the buoyed zone in front of the lifeguard tower; windsurfers/kiters launch after 11am, so swim early. Calmest for swimming early morning before trades. Avoid the water 72hrs after heavy rain (Kahului runoff).",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kanaha_Beach_Park,_Kahului_Maui_-_panoramio.jpg?width=800", "photo_credit": "JeanTessmer / CC BY 3.0",
     "pois": [],
-    "danger": "Lifeguarded, and the buoyed swim zone in front of the tower is the safe place to be. The hazard is outside it: strong currents run along this reef, the water past the buoys gets deep and choppy fast, and busy kite/windsurf traffic adds risk — a windsurfer drowned offshore here in 2019. Keep keiki and weaker swimmers inside the buoys and in front of the guard, and stay out of the open water beyond the swim zone.",
+    "danger": "Lifeguarded. Swim only inside the buoys in front of the tower. The hazard is outside them: strong currents run along this reef, the water past the buoys gets deep and choppy fast, and busy kite/windsurf traffic adds risk. A windsurfer drowned offshore here in 2019. Keep keiki and weaker swimmers inside the buoys and in front of the guard, and stay out of the open water beyond the swim zone.",
     "source_notes": "Lifeguard CONFIRMED on oceansafety.hawaii.gov official lifeguarded-beaches list (Mon-Sun 8am–4:45pm). Facing 15° (N/NNE) consistent with North Shore N/NE/NW exposure. Hazards: buried rocks, sharp reef, strong currents, windsurfer traffic; swim only in buoyed zone (safetoswimhawaii.com, tombarefoot). Coords from map knowledge (Kahului). STRESS-TEST 2026 (Type B / grid artifact): 4yr cell read sheltered (0.7m, domSwell 'S') — HARBOR/Kahului grid artifact; stored facing 15 (N/NNE) is correct, do NOT change facing. Documented drowning CONFIRMED: KHON2 — 77yo windsurfer, Jun 1 2019, offshore incapacitation, Ocean Safety CPR unsuccessful. Kept kid:true (full-time guarded buoyed zone); added offshore-current danger string. NEEDS-HUMAN-VERIFY",
     "intents_note": ""
   },

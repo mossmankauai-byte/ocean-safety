@@ -72,6 +72,8 @@ STEWARD = {"state": "State of Hawaiʻi, Nā Ala Hele trail program", "parks": "H
 NAMES = {"dogs": "dogs on leash", "bikes": "bikes", "horses": "horses", "toilets": "toilets", "water": "drinking water",
          "shelter": "a shelter", "tables": "picnic tables", "signs": "nature signs"}
 STATUS = {"closed": "Closed", "partial": "Partly closed", "check": "Check before you go"}
+# The lookout over Waipiʻo is open. Only the road below it is closed, to people on foot.
+SAID = {"waipio_valley_lookout": "road closed on foot"}
 
 
 def listed(keys):
@@ -174,9 +176,39 @@ def trail_page(key, t, style, ctx, lists=()):
          {"@type": "FAQPage", "mainEntity": [
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
-    title = f"{name}, {lab}: length, climb, parking and trail map | OceanSafe"
-    desc = f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
+    title, desc = search_text(t, lab, short)
     return url, shell(key, title, desc, url, name, ld, style, name, body, cta)
+
+
+def closure(t):
+    """What to call this trail's closure in a few words, or nothing."""
+    return {"closed": SAID.get(t["id"], "closed"), "partial": "partly closed"}.get(t.get("status"), "")
+
+
+def named(t):
+    """The name in a sentence that lists trails, with the closure beside it."""
+    return T.clean(t["name"]) + (f" ({closure(t)})" if closure(t) else "")
+
+
+def search_text(t, lab, short):
+    """Title and description of a trail's page as a search shows them. A closure comes before the length and the climb:
+    people search "is this trail open", and the page is of no use to them if the answer is only inside it."""
+    name, shut, note = T.clean(t["name"]), closure(t), plain(t.get("status_note"))
+    title = f"{name}, {lab}: length, climb, parking and trail map | OceanSafe"
+    if shut:
+        ends = [f"{who}: {shut}{end}" for who in (f"{name}, {lab}", name) for end in (", latest notice and trail map", ", trail map", "")]
+        title = next(x for x in ends if len(x) <= 65)
+    if note:
+        # A notice to check something is told whole or not at all: its first sentence alone can say the opposite.
+        told = [note] + ([note.split(". ")[0].rstrip(".") + "."] if shut else [])
+        parts = short.split(", ")
+        facts_ = [" " + ", ".join(parts[:n]).capitalize() + "." for n in range(len(parts), 0, -1)] if short else []
+        for x in told:
+            for end in facts_ + [""]:
+                desc = f"{name} on {lab}. {x}{end}"
+                if len(desc) <= 160:
+                    return title, desc
+    return title, f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
 
 
 def row(key, t, first=""):
@@ -336,7 +368,7 @@ def list_page(key, lst, others, style, total):
     lab = isl["label"]
     n = len(rows)
     url = f"{SITE}/{key}/trails/{sl}"
-    names = ", ".join(T.clean(t["name"]) for t in rows)
+    names = ", ".join(named(t) for t in rows)
     noted = [t for t in rows if t.get("status")]
     if near:
         order = (f"They are listed nearest first, from about {near.whole(rows[0])} to about {unit(near.whole(rows[-1]), 'mile')} "
@@ -374,8 +406,9 @@ def list_page(key, lst, others, style, total):
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]
     ld = json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False)
     title = f"{h1}: {n} {tail} | OceanSafe"
+    first = [t for t in rows if t.get("status") != "closed"] or rows
     for show in (3, 2, 1):
-        desc = (f"{h1}: {', '.join(T.clean(t['name']) for t in rows[:show])} and {n - show} more. "
+        desc = (f"{h1}: {', '.join(T.clean(t['name']) for t in first[:show])} and {n - show} more. "
                 "Length, climb, time and parking for each, from OceanSafe's records.")
         if len(desc) <= 200:
             break
@@ -394,7 +427,7 @@ def hub(key, trails, style):
     lists = "".join(f'<li><a href="/{key}/trails/{l[0]}">{e(l[1])}</a>: {n_of(len(l[5]))}</li>' for l in lists_for(key, trails))
     lists = f'\n<div class="grp"><h2>{e(lab)} trail lists</h2><ul class="list">{lists}</ul></div>' if lists else ""
     maps = "".join(f'<li><a href="{e(app_link(key, t))}">{e(T.clean(t["name"]))} on the live map</a></li>' for t in trails)
-    names = ", ".join(T.clean(t["name"]) for t in trails)
+    names = ", ".join(named(t) for t in trails)
     qa = [(f"What trails are on the OceanSafe map for {lab}?", f"{len(trails)} trails: {names}. Each has its own page with length, climb, time, parking and what to watch for."),
           (f"Is there a live map of {lab} trails?",
            f"Yes. The free OceanSafe map shows these trails next to the beaches and today's conditions: {SITE}/?island={isl['app']} . "

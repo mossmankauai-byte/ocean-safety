@@ -147,6 +147,18 @@ read at an offset around the hit.
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
   `data/convert-pages.json`, and "closed for now (December 2026)" in `scripts/data/guide_content_hawaii.json` with its eight guide
   pages, in `big-island/llms.txt` and in `big-island/today/dangerous-beaches.html`.
+- No card and no page calls a beach, its water or a swim safe, or the safer choice. Say what is true instead: guarded or not, sheltered by what,
+  usually calm in which season. The record is the place to fix it: the `REWORD` table in `scripts/build_today_pages.py` changes the pages and leaves
+  the map wrong, which is how fourteen cards said "safe" until Dec 26 2026. A rip current card (`CHANNELS` in `index.html`, `channels` in `data/*.js`)
+  is read on a phone at the water's edge: `desc` and `rule` stay under 520 characters each, and the sources they were written from go in
+  `source_notes`, which nobody is shown. A count of deaths needs a source that says that number, so give the dates that a county, the police or
+  the press reported, or none. `python3 scripts/test_safe_words.py` reads every card and page.
+- A trail the State or a county has closed says so wherever a visitor meets its name. It is set in one place, `status:{k,t,u}` on the trail's record:
+  `k` is `closed`, `partial` or `check`, `t` is the notice with its day, `u` is where it was read. `scripts/build_trail_pages.py` puts it in the page's own title and search description, and the
+  town, place and list builders put open trails first and the notice on the row. After a change to a `status`, run
+  `node scripts/build_assistant_data.mjs`, the builders in `build_trail_pages.py`, `build_near_pages.py`, `build_place_pages.py` and
+  `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_closed_trails.py`. Pages kept by hand that name one:
+  `guide/is-waimea-canyon-open-today.html`, `things-to-do-big-island.html` and `things-to-do-oahu.html`, with their copies in `scripts/data/guide_content_*.json`.
 - What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 21 places, 14 of them state parks,
   read at the State, county and national park sites on the day in `read`. `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
   from it and `scripts/build_near_pages.py` writes the line on the three lists of free things to do. The cards hold the price in their own words

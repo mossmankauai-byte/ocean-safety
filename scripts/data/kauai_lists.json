@@ -1,5 +1,5 @@
 {
-  "_why": "Kauaʻi lists in /best/ whose places were read again at each place's own website. scripts/build_kauai_lists.py writes these rows into the pages. Every fact in a row was read on the day in `checked`, at the source the row names. A place with no website of its own was checked at its Google Maps listing, and the row says so. `id` is the place's record on the Kauaʻi map (FOODS, FOOD_TRUCKS or DRINKS in index.html). `map: false` holds the link to the map card while the card still says something the place's website no longer does, with the reason in `map_note`. Titles and descriptions of these pages are in ctr_meta_overrides.json. `crumb` is the page's label in its path line, given only where the delivered label was cut short. In `closed`, `match` is a pattern for the place's name, any case: Lāwaʻi Beach is also called Beach House after the restaurant beside it, written in brackets, so the pattern for the restaurant skips a name in brackets.",
+  "_why": "Kauaʻi lists in /best/ whose places were read again at each place's own website. scripts/build_kauai_lists.py writes these rows into the pages. Every fact in a row was read on the day in `checked`, at the source the row names. A place with no website of its own was checked at its Google Maps listing, and the row says so. `id` is the place's record on the Kauaʻi map, and `kind` the list it is in: food (left out: FOODS, FOOD_TRUCKS or DRINKS in index.html), hike, beach or act. A trail the State lists as closed is never a row. `map: false` holds the link to the map card while the card still says something the place's website no longer does, with the reason in `map_note`. Titles and descriptions of these pages are in ctr_meta_overrides.json. `crumb` is the page's label in its path line, given only where the delivered label was cut short. In `closed`, `match` is a pattern for the place's name, any case: Lāwaʻi Beach is also called Beach House after the restaurant beside it, written in brackets, so the pattern for the restaurant skips a name in brackets.",
   "checked": "2026-12-26",
   "closed": [
     {
@@ -35,6 +35,20 @@
       "match": "\\bkauai beer co",
       "said": "Closed for good! Thank you for an amazing 13 years!",
       "source": "https://www.kauaibeer.com/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Kuilau Ridge Trail",
+      "match": "\\bku[iī]lau\\b",
+      "said": "The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",
+      "source": "https://dlnr.hawaii.gov/blog/2026/11/08/nr26-138/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "ʻŌkolehao Trail",
+      "match": "\\b[oō]kolehao\\b",
+      "said": "The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",
+      "source": "https://dlnr.hawaii.gov/blog/2026/11/08/nr26-138/",
       "read": "2026-12-26"
     }
   ],
@@ -306,6 +320,89 @@
           "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
           "site": "https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa",
           "site_label": "hyatt.com"
+        }
+      ]
+    },
+    "best/best-easy-family-hikes-kauai": {
+      "h1": "Easy Kauaʻi Hikes With Kids: 4 Picks, and One That Is Closed",
+      "intro": "Four Kauaʻi trails to walk with kids, easiest first, from the trail records on our map. Kuilau Ridge Trail, our first pick until December 2026, is not here. The State listed it as closed on November 8, 2026, after Hurricane Lowell, and we found no word of it opening again.",
+      "note": "Trails here turn to slick mud in the rain and can close the same day. Read the State's trail page before you drive, and turn back while everyone still has legs for the way home.",
+      "rows": [
+        {
+          "name": "ʻIliau Nature Loop",
+          "id": "iliau_loop",
+          "kind": "hike",
+          "where": "Waimea Canyon Drive, West Side",
+          "text": "A third of a mile around, about half an hour, with Waimea Canyon views, a shelter and picnic tables. The path runs near canyon edges with loose dirt, so hold small hands at the views. The much harder Kukui Trail starts from the same pullout.",
+          "src": "The State's release of November 8, 2026 lists it as open, read on Dec 26, 2026.",
+          "site": "https://hawaiitrails.ehawaii.gov/trails/#/trail/iliau-nature-loop/81",
+          "site_label": "hawaiitrails.ehawaii.gov"
+        },
+        {
+          "name": "Māhāʻulepū Heritage Trail",
+          "id": "mahaulepu_trail",
+          "kind": "hike",
+          "where": "Poʻipū, South Shore",
+          "text": "About 2 miles of coast from Shipwreck Beach, past sandstone cliffs, with turtles and monk seals some days. Nearly flat, and you can turn back whenever the kids are done. The cliff edges have no railings. Free.",
+          "src": "We found no closure notice for it on Dec 26, 2026.",
+          "maps_q": "Mahaulepu Heritage Trail Shipwreck Beach Koloa HI"
+        },
+        {
+          "name": "Sleeping Giant, East Trail (Nounou)",
+          "id": "sleeping_giant",
+          "kind": "hike",
+          "where": "Wailua, East Side",
+          "text": "3.5 miles there and back with 1,000 feet of climb on switchbacks, 2 to 3 hours, to a picnic area with views over Wailua and the coast. Better for school age kids. Stop at the picnic table: the last scramble is steep and exposed. Slick red clay after rain. Free, from Haleilio Road.",
+          "src": "It was not on the State's closed list of November 8, 2026, though some guides still call it closed. Read on Dec 26, 2026, so check the State's page first.",
+          "site": "https://hawaiitrails.ehawaii.gov/trails/#/trail/nounou-east-trail/97",
+          "site_label": "hawaiitrails.ehawaii.gov"
+        },
+        {
+          "name": "Moalepe Trail",
+          "id": "moalepe",
+          "kind": "hike",
+          "where": "Above Kapaʻa, East Side",
+          "text": "A wide old road grade above Kapaʻa with views to the coast and the Makaleha mountains, up to 5 miles there and back. It is the other end of the ridge Kuilau climbs, so go in and come back the same way. Shared with bikes and horses, and very muddy after rain. Free, from the end of the pavement on Olohena Road.",
+          "src": "It was not on the State's closed list of November 8, 2026, read on Dec 26, 2026.",
+          "site": "https://hawaiitrails.ehawaii.gov/trails/#/trail/moalepe-trail/95",
+          "site_label": "hawaiitrails.ehawaii.gov"
+        }
+      ]
+    },
+    "best/best-na-pali-view-hike-without-backpacking": {
+      "h1": "Nā Pali Coast View Hikes Without a Camping Permit: 3 That Are Open",
+      "intro": "Three Kauaʻi day hikes with views of the Nā Pali side and no camping permit, all open again after Hurricane Lowell. The ʻAwaʻawapuhi Trail, our first pick until December 2026, is not here: the State has opened only its first mile, and the cliff overlook is past that point.",
+      "note": "Visitors pay to enter both parks, and Hāʻena needs a reservation. Cloud hides the view up in Kōkeʻe on many afternoons, so start early. Read the State's page before you drive.",
+      "rows": [
+        {
+          "name": "Nuʻalolo Trail",
+          "id": "nualolo",
+          "kind": "hike",
+          "where": "Kōkeʻe State Park, $5 a person plus $10 a vehicle",
+          "text": "7.6 miles there and back, strenuous, 5 to 6 hours, through forest and dry ridge to a lookout about 2,000 feet above the Nā Pali coast. The climb, about 1,570 feet, is all on the way back. Slick clay after rain, and long dry stretches in the sun. Do not count on the cliff trail that once joined it to ʻAwaʻawapuhi.",
+          "src": "The State's release of November 8, 2026 lists it as open, read on Dec 26, 2026.",
+          "site": "https://hawaiitrails.ehawaii.gov/trails/#/trail/nualolo-trail/63",
+          "site_label": "hawaiitrails.ehawaii.gov"
+        },
+        {
+          "name": "Pihea Trail to the Pihea overlook",
+          "id": "pihea",
+          "kind": "hike",
+          "where": "Kōkeʻe State Park, $5 a person plus $10 a vehicle",
+          "text": "The short one. From Puʻu o Kila Lookout it follows the rim above Kalalau Valley for about a mile to the overlook, and most people turn back there. The State says not to go past the overlook, where the ground drops off. Often wet and muddy. The full trail runs on into the Alakaʻi bog, 3.7 miles in all.",
+          "src": "The State's release of November 8, 2026 lists it as open, read on Dec 26, 2026.",
+          "site": "https://hawaiitrails.ehawaii.gov/trails/#/trail/pihea-trail/67",
+          "site_label": "hawaiitrails.ehawaii.gov"
+        },
+        {
+          "name": "Kalalau Trail to Hanakāpīʻai Beach",
+          "id": "kalalau_2mi",
+          "kind": "hike",
+          "where": "Hāʻena State Park, reservation required",
+          "text": "The first 2 miles of the coast trail, 4 miles there and back, strenuous, 4 to 5 hours. The falls are 2 more miles up the valley. Past Hanakāpīʻai you need a camping permit. Visitors reserve at gohaena.com, even on foot. Do not swim at Hanakāpīʻai Beach, and turn around if a stream is rising.",
+          "src": "The State's notice of November 12, 2026 says day hiking to Hanakāpīʻai is open again, read on Dec 26, 2026.",
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
         }
       ]
     }

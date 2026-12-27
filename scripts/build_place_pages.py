@@ -92,8 +92,9 @@ def miles(a, b):
 
 
 def near(p, items, n, skip=None):
+    """The closest `n`. A trail its agency lists as closed comes after every open one."""
     rows = [(miles(p, x), x) for x in items if x.get("lat") and x.get("lon") and x.get("id") != skip]
-    return sorted(rows, key=lambda r: r[0])[:n]
+    return sorted(rows, key=lambda r: (r[1].get("status") == "closed", r[0]))[:n]
 
 
 def dist(d):
@@ -108,7 +109,7 @@ def close_by(key, p, ctx):
     if beaches:
         li = "".join(f'<li><a href="{S.ISLANDS[key]["page"](b["id"])}">{e(S.nm(b))}</a>, {dist(d)}. {e(SH.lg(b))}</li>' for d, b in beaches)
         groups.append(("Beaches close by", li))
-    for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: ""),
+    for label, items, kind, sub in (("Trails close by", ctx["trails"], "trails", lambda x: x.get("status_note") or ""),
                                     ("Farmers markets close by", ctx["markets"], "markets", when),
                                     ("Family activities close by", ctx["acts"], "activities", lambda x: field(x, "hours"))):
         rows = [(d, x) for d, x in near(p, items, 2, skip=p.get("id")) if d < 15]

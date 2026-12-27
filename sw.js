@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v551-2026-12-26-visitor-fees';   // What the State, county and national parks charge visitors, on 26 cards and one new page, on top of v550 (PR 249). v549 is claimed by another open PR (244).
+const CACHE_VERSION = 'v552-2026-12-26-no-safe-claims';   // No card calls a beach or its water safe, the Hawaiʻi Island rip current cards are short, on top of v551 (PR 250). v549 is claimed by another open PR (244).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
