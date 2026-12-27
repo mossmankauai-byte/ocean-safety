@@ -6,7 +6,9 @@ so the question that the builder adds on Maui and Oʻahu is placed here. Safe to
 again: a page that already has the question is left alone, unless its beach has a line
 in OPEN_NOTES (build_today_pages.py) and the answer on the page is not the one that line
 gives. Then the answer is written again, on the page and in its FAQ data, so a note that
-is added, changed or taken out reaches the page.
+is added, changed or taken out reaches the page. That part runs on Maui and Oʻahu too, so
+a note reaches one page there without building the island again. A note written with a
+last day comes off the page on the first run after that day.
 
     python3 scripts/add_open_today_faq.py            # write
     python3 scripts/add_open_today_faq.py --check    # report only
@@ -20,7 +22,10 @@ import sys
 import build_today_pages as T
 
 TREES = {"today": "Kauaʻi Ocean Safety Bureau and the County of Kauaʻi",
-         "big-island/today": "Hawaiʻi County Ocean Safety and Hawaiʻi State Parks"}
+         # the builder's own words for the islands it builds, so that it and this script write the same answer
+         "big-island/today": T.MORE["hawaii"]["agency"],
+         "maui/today": T.ISLANDS["maui"]["agency"],
+         "oahu/today": T.ISLANDS["oahu"]["agency"]}
 SKIP = {"index.html", "how-we-score.html", "dangerous-beaches.html"}
 LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 
@@ -85,7 +90,7 @@ def main(write):
             if write:
                 path.write_text(page, encoding="utf-8")
     if write:
-        here = sorted(k for k in T.OPEN_NOTES if any((T.ROOT / tree / f"{k}.html").exists() for tree in TREES))
+        here = sorted(k for k in T.OPEN_NOTES if T.open_note(k) and any((T.ROOT / tree / f"{k}.html").exists() for tree in TREES))
         NOTED.write_text(json.dumps(here, indent=2) + "\n", encoding="utf-8")
     print(f"{n} pages {'updated' if write else 'would change'}")
 

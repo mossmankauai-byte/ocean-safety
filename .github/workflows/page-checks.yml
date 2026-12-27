@@ -6,6 +6,7 @@ name: Page checks
 # name is OceanSafe, one word, everywhere: a page that says it another way fails here.
 # And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
+# And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 
 on:
   pull_request:
@@ -31,3 +32,7 @@ jobs:
         run: python3 scripts/check_no_jump.py
       - name: Kaua'i lists name no closed place and match the day they were read
         run: python3 scripts/test_kauai_lists.py
+      - name: Park notices are on their pages and off again after their last day
+        run: python3 scripts/test_open_notes.py
+      - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
+        run: node tests/lang/run.mjs

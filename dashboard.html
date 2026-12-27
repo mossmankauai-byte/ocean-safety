@@ -7063,10 +7063,10 @@ window.osParseAff = function(v){
     { id:'luau', gid:'75874', n:'Lūʻau', tags:['sunset','rain'], place:'Most run at resorts and at Kilohana Plantation in Puhi.', when:'Evening, under cover.', dur:'About 3 hours', rules:[
       [function(c){ return hourIn(c,14,16); },'good','Most start around 5. Book by 3 for pickup.'],
       [function(c){ return c.h >= 16; },'fair','Tonight is tight. Try tomorrow.'] ], def:['fair','Plan ahead. Most run nightly around 5.'] },
-    { id:'kayak', gid:'726812', n:'Wailua River kayak', tags:['boat','hike','walk'], place:'Paddles leave from the Wailua River Marina, Kapaʻa.', when:'Family-friendly. Calm river paddling, then a short hike to the falls.', dur:'4 to 5 hours', rules:[
+    { id:'kayak', gid:'726812', n:'Wailua River kayak', tags:['boat','hike','walk'], place:'Paddles leave from the Wailua River Marina, Kapaʻa.', when:'Calm river paddling. The State lists the hike to the falls as closed (read Dec 26, 2026), so ask what the tour covers.', dur:'4 to 5 hours', rules:[
       [function(c){ return c.precip > 0.4; },'skip','Heavy rain, the falls trail turns to mud.'],
       [function(c){ return c.brown && c.precip > 0.1; },'fair','River may be high after rain.'],
-      [function(c){ return c.h >= 13; },'fair','Most paddles leave in the morning. Book tomorrow.'] ], def:['good','Calm river, a good paddle to the falls.'] },
+      [function(c){ return c.h >= 13; },'fair','Most paddles leave in the morning. Book tomorrow.'] ], def:['fair','The State lists the falls hike as closed. Ask what the tour covers.'] },
     { id:'sail', gid:'507192', n:'Sunset sail', tags:['boat','sunset'], place:'Sails leave from Port Allen Harbor, ʻEleʻele.', when:'Best when wind and swell are low.', dur:'About an hour and a half', rules:[
       [function(c){ return c.es > 6; },'skip','Too rough, the sunset run may cancel.'],
       [function(c){ return c.wind > 22; },'fair','Windy, a chilly deck.'],
