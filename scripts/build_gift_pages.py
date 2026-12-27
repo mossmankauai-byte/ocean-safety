@@ -66,7 +66,7 @@ def slug_of(k):
 
 
 def card(p):
-    meta = " · ".join(x for x in (F.clean(p.get("type", "")), p.get("r", "")) if x)
+    meta = " · ".join(x for x in (F.kind(p), p.get("r", "")) if x)
     links = []
     if str(p.get("website", "")).startswith("https://"):
         links.append(f'<a href="{e(p["website"])}" target="_blank" rel="noopener nofollow">Website</a>')

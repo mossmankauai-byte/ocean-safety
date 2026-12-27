@@ -38,6 +38,14 @@ ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 F.ISLANDS["kauai"] = dict(label="Kauaʻi", path="kauai")
 ISLANDS = F.ISLANDS
 TODAY_DIR = {"kauai": "today"}
+# The Kauaʻi lists of places to eat (/best/) that go with a page, by its address: those of the town itself, or of the town its hotel,
+# port or airport is in. On the other islands the list is the one for the side of the island (scripts/build_food_pages.py).
+EAT = {**{town: [f"where-to-eat-in-{town}"] for town in ("hanalei", "princeville", "kilauea", "kapaa", "wailua", "lihue", "poipu", "koloa", "hanapepe")},
+       "waimea": ["where-to-eat-near-waimea-canyon"], "lihue-airport-lih": ["breakfast-and-coffee-near-lihue-airport", "where-to-eat-in-lihue"],
+       "nawiliwili-harbor-cruise-port": ["where-to-eat-in-lihue"], "1-hotel-hanalei-bay": ["where-to-eat-in-princeville"],
+       "grand-hyatt-kauai": ["where-to-eat-in-poipu"], "sheraton-kauai": ["where-to-eat-in-poipu"], "royal-sonesta-kauai": ["where-to-eat-in-lihue"],
+       "hilton-garden-inn-kauai": ["where-to-eat-in-wailua"], "waipouli-beach-resort": ["where-to-eat-in-kapaa"]}
+H1_RE = re.compile(r"<h1>(.*?)</h1>", re.S)
 NOT_US = "OceanSafe is not connected with {n} and does not take bookings for it. This page only lists what is near it on our map."
 
 # kind: town (a place people stay or visit), airport, port (cruise), resort
@@ -172,6 +180,16 @@ def li(href, name, rest):
     return f'<li><a href="{href}">{e(F.name_of(name))}</a>: {rest}</li>'
 
 
+def eat_lists(k, slug, closest):
+    """Links to every place to eat in the same town, or on the same side of the island as the closest one."""
+    lists = [f"best/{s}" for s in EAT[slug]] if k == "kauai" else [f"{ISLANDS[k]['path']}/food/{F.side_list(k, closest['r'])}"]
+    out = ""
+    for rel in filter(exists, lists):
+        name = H1_RE.search((ROOT / f"{rel}.html").read_text(encoding="utf-8"))[1]
+        out += f'<a href="/{rel}">{name.split(":")[0] if k == "kauai" else name}</a>. '      # without the count, which can change before this page does
+    return out
+
+
 def page(k, place, data, all_places):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
@@ -243,8 +261,8 @@ def page(k, place, data, all_places):
                     f'See <a href="/{path}/today/dangerous-beaches">why each one is on the list</a>.</p></section>')
     if food:
         rows = "".join(li(f"/?island={k}&amp;food={e(p['id'])}" if p["_kind"] == "food" else f"/{path}/food/", p["name"],
-                          f"{dist(d)} away. {e(F.clean(p.get('type', '')))}{', ' + e(p['price']) if p.get('price') else ''}") for d, p in food)
-        secs.append(f'<section class="sec"><h2>Where to eat nearby</h2><ul>{rows}</ul><p><a href="/{path}/food/">All {e(lab)} food lists</a>.</p></section>')
+                          f"{dist(d)} away. {e(F.kind(p))}{', ' + e(p['price']) if p.get('price') else ''}") for d, p in food)
+        secs.append(f'<section class="sec"><h2>Where to eat nearby</h2><ul>{rows}</ul><p>{eat_lists(k, slug, food[0][1])}<a href="/{path}/food/">All {e(lab)} food lists</a>.</p></section>')
     if acts:
         def act_href(a):
             s = a["id"].replace("_", "-")
