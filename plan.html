@@ -208,7 +208,7 @@
   <div class="legend">
     <span><i class="sw" style="background:var(--green)"></i> Great ocean day</span>
     <span><i class="sw" style="background:var(--amber)"></i> Mixed — pick your spot</span>
-    <span><i class="sw" style="background:var(--rough)"></i> Rough — stay close</span>
+    <span><i class="sw" style="background:var(--rough)"></i> Rough, stay close</span>
   </div>
 
   <div id="out"><div class="empty">Tap a date above to see that day’s plan.</div></div>
@@ -518,7 +518,7 @@
 
     var why;
     if(homeO==='none') why='<b>No ocean forecast loaded.</b> Look at the surf and any warning on the map before you go in. Resort morning and evening, lunch out, beach in between.';
-    else if(!bR) why='<b>'+REGION[home]+' and every nearby shore are rough today</b> ('+fc[home].s+'). Perfect day to stay close — we’ve filled it with what’s here at '+HOST+'.';
+    else if(!bR) why='<b>'+REGION[home]+' and every nearby shore are rough today</b> ('+fc[home].s+'). Perfect day to stay close. We’ve filled it with what’s here at '+HOST+'.';
     else if(bR!==home) why='<b>'+REGION[home].split(' ')[0]+' is '+fc[home].o+' today</b> ('+fc[home].s+'), so we’re routing you to '+REGION[bR].split(' ')[0]+' where it’s '+fc[bR].o+' — '+DRIVE[home][bR]+' min away.';
     else why='<b>'+REGION[home]+' is calling</b> — '+fc[home].s+'. Resort morning and evening, lunch out, beach in between.';
 
@@ -562,7 +562,7 @@
     var m=_model;
     var cls='b-'+m.homeO;
     var bi=m.homeO==='good'?'sun':m.homeO==='rough'?'rain':'wave';
-    var label=m.homeO==='good'?'Great ocean day':m.homeO==='mixed'?'Mixed conditions':m.homeO==='none'?'No forecast':'Rough — stay close';
+    var label=m.homeO==='good'?'Great ocean day':m.homeO==='mixed'?'Mixed conditions':m.homeO==='none'?'No forecast':'Rough, stay close';
     var rows=m.slots.map(function(slot,i){
       return '<div class="slot"><div class="when">'+slot.when+'</div>'+
         '<div class="slotwrap" onclick="openSwap('+i+')" role="button" aria-label="Change '+slot.when+'">'+
