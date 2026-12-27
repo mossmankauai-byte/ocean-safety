@@ -12,6 +12,7 @@ name: Page checks
 # And a farmers market is on every page on each day it runs, and nowhere once it has stopped.
 # And a page that says the sun sets into the ocean is right about the day, the hour and the beach.
 # And every Kaua'i list and guide is named in llms.txt, the page list that assistants read.
+# And the Dashboard names a surf alert, a closed park and a closed trail to hotel staff, and never offers one of them.
 
 on:
   pull_request:
@@ -65,3 +66,5 @@ jobs:
         run: node tests/lang/run.mjs
       - name: A tour card names the tour that is sold, where it meets, and the days and hours it runs
         run: node tests/tours/run.mjs
+      - name: The Dashboard puts surf alerts, water advisories and closures before the weather
+        run: node tests/dashboard/run.mjs
