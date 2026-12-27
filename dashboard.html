@@ -6694,7 +6694,7 @@ window.osParseAff = function(v){
     h += '<div class="cc-wx">' +
       '<div><span>Waves</span><b>'+n(s.wave_height,0)+' ft</b><span>'+(typeof s.wave_period==='number' ? Math.round(s.wave_period)+'s period' : '')+'</span></div>' +
       '<div><span>Wind</span><b>'+n(w.wind_speed_10m,0)+' mph</b><span>'+(typeof w.wind_direction_10m==='number' ? 'from the '+compass(w.wind_direction_10m) : '')+'</span></div>' +
-      '<div><span>Rain, last 15 min</span><b>'+n(w.precipitation,1)+' in</b><span>'+(typeof w.cloud_cover==='number' ? w.cloud_cover+'% cloud' : '')+'</span></div>' +
+      '<div><span>Rain, last 15 min</span><b>'+(typeof w.precipitation==='number' ? n(w.precipitation/25.4,2)+' in' : 'n/a')+'</b><span>'+(typeof w.cloud_cover==='number' ? w.cloud_cover+'% cloud' : '')+'</span></div>' +
       '<div><span>UV index</span><b>'+n(w.uv_index,0)+'</b><span>'+(typeof w.temperature_2m==='number' ? Math.round(w.temperature_2m)+'&deg;F' : '')+'</span></div>' +
     '</div>' +
     '<p class="cc-cap">Island-wide readings from the same feed your guide uses. Beach-by-beach calls, flags and lifeguard status are in the guide itself.</p>';
@@ -7041,7 +7041,9 @@ window.osParseAff = function(v){
   }
 
   /* ---- tour kinds, with the guide's own rule thresholds (index.html TOURS_LIBRARY) and its
-     departure notes. Kinds, not vendors: the Tours tab carries the partner link, not a catalog. ---- */
+     departure notes. Kinds, not vendors: the Tours tab carries the partner link, not a catalog.
+     `precip` is rain in millimeters, for the day or for the part of the day in view: over 2 is rain, over 8 is heavy rain. An `es` of 99 means no surf
+     reading. node tests/tours/run.mjs compares these limits with the guide's. ---- */
   function hourIn(c,a,b){ return c.h >= a && c.h < b; }
   var TOURS = [
     { id:'napali', gid:'951413', n:'Nā Pali boat and snorkel', tags:['boat','snorkel'], place:'Catamarans leave from Port Allen in ʻEleʻele, rafts from Kīkīaola Harbor in Kekaha, and some boats from Hanalei in summer. Check the booking for the harbor.', when:'Best on calm water with low swell.', dur:'About 5 hours', rules:[
@@ -7049,23 +7051,23 @@ window.osParseAff = function(v){
       [function(c){ return c.es > 7; },'skip','Surf too big. Boats reroute or cancel.'],
       [function(c){ return c.es > 4; },'fair','Moderate swell, expect a bumpy ride.'],
       [function(c){ return c.wind > 22; },'fair','Windy, visibility may drop.'] ], def:['good','Calm water, good visibility.'] },
-    { id:'heli', gid:'408685', n:'Helicopter', tags:['rain'], place:'Flights leave from Līhuʻe. Guests check in at the company office first, so check the booking for the address.', when:'Best on clear, dry, low-wind days.', dur:'About 1 hour in the air', rules:[
+    { id:'heli', gid:'408685', n:'Helicopter', tags:[], place:'Flights leave from Līhuʻe. Guests check in at the company office first, so check the booking for the address.', when:'Best on clear, dry, low-wind days.', dur:'About 1 hour in the air', rules:[
       [function(c){ return c.wind > 28; },'skip','Too windy, flights usually grounded.'],
-      [function(c){ return c.precip > 0.2; },'skip','Rain today. No flying through showers.'],
-      [function(c){ return c.precip_chance > 55; },'skip','High rain chance, the interior is likely socked in.'],
+      [function(c){ return c.precip > 8; },'skip','Heavy rain in the forecast. Flights may be canceled.'],
+      [function(c){ return c.precip > 2; },'fair','Rain in the forecast. A flight may have to wait for clear air.'],
       [function(c){ return c.cloud > 60; },'fair','Heavy cloud, interior views may be hidden.'],
-      [function(c){ return c.precip_chance > 30; },'fair','Marginal. Call the operator first.'],
-      [function(c){ return c.wind > 22; },'fair','Bumpy ride likely. Confirm with the operator.'] ], def:['good','Clear flying over the island.'] },
+      [function(c){ return c.wind > 22; },'fair','Bumpy ride likely. Confirm with the operator.'] ], def:['good','No strong wind, heavy cloud or more than light rain.'] },
     { id:'canyon', gid:'464641', n:'Waimea Canyon drive or tour', tags:['hike','walk','rain'], place:'Waimea Canyon, West Side. About an hour and a half from the North Shore, under an hour from Poʻipū.', when:'Best when the ocean is rough or streams are running.', dur:'Most of a day with the lookouts', rules:[
+      [function(c){ return c.precip > 8; },'fair','Heavy rain may hide the canyon.'],
       [function(c){ return c.brown; },'good','Stream runoff today. A good day off the ocean.'],
-      [function(c){ return c.es > 6; },'good','High surf. A good day for the canyon.'],
-      [function(c){ return c.precip > 0.3; },'fair','Rain may hide the canyon.'] ], def:['fair','Beach day. Water tours rate higher.'] },
+      [function(c){ return c.es > 6 && c.es < 99; },'good','High surf. A good day for the canyon.'] ], def:['fair','Beach day. Water tours rate higher.'] },
     { id:'luau', gid:'75874', n:'Lūʻau', tags:['sunset','rain'], place:'Most run at resorts and at Kilohana Plantation in Puhi.', when:'Evening. Some are under cover and some on a lawn. None runs every night, so check the day.', dur:'About 3 hours', rules:[
       [function(c){ return hourIn(c,14,16); },'good','Most start around 5. Book by 3 for pickup.'],
       [function(c){ return c.h >= 16; },'fair','Tonight is tight. Try tomorrow.'] ], def:['fair','Plan ahead. No lūʻau runs every night. Most start around 5.'] },
     { id:'kayak', gid:'726812', n:'Wailua River kayak', tags:['boat','hike','walk'], place:'Paddles leave from the Wailua River. Guests check in at the company office in Wailua or Kapaʻa first.', when:'Calm river paddling. The State told the tour companies that the trail to the falls opened again in mid December 2026. After heavy rain, call before they drive over.', dur:'4 to 5 hours', rules:[
-      [function(c){ return c.precip > 0.4; },'skip','Heavy rain, the falls trail turns to mud.'],
-      [function(c){ return c.brown && c.precip > 0.1; },'fair','River may be high after rain.'],
+      [function(c){ return c.precip > 8; },'skip','Heavy rain. The river may rise and the falls trail turns to mud.'],
+      [function(c){ return c.brown; },'fair','River may be high after rain.'],
+      [function(c){ return c.precip > 2; },'fair','Rain in the forecast. The falls trail will be muddy.'],
       [function(c){ return c.h >= 13; },'fair','Most paddles leave in the morning. Book tomorrow.'] ], def:['good','Calm river paddling. The falls trail opened again in December.'] },
     { id:'sail', gid:'507192', n:'Sunset sail', tags:['boat','sunset'], place:'Short sails leave from Nāwiliwili Harbor in Līhuʻe. The long Nā Pali sunset trips leave from Port Allen in ʻEleʻele. Check the booking for the harbor.', when:'Best when wind and swell are low.', dur:'From an hour and a half to five hours', rules:[
       [function(c){ return c.es > 6; },'skip','Too rough, the sunset run may cancel.'],
@@ -7075,11 +7077,11 @@ window.osParseAff = function(v){
       [function(c){ return c.h < 12; },'good','Plenty of time to book tonight.'] ], def:['fair','Tonight is likely past booking. Try tomorrow.'] },
     { id:'zip', gid:'1051894', n:'Zipline', tags:['rain'], place:'Kōloa, South Shore.', when:'Sunny side. A good pick when surf is rough.', dur:'About 3 hours', rules:[
       [function(c){ return c.wind > 28; },'skip','Too windy, lines pause in high wind.'],
-      [function(c){ return c.precip > 0.5; },'fair','Rain or shine, but they will get wet.'],
-      [function(c){ return c.es > 6 || c.brown; },'good','Ocean is rough. A good day in the trees.'] ], def:['good','Good conditions.'] },
-    { id:'garden', gid:'264217', n:'Garden tour', tags:['rain','sunset','walk'], place:'Allerton Garden, Lāwaʻi, South Shore.', when:'Mostly sheltered. A good rainy-day pick.', dur:'About 3 hours', rules:[
-      [function(c){ return c.brown || c.es > 6; },'good','Ocean is rough. A good day in the garden.'],
-      [function(c){ return c.precip > 0.2; },'good','Rain today. The garden stays open and quiet.'],
+      [function(c){ return c.precip > 8; },'fair','Heavy rain. It runs rain or shine, but they will get wet.'],
+      [function(c){ return c.brown || (c.es > 6 && c.es < 99); },'good','Ocean is rough. A good day in the trees.'] ], def:['good','No strong wind or heavy rain.'] },
+    { id:'garden', gid:'264217', n:'Garden tour', tags:['rain','sunset','walk'], place:'Allerton Garden, Lāwaʻi, South Shore.', when:'Outdoors and on foot. Guided walks run on some Tuesdays, Thursdays and Saturdays, the dinner tour late in the afternoon.', dur:'About 3 hours', rules:[
+      [function(c){ return c.precip > 8; },'fair','Heavy rain. The garden paths will be wet.'],
+      [function(c){ return c.brown || (c.es > 6 && c.es < 99); },'good','Ocean is rough. A good day in the garden.'],
       [function(c){ return hourIn(c,13,16); },'good','Afternoon tours. A good time to book.'] ], def:['fair','Beach first, garden later.'] }
   ];
   function tourByGuideId(gid){ return TOURS.filter(function(t){ return t.gid === String(gid) || t.id === String(gid); })[0] || null; }

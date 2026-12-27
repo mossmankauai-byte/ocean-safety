@@ -1,0 +1,202 @@
+// The tour cards of the four islands: node tests/tours/run.mjs
+// What each card says is compared with what its booking number sells (scripts/data/tours_sold.json), and the app's own code is run on made up days:
+// a day the tour does not run, an hour that is too late, a season that is over, rain, surf, no surf reading, a surf alert.
+// No browser and no network. Until Dec 27 2026 a day with 0.5 mm of rain, which is most days on Kauaʻi, counted as heavy rain here.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const app = read('index.html'), sold = JSON.parse(read('scripts/data/tours_sold.json'));
+const OTHERS = ['maui', 'oahu', 'hawaii'];
+// The names an island file may call. A phone can hold a new island file with an older app, so this list never grows on its own.
+const NAMES = ['windAbove', 'bigSurf', 'rainActive', 'rainLikely', 'cloudAbove', 'brown', 'hourBetween', 'hourBelow', 'hourFrom'];
+
+const fails = [];
+let ran = 0;
+const ok = (cond, msg) => { ran++; if (!cond) fails.push(msg); };
+const between = (from, to) => { const i = app.indexOf(from), j = app.indexOf(to, i); if (i < 0 || j < 0) throw new Error('not found in index.html: ' + from); return app.slice(i, j); };
+const func = name => between(`function ${name}(`, '\n}\n') + '\n}\n';
+
+// ---- the app's own code, with a clock that can be set
+let now = 0;
+class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
+const at = (day, hour) => { now = Date.parse(`${day}T00:00:00-10:00`) + hour * 36e5; };
+const DAY = { es: 2, surf_unknown: false, nws: null, wind: 10, brown: false, cloud: 30, precip: 0, precip_chance: 40, uv: 6, day_idx: 0 };
+const ctx = vm.createContext({ console, DAY, Date: Clock, window: { ISLANDS: { maui: {}, oahu: {}, hawaii: {} } } });
+ctx.ISLANDS = ctx.window.ISLANDS;
+vm.runInContext(func('pcHnow') + 'function nwsUn(){ return null; }\n'
+  + between('const RULES = {', '// Aggregate current conditions') + '\n' + func('pickFeaturedTour')
+  + 'let FORECAST = Array(7).fill({}); const getDayConditions = i => ({ ...DAY, day_idx: i });\n' + func('_tourFirstDay')
+  + 'let _planTours = false, _planDay = 0, _planSlots = [], tone = "good"; const _planDayOutlook = () => "ok", _planWhyTone = () => tone;\n'
+  + between('function _planHasLL(', '\n') + '\n' + func('_planDriveMin') + func('_planOffer')
+  + 'globalThis.app = { RULES, matchTour, _tourRuns, pickFeaturedTour, _tourFirstDay, kauai: TOURS_LIBRARY, list: l => { TOURS_LIBRARY = l; },\n'
+  + '  offer: (day, stop, t) => { _planDay = day; _planSlots = [{ ref: stop }]; tone = t; return _planOffer(); } };', ctx);
+for (const i of OTHERS) vm.runInContext(read(`data/${i}.js`), ctx);
+const A = ctx.app, tours = { kauai: A.kauai };
+for (const i of OTHERS) tours[i] = ctx.window.ISLANDS[i].data.tours;
+const every = Object.entries(tours).flatMap(([isl, l]) => l.map(t => ({ isl, t })));
+const level = (t, over) => A.matchTour(t, { ...DAY, ...over });
+
+// ---- Japanese and Hindi, by the app's own lookup
+const LANG = {};
+for (const l of ['ja', 'hi']) {
+  const c = {}; c.window = c; vm.createContext(c); vm.runInContext(read(`data/i18n-${l}.js`), c);
+  const dict = c.I18N[l], pats = (c.I18N_PAT[l] || []).map(p => new RegExp('^' + p[0] + '$'));
+  LANG[l] = s => dict[s] != null || pats.some(p => p.test(s));
+}
+
+// ---- 1. every card against what its number sells
+const BOX = { kauai: [21.85, 22.24, -159.8, -159.28], maui: [20.56, 21.04, -156.72, -155.96], oahu: [21.24, 21.72, -158.29, -157.64], hawaii: [18.9, 20.28, -156.1, -154.8] };
+const ICONS = vm.runInNewContext('(' + between('const OS_TOUR_ICON = {', ';').slice('const OS_TOUR_ICON = '.length) + ')');
+const seen = new Set(), pins = new Set();
+for (const { isl, t } of every) {
+  const s = sold.tours[t.id], id = `${isl} ${t.id}`;
+  ok(!seen.has(t.id), `${id}: the number stands twice`); seen.add(t.id);
+  ok(!sold.not_found[t.id], `${id}: nothing was found under this number`);
+  ok(s && s.island === isl, `${id}: not in tours_sold.json for this island`);
+  if (!s) continue;
+  ok(t.title === s.title, `${id}: the card says "${t.title}", the table "${s.title}". Read what the number sells before changing either`);
+  ok(['water', 'land', 'air'].includes(t.category), `${id}: category ${t.category}`);
+  for (const k of ['title', 'subtitle', 'when', 'place', 'color', 'g']) ok(t[k], `${id}: no ${k}`);
+  const pin = typeof t.lat === 'number' && typeof t.lon === 'number' && !!t.n;
+  ok(ICONS[t.g], `${id}: no icon for ${t.g}`);
+  if (pin) {
+    const [s0, n0, w0, e0] = BOX[isl], at5 = t.lat.toFixed(5) + ',' + t.lon.toFixed(5);
+    ok(t.lat > s0 && t.lat < n0 && t.lon > w0 && t.lon < e0, `${id}: the pin is off the island`);
+    ok(!pins.has(at5), `${id}: its pin hides another at ${at5}`); pins.add(at5);
+  }
+  ok(pin === (s.meet === 'place'), `${id}: ${pin ? 'a pin, though' : 'no pin, though'} it is a ${s.meet} tour`);
+  ok(s.meet !== 'pickup' || /^Pick/.test(t.place), `${id}: a pickup tour that says "${t.place}"`);
+  const texts = [t.title, t.subtitle, t.when, t.place, t.n, ...t.rules.map(r => r.reason), t.default.reason, (t.runs || {}).say].filter(Boolean);
+  for (const x of texts) {
+    ok(!/[\u2012-\u2014]|\[|verify|placeholder/i.test(x), `${id}: "${x}" holds a long dash or a note to ourselves`);
+    ok(!/\bcalm|\bsafe/i.test(x), `${id}: "${x}" says calm or safe`);
+    for (const l of ['ja', 'hi']) ok(LANG[l](x), `${id}: no ${l} for "${x}"`);
+  }
+  for (const r of [...t.rules, t.default]) ok(!/[.!]$/.test(r.reason) && ['yes', 'maybe', 'no'].includes(r.level), `${id}: "${r.reason}" ends with a period or has no level`);
+}
+for (const id of Object.keys(sold.tours)) ok(seen.has(id), `${id} is in tours_sold.json and on no card`);
+for (const x of ['Too late for today. Book another day', 'Another day', 'Good today', 'Good Mon', 'Calmer Tue', 'Caution Sat', "Mon's Top Pick", 'Forecast for Thu, 12/31', '2.1 ft surf', '9 mph wind'])
+  for (const l of ['ja', 'hi']) ok(LANG[l](x), `no ${l} for "${x}"`);
+
+// ---- 2. island files call only the names an older app knows
+for (const n of NAMES) ok(typeof A.RULES[n] === 'function', `RULES.${n} is gone, and an older island file may call it`);
+for (const i of OTHERS) for (const m of read(`data/${i}.js`).matchAll(/RULES\.(\w+)/g)) ok(NAMES.includes(m[1]), `data/${i}.js calls RULES.${m[1]}`);
+
+// ---- 3. days, months and hours. 2027-02-01 is a Monday.
+const WEEK = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], mm = d => new Date(Date.parse('2027-02-01T12:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+for (const { isl, t } of every) {
+  const r = t.runs || {}, id = `${isl} ${t.id}`;
+  if (r.months) {
+    const [a, z] = r.months, inside = a <= z ? '2027-07-01' : '2027-01-15', outside = a <= z ? '2027-01-15' : '2027-07-01';
+    at(outside, 1); ok(level(t).level === 'no', `${id}: offered out of its season`);
+    at(inside, 1); ok(level(t).level === 'yes', `${id}: not offered in its season (${level(t).reason})`);
+    at(`2027-${z}`, 1); ok(level(t).level === 'yes', `${id}: not offered on the last day of its season`);
+    at(`2027-${z}`, 1); ok(level(t, { day_idx: 1 }).level === 'no', `${id}: offered the day after its season`);
+    continue;
+  }
+  for (let d = 0; d < 7; d++) {
+    at(mm(d), 1);
+    const runs = !r.days || r.days.includes(WEEK[d]), m = level(t, { day_idx: 0 }), booked = !r.ahead;
+    if (!runs || !booked) ok(m.level === 'maybe' && m.badge === 'Another day' && m.reason === r.say, `${id}: ${WEEK[d]} reads "${m.reason}"`);
+    else ok(!m.badge && m.level === t.default.level, `${id}: a plain ${WEEK[d]} reads ${m.level}, "${m.reason}"`);
+    // the same weekday, seen from four days earlier
+    at(mm(d - 4), 23);
+    const later = level(t, { day_idx: 4 });
+    ok(runs ? later.level === t.default.level : later.badge === 'Another day', `${id}: ${WEEK[d]}, four days ahead, reads "${later.reason}"`);
+  }
+  // single days: '12-25' every year, '2027-11-25' once
+  for (const o of r.off || []) {
+    const f = o.length === 5 ? `${o === '12-25' ? 2026 : 2027}-${o}` : o;
+    ok(/^\d{4}-\d\d-\d\d$/.test(f), `${id}: cannot read the day ${o}`);
+    at(f, 1); ok(level(t).badge === 'Another day' && level(t).reason === r.say, `${id}: offered on ${f}, when it is closed`);
+    at(new Date(Date.parse(f) - 3 * 864e5).toISOString().slice(0, 10), 12); ok(level(t, { day_idx: 3 }).badge === 'Another day', `${id}: offered on ${f}, seen from three days before`);
+  }
+  for (const o of r.also || []) { at(o, 1); ok(!level(t).badge && !r.days.includes(WEEK[(new Date(o).getUTCDay() + 6) % 7]), `${id}: not offered on ${o}, when it is open`); }
+  if (r.leaves != null && !r.ahead) {
+    const d = r.days ? WEEK.indexOf(r.days[0]) : 0;
+    at(mm(d), r.leaves); ok(level(t).reason === 'Too late for today. Book another day', `${id}: still offered at ${r.leaves}`);
+    at(mm(d), r.leaves - 0.25); ok(!level(t).badge, `${id}: too late already at ${r.leaves - 0.25}`);
+  }
+}
+
+// Late in the evening nothing is offered for today, so the list opens on tomorrow. In the morning it opens on today, and its top pick runs that day.
+for (const [isl, l] of Object.entries(tours)) {
+  A.list(l);
+  for (let d = 0; d < 7; d++) {
+    at(mm(d), 21.5);
+    for (const t of l) { const m = level(t); ok(m.level === 'no' || m.badge, `${isl} ${t.id}: offered for today at 9:30 PM`); }
+    ok(A._tourFirstDay() === 1, `${isl}: the list opens on today at 9:30 PM`);
+    at(mm(d), 7);
+    ok(A._tourFirstDay() === 0, `${isl}: the list opens on tomorrow at 7 AM`);
+    ok(!level(A.pickFeaturedTour(DAY)).badge, `${isl}: at 7 AM on ${WEEK[d]} the top pick is not one for that day`);
+  }
+}
+
+// ---- 4. weather. A Wednesday in February, an hour after midnight, four days ahead for the tours that need booking.
+const dry = /no .*rain|little or no rain/i;
+for (const { isl, t } of every) {
+  const id = `${isl} ${t.id}`, r = t.runs || {};
+  at(r.months && r.months[0] < r.months[1] ? '2027-07-07' : '2027-02-03', 1);
+  const k = [0, 1, 2, 3, 4, 5, 6].find(d => d >= (r.ahead || 0) && (!r.days || r.days.includes(WEEK[(d + 2) % 7])));
+  const m = over => level(t, { day_idx: k, ...over });
+  const light = m({ precip: 1.9, precip_chance: 90 }), heavy = m({ precip: 9 });
+  ok(light.level === t.default.level && light.reason === t.default.reason, `${id}: 1.9 mm in a day reads "${light.reason}"`);
+  ok(!dry.test(heavy.reason) || t.category === 'water', `${id}: 9 mm in a day reads "${heavy.reason}"`);
+  if (t.category === 'air') ok(heavy.level === 'no', `${id}: flies in heavy rain`);
+  // Left out: the aquarium, Pearl Harbor and the lūʻau with a roof, a surf lesson, which is wet anyway, and the Nā Pali boat, which leaves
+  // from the dry side while the reading is Līhuʻe's.
+  if (!['1192023', '188769', '75874', '925544', '951413'].includes(t.id)) ok(heavy.level !== 'yes', `${id}: a plain yes in heavy rain, "${heavy.reason}"`);
+  const blind = m({ es: 99, surf_unknown: true });
+  if (t.category === 'water') { if (t.id !== '726812') ok(blind.level === 'no', `${id}: a boat offered without a surf reading`); }
+  else ok(!/rough|surf/i.test(blind.reason), `${id}: no surf reading reads "${blind.reason}"`);
+  if (t.category === 'water') ok(m({ nws: { ev: 'High Surf Warning', all: false } }).level !== 'yes', `${id}: a plain yes under a surf warning`);
+  if (t.category === 'water') ok(m({ es: 9 }).level === 'no' || t.id === '726812', `${id}: offered in 9 ft surf`);
+}
+
+// ---- 5. the tour offered under a day plan: a plain yes that day, no boat when the water call is not green, and one that meets nearby when there is one
+const STOPS = {
+  kauai: [['Kapaʻa', 22.079, -159.322, t => t.id !== '951413']],
+  maui: [['Kīhei', 20.739, -156.456, t => t.lon > -156.6]],
+  oahu: [['Haleʻiwa', 21.592, -158.104, t => t.lat > 21.4], ['Waikīkī', 21.277, -157.827, () => true]],
+  hawaii: [['Hilo', 19.722, -155.079, t => t.lon > -155.3], ['Kailua-Kona', 19.64, -155.997, t => t.lon < -155.7]]
+};
+for (const [isl, l] of Object.entries(tours)) {
+  A.list(l);
+  for (const [town, lat, lon, near] of STOPS[isl]) for (let d = 0; d < 7; d++) for (const tone of ['good', 'bad']) {
+    at(mm(0), 1);
+    const html = A.offer(d, { lat, lon }, tone), id = (/openToursSheet\((\d)\);scrollToTourCard\('(\d+)'\)/.exec(html) || []), t = l.find(x => x.id === id[2]), say = `${isl}: a plan for ${town}, ${d} days ahead`;
+    ok(t && +id[1] === d, `${say}: no offer, or one that opens another day`);
+    if (!t) continue;
+    ok(level(t, { day_idx: d }).level === 'yes', `${say}: offers ${t.title}, which is not a yes that day`);
+    ok(tone === 'good' || t.category !== 'water', `${say}: offers a boat when the water call is not green`);
+    if (tone === 'good') ok(near(t), `${say}: offers ${t.title}, far from there`);
+  }
+}
+ctx.window.OS_WIDGET = true; ok(A.offer(0, { lat: 21.3, lon: -157.8 }, 'good') === '', 'a tour is offered inside a partner widget'); delete ctx.window.OS_WIDGET;
+A.list(A.kauai);
+
+// ---- 6. the hotel Dashboard keeps its own copy of the Kauaʻi rules: the same limits
+{
+  const dash = read('dashboard.html'), i = dash.indexOf("    { id:'napali', gid:"), T = vm.runInNewContext('[' + dash.slice(i, dash.indexOf('\n  ];', i)) + ']', { hourIn: () => false });
+  const day = { es: 2, wind: 10, cloud: 30, precip: 0, precip_chance: 90, brown: false, h: 9 };
+  const read1 = (t, over) => { const h = t.rules.find(x => x[0]({ ...day, ...over })); return h ? h[1] : t.def[0]; };
+  ok(T.length === 8, `the Dashboard has ${T.length} kinds of tours`);
+  for (const t of T) {
+    const card = A.kauai.find(x => x.id === t.gid);
+    ok(card, `the Dashboard's ${t.id} names a number that is on no card`);
+    ok(read1(t, { precip: 1.9 }) === read1(t, {}), `the Dashboard's ${t.id}: 1.9 mm changes its read`);
+    ok(!t.rules.some(x => /High surf|rough/i.test(x[2]) && x[1] === 'good' && x[0]({ ...day, es: 99 })), `the Dashboard's ${t.id}: no surf reading counts as high surf`);
+    if (card) for (const [over, what] of [[{ precip: 9 }, 'heavy rain'], [{ wind: 30 }, 'strong wind'], [{ es: 8 }, 'big surf']]) {
+      at('2027-02-02', 1);
+      const no = level(card, { ...over, day_idx: 0 }).level === 'no';
+      ok(no === (read1(t, over) === 'skip'), `the Dashboard's ${t.id} and the guide differ in ${what}`);
+    }
+  }
+}
+
+console.log(`${every.length} tours, ${ran} checks`);
+if (fails.length) { console.log(`${fails.length} FAILED`); fails.slice(0, 40).forEach(f => console.log('  ' + f)); process.exit(1); }
+console.log('PASS');

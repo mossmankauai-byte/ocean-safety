@@ -11,6 +11,33 @@
   var ISL = (typeof window !== 'undefined' && window.ISLANDS) ? window.ISLANDS
           : (typeof ISLANDS !== 'undefined' ? ISLANDS : null);
   if (!ISL || !ISL.maui) { try { console.warn('[maui] ISLANDS.maui not ready'); } catch(e){} return; }
+  // TOURS. What each GetYourGuide id sells, who runs it, where guests meet and when it leaves was read on Dec 27 2026: scripts/data/tours_sold.json says
+  // where. An id sells what it sells, whatever the title here says. Until then 18 of the 22 cards of Maui and Oʻahu named another tour, company or harbor.
+  // `place` is where guests meet, with a pin (`lat`, `lon`, `n`) when that is one place. `runs` holds the days, months and hour, read by _tourRuns in index.html.
+  // The rules read surf in feet, wind in miles an hour and, as `precip`, the rain of the whole day in millimeters: under 2 is light, from 8 on heavy.
+  // Use the rule names that stand here and no new one: a phone can hold this file with an older index.html, and a name it lacks stops the whole island.
+  // A new sentence needs its Japanese and Hindi. After a change run node tests/tours/run.mjs.
+  var rough = function(c){ return !!(c.brown || c.nws || (c.es > 6 && !c.surf_unknown)); };   // a day without a surf reading counts as 99 feet
+  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast. A day on land fits better" };
+  var LAND_OK = { level:"yes", reason:"This one does not depend on the ocean" };
+  var WET_STOPS = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. The stops and trails will be wet" };
+  var WET_DECK = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. You will get wet" };
+  var WET_SEA = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. There may be less to see under water" };
+  var BOAT = [
+    { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
+    { if:RULES.bigSurf(7), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+    { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
+    { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+    WET_SEA
+  ];
+  var BOAT_OK = { level:"yes", reason:"No big surf, strong wind or brown water in the forecast" };
+  var SUNSET = [
+    { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. The sunset sail may be canceled" },
+    { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. The deck may be cold and bumpy" },
+    WET_DECK,
+    { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
+  ];
+  var SUNSET_OK = { level:"yes", reason:"No big surf or strong wind in the forecast" };
   ISL.maui.data = {
     beaches: [
   {
@@ -1774,6 +1801,77 @@
 {"id":"island_vintage_kaanapali","website":"https://www.islandvintagecoffee.com","name":"Island Vintage Coffee","n":"Island Vintage","r":"West Maui","lat":20.92143,"lon":-156.69465,"type":"Kona coffee & açaí bowls","price":"$$","hours":"6:30am–7pm daily","tip":"Kona-coffee cafe in Whalers Village that roasts its Kona and Kaʻū beans daily on site, steps from Kāʻanapali Beach. Açaí bowls and shave ice too. Opens early, so it beats the resort breakfast lines.","tags":["coffee","acai","kaanapali","breakfast","walk_up"]},
 {"id":"esters_fair_prospect","website":"https://www.estersmaui.com","phone":"(808) 868-0056","name":"Esters Fair Prospect","n":"Esters","r":"Central Maui","lat":20.88763,"lon":-156.50255,"type":"tropical cocktail bar","price":"$$","hours":"Evenings from 5pm; check current days","tip":"Craft tropical cocktail bar in an old storefront at 2050 Main St in Wailuku, with one of the largest rum collections on Maui and ʻĪao Valley views from the patio. Tiki classics, agave and amaro drinks plus local pupus. Evenings only.","tags":["cocktails","rum","bar","wailuku","evening"]}
 ],
-    tours: [{"id":"163839","category":"water","title":"Trilogy Discover Molokini Snorkel Sail","subtitle":"5.5 hours · From $204 · ★ 4.8 (236)","icon":"◌","color":"#0f4c5c","when":"Best on calm water with low swell — morning departures","r":"West Maui","note":"Trilogy Excursions, departs Maʻalaea/Lahaina, West Maui. Operator widely rated ~4.5★ on TripAdvisor across thousands of reviews. Affiliate id/url is a Kauaʻi placeholder — Maui GetYourGuide tour id NOT yet sourced. Lat/lon ~20.7905,-156.5097 (Lahaina harbor).","rules":[{"if":RULES.brown(),"level":"no","reason":"Brown water advisory — pick a land tour instead"},{"if":RULES.bigSurf(7),"level":"no","reason":"Surf too big — boat will likely reroute or cancel"},{"if":RULES.bigSurf(4),"level":"maybe","reason":"Moderate swell — expect a bumpy ride to Molokini"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Windy today — visibility inside the crater may drop"}],"default":{"level":"yes","reason":"Calm conditions, great visibility forecast at Molokini"}},{"id":"417325","category":"water","title":"Ultimate Whale Watch & Snorkel Raft","subtitle":"2 hours · From $205 · ★ 4.7 (11)","icon":"~","color":"#1d6e8c","when":"Winter whale season · Small-group raft from Lahaina","r":"West Maui","note":"Ultimate Whale Watch & Snorkel, 1229 Front St, Lahaina, West Maui. Yelp shows 723 reviews; TripAdvisor Travelers' Choice / Hall of Fame. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.8783,-156.6825 (Front St, Lahaina).","rules":[{"if":RULES.bigSurf(6),"level":"no","reason":"Too rough — raft trips pause in big surf"},{"if":RULES.windAbove(25),"level":"maybe","reason":"Windy — choppy ride on the raft"},{"if":RULES.rainActive(0.4),"level":"maybe","reason":"Heavy rain — open raft, you will get wet"}],"default":{"level":"yes","reason":"Good day on the water — best whale odds Dec–Apr"}},{"id":"21992","category":"water","title":"Trilogy Kāʻanapali Deluxe Sunset Sail","subtitle":"2 hours · From $169 · ★ 4.8 (144)","icon":"⤳","color":"#e07856","when":"Best when wind and swell are low — evening departure","r":"West Maui","note":"Trilogy Excursions, departs off Kāʻanapali Beach, West Maui. Operator rated ~4.5★ on TripAdvisor; specific sunset-sail review count not isolated. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.9244,-156.6947 (Kāʻanapali Beach).","rules":[{"if":RULES.bigSurf(6),"level":"no","reason":"Too rough — sunset sail may cancel"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Windy — chilly evening on deck"},{"if":RULES.cloudAbove(80),"level":"maybe","reason":"Heavy cloud cover may dim the sunset"},{"if":RULES.hourBetween(12,17),"level":"yes","reason":"Sail leaves late afternoon — book by 3 PM"},{"if":RULES.hourFrom(17),"level":"maybe","reason":"Tonight is tight — try tomorrow's sail"}],"default":{"level":"yes","reason":"Calm evening — great conditions for a Kāʻanapali sunset"}},{"id":"978873","category":"water","title":"PacWhale Ocean Spirit Sunset Sail","subtitle":"2 hours · From $122 · ★ 4.7 (4)","icon":"⛵","color":"#2a6f97","when":"Best when wind and swell are low — nonprofit eco-tour","r":"West Maui","note":"PacWhale Eco-Adventures (Pacific Whale Foundation), departs Maʻalaea & Lahaina Harbors, West Maui. Yelp shows 926 reviews. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.7905,-156.5097 (Maʻalaea Harbor).","rules":[{"if":RULES.bigSurf(6),"level":"no","reason":"Too rough — sunset run may cancel"},{"if":RULES.windAbove(22),"level":"maybe","reason":"Windy — could be a chilly sail"},{"if":RULES.cloudAbove(80),"level":"maybe","reason":"Heavy cloud cover may hide the sunset"},{"if":RULES.hourBetween(12,17),"level":"yes","reason":"Evening sail — book by mid-afternoon"}],"default":{"level":"maybe","reason":"Plan ahead — sails fill in peak season"}},{"id":"243687","category":"land","title":"Old Lahaina Luau Dinner & Show","subtitle":"3 hours · From $211 · ★ 4.3 (327)","icon":"✦","color":"#7a6e4d","when":"Evening cultural experience · Oceanfront, mostly open-air","r":"West Maui","note":"Old Lahaina Luau, 1251 Front St, Lahaina, West Maui. TripAdvisor ~4.6★ across ~8,000 reviews; Google ~4.7★ / 4,100+ reviews. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.8845,-156.6843 (Front St, Lahaina).","rules":[{"if":RULES.rainActive(0.4),"level":"maybe","reason":"Heavy rain — venue is mostly open-air, bring a layer"},{"if":RULES.hourBetween(14,16),"level":"yes","reason":"Tonight's seating fills fast — book by mid-afternoon"},{"if":RULES.hourFrom(16),"level":"maybe","reason":"Tonight is tight — reserve for tomorrow"}],"default":{"level":"maybe","reason":"Plan ahead — sells out days in advance"}},{"id":"1192023","category":"land","title":"Maui Ocean Center Aquarium","subtitle":"2–3 hours · From $55 · ★ 4.8 (11)","icon":"❀","color":"#155e75","when":"Family-friendly · Fully indoor · Great rainy / rough-surf day pick","r":"West Maui","note":"Maui Ocean Center, 192 Maʻalaea Rd, Maʻalaea/Wailuku, West Maui. Yelp shows 1,678 reviews; on TripAdvisor's Top Aquariums lists. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.7912,-156.5106 (Maʻalaea).","rules":[{"if":RULES.brown(),"level":"yes","reason":"Brown water today — perfect indoor day at the aquarium"},{"if":RULES.bigSurf(6),"level":"yes","reason":"High surf — a sheltered indoor option"},{"if":RULES.rainActive(0.2),"level":"yes","reason":"Rainy day — fully indoor and dry"}],"default":{"level":"maybe","reason":"Beach conditions are good — water tours rate higher today"}},{"id":"194552","category":"water","title":"Hawaiian Paddle Sports Turtle Town Kayak & Snorkel","subtitle":"2.5 hours · From $151 · ★ 4.8 (113)","icon":"⟿","color":"#16a34a","when":"Family-friendly · Calm morning paddle · Makena / Olowalu","r":"South Maui","note":"Hawaiian Paddle Sports, based Kīhei, South Maui (Makena 'Turtle Town'). One of ~14 certified Hawaiʻi ecotour operators; strong TripAdvisor reviews. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.6306,-156.4435 (Makena).","rules":[{"if":RULES.bigSurf(4),"level":"no","reason":"Too much shore break for a safe kayak launch"},{"if":RULES.brown(),"level":"maybe","reason":"Runoff may cut snorkel visibility"},{"if":RULES.windAbove(20),"level":"maybe","reason":"Windy — paddle will be harder going out"},{"if":RULES.hourFrom(13),"level":"maybe","reason":"Most launches are mornings — check tomorrow"}],"default":{"level":"yes","reason":"Calm morning — great turtle-and-reef paddle"}},{"id":"394866","category":"land","title":"Haleakalā Sunrise Guided Bike Tour (Bike Maui)","subtitle":"8 hours · From $277 · ★ 4.1 (5)","icon":"△","color":"#a16207","when":"Pre-dawn pickup · Clear, low-wind days at the summit","r":"North Shore","note":"Bike Maui / Maui Easy Riders, shop in Haʻikū (North Shore upcountry); summit sunrise then coast down. Highly rated on TripAdvisor/Viator. Reservation required for Haleakalā NP sunrise. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.9176,-156.3148 (Haʻikū).","rules":[{"if":RULES.windAbove(28),"level":"no","reason":"Too windy at the summit — ride may be held"},{"if":RULES.rainActive(0.3),"level":"maybe","reason":"Wet roads — descent is slower and chillier"},{"if":RULES.cloudAbove(70),"level":"maybe","reason":"Heavy cloud — sunrise may be socked in up top"},{"if":RULES.hourFrom(2),"level":"maybe","reason":"Pickup is ~3 AM — book the day before"}],"default":{"level":"yes","reason":"Clear, calm forecast — prime summit sunrise"}},{"id":"925544","category":"land","title":"Maui Surfer Girls Surf Lesson","subtitle":"2 hours · From $104 · ★ 4.9 (70)","icon":"⌒","color":"#0e7490","when":"Beginner-friendly · Best with small, clean surf","r":"North Shore","note":"Maui Surfer Girls (women-owned surf school), lessons on North Shore (Pāʻia Bay) and West-side beaches. Strong Yelp reviews. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.9166,-156.3680 (Pāʻia).","rules":[{"if":RULES.bigSurf(6),"level":"no","reason":"Surf too big for a beginner lesson today"},{"if":RULES.windAbove(25),"level":"maybe","reason":"Windy — choppy, harder to learn on"},{"if":RULES.brown(),"level":"maybe","reason":"Brown water — instructors may relocate the lesson"}],"default":{"level":"yes","reason":"Small, clean surf forecast — great learning day"}},{"id":"19052","category":"land","title":"Valley Isle Excursions Road to Hāna Tour","subtitle":"10–11 hours · From $282 · ★ 4.7 (669)","icon":"⟶","color":"#365314","when":"All-day guided van · Skip the driving on the Hāna Highway","r":"East/Hāna","note":"Valley Isle Excursions, ~30 yrs operating the Road to Hāna; small-group vans, hotel pickup. Highly rated on TripAdvisor/Viator. Affiliate id/url placeholder — Maui code NOT sourced. Lat/lon ~20.7574,-155.9905 (Hāna).","rules":[{"if":RULES.rainActive(0.5),"level":"maybe","reason":"Heavy rain — waterfalls swell but trails get muddy"},{"if":RULES.brown(),"level":"yes","reason":"Rough/brown ocean day — a perfect inland tour day"},{"if":RULES.bigSurf(6),"level":"yes","reason":"High surf — skip the beach, ride the Hāna Highway"},{"if":RULES.hourFrom(7),"level":"maybe","reason":"Pickup is ~6:30 AM — book for tomorrow"}],"default":{"level":"yes","reason":"Good all-day option — guide handles the 600 curves"}}]
+    tours: [
+  { id:"163839", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Molokini Snorkel and Performance Sail with Lunch",
+    subtitle:"5 hours · From $204 · ★ 4.8 (248)", when:"Leaves at 7:30 AM. Breakfast and lunch on board",
+    n:"Molokini Sail", lat:20.79090, lon:-156.51228, place:"Sail Maui, slip 72 · Māʻalaea Harbor", runs:{ leaves:7 },
+    rules:BOAT, default:BOAT_OK },
+  { id:"417325", category:"water", g:"scuba-mask", color:"#1d6e8c", title:"Lānaʻi Snorkel and Dolphin Raft Tour",
+    subtitle:"5 hours · From $205 · ★ 4.7 (11)", when:"Small raft. From December to April one snorkel stop becomes whale watching",
+    n:"Lānaʻi Raft", lat:20.88427, lon:-156.68520, place:"Check in at Dive Maui, 1223 Front Street · Lahaina",   // the raft itself leaves from Mala Ramp
+    runs:{ leaves:9 },
+    rules:[
+      { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
+      { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+      { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. The raft is open, so you will get wet" }
+    ], default:{ level:"yes", reason:"No big surf, strong wind or more than light rain in the forecast" } },
+  { id:"21992", category:"water", g:"sailboat", color:"#e07856", title:"Kāʻanapali Sunset Dinner Sail",
+    subtitle:"2.5 hours · From $169 · ★ 4.8 (165)", when:"Daily. Leaves between 3:30 and 4:30 PM, earlier in winter",
+    n:"Dinner Sail", lat:20.92398, lon:-156.69490, place:"Beach kiosk at the Outrigger · Kāʻanapali", runs:{ leaves:15 },
+    rules:SUNSET, default:SUNSET_OK },
+  { id:"978873", category:"water", g:"sailboat", color:"#2a6f97", title:"Snorkel and Sunset Sail with Barbecue",
+    subtitle:"4 hours · From $122 · ★ 4.9 (11)", when:"Leaves in the afternoon, with a water slide on board",
+    place:"Leaves from Lahaina or Māʻalaea, by the option you book", runs:{ leaves:15 },
+    rules:[
+      { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
+      { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
+      { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
+      WET_SEA,
+      { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
+    ], default:BOAT_OK },
+  { id:"243687", category:"land", g:"campfire", color:"#7a6e4d", title:"Myths of Maui Lūʻau",
+    subtitle:"2.5 hours · From $211 · ★ 4.3 (327)", when:"Most nights, outdoors by the beach. Gates open between 5:15 and 5:45 PM",
+    n:"Myths of Maui", lat:20.93288, lon:-156.69260, place:"Royal Lahaina Resort, 2780 Kekaʻa Drive · Kāʻanapali", runs:{ leaves:17 },
+    rules:[ { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. Most of the seats are outdoors" } ],
+    default:{ level:"yes", reason:"Little or no rain in the forecast" } },
+  { id:"1192023", category:"land", g:"ripple", color:"#155e75", title:"Maui Ocean Center Ticket",
+    subtitle:"2 to 2.5 hours · From $55 · ★ 4.6 (41)", when:"Open daily 9 AM to 5 PM, last entry at 4 PM",
+    n:"Maui Ocean Center", lat:20.79253, lon:-156.51231, place:"192 Māʻalaea Road · Māʻalaea", runs:{ leaves:16 },
+    rules:[
+      ON_LAND,
+      { if:RULES.rainActive(2), level:"yes", reason:"Rain in the forecast. The indoor exhibits and the ocean tunnel stay dry" }
+    ], default:LAND_OK },
+  { id:"194552", category:"water", g:"kayak", color:"#16a34a", title:"Turtle Town Kayak and Snorkel Tour",
+    subtitle:"3.5 hours · From $151 · ★ 4.8 (113)", when:"A guided morning paddle with a snorkel stop",
+    n:"Turtle Town Kayak", lat:20.65383, lon:-156.44101, place:"On the beach at Mākena Landing · South Maui", runs:{ leaves:10.5 },
+    rules:[
+      { if:RULES.bigSurf(4), level:"no", reason:"Too much surf in the forecast to launch a kayak from the beach" },
+      { if:RULES.brown(), level:"maybe", reason:"Brown water in the forecast. There may be little to see under water" },
+      { if:RULES.windAbove(20), level:"maybe", reason:"Windy in the forecast. The paddle back will be harder" },
+      WET_SEA
+    ], default:BOAT_OK },
+  { id:"394866", category:"land", g:"mountain", color:"#a16207", title:"Haleakalā Sunrise Self-Guided Bike Tour",
+    subtitle:"7 hours · From $277 · ★ 4.1 (5)", when:"Check in between 3 and 4 AM, by the season. Riders 15 and up",
+    n:"Bike Maui", lat:20.91385, lon:-156.32207, place:"Bike Maui, 810 Haʻikū Road · Haʻikū", runs:{ leaves:3 },
+    rules:[
+      { if:RULES.windAbove(28), level:"no", reason:"Strong wind in the forecast. The ride may be called off" },
+      { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. The road down will be wet" },
+      { if:RULES.cloudAbove(70), level:"maybe", reason:"Cloudy in the forecast for the coast. The summit is often above the clouds, so ask the operator" }
+    ], default:{ level:"yes", reason:"No strong wind or more than light rain in the forecast for the coast. The summit has its own weather" } },
+  { id:"925544", category:"water", g:"surf", color:"#0e7490", title:"Two-Hour Beginner Surf Lesson",
+    subtitle:"2 hours · From $104 · ★ 4.9 (70)", when:"Lessons at 8 AM, 10 AM and noon, six days a week. Group lesson from age 11",
+    n:"Surf Lesson", lat:20.73131, lon:-156.45207, place:"Surf Club Maui, Kalama Beach Park · Kīhei", runs:{ leaves:12 },
+    rules:[
+      { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast, too much for a first lesson" },
+      { if:RULES.brown(), level:"maybe", reason:"Brown water in the forecast. The lesson may move or be canceled" },
+      { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. The water will be choppy for a first lesson" }
+    ], default:BOAT_OK },
+  { id:"19052", category:"land", g:"mountain", color:"#365314", title:"Small-Group Road to Hāna Tour",
+    subtitle:"8 to 10 hours · From $282 · ★ 4.7 (669)", when:"A full day by van with a guide. Pickup from about 6:30 AM",
+    place:"Picks you up at your hotel", runs:{ leaves:6 },
+    rules:[ WET_STOPS, ON_LAND ], default:{ level:"yes", reason:"No heavy rain in the forecast. The guide does the driving" } }
+]
   };
 })();
