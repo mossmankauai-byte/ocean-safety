@@ -2034,3 +2034,7 @@ window.I18N_PAT.hi=[["(Trade winds|Light winds|Breezy|Brisk|Windy|Strong winds) 
 ["(.+): (High Surf Advisory|High Surf Warning) in effect\\. Opens outlook\\.","{1}: {2} लागू। आउटलुक खोलता है।"],
 ["(.+): conditions unavailable\\. Opens outlook\\.","{1}: स्थिति उपलब्ध नहीं। आउटलुक खोलता है।"],
 ["(Rip risk \\(modeled\\): .+)\\. Relative estimate, not a measurement","{1}। सापेक्ष अनुमान, माप नहीं"]].concat(window.I18N_PAT.hi||[]);
+// Trails and activities by the sea under a surf alert (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+window.I18N.hi=Object.assign({"Part of this trail is close to the water.":"इस ट्रेल का कुछ हिस्सा पानी के पास से गुज़रता है।",
+"This place is close to the water.":"यह जगह पानी के पास है।",
+"Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.":"वहाँ लहरें चट्टानों और निचली ज़मीन पर चढ़ सकती हैं। समुद्र शांत दिखे तब भी किनारे से काफ़ी दूर रहें।"},window.I18N.hi);

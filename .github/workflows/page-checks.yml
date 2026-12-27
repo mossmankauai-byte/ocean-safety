@@ -56,6 +56,8 @@ jobs:
         run: python3 scripts/test_rip_cards.py
       - name: Pins stand at the place they name, and what reads them has followed
         run: python3 scripts/test_pins.py
+      - name: A trail or an activity by the sea carries its shore, so its card names a surf alert there
+        run: python3 scripts/test_sea_places.py
       - name: Sunset days, hours and beaches are the ones worked out from the map, on every page that gives them
         run: python3 scripts/test_sunset.py
       - name: A farmers market shows on each day it runs, and nowhere once it has stopped

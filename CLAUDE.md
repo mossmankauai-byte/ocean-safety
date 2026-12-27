@@ -317,6 +317,13 @@ read at an offset around the hit.
   under an alert also names the one that follows (`nwsNext`): on Dec 27 2026 an Advisory ran until midnight and a Warning took over. Only the island
   picker and the chip at the top of the map speak of alerts in force alone. An end at midnight reads "until Sun Dec 27, 11:59 PM" and a start then
   "Mon Dec 28, 12:01 AM" (`nwsWhen`), because "Mon, 12 AM" is taken for either night.
+- A trail or an activity by the sea names the surf alert on its card, as a beach does. It carries `sea`, the shores it lies on or its path runs along,
+  each as `[forecast zone, degrees the shore faces]`, or `beach_id` when the place is one of our beaches: then the card says word for word what that
+  beach's card says, the State's water advisory included. `nwsPlace` in `index.html` reads both, and "Best trails now" leaves out a trail while an alert
+  covers its shore, starts there within 24 hours or could not be checked. Until Dec 27 2026 only a beach did it: 19 trails, among them Kalalau and Kaʻena
+  Point, and 37 activity cards, 26 of them beaches with a second card on the Family tab, said nothing under a High Surf Warning. A new trail or activity
+  gets one of the two, or a reason in `OUT` of `scripts/test_sea_places.py`, which measures every pin and path against the coast. After a change run it
+  and `node tests/nws/places.mjs`, which opens all 218 cards on 18 made up days.
 - Which beach an alert covers is decided in `scripts/nws_surf.inc.js`, which stands word for word in `index.html`. After a change there or in the alert
   block of `index.html` run `python3 scripts/sync_nws_copies.py` (Dashboard, 154 beach pages, `steward.html`, `p/demo.html`),
   `node scripts/build_embed_data.mjs` (the partner cards are built from `scripts/embed_badge.tpl.js` and `scripts/embed_multi.tpl.js`: an edit in

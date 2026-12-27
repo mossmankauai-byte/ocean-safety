@@ -1842,3 +1842,7 @@ window.I18N_PAT.ja=[["(Trade winds|Light winds|Breezy|Brisk|Windy|Strong winds) 
 ["(.+): (High Surf Advisory|High Surf Warning) in effect\\. Opens outlook\\.","{1}：{2}が発表中。見通しを開きます。"],
 ["(.+): conditions unavailable\\. Opens outlook\\.","{1}：海況データなし。見通しを開きます。"],
 ["(Rip risk \\(modeled\\): .+)\\. Relative estimate, not a measurement","{1}。相対的な推定で、測定値ではありません"]].concat(window.I18N_PAT.ja||[]);
+// Trails and activities by the sea under a surf alert (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+window.I18N.ja=Object.assign({"Part of this trail is close to the water.":"このトレイルには波打ち際に近い区間があります。",
+"This place is close to the water.":"この場所は波打ち際の近くです。",
+"Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.":"岩場や低い場所には波が打ち上げることがあります。海が穏やかに見えても、海岸から十分に離れてください。"},window.I18N.ja);
