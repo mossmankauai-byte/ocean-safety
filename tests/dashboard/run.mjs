@@ -168,7 +168,7 @@ async function always(D, day) {
 {
   const D = await open(), day = 'calm day';
   await always(D, day);
-  ok(D.list('Beaches').rows.length === 3 && D.list('Beaches').rows.every(r => r.level === 'good' && r.label === 'Calm' && !r.sub), `${day}: the beaches are ${JSON.stringify(D.list('Beaches').rows)}`);
+  ok(D.list('Beaches').rows.length === 3 && D.list('Beaches').rows.every(r => r.level === 'good' && r.label === 'Flat surf' && !r.sub), `${day}: the beaches are ${JSON.stringify(D.list('Beaches').rows)}`);
   ok(!D.list('Beaches').off && !D.list('Trails').off, `${day}: something is left out`);
   ok(!D.strip().length, `${day}: a line stands above the readings`);
   ok(Object.values(D.wheel()).length === 4 && Object.values(D.wheel()).every(a => a.level === 'good' && /up to [\d.]+ ft$/.test(a.text)), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
@@ -187,7 +187,7 @@ async function always(D, day) {
   await always(D, day);
   const { rows, off } = D.list('Beaches');
   ok(on(NORTH).length > 2 && on(NORTH).every(id => !rows.some(r => r.id === id) && off.includes(NAME[id])), `${day}: north beaches are offered: ${JSON.stringify(rows)} ${off}`);
-  ok(off.includes(`(${WARNING})`) && rows.length === 3 && rows.every(r => r.label === 'Calm'), `${day}: the other shores read ${JSON.stringify(rows)}`);
+  ok(off.includes(`(${WARNING})`) && rows.length === 3 && rows.every(r => r.label === 'Flat surf'), `${day}: the other shores read ${JSON.stringify(rows)}`);
   ok(D.strip().length === 1 && D.strip()[0].level === 'skip' && D.strip()[0].text.startsWith(`${WARNING} on the ${shores(NORTH)} A National Weather Service ${WARNING} is in effect until Mon Dec 28, 6 PM. Keep guests out of the water there, even`), `${day}: the line at the top is ${JSON.stringify(D.strip())}`);
   ok(D.wheel().North.level === 'skip' && D.wheel().North.text === `North shore: ${WARNING}` && D.wheel().South.level === 'good', `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
   ok(D.home().includes(`Surf alert ${WARNING} on some shores`) && !/Waves/.test(D.home()), `${day}: Home says "${D.home()}"`);
@@ -200,7 +200,7 @@ async function always(D, day) {
   await D.note('hike:kalalau_2mi'); ok(D.best().includes(`${WARNING} on this shore. Stay on the trail and well back from the water.`) && D.band().every(l => l === 'fair'), `${day}: the Kalalau Trail reads "${D.best()}"`);
   await D.note('hike:mahaulepu_trail'); ok(D.band().every(l => l === 'good'), `${day}: a south shore trail is held back`);
   const card = await D.print();
-  ok(card.includes(`${WARNING} on the ${shores(NORTH)}`) && card.includes('Not today: ') && !new RegExp(`Calm ${NAME.hanalei}`).test(card), `${day}: the printed card says "${card.slice(0, 300)}"`);
+  ok(card.includes(`${WARNING} on the ${shores(NORTH)}`) && card.includes('Not today: ') && !new RegExp(`Flat surf ${NAME.hanalei}`).test(card), `${day}: the printed card says "${card.slice(0, 300)}"`);
 }
 
 // ---- 3. a Warning on every shore, on a day when the wave model reads one foot
@@ -208,8 +208,7 @@ async function always(D, day) {
   const D = await open({ alerts: [alert(WARNING, hst(6), hst(18, 28))] }), day = 'Warning on every shore';
   const out = await always(D, day);
   ok(!D.list('Beaches').rows.length && RANKED.every(id => D.list('Beaches').off.includes(NAME[id])), `${day}: a beach is offered: ${D.list('Beaches').text}`);
-  const lead = 'No beach you list reads Calm today.', rest = out.replace(lead, '');
-  ok(out.includes(lead) && !/\bCalm\b/.test(rest), `${day}: something reads Calm: ${(rest.match(/.{60}\bCalm\b.{40}/) || [''])[0]}`);
+  ok(out.includes('Every beach you list calls for care today.') && !/\bCalm\b|(Flat|Small) surf/.test(out), `${day}: something reads calm: ${(out.match(/.{60}(\bCalm\b|(Flat|Small) surf).{40}/) || [''])[0]}`);
   ok(!/Lowest surf/.test(D.top()), `${day}: a shore is given as the lowest`);
   ok(D.strip()[0].text.startsWith(`${WARNING} on every shore.`), `${day}: ${D.strip()[0].text}`);
   ok(Object.values(D.wheel()).every(a => a.level === 'skip'), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
@@ -225,11 +224,11 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   ok(D.strip().length === 1 && D.strip()[0].level === 'fair' && /^Surf alerts could not be checked\..*Look at weather\.gov\/hfo before you send anyone in\.$/.test(D.strip()[0].text), `${day}: the line at the top is ${JSON.stringify(D.strip())}`);
   ok(Object.values(D.wheel()).every(a => a.level === 'fair' && a.text.endsWith('surf alerts not checked')), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
   ok(D.home().includes('Surf alerts could not be checked.'), `${day}: Home says "${D.home()}"`);
-  await D.note('beach:poipu'); ok(D.best().startsWith('Lowest surf: ') && !/Calm|Best time/.test(D.best()) && !D.band().includes('good'), `${day}: Poʻipū reads "${D.best()}"`);
+  await D.note('beach:poipu'); ok(D.best().startsWith('Lowest surf: ') && !/Calm|Flat surf|Best time/.test(D.best()) && !D.band().includes('good'), `${day}: Poʻipū reads "${D.best()}"`);
   await D.note('tour:napali'); ok(!D.band().includes('good'), `${day}: the boat is a plain yes in ${D.band()}`);
   D.day.alerts = []; D.day.alertsAge = 0;
   await D.pass(61e3);
-  ok(D.list('Beaches').rows.every(r => r.label === 'Calm') && !D.strip().length, `${day}: a minute later the answer is in and the tab still reads ${JSON.stringify(D.list('Beaches').rows)}`);
+  ok(D.list('Beaches').rows.every(r => r.label === 'Flat surf') && !D.strip().length, `${day}: a minute later the answer is in and the tab still reads ${JSON.stringify(D.list('Beaches').rows)}`);
 }
 
 // ---- 5. the check fails after an alert was read: the alert stays up until its own end
@@ -246,28 +245,45 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
 {
   const D = await open({ alerts: [alert(ADVISORY, hst(15), hst(18, 28), [SOUTH], 'South facing shores of Kauai.')] }), day = 'Advisory from 3 pm';
   await always(D, day);
-  const south = on(SOUTH)[0], row = D.row('Beaches', south);
-  ok(row && row.label === 'Calm' && row.sub === `${ADVISORY} from 3 pm`, `${day}: ${south} reads ${JSON.stringify(row)}`);
+  const south = on(SOUTH)[0], rows = D.list('Beaches').rows;
+  ok(rows.length === 3 && rows.every(r => r.level === 'good' && !on(SOUTH).includes(r.id)), `${day}: the picks are ${JSON.stringify(rows)}`);
   ok(D.strip()[0].text.startsWith(`${ADVISORY} on the ${shores(SOUTH)}`) && / starts Sun Dec 27, 3 PM and runs until Mon Dec 28, 6 PM\. Keep guests out of the water there from then on/.test(D.strip()[0].text), `${day}: ${D.strip()[0].text}`);
-  ok(D.wheel().South.level === 'good' && /Waves 1 ft/.test(D.home()), `${day}: the wheel or Home is ahead of the alert`);
-  await D.note('beach:' + south); ok(D.band().join() === 'good,good,good,skip,skip' && D.best().startsWith('Best time: 6 to 9 am'), `${day}: the band of ${south} is ${D.band()}`);
+  ok(D.wheel().South.level === 'fair' && D.wheel().South.text.endsWith(`${ADVISORY} from 3 pm`) && D.wheel().North.level === 'good' && /Waves 1 ft/.test(D.home()), `${day}: the wheel is ${JSON.stringify(D.wheel())}, Home "${D.home()}"`);
+  const note = await D.note('beach:' + south); ok(D.band().join() === 'fair,fair,fair,skip,skip' && /^Lowest surf: 6 to 9 am/.test(D.best()) && !/Flat surf|Calm/.test(note) && note.includes(`${ADVISORY} starts Sun Dec 27, 3 PM`), `${day}: the band of ${south} is ${D.band()}, "${note.slice(0, 300)}"`);
   const boat = await D.note('tour:sail'); ok(boat.includes(`${ADVISORY} on some shores. Ask the operator before you book.`) && !D.band().includes('good'), `${day}: the sunset sail reads "${D.best()}"`);
   const trip = await D.note('tour:napali'); ok(trip.includes('Nā Pali boat and snorkel Maybe') && trip.includes(`${ADVISORY} from 3 pm on some shores.`), `${day}: the boat reads "${trip.slice(0, 200)}"`);
-  await D.note('hike:mahaulepu_trail'); ok(D.band().join() === 'good,good,good,fair,fair', `${day}: the south shore trail is ${D.band()}`);
+  const walk = await D.note('hike:mahaulepu_trail'); ok(D.band().join() === 'good,good,good,fair,fair' && /Heritage Trail Maybe/.test(walk) && walk.includes(`${ADVISORY} from 3 pm on this shore`), `${day}: the south shore trail is ${D.band()}, "${walk.slice(0, 300)}"`);
   await D.when('afternoon');
   ok(!D.row('Beaches', south) && D.list('Beaches').off.includes(NAME[south]) && D.wheel().South.level === 'skip', `${day}: this afternoon ${south} is offered`);
   await D.when('evening');
   ok(!D.row('Beaches', south), `${day}: this evening ${south} is offered`);
 }
 
+// ---- 6b. the night of Dec 27 2026: a Warning from midnight on. Nothing reads green in the 24 hours before it, as in the guide
+{
+  const D = await open({ alerts: [alert(WARNING, hst(24), hst(24, 28))] }), day = 'Warning from midnight';
+  await always(D, day);
+  ok(D.strip()[0].text.includes(`${WARNING} on every shore. A National Weather Service ${WARNING} starts Mon Dec 28, 12:01 AM and runs until Mon Dec 28, 11:59 PM.`), `${day}: ${D.strip()[0].text}`);
+  ok(D.list('Beaches').rows.length === 3 && D.list('Beaches').rows.every(r => r.level === 'fair' && r.label === 'Small surf' && r.sub === `${WARNING} from midnight`), `${day}: the beaches are ${JSON.stringify(D.list('Beaches').rows)}`);
+  ok(Object.values(D.wheel()).every(a => a.level === 'fair') && !/Flat surf|\bCalm\b/.test(D.top() + D.rail()), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
+  ok((await D.note('tour:napali')).includes(`${WARNING} from midnight. Ask the operator before you book.`) && !D.band().includes('good'), `${day}: the boat's band is ${D.band()}`);
+  // one that starts tomorrow morning is named by its day, and one more than 24 hours away is not named
+  const E = await open({ alerts: [alert(WARNING, hst(6, 28), hst(24, 28))] }), F = await open({ alerts: [alert(WARNING, hst(9, 28), hst(24, 28))] });
+  ok(E.list('Beaches').rows.every(r => r.sub === `${WARNING} from Mon 6 am`), `from tomorrow at 6: ${JSON.stringify(E.list('Beaches').rows)}`);
+  ok(!F.strip().length && F.list('Beaches').rows.every(r => r.level === 'good' && !r.sub), `from tomorrow at 9, read at 8 today: ${JSON.stringify(F.list('Beaches').rows)}`);
+}
+
 // ---- 7. a Warning until noon, then an Advisory: both are named, and the day is called by the stronger one
 {
   const D = await open({ alerts: [alert(ADVISORY, hst(12), hst(24), [NORTH], 'North facing shores of Kauai.'), alert(WARNING, hst(6), hst(12), [NORTH], 'North facing shores of Kauai.')] }), day = 'Warning, then Advisory';
   await always(D, day);
-  ok(D.strip()[0].text.includes(`${WARNING} is in effect until Sun Dec 27, 12 PM, then a ${ADVISORY} until Mon Dec 28, 12 AM.`), `${day}: ${D.strip()[0].text}`);
+  ok(D.strip()[0].text.includes(`${WARNING} is in effect until Sun Dec 27, 12 PM, then a ${ADVISORY} until Sun Dec 27, 11:59 PM.`), `${day}: ${D.strip()[0].text}`);
   ok(D.home().includes(`then a ${ADVISORY} until`), `${day}: Home says "${D.home()}"`);
   const note = await D.note('beach:hanalei');
   ok(D.best() === `Not a swim day here. ${WARNING}.` && note.includes(`4 pm to sunset ${ADVISORY}.`) && note.includes(`6 to 9 am ${WARNING}.`), `${day}: Hanalei reads "${D.best()}"`);
+  // Two of one kind in a row read as one, and midnight is never "12 AM", which is taken for either night.
+  const E = await open({ alerts: [alert(ADVISORY, hst(6), hst(12), [NORTH], 'North facing shores of Kauai.'), alert(ADVISORY, hst(12), hst(24), [NORTH], 'North facing shores of Kauai.')] });
+  ok(E.strip()[0].text.includes(`A National Weather Service ${ADVISORY} is in effect until Sun Dec 27, 11:59 PM.`), `two Advisories in a row: ${E.strip()[0].text}`);
 }
 
 // ---- 8. an Advisory now and a Warning tonight: the one in force comes first, and the Warning is named

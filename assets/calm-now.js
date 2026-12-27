@@ -52,11 +52,27 @@
     });
     return hit;
   }
+  function nwsSoon(list,b,t0,t1){
+    var hit=null;
+    (list||[]).forEach(function(a){
+      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+    });
+    return hit;
+  }
+  function nwsNext(list,a,b){
+    var hit=null;
+    if(a&&a.end)(list||[]).forEach(function(x){
+      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+    });
+    return hit;
+  }
   function calmNow(D,al,fresh,now){
     var DAY=864e5,tz='Pacific/Honolulu',HFO='<a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>';
     function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
     function fmt(t,o){o.timeZone=tz;return new Date(t).toLocaleString('en-US',o).replace(/\s/g,' ');}
     function clock(t){return fmt(t,{hour:'numeric',minute:'2-digit'})+' HST';}
+    function at(t,end){if(t%864e5===36e6)t+=end?-6e4:6e4;return clock(t)+' '+day(t);}
     function day(t){return fmt(t,{weekday:'long',month:'long',day:'numeric'});}
     function hour(t){return +fmt(t,{hour:'numeric',hourCycle:'h23'});}
     function part(t){var h=hour(t);return h<5?'overnight':h<12?'morning':h<18?'afternoon':'evening';}
@@ -66,16 +82,23 @@
     var F=D.srf,pi=-1,i,kind=D.q?esc(D.q)+' ':'';
     if(F)for(i=0;i<F.p.length;i++)if(now>=F.p[i][0]&&now<F.p[i][1])pi=i;
     var WAY={0:'north',45:'northeast',90:'east',135:'southeast',180:'south',225:'southwest',270:'west',315:'northwest'},seen={},said=[];
+    function shores(al){var d=nwsDirs(al.tx,D.k);return d?' for '+list(d.filter(function(x,i){return d.indexOf(x)===i;}).map(function(x){return WAY[x];}))+' facing shores':'';}
+    function till(al){return al.end?' until '+at(al.to,1):'';}
     var rows=D.b.map(function(b){
       var n={zone:b.z,facing:b.f,isl:D.k},hit=nwsFind(al,n,now)||nwsFind(al,n,now,now+DAY),o={b:b,al:hit,r:pi<0||!b.r?null:b.r[pi],x:pi<0||!b.r?null:b.r[pi+1]||null};
       if(hit){
-        var k=hit.ev+hit.from+'|'+hit.to,dirs=nwsDirs(hit.tx,D.k),w=dirs?dirs.filter(function(d,i){return dirs.indexOf(d)===i;}).map(function(d){return WAY[d];}):null;
-        k+='|'+(w||[]).join();
-        if(!seen[k]){seen[k]=1;said.push({a:hit,t:hit.ev+(w?' for '+list(w)+' facing shores':'')+(hit.from<=now?(hit.end?' until '+clock(hit.to)+' '+day(hit.to):''):' from '+clock(hit.from)+' '+day(hit.from))});}
+        var w=shores(hit),k=hit.ev+hit.from+'|'+hit.to+'|'+w,s=seen[k],nx=hit.from<=now?nwsNext(al,hit,n):null;
+        if(!s){s=seen[k]={a:hit,w:w,nx:[]};said.push(s);}
+        if(nx&&!s.nx.some(function(x){return x.t===nx.ev+nx.to+shores(nx);}))s.nx.push({a:nx,t:nx.ev+nx.to+shores(nx)});
       }
       return o;
     });
     said.sort(function(p,q){return (q.a.warn-p.a.warn)||(p.a.from-q.a.from);});
+    said.forEach(function(s){
+      var one=s.nx.filter(function(x){return x.a.ev===s.a.ev&&shores(x.a)===s.w;})[0];   // two of one kind in a row read as one
+      s.t=s.a.ev+s.w+(s.a.from<=now?till(one?one.a:s.a):' from '+at(s.a.from));
+      s.nx.filter(function(x){return x!==one;}).sort(function(p,q){return (q.a.warn-p.a.warn)||(p.a.from-q.a.from);}).forEach(function(x){var w=shores(x.a);s.t+=', then a '+x.a.ev+(w===s.w?'':w)+till(x.a);});
+    });
     var alert=said.map(function(s){return s.t;}).join('. ');
 
     function up(r,e){return r?r[e]:99;}

@@ -14,11 +14,14 @@
  * 6. Every built page holds the words its own record gives.
  * 7. "The lowest surf on" an island is never said when another shore on the page is forecast lower. The answer then
  *    speaks of the beaches, and the lower shore says why it was passed over.
- * 8. A beach whose park is closed is never picked and never in the open list, whatever the surf. Its row says who closed
+ * 8. The alert that follows the one in force is named with its own end, on the real alerts of December 27, 2026: an Advisory
+ *    until midnight, a Warning right after it. No time reads "12:00 AM", which is taken for either night.
+ * 9. A beach whose park is closed is never picked and never in the open list, whatever the surf. Its row says who closed
  *    it and when, in place of lifeguard hours.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -54,7 +57,7 @@ for (const k of K) {
 const kauai = write('kauai', records.today);
 ok(kauai.topText.includes('Saturday, December 26, morning: the lowest surf on Kauaʻi is forecast on south facing shores, 2 to 4 feet.'), `kauai says "${kauai.topText.slice(0, 500)}"`);
 ok(kauai.topText.includes('Swimming beaches there with a lifeguard tower: Poʻipū Beach Park, 8 AM to 6 PM.'), 'kauai: Poʻipū is not picked');
-ok(kauai.alert === 'High Surf Warning for north facing shores until 12:00 PM HST Sunday, December 27. High Surf Advisory for west facing shores until 12:00 PM HST Sunday, December 27', `kauai alert "${kauai.alert}"`);
+ok(kauai.alert === 'High Surf Warning for north facing shores until 12:00 PM HST Sunday, December 27, then a High Surf Advisory until 11:59 PM HST Sunday, December 27. High Surf Advisory for west facing shores until 12:00 PM HST Sunday, December 27', `kauai alert "${kauai.alert}"`);
 ok(kauai.topText.includes('Other shores: east facing, 5 to 7 feet; west facing, 12 to 16 feet; north facing, 20 to 30 feet.'), 'kauai: the other shores');
 ok(!/<table|<h2/.test(kauai.top) && /^<h2>Every Kauaʻi beach, lowest surf first<\/h2>/.test(kauai.list), 'the answer and the list are not apart');
 const maui = write('maui', records['maui/today']);
@@ -111,6 +114,10 @@ for (const k of K) {
   const all = [{ ev: 'High Surf Warning', warn: true, zones: [], from: NOW - H, to: NOW + 9 * H, end: true, tx: '' }], r = write('all', records.today, all);
   ok(r.topText.includes('every Kauaʻi beach in this guide is under a surf alert or is not a swimming beach') && !r.open.length && !r.named.length, `all under an alert: "${r.topText.slice(0, 300)}"`);
   const later = (h) => [{ ...all[0], from: NOW + h * H, to: NOW + 40 * H }];
+  // Midnight in Hawaii ends one day and starts the next. Two of one kind in a row read as one alert.
+  ok(write('starts at midnight', records.today, later(16)).alert === 'High Surf Warning from 12:01 AM HST Sunday, December 27', 'a start at midnight is not said as 12:01 AM');
+  ok(write('ends at midnight', records.today, [{ ...all[0], to: NOW + 16 * H }]).alert === 'High Surf Warning until 11:59 PM HST Saturday, December 26', 'an end at midnight is not said as 11:59 PM');
+  ok(write('one after the other', records.today, [{ ...all[0], to: NOW + 16 * H }, { ...all[0], from: NOW + 16 * H, to: NOW + 40 * H }]).alert === 'High Surf Warning until 11:59 PM HST Sunday, December 27', 'two of one kind in a row do not read as one');
   ok(!write('starts later', records.today, later(20)).open.length, 'an alert that starts within 24 hours leaves a beach in the list');
   ok(write('starts later', records.today, later(20)).alert === 'High Surf Warning from 4:00 AM HST Sunday, December 27', 'when it starts is not said');
   ok(!write('far off', records.today, later(30)).under.length, 'an alert more than 24 hours off already hides the beaches');
@@ -123,6 +130,17 @@ for (const k of K) {
   const S = { ...copy(records['maui/today']), q: 'snorkel' }; S.b = S.b.filter((b, i) => i % 3 === 0); const s = write('snorkel', S);
   ok(s.topText.includes('the lowest surf at Maui snorkel beaches is forecast on') && s.text.includes('Every Maui snorkel beach, lowest surf first') && /at every snorkel beach (it covers|they cover) \(\d+ on this list\)/.test(s.topText), `snorkel: "${s.topText.slice(0, 400)}"`);
   const Q = copy(records.today); Q.b[0].n = '<img src=x onerror=1>"'; ok(!/<img/.test(write('escape', Q).html), 'a name is written as markup');
+}
+
+// ── an alert that another one follows, as the Weather Service had it on December 27 ──
+{
+  const day = JSON.parse(read('tests/nws/cases.json')).find((c) => c.name === 'follows'), al = nwsRead(day), t = Date.parse(day.now);
+  const north = 'High Surf Advisory for north facing shores until 11:59 PM HST Sunday, December 27, then a High Surf Warning until 11:59 PM HST Monday, December 28', west = 'High Surf Advisory for west facing shores from 12:01 AM HST Monday, December 28';
+  for (const [k, want] of [['today', `${north}. ${west}`], ['maui/today', north], ['oahu/today', `${north}. ${west}`], ['big-island/today', 'High Surf Advisory for north facing shores until 11:59 PM HST Monday, December 28']]) {
+    const r = write(`${k} follows`, records[k], al, true, t);
+    ok(r.alert === want, `${k}: the alert that follows reads "${r.alert}"`);
+    ok(!r.named.some((h) => r.under.includes(h)), `${k}: a beach under an alert that follows is picked`);
+  }
 }
 
 // ── a park that is closed (Salt Pond, by the County of Kauaʻi on December 18, 2026, after the hurricane) ──
@@ -149,6 +167,7 @@ for (const [k, h] of said) {
   ok(!/\bno (?:\w+ ){0,3}(?:alerts?|advisor|warning)/i.test(t), `${k}: says there is no alert`);
   ok(!/calm/i.test(t.replace(/even where it looks calm/g, '')), `${k}: calls something calm, "${(/.{40}calm.{20}/i.exec(t.replace(/even where it looks calm/g, '')) || [''])[0]}"`);
   ok(!/undefined|NaN|\bnull\b|Invalid/.test(h), `${k}: a value is missing its words`);
+  ok(!/\b12:00 AM\b/.test(t), `${k}: "12:00 AM" reads as either night`);
   const best = /the lowest surf on [^.]*?, (?:(\d+) to )?(\d+) feet\./.exec(t), other = /Other shores: ([^.]*)\./.exec(t);
   if (best && other) for (const m of other[1].matchAll(/(?:(\d+) to )?(\d+) feet/g)) ok(+m[2] > +best[2] || (+m[2] === +best[2] && +(m[1] ?? m[2]) >= +(best[1] ?? best[2])), `${k}: says the island's lowest is ${best[0].slice(-14)} and another shore is ${m[0]}`);
 }
@@ -160,9 +179,11 @@ for (const f of Object.entries(HUBS).flatMap(([hub, k]) => [`${hub}/index.html`,
   const h = read(f), rec = /<script type="application\/json" id="calm-data">([\s\S]*?)<\/script>/.exec(h), box = /<section id="calm-now">([\s\S]*?)<\/section><!--\/calm-now-->/.exec(h), list = /<section id="calm-list">([\s\S]*?)<\/section><!--\/calm-list-->/.exec(h);
   ok(box && list && rec, `${f}: no answer on the page`); if (!box || !list || !rec) continue;
   const D = JSON.parse(rec[1]), r = calmNow(D, D.al, D.ok, D.t); built++;
-  ok(r.top === box[1] && r.list === list[1], `${f}: the words are not the ones its record gives. Run the page builders`);
+  ok(r.top === box[1] && r.list === list[1], `${f}: the words are not the ones its record gives. Run node scripts/calm_now.mjs --pages`);
   ok(h.indexOf('<section id="calm-now">') > h.indexOf('</h1>') && h.slice(h.indexOf('</h1>'), h.indexOf('<section id="calm-now">')).trim() === '</h1>', `${f}: the answer is not right under the title`);
-  ok(/<script src="\/assets\/calm-now\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(h), `${f}: no script to keep it live`);
+  const v = /<script src="\/assets\/calm-now\.js\?v=([0-9a-f]{10})" defer><\/script>/.exec(h);
+  ok(v, `${f}: no script to keep it live`);
+  ok(v && v[1] === createHash('sha256').update(read('assets/calm-now.js')).digest('hex').slice(0, 10), `${f}: loads an older copy of its script. Run node scripts/calm_now.mjs --pages`);
 }
 
 // ── in a browser ──
@@ -209,7 +230,7 @@ for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' 
   let clock = T('27T11:57'); const p = await open({ now: clock, tick: true, answer: () => fresh(clock) }), a = await p.say();
   for (let i = 0; i < 7; i++) { clock += 6e4; await p.page.clock.runFor(6e4); await p.page.waitForTimeout(15); }
   await p.page.waitForTimeout(80); const b = await p.say();
-  ok(/High Surf Warning for north facing shores until 12:00 PM/.test(a) && !/High Surf Warning/.test(b) && /High Surf Advisory for north facing shores until 12:00 AM HST Monday, December 28/.test(b), `alert ending on an open page: "${a.slice(0, 160)}" then "${b.slice(0, 160)}"`);
+  ok(/High Surf Warning for north facing shores until 12:00 PM/.test(a) && !/High Surf Warning/.test(b) && /High Surf Advisory for north facing shores until 11:59 PM HST Sunday, December 27/.test(b), `alert ending on an open page: "${a.slice(0, 160)}" then "${b.slice(0, 160)}"`);
   await p.close();
 }
 await br.close();

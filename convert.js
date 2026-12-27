@@ -41,11 +41,13 @@
     var text = function (id) { var el = document.getElementById(id); return el ? el.textContent : ''; };
     var now = text('nws-today'), glance = text('tldr');
     var on = /A National Weather Service [^.]+ is in effect[^.]*\./.exec(now);
+    var next = /A High Surf [^.]+ follows[^.]*\./.exec(now);
     var soon = /A National Weather Service [^.]+ starts [^.]+\./.exec(now);
     // Not checked yet, or the check failed: the alert this page was written with, and when that was.
     var was = !on && !soon && /NWS surf alert: ([^(]+?) \(/.exec(glance), at = /\(([^()]+), read ([^()]+)\)/.exec(glance);
     var parts = [place + '.'];
     if (on) parts.push(on[0]);
+    if (on && next) parts.push(next[0]);
     if (soon) parts.push(soon[0]);
     if (!on && !soon && /could not be checked/.test(now)) parts.push('Surf advisories could not be checked just now.');
     if (was) parts.push('Earlier reading' + (at ? ' (' + at[1] + ', ' + at[2] + ')' : '') + ': ' + was[1] + '.');

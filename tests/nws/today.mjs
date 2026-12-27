@@ -3,7 +3,8 @@
  *
  *   node tests/nws/today.mjs        Run it with no other browser suite going.
  *
- * 1. For every case, every beach page names the alert expected.json says the app names, with its end time.
+ * 1. For every case, every beach page names the alert expected.json says the app names, with its end time, the one that
+ *    follows it there, and one that starts within 24 hours. No time reads "12 AM", which is taken for either night.
  * 2. Under an alert: no calmer line, no elevated line, no wave number, no suggested beach.
  * 3. A failed, malformed or old check says so, never reads calm, and suggests nothing.
  * 4. An alert that starts, ends or arrives while the page is open changes the page on time.
@@ -72,24 +73,25 @@ async function each(list, now, feed, opt, fn) {
   ok(!all.errs.length, `page error: ${all.errs[0]}`); await t.close();
 }
 for (const c of cases) {
-  let n = 0, m = 0; const w = (isl, id) => want[c.name][isl][id] || '';
+  let n = 0, m = 0, k = 0; const w = (isl, id) => want[c.name][isl][id] || '', next = (isl, id) => want[c.name][isl]._then[id] || '', to = (isl, id) => (want[c.name][isl]._due[id] || '').replace(' from ', ' starts ');
   await each(pages, c.now, body(c), {}, (p, r) => {
-    const x = `${c.name} ${p.isl}/${p.id}`, ev = w(p.isl, p.id), late = / starts /.test(r.slot), altId = (/<a class="alt"[^>]*href="\/today\/(\w+)"/.exec(p.html) || [])[1];
+    const x = `${c.name} ${p.isl}/${p.id}`, ev = w(p.isl, p.id), then = next(p.isl, p.id), late = to(p.isl, p.id), altId = (/<a class="alt"[^>]*href="\/today\/(\w+)"/.exec(p.html) || [])[1];
+    ok(!/\b12 AM\b/.test(r.slot + r.glance), `${x}: a time reads "12 AM", "${r.slot}"`);
     if (ev) {
-      n++;
-      ok(evs(r.slot) === ev && / is in effect until \w{3} \w{3} \d+, [\d:]+ [AP]M\. /.test(r.slot) && /Stay out of the water, even if it looks calm/.test(r.slot), `${x}: says "${r.slot}", the app says ${ev}`);
+      n++; if (then) k++;
+      ok(!then || (r.slot.includes(`A ${then.replace(' until ', ' follows until ')}.`) && r.glance.includes(`, then ${then}`)), `${x}: a ${then} follows, but "${r.slot}" "${r.glance}"`);
+      ok(evs(r.slot) === (then ? `${ev},${evs(then)}` : ev) && / is in effect until \w{3} \w{3} \d+, [\d:]+ [AP]M\. /.test(r.slot) && /Stay out of the water, even if it looks calm/.test(r.slot), `${x}: says "${r.slot}", the app says ${ev}`);
       ok(!CALM.test(r.body) && !/\d ft/.test(r.body) && !r.good, `${x}: reads calm, "${r.body}"`);
-      ok(evs(r.glance) === ev && /in effect until/.test(r.glance), `${x}: glance box "${r.glance}"`);
+      ok(evs(r.glance) === (then ? `${ev},${evs(then)}` : ev) && /in effect until/.test(r.glance), `${x}: glance box "${r.glance}"`);
     } else {
       ok(!/in effect/.test(r.slot), `${x}: names an alert the app does not, "${r.slot}"`);
-      if (late) { m++; ok(!/calmer today/i.test(r.body) && !r.good && /starts/.test(r.glance), `${x}: calm before an alert`); }
+      if (late) { m++; ok(r.slot.includes(`A National Weather Service ${late}. Surf can build before then.`) && r.glance.includes(late) && !/calmer today/i.test(r.body) && !r.good, `${x}: before the ${late}: "${r.slot}" "${r.glance}" "${r.body}"`); }
       else ok(r.slot === '' && /^No NWS surf alert in effect for this beach, checked/.test(r.glance) && (/not a swimming beach/.test(r.body) || /calmer today/i.test(r.body)), `${x}: no alert, but "${r.slot}" "${r.glance}" "${r.body}"`);
     }
-    // Not started: the suggested beach may be the one with the alert to come, so only the hidden side is checked there.
-    const hide = !!(ev || late || (altId && w('kauai', altId)));
-    if (altId && (hide || c.name !== 'not_started')) ok(r.alt === !hide, `${x}: suggested beach ${altId} shown ${r.alt}`);
+    if (altId) ok(r.alt === !(ev || late || w('kauai', altId) || to('kauai', altId)), `${x}: suggested beach ${altId} shown ${r.alt}`);
   });
-  console.log(`${c.name.padEnd(16)} ${String(n).padStart(3)} pages name an alert, ${m} say one starts within 24 hours`);
+  console.log(`${c.name.padEnd(16)} ${String(n).padStart(3)} pages name an alert, ${k} the one that follows, ${m} say one starts within 24 hours`);
+  ok(c.name !== 'follows' || (k > 0 && m > 0), 'follows: no page with an alert that follows or one to come, so those checks prove nothing');
 }
 const c0 = by.dec16_warning, bad = { 'server error': { status: 502, body: '{}' }, malformed: { status: 200, body: '{"features": [' }, 'wrong shape': body(c0, [{ x: 1 }]), 'no answer': null, '46 minutes old': body(c0, [], 46 * 6e4), 'no time on it': { status: 200, body: '{"features":[]}' } };
 for (const [k, f] of Object.entries(bad)) await each(k === 'server error' ? pages : pages.filter((p, i) => i % 6 === 0 || p.html.includes('class="alt"')), c0.now, f, {}, (p, r) => {

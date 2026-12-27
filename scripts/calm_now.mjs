@@ -5,7 +5,10 @@
 //
 //   node scripts/calm_now.mjs --asset   writes assets/calm-now.js, the same functions for the browser
 //   node scripts/calm_now.mjs --check   exits 1 when assets/calm-now.js is out of date
+//   node scripts/calm_now.mjs --pages   writes the answer on the eight pages again from the record each one holds, and the
+//                                       new address of the script. The daily job does the same with new readings
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const at = (f) => new URL(f, import.meta.url), src = (f) => readFileSync(at(f), 'utf8');
 const both = src('nws_surf.inc.js') + src('calm_now.inc.js');
 const { nwsRead, calmNow } = new Function(`${both}; return { nwsRead, calmNow };`)();
@@ -17,6 +20,15 @@ const asset = '// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, 
 if (process.argv.includes('--asset')) writeFileSync(ASSET, asset);
 else if (process.argv.includes('--check')) {
   if (!existsSync(ASSET) || readFileSync(ASSET, 'utf8') !== asset) { console.log('out of date: assets/calm-now.js. Run node scripts/calm_now.mjs --asset'); process.exit(1); }
+} else if (process.argv.includes('--pages')) {
+  const v = createHash('sha256').update(readFileSync(ASSET)).digest('hex').slice(0, 10), DIRS = { today: 'kauai', 'maui/today': 'maui', 'oahu/today': 'oahu', 'big-island/today': 'big-island' };
+  for (const f of Object.entries(DIRS).flatMap(([d, k]) => [`${d}/index.html`, `${k}/beaches/${k}-snorkel-conditions-today.html`])) {
+    const page = at('../' + f), h = readFileSync(page, 'utf8'), D = JSON.parse(/<script type="application\/json" id="calm-data">([\s\S]*?)<\/script>/.exec(h)[1]), r = calmNow(D, D.al, D.ok, D.t);
+    const put = (id, words) => (s) => s.replace(new RegExp(`(<section id="${id}">)[\\s\\S]*?(</section><!--/${id}-->)`), (m, a, b) => a + words + b);
+    const out = put('calm-list', r.list)(put('calm-now', r.top)(h)).replace(/(\/assets\/calm-now\.js\?v=)[0-9a-f]{10}/, (m, a) => a + v);
+    if (out !== h) writeFileSync(page, out);
+    console.log(`${out === h ? 'same   ' : 'written'} ${f}`);
+  }
 } else {
   const q = JSON.parse(readFileSync(0, 'utf8')), now = Date.parse(q.now), list = q.al || (q.features ? nwsRead({ features: q.features }) : null), out = {};
   for (const [k, D] of Object.entries(q.islands)) {
