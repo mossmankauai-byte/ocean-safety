@@ -66,30 +66,48 @@ if (workbox) {
   // The first copy that carries that ETag is the file, and its body goes into the precache
   // under the headers the host has just sent. With no such copy Workbox downloads the file
   // as it always did. Either way the precache ends up with exactly what the host serves at
-  // install time, body and headers, which is what cache: 'reload' gave. Only a file that
-  // changed is downloaded.
+  // install time, body and headers, which is what cache: 'reload' gave. A file this phone
+  // holds already is not downloaded again.
   //
   // The look into the browser's own cache is cache: 'only-if-cached', which by the standard
   // never goes to the network. Not every browser keeps to that: WebKit on Linux downloads
   // the file instead (measured Dec 27 2026, when every address was asked before one was
-  // chosen: two documents per install). So the search stops at the first copy that is the
-  // file, and the entry's own address is asked first. Such a browser then downloads the file
-  // once, which is what Workbox would have done, and a browser that keeps to the standard
-  // downloads nothing.
+  // chosen: two documents per install). So the entry's own address is asked first and the
+  // search stops at the first copy that is the file: in such a browser that first answer is
+  // the file, one download, which is what Workbox would have made. An answer that is not
+  // the file, and that the host made no earlier than its answer to the HEAD, did not come
+  // out of a cache either (a deploy landed in between). The search stops there too, so a
+  // browser like that downloads at most once here before Workbox does. Chrome keeps the
+  // page of a visitor who came by a link on another site apart from what a worker may read:
+  // nothing is found then, and the document is downloaded once, as an icon the page never
+  // showed is.
   //
   // HEAD and not If-None-Match: the host's 304 carries none of the values that _headers
   // sets, the content security policy among them. A copy kept on a 304 would go on being
   // served under the headers of the day it was first downloaded, so a policy corrected in
-  // _headers would not reach a phone until index.html itself changed.
+  // _headers would not reach a phone until index.html itself changed. The HEAD gets eight
+  // seconds: on a network that never answers one, the plain download still installs the app.
   //
   // This cannot put a different document in the precache: a copy is used only when it
-  // carries the ETag the host has just given for /index.html. A shared place link, whose
-  // preview tags are rewritten on the way out (netlify/edge-functions/share-preview.js),
-  // carries no ETag and is never used. No ETag from the host, no copy with it, a redirect,
-  // or any error: nothing is returned, and Workbox downloads the file exactly as it did
-  // before.
+  // carries the ETag the host has just given for /index.html. A shared place link whose
+  // preview tags are rewritten on the way out (netlify/edge-functions/share-preview.js) is
+  // sent with no ETag and nothing else a browser could check it by, and is never used. One
+  // that the function passes on untouched is the plain file. The body is read whole before
+  // it is stored: an empty one, or one that is not as long as the host says the file is,
+  // is not used. No ETag from the host, no copy with it, a redirect, or any error: nothing
+  // is returned, and Workbox downloads the file exactly as it did before.
   const isFile = (r, etag) => !!r && r.status === 200 && !r.redirected && r.headers.get('etag') === etag;
-  async function heldCopy(precache, entryUrl, etag) {
+  const madeAt = (r) => Date.parse(r.headers.get('date') || '');
+  async function headersNow(href) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 8000);
+    try {
+      return await fetch(href, { method: 'HEAD', cache: 'no-store', signal: stop.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  async function heldCopy(precache, entryUrl, now, etag) {
     for (const key of await precache.keys()) {
       if (new URL(key.url).pathname !== entryUrl.pathname) continue;
       const copy = await precache.match(key);
@@ -108,10 +126,10 @@ if (workbox) {
       const copy = await fetch(href, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => null);
       if (isFile(copy, etag)) return copy;
       if (!copy) continue;
-      // An answer that is not the file: an older copy, or a place link. In a browser that
-      // downloads here it was a download, so let go of it, and after two stop asking.
+      // Not the file: an older copy, or a place link. Let go of it. Made no earlier than the
+      // HEAD's answer (or with no date to tell by), it was a download: stop. Four of them: stop.
       if (copy.body) copy.body.cancel().catch(() => {});
-      if (++others === 2) break;
+      if (!(madeAt(copy) < madeAt(now)) || ++others === 4) break;
     }
     return null;
   }
@@ -121,13 +139,17 @@ if (workbox) {
       try {
         const entryUrl = new URL(request.url);
         entryUrl.search = '';
-        const now = await fetch(entryUrl.href, { method: 'HEAD', cache: 'no-store' });
+        const now = await headersNow(entryUrl.href);
         const etag = now.status === 200 && !now.redirected && now.headers.get('etag');
         if (!etag) return cachedResponse;
         const precache = await caches.open(cacheName);
-        const copy = await heldCopy(precache, entryUrl, etag);
+        const copy = await heldCopy(precache, entryUrl, now, etag);
         if (!copy) return cachedResponse;
-        const keep = new Response(copy.body, { status: 200, headers: now.headers });
+        const bytes = await copy.arrayBuffer();
+        // content-length is the file's own length only when the host sends it as it is
+        const length = !now.headers.get('content-encoding') && Number(now.headers.get('content-length'));
+        if (!bytes.byteLength || (length && bytes.byteLength !== length)) return cachedResponse;
+        const keep = new Response(bytes, { status: 200, headers: now.headers });
         await precache.put(request, keep.clone());
         return keep;
       } catch (e) {
