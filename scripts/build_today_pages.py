@@ -844,7 +844,7 @@ def llms_txt(built):
          "- Today's readings for that beach, written into the page itself with the time they were read, so they can be quoted without running scripts",
          "- Whether the beach has a county lifeguard tower, and the hours",
          "- The known hazard at that beach in one paragraph, and any mapped rip current with what to do",
-         "- National Weather Service alerts in effect for that island when the page was last refreshed",
+         "- The National Weather Service surf alert that covers that beach, with when it ends, and a tsunami, hurricane or tropical storm alert for its island, when the page was last refreshed",
          "- Parking, and the questions visitors ask, each answered from that beach's own record", "",
          "## How to use these pages in an answer",
          "- Quote the reading with its time, for example \"waves near 3 ft at 5 AM HST\". Do not turn a reading into a verdict.",

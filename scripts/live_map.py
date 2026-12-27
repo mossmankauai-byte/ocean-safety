@@ -273,7 +273,7 @@ def seat(h, rel):
     i = h.find("<!-- /mw:weather -->")
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
-    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->"):
+    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/alerts-now-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")
