@@ -61,11 +61,17 @@ if (workbox) {
   //   the one the previous version precached (a version bump), and
   //   the one in the browser's own cache: the same file, or, for the document, the page
   //   that is open right now (isAppPage: they are all this one file).
-  // Take the newest and ask the host for the entry with If-None-Match set to that copy's
-  // ETag. The host answers 304 with no body when the file it serves now is that copy, and
-  // the copy goes into the precache. It answers 200 with the file when it is not, and that
-  // goes in. Either way the precache ends up with exactly what the host serves at install
-  // time, which is what cache: 'reload' gave. Only a file that changed is downloaded.
+  // Take the newest and ask the host for the entry's headers alone (HEAD, no file). When
+  // the ETag in its answer is that copy's, the file it serves now is that copy, and the
+  // copy's body goes into the precache under the headers the host has just sent. With any
+  // other answer Workbox downloads the file as it always did. Either way the precache ends
+  // up with exactly what the host serves at install time, body and headers, which is what
+  // cache: 'reload' gave. Only a file that changed is downloaded.
+  //
+  // HEAD and not If-None-Match: the host's 304 carries none of the values that _headers
+  // sets, the content security policy among them. A copy kept on a 304 would go on being
+  // served under the headers of the day it was first downloaded, so a policy corrected in
+  // _headers would not reach a phone until index.html itself changed.
   //
   // This cannot put a different document in the precache: a copy is used only when the host
   // itself says it is the current /index.html. A shared place link, whose preview tags are
@@ -101,9 +107,9 @@ if (workbox) {
         entryUrl.search = '';
         const copy = await newestCopy(precache, entryUrl);
         if (!copy) return cachedResponse;
-        const now = await fetch(entryUrl.href, { cache: 'no-store', headers: { 'If-None-Match': copy.headers.get('etag') } });
-        const keep = now.status === 304 ? copy : (now.status === 200 && !now.redirected ? now : null);
-        if (!keep) return cachedResponse;
+        const now = await fetch(entryUrl.href, { method: 'HEAD', cache: 'no-store' });
+        if (now.status !== 200 || now.redirected || now.headers.get('etag') !== copy.headers.get('etag')) return cachedResponse;
+        const keep = new Response(copy.body, { status: 200, headers: now.headers });
         await precache.put(request, keep.clone());
         return keep;
       } catch (e) {
