@@ -6,7 +6,8 @@ gives the surf on north, west, south and east facing shores, morning and afterno
 full face of the wave in feet. It is the official number, and it is far better for a visitor than an open water
 model: on December 26, 2026 it gave Poʻipū's shore 2 to 4 ft while the model read 5.6 ft off the beach.
 
-    read(get)              the newest forecast, or None. get(url) returns parsed JSON
+    read(get)              the newest forecast, or None. get(url) returns parsed JSON. A part of the islands that the
+                           newest bulletin leaves out or garbles comes from the one before it
     parse(text)            the same from the bulletin's text, for tests
     at_beach(srf, b)       what it says for one beach: the shore it counts under and a height for each period
 
@@ -68,24 +69,34 @@ def feet(cell):
 
 
 def parse(text):
-    """{'issued', 'periods', 'areas': [{'name', 'zones', 'rows': {'north': [(20, 30), ...4]}}]} or None."""
+    """{'issued', 'periods', 'areas': [{'name', 'zones', 'rows': {'north': [(20, 30), ...4]}}]} or None.
+
+    A part ends at its $$ or where the next zone code starts, whichever comes first. The bulletin of December 26, 2026,
+    9:25 PM had no $$ between the two sides of Hawaiʻi Island: read as one part, Kona had no forecast and the south
+    shore of Kaʻū got Kona's 1 to 3 feet in place of its own 3 to 5."""
     areas, when, cols = [], None, None
-    for seg in re.split(r"\n\$\$", text or ""):
+    for seg in re.split(r"\n\$\$|\n(?=HIZ\d)", text or ""):
         m, t = SEG_RE.search(seg), TIME_RE.search(seg)
-        if not m or not t:
+        if not t:
             continue
         hour = int(t[1]) % 12 + (12 if t[3] == "PM" else 0)
         try:
             issued = datetime.datetime.strptime(f"{t[4]} {t[5]} {t[6]}", "%b %d %Y").replace(hour=hour, minute=int(t[2]), tzinfo=HST)
         except ValueError:
             return None
+        if not m:                             # the head of the bulletin. A correction can carry a later time than its tables
+            when = max(when or issued, issued)
+            continue
         per = periods(seg, issued)
         if per is None:
             continue                          # a table we cannot place in time is worth nothing
         if cols and per != cols:
             return None                       # islands on different days: do not guess which is right
+        found = ROW_RE.findall(seg)
+        if len({shore for shore, _ in found}) < len(found):
+            continue                          # two tables in one part: do not guess which one is its own
         rows = {}
-        for shore, cells in ROW_RE.findall(seg):
+        for shore, cells in found:
             got = [feet(c) for c in cells.split()]
             if len(got) == 4 and None not in got:
                 rows[shore.lower()] = got
@@ -95,15 +106,32 @@ def parse(text):
     return {"issued": when, "periods": cols, "areas": areas} if areas else None
 
 
+# One zone of each part of the bulletin: Kauaʻi, Oʻahu, Maui, and the two sides of Hawaiʻi Island.
+PARTS = ("HIZ029", "HIZ007", "HIZ017", "HIZ054", "HIZ026")
+
+
 def read(get):
+    srf, gone = None, list(PARTS)
     try:
-        newest = get(LIST)["@graph"][0]["id"]
-        srf = parse(get(PRODUCT + newest)["productText"])
+        ids = [x["id"] for x in get(LIST)["@graph"][:4]]
+        for i in ids:
+            one = parse(get(PRODUCT + i)["productText"])
+            if srf is None:
+                srf = one
+            elif one and one["periods"] == srf["periods"]:       # the same two days, so its numbers stand in the same columns
+                more = [a for a in one["areas"] if a["zones"] & set(gone)]
+                if more:
+                    srf["areas"] += more
+                    srf["issued"] = min(srf["issued"], one["issued"])        # never said to be newer than it is
+            gone = [z for z in PARTS if not area_for(srf, z)]
+            if not gone:
+                break
     except Exception as ex:
         print(f"  NWS surf forecast not read: {ex.__class__.__name__}")
-        return None
     if srf is None:
-        print("  NWS surf forecast read, but its layout has changed: scripts/surf_forecast.py needs a look")
+        print("  NWS surf forecast: nothing could be read. When this lasts, its layout has changed and scripts/surf_forecast.py needs a look")
+    elif gone:
+        print(f"  NWS surf forecast: no numbers for the parts with {', '.join(gone)}")
     return srf
 
 

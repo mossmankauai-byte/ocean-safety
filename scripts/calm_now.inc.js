@@ -67,7 +67,8 @@
     }
     if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide is under a surf alert'+(shut.length?', is closed':'')+' or is not a swimming beach.</b></p>';
     else if(pi>=0&&open[0].r){
-      var lo=open.filter(function(o){return !o.b.hz;})[0]||open[0],rest=F.s.filter(function(s){return !(s.o===lo.b.o&&(s.a||'')===(lo.b.a||''));}).sort(function(p,q){return p.r[pi][1]-q.r[pi][1];});
+      // blind: beaches on the list whose part of the forecast could not be read.
+      var blind=open.filter(function(o){return !o.r;}).length,lo=open.filter(function(o){return !o.b.hz&&o.r;})[0]||open[0],rest=F.s.filter(function(s){return !(s.o===lo.b.o&&(s.a||'')===(lo.b.a||''));}).sort(function(p,q){return p.r[pi][1]-q.r[pi][1];});
       // A shore can be forecast lower still and have no beach to send anyone to. Then the answer is about the beaches,
       // not the whole island, and the list of other shores says why that one was passed over.
       var lower=function(s){return s.r[pi][1]<lo.r[1]||(s.r[pi][1]===lo.r[1]&&s.r[pi][0]<lo.r[0]);},why=function(s){
@@ -77,8 +78,9 @@
       h+='<p class="cn-a"><b>'+esc(when)+': the lowest surf '+(kind||rest.some(lower)?'at '+esc(D.n)+' '+(kind||'swimming ')+'beaches':'on '+esc(D.n))+' is forecast on '+shore(lo)+', '+ft(lo.r,1)+'.</b>'
         +(lo.x&&lo.x[1]>=lo.r[1]+2?' It builds there to '+ft(lo.x,1)+' after that.':'')
         +(lo.r[1]>4?' That is not small surf, so ask the lifeguard before you go in.':'')+'</p>';
-      if(fresh&&use.length){
-        var same=use[0].r&&use[0].r[1]===lo.r[1];
+      if(blind)h+='<p class="cn-p">The forecast for '+blind+' of the beaches below could not be read, so this answer leaves '+(blind>1?'them':'it')+' out.</p>';
+      if(fresh&&use.length&&use[0].r){
+        var same=use[0].r[1]===lo.r[1];
         h+='<p class="cn-p">'+(same?'Swimming beaches there with a lifeguard tower: '+towers(use)+'.':'No swimming beach there has a lifeguard tower. The lowest forecast at one that does is '+ft(use[0].r,1)+', on '+shore(use[0])+': '+towers(use)+'.')+'</p>';
       }
       h+='<p class="cn-p">Other shores: '+rest.map(function(s){return esc(s.o)+' facing'+(s.a?' '+esc(s.a):'')+', '+ft(s.r[pi],1)+(lower(s)?why(s):'');}).join('; ')+'. This is the '+HFO+' surf forecast of '+clock(F.at)+' '+day(F.at)+', the full face of the wave.</p>';

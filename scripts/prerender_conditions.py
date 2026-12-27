@@ -754,6 +754,8 @@ def calm_answers(now, islands, feats=None, al=None):
     try:
         r = subprocess.run(["node", str(pathlib.Path(__file__).resolve().parent / "calm_now.mjs")], check=True, capture_output=True, text=True,
                            timeout=60, input=json.dumps(ask))
+        if r.stderr:                                 # an island without an answer
+            print("  " + r.stderr[:300])
         return json.loads(r.stdout)
     except Exception as ex:
         print(f"  island answers not written: {ex.__class__.__name__} {getattr(ex, 'stderr', '') or ''}"[:300])
