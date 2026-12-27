@@ -73,3 +73,5 @@ jobs:
         run: node tests/tours/run.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
+      - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules
+        run: node tests/mcp/run.mjs
