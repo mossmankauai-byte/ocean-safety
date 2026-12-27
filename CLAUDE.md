@@ -310,7 +310,8 @@ read at an offset around the hit.
   (`scripts/build_water_stations.py` knows where they are), at the agency, or from the street address, and draw it on a map before you trust it: two
   of our sources had the same wrong point. After moving one run `node scripts/build_assistant_data.mjs`, `python3 scripts/build_water_stations.py`,
   `node scripts/build_embed_data.mjs`, `node scripts/build_card_points.mjs` and `build_embed_data.mjs` again, `node scripts/build_dashboard_places.mjs`,
-  the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
+  `python3 scripts/sync_nws_copies.py` (a beach page asks for its reading at its own copy of the pin, and tells search engines the same spot),
+  `python3 scripts/build_today_links.py` (the two nearest beaches at the foot of that page), the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.

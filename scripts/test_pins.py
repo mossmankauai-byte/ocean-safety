@@ -12,7 +12,7 @@ What it holds together:
   sea (the outlines of the State's land divisions in culture/ahupuaa/),
 - a place that stands in two lists of one island has one spot,
 - the State's testing stations, the widget with its wind and wave points, and the Dashboard's copies were built
-  from the pins as they are now,
+  from the pins as they are now, and every beach page stands on its pin, in its script and in its structured data,
 - a gas station's name, short name and brand say the same company,
 - no card prints a review score or a note to ourselves.
 
@@ -148,6 +148,12 @@ def main():
         for b, (_, _, lat, lon) in v["b"].items():
             if b in pins:
                 ok([lat, lon] == [round(x, 4) for x in pins[b]], f"the widget asks for wind and waves at an old pin of {b}. Run node scripts/build_embed_data.mjs and node scripts/build_card_points.mjs")
+    pages = [p for t in ("today", "maui/today", "oahu/today", "big-island/today") for p in sorted((ROOT / t).glob("*.html")) if p.stem in pins]
+    ok(len(pages) == 154, f"{len(pages)} beach pages, expected 154")
+    for p in pages:
+        held = re.findall(r'"lat(?:itude)?": (-?[\d.]+), "lon(?:gitude)?": (-?[\d.]+)', p.read_text(encoding="utf-8"))
+        ok(len(held) == 2 and all([float(a), float(o)] == pins[p.stem] for a, o in held),
+           f"{p.relative_to(ROOT)} asks for its reading or tells search engines its position at an old pin. Run python3 scripts/sync_nws_copies.py")
     desk = node("scripts/build_dashboard_places.mjs", "--check")
     ok(desk.returncode == 0, (desk.stdout + desk.stderr).strip()[:300])
 
