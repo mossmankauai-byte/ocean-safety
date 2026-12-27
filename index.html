@@ -1470,12 +1470,14 @@ a{text-decoration:none;color:inherit}
 /* LIVE DATA ROOM. Until rescore paints the first live reading (paintChip gives the chip its act- class) the header already
    holds the hint line under each reading and the place of the 7-DAY button, and the empty forecast strip gives up the same
    height: 10px less the 8.925px hint line (8.4px on a narrow screen). So the header is as tall as it was before the answer,
-   the map is framed at the same size, and nothing moves when the readings land. Not in the widget, which shows no hint lines.
+   the map is framed at the same size, and nothing moves when the readings land. A widget frame of 400px or less shows no
+   hint lines (see html.os-widget .hdr-wx-hint), so there the empty strip gives up all of its 10px.
    If no forecast comes, fetchLiveFeed puts .wx-none on #topbar and the header is as bare as it was. */
 #topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) .hdr-wx-hint{min-height:1.05em}
 #topbar:not(.wx-none) #hdrFcToggle[style*="none"]{display:inline-flex!important;visibility:hidden}
-html:not(.os-widget) #topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) #hdrFc:empty{padding:0 0 1.075px}
-@media (max-width:380px){html:not(.os-widget) #topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) #hdrFc:empty{padding:0 0 1.6px}}
+#topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) #hdrFc:empty{padding:0 0 1.075px}
+@media (max-width:380px){#topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) #hdrFc:empty{padding:0 0 1.6px}}
+@media (max-width:400px){html.os-widget #topbar:not(.wx-none):not(:has(.hdr-wx-item[class*="act-"])) #hdrFc:empty{padding:0}}
 /* Status color = ring around the disk only. Chip background and text stay neutral. */
 .hdr-wx-item.act-good .hdr-wx-ic{box-shadow:0 0 0 2.5px #16a34a}
 .hdr-wx-item.act-ok   .hdr-wx-ic{box-shadow:0 0 0 2.5px #d97706}
