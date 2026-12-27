@@ -332,6 +332,26 @@ read at an offset around the hit.
   A wave height has one word in the app and on the Dashboard: `surfWord` (Flat, Small, Moderate, Big surf). "Calm" and "calmer" are calls, never
   heights. A sentence on the card needs an element of its own, or it stays in English in Japanese and Hindi. `node tests/nws/calls.mjs` opens every card
   on four islands at seven wave heights and reads it in all three languages.
+- `new Date()` is the clock of the phone, and half of the visitors plan from another time zone. `hstNow()` in `index.html` is Hawaiʻi's clock,
+  and `hstClock()` writes an hour of it, with "Hawaiʻi time" behind it on a phone elsewhere. Until Dec 27 2026 someone in New York saw night on
+  every pin from 1 PM in Hawaiʻi, another tide, and tomorrow's forecast as today's. The tide on a card is NOAA's own hourly predictions
+  (`LIVE.tide_day`, `tideAt`), never a drawn wave. `node tests/clock/run.mjs` opens the app in five time zones at nine moments and holds the list of
+  lines that may read the phone's clock (`PHONE`): a new one needs its reason there.
+- A wind, a UV index and a current have one word each in the app, as a wave height has: `windWord`, `uvWord`, `channelLevel`. No current is green, and only
+  a wind from the northeast or the east under 22 mph is called trade winds. The map's filter colors the pins of the map and nothing else: the
+  Family tab, the day plan and the Outlook ask `waterScore`, which rates a beach for swimming and snorkeling.
+- The color of a side of the island (`regionStatus`, in the shore bar and the Outlook) is made of the calls of its own beaches: green with at least half
+  of its swim and snorkel beaches green and 3 feet or less beside it, red over 6 feet or with no beach to go in at. On Kauaʻi's west side and on Oʻahu's
+  leeward side the height beside it is that of the most exposed beach, so calm lagoons never turn 8 feet green. Until Dec 27 2026 it counted six
+  activities, sunset among them, and a side was green at 2 feet of surf with every beach on it under a caution. The day plan says "water
+  looks calm" only of a green side. `_planWaterRank` decides which beach it may name: never a ledge, a surf break or a beach for walking, and on a
+  later day none where the forecast is over the height at which a card says stay out. `node tests/nws/calls.mjs` compares all of it with the cards.
+- The translation layer in `index.html` swaps one text node at a time. So a sentence that changes stands in an element of its own, and a text with a number
+  needs a pattern (`I18N_PAT`): what a pattern catches is looked up in the dictionary only. `data-k` on an element names the entry to look up first, for a
+  short word with two meanings. Labels (`aria-label`, `title`, `placeholder`) are translated when their element is added: one that is set later goes
+  through `shT(...)` where it is written. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
+  out in English in Japanese and Hindi. After a change to a text of the app run `node tests/lang/run.mjs`, then `node tests/lang/screens.mjs`,
+  which opens the app's own screens in both languages and lists every text still in English.
 - The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not
   reach them. Until Dec 27 2026 the tab never named a surf alert, put a park the County had closed and two trails the State had closed in front of
   hotel staff as good picks, and on another island read Kauaʻi's beaches with that island's surf. What an agency says now comes before the weather

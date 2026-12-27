@@ -8820,7 +8820,7 @@ button.pa-grow{cursor:pointer}
      with pre-arrival offers first and expired ones gone, exactly the order the guide uses. */
   var TAGI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f4c5c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12.6 21.4a2 2 0 0 1-2.8 0l-7-7a2 2 0 0 1-.6-1.5V5a2 2 0 0 1 2-2h7.9a2 2 0 0 1 1.4.6l7.1 7.1a2 2 0 0 1 0 2.7z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
   var CHEV = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
-  function today(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function today(){ return new Date(Date.now() - 36e6).toISOString().slice(0, 10); }   // the day in Hawaiʻi, as the guide counts it
   function phone(list){
     var el = $('paPhone'), nt = $('paPhoneNote'); if(!el) return;
     var t = today(), example = false;

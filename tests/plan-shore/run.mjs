@@ -41,7 +41,7 @@ shoreUp = false;
 const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${re}`); return m[0]; };
 for (const page of ['index.html', 'steward.html']) {
   const src = fs.readFileSync(new URL(page, ROOT), 'utf8');
-  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, /function shoreReadsNorthSwell[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
+  const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, ...(page === 'steward.html' ? [/function shoreReadsNorthSwell[^\n]*/] : [/\nfunction hstNow\([\s\S]*?\n\}/]), /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
     ...['swellFloor', 'reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'nwsAreaAhead', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
   const B = [{ id: 'n1', r: 'North Shore', facing: 330 }, { id: 'n2', r: 'North Shore', facing: 0 }, { id: 's1', r: 'South Shore', facing: 180 },
     { id: 'k1', r: 'Kaʻū', facing: 120, warning_only: true }];
@@ -124,25 +124,44 @@ for (const page of ['index.html', 'steward.html']) {
   near(ctx.getRegionConditions('West Side').es, 7, 'today shows the top beach');
   near(ctx.getRegionConditions('North Shore').es, 6, 'other shores stay the average');
   ctx.scored.kek._c.surf_unknown = true; assert.equal(ctx.getRegionConditions('West Side').es, 99, 'unknown surf stays unknown');
-  // A bigger surf number never improves the colour of a shore this rule raises.
-  const acts = grab(src, /const ACTIVITY_OUTLOOKS = \[[\s\S]*?\n\];/).replace(/icon:'[^']*',/g, '');
-  const code2 = [acts, grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/), grab(src, /\nfunction _outlookStatus\([\s\S]*?\n\}/)].join('\n');
-  let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false, nwsHold: (c) => !!c.nws_soon });
-  vm.runInContext(code2, x2);
-  const rank = { good: 0, ok: 1, poor: 2 }; let seen = new Set(), n = 0;
-  for (const r of ['West Side', 'Leeward', 'Hilo/Puna']) for (const wind of [8, 17, 19, 23, 26]) for (const cloud of [20, 50, 70, 88, 95])
-    for (const [tt, tide] of [['rising', 2], ['rising', 1], ['falling', 0.4], ['falling', 1.4]]) for (const h of [7, 12]) {
-      let last = -1;
-      for (let i = 0; i <= 100; i++) {
-        c2 = { es: i / 10, wind, cloud, tt, tide, h, brown: false }; const now = rank[x2.regionStatus(r)]; n++;
-        assert.ok(now >= last, `${page} ${r}: ${i / 10} ft reads greener than less surf (${JSON.stringify(c2)})`);
-        assert.ok(now >= rank[x2._outlookStatus(c2)], 'never greener than the plain read'); last = now; seen.add(now);
+  let n = 0;
+  if (page === 'steward.html') {
+    // The older copy counts six activities: a bigger surf number never improves the colour of a shore this rule raises.
+    const acts = grab(src, /const ACTIVITY_OUTLOOKS = \[[\s\S]*?\n\];/).replace(/icon:'[^']*',/g, '');
+    const code2 = [acts, grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/), grab(src, /\nfunction _outlookStatus\([\s\S]*?\n\}/)].join('\n');
+    let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false, nwsHold: (c) => !!c.nws_soon });
+    vm.runInContext(code2, x2);
+    const rank = { good: 0, ok: 1, poor: 2 }; let seen = new Set();
+    for (const r of ['West Side', 'Leeward', 'Hilo/Puna']) for (const wind of [8, 17, 19, 23, 26]) for (const cloud of [20, 50, 70, 88, 95])
+      for (const [tt, tide] of [['rising', 2], ['rising', 1], ['falling', 0.4], ['falling', 1.4]]) for (const h of [7, 12]) {
+        let last = -1;
+        for (let i = 0; i <= 100; i++) {
+          c2 = { es: i / 10, wind, cloud, tt, tide, h, brown: false }; const now = rank[x2.regionStatus(r)]; n++;
+          assert.ok(now >= last, `${page} ${r}: ${i / 10} ft reads greener than less surf (${JSON.stringify(c2)})`);
+          assert.ok(now >= rank[x2._outlookStatus(c2)], 'never greener than the plain read'); last = now; seen.add(now);
+        }
       }
-    }
-  assert.equal(seen.size, 3, 'all three colours were reached');
-  // The app itself keeps a shore from green while an alert is on its way. The older copy does it in its alert block.
-  c2 = { es: 1, wind: 8, cloud: 20, tt: 'rising', tide: 2, h: 7, brown: false }; assert.equal(x2.regionStatus('West Side'), 'good');
-  if (page === 'index.html') { c2.nws_soon = { ev: 'High Surf Advisory' }; assert.equal(x2.regionStatus('West Side'), 'ok', 'a shore before an alert is not green'); }
+    assert.equal(seen.size, 3, 'all three colours were reached');
+  } else {
+    // The app makes a shore's colour of the calls of its own beaches (st: green, yellow, red or hidden).
+    const S = (...st) => st.map((s, i) => ({ id: 'b' + i, r: 'Shore', intents: ['swim'], st: s })), calm = { es: 1, brown: false };
+    const status = (beaches, c = calm) => { n++; return vm.runInNewContext(`${grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/)}; regionStatus('Shore')`,
+      { B: beaches, C: { ceil: { swim: 3.5, walk: 6.5 } }, getRegionConditions: () => c, waterScore: (b) => ({ status: b.st }), nwsHold: (c) => !!c.nws_soon }); };
+    for (const [want, ...st] of [['good', 'green'], ['good', 'green', 'yellow'], ['good', 'green', 'hidden'], ['good', 'green', 'green', 'yellow', 'red'], ['ok', 'green', 'yellow', 'yellow'], ['ok', 'yellow', 'yellow'],
+      ['ok', 'yellow', 'hidden', 'hidden'], ['ok', 'green', 'hidden', 'hidden'], ['poor', 'hidden', 'hidden'], ['poor', 'red', 'hidden']]) assert.equal(status(S(...st)), want, st.join(' '));
+    // A hazard listing, a closed park and a beach for surfing alone are nowhere to send a swimmer, so they turn no shore green.
+    for (const not of [{ warning_only: true }, { park_closed: { by: 'County' } }, { intents: ['surf', 'walk'] }, { r: 'Other' }])
+      assert.equal(status([...S('yellow'), { ...S('green')[0], ...not }]), 'ok', JSON.stringify(not));
+    for (const es of [0.5, 2, 3.5]) assert.equal(status(S('green').map((b) => ({ ...b, warning_only: true })), { es }), 'ok', 'a shore with hazard beaches only is never green');
+    assert.equal(status([], { es: 3.6 }), 'poor');
+    // The height stands beside the color: Oʻahu's west side shows Mākaha's surf, and two calm lagoons must not turn 8 feet green.
+    for (const [es, green, yellow] of [[3.5, 'good', 'ok'], [3.6, 'ok', 'ok'], [6.5, 'ok', 'ok'], [6.6, 'poor', 'poor'], [20, 'poor', 'poor']]) { assert.equal(status(S('green', 'green'), { es }), green, es + ' ft'); assert.equal(status(S('yellow'), { es }), yellow, es + ' ft'); }
+    // What an agency says and what is not known come before the beaches.
+    const g = S('green', 'green');
+    assert.equal(status(g, { es: 1, nws: { warn: true } }), 'poor'); assert.equal(status(g, { es: 1, nws: { warn: false, all: true } }), 'poor'); assert.equal(status(g, { es: 1, nws: { warn: false } }), 'ok');
+    assert.equal(status(g, { es: 1, nws_soon: { ev: 'High Surf Advisory' } }), 'ok', 'a shore before an alert is not green');
+    assert.equal(status(g, { es: 1, brown: true }), 'poor'); assert.equal(status(g, { es: 99, surf_unknown: true }), 'neutral'); assert.equal(status(g, null), 'neutral');
+  }
   console.log(`${page}: ok, ${n} shore colours`);
 }
 // 3. The records, the partner cards and the Dashboard carry the same rule.
