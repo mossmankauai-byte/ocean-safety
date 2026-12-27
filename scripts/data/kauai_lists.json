@@ -50,13 +50,55 @@
       "said": "The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",
       "source": "https://dlnr.hawaii.gov/blog/2026/11/08/nr26-138/",
       "read": "2026-12-26"
+    },
+    {
+      "name": "Uncle's Shave Ice",
+      "match": "\\buncle.?s shave ice",
+      "said": "Both shops are marked CLOSED on Yelp (Updated November 2026), and other listings say the same.",
+      "source": "https://www.yelp.com/biz/uncles-shave-ice-koloa-2",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Banana Joe's Fruit Stand",
+      "match": "\\bbanana joe",
+      "said": "Marked CLOSED on Yelp (Updated July 2026) and closed for good on Wanderlog.",
+      "source": "https://www.yelp.com/biz/banana-joes-kilauea",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Java Kai in Hanalei",
+      "match": "\\bjava kai\\b.*\\bhanalei",
+      "said": "The shop is no longer on javakai.com, and two other listings call it permanently closed.",
+      "source": "https://javakai.com/",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Joe's on the Green",
+      "match": "\\bjoe.?s on the green",
+      "said": "Marked CLOSED on Yelp (Updated March 2026).",
+      "source": "https://www.yelp.com/biz/joes-on-the-green-koloa",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Kauai Handmade",
+      "match": "\\bkaua.?i handmade",
+      "said": "Its Yelp listing says the owner closed the shop at Coconut Marketplace in July 2026 and sells online.",
+      "source": "https://www.yelp.com/biz/kauai-handmade-kapaa-3",
+      "read": "2026-12-26"
+    },
+    {
+      "name": "Ishihara Market",
+      "match": "\\bishihara",
+      "said": "Closed for good in March 2023 (The Garden Island).",
+      "source": "https://www.thegardenisland.com/",
+      "read": "2026-12-26"
     }
   ],
   "pages": {
     "best/best-happy-hour-kauai": {
-      "h1": "Kauaʻi Happy Hours: Days and Times at 6 Places",
-      "intro": "Six Kauaʻi bars and restaurants post a happy hour on their own websites. We read each one on December 26, 2026, and list them by area: Poʻipū and Kōloa first, then Kapaʻa, then Princeville. RumFire in Poʻipū is not here. Its website says it is closed until further notice after Hurricane Lowell, which damaged the south shore in September 2026.",
-      "note": "Every row names the website where we read its days and times. Hours change, so check before you drive. Also left off: Kalypso in Hanalei, whose website says it is temporarily closed for reconstruction, and Kauai Beer Company in Līhuʻe, whose website says it has closed for good.",
+      "h1": "Kauaʻi Happy Hours: Days and Times at 7 Places",
+      "intro": "Seven Kauaʻi bars and restaurants post a happy hour on their own websites. They are listed by area: Poʻipū and Kōloa first, then Kapaʻa, then Princeville. The earliest starts at 2 pm, at Mucho Aloha Brewhouse in Kōloa, and most run from 3 to 5 pm. RumFire in Poʻipū is not here. Its website says it is closed until further notice after Hurricane Lowell, which damaged the south shore in September 2026.",
+      "note": "Every row names the website its days and times come from. We read them on December 26, 2026, Mucho Aloha's through web search. Hours change, so check before you drive. Also left off: Kalypso in Hanalei, whose website says it is temporarily closed for reconstruction, and Kauai Beer Company in Līhuʻe, whose website says it has closed for good.",
       "rows": [
         {
           "name": "Brennecke's Beach Broiler",
@@ -69,6 +111,7 @@
         },
         {
           "name": "Kalapaki Joe's Poʻipū",
+          "id": "kalapaki_joes_poipu",
           "where": "Poʻipū, South Shore",
           "text": "Happy hour 3 to 6 pm daily. A sports bar and restaurant, open Friday to Tuesday 7 am to 9 pm and Wednesday and Thursday 2 pm to 9 pm. 1941 Poʻipū Road, phone (808) 742-6366.",
           "src": "Read at kalapakijoes.com on Dec 26, 2026. The street address is from its Google Maps listing.",
@@ -85,7 +128,17 @@
           "site_label": "kauaiislandbrewing.com"
         },
         {
+          "name": "Mucho Aloha Brewhouse",
+          "id": "mucho_aloha_brewhouse",
+          "where": "Kōloa, South Shore",
+          "text": "Happy hour 2 to 5 pm at a brewery with a Mexican kitchen. Its menu page says every day and another page says Monday to Friday, so ask at the weekend. 5330 Kōloa Road in Old Kōloa Town, phone (808) 378-2020. Open daily 11:30 am to 8:30 pm.",
+          "src": "Hours from muchoalohabrewhouse.com, checked Dec 26, 2026.",
+          "site": "https://muchoalohabrewhouse.com/",
+          "site_label": "muchoalohabrewhouse.com"
+        },
+        {
           "name": "Paco's Tacos Cantina",
+          "id": "pacos_tacos_poipu",
           "where": "Poʻipū, Kalāheo and Kapaʻa",
           "text": "Happy hour 3 to 5 pm at three of its Kauaʻi locations: Poʻipū (2545 Kiahuna Plantation Drive, open daily 7 am to 9 pm), Kalāheo (854 Puʻu Road, daily 8 am to 5 pm) and Kapaʻa (4-1292 Kūhiō Highway, daily 11 am to 9 pm). Its Kīlauea location lists no happy hour.",
           "src": "Read at pacostacoskauai.com on Dec 26, 2026.",
@@ -103,6 +156,7 @@
         },
         {
           "name": "Tiki Iniki",
+          "id": "tiki_iniki",
           "where": "Princeville, North Shore",
           "text": "Happy hour drinks 3 to 4:30 pm and happy hour food 3 to 4 pm, Tuesday to Saturday. In the Princeville Shopping Center (5-4280 Kūhiō Highway), open those days 11 am to 11 pm, with the kitchen closing at 9 pm. Closed Sunday and Monday.",
           "src": "Read at tikiiniki.com on Dec 26, 2026.",
@@ -118,6 +172,7 @@
       "rows": [
         {
           "name": "Tiki Tacos",
+          "id": "tiki_tacos",
           "where": "Kapaʻa, East Side",
           "text": "Our first pick since June 2026. Our note from then: thick handmade corn tortillas piled with fresh ahi. 4-971 Kūhiō Highway, phone (808) 823-8226.",
           "src": "It has no website of its own. Its Google Maps listing showed it open until 7 pm on Dec 26, 2026, with a seared ahi fish taco on the menu.",
@@ -125,6 +180,7 @@
         },
         {
           "name": "Chalupa's",
+          "id": "ft_chalupas",
           "where": "Kōloa, South Shore",
           "text": "Our second pick since June 2026, a food truck in old Kōloa town. Our note from then: blackened fish tacos, burritos and quesadillas. 3477 Weliweli Road.",
           "src": "It has no website of its own. Its Google Maps listing showed it open until 6:30 pm on Dec 26, 2026.",
@@ -132,6 +188,7 @@
         },
         {
           "name": "Kīlauea Fish Market",
+          "id": "kilauea_fish_market",
           "where": "Kīlauea, North Shore",
           "text": "Grilled fish tacos on the takeout menu: two soft flour tortillas with your choice of fish, grilled and Cajun spiced, with cabbage, cheddar jack cheese and house tomato salsa. Open Monday to Saturday 11 am to 8 pm, closed Sunday. 4270 Kīlauea Road.",
           "src": "Read at kilaueafishmarket.com on Dec 26, 2026.",
@@ -140,6 +197,7 @@
         },
         {
           "name": "Verde",
+          "id": "verde_lihue",
           "where": "Līhuʻe, East Side",
           "text": "Fish tacos with seared rare ahi on flour tortillas with cabbage, guacamole and pico de gallo, $25.50 on its ordering menu, which also lists furikake mahi mahi tacos. Open daily 11 am to 9 pm in Hokulei Village, 4454 Nuhou Street.",
           "src": "Read at verdehawaii.com and its ordering menu on Dec 26, 2026.",
@@ -166,6 +224,7 @@
         },
         {
           "name": "Island Taco",
+          "id": "island_taco",
           "where": "Waimea, West Side",
           "text": "Tacos on flour tortillas made in house, with seared wasabi ahi ($14.25 on its menu) or blackened mahi mahi. Open daily 10 am to 4 pm at 9643 Kaumualiʻi Highway, phone (808) 338-9895.",
           "src": "Read at islandfishtaco.com on Dec 26, 2026.",
@@ -218,9 +277,9 @@
       ]
     },
     "best/best-bars-breweries-on-the-south-shore": {
-      "h1": "Best Bars & Breweries on the South Shore, Kauaʻi",
-      "intro": "Three south shore bars and taprooms, each open by its own website on December 26, 2026. Brennecke's has been our pick since June 2026, and the other two follow in alphabetical order. RumFire at the Sheraton, long on this list, is closed until further notice after Hurricane Lowell, which damaged Poʻipū in September 2026.",
-      "note": "Every row names the website where we read its hours. Hours change, so check before you drive.",
+      "h1": "Poʻipū and Kōloa Bars and Breweries: 4 Places",
+      "intro": "Four south shore bars and taprooms, each open by its own website in December 2026. Brennecke's has been our pick since June 2026, and the others follow in alphabetical order. Two of them brew their own beer. RumFire at the Sheraton, long on this list, is closed until further notice after Hurricane Lowell, which damaged Poʻipū in September 2026.",
+      "note": "Every row names the website its hours come from. We read them on December 26, 2026, Mucho Aloha's through web search. Hours change, so check before you drive.",
       "rows": [
         {
           "name": "Brennecke's Beach Broiler",
@@ -233,6 +292,7 @@
         },
         {
           "name": "Kalapaki Joe's Poʻipū",
+          "id": "kalapaki_joes_poipu",
           "where": "Poʻipū, South Shore",
           "text": "A sports bar and restaurant. Happy hour 3 to 6 pm daily. Open Friday to Tuesday 7 am to 9 pm and Wednesday and Thursday 2 pm to 9 pm. 1941 Poʻipū Road, phone (808) 742-6366.",
           "src": "Read at kalapakijoes.com on Dec 26, 2026. The street address is from its Google Maps listing.",
@@ -241,13 +301,24 @@
         },
         {
           "name": "Kauai Island Brewing Co., Kōloa Village",
+          "id": "kauai_island_brewing_koloa",
           "where": "Kōloa, South Shore",
           "text": "The brewery's taproom and whiskey saloon at Kōloa Village, 5460 Kōloa Road. Open daily 11 am to 9 pm, with happy hour 3 to 5 pm daily. The brewery itself is at Port Allen on the west side.",
           "src": "Read at kauaiislandbrewing.com on Dec 26, 2026.",
           "site": "https://kauaiislandbrewing.com/",
           "site_label": "kauaiislandbrewing.com"
+        },
+        {
+          "name": "Mucho Aloha Brewhouse",
+          "id": "mucho_aloha_brewhouse",
+          "where": "Kōloa, South Shore",
+          "text": "A brewery with a Mexican kitchen in an old plantation era building. Happy hour 2 to 5 pm, every day by its menu page and Monday to Friday by another page. 5330 Kōloa Road in Old Kōloa Town, phone (808) 378-2020. Open daily 11:30 am to 8:30 pm.",
+          "src": "Hours from muchoalohabrewhouse.com, checked Dec 26, 2026.",
+          "site": "https://muchoalohabrewhouse.com/",
+          "site_label": "muchoalohabrewhouse.com"
         }
-      ]
+      ],
+      "crumb": "Bars and breweries in Poʻipū and Kōloa"
     },
     "best/best-mai-tai-kauai": {
       "h1": "Best Mai Tais & Sunset Cocktails on Kauaʻi",
@@ -290,6 +361,7 @@
         },
         {
           "name": "Tidepools",
+          "id": "tidepools",
           "where": "Poʻipū (Grand Hyatt Kauaʻi), South Shore",
           "text": "Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt Kauaʻi, 1571 Poʻipū Road. Phone (808) 742-1234.",
           "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
@@ -315,6 +387,7 @@
         },
         {
           "name": "Tidepools",
+          "id": "tidepools",
           "where": "Poʻipū (Grand Hyatt Kauaʻi), South Shore",
           "text": "Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt Kauaʻi, 1571 Poʻipū Road. Phone (808) 742-1234.",
           "src": "Read at the hotel's page on hyatt.com on Dec 26, 2026. Its Google Maps listing showed it opening at 5 pm that day.",
@@ -1028,6 +1101,1382 @@
         }
       ],
       "crumb": "Best food trucks on Kauaʻi"
+    },
+    "best/best-souvenirs-and-hawaiian-made-gifts-kauai": {
+      "h1": "Gifts From Kauaʻi: 10 Shops for Local Souvenirs",
+      "intro": "For one stop, go to Hanapēpē on the west side. Banana Patch Studio, Salty Wahine and Kauai Kookie are all in that town, and Kauai Chocolate is five minutes away at Port Allen. Kauai Coffee, on the way there, was voted the best store for souvenirs on Kauaʻi by HAWAIʻI Magazine readers in 2026. The list follows the highway from Kīlauea to Waimea.",
+      "note": "Look for the purple Kauaʻi Made label: the County gives it to goods made on the island by residents. Kauai Handmade at Coconut Marketplace, third in the same vote, is not here because it closed its shop in July 2026. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Gifts and souvenirs made on Kauaʻi",
+      "rows": [
+        {
+          "name": "Island Soap & Candle Works",
+          "id": "island_soap",
+          "where": "Kīlauea, North Shore",
+          "text": "Soaps, lotions and candles with island scents. The shop moved here from the Kong Lung center in the same town. 2555 Ala Namahana Parkway, phone (808) 828-1955. Monday to Saturday 9 am to 6 pm, Sunday 9 am to 4 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Island Soap & Candle Works, 2555 Ala Namahana Parkway, Kilauea"
+        },
+        {
+          "name": "Alakoko Shop",
+          "id": "alakoko_shop",
+          "where": "Līhuʻe, East Side",
+          "text": "Clothing, art and gifts by local makers, in downtown Līhuʻe. The County lists it as a store that carries Kauaʻi Made products. 2976 Kress Street, phone (808) 378-4733. Tuesday to Saturday 10 am to 4 pm, closed Sunday and Monday.",
+          "src": "Hours from alakoko.com, checked Dec 26, 2026.",
+          "site": "https://www.alakoko.com/",
+          "site_label": "alakoko.com"
+        },
+        {
+          "name": "Kōloa Rum Company",
+          "id": "koloa_rum_tasting_room",
+          "where": "Līhuʻe, East Side",
+          "text": "Rum made on Kauaʻi, with rum cakes and other gifts, on an old sugar plantation estate. A bottle has to fly home in a checked bag. Kilohana Plantation, 3-2087 Kaumualiʻi Highway, phone (808) 246-8900. Monday to Saturday 10 am to 5 pm, with tastings every hour 11 am to 4 pm. Closed Sunday. Hurricane Lowell brought down trees across the estate in September 2026 and it has been reopening in steps, the rum tasting among the first, so call before you go.",
+          "src": "Hours from koloarum.com, checked Dec 26, 2026.",
+          "site": "https://koloarum.com/",
+          "site_label": "koloarum.com"
+        },
+        {
+          "name": "Warehouse 3540",
+          "id": "warehouse_3540",
+          "where": "Lāwaʻi, South Shore",
+          "text": "More than a dozen small shops by local makers in a former pineapple cannery, with food trucks in the yard. 3540 Kōloa Road, phone (808) 346-1523. Monday to Saturday 10 am to 4 pm, closed Sunday. Each shop keeps its own hours.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Warehouse 3540, 3540 Koloa Road, Lawai"
+        },
+        {
+          "name": "Kauai Coffee Company",
+          "id": "kauai_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "Coffee grown on the farm around the shop, to taste for free and to take home. The self-guided walk through the trees is free too. 870 Halewili Road, phone (808) 335-0813. Open daily 9 am to 5 pm, closed Thanksgiving and Christmas.",
+          "src": "First in the 2026 reader vote. Hours from kauaicoffee.com, checked Dec 26, 2026.",
+          "site": "https://kauaicoffee.com/",
+          "site_label": "kauaicoffee.com"
+        },
+        {
+          "name": "Kauai Chocolate Company",
+          "id": "kauai_chocolate",
+          "where": "ʻEleʻele, West Side",
+          "text": "Chocolates made on site near the boat harbor. The ʻOpihi is shortbread, caramel and a macadamia nut in chocolate. Port Allen Marina Center, 4353 Waialo Road, phone (808) 335-0448. Open daily 10 am to 8 pm.",
+          "src": "Hours from kauaichocolate.com, checked Dec 26, 2026.",
+          "site": "https://kauaichocolate.com/",
+          "site_label": "kauaichocolate.com"
+        },
+        {
+          "name": "Banana Patch Studio",
+          "id": "banana_patch_studio",
+          "where": "Hanapēpē, West Side",
+          "text": "Hand painted tiles, pottery and island art, since 1991. It stays open late on Fridays for Hanapēpē Art Night. 3865 Hanapēpē Road, phone (808) 335-3803. Monday to Thursday and Saturday 10 am to 5 pm, Friday 10 am to 8 pm, Sunday 10 am to 3 pm.",
+          "src": "Hours from bananapatchstudio.com, checked Dec 26, 2026.",
+          "maps_q": "Banana Patch Studio, 3865 Hanapepe Road, Hanapepe"
+        },
+        {
+          "name": "Salty Wahine",
+          "id": "salty_wahine",
+          "where": "Hanapēpē, West Side",
+          "text": "Flavored sea salts, sugars and seasonings from a family business going since 2008. Small jars that travel well. 1-3529 Kaumualiʻi Highway, phone (808) 378-4089. Monday to Friday 9:30 am to 5 pm, Saturday and Sunday 10 am to 3 pm.",
+          "src": "Hours from saltywahine.com, checked Dec 26, 2026.",
+          "site": "https://saltywahine.com/",
+          "site_label": "saltywahine.com"
+        },
+        {
+          "name": "Kauai Kookie",
+          "id": "kauai_kookie",
+          "where": "Hanapēpē, West Side",
+          "text": "The factory store of the island's cookie maker, beside Salty Wahine. 1-3529 Kaumualiʻi Highway, phone (808) 335-5003. Monday to Friday 9 am to 4 pm, closed Saturday and Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.kauaikookie.com/",
+          "site_label": "kauaikookie.com"
+        },
+        {
+          "name": "Aunty Lilikoʻi",
+          "id": "aunty_lilikoi",
+          "where": "Waimea, West Side",
+          "text": "Passion fruit in every form: mustard, jelly, syrup, sauces and body care. 9875 Waimea Road, phone (866) 338-1296. Tuesday to Saturday 10 am to 5 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aunty Lilikoi Passion Fruit Products, 9875 Waimea Road, Waimea"
+        }
+      ]
+    },
+    "best/where-to-buy-kauai-coffee-chocolate-and-salt-to-bring-home": {
+      "h1": "What to Bring Home From Kauaʻi: Coffee, Chocolate, Salt and Rum",
+      "intro": "Buy it where it is made: coffee at the Kauai Coffee farm in Kalāheo, rum at the Kōloa Rum store near Līhuʻe, chocolate at Port Allen and sea salt in Hanapēpē. Packed food may leave Hawaiʻi, but most fresh fruit may not. Rum has to go in a checked bag, up to 5 liters a person.",
+      "note": "At the airport you show food to the USDA inspector before you check in. Roasted coffee and packed food may go. Pineapples and coconuts may go after inspection. Most other fresh fruit and fresh coffee berries may not. The rules are from aphis.usda.gov and tsa.gov. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Kauaʻi coffee, chocolate, salt and rum to bring home",
+      "rows": [
+        {
+          "name": "Kauai Coffee Company",
+          "id": "kauai_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "Coffee from the farm around the shop, with free tastings so you can choose before you buy. Voted the best store for souvenirs on Kauaʻi in 2026 by HAWAIʻI Magazine readers. 870 Halewili Road, phone (808) 335-0813. Open daily 9 am to 5 pm, closed Thanksgiving and Christmas.",
+          "src": "Hours from kauaicoffee.com, checked Dec 26, 2026.",
+          "site": "https://kauaicoffee.com/",
+          "site_label": "kauaicoffee.com"
+        },
+        {
+          "name": "Kōloa Rum Company",
+          "id": "koloa_rum_tasting_room",
+          "where": "Līhuʻe, East Side",
+          "text": "White, gold, dark, spice, coconut and coffee rum made on Kauaʻi. Keep the bottles sealed and put them in a checked bag. Kilohana Plantation, 3-2087 Kaumualiʻi Highway, phone (808) 246-8900. Monday to Saturday 10 am to 5 pm, with tastings every hour 11 am to 4 pm. Closed Sunday. Hurricane Lowell brought down trees across the estate in September 2026 and it has been reopening in steps, the rum tasting among the first, so call before you go.",
+          "src": "Hours from koloarum.com, checked Dec 26, 2026.",
+          "site": "https://koloarum.com/",
+          "site_label": "koloarum.com"
+        },
+        {
+          "name": "Kauai Chocolate Company",
+          "id": "kauai_chocolate",
+          "where": "ʻEleʻele, West Side",
+          "text": "Chocolates made on site, among them the ʻOpihi: shortbread, caramel and a macadamia nut in chocolate. Keep them out of a hot car. Port Allen Marina Center, 4353 Waialo Road, phone (808) 335-0448. Open daily 10 am to 8 pm.",
+          "src": "Hours from kauaichocolate.com, checked Dec 26, 2026.",
+          "site": "https://kauaichocolate.com/",
+          "site_label": "kauaichocolate.com"
+        },
+        {
+          "name": "Garden Island Chocolate",
+          "id": "ft_garden_island_chocolate",
+          "where": "Kīlauea, North Shore",
+          "text": "Dark chocolate bars made from cacao grown on Kauaʻi, sold at the Saturday market. At the Anaina Hou Farmers Market, Saturday 9 am to 1 pm.",
+          "src": "Hours from the market's listings, checked Dec 26, 2026.",
+          "maps_q": "Anaina Hou Community Park, Kilauea"
+        },
+        {
+          "name": "Salty Wahine",
+          "id": "salty_wahine",
+          "where": "Hanapēpē, West Side",
+          "text": "Sea salts, sugars and seasonings in small jars, flavored with fruit such as guava, pineapple and passion fruit. 1-3529 Kaumualiʻi Highway, phone (808) 378-4089. Monday to Friday 9:30 am to 5 pm, Saturday and Sunday 10 am to 3 pm.",
+          "src": "Hours from saltywahine.com, checked Dec 26, 2026.",
+          "site": "https://saltywahine.com/",
+          "site_label": "saltywahine.com"
+        },
+        {
+          "name": "Kauai Kookie",
+          "id": "kauai_kookie",
+          "where": "Hanapēpē, West Side",
+          "text": "Boxed cookies from the factory store, beside Salty Wahine. 1-3529 Kaumualiʻi Highway, phone (808) 335-5003. Monday to Friday 9 am to 4 pm, closed Saturday and Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.kauaikookie.com/",
+          "site_label": "kauaikookie.com"
+        },
+        {
+          "name": "Aunty Lilikoʻi",
+          "id": "aunty_lilikoi",
+          "where": "Waimea, West Side",
+          "text": "Passion fruit mustard, jelly and syrup in jars. More than 3.4 ounces goes in a checked bag. 9875 Waimea Road, phone (866) 338-1296. Tuesday to Saturday 10 am to 5 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aunty Lilikoi Passion Fruit Products, 9875 Waimea Road, Waimea"
+        }
+      ]
+    },
+    "best/best-acai-bowl-kauai": {
+      "h1": "Best Açaí Bowls on Kauaʻi: 10 Places by Area",
+      "intro": "Near Poʻipū our pick is Little Fish Coffee, where a bowl is $14.50 to $17.50 on its own menu. In Kapaʻa go to Ïwacaʻi, in Anahola to Kalalea Juice Hale, in Hanalei to Aloha Juice Bar and in Waimea to G's Juicebar. Near the airport there is Aloha ʻĀina Juice Cafe. The ten places below run from the south shore round the island to the west.",
+      "note": "Several close by 3 or 4 pm and take a day off in the week, so look at the day before you drive. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best açaí bowls on Kauaʻi",
+      "rows": [
+        {
+          "name": "Little Fish Coffee",
+          "id": "little_fish_coffee",
+          "where": "Poʻipū, South Shore",
+          "text": "The pick near the south shore beaches. The Pakalā bowl comes with granola, peanut butter, banana, blueberries, almonds and chocolate chips. Expect a line at opening time, or order online. 2294 Poʻipū Road, open daily 7:30 am to 1 pm. The west side shop, at 1-3566 Kaumualiʻi Highway in Hanapēpē, opens daily 6 am to 5:30 pm.",
+          "src": "Hours from littlefishcoffee.com, checked Dec 26, 2026.",
+          "site": "https://littlefishcoffee.com/locations",
+          "site_label": "littlefishcoffee.com"
+        },
+        {
+          "name": "Kauai Acai",
+          "id": "kauai_acai",
+          "where": "Poʻipū, South Shore",
+          "text": "Bowls and smoothies a short walk from the Poʻipū hotels. Poʻipū Shopping Village, 2360 Kiahuna Plantation Drive, phone (808) 720-5655. Wednesday to Monday 8:30 am to 4 pm, closed Tuesday. Its own website gives weekday hours only, so call at the weekend.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kauaiacai.com/contact",
+          "site_label": "kauaiacai.com"
+        },
+        {
+          "name": "ʻAnakē's Juice Bar",
+          "id": "anakes_juice_bar",
+          "where": "Poʻipū, South Shore",
+          "text": "Açaí and dragonfruit bowls and fresh juice at the counter of a small market, good before Lāwaʻi Beach. Inside Kukuiʻula Market, 2827 Poʻipū Road, phone (808) 742-1602. Open daily 8 am to 3 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Anake's Juice Bar, 2827 Poipu Road, Koloa"
+        },
+        {
+          "name": "Aloha Always, Kōloa",
+          "id": "aloha_always_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "Açaí bowls and shave ice from the same truck, which settles most family arguments. A second truck is in Kapaʻa. 5371 Kōloa Road in Old Kōloa Town, phone (808) 652-4415. Open daily 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Always, 5371 Koloa Road, Koloa"
+        },
+        {
+          "name": "Aloha ʻĀina Juice Cafe",
+          "id": "aloha_aina_juice",
+          "where": "Līhuʻe, East Side",
+          "text": "Ten minutes from the airport. The Chunky Monkey is the one people come for, and the ʻĀina bowl has Hanalei poi on top. Most tables are outside. Hōkūlei Village, 4454 Nuhou Street, phone (808) 378-4256. Monday to Friday 8 am to 4 pm, Saturday 9 am to 3 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Aina Juice Cafe, 4454 Nuhou Street, Lihue"
+        },
+        {
+          "name": "Ïwacaʻi",
+          "id": "iwacai",
+          "where": "Kapaʻa, East Side",
+          "text": "Bowls in the middle of Kapaʻa town, with gluten free choices. 4-1306 Kūhiō Highway. Tuesday to Friday 8:30 am to 4:30 pm, Saturday 11 am to 4 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Iwacai, 4-1306 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Kalalea Juice Hale",
+          "id": "kalalea_juice_hale",
+          "where": "Anahola, East Side",
+          "text": "Bowls under the Kalalea mountains, with granola made in house. The loaded one is called the King Kong. 4390 Puʻu Hale Loop, phone (808) 346-0074. Monday and Wednesday to Friday 9 am to 3 pm, Sunday 9 am to 4 pm, closed Tuesday and Saturday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kalalea Juice Hale, 4390 Puu Hale Loop, Anahola"
+        },
+        {
+          "name": "Nourish Hanalei",
+          "id": "nourish_hanalei",
+          "where": "Princeville, North Shore",
+          "text": "Garden café on the hill above Hanalei Bay. 5225 Hanalei Plantation Road, phone (808) 431-3023. Monday to Saturday 8 am to 3 pm, with bowls and bagels until 10:30 am and lunch from 11 am. Closed Sunday.",
+          "src": "Hours from nourishhanalei.com, checked Dec 26, 2026.",
+          "site": "https://www.nourishhanalei.com/menu",
+          "site_label": "nourishhanalei.com"
+        },
+        {
+          "name": "Aloha Juice Bar",
+          "id": "aloha_juice_bar",
+          "where": "Hanalei, North Shore",
+          "text": "Açaí bowls, smoothies, juice and Dole Whip in the middle of Hanalei town. Ching Young Village, 5-5190 Kūhiō Highway, phone (808) 826-6990. Open daily 10 am to 4 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Juice Bar, 5-5190 Kuhio Highway, Hanalei"
+        },
+        {
+          "name": "G's Juicebar",
+          "id": "gs_juicebar",
+          "where": "Waimea, West Side",
+          "text": "Brazilian style bowls with generous portions, on the way to or from Waimea Canyon. 9681 Kaumualiʻi Highway, beside the Waimea Theater. Monday to Friday 8 am to 4:30 pm, Saturday 10 am to 2:30 pm. Listings disagree about Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "G's Juicebar, 9681 Kaumualii Highway, Waimea"
+        }
+      ]
+    },
+    "best/best-juice-bar-kauai": {
+      "h1": "Kauaʻi Juice Bars: Cold-Pressed Juice in 8 Towns",
+      "intro": "For cold-pressed juice in a bottle, go to Kauai Juice Co., which has shops in Kapaʻa, Kīlauea and Kōloa and opens at 8 am every day. For fresh juice and smoothies made while you wait, there is a juice bar in Līhuʻe, Hanalei, Anahola, Poʻipū and Waimea.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Juice bars on Kauaʻi",
+      "rows": [
+        {
+          "name": "Kauai Juice Co., Kapaʻa",
+          "id": "kauai_juice_co",
+          "where": "Kapaʻa, East Side",
+          "text": "Organic cold-pressed juices, nut milks and kombucha. 4-1384 Kūhiō Highway, behind Java Kai. Open daily 8 am to 5:30 pm.",
+          "src": "Hours from kauaijuiceco.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaijuiceco.com/pages/our-locations",
+          "site_label": "kauaijuiceco.com"
+        },
+        {
+          "name": "Kauai Juice Co., Kīlauea",
+          "id": "kauai_juice_co_kilauea",
+          "where": "Kīlauea, North Shore",
+          "text": "The north shore shop, on the way to the lighthouse overlook. 2555 Ala Namahana Parkway. Monday to Saturday 8 am to 5:30 pm, Sunday 8 am to 4 pm.",
+          "src": "Hours from kauaijuiceco.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaijuiceco.com/pages/our-locations",
+          "site_label": "kauaijuiceco.com"
+        },
+        {
+          "name": "Kauai Juice Co., Kōloa",
+          "id": "kauai_juice_co_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "The south shore shop, ten minutes from the Poʻipū beaches. 5460 Kōloa Road, across from the post office. Open daily 8 am to 5:30 pm.",
+          "src": "Hours from kauaijuiceco.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaijuiceco.com/pages/our-locations",
+          "site_label": "kauaijuiceco.com"
+        },
+        {
+          "name": "Aloha ʻĀina Juice Cafe",
+          "id": "aloha_aina_juice",
+          "where": "Līhuʻe, East Side",
+          "text": "Juice, smoothies and açaí bowls, ten minutes from the airport. Hōkūlei Village, 4454 Nuhou Street, phone (808) 378-4256. Monday to Friday 8 am to 4 pm, Saturday 9 am to 3 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Aina Juice Cafe, 4454 Nuhou Street, Lihue"
+        },
+        {
+          "name": "Aloha Juice Bar",
+          "id": "aloha_juice_bar",
+          "where": "Hanalei, North Shore",
+          "text": "Fresh juices, smoothies, açaí bowls and Dole Whip in walking distance of Hanalei Bay. Ching Young Village, 5-5190 Kūhiō Highway, phone (808) 826-6990. Open daily 10 am to 4 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Juice Bar, 5-5190 Kuhio Highway, Hanalei"
+        },
+        {
+          "name": "Kalalea Juice Hale",
+          "id": "kalalea_juice_hale",
+          "where": "Anahola, East Side",
+          "text": "Cold-pressed juice, smoothies and açaí bowls on the way north. 4390 Puʻu Hale Loop, phone (808) 346-0074. Monday and Wednesday to Friday 9 am to 3 pm, Sunday 9 am to 4 pm, closed Tuesday and Saturday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kalalea Juice Hale, 4390 Puu Hale Loop, Anahola"
+        },
+        {
+          "name": "ʻAnakē's Juice Bar",
+          "id": "anakes_juice_bar",
+          "where": "Poʻipū, South Shore",
+          "text": "Fresh juice with açaí and dragonfruit bowls inside a small market. Inside Kukuiʻula Market, 2827 Poʻipū Road, phone (808) 742-1602. Open daily 8 am to 3 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Anake's Juice Bar, 2827 Poipu Road, Koloa"
+        },
+        {
+          "name": "G's Juicebar",
+          "id": "gs_juicebar",
+          "where": "Waimea, West Side",
+          "text": "Smoothies and Brazilian style açaí bowls, on the way to Waimea Canyon. 9681 Kaumualiʻi Highway, beside the Waimea Theater. Monday to Friday 8 am to 4:30 pm, Saturday 10 am to 2:30 pm. Listings disagree about Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "G's Juicebar, 9681 Kaumualii Highway, Waimea"
+        }
+      ]
+    },
+    "best/best-juice-coffee-acai-on-the-east-side": {
+      "h1": "East Side Coffee, Juice and Açaí: 10 Places From Līhuʻe to Anahola",
+      "intro": "Java Kai in Kapaʻa was voted the best coffee shop on Kauaʻi by HAWAIʻI Magazine readers in 2026, and Kauai Juice Co. is right behind it. For açaí go to Ïwacaʻi in Kapaʻa town or to Kalalea Juice Hale in Anahola. Coffee comes first below, then juice and açaí.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Coffee, juice and açaí on the East Side",
+      "rows": [
+        {
+          "name": "Java Kai",
+          "id": "java_kai",
+          "where": "Kapaʻa, East Side",
+          "text": "The most popular coffee stop in Kapaʻa town, open from 6 am. 4-1384 Kūhiō Highway, open daily 6 am to 5 pm.",
+          "src": "First in the 2026 reader vote. Hours from javakai.com, checked Dec 26, 2026.",
+          "site": "https://javakai.com/",
+          "site_label": "javakai.com"
+        },
+        {
+          "name": "Mokihana Coffee Co.",
+          "id": "small_town_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "Espresso, pour overs and pastries beside the food trucks at the north end of Kapaʻa. It started in a converted bus. 4-1543 Kūhiō Highway, phone (808) 975-6437. Open daily 6 am to 1 pm.",
+          "src": "Hours from mokihanacoffeekauai.com, checked Dec 26, 2026.",
+          "site": "https://mokihanacoffeekauai.com/visit",
+          "site_label": "mokihanacoffeekauai.com"
+        },
+        {
+          "name": "Aloha Roastery",
+          "id": "aloha_roastery",
+          "where": "Wailua, East Side",
+          "text": "A roaster with a café, close to the Wailua River and Lydgate Park. 4-369 Kūhiō Highway, phone (808) 651-4514. Monday to Saturday 7 am to 3 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Roastery, 4-369 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Imua Coffee Roasters",
+          "id": "imua_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "A roaster with an all vegan menu, and the machine stands in the shop. 440 Aleka Place, near Coconut Marketplace. Monday to Friday 7 am to 1 pm, Saturday and Sunday 7 to 11 am.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Imua Coffee Roasters, 440 Aleka Place, Kapaa"
+        },
+        {
+          "name": "Positive Coffee",
+          "id": "positive_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "Drive-through coffee, handy with sleeping children in the back. Cold brew steeped for 48 hours, and biscuits. 4-971 Kūhiō Highway. Friday to Tuesday 6:30 am to 1 pm, closed Wednesday and Thursday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Positive Coffee, 4-971 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Kauai Juice Co., Kapaʻa",
+          "id": "kauai_juice_co",
+          "where": "Kapaʻa, East Side",
+          "text": "Organic cold-pressed juices, nut milks and kombucha. 4-1384 Kūhiō Highway, behind Java Kai. Open daily 8 am to 5:30 pm.",
+          "src": "Hours from kauaijuiceco.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaijuiceco.com/pages/our-locations",
+          "site_label": "kauaijuiceco.com"
+        },
+        {
+          "name": "Ïwacaʻi",
+          "id": "iwacai",
+          "where": "Kapaʻa, East Side",
+          "text": "Açaí bowls in the middle of Kapaʻa town, with gluten free choices. 4-1306 Kūhiō Highway. Tuesday to Friday 8:30 am to 4:30 pm, Saturday 11 am to 4 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Iwacai, 4-1306 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Aloha Always, Kapaʻa",
+          "id": "aloha_always_kapaa",
+          "where": "Kapaʻa, East Side",
+          "text": "Açaí bowls and shave ice from a truck. 4-1065 Kūhiō Highway, phone (808) 658-1505. Open daily 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Always, 4-1065 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Aloha ʻĀina Juice Cafe",
+          "id": "aloha_aina_juice",
+          "where": "Līhuʻe, East Side",
+          "text": "Açaí bowls, juice and smoothies in Līhuʻe, ten minutes from the airport. Hōkūlei Village, 4454 Nuhou Street, phone (808) 378-4256. Monday to Friday 8 am to 4 pm, Saturday 9 am to 3 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Aina Juice Cafe, 4454 Nuhou Street, Lihue"
+        },
+        {
+          "name": "Kalalea Juice Hale",
+          "id": "kalalea_juice_hale",
+          "where": "Anahola, East Side",
+          "text": "Juice and açaí bowls under the Kalalea mountains, on the way north. 4390 Puʻu Hale Loop, phone (808) 346-0074. Monday and Wednesday to Friday 9 am to 3 pm, Sunday 9 am to 4 pm, closed Tuesday and Saturday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kalalea Juice Hale, 4390 Puu Hale Loop, Anahola"
+        }
+      ]
+    },
+    "best/best-juice-coffee-acai-on-the-south-shore": {
+      "h1": "South Shore Coffee, Juice and Açaí: 10 Places in Poʻipū, Kōloa and Kalāheo",
+      "intro": "Closest to the Poʻipū beaches is Little Fish Coffee, second for coffee in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi. Old Kōloa Town has Dark Horse, Java Kai and Kauai Juice Co. within a short walk of each other. Coffee comes first below, then juice and açaí.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Coffee, juice and açaí on the South Shore",
+      "rows": [
+        {
+          "name": "Little Fish Coffee",
+          "id": "little_fish_coffee",
+          "where": "Poʻipū, South Shore",
+          "text": "Coffee and fruit-loaded açaí bowls near the hotels. Expect a line at opening time. 2294 Poʻipū Road, open daily 7:30 am to 1 pm. The west side shop, at 1-3566 Kaumualiʻi Highway in Hanapēpē, opens daily 6 am to 5:30 pm.",
+          "src": "Second in the 2026 reader vote. Hours from littlefishcoffee.com, checked Dec 26, 2026.",
+          "site": "https://littlefishcoffee.com/locations",
+          "site_label": "littlefishcoffee.com"
+        },
+        {
+          "name": "Dark Horse Coffee Roasters",
+          "id": "dark_horse_coffee",
+          "where": "Kōloa, South Shore",
+          "text": "Roasts in small batches in the shop. Pour overs, Hawaiian style lattes and a cold brew topped with haupia (coconut) foam. 5521 Kōloa Road in Old Kōloa Town, open daily 7 am to 3 pm.",
+          "src": "Hours from darkhorsecoffeeroasters.com, checked Dec 26, 2026.",
+          "site": "https://darkhorsecoffeeroasters.com/",
+          "site_label": "darkhorsecoffeeroasters.com"
+        },
+        {
+          "name": "Java Kai, Kōloa",
+          "id": "java_kai_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "The south shore shop of the coffeehouse that came first in the same vote. 5356 Kōloa Road in Old Kōloa Town, open daily 6 am to 5 pm.",
+          "src": "Hours from javakai.com, checked Dec 26, 2026.",
+          "site": "https://javakai.com/",
+          "site_label": "javakai.com"
+        },
+        {
+          "name": "Midnight Bear Breads",
+          "id": "midnight_bear_breads",
+          "where": "Lāwaʻi, South Shore",
+          "text": "Coffee with croissants, morning buns and sourdough bread. It moved here from Hanapēpē in November 2025. 2-3687 Kaumualiʻi Highway, phone (808) 335-2893. Wednesday to Friday 7 am to 3 pm, Saturday 8 am to 2 pm, closed Sunday to Tuesday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Midnight Bear Breads, 2-3687 Kaumualii Highway, Lawai"
+        },
+        {
+          "name": "Kalāheo Café & Coffee Co.",
+          "id": "kalaheo_cafe_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "Espresso and a full breakfast on the way to Waimea Canyon. 2-2560 Kaumualiʻi Highway, phone (808) 332-5858. Wednesday to Sunday 7 am to 2 pm, closed Monday and Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kalaheo.com/",
+          "site_label": "kalaheo.com"
+        },
+        {
+          "name": "Kauai Coffee Company",
+          "id": "kauai_coffee_co",
+          "where": "Kalāheo, South Shore",
+          "text": "Free tastings and a free walk among the coffee trees, at the largest coffee farm in the country. 870 Halewili Road, phone (808) 335-0813. Open daily 9 am to 5 pm, closed Thanksgiving and Christmas.",
+          "src": "Hours from kauaicoffee.com, checked Dec 26, 2026.",
+          "site": "https://kauaicoffee.com/",
+          "site_label": "kauaicoffee.com"
+        },
+        {
+          "name": "Kauai Juice Co., Kōloa",
+          "id": "kauai_juice_co_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "Organic cold-pressed juices, nut milks and kombucha. 5460 Kōloa Road, across from the post office. Open daily 8 am to 5:30 pm.",
+          "src": "Hours from kauaijuiceco.com, checked Dec 26, 2026.",
+          "site": "https://www.kauaijuiceco.com/pages/our-locations",
+          "site_label": "kauaijuiceco.com"
+        },
+        {
+          "name": "ʻAnakē's Juice Bar",
+          "id": "anakes_juice_bar",
+          "where": "Poʻipū, South Shore",
+          "text": "Açaí and dragonfruit bowls and fresh juice inside a small market. Inside Kukuiʻula Market, 2827 Poʻipū Road, phone (808) 742-1602. Open daily 8 am to 3 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Anake's Juice Bar, 2827 Poipu Road, Koloa"
+        },
+        {
+          "name": "Kauai Acai",
+          "id": "kauai_acai",
+          "where": "Poʻipū, South Shore",
+          "text": "Açaí bowls and smoothies a short walk from the hotels. Poʻipū Shopping Village, 2360 Kiahuna Plantation Drive, phone (808) 720-5655. Wednesday to Monday 8:30 am to 4 pm, closed Tuesday. Its own website gives weekday hours only, so call at the weekend.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kauaiacai.com/contact",
+          "site_label": "kauaiacai.com"
+        },
+        {
+          "name": "Aloha Always, Kōloa",
+          "id": "aloha_always_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "Açaí bowls and shave ice from a truck in Old Kōloa Town. 5371 Kōloa Road in Old Kōloa Town, phone (808) 652-4415. Open daily 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Always, 5371 Koloa Road, Koloa"
+        }
+      ]
+    },
+    "best/best-breakfast-and-brunch-kauai": {
+      "h1": "Best Breakfast and Brunch on Kauaʻi: 8 Places",
+      "intro": "HAWAIʻI Magazine readers voted Lava Lava Beach Club in Wailua the best breakfast on Kauaʻi in 2026, ahead of Kountry Kitchen in Kapaʻa and Kalāheo Café. On the north shore go to Hanalei Bread Company. Most kitchens close by 1 or 2 pm, and four of these eight are closed on Monday or Tuesday.",
+      "note": "The first five are in the order of the vote. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best breakfast and brunch on Kauaʻi",
+      "rows": [
+        {
+          "name": "Lava Lava Beach Club",
+          "id": "lava_lava_beach_club",
+          "where": "Wailua, East Side",
+          "text": "Breakfast on the beach, with tables in the sand. 420 Papaloa Road, phone (808) 241-5282. Breakfast daily 7 to 11 am. No reservations.",
+          "src": "First in the 2026 reader vote. Hours from lavalavabeachclub.com, checked Dec 26, 2026.",
+          "site": "https://www.lavalavabeachclub.com/kauai",
+          "site_label": "lavalavabeachclub.com"
+        },
+        {
+          "name": "Kountry Kitchen",
+          "id": "kountry_kitchen",
+          "where": "Kapaʻa, East Side",
+          "text": "Macadamia nut pancakes with house coconut syrup, several kinds of loco moco, and eggs Benedict with kālua pork. Going since 1975, with a line by mid morning. 4-1485 Kūhiō Highway, phone (808) 822-3511. Thursday to Monday 7 am to 1 pm, closed Tuesday and Wednesday.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.kountrystylekitchen.com/",
+          "site_label": "kountrystylekitchen.com"
+        },
+        {
+          "name": "Kalāheo Café & Coffee Co.",
+          "id": "kalaheo_cafe_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "Omelets, loco moco and French toast made with its cinnamon bread, on the way to Waimea Canyon. 2-2560 Kaumualiʻi Highway, phone (808) 332-5858. Wednesday to Sunday 7 am to 2 pm, closed Monday and Tuesday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kalaheo.com/",
+          "site_label": "kalaheo.com"
+        },
+        {
+          "name": "Tip Top Cafe",
+          "id": "tip_top",
+          "where": "Līhuʻe, East Side",
+          "text": "A breakfast counter going since 1916. Macadamia nut pancakes, oxtail soup and loco moco, ten minutes from the airport. 3173 Akahi Street, phone (808) 245-2333. Tuesday to Sunday 7 am to 1:30 pm, closed Monday.",
+          "src": "Fourth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Tip Top Cafe, 3173 Akahi Street, Lihue"
+        },
+        {
+          "name": "Ānuenue Café",
+          "id": "anuenue_cafe",
+          "where": "Poʻipū, South Shore",
+          "text": "The closest of these to the Poʻipū hotels. Poʻipū Shopping Village, 2360 Kiahuna Plantation Drive. Most listings say 8 am to noon every day, and two say closed Thursday.",
+          "src": "Fifth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Anuenue Cafe, 2360 Kiahuna Plantation Drive, Koloa"
+        },
+        {
+          "name": "Hanalei Bread Company",
+          "id": "hanalei_bread_company",
+          "where": "Hanalei, North Shore",
+          "text": "Organic bread and pastries, breakfast sandwiches and avocado toast in the middle of Hanalei town. 5-5183 Kūhiō Highway, phone (808) 826-6717. Open daily 7 am to 12:30 pm, and the kitchen closes at noon.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hanaleibreadco.com/",
+          "site_label": "hanaleibreadco.com"
+        },
+        {
+          "name": "Kīlauea Bakery",
+          "id": "kilauea_bakery",
+          "where": "Kīlauea, North Shore",
+          "text": "Pastries, bread and malasadas from 6 am, and pizza from 10:30 am. 2484 Keneke Street in the Kong Lung Market Center, phone (808) 828-2020. Open daily 6 am to 8 pm.",
+          "src": "Hours from kilaueabakery.com, checked Dec 26, 2026.",
+          "site": "https://kilaueabakery.com/",
+          "site_label": "kilaueabakery.com"
+        },
+        {
+          "name": "Daddy O's",
+          "id": "daddy_os",
+          "where": "Līhuʻe, East Side",
+          "text": "Coconut pancakes, loco moco and oxtail soup in downtown Līhuʻe. 4303 Rice Street, phone (808) 245-6778. Tuesday to Sunday 7 am to noon, and dinner Tuesday to Friday 4 to 8 pm. Closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Daddy O's, 4303 Rice Street, Lihue"
+        }
+      ]
+    },
+    "best/best-breakfast-brunch-on-the-east-side": {
+      "h1": "East Side Breakfast and Brunch: 6 Places in Kapaʻa, Wailua and Līhuʻe",
+      "intro": "Three of the five best breakfasts in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi are on this side: Lava Lava Beach Club in Wailua, Kountry Kitchen in Kapaʻa and Tip Top in Līhuʻe. On a Monday Tip Top is closed, and on a Tuesday or Wednesday so is Kountry Kitchen.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Breakfast and brunch on the East Side",
+      "rows": [
+        {
+          "name": "Lava Lava Beach Club",
+          "id": "lava_lava_beach_club",
+          "where": "Wailua, East Side",
+          "text": "Breakfast on the beach, with tables in the sand. 420 Papaloa Road, phone (808) 241-5282. Breakfast daily 7 to 11 am. No reservations.",
+          "src": "First in the 2026 reader vote. Hours from lavalavabeachclub.com, checked Dec 26, 2026.",
+          "site": "https://www.lavalavabeachclub.com/kauai",
+          "site_label": "lavalavabeachclub.com"
+        },
+        {
+          "name": "Kountry Kitchen",
+          "id": "kountry_kitchen",
+          "where": "Kapaʻa, East Side",
+          "text": "Macadamia nut pancakes with house coconut syrup, several kinds of loco moco, and eggs Benedict with kālua pork. 4-1485 Kūhiō Highway, phone (808) 822-3511. Thursday to Monday 7 am to 1 pm, closed Tuesday and Wednesday.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.kountrystylekitchen.com/",
+          "site_label": "kountrystylekitchen.com"
+        },
+        {
+          "name": "Tip Top Cafe",
+          "id": "tip_top",
+          "where": "Līhuʻe, East Side",
+          "text": "Macadamia nut pancakes, oxtail soup and loco moco at a counter that has been going since 1916. 3173 Akahi Street, phone (808) 245-2333. Tuesday to Sunday 7 am to 1:30 pm, closed Monday.",
+          "src": "Fourth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Tip Top Cafe, 3173 Akahi Street, Lihue"
+        },
+        {
+          "name": "Daddy O's",
+          "id": "daddy_os",
+          "where": "Līhuʻe, East Side",
+          "text": "Coconut pancakes, loco moco and oxtail soup in downtown Līhuʻe. 4303 Rice Street, phone (808) 245-6778. Tuesday to Sunday 7 am to noon, and dinner Tuesday to Friday 4 to 8 pm. Closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Daddy O's, 4303 Rice Street, Lihue"
+        },
+        {
+          "name": "Waipouli Deli & Restaurant",
+          "id": "waipouli_deli",
+          "where": "Kapaʻa, East Side",
+          "text": "A local diner open since 1977, for eggs, saimin and loco moco at everyday prices. Bring cash. 4-771 Kūhiō Highway, phone (808) 822-9311. Sunday and Monday 8 am to 2:15 pm, Wednesday to Saturday 8 am to 7:15 pm, closed Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waipouli Deli, 4-771 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Passion Bakery Cafe",
+          "id": "passion_bakery",
+          "where": "Wailua, East Side",
+          "text": "Pastries to take to the beach, and malasadas on Tuesday, Thursday and Saturday. Kinipopo Shopping Village, 4-356 Kūhiō Highway, phone (808) 821-0060. Monday to Saturday 7 am to noon, closed Sunday.",
+          "src": "Hours from passionbakeries.com, checked Dec 26, 2026.",
+          "site": "https://passionbakeries.com/",
+          "site_label": "passionbakeries.com"
+        }
+      ]
+    },
+    "best/best-coffee-kauai": {
+      "h1": "Best Coffee on Kauaʻi: 10 Shops and Roasters",
+      "intro": "Java Kai in Kapaʻa came first in HAWAIʻI Magazine's 2026 reader vote for coffee shops on Kauaʻi. Little Fish Coffee in Poʻipū, Midnight Bear Breads in Lāwaʻi and Trilogy Coffee in Kīlauea follow. To see where the beans grow, walk through the Kauai Coffee farm in Kalāheo, which costs nothing.",
+      "note": "Collab Café, fifth in the vote, was listed as closed for now on December 26, 2026, so it is not here. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best coffee on Kauaʻi",
+      "rows": [
+        {
+          "name": "Java Kai",
+          "id": "java_kai",
+          "where": "Kapaʻa, East Side",
+          "text": "A coffeehouse on the highway through town, open early, with a second shop in Old Kōloa Town and a sister, Kai Bar, in Kīlauea. 4-1384 Kūhiō Highway, open daily 6 am to 5 pm.",
+          "src": "First in the 2026 reader vote. Hours from javakai.com, checked Dec 26, 2026.",
+          "site": "https://javakai.com/",
+          "site_label": "javakai.com"
+        },
+        {
+          "name": "Little Fish Coffee",
+          "id": "little_fish_coffee",
+          "where": "Poʻipū, South Shore",
+          "text": "Coffee and açaí bowls near the Poʻipū beaches. 2294 Poʻipū Road, open daily 7:30 am to 1 pm. The west side shop, at 1-3566 Kaumualiʻi Highway in Hanapēpē, opens daily 6 am to 5:30 pm.",
+          "src": "Second in the 2026 reader vote. Hours from littlefishcoffee.com, checked Dec 26, 2026.",
+          "site": "https://littlefishcoffee.com/locations",
+          "site_label": "littlefishcoffee.com"
+        },
+        {
+          "name": "Midnight Bear Breads",
+          "id": "midnight_bear_breads",
+          "where": "Lāwaʻi, South Shore",
+          "text": "A bakery first, with coffee to match its croissants and morning buns. It moved here from Hanapēpē in November 2025. 2-3687 Kaumualiʻi Highway, phone (808) 335-2893. Wednesday to Friday 7 am to 3 pm, Saturday 8 am to 2 pm, closed Sunday to Tuesday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Midnight Bear Breads, 2-3687 Kaumualii Highway, Lawai"
+        },
+        {
+          "name": "Trilogy Coffee",
+          "id": "trilogy_coffee",
+          "where": "Kīlauea, North Shore",
+          "text": "Espresso and pour overs on the way to the lighthouse overlook. 4270 Kīlauea Road, phone (808) 828-1550. Open daily 8 am to 2 pm.",
+          "src": "Fourth in the 2026 reader vote. Hours from trilogycoffeekauai.com, checked Dec 26, 2026.",
+          "site": "https://trilogycoffeekauai.com/contact",
+          "site_label": "trilogycoffeekauai.com"
+        },
+        {
+          "name": "Dark Horse Coffee Roasters",
+          "id": "dark_horse_coffee",
+          "where": "Kōloa, South Shore",
+          "text": "Roasts in small batches in the shop. The cold brew comes topped with haupia (coconut) foam. 5521 Kōloa Road in Old Kōloa Town, open daily 7 am to 3 pm.",
+          "src": "Hours from darkhorsecoffeeroasters.com, checked Dec 26, 2026.",
+          "site": "https://darkhorsecoffeeroasters.com/",
+          "site_label": "darkhorsecoffeeroasters.com"
+        },
+        {
+          "name": "Mokihana Coffee Co.",
+          "id": "small_town_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "Espresso and pour overs beside the food trucks at the north end of Kapaʻa. 4-1543 Kūhiō Highway, phone (808) 975-6437. Open daily 6 am to 1 pm.",
+          "src": "Hours from mokihanacoffeekauai.com, checked Dec 26, 2026.",
+          "site": "https://mokihanacoffeekauai.com/visit",
+          "site_label": "mokihanacoffeekauai.com"
+        },
+        {
+          "name": "Aloha Roastery",
+          "id": "aloha_roastery",
+          "where": "Wailua, East Side",
+          "text": "A roaster with a café, close to the Wailua River. 4-369 Kūhiō Highway, phone (808) 651-4514. Monday to Saturday 7 am to 3 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Roastery, 4-369 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Imua Coffee Roasters",
+          "id": "imua_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "A roaster with an all vegan menu, and the machine stands in the shop. 440 Aleka Place, near Coconut Marketplace. Monday to Friday 7 am to 1 pm, Saturday and Sunday 7 to 11 am.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Imua Coffee Roasters, 440 Aleka Place, Kapaa"
+        },
+        {
+          "name": "Positive Coffee",
+          "id": "positive_coffee",
+          "where": "Kapaʻa, East Side",
+          "text": "Drive-through coffee, with a cold brew steeped for 48 hours. 4-971 Kūhiō Highway. Friday to Tuesday 6:30 am to 1 pm, closed Wednesday and Thursday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Positive Coffee, 4-971 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Kauai Coffee Company",
+          "id": "kauai_coffee_co",
+          "where": "Kalāheo, South Shore",
+          "text": "The largest coffee farm in the country. Free tastings and a free self-guided walk among the trees. 870 Halewili Road, phone (808) 335-0813. Open daily 9 am to 5 pm, closed Thanksgiving and Christmas.",
+          "src": "Hours from kauaicoffee.com, checked Dec 26, 2026.",
+          "site": "https://kauaicoffee.com/",
+          "site_label": "kauaicoffee.com"
+        }
+      ]
+    },
+    "best/best-loco-moco-kauai": {
+      "h1": "Best Loco Moco on Kauaʻi: 8 Places",
+      "intro": "Our pick is Tip Top in Līhuʻe, a breakfast counter going since 1916. Kountry Kitchen in Kapaʻa makes several kinds, and Mark's Place in Puhi serves it as a plate lunch. A loco moco is rice under a hamburger patty, a fried egg and brown gravy. The three prices we found in 2026 run from $17 to $22.17.",
+      "note": "Tip Top is closed on Monday, Kountry Kitchen on Tuesday and Wednesday, and Mark's Place at the weekend. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best loco moco on Kauaʻi",
+      "rows": [
+        {
+          "name": "Tip Top Cafe",
+          "id": "tip_top",
+          "where": "Līhuʻe, East Side",
+          "text": "Our pick. A diner with booths and a counter, where the loco moco was $17 in January 2026. 3173 Akahi Street, phone (808) 245-2333. Tuesday to Sunday 7 am to 1:30 pm, closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Tip Top Cafe, 3173 Akahi Street, Lihue"
+        },
+        {
+          "name": "Kountry Kitchen",
+          "id": "kountry_kitchen",
+          "where": "Kapaʻa, East Side",
+          "text": "Several kinds, kālua pork and corned beef among them. 4-1485 Kūhiō Highway, phone (808) 822-3511. Thursday to Monday 7 am to 1 pm, closed Tuesday and Wednesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.kountrystylekitchen.com/",
+          "site_label": "kountrystylekitchen.com"
+        },
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, west of Līhuʻe, East Side",
+          "text": "The plate lunch version, eaten at the picnic tables outside. 1610 Haleukana Street, phone (808) 245-2522. Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday.",
+          "src": "Hours from marksplacekauai.com, checked Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Daddy O's",
+          "id": "daddy_os",
+          "where": "Līhuʻe, East Side",
+          "text": "On the breakfast menu, in downtown Līhuʻe. 4303 Rice Street, phone (808) 245-6778. Tuesday to Sunday 7 am to noon, and dinner Tuesday to Friday 4 to 8 pm. Closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Daddy O's, 4303 Rice Street, Lihue"
+        },
+        {
+          "name": "Waipouli Deli & Restaurant",
+          "id": "waipouli_deli",
+          "where": "Kapaʻa, East Side",
+          "text": "At a local diner open since 1977. Bring cash. 4-771 Kūhiō Highway, phone (808) 822-9311. Sunday and Monday 8 am to 2:15 pm, Wednesday to Saturday 8 am to 7:15 pm, closed Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waipouli Deli, 4-771 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Kauai Diner Koloa",
+          "id": "kv_kauai_diner_koloa",
+          "where": "Poʻipū, South Shore",
+          "text": "$22.17 on its order page in December 2026, at The Shops at Kukuiʻula. The Shops at Kukuiʻula, 2829 Ala Kalanikaumaka Street, phone (808) 212-1182. Open daily 7 am to 9 pm.",
+          "src": "Hours from the shopping center's website, checked Dec 26, 2026.",
+          "maps_q": "Kauai Diner Koloa, 2829 Ala Kalanikaumaka Street, Koloa"
+        },
+        {
+          "name": "Kalāheo Café & Coffee Co.",
+          "id": "kalaheo_cafe_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "$20.70 on its menu in December 2026, on the way to Waimea Canyon. 2-2560 Kaumualiʻi Highway, phone (808) 332-5858. Wednesday to Sunday 7 am to 2 pm, closed Monday and Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kalaheo.com/",
+          "site_label": "kalaheo.com"
+        },
+        {
+          "name": "Sueoka's Snack Shop",
+          "id": "sueoka_snack_shop",
+          "where": "Kōloa, South Shore",
+          "text": "From the takeout window beside Sueoka Store in Old Kōloa Town. 5392 Kōloa Road, phone (808) 742-1112. Open daily 8:30 am to 2 pm.",
+          "src": "Hours from sueokastore.com, checked Dec 26, 2026.",
+          "maps_q": "Sueoka's Snack Shop, 5392 Koloa Road, Koloa"
+        }
+      ]
+    },
+    "best/best-malasadas-kauai-and-what-days": {
+      "h1": "Malasadas on Kauaʻi: Where to Go, and on Which Days",
+      "intro": "Kauaʻi Bakery in Līhuʻe came second in the whole state in HAWAIʻI Magazine's 2026 reader vote for malasadas. It opens Tuesday to Saturday at 6 am and sells out early. Passion Bakery in Wailua makes them on Tuesday, Thursday and Saturday. On a Sunday or Monday, go to Kīlauea Bakery.",
+      "note": "A malasada is a Portuguese doughnut without a hole, rolled in sugar, plain or filled. Holey Grail's taro doughnuts are a different thing, but people ask for both. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Malasadas on Kauaʻi and which days",
+      "rows": [
+        {
+          "name": "Kauaʻi Bakery",
+          "id": "kauai_bakery",
+          "where": "Līhuʻe, East Side",
+          "text": "Plain or filled, with lilikoʻi (passion fruit) and guava among the fillings. Second in the state in the 2026 reader vote. Kukui Grove Center, 3-2600 Kaumualiʻi Highway. Tuesday to Saturday 6 am to about 1 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kauai Bakery, Kukui Grove Center, Lihue"
+        },
+        {
+          "name": "Passion Bakery Cafe",
+          "id": "passion_bakery",
+          "where": "Wailua, East Side",
+          "text": "Malasadas on Tuesday, Thursday and Saturday only, plain, in cinnamon sugar, or filled with lilikoʻi, ube or POG. Go early. Kinipopo Shopping Village, 4-356 Kūhiō Highway, phone (808) 821-0060. Monday to Saturday 7 am to noon, closed Sunday.",
+          "src": "Hours from passionbakeries.com, checked Dec 26, 2026.",
+          "site": "https://passionbakeries.com/",
+          "site_label": "passionbakeries.com"
+        },
+        {
+          "name": "Kīlauea Bakery",
+          "id": "kilauea_bakery",
+          "where": "Kīlauea, North Shore",
+          "text": "$3 plain and $4 filled in a November 2026 guide, with a poi and taro filling to try. The one to know on a Sunday or Monday. 2484 Keneke Street in the Kong Lung Market Center, phone (808) 828-2020. Open daily 6 am to 8 pm.",
+          "src": "Hours from kilaueabakery.com, checked Dec 26, 2026.",
+          "site": "https://kilaueabakery.com/",
+          "site_label": "kilaueabakery.com"
+        },
+        {
+          "name": "Holey Grail Donuts",
+          "id": "holey_grail",
+          "where": "Kapaʻa, East Side",
+          "text": "Not malasadas: doughnuts made with taro and cooked in coconut oil, from a truck. It can sell out before closing. 4-1543 Kūhiō Highway, phone (808) 210-2193. Open daily 7 am to 4 pm.",
+          "src": "Hours from holeygraildonuts.com, checked Dec 26, 2026.",
+          "site": "https://holeygraildonuts.com/locations/kapaa-food-truck-hawaii",
+          "site_label": "holeygraildonuts.com"
+        }
+      ]
+    },
+    "best/best-plate-lunch-kauai": {
+      "h1": "Best Plate Lunch on Kauaʻi: 7 Places",
+      "intro": "HAWAIʻI Magazine readers voted Kōloa Fish Market the best plate lunch on Kauaʻi in 2026. Hanalei Taro & Juice Co. came second, Pono Market in Kapaʻa third and Mark's Place in Puhi fourth. Favorites sell out, so go before noon. A plate is two scoops of rice, macaroni salad and the main dish.",
+      "note": "The first five are in the order of the vote. At the weekend Pono Market and Mark's Place are closed. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best plate lunch on Kauaʻi",
+      "rows": [
+        {
+          "name": "Kōloa Fish Market",
+          "id": "ft_fishmarket",
+          "where": "Kōloa, South Shore",
+          "text": "Kālua pig or laulau plates and daily specials to take away, five minutes from the Poʻipū beaches. 3390 Poʻipū Road, phone (808) 742-6199. Monday to Wednesday, Friday and Saturday 10 am to 3 pm, closed Thursday and Sunday.",
+          "src": "First in the 2026 reader vote. Hours from koloafishmarket.com, checked Dec 26, 2026.",
+          "site": "https://koloafishmarket.com/",
+          "site_label": "koloafishmarket.com"
+        },
+        {
+          "name": "Hanalei Taro & Juice Co.",
+          "id": "hanalei_taro",
+          "where": "Hanalei, North Shore",
+          "text": "Kālua pig, laulau and lomi salmon with poi from the family's own taro, or rice. 5-5070 Kūhiō Highway, phone (808) 826-1059. Thursday and Friday 10 am to 3 pm, Saturday and Sunday 10 am to 4 pm, closed Monday to Wednesday.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Hanalei Taro & Juice Co, 5-5070 Kuhio Highway, Hanalei"
+        },
+        {
+          "name": "Pono Market",
+          "id": "pono_market",
+          "where": "Kapaʻa, East Side",
+          "text": "Pork laulau and kālua pork. The hot plates come out about 10:30 am and go until they are gone. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Pono Market, 4-1300 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, west of Līhuʻe, East Side",
+          "text": "Teriyaki chicken, chicken katsu, beef stew and loco moco, with full and mini plates and picnic tables outside. 1610 Haleukana Street, phone (808) 245-2522. Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday.",
+          "src": "Fourth in the 2026 reader vote. Hours from marksplacekauai.com, checked Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Sueoka's Snack Shop",
+          "id": "sueoka_snack_shop",
+          "where": "Kōloa, South Shore",
+          "text": "Mochiko chicken, teriyaki beef and burgers from the window beside Sueoka Store. 5392 Kōloa Road, phone (808) 742-1112. Open daily 8:30 am to 2 pm.",
+          "src": "Fifth in the 2026 reader vote. Hours from sueokastore.com, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Sueoka's Snack Shop, 5392 Koloa Road, Koloa"
+        },
+        {
+          "name": "Kīlauea Fish Market",
+          "id": "kilauea_fish_market",
+          "where": "Kīlauea, North Shore",
+          "text": "Garlic shrimp ($21.99) and kalbi ($26.99) plates and fish of the day, open into the evening. 4270 Kīlauea Road, phone (808) 828-6244. Monday to Saturday 11 am to 8 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kilauea Fish Market, 4270 Kilauea Road, Kilauea"
+        },
+        {
+          "name": "The Fish Express",
+          "id": "fish_express",
+          "where": "Līhuʻe, East Side",
+          "text": "Cooked fish plates from the grill from about 10 am to 2 pm, at a fish market near the airport. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
+        }
+      ]
+    },
+    "best/best-poke-kauai": {
+      "h1": "Best Poke on Kauaʻi: 7 Fish Counters and Trucks",
+      "intro": "Foodland, a supermarket, came first in HAWAIʻI Magazine's 2026 reader vote for poke on Kauaʻi. Its one store on Kauaʻi is in Princeville. Hanalei Poke came second and Kōloa Fish Market third. Buy it by the pound to take to the beach, or as a bowl over rice, and go before mid afternoon for the full choice.",
+      "note": "The first five are in the order of the vote. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best poke on Kauaʻi",
+      "rows": [
+        {
+          "name": "Foodland Princeville",
+          "id": "foodland_princeville",
+          "where": "Princeville, North Shore",
+          "text": "The poke counter is at the back of the store. The longest hours on this list. Princeville Shopping Center, 5-4280 Kūhiō Highway, phone (808) 826-9880. Open daily 6 am to 9 pm.",
+          "src": "First in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Foodland Princeville, 5-4280 Kuhio Highway, Princeville"
+        },
+        {
+          "name": "Hanalei Poke",
+          "id": "hanalei_poke",
+          "where": "Hanalei, North Shore",
+          "text": "Bowls from a truck near Big Save, a short walk from Hanalei Bay. Ching Young Village, 5-5190 Kūhiō Highway, phone (808) 855-5574. Sunday to Friday 11:30 am to 5 pm, closed Saturday.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Hanalei Poke, 5-5190 Kuhio Highway, Hanalei"
+        },
+        {
+          "name": "Kōloa Fish Market",
+          "id": "ft_fishmarket",
+          "where": "Kōloa, South Shore",
+          "text": "Poke by the pound and in bowls, to take away, five minutes from the Poʻipū beaches. 3390 Poʻipū Road, phone (808) 742-6199. Monday to Wednesday, Friday and Saturday 10 am to 3 pm, closed Thursday and Sunday.",
+          "src": "Third in the 2026 reader vote. Hours from koloafishmarket.com, checked Dec 26, 2026.",
+          "site": "https://koloafishmarket.com/",
+          "site_label": "koloafishmarket.com"
+        },
+        {
+          "name": "Kīlauea Fish Market",
+          "id": "kilauea_fish_market",
+          "where": "Kīlauea, North Shore",
+          "text": "Poke bowls and fish plates, open into the evening. 4270 Kīlauea Road, phone (808) 828-6244. Monday to Saturday 11 am to 8 pm, closed Sunday.",
+          "src": "Fourth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Kilauea Fish Market, 4270 Kilauea Road, Kilauea"
+        },
+        {
+          "name": "Pono Market",
+          "id": "pono_market",
+          "where": "Kapaʻa, East Side",
+          "text": "Sesame ahi and spicy ahi by the pound, in the middle of Kapaʻa town. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
+          "src": "Fifth in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Pono Market, 4-1300 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Konohiki Seafoods",
+          "id": "konohiki_seafoods",
+          "where": "Līhuʻe, East Side",
+          "text": "Poke, sushi rolls and bentos from 6:30 am. Things sell out by the afternoon. 3-4301 Kūhiō Highway, phone (808) 245-1707. Monday to Saturday 6:30 am to 5 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Konohiki Seafoods, 3-4301 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "The Fish Express",
+          "id": "fish_express",
+          "where": "Līhuʻe, East Side",
+          "text": "Ahi cut every day, by the pound or in a bowl, near the airport. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
+        }
+      ]
+    },
+    "best/best-poke-plate-lunch-on-the-east-side": {
+      "h1": "East Side Poke and Plate Lunch: 5 Places From Līhuʻe to Kapaʻa",
+      "intro": "Pono Market in Kapaʻa has both: it came third for plate lunch and fifth for poke in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi. Mark's Place in Puhi came fourth for plate lunch. Both are closed at the weekend. On a Saturday go to Konohiki Seafoods or The Fish Express in Līhuʻe.",
+      "note": "Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Poke and plate lunch on the East Side",
+      "rows": [
+        {
+          "name": "Pono Market",
+          "id": "pono_market",
+          "where": "Kapaʻa, East Side",
+          "text": "Poke by the pound, pork laulau and kālua pork plates. The hot plates come out about 10:30 am. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Pono Market, 4-1300 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, west of Līhuʻe, East Side",
+          "text": "Teriyaki chicken, chicken katsu, beef stew and loco moco, with picnic tables outside. 1610 Haleukana Street, phone (808) 245-2522. Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday.",
+          "src": "Fourth in the 2026 reader vote. Hours from marksplacekauai.com, checked Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Konohiki Seafoods",
+          "id": "konohiki_seafoods",
+          "where": "Līhuʻe, East Side",
+          "text": "Poke, sushi rolls and bentos from 6:30 am, on the Hanamāʻulu side of town. Things sell out by the afternoon. 3-4301 Kūhiō Highway, phone (808) 245-1707. Monday to Saturday 6:30 am to 5 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Konohiki Seafoods, 3-4301 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "The Fish Express",
+          "id": "fish_express",
+          "where": "Līhuʻe, East Side",
+          "text": "Ahi cut every day, and cooked fish plates from about 10 am to 2 pm. 3-3343 Kūhiō Highway, phone (808) 245-9918. Monday to Saturday 10 am to 4 pm. Listings disagree about Sunday, so call first.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "The Fish Express, 3-3343 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "Waipouli Deli & Restaurant",
+          "id": "waipouli_deli",
+          "where": "Kapaʻa, East Side",
+          "text": "Plate lunches at a local diner open since 1977. The one with tables inside, and open on a Sunday. 4-771 Kūhiō Highway, phone (808) 822-9311. Sunday and Monday 8 am to 2:15 pm, Wednesday to Saturday 8 am to 7:15 pm, closed Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waipouli Deli, 4-771 Kuhio Highway, Kapaa"
+        }
+      ]
+    },
+    "best/best-saimin-kauai": {
+      "h1": "Best Saimin on Kauaʻi: Hamura and 4 More Places",
+      "intro": "Go to Hamura Saimin in Līhuʻe. It has been open since the early 1950s, and the James Beard Foundation named it one of America's Classics in 2006. Order the Special Saimin, then lilikoʻi chiffon pie. Bring cash. Four more places on the island make saimin, for a day when the line is too long.",
+      "note": "Saimin is Hawaiʻi's own noodle soup: soft wheat noodles in a light broth with fish cake, green onion and char siu pork. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best saimin on Kauaʻi",
+      "rows": [
+        {
+          "name": "Hamura Saimin",
+          "id": "hamura_saimin",
+          "where": "Līhuʻe, East Side",
+          "text": "Everyone shares one winding counter, and there is often a wait at noon. 2956 Kress Street, phone (808) 245-3271. Open daily 10 am to 9:30 pm. Cash only.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Hamura Saimin, 2956 Kress Street, Lihue"
+        },
+        {
+          "name": "Tip Top Cafe",
+          "id": "tip_top",
+          "where": "Līhuʻe, East Side",
+          "text": "Saimin beside its better known pancakes and oxtail soup, for an early lunch. 3173 Akahi Street, phone (808) 245-2333. Tuesday to Sunday 7 am to 1:30 pm, closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Tip Top Cafe, 3173 Akahi Street, Lihue"
+        },
+        {
+          "name": "Waipouli Deli & Restaurant",
+          "id": "waipouli_deli",
+          "where": "Kapaʻa, East Side",
+          "text": "A local diner open since 1977, with saimin next to plate lunches. 4-771 Kūhiō Highway, phone (808) 822-9311. Sunday and Monday 8 am to 2:15 pm, Wednesday to Saturday 8 am to 7:15 pm, closed Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waipouli Deli, 4-771 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, west of Līhuʻe, East Side",
+          "text": "Home style saimin at a plate lunch counter, named in the hawaii-guide.com list. 1610 Haleukana Street, phone (808) 245-2522. Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday.",
+          "src": "Hours from marksplacekauai.com, checked Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Kalāheo Café & Coffee Co.",
+          "id": "kalaheo_cafe_coffee",
+          "where": "Kalāheo, South Shore",
+          "text": "The breakfast saimin comes with Portuguese sausage, named in the same list. 2-2560 Kaumualiʻi Highway, phone (808) 332-5858. Wednesday to Sunday 7 am to 2 pm, closed Monday and Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://kalaheo.com/",
+          "site_label": "kalaheo.com"
+        }
+      ]
+    },
+    "best/best-shave-ice-kauai": {
+      "h1": "Best Shave Ice on Kauaʻi: 7 Places",
+      "intro": "JoJo's came first in HAWAIʻI Magazine's 2026 reader vote for shave ice on Kauaʻi. It opened in Waimea in 1992 and also has shops in Hanalei and Poʻipū. Wailua Shave Ice in Kapaʻa came second and Wishing Well in Hanalei third. For syrups without artificial colors, go to The Fresh Shave in Kōloa.",
+      "note": "Uncle's Shave Ice, fourth in the vote and named in most guides, is not here: its listings now say that both shops have closed. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Best shave ice on Kauaʻi",
+      "rows": [
+        {
+          "name": "JoJo's Shave Ice",
+          "id": "jojos_shave",
+          "where": "Waimea, West Side",
+          "text": "Numbered house combinations, with vanilla or macadamia nut ice cream underneath if you like, on the way down from Waimea Canyon. 9734 Kaumualiʻi Highway, phone (808) 378-4712. Open daily 11 am to 6 pm. The Hanalei shop, in Ching Young Village, opens daily 11 am to 8 pm, and a third is at The Shops at Kukuiʻula in Poʻipū.",
+          "src": "First in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://jojosshaveice.com/our-story/",
+          "site_label": "jojosshaveice.com"
+        },
+        {
+          "name": "Wailua Shave Ice",
+          "id": "wailua_shave_ice",
+          "where": "Kapaʻa, East Side",
+          "text": "Fresh juices and foams, with tables inside. The Lava Flow is pineapple juice and strawberry puree under a haupia (coconut) foam. Kauaʻi Village, 4-831 Kūhiō Highway, phone (808) 634-7183. Open daily noon to 8 pm.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Wailua Shave Ice, 4-831 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Wishing Well Shave Ice",
+          "id": "ft_fresh_shave",
+          "where": "Hanalei, North Shore",
+          "text": "A truck at the entrance to Hanalei town, with homemade syrups and organic toppings. 5-5080 Kūhiō Highway, phone (808) 639-7828. Opens about 9:30 am every day. Listings put its closing time anywhere from 5 to 7 pm.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Wishing Well Shave Ice, 5-5080 Kuhio Highway, Hanalei"
+        },
+        {
+          "name": "The Fresh Shave",
+          "id": "the_fresh_shave",
+          "where": "Kōloa, South Shore",
+          "text": "A walk-up window. The syrups are made in the shop without artificial colors, and the flavors are named after mustache styles. 5356 Kōloa Road in Old Kōloa Town, phone (808) 658-5898. Open daily 11 am to 6 pm by its own website. Some listings leave Sunday out.",
+          "src": "Fifth in the 2026 reader vote. Hours from thefreshshave.com, checked Dec 26, 2026.",
+          "site": "https://www.thefreshshave.com/contact",
+          "site_label": "thefreshshave.com"
+        },
+        {
+          "name": "Waikomo Shave Ice",
+          "id": "waikomo_shave_ice",
+          "where": "Lāwaʻi, South Shore",
+          "text": "A trailer in the yard of a former pineapple cannery that is now full of local shops. A short day, so plan for it. Warehouse 3540, 3540 Kōloa Road, phone (808) 635-1984. Tuesday to Saturday 1 to 4 pm, and the hours change with the season.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waikomo Shave Ice, 3540 Koloa Road, Lawai"
+        },
+        {
+          "name": "Hee Fat General Store",
+          "id": "hee_fat",
+          "where": "Kapaʻa, East Side",
+          "text": "In the old part of Kapaʻa town. The Blue Hawaiian comes over macadamia nut ice cream. 4-1354 Kūhiō Highway, phone (808) 823-6169. Monday to Saturday 10 am to 6 pm, Sunday 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Hee Fat General Store, 4-1354 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Aloha Always, Kapaʻa",
+          "id": "aloha_always_kapaa",
+          "where": "Kapaʻa, East Side",
+          "text": "Shave ice and açaí bowls from a truck. A second truck is in Old Kōloa Town. 4-1065 Kūhiō Highway, phone (808) 658-1505. Open daily 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Always, 4-1065 Kuhio Highway, Kapaa"
+        }
+      ]
+    },
+    "best/best-shave-ice-sweets-on-the-east-side": {
+      "h1": "East Side Shave Ice and Sweets: 6 Places From Līhuʻe to Kapaʻa",
+      "intro": "For shave ice go to Wailua Shave Ice in Kapaʻa, second in HAWAIʻI Magazine's 2026 reader vote for Kauaʻi. For malasadas go to Kauaʻi Bakery in Līhuʻe before mid morning, Tuesday to Saturday. For doughnuts go to the Holey Grail truck in Kapaʻa.",
+      "note": "The bakeries sell out and close by about 1 pm, and shave ice starts at 10 am or later. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Shave ice and sweets on the East Side",
+      "rows": [
+        {
+          "name": "Wailua Shave Ice",
+          "id": "wailua_shave_ice",
+          "where": "Kapaʻa, East Side",
+          "text": "Fresh juices and foams, with tables inside, open into the evening. Kauaʻi Village, 4-831 Kūhiō Highway, phone (808) 634-7183. Open daily noon to 8 pm.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/2026-readers-choices-awards-kauai/",
+          "site_label": "hawaiimagazine.com",
+          "maps_q": "Wailua Shave Ice, 4-831 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Hee Fat General Store",
+          "id": "hee_fat",
+          "where": "Kapaʻa, East Side",
+          "text": "In the old part of Kapaʻa town. The Blue Hawaiian comes over macadamia nut ice cream. 4-1354 Kūhiō Highway, phone (808) 823-6169. Monday to Saturday 10 am to 6 pm, Sunday 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Hee Fat General Store, 4-1354 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Aloha Always, Kapaʻa",
+          "id": "aloha_always_kapaa",
+          "where": "Kapaʻa, East Side",
+          "text": "Shave ice and açaí bowls from the same truck. 4-1065 Kūhiō Highway, phone (808) 658-1505. Open daily 11 am to 5 pm.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Aloha Always, 4-1065 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Kauaʻi Bakery",
+          "id": "kauai_bakery",
+          "where": "Līhuʻe, East Side",
+          "text": "Malasadas that came second in the whole state in the 2026 reader vote, with lilikoʻi and guava among the fillings. Kukui Grove Center, 3-2600 Kaumualiʻi Highway. Tuesday to Saturday 6 am to about 1 pm, closed Sunday and Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Kauai Bakery, Kukui Grove Center, Lihue"
+        },
+        {
+          "name": "Passion Bakery Cafe",
+          "id": "passion_bakery",
+          "where": "Wailua, East Side",
+          "text": "Malasadas on Tuesday, Thursday and Saturday, pastries on the other days. Kinipopo Shopping Village, 4-356 Kūhiō Highway, phone (808) 821-0060. Monday to Saturday 7 am to noon, closed Sunday.",
+          "src": "Hours from passionbakeries.com, checked Dec 26, 2026.",
+          "site": "https://passionbakeries.com/",
+          "site_label": "passionbakeries.com"
+        },
+        {
+          "name": "Holey Grail Donuts",
+          "id": "holey_grail",
+          "where": "Kapaʻa, East Side",
+          "text": "Doughnuts made with taro and cooked in coconut oil, from a truck. 4-1543 Kūhiō Highway, phone (808) 210-2193. Open daily 7 am to 4 pm.",
+          "src": "Hours from holeygraildonuts.com, checked Dec 26, 2026.",
+          "site": "https://holeygraildonuts.com/locations/kapaa-food-truck-hawaii",
+          "site_label": "holeygraildonuts.com"
+        }
+      ]
+    },
+    "best/where-do-locals-eat-kauai": {
+      "h1": "Where Locals Eat on Kauaʻi: 8 Everyday Places",
+      "intro": "Plate lunch counters, fish markets and diners. Tip Top in Līhuʻe goes back to 1916, Hamura Saimin to the early 1950s, Waipouli Deli to 1977 and Mark's Place to 1998. Most of them open early, close by mid afternoon and take a day or two off, so check the day. Go before noon, and bring cash for Hamura.",
+      "note": "The queue is part of it: order ahead by phone where you can, and leave the tables to people on their lunch break when it is busy. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Where locals eat on Kauaʻi",
+      "rows": [
+        {
+          "name": "Mark's Place",
+          "id": "marks_place",
+          "where": "Puhi, west of Līhuʻe, East Side",
+          "text": "Plate lunch in an industrial park: teriyaki chicken, chicken katsu, beef stew. 1610 Haleukana Street, phone (808) 245-2522. Monday to Friday 10 am to 3:30 pm, closed Saturday and Sunday.",
+          "src": "Hours from marksplacekauai.com, checked Dec 26, 2026.",
+          "site": "https://marksplacekauai.com/",
+          "site_label": "marksplacekauai.com"
+        },
+        {
+          "name": "Pono Market",
+          "id": "pono_market",
+          "where": "Kapaʻa, East Side",
+          "text": "Poke, laulau, manapua and butter mochi to take away. 4-1300 Kūhiō Highway, phone (808) 822-4581. Monday to Friday 6 am to 2 pm, closed Saturday and Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Pono Market, 4-1300 Kuhio Highway, Kapaa"
+        },
+        {
+          "name": "Hamura Saimin",
+          "id": "hamura_saimin",
+          "where": "Līhuʻe, East Side",
+          "text": "The Special Saimin and lilikoʻi chiffon pie at a shared counter. 2956 Kress Street, phone (808) 245-3271. Open daily 10 am to 9:30 pm. Cash only.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Hamura Saimin, 2956 Kress Street, Lihue"
+        },
+        {
+          "name": "Tip Top Cafe",
+          "id": "tip_top",
+          "where": "Līhuʻe, East Side",
+          "text": "Oxtail soup, macadamia nut pancakes and loco moco. 3173 Akahi Street, phone (808) 245-2333. Tuesday to Sunday 7 am to 1:30 pm, closed Monday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Tip Top Cafe, 3173 Akahi Street, Lihue"
+        },
+        {
+          "name": "Kōloa Fish Market",
+          "id": "ft_fishmarket",
+          "where": "Kōloa, South Shore",
+          "text": "Poke by the pound and plate lunches, to take away. 3390 Poʻipū Road, phone (808) 742-6199. Monday to Wednesday, Friday and Saturday 10 am to 3 pm, closed Thursday and Sunday.",
+          "src": "Hours from koloafishmarket.com, checked Dec 26, 2026.",
+          "site": "https://koloafishmarket.com/",
+          "site_label": "koloafishmarket.com"
+        },
+        {
+          "name": "Konohiki Seafoods",
+          "id": "konohiki_seafoods",
+          "where": "Līhuʻe, East Side",
+          "text": "Poke, sushi rolls and bentos from 6:30 am, before a beach day. 3-4301 Kūhiō Highway, phone (808) 245-1707. Monday to Saturday 6:30 am to 5 pm, closed Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Konohiki Seafoods, 3-4301 Kuhio Highway, Lihue"
+        },
+        {
+          "name": "Sueoka's Snack Shop",
+          "id": "sueoka_snack_shop",
+          "where": "Kōloa, South Shore",
+          "text": "Mochiko chicken and burgers from the window beside the store. 5392 Kōloa Road, phone (808) 742-1112. Open daily 8:30 am to 2 pm.",
+          "src": "Hours from sueokastore.com, checked Dec 26, 2026.",
+          "maps_q": "Sueoka's Snack Shop, 5392 Koloa Road, Koloa"
+        },
+        {
+          "name": "Waipouli Deli & Restaurant",
+          "id": "waipouli_deli",
+          "where": "Kapaʻa, East Side",
+          "text": "Loco moco, saimin and plate lunches at everyday prices. Bring cash. 4-771 Kūhiō Highway, phone (808) 822-9311. Sunday and Monday 8 am to 2:15 pm, Wednesday to Saturday 8 am to 7:15 pm, closed Tuesday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Waipouli Deli, 4-771 Kuhio Highway, Kapaa"
+        }
+      ]
+    },
+    "best/is-there-a-brewery-kauai": {
+      "h1": "Kauaʻi Breweries: 5 Taprooms and Their Hours",
+      "intro": "Yes. Four breweries pour their own beer on Kauaʻi: Kauai Island Brewing at Port Allen and in Kōloa, Mucho Aloha Brewhouse in Kōloa, Hawaiʻi Standard Time in Līhuʻe and Napali Brewing in Wailua. Kauai Beer Company in Līhuʻe, still named in many guides, says on its website that it has closed for good.",
+      "note": "Hawaiʻi Standard Time is for ages 21 and over and has no kitchen. The others serve food. Decide who drives before the first round. Hours come from each place's own website or its listings, checked through web search on December 26, 2026. They change, so call before a long drive.",
+      "crumb": "Breweries on Kauaʻi",
+      "rows": [
+        {
+          "name": "Kauai Island Brewing Co., Port Allen",
+          "id": "kauai_island_brewing",
+          "where": "ʻEleʻele, West Side",
+          "text": "The brewery itself, with an ocean view taproom and ten or more house beers. It calls itself the westernmost brewery in the world. 4350 Waialo Road at Port Allen. Open daily 11 am to 9 pm, with happy hour 3 to 5 pm.",
+          "src": "Hours from kauaiislandbrewing.com, checked Dec 26, 2026.",
+          "site": "https://kauaiislandbrewing.com/",
+          "site_label": "kauaiislandbrewing.com"
+        },
+        {
+          "name": "Kauai Island Brewing Co., Kōloa Village",
+          "id": "kauai_island_brewing_koloa",
+          "where": "Kōloa, South Shore",
+          "text": "The same brewery's south shore taproom and whiskey saloon, ten minutes from the Poʻipū hotels. 5460 Kōloa Road. Open daily 11 am to 9 pm, with happy hour 3 to 5 pm daily.",
+          "src": "Hours from kauaiislandbrewing.com, checked Dec 26, 2026.",
+          "site": "https://kauaiislandbrewing.com/",
+          "site_label": "kauaiislandbrewing.com"
+        },
+        {
+          "name": "Mucho Aloha Brewhouse",
+          "id": "mucho_aloha_brewhouse",
+          "where": "Kōloa, South Shore",
+          "text": "A brewery with a Mexican kitchen in an old plantation era building. Happy hour is 2 to 5 pm, every day by its menu page and Monday to Friday by another page. 5330 Kōloa Road in Old Kōloa Town, phone (808) 378-2020. Open daily 11:30 am to 8:30 pm.",
+          "src": "Hours from muchoalohabrewhouse.com, checked Dec 26, 2026.",
+          "site": "https://muchoalohabrewhouse.com/",
+          "site_label": "muchoalohabrewhouse.com"
+        },
+        {
+          "name": "Hawaiʻi Standard Time Brewing",
+          "id": "hst_brewing",
+          "where": "Līhuʻe, East Side",
+          "text": "Opened in April 2026, with up to 20 taps and food trucks outside. 2970 Kress Street, phone (808) 720-8807. Wednesday and Thursday 2 to 9:30 pm, Friday 2 to 10:30 pm, Saturday 1 to 10:30 pm, Sunday 1 to 8 pm, closed Monday and Tuesday.",
+          "src": "Hours from hstbrewing.com, checked Dec 26, 2026.",
+          "site": "https://www.hstbrewing.com/",
+          "site_label": "hstbrewing.com"
+        },
+        {
+          "name": "Napali Brewing Co.",
+          "id": "napali_brewing",
+          "where": "Wailua, East Side",
+          "text": "A brewery with a kitchen: smoke meat, and fish and chips. Close to the Wailua hotels. 4-361 Kūhiō Highway, phone (808) 431-4170. Open daily 11 am to 9 pm.",
+          "src": "Hours from napalibrewing.com, checked Dec 26, 2026.",
+          "site": "https://www.napalibrewing.com/contact",
+          "site_label": "napalibrewing.com"
+        }
+      ]
     }
   }
 }

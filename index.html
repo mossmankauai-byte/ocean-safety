@@ -4065,64 +4065,57 @@ let FMARKETS=[
 // LOCAL FOOD SPOTS — starter list, expand freely
 let FOODS=[
   {id:'hamura_saimin',phone:'(808) 245-3271',name:'Hamura Saimin',n:'Hamura',r:'East Side',lat:21.971631,lon:-159.365925,
-   type:'saimin / local',price:'$',hours:"Mon-Thu 10am-10:30pm, Fri-Sat 10am-12am, Sun 10am-9:30pm",
-   tip:"Legendary 70+ year-old saimin shop. Order the Special Saimin and the lilikoi chiffon pie. Cash only, expect a wait, sit at the U-shaped counter for the full experience.",
+   type:'saimin / local',price:'$',hours:'10am to 9:30pm daily',
+   tip:"Saimin counter at 2956 Kress Street in Līhuʻe, open since the early 1950s and named one of America's Classics by the James Beard Foundation in 2006. Order the Special Saimin and a slice of lilikoʻi chiffon pie. Cash only, and everyone shares one winding counter.",
    tags:['local','cheap','authentic','indoor','cash_only'],reservations:false},
   {id:'pono_market',phone:'(808) 822-4581',name:'Pono Market',n:'Pono Mkt',r:'East Side',lat:22.074234,lon:-159.318928,
-   type:'poke / plate lunch',price:'$',hours:"6am–2pm Mon-Fri, closed Sat-Sun",
-   tip:"Some of the best poke on the island. Massive plate lunches, manapua, butter mochi. Local crowd. Get there before noon for full poke selection.",
+   type:'poke / plate lunch',price:'$',hours:'6am to 2pm Mon to Fri, closed Sat and Sun',
+   tip:'Poke, pork laulau, kālua pork plates, manapua and butter mochi to take away, at 4-1300 Kūhiō Highway in Kapaʻa. The hot plates come out about 10:30am and go until they sell out. Third for plate lunch in the 2026 HAWAIʻI Magazine reader vote.',
    tags:['local','poke','plate_lunch','takeout','cash_or_card']},
-  {id:'jojos_shave',phone:'(808) 335-0044',website:'https://jojosshaveice.com',name:"JoJo's Shave Ice",n:"JoJo's",r:'West Side',lat:21.956022,lon:-159.669963,
-   type:'shave ice',price:'$',hours:'11am–5pm daily',
-   tip:'Most acclaimed shave ice on Kauai. Try the Halo Halo or the Brain Freeze. Outdoor seating in Hanapepe town. Combine with Friday Art Walk.',
+  {id:'jojos_shave',phone:'(808) 378-4712',website:'https://jojosshaveice.com',name:"JoJo's Shave Ice",n:"JoJo's",r:'West Side',lat:21.956022,lon:-159.669963,
+   type:'shave ice',price:'$',hours:'11am to 6pm daily',
+   tip:'Shave ice at 9734 Kaumualiʻi Highway in Waimea, on the way down from the canyon. HAWAIʻI Magazine readers voted it the best shave ice on Kauaʻi in 2026. More shops in Hanalei and at The Shops at Kukuiʻula in Poʻipū.',
    tags:['local','dessert','sweet','kid_friendly','cash_or_card']},
   {id:'tip_top',phone:'(808) 245-2333',name:'Tip Top Cafe',n:'Tip Top',r:'East Side',lat:21.979409,lon:-159.367343,
-   type:'breakfast / local',price:'$',hours:"7am–1:30pm Tue-Sun, closed Mon",
-   tip:'Old-school local breakfast institution since 1916. Macadamia nut pancakes, oxtail soup, loco moco. Pure Lihue.',
+   type:'breakfast / local',price:'$',hours:'7am to 1:30pm Tue to Sun, closed Mon',
+   tip:'Līhuʻe breakfast counter at 3173 Akahi Street, going since 1916. Macadamia nut pancakes, oxtail soup and loco moco. Fourth for breakfast in the 2026 HAWAIʻI Magazine reader vote.',
    tags:['local','breakfast','authentic','indoor']},
-  {id:'banana_joes',phone:'(808) 828-1092',website:'https://bananajoekauai.com',name:"Banana Joe's Fruit Stand",n:"Banana Joe's",r:'North Shore',lat:22.210548,lon:-159.414702,
-   type:'tropical fruit / smoothies',price:'$',hours:'9am–6pm daily',
-   tip:'Frozen fruit "frostees" — pure fruit, no dairy. Sample apple bananas, lilikoi, mango. Roadside stop on the way to Hanalei.',
-   tags:['local','smoothie','fruit','vegan','snack']},
-  {id:'trilogy_coffee',name:'Trilogy Coffee',n:'Trilogy',r:"North Shore",lat:22.211966,lon:-159.407443,
-   type:'coffee / pastries',price:'$$',hours:"8am–2pm daily",
-   tip:'Local roastery and café in Kalāheo. Pour-over options, Kauaʻi-grown beans, breakfast pastries. Quick stop on the south-side highway before Poʻipū.',
-   tags:['coffee','breakfast','local','outdoor'],
-   _placeholder_address:'Verify exact address — placeholder is the Kalāheo town center coordinates.'},
-  {id:'java_kai_hanalei',phone:'(808) 826-6717',website:'https://javakai.com',name:'Java Kai Hanalei',n:'Java Kai',r:'North Shore',lat:22.203173,lon:-159.496191,
-   type:'coffee / breakfast',price:'$$',hours:'6:30am–6pm daily',
-   tip:'Best coffee on the north shore. Acai bowls, breakfast burritos, fresh pastries. Outdoor seating in central Hanalei. Get here before a Napali day.',
-   tags:['coffee','breakfast','wifi','outdoor']},
-  {id:'small_town_coffee',website:"https://mokihanacoffeekauai.com",name:"Mokihana Coffee Co.",n:'Mokihana',r:'East Side',lat:22.080137,lon:-159.314503,
-   type:'coffee / espresso',price:'$$',hours:"6am–1pm daily",
-   tip:'Kapaʻa institution that started in a converted bus. House-roasted espresso, pour-overs, and pastries with a loyal local following. Good wifi for a slow morning.',
-   tags:['coffee','espresso','local','wifi','kapaa'],
-   _placeholder_address:'Verify address, hours, phone, and website — placeholder is the Kapaʻa town-center coordinates.'},
+  // Banana Joe's Fruit Stand in Kīlauea (id banana_joes) came off on Dec 26, 2026: Yelp and Wanderlog list it as closed for good.
+  {id:'trilogy_coffee',phone:'(808) 828-1550',website:'https://trilogycoffeekauai.com',name:'Trilogy Coffee',n:'Trilogy',r:"North Shore",lat:22.21175,lon:-159.40826,
+   type:'coffee / pastries',price:'$$',hours:'8am to 2pm daily',
+   tip:'Coffee house at 4270 Kīlauea Road in Kīlauea town, on the way to the lighthouse overlook. Espresso, pour overs and pastries. Fourth for coffee in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['coffee','breakfast','local','outdoor']},
+  // Java Kai in Hanalei (id java_kai_hanalei) came off on Dec 26, 2026: its own website no longer lists the shop and other listings say it
+  // has closed for good. Kapaʻa and Kōloa are open, with a sister shop, Kai Bar, in Kīlauea (all three in DRINKS).
+  {id:'small_town_coffee',website:"https://mokihanacoffeekauai.com",phone:'(808) 975-6437',name:"Mokihana Coffee Co.",n:'Mokihana',r:'East Side',lat:22.080137,lon:-159.314503,
+   type:'coffee / espresso',price:'$$',hours:'6am to 1pm daily',
+   tip:'Espresso, pour overs and pastries at 4-1543 Kūhiō Highway in Kapaʻa, beside the food trucks at the north end of town. It started in a converted bus and still has a loyal local following.',
+   tags:['coffee','espresso','local','wifi','kapaa']},
   
   {id:'kalaheo_cafe_coffee',website:"https://kalaheo.com",phone:"(808) 332-5858",name:'Kalāheo Café & Coffee Co.',n:'Kalāheo Café',r:'South Shore',lat:21.924908,lon:-159.523824,
-   type:'coffee / café',price:'$$',hours:"7am–2pm Wed–Sun, closed Mon–Tue",
-   tip:'Beloved south-side breakfast-and-coffee stop on the way to Waimea Canyon. Full espresso bar, bakery case, and hearty plates. Expect a line on weekends.',
-   tags:['coffee','breakfast','cafe','local','kalaheo'],
-   _placeholder_address:'Verify address, hours, phone, and website — placeholder is the Kalāheo town-center coordinates.'},
+   type:'café / breakfast and lunch',price:'$$',hours:'7am to 2pm Wed to Sun, closed Mon and Tue',
+   tip:'Breakfast and lunch at 2-2560 Kaumualiʻi Highway in Kalāheo, on the way to Waimea Canyon. Espresso bar, bakery case, loco moco, and French toast made with its cinnamon bread. Third for breakfast in the 2026 HAWAIʻI Magazine reader vote, so expect a line on weekends.',
+   tags:['coffee','breakfast','cafe','local','kalaheo']},
   {id:'da_crack',phone:'(808) 742-9505',name:'Da Crack',n:'Da Crack',r:'South Shore',lat:21.884687,lon:-159.468218,
    type:'mexican fusion',price:'$',hours:'11am–8pm daily',
    tip:'Walk-up window. Best burritos and tacos on the south side. Order the Hawaiian-style with kalua pork. Limited seating, mostly takeout.',
    tags:['mexican','takeout','quick','filling']},
   {id:'marks_place',phone:'(808) 245-2522',website:'https://marksplacekauai.com',name:"Mark's Place",n:"Mark's",r:'East Side',lat:21.960181,lon:-159.393514,
-   type:'plate lunch',price:'$',hours:"10am–3:30pm Mon–Fri, closed Sat–Sun",
-   tip:'Classic Hawaiian plate lunch with two scoops rice and mac salad. Loco moco, teriyaki chicken, kalua pig. Locals stop here on the way to or from work.',
+   type:'plate lunch',price:'$',hours:'10am to 3:30pm Mon to Fri, closed Sat and Sun',
+   tip:'Plate lunches at 1610 Haleukana Street in Puhi, just west of Līhuʻe, since 1998. Teriyaki chicken, chicken katsu, beef stew and loco moco with rice and macaroni salad, eaten at the picnic tables outside. Fourth for plate lunch in the 2026 HAWAIʻI Magazine reader vote.',
    tags:['local','plate_lunch','takeout','authentic']},
   {id:'kalalea_juice',phone:"(808) 346-0074",name:'Kalalea Juice Hale',n:'Kalalea Juice',r:'East Side',lat:22.145529,lon:-159.315644,
-   type:'juice / smoothies',price:'$$',hours:"Mon, Wed–Fri 8am–4pm; Sun 9am–4pm; closed Tue & Sat",
-   tip:'Off-grid juice bar in Anahola. Cold-pressed juices, smoothie bowls, vegan tacos. Worth the detour if you\'re heading north.',
+   type:'juice / smoothies',price:'$$',hours:'9am to 3pm Mon and Wed to Fri, 9am to 4pm Sun, closed Tue and Sat',
+   tip:'Juice bar at 4390 Puʻu Hale Loop in Anahola, under the Kalalea mountains. Cold-pressed juices, smoothies and açaí bowls with granola made in house. Worth the stop on the way north.',
    tags:['vegan','juice','smoothie','organic','outdoor']},
-  {id:'spot_hanalei',phone:"(808) 320-7605",name:'The Spot Hanalei',n:'The Spot',r:'North Shore',lat:22.213982,lon:-159.473785,
-   type:'food truck / smoothies',price:'$',hours:'9am–4pm daily',
-   tip:'Beachy walk-up bowl spot. Acai bowls, smoothies, breakfast wraps. Quick stop after a Hanalei Bay morning.',
-   tags:['smoothie','quick','outdoor','vegan_friendly']},
-  {id:'johnnys_market',name:"Johnny's Market",n:"Johnny's",r:'North Shore',lat:22.21763,lon:-159.403625,
-   type:'local market / farm stand',price:'$$',hours:'Daily, varies',
-   tip:"Farm-to-table local market at the Kīlauea Agricultural Park. Fresh produce, eggs, prepared local food, smoothies. Cash often preferred. Quick stop on the way to or from Kīlauea Lighthouse.",
+  {id:'spot_hanalei',phone:"(808) 320-7605",name:'The Spot',n:'The Spot',r:'North Shore',lat:22.213982,lon:-159.473785,
+   type:'açaí bowls / breakfast',price:'$$',hours:'7:30am to 1:30pm daily',
+   tip:'Açaí bowls, egg bowls and coffee in the Princeville Shopping Center, 5-4280 Kūhiō Highway. Breakfast is served until noon. One listing calls it closed for now while its own website shows these hours, so call before you drive.',
+   tags:['smoothie','acai','breakfast','quick','vegan_friendly'],
+   source_notes:'Hours and phone: thespotkauai.com, through web search on Dec 26, 2026. Yelp has a closed listing named The Spot Kauai and an open one named The Spot North Shore at the same address.'},
+  {id:'johnnys_market',phone:'(808) 652-7866',name:"Johnny's Market",n:"Johnny's",r:'North Shore',lat:22.21763,lon:-159.403625,
+   type:'farm market',price:'$$',hours:'10am to 5pm Mon to Fri, closed Sat and Sun',
+   tip:'Market at the Kīlauea Community Agricultural Center, 4045 Kīlauea Road, that sells only food grown in Hawaiʻi: fruit, vegetables, eggs and prepared food. A quick stop on the way to or from the lighthouse overlook.',
    tags:['local','market','farm_fresh','prepared_food','quick']},
   {id:'bar_acuda',phone:"(808) 855-7802",website:'https://restaurantbaracuda.com',name:'Bar Acuda',n:'Bar Acuda',r:'North Shore',lat:22.202433,lon:-159.496704,
    type:'tapas / wine bar',price:'$$$',hours:"5:30pm–9:30pm Tue–Sat, closed Sun & Mon",
@@ -4149,9 +4142,9 @@ let FOODS=[
 ,
   {id:'eating_house_1849',phone:'(808) 742-5000',name:'Eating House 1849',n:'Eating House',r:'South Shore',lat:21.88393,lon:-159.46981,type:'Hawaiian plantation cuisine / fine dining',price:'$$$',hours:'Open nightly 5-9 PM',tip:'Roy Yamaguchi\'s plantation-cuisine restaurant at The Shops at Kukuiula in Poipu. Dinner only, and it fills most nights, so reserve ahead.',tags:['dinner','fine dining','reservations'],venue:'kukuiula_village'},
   {id:'hukilau_lanai',website:'https://www.hukilaukauai.com',phone:'(808) 822-0600',name:'Hukilau Lanai',n:'Hukilau Lanai',r:'East Side',lat:22.05456,lon:-159.32709,type:'local seafood / dinner',price:'$$',hours:'Dinner Mon-Sat 5-9 PM; closed Sun',tip:'Open-air seafood dinner spot tucked inside the Kauai Coast Resort in Wailua. The fish comes from local fishermen and the menu leans on Kauai-grown ingredients. Live music most evenings; reserve ahead in busy season.',tags:['dinner','seafood','live music']},
-  {id:'dukes_kauai',website:'https://www.dukeskauai.com',name:'Duke\'s Kauai',n:'Duke\'s',r:'Lihue',lat:21.960936,lon:-159.3517,type:'steak & seafood / beachfront',price:'$$',hours:'Mon-Sat 11 AM-9:30 PM, Sun from 9 AM',tip:'Beachfront landmark right on Kalapaki Beach in Nawiliwili. The downstairs Barefoot Bar is casual and walk-in only; the coconut shrimp and Hula Pie are the classics. Upstairs dining takes reservations.',tags:['beachfront','dinner','lunch','landmark']},
-  {id:'kountry_kitchen',website:'https://www.kountrystylekitchen.com',phone:'(808) 822-3511',name:'Kountry Kitchen',n:'Kountry Kitchen',r:'East Side',lat:22.07844,lon:-159.31583,type:'breakfast / brunch',price:'$$',hours:'7 AM-1 PM; closed Tue-Wed',tip:'Kapaa breakfast institution running since 1975. Order the plate-sized macadamia nut pancakes with house coconut syrup or the kalua pork eggs Benedict. Lines build by mid morning, so go early.',tags:['breakfast','brunch','local favorite']},
-  {id:'hanalei_bread_company',website:'https://www.hanaleibreadco.com',name:'Hanalei Bread Company',n:'Hanalei Bread Co.',r:'North Shore',lat:22.20265,lon:-159.49637,type:'organic bakery / breakfast cafe',price:'$$',hours:'Daily 7 AM-12:30 PM; kitchen closes at noon',tip:'Organic bakery and coffee house in the heart of Hanalei town with bread and pastries baked daily. Breakfast sandwiches and avocado toast are the go-to orders. Mornings only, so do not plan on lunch.',tags:['bakery','breakfast','coffee']},
+  {id:'dukes_kauai',website:'https://www.dukeskauai.com',name:'Duke\'s Kauai',n:'Duke\'s',r:'East Side',lat:21.960936,lon:-159.3517,type:'steak & seafood / beachfront',price:'$$',hours:'Mon-Sat 11 AM-9:30 PM, Sun from 9 AM',tip:'Beachfront landmark right on Kalapaki Beach in Nawiliwili. The downstairs Barefoot Bar is casual and walk-in only; the coconut shrimp and Hula Pie are the classics. Upstairs dining takes reservations.',tags:['beachfront','dinner','lunch','landmark']},
+  {id:'kountry_kitchen',website:'https://www.kountrystylekitchen.com',phone:'(808) 822-3511',name:'Kountry Kitchen',n:'Kountry Kitchen',r:'East Side',lat:22.07844,lon:-159.31583,type:'breakfast / brunch',price:'$$',hours:'7am to 1pm Thu to Mon, closed Tue and Wed',tip:'Breakfast at 4-1485 Kūhiō Highway in Kapaʻa, going since 1975. Macadamia nut pancakes with house coconut syrup, several kinds of loco moco, and eggs Benedict with kālua pork. Second for breakfast in the 2026 HAWAIʻI Magazine reader vote. Lines build by mid morning, so go early.',tags:['breakfast','brunch','local favorite']},
+  {id:'hanalei_bread_company',website:'https://www.hanaleibreadco.com',phone:'(808) 826-6717',name:'Hanalei Bread Company',n:'Hanalei Bread Co.',r:'North Shore',lat:22.20265,lon:-159.49637,type:'organic bakery / breakfast cafe',price:'$$',hours:'7am to 12:30pm daily, kitchen closes at noon',tip:'Organic bakery and coffee house at 5-5183 Kūhiō Highway in the middle of Hanalei town, with bread and pastries baked every day. Breakfast sandwiches and avocado toast are the usual orders. Mornings only, so do not plan on lunch.',tags:['bakery','breakfast','coffee']},
   // COCONUT MARKETPLACE — see VENUES below. venue:'coconut_marketplace' pulls each of these
   // off its own map pin; they are reached through the venue's single fixed pin instead.
   // NO `hours` ON ANY COCONUT MARKETPLACE VENDOR (here, in DRINKS, or in LOCAL_CRAFTS) until
@@ -4189,15 +4182,15 @@ let FOODS=[
    tags:['burgers','casual','lunch','dinner'],venue:'kukuiula_village'},
   {id:'kv_savage_shrimp',name:'Savage Shrimp',n:'Savage Shrimp',r:'South Shore',lat:21.883049,lon:-159.469269,
    type:'garlic shrimp / shrimp truck style',price:'$$',
-   tip:'Garlic shrimp, fried shrimp, and shrimp or fish tacos at the Shops at Kukuiʻula.',
+   hours:'11am to 7pm Mon, 11am to 2:30pm and 4pm to 7pm Tue to Thu, 11am to 2:30pm and 4pm to 7:30pm Fri to Sun',tip:'Garlic shrimp, fried shrimp, and shrimp or fish tacos at the Shops at Kukuiʻula.',
    tags:['shrimp','plate_lunch','takeout'],venue:'kukuiula_village'},
   {id:'kv_scotty_browns',name:'Scotty Browns Hawaii',n:'Scotty Browns',r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'comfort food',price:'$$',
    tip:'Globally-inspired comfort food with a contemporary twist using local ingredients, at the Shops at Kukuiʻula.',
    tags:['comfort_food','lunch','dinner'],venue:'kukuiula_village'},
-  {id:'kv_kauai_diner_koloa',name:'Kauai Diner Koloa',n:'Kauai Diner',r:'South Shore',lat:21.8839,lon:-159.4696,
+  {id:'kv_kauai_diner_koloa',phone:'(808) 212-1182',name:'Kauai Diner Koloa',n:'Kauai Diner',r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'diner / ramen / seafood',price:'$$',
-   tip:'French toast, sandwiches, ramen, seafood, fried rice, and noodles at the Shops at Kukuiʻula.',
+   hours:'7am to 9pm daily',tip:'French toast, loco moco, sandwiches, ramen, seafood, fried rice and noodles at The Shops at Kukuiʻula. Breakfast is served until 1pm.',
    tags:['diner','ramen','breakfast','lunch'],venue:'kukuiula_village'},
   {id:'kv_table_at_poipu',name:'Table at Poipu',n:'Table at Poipu',r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'pop-up / chef-curated',price:'$$$',
@@ -4214,7 +4207,134 @@ let FOODS=[
   {id:'fish_express',phone:'(808) 245-9918',name:'The Fish Express',n:'Fish Express',r:'East Side',lat:21.983969,lon:-159.367126,
    type:'poke / plate lunch',price:'$',hours:'10am to 4pm Mon to Sat',
    tip:'Fish market at 3-3343 Kūhiō Highway in Līhuʻe, with poke by the pound, poke bowls and cooked fish plates to take away. Listings differ on its hours, so call first.',
-   tags:['local','poke','plate_lunch','takeout'],reservations:false}
+   tags:['local','poke','plate_lunch','takeout'],reservations:false},
+  // ADDED DEC 26, 2026: the places on the Kauaʻi food lists in /best/ (scripts/data/kauai_lists.json). Each was looked up again that day,
+  // closures included. source_notes says where the facts were read. It is not printed.
+  {id:'wailua_shave_ice',phone:'(808) 634-7183',name:'Wailua Shave Ice',n:'Wailua Shave',r:'East Side',lat:22.06261,lon:-159.32159,
+   type:'shave ice',price:'$',hours:'12pm to 8pm daily',
+   tip:'Shave ice with fresh juices and foams in Kauaʻi Village, 4-831 Kūhiō Highway in Kapaʻa. The Lava Flow is pineapple juice and strawberry puree under a haupia (coconut) foam. Second for shave ice in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['dessert','sweet','kid_friendly','indoor'],
+   source_notes:'Hours and address from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'the_fresh_shave',phone:'(808) 658-5898',website:'https://www.thefreshshave.com',name:'The Fresh Shave',n:'Fresh Shave',r:'South Shore',lat:21.90378,lon:-159.46578,
+   type:'shave ice',price:'$',hours:'11am to 6pm daily',
+   tip:'Walk-up window at 5356 Kōloa Road in Old Kōloa Town. The syrups are made in the shop without artificial colors, and the flavors are named after mustache styles. Fifth for shave ice in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['dessert','sweet','kid_friendly'],
+   source_notes:'thefreshshave.com, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'waikomo_shave_ice',phone:'(808) 635-1984',name:'Waikomo Shave Ice',n:'Waikomo Shave',r:'South Shore',lat:21.92297,lon:-159.50776,
+   type:'shave ice',price:'$',hours:'1pm to 4pm Tue to Sat, closed Sun and Mon',
+   tip:'Shave ice in the yard of Warehouse 3540, 3540 Kōloa Road in Lāwaʻi. A short day, and its hours change with the season, so call first.',
+   tags:['dessert','sweet','kid_friendly','outdoor'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'hee_fat',phone:'(808) 823-6169',name:'Hee Fat General Store',n:'Hee Fat',r:'East Side',lat:22.07546,lon:-159.31819,
+   type:'shave ice',price:'$',hours:'10am to 6pm Mon to Sat, 11am to 5pm Sun',
+   tip:'Shave ice counter at 4-1354 Kūhiō Highway in the old part of Kapaʻa town. The Blue Hawaiian comes over macadamia nut ice cream.',
+   tags:['dessert','sweet','kid_friendly','kapaa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'jojos_hanalei',phone:'(808) 378-4612',website:'https://jojosshaveice.com',name:"JoJo's Shave Ice Hanalei",n:"JoJo's Hanalei",r:'North Shore',lat:22.20315,lon:-159.4964,
+   type:'shave ice',price:'$',hours:'11am to 8pm daily',
+   tip:"The Hanalei shop of JoJo's, first for shave ice on Kauaʻi in the 2026 HAWAIʻI Magazine reader vote. In Ching Young Village, 5-5190 Kūhiō Highway.",
+   tags:['dessert','sweet','kid_friendly','hanalei'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'kv_jojos_shave_ice',name:"JoJo's Shave Ice Kukuiʻula",n:"JoJo's Kukuiʻula",r:'South Shore',lat:21.8839,lon:-159.4696,
+   type:'shave ice',price:'$',
+   tip:"Shave ice and ice cream at The Shops at Kukuiʻula in Poʻipū. The shops' own pages give different closing times, so call before a late visit.",
+   tags:['dessert','sweet','kid_friendly'],venue:'kukuiula_village',
+   source_notes:"theshopsatkukuiula.com, read through web search on Dec 26, 2026: 11am to 9pm on the shop's page, 11am to 6pm on the page of changed hours."},
+  {id:'passion_bakery',phone:'(808) 821-0060',website:'https://passionbakeries.com',name:'Passion Bakery Cafe',n:'Passion Bakery',r:'East Side',lat:22.05189,lon:-159.3332,
+   type:'bakery / malasadas',price:'$',hours:'7am to 12pm Mon to Sat, closed Sun',
+   tip:'Bakery in Kinipopo Shopping Village, 4-356 Kūhiō Highway in Wailua. Malasadas come out on Tuesday, Thursday and Saturday, plain or filled with lilikoʻi, ube or POG. Go early, because the case empties.',
+   tags:['bakery','malasadas','breakfast','wailua'],
+   source_notes:'Hours from passionbakeries.com, malasada days from its listings, read through web search on Dec 26, 2026.'},
+  {id:'kauai_bakery',name:'Kauaʻi Bakery',n:'Kauaʻi Bakery',r:'East Side',lat:21.9688,lon:-159.3793,
+   type:'bakery / malasadas',price:'$',hours:'6am to 1pm Tue to Sat, closed Sun and Mon',
+   tip:'Bakery at Kukui Grove Center, 3-2600 Kaumualiʻi Highway in Līhuʻe. Its malasadas came second in the whole state in the 2026 HAWAIʻI Magazine reader vote, with lilikoʻi and guava among the fillings. They sell out early.',
+   tags:['bakery','malasadas','breakfast','lihue'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'holey_grail',phone:'(808) 210-2193',website:'https://holeygraildonuts.com',name:'Holey Grail Donuts',n:'Holey Grail',r:'East Side',lat:22.079796,lon:-159.31485,
+   type:'donuts',price:'$',hours:'7am to 4pm daily',
+   tip:'Donuts made with taro and cooked in coconut oil, from a truck at 4-1543 Kūhiō Highway in Kapaʻa. It can sell out before closing.',
+   tags:['dessert','snack','breakfast','outdoor','kapaa'],
+   source_notes:'holeygraildonuts.com, read through web search on Dec 26, 2026. The first truck, in Hanalei, is marked closed on Yelp since April 2026 while the website still lists it.'},
+  {id:'kilauea_bakery',phone:'(808) 828-2020',website:'https://kilaueabakery.com',name:'Kīlauea Bakery',n:'Kīlauea Bakery',r:'North Shore',lat:22.21216,lon:-159.40689,
+   type:'bakery / pizza',price:'$$',hours:'6am to 8pm daily',
+   tip:'Bakery and pizza house in the Kong Lung Market Center, 2484 Keneke Street in Kīlauea, open since 1991. Pastries, bread and malasadas from 6am, pizza from 10:30am.',
+   tags:['bakery','malasadas','pizza','breakfast','lunch','dinner'],
+   source_notes:'kilaueabakery.com, read through web search on Dec 26, 2026.'},
+  {id:'kilauea_fish_market',phone:'(808) 828-6244',name:'Kīlauea Fish Market',n:'Kīlauea Fish',r:'North Shore',lat:22.212,lon:-159.4082,
+   type:'poke / plate lunch',price:'$$',hours:'11am to 8pm Mon to Sat, closed Sun',
+   tip:'Poke, garlic shrimp, kalbi and fish plates at 4270 Kīlauea Road in Kīlauea. Fourth for poke in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['local','poke','plate_lunch','takeout','dinner'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'konohiki_seafoods',phone:'(808) 245-1707',name:'Konohiki Seafoods',n:'Konohiki',r:'East Side',lat:21.99576,lon:-159.35376,
+   type:'poke / bento',price:'$$',hours:'6:30am to 5pm Mon to Sat, closed Sun',
+   tip:'Poke, sushi rolls and bentos to take away at 3-4301 Kūhiō Highway in Līhuʻe, on the Hanamāʻulu side of town. Things sell out by the afternoon.',
+   tags:['local','poke','bento','takeout','lihue'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'hanalei_taro',phone:'(808) 826-1059',name:'Hanalei Taro & Juice Co.',n:'Hanalei Taro',r:'North Shore',lat:22.2041,lon:-159.49292,
+   type:'hawaiian plate lunch',price:'$$',hours:'10am to 3pm Thu and Fri, 10am to 4pm Sat and Sun, closed Mon to Wed',
+   tip:'Kālua pig, laulau and lomi salmon with poi or rice, and taro mochi cake, at 5-5070 Kūhiō Highway in Hanalei. Second for plate lunch in the 2026 HAWAIʻI Magazine reader vote. It often runs out before closing.',
+   tags:['local','hawaiian','plate_lunch','takeout','hanalei'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'hanalei_poke',phone:'(808) 855-5574',name:'Hanalei Poke',n:'Hanalei Poke',r:'North Shore',lat:22.20326,lon:-159.4962,
+   type:'poke',price:'$$',hours:'11:30am to 5pm Sun to Fri, closed Sat',
+   tip:'Poke bowls from a truck in Ching Young Village, 5-5190 Kūhiō Highway, near Big Save. Second for poke in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['poke','takeout','quick','hanalei'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'sueoka_snack_shop',phone:'(808) 742-1112',name:"Sueoka's Snack Shop",n:"Sueoka's",r:'South Shore',lat:21.90395,lon:-159.46533,
+   type:'plate lunch',price:'$',hours:'8:30am to 2pm daily',
+   tip:'Window at the side of Sueoka Store, 5392 Kōloa Road in Old Kōloa Town. Mochiko chicken, teriyaki beef, loco moco and burgers. Fifth for plate lunch in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['local','plate_lunch','takeout','koloa'],
+   source_notes:'sueokastore.com, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'waipouli_deli',phone:'(808) 822-9311',name:'Waipouli Deli & Restaurant',n:'Waipouli Deli',r:'East Side',lat:22.06156,lon:-159.32225,
+   type:'local diner',price:'$',hours:'8am to 2:15pm Sun and Mon, 8am to 7:15pm Wed to Sat, closed Tue',
+   tip:'Local diner at 4-771 Kūhiō Highway in Kapaʻa, open since 1977. Loco moco, saimin and plate lunches at everyday prices. Bring cash.',
+   tags:['local','breakfast','plate_lunch','saimin','indoor','kapaa'],
+   source_notes:'Hours from its own site and listings, read through web search on Dec 26, 2026. One listing says cash only.'},
+  {id:'daddy_os',phone:'(808) 245-6778',name:"Daddy O's",n:"Daddy O's",r:'East Side',lat:21.97228,lon:-159.36629,
+   type:'breakfast / local',price:'$$',hours:'7am to 12pm Tue to Sun, 4pm to 8pm Tue to Fri, closed Mon',
+   tip:'Breakfast and weekday dinners at 4303 Rice Street in Līhuʻe. Loco moco, coconut pancakes and oxtail soup.',
+   tags:['local','breakfast','dinner','indoor','lihue'],
+   source_notes:'daddyoslihue.com and its listings, read through web search on Dec 26, 2026.'},
+  {id:'anuenue_cafe',name:'Ānuenue Café',n:'Ānuenue Café',r:'South Shore',lat:21.87961,lon:-159.45882,
+   type:'breakfast / brunch',price:'$$',hours:'8am to 12pm. Two listings say closed Thu, so check before you go',
+   tip:'Breakfast in Poʻipū Shopping Village, 2360 Kiahuna Plantation Drive, a short walk from the hotels. Fifth for breakfast in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['breakfast','brunch','poipu'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'midnight_bear_breads',phone:'(808) 335-2893',name:'Midnight Bear Breads',n:'Midnight Bear',r:'South Shore',lat:21.92341,lon:-159.50067,
+   type:'bakery / coffee',price:'$$',hours:'7am to 3pm Wed to Fri, 8am to 2pm Sat, closed Sun to Tue',
+   tip:'Sourdough bread, croissants, morning buns and coffee at 2-3687 Kaumualiʻi Highway in Lāwaʻi. It moved here from Hanapēpē in November 2025. Third for coffee in the 2026 HAWAIʻI Magazine reader vote.',
+   tags:['bakery','breakfast','coffee','lawai'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'tiki_tacos',phone:'(808) 823-8226',name:'Tiki Tacos',n:'Tiki Tacos',r:'East Side',lat:22.06547,lon:-159.31958,
+   type:'mexican',price:'$$',hours:'10am to 7pm daily',
+   tip:'Thick handmade corn tortillas piled high at 4-971 Kūhiō Highway in Kapaʻa. Seared ahi is among the fillings.',
+   tags:['mexican','tacos','lunch','takeout','kapaa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'verde_lihue',website:'https://www.verdehawaii.com',name:'Verde',n:'Verde',r:'East Side',lat:21.969225,lon:-159.387543,
+   type:'mexican',price:'$$',hours:'11am to 9pm daily',
+   tip:'Tacos with seared ahi or furikake mahi mahi at Hōkūlei Village, 4454 Nuhou Street in Līhuʻe.',
+   tags:['mexican','tacos','lunch','dinner','lihue'],
+   source_notes:'Hours and menu read at verdehawaii.com on Dec 26, 2026.'},
+  {id:'island_taco',phone:'(808) 338-9895',website:'https://www.islandfishtaco.com',name:'Island Taco',n:'Island Taco',r:'West Side',lat:21.957045,lon:-159.671173,
+   type:'mexican',price:'$$',hours:'10am to 4pm daily',
+   tip:'Tacos on flour tortillas made in house, with seared wasabi ahi or blackened mahi mahi, at 9643 Kaumualiʻi Highway in Waimea.',
+   tags:['mexican','tacos','lunch','takeout','waimea'],
+   source_notes:'Hours and menu read at islandfishtaco.com on Dec 26, 2026.'},
+  {id:'tidepools',phone:'(808) 742-1234',website:'https://www.hyatt.com/grand-hyatt/en-US/kauai-grand-hyatt-kauai-resort-and-spa',name:'Tidepools',n:'Tidepools',r:'South Shore',lat:21.875328,lon:-159.438797,
+   type:'seafood / fine dining',price:'$$$$',hours:'5pm to 9pm daily',
+   tip:'Dinner in thatched roof bungalows over a koi lagoon at the Grand Hyatt Kauaʻi, 1571 Poʻipū Road. Book ahead.',
+   tags:['seafood','dinner','date','poipu'],
+   source_notes:'Read at hyatt.com on Dec 26, 2026. Hours from OpenTable and AAA through web search the same day.'},
+  {id:'pacos_tacos_poipu',website:'https://www.pacostacoskauai.com',name:"Paco's Tacos Cantina Poʻipū",n:"Paco's Poʻipū",r:'South Shore',lat:21.882896,lon:-159.459213,
+   type:'mexican',price:'$$',hours:'7am to 9pm daily',
+   tip:'Tacos, burritos and breakfast at 2545 Kiahuna Plantation Drive in Poʻipū. Happy hour 3 to 5pm. It also has places in Kapaʻa, Kalāheo and Kīlauea.',
+   tags:['mexican','breakfast','lunch','dinner','poipu'],
+   source_notes:'Hours read at pacostacoskauai.com on Dec 26, 2026.'},
+  {id:'pacos_tacos_kapaa',website:'https://www.pacostacoskauai.com',name:"Paco's Tacos Cantina Kapaʻa",n:"Paco's Kapaʻa",r:'East Side',lat:22.074038,lon:-159.319016,
+   type:'mexican',price:'$$',hours:'11am to 9pm daily',
+   tip:'Tacos and burritos at 4-1292 Kūhiō Highway in Kapaʻa town. Happy hour 3 to 5pm.',
+   tags:['mexican','lunch','dinner','kapaa'],
+   source_notes:'Hours read at pacostacoskauai.com on Dec 26, 2026.'}
 ];
 
 // GROCERY STORES — basics for vacation rentals
@@ -4227,9 +4347,9 @@ let FOOD_TRUCKS=[
    type:'food truck',price:'$$',hours:"11am–7:30pm Mon–Sat",
    tip:'Hawaiian style pulled pork with grilled onions and fresh pineapple, on a pineapple pork sausage or a beef frank in a toasted cheese bun, in a grilled cheese, or over rice. At Kōloa Village, 5460 Kōloa Road.',
    tags:['food truck','bbq','quick','lunch','dinner']},
-  {id:'ft_fishmarket',phone:'(808) 742-6199',website:'https://www.koloafishmarket.com/',name:'Koloa Fish Market',n:'Koloa Fish',r:'South Shore',lat:21.902079,lon:-159.466309,
+  {id:'ft_fishmarket',phone:'(808) 742-6199',website:'https://www.koloafishmarket.com/',name:'Kōloa Fish Market',n:'Kōloa Fish',r:'South Shore',lat:21.902079,lon:-159.466309,
    type:'food truck',price:'$$',hours:'10am to 3pm Mon, Tue, Wed, Fri and Sat; closed Thu and Sun',
-   tip:'Walk-up window with the best poke bowls south of Hanalei. Cash-only on busy days — bring small bills.',
+   tip:'Takeout counter at 3390 Poʻipū Road in Kōloa: poke by the pound, plate lunches, and kālua pig or laulau plates. HAWAIʻI Magazine readers put it first on Kauaʻi for plate lunch and third for poke in 2026.',
    tags:['food truck','poke','fish','quick','lunch']},
   {id:'ft_kickshaws',phone:"(808) 651-6750",name:'Kickshaws',n:'Kickshaws',r:"West Side",lat:21.910362,lon:-159.590317,
    type:'food truck',price:'$$',hours:"11am to 3pm Wed to Fri, days and place change",
@@ -4242,7 +4362,7 @@ let FOOD_TRUCKS=[
   // Aloha Mixplate, Smokey's Smokery, the Kapaʻa Wednesday lot and Puna Pizza came off on Dec 26, 2026: no listing, article or
   // map names them on Kauaʻi (Aloha Mixed Plate is on Maui). They had been on the map since May 2026 without a source.
   {id:'ft_fresh_shave',name:'Wishing Well Shave Ice',n:'Wishing Well',r:'North Shore',lat:22.20388,lon:-159.49321,
-   type:'food truck',price:'$',hours:"9:30am–7pm daily",
+   type:'food truck',price:'$',hours:'9:30am to 5pm daily, some listings say later',phone:'(808) 639-7828',
    tip:'Shave ice from a truck at 5-5080 Kūhiō Highway in Hanalei town, with homemade syrups and organic toppings.',
    tags:['food truck','dessert','snack','family']},
   // The next five were named in the 2026 Readers' Choice Awards of HAWAIʻI Magazine (hawaiimagazine.com/2026-readers-choices-awards-kauai).
@@ -4277,10 +4397,10 @@ let GAS_STATIONS=[
   {id:'aloha_wailua',name:'Shell Wailua (Rainbow Gas & Mini Mart)',n:'Shell Wailua',r:'East Side',lat:22.05162,lon:-159.333583,
    hours:'5am–10pm daily',brand:'Shell',
    tip:'Right by the Wailua River — handy on your way back from kayak tours or the Coconut Coast.'},
-  {id:'costco_lihue',phone:'(808) 241-4030',website:'https://costco.com',name:'Costco Līhuʻe (members)',n:'Costco Gas',r:'Lihue',lat:21.96735,lon:-159.38316,
+  {id:'costco_lihue',phone:'(808) 241-4030',website:'https://costco.com',name:'Costco Līhuʻe (members)',n:'Costco Gas',r:'East Side',lat:21.96735,lon:-159.38316,
    hours:'6am–8:30pm Mon–Sat, 7am–7pm Sun',brand:'Costco',
    tip:'Cheapest gas on the island, often $0.40–$0.60 less per gallon. Costco membership required. Long lines on weekend mornings — go midweek if possible.'},
-  {id:'76_lihue',name:'76 Lihue Airport',n:'76 Lihue',r:'Lihue',lat:21.978929,lon:-159.368341,
+  {id:'76_lihue',name:'76 Lihue Airport',n:'76 Lihue',r:'East Side',lat:21.978929,lon:-159.368341,
    hours:'5am–11pm daily',brand:'76',
    tip:'Closest to the airport — fill up before returning a rental car here.'},
   {id:'76_koloa',name:"Texaco Kōloa",n:'Texaco Kōloa',r:'South Shore',lat:21.903546,lon:-159.466518,
@@ -4311,19 +4431,18 @@ let LOCAL_CRAFTS=[
    type:'coffee + estate tour',hours:'9am–5pm daily',
    tip:'Largest coffee farm in the U.S. Free self-guided walk, tastings, and bagged single-estate beans. Buy a few bags to ship home — they vacuum-pack at the counter.',
    tags:['coffee','tasting','tour','souvenir']},
-  {id:'kilohana_plantation',phone:'(808) 245-5608',website:'https://kilohanakauai.com',name:'Kilohana Plantation Shops',n:'Kilohana',r:'Lihue',lat:21.971127,lon:-159.391449,
-   type:'craft shops + railway',hours:'10am–9pm daily',
-   tip:'Restored 1936 plantation estate with a dozen artisan shops (jewelry, fabric, koa wood). Train tour of the grounds runs four times daily. Same site as the Lūʻau Kalamaku.',
+  {id:'kilohana_plantation',phone:'(808) 245-5608',website:'https://kilohanakauai.com',name:'Kilohana Plantation Shops',n:'Kilohana',r:'East Side',lat:21.971127,lon:-159.391449,
+   // Read Dec 26 2026 through web search: the owners said in September that the estate would stay partly closed for months after Hurricane Lowell,
+   // and in October that the lūʻau and the rum tasting had reopened and the rest was hoped for by Dec 1. Nobody confirms the train or the shops since.
+   type:'craft shops + railway',hours:'Most shops 11am to 5pm Mon to Sat',
+   tip:'An old sugar plantation house with small shops, a restaurant, a train around the farm, Kōloa Rum and Lūʻau Kalamaku. Hurricane Lowell brought down trees across the estate in September 2026 and it has been reopening in steps since. Call before you go, above all for the train.',
    tags:['crafts','jewelry','wood','train','lihue']},
   // COCONUT MARKETPLACE — see VENUES below; folded into the venue's single fixed pin.
   {id:'cm_auntie_lyndas',name:"Auntie Lynda's Treasures",n:"Auntie Lynda's",r:'East Side',lat:22.0544,lon:-159.3287,
    type:'gifts',
    tip:'Local gift shop inside Coconut Marketplace — souvenirs, jewelry, and small Kauaʻi-made pieces.',
    tags:['gifts'],venue:'coconut_marketplace'},
-  {id:'cm_kauai_handmade',name:'Kauai Handmade',n:'Kauai Handmade',r:'East Side',lat:22.0544,lon:-159.3287,
-   type:'handmade crafts',
-   tip:'Handmade local crafts at Coconut Marketplace. Good stop for something actually made on-island.',
-   tags:['crafts','handmade'],venue:'coconut_marketplace'},
+  // Kauai Handmade (id cm_kauai_handmade) came off on Dec 26, 2026: its Yelp listing says the shop closed in July 2026 and sells online only.
   {id:'cm_kauai_pottery',name:'Kauai Pottery',n:'Kauai Pottery',r:'East Side',lat:22.0544,lon:-159.3287,
    type:'pottery & ceramics',
    tip:'Pottery and ceramics at Coconut Marketplace. Ask about shipping before you buy anything breakable.',
@@ -4350,7 +4469,48 @@ let LOCAL_CRAFTS=[
   {id:'kv_salt_and_sea',name:'Salt + Sea',n:'Salt + Sea',r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'local artist goods',
    tip:'Curated collection of local island artist goods at the Shops at Kukuiʻula.',
-   tags:['crafts','gifts','local'],venue:'kukuiula_village'}
+   tags:['crafts','gifts','local'],venue:'kukuiula_village'},
+  // ADDED DEC 26, 2026 with the gift lists in /best/, looked up again that day (see FOODS).
+  {id:'alakoko_shop',phone:'(808) 378-4733',website:'https://www.alakoko.com',name:'Alakoko Shop',n:'Alakoko Shop',r:'East Side',lat:21.97212,lon:-159.36562,
+   type:'Kauaʻi-made gifts',hours:'10am to 4pm Tue to Sat, closed Sun and Mon',
+   tip:"Shop at 2976 Kress Street in downtown Līhuʻe with clothing, art and gifts by local makers. It is on the County's list of stores that carry Kauaʻi Made products.",
+   tags:['gifts','local','lihue'],
+   source_notes:'alakoko.com and kauaimade.net, read through web search on Dec 26, 2026.'},
+  {id:'island_soap',phone:'(808) 828-1955',name:'Island Soap & Candle Works',n:'Island Soap',r:'North Shore',lat:22.21248,lon:-159.40796,
+   type:'soap & candles',hours:'9am to 6pm Mon to Sat, 9am to 4pm Sun',
+   tip:'Soaps, lotions and candles with island scents, at 2555 Ala Namahana Parkway in Kīlauea. It used to be in the Kong Lung center nearby.',
+   tags:['gifts','soap','kilauea'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'salty_wahine',phone:'(808) 378-4089',website:'https://saltywahine.com',name:'Salty Wahine',n:'Salty Wahine',r:'West Side',lat:21.9085,lon:-159.59319,
+   type:'sea salt & seasonings',hours:'9:30am to 5pm Mon to Fri, 10am to 3pm Sat and Sun',
+   tip:'Flavored sea salts, sugars and seasonings from a family business going since 2008, at 1-3529 Kaumualiʻi Highway in Hanapēpē. Small jars that fly home well.',
+   tags:['gifts','food','salt','hanapepe'],
+   source_notes:'saltywahine.com, read through web search on Dec 26, 2026.'},
+  {id:'kauai_kookie',phone:'(808) 335-5003',website:'https://www.kauaikookie.com',name:'Kauai Kookie',n:'Kauai Kookie',r:'West Side',lat:21.9087,lon:-159.59358,
+   type:'cookies',hours:'9am to 4pm Mon to Fri, closed Sat and Sun',
+   tip:"Factory store of the island's cookie maker at 1-3529 Kaumualiʻi Highway in Hanapēpē, beside Salty Wahine.",
+   tags:['gifts','food','cookies','hanapepe'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'banana_patch_studio',phone:'(808) 335-3803',name:'Banana Patch Studio',n:'Banana Patch',r:'West Side',lat:21.91142,lon:-159.58675,
+   type:'hand painted pottery & tiles',hours:'10am to 5pm Mon to Thu and Sat, 10am to 8pm Fri, 10am to 3pm Sun',
+   tip:'Hand painted tiles, pottery and island art at 3865 Hanapēpē Road, since 1991. Open late on Fridays for Hanapēpē Art Night.',
+   tags:['gifts','art','pottery','hanapepe'],
+   source_notes:'bananapatchstudio.com, read through web search on Dec 26, 2026.'},
+  {id:'kauai_chocolate',phone:'(808) 335-0448',website:'https://kauaichocolate.com',name:'Kauai Chocolate Company',n:'Kauai Chocolate',r:'West Side',lat:21.9018,lon:-159.5869,
+   type:'chocolate',hours:'10am to 8pm daily',
+   tip:'Chocolates made at Port Allen Marina Center, 4353 Waialo Road, near the boat harbor. The ʻOpihi is shortbread, caramel and a macadamia nut in chocolate.',
+   tags:['gifts','food','chocolate','port_allen'],
+   source_notes:'kauaichocolate.com, read through web search on Dec 26, 2026.'},
+  {id:'aunty_lilikoi',phone:'(866) 338-1296',name:'Aunty Lilikoʻi',n:'Aunty Lilikoʻi',r:'West Side',lat:21.95513,lon:-159.66724,
+   type:'passion fruit mustard & jelly',hours:'10am to 5pm Tue to Sat, closed Sun and Mon',
+   tip:'Passion fruit mustard, jellies, syrups and body products at 9875 Waimea Road in Waimea.',
+   tags:['gifts','food','lilikoi','waimea'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'warehouse_3540',phone:'(808) 346-1523',name:'Warehouse 3540',n:'Warehouse 3540',r:'South Shore',lat:21.92285,lon:-159.5079,
+   type:"makers' market hall",hours:'10am to 4pm Mon to Sat, closed Sun',
+   tip:'More than a dozen small shops by local makers in a former pineapple cannery at 3540 Kōloa Road in Lāwaʻi, with food trucks in the yard. Each shop keeps its own hours.',
+   tags:['gifts','art','crafts','lawai'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. Number of makers: hawaiimagazine.com.'}
 ];
 
 let GROCERIES=[
@@ -4393,44 +4553,44 @@ let GROCERIES=[
 // directions resolve by name (see dirUrl), so a town-level pin still routes correctly.
 let DRINKS=[
   {id:'kauai_juice_co',website:'https://www.kauaijuiceco.com/',name:'Kauai Juice Co.',n:'Kauai Juice',r:'East Side',lat:22.076258,lon:-159.317825,
-   type:'cold-pressed juice & kombucha',price:'$$',hours:'Open daily',
-   tip:'Organic cold-pressed juice and kombucha on tap with exotic local-fruit flavors. Locations in Kapaʻa, Kīlauea, and Kōloa.',
+   type:'cold-pressed juice & kombucha',price:'$$',hours:'8am to 5:30pm daily',
+   tip:'Organic cold-pressed juices, nut milks and kombucha at 4-1384 Kūhiō Highway in Kapaʻa, behind Java Kai. More shops in Kīlauea and Old Kōloa Town.',
    tags:['juice','kombucha','organic','vegan','kapaa']},
   {id:'little_fish_coffee',website:'https://littlefishcoffee.com/',name:'Little Fish Coffee',n:'Little Fish',r:'South Shore',lat:21.878191,lon:-159.457748,
    type:'coffee & açaí bowls',price:'$$',hours:'7:30am to 1pm daily',
-   tip:'Locally roasted coffee plus fruit-loaded açaí bowls, popular enough to draw a morning line at the 7:30am open. Also in Hanapēpē, 6am to 5:30pm daily.',
+   tip:'Locally roasted coffee plus fruit-loaded açaí bowls, popular enough to draw a morning line at the 7:30am open. A second shop is in Hanapēpē.',
    tags:['coffee','acai','smoothies','poipu']},
-  {id:'java_kai',name:'Java Kai',n:'Java Kai',r:'East Side',lat:22.076336,lon:-159.317841,
-   type:'coffeehouse',price:'$$',hours:'Mornings daily',
-   tip:'Local-roasted beans and tropical lattes like the Mac Nut Latte. A repeat "Best Coffeehouse in Kapaʻa" winner. Also in Poʻipū, Princeville, and Līhuʻe.',
+  {id:'java_kai',website:'https://javakai.com',name:'Java Kai',n:'Java Kai',r:'East Side',lat:22.076336,lon:-159.317841,
+   type:'coffeehouse',price:'$$',hours:'6am to 5pm daily',
+   tip:'Coffeehouse at 4-1384 Kūhiō Highway in Kapaʻa. HAWAIʻI Magazine readers voted it the best coffee shop on Kauaʻi in 2026. A second shop is in Old Kōloa Town, and its sister Kai Bar is in Kīlauea.',
    tags:['coffee','latte','breakfast','kapaa']},
   {id:'dark_horse_coffee',website:'https://darkhorsecoffeeroasters.com/',name:'Dark Horse Coffee Roasters',n:'Dark Horse',r:'South Shore',lat:21.905544,lon:-159.463394,
-   type:'coffee roaster',price:'$$',hours:'Mornings daily',
-   tip:'Small-batch on-site roasting with pour-overs, espresso, and a signature haupia-foam cold brew, in historic Old Kōloa Town.',
+   type:'coffee roaster',price:'$$',hours:'7am to 3pm daily',
+   tip:'Roasts in small batches at 5521 Kōloa Road in Old Kōloa Town. Pour overs, espresso, Hawaiian style lattes and a cold brew topped with haupia (coconut) foam.',
    tags:['coffee','roaster','cold_brew','koloa']},
-  {id:'aloha_juice_bar',name:'Aloha Juice Bar',n:'Aloha Juice',r:'North Shore',lat:22.202978,lon:-159.497299,
-   type:'juice & açaí bowls',price:'$$',hours:'Daytime daily',
-   tip:'Fresh-squeezed juices, smoothies, açaí bowls, and Dole Whip in walkable Hanalei town (Ching Young Village).',
+  {id:'aloha_juice_bar',phone:'(808) 826-6990',name:'Aloha Juice Bar',n:'Aloha Juice',r:'North Shore',lat:22.202978,lon:-159.497299,
+   type:'juice & açaí bowls',price:'$$',hours:'10am to 4pm daily',
+   tip:'Fresh juices, smoothies, açaí bowls and Dole Whip in Ching Young Village, 5-5190 Kūhiō Highway, in the middle of Hanalei town.',
    tags:['juice','acai','dole_whip','hanalei']},
-  {id:'kalalea_juice_hale',name:'Kalalea Juice Hale',n:'Kalalea Juice',r:'East Side',lat:22.145514,lon:-159.315674,
-   type:'açaí & juice',price:'$$',hours:'Daytime daily',
-   tip:'Creamy açaí, including the loaded "King Kong" bowl, served under the Anahola mountains. A beloved local spot.',
+  {id:'kalalea_juice_hale',phone:'(808) 346-0074',name:'Kalalea Juice Hale',n:'Kalalea Juice',r:'East Side',lat:22.145514,lon:-159.315674,
+   type:'açaí & juice',price:'$$',hours:'9am to 3pm Mon and Wed to Fri, 9am to 4pm Sun, closed Tue and Sat',
+   tip:'Açaí bowls and juices at 4390 Puʻu Hale Loop in Anahola, under the Kalalea mountains. The loaded one is the King Kong bowl, and the granola is made in house.',
    tags:['acai','juice','local','anahola']},
   {id:'anakes_juice_bar',phone:'(808) 742-1602',name:'Anake’s Juice Bar',n:'Anake’s',r:'South Shore',lat:21.88493,lon:-159.46822,
    type:'açaí & juice',price:'$$',hours:'8am to 3pm daily',
    tip:'Creative açaí and dragonfruit bowls plus fresh juices, tucked inside Kukuiʻula Market at 2827 Poʻipū Road.',
    tags:['acai','juice','dragonfruit','poipu']},
   {id:'gs_juicebar',name:'G’s Juicebar',n:'G’s Juicebar',r:'West Side',lat:21.95669,lon:-159.670715,
-   type:'açaí & smoothies',price:'$$',hours:'Daytime daily',
-   tip:'Brazilian-style açaí bowls and smoothies with generous portions, next to the Waimea Theater on the West Side.',
+   type:'açaí & smoothies',price:'$$',hours:'8am to 4:30pm Mon to Fri, 10am to 2:30pm Sat. Listings differ, and one says closed Sun, so check before you go',
+   tip:'Brazilian style açaí bowls and smoothies with generous portions, at 9681 Kaumualiʻi Highway beside the Waimea Theater.',
    tags:['acai','smoothies','brazilian','waimea']},
   {id:'tahiti_nui',phone:'(808) 826-6277',name:'Tahiti Nui',n:'Tahiti Nui',r:'North Shore',lat:22.203314,lon:-159.495239,
-   type:'tiki bar & mai tais',price:'$$',hours:"Call for hours. Its Google Maps listing on Dec 26, 2026 showed 12pm to 8:30pm Mon to Fri and 12pm to 4pm Sat and Sun.",
+   type:'tiki bar & mai tais',price:'$$',hours:'12pm to 8:30pm Mon to Fri, 12pm to 4pm Sat and Sun, by its Google Maps listing on Dec 26, 2026. Call first',
    tip:'The secret-recipe "World Famous" mai tai, a top-three island pick, in a classic 1963 Hanalei tiki setting with live music.',
    tags:['bar','mai_tai','tiki','live_music','hanalei']},
   {id:'kauai_island_brewing',website:'https://kauaiislandbrewing.com/',name:'Kauai Island Brewing Co.',n:'Island Brewing',r:'West Side',lat:21.90147,lon:-159.5867,
-   type:'brewery & taproom',price:'$$',hours:'Happy hour 3–5pm daily',
-   tip:'The self-styled "world’s westernmost brewery," with 10+ house beers, an ocean-view taproom, and a daily 3–5pm happy hour at Port Allen.',
+   type:'brewery & taproom',price:'$$',hours:'11am to 9pm daily',
+   tip:"Brewery and ocean view taproom at 4350 Waialo Road in Port Allen, with ten or more house beers. It calls itself the world's westernmost brewery. Happy hour 3 to 5pm daily. A second taproom is at Kōloa Village.",
    tags:['brewery','beer','happy_hour','port_allen']},
   {id:'brenneckes_broiler',website:'https://www.brenneckes.com/',name:'Brennecke’s Beach Broiler',n:'Brennecke’s',r:'South Shore',lat:21.873838,lon:-159.453461,
    type:'beach bar & happy hour',price:'$$',hours:'Happy hour 3–5pm daily',
@@ -4439,11 +4599,11 @@ let DRINKS=[
   // RumFire Poipu Beach (id rumfire_poipu) is off the map while it is closed after Hurricane Lowell. Its own website,
   // read Dec 26 2026, says closed until further notice. The record is in git history under that date.
   {id:'kauai_coffee_co',website:'https://kauaicoffee.com/',name:'Kauai Coffee Company',n:'Kauai Coffee',r:'South Shore',lat:21.899853,lon:-159.561172,
-   type:'coffee farm & tasting',price:'$',hours:'9am–5pm daily',
-   tip:'A free self-guided plantation walk and tasting room at the largest coffee farm in the U.S., in Kalāheo. Open daily.',
+   type:'coffee farm & tasting',price:'$',hours:'9am to 5pm daily, closed Thanksgiving and Christmas',phone:'(808) 335-0813',
+   tip:'A free self-guided walk among the coffee trees and free tastings at the largest coffee farm in the U.S., at 870 Halewili Road in Kalāheo.',
    tags:['coffee','farm','tasting','tour','kalaheo']}
 ,
-  {id:'koloa_rum_tasting_room',website:'https://koloarum.com',phone:'(808) 246-8900',name:'Koloa Rum Company Tasting Room',n:'Koloa Rum',r:'Lihue',lat:21.97114,lon:-159.39158,type:'rum distillery tasting room',price:'$',hours:'Mon-Sat 11 AM-4 PM; closed Sun',tip:'Kauai-made rum tastings at the historic Kilohana Plantation just west of Lihue. Free guided tastings run about every hour; book online since walk-ins are not guaranteed. Must be 21+ with photo ID.',tags:['rum','tasting','21+']},
+  {id:'koloa_rum_tasting_room',website:'https://koloarum.com',phone:'(808) 246-8900',name:'Kōloa Rum Company Tasting Room',n:'Kōloa Rum',r:'East Side',lat:21.97114,lon:-159.39158,type:'rum distillery tasting room',price:'$',hours:'Store 10am to 5pm Mon to Sat, tastings every hour 11am to 4pm, closed Sun',tip:'Rum made on Kauaʻi, tasted on the Kilohana Plantation estate just west of Līhuʻe. Tastings run about every hour. Book online, because walk ins are not guaranteed, and bring photo ID: 21 and over. Hurricane Lowell brought down trees across the estate in September 2026 and it has been reopening in steps, so call before you go.',tags:['rum','tasting','21+']},
   {id:'lava_lava_beach_club',website:'https://www.lavalavabeachclub.com/kauai',phone:'(808) 241-5282',name:'Lava Lava Beach Club',n:'Lava Lava',r:'East Side',lat:22.05196,lon:-159.32898,type:'beachfront bar & grill',price:'$$',hours:'Daily 7-11 AM and 12-9 PM; happy hour 3-4:30 PM',tip:'Toes-in-the-sand bar and restaurant on the beach at Kauai Shores in Wailua, with tables set right on the sand. Happy hour 3 to 4:30 PM and live music into the evening. No reservations; waits run 20 to 30 minutes on busy nights.',tags:['beachfront','cocktails','happy hour','live music']},
   // COCONUT MARKETPLACE — see VENUES below; folded into the venue's single fixed pin.
   // A bar belongs in DRINKS, not FOODS (cf. Tahiti Nui, RumFire) — the Drinks subtab is
@@ -4451,7 +4611,108 @@ let DRINKS=[
   {id:'cm_bvs_bourbon_ale',name:"BV's Bourbon & Ale House",n:"BV's Bourbon",r:'East Side',lat:22.0544,lon:-159.3287,
    type:'bar / pub',price:'$$',
    tip:'Bourbon list, draft beer, and pub food at Coconut Marketplace — the sit-down bar on site.',
-   tags:['bar','pub'],venue:'coconut_marketplace'}
+   tags:['bar','pub'],venue:'coconut_marketplace'},
+  // ADDED DEC 26, 2026 with the food lists in /best/, looked up again that day (see FOODS).
+  {id:'aloha_aina_juice',phone:'(808) 378-4256',name:'Aloha ʻĀina Juice Cafe',n:'Aloha ʻĀina Juice',r:'East Side',lat:21.96925,lon:-159.387192,
+   type:'açaí & juice',price:'$$',hours:'8am to 4pm Mon to Fri, 9am to 3pm Sat, closed Sun',
+   tip:'Açaí bowls, juice and smoothies at Hōkūlei Village, 4454 Nuhou Street in Līhuʻe, near the airport. The ʻĀina bowl comes with Hanalei poi. Most tables are outside.',
+   tags:['acai','juice','smoothies','vegan','lihue'],
+   source_notes:'Hours from its Yelp listing (April 2026), bowls from a KHON2 report, read through web search on Dec 26, 2026.'},
+  {id:'little_fish_hanapepe',website:'https://littlefishcoffee.com/',name:'Little Fish Coffee Hanapēpē',n:'Little Fish',r:'West Side',lat:21.90835,lon:-159.5922,
+   type:'coffee & açaí bowls',price:'$$',hours:'6am to 5:30pm daily',
+   tip:'The west side shop of Little Fish Coffee, at 1-3566 Kaumualiʻi Highway in Hanapēpē since February 2026. Coffee and açaí bowls on the way to Waimea Canyon.',
+   tags:['coffee','acai','smoothies','hanapepe'],
+   source_notes:'littlefishcoffee.com/locations, read through web search on Dec 26, 2026. The pin stands between the house numbers beside it on the highway, so it can be some 50 m off.'},
+  {id:'java_kai_koloa',website:'https://javakai.com',name:'Java Kai Kōloa',n:'Java Kai Kōloa',r:'South Shore',lat:21.90362,lon:-159.46582,
+   type:'coffeehouse',price:'$$',hours:'6am to 5pm daily',
+   tip:'The Old Kōloa Town shop of Java Kai, first for coffee on Kauaʻi in the 2026 HAWAIʻI Magazine reader vote. 5356 Kōloa Road.',
+   tags:['coffee','latte','breakfast','koloa'],
+   source_notes:'javakai.com, read through web search on Dec 26, 2026. Vote: hawaiimagazine.com/2026-readers-choices-awards-kauai'},
+  {id:'kai_bar_kilauea',phone:'(808) 828-2810',website:'https://javakai.com',name:'Kai Bar',n:'Kai Bar',r:'North Shore',lat:22.2122,lon:-159.4081,
+   type:'coffeehouse',price:'$$',hours:'6am to 5pm daily',
+   tip:'Coffee and smoothies from the people behind Java Kai, at 2555 Ala Namahana Parkway in Kīlauea. One page of its website gives a later closing time.',
+   tags:['coffee','smoothies','breakfast','kilauea'],
+   source_notes:'javakai.com, read through web search on Dec 26, 2026: 6am to 5pm daily on the first page, 6am to 7pm Mon to Sat on the Kai Bar page.'},
+  {id:'kauai_juice_co_koloa',website:'https://www.kauaijuiceco.com/',name:'Kauai Juice Co. Kōloa',n:'Juice Co. Kōloa',r:'South Shore',lat:21.90366,lon:-159.46376,
+   type:'cold-pressed juice & kombucha',price:'$$',hours:'8am to 5:30pm daily',
+   tip:'Organic cold-pressed juices, nut milks and kombucha at 5460 Kōloa Road, across from the post office in Old Kōloa Town.',
+   tags:['juice','kombucha','organic','vegan','koloa'],
+   source_notes:'kauaijuiceco.com, read through web search on Dec 26, 2026.'},
+  {id:'kauai_juice_co_kilauea',website:'https://www.kauaijuiceco.com/',name:'Kauai Juice Co. Kīlauea',n:'Juice Co. Kīlauea',r:'North Shore',lat:22.211412,lon:-159.408585,
+   type:'cold-pressed juice & kombucha',price:'$$',hours:'8am to 5:30pm Mon to Sat, 8am to 4pm Sun',
+   tip:'Organic cold-pressed juices, nut milks and kombucha at 2555 Ala Namahana Parkway in Kīlauea.',
+   tags:['juice','kombucha','organic','vegan','kilauea'],
+   source_notes:'kauaijuiceco.com, read through web search on Dec 26, 2026.'},
+  {id:'aloha_roastery',phone:'(808) 651-4514',name:'Aloha Roastery',n:'Aloha Roastery',r:'East Side',lat:22.05308,lon:-159.33354,
+   type:'coffee roaster',price:'$$',hours:'7am to 3pm Mon to Sat, closed Sun',
+   tip:'Coffee roaster and café at 4-369 Kūhiō Highway in Wailua.',
+   tags:['coffee','roaster','espresso','wailua'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'imua_coffee',name:'Imua Coffee Roasters',n:'Imua Coffee',r:'East Side',lat:22.05297,lon:-159.3288,
+   type:'coffee roaster & vegan café',price:'$$',hours:'7am to 1pm Mon to Fri, 7am to 11am Sat and Sun',
+   tip:'Coffee roaster at 440 Aleka Place in Kapaʻa, near Coconut Marketplace. The roaster stands in the shop, and everything on the menu is vegan.',
+   tags:['coffee','roaster','vegan','kapaa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'positive_coffee',name:'Positive Coffee',n:'Positive Coffee',r:'East Side',lat:22.06522,lon:-159.31938,
+   type:'drive-through coffee',price:'$',hours:'6:30am to 1pm Fri to Tue, closed Wed and Thu',
+   tip:'Drive-through coffee at 4-971 Kūhiō Highway in Kapaʻa. Cold brew steeped for 48 hours, and biscuits.',
+   tags:['coffee','cold_brew','quick','kapaa'],
+   source_notes:'positivecoffeekauai.com and its listings, read through web search on Dec 26, 2026.'},
+  {id:'iwacai',name:'Ïwacaʻi',n:'Ïwacaʻi',r:'East Side',lat:22.07448,lon:-159.31871,
+   type:'açaí bowls',price:'$$',hours:'8:30am to 4:30pm Tue to Fri, 11am to 4pm Sat, closed Sun and Mon',
+   tip:'Açaí bowls at 4-1306 Kūhiō Highway in Kapaʻa town, with gluten free choices.',
+   tags:['acai','smoothies','gluten_free','kapaa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'kauai_acai',phone:'(808) 720-5655',website:'https://kauaiacai.com',name:'Kauai Acai',n:'Kauai Acai',r:'South Shore',lat:21.87915,lon:-159.45865,
+   type:'açaí bowls',price:'$$',hours:'8:30am to 4pm Wed to Mon, closed Tue',
+   tip:'Açaí bowls and smoothies in Poʻipū Shopping Village, 2360 Kiahuna Plantation Drive. Listings differ on its hours, so call before a late visit.',
+   tags:['acai','smoothies','poipu'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026. The contact page of kauaiacai.com gives 9am to 5pm Mon to Fri only.'},
+  {id:'aloha_always_kapaa',phone:'(808) 658-1505',name:'Aloha Always Kapaʻa',n:'Aloha Always',r:'East Side',lat:22.0675,lon:-159.32,
+   type:'açaí & shave ice',price:'$$',hours:'11am to 5pm daily',
+   tip:'Açaí bowls and shave ice from a truck at 4-1065 Kūhiō Highway in Kapaʻa. A second one is in Old Kōloa Town.',
+   tags:['acai','dessert','kid_friendly','kapaa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'aloha_always_koloa',phone:'(808) 652-4415',name:'Aloha Always Kōloa',n:'Aloha Always',r:'South Shore',lat:21.9046,lon:-159.4653,
+   type:'açaí & shave ice',price:'$$',hours:'11am to 5pm daily',
+   tip:'Açaí bowls and shave ice from a truck at 5371 Kōloa Road in Old Kōloa Town.',
+   tags:['acai','dessert','kid_friendly','koloa'],
+   source_notes:'Hours from its listings, read through web search on Dec 26, 2026.'},
+  {id:'nourish_hanalei',phone:'(808) 431-3023',website:'https://www.nourishhanalei.com',name:'Nourish Hanalei',n:'Nourish',r:'North Shore',lat:22.21368,lon:-159.48988,
+   type:'açaí bowls & garden café',price:'$$',hours:'8am to 3pm Mon to Sat, closed Sun',
+   tip:'Garden café at 5225 Hanalei Plantation Road in Princeville, above Hanalei Bay. Açaí bowls and bagels 8 to 10:30am, lunch 11am to 3pm.',
+   tags:['acai','breakfast','lunch','outdoor','princeville'],
+   source_notes:'nourishhanalei.com, read through web search on Dec 26, 2026. One listing says closed Sat.'},
+  {id:'mucho_aloha_brewhouse',phone:'(808) 378-2020',website:'https://muchoalohabrewhouse.com',name:'Mucho Aloha Brewhouse',n:'Mucho Aloha',r:'South Shore',lat:21.9035,lon:-159.46602,
+   type:'brewery & mexican kitchen',price:'$$',hours:'11:30am to 8:30pm daily',
+   tip:'Brewery with a Mexican kitchen at 5330 Kōloa Road in Old Kōloa Town. Happy hour 2 to 5pm. Its menu says every day and another page says Monday to Friday, so ask at the weekend.',
+   tags:['brewery','beer','bar','happy_hour','koloa'],
+   source_notes:'muchoalohabrewhouse.com, read through web search on Dec 26, 2026.'},
+  {id:'hst_brewing',phone:'(808) 720-8807',website:'https://www.hstbrewing.com',name:'Hawaiʻi Standard Time Brewing',n:'HST Brewing',r:'East Side',lat:21.97182,lon:-159.36559,
+   type:'brewery & taproom',price:'$$',hours:'2pm to 9:30pm Wed and Thu, 2pm to 10:30pm Fri, 1pm to 10:30pm Sat, 1pm to 8pm Sun, closed Mon and Tue',
+   tip:'Taproom at 2970 Kress Street in downtown Līhuʻe, open since April 2026, with up to 20 taps and food trucks outside. For ages 21 and over.',
+   tags:['brewery','beer','bar','lihue'],
+   source_notes:'hstbrewing.com and kauainownews.com of April 29, 2026, read through web search on Dec 26, 2026.'},
+  {id:'napali_brewing',phone:'(808) 431-4170',website:'https://www.napalibrewing.com',name:'Napali Brewing Co.',n:'Napali Brewing',r:'East Side',lat:22.05204,lon:-159.33377,
+   type:'brewery & kitchen',price:'$$',hours:'11am to 9pm daily',
+   tip:'Brewery with a kitchen at 4-361 Kūhiō Highway in Wailua. Smoke meat, and fish and chips.',
+   tags:['brewery','beer','bar','wailua'],
+   source_notes:'napalibrewing.com, read through web search on Dec 26, 2026.'},
+  {id:'kauai_island_brewing_koloa',website:'https://kauaiislandbrewing.com/',name:'Kauai Island Brewing Co. Kōloa Village',n:'Island Brewing',r:'South Shore',lat:21.90487,lon:-159.46387,
+   type:'taproom',price:'$$',hours:'11am to 9pm daily',
+   tip:"The brewery's taproom and whiskey saloon at Kōloa Village, 5460 Kōloa Road. Happy hour 3 to 5pm daily. The brewery itself is at Port Allen.",
+   tags:['brewery','beer','bar','happy_hour','koloa'],
+   source_notes:'Read at kauaiislandbrewing.com on Dec 26, 2026.'},
+  {id:'kalapaki_joes_poipu',phone:'(808) 742-6366',website:'https://www.kalapakijoes.com',name:"Kalapaki Joe's Poʻipū",n:"Kalapaki Joe's",r:'South Shore',lat:21.875435,lon:-159.450134,
+   type:'sports bar & restaurant',price:'$$',hours:'7am to 9pm Fri to Tue, 2pm to 9pm Wed and Thu',
+   tip:'Sports bar and restaurant at 1941 Poʻipū Road. Happy hour 3 to 6pm daily.',
+   tags:['bar','happy_hour','breakfast','poipu'],
+   source_notes:'Hours read at kalapakijoes.com on Dec 26, 2026.'},
+  {id:'tiki_iniki',website:'https://www.tikiiniki.com',name:'Tiki Iniki',n:'Tiki Iniki',r:'North Shore',lat:22.214075,lon:-159.473785,
+   type:'tiki bar & restaurant',price:'$$',hours:'11am to 11pm Tue to Sat, closed Sun and Mon',
+   tip:'Tiki bar in the Princeville Shopping Center, 5-4280 Kūhiō Highway. Happy hour drinks 3 to 4:30pm and happy hour food 3 to 4pm. The kitchen closes at 9pm.',
+   tags:['bar','tiki','happy_hour','princeville'],
+   source_notes:'Hours read at tikiiniki.com on Dec 26, 2026.'}
 ];
 
 // VENUES — one physical location that houses multiple separate businesses across Town
@@ -5913,11 +6174,13 @@ function osCredit(map){
 // ?pins=<id>,<id>,... with ?tab=food, trails or family is a list: only those places, whatever filter each belongs to, all in view.
 // Only on the way in: a tap on a tab goes back to the whole island.
 function onList(rows){ const ids=(new URLSearchParams(location.search).get('pins')||'').split(','); return rows.filter(x=>ids.includes(x.id)); }
+// Everything a food or shopping list can hold.
+function listPlaces(){ return onList(FOODS.concat(FOOD_TRUCKS,DRINKS,LOCAL_CRAFTS,GROCERIES)); }
 function lookAt(){
   const q=new URLSearchParams(location.search), other={trails:HIKES,family:ACTS,food:FMARKETS}[q.get('tab')], b=q.get('at')&&(other||B).find(x=>x.id===q.get('at')),
     m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
   if(q.get('pins')){
-    const l=onList({trails:HIKES,family:ACTS}[q.get('tab')]||FOODS.concat(FOOD_TRUCKS,DRINKS)); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
+    const rows={trails:HIKES,family:ACTS}[q.get('tab')], l=rows?onList(rows):listPlaces(); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
     return;
   }
   if(b){
@@ -7431,22 +7694,57 @@ function _planById(arr,id){return arr.filter(function(x){return x.id===id;})[0];
 // A place that is shut for a while and expected back keeps its card, because guidebooks still send people there. Its hours open
 // with the words "Closed for now", and no plan and no "Close by" row offers it (Punaluʻu Bake Shop after Hurricane Lala, 2026).
 function _shutNow(x){ return /^closed for now/i.test((x && x.hours) || ''); }
-function _planParseHours(h){
-  if(!h) return null;
-  var s=(''+h).toLowerCase(), re=/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/g, m, t=[];
-  while((m=re.exec(s))){ var hr=parseInt(m[1],10)%12; if(m[3]==='p')hr+=12; hr+=(m[2]?parseInt(m[2],10)/60:0); t.push(hr); }
-  if(!t.length) return null;
-  return {open:Math.min.apply(null,t), close:Math.max.apply(null,t)};
+// When a place is open, read from its own hours text clause by clause: the days it names and the times it gives. A text, a day or a
+// time this cannot read counts as open, so a plan leaves a place out only when its hours say it is shut.
+var _DOW=['sun','mon','tue','wed','thu','fri','sat'], _HOURS={};
+function _readHours(h){
+  if(_HOURS[h]) return _HOURS[h];
+  var d='(?:sun|mon|tue|wed|thu|fri|sat)', shut=[], said=[], held=[], last=null;
+  function at(n,m,ap){ return n%12+(m?m/60:0)+(ap==='p'?12:0); }
+  h.toLowerCase().replace(/[\u2012-\u2014]/g,'-').replace(/([ap])\.m\.?/g,'$1m').replace(/\bnoon\b/g,'12pm').replace(/\bmidnight\b/g,'12am')
+    .replace(/\bweekdays?\b/g,'mon-fri').replace(/\bweekends?\b/g,'sat-sun').replace(/\b24 ?(?:\/ ?7|hours|hrs)\b/g,'daily 12am-12am')
+    .replace(/(?:-|\bto\b|\buntil\b) ?(?:late|close|closing|sunset)\b/g,'-12am')
+    .replace(new RegExp('\\b('+d+')(?:s|rs?|(?:s|nes|rs|ur)?days?)?\\b','g'),'$1')                    // Tuesdays, Thurs: tue, thu
+    .replace(new RegExp('\\b(?:first|second|third|fourth|last|some) '+d+'\\b','g'),'')
+    .replace(new RegExp('\\b('+d+') ?(?:-|to|through) ?('+d+')\\b','g'),function(_,a,z){               // mon-wed: mon tue wed
+      var i=_DOW.indexOf(a), o=[a]; while(_DOW[i]!==z){ i=(i+1)%7; o.push(_DOW[i]); } return o.join(' '); })
+    .split(/[;,()]|\.(?:\s|$)|(?=\b(?:closed|except)\b)/).forEach(function(p){
+      if(/\b(?:differ|disagree)/.test(p)) return;
+      var days=p.match(new RegExp('\\b'+d+'\\b','g'))||[], times=[], m, re=/(\d{1,2})(?::(\d\d))? ?([ap])?m? ?(?:-|to) ?(\d{1,2})(?::(\d\d))? ?([ap])m\b/g;
+      var every=/\b(?:daily|nightly|every day|daylight|sunrise|sunset)\b/.test(p);
+      if(days.length && !p.replace(new RegExp('\\b(?:'+d+'|and|or|only)\\b|&','g'),'').trim()){        // days alone belong to the clause before, or the one to come
+        if(!last) held=held.concat(days); else if(last===shut) shut.push.apply(shut,days); else last.days.push.apply(last.days,days);
+        return;
+      }
+      if(/\b(?:closed|except)\b/.test(p)){ shut.push.apply(shut,days); last=shut; return; }
+      while((m=re.exec(p))){ var z=at(+m[4],m[5],m[6]), a=at(+m[1],m[2],m[3]||m[6]); if(a>=z && !m[3]) a-=12; times.push([a, z<=a?z+24:z]); }
+      if(!times.length && (m=/\b(?:from|opens(?: at)?) (\d{1,2})(?::(\d\d))? ?([ap])m\b/.exec(p))) times.push([at(+m[1],m[2],m[3]),24]);
+      if(!days.length && !every){                                                                      // times alone: the days said just before, or every day
+        if(!times.length) return;
+        days=held.length?held:last&&last!==shut&&!last.every?last.days:[]; every=!days.length;
+      }
+      said.push(last={days:days.concat(held),every:every,times:times}); held=[];
+    });
+  if(held.length) said.push({days:held,times:[]});
+  return _HOURS[h]={shut:shut,said:said};
 }
-// Is `item` plausibly open at a daypart (morning≈9a, lunch≈12:30p, dinner≈6p)? Unknown hours → true
-// (don't over-filter). Fixes a lunch-only spot (e.g. Pono Market 6a–2p) being suggested for dinner.
-function _planOpenFor(item, part){
-  if(_shutNow(item)) return false;
-  var hr=_planParseHours(item && item.hours);
-  if(!hr) return true;
-  var target = part==='morning'?9 : part==='lunch'?12.5 : 18;
-  if(hr.close<=hr.open) return target>=hr.open;
-  return target>=hr.open && target<=hr.close;
+// Open on this weekday (0 is Sunday), from this hour (12.5 is 12:30 pm) and for an hour after it?
+function _openAt(h,wd,t){
+  var r=_readHours(h||''), day=_DOW[wd], on=r.said.filter(function(c){ return c.every || c.days.indexOf(day)>=0; });
+  if(r.shut.indexOf(day)>=0 || (r.said.length && !on.length)) return false;
+  return !on.length || on.some(function(c){ return !c.times.length || c.times.some(function(x){ return t>=x[0] && t+1<=x[1]; }); });
+}
+// Is `item` open at this part of the day the plan is for?
+var _PLAN_AT={morning:9,late:10,lunch:12.5,afternoon:15,dinner:18};
+function _planOpenFor(item,part){
+  return !_shutNow(item) && _openAt(item && item.hours, new Date(_nwsDay(_planDay)[0]-36e6).getUTCDay(), _PLAN_AT[part]);
+}
+// Shave ice, sweets, juice and coffee are a stop on the way, not a lunch or a dinner.
+var _PLAN_SNACK=/^(?:shave ice|ice cream|desserts?|donuts|juice|a[cç]a[ií]|coffee|old-school bakery|bakery \/ (?:malasadas|donuts|coffee))/i;
+// The places to eat or drink that a plan can offer in its area at one part of the day. Vendors inside a venue (Coconut Marketplace)
+// stay out: most have no sourced hours, and unknown hours read as open. They stay reachable on Town through the venue pin.
+function _planPlaces(list,part){
+  return list.filter(function(x){ return x.r===_planArea && !x.venue && _planOpenFor(x,part) && !((part==='lunch'||part==='dinner') && _PLAN_SNACK.test(x.type||'')); });
 }
 // Pick the top choice normally, or a random valid one when Shuffle is on.
 function _planChoose(list){ if(!list||!list.length) return null; return (_planRandom && list.length>1) ? list[Math.floor(Math.random()*list.length)] : list[0]; }
@@ -7465,12 +7763,12 @@ function _planIsKauai(){ return ((window.ACTIVE&&ACTIVE.slug)||'kauai')==='kauai
 function _planWalks(){ return _planIsKauai() ? WALKS.filter(function(x){return !_planShoreNws(x);}) : []; }
 // Island-safe "on land" slot: a local walk if this island has them, else a real family
 // activity from the island's own ACTS, else nothing (caller renders the unknown card).
-function _planLandPick(area,used){
+function _planLandPick(area,part,used){
   used=used||[];
   var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'walk')[0];
   if(w) return {kind:(w.kind||'walk'),ref:w};
   if(_planIsKauai() && area==='East Side' && PLAN_BIKE[0]) return {kind:'bike',ref:PLAN_BIKE[0]};
-  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && !_shutNow(x) && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
+  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && _planOpenFor(x,part) && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
   if(a) return {kind:'act',ref:a};
   return null;
 }
@@ -7538,21 +7836,15 @@ function _planAfternoon(slots){
     if(b2) return {when:'Afternoon',kind:'beach',ref:b2};
   }
   // Skip a walk or activity already in the morning, so the same place never fills two slots.
-  var lp=_planLandPick(_planArea, slots.filter(function(s){return s.ref;}).map(function(s){return s.ref.id;}));
+  var lp=_planLandPick(_planArea, 'afternoon', slots.filter(function(s){return s.ref;}).map(function(s){return s.ref.id;}));
   return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
 }
 function buildPlanDay(){
   var area=_planArea, c=getShoreConditions(_planArea,_planDay), slots=[];
-  // Plan schedules a day, so it draws only from places whose hours are known. Venue vendors
-  // (Coconut Marketplace) have no sourced per-tenant hours, and _planOpenFor's deliberate
-  // "unknown hours → true" fallback would let all of them clear every daypart — putting a
-  // shave-ice window in the Evening meal slot and a bourbon bar in the 9 AM drink slot once
-  // Shuffle is on. They stay fully reachable on Town through the venue pin.
-  var PFOODS=FOODS.filter(function(x){return !x.venue && !_shutNow(x);}), PDRINKS=DRINKS.filter(function(x){return !x.venue && !_shutNow(x);});
-  var drList=PDRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!drList.length) drList=PDRINKS.filter(function(x){return x.r===area;});
   var morn=null, mornKind='drink';
-  if(_planIsKauai() && area==='North Shore'){ var tri=_planById(PFOODS,'trilogy_coffee'); if(tri){ morn=tri; mornKind='food'; } } // Trilogy Coffee lives in FOODS — save as 'food' so the heart resolves
-  if(!morn){ morn=_planChoose(_planSavedFirst(drList,'drink'))||drList[0]||PDRINKS[0]; mornKind='drink'; }
+  if(_planIsKauai() && area==='North Shore'){ var tri=_planById(_planPlaces(FOODS,'morning'),'trilogy_coffee'); if(tri){ morn=tri; mornKind='food'; } } // Trilogy Coffee lives in FOODS, so save it as 'food' and the heart resolves
+  if(!morn) morn=_planChoose(_planSavedFirst(_planPlaces(DRINKS,'morning'),'drink'));
+  if(!morn){ morn=_planChoose(_planSavedFirst(_planPlaces(FOODS,'morning'),'food')); mornKind='food'; }   // no coffee open here at nine: a place for breakfast
   if(morn) slots.push({when:'Morning',kind:mornKind,ref:morn});
   var outlook=_planDayOutlook();
   if(_planIsKauai() && area==='West Side'){
@@ -7563,22 +7855,19 @@ function buildPlanDay(){
   } else if(outlook==='unknown'){
     slots.push({when:'Late morning',kind:'unknown'});
   } else if(outlook==='rough'){
-    var wr=_planLandPick(area);
+    var wr=_planLandPick(area,'late');
     slots.push(wr?{when:'Late morning',kind:wr.kind,ref:wr.ref}:{when:'Late morning',kind:'unknown'});
   } else {
     var good=_planGoodBeaches();
     if(good.length) slots.push({when:'Late morning',kind:'beach',ref:_planChoose(good)});
-    else { var w=_planLandPick(area); slots.push(w?{when:'Late morning',kind:w.kind,ref:w.ref}:{when:'Late morning',kind:'unknown'}); }
+    else { var w=_planLandPick(area,'late'); slots.push(w?{when:'Late morning',kind:w.kind,ref:w.ref}:{when:'Late morning',kind:'unknown'}); }
   }
-  var lfList=PFOODS.filter(function(x){return x.r===area && _planOpenFor(x,'lunch');}); if(!lfList.length) lfList=PFOODS.filter(function(x){return x.r===area;});
-  var lf=_planChoose(_planSavedFirst(lfList,'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
+  var lf=_planChoose(_planSavedFirst(_planPlaces(FOODS,'lunch'),'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
   if(_planTours && !window.OS_WIDGET){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
   else slots.push(_planAfternoon(slots));
   var usedFood=slots.filter(function(s){return s.kind==='food';}).map(function(s){return s.ref.id;});
-  var dfList=PFOODS.filter(function(x){return x.r===area && usedFood.indexOf(x.id)<0 && _planOpenFor(x,'dinner');});
-  if(!dfList.length) dfList=PFOODS.filter(function(x){return x.r===area && _planOpenFor(x,'dinner');}); // relax "exclude lunch spot" BEFORE the open-for-dinner rule, so a lunch-only place never wins
-  if(!dfList.length) dfList=PFOODS.filter(function(x){return x.r===area && usedFood.indexOf(x.id)<0;});
-  var df=_planChoose(_planSavedFirst(dfList,'food')); if(df) slots.push({when:'Evening',kind:'food',ref:df});
+  var dfAll=_planPlaces(FOODS,'dinner'), dfNew=dfAll.filter(function(x){return usedFood.indexOf(x.id)<0;});   // the lunch place again only when nothing else is open
+  var df=_planChoose(_planSavedFirst(dfNew.length?dfNew:dfAll,'food')); if(df) slots.push({when:'Evening',kind:'food',ref:df});
   return slots;
 }
 
@@ -7783,8 +8072,8 @@ function planSwap(idx){
   _planPickSlot=idx;
   var s=_planSlots[idx], kind=s.kind, area=_planArea, opts=[];
   if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b);}).map(function(b){return {kind:'beach',it:b};});
-  else if(kind==='drink'){ var SDRINKS=DRINKS.filter(function(x){return !x.venue;}); var dl=SDRINKS.filter(function(x){return x.r===area && _planOpenFor(x,'morning');}); if(!dl.length)dl=SDRINKS.filter(function(x){return x.r===area;}); opts=dl.map(function(x){return {kind:'drink',it:x};}); }
-  else if(kind==='food'){ var SFOODS=FOODS.filter(function(x){return !x.venue;}); var fpart=(s.when==='Morning')?'morning':(s.when==='Evening')?'dinner':'lunch'; var fl=SFOODS.filter(function(x){return x.r===area && _planOpenFor(x,fpart);}); if(!fl.length)fl=SFOODS.filter(function(x){return x.r===area;}); opts=fl.map(function(x){return {kind:'food',it:x};}); }
+  else if(kind==='drink') opts=_planPlaces(DRINKS,'morning').map(function(x){return {kind:'drink',it:x};});
+  else if(kind==='food') opts=_planPlaces(FOODS,s.when==='Morning'?'morning':s.when==='Evening'?'dinner':'lunch').map(function(x){return {kind:'food',it:x};});
   else if(kind==='walk'||kind==='bike') opts=WALKS.filter(function(x){return x.r===area && !_planShoreNws(x);}).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));
   else if(kind==='hike') opts=_planWestHikes().map(function(h){return {kind:'hike',it:h};});
   else { renderPlanDay(); return; }
@@ -8102,10 +8391,12 @@ function renderFoods(){
   Object.values(foodMkrs).forEach(m=>m.remove()); foodMkrs={};
   const list = window._activeSub === 'list';
   if(window._activeTab !== 'shopping' || !(list || window._activeSub === 'food')) return;
-  // A list holds food trucks and bars too. A place that is in two of them is drawn once.
-  (list ? onList(FOODS.concat(FOOD_TRUCKS, DRINKS)) : FOODS).forEach(f=>{
+  // A list holds food trucks, bars, shops and groceries too, each with the pin of its kind. A place that is in two of them is drawn once.
+  const pin = f => !list ? mkFoodIcon(f) : (f.tags||[]).includes('coffee') ? mkCoffeeIcon(f) : DRINKS.includes(f) ? mkDrinkIcon(f)
+    : LOCAL_CRAFTS.includes(f) ? mkCraftIcon(f) : GROCERIES.includes(f) ? mkGroceryIcon(f) : mkFoodIcon(f);
+  (list ? listPlaces() : FOODS).forEach(f=>{
     if(foodMkrs[f.id] || (!list && _venueCovers(f.venue, 'food'))) return;   // reached through the venue's single pin instead
-    const mk = L.marker([f.lat,f.lon],{icon:DRINKS.includes(f) ? mkDrinkIcon(f) : mkFoodIcon(f)}).addTo(map);
+    const mk = L.marker([f.lat,f.lon],{icon:pin(f)}).addTo(map);
     mk.on('click',()=>openFoodSheet(f.id));
     foodMkrs[f.id] = mk;
   });
@@ -8347,7 +8638,8 @@ function openRoadmapSheet(){
 }
 
 function openFoodSheet(id){
-  const f = FOODS.concat(FOOD_TRUCKS).find(x=>x.id===id); if(!f) return openDrinkSheet(id);   // a list links every place it holds by ?food=
+  const f = FOODS.concat(FOOD_TRUCKS).find(x=>x.id===id), its = rows => rows.some(x=>x.id===id);
+  if(!f) return its(DRINKS) ? openDrinkSheet(id) : its(LOCAL_CRAFTS) ? openCraftSheet(id) : openGrocerySheet(id);   // a list links every place it holds by ?food=
   const coffee = (f.tags||[]).includes('coffee');
   placeCard({kind:'food', item:f, typeLabel:f.type, icon: coffee ? 'pin-coffee' : 'pin-food', badge:_housePickBadge(f.id), share:true, plainTags:true,
     hoursBar: pcHoursBar(pcDailyRange(f.hours), 'Open'),

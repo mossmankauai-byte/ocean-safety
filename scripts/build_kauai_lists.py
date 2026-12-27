@@ -12,8 +12,9 @@ How a page is made
     and the row says so. A fact that comes from our June note says that too.
   * The page says what it is ordered by (best/DELIVERY.yml). Kauaʻi lists may name a pick.
   * A row whose place has a record on the map carries data-place, and links the map card. `kind` says which list the
-    record is in: food (the default: food, food truck and drink records), hike, beach, act or market. `map: false`
-    holds that link while the card still says something the place's website no longer does.
+    record is in: food (the default: restaurants, trucks, bars and coffee, shops and groceries), hike, beach, act or
+    market. When every row of a list is one kind of food, hike or act record, its live map shows exactly those places
+    (scripts/live_map.py). `map: false` holds that link while the card still says something the place's website no longer does.
   * The days and hours of a market are not typed here: the builder reads them from its record, so the list, the map and
     the market's own page cannot disagree.
   * A trail row follows its record: a trail the State lists as closed is never a row, and a row for one that is
@@ -65,7 +66,7 @@ INTRO_RE = re.compile(r'<p class="intro">.*?</p>', re.S)
 NOTE_STYLE = 'font-size:12px;color:var(--mute);margin:-6px 0 16px'
 NOTE_RE = re.compile(r'<p style="' + re.escape(NOTE_STYLE) + r'">.*?</p>', re.S)
 ROW_START = '<div class="pick"'
-RECORDS = {"food": ("FOODS", "FOOD_TRUCKS", "DRINKS"), "hike": ("HIKES",), "beach": ("B",), "act": ("ACTS",),
+RECORDS = {"food": ("FOODS", "FOOD_TRUCKS", "DRINKS", "LOCAL_CRAFTS", "GROCERIES"), "hike": ("HIKES",), "beach": ("B",), "act": ("ACTS",),
            "market": ("FMARKETS",)}   # by the word the app opens them with
 DASH = re.compile("[\u2012\u2013\u2014\u2015]")
 # An ʻokina typed as an apostrophe in a Hawaiian place name.
