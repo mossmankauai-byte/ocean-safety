@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Put "Can you see the sunset from <beach>?" on every beach page where the sun goes down over the water on some days.
+
+The answer is sunset_qa in build_today_pages.py: the days (scripts/sunset_months.py), the earliest and the latest sunset
+there, the hour the park closes and the hour the lifeguards leave. That builder writes it on the pages of Maui and
+Oʻahu. The pages of Kauaʻi and Hawaiʻi Island are kept by hand, so this script places it there, just above the question
+about the live map. Safe to run again on all four islands: it brings an answer in step on the page and in the page's FAQ
+data, and takes the question off a page that has none any more (the pin moved, or the park closed).
+
+    python3 scripts/add_sunset_faq.py            # write
+    python3 scripts/add_sunset_faq.py --check    # report only, exit 1 if a page would change
+"""
+import html
+import json
+import pathlib
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_season_pages as S  # noqa: E402
+import build_today_pages as T  # noqa: E402
+
+LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+FIRST = re.compile(r"<dt>Is it safe to swim at (.+?) today\?</dt>")
+MINE = re.compile(r"<dt>Can you see the sunset from [^<]+\?</dt><dd>.*?</dd>", re.S)
+NEXT = "Is there a live map for "
+
+
+def pages():
+    """(path, beach record, the app's name for the island) of every beach page"""
+    for key, isl in S.ISLANDS.items():
+        tree = T.ROOT / ("today" if key == "kauai" else f"{key}/today")
+        for b in S.beaches_for(key):
+            if (tree / f"{b['id']}.html").is_file():
+                yield tree / f"{b['id']}.html", b, isl["app"]
+
+
+def put(page, b, island):
+    """the page with the question as it should stand"""
+    first, m = FIRST.search(page), LD.search(page)
+    if not first or '<section class="faq">' not in page:
+        return page
+    qa = T.sunset_qa(b, html.unescape(first[1]), island)      # the name as the page's own first question spells it
+    ld = json.loads(m[2])
+    faq = next(g for g in ld["@graph"] if g.get("@type") == "FAQPage")
+    ask = [q for q in faq["mainEntity"] if not q["name"].startswith("Can you see the sunset from ")]
+    page = MINE.sub("", page)
+    if qa:
+        at = next((i for i, q in enumerate(ask) if q["name"].startswith(NEXT)), len(ask))
+        ask.insert(at, {"@type": "Question", "name": qa[0], "acceptedAnswer": {"@type": "Answer", "text": qa[1]}})
+        i = page.find(f"<dt>{NEXT}", page.index('<section class="faq">'))
+        if i < 0:
+            i = page.index("</dl>", page.index('<section class="faq">'))
+        page = page[:i] + f"<dt>{html.escape(qa[0])}</dt><dd>{html.escape(qa[1])}</dd>" + page[i:]
+    if ask != faq["mainEntity"]:
+        faq["mainEntity"] = ask
+        m = LD.search(page)
+        page = page[:m.start(2)] + json.dumps(ld, ensure_ascii=False) + page[m.end(2):]
+    return page
+
+
+def main(write):
+    n = asked = 0
+    for path, b, island in pages():
+        old = path.read_text(encoding="utf-8")
+        new = put(old, b, island)
+        asked += bool(MINE.search(new))
+        if new != old:
+            n += 1
+            if write:
+                path.write_text(new, encoding="utf-8")
+            else:
+                print(f"would change: {path.relative_to(T.ROOT)}")
+    print(f"{asked} beach pages with the question | {'changed' if write else 'would change'}: {n}")
+    return 0 if write else int(n > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main("--check" not in sys.argv))

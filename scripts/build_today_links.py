@@ -110,9 +110,9 @@ def main():
             own = f"/{tree}/" if p.stem == "index" else None
             new_block = block(tree, [x for x in links if x[0] != own], near, ja, ".chip{" in h)
             bare = BLOCK_RE.sub("", h)
-            at = bare.find('<div class="crosslinks">')
-            if at < 0:
-                at = bare.find("<footer")
+            # above the first row of links and above its mark: inside the marks, the script that owns the row takes this block out with it
+            first = re.search(r'(?:<!-- [\w-]+ -->)?<div class="crosslinks">|<!-- sister-islands -->', bare)
+            at = first.start() if first else bare.find("<footer")
             if at < 0:
                 problems.append(f"{p.relative_to(ROOT)}: nowhere to put the block")
                 continue

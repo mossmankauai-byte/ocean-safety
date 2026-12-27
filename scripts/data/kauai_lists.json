@@ -771,15 +771,15 @@
     },
     "best/best-beach-for-sunset-kauai": {
       "h1": "Best Beaches for Sunset on Kauaʻi, by Month",
-      "intro": "The right beach depends on the month, because the sun goes down farther north in summer and farther south in winter. We worked out from the island's outline where it meets open water in each month. Our pick is Kekaha from September to April. In summer go to Keʻe or the pier in Hanalei. Sunset runs from about 5:53 pm in late November to 7:24 pm in early July.",
-      "note": "Sunset in the middle of the month: January 6:15 pm, March 6:46 pm, May 7:09 pm, July 7:23 pm, September 6:40 pm, November 5:54 pm. Polihale, on many sunset lists, is not here. State Parks closed it in September 2026, and we found no notice that it has opened again. Lifeguards leave at 6 pm, so watch from the sand.",
+      "intro": "The right beach depends on the month, because the sun goes down farther north in summer and farther south in winter. We worked out from the island's outline where it meets open water in each month. Our pick is Kekaha from September to April. In summer go to Keʻe or the pier in Hanalei. Sunset runs from about 5:54 pm in late November to 7:25 pm in early July.",
+      "note": "Sunset in the middle of the month: January 6:16 pm, March 6:47 pm, May 7:10 pm, July 7:24 pm, September 6:41 pm, November 5:55 pm. Polihale, on many sunset lists, is not here. State Parks closed it in September 2026, and we found no notice that it has opened again. Lifeguards leave at 6 pm, so watch from the sand.",
       "rows": [
         {
           "name": "Kekaha Beach Park",
           "id": "kekaha",
           "kind": "beach",
           "where": "West Side, September to April",
-          "text": "Open water in front of you, with Niʻihau on the horizon around March and September. From May to August the sun goes down along the beach itself, over the low coast to your right. Free parking along the highway. The currents are strong most of the year, so come for the view and stay out of the water.",
+          "text": "Open water in front of you. The sun goes down behind Niʻihau from mid February to mid March and again from late September to late October, and into the ocean on the other evenings. From May to August the sun goes down along the beach itself, over the low coast to your right. Free parking along the highway. The currents are strong most of the year, so come for the view and stay out of the water.",
           "src": "It is not on the County's list of closed parks, checked Dec 26, 2026.",
           "sunset": [
             "Sep",
@@ -793,7 +793,7 @@
           "id": "kee",
           "kind": "beach",
           "where": "Hāʻena, North Shore, February to early November",
-          "text": "The sun drops into the ocean beside the Nā Pali cliffs. In December and January it goes down behind or right beside them. Visitors need a reservation made before the day: pick the evening slot, 4:30 pm to sunset. The park closes at 6:45 pm in winter and 7:45 pm in summer.",
+          "text": "The sun drops into the ocean beside the Nā Pali cliffs. From late October to mid February the cliffs hide it from part of the beach. Visitors need a reservation made before the day: pick the evening slot, 4:30 pm to sunset. The park closes at 6:45 pm, and at 7:45 pm from April 1 to Labor Day. In March the sun sets a few minutes after closing.",
           "src": "Slots are from gohaena.com and closing times from State Parks, checked Dec 26, 2026.",
           "sunset": [
             "Feb",

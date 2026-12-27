@@ -6277,7 +6277,7 @@ function osCredit(map){
 
 // Links that open the map on one spot, with no card open: ?at=<beach id>, or with ?tab= the id of a trail, an activity or a
 // market, ?near=<lat>,<lon> (a town, port or hotel with the five beaches closest to it) and ?ll=<lat>,<lon>[,<zoom>].
-// ?pins=<id>,<id>,... with ?tab=food, trails or family is a list: only those places, whatever filter each belongs to, all in view.
+// ?pins=<id>,<id>,... is a list of beaches, or with ?tab=food, trails or family of places: only those, whatever filter each belongs to, all in view.
 // Only on the way in: a tap on a tab goes back to the whole island.
 function onList(rows){ const ids=(new URLSearchParams(location.search).get('pins')||'').split(','); return rows.filter(x=>ids.includes(x.id)); }
 // Everything a food or shopping list can hold.
@@ -6286,7 +6286,8 @@ function lookAt(){
   const q=new URLSearchParams(location.search), other={trails:HIKES,family:ACTS,food:FMARKETS}[q.get('tab')], b=q.get('at')&&(other||B).find(x=>x.id===q.get('at')),
     m=/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,(\d+(?:\.\d+)?))?$/.exec(q.get('near')||q.get('ll')||'');
   if(q.get('pins')){
-    const rows={trails:HIKES,family:ACTS}[q.get('tab')], l=rows?onList(rows):listPlaces(); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
+    const rows={trails:HIKES,family:ACTS}[q.get('tab')], l=rows?onList(rows):q.get('tab')?listPlaces():onList(B); if(l.length) fitPins(l.map(x=>[x.lat,x.lon]));
+    if(!q.get('tab')) showOnly(l);
     return;
   }
   if(b){
@@ -6562,7 +6563,7 @@ function mkIcon(b,r){
 
   // Rip-risk dot — only on the Beaches > All subtab, an at-a-glance per-pin layer.
   // Same bins/colors as the card's _ripRow (slate=Lower deliberately, NOT green→"safe").
-  const _ripDot = (window._activeTab==='beaches' && window._activeSub==='all' && _c && !b.warning_only) ? (()=>{
+  const _ripDot = (window._activeTab==='beaches' && (window._activeSub==='all' || window._activeSub==='list') && _c && !b.warning_only) ? (()=>{
     const rv = (typeof rip==='function') ? rip(b,_c) : 0;
     let dc, lvl;
     if(_c.surf_unknown){ dc='#d97706'; lvl='Rip risk (modeled): treat as elevated'; }
@@ -8780,7 +8781,8 @@ function renderMap(){
   if(window._activeTab === 'beaches' || !window._activeTab){
   const hazardsOnly = window._activeSub === 'hazards';
   const showDanger = hazardsOnly || ints.includes('danger');
-  B.forEach(b=>{
+  const every = window._activeSub === 'all' || window._activeSub === 'list';   // ?pins=, a list: its own beaches, all of them
+  (window._activeSub === 'list' ? onList(B) : B).forEach(b=>{
     let r;
     if(hazardsOnly){
       if(!b.warning_only) return;
@@ -8799,12 +8801,12 @@ function renderMap(){
       // data outage paints slate (unknown, never green), a low score paints amber. The sheet
       // still reads the real verdict from scored[b.id]; only the pin changes here.
       if(r.status==='hidden' && !_hiddenBrown){
-        if(window._activeSub !== 'all' && !(b.intents||[]).some(i=>ints.includes(i)))return;
+        if(!every && !(b.intents||[]).some(i=>ints.includes(i)))return;
         const _haz = ['High hazard, use extreme caution','Strong Currents','Surf Too High',WATER_REASON.bacteria,WATER_REASON.sewage].indexOf(r.reason) >= 0;
         r = Object.assign({}, r, {status: _haz ? 'warning' : (r.reason === 'Conditions Unavailable' || r.reason === PARK_SHUT ? 'nodata' : 'yellow'), _gated: true});
       }
       // OS_SHOW: the beaches a link is about (?at=, ?near=, a shore in a page of ours) are drawn even when they are hazard only.
-      if(r.status==='warning' && !showDanger && !r._gated && !(window.OS_SHOW && OS_SHOW.has(b.id) && (window._activeSub==='all' || b.id===window.OS_AT)))return;
+      if(r.status==='warning' && !showDanger && !r._gated && !(window.OS_SHOW && OS_SHOW.has(b.id) && (every || b.id===window.OS_AT)))return;
     }
     vis++;
     const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
@@ -10595,6 +10597,7 @@ function bootView(){
     // ?tab=trails, family or food (with ?sub=, a filter of that tab, or ?pins=, a list) opens there. The search pages use it.
     const tab = {trails:'hikes', family:'acts', food:'shopping'}[q.get('tab')];
     if(tab) return {tab:tab, sub:q.get('pins') ? 'list' : q.get('sub') || {hikes:'all', acts:'all', shopping:'food'}[tab]};
+    if(q.get('pins')) return {tab:'beaches', sub:'list'};
   } catch(e){}
   return {tab:'beaches'};
 }

@@ -12,7 +12,7 @@ What it changes on each page, and nothing else:
   * the first sentences of the intro and the station lines in Quick facts
   * the first paragraph of "Weather in <month>" becomes a table by area
   * a sea temperature paragraph at the end of "The ocean in <month>"
-  * three question sections before "What to book", repeated as FAQ data
+  * four question sections before "What to book", repeated as FAQ data. The fourth, on sunsets, reads scripts/data/sunset_dates.json
   * one more source, the date the page changed, and its lastmod in sitemap.xml
   * the page's title wherever it is listed: the two guide lists per island, llms.txt, and the guide
     data those lists are built from (scripts/data/guide_content_<island>.json)
@@ -32,11 +32,18 @@ Run after scripts/generate_island_guides.mjs if that ever rewrites these pages:
 """
 import argparse
 import datetime
+import functools
 import html
 import json
 import math
 import pathlib
 import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_best_pages as B  # noqa: E402
+import build_today_pages as T  # noqa: E402
+import sunset_months as S  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts/data/month_weather.json"
@@ -303,8 +310,47 @@ def ocean(isl, I, m):
     return f"<!-- mw:ocean -->{p}<!-- /mw:ocean -->"
 
 
+@functools.cache
+def towers(key):
+    """the beaches on the island's sunset page that have a lifeguard tower"""
+    return [b for b in B.sunset_rows(key) if T.guarded(b)]
+
+
+def by_side(isl, rows):
+    """'at Kekaha and Poʻipū', or side by side of the island where that would be a long row of names"""
+    if len(rows) < 9:
+        return f"at {B.brief(rows)}"
+    sides = (("South Shore", "south"), ("Leeward", "west"), ("North Shore", "north"), ("Windward", "east"))
+    here = [(shore, [b for b in rows if b["r"] == r]) for r, shore in sides]
+    parts = [f"on {ISL[isl]['mid'][shore]} at {B.brief(some)}" for shore, some in here if some]
+    return "; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
+def sunset(isl, m):
+    """The question on sunsets: the time on the first and the last day of the month, what the sun goes down into at the beaches with a
+    lifeguard tower, and the way to the page with every beach and its dates (scripts/build_best_pages.py)."""
+    key, M = {"hawaii": "big-island"}.get(isl, isl), MONTHS[m]
+    place, bid = B.SUNSET[key]["at"]
+    pin = S.load(isl)[bid]["pin"]
+    first = datetime.date(SUN_YEAR, m + 1, 1)
+    last = (first + datetime.timedelta(31)).replace(day=1) - datetime.timedelta(1)
+    at = lambda d: S.hour(S.clock(d.timetuple().tm_yday, *pin), full=True).replace("pm", " PM")  # noqa: E731
+    by = B.sunset_into(key, towers(key), first.replace(day=15).timetuple().tm_yday)
+    over = [w for w in by if w not in ("shut", "land")]
+    where = [("into the ocean " if w == "ocean" else f"behind {S.NAMES[w]} ") + by_side(isl, by[w]) for w in over]
+    text = (f"At {place} the sun sets at {at(first)} on {M} 1 and at {at(last)} on {M} {last.day}. In the middle of the month, at the beaches "
+            f"with a lifeguard tower, it goes down {', '.join(where[:-1])}{', and ' if where[1:] else ''}{where[-1]}. "
+            + (f"The land is in the way at {B.brief(by['land'])}. " if by.get("land") else "")
+            + (f"At {B.brief(by['shut'])} the park closes before sunset. " if by.get("shut") else "")
+            + "".join(f"{S.BOOK[isl, b['id']]} " for w in over for b in by[w] if (isl, b["id"]) in S.BOOK)
+            + "Lifeguards often leave before the sun is down, so watch from dry sand. For the other beaches and the dates, see ")
+    page = B.SUNSET[key]["title"]
+    return (f"What time is sunset {ISL[isl]['on']} in {M}, and where can you see it?",
+            f'{e(text)}<a href="/{key}/best/{key}-sunset-beaches">{e(page)}</a>.', f"{text}{page}.")
+
+
 def questions(isl, I, m):
-    """(question, answer as HTML, answer as plain text) for the three sections and the FAQ data."""
+    """(question, answer as HTML, answer as plain text) for the four sections and the FAQ data."""
     A, M, cfg = I["areas"], MONTHS[m], ISL[isl]
     low = [a for a in sea_level(A) if a["prcp"]]
     dry, wet = min(low, key=lambda a: a["prcp"][m]), max(low, key=lambda a: a["prcp"][m])
@@ -326,7 +372,8 @@ def questions(isl, I, m):
     hot += " These are NOAA's 1991 to 2020 averages."
     return [(f"Does it rain a lot {cfg['on']} in {M}?", e(rain), rain),
             (f"How hot is it {cfg['on']} in {M}?", e(hot), hot),
-            (f"What is the water temperature around {cfg['name']} in {M}?", e(water), water)]
+            (f"What is the water temperature around {cfg['name']} in {M}?", e(water), water),
+            sunset(isl, m)]
 
 
 def faq_html(qs):

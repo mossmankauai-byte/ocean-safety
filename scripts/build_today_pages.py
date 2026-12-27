@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 
+import sunset_months as M
 import today_script
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
@@ -386,6 +387,24 @@ def open_qa(bid, name, agency):
             f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
 
 
+def sunset_qa(b, name, island):
+    """On which days you can watch the sun go down over the water from this beach (scripts/sunset_months.py), or None: where the land
+    is in the way all year, in a closed park, and at a place that is no spot to be at dusk."""
+    r = M.load(island).get(b["id"])
+    whole, _ = M.seen(r)
+    if not whole or b.get("park_closed") or b["id"] in M.NOT_AT_DUSK:
+        return None
+    (early, d1), (late, d2) = M.ends(r["pin"])
+    kinds = {run[0] for run in M.smooth(r["days"])}
+    return (f"Can you see the sunset from {name}?", " ".join(x for x in (
+        "Yes." if len(kinds) == 1 else "Yes, all year." if whole == 365 else "For part of the year.",
+        M.sentence(r), LIST_NOTES.get(b["id"], ""),
+        f"Sunset here is at {M.hour(early)} at the earliest, in {' '.join(M.part(d1))}, and at {M.hour(late)} at the latest, in {' '.join(M.part(d2))}.",
+        M.shut(island, b["id"]), M.leave(island, b["id"], lg_text(b)) if guarded(b) else "",
+        "" if b.get("sandy") else "The shore here is mostly rock, so stand well back from the water.",
+        "The dates are worked out from maps, without trees, buildings or clouds.") if x))
+
+
 def map_qa(name, app):
     """The question that puts the live map link in the text an assistant reads. `app` opens this beach on the map."""
     return (f"Is there a live map for {name}?",
@@ -564,7 +583,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
-    qa = faqs(b, kw, chans, isl) + [map_qa(name, app)]
+    qa = faqs(b, kw, chans, isl) + [x for x in (sunset_qa(b, name, isl.get("app", key)),) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
