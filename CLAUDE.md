@@ -327,6 +327,25 @@ read at an offset around the hit.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.
+- The screen holds still while a page loads, and each piece of that is a measured number. In the app the header, the filter row
+  and the forecast strip keep their room before the live answer lands: `LIVE DATA ROOM` in the CSS of `index.html`, and the
+  script in `<head>` that sets `os-norow` for a tour link and for a map in our own pages that gets no filter row. After a change
+  to the header, a chip, the filter row or the strip, measure the jump again on a slow connection, because on a fast one
+  everything lands before the first paint and reads as zero. On the pages, `assets/brand.css` draws device fonts at the width of
+  DM Sans and Fraunces until those arrive (measure again if either font changes), and a species photo has its width and height
+  on the tag from `scripts/data/species_photo_sizes.json`: after adding a species or changing its photo run
+  `python3 scripts/species_photo_sizes.py`. The page checks run it with `--check`.
+- The app asks for live conditions, surf alerts and water advisories from a script in `<head>` (`EARLY CONDITIONS`) while the
+  page is still arriving, and `_early()` hands each answer to the request that would have asked for it, only when the address
+  is the same letter for letter. So an address changes in both places: the head script, and `fetchLiveFeed`, `nwsFetch` or
+  `waterFetch`. `_early` stands inside the surf alert block because `scripts/sync_nws_copies.py` copies that block into
+  `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time.
+- `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
+  `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
+  with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.
+- On a pull request a browser gate of "Dashboard gates" runs only when a file it reads has changed. The lists are `INPUTS` in
+  `.github/checks/gate-plan.py`. A gate that reads a file not on its list fails at its `--verify` step, which names the file:
+  add it to `INPUTS`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
