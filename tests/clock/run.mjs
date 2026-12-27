@@ -71,7 +71,7 @@ const say = () => {
 };
 /** Where the phone's clock is the right one. Anything that is about Hawaiʻi goes by hstNow(). */
 const PHONE = [
-  [/new Date\(\)\.toISOString\(\)/, 'a moment, the same everywhere'], [/_liveFetchedAt (?:=|\|\|) new Date\(\)/, 'the age of an answer'], [/formatToParts\(new Date\(\)\)|new Date\(\)\)?\.toLocale\w+\(.*'Pacific\/Honolulu'/, 'asks for Hawaiʻi by name'],
+  [/new Date\(\)\.toISOString\(\)/, 'a moment, the same everywhere'], [/_liveFetchedAt (?:=|\|\|) (?:_pxAt \|\| )?new Date\(\)|e\.at = new Date\(\)/, 'the age of an answer, also of one asked for early'], [/formatToParts\(new Date\(\)\)|new Date\(\)\)?\.toLocale\w+\(.*'Pacific\/Honolulu'/, 'asks for Hawaiʻi by name'],
   [/new Date\(\)\.getTimezoneOffset\(\)/, 'which zone the phone is in'], [/catch\(e\)\{ const d=new Date\(\)/, 'a phone that cannot tell the time of another place'],
   [/const day = new Date\(\)\.toDateString\(\)|'os_vid_hide'/, 'a film put away until tomorrow, where the visitor is'], [/events: \[.*new Date\(\)\.getHours\(\)|\bev\.h = new Date\(\)\.getHours\(\)/, 'the hour of a visit, which is the visitor\'s own'],
 ];

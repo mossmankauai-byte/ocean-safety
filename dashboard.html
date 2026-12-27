@@ -1506,7 +1506,9 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
 </style>
 <div id="osGate" role="dialog" aria-modal="true" aria-labelledby="osGateH">
   <form class="box" id="osGateForm" autocomplete="on">
-    <div class="mk"><img src="/assets/oceansafe-favicon.png" alt=""><span>OceanSafe</span></div>
+    <!-- The mark is the page icon, read from the head like the header mark: the same 49 KB picture
+         was also fetched as a file for this box, on every load, shown or not. -->
+    <div class="mk"><img alt=""><script>document.currentScript.previousElementSibling.src=document.querySelector('link[rel="icon"]').href;</script><span>OceanSafe</span></div>
     <h1 id="osGateH">Sign in to your dashboard</h1>
     <p class="sub">The email address we set you up with, and your password.</p>
     <label for="osGateSlug">Email</label>
