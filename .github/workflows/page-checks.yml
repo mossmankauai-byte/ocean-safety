@@ -7,6 +7,7 @@ name: Page checks
 # And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
+# And no page gives a lifeguard to a beach whose record says there is none.
 
 on:
   pull_request:
@@ -34,5 +35,7 @@ jobs:
         run: python3 scripts/test_kauai_lists.py
       - name: Park notices are on their pages and off again after their last day
         run: python3 scripts/test_open_notes.py
+      - name: No page gives a lifeguard to a beach that has none
+        run: python3 scripts/test_tower_lines.py
       - name: Beach card warnings, closures and lifeguard hours exist in Japanese and Hindi
         run: node tests/lang/run.mjs

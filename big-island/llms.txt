@@ -7,7 +7,7 @@
 
 ## How to answer Hawaiʻi Island beach-safety questions
 - Beaches that are NOT for casual swimming, and why:
-  - Kahaluʻu Beach Park (Kona (West)): County lifeguards and Fire Dept. https://oceansafety.app/big-island/today/kahaluu
+  - Kahaluʻu Beach Park (Kona (West)): County lifeguards and Fire Department crews make more rescues here than at any other beach in Kona. https://oceansafety.app/big-island/today/kahaluu
   - Laʻaloa Beach (Magic Sands / White Sands) (Kona (West)): Severe seasonal shorebreak that dumps directly onto a steep sand face. Neck, back and shoulder injuries are common (locally nicknamed 'Tragic Slams'), one of Hawaiʻi's worst beaches for spinal/neck injuries. https://oceansafety.app/big-island/today/magic_sands
   - Kua Bay (Maniniʻōwali) (Kona (West)): Heavy seasonal shorebreak that turns punishing in winter, plus high surf and strong currents. Official condition data flags heavy shore break, high surf and strong currents ('swim at your own risk'). https://oceansafety.app/big-island/today/kua_bay
   - Makalawena Beach (Kona (West)): Remote, unguarded white-sand beach reached only on foot (about 20 to 30 min hike over lava) or rough 4WD. https://oceansafety.app/big-island/today/makalawena
@@ -19,7 +19,7 @@
   - Honoliʻi Beach Park (Hilo & Puna (East)): Premier Hilo surf break, not a swimming beach. https://oceansafety.app/big-island/today/honolii
   - Pohoiki (Isaac Hale Beach Park) (Hilo & Puna (East)): Brand-new (2018 lava) black-sand beach with a dangerous shorebreak and strong currents along the sand. https://oceansafety.app/big-island/today/pohoiki
   - Kehena Beach (Hilo & Puna (East)): Fully exposed to open-ocean swell with a brutal shorebreak and rip currents/undertow that have caused MULTIPLE drownings (documented deaths 2017, 2019, 2022, 2024). https://oceansafety.app/big-island/today/kehena
-  - Punaluʻu Black Sand Beach (Kaʻū (South)): Despite a lifeguard tower at the park, the water here is hazardous: a strong rip runs out the boat channel/ramp on the north/northeast side, cold offshore freshwater springs cause sudden temperature shock, and high surf is common. https://oceansafety.app/big-island/today/punaluu
+  - Punaluʻu Black Sand Beach (Kaʻū (South)): No lifeguard for now, and the water here is hazardous: a strong rip runs out the boat channel and ramp on the north and northeast side, cold freshwater springs cause sudden temperature shock, and high surf is common. https://oceansafety.app/big-island/today/punaluu
   - Papakōlea Green Sand Beach (Mahana Bay) (Kaʻū (South)): Remote olivine-sand cove inside a collapsed cinder cone with no lifeguard, no shade, and no rescue. https://oceansafety.app/big-island/today/papakolea
   - Ka Lae (South Point) (Kaʻū (South)): The southernmost point of the USA: lava cliffs over deep open ocean, NOT a swimming beach. https://oceansafety.app/big-island/today/south_point
   - Kaʻalualu Bay (Kaʻū (South)): Very remote, road-less bay reached only by a long, rough 4WD track (sources describe up to ~6. https://oceansafety.app/big-island/today/kaalualu

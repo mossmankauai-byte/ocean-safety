@@ -134,6 +134,19 @@ read at an offset around the hit.
   `kaena_point_waianae` and the tip of the activity `kaena_point_trail` in `data/oahu.js`. The day the trail to Uluwehi (Secret)
   Falls reopens: `kayakwailua` and tour `726812` in `index.html`, `kayak` in `dashboard.html`, and the third pick on
   `best/best-ziplines-adventure-on-the-east-side.html`. Then the builders of the pages that carry them.
+- A lifeguard station the county has closed for now (Punaluʻu, Dec 26 2026: no water service, so no lifeguards and no restrooms)
+  is `lg:"none"` on the beach record, with an `lg_hours` that opens "No lifeguard for now.", the county's own words in `caution`
+  and `danger`, a line in `OPEN_NOTES`, and the beach in `TOWER_SHUT` (both in `scripts/build_today_pages.py`): the lists of
+  beaches with lifeguards then leave it out and say so in one line. `TOWER_NOTES` beside it is for a tower the county names as
+  short of staff (Spencer, Onekahakaha, Carlsmith and the north tower at Hāpuna, County Fire Commission, August 2026): the line is
+  in the page's lifeguard answer and in the `tip` or `danger` of the record. The State list of guarded beaches does not show either
+  case, so read the county's news too. `python3 scripts/test_tower_lines.py` fails when a list, a beach page or an island page gives
+  a lifeguard to a beach whose record says none. The day the Punaluʻu station reopens, take back from git history (the change is
+  the commit that added this paragraph): `lg`, `lg_hours`, `danger`, `caution`, `tip` and `parking` of `punaluu`, the last words of
+  the `desc` and `rule` of `punaluu_bay_mouth_rip`, the price, tip and tags of `hi_punaluu_black_sand`, the two tables above, the
+  black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
+  `data/convert-pages.json`, and "closed for now (December 2026)" in `scripts/data/guide_content_hawaii.json` with its eight guide
+  pages, in `big-island/llms.txt` and in `big-island/today/dangerous-beaches.html`.
 - A restaurant or bar that its own website says is closed comes off the map: the record is removed from `index.html` with
   a two line comment naming the website and the day it was read, and stays in git history for the day it reopens (RumFire
   Poipu Beach and The Beach House, Dec 26 2026). Marking it closed in `hours` is not enough: the day plan reads hours it

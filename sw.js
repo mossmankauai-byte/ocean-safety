@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v548-2026-12-26-state-notices';   // State Parks notices on the Polihale and Yokohama Bay cards, the Wailua falls hike and the Kaʻena Point trail, on top of v547 (PR 246). v546 is claimed by another open PR (244).
+const CACHE_VERSION = 'v550-2026-12-26-punaluu-lifeguard';   // Punaluʻu has no lifeguard for now, four Hawaiʻi Island towers are short of staff, and the rip current cards name no one who drowned, on top of v548 (PR 248). v549 is claimed by another open PR (244).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

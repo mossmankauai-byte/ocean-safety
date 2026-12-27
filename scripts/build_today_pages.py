@@ -102,19 +102,14 @@ REWORD = [
     ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
     ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
     ("for walking and photos only — the water has", "for walking and photos only. The water has"),
-    ("Fire Dept. rescue personnel", "Fire Department rescue personnel"),      # "Dept." reads as a sentence end to the glance box
-    (" per oceansafety.hawaii.gov official list (draft's 8:30–4:30 was WRONG)", " (oceansafety.hawaii.gov list)"),
     ("the safest swim in Kailua-Kona town and great for small kids", "the most sheltered water in Kailua-Kona town and popular with small kids"),
-    ("; draft 'Manini Beach' label is incorrect)", ")"),
-    (" NOTE: this is a duplicate/umbrella entry that geographically overlaps the Mahaiʻula and Makalawena records.", ""),
     ("and the island's best all-around swimming beach in calm summer conditions — but it leads Hawaiʻi in shorebreak spinal injuries. The gentler southern end is safer.", "that draws swimmers in calm summer conditions, but it leads Hawaiʻi in shorebreak spinal injuries. The southern end is gentler."),
-    ("The calmest, most protected swimming on the Kohala coast — an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
+    ("The calmest, most protected swimming on the Kohala coast: an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
     ("The calm brackish lagoon is the safest swim; do not", "The calm brackish lagoon is the sheltered water; do not"),
     ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
     ("makes this the safest spot for toddlers near Hilo", "makes this a sheltered spot for toddlers near Hilo"),
-    ("The walled keiki pool is the safest Hilo spot for small children, but", "The walled keiki pool is sheltered for small children, but"),
     ("; safest treated as look-don't-touch", "; treat it as look-don't-touch"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
@@ -289,6 +284,13 @@ OPEN_NOTES = {
                     "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 26, 2026). It also closed for surf on "
                     "December 9 and December 16 and reopened within two days each time, so read the red notice bar at the top of "
                     "dlnr.hawaii.gov/dsp before you drive out.",
+    # Read 26 Dec 2026: Hawaii Tribune-Herald of Dec 14, 2026 and Honolulu Star-Advertiser of Dec 17, 2026, both quoting the
+    # mayor's office. Take this line out when the County staffs the tower again, together with the one in TOWER_SHUT below.
+    # CLAUDE.md lists the other places that say it.
+    "punaluu": "The beach stays open to the public. The County lifeguard station and the restrooms are closed for now, because the "
+               "area has no water service, and the mayor's office said in mid December 2026 that there are no lifeguards. The County's "
+               "lease on the park ended on August 29, 2026. A temporary one began in early December and runs to April 2, 2027, while "
+               "the County works to buy the land (Hawaiʻi Tribune-Herald, December 14, 2026).",
 }
 
 
@@ -324,6 +326,31 @@ def open_note(bid, day=None):
 # long. Only for a gate that stays shut for weeks: a surf closure lasts a day or two, and most lists are not built daily.
 LIST_NOTES = {
     "polihale": "State Parks locked the gate in September 2026, and we found no notice that reopens it as of December 26, 2026.",
+}
+
+
+# A tower on the State list that nobody staffs for now. The record says lg:"none" and why; this is the line on the lists of
+# guarded beaches, which leave the beach out. Take it out the day the tower is staffed again.
+TOWER_SHUT = {
+    "punaluu": "The State list names it, but the County lifeguard station there is closed for now, because the area has no water "
+               "service (mayor's office, December 14, 2026).",
+}
+
+
+def tower_shut(beaches):
+    """'Left out for now: Punaluʻu Black Sand Beach. The State list names it, but ...', or '' when every listed tower is staffed."""
+    return " ".join(f"Left out for now: {clean(b['name'])}. {TOWER_SHUT[b['id']]}" for b in beaches if b["id"] in TOWER_SHUT)
+
+
+# Towers the County itself named as the ones it leaves without a guard most often: Fire Commission meeting of Aug 27, 2026, in
+# the Hawaii Tribune-Herald and West Hawaii Today of Sept 10, 2026 (72 officers for 17 towers, nine posts vacant, guards moved
+# from quiet beaches to busy ones). Goes in the lifeguard answer, after the hours. The same fact is in the danger line or the
+# tip of these four records in data/hawaii.js. Read again when the County says the posts are filled.
+SHORT_STAFFED = "Hawaiʻi County said in August 2026 that it is short of lifeguards and that "
+TOWER_NOTES = {
+    **{k: SHORT_STAFFED + "this tower is among the least staffed, so look for a lifeguard in it before you get in."
+       for k in ("spencer", "onekahakaha", "carlsmith")},
+    "hapuna": SHORT_STAFFED + "the north tower here is among the least staffed, so get in only in front of a tower with a lifeguard in it.",
 }
 
 
@@ -368,7 +395,8 @@ def faqs(b, kw, chans, isl):
     out.append(open_qa(b["id"], name, isl["agency"]))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
-        a = (f"{end(lg)} Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
+        watch = TOWER_NOTES.get(b["id"], "")
+        a = (f"{end(lg)} {watch + ' ' if watch else ''}Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
              if guarded(b) else
              f"{end(lg)} The State of Hawaiʻi keeps the list of lifeguarded beaches, and {isl['agency']} runs the towers on {isl['label']}.")
         out.append((q, a))
