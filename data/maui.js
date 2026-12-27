@@ -346,7 +346,7 @@
       "swim",
       "walk"
     ],
-    "tip": "Shallow, calm reef known as a turtle-cleaning station, with easy entry — but Olowalu is the ONLY Maui beach with permanent shark-warning signs (a reef-shark pupping ground). Snorkel only in clear water, never at dawn/dusk or after rain when water is murky. The reef is fragile and very shallow — float, never stand, and go at higher tide.",
+    "tip": "Shallow reef, usually calm and known as a turtle-cleaning station, with easy entry. But Olowalu is the ONLY Maui beach with permanent shark-warning signs (a reef-shark pupping ground). Snorkel only in clear water, never at dawn/dusk or after rain when water is murky. The reef is fragile and very shallow: float, never stand, and go at higher tide.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Olowalu_beach_looking_north.jpg?width=800", "photo_credit": "Skier Dude / CC BY-SA 3.0",
     "pois": [],
     "danger": "No lifeguard. Olowalu has permanent posted shark-warning signs — it is a known reef-shark pupping ground with elevated shark presence (rare attacks, but real). Avoid murky/turbid water, dawn/dusk, and post-rain runoff. Very shallow coral makes low tide hazardous to swimmers and reef alike.",
@@ -1653,7 +1653,7 @@
     "black": false,
     "water_temp": 79,
     "access_level": "easy",
-    "parking": "Free parking at Kalepolepo Beach Park and the Mai Poina ʻOe Iaʻu lot along South Kīhei Rd.",
+    "parking": "Free parking at the Mai Poina ʻOe Iaʻu lot along South Kīhei Rd. The lot at Kalepolepo Park is closed for now: Maui County lists that park as closed after storm damage (County page updated December 21, 2026).",
     "intents": [
       "walk",
       "sunset",
@@ -1663,7 +1663,7 @@
     "pois": [],
     "warning_only": false,
     "danger": "No lifeguard. Strong afternoon trade winds blow straight offshore here and can push swimmers and paddlers out to sea. Swim only in the early morning and stay near shore.",
-    "source_notes": "Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Sugar Beach, Kīhei). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY"
+    "source_notes": "Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Sugar Beach, Kīhei). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY Kalepolepo Park closed: mauicounty.gov/3252 updated Dec 21, 2026, read through web search Dec 26 2026."
   },
   {
     "id": "palauea_white_rock",
