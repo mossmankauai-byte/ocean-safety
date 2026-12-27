@@ -2696,7 +2696,7 @@ const ISLANDS = {
     regions:[
       {key:'west',  label:'West',  r:'West Maui',  centroid:{lat:20.92,lon:-156.69}},
       {key:'south', label:'South', r:'South Maui', centroid:{lat:20.71,lon:-156.45}},
-      {key:'north', label:'North',r:'North Shore',centroid:{lat:20.93,lon:-156.36}},
+      {key:'north', label:'North',r:'North Shore',also:['Central Maui'],centroid:{lat:20.93,lon:-156.36}},
       {key:'east',  label:'East',  r:'East/Hāna',  centroid:{lat:20.76,lon:-155.99}}
     ],
     data:null   // lazy-loaded from /data/maui.js at step 6
@@ -2825,7 +2825,7 @@ const ISLANDS = {
     regions:[
       {key:'north',    label:'North', r:'North Shore', centroid:{lat:21.65,lon:-158.06}},
       {key:'windward', label:'East',    r:'Windward',    centroid:{lat:21.40,lon:-157.73}},
-      {key:'south',    label:'South',       r:'South Shore', centroid:{lat:21.275,lon:-157.82}},
+      {key:'south',    label:'South',       r:'South Shore', also:['Honolulu'], centroid:{lat:21.275,lon:-157.82}},
       {key:'leeward',  label:'West',     r:'Leeward',     centroid:{lat:21.40,lon:-158.15}}
     ],
     data:null   // lazy-loaded from /data/oahu.js
@@ -3132,6 +3132,7 @@ window.switchLang = function(code){
   function tnode(node){
     var raw=node.nodeValue; if(!raw) return; var key=norm(raw); if(!key) return;
     var el=node.parentNode, k=el&&el.getAttribute&&el.getAttribute('data-k');
+    if(el&&/^(?:SCRIPT|STYLE)$/.test(el.nodeName)) return;   // code: on a slow connection the last script of the page can arrive after the dictionary, in pieces
     var t=k?DICT[k]:null; if(t==null) t=DICT[key]; if(t==null && PATS.length) t=tpat(key); if(t!=null && t!==key){ var lead=(raw.match(/^\s*/)||[''])[0], trail=(raw.match(/\s*$/)||[''])[0]; node.nodeValue=lead+t+trail; }
   }
   function sweep(root){
@@ -6325,8 +6326,9 @@ function nwsAreaNote(region){
 // (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
 // a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
 // stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+function _seaShores(x){ return (x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)); }
 function nwsPlace(x){
-  const l=(x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
+  const l=_seaShores(x).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
   const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
   return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
 }
@@ -6505,7 +6507,10 @@ function score(b,c,ints){
 // CONDITIONS — OFFLINE SNAPSHOT (2026-04-25, Kauai late April)
 // Live data replaced with snapshot. Edit SNAP below to test different scenarios.
 // LIVE CONDITIONS — Open-Meteo (free, no API key)
-// Save layer — persistable favorites keyed by `${kind}:${id}` so any entity type can be saved.
+// Save layer: the places a visitor has tapped the heart of, kept on this device and keyed by `${kind}:${id}`. One set
+// holds all islands. A place shows on the island whose lists have it (_savedItem), and no id stands on two islands.
+// What is not in the lists right now is not shown and not counted, and it is never deleted: it can be a place of another
+// island, a partner's pin that has not landed yet, or a restaurant that opens again.
 const KBG_SAVES_KEY = 'kbg_saves_v1';
 // Old → new key renames. Run on load so users who saved before an ID changed don't
 // see their entry vanish ("id not in data") after a data-shape cleanup.
@@ -6625,24 +6630,24 @@ function pcCredit(item){
   return `<div class="pc-credit" title="Photo: ${safe}">Photo: ${safe}</div>`;
 }
 
-// Single source of truth for which kinds are savable and how to resolve their IDs.
-// Used by openSavedSheet (to render cards) AND cleanOrphanedSaves (to drop stale keys
-// on boot — important: prevents the badge count from being inflated by leftover entries
-// from earlier dev iterations where kinds were renamed or items removed).
-// All referenced arrays (B, HIKES, ACTS, etc.) are declared above this line.
+// Single source of truth for which kinds are savable and how to resolve their IDs (_savedItem).
+// The lists are asked for when they are needed: B, HIKES and the rest stand for another island's lists after
+// repointIslandGlobals. Until Dec 27 2026 this table held Kauaʻi's, so a heart tapped on Maui, Oʻahu or Hawaiʻi
+// Island lit up, and the place was dropped at once because Kauaʻi does not have it.
 // PLAN tab data — beach walks + the Ke Ala Hele Makalae bike path (beaches/food/drinks reuse B/FOODS/DRINKS).
 const WALKS=[
   {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
-  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Wild sea-cliff coast past sea caves and dunes; no facilities or lifeguard, bring water.'},
+  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.'},
   {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',note:'Flat seaside walk on the coastal path; shave ice in town.'},
   {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',note:'Protected, family-easy walk by the rock-walled pools.'},
   {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',note:'Two-mile crescent bay to the historic pier.'},
   {id:'walk_haena',name:'Hāʻena / Kēʻē beach walk',n:'Hāʻena walk',r:'North Shore',area:'Hāʻena',kind:'walk',note:'Reef-edge coast with Nāpali views; Hāʻena State Park needs a reservation.'},
   {id:'wwk_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',area:'Waimea Canyon',kind:'walk',note:'Drive-up overlook of the “Grand Canyon of the Pacific”; short paved path to the rail. Go in the morning before the clouds build.'},
   {id:'wwk_swinging_bridge',name:'Hanapēpē Swinging Bridge',n:'Swinging Bridge',r:'West Side',area:'Hanapēpē',kind:'walk',note:'Historic wobbly footbridge over the Hanapēpē River in the old art town.'},
-  {id:'wwk_art_night',name:'Hanapēpē Friday Art Night',n:'Art Night',r:'West Side',area:'Hanapēpē',kind:'walk',note:'Fridays 5 to 8pm: galleries open late, food trucks and live music in Kauaʻi’s art town.'},
-  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'},
-  {id:'wwk_kokee_museum',name:'Kōkeʻe Natural History Museum',n:'Kōkeʻe Museum',r:'West Side',area:'Kōkeʻe',kind:'walk',note:'Small museum and trail maps at ~3,600 ft; a good first stop before the canyon trails.'}
+  {id:'wwk_art_night',name:'Hanapēpē Friday Art Night',n:'Art Night',r:'West Side',area:'Hanapēpē',kind:'walk',hours:'5pm to 8pm Fri',note:'Fridays 5 to 8pm: galleries open late, food trucks and live music in Kauaʻi’s art town.'},
+  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'}
+  // Kōkeʻe Natural History Museum (id wwk_kokee_museum) is out until someone confirms that it is open again after Hurricane Lowell of September 2026.
+  // Its website lists 10:30am to 3:30pm Mon to Fri, 10:30am to 4pm Sat and Sun (read through web search on Dec 27 2026).
 ];
 const PLAN_BIKE=[
   {id:'bike_kahm',name:'Ke Ala Hele Makalae coastal path',n:'Coastal bike path',r:'East Side',area:'Kapaʻa',kind:'bike',note:'~8 mi paved oceanfront path (Lydgate to Ahihi Point), flat and family-easy. Walk it or rent a bike in Kapaʻa. Whales from December to March, monk seals all year.'}
@@ -6674,43 +6679,25 @@ function openWsPoiDirections(id){
 }
 
 const KBG_SAVED_KIND_META = {
-  beach:   {arr: B,            open: 'openSheet',         label: 'Beach',   color: '#0f4c5c'},
-  hike:    {arr: HIKES,        open: 'openHikeSheet',     label: 'Trail',   color: '#4a7c59'},
-  act:     {arr: ACTS,         open: 'openActSheet',      label: 'Family',  color: '#c9a84c'},
-  food:    {arr: FOODS,        open: 'openFoodSheet',     label: 'Food',    color: '#e07856'},
-  grocery: {arr: GROCERIES,    open: 'openGrocerySheet',  label: 'Grocery', color: '#1a7a8a'},
-  gas:     {arr: GAS_STATIONS, open: 'openGasSheet',      label: 'Gas',     color: '#d97706'},
-  craft:   {arr: LOCAL_CRAFTS, open: 'openCraftSheet',    label: 'Craft',   color: '#a855f7'},
-  market:  {arr: FMARKETS,     open: 'openMarketSheet',   label: 'Market',  color: '#16a34a'},
-  drink:   {arr: DRINKS,       open: 'openDrinkSheet',    label: 'Drinks',  color: '#4f46e5'},
-  walk:    {arr: WALKS,        open: 'openPlanInfo',      label: 'Walk',    color: '#4a7c59'},
-  bike:    {arr: PLAN_BIKE,    open: 'openPlanInfo',      label: 'Bike',    color: '#16a34a'},
-  wspoi:   {arr: WS_DISTRICT_POIS, open: 'openWsPoiDirections', label: 'Waikīkī', color: '#0f4c5c'},
-  venue:   {arr: VENUES,       open: 'openVenueSheet',    label: 'Venue',   color: '#0f4c5c'}
+  beach:   {get arr(){ return B; },            open: 'openSheet',         label: 'Beach',   color: '#0f4c5c'},
+  hike:    {get arr(){ return HIKES; },        open: 'openHikeSheet',     label: 'Trail',   color: '#4a7c59'},
+  act:     {get arr(){ return ACTS; },         open: 'openActSheet',      label: 'Family',  color: '#c9a84c'},
+  food:    {get arr(){ return FOODS; },        open: 'openFoodSheet',     label: 'Food',    color: '#e07856'},
+  grocery: {get arr(){ return GROCERIES; },    open: 'openGrocerySheet',  label: 'Grocery', color: '#1a7a8a'},
+  gas:     {get arr(){ return GAS_STATIONS; }, open: 'openGasSheet',      label: 'Gas',     color: '#d97706'},
+  craft:   {get arr(){ return LOCAL_CRAFTS; }, open: 'openCraftSheet',    label: 'Craft',   color: '#a855f7'},
+  market:  {get arr(){ return FMARKETS; },     open: 'openMarketSheet',   label: 'Market',  color: '#16a34a'},
+  drink:   {get arr(){ return DRINKS; },       open: 'openDrinkSheet',    label: 'Drinks',  color: '#4f46e5'},
+  walk:    {get arr(){ return ACTIVE.slug === 'kauai' ? WALKS : []; },      open: 'openPlanInfo',      label: 'Walk',    color: '#4a7c59'},
+  bike:    {get arr(){ return ACTIVE.slug === 'kauai' ? PLAN_BIKE : []; },  open: 'openPlanInfo',      label: 'Bike',    color: '#16a34a'},
+  wspoi:   {get arr(){ return ACTIVE.slug === 'oahu' ? WS_DISTRICT_POIS : []; }, open: 'openWsPoiDirections', label: 'Waikīkī', color: '#0f4c5c'},
+  venue:   {get arr(){ return VENUES; },       open: 'openVenueSheet',    label: 'Venue',   color: '#0f4c5c'}
 };
 
-// Walk saved keys and drop any whose kind:id no longer resolves to a real item.
-// Returns the number of keys removed (for debug log). Safe to call repeatedly.
-function cleanOrphanedSaves(){
-  const s = getSavedSet();
-  const before = Object.keys(s).length;
-  let removed = 0;
-  Object.keys(s).forEach(k => {
-    const idx = k.indexOf(':');
-    if(idx < 0){ delete s[k]; removed++; return; }
-    const kind = k.slice(0, idx);
-    const id = k.slice(idx + 1);
-    const meta = KBG_SAVED_KIND_META[kind];
-    if(!meta || !Array.isArray(meta.arr) || !meta.arr.find(x => x.id === id)){
-      delete s[k];
-      removed++;
-    }
-  });
-  if(removed > 0){
-    persistSavedSet(s);
-    if(window._debugMode) console.log('[saves] cleaned', removed, 'orphan(s) — was', before, 'now', before - removed);
-  }
-  return removed;
+// The place a saved key names, or null when this island's lists do not have it.
+function _savedItem(kind, id){
+  const meta = KBG_SAVED_KIND_META[kind], arr = meta && meta.arr;
+  return (Array.isArray(arr) && arr.find(x => x.id === id)) || null;
 }
 const SNAP={wind:14, wd:75, cloud:30, uv:11, rain:6, precip_chance:15, surf:2.5, swell_dir:320, period:10, tide:1.9, tt:'rising'};
 
@@ -8960,10 +8947,14 @@ function _planOpenFor(item,part){
 }
 // Shave ice, sweets, juice and coffee are a stop on the way, not a lunch or a dinner.
 var _PLAN_SNACK=/^(?:shave ice|ice cream|desserts?|donuts|juice|a[cç]a[ií]|coffee|old-school bakery|bakery \/ (?:malasadas|donuts|coffee))/i;
+// Is a place in the area of the plan? A record can name a town or a district instead of a side: `also` in ISLANDS says which side has it.
+function _planIn(x){ return x.r===_planArea || ((window.ACTIVE&&ACTIVE.regions)||[]).some(function(g){ return g.r===_planArea && (g.also||[]).indexOf(x.r)>=0; }); }
+// The places of a list that are in it, the side's own first: from Pāʻia, coffee in Wailuku is a drive of 20 minutes.
+function _planHere(list){ return list.filter(_planIn).sort(function(a,b){ return (b.r===_planArea)-(a.r===_planArea); }); }
 // The places to eat or drink that a plan can offer in its area at one part of the day. Vendors inside a venue (Coconut Marketplace)
 // stay out: most have no sourced hours, and unknown hours read as open. They stay reachable on Town through the venue pin.
 function _planPlaces(list,part){
-  return list.filter(function(x){ return x.r===_planArea && !x.venue && _planOpenFor(x,part) && !((part==='lunch'||part==='dinner') && _PLAN_SNACK.test(x.type||'')); });
+  return _planHere(list).filter(function(x){ return !x.venue && _planOpenFor(x,part) && !((part==='lunch'||part==='dinner') && _PLAN_SNACK.test(x.type||'')); });
 }
 // Pick the top choice normally, or a random valid one when Shuffle is on.
 function _planChoose(list){ if(!list||!list.length) return null; return (_planRandom && list.length>1) ? list[Math.floor(Math.random()*list.length)] : list[0]; }
@@ -8979,17 +8970,36 @@ function _planDefaultArea(){ var a=_planAreas(); return a[0]&&a[0].key; }
 // Walks + the Kapaʻa bike path are Kauaʻi-only datasets (they are NOT repointed by
 // repointIslandGlobals). Never serve them on another island.
 function _planIsKauai(){ return ((window.ACTIVE&&ACTIVE.slug)||'kauai')==='kauai'; }
-function _planWalks(){ return _planIsKauai() ? WALKS.filter(function(x){return !_planShoreNws(x);}) : []; }
-// Island-safe "on land" slot: a local walk if this island has them, else a real family
-// activity from the island's own ACTS, else nothing (caller renders the unknown card).
-function _planLandPick(area,part,used){
+// STOPS ON LAND, for a day or an hour without a beach to send anyone to. In big surf or brown water nothing by the sea is one but the paved bike path
+// of Kauaʻi's east side: no walk along the sand, no lookout the waves reach. After a day of heavy rain no trail is one either, and what stands under a roof comes first. A beach with a
+// second card among the activities (beach_id) is never one: a plan names a beach only as a beach, with the call on its water. Until December 27,
+// 2026 a plan could say "We kept the day on land" and send people to Hoʻokipa Beach or Lanikai.
+function _planRough(){ return _planDayOutlook()==='rough'; }
+function _planWet(){ return !!getShoreConditions(_planArea,_planDay).brown; }
+function _planWalks(part){
+  var rough=_planRough();
+  return _planIsKauai() ? WALKS.filter(function(x){ return _planIn(x) && _planOpenFor(x,part) && !(rough&&_PLAN_SHORE_WALK[x.id]) && !_planShoreNws(x); }) : [];
+}
+function _planActs(part){
+  var rough=_planRough(), wet=_planWet();
+  var l=_planHere(ACTS).filter(function(x){ return !x.beach_id && !(rough&&x.sea) && !(wet&&x.type==='hike') && !x.park_closed && _planOpenFor(x,part) && !_planShoreNws(x); });
+  var roof=function(x){ return (x.tags||[]).some(function(k){ return k==='rain_ok'||k==='indoor'; })?2:x.type==='scenic'||x.type==='playground'?0:1; };
+  return wet ? l.sort(function(a,b){ return roof(b)-roof(a); }) : l;
+}
+// Trails with no closure notice, the easy ones first. Strenuous ones only on the west side of Kauaʻi, where the plan is made of canyon trails.
+function _planTrails(){
+  if(_planIsKauai()) return _planArea==='West Side' ? _planWestHikes() : [];
+  var o={easy:0,moderate:1}, rough=_planRough();
+  return _planWet() ? [] : _planHere(HIKES).filter(function(h){ return !h.status && h.difficulty in o && !(rough&&h.sea) && !_planShoreNws(h); }).sort(function(a,b){ return o[a.difficulty]-o[b.difficulty]; });
+}
+// The one to offer: a walk or the bike path of Kauaʻi, else something to do, else a trail, else null, and the day has one stop less.
+function _planLandPick(part,used){
   used=used||[];
-  var w=_planSavedFirst(_planWalks().filter(function(x){return x.r===area && used.indexOf(x.id)<0;}),'walk')[0];
-  if(w) return {kind:(w.kind||'walk'),ref:w};
-  if(_planIsKauai() && area==='East Side' && PLAN_BIKE[0]) return {kind:'bike',ref:PLAN_BIKE[0]};
-  var a=_planChoose(_planSavedFirst((typeof ACTS!=='undefined'?ACTS:[]).filter(function(x){return x.r===area && !x.park_closed && _planOpenFor(x,part) && used.indexOf(x.id)<0 && !_planShoreNws(x);}),'act'));
-  if(a) return {kind:'act',ref:a};
-  return null;
+  var left=function(l,kind){ return _planSavedFirst(l.filter(function(x){ return used.indexOf(x.id)<0; }),kind); };
+  var w=left(_planWalks(part),'walk')[0]; if(w) return {kind:'walk',ref:w};
+  var bike=_planIsKauai() && _planArea==='East Side' && left(PLAN_BIKE,'bike')[0]; if(bike && !_planWet()) return {kind:'bike',ref:bike};
+  var a=_planChoose(left(_planActs(part),'act')); if(a) return {kind:'act',ref:a};
+  var h=_planChoose(left(_planTrails(),'hike')); return h ? {kind:'hike',ref:h} : null;
 }
 var PLAN_VIBES=[{key:'chill',label:'Beach & chill',ints:['swim','walk']},{key:'snorkel',label:'Snorkel',ints:['snorkel']},{key:'family',label:'Family',ints:['swim','snorkel']},{key:'adventure',label:'Adventure',ints:['walk','tidepools']},{key:'food',label:'Foodie',ints:['swim','walk']}];
 var PLAN_KMETA={beach:{label:'Beach',color:'#0f4c5c'},drink:{label:'Coffee',color:'#4f46e5'},food:{label:'Eat',color:'#e07856'},walk:{label:'Walk',color:'#4a7c59'},bike:{label:'Ride',color:'#16a34a'},hike:{label:'Hike',color:'#4a7c59'},act:{label:'Family',color:'#c9a84c'},tour:{label:'Tour',color:'#c9a84c'}};
@@ -9019,11 +9029,11 @@ function _planWaterRank(b){
 // Surf alert on the planned shore during that day's beach hours, and per beach.
 function _planNws(i){ var d=_nwsDay(i==null?_planDay:i); return nwsArea(_planArea,d[0],d[1]); }
 function _planBeachNws(b){ var d=_nwsDay(_planDay); return nwsFor(b,d[0],d[1]); }
-// A walk along the sand, or an activity within half a kilometer of a covered beach, is on that beach too.
+// A walk along the sand, a place by the sea, or one within half a kilometer of a covered beach, is on that shore too.
 var _PLAN_SHORE_WALK={walk_poipu:'poipu',walk_mahaulepu:'mahaulepu',walk_lydgate:'lydgate',walk_hanalei:'hanalei',walk_haena:'haena',wwk_glass_beach:'salt_pond'};
 function _planShoreNws(x){
   var id=_PLAN_SHORE_WALK[x.id];
-  return B.some(function(b){
+  return _seaShores(x).some(_planBeachNws) || B.some(function(b){
     var near=id?b.id===id:(typeof x.lat==='number' && Math.hypot(x.lat-b.lat,(x.lon-b.lon)*Math.cos(b.lat*Math.PI/180))*111<.5);
     return near && !!_planBeachNws(b);
   });
@@ -9049,21 +9059,21 @@ function _planGoodBeaches(){
 function _planAfternoon(slots){
   if(_planIsKauai() && _planArea==='West Side'){
     if(_planDayOutlook()==='ok'){ var sp=B.filter(function(b){return b.id==='salt_pond' && !b.park_closed && !_planBeachNws(b) && _planWaterRank(b)>0;})[0]; if(sp) return {when:'Afternoon',kind:'beach',ref:sp}; }
-    var ww=_planChoose(_planSavedFirst(_planWalks().filter(function(x){return x.r==='West Side';}),'walk'));
+    var ww=_planChoose(_planSavedFirst(_planWalks('afternoon'),'walk'));
     if(ww) return {when:'Afternoon',kind:'walk',ref:ww}; // a West thing-to-do (canyon lookout, Hanapēpē, Glass Beach, Russian Fort)
     var usedH=slots.filter(function(s){return s.kind==='hike';}).map(function(s){return s.ref.id;});
     var h2=_planChoose(_planSavedFirst(_planWestHikes().filter(function(h){return usedH.indexOf(h.id)<0;}),'hike'))||_planWestHikes()[0];
     if(h2) return {when:'Afternoon',kind:'hike',ref:h2};
   }
-  if(_planIsKauai() && _planArea==='East Side') return {when:'Afternoon',kind:'bike',ref:PLAN_BIKE[0]};
+  if(_planIsKauai() && _planArea==='East Side' && !_planWet() && !slots.some(function(s){return s.ref===PLAN_BIKE[0];})) return {when:'Afternoon',kind:'bike',ref:PLAN_BIKE[0]};
   if(_planDayOutlook()==='ok'){
     var usedB=slots.filter(function(s){return s.kind==='beach';}).map(function(s){return s.ref.id;});
     var b2=_planChoose(_planGoodBeaches().filter(function(b){return usedB.indexOf(b.id)<0;}));
     if(b2) return {when:'Afternoon',kind:'beach',ref:b2};
   }
   // Skip a walk or activity already in the morning, so the same place never fills two slots.
-  var lp=_planLandPick(_planArea, 'afternoon', slots.filter(function(s){return s.ref;}).map(function(s){return s.ref.id;}));
-  return lp ? {when:'Afternoon',kind:lp.kind,ref:lp.ref} : {when:'Afternoon',kind:'unknown'};
+  var lp=_planLandPick('afternoon', slots.filter(function(s){return s.ref;}).map(function(s){return s.ref.id;}));
+  return lp && {when:'Afternoon',kind:lp.kind,ref:lp.ref};
 }
 function buildPlanDay(){
   if(nwsHalt(_planDay)) return [];   // a tsunami or a storm alert on that day: nothing is planned
@@ -9076,22 +9086,17 @@ function buildPlanDay(){
   var outlook=_planDayOutlook();
   if(_planIsKauai() && area==='West Side'){
     var whs=_planWestHikes();
-    if(_planVibe==='family'||_planVibe==='chill'){ var easy=whs.filter(function(h){return (h.difficulty||'').toLowerCase()==='easy';}); if(easy.length) whs=easy; } // easy lookouts for family/chill
+    if(_planVibe==='family'||_planVibe==='chill'||c.brown){ var easy=whs.filter(function(h){return (h.difficulty||'').toLowerCase()==='easy';}); if(easy.length) whs=easy; } // easy lookouts for family/chill
     var wh=_planChoose(_planSavedFirst(whs,'hike'))||whs[0]||_planWestHikes()[0];
     if(wh) slots.push({when:'Late morning',kind:'hike',ref:wh}); else slots.push({when:'Late morning',kind:'unknown'});
   } else if(outlook==='unknown'){
     slots.push({when:'Late morning',kind:'unknown'});
-  } else if(outlook==='rough'){
-    var wr=_planLandPick(area,'late');
-    slots.push(wr?{when:'Late morning',kind:wr.kind,ref:wr.ref}:{when:'Late morning',kind:'unknown'});
   } else {
-    var good=_planGoodBeaches();
-    if(good.length) slots.push({when:'Late morning',kind:'beach',ref:_planChoose(good)});
-    else { var w=_planLandPick(area,'late'); slots.push(w?{when:'Late morning',kind:w.kind,ref:w.ref}:{when:'Late morning',kind:'unknown'}); }
+    var good=outlook==='rough'?[]:_planGoodBeaches(), late=good.length?{kind:'beach',ref:_planChoose(good)}:_planLandPick('late');
+    if(late) slots.push({when:'Late morning',kind:late.kind,ref:late.ref});
   }
   var lf=_planChoose(_planSavedFirst(_planPlaces(FOODS,'lunch'),'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
-  if(_planTours && !window.OS_WIDGET){ var t=pickFeaturedTour(c); if(t) slots.push({when:'Afternoon',kind:'tour',ref:t}); else slots.push(_planAfternoon(slots)); }
-  else slots.push(_planAfternoon(slots));
+  var t=_planTours && !window.OS_WIDGET && pickFeaturedTour(c), noon=t?{when:'Afternoon',kind:'tour',ref:t}:_planAfternoon(slots); if(noon) slots.push(noon);
   var usedFood=slots.filter(function(s){return s.kind==='food';}).map(function(s){return s.ref.id;});
   var dfAll=_planPlaces(FOODS,'dinner'), dfNew=dfAll.filter(function(x){return usedFood.indexOf(x.id)<0;});   // the lunch place again only when nothing else is open
   var df=_planChoose(_planSavedFirst(dfNew.length?dfNew:dfAll,'food')); if(df) slots.push({when:'Evening',kind:'food',ref:df});
@@ -9101,13 +9106,12 @@ function buildPlanDay(){
 function _planSlotSub(s){
   var it=s.ref;
   if(s.kind==='beach'){
-    var word, _pn=_planBeachNws(it);
+    // The call on the beach's own card. For a later day there is none, only what the beach is known for.
+    var word='', _pn=_planBeachNws(it), _sc=_planDay===0 && typeof scored!=='undefined' && scored[it.id], ints=_planVibeObj().ints;
     if(_pn) word=_pn.ev+'. Stay out of the water';
-    else if(_planDay===0 && typeof scored!=='undefined' && scored[it.id]){
-      var st=waterScore(it).status; if(st==='green' && nwsUn()) st='yellow';
-      word=st==='green'?('Good for '+_planVibeObj().label.toLowerCase()+' today'):st==='yellow'?'Okay today, use caution':st==='warning'?(it.danger||'Use caution'):'Calmer water elsewhere today';
-    } else word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
-    return word+' · '+it.r;
+    else if(_sc) word=it.warning_only||outWhy(it,_sc._c)?'Stay out of the water today':waterScore(it).status==='green'&&!nwsUn()?'Good today':'Okay, use caution';
+    else if((it.intents||[]).some(function(k){return ints.indexOf(k)>=0;})) word='Popular '+_planVibeObj().label.toLowerCase()+' spot';
+    return (word?word+' · ':'')+it.r;
   }
   if(s.kind==='drink'||s.kind==='food') return (it.type||'')+' · '+it.r+(it.price?' · '+it.price:'');
   if(s.kind==='walk'||s.kind==='bike') return _planClip(it.note||'',80)+' · '+it.r;
@@ -9172,7 +9176,8 @@ function _planWhy(){
   var halt=nwsHalt(_planDay);
   if(halt) return '<div class="plan-why '+(nwsRank(halt)>0?'bad':'ok')+'"><span class="plan-why-dot"></span><div><b>'+halt.ev+'</b>'+(nwsRank(halt)>0?_nwsCall(halt):'')+'<p>'+nwsSay(halt)+' '+nwsWhy(null,halt)+' '+nwsMore(halt)+' <span>We make no plan for this day while it is in effect.</span></p></div></div>';
   var outlook=_planDayOutlook(), c=getShoreConditions(_planArea,_planDay), area=_planArea;
-  var land=_planSlots&&_planSlots.some(function(s){return (s.kind==='walk'||s.kind==='bike'||s.kind==='act') && s.when==='Late morning';});
+  // No beach to send anyone to at ten. The west side of Kauaʻi starts on a trail on every day.
+  var ten=(_planSlots||[]).filter(function(s){return s.when==='Late morning';})[0], land=!(_planIsKauai()&&area==='West Side') && !(ten&&(ten.kind==='beach'||ten.kind==='unknown'));
   var tone, title, sub, nw=_planNws(), pick='<span>Pick protected spots and swim near a lifeguard.</span>';
   var nums=[];
   if(typeof c.es==='number' && !c.surf_unknown && !nw) nums.push('Surf about '+c.es.toFixed(1)+' ft');
@@ -9182,7 +9187,7 @@ function _planWhy(){
     sub=(!_planDay&&nw.from>Date.now()?nwsSayAhead(nw):'<span>From the National Weather Service'+(nw.end?', until '+nwsWhen(nw.to,1):'')+'.</span>')+' <span>High surf alerts cover '+nw.n+' of the '+nw.m+' beaches we list here.</span> <span>Stay out of the water at those beaches.</span>'; }
   else if(outlook==='unknown'){ tone='none'; title="We can't read the surf right now"; sub='<span>Check posted signs and lifeguards before you go in.</span>'; }
   else if(outlook==='rough'){ tone='bad'; title=c.brown&&!(c.es>6)?'Brown water likely':'Big surf around '+area; sub=numTxt+' <span>We kept the day on land.</span>'; }
-  else if(land){ tone='ok'; title=area+" beaches aren't great "+(_planDay===0?'today':'that day'); sub=numTxt+' <span>A coastal walk is the better call.</span>'; }
+  else if(land){ tone='ok'; title=area+" beaches aren't great "+(_planDay===0?'today':'that day'); sub=numTxt+(ten&&(ten.kind==='walk'||ten.kind==='bike')?' <span>A coastal walk is the better call.</span>':' <span>We kept the day on land.</span>'); }
   else if(c.es>=4){ tone='bad'; title='Big surf around '+area; sub=numTxt+' '+pick; }
   else if(nwsUn()){ tone='ok'; title='Check for a High Surf Advisory first'; sub=numTxt; }
   else if(c.nws_soon){ tone='ok'; title='Use caution today'; sub=numTxt; }
@@ -9307,12 +9312,12 @@ function planRandomize(){ _planRandom=true; planRebuild(); }
 
 function planSwap(idx){
   _planPickSlot=idx;
-  var s=_planSlots[idx], kind=s.kind, area=_planArea, opts=[];
-  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b);}).map(function(b){return {kind:'beach',it:b};});
+  var s=_planSlots[idx], kind=s.kind, area=_planArea, part=s.when==='Afternoon'?'afternoon':'late', opts=[];
+  if(kind==='beach') opts=B.filter(function(b){return b.r===area && !b.warning_only && !b.park_closed && !_planBeachNws(b) && _planWaterRank(b)>0;}).sort(function(a,b){return _planWaterRank(b)-_planWaterRank(a);}).map(function(b){return {kind:'beach',it:b};});
   else if(kind==='drink') opts=_planPlaces(DRINKS,'morning').map(function(x){return {kind:'drink',it:x};});
   else if(kind==='food') opts=_planPlaces(FOODS,s.when==='Morning'?'morning':s.when==='Evening'?'dinner':'lunch').map(function(x){return {kind:'food',it:x};});
-  else if(kind==='walk'||kind==='bike') opts=WALKS.filter(function(x){return x.r===area && !_planShoreNws(x);}).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));
-  else if(kind==='hike') opts=_planWestHikes().map(function(h){return {kind:'hike',it:h};});
+  else if(kind==='walk'||kind==='bike') opts=_planWalks(part).map(function(x){return {kind:'walk',it:x};}).concat(PLAN_BIKE.filter(function(x){return x.r===area;}).map(function(x){return {kind:'bike',it:x};}));
+  else if(kind==='hike'||kind==='act') opts=(_planIsKauai()&&kind==='hike'?[]:_planActs(part)).map(function(x){return {kind:'act',it:x};}).concat(_planTrails().map(function(h){return {kind:'hike',it:h};}));
   else { renderPlanDay(); return; }
   opts.sort(function(a,b){var sa=isSaved(a.kind,a.it.id)?1:0,sb=isSaved(b.kind,b.it.id)?1:0;return sb-sa;});
   // Drop down under the stop: each option with a picture and a heart, so a visitor can
@@ -9323,7 +9328,7 @@ function planSwap(idx){
   document.querySelectorAll('#sc .plan-slot.dd-on').forEach(function(e){e.classList.remove('dd-on');});
   if(wasThis) return;
   var list=opts.map(function(o){
-    var nm=o.it.name||o.it.n||'', sub=(o.it.type||_planClip(o.it.note||'',70)||'')+' · '+o.it.r+(o.it.price?' · '+o.it.price:'');
+    var nm=o.it.name||o.it.n||'', sub=_planSlotSub({kind:o.kind,ref:o.it});   // as on the stop itself: a beach comes with its call
     var ph=heroPhoto(o.it), m=PLAN_KMETA[o.kind]||PLAN_KMETA.beach;
     var bg=ph?'url("'+ph+'") center/cover,'+m.color:(o.kind==='beach'&&typeof generativeBg==='function')?generativeBg(o.it):'linear-gradient(135deg,'+m.color+',#1a7a8a)';
     var th='<div class="plan-th" style="background:'+bg+'">'+(ph?'':'<span>'+m.label+'</span>')+'</div>';
@@ -9331,7 +9336,7 @@ function planSwap(idx){
     return '<div class="plan-opt" onclick="planApply('+idx+',\''+o.kind+'\',\''+o.it.id+'\')">'+th+'<div class="plan-opt-b"><div class="plan-opt-n">'+nm+'</div><div class="plan-opt-s">'+sub+'</div>'+cred+'</div>'+heartButton(o.kind,o.it.id)+'</div>';
   }).join('');
   var slot=document.querySelectorAll('#sc .plan-day .plan-slot')[idx];
-  var dd='<div class="plan-dd" data-idx="'+idx+'"><div class="plan-dd-h">Swap '+s.when.toLowerCase()+' in '+area+'. Tap the heart to save a place, saved first.</div>'+list+'</div>';
+  var dd='<div class="plan-dd" data-idx="'+idx+'"><div class="plan-dd-h"><span>Swap '+s.when.toLowerCase()+' in '+area+'.</span> <span>Tap the heart to save a place, saved first.</span></div>'+list+'</div>';
   if(slot){ slot.classList.add('dd-on'); slot.insertAdjacentHTML('afterend',dd); var el=slot.nextElementSibling; if(el&&el.scrollIntoView) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
   else {
     document.getElementById('sc').innerHTML=
@@ -9340,8 +9345,7 @@ function planSwap(idx){
   }
 }
 function planApply(idx,kind,id){
-  var arr=kind==='beach'?B:kind==='drink'?DRINKS:kind==='food'?FOODS:kind==='bike'?PLAN_BIKE:kind==='hike'?HIKES:WALKS;
-  var it=arr.filter(function(x){return x.id===id;})[0]; if(!it) return;
+  var it=_savedItem(kind,id); if(!it) return;
   _planSlots[idx]={when:_planSlots[idx].when,kind:kind,ref:it};
   _planSaved=false; renderPlanDay();
 }
@@ -13407,13 +13411,9 @@ function updateLiveNow(){
 }
 
 function updateSavedBadge(){
-  // Clean orphans before counting so the badge can never report stale entries that no
-  // longer resolve to a real item. This is what was making "first save" read as 2 or 3.
-  cleanOrphanedSaves();
-  const saved = getSavedSet();
-  const count = Object.keys(saved).length;
+  // Counts what the list shows: the saved places of this island.
   const badge = document.getElementById('savedCount');
-  if(badge) badge.textContent = count;
+  if(badge) badge.textContent = getSavedCards().length;
   // Pill stays visible at all times (count of 0 reads as a clear "tap-to-save" affordance).
 }
 
@@ -13469,16 +13469,19 @@ const OS_VERDICT_COL = {green:'#16a34a', yellow:'#d97706', red:'#b91c1c', warnin
 const KIND_LABEL = {beach:'Beaches', hike:'Trails', act:'Family', food:'Food', grocery:'Grocery', gas:'Gas', craft:'Crafts', market:'Markets', drink:'Drinks', walk:'Walks', bike:'Bikes', venue:'Venues'};
 
 function getSavedCards(){
-  cleanOrphanedSaves();
   const saved = getSavedSet();
   return Object.keys(saved).map(k => {
     const idx = k.indexOf(':'); const kind = k.slice(0, idx); const id = k.slice(idx + 1);
-    const meta = KBG_SAVED_KIND_META[kind];
-    if(!meta || !Array.isArray(meta.arr)) return null;
-    const item = meta.arr.find(x => x.id === id);
-    if(!item) return null;
-    return {kind, id, item, meta, savedAt: saved[k], key: k};
+    const item = _savedItem(kind, id);
+    return item && {kind, id, item, meta: KBG_SAVED_KIND_META[kind], savedAt: saved[k], key: k};
   }).filter(Boolean);
+}
+// "Clear all" takes off what this island's list shows and leaves the other islands' places alone.
+function clearSaved(){
+  const s = getSavedSet();
+  getSavedCards().forEach(c => { delete s[c.key]; });
+  persistSavedSet(s);
+  updateSavedBadge(); renderSavedSheetBody();
 }
 
 // Live verdict for a saved beach: {status, color, reason}. Non-beach -> null.
@@ -13582,7 +13585,7 @@ function renderNowBody(allCards){
   html += sec('Not recommended', '#b91c1c', notRec, 'Warnings or dangerous conditions. Stay out of the water.');
   html += sec('Conditions unknown', '#64748b', unknown, 'Live data isn&rsquo;t current, so these aren&rsquo;t rated. Check conditions on site before you go.');
   html += sec('More saved', 'var(--mute)', others);
-  html += `<button onclick="if(confirm(shT('Clear all ${allCards.length} saved place${allCards.length === 1 ? '' : 's'}? This cannot be undone.'))){ localStorage.removeItem(KBG_SAVES_KEY); updateSavedBadge(); renderSavedSheetBody(); }" style="width:100%;margin-top:16px;padding:8px;background:none;color:var(--mute);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">Clear all saved</button>`;
+  html += `<button onclick="if(confirm(shT('Clear all ${allCards.length} saved place${allCards.length === 1 ? '' : 's'}? This cannot be undone.'))){ clearSaved(); }" style="width:100%;margin-top:16px;padding:8px;background:none;color:var(--mute);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer">Clear all saved</button>`;
   return html;
 }
 
@@ -15378,6 +15381,7 @@ function _townInject(rows){
     arr.push(_townToPoi(row)); n++;
   });
   try { if(typeof renderAll==='function') renderAll(); else if(typeof renderFoods==='function') renderFoods(); } catch(e){}
+  updateSavedBadge();   // a saved partner place counts from now on
   return n;
 }
 
@@ -15493,9 +15497,6 @@ async function boot(){
       }
     }
   } catch(e){}
-  // Drop stale localStorage saves before anything else paints — otherwise the badge,
-  // saved sheet, and any heart-state checks would all read inflated counts.
-  cleanOrphanedSaves();
   // Paint the saved-badge count from localStorage on first load. Without this the
   // badge sits at its HTML default (0) even when 8 items are saved, which mismatches
   // the count visible inside the Saved sheet — that's the "badge says 0 but sheet
@@ -15507,15 +15508,14 @@ async function boot(){
   // user sees "you already have N saved" without needing to open the console. Easy to clear
   // via the banner's CTA → opens the saved sheet (which has Clear all in its hero).
   (function(){
-    const s = getSavedSet();
-    const keys = Object.keys(s);
-    if(window._debugMode) console.log('[saves] loaded with', keys.length, 'saved key(s):', keys);
-    if(keys.length > 0){
+    const n = getSavedCards().length;
+    if(window._debugMode) console.log('[saves] loaded with', Object.keys(getSavedSet()).length, 'saved key(s),', n, 'on this island');
+    if(n > 0){
       setTimeout(() => {
         const banner = document.createElement('div');
         banner.id = 'kbgSavesCarryBanner';
         banner.style.cssText = 'position:fixed;top:env(safe-area-inset-top,16px);left:50%;transform:translateX(-50%) translateY(-100%);background:#0f4c5c;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px;z-index:10000;max-width:92vw;transition:transform .35s ease;cursor:pointer';
-        banner.innerHTML = `<span style="font-size:16px">♥</span><span>You have ${keys.length} saved ${keys.length===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)">Open</span>`;
+        banner.innerHTML = `<span style="font-size:16px">♥</span><span>You have ${n} saved ${n===1?'place':'places'} from before</span><span style="font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.3)" data-k="Open the list">Open</span>`;
         banner.onclick = () => { banner.remove(); if(typeof openSavedSheet === 'function') openSavedSheet(); };
         document.body.appendChild(banner);
         requestAnimationFrame(() => { banner.style.transform = 'translateX(-50%) translateY(0)'; });
