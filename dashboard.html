@@ -6526,7 +6526,7 @@ window.osParseAff = function(v){
 
 <script>
 /* ============ NOTICES (2026-12-27) ============
-   What the agencies say, read once for the Home card and the Today tab: surf alerts from the
+   What the agencies say, read once for the Home card and the Today tab: surf, tsunami and storm alerts from the
    National Weather Service on all four islands (/api/wx?k=alerts) and, for Kauaʻi, the island of the
    Places list, the State's water advisories and the river gauges (/api/water). They come before the
    wave model, which reads storm surf behind a reef too low: under an alert the desk names the alert
@@ -6535,28 +6535,62 @@ window.osParseAff = function(v){
    After a change, node tests/dashboard/run.mjs runs the desk on made up days. */
 window.OS_NOTICES = (function(){
 /* NWS SURF MATCH start: copy of scripts/nws_surf.inc.js */
-  // NWS SURF MATCH. The one rule for "does a National Weather Service High Surf Advisory or
-  // Warning cover this beach right now". index.html carries this block word for word between the
-  // NWS SURF MATCH markers, and tests/nws/run.mjs fails if the two differ. Change it here first.
+  // NWS SURF MATCH. The one rule for "does a National Weather Service alert cover this beach right
+  // now". index.html carries this block word for word between the NWS SURF MATCH markers, and
+  // tests/nws/run.mjs fails if the two differ. Change it here first.
   //
-  // A beach is covered when the alert lists its NWS forecast zone AND the alert text does not
-  // clearly say that only other shores of that island are meant. Anything unclear counts as
-  // covered. The number of feet in the bulletin is never read.
+  // High Surf Advisories and Warnings go by shore. A beach is covered when the alert lists its NWS
+  // forecast zone AND the alert text does not clearly say that only other shores of that island are
+  // meant. Anything unclear counts as covered. The number of feet in the bulletin is never read.
   //
-  // nwsRead(json): the api.weather.gov active alerts answer in, a list of surf alerts out.
-  // null means the answer could not be read, which is not the same as [] (no surf alert).
+  // Tsunami, hurricane and tropical storm alerts go by island. A tsunami wraps around an island, and
+  // the wind and surf of a storm reach every side of it, so an alert for any part of an island covers
+  // all of its beaches. The two storm watches say that a storm is possible within about 48 hours.
+  // They close no beach, so nwsFind, nwsSoon and nwsNext pass over them: nwsWatch finds them, and
+  // while one is out nothing on the island reads green.
+  //
+  // How strong each alert is. The strongest one at a beach is the one its card names.
+  var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
+  function nwsRank(a){return NWS_RANK[a.ev]||0;}
+  // What the ones that go by island mean and what to do, after the Weather Service's own definitions of
+  // them (weather.gov/safety/tsunami-alerts, nhc.noaa.gov/aboutgloss.shtml) and what Hawaii's counties
+  // ask of people under one. Every surface takes its words from here. High Surf has none: what it says
+  // depends on the beach. call: the line at the top of a card. why and act: a sentence each.
+  var NWS_WORDS={
+    'Tsunami Warning':{call:'Leave the shore now',why:'Dangerous flooding of the coast and powerful currents are possible for several hours, and the first wave may not be the largest.',act:'Move to high ground or inland, out of the tsunami evacuation zone, and stay there until officials say you can go back.'},
+    'Tsunami Advisory':{call:'Stay off the beach and out of the water',why:'Strong currents and waves that are dangerous to anyone in or near the water are expected for several hours.',act:'Keep away from beaches, harbors and stream mouths until officials say you can go back.'},
+    'Tsunami Watch':{call:'Be ready to leave the shore',why:'A tsunami is possible. The watch can still become a warning or an advisory, or be called off.',act:'Stay out of the water, follow the news and know your way to high ground.'},
+    'Hurricane Warning':{call:'Stay away from the shore',why:'Hurricane winds of 74 mph or more are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Tropical Storm Warning':{call:'Stay away from the shore',why:'Tropical storm winds of 39 to 73 mph are expected within about 36 hours, and dangerous surf can arrive well before them.',act:'Follow the instructions of the county and the State.'},
+    'Hurricane Watch':{call:'Use caution today',why:'Hurricane winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'},
+    'Tropical Storm Watch':{call:'Use caution today',why:'Tropical storm winds are possible within about 48 hours, and dangerous surf can arrive well before them.',act:'Follow the forecast and the instructions of the county and the State.'}
+  };
+  // nwsRead(json): the api.weather.gov active alerts answer in, a list of the alerts above out.
+  // null means the answer could not be read, which is not the same as [] (no alert).
+  // A tsunami or a storm alert counts from the moment it is in the list: its onset can be the hour the
+  // first wave or the wind is due. It runs until the Weather Service takes it back, so without ends it
+  // has no end here (end false). expires is only the end of the bulletin and is never shown as one. to
+  // is then how long it counts when no newer answer comes in: a day, or two for a storm.
   function nwsRead(j){
     if(!j||!Array.isArray(j.features))return null;
-    var out=[],i,p,a,z;
+    var out=[],i,p,a,z,big;
     for(i=0;i<j.features.length;i++){
       p=j.features[i]&&j.features[i].properties;
       if(!p||typeof p.event!=='string')return null;
-      if(!/^High Surf (Advisory|Warning)$/.test(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
-      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||p.expires||'');
+      if(!NWS_RANK.hasOwnProperty(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      big=NWS_WORDS.hasOwnProperty(p.event);
+      a=big?0:Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||(!big&&p.expires)||'');
       out.push({ev:p.event,warn:/Warning/.test(p.event),zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],
-        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z),tx:nwsWhere(p.description)});
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+(big&&!/^Tsunami/.test(p.event)?1728e5:864e5),end:isFinite(z),tx:big?'':nwsWhere(p.description)});
     }
     return out;
+  }
+  // The land zones of each island (api.weather.gov/zones?area=HI, and the numbers of its older map) and
+  // its county. An alert whose codes are none of Hawaii's, or that has none, counts for every island.
+  var NWS_ZI={kauai:/^HI(Z0(0[2-4]|29|3[01])|C007)$/,oahu:/^HI(Z0(0[5-9]|1[01]|3[2-6])|C003)$/,maui:/^HI(Z0(1[7-9]|2[0-2]|4[5-9]|50)|C009)$/,hawaii:/^HI(Z0(2[3-8]|5[1-4])|C001)$/};
+  function nwsOnIsland(a,isl){
+    var own=NWS_ZI[isl],l=a.zones.filter(function(z){return /^HI(Z0|C00)\d/.test(z);});
+    return !own||!l.length||l.some(function(z){return own.test(z);});
   }
   // The WHERE part of the bulletin when it has one, else all of it, in plain capitals.
   function nwsWhere(d){
@@ -6590,6 +6624,7 @@ window.OS_NOTICES = (function(){
   }
   // b: {zone, facing, isl}. a: one alert from nwsRead. The time window is checked apart.
   function nwsCovers(a,b){
+    if(NWS_WORDS[a.ev])return nwsOnIsland(a,b.isl);
     if(a.zones.length&&b.zone){if(a.zones.indexOf(b.zone)<0)return false;}
     else if(NWS_ANY.test(a.tx)&&!NWS_ISL[b.isl].test(a.tx)&&!NWS_ALL.test(a.tx))return false;
     var d=nwsDirs(a.tx,b.isl);
@@ -6597,12 +6632,20 @@ window.OS_NOTICES = (function(){
     return d.some(function(x){return Math.abs(((b.facing-x)%360+540)%360-180)<=90;});
   }
   // The alert covering beach b at any moment from t0 to t1 (one moment when t1 is left out).
-  // A Warning wins over an Advisory, then the one that ends last.
+  // The strongest one wins, then the one that ends last.
   function nwsFind(list,b,t0,t1){
     var hit=null;t1=t1==null?t0:t1;
     (list||[]).forEach(function(a){
-      if(t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
-      if(!hit||(a.warn&&!hit.warn)||(a.warn===hit.warn&&a.to>hit.to))hit=a;
+      if(nwsRank(a)<0||t1<a.from||t0>=a.to||!nwsCovers(a,b))return;
+      if(!hit||nwsRank(a)>nwsRank(hit)||(a.ev===hit.ev&&a.to>hit.to))hit=a;
+    });
+    return hit;
+  }
+  // The storm watch that is out for the island of b at any moment from t0 to t1, a Hurricane Watch first.
+  function nwsWatch(list,b,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      if(nwsRank(a)<0&&t1>=a.from&&t0<a.to&&nwsCovers(a,b)&&(!hit||nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
@@ -6610,8 +6653,8 @@ window.OS_NOTICES = (function(){
   function nwsSoon(list,b,t0,t1){
     var hit=null;
     (list||[]).forEach(function(a){
-      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
-      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+      if(nwsRank(a)<0||a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&nwsRank(a)>nwsRank(hit)))hit=a;
     });
     return hit;
   }
@@ -6620,7 +6663,7 @@ window.OS_NOTICES = (function(){
   function nwsNext(list,a,b){
     var hit=null;
     if(a&&a.end)(list||[]).forEach(function(x){
-      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+      if(nwsRank(x)>0&&x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
     });
     return hit;
   }
@@ -6651,17 +6694,31 @@ window.OS_NOTICES = (function(){
   function state(){ return list && !failed && Date.now()-at <= MAX_AGE ? 'ok' : failed || (list && !busy) ? 'down' : 'wait'; }
   function find(b, t0, t1){ return nwsFind(list, b, t0 == null ? Date.now() : t0, t1); }
   /* for several beaches or zones: { a:the alert, b:where it was found }. One in force comes before one that
-     starts by t1, a Warning before an Advisory, and of two still to come the earlier one. No t1 means now only */
+     starts by t1, the stronger before the weaker, and of two still to come the earlier one. No t1 means now only.
+     A storm watch is not among them: out() has it */
   function first(places, t1){
     var now = Date.now(), hit = null;
     places.forEach(function(b){ (list||[]).forEach(function(a){
-      if(a.to <= now || a.from > (t1||now) || !nwsCovers(a, b)) return;
+      if(nwsRank(a) < 0 || a.to <= now || a.from > (t1||now) || !nwsCovers(a, b)) return;
       var on = a.from <= now, was = hit && hit.a.from <= now;
-      if(!hit || (on && !was) || (on === was && (on ? a.warn && !hit.a.warn || (a.warn === hit.a.warn && a.to > hit.a.to) : a.from < hit.a.from))) hit = { a:a, b:b };
+      if(!hit || (on && !was) || (on === was && (on ? nwsRank(a) > nwsRank(hit.a) || (a.ev === hit.a.ev && a.to > hit.a.to) : a.from < hit.a.from))) hit = { a:a, b:b };
     }); });
     return hit;
   }
   function island(slug, t1){ return first((ZONES[slug]||[]).map(function(z){ return { zone:'HIZ0'+z, isl:slug }; }), t1); }
+  /* the tsunami and storm alerts for a whole island, now or at any moment from t0 to t1, the strongest first. halt: nobody is
+     sent anywhere under it. The others are storm watches, and nothing reads green under one. Beside an alert that halts the
+     day only a Hurricane Watch still says more, and only beside a Tropical Storm Warning */
+  function out(slug, t0, t1){
+    var q = { isl:slug }, t = t0 == null ? Date.now() : t0, a = nwsFind((list||[]).filter(function(x){ return NWS_WORDS[x.ev]; }), q, t, t1), w = nwsWatch(list, q, t, t1);
+    if(a && w && !(w.ev === 'Hurricane Watch' && /^Tropical/.test(a.ev))) w = null;
+    return (a ? [Object.assign({ halt:true }, a)] : []).concat(w || []);
+  }
+  /* what one of those asks of people, and where to look next */
+  function todo(a){
+    var w = NWS_WORDS[a.ev], u = /^Tsunami/.test(a.ev) ? ['Map of the evacuation zones: ', 'tsunami.coast.noaa.gov'] : ['The latest from the Weather Service: ', 'www.weather.gov/hfo'];
+    return { call:w.call, text:w.why+' '+w.act, more:u[0]+'<a href="https://'+u[1]+'/" target="_blank" rel="noopener" style="color:inherit">'+u[1].replace('www.','')+'</a>.' };
+  }
   /* as in the guide (nwsWhen, nwsSay): midnight in Hawaii reads 11:59 PM of the day before when an alert ends then and 12:01 AM when
      one starts, because "Mon, 12 AM" is taken for either night, and two alerts of one kind in a row read as one */
   function when(t, end){
@@ -6673,13 +6730,13 @@ window.OS_NOTICES = (function(){
     var end = a.end ? when(a.to, 1) : '';
     return 'A National Weather Service '+a.ev+(on ? ' is in effect'+(end ? ' until '+end : '') : ' starts '+when(a.from)+(end ? ' and runs until '+end : ''))+(n ? ', then a '+n.ev+(n.end ? ' until '+when(n.to, 1) : '') : '')+'.';
   }
-  function why(a, reef){ return reef ? 'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.' : a.warn ? 'Expect very strong breaking waves and powerful currents.' : 'Strong breaking waves and strong currents make swimming dangerous.'; }
+  function why(a, reef){ return NWS_WORDS[a.ev] ? NWS_WORDS[a.ev].why+' '+NWS_WORDS[a.ev].act : reef ? 'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.' : a.warn ? 'Expect very strong breaking waves and powerful currents.' : 'Strong breaking waves and strong currents make swimming dangerous.'; }
   function unchecked(){ return (at ? 'Last checked '+when(at)+'. ' : '')+'Look at <a href="https://www.weather.gov/hfo/" target="_blank" rel="noopener" style="color:inherit">weather.gov/hfo</a> before you send anyone in.'; }
   /* the State's answer for one Kauaʻi beach. An island wide brown water advisory counts where a stream reaches the beach */
   function water(){ return wet && Date.now()-Date.parse(wet.at) <= WATER_MAX_AGE ? wet : null; }
   function advisory(id, stream){ var w = water(); return (w && w.adv || []).filter(function(a){ return a.wide ? a.type !== 'brown' || stream : a.beaches.indexOf(id) >= 0; })[0] || null; }
   function riverHigh(id){ var w = water(), r = w && w.rivers && w.rivers[id]; return !!(r && r.high); }
-  return { load:load, loadWater:loadWater, on:function(f){ heard.push(f); }, state:state, find:find, first:first, island:island, say:say, why:why, unchecked:unchecked, advisory:advisory, riverHigh:riverHigh };
+  return { load:load, loadWater:loadWater, on:function(f){ heard.push(f); }, state:state, find:find, rank:nwsRank, wide:function(a){ return !!NWS_WORDS[a.ev]; }, first:first, island:island, out:out, todo:todo, say:say, why:why, unchecked:unchecked, advisory:advisory, riverHigh:riverHigh };
 })();
 </script>
 
@@ -6689,7 +6746,7 @@ window.OS_NOTICES = (function(){
    conditions right now, and the latest day of guest activity. No slug = the demo: sample
    figures, tagged Sample. A ?slug = that property's own rollups via window.osCCLive,
    which the live loader calls. Counts are what telemetry counted (OD-18), never impact.
-   Conditions are the raw /api/wx readings, and a surf alert in force stands where the wave height
+   Conditions are the raw /api/wx readings, and an alert in force stands where the wave height
    would be, as on the guide's island cards: beach-by-beach calls belong to the guide's own safety
    model, so this card never makes one (OD-26). */
 (function(){
@@ -6847,14 +6904,14 @@ window.OS_NOTICES = (function(){
     var name = island ? ISL[island].n : 'your island';
     var h = '<div class="cc-h">'+IC.wave+'Conditions now, '+esc(name)+'</div>';
     if(!island){ el.innerHTML = h + '<p class="cc-cap">Shows once your property&rsquo;s island is set.</p>'; return; }
-    var N = window.OS_NOTICES, al = N.island(island);
-    var note = (al ? '<p class="cc-cap"><b>'+esc(N.say(al.a, al.b))+'</b></p>' : '')+(N.state() === 'down' ? '<p class="cc-cap"><b>Surf alerts could not be checked.</b> '+N.unchecked()+'</p>' : '');
+    var N = window.OS_NOTICES, big = N.out(island), al = big.length && big[0].halt ? null : N.island(island), top = al ? ['Surf alert', al.a.ev, 'on some shores'] : big.length ? ['Alert', big[0].ev, 'for the whole island'] : null;
+    var note = big.map(function(a){ var d = N.todo(a); return '<p class="cc-cap"><b>'+esc(N.say(a, { isl:island })+' '+d.call)+'.</b> '+esc(d.text)+' '+d.more+'</p>'; }).join('')+(al ? '<p class="cc-cap"><b>'+esc(N.say(al.a, al.b))+'</b></p>' : '')+(N.state() === 'down' ? '<p class="cc-cap"><b>Surf alerts could not be checked.</b> '+N.unchecked()+'</p>' : '');
     if(wxErr){ el.innerHTML = h + note + '<p class="cc-cap">Conditions are unavailable right now. Your guide still has them.</p>'; return; }
     if(!wx){ el.innerHTML = h + '<p class="cc-cap">Loading the latest readings&hellip;</p>'; return; }
     var w = (wx.w && wx.w.current) || {}, s = (wx.s && wx.s.current) || {};
     function n(v, d){ return (typeof v === 'number') ? v.toFixed(d) : 'n/a'; }
     h += '<div class="cc-wx">' +
-      (al ? '<div><span>Surf alert</span><b>'+esc(al.a.ev)+'</b><span>on some shores</span></div>' : '<div><span>Waves</span><b>'+n(s.wave_height,0)+' ft</b><span>'+(typeof s.wave_period==='number' ? Math.round(s.wave_period)+'s period' : '')+'</span></div>') +
+      (top ? '<div><span>'+top[0]+'</span><b>'+esc(top[1])+'</b><span>'+top[2]+'</span></div>' : '<div><span>Waves</span><b>'+n(s.wave_height,0)+' ft</b><span>'+(typeof s.wave_period==='number' ? Math.round(s.wave_period)+'s period' : '')+'</span></div>') +
       '<div><span>Wind</span><b>'+n(w.wind_speed_10m,0)+' mph</b><span>'+(typeof w.wind_direction_10m==='number' ? 'from the '+compass(w.wind_direction_10m) : '')+'</span></div>' +
       '<div><span>Rain, last 15 min</span><b>'+(typeof w.precipitation==='number' ? n(w.precipitation/25.4,2)+' in' : 'n/a')+'</b><span>'+(typeof w.cloud_cover==='number' ? w.cloud_cover+'% cloud' : '')+'</span></div>' +
       '<div><span>UV index</span><b>'+n(w.uv_index,0)+'</b><span>'+(typeof w.temperature_2m==='number' ? Math.round(w.temperature_2m)+'&deg;F' : '')+'</span></div>' +
@@ -7170,10 +7227,16 @@ window.OS_NOTICES = (function(){
     return a.from <= t0 ? '' : h ? ' from '+(a.from < hstAt(24) ? '' : d.toLocaleDateString('en-US', { weekday:'short', timeZone:'UTC' })+' ')+clockH(h) : ' from midnight';
   }
   function alertFor(id, s){ var b = EXP[id]; return b ? N.find(ask(b), s[0], s[1]) : null; }
-  /* the alert that starts within 24 hours at the first of these beaches to get one, or null. Nothing reads green before it, as in the
-     guide (nwsAhead in index.html), because surf can build before it starts */
+  /* A tsunami or a storm alert for the island in that part of the day. While one is out nobody is sent anywhere: every list is
+     empty and says why. A storm watch leaves the lists and takes the green off them */
+  function halt(s){ var a = N.out('kauai', s[0], s[1])[0]; return a && a.halt ? a : null; }
+  function watch(){ var a = N.out('kauai'); return a.length && !a[0].halt ? a[0] : null; }
+  /* what is ahead at the first of these beaches to get it, or null: a storm watch that is out, else the alert that starts within
+     24 hours. Nothing reads green before it, as in the guide (nwsAhead in index.html), because surf can build before it starts */
   function inADay(){ return Date.now()+864e5; }
-  function soon(ids){ var x = N.first(ids.map(function(id){ return ask(EXP[id]); }), inADay()); return x && x.a.from > Date.now() ? x.a : null; }
+  function surfSoon(ids){ var x = N.first(ids.map(function(id){ return ask(EXP[id]); }), inADay()); return x && x.a.from > Date.now() ? x.a : null; }
+  function soon(ids){ return watch() || surfSoon(ids); }
+  function dueWord(a){ return a.ev+(a.from > Date.now() ? fromWord(a, Date.now()) : ' in effect'); }
   /* the beaches of each shore, whatever the property lists */
   function shoreBeaches(){
     var P = window.OS_PLACES, out = {};
@@ -7183,13 +7246,13 @@ window.OS_NOTICES = (function(){
   /* the strongest alert on each shore in that part of the day */
   function shoreAlerts(s){
     var B = shoreBeaches(), out = {};
-    Object.keys(B).forEach(function(k){ B[k].forEach(function(id){ var a = alertFor(id, s); if(a && (!out[k] || (a.warn && !out[k].warn))) out[k] = a; }); });
+    Object.keys(B).forEach(function(k){ B[k].forEach(function(id){ var a = alertFor(id, s); if(a && (!out[k] || N.rank(a) > N.rank(out[k]))) out[k] = a; }); });
     return out;
   }
   /* the strongest alert on any beach here, and whether it is on all of them */
   function islandAlert(s){
     var ids = Object.keys(EXP), hit = null, n = 0;
-    ids.forEach(function(id){ var a = alertFor(id, s); if(!a) return; n++; if(!hit || (a.warn && !hit.warn)) hit = a; });
+    ids.forEach(function(id){ var a = alertFor(id, s); if(!a) return; n++; if(!hit || N.rank(a) > N.rank(hit)) hit = a; });
     return hit ? { ev:hit.ev, from:hit.from, all:n === ids.length } : null;
   }
   function dayWord(d){ return new Date(d+'T12:00:00').toLocaleDateString('en-US', { month:'long', day:'numeric' }); }
@@ -7225,7 +7288,7 @@ window.OS_NOTICES = (function(){
       o.label = shut ? 'Park closed' : al ? al.ev : 'Water advisory';
       o.stop = shut ? 'park closed' : al ? al.ev : ADV[adv.type] || 'State water advisory';
       if(shut) o.why.push(shutSay(shut));
-      if(al) o.why.push(N.say(al, ask(b))+' '+N.why(al, b.reef)+' Keep guests out of the water here, even if it looks calm.');
+      if(al) o.why.push(N.say(al, ask(b))+' '+N.why(al, b.reef)+(N.wide(al) ? '' : ' Keep guests out of the water here, even if it looks calm.'));
       if(adv) o.why.push(advSay(adv));
       return o;
     }
@@ -7242,7 +7305,8 @@ window.OS_NOTICES = (function(){
     /* nothing reads green until the alerts are in, or when they could not be checked */
     if(ns === 'wait' && o.level === 'good'){ o.level = 'na'; o.label = 'Loading'; }
     if(ns === 'down' && o.level !== 'skip'){ if(o.level === 'good'){ o.level = 'fair'; o.label = 'Check alerts'; } o.why.unshift(UNCHECKED); }
-    if(later){ o.why.push(N.say(later, ask(b))); o.sub = later.ev+fromWord(later, Date.now()); }
+    if(later){ o.why.push(N.say(later, ask(b))+(watch() ? ' '+N.why(later) : '')); o.sub = dueWord(later); }
+    var next = watch() ? surfSoon([it.id]) : null; if(next){ o.why.push(N.say(next, ask(b))); o.sub += ', '+dueWord(next); }
     return o;
   }
   var UNCHECKED = 'Surf alerts could not be checked. Look at weather.gov/hfo before you send anyone in.';
@@ -7265,15 +7329,21 @@ window.OS_NOTICES = (function(){
      the two trails along the water while a surf alert covers their shore (the beach beside it holds the zone) */
   var COAST = { kalalau_2mi:'kee', mahaulepu_trail:'mahaulepu' };
   function trailCall(id, R, s){
-    var t = TRAIL[id](R), al = COAST[id] && t[0] !== 'skip' ? alertFor(COAST[id], s) : null;
+    var h = halt(s), w = watch(), t = h ? ['skip', h.ev+' in effect', ''] : TRAIL[id](R), al = COAST[id] && t[0] !== 'skip' ? alertFor(COAST[id], s) : null;
     if(al) return ['fair', al.ev+fromWord(al, s[0])+' on this shore', 'Stay on the trail and well back from the water.'+(t[0] === 'fair' ? ' '+t[1]+'. '+t[2] : ''), al];
+    if(w && t[0] === 'good') return ['fair', dueWord(w), t[1]+'. '+t[2], w];
     return statusOf(id) && t[0] === 'good' ? ['fair', t[1], t[2]] : t;
+  }
+  /* takes a trail, a tour, a sight or a market off its list while a tsunami or a storm alert is out */
+  function halted(o, s){
+    var a = halt(s); if(!a) return false;
+    o.level = 'skip'; o.label = o.stop = a.ev; o.sub = ''; o.why.push(N.say(a, { isl:'kauai' })+' '+N.why(a)); return true;
   }
   function trailRead(it, state, R){
     var o = { kind:'hike', id:it.id, it:it, feat:state==='feature', level:'na', label:waitLabel(), why:[] }, st = statusOf(it.id);
     if(st) o.why.push(st.t);
     if(st && st.k === 'closed'){ o.level = 'skip'; o.label = 'Closed'; o.stop = 'closed'; return o; }
-    if(!R) return o;
+    if(halted(o, onward()) || !R) return o;
     if(!TRAIL[it.id]){ o.label = 'No reading'; o.why.push('No trail record in the guide yet.'); return o; }
     var t = trailCall(it.id, R, onward()); o.level = t[0]; o.label = LVL[t[0]]; o.head = t[1]; o.why.push(t[1]+'. '+t[2]);
     if(st) o.sub = st.k === 'partial' ? 'Partly closed' : 'Check before you go'; else if(t[3]) o.sub = t[1];
@@ -7301,7 +7371,7 @@ window.OS_NOTICES = (function(){
     { id:'canyon', gid:'464641', n:'Waimea Canyon drive or tour', tags:['hike','walk','rain'], place:'Waimea Canyon, West Side. About an hour and a half from the North Shore, under an hour from Poʻipū.', when:'Best when the ocean is rough or streams are running.', dur:'Most of a day with the lookouts', rules:[
       [function(c){ return c.precip > 8; },'fair','Heavy rain may hide the canyon.'],
       [function(c){ return c.brown; },'good','Stream runoff today. A good day off the ocean.'],
-      [function(c){ return c.nws || (c.es > 6 && c.es < 99); },'good','High surf. A good day for the canyon.'] ], def:['fair','Beach day. Water tours rate higher.'] },
+      [function(c){ return c.nws || (c.es > 6 && c.es < 99); },'good','High surf. A good day for the canyon.'] ], def:['fair','On a calm day, water tours rate higher.'] },
     { id:'luau', gid:'75874', n:'Lūʻau', eve:1, tags:['sunset','rain'], place:'Most run at resorts and at Kilohana Plantation in Puhi.', when:'Evening. Some are under cover and some on a lawn. None runs every night, so check the day.', dur:'About 3 hours', rules:[
       [function(c){ return hourIn(c,14,16); },'good','Most start around 5. Book by 3 for pickup.'],
       [function(c){ return c.h >= 16; },'fair','Tonight is tight. Try tomorrow.'] ], def:['fair','Plan ahead. No lūʻau runs every night. Most start around 5.'] },
@@ -7323,18 +7393,20 @@ window.OS_NOTICES = (function(){
     { id:'garden', gid:'264217', n:'Garden tour', tags:['rain','sunset','walk'], place:'Allerton Garden, Lāwaʻi, South Shore.', when:'Outdoors and on foot. Guided walks run on some Tuesdays, Thursdays and Saturdays, the dinner tour late in the afternoon.', dur:'About 3 hours', rules:[
       [function(c){ return c.precip > 8; },'fair','Heavy rain. The garden paths will be wet.'],
       [function(c){ return c.brown || c.nws || (c.es > 6 && c.es < 99); },'good','Ocean is rough. A good day in the garden.'],
-      [function(c){ return hourIn(c,13,16); },'good','Afternoon tours. A good time to book.'] ], def:['fair','Beach first, garden later.'] }
+      [function(c){ return hourIn(c,13,16); },'good','Afternoon tours. A good time to book.'] ], def:['fair','On a calm day, beach first and garden later.'] }
   ];
   function tourByGuideId(gid){ return TOURS.filter(function(t){ return t.gid === String(gid) || t.id === String(gid); })[0] || null; }
   function islandCond(R){
     var P = window.OS_PLACES, ids = Object.keys(EXP), es = [], brown = false, haz = {}, region = {};
     if(P) (P.DATA.beaches||[]).forEach(function(it){ if(it.h) haz[it.id] = 1; region[it.id] = it.r; });
     ids.forEach(function(id){ if(haz[id]) return; var b = EXP[id]; if(R.surfValid) es.push(eff(R, b)); if(runoff(R, b, region[id])) brown = true; });
-    return { es: es.length ? es.reduce(function(a,b){ return a+b; },0)/es.length : 99, wind: R.wind==null ? 0 : R.wind, precip: R.rainToday, precip_chance: whenRain(R)||0, cloud: R.cloud==null ? 0 : R.cloud, brown: brown, h: whenHour(R), nws: islandAlert(onward()), soon: islandAlert([Date.now(), inADay()]), t0: onward()[0], alerts: N.state() };
+    return { es: es.length ? es.reduce(function(a,b){ return a+b; },0)/es.length : 99, wind: R.wind==null ? 0 : R.wind, precip: R.rainToday, precip_chance: whenRain(R)||0, cloud: R.cloud==null ? 0 : R.cloud, brown: brown, h: whenHour(R), nws: islandAlert(onward()), soon: islandAlert([Date.now(), inADay()]), halt: halt(onward()), watch: watch(), t0: onward()[0], alerts: N.state() };
   }
-  /* a boat is never a plain yes under a surf alert on any shore, within 24 hours before one starts, or while the alerts are not checked */
+  /* a boat is never a plain yes under a surf alert on any shore, within 24 hours before one starts, or while the alerts are not
+     checked. No tour is one under a storm watch, and none runs under a tsunami or a storm alert (c.halt) */
   function tourCall(t, c){
-    var hit = t.rules.filter(function(r){ return r[0](c); })[0], out = hit ? [hit[1], hit[2]] : t.def;
+    var hit = t.rules.filter(function(r){ return r[0](c); })[0], out = c.halt ? ['skip', c.halt.ev+' in effect.'] : hit ? [hit[1], hit[2]] : t.def;
+    if(c.watch && out[0] !== 'skip'){ var w = c.watch.ev+' in effect. Ask the operator before you book.'; return ['fair', out[0] === 'good' ? w : out[1]+' '+w]; }
     if(out[0] === 'skip' || t.tags.indexOf('boat') < 0 || (!c.nws && !c.soon && c.alerts === 'ok')) return out;
     var al = c.nws || c.soon, from = al ? fromWord(al, c.t0) : '';
     var note = (al ? al.ev+from+(al.all ? (from ? '' : ' in effect') : ' on some shores') : 'Surf alerts are not checked yet')+'. Ask the operator before you book.';
@@ -7342,7 +7414,7 @@ window.OS_NOTICES = (function(){
   }
   function tourRead(t, c){
     var o = { kind:'tour', id:t.id, n:t.n, t:t, level:'na', label:waitLabel(), why:[] };
-    if(!c) return o;
+    if((!elsewhere() && halted(o, onward())) || !c) return o;
     var r = tourCall(t, c); o.level = r[0]; o.label = LVL[r[0]]; o.why.push(r[1]);
     return o;
   }
@@ -7399,6 +7471,7 @@ window.OS_NOTICES = (function(){
     var now = R ? R.now : hst(), dow = dowOf(now.date), nowM = now.hour*60 + now.minute, p = marketOn(INFO.P[it.id], dow);
     var o = { kind:'market', id:it.id, it:it, feat:state==='feature', level:'na', label:'Hours', why:[], sub:'', day:p.day, sm:p.start_min, em:p.end_min };
     var span = o.sm!=null ? minClock(o.sm)+(o.em!=null ? ' to '+minClock(o.em) : '') : (p.hours || '');
+    if((p.day==null || p.day === dow) && halted(o, onward())) return o;
     if(p.day==null){ o.sub = p.hours || ''; return o; }
     if(p.day === dow){
       if(o.em!=null && nowM > o.em){ o.level = 'skip'; o.label = 'Ended'; o.why.push('Ended '+minClock(o.em)+' today.'); }
@@ -7418,7 +7491,7 @@ window.OS_NOTICES = (function(){
     var p = INFO.P[it.id] || {}, tags = p.tags || [], type = p.type || '';
     var o = { kind:'act', id:it.id, it:it, feat:state==='feature', level:'na', label:waitLabel(), why:[], sub:'', type:type };
     var shut = shutOf('act', it.id); if(shut){ o.level = 'skip'; o.label = 'Closed'; o.stop = 'closed'; o.why.push(shutSay(shut)); return o; }
-    if(!R) return o;
+    if(halted(o, onward()) || !R) return o;
     var rc = whenRain(R), wet = R.rainToday >= 5 || (rc!=null && rc >= 60), cloudy = R.cloud!=null && R.cloud >= 80;
     var indoor = tags.indexOf('indoor') >= 0 || tags.indexOf('rain_ok') >= 0;
     o.level = 'good';
@@ -7428,6 +7501,7 @@ window.OS_NOTICES = (function(){
     else if(type === 'town' && wet) o.why.push('Shops and galleries to duck into.');
     else if(wet){ o.level = 'fair'; o.why.push('Outdoors, bring a rain layer.'); }
     else o.why.push(type === 'scenic' ? 'Views likely open.' : type === 'playground' ? 'Dry and open.' : type === 'town' ? 'Walkable town.' : 'Outdoors, dry.');
+    var w = watch(); if(w){ if(o.level === 'good') o.level = 'fair'; o.why.unshift(dueWord(w)+'.'); }
     o.label = LVL[o.level];
     o.sub = (TYPE_WORD[type] ? TYPE_WORD[type]+' · ' : '') + o.why[0].replace(/\.$/, '');
     return o;
@@ -7458,6 +7532,7 @@ window.OS_NOTICES = (function(){
     var city = ev.venue && ev.venue.city ? ' · '+ev.venue.city : '';
     if(sd <= today && ed >= today){
       if(ed === today && !ev.allDay && em!=null && nowM > em){ o.level = 'skip'; o.label = 'Ended'; }
+      else if(halted(o, onward())) return o;
       else { o.level = 'good'; o.label = 'Today'; }
       o.sub = (ev.allDay || sm==null ? 'All day' : minClock(sm)+(em!=null ? ' to '+minClock(em) : '')) + city;
     } else if(sd > today){
@@ -7505,16 +7580,17 @@ window.OS_NOTICES = (function(){
       var es = S[a[0]], al = A[a[0]], l = al ? 'skip' : lvOf(es), p = pt(a[4], 74);
       if(l === 'good' && ns !== 'ok') l = ns === 'down' ? 'fair' : 'na';
       var later = !al && es!=null && soon(B[a[0]]||[]); if(later && l === 'good') l = 'fair';
-      h += '<path class="td-arc '+l+(ui.shore===a[0]?' on':'')+'" data-shore="'+a[0]+'" d="'+arc(a[1]+2, a[2]-2, 74)+'"><title>'+esc(a[0]+' shore: '+(al ? al.ev : es==null ? 'no reading' : 'up to '+es.toFixed(1)+' ft'+(ns === 'down' ? ', surf alerts not checked' : later ? ', '+later.ev+fromWord(later, Date.now()) : '')))+'</title></path>';
+      h += '<path class="td-arc '+l+(ui.shore===a[0]?' on':'')+'" data-shore="'+a[0]+'" d="'+arc(a[1]+2, a[2]-2, 74)+'"><title>'+esc(a[0]+' shore: '+(al ? al.ev : es==null ? 'no reading' : 'up to '+es.toFixed(1)+' ft'+(ns === 'down' ? ', surf alerts not checked' : later ? ', '+dueWord(later) : '')))+'</title></path>';
       h += '<text class="td-lt" x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'">'+a[3]+'</text>';
     });
     h += '<text class="td-ctr" x="130" y="126">'+esc(name)+'</text><text class="td-sub" x="130" y="142">'+(R ? 'SHORES NOW' : 'LOADING')+'</text>';
-    if(R && R.sw_d!=null && R.sw_h!=null) h += arrow(R.sw_d, 98, 40, 'td-sw', 'td-swh', 'Swell '+fmt0(R.sw_h)+' ft');
+    if(R && !stopped() && R.sw_d!=null && R.sw_h!=null) h += arrow(R.sw_d, 98, 40, 'td-sw', 'td-swh', 'Swell '+fmt0(R.sw_h)+' ft');
     if(R && R.wd!=null && R.windRaw!=null) h += arrow(R.wd + (R.sw_d!=null && Math.abs(((R.wd-R.sw_d)%360+360)%360) < 12 ? 14 : 0), 98, 54, 'td-wd', 'td-wdh', 'Wind '+fmt0(R.windRaw)+' mph');
     return h + '</svg>';
   }
   function shoreLine(reads){
-    var mx = {}, al = {}; reads.forEach(function(o){ var s = SHORE[o.it.r]; if(!s) return; if(o.alert && (!al[s] || o.alert.warn)) al[s] = o.alert; if(o.es==null) return; if(mx[s]==null || o.es > mx[s]) mx[s] = o.es; });
+    if(halt(span())) return '';
+    var mx = {}, al = {}; reads.forEach(function(o){ var s = SHORE[o.it.r]; if(!s) return; if(o.alert && (!al[s] || N.rank(o.alert) > N.rank(al[s]))) al[s] = o.alert; if(o.es==null) return; if(mx[s]==null || o.es > mx[s]) mx[s] = o.es; });
     var ss = Object.keys(mx).filter(function(s){ return !al[s]; }).sort(function(a,b){ return mx[a]-mx[b]; }), as = Object.keys(al);
     if(ss.length + as.length < 2) return '';
     return '<div class="td-shore">'+as.map(function(s){ return '<span><b>'+esc(s)+'</b>: '+esc(al[s].ev)+'</span>'; }).join('') +
@@ -7522,16 +7598,24 @@ window.OS_NOTICES = (function(){
       (ss.length > 1 && !as.length ? '<span>Highest: <b>'+esc(ss[ss.length-1])+'</b>, up to '+mx[ss[ss.length-1]].toFixed(1)+' ft</span>' : '') + '</div>';
   }
 
-  /* ---- the surf alerts now and in the next 24 hours, by shore, or the line that says they could not be checked ---- */
+  /* ---- the alerts now and in the next 24 hours: a tsunami or a storm alert for the island, then high surf by shore, or the line that
+     says they could not be checked. Each is { cls, h } ---- */
+  /* the alert that halts the day on the property's own island right now, or null. No wave height is shown beside it */
+  function stopped(){ var a = island && N.out(island)[0]; return a && a.halt ? a : null; }
+  /* the tide table is no guide under a tsunami alert: a sea that draws back then is no falling tide */
+  function noTide(){ var a = stopped(); return !!a && /^Tsunami/.test(a.ev); }
+  function bigSay(a, isl){ var d = N.todo(a); return esc(N.say(a, { isl:isl })+' '+d.text)+' '+d.more; }
   function alertLines(){
-    var t1 = inADay(), out = [], a, B, by = {};
+    var t1 = inADay(), out = [], a, B, by = {}, big = island ? N.out(island) : [], name = island ? ISL[island].n : '', stop = big.length && big[0].halt;
+    big = big.map(function(x){ return { cls: x.halt ? 'skip' : 'fair', h:'<b>'+esc(x.ev+' for '+name+'. '+N.todo(x).call)+'.</b> '+bigSay(x, island)+(x.halt ? ' Tell your guests, and follow the emergency plan of your property.' : '') }; });
+    if(stop) return big;
     if(elsewhere()){ a = N.island(island, t1); if(a) out.push([a.a.ev+' on some shores of '+ISL[island].n+'.', N.say(a.a, a.b), a.a]); }
     else { B = shoreBeaches(); ['North','East','South','West'].forEach(function(k){ var x = N.first((B[k]||[]).map(function(id){ return ask(EXP[id]); }), t1); if(!x) return; var tx = N.say(x.a, x.b), g = by[tx]; if(!g){ g = by[tx] = []; g.a = x.a; } g.push(k); });
       Object.keys(by).forEach(function(tx){ var g = by[tx]; out.push([g.a.ev+(g.length > 3 ? ' on every shore.' : ' on the '+andList(g)+' shore'+(g.length > 1 ? 's.' : '.')), tx, g.a]); }); }
-    return out.map(function(x){ return '<b>'+esc(x[0])+'</b> '+esc(x[1])+' Keep guests out of the water there'+(x[2].from > Date.now() ? ' from then on' : '')+', even if it looks calm.'; });
+    return big.concat(out.map(function(x){ return { cls:'skip', h:'<b>'+esc(x[0])+'</b> '+esc(x[1])+' Keep guests out of the water there'+(x[2].from > Date.now() ? ' from then on' : '')+', even if it looks calm.' }; }));
   }
   function alertStrip(){
-    return alertLines().map(function(h){ return '<p class="td-tl-best skip" role="status" style="margin:12px 0 0">'+h+'</p>'; }).join('') +
+    return alertLines().map(function(x){ return '<p class="td-tl-best '+x.cls+'" role="status" style="margin:12px 0 0">'+x.h+'</p>'; }).join('') +
       (N.state() === 'down' ? '<p class="td-tl-best fair" role="status" style="margin:12px 0 0"><b>Surf alerts could not be checked.</b> '+N.unchecked()+'</p>' : '');
   }
 
@@ -7548,15 +7632,15 @@ window.OS_NOTICES = (function(){
     if(wxErr){ el.innerHTML = h + '<p class="cc-cap">Readings are unavailable right now. Try Refresh in a minute.</p>'; return; }
     h += '<div class="td-band">' + wheelSVG(R);
     if(!R){ h += '<p class="cc-cap">Loading the latest readings&hellip;</p></div>'; el.innerHTML = h; return; }
-    h += '<div class="td-wx">' +
+    h += '<div class="td-wx">' + (stopped() ? '' :
       '<div><span>Waves</span><b>'+fmt0(R.waveRaw)+' ft</b><span>'+(R.per!=null ? Math.round(R.per)+'s period' : '')+'</span></div>' +
-      '<div><span>Swell</span><b>'+fmt0(R.sw_h)+' ft</b><span>'+(R.sw_d!=null ? 'from the '+compass(R.sw_d) : '')+(R.sw_t!=null ? ', '+Math.round(R.sw_t)+'s' : '')+'</span></div>' +
+      '<div><span>Swell</span><b>'+fmt0(R.sw_h)+' ft</b><span>'+(R.sw_d!=null ? 'from the '+compass(R.sw_d) : '')+(R.sw_t!=null ? ', '+Math.round(R.sw_t)+'s' : '')+'</span></div>') +
       '<div><span>Wind</span><b>'+fmt0(R.windRaw)+' mph</b><span>'+(R.wd!=null ? 'from the '+compass(R.wd) : '')+'</span></div>' +
       '<div><span>Rain today</span><b>'+fmt1(inches(R.rainToday))+' in</b><span>'+(R.rain72!=null ? 'last 3 days '+fmt1(inches(R.rain72))+' in' : '')+'</span></div>' +
       '<div><span>Rain chance</span><b>'+fmt0(R.rainChance)+'%</b><span>'+(R.cloud!=null ? R.cloud+'% cloud now' : '')+'</span></div>' +
       '<div><span>UV now</span><b>'+fmt0(R.uv)+'</b><span>'+(R.temp!=null ? Math.round(R.temp)+'&deg;F' : '')+(R.uvMax!=null ? ', peak '+Math.round(R.uvMax) : '')+'</span></div>' +
       '<div><span>Sunset</span><b>'+esc(clock(R.sunset)||'n/a')+'</b><span>'+(R.sunrise ? 'sunrise '+esc(clock(R.sunrise)) : '')+'</span></div>' +
-      '<div><span>Tide</span><b>'+(R.tideHi ? 'High '+esc(R.tideHi) : 'n/a')+'</b><span>'+(R.tideLo ? 'low '+esc(R.tideLo) : '')+'</span></div>' +
+      (noTide() ? '' : '<div><span>Tide</span><b>'+(R.tideHi ? 'High '+esc(R.tideHi) : 'n/a')+'</b><span>'+(R.tideLo ? 'low '+esc(R.tideLo) : '')+'</span></div>') +
     '</div></div>';
     if(!elsewhere()) h += shoreLine(P.all.beach);
     else h += '<p class="cc-cap">Readings are for '+esc(name)+'. The Places tab carries the Kauaʻi set for now, so there are no picks for '+esc(name)+' yet.</p>';
@@ -7604,6 +7688,7 @@ window.OS_NOTICES = (function(){
   function houseList(){ return (window.OS_HOUSE || []).map(function(it, i){ return { i:i, a:it.a||'', b:it.b||'', phone:it.phone||'', hours:it.hours||'', site:it.site||'', cat:it.cat||'' }; }).filter(function(x){ return x.a; }); }
   function houseWet(R){ return ui.intent === 'rain' || (!!R && ((R.rainChance!=null && R.rainChance >= 60) || R.rainToday >= 2)); }
   function houseDay(P, R){
+    if(!elsewhere() && halt(onward())) return '';
     if(houseWet(R)) return 'Rain likely today. Steer guests to what you offer under a roof.';
     if(R && !elsewhere() && N.state() === 'ok' && P.all.beach.length && !P.all.beach.some(function(o){ return o.level === 'good'; })) return 'Every beach you list calls for care today. Steer guests to what you offer.';
     return '';
@@ -7622,6 +7707,7 @@ window.OS_NOTICES = (function(){
   }
   function houseRow(x, sub){ return '<div class="td-row" role="button" tabindex="0" data-open="house:'+x.i+'"><span class="td-lv house">'+esc(HOUSE_CAT[x.cat] || 'Yours')+'</span><div class="nm"><span>'+esc(x.a)+'</span>'+(sub ? '<small class="sub">'+esc(sub)+'</small>' : '')+'</div>'+IC.chev+'</div>'; }
   function houseSec(P, R, lead){
+    if(stopped()) return '';   // the alert is all there is to say, on every island
     var why = houseDay(P, R); if(!!why !== lead) return '';
     var sp = R ? sunsetPick(R) : null, ssub = sp ? 'Sunset '+minClock(sp.ss)+'. Suggest it from '+minClock(sp.from)+'.' : '';
     var picks = why ? houseRank(R).slice(0, 3) : [];
@@ -7633,18 +7719,20 @@ window.OS_NOTICES = (function(){
   function noteHouse(id, R){
     var x = houseList().filter(function(y){ return String(y.i) === String(id); })[0];
     if(!x) return '<div class="td-sh-body"><h3>Your amenity</h3><p>This amenity is no longer on your menu.</p></div>';
-    var why = last.reads ? houseDay(last.reads, R) : '', sp = R ? sunsetPick(R) : null, tell = [];
+    var hs = bigSec(island), why = last.reads ? houseDay(last.reads, R) : '', sp = R && !hs ? sunsetPick(R) : null, tell = [];
     if(x.b) tell.push('<li>'+esc(x.b)+'</li>');
     if(x.hours) tell.push('<li><b>Hours:</b> '+esc(x.hours)+'</li>');
     if(sp && sp.it.i === x.i) tell.push('<li><b>Sunset:</b> '+esc(minClock(sp.ss))+'. Suggest a table from '+esc(minClock(sp.from))+'.</li>');
     var tel = x.phone.replace(/[^\d+]/g, ''), site = /^https?:\/\//i.test(x.site) ? x.site : '';
-    return '<div class="td-sh-body">' + head(x.a, null, 'Your property &middot; '+esc(HOUSE_CAT[x.cat] || 'Amenity')) +
+    return '<div class="td-sh-body">' + head(x.a, null, 'Your property &middot; '+esc(HOUSE_CAT[x.cat] || 'Amenity')) + hs +
       (why ? sec(IC.sun, 'Why now', '<p>'+esc(why)+'</p>') : '') +
       sec(IC.talk, 'Tell the guest', tell.length ? '<ul>'+tell.join('')+'</ul>' : '<p>Add a line and hours on the Stay-Close tab and they show here.</p>') +
       sec(IC.ext, 'Reach it', linkRow([tel ? '<a href="tel:'+esc(tel)+'">'+IC.phone+'Call '+esc(x.phone)+'</a>' : '', site ? '<a class="alt" href="'+esc(site)+'" target="_blank" rel="noopener">'+IC.ext+'Website</a>' : '', '<button type="button" class="alt" data-td-stay>Edit on Stay-Close</button>'])) +
       '<p class="cc-cap">From your Stay-Close menu as saved in this browser. Suggest it to the guest. Their guide shows what&rsquo;s in your exported menu.</p></div>';
   }
 
+  /* in place of a list, and of the names of everything on it, while a tsunami or a storm alert is out */
+  function noPicks(a){ return 'No picks while the '+esc(a.ev)+' is in effect.'; }
   function renderRail(P, R){
     var el = document.getElementById('tdRail');
     function top(list, n){ return list.filter(function(o){ return o.level === 'good' || o.level === 'fair'; }).slice(0, n); }
@@ -7655,14 +7743,15 @@ window.OS_NOTICES = (function(){
     if(filt.length) h += '<p class="filt">For: '+esc(filt.join(', '))+'</p>';
     h += houseSec(P, R, true);
     var nb = P.all.beach.length, nt = P.all.hike.length;
-    function none(tx){ return elsewhere() ? 'No picks for '+esc(ISL[island].n)+' yet.' : R ? tx : wxErr ? 'No readings right now.' : 'Loading&hellip;'; }
-    function off(list){ var x = elsewhere() ? '' : offList(list); return x ? '<p class="house-why">Not today: '+esc(x)+'.</p>' : ''; }
+    var no = elsewhere() ? null : halt(onward());
+    function none(tx){ return elsewhere() ? 'No picks for '+esc(ISL[island].n)+' yet.' : no ? noPicks(no) : R ? tx : wxErr ? 'No readings right now.' : 'Loading&hellip;'; }
+    function off(list, all){ var x = elsewhere() || (no && !all) ? '' : offList(list); return x ? '<p class="house-why">Not today: '+esc(x)+'.</p>' : ''; }
     h += '<div class="rs">Beaches</div>' + (b.length ? b.map(mini).join('') : '<div class="td-empty">'+(!nb ? 'No beaches are Featured or Listed yet. <button type="button" class="td-btn" data-td-places>Open Places</button>' : none('No beach rates well for this.'))+'</div>') + off(P.beaches);
     h += '<div class="rs">Trails</div>' + (t.length ? t.map(mini).join('') : '<div class="td-empty">'+(!nt ? 'No trails are Featured or Listed yet.' : none('No trail pick for this.'))+'</div>') + off(P.trails);
-    h += '<div class="rs">Tours</div>' + (k.length ? k.map(mini).join('') : '<div class="td-empty">'+none('No tour kind rates well for this.')+'</div>');
+    h += '<div class="rs">Tours</div>' + (k.length ? k.map(mini).join('') : '<div class="td-empty">'+none('No tour kind rates well for this.')+'</div>') + off(P.tours);
     h += houseSec(P, R, false);
     var mk = P.markets.slice(0, 3), ac = top(P.acts, 4), ev = P.events.slice(0, 5), nm = P.all.market.length, na = P.all.act.length;
-    h += '<div class="rs">Farmers&rsquo; markets</div>' + (mk.length ? mk.map(mini).join('') : '<div class="td-empty">'+(!nm ? 'No markets are Featured or Listed yet.' : elsewhere() ? none() : 'No market for this.')+'</div>');
+    h += '<div class="rs">Farmers&rsquo; markets</div>' + (mk.length ? mk.map(mini).join('') : '<div class="td-empty">'+(!nm ? 'No markets are Featured or Listed yet.' : elsewhere() ? none() : 'No market for this.')+'</div>') + off(P.all.market.filter(intentOK), true);
     h += '<div class="rs">Parks, sights and culture</div>' + (ac.length ? ac.map(mini).join('') : '<div class="td-empty">'+(!na ? 'No sights are Featured or Listed yet.' : none('No sight pick for this.'))+'</div>') + off(P.acts);
     h += '<div class="rs">Events</div>' + (ev.length ? ev.map(mini).join('') : '<div class="td-empty">'+(island && island !== 'kauai' ? 'No events calendar for this island yet.' : evErr ? 'Events are unavailable right now.' : events ? 'Nothing on the island calendar this week.' : 'Loading&hellip;')+'</div>');
     h += '<div class="acts"><button type="button" class="td-btn" id="tdPrint">'+IC.print+'Print desk card</button></div>';
@@ -7673,9 +7762,13 @@ window.OS_NOTICES = (function(){
   /* ---- desk notes: what the desk should know about the tapped place ---- */
   var last = { reads:null, R:null, desk:null };
   function dirUrl(lat, lon){ return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lon)+'&travelmode=driving'; }
+  /* no way there while a tsunami or a storm alert is out */
+  function dirLink(lat, lon, tx){ return lat == null || halt([Date.now(), Date.now()]) ? '' : '<a href="'+esc(dirUrl(lat, lon))+'" target="_blank" rel="noopener">'+IC.pin+tx+'</a>'; }
   function sec(icon, title, body, cls){ return '<div class="td-sh-sec'+(cls ? ' '+cls : '')+'"><p class="h">'+icon+esc(title)+'</p>'+body+'</div>'; }
   function photoHead(info){ return info && info.photo ? '<div class="td-sh-photo" style="background-image:url(&quot;'+esc(info.photo)+'&quot;)">'+(info.photo_credit ? '<span class="cr">Photo: '+esc(info.photo_credit)+'</span>' : '')+'</div>' : ''; }
   function statusTag(kind, id){ var s = placesStatus(kind, id); return '<span class="tg '+s.cls+'">'+esc(s.label)+'</span>'; }
+  /* a tsunami or a storm alert on top of a note: it covers every place on the island. The records of this tab are Kauaʻi's */
+  function bigSec(isl){ return (isl ? N.out(isl) : []).map(function(a){ return sec(IC.warn, a.ev+'. '+N.todo(a).call, '<p>'+bigSay(a, isl)+'</p>', 'warn'); }).join(''); }
   function noticeLink(u){ return '<a class="alt" href="'+esc(u)+'" target="_blank" rel="noopener">'+IC.ext+'Latest notice</a>'; }
   function linkRow(items){ return '<div class="td-links">'+items.filter(Boolean).join('')+'</div>'; }
   function head(title, o, kick){ return '<h3>'+(o && o.feat ? IC.star : '')+esc(title)+(o && o.level ? ' '+lv(o) : '')+'</h3><div class="kick">'+kick+'</div>'; }
@@ -7741,6 +7834,7 @@ window.OS_NOTICES = (function(){
     return s;
   }
   function tideEvents(){
+    if(noTide()) return [];
     var preds = (wx && wx.td && wx.td.predictions) || [], ev = [];
     for(var i=1; i<preds.length-1; i++){
       var a = parseFloat(preds[i-1].v), v = parseFloat(preds[i].v), c = parseFloat(preds[i+1].v);
@@ -7772,10 +7866,10 @@ window.OS_NOTICES = (function(){
   }
   function beachDay(it, R){
     var b = EXP[it.id], W = R ? dayWindows(R) : null, ns = N.state(); if(!b || !W || !R.surfValid || shutOf('beach', it.id) || ns === 'wait') return null;
-    var ro = runoff(R, b, it.r), adv = N.advisory(it.id, b.stream), rows = [], any = false, stop = adv ? ADV[adv.type] || 'State water advisory' : '', warned = false, later = soon([it.id]), next = later ? later.ev+fromWord(later, Date.now()) : '';
+    var ro = runoff(R, b, it.r), adv = N.advisory(it.id, b.stream), rows = [], any = false, stop = adv ? ADV[adv.type] || 'State water advisory' : '', warned = false, later = soon([it.id]), next = later ? dueWord(later) : '';
     W.forEach(function(w){
       var al = alertFor(it.id, [hstAt(w.a), hstAt(w.b)-1]);
-      if(al || adv){ any = true; if(al && (!warned || al.warn)){ stop = al.ev; warned = al.warn; } rows.push({ w:w, s:winStats(w), lo:null, hi:null, level:'skip', why:(al ? al.ev : stop)+'.' }); return; }
+      if(al || adv){ any = true; if(al && (!warned || N.rank(al) > warned)){ stop = al.ev; warned = N.rank(al); } rows.push({ w:w, s:winStats(w), lo:null, hi:null, level:'skip', why:(al ? al.ev : stop)+'.' }); return; }
       var s = winStats(w), lo = null, hi = null, worst = 'good', onMax = null, onMin = null;
       w.hours.forEach(function(x){
         if(x.wave==null) return; any = true;
@@ -7818,7 +7912,7 @@ window.OS_NOTICES = (function(){
       var s = winStats(w), esMax = null, land = t.tags.indexOf('boat') < 0, sp = [hstAt(w.a), land ? hstAt(24)-1 : hstAt(w.b)-1];
       if(t.eve && !w.last) return { w:w, s:s, level:'na', big:'No trip', why:'It runs in the evening.' };
       if(R.surfValid) w.hours.forEach(function(x){ if(x.wave==null) return; var Rh = hourR(R, x), sum = 0, n = 0; Object.keys(EXP).forEach(function(id){ if(haz[id]) return; sum += eff(Rh, EXP[id]); n++; }); var m = n ? sum/n : 99; esMax = esMax==null ? m : Math.max(esMax, m); });
-      var c = { es: esMax==null ? 99 : esMax, wind: s.wind==null ? 0 : s.wind + WIND_ADD, precip: s.mm, precip_chance: s.rainP==null ? 0 : s.rainP, cloud: s.cloud==null ? 0 : s.cloud, brown: brown, h: t.eve ? R.now.hour : w.a, nws: islandAlert(sp), soon: islandAlert([Date.now(), inADay()]), t0: sp[0], alerts: N.state() }, r = tourCall(t, c);
+      var c = { es: esMax==null ? 99 : esMax, wind: s.wind==null ? 0 : s.wind + WIND_ADD, precip: s.mm, precip_chance: s.rainP==null ? 0 : s.rainP, cloud: s.cloud==null ? 0 : s.cloud, brown: brown, h: t.eve ? R.now.hour : w.a, nws: islandAlert(sp), soon: islandAlert([Date.now(), inADay()]), halt: halt(sp), watch: watch(), t0: sp[0], alerts: N.state() }, r = tourCall(t, c);
       return { w:w, s:s, level:r[0], why:r[1] };
     });
     return finishDay(rows, R, { ft:false });
@@ -7926,6 +8020,7 @@ window.OS_NOTICES = (function(){
     var d = src.w.daily || {}, di = (d.time||[]).indexOf(date);
     var Rl = { now:hst(), sunrise: di>=0 ? (d.sunrise||[])[di] : null, sunset: di>=0 ? (d.sunset||[])[di] : null };
     var W = windowsFor(H, Rl.sunset), rows = W.map(function(w){ return landRow(w, cfg); });
+    if(watch()) rows.forEach(function(r){ if(r.level === 'good') r.level = 'fair'; });
     if(!rows.length || rows.every(function(r){ return r.level === 'na'; })){
       if(!cfg.span) return null;
       var s = winStats({ hours: H.filter(function(x){ return x.h*60 + 60 > cfg.span[0] && x.h*60 < cfg.span[1]; }) });
@@ -7935,6 +8030,7 @@ window.OS_NOTICES = (function(){
     var on = rows.filter(function(r){ return r.level !== 'na'; }), D;
     if(cfg.best) D = finishDay(rows, Rl, { ft:false });
     else D = { rows:rows, best:-1, tone: cfg.tone || (on.some(function(r){ return r.storm; }) ? 'skip' : on.some(function(r){ return r.level === 'fair'; }) ? 'fair' : 'good'), headline: cfg.title };
+    if(D.tone === 'good' && watch()) D.tone = 'fair';
     D.sub = wxSum(rows); D.noTide = true; D.date = date; D.Rl = Rl;
     return D;
   }
@@ -7944,6 +8040,7 @@ window.OS_NOTICES = (function(){
     return '<li><b>Right now:</b> '+Math.round(c.temperature_2m)+'&deg;F'+(k ? ', '+esc(SKY[k].toLowerCase()) : '')+(num(c.wind_speed_10m)!=null ? ', wind '+Math.round(c.wind_speed_10m)+' mph' : '')+'.</li>';
   }
   function landSec(lat, lon, cfg){
+    if(cfg.date === hst().date && halt([Date.now(), Date.now()])) return '';   // the note says the alert instead
     var title = cfg.sec || 'Weather today', sp = spotWx(lat, lon);
     if(sp.loading) return sec(IC.sun, title, '<p class="cc-cap">Loading the forecast for this spot.</p>');
     if(!sp.d) return sec(IC.sun, title, '<p class="cc-cap">'+(wxErr ? 'Readings are offline. Try Refresh in a minute.' : 'Loading readings.')+'</p>');
@@ -7990,7 +8087,7 @@ window.OS_NOTICES = (function(){
 
   /* a place the guide has and these tables do not. No entry, kids or lifeguard line is made up for it */
   function noteBare(kind, id, title){
-    return '<div class="td-sh-body">' + head(title || id, null, esc(KIND_WORD[kind] || 'Place')) + sec(IC.talk, 'Tell the guest', '<p>No desk record for this pin yet. The guide&rsquo;s own card has the details.</p>' + linkRow(['<button type="button" class="alt" data-phone-open="'+esc(kind)+':'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) + '</div>';
+    return '<div class="td-sh-body">' + head(title || id, null, esc(KIND_WORD[kind] || 'Place')) + bigSec(island) + sec(IC.talk, 'Tell the guest', '<p>No desk record for this pin yet. The guide&rsquo;s own card has the details.</p>' + linkRow(['<button type="button" class="alt" data-phone-open="'+esc(kind)+':'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) + '</div>';
   }
   function noteBeach(id, o, R, name){
     if(!INFO.B[id]) return noteBare('beach', id, name);
@@ -8000,7 +8097,7 @@ window.OS_NOTICES = (function(){
     var D = beachDay(it, R), today = [], shut = shutOf('beach', id), stop = o.level === 'skip';
     if(R && o.es!=null) today.push('<li><b>'+esc(o.label)+'</b>, '+o.es.toFixed(1)+' ft on this shore right now. '+esc(o.why.filter(Boolean).join(' '))+'</li>');
     else today.push('<li>'+esc(o.why.filter(Boolean).join(' ') || o.label)+'</li>');
-    if(R && R.tideHi) today.push('<li>Tide: high '+esc(R.tideHi)+(R.tideLo ? ', low '+esc(R.tideLo) : '')+'.</li>');
+    if(R && R.tideHi && !noTide()) today.push('<li>Tide: high '+esc(R.tideHi)+(R.tideLo ? ', low '+esc(R.tideLo) : '')+'.</li>');
     if(D) today.push(sunLine(R)); else if(R && R.uv!=null) today.push('<li>UV '+fmt0(R.uv)+' now'+(R.uvMax!=null ? ', peak '+Math.round(R.uvMax) : '')+'. Shade and reef-safe sunscreen.</li>');
     if(b.west && R && R.sunset) today.push('<li>Sunset shore. Sunset at '+esc(clock(R.sunset))+'.</li>');
     if(cams.length) today.push('<li>Live cam: '+cams.map(function(c){ return '<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.op)+'</a>'; }).join(', ')+'. Opens on the operator&rsquo;s page.</li>');
@@ -8008,9 +8105,10 @@ window.OS_NOTICES = (function(){
     if(tags.length) tell.push('<li><b>Good for'+(shut ? ' when it is open' : stop ? ' on another day' : '')+':</b> '+esc(tags.map(cap).join(', '))+'.</li>');
     tell.push('<li><b>Entry:</b> '+(info.sandy ? 'sandy' : 'rocky or reef')+(b.reef ? ', reef-protected' : '')+(info.depth ? ', about '+info.depth+' ft deep' : '')+'.'+(b.reef ? ' Water shoes help.' : '')+'</li>');
     tell.push('<li><b>Family:</b> '+(stop ? 'not today' : b.kid ? 'sandy entry, '+(lg==='none' ? 'no lifeguard' : 'lifeguard tower')+(info.caution ? '. Read Watch for first' : '') : 'not a kids’ beach')+'.</li>');
-    if(lg !== 'none') tell.push('<li><b>Lifeguard:</b> '+(info.lg_hours ? esc(info.lg_hours) : (lg==='full_time' ? 'daily' : 'seasonal'))+'.</li>'); else tell.push('<li><b>Lifeguard:</b> none. Say so.</li>');
+    if(stopped());   // no hours that read as leave to go
+    else if(lg !== 'none') tell.push('<li><b>Lifeguard:</b> '+(info.lg_hours ? esc(info.lg_hours) : (lg==='full_time' ? 'daily' : 'seasonal'))+'.</li>'); else tell.push('<li><b>Lifeguard:</b> none. Say so.</li>');
     if(info.water_temp) tell.push('<li><b>Water:</b> about '+info.water_temp+'&deg;F.</li>');
-    if(b.tidal) tell.push('<li><b>Tide matters here.</b> Check the guide’s beach page before sending anyone at low or high tide.</li>');
+    if(b.tidal && !stopped()) tell.push('<li><b>Tide matters here.</b> Check the guide’s beach page before sending anyone at low or high tide.</li>');
     return photoHead(info) + '<div class="td-sh-body">' +
       head(it.n, o, esc(it.r||'')+(it.r ? ' &middot; ' : '')+esc(lgWord(it))+' '+statusTag('beach', id)) +
       sec(IC.sun, 'Today', (D ? bandHTML(D, R) : '')+'<ul>'+today.join('')+'</ul>') +
@@ -8018,7 +8116,7 @@ window.OS_NOTICES = (function(){
       (info.tip ? sec(IC.tip, 'Local tip', '<p>'+esc(info.tip)+'</p>') : '') +
       (it.h && it.why ? sec(IC.warn, 'Hazard-locked', '<p>'+esc(it.why)+'</p>', 'warn') : '') +
       (info.caution ? sec(IC.warn, 'Watch for', '<p>'+esc(info.caution)+'</p>', 'warn') : '') +
-      sec(IC.pin, 'Getting there', (info.parking ? '<p>'+esc(info.parking)+'</p>' : '') + linkRow([info.lat && !shut ? '<a href="'+esc(dirUrl(info.lat, info.lon))+'" target="_blank" rel="noopener">'+IC.pin+'Directions</a>' : '', shut && shut.url ? noticeLink(shut.url) : '', PAGES[id] ? '<a class="alt" href="/today/'+esc(id)+'" target="_blank" rel="noopener">'+IC.ext+'Guest page</a>' : '', '<button type="button" class="alt" data-phone-open="beach:'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
+      sec(IC.pin, 'Getting there', (info.parking ? '<p>'+esc(info.parking)+'</p>' : '') + linkRow([shut ? '' : dirLink(info.lat, info.lon, 'Directions'), shut && shut.url ? noticeLink(shut.url) : '', PAGES[id] ? '<a class="alt" href="/today/'+esc(id)+'" target="_blank" rel="noopener">'+IC.ext+'Guest page</a>' : '', '<button type="button" class="alt" data-phone-open="beach:'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
       '</div>';
   }
   function noteTrail(id, o, R, name){
@@ -8035,7 +8133,7 @@ window.OS_NOTICES = (function(){
       sec(IC.sun, 'Today', (R ? (function(){ var D = trailDay(id, R); return D ? bandHTML(D, R) : ''; })() : '')+'<p>'+esc(o.why.filter(Boolean).join(' ') || o.label)+(R && R.rainChance!=null && !shut ? ' Rain chance today '+Math.round(R.rainChance)+'%.' : '')+'</p>'+(st && st.u ? linkRow([noticeLink(st.u)]) : '')) +
       sec(IC.talk, 'Tell the guest', shut ? '<p>The trail is closed, so offer another one.</p>' : stats + '<ul style="margin-top:8px"><li><b>Bring:</b> '+bring+'.</li>'+(info.tip ? '<li>'+esc(info.tip)+'</li>' : '')+'</ul>') +
       (info.warning ? sec(IC.warn, 'Watch for', '<p>'+esc(info.warning)+'</p>', 'warn') : '') +
-      sec(IC.pin, 'Getting there', (info.parking ? '<p>'+esc(info.parking)+'</p>' : '') + linkRow([info.lat && !shut ? '<a href="'+esc(dirUrl(info.lat, info.lon))+'" target="_blank" rel="noopener">'+IC.pin+'Directions to trailhead</a>' : '', '<button type="button" class="alt" data-phone-open="hike:'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
+      sec(IC.pin, 'Getting there', (info.parking ? '<p>'+esc(info.parking)+'</p>' : '') + linkRow([shut ? '' : dirLink(info.lat, info.lon, 'Directions to trailhead'), '<button type="button" class="alt" data-phone-open="hike:'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
       '</div>';
   }
   function gygPid(){
@@ -8096,10 +8194,10 @@ window.OS_NOTICES = (function(){
     if(p && p.look_for) tell.push('<li><b>Look for:</b> '+esc(p.look_for)+'.</li>');
     return '<div class="td-sh-body">' +
       head(title, shut ? { level:'skip', label:'Closed' } : null, esc(KIND_WORD[kind] || 'Place')+(p && p.r ? ' &middot; '+esc(p.r) : it && it.r ? ' &middot; '+esc(it.r) : '')+' '+statusTag(kind, id)) +
-      (shut ? sec(IC.warn, 'Park closed', '<p>'+esc(shutSay(shut))+'</p>'+(shut.url ? linkRow([noticeLink(shut.url)]) : ''), 'warn') : landSec(p ? p.lat : it && it.lat, p ? p.lon : it && it.lon, poiCfg(kind, p, R))) +
+      bigSec('kauai') + (shut ? sec(IC.warn, 'Park closed', '<p>'+esc(shutSay(shut))+'</p>'+(shut.url ? linkRow([noticeLink(shut.url)]) : ''), 'warn') : landSec(p ? p.lat : it && it.lat, p ? p.lon : it && it.lon, poiCfg(kind, p, R))) +
       (tell.length ? sec(IC.talk, 'Tell the guest', '<ul>'+tell.join('')+'</ul>') : '') +
       (p && p.tip ? sec(IC.tip, 'Local tip', '<p>'+esc(p.tip)+'</p>') : '') +
-      sec(IC.pin, 'Getting there', (p && p.parking ? '<p>'+esc(p.parking)+'</p>' : '') + linkRow([p && p.lat && !shut ? '<a href="'+esc(dirUrl(p.lat, p.lon))+'" target="_blank" rel="noopener">'+IC.pin+'Directions</a>' : '', '<button type="button" class="alt" data-phone-open="'+esc(kind)+':'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
+      sec(IC.pin, 'Getting there', (p && p.parking ? '<p>'+esc(p.parking)+'</p>' : '') + linkRow([p && !shut ? dirLink(p.lat, p.lon, 'Directions') : '', '<button type="button" class="alt" data-phone-open="'+esc(kind)+':'+esc(id)+'">'+IC.phone+'Show in guide</button>'])) +
       '</div>';
   }
   function noteEvent(id, R){
@@ -8111,10 +8209,10 @@ window.OS_NOTICES = (function(){
     if(ev.excerpt) tell.push('<li>'+esc(ev.excerpt)+'</li>');
     return '<div class="td-sh-body">' +
       head(ev.title, o.level === 'na' ? null : o, 'Event'+(ev.venue && ev.venue.city ? ' &middot; '+esc(ev.venue.city) : '')) +
-      sec(IC.event, 'When', '<p>'+esc(evWhen(ev))+'</p>') +
+      bigSec('kauai') + sec(IC.event, 'When', '<p>'+esc(evWhen(ev))+'</p>') +
       landSec(ev.venue ? ev.venue.lat : null, ev.venue ? ev.venue.lon : null, eventCfg(ev, R)) +
       (tell.length ? sec(IC.talk, 'Tell the guest', '<ul>'+tell.join('')+'</ul>') : '') +
-      sec(IC.pin, 'Getting there', linkRow([ev.venue && ev.venue.lat!=null ? '<a href="'+esc(dirUrl(ev.venue.lat, ev.venue.lon))+'" target="_blank" rel="noopener">'+IC.pin+'Directions</a>' : '', ev.url ? '<a class="alt" href="'+esc(ev.url)+'" target="_blank" rel="noopener">'+IC.ext+'Event page</a>' : '', ev.website && !/kauaifestivals\.com/.test(ev.website) ? '<a class="alt" href="'+esc(ev.website)+'" target="_blank" rel="noopener">'+IC.ext+'Organizer site</a>' : '']) + '<p class="cc-cap">From kauaifestivals.com, the island calendar, a partnership of the Kauaʻi Visitors Bureau, the County of Kauaʻi and the Hawaiʻi Tourism Authority. Details and prices are on the event page.</p>') +
+      sec(IC.pin, 'Getting there', linkRow([ev.venue ? dirLink(ev.venue.lat, ev.venue.lon, 'Directions') : '', ev.url ? '<a class="alt" href="'+esc(ev.url)+'" target="_blank" rel="noopener">'+IC.ext+'Event page</a>' : '', ev.website && !/kauaifestivals\.com/.test(ev.website) ? '<a class="alt" href="'+esc(ev.website)+'" target="_blank" rel="noopener">'+IC.ext+'Organizer site</a>' : '']) + '<p class="cc-cap">From kauaifestivals.com, the island calendar, a partnership of the Kauaʻi Visitors Bureau, the County of Kauaʻi and the Hawaiʻi Tourism Authority. Details and prices are on the event page.</p>') +
       '</div>';
   }
   function openDesk(){ var ov = document.getElementById('tdOv'); if(!ov || !ov.hidden) return; ov.hidden = false; document.body.style.overflow = 'hidden'; var x = document.getElementById('tdClose'); if(x) x.focus(); }
@@ -8138,16 +8236,16 @@ window.OS_NOTICES = (function(){
 
   /* ---- print: a one-page desk card in a clean window ---- */
   function printCard(){
-    var P = last.reads, R = last.R; if(!P) return;
-    function rows(list, n){ return list.filter(function(o){ return o.level === 'good' || o.level === 'fair'; }).slice(0, n).map(function(o){ return '<tr><td class="lv '+o.level+'">'+esc(o.label)+'</td><td><b>'+esc(nameOf(o))+'</b><br><span>'+(o.kind==='beach' ? esc(lgWord(o.it))+'. ' : '')+esc(o.why.filter(Boolean).join(' '))+'</span></td></tr>'; }).join('') || '<tr><td colspan="2"><span>'+(elsewhere() ? 'No picks for '+esc(ISL[island].n)+' yet.' : 'No pick for this.')+'</span></td></tr>'; }
+    var P = last.reads, R = last.R, no = elsewhere() ? null : halt(onward()); if(!P) return;
+    function rows(list, n){ return list.filter(function(o){ return o.level === 'good' || o.level === 'fair'; }).slice(0, n).map(function(o){ return '<tr><td class="lv '+o.level+'">'+esc(o.label)+'</td><td><b>'+esc(nameOf(o))+'</b><br><span>'+(o.kind==='beach' ? esc(lgWord(o.it))+'. ' : '')+esc(o.why.filter(Boolean).join(' '))+'</span></td></tr>'; }).join('') || '<tr><td colspan="2"><span>'+(elsewhere() ? 'No picks for '+esc(ISL[island].n)+' yet.' : no ? noPicks(no) : 'No pick for this.')+'</span></td></tr>'; }
     var name = island ? ISL[island].n : 'the island';
-    var line = R ? 'Waves '+fmt0(R.waveRaw)+' ft, swell '+fmt0(R.sw_h)+' ft from the '+(R.sw_d!=null ? compass(R.sw_d) : '?')+', wind '+fmt0(R.windRaw)+' mph from the '+(R.wd!=null ? compass(R.wd) : '?')+', rain today '+fmt1(inches(R.rainToday))+' in, rain chance '+fmt0(R.rainChance)+'%, UV '+fmt0(R.uv)+', sunset '+esc(clock(R.sunset)||'n/a')+(R.tideHi ? ', high tide '+esc(R.tideHi) : '')+'.' : '';
-    function off(list){ var x = elsewhere() ? '' : offList(list); return x ? '<p class="k">Not today: '+esc(x)+'.</p>' : ''; }
+    var line = R ? (stopped() ? 'Wind ' : 'Waves '+fmt0(R.waveRaw)+' ft, swell '+fmt0(R.sw_h)+' ft from the '+(R.sw_d!=null ? compass(R.sw_d) : '?')+', wind ')+fmt0(R.windRaw)+' mph from the '+(R.wd!=null ? compass(R.wd) : '?')+', rain today '+fmt1(inches(R.rainToday))+' in, rain chance '+fmt0(R.rainChance)+'%, UV '+fmt0(R.uv)+', sunset '+esc(clock(R.sunset)||'n/a')+(R.tideHi && !noTide() ? ', high tide '+esc(R.tideHi) : '')+'.' : '';
+    function off(list){ var x = elsewhere() || no ? '' : offList(list); return x ? '<p class="k">Not today: '+esc(x)+'.</p>' : ''; }
     var html = '<!doctype html><html><head><meta charset="utf-8"><title>Today at the desk</title><style>body{font:13px/1.45 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#0f3b49;margin:28px;max-width:720px}h1{font-size:20px;margin:0 0 2px}.k{color:#557280;font-size:12px;margin:0 0 14px}h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#557280;margin:16px 0 4px}table{border-collapse:collapse;width:100%}td{padding:6px 8px;border-top:1px solid #e3dac7;vertical-align:top}td span{color:#557280;font-size:12px}.lv{width:76px;font-size:10.5px;font-weight:800;text-transform:uppercase;white-space:nowrap}.good{color:#17805a}.fair{color:#5f4a12}.skip{color:#b4452f}.f{margin-top:18px;color:#557280;font-size:11px}</style></head><body>' +
       '<h1>Today at the desk, '+esc(propName())+'</h1><p class="k">'+esc(name)+(R ? ', '+esc(R.now.date)+', as of '+esc(((R.now.hour%12)||12)+':'+pad(R.now.minute)+(R.now.hour<12?' am':' pm'))+' HST' : '')+'</p>' +
-      alertLines().map(function(x){ return '<p>'+x+'</p>'; }).join('') + (N.state() === 'down' ? '<p><b>'+esc(UNCHECKED)+'</b></p>' : '') +
+      alertLines().map(function(x){ return '<p>'+x.h+'</p>'; }).join('') + (N.state() === 'down' ? '<p><b>'+esc(UNCHECKED)+'</b></p>' : '') +
       (line ? '<p>'+line+'</p>' : '') +
-      '<h2>Beaches</h2><table>'+rows(P.beaches, 4)+'</table>'+off(P.beaches)+'<h2>Trails</h2><table>'+rows(P.trails, 3)+'</table>'+off(P.trails)+'<h2>Tour kinds</h2><table>'+rows(P.tours, 4)+'</table>' +
+      '<h2>Beaches</h2><table>'+rows(P.beaches, 4)+'</table>'+off(P.beaches)+'<h2>Trails</h2><table>'+rows(P.trails, 3)+'</table>'+off(P.trails)+'<h2>Tour kinds</h2><table>'+rows(P.tours, 4)+'</table>'+off(P.tours) +
       '<p class="f">OceanSafe &middot; oceansafety.app &middot; From the Dashboard. Picks come only from the places this property Features or Lists. The guide makes the beach-by-beach safety call for each guest.</p></body></html>';
     var w = window.open('', '_blank'); if(!w) return;
     w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function(){ try{ w.print(); }catch(e){} }, 250);

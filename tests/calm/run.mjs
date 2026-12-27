@@ -20,6 +20,9 @@
  *    it and when, in place of lifeguard hours.
  * 10. A part of the forecast that could not be read takes its beaches out of the answer, which says so, and nothing more.
  *    On December 27, 2026 the page of Hawaiʻi Island had none for its Kona side and stopped at the first beach without one.
+ * 11. Under a tsunami alert, a hurricane warning or a tropical storm warning the answer is that and what to do. No beach is
+ *    named, no lowest surf is given and every beach stands in the list under it. A storm watch comes first and the answer follows.
+ *    An island the alert does not cover does not hear of it. The seven made up days are those of tests/nws/big.json.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +31,7 @@ import { createRequire } from 'node:module';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const { nwsRead, nwsFind, calmNow } = new Function(`${read('scripts/nws_surf.inc.js')}${read('scripts/calm_now.inc.js')}; return { nwsRead, nwsFind, calmNow };`)();
+const { nwsRead, nwsFind, calmNow, NWS_WORDS } = new Function(`${read('scripts/nws_surf.inc.js')}${read('scripts/calm_now.inc.js')}; return { nwsRead, nwsFind, calmNow, NWS_WORDS };`)();
 const records = JSON.parse(read('tests/calm/records.json')), feed = JSON.parse(read('tests/calm/alerts-dec26.json')), alerts = nwsRead(feed);
 const T = (s) => Date.parse(`2026-12-${s}:00-10:00`), H = 36e5, NOW = T('26T08:00');
 const copy = (x) => JSON.parse(JSON.stringify(x)), K = Object.keys(records);
@@ -161,6 +164,25 @@ for (const k of K) {
   ok(!every.open.length && !every.named.length && every.topText.includes('every Kauaʻi beach in this guide is under a surf alert, is closed or is not a swimming beach'), `every park closed: "${every.topText.slice(0, 300)}"`);
 }
 
+// ── a tsunami or a storm alert, for a whole island ──
+const big = JSON.parse(read('tests/nws/big.json')), told = {};
+for (const c of big) {
+  const t = Date.parse(c.now), al = new Function('nwsRead', 'c', 'T', 'const D = Date.now; Date.now = () => T; try { return nwsRead(c); } finally { Date.now = D; }')(nwsRead, c, t);
+  for (const k of K) for (const q of ['', 'snorkel']) for (const fresh of [true, false]) {
+    const D = { ...copy(records[k]), ...(q ? { q } : {}) }, r = write(`${k} ${q} big`, D, al, fresh, t), ev = c.big[D.k], w = NWS_WORDS[ev], watch = /^(Hurricane|Tropical Storm) Watch$/.test(ev), at = `${c.name}, ${k} ${q}${fresh ? '' : ' (not read just now)'}: "${r.topText.slice(0, 420)}"`;
+    ok(r.ev === ev, `${at}: it says "${r.ev}"`);
+    if (!ev) { ok(!/Tsunami|Hurricane|Tropical Storm/.test(r.text) && r.box === '', `names an alert that is not for this island: ${at}`); continue; }
+    told[ev] = (told[ev] || 0) + 1;
+    ok(r.topText.startsWith(`${ev} in effect for ${D.n}`) && r.topText.includes(`${w.call}.`) && r.topText.includes(w.why) && r.topText.includes(w.act), `the alert, the call or what to do is not first: ${at}`);
+    ok(r.html.includes('tsunami.coast.noaa.gov') === /^Tsunami/.test(ev), `the map of the evacuation zones: ${at}`);
+    ok((r.topText.includes('could not be read at')) === !fresh, `whether it was read: ${at}`);
+    const group = r.list.split('<tr class="cn-g">').find((x) => x.includes(`Under the ${ev}: ${w.call[0].toLowerCase()}${w.call.slice(1)}`)) || '', n = (group.match(/<tr><td>/g) || []).length;
+    if (watch) ok(!n && /the lowest surf |under a surf alert or/.test(r.topText), `a storm watch takes the answer away: ${at}`);
+    else ok(n === D.b.length && !r.open.length && !r.named.length && !/lowest surf|High Surf|under a surf alert|\d+ to \d+ (?:feet|ft)/.test(r.text) && /^<h2>Every [^,<]* beach<\/h2>/.test(r.list), `under it only ${n} of ${D.b.length} beaches, or it still speaks of surf or picks ${r.named}: ${at}`);
+  }
+}
+for (const e of Object.keys(NWS_WORDS)) ok(told[e] >= 4, `${e}: read ${told[e] || 0} times only`);
+
 // ── a part of the forecast that could not be read ──
 let parts = 0;
 for (const k of K) for (const z of new Set(records[k].b.map((b) => b.z))) for (const al of [alerts, []]) for (let h = 0; h < 40; h += 5) {
@@ -240,6 +262,12 @@ for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' 
 }
 {
   const p = await open({ wave: null, answer: () => fresh(NOW) }), s = await p.say(); ok(/5\.6 ft/.test(s) && !/n\/a/.test(s), 'the last waves are dropped when the wave feed fails'); await p.close();
+}
+{ // a Tsunami Warning comes with the page open and is called off again
+  let clock = T('27T08:00'), list = []; const p = await open({ now: clock, tick: true, al: [], answer: () => fresh(clock, list) }), a = await p.say(), go = async () => { for (let i = 0; i < 6; i++) { clock += 6e4; await p.page.clock.runFor(6e4); await p.page.waitForTimeout(15); } await p.page.waitForTimeout(80); return p.say(); };
+  list = big[0].features; const b = await go(); list = []; const c = await go();
+  ok(/the lowest surf /.test(a) && b.startsWith('Tsunami Warning in effect for Kauaʻi') && b.includes('Leave the shore now.') && !/lowest surf|lifeguard tower:/i.test(b) && c.replace(/\d+:\d\d [AP]M/g, '') === a.replace(/\d+:\d\d [AP]M/g, ''), `a Tsunami Warning on an open page: "${a.slice(0, 160)}" then "${b.slice(0, 260)}" then "${c.slice(0, 160)}"`);
+  await p.close();
 }
 { // the Warning ends with the page open and an Advisory follows it
   let clock = T('27T11:57'); const p = await open({ now: clock, tick: true, answer: () => fresh(clock) }), a = await p.say();

@@ -1,6 +1,6 @@
 // The tour cards of the four islands: node tests/tours/run.mjs
 // What each card says is compared with what its booking number sells (scripts/data/tours_sold.json), and the app's own code is run on made up days:
-// a day the tour does not run, an hour that is too late, a season that is over, rain, surf, no surf reading, a surf alert.
+// a day the tour does not run, an hour that is too late, a season that is over, rain, surf, no surf reading, a surf alert, a tsunami or a storm.
 // No browser and no network. Until Dec 27 2026 a day with 0.5 mm of rain, which is most days on Kauaʻi, counted as heavy rain here.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ const fails = [];
 let ran = 0;
 const ok = (cond, msg) => { ran++; if (!cond) fails.push(msg); };
 const between = (from, to) => { const i = app.indexOf(from), j = app.indexOf(to, i); if (i < 0 || j < 0) throw new Error('not found in index.html: ' + from); return app.slice(i, j); };
-const func = name => between(`function ${name}(`, '\n}\n') + '\n}\n';
+const func = name => between(`function ${name}(`, '\n}\n') + '\n}\n', line = name => app.match(new RegExp(`^function ${name}\\(.*$`, 'm'))[0] + '\n';
 
 // ---- the app's own code, with a clock that can be set
 let now = 0;
@@ -26,12 +26,13 @@ const at = (day, hour) => { now = Date.parse(`${day}T00:00:00-10:00`) + hour * 3
 const DAY = { es: 2, surf_unknown: false, nws: null, wind: 10, brown: false, cloud: 30, precip: 0, precip_chance: 40, uv: 6, day_idx: 0 };
 const ctx = vm.createContext({ console, DAY, Date: Clock, window: { ISLANDS: { maui: {}, oahu: {}, hawaii: {} } } });
 ctx.ISLANDS = ctx.window.ISLANDS;
-vm.runInContext(func('pcHnow') + 'function nwsUn(){ return null; }\n'
+vm.runInContext(func('pcHnow') + 'function nwsUn(){ return null; }\nconst NWS = { list: [] };\n' + read('scripts/nws_surf.inc.js') + '\n'
+  + func('nwsBig') + line('nwsHalt') + func('_nwsDay') + func('nwsWhen') + line('nwsStarts')
   + between('const RULES = {', '// Aggregate current conditions') + '\n' + func('pickFeaturedTour')
   + 'let FORECAST = Array(7).fill({}); const getDayConditions = i => ({ ...DAY, day_idx: i });\n' + func('_tourFirstDay')
   + 'let _planTours = false, _planDay = 0, _planSlots = [], tone = "good"; const _planDayOutlook = () => "ok", _planWhyTone = () => tone;\n'
   + between('function _planHasLL(', '\n') + '\n' + func('_planDriveMin') + func('_planOffer')
-  + 'globalThis.app = { RULES, matchTour, _tourRuns, pickFeaturedTour, _tourFirstDay, kauai: TOURS_LIBRARY, list: l => { TOURS_LIBRARY = l; },\n'
+  + 'globalThis.app = { RULES, nws: features => { NWS.list = nwsRead({ features }); }, matchTour, _tourRuns, pickFeaturedTour, _tourFirstDay, kauai: TOURS_LIBRARY, list: l => { TOURS_LIBRARY = l; },\n'
   + '  offer: (day, stop, t) => { _planDay = day; _planSlots = [{ ref: stop }]; tone = t; return _planOffer(); } };', ctx);
 for (const i of OTHERS) vm.runInContext(read(`data/${i}.js`), ctx);
 const A = ctx.app, tours = { kauai: A.kauai };
@@ -156,6 +157,27 @@ for (const { isl, t } of every) {
   if (t.category === 'water') ok(m({ es: 9 }).level === 'no' || t.id === '726812', `${id}: offered in 9 ft surf`);
 }
 
+// ---- 4b. a tsunami or a storm alert (tests/nws/big.json): no tour on the days it covers. Under a storm watch no plain yes today, and nothing on the
+// days after it, when the storm would be here
+for (const d of JSON.parse(read('tests/nws/big.json'))) for (const [isl, l] of Object.entries(tours)) {
+  now = Date.parse(d.now); A.list(l); ctx.window.ACTIVE = ctx.ACTIVE = { slug: isl };
+  const ev = d.big[isl], watch = /^(Hurricane|Tropical Storm) Watch$/.test(ev), say = `${d.name}, ${isl}`;
+  A.nws([]); const plain = l.map(t => [0, 1, 2, 3].map(i => level(t, { day_idx: i })));
+  A.nws(d.features); const out = l.map(t => [0, 1, 2, 3].map(i => level(t, { day_idx: i })));
+  // the last day it counts for: one that ends at 3 PM is over tomorrow. Without an end a tsunami alert counts for 24 hours and a storm for 48
+  const last = !ev || d.features.some(f => f.properties.event === ev && f.properties.ends) ? 0 : /^Tsunami/.test(ev) ? 1 : 2;
+  out.forEach((days, i) => days.forEach((m, k) => {
+    const id = `${say}: ${l[i].id}, day ${k}, reads ${m.level}, "${m.reason}"`, was = plain[i][k];
+    if (ev && (k ? k <= last : !watch)) ok(m.level === 'no' && m.reason === `${ev} in effect`, id);
+    else if (watch && !k && was.level === 'yes') ok(m.level === 'maybe' && m.reason === `${ev} in effect. Ask the operator before you book`, id);
+    else ok(m.level === was.level && m.reason === was.reason, id);
+    for (const x of ['ja', 'hi']) ok(LANG[x](m.reason), `no ${x} for "${m.reason}"`);
+  }));
+  if (ev && !watch) ok(A._tourFirstDay() === 0 && !A.offer(0, { lat: l[0].lat ?? 21, lon: l[0].lon ?? -157 }, 'good'), `${say}: the list opens on another day, or a plan offers a tour`);
+  if (watch) ok(!A.offer(1, { lat: 21, lon: -157 }, 'good'), `${say}: a plan for tomorrow offers a tour`);
+}
+A.nws([]); delete ctx.window.ACTIVE; delete ctx.ACTIVE;
+
 // ---- 5. the tour offered under a day plan: a plain yes that day, no boat when the water call is not green, and one that meets nearby when there is one
 const STOPS = {
   kauai: [['Kapaʻa', 22.079, -159.322, t => t.id !== '951413']],
@@ -198,5 +220,5 @@ A.list(A.kauai);
 }
 
 console.log(`${every.length} tours, ${ran} checks`);
-if (fails.length) { console.log(`${fails.length} FAILED`); fails.slice(0, 40).forEach(f => console.log('  ' + f)); process.exit(1); }
+if (fails.length) { console.log(`${fails.length} FAILED`); [...new Set(fails)].slice(0, 40).forEach(f => console.log('  ' + f)); process.exit(1); }
 console.log('PASS');

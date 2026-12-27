@@ -65,7 +65,7 @@ class Element {
   closest() { return null; } querySelector() { return null; } getAttribute() { return null; } setAttribute() {} focus() {}
 }
 
-// d: { at, wx, alerts, alertsAge, water, slug, island, closed, trails, home }. null for wx, alerts or water is a feed that does not answer
+// d: { at, wx, alerts, alertsAge, water, slug, island, closed, trails, home, events, house }. null for wx, alerts or water is a feed that does not answer
 async function open(d = {}) {
   const day = { at: hst(8), wx: weather(), alerts: [], alertsAge: 0, water: water(), closed: {}, trails: {}, ...d };
   let now = day.at, n = 0;
@@ -75,6 +75,7 @@ async function open(d = {}) {
   const answer = u => {
     if (u.pathname === '/api/wx') return u.searchParams.get('k') === 'alerts' ? day.alerts && { at: new Date(now - day.alertsAge).toISOString(), features: day.alerts } : day.wx;
     if (u.pathname === '/api/water') return day.water && { at: new Date(now - (day.waterAge || 0)).toISOString(), ...day.water };
+    if (u.pathname === '/api/events') return day.events && { events: day.events };
     if (u.pathname.startsWith('/partner-config/')) return { island: day.island };
     return null;
   };
@@ -87,7 +88,7 @@ async function open(d = {}) {
     setTimeout: (f, ms = 0) => { timers.set(++n, { f, at: now + ms }); return n; }, clearTimeout: id => { timers.delete(id); },
     setInterval: (f, ms) => { every.push({ f, ms, at: now + ms }); return 0; },
     open: () => ({ document: { open() {}, write: h => printed.push(h), close() {} }, focus() {}, print() {} }),
-    OS_SLUG: day.slug || '', OS_SEGCFG: {},
+    OS_SLUG: day.slug || '', OS_SEGCFG: {}, OS_HOUSE: day.house || [],
     OS_PLACES: { DATA, CATS: Object.keys(DATA).map(key => ({ key })), st: (cat, id) => (DATA[cat].find(x => x.id === id) || {}).h ? 'off' : 'show' },
   });
   page.window = page;
@@ -385,6 +386,63 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   ok(/Waves 1 ft/.test(D.home()), `Home reads "${D.home()}"`);
   D.day.alerts = [alert(WARNING, hst(8), hst(18))]; await D.pass(11 * 6e4);
   ok(D.home().includes(`Surf alert ${WARNING}`), `an alert came out ten minutes ago and Home reads "${D.home()}"`);
+}
+
+// ---- 18. tsunami, hurricane and tropical storm alerts: the days of tests/nws/big.json on all four islands. While one is out nobody is
+// sent anywhere, on land either, and under a storm watch nothing on or by the water, no trail and no tour reads green
+{
+  const NAMES = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, BIG = /Tsunami|Hurricane|Tropical Storm/;
+  const CALL = { 'Tsunami Warning': 'Leave the shore now', 'Tsunami Advisory': 'Stay off the beach and out of the water', 'Tsunami Watch': 'Be ready to leave the shore', 'Hurricane Warning': 'Stay away from the shore', 'Tropical Storm Warning': 'Stay away from the shore', 'Hurricane Watch': 'Use caution today', 'Tropical Storm Watch': 'Use caution today' };
+  const LINK = ev => /^Tsunami/.test(ev) ? 'Map of the evacuation zones: tsunami.coast.noaa.gov.' : 'The latest from the Weather Service: weather.gov/hfo.';
+  const start = (date, time) => `${date}T${time}:00-10:00`, party = { id: 7, title: 'Hula at the park', start: start('2026-12-27', '18:00'), end: start('2026-12-27', '23:30'), venue: { name: 'The park', city: 'Kapaʻa', lat: 22.08, lon: -159.32 } };
+  const house = [{ a: 'Our spa', b: 'A massage.', cat: 'spa' }, { a: 'Our grill', b: 'Dinner by the pool.', cat: 'dining', hours: '5pm to 9pm' }];
+  const sights = DATA.activities.map(a => a.id), hikes = DATA.hikes.map(h => h.id), days = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8'));
+  for (const d of days) for (const isl of Object.keys(NAMES)) {
+    const ev = d.big[isl], halt = !!ev && !/^(Hurricane|Tropical Storm) Watch$/.test(ev), kauai = isl === 'kauai', day = `${d.name}, ${isl}`;
+    const D = await open({ at: Date.parse(d.now), alerts: d.features, slug: kauai ? '' : 'a-hotel', island: isl, events: kauai ? [party] : [], house });
+    const out = await always(D, day), strip = D.strip(), first = strip[0] || { text: '' }, card = await D.print();
+    if (!ev) {
+      ok(!BIG.test(out), `${day}: an alert of another island is named: ${(out.match(/.{30}(Tsunami|Hurricane|Tropical Storm).{60}/) || [''])[0]}`);
+      if (kauai && !d.features.some(f => f.properties.event === WARNING)) ok(D.list('Beaches').rows.length === 3 && D.list('Beaches').rows.every(r => r.level === 'good') && !strip.length, `${day}: the beaches read ${JSON.stringify(D.list('Beaches').rows)}`);
+      continue;
+    }
+    ok(first.level === (halt ? 'skip' : 'fair') && first.text.startsWith(`${ev} for ${NAMES[isl]}. ${CALL[ev]}. A National Weather Service ${ev} is in effect`) && first.text.includes(LINK(ev)) && first.text.endsWith('follow the emergency plan of your property.') === halt, `${day}: the top says ${JSON.stringify(first)}`);
+    ok(D.home().includes(`${CALL[ev]}.`) && D.home().includes(LINK(ev)) && (D.home().includes(`Alert ${ev} for the whole island`) || (!halt && D.home().includes(`Surf alert ${WARNING}`))) && !/Waves/.test(D.home()), `${day}: Home says "${D.home().slice(0, 300)}"`);
+    ok(card.includes(`${ev} for ${NAMES[isl]}. ${CALL[ev]}.`) && /Waves/.test(card) !== halt && /Waves|Swell/.test(D.top()) !== halt, `${day}: a wave height stands on the tab or the card: "${card.slice(0, 200)}"`);
+    ok(/Tide/.test(D.top()) !== /^Tsunami/.test(ev) && /high tide/.test(card) !== /^Tsunami/.test(ev) && !(halt && /\b(North|East|South|West) ?: |Lowest surf|Highest/.test(D.top())), `${day}: the top speaks of the tide or of the shores: "${D.top().slice(0, 500)}"`);
+    if (!kauai) { for (const t of TABS) ok(!D.list(t).rows.length, `${day}: ${t} are offered`); ok((await D.pin('beach', 'a_beach', 'Some Beach')).includes(CALL[ev]), `${day}: the note on a pin does not say it`); }
+    if (halt) {
+      ok(!/Our spa|Steer guests/.test(D.rail()), `${day}: the hotel's own offers stand beside it`);
+      if (!kauai) continue;
+      const line = `No picks while the ${ev} is in effect.`;
+      for (const t of TABS) ok(!D.list(t).rows.length && D.list(t).text.endsWith(line), `${day}: ${t} says "${D.list(t).text}"`);
+      ok(card.split(line).length === 4 && !D.list('Events').rows.length && !/data-open="market:[^"]+"><span class="td-lv \w+">(Open now|Today)/.test(D.rail()), `${day}: the card says "${card.slice(-600)}"`);
+      ok(Object.values(D.wheel()).length === 4 && Object.values(D.wheel()).every(a => a.level === 'skip' && a.text.endsWith(ev)), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
+      for (const id of [...RANKED.map(x => 'beach:' + x), ...hikes.map(x => 'hike:' + x), 'tour:napali', 'tour:canyon', 'tour:luau', ...sights.map(x => 'act:' + x), 'event:7']) {
+        const n = await D.note(id);
+        if (kauai && id.startsWith('hike:') && INFO.H[id.slice(5)]?.status?.k === 'closed') continue;
+        ok(n.includes(`A National Weather Service ${ev} is in effect`) && !HEIGHT.test(n) && !/Directions|Best time:|Best of the day|Lowest surf|Book for|Lifeguard:|Tide matters/.test(n) && !(/^Tsunami/.test(ev) && /\b(?:High|Low) (?:tide )?\d+(?::\d+)? ?[ap]m|Tide:/i.test(n)) && D.band().every(l => l === 'skip' || l === 'na'), `${day}: the note on ${id} says "${n.slice(0, 260)}" ${D.band()}`);
+      }
+      for (const i of [0, 1]) ok(!/Why now|Sunset is/.test(await D.note('house:' + i)), `${day}: the note on the hotel's own offer gives a reason for today`);
+      continue;
+    }
+    if (!kauai) continue;
+    for (const t of TABS) ok(D.list(t).rows.length > 1 && D.list(t).rows.every(r => r.level === 'fair'), `${day}: ${t} read ${JSON.stringify(D.list(t).rows)}`);
+    ok(D.list('Beaches').rows.every(r => r.sub.startsWith(`${ev} in effect`)) && Object.values(D.wheel()).every(a => a.level === 'fair' && a.text.endsWith(`${ev} in effect`)), `${day}: ${JSON.stringify([D.list('Beaches').rows, D.wheel()])}`);
+    for (const id of ['beach:hanalei', 'hike:kalalau_2mi', 'hike:canyon', 'tour:napali', 'tour:canyon', 'tour:garden', 'act:' + sights[0]]) { const n = await D.note(id); ok(n.includes(ev) && !D.band().includes('good') && !/Calm|Best time|Beach day/.test(D.best()), `${day}: the note on ${id} is ${D.band()}, "${D.best()}"`); }
+  }
+
+  // one that ends this afternoon: this evening is open again, and the line on top stays
+  const one = (event, to) => ({ properties: { event, status: 'Actual', messageType: 'Alert', onset: new Date(hst(7)).toISOString(), ends: to ? new Date(to).toISOString() : null, geocode: { UGC: ['HIC007'] }, description: '' } });
+  const D = await open({ alerts: [one('Tsunami Advisory', hst(15))] }), day = 'Tsunami Advisory until 3 PM';
+  ok(D.strip()[0].text.includes('is in effect until Sun Dec 27, 3 PM.') && !D.list('Beaches').rows.length, `${day}: ${JSON.stringify(D.strip())}`);
+  await D.when('evening'); ok(D.list('Beaches').rows.length === 3 && D.strip()[0].text.startsWith('Tsunami Advisory for Kauaʻi.'), `${day}: this evening reads ${D.list('Beaches').text}`);
+  // the check fails afterwards: an alert without an end stays up, beside the line that says so
+  const E = await open({ alerts: [one('Tsunami Warning')] }); E.day.alerts = null; await E.pass(60 * 6e4);
+  ok(E.strip().length === 2 && E.strip()[0].text.startsWith('Tsunami Warning for') && E.strip()[1].text.startsWith('Surf alerts could not be checked.') && !E.list('Beaches').rows.length, `a check that fails under a Tsunami Warning: ${JSON.stringify(E.strip())}`);
+  // the all clear: the next answer no longer holds it
+  const F = await open({ alerts: [one('Tsunami Warning')] }); F.day.alerts = []; await F.pass(11 * 6e4);
+  ok(!F.strip().length && F.list('Beaches').rows.length === 3, `after the all clear: ${JSON.stringify(F.strip())}`);
 }
 
 if (fails.length) { console.log(`${fails.length} of ${ran} checks failed`); for (const f of fails) console.log('  ' + f); process.exit(1); }

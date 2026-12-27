@@ -13,12 +13,15 @@
 // "open" appears only as that note (Hanauma Bay), never as an instruction: next to a place
 // name that reads as the beach being open.
 //
-// Surf alerts: a National Weather Service High Surf Advisory or Warning is named, with its
-// end time, on the beaches it covers and no others. Read from the app's own feed and matched
-// with the app's own rule (netlify/functions/data/nws_surf.mjs), so a preview and the card it
-// opens always agree. The beach page's dated sentence is not used for this: it is written a
-// few times a day, and an alert can start or end in between. With no answer, or one older than
-// the app would trust, the preview says nothing about alerts.
+// Alerts: a National Weather Service High Surf Advisory or Warning is named, with its end
+// time, on the beaches it covers and no others. A tsunami, hurricane or tropical storm alert
+// covers a whole island, so it is named on every place there, trails and markets too, with
+// today's date when the bulletin gives no end. What it asks of people is left to the app: the
+// preview is still in the chat days later. Read from the app's own feed and matched with the
+// app's own rule (netlify/functions/data/nws_surf.mjs), so a preview and the card it opens
+// always agree. The beach page's dated sentence is not used for this: it is written a few
+// times a day, and an alert can start or end in between. With no answer, or one older than the
+// app would trust, the preview says nothing about alerts.
 //
 // A page's own warning: most beach pages follow the dated sentence with one stock line. The
 // pages for places that are not swimming beaches say so there, with the reason (Polihale,
@@ -54,7 +57,7 @@
 // for and sent. If a range that starts at byte 0 comes back anyway, its head is rewritten
 // and its Content-Range is corrected by the bytes the head grew.
 
-import { nwsRead, nwsFind, nwsSoon, nwsNext } from '../functions/data/nws_surf.mjs';
+import { NWS_WORDS, nwsRead, nwsFind, nwsSoon, nwsNext, nwsWatch } from '../functions/data/nws_surf.mjs';
 import { SHORES } from '../functions/data/beach_shores.mjs';
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
@@ -216,39 +219,48 @@ async function pageTags(origin, path) {
   return { places: placesIn(h), dated: metaOf(h, 'description'), desc: metaOf(h, 'og:description'), image: metaOf(h, 'og:image') };
 }
 
-// The surf alerts the app reads, or null when they cannot be read or are too old to repeat.
-async function surfAlerts(origin, now) {
+// The alerts the app reads, or null when they cannot be read or are too old to repeat.
+async function nwsAlerts(origin, now) {
   const r = await fetch(origin + '/api/wx?k=alerts', { headers: { accept: 'application/json' } });
   const j = r.ok ? await r.json() : null;
   return j && now - Date.parse(j.at) <= ALERT_MAX_AGE ? nwsRead(j) : null;
 }
 
-// The alert covering this beach now or within 24 hours, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
-// app's own way of writing the time), or ''. One with no end time carries today's date.
+// The alert covering this place now or within 24 hours, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
+// app's own way of writing the time), or ''. One with no end time carries today's date. A storm watch closes no
+// beach and is named after the alert that is in effect there. Without a beach only the alerts for the whole
+// island count.
 function alertOn(list, isl, beach, now) {
   const [zone, facing] = SHORES[isl][beach] || [];
-  const at = { zone, facing, isl }, a = zone ? nwsFind(list, at, now) : null, soon = zone && !a ? nwsSoon(list, at, now, now + 864e5) : null;
+  const at = { zone, facing, isl }, here = zone ? list : (list || []).filter((x) => NWS_WORDS[x.ev]);
+  const a = nwsFind(here, at, now), soon = a ? null : nwsSoon(here, at, now, now + 864e5);
   // Midnight reads as either night: an end there is 11:59 PM of the day before, a start is 12:01 AM, as in the app.
   const when = (t, end) => {
     const say = (o) => new Date(t % 864e5 === 36e6 ? t + (end ? -6e4 : 6e4) : t).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o });
     return say({ weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '') + ', '
       + say({ hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, ' ');
   };
-  if (soon) return 'NWS ' + soon.ev + ' from ' + when(soon.from);
-  if (!a) return '';
-  if (!a.end) return 'NWS ' + a.ev + ', ' + hawaiiToday(new Date(now));
-  const n = nwsNext(list, a, at), one = n && n.ev === a.ev, till = (x) => (x.end ? ' until ' + when(x.to, true) : '');
-  return 'NWS ' + a.ev + till(one ? n : a) + (n && !one ? ', then ' + n.ev.replace('High Surf ', '') + till(n) : '');
+  const till = (x) => (x.end ? ' until ' + when(x.to, true) : ''), today = (x) => 'NWS ' + x.ev + (till(x) || ', ' + hawaiiToday(new Date(now)));
+  // Beside a tsunami or storm alert only a Hurricane Watch adds to what the alert says, and only to a Tropical Storm Warning.
+  let w = nwsWatch(here, at, now), says = '';
+  if (w && a && NWS_WORDS[a.ev] && !(w.ev === 'Hurricane Watch' && /^Tropical/.test(a.ev))) w = null;
+  if (soon) says = 'NWS ' + soon.ev + ' from ' + when(soon.from);
+  else if (a && !a.end) says = today(a);
+  else if (a) {
+    const n = nwsNext(here, a, at), one = n && n.ev === a.ev;
+    says = 'NWS ' + a.ev + till(one ? n : a) + (n && !one ? ', then ' + n.ev.replace('High Surf ', '') + till(n) : '');
+  }
+  return [says, w ? today(w) : ''].filter(Boolean).join('. ');
 }
 
 export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS) {
   const q = url.searchParams;
   const island = islandFrom(url);
   const beach = q.get('beach');
+  const alerts = capped(nwsAlerts(origin, now), ms - 100);   // late alerts must not cost the rest
   if (beach) {
     if (!ID_OK.test(beach)) return null;
     const order = island ? [island] : ['kauai', 'maui', 'oahu', 'hawaii'];
-    const alerts = capped(surfAlerts(origin, now), ms - 100);   // late alerts must not cost the rest
     for (const isl of order) {
       const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
       const name = t ? nameFor(t.places, isl, 'beach', beach) : '';
@@ -275,7 +287,8 @@ export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS)
     const t = await pageTags(origin, '/' + OG_DIR[isl] + '/' + PLACE_DIR[kind] + '/' + id.replace(/_/g, '-'));
     const name = t ? nameFor(t.places, isl, kind, id) : '';
     if (!name) return null;
-    return { title: /,/.test(name) ? name : name + ', ' + ISLAND_NAME[isl], desc: t.desc, image: t.image };
+    const says = alertOn(await alerts, isl, '', now.getTime());
+    return { title: (/,/.test(name) ? name : name + ', ' + ISLAND_NAME[isl]) + (says ? ': ' + says : ''), desc: t.desc, image: t.image };
   }
   return null;
 }

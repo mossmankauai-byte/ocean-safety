@@ -258,6 +258,36 @@ alerts = alertsAt(NOW, oneAlert('High Surf Warning', 'HIZ029', 'North facing sho
 const noEnd = await pv('/?island=kauai&beach=kee');
 say.push(noEnd);
 check(noEnd && noEnd.title === 'Keʻe Beach, Kauaʻi: NWS High Surf Warning, Dec 21', 'alert', `an alert with no end time must carry the day, was "${noEnd && noEnd.title}"`);
+// A tsunami, hurricane or tropical storm alert covers a whole island: beaches on every shore, trails, activities and
+// markets. Without an end it carries the day. A storm watch is named after the alert in effect at the place. No preview
+// says what the alert asks of people: it is still in the chat days later.
+const wide = (ev, zones, ends = null, from = -2) => { const [f] = oneAlert(ev, '', '', ends); Object.assign(f.properties, { onset: when(from), geocode: { UGC: zones }, description: `A ${ev} is in effect.` }); return f; };
+const K = ['HIZ029', 'HIZ030'], M = ['HIZ017', 'HIZ022'], O = ['HIC003'];
+for (const [why, list, link, title] of [
+  ['a tsunami warning on a south shore', [wide('Tsunami Warning', [...K, ...O])], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['one whose first wave is due in three hours', [wide('Tsunami Warning', K, null, 3)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['a trail', [wide('Tsunami Warning', K)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['a market', [wide('Tropical Storm Warning', K)], 'island=kauai&market=fm_hanalei_sat', 'Hanalei Farmers Market, Kauaʻi: NWS Tropical Storm Warning, Dec 21'],
+  ['an activity, by county code', [wide('Hurricane Warning', O)], 'island=oahu&act=tantalus', 'Puʻu ʻUalakaʻa State Wayside (Tantalus Lookout), Honolulu: NWS Hurricane Warning, Dec 21'],
+  ['a trail under high surf only', northern, 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi'],
+  ['another island', [wide('Tsunami Warning', M)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: live surf and wind reading'],
+  ['a trail on another island', [wide('Tsunami Warning', M)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi'],
+  ['an end', [wide('Tsunami Advisory', K, when(3.5))], 'island=kauai&beach=anini', 'ʻAnini Beach, Kauaʻi: NWS Tsunami Advisory until Mon Dec 21, 6 PM'],
+  ['stronger than high surf', [...northern, wide('Tsunami Watch', K)], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS Tsunami Watch, Dec 21'],
+  ['a storm watch', [wide('Tropical Storm Watch', K)], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: NWS Tropical Storm Watch, Dec 21'],
+  ['a storm watch on a trail', [wide('Hurricane Watch', K)], 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi: NWS Hurricane Watch, Dec 21'],
+  ['a storm watch beside high surf', [wide('Hurricane Watch', K), ...northern], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS High Surf Warning until Wed Dec 23, 6 AM. NWS Hurricane Watch, Dec 21'],
+  ['a storm watch beside high surf on the way', [wide('Hurricane Watch', K), fromTo('High Surf Advisory', 9.5, 60)], 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS High Surf Advisory from Tue Dec 22, 12:01 AM. NWS Hurricane Watch, Dec 21'],
+  ['both a storm warning and a hurricane watch', [wide('Hurricane Watch', M), wide('Tropical Storm Warning', M)], 'island=maui&beach=kapalua', 'Kapalua Bay, Maui: NWS Tropical Storm Warning, Dec 21. NWS Hurricane Watch, Dec 21'],
+  ['a hurricane warning says more than a watch', [wide('Hurricane Watch', M), wide('Hurricane Warning', M)], 'island=maui&beach=kapalua', 'Kapalua Bay, Maui: NWS Hurricane Warning, Dec 21'],
+  ['a test message', [(() => { const f = wide('Tsunami Warning', K); f.properties.status = 'Test'; return f; })()], 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: live surf and wind reading'],
+]) {
+  alerts = alertsAt(NOW, list);
+  const r = await pv('/?' + link);
+  say.push(r);
+  check(r && r.title === title, 'island alert', `${why}: title was "${r && r.title}"`);
+  check(r && !/shore now|high ground|stay off|stay away/i.test(r.title + r.desc), 'island alert', `${why}: the preview tells people what to do: "${r && r.desc}"`);
+}
 // When the feed cannot be read, or its copy is older than the app would trust, nothing is said of
 // alerts and the rest of the preview stays.
 for (const [why, answer, named] of [
