@@ -533,6 +533,501 @@
           "site_label": "kauainownews.com"
         }
       ]
+    },
+    "best/best-snorkeling-kauai-for-beginners": {
+      "h1": "Best Snorkeling on Kauaʻi for Beginners: 4 Beaches With Lifeguards",
+      "intro": "Snorkeling on Kauaʻi is good all year, if you switch shores. The South Shore is usually calmest from October to April and the North Shore from May to September. Lydgate, on the East Side, has rock walls that stop most of the surf in any month. These four are our picks for a first time, because each has lifeguards from 8 am to 6 pm every day.",
+      "note": "Not here on purpose: Tunnels (Mākua), which has no lifeguard and strong channel currents in winter, and Salt Pond Park, which the County lists as closed after Hurricane Lowell (notice updated December 18, 2026). Go with a partner, stay where you can stand until you are at ease, and ask the lifeguard where to get in.",
+      "rows": [
+        {
+          "name": "Lydgate Beach Park",
+          "id": "lydgate",
+          "kind": "beach",
+          "where": "Wailua, East Side, any month",
+          "text": "Our first pick. Two ponds walled in with lava rock keep most of the surf out, and the small one, Morgans Pond, is shallow enough for young kids. Stay inside the walls: the open beach beside them has strong surf and current. Large free lot.",
+          "src": "The County closed Morgans Pond for work on November 2, 2026 and opened it again on November 24, by its release, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/County-Press-Releases/Morgans-Pond-at-Lydgate-Beach-Park-reopened-2026",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Poʻipū Beach Park",
+          "id": "poipu",
+          "kind": "beach",
+          "where": "Poʻipū, South Shore, October to April",
+          "text": "A sandy way in, with reef fish and often turtles close to shore. Swim in front of the lifeguard tower and keep off Nukumoi Point, the rocky islet, when waves cross the sand that leads to it. South swell, most common in summer, brings surf and current. Free lot, busy on weekends.",
+          "src": "The restrooms at the west end are closed until further notice, by the County's notice updated December 18, 2026, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "ʻAnini Beach Park",
+          "id": "anini",
+          "kind": "beach",
+          "where": "Between Kīlauea and Princeville, North Shore, May to September",
+          "text": "A long shallow lagoon behind Kauaʻi's largest reef. Snorkel by the beach park and stay inside the reef. The lagoon drains through a channel at the west end, the Princeville side, which has strong currents and a history of drownings. The lifeguard tower stands at that west end, so ask there before you get in.",
+          "src": "The tower has been staffed every day since October 15, 2026, by the County's notice, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Keʻe Beach",
+          "id": "kee",
+          "kind": "beach",
+          "where": "The end of the road in Hāʻena, North Shore, May to September",
+          "text": "A reef lagoon below the Nā Pali cliffs. Stay inside it and away from the west end, nearest the cliffs, where a channel carries water back out to sea. When waves wash over the reef, stay out. Visitors need a park reservation made before the day, $5 a person with parking extra.",
+          "src": "Reservation rules are from gohaena.com, checked Dec 26, 2026.",
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
+        }
+      ],
+      "crumb": "Best snorkeling on Kauaʻi for beginners"
+    },
+    "best/best-snorkeling-near-poipu-south-shore": {
+      "h1": "Best Snorkeling Near Poʻipū, on the South Shore of Kauaʻi",
+      "intro": "Poʻipū Beach Park is our pick on the South Shore, for its sandy way in and its lifeguards, 8 am to 6 pm every day. Lāwaʻi Beach has a good reef a few steps from the road but no lifeguard, so it is for people who snorkel often. This shore is usually calmest from October to April. Its surf comes in summer.",
+      "note": "Kōloa Landing was on this list until December 2026. It is a boat ramp that divers use, slippery, deep within a few steps, open to summer surf and with no lifeguard, so we took it off. Salt Pond Park, farther west, is closed after Hurricane Lowell, by the County's notice updated December 18, 2026.",
+      "rows": [
+        {
+          "name": "Poʻipū Beach Park",
+          "id": "poipu",
+          "kind": "beach",
+          "where": "Poʻipū, South Shore, October to April",
+          "text": "Reef fish and often turtles close to shore. Swim in front of the lifeguard tower and keep off Nukumoi Point, the rocky islet, when waves cross the sand that leads to it. Do not swim around the point. Give a turtle 10 feet and a monk seal 50 feet. Free lot, busy on weekends.",
+          "src": "The restrooms at the west end are closed until further notice, by the County's notice updated December 18, 2026, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Lāwaʻi Beach",
+          "id": "lawai_beach",
+          "kind": "beach",
+          "where": "Lāwaʻi Road, west of Poʻipū, October to April",
+          "text": "Turtles and reef fish over a shallow reef that starts at the edge of the road. You get in over rock, and there is no lifeguard: the nearest towers are at Poʻipū Beach Park. Go only when no waves break on the reef. Roadside parking, small and busy. The Beach House restaurant beside it is closed.",
+          "src": "We found no County notice that closes this beach, checked Dec 26, 2026.",
+          "maps_q": "Lawai Beach Lawai Rd Koloa HI"
+        }
+      ],
+      "crumb": "Best snorkeling near Poʻipū"
+    },
+    "best/best-snorkeling-on-the-north-shore": {
+      "h1": "Best Snorkeling on the North Shore of Kauaʻi",
+      "intro": "Three North Shore reefs, the two with lifeguards first. Snorkel here from about May to September. The rest of the year north swells break on these reefs, and the channels beside them turn into strong currents out to sea.",
+      "note": "Keʻe is inside Hāʻena State Park, where visitors need a reservation made before the day. For Tunnels, most people park in the free county lot at Hāʻena Beach Park and walk about 10 minutes east along the sand.",
+      "rows": [
+        {
+          "name": "Keʻe Beach",
+          "id": "kee",
+          "kind": "beach",
+          "where": "The end of the road in Hāʻena",
+          "text": "A reef lagoon below the Nā Pali cliffs, with lifeguards 8 am to 6 pm daily. Stay inside it and away from the west end, nearest the cliffs, where a channel carries water back out to sea. When waves wash over the reef, stay out. Entry is $5 a person for visitors, with parking extra.",
+          "src": "Reservation rules are from gohaena.com, checked Dec 26, 2026.",
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
+        },
+        {
+          "name": "ʻAnini Beach Park",
+          "id": "anini",
+          "kind": "beach",
+          "where": "Between Kīlauea and Princeville",
+          "text": "A long shallow lagoon behind Kauaʻi's largest reef, best at mid to high tide. Snorkel by the beach park and stay inside the reef. A channel at the west end, the Princeville side, has strong currents and a history of drownings. The lifeguard tower stands at that end, 8 am to 6 pm daily, so ask there before you get in.",
+          "src": "The tower has been staffed every day since October 15, 2026, by the County's notice, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Tunnels Beach (Mākua)",
+          "id": "tunnels",
+          "kind": "beach",
+          "where": "Hāʻena, just before the end of the road",
+          "text": "The best known reef on the island, and the one with no lifeguard. There have been drownings here. Stay on the inner reef next to the sand and do not cross the channel to the outer reef, where the current runs. For people who snorkel often, on a flat summer day. The nearest tower is at Hāʻena Beach Park.",
+          "src": "Parking and the walk in were checked Dec 26, 2026.",
+          "maps_q": "Haena Beach Park Kuhio Hwy Hanalei HI"
+        }
+      ],
+      "crumb": "Best snorkeling on the North Shore"
+    },
+    "best/where-to-see-sea-turtles-kauai": {
+      "h1": "Where to See Sea Turtles on Kauaʻi, and How Close You May Get",
+      "intro": "The surest place is Poʻipū Beach Park around sunset, when green sea turtles crawl out of the water to rest on the sand. How close may you get? NOAA asks for at least 10 feet, on land and in the water. That distance is a guideline, but touching, chasing or blocking a turtle breaks federal and state law.",
+      "note": "Give a Hawaiian monk seal 50 feet, and a mother with a pup 150 feet. Use no flash and no lights on a turtle at night. To report one that is hurt or being bothered, call the NOAA Marine Wildlife Hotline at (888) 256-9840. Kōloa Landing was on this list until December 2026. It is a boat ramp for divers with no lifeguard, so we took it off.",
+      "rows": [
+        {
+          "name": "Poʻipū Beach Park",
+          "id": "poipu",
+          "kind": "beach",
+          "where": "Poʻipū, South Shore, around sunset",
+          "text": "Our pick. NOAA wrote a few years ago that the count here had gone from two or three turtles a night to often more than 70. Volunteers from Mālama i Nā Honu set out signs and cones on the sand, so stay behind them. Lifeguards 8 am to 6 pm daily, and a free lot.",
+          "src": "Turtle numbers are from NOAA Fisheries, checked Dec 26, 2026.",
+          "site": "https://www.fisheries.noaa.gov/pacific-islands/endangered-species-conservation/sea-turtles-pacific-islands-updates",
+          "site_label": "fisheries.noaa.gov"
+        },
+        {
+          "name": "Māhāʻulepū Heritage Trail",
+          "id": "mahaulepu_trail",
+          "kind": "hike",
+          "where": "From Shipwreck Beach, Poʻipū, by day",
+          "text": "A coast walk of about 2 miles each way, over sand and rock. Look down along the coves: turtles feed close to the rocks, and seals rest on the sand some days. You see them without getting wet. The cliff edges have no railings, so keep kids back.",
+          "src": "We found no closure notice for it on Dec 26, 2026.",
+          "maps_q": "Mahaulepu Heritage Trail Shipwreck Beach Koloa HI"
+        },
+        {
+          "name": "Lāwaʻi Beach",
+          "id": "lawai_beach",
+          "kind": "beach",
+          "where": "Lāwaʻi Road, west of Poʻipū, by day",
+          "text": "Turtles feed on the shallow reef beside the road, so you may spot one from the shore without going in. No lifeguard, and the way in is over rock. Roadside parking, small and busy.",
+          "src": "We found no County notice that closes this beach, checked Dec 26, 2026.",
+          "maps_q": "Lawai Beach Lawai Rd Koloa HI"
+        }
+      ],
+      "crumb": "Where to see sea turtles"
+    },
+    "best/best-beach-for-sunset-kauai": {
+      "h1": "Best Beaches for Sunset on Kauaʻi, by Month",
+      "intro": "The right beach depends on the month, because the sun goes down farther north in summer and farther south in winter. We worked out from the island's outline where it meets open water in each month. Our pick is Kekaha from September to April. In summer go to Keʻe or the pier in Hanalei. Sunset runs from about 5:53 pm in late November to 7:24 pm in early July.",
+      "note": "Sunset in the middle of the month: January 6:15 pm, March 6:46 pm, May 7:09 pm, July 7:23 pm, September 6:40 pm, November 5:54 pm. Polihale, on many sunset lists, is not here. State Parks closed it in September 2026, and we found no notice that it has opened again. Lifeguards leave at 6 pm, so watch from the sand.",
+      "rows": [
+        {
+          "name": "Kekaha Beach Park",
+          "id": "kekaha",
+          "kind": "beach",
+          "where": "West Side, September to April",
+          "text": "Open water in front of you, with Niʻihau on the horizon around March and September. From May to August the sun goes down along the beach itself, over the low coast to your right. Free parking along the highway. The currents are strong most of the year, so come for the view and stay out of the water.",
+          "src": "It is not on the County's list of closed parks, checked Dec 26, 2026.",
+          "sunset": [
+            "Sep",
+            "Apr"
+          ],
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Keʻe Beach",
+          "id": "kee",
+          "kind": "beach",
+          "where": "Hāʻena, North Shore, February to early November",
+          "text": "The sun drops into the ocean beside the Nā Pali cliffs. In December and January it goes down behind or right beside them. Visitors need a reservation made before the day: pick the evening slot, 4:30 pm to sunset. The park closes at 6:45 pm in winter and 7:45 pm in summer.",
+          "src": "Slots are from gohaena.com and closing times from State Parks, checked Dec 26, 2026.",
+          "sunset": [
+            "Feb",
+            "Oct"
+          ],
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
+        },
+        {
+          "name": "Poʻipū Beach Park",
+          "id": "poipu",
+          "kind": "beach",
+          "where": "South Shore, October to March",
+          "text": "In winter the sun sets over the water off the west end of the beach. From April to August it sets behind the land instead. Turtles often crawl ashore at the same hour: stay 10 feet back. Free lot.",
+          "src": "The restrooms at the west end are closed until further notice, by the County's notice updated December 18, 2026, checked Dec 26, 2026.",
+          "sunset": [
+            "Oct",
+            "Mar"
+          ],
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "Hanalei Bay, by the pier",
+          "id": "hanalei",
+          "kind": "beach",
+          "where": "Hanalei, North Shore, May to August",
+          "text": "From the pier end of the bay the sun meets the water only in summer, just past the western point. The rest of the year it drops behind the ridge, and the evening light on the mountains is the show. Park at Black Pot Beach Park, which fills early.",
+          "src": "It is not on the County's list of closed parks, checked Dec 26, 2026.",
+          "sunset": [
+            "May",
+            "Aug"
+          ],
+          "stand": [
+            22.2137,
+            -159.4983
+          ],
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+          "site_label": "kauai.gov"
+        }
+      ],
+      "crumb": "Best beaches for sunset"
+    },
+    "best/do-i-need-a-reservation-for-haena-state-park-kee-beach": {
+      "h1": "Do You Need a Reservation for Keʻe Beach and Hāʻena State Park?",
+      "intro": "Yes. Everyone from out of state needs a reservation made before the day, even to walk in, and none are sold at the gate. Hawaiʻi residents with a state ID do not. There are three ways to book at gohaena.com. Dates open 30 days ahead at midnight Hawaiʻi time, and parking goes first.",
+      "note": "Parking prices differ: the State's page says $10 a car and the booking site $20 a car for each time slot, so go by the price at checkout. The park opened again on October 15, 2026 after Hurricane Lowell. It closes at 6:45 pm in winter and 7:45 pm in summer, and it can shut the same day for storms, so read its notices that morning.",
+      "rows": [
+        {
+          "name": "Parking and entry",
+          "id": "kee",
+          "kind": "beach",
+          "where": "$5 a person, plus the car",
+          "text": "You pay for a time slot: 6:30 am to 12:30 pm, 12:30 to 5:30 pm, or 4:30 pm to sunset. The lot is about a third of a mile on foot from the sand. Kids 3 and under enter free. This one sells out first, so be online at midnight 30 days before.",
+          "src": "From the questions page of gohaena.com, checked Dec 26, 2026.",
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
+        },
+        {
+          "name": "North Shore Shuttle with entry",
+          "where": "$45 for ages 16 and up, $25 for ages 4 to 15",
+          "text": "A round trip from the Waipā Park and Ride, just past Hanalei, where parking is free. The fare includes park entry. Shuttles leave about every 20 minutes from 6:20 am, and the last one leaves the park at 5:40 pm. The ride takes about 30 minutes. Kids 3 and under ride free on a lap.",
+          "src": "From the fare and schedule pages of gohaena.com, checked Dec 26, 2026.",
+          "site": "https://gohaena.com/shuttle-schedule-stops/",
+          "site_label": "gohaena.com",
+          "maps_q": "Waipa Park and Ride Hanalei HI"
+        },
+        {
+          "name": "Entry only",
+          "where": "$5 a person",
+          "text": "For people who walk, ride a bike or get dropped off. The nearest free lot is the county's at Hāʻena Beach Park, about three quarters of a mile up the road, and it fills early.",
+          "src": "From the questions page of gohaena.com, checked Dec 26, 2026.",
+          "maps_q": "Haena Beach Park Kuhio Hwy Hanalei HI",
+          "site": "https://gohaena.com/",
+          "site_label": "gohaena.com"
+        }
+      ],
+      "crumb": "Keʻe Beach and Hāʻena reservations"
+    },
+    "best/do-i-need-a-rental-car-kauai-how-to-get-around": {
+      "h1": "Do You Need a Car on Kauaʻi? What the Bus and the Shuttle Reach",
+      "intro": "For most trips, yes. No county bus goes up to Waimea Canyon or past Hanalei to Keʻe Beach, and many beaches are a long walk from a stop. If you stay in one town, the bus, one shuttle and a coastal path can be enough. This is what each one reaches and costs.",
+      "note": "The bus went back to its regular schedule and fares on October 1, 2026 after Hurricane Lowell, except the two express routes, 900 and 950. We found no later word on those. Check the timetable for the day you ride.",
+      "rows": [
+        {
+          "name": "The Kauaʻi Bus",
+          "where": "Hanalei to Kekaha, through Kapaʻa and Līhuʻe",
+          "text": "$2 a trip, $1 with a discount, or $5 for a day pass. Kids 6 and under ride free with a paying rider. It serves the airport, with limited service to Kōloa and Poʻipū. One bag up to 10 by 17 by 30 inches. No surfboards.",
+          "src": "From the County's fare and bag pages, checked Dec 26, 2026.",
+          "site": "https://www.kauai.gov/Government/Departments-Agencies/Transportation",
+          "site_label": "kauai.gov"
+        },
+        {
+          "name": "North Shore Shuttle",
+          "id": "kee",
+          "kind": "beach",
+          "where": "Waipā, past Hanalei, to Keʻe Beach",
+          "text": "$45 for ages 16 and up and $25 for ages 4 to 15, round trip, with entry to Hāʻena State Park included. Book it at gohaena.com up to 30 days ahead. It stops at Hāʻena Beach Park and Limahuli Garden on the way. Parking at Waipā is free.",
+          "src": "From the fare and schedule pages of gohaena.com, checked Dec 26, 2026.",
+          "site": "https://gohaena.com/shuttle-schedule-stops/",
+          "site_label": "gohaena.com"
+        },
+        {
+          "name": "Ke Ala Hele Makalae, the coastal path",
+          "where": "Lydgate Park to Keālia and beyond, East Side",
+          "text": "About eight miles of paved path for walkers and bikes, past beaches, food and shops in Wailua and Kapaʻa. If you stay on this side, you can do a lot of days on a rented bike. Free to use.",
+          "src": "Length from the County, and a hotel on the path listed it as open on November 1, 2026, checked Dec 26, 2026.",
+          "maps_q": "Ke Ala Hele Makalae Kapaa HI"
+        }
+      ],
+      "crumb": "Getting around Kauaʻi without a car"
+    },
+    "best/best-free-things-to-do-kauai": {
+      "h1": "Free Things to Do on Kauaʻi: 6 That Cost Nothing",
+      "intro": "Six things on Kauaʻi that cost nothing, from north to west. Some stops that used to be free now charge visitors. Waimea Canyon with Kōkeʻe is $5 a person plus $10 a vehicle, and so are Wailua Falls and ʻŌpaekaʻa Falls. Going in at Kīlauea Point refuge is $11.",
+      "note": "Beaches are free too, apart from Keʻe, where visitors pay to enter Hāʻena State Park. Hours change around holidays, so check before you drive.",
+      "rows": [
+        {
+          "name": "The overlook at Kīlauea Point",
+          "where": "End of Kīlauea Road, North Shore",
+          "text": "The lighthouse on its point, with seabirds on the cliffs, seen across the cove from outside the refuge gate. It takes no ticket and is always open. Going in to the lighthouse needs a reservation, Wednesday to Saturday, $11 for ages 16 and up.",
+          "src": "From the refuge's page on recreation.gov, checked Dec 26, 2026.",
+          "maps_q": "Kilauea Point overlook Kilauea Rd Kilauea HI"
+        },
+        {
+          "name": "Anaina Hou Farmers Market",
+          "id": "fm_anaina_hou_sat",
+          "kind": "market",
+          "where": "Kīlauea, North Shore",
+          "text": "Free to walk around, and everything on sale is grown or made on Kauaʻi. There is a playground in the same park, so it works with kids.",
+          "src": "From the park's own page, checked Dec 26, 2026.",
+          "site": "https://anainahou.org/farmers-market/",
+          "site_label": "anainahou.org"
+        },
+        {
+          "name": "Ke Ala Hele Makalae, the coastal path",
+          "where": "Lydgate Park to Keālia and beyond, East Side",
+          "text": "About eight miles of paved path along the ocean, for walking, strollers and bikes. Park free at Lydgate or at Keālia Beach. Humpback whales pass offshore in winter.",
+          "src": "Length from the County, and a hotel on the path listed it as open on November 1, 2026, checked Dec 26, 2026.",
+          "maps_q": "Ke Ala Hele Makalae Kapaa HI"
+        },
+        {
+          "name": "Spouting Horn",
+          "id": "spouting_horn",
+          "kind": "act",
+          "where": "Lāwaʻi Road, South Shore",
+          "text": "A blowhole: waves push through a lava tube and the water shoots up with a groan. Best with some south swell and a high tide. Watch from the railing. Free lot.",
+          "src": "Its Google Maps listing showed it open on Dec 26, 2026.",
+          "maps_q": "Spouting Horn Park Lawai Rd Koloa HI"
+        },
+        {
+          "name": "Kauai Coffee Company",
+          "id": "kauai_coffee_co",
+          "where": "Kalāheo, South Shore",
+          "text": "The walk through the coffee trees and the samples are free. Open 9 am to 5 pm daily, New Year's Eve 9 am to 3 pm, New Year's Day 10 am to 5 pm. The guided farm tour costs $50, or $45 for ages 8 to 18.",
+          "src": "From kauaicoffee.com, checked Dec 26, 2026.",
+          "site": "https://kauaicoffee.com/",
+          "site_label": "kauaicoffee.com"
+        },
+        {
+          "name": "Hanapēpē Friday Art Night",
+          "where": "Hanapēpē, West Side, Fridays 5 to 8 pm",
+          "text": "Galleries on the old main street stay open late, with music and food trucks. Walking around is free. The swinging bridge is a few steps away, best while there is light.",
+          "src": "Hours from hanapepe.org, and a vendor calendar lists every Friday to December 18, checked Dec 26, 2026.",
+          "site": "https://hanapepe.org",
+          "site_label": "hanapepe.org"
+        }
+      ],
+      "crumb": "Free things to do on Kauaʻi"
+    },
+    "best/kauai-waterfalls-you-can-drive-to": {
+      "h1": "Kauaʻi Waterfalls You Can Drive To: 3 With No Hike",
+      "intro": "Three Kauaʻi waterfalls you can see from a lookout beside the car. Wailua Falls and ʻŌpaekaʻa Falls are on the East Side, about 10 miles apart by road, and share one park fee. Waipoʻo Falls drops into Waimea Canyon on the West Side.",
+      "note": "Since February 2026 visitors pay $5 a person (3 and under free) plus $10 a vehicle at the two Wailua lookouts, by card only, and one receipt covers both. Waimea Canyon charges the same again. Hawaiʻi residents with a state ID do not pay. The falls run full and brown after heavy rain and thin in dry weeks.",
+      "rows": [
+        {
+          "name": "Wailua Falls",
+          "id": "wailua_falls",
+          "kind": "act",
+          "where": "End of Maʻalo Road, above Hanamāʻulu, East Side",
+          "text": "Our pick: two falls side by side, seen from the railing where the road ends. Morning light is best. Do not take the paths down to the pool. They are closed, steep and slick. Open 7 am to 7:45 pm daily.",
+          "src": "Hours and fee from the State's park page, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/wailua-river-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "ʻŌpaekaʻa Falls",
+          "id": "opaekaa_falls",
+          "kind": "act",
+          "where": "Kuamoʻo Road, Wailua, East Side",
+          "text": "A 151 foot fall across a green valley, seen from a paved lookout with restrooms. Cross the road with care for the view over the Wailua River. Open 7 am to 7:45 pm daily, on the same receipt as Wailua Falls.",
+          "src": "Hours and fee from the State's park page, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/wailua-river-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "Waipoʻo Falls",
+          "where": "Waimea Canyon, West Side",
+          "text": "About 800 feet in all, a thin ribbon on the far wall of the canyon. See it from Waimea Canyon Lookout near mile marker 10, or closer from the small Puʻu Ka Pele pullout near mile marker 13. The Canyon Trail ends above the falls, where you cannot see them.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "maps_q": "Waimea Canyon Lookout Kokee Rd HI",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        }
+      ],
+      "crumb": "Waterfalls you can drive to"
+    },
+    "best/best-lookouts-in-waimea-canyon": {
+      "h1": "Best Waimea Canyon Lookouts, by Mile Marker",
+      "intro": "Five lookouts on one road, in the order you reach them on the way up. If you have time for two, make them Waimea Canyon Lookout and Kalalau Lookout. The State opened all of them again on November 7, 2026, after Hurricane Lowell.",
+      "note": "Open in daylight hours, with no reservation. Visitors pay $5 a person (3 and under free) plus $10 a vehicle, once for Waimea Canyon and Kōkeʻe together. Cloud often covers the top by late morning, so drive to Kalalau Lookout first and stop at the others on the way down. The Canyon Trail to Waipoʻo Falls is not on the State's list of what opened again, so check before you plan that hike.",
+      "rows": [
+        {
+          "name": "Waimea Canyon Lookout",
+          "where": "Near mile marker 10, about 3,400 feet up",
+          "text": "The widest view of the canyon, with Waipoʻo Falls on the far wall. The largest lot on the road, with restrooms and a ramp to the view.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "maps_q": "Waimea Canyon Lookout Kokee Rd HI",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "Puʻu Ka Pele",
+          "where": "Near mile marker 13, about 3,750 feet up",
+          "text": "A small pullout that is easy to miss, and the closest view of Waipoʻo Falls from the road. Trees hide part of it.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "maps_q": "Puu Ka Pele Lookout Kokee Rd HI",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "Puʻu Hinahina",
+          "where": "Between mile markers 13 and 14, about 3,650 feet up",
+          "text": "The canyon from its upper end, looking down it toward the ocean. A second viewpoint from the same lot faces the island of Niʻihau.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "maps_q": "Puu Hinahina Lookout Kokee Rd HI",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "Kalalau Lookout",
+          "id": "kalalau_lookout",
+          "kind": "act",
+          "where": "Mile marker 18, about 4,000 feet up, in Kōkeʻe",
+          "text": "Not the canyon but the Nā Pali side: straight down into Kalalau Valley, out to the ocean. Cloud can close the view and open it again within minutes, so give it half an hour. Restrooms.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/kokee-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        },
+        {
+          "name": "Puʻu o Kila Lookout",
+          "id": "puu_o_kila",
+          "kind": "act",
+          "where": "Mile marker 19, where the road ends",
+          "text": "The same valley from a little farther along, with fewer people. The Pihea Trail starts here and follows the rim. The last stretch of road has been closed to cars at times. Then people walk it from Kalalau Lookout.",
+          "src": "Open since November 7, 2026, by the State's release, checked Dec 26, 2026.",
+          "site": "https://dlnr.hawaii.gov/dsp/parks/kauai/kokee-state-park/",
+          "site_label": "dlnr.hawaii.gov"
+        }
+      ],
+      "crumb": "Best Waimea Canyon lookouts"
+    },
+    "best/best-food-trucks-kauai": {
+      "h1": "Best Food Trucks on Kauaʻi",
+      "intro": "Our pick is The Musubi Truck in Kapaʻa, which HAWAIʻI Magazine readers voted the best food truck on Kauaʻi in 2026. Fresh Bite in Hanalei came second and Al Pastor Tacos in Kapaʻa third. Three more follow: Tony's Catch and Chalupa's, named in the same vote, and Porky's in Kōloa.",
+      "note": "Trucks move, sell out and take days off, so call before a long drive. Half of these park in Kapaʻa, two of them in the row of trucks at the north end of town.",
+      "rows": [
+        {
+          "name": "The Musubi Truck",
+          "id": "ft_musubi_truck",
+          "where": "Kapaʻa, East Side",
+          "text": "Musubi (rice and seaweed with Spam, fish or tofu), poke bowls and bentos. 4548 Kukui Street, Monday to Friday 7 am to 6 pm, Saturday and Sunday 10 am to 5 pm. Its Kōloa truck, in Old Kōloa Town, opens daily 10 am to 5 pm, and it has one in Hanapēpē.",
+          "src": "First in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/best-food-trucks-on-kauai/",
+          "site_label": "hawaiimagazine.com"
+        },
+        {
+          "name": "Fresh Bite Farm to Beach",
+          "id": "ft_fresh_bite",
+          "where": "Hanalei, North Shore",
+          "text": "Salads, wraps, bowls and sandwiches, with vegetarian, vegan and gluten free choices. 5-5100 Kūhiō Highway, phone (808) 652-0744. Weekdays 10 am to 2 pm by most listings and closed on weekends, but they do not all agree, so call first.",
+          "src": "Second in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/best-food-trucks-on-kauai/",
+          "site_label": "hawaiimagazine.com"
+        },
+        {
+          "name": "Al Pastor Tacos",
+          "id": "ft_al_pastor",
+          "where": "Kapaʻa, East Side",
+          "text": "Al pastor pork tacos and fish tacos. 4-1620 Kūhiō Highway, phone (808) 652-6953. Tuesday to Sunday 11 am to 5 pm, closed Monday.",
+          "src": "Third in the 2026 reader vote. Hours from its listings, checked Dec 26, 2026.",
+          "site": "https://www.hawaiimagazine.com/best-food-trucks-on-kauai/",
+          "site_label": "hawaiimagazine.com"
+        },
+        {
+          "name": "Tony's Catch",
+          "id": "ft_tonys_catch",
+          "where": "Kapaʻa, East Side",
+          "text": "Fish tacos, poke bowls, ahi tostadas and fish and chips. 4-1602 Kūhiō Highway. Monday to Friday 10:30 am to 4 pm, Sunday to 3 pm, closed Saturday. It can close early when it sells out.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Tony's Catch 4-1602 Kuhio Hwy Kapaa HI"
+        },
+        {
+          "name": "Chalupa's",
+          "id": "ft_chalupas",
+          "where": "Kōloa, South Shore",
+          "text": "Blackened fish tacos, burritos and quesadillas from a red and white truck. 3477 Weliweli Road. Monday to Saturday 11:30 am to 6:30 pm. Its listings disagree on Sunday.",
+          "src": "Hours from its listings, checked Dec 26, 2026.",
+          "maps_q": "Chalupa's 3477 Weliweli Rd Koloa HI"
+        },
+        {
+          "name": "Porky's Kauai",
+          "id": "ft_porkys",
+          "where": "Kōloa Village, South Shore",
+          "text": "Hawaiian style pulled pork with grilled onions and pineapple, in a grilled cheese, on a sausage or over rice. 5460 Kōloa Road, phone (808) 631-3071. Monday to Saturday 11 am to 7:30 pm, closed Sunday.",
+          "src": "Hours from porkyskauai.com, checked Dec 26, 2026.",
+          "site": "https://www.porkyskauai.com/",
+          "site_label": "porkyskauai.com"
+        }
+      ],
+      "crumb": "Best food trucks on Kauaʻi"
     }
   }
 }

@@ -10,15 +10,15 @@
   },
   "best/best-happy-hour-kauai": {
     "title": "Kauaʻi Happy Hours: Days and Times at 6 Places (Kauai)",
-    "desc": "Happy hour days and times at six Kauaʻi places, read on each one's own website on Dec 26, 2026: four in Poʻipū and Kōloa, Lava Lava in Kapaʻa, Tiki Iniki in Princeville. RumFire is closed."
+    "desc": "Happy hour days and times at six Kauaʻi places, read on each one's own website: four in Poʻipū and Kōloa, Lava Lava in Kapaʻa, Tiki Iniki in Princeville."
   },
   "big-island/guide/mauna-kea-summit-and-stargazing": {
     "title": "Mauna Kea Summit and Stargazing: Can You Drive to the Top?",
     "desc": "Paved road ends at the Visitor Station (9,200 ft, open 9 am to 9 pm, free). Above it 4WD only, and the summit closes 30 minutes after sunset. Altitude rules, where to stargaze, what to bring."
   },
   "best/kauai-waterfalls-you-can-drive-to": {
-    "title": "Kauaʻi Waterfalls You Can Drive To, No Hike: Wailua and ʻŌpaekaʻa",
-    "desc": "Wailua Falls and ʻŌpaekaʻa Falls (Opaekaa) both have drive up lookouts near Līhuʻe and Wailua. Park fees now apply: $5 a person plus $10 a vehicle at ʻŌpaekaʻa. Open either on the live map."
+    "title": "Kauaʻi Waterfalls You Can Drive To: 3 With No Hike (Kauai)",
+    "desc": "Wailua Falls, ʻŌpaekaʻa Falls and Waipoʻo Falls, seen from a lookout by the car. Visitors pay $5 a person plus $10 a vehicle, one receipt for the first two."
   },
   "guide/kauai-weather-month-by-month": {
     "title": "Kauaʻi Weather by Month: Rainiest and Driest Months (Kauai)",
@@ -33,12 +33,12 @@
     "desc": "Hawaiʻi Act 104, in force since Jan 1, 2021, bans selling sunscreen with oxybenzone or octinoxate. It applies on Kauaʻi. How to read the label and which mineral sunscreen to pack instead."
   },
   "best/best-snorkeling-kauai-for-beginners": {
-    "title": "Beginner Snorkeling on Kauaʻi: 4 Spots and Their Calm Season",
-    "desc": "Lydgate's walled lagoons and Poʻipū (lifeguards) for any season; ʻAnini (lifeguard) and Tunnels (no lifeguard) on the North Shore in summer only. Check today's waves for each on the live map."
+    "title": "Best Snorkeling on Kauaʻi for Beginners: 4 Lifeguarded Beaches",
+    "desc": "Yes, snorkeling on Kauaʻi is good all year if you switch shores. Lydgate, Poʻipū, ʻAnini and Keʻe: when to go to each, all with lifeguards 8 am to 6 pm."
   },
   "best/best-fish-tacos-kauai": {
     "title": "Best Fish Tacos on Kauaʻi: 7 Places, Town by Town (Kauai)",
-    "desc": "Our two picks, Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa, plus five more with fish tacos on their own menus: Kīlauea Fish Market, Verde, Savage Shrimp, Da Crack and Island Taco."
+    "desc": "Tiki Tacos in Kapaʻa and the Chalupa's truck in Kōloa are our picks. Five more with fish tacos on their own menus, from Kīlauea to Waimea, with addresses."
   },
   "guide/kauai-surf-season-when-each-shore-is-calm": {
     "title": "Kauaʻi Surf Season: Which Shore Is Calm, and When",
@@ -58,11 +58,11 @@
   },
   "best/best-hawaiian-bbq-kauai": {
     "title": "Hawaiian BBQ and Mixed Plates on Kauaʻi: 4 Places (Kauai)",
-    "desc": "Chicken in a Barrel, our pick, smokes chicken and ribs at four Kauaʻi locations. Also Pono Market in Kapaʻa for Hawaiian plates, Mark's Place in Puhi for mixed plates and Porky's in Kōloa."
+    "desc": "Chicken in a Barrel, our pick, smokes chicken and ribs at four places. Also Pono Market in Kapaʻa, Mark's Place in Puhi and Porky's in Kōloa, with hours."
   },
   "best/do-i-need-a-reservation-for-haena-state-park-kee-beach": {
     "title": "Keʻe Beach Reservation: Do You Need One? (Hāʻena, Kauai)",
-    "desc": "Yes, for visitors. Hāʻena State Park needs a GoHaena entry or parking booking, released 30 days ahead and gone fast. If parking is sold out, the North Shore Shuttle from Waipā includes entry."
+    "desc": "Yes, if you live outside Hawaiʻi, even on foot. Entry is $5 a person, parking is sold by time slot, the $45 shuttle includes entry. Dates open 30 days ahead."
   },
   "best/best-acai-bowl-kauai": {
     "title": "Best Açaí Bowls on Kauaʻi by Area (Acai, Kauai): 5 Spots",
@@ -77,8 +77,8 @@
     "desc": "Kauai Juice Co. in Kapaʻa, Kīlauea and Kōloa, plus G's in Waimea, Aloha Juice Bar in Hanalei and Anake's at Kukuiʻula. Cold pressed juice, kombucha and açaí, on the live map."
   },
   "best/best-free-things-to-do-kauai": {
-    "title": "Free and Cheap Things to Do on Kauaʻi: Coffee Farm, Art Night",
-    "desc": "Free Kauai Coffee farm tour and tasting, Hanapēpē Friday Art Night (5 to 8 pm), Kīlauea Point refuge for a small fee, and the Waimea Canyon lookouts. Hours and fees for each."
+    "title": "Free Things to Do on Kauaʻi: 6 That Cost Nothing (Kauai)",
+    "desc": "The view of Kīlauea Lighthouse, a farmers market, the coastal path, Spouting Horn, Kauai Coffee's walk and samples, Friday Art Night. Plus what now charges."
   },
   "big-island-beaches": {
     "title": "Big Island Beaches by Coast, with Today's Live Conditions",
@@ -298,19 +298,19 @@
   },
   "best/best-bars-breweries-on-the-south-shore": {
     "title": "Poʻipū and Kōloa Bars and Breweries: 3 Places (Kauai)",
-    "desc": "Brennecke's across from Poʻipū Beach Park, Kalapaki Joe's Poʻipū and the Kauai Island Brewing taproom in Kōloa Village, each open by its own website on Dec 26, 2026. RumFire is closed."
+    "desc": "Brennecke's across from Poʻipū Beach Park, Kalapaki Joe's and the Kauai Island Brewing taproom in Kōloa Village, with hours. RumFire is closed."
   },
   "best/best-mai-tai-kauai": {
     "title": "Best Mai Tais on Kauaʻi: Tahiti Nui and Brennecke's (Kauai)",
-    "desc": "Tahiti Nui in Hanalei, our pick, and Brennecke's in Poʻipū, where a mai tai is $13 at happy hour (3 to 5 pm). RumFire at the Sheraton is closed after Hurricane Lowell. Checked Dec 26, 2026."
+    "desc": "Tahiti Nui in Hanalei, our pick, and Brennecke's in Poʻipū, where a mai tai is $13 at happy hour (3 to 5 pm). RumFire at the Sheraton is closed."
   },
   "best/best-fine-dining-sunset-restaurant-kauai": {
     "title": "Kauaʻi Fine Dining at Sunset: Merriman's and Tidepools (Kauai)",
-    "desc": "The Beach House in Poʻipū is closed after Hurricane Lowell, with no opening expected before later in 2027. Open for dinner: Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt."
+    "desc": "Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt are open for dinner. The Beach House in Poʻipū is closed, not expected back before later in 2027."
   },
   "best/best-fine-dining-sunset-dining-on-the-south-shore": {
     "title": "South Shore Kauaʻi Fine Dining: Merriman's and Tidepools",
-    "desc": "The Beach House is closed after Hurricane Lowell, with no opening expected before later in 2027. Open for dinner on the south shore: Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt."
+    "desc": "Open for dinner on the south shore: Merriman's at Kukuiʻula and Tidepools at the Grand Hyatt. The Beach House is closed until later in 2027 at the earliest."
   },
   "best/best-easy-family-hikes-kauai": {
     "title": "Easy Kauaʻi Hikes With Kids: 4 Picks (Kuilau Is Closed)",
@@ -323,5 +323,33 @@
   "best/best-farmers-markets-kauai-and-what-days": {
     "title": "Best Farmers Markets on Kauaʻi: One to Pick for Each Day (Kauai)",
     "desc": "Which Kauaʻi farmers market to pick on each day of the week, with hours and addresses checked December 2026, and the Sunshine Markets that no longer run."
+  },
+  "best/best-snorkeling-near-poipu-south-shore": {
+    "title": "Best Snorkeling Near Poʻipū, South Shore: 2 Beaches (Kauai)",
+    "desc": "Poʻipū Beach Park has lifeguards and a sandy way in, Lāwaʻi Beach a rocky reef and no lifeguard. Both are usually calmest from October to April."
+  },
+  "best/best-snorkeling-on-the-north-shore": {
+    "title": "North Shore Kauaʻi Snorkeling: Keʻe, ʻAnini, Tunnels (Kauai)",
+    "desc": "Keʻe and ʻAnini have lifeguards. Tunnels (Mākua) has the best known reef and none. All three are for May to September, when north swells are rare."
+  },
+  "best/where-to-see-sea-turtles-kauai": {
+    "title": "Where to See Sea Turtles on Kauaʻi, and How Close to Get (Kauai)",
+    "desc": "Poʻipū Beach Park around sunset, when green sea turtles crawl ashore to rest. Stay 10 feet back, on sand and in water. Touching or chasing one is illegal."
+  },
+  "best/best-beach-for-sunset-kauai": {
+    "title": "Best Beaches for Sunset on Kauaʻi, Month by Month (Kauai)",
+    "desc": "Where the sun meets the ocean: Kekaha September to April, Keʻe February to early November, Poʻipū October to March, Hanalei pier May to August. With times."
+  },
+  "best/do-i-need-a-rental-car-kauai-how-to-get-around": {
+    "title": "Do You Need a Rental Car on Kauaʻi? Bus and Shuttle (Kauai)",
+    "desc": "For Waimea Canyon and most beaches, yes. The Kauaʻi Bus is $2 a trip between Hanalei and Kekaha, and a shuttle with park entry runs to Keʻe Beach."
+  },
+  "best/best-lookouts-in-waimea-canyon": {
+    "title": "Best Waimea Canyon Lookouts: 5 Stops by Mile Marker (Kauai)",
+    "desc": "Waimea Canyon Lookout, Puʻu Ka Pele, Puʻu Hinahina, Kalalau and Puʻu o Kila in the order you reach them. All open again. $5 a person plus $10 a vehicle."
+  },
+  "best/best-food-trucks-kauai": {
+    "title": "Best Food Trucks on Kauaʻi: 6 Trucks, Town by Town (Kauai)",
+    "desc": "The Musubi Truck, Fresh Bite, Al Pastor Tacos, Tony's Catch, Chalupa's and Porky's: what each one cooks, where it parks and when it is open."
   }
 }

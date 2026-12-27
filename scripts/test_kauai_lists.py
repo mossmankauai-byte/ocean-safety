@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_kauai_lists as K  # noqa: E402
+import sunset_months as S  # noqa: E402
 
 ROOT = K.ROOT
 ROW = re.compile(r'<div class="pick"([^>]*)><div class="pick-h"><span class="pick-rank">(\d+)</span><span class="pick-name">(.*?)</span></div>'
@@ -27,7 +28,7 @@ NAME = re.compile(r'<span class="pick-name">(.*?)</span>')
 CRUMB = re.compile(r'<nav class="crumb">[^\n]*&rsaquo; ([^<]*)</nav>')
 TITLE = re.compile(r"<title>([^<]*)</title>")
 DESC = re.compile(r'<meta name="description" content="([^"]*)"')
-COUNT = re.compile(r"\b(\d+) Places\b")
+COUNT = re.compile(r"\b(\d+) (?:Places|Beaches|Trucks|Stops|Lifeguarded Beaches|With No Hike|That Cost Nothing)\b")
 MAP_LINK = re.compile(r'href="/\?island=kauai&amp;(food|hike|beach|act|market)=([a-z0-9_]+)"')
 DASH = re.compile("[\u2013\u2014]")
 CHIP = re.compile(r'<a class="chip" href="[^"]+">([^<]*)</a>')
@@ -85,6 +86,7 @@ def test_pages(d, ids, over):
         ok(title and html.unescape(title.group(1)) == over[path]["title"], f"{path}: the title is not the one in ctr_meta_overrides.json")
         ok(desc and html.unescape(desc.group(1)) == over[path]["desc"], f"{path}: the description is not the one in ctr_meta_overrides.json")
         ok(len(over[path]["title"]) <= 65, f"{path}: title is {len(over[path]['title'])} characters")
+        ok(len(over[path]["desc"]) <= 160, f"{path}: the description is {len(over[path]['desc'])} characters, and a search result cuts it at about 160")
         for n in COUNT.findall(over[path]["title"]) + COUNT.findall(page["h1"]):
             ok(int(n) == len(page["rows"]), f"{path}: the title says {n} places and the list has {len(page['rows'])}")
         ok(not K.TWO_WORDS.search(h), f"{path}: the name is OceanSafe, one word")
@@ -130,6 +132,24 @@ def test_no_closed_place(d, over):
     ok(hit("Salt Pond Beach Park") == ["Salt Pond Park"] and hit("Salt Pond Beach") == ["Salt Pond Park"], "the Salt Pond pattern misses the park's own names")
 
 
+def test_sunset_months(d):
+    """The sunset list says in which months the sun goes down into the ocean. The outline of the island has to agree."""
+    rows = d["pages"]["best/best-beach-for-sunset-kauai"]["rows"]
+    outline, pins = S.rings("kauai"), S.pins("kauai")
+    full = "January February March April May June July August September October November December".split()
+    for r in rows:
+        first, last = (S.MONTHS.index(m) for m in r["sunset"])
+        got = S.share(outline, *r.get("stand", pins[r["id"]]))
+        for k in range((last - first) % 12 + 1):
+            m = (first + k) % 12
+            ok(got[S.MONTHS[m]] >= .5, f"sunset list: {r['name']} is given for {full[m]}, and land hides the sun from {1 - got[S.MONTHS[m]]:.0%} of the beach")
+        ok(full[first] in r["where"] and (full[last] in r["where"] or f"early {full[(last + 1) % 12]}" in r["where"]),
+           f"sunset list: {r['name']} says {r['where']!r}, and its months are {full[first]} to {full[last]}")
+    # Polihale looks straight out to sea, and the beaches of the east side never see it
+    ok(min(S.share(outline, *pins["polihale"]).values()) == 1 and max(S.share(outline, *pins["kealia"]).values()) == 0,
+       "scripts/sunset_months.py gives Polihale or Keālia a sunset they do not have")
+
+
 def test_every_best_page():
     """No dash on any page in /best/, and no path label or link label cut short."""
     for p in sorted((ROOT / "best").glob("*.html")):
@@ -155,6 +175,7 @@ def main():
     test_builder_is_in_step()
     test_pages(d, ids, over)
     test_no_closed_place(d, over)
+    test_sunset_months(d)
     test_every_best_page()
     for f in FAILS:
         print("FAIL:", f)

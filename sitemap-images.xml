@@ -2989,12 +2989,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://oceansafety.app/best/best-snorkeling-on-the-south-shore</loc>
-    <image:image>
-      <image:loc>https://oceansafety.app/og/pages/best/best-snorkeling-on-the-south-shore.jpg</image:loc>
-    </image:image>
-  </url>
-  <url>
     <loc>https://oceansafety.app/best/best-souvenirs-and-hawaiian-made-gifts-kauai</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/pages/best/best-souvenirs-and-hawaiian-made-gifts-kauai.jpg</image:loc>
@@ -4282,6 +4276,24 @@
     <loc>https://oceansafety.app/big-island/guide/what-to-pack-for-the-big-island</loc>
     <image:image>
       <image:loc>https://oceansafety.app/og/pages/big-island/guide/what-to-pack-for-the-big-island.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/best/best-food-trucks-kauai</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/best/best-food-trucks-kauai.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/best/best-snorkeling-kauai-for-beginners</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/best/best-snorkeling-kauai-for-beginners.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/best/safest-beach-kauai-for-kids-and-toddlers</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/best/safest-beach-kauai-for-kids-and-toddlers.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

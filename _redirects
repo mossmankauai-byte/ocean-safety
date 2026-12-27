@@ -161,6 +161,9 @@
 # A fishing pier at ʻAnini that no source knows: the State lists a boat ramp there and no pier (Dec 26, 2026).
 /kauai/activities/fish-pier        /kauai/activities/   301
 /kauai/activities/fish-pier.html   /kauai/activities/   301
+# Two lists of the same beaches: the south shore one held a boat ramp for divers, and is one with the Poʻipū list (Dec 26, 2026).
+/best/best-snorkeling-on-the-south-shore        /best/best-snorkeling-near-poipu-south-shore   301
+/best/best-snorkeling-on-the-south-shore.html   /best/best-snorkeling-near-poipu-south-shore   301
 
 # --- Operator Dashboard: one file, five segments (merged 2026-08-13) ---
 # The clean routes are what operators were given and what is printed on cards.

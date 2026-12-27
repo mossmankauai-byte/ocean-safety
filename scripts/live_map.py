@@ -94,7 +94,6 @@ PLACE = {
     "tide-times-hilo-big-island": ("ll=19.735,-155.04,12", "Hilo", BEACHES), "tide-times-kawaihae-big-island": ("ll=20.02,-155.83,12", "Kawaihae", BEACHES),
     "waikiki-beaches": ("at=waikiki", "Waikīkī", BEACHES),
     "best-snorkeling-near-poipu-south-shore": ("show=snorkel&side=south", "South shore snorkel beaches", BEACHES),
-    "best-snorkeling-on-the-south-shore": ("show=snorkel&side=south", "South shore snorkel beaches", BEACHES),
     "best-snorkeling-on-the-north-shore": ("show=snorkel&side=north", "North shore snorkel beaches", BEACHES),
 }
 # Pages about a kind of thing, first match wins: (words in the address, what to add, the name, the line under the map).
@@ -172,6 +171,8 @@ def view(rel, h):
             return (isl, "tab=food", FOOD["food"], PLACES, "food")
         if inner == "food":
             return (isl, f"tab=food&pins={listed(rel, h)}", html.unescape(H1_RE.search(h)[1]), PLACES, "food")
+        if stem == "best-food-trucks-kauai":        # the food tab on Kauaʻi leaves the trucks out, so the page names its own
+            return (isl, f"tab=food&pins={listed(rel, h)}", "Kauaʻi food trucks", PLACES, "list")
         if stem.startswith("gifts-"):
             return (isl, "tab=food&sub=crafts", FOOD["crafts"], PLACES, "list")
         if inner == "things-to-do":
