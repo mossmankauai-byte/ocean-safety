@@ -6,7 +6,9 @@
    as in the real font. Lines then break in the same places and nothing moves when the real font arrives. They hold only
    characters the real fonts have, so once those have loaded they draw nothing. Arial covers Windows and Apple, Liberation
    Sans and Arimo cover Linux and ChromeOS, Roboto covers Android. The percentages are measured character widths: if DM Sans
-   or Fraunces is ever replaced, measure again or take these lines out. */
+   or Fraunces is ever replaced, measure again or take these lines out. A bold stand in names the bold font first. An older
+   Android has Roboto Bold as a file of its own, and with only 'Roboto' named there its bold text was drawn regular. A newer
+   one has a single Roboto that holds every weight, so the name after it is what matches there. */
 @font-face{font-family:'DM Sans Fallback';font-weight:400 500;src:local('Arial'),local('Liberation Sans'),local('Arimo');size-adjust:102.6%;ascent-override:96.7%;descent-override:30.2%;line-gap-override:0%;unicode-range:U+20-40,U+5B-7E,U+A0-AC,U+AE-BF,U+D7,U+DF-FF,U+101,U+113,U+12B,U+14D,U+16B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
 @font-face{font-family:'DM Sans Fallback';font-weight:400 500;src:local('Arial'),local('Liberation Sans'),local('Arimo');size-adjust:93.9%;unicode-range:U+41-5A,U+C0-D6,U+D8-DE,U+100,U+112,U+12A,U+14C,U+16A}
 @font-face{font-family:'DM Sans Fallback';font-weight:400 500;src:local('Verdana'),local('DejaVu Sans');size-adjust:99.2%;unicode-range:U+66,U+74}
@@ -15,8 +17,8 @@
 @font-face{font-family:'DM Sans Fallback';font-weight:600 700;src:local('Verdana Bold'),local('DejaVu Sans Bold');size-adjust:88.9%;unicode-range:U+66,U+74}
 @font-face{font-family:'DM Sans Fallback Android';font-weight:400 500;src:local('Roboto'),local('Roboto-Regular');size-adjust:104.8%;ascent-override:94.7%;descent-override:29.6%;line-gap-override:0%;unicode-range:U+20,U+30-39,U+61-7A,U+A0,U+B5,U+DF-F6,U+F8-FF,U+101,U+113,U+12B,U+14D,U+16B}
 @font-face{font-family:'DM Sans Fallback Android';font-weight:400 500;src:local('Roboto'),local('Roboto-Regular');size-adjust:97.5%;unicode-range:U+21-2F,U+3A-60,U+7B-7E,U+A1-AC,U+AE-B4,U+B6-DE,U+F7,U+100,U+112,U+12A,U+14C,U+16A,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
-@font-face{font-family:'DM Sans Fallback Android';font-weight:600 700;src:local('Roboto'),local('Roboto-Regular');size-adjust:101.6%;ascent-override:97.6%;descent-override:30.5%;line-gap-override:0%;unicode-range:U+20,U+30-39,U+41-5A,U+A0,U+C0-D6,U+D8-DE,U+100,U+112,U+12A,U+14C,U+16A}
-@font-face{font-family:'DM Sans Fallback Android';font-weight:600 700;src:local('Roboto'),local('Roboto-Regular');size-adjust:110.7%;unicode-range:U+21-2F,U+3A-40,U+5B-7E,U+A1-AC,U+AE-BF,U+D7,U+DF-FF,U+101,U+113,U+12B,U+14D,U+16B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
+@font-face{font-family:'DM Sans Fallback Android';font-weight:600 700;src:local('Roboto Bold'),local('Roboto-Bold'),local('Roboto'),local('Roboto-Regular');size-adjust:101.1%;ascent-override:98.1%;descent-override:30.7%;line-gap-override:0%;unicode-range:U+20,U+30-39,U+41-5A,U+A0,U+C0-D6,U+D8-DE,U+100,U+112,U+12A,U+14C,U+16A}
+@font-face{font-family:'DM Sans Fallback Android';font-weight:600 700;src:local('Roboto Bold'),local('Roboto-Bold'),local('Roboto'),local('Roboto-Regular');size-adjust:109.8%;unicode-range:U+21-2F,U+3A-40,U+5B-7E,U+A1-AC,U+AE-BF,U+D7,U+DF-FF,U+101,U+113,U+12B,U+14D,U+16B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
 @font-face{font-family:'Fraunces Fallback';font-weight:500 700;src:local('Times New Roman Bold'),local('TimesNewRomanPS-BoldMT'),local('Liberation Serif Bold'),local('Tinos Bold');size-adjust:109.8%;ascent-override:89.1%;descent-override:23.2%;line-gap-override:0%;unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+100-101,U+112-113,U+12A-12B,U+14C-14D,U+16A-16B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
 @font-face{font-family:'Fraunces Fallback Android';font-weight:500 700;src:local('Noto Serif Bold'),local('NotoSerif-Bold');size-adjust:96.5%;ascent-override:101.3%;descent-override:26.4%;line-gap-override:0%;unicode-range:U+20-7E,U+A0-AC,U+AE-FF,U+100-101,U+112-113,U+12A-12B,U+14C-14D,U+16A-16B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A}
 :root{--ocean:#0b485b;--warm:#fdf2d6;--cream:#fdf2d6;--gold:#e2a332}
