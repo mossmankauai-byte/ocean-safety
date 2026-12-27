@@ -62,16 +62,16 @@ __FEED_FN__
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':'')+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
+  function fail(al){var ev=nwsFor(al,b?b.z:null,b?b.fc:null),due=ev?'':nwsDue(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=shutSay+(n?'Not a swimming beach. ':'')+(ev?'A '+ev+' is in effect (National Weather Service). ':due)+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null);
+    var al=res[2],ev=nwsFor(al,b?b.z:null,b?b.fc:null),due=ev?'':nwsDue(al,b?b.z:null,b?b.fc:null);
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
-    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. ';
-    var c=high?'b':((!al||!R.calm||lv>=th[0])?'w':'');
-    var gap=(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var high=!!ev||lv>=th[1];var hs=ev?'A '+ev+' is in effect (National Weather Service). ':'Surf is high today. '+due;
+    var c=high?'b':((!al||due||!R.calm||lv>=th[0])?'w':'');
+    var gap=due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));

@@ -345,11 +345,36 @@ def test_surf_alert_is_matched_to_the_beach():
         for k, a in got.items():
             isl, i = k.split("/")
             assert (a["ev"] if a and a["now"] else "") == want[name][isl].get(i, ""), f"{name} {k}: {a}"
+            n = a.get("next") if a else None                     # the one that follows, and one that starts within 24 hours
+            assert (n["ev"] if n else "") == want[name][isl]["_then"].get(i, "").split(" until ")[0], f"{name} {k}: {a}"
+            assert (a["ev"] if a and not a["now"] else "") == want[name][isl]["_due"].get(i, "").split(" from ")[0], f"{name} {k}: {a}"
     c = cases["not_started"]
     later = [a for a in P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"])).values() if a]
     assert later and all(not a["now"] for a in later) and " starts " in P.surf_text(later[0])
     assert P.surf_cover(None, pages, P.datetime.datetime.now(P.HST)) is None
     assert P.surf_cover([{"x": 1}], pages, P.datetime.datetime.now(P.HST)) is None, "an answer that cannot be read is not 'no alert'"
+
+
+def test_an_alert_names_the_one_that_follows():
+    """Dec 27 2026: an Advisory until midnight, a Warning right after it. A page that names the end of the first alone reads
+    as if the surf were over. And midnight is said as 11:59 PM or 12:01 AM, because 'midnight Monday' can be either night."""
+    c = next(c for c in json.loads((ROOT / "tests/nws/cases.json").read_text()) if c["name"] == "follows")
+    pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
+    got = P.surf_cover(c["features"], pages, P.datetime.datetime.fromisoformat(c["now"]))
+    assert P.surf_text(got["kauai/hanalei"]) == ("High Surf Advisory in effect until 11:59 PM HST Sunday, December 27, "
+                                                 "then High Surf Warning until 11:59 PM HST Monday, December 28")
+    assert P.surf_text(got["kauai/hanalei"], True) == "High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM"
+    assert P.surf_text(got["kauai/kekaha"]) == "High Surf Advisory starts 12:01 AM HST Monday, December 28"
+    assert P.surf_text(got["kauai/kekaha"], True) == "High Surf Advisory from Mon 12:01 AM"
+    assert not got["kauai/poipu"]
+    two = json.loads(json.dumps(c["features"]))                  # two of one kind in a row read as one that lasts longer
+    for f in two:
+        f["properties"]["event"] = "High Surf Advisory"
+    a = P.surf_cover(two, pages, P.datetime.datetime.fromisoformat(c["now"]))["kauai/hanalei"]
+    assert P.surf_text(a, True) == "High Surf Advisory until Mon 11:59 PM", a
+    assert P.until("2026-12-28T00:00:00-10:00") == " until 11:59 PM HST Sunday" and P.until("2026-12-28T06:00:00-10:00") == " until 6:00 AM HST Monday"
+    lead = P.dated_lead("Hanalei Bay", {"at": "2026-12-27T08:00:00-10:00"}, got["kauai/hanalei"])
+    assert lead == "Dec 27: NWS High Surf Advisory until Sun 11:59 PM, then Warning until Mon 11:59 PM (read 8:00 AM HST). ", lead
 
 
 def test_nearby_other_islands_readings_only():

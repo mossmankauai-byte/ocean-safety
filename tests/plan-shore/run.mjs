@@ -42,11 +42,11 @@ const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${r
 for (const page of ['index.html', 'steward.html']) {
   const src = fs.readFileSync(new URL(page, ROOT), 'utf8');
   const code = [/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /function shoreShowsTop[^\n]*/, /function shoreReadsNorthSwell[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/, /const REEF=[^\n]*/,
-    ...['swellFloor', 'reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
+    ...['swellFloor', 'reefFactor', 'eff', 'effShore', 'shoreDay', '_nwsDay', 'nwsArea', 'nwsAreaAhead', 'getDayConditions', 'getShoreConditions'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(src, re)).join('\n');
   const B = [{ id: 'n1', r: 'North Shore', facing: 330 }, { id: 'n2', r: 'North Shore', facing: 0 }, { id: 's1', r: 'South Shore', facing: 180 },
     { id: 'k1', r: 'Kaʻū', facing: 120, warning_only: true }];
-  const alerts = {};   // beach id: alert, standing in for the National Weather Service match
-  const ctx = vm.createContext({ B, FORECAST: null, nwsFor: (b) => alerts[b.id] || null, SURF_UNAVAILABLE: 99, surfDataStale: () => false,
+  const alerts = {}, ahead = {};   // beach id: alert, standing in for the National Weather Service match. ahead: one that starts within 24 hours
+  const ctx = vm.createContext({ B, FORECAST: null, nwsFor: (b) => alerts[b.id] || null, nwsAhead: (b) => ahead[b.id] || null, NWS: { list: [] }, _nwsB: (b) => b, nwsNext: () => null, SURF_UNAVAILABLE: 99, surfDataStale: () => false,
     getRegionConditions: () => ({ es: 7.4, brown: false }), getIslandConditions: () => ({ es: 5 }) });
   vm.runInContext(code, ctx);
   const smd = { 'North Shore': marine(11, 345).daily, 'South Shore': marine(5.5, 60).daily, 'Kaʻū': marine(6, 70).daily };
@@ -82,6 +82,10 @@ for (const page of ['index.html', 'steward.html']) {
   if (page === 'index.html') {
     assert.equal(ctx.getShoreConditions('Kaʻū', 2).nws.ev, 'High Surf Warning', 'the later day carries its shore alert');
     assert.equal(ctx.getShoreConditions('North Shore', 2).nws, null, 'and not one from another shore');
+    ahead.n1 = { ev: 'High Surf Advisory', warn: false, from: 1 };
+    assert.equal(ctx.getDayConditions(0).nws_soon.ev, 'High Surf Advisory', 'today counts an alert that starts within 24 hours');
+    assert.equal(ctx.getDayConditions(1).nws_soon, null, 'a later day does not');
+    delete ahead.n1;
   } else {
     const c = ctx.getShoreConditions('Kaʻū', 0);
     assert.ok(c.surf_unknown && c.es === 99, 'today: an alert on only a hazard listing takes the number away');
@@ -123,7 +127,7 @@ for (const page of ['index.html', 'steward.html']) {
   // A bigger surf number never improves the colour of a shore this rule raises.
   const acts = grab(src, /const ACTIVITY_OUTLOOKS = \[[\s\S]*?\n\];/).replace(/icon:'[^']*',/g, '');
   const code2 = [acts, grab(src, /\nfunction regionStatus\([\s\S]*?\n\}/), grab(src, /\nfunction _outlookStatus\([\s\S]*?\n\}/)].join('\n');
-  let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false });
+  let c2; const x2 = vm.createContext({ shoreReadsNorthSwell: ctx.shoreReadsNorthSwell, getRegionConditions: () => c2, nwsUn: () => false, nwsHold: (c) => !!c.nws_soon });
   vm.runInContext(code2, x2);
   const rank = { good: 0, ok: 1, poor: 2 }; let seen = new Set(), n = 0;
   for (const r of ['West Side', 'Leeward', 'Hilo/Puna']) for (const wind of [8, 17, 19, 23, 26]) for (const cloud of [20, 50, 70, 88, 95])
@@ -136,6 +140,9 @@ for (const page of ['index.html', 'steward.html']) {
       }
     }
   assert.equal(seen.size, 3, 'all three colours were reached');
+  // The app itself keeps a shore from green while an alert is on its way. The older copy does it in its alert block.
+  c2 = { es: 1, wind: 8, cloud: 20, tt: 'rising', tide: 2, h: 7, brown: false }; assert.equal(x2.regionStatus('West Side'), 'good');
+  if (page === 'index.html') { c2.nws_soon = { ev: 'High Surf Advisory' }; assert.equal(x2.regionStatus('West Side'), 'ok', 'a shore before an alert is not green'); }
   console.log(`${page}: ok, ${n} shore colours`);
 }
 // 3. The records, the partner cards and the Dashboard carry the same rule.

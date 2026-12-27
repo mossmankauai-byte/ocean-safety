@@ -3961,12 +3961,30 @@ const BEACH_NWS_ZONE={koloa_landing:'HIZ031',anini:'HIZ029',hanalei:'HIZ029',poi
     });
     return hit;
   }
+  // The first alert for beach b that starts after t0 and by t1.
+  function nwsSoon(list,b,t0,t1){
+    var hit=null;
+    (list||[]).forEach(function(a){
+      if(a.from<=t0||a.from>t1||!nwsCovers(a,b))return;
+      if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn))hit=a;
+    });
+    return hit;
+  }
+  // The alert that goes on at beach b when alert a ends. A Warning is often followed by an Advisory, and an Advisory
+  // by a Warning, so the end of one is not the end of the high surf. Up to an hour between the two counts as no gap.
+  function nwsNext(list,a,b){
+    var hit=null;
+    if(a&&a.end)(list||[]).forEach(function(x){
+      if(x.from<=a.to+36e5&&x.to>a.to&&(!hit||x.to>hit.to)&&nwsCovers(x,b))hit=x;
+    });
+    return hit;
+  }
 /* NWS SURF MATCH end */
 // NWS.list: the alerts from the last answer we could read. NWS.at: when the server read them.
 // NWS.failed: the newest try failed. A failed or old check never reads as "no alert": alerts we
 // already know stay up until their own end time, and nwsNote() says the check did not work.
 const NWS={list:null,at:0,failed:false,sig:'',timer:0,retry:0,busy:null};
-const NWS_MAX_AGE=45*60*1000, NWS_EVERY=5*60*1000, NWS_KEY='os_nws_v1';
+const NWS_MAX_AGE=45*60*1000, NWS_EVERY=5*60*1000, NWS_AHEAD=24*60*60*1000, NWS_KEY='os_nws_v1';
 try{ const _n=JSON.parse(localStorage.getItem(NWS_KEY)||'null'); if(_n&&Array.isArray(_n.list)&&_n.at<=Date.now()){ NWS.list=_n.list.filter(a=>a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now()); NWS.at=+_n.at||0; } }catch(e){}
 function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NWS_MAX_AGE; }
 function nwsFetch(){
@@ -3988,6 +4006,8 @@ function nwsFetch(){
 function _nwsB(b){ return {zone:BEACH_NWS_ZONE[b.id],facing:b.facing,isl:(window.ACTIVE&&ACTIVE.slug)||'kauai'}; }
 // The alert that covers this beach: now, or at any moment between t0 and t1.
 function nwsFor(b,t0,t1){ return nwsFind(NWS.list,_nwsB(b),t0==null?Date.now():t0,t1); }
+// The alert that starts at this beach within 24 hours. null when it runs on from a, the one in force: nwsSay names that one.
+function nwsAhead(b,a){ const q=_nwsB(b), t=Date.now(); return a&&nwsNext(NWS.list,a,q)?null:nwsSoon(NWS.list,q,t,t+NWS_AHEAD); }
 // Beach hours of a forecast day, 6 AM to 7 PM in Hawaii. Today starts now. An alert that ends
 // before 6 AM does not mark that day.
 function _nwsDay(i){
@@ -3995,18 +4015,33 @@ function _nwsDay(i){
   const d=(f&&f.date)||new Date(now-36e6+i*864e5).toISOString().slice(0,10), a=Date.parse(d+'T06:00:00-10:00'), z=Date.parse(d+'T19:00:00-10:00');
   return i?[a,z]:[now,Math.max(now,z)];
 }
-// One shore (or the island when region is empty): the strongest alert, and how many beaches it covers.
+// One shore (or the island when region is empty): the strongest alert, the one that follows it, and how many beaches alerts cover.
 function nwsArea(region,t0,t1){
-  let hit=null,n=0,m=0;
-  B.forEach(b=>{ if(region&&b.r!==region) return; m++; const a=nwsFor(b,t0,t1); if(!a) return; n++; if(!hit||(a.warn&&!hit.warn)) hit=a; });
-  return hit?{ev:hit.ev,warn:hit.warn,to:hit.to,end:hit.end,n,m,all:n===m}:null;
+  let hit=null,at=null,n=0,m=0;
+  B.forEach(b=>{ if(region&&b.r!==region) return; m++; const a=nwsFor(b,t0,t1); if(!a) return; n++; if(!hit||(a.warn&&!hit.warn)){ hit=a; at=b; } });
+  return hit?{ev:hit.ev,warn:hit.warn,from:hit.from,to:hit.to,end:hit.end,next:nwsNext(NWS.list,hit,_nwsB(at)),n,m,all:n===m}:null;
 }
-function nwsWhen(t){
-  const o={timeZone:'Pacific/Honolulu'}, d=new Date(t);
+// The first alert that starts within 24 hours at beaches here with none in force, and how many of those there are.
+function nwsAreaAhead(region){
+  let hit=null,n=0,m=0;
+  B.forEach(b=>{ if(region&&b.r!==region) return; m++; const a=nwsFor(b)?null:nwsAhead(b); if(!a) return; n++; if(!hit||a.from<hit.from||(a.from===hit.from&&a.warn&&!hit.warn)) hit=a; });
+  return hit?{ev:hit.ev,warn:hit.warn,from:hit.from,n,m}:null;
+}
+// "Mon, 12 AM" is read as either night, so an alert that ends (end) at midnight ends at 11:59 PM of the day before, and one
+// that starts then starts at 12:01 AM.
+function nwsWhen(t,end){
+  const o={timeZone:'Pacific/Honolulu'}, d=new Date(t%864e5===36e6?t+(end?-6e4:6e4):t);   // midnight in Hawaii is 10:00 UTC
   return d.toLocaleDateString('en-US',{...o,weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');
 }
 // WORDING. Each sentence is its own element so the translation layer can match it.
-function nwsSay(a){ return `<span>A National Weather Service ${a.ev} is in effect${a.end?` until ${nwsWhen(a.to)}`:''}.</span>`; }
+// b: the beach, to name the alert that follows this one there. An area brings its own (next). Two of one kind in a row read as one.
+function nwsSay(a,b){
+  const n=b?nwsNext(NWS.list,a,_nwsB(b)):a.next, one=n&&n.ev===a.ev, until=x=>x.end?` until ${nwsWhen(x.to,1)}`:'';
+  return `<span>A National Weather Service ${a.ev} is in effect${until(one?n:a)}.</span>${n&&!one?` <span>A ${n.ev} follows${until(n)}.</span>`:''}`;
+}
+// One that has not started: as sentences, and as a short line.
+function nwsSayAhead(n){ return `<span>A National Weather Service ${n.ev} starts ${nwsWhen(n.from)}.</span> <span>Surf can build before then.</span>`; }
+function nwsStarts(n){ return `${n.ev} starts ${nwsWhen(n.from)}`; }
 function nwsWhy(b,a){
   // Reef protected water: name the hazard, never a wave height at the beach.
   if(b.reef&&/lagoon|reef/.test(b.morph||'')) return '<span>The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.</span>';
@@ -4020,37 +4055,44 @@ function nwsUnchecked(){
 // good answer, the wait for the very first one included. Nothing reads green or calm until then.
 function nwsDown(){ return NWS.failed||(!!NWS.list&&!NWS.busy&&!nwsChecked()); }
 function nwsUn(){ return nwsChecked() ? '' : nwsDown() ? nwsUnchecked() : '<span>Checking for surf advisories.</span>'; }
+// c: the conditions of a beach, a shore or a day. True while nothing there may read green or calm: no good check, or an
+// alert that starts within 24 hours (c.nws_soon), because surf can build before it does.
+function nwsHold(c){ return !!(nwsUn()||(c&&c.nws_soon)); }
 function _nwsBox(red,html){
   return `<div class="nws-note" role="status" style="margin:10px 0 4px;padding:10px 12px;background:${red?'#fee2e2':'#fef3c7'};border-left:3px solid ${red?'#b91c1c':'#d97706'};border-radius:8px;color:${red?'#7f1d1d':'#78530a'};font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${red?'#b91c1c':'#b45309'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/></svg><div>${html}</div></div>`;
 }
-// Beach card notice: the alert, or the line that says it could not be checked, or nothing.
+// Beach card notice: the alert, or the one that starts within 24 hours, or the line that says it could not be checked, or nothing.
 function nwsNote(b,brief){
-  const a=nwsFor(b), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a)+' '}${nwsWhy(b,a)} <span>Stay out of the water, even if it looks calm.</span>${un?'<br>'+un:''}`);
+  const a=nwsFor(b), n=brief?null:nwsAhead(b,a), un=nwsUn();
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${brief?'':nwsSay(a,b)+' '}${nwsWhy(b,a)} <span>Stay out of the water, even if it looks calm.</span>${n?' '+nwsSayAhead(n):''}${un?'<br>'+un:''}`);
+  if(n) return _nwsBox(false,`<b>${n.ev}</b><br>${nwsSayAhead(n)}${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Shore or island notice for the outlook sheet.
 function nwsAreaNote(region){
-  const a=nwsArea(region,Date.now()), un=nwsUn();
-  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>High surf alerts cover ${a.n} of the ${a.m} beaches we list here.</span> <span>Stay out of the water at those beaches.</span>${un?'<br>'+un:''}`);
+  const a=nwsArea(region,Date.now()), n=nwsAreaAhead(region), un=nwsUn();
+  if(a) return _nwsBox(true,`<b>${a.ev}</b><br>${nwsSay(a)} <span>High surf alerts cover ${a.n} of the ${a.m} beaches we list here.</span> <span>Stay out of the water at those beaches.</span>${n?` <span>High surf alerts reach ${n.n} more ${n.n===1?'beach':'beaches'} from ${nwsWhen(n.from)}.</span>`:''}${un?'<br>'+un:''}`);
+  if(n) return _nwsBox(false,`<b>${n.ev}</b><br>${nwsSayAhead(n)} <span>High surf alerts will cover ${n.n} of the ${n.m} beaches we list here.</span>${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
 }
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
-// alert starts or ends or the last check gets too old, so an open page changes on time.
+// alert starts, ends or comes within 24 hours, or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
   const bar=document.getElementById('nws-bar'), un=nwsDown();
   if(bar&&bar.hidden===un){ bar.hidden=!un; try{ if(map) map.invalidateSize({pan:false}); }catch(e){} }
   if(bar&&un) bar.innerHTML=nwsUnchecked();
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], a=r&&r._c&&r._c.nws; return a?b.id+a.ev+a.to:''; }).join('');
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('');
   if(was!==NWS.sig) nwsRedraw();
-  const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from,a.to));
+  const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from-NWS_AHEAD,a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
 }
 function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
-function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return a?b.id+a.ev+a.to:''; }).join(''); }
+// What the alerts say of one beach: the one in force (a), the one that follows it, the one to come (n).
+function _nwsMark(b,a,n){ return a||n?b.id+[a,a&&nwsNext(NWS.list,a,_nwsB(b)),n].map(x=>x?x.ev+x.from+'-'+x.to:'').join('|'):''; }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join(''); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(!map) return;   // boot() is still loading the island. It rescores once the map exists, alerts included.
@@ -4077,20 +4119,31 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
 // Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
 {
   const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score,
-    m0=matchTour, i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict;
+    m0=matchTour, i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict,
+    g1=getRegionConditions, d0=getDayConditions;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);
-  // Green needs a working alert check.
-  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsUn()) r.status='yellow'; return r; };
-  regionStatus=r=>{ const s=q0(r); return s==='good'&&nwsUn()?'ok':s; };
-  const plain=h=>nwsUn()?h.replace(/Calm water|Flat surf/,'Small surf').replace(/Calm( · [\d.]+ ft)/,'Small$1'):h;
-  condIcons=(...a)=>plain(i0(...a));
-  weatherBar=(...a)=>plain(w0(...a));
-  outlookChipsHtml=(...a)=>plain(h0(...a));
-  matchTour=(t,c)=>{ const m=m0(t,c); return nwsUn()&&t&&t.category==='water'&&m.level==='yes'?{level:'maybe',reason:'Surf advisories are not checked yet. Ask the operator before you book'}:m; };
-  kidOK=(b,c)=>!c.nws&&k0(b,c);
-  // A saved beach under an alert is red and names it, as in index.html, not yellow with a made up height.
-  savedVerdict=c=>{ const v=v0(c), a=v&&v.status!=='warning'&&nwsFor(c.item); return a?{status:'red',color:OS_VERDICT_COL.red,reason:a.ev+' in effect'}:v; };
-  getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
+  // Green needs a working alert check, and no alert that starts within 24 hours (nwsHold).
+  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsHold(c)) r.status='yellow'; return r; };
+  regionStatus=r=>{ const s=q0(r); return s==='good'&&(nwsUn()||nwsAreaAhead(r))?'ok':s; };
+  getRegionConditions=r=>{ const c=g1(r); if(c) c.nws_soon=nwsAreaAhead(r); return c; };
+  getDayConditions=i=>{ const c=d0(i); if(c) c.nws_soon=i===0?nwsAreaAhead(null):null; return c; };
+  const plain=(h,c)=>nwsHold(c)?h.replace(/Calm water|Flat surf/,'Small surf').replace(/Calm( · [\d.]+ ft)/,'Small$1'):h;
+  condIcons=(c,b)=>plain(i0(c,b),c);
+  weatherBar=c=>plain(w0(c),c);
+  outlookChipsHtml=c=>plain(h0(c),c);
+  matchTour=(t,c)=>{
+    const m=m0(t,c), n=c&&c.nws_soon;
+    if(!t||t.category!=='water'||m.level!=='yes'||!nwsHold(c)) return m;
+    return {level:'maybe',reason:(n?nwsStarts(n)+'.':'Surf advisories are not checked yet.')+' Ask the operator before you book'};
+  };
+  kidOK=(b,c)=>!c.nws&&!c.nws_soon&&k0(b,c);
+  // A saved beach under an alert is red and names it, as in index.html, not yellow with a made up height. One with an alert
+  // within 24 hours is not green.
+  savedVerdict=c=>{
+    const v=v0(c), a=v&&v.status!=='warning'&&nwsFor(c.item), n=v&&v.status==='green'&&nwsAhead(c.item);
+    return a?{status:'red',color:OS_VERDICT_COL.red,reason:a.ev+' in effect'}:n?{status:'yellow',color:OS_VERDICT_COL.yellow,reason:nwsStarts(n)}:v;
+  };
+  getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); c.nws_soon=nwsAhead(b,c.nws); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
@@ -4101,13 +4154,17 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     const say=t=>`<div class="best-time"><div class="best-time-txt">${t}</div></div>`;
     if(c&&c.nws) return say(`No good time in the water while the ${c.nws.ev} is in effect`);
     if(nwsUn()&&!['sunset','photography','walk'].includes(r.top[0])) return say(nwsDown()?'Surf advisories could not be checked. Look at weather.gov/hfo first':'Checking for surf advisories');
+    if(!r.top[0]) return say('No good time in the water today');
+    if(c&&c.nws_soon&&!['sunset','photography','walk'].includes(r.top[0])) return say(`<span>Look again just before you go in.</span> ${nwsSayAhead(c.nws_soon)}`);
     return t0(b,r,c);
   };
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
     sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}" style="margin-bottom:12px">${nwsNote(b)}</div>`);
-    if(nwsFor(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
+    const a=nwsFor(b);
+    if(a) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
+    else if(nwsAhead(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','amber'));
     return out;
   };
   // The map buttons sit at fixed heights here. The notice bar pushes the rest of the page down, so
@@ -7314,6 +7371,7 @@ function openSheet(id){
       if(surfFt > 2) return 'red';
       return 'green';
     }
+    if(intent === 'surf') return surfFt > 8 ? 'red' : 'amber';   // it was green at any wave height
     return 'green';
   };
   // Build intent chips, but only render the strip when there's something worth

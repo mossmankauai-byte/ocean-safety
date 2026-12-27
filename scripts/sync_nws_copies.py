@@ -31,7 +31,7 @@ for name in ('steward.html', 'p/demo.html'):
 # The connector runs on the server and can only import a module, so it gets the matcher with an export line.
 f = ROOT / 'netlify/functions/data/nws_surf.mjs'
 s = '// Written by scripts/sync_nws_copies.py from scripts/nws_surf.inc.js. Do not edit here.\n' \
-    + (ROOT / 'scripts/nws_surf.inc.js').read_text() + 'export { nwsRead, nwsDirs, nwsCovers, nwsFind };\n'
+    + (ROOT / 'scripts/nws_surf.inc.js').read_text() + 'export { nwsRead, nwsDirs, nwsCovers, nwsFind, nwsSoon, nwsNext };\n'
 if not f.exists() or f.read_text() != s:
     stale.append('netlify/functions/data/nws_surf.mjs')
     if '--check' not in sys.argv:

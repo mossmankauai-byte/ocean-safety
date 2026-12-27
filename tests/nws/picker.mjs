@@ -44,7 +44,7 @@ async function picker(now, alerts, { age = 0, reading = true } = {}) {
   await ctx.close(); return out;
 }
 const green = (c) => c && c[1] > c[0] + 40 && c[1] > c[2] + 40;
-const strongest = (o) => { const v = Object.entries(o || {}).filter(([k]) => k !== '_not').map(([, x]) => x); return v.find((x) => /Warning/.test(x)) || v[0] || ''; };
+const strongest = (o) => { const v = Object.entries(o || {}).filter(([k]) => k[0] !== '_').map(([, x]) => x); return v.find((x) => /Warning/.test(x)) || v[0] || ''; };
 const CALM = 'Surf 5 ft · Wind 11 mph', clear = cases.find((c) => c.name === 'all_clear');
 const jobs = cases.map((c) => async () => {
   const got = await picker(c.now, c.features);

@@ -5,8 +5,9 @@
  *   Run it with no other browser suite going. The cards give up on the weather lookup after 7 seconds,
  *   so on a choked machine they say "Could not check for a surf advisory" and this reports a mismatch.
  *
- * 1. For every case and every beach, both cards name the alert expected.json says the app names.
- * 2. The island overview names an alert when any beach on the island has one.
+ * 1. For every case and every beach, both cards name the alert expected.json says the app names, or the one that starts
+ *    within 24 hours. Before one starts the surf is not in the calm color and nothing reads as a plain estimate.
+ * 2. The island overview names an alert when any beach on the island has one, now or within 24 hours.
  * 3. When the lookup fails, no card reads calm: no calm color, no "modeled estimate" line, and
  *    every card and every list row says the advisory was not checked.
  * 4. High open ocean surf still warns on every beach when no alert is in effect.
@@ -76,12 +77,12 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
   await page.waitForFunction(() => { const c = [...document.querySelectorAll('.osb-card')]; const m = [...document.querySelectorAll('script[src*="multi"]')].map((s) => { let h = s.nextElementSibling; while (h && !h.shadowRoot) h = h.nextElementSibling; return h; }); return c.length && c.every((x) => x.querySelector('.osb-chip') || x.querySelector('.osb-note').textContent) && m.every((h) => h && [...h.shadowRoot.querySelectorAll('.osm-note')].every((n) => n.textContent)); }, null, { timeout: 90000 });
   await page.waitForTimeout(150);
   const out = await page.evaluate(() => {
-    const badge = {}, multi = {}, ev = (t) => (/High Surf (?:Warning|Advisory)/.exec(t) || [''])[0];
-    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = (c.querySelector('.osb-chip') || { className: 'none' }).className; badge[s.dataset.k] = { ev: ev(n), note: n, all: c.querySelector('.osb-m').textContent, chip: p.replace('osb-chip', '').trim() }; }
+    const badge = {}, multi = {}, ev = (t) => (/High Surf (?:Warning|Advisory)(?= is in effect)/.exec(t) || [''])[0], due = (t) => { const m = /A (High Surf (?:Warning|Advisory)) starts ([^()]+) \(National Weather Service\)\. /.exec(t); return m ? `${m[1]} from ${m[2]}` : ''; };
+    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = (c.querySelector('.osb-chip') || { className: 'none' }).className; badge[s.dataset.k] = { ev: ev(n), due: due(n), note: n, all: c.querySelector('.osb-m').textContent, chip: p.replace('osb-chip', '').trim() }; }
     for (const s of document.querySelectorAll('script[src*="multi"]')) {
       let h = s.nextElementSibling; while (h && !h.shadowRoot) h = h.nextElementSibling;
       const notes = [...h.shadowRoot.querySelectorAll('.osm-note')], chips = [...h.shadowRoot.querySelectorAll('.osm-m')].map((m) => m.querySelector('.osm-chip')), rows = [...h.shadowRoot.querySelectorAll('[data-i]')].filter((r) => r.querySelector('.osm-x'));
-      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), note: notes[i].textContent, all: (chips[i] ? chips[i].parentNode.textContent : ''), chip: (chips[i] || { className: 'none' }).className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null }; });
+      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), due: due(notes[i].textContent), note: notes[i].textContent, all: (chips[i] ? chips[i].parentNode.textContent : ''), chip: (chips[i] || { className: 'none' }).className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null }; });
     }
     return { badge, multi };
   });
@@ -90,9 +91,9 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
 }
 async function pool(jobs, n = 6) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
 
-const sum = {};
+const sum = {}, soon = {};
 await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
-  const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }), app = want[c.name][isl]; let n = 0;
+  const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }), app = want[c.name][isl]; let n = 0, d = 0;
   for (const { id } of beaches[isl]) {
     const known = id in app || app._not.includes(id);
     if (!known) noApp.add(`${isl}/${id}`);
@@ -100,13 +101,19 @@ await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
     ok(r.badge[id].ev === w, `${c.name} ${isl}/${id}: one beach card says "${r.badge[id].ev}", the app says "${w}", note "${r.badge[id].note}"`);
     ok(r.multi[id].ev === w, `${c.name} ${isl}/${id}: several beaches card says "${r.multi[id].ev}", the app says "${w}", note "${r.multi[id].note}"`);
     if (r.badge[id].ev) { n++; ok(r.badge[id].chip === 'b' && r.multi[id].chip === 'b' && (r.multi[id].row === null || /high surf/i.test(r.multi[id].row)), `${c.name} ${isl}/${id}: alert without the red surf box or list flag`); }
+    // One that starts within 24 hours: named with its start, in the app's words, and nothing in the calm color.
+    const s = known && !w ? app._due[id] || '' : r.badge[id].due;
+    ok(r.badge[id].due === s && r.multi[id].due === s, `${c.name} ${isl}/${id}: the cards say "${r.badge[id].due}" and "${r.multi[id].due}", the app says "${s}", note "${r.badge[id].note}"`);
+    if (s) { d++; ok(r.badge[id].chip === 'w' && r.multi[id].chip === 'w' && !/modeled estimate/i.test(r.badge[id].note + r.multi[id].note) && (r.multi[id].row === null || /high surf expected/i.test(r.multi[id].row)), `${c.name} ${isl}/${id}: an alert is on the way, but surf box "${r.badge[id].chip}" and "${r.multi[id].chip}", list row "${r.multi[id].row}"`); }
     closure(r, isl, id, c.name);
   }
-  const any = Object.keys(app).filter((k) => k !== '_not').length > 0;
+  const any = Object.keys(app).filter((k) => !k.startsWith('_')).length > 0, first = Object.values(app._due)[0] || '';
   ok(!!r.badge.over.ev === any, `${c.name} ${isl}: overview says "${r.badge.over.ev}", the app covers ${any ? 'some' : 'no'} beaches`);
-  sum[c.name] = (sum[c.name] || 0) + n;
+  ok(r.badge.over.due === (any ? '' : first), `${c.name} ${isl}: overview says "${r.badge.over.due}" is on the way, the app says "${any ? '' : first}"`);
+  sum[c.name] = (sum[c.name] || 0) + n; soon[c.name] = (soon[c.name] || 0) + d;
 })));
-for (const c of cases) console.log(`${c.name.padEnd(16)} ${String(sum[c.name]).padStart(3)} beaches flagged on both cards`);
+for (const c of cases) console.log(`${c.name.padEnd(16)} ${String(sum[c.name]).padStart(3)} beaches flagged on both cards${soon[c.name] ? `, ${soon[c.name]} more before one starts` : ''}`);
+ok(soon.not_started > 0 && soon.follows > 0, 'no card with an alert on the way, so those checks prove nothing');
 
 const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null, 'copy 46 minutes old': { status: 200, age: 46 * 60e3, body: { features: cases[0].features } }, 'copy with no time': { status: 200, body: { at: null, features: cases[0].features } } };
 await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((isl) => async () => {
