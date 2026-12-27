@@ -3,7 +3,8 @@
 alert matcher (scripts/nws_surf.inc.js) and the beach's own values put in.
 
 build_today_pages.py uses script() for the pages it builds. scripts/sync_nws_copies.py uses write_pages()
-to put the same script on every today page, the hand kept Kauaʻi ones included, and touches nothing else."""
+to put the same script on every today page, the hand kept Kauaʻi ones included. The one other thing it writes is
+the beach's position in the page's structured data."""
 import functools
 import json
 import pathlib
@@ -14,6 +15,7 @@ TREES = {"today": "kauai", "maui/today": "maui", "oahu/today": "oahu", "big-isla
 B_RE = re.compile(r"var B=(\{.*?\});")
 SCRIPT_RE = re.compile(r"<script>\s*\(function\(\)\{\s*var B=\{.*?</script>", re.S)
 ALT_RE = re.compile(r'<a class="alt"(?: style="display:none")? href="/([a-z/-]*today)/(\w+)"')
+GEO_RE = re.compile(r'("geo": \{"@type": "GeoCoordinates", "latitude": )-?[\d.]+(, "longitude": )-?[\d.]+(?=\})')
 SLOT = "/*__NWS_MATCH__*/\n"
 
 
@@ -42,6 +44,15 @@ def beaches():
 
 
 @functools.lru_cache(None)
+def pins():
+    """(island, id) -> latitude and longitude of the beach's pin on the map. The reading is asked for there and what is
+    close by is measured from there, so a page never keeps a position of its own: on Dec 27 2026, a day after the pins were
+    corrected, 23 Kauaʻi pages still stood on the old ones, ʻAnini's 5 km away off Hanalei."""
+    recs = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["beaches"]
+    return {(r["island"], r["id"]): (r["lat"], r["lon"]) for r in recs}
+
+
+@functools.lru_cache(None)
 def shut():
     """(island, id) of every beach whose park is closed (park_closed on the app's record). No page suggests one."""
     recs = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["beaches"]
@@ -52,6 +63,7 @@ def script(B, isl, beach, alt=None):
     """B: the page's values. alt: (island, id) of the beach the page suggests, when it has one. Without it the script
     keeps the link hidden, which is what a closed park gets."""
     B = {k: v for k, v in B.items() if k not in ("nws", "alt")}
+    B["lat"], B["lon"] = pins()[isl, beach]
     B["nws"] = beaches()[isl, beach]
     if alt and alt not in shut():
         B["alt"] = beaches()[alt]
@@ -79,6 +91,10 @@ def write_pages(check=False):
                 raise SystemExit(f"{p}: the suggested beach link could not be read")
             new = script(json.loads(B_RE.search(found[0])[1]), isl, p.stem, (TREES[alt[1]], alt[2]) if alt else None)
             new = h.replace(found[0], "<script>\n" + new + "</script>")
+            lat, lon = pins()[isl, p.stem]
+            new, n = GEO_RE.subn(lambda m: f"{m[1]}{lat}{m[2]}{lon}", new)
+            if n != 1:
+                raise SystemExit(f"{p}: expected one position in the structured data, found {n}")
             if new != h:
                 stale.append(f"{tree}/{p.name}")
                 if not check:
