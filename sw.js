@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v562-2026-12-27-tour-cards';
+const CACHE_VERSION = 'v564-2026-12-27-speed-pass';   // The speed pass: a first visit downloads the app once, and it opens with no signal at any of its addresses, on top of v562 (PR 264). v563 is claimed by open PR 265.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
