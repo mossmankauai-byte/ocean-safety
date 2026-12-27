@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v552-2026-12-26-no-safe-claims';   // No card calls a beach or its water safe, the Hawaiʻi Island rip current cards are short, on top of v551 (PR 250). v549 is claimed by another open PR (244).
+const CACHE_VERSION = 'v553-2026-12-26-mahaulepu-gate-days';
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

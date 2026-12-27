@@ -266,6 +266,12 @@ OPEN_NOTES = {
                     "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 26, 2026). It also closed for surf on "
                     "December 9 and December 16 and reopened within two days each time, so read the red notice bar at the top of "
                     "dlnr.hawaii.gov/dsp before you drive out.",
+    # Read 26 Dec 2026 at grovefarm.com through a web search: the front page says 8am to 6pm, another page there 7am to 6pm, both
+    # on Saturday, Sunday and Monday, so the line gives the days and the closing time. The same days are in the parking line of
+    # the mahaulepu record in index.html and in "How do you get to Māhāʻulepū?" on today/mahaulepu.html.
+    "mahaulepu": "The road in crosses Grove Farm land. The company's website says it is open to the public on Saturday, Sunday and "
+                 "Monday only, and closes at 6pm (read December 26, 2026). On other days the beach is reached on foot from Shipwreck "
+                 "Beach, about 2 miles each way.",
     # Read 26 Dec 2026: Hawaii Tribune-Herald of Dec 14, 2026 and Honolulu Star-Advertiser of Dec 17, 2026, both quoting the
     # mayor's office. Take this line out when the County staffs the tower again, together with the one in TOWER_SHUT below.
     # CLAUDE.md lists the other places that say it.
@@ -305,8 +311,10 @@ def open_note(bid, day=None):
 
 
 # One short line for a beach's row on a list page (build_best_pages.py, build_shore_pages.py), where the answer above is too
-# long. Only for a gate that stays shut for weeks: a surf closure lasts a day or two, and most lists are not built daily.
+# long. Only for a gate that stays shut for weeks or keeps its own days: a surf closure lasts a day or two, and most lists are
+# not built daily.
 LIST_NOTES = {
+    "mahaulepu": "The road in is open to the public on Saturday, Sunday and Monday only, until 6pm.",
     "polihale": "State Parks locked the gate in September 2026, and we found no notice that reopens it as of December 26, 2026.",
 }
 

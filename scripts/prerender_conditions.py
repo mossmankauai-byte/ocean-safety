@@ -876,10 +876,13 @@ def main():
     spots = {t: [(x[1].stem, x[4], f"/{t}/{x[1].stem}", (x[3]["lat"], x[3]["lon"]), c)
                  for x, c in zip(pages, readings) if x[0] == t and f"/{t}/{x[1].stem}" not in shut] for t in TREES}
     guarded = kauai_guarded() if any(x[0] == "today" for x in pages) else None
+    # Kauaʻi pages ask "Calmer nearby?" and may name one as calmer. A beach the map keeps only for its hazard is never the
+    # answer: until Dec 26 2026 four south shore pages offered Brennecke Beach there, whose shorebreak injures necks and backs.
+    calmer = [s for s in spots.get("today", []) if not recs.get(s[2], {}).get("hazard_only")]
     for (tree, p, h, B, name), c in zip(pages, readings):
         me = (p.stem, name, "", (B["lat"], B["lon"]), c)
         listed = bool(NEAR_RE.search(h))               # a phase 3b page: nearby readings live in their own box
-        near = "" if listed else nearby_html(me, spots[tree], tree == "today", guarded, by_tree[tree])
+        near = "" if listed else nearby_html(me, calmer if tree == "today" else spots[tree], tree == "today", guarded, by_tree[tree])
         island, words = TREES[tree]
         url = f"{SITE}/{tree}/{p.stem}"
         surf = None if cover is None else cover[f"{tree}/{p.stem}"]

@@ -54,7 +54,7 @@
 - Kekaha Beach Park: https://oceansafety.app/today/kekaha
 - Lumahaʻi Beach: https://oceansafety.app/today/lumahai
 - Lydgate Beach Park: https://oceansafety.app/today/lydgate
-- Māhāʻulepu Beach: https://oceansafety.app/today/mahaulepu
+- Māhāʻulepū Beach: https://oceansafety.app/today/mahaulepu
 - Pakalā (Infinities): https://oceansafety.app/today/pakala
 - Poʻipū Beach Park: https://oceansafety.app/today/poipu
 - Polihale State Park: https://oceansafety.app/today/polihale

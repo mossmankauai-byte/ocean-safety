@@ -6,11 +6,13 @@ Dec 26 2026 the first beach "close to" Kalalau Lookout was Keʻe, 6.4 miles, wit
 and the drive between the two goes most of the way around Kauaʻi. An assistant reads that answer out.
 
 This reads every row with a distance on those pages, and the readings at nearby beaches on the
-beach pages, and checks two things against the records:
+beach pages, and checks three things against the records:
 
 - no road is missing between the page's place and the place on the row (scripts/no_road.py),
 - a town, trail, market or activity page that gives distances says they are straight lines and the
-  drive is longer.
+  drive is longer,
+- the line a Kauaʻi beach page writes under "Calmer nearby?" never offers a beach the map keeps only for
+  its hazard, or a closed park. Until Dec 26 2026 four pages offered Brennecke Beach there.
 
 Run: python3 scripts/test_close_by.py
 """
@@ -28,6 +30,7 @@ import build_near_pages as N  # noqa: E402
 FOLDER = {"kauai": "kauai", "maui": "maui", "oahu": "oahu", "hawaii": "big-island"}
 ROW = re.compile(r'<li><a href="/([^"?]+)">(?:(?!</li>).)*?(?:about|,) (\d+(?:\.\d+)?) miles?(?:(?!</li>).)*</li>', re.S)
 NEARBY = re.compile(r'<a [^>]*href="/([^"?]+)"[^>]*>[^<]*</a>(?: \([^)]*\))?, (\d+) mi\b')       # the daily job's list on a beach page
+CALMER = re.compile(r"<p [^>]*><strong>(?:Calmer nearby\?|Nearby beaches, same reading)</strong> (.*?)</p>", re.S)       # the same list, on a page with no box
 FAILS = []
 RAN = 0
 
@@ -55,6 +58,13 @@ def points():
             slug = x["id"] if kind == "beaches" else x["id"].replace("_", "-")
             out[f"today/{slug}" if folder == "today" and isl == "kauai" else f"{isl}/{folder}/{slug}"] = (x["lat"], x["lon"])
     return out
+
+
+def never_offered():
+    """Kauaʻi beach pages that must not stand under "Calmer nearby?": path and why."""
+    d = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["beaches"]
+    return {f"today/{b['id']}": "a hazard only beach" if b.get("hazard_only") else "a closed park"
+            for b in d if b["island"] == "kauai" and (b.get("hazard_only") or b.get("park_closed"))}
 
 
 def main():
@@ -92,6 +102,14 @@ def main():
                     w = apart(here, there)
                     ok(not w, f"{rel}: gives a reading at {href} as a nearby beach, and no road joins {w and w[1]} and {w and w[3]}")
     ok(beaches > 250, f"only {beaches} readings at nearby beaches found on the beach pages: this check reads nothing there")
+    never, lines = never_offered(), 0
+    ok(len(never) > 5, f"only {len(never)} hazard only beaches found on Kauaʻi: the connector data changed, so this check reads nothing")
+    for f in sorted((ROOT / "today").glob("*.html")):
+        for line in CALMER.findall(f.read_text(encoding="utf-8")):
+            lines += 1
+            for href in re.findall(r'href="/([^"?]+)"', line):
+                ok(href not in never, f"today/{f.name}: offers {href} beside \"Calmer nearby?\", and it is {never.get(href)}")
+    ok(lines > 10, f"only {lines} Kauaʻi beach pages with a line of nearby beaches: this check reads nothing there")
     for m in FAILS[:40]:
         print("FAIL", m)
     print(f"{'FAIL' if FAILS else 'PASS'} · {RAN} checks, {rows} rows on {len(pages)} pages and {beaches} on the beach pages, {len(FAILS)} failed")
