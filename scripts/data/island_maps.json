@@ -5,5 +5,41 @@
    "assets/infographics/kauai-dangerous-beaches.png",
    "assets/infographics/kauai-dangerous-beaches.webp"
   ]
+ },
+ "map-kauai": {
+  "stamp": "6ec17b71f01c271e",
+  "made": "December 28, 2026",
+  "files": [
+   "kauai/beach-map.png",
+   "kauai/beach-map.webp",
+   "kauai/beach-map.pdf"
+  ]
+ },
+ "map-maui": {
+  "stamp": "94a637d8c04e9853",
+  "made": "December 28, 2026",
+  "files": [
+   "maui/beach-map.png",
+   "maui/beach-map.webp",
+   "maui/beach-map.pdf"
+  ]
+ },
+ "map-oahu": {
+  "stamp": "6421f8760955252e",
+  "made": "December 28, 2026",
+  "files": [
+   "oahu/beach-map.png",
+   "oahu/beach-map.webp",
+   "oahu/beach-map.pdf"
+  ]
+ },
+ "map-hawaii": {
+  "stamp": "af1b7c311ed873f3",
+  "made": "December 28, 2026",
+  "files": [
+   "big-island/beach-map.png",
+   "big-island/beach-map.webp",
+   "big-island/beach-map.pdf"
+  ]
  }
 }
