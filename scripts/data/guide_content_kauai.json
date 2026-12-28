@@ -350,7 +350,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so June is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so June is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -417,7 +417,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so July is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so July is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -484,7 +484,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so August is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so August is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -551,7 +551,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so September is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so September is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -618,7 +618,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so October is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so October is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -689,7 +689,7 @@
    },
    {
     "h2": "Storm season",
-    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so November is inside it. Direct hits on Kauaʻi are rare. Look at the National Weather Service forecast in the days before you fly.</p>"
+    "body": "<p>The Central Pacific hurricane season runs June 1 to November 30, so November is inside it. Direct hits on Kauaʻi are rare, but Hurricane Lowell passed close to the west in September 2026 and closed parks, trails and hotels for weeks. <a href=\"/guide/kauai-after-hurricane-lowell\">What is open on Kauaʻi now</a>. Look at the National Weather Service forecast in the days before you fly.</p>"
    },
    {
     "h2": "What to book",
@@ -930,6 +930,10 @@
    {
     "href": "/kauai-travel-guide",
     "label": "Kauaʻi travel guide"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
@@ -956,7 +960,7 @@
    },
    {
     "h2": "How to check for a closure today",
-    "body": "<p>State Parks posts closures on its park notices page and repeats the latest one in a banner on every park page. In 2026 the park closed for a tropical storm and a hurricane, and the notices page says it reopened on October 15, 2026. If a notice names Hāʻena, the park is closed, whatever your reservation says. State Parks says storm closures are refunded.</p><p>The gohaena.com conditions page carries shuttle and trail notes for the day. The road in is a single highway with one lane bridges, and the state highways site lists roadwork and closures for Kauaʻi.</p>"
+    "body": "<p>State Parks posts closures on its park notices page and repeats the latest one in a banner on every park page. In 2026 the park closed for a tropical storm and for <a href=\"/guide/kauai-after-hurricane-lowell\">Hurricane Lowell</a>, and the notices page says it reopened on October 15, 2026. If a notice names Hāʻena, the park is closed, whatever your reservation says. State Parks says storm closures are refunded.</p><p>The gohaena.com conditions page carries shuttle and trail notes for the day. The road in is a single highway with one lane bridges. Near Lumahaʻi it is down to one lane, day and night, with a traffic signal, and the State expects that to last until June 2027, weather permitting. The park does not extend a parking time slot, so leave Hanalei early. The state highways site lists roadwork and closures for Kauaʻi.</p>"
    },
    {
     "h2": "Keʻe Beach on the day",
@@ -968,7 +972,8 @@
    "Every non resident needs an advance reservation from gohaena.com. None are sold at the gate.",
    "Non residents pay for entry, and parking is sold by time slot. The price at checkout on gohaena.com is the current one.",
    "Reservations open 30 days ahead at 12:00 a.m. Hawaiʻi time.",
-   "State Parks posts closures on its park notices page."
+   "State Parks posts closures on its park notices page.",
+   "Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027."
   ],
   "cautions": [
    "A reservation does not mean the park is open. Check notices that morning.",
@@ -999,6 +1004,10 @@
    {
     "href": "/today/",
     "label": "Kauaʻi beach conditions today"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
@@ -1006,7 +1015,8 @@
    "https://gohaena.com/info-faqs/",
    "https://gohaena.com/conditions/",
    "https://dlnr.hawaii.gov/dsp/important-park-notices/",
-   "https://hidot.hawaii.gov/highways/roadwork/kauai/"
+   "https://hidot.hawaii.gov/highways/roadwork/kauai/",
+   "https://hidot.hawaii.gov/blog/2026/12/08/kuhio-highway-slope-work-near-lumaha%CA%BBi-to-be-completed-june-2027/"
   ]
  },
  {
@@ -1022,7 +1032,7 @@
    },
    {
     "h2": "How to check for a closure today",
-    "body": "<p>State Parks posts trail closures on its park notices page and in a banner on the Kalalau Trail page. A notice dated November 12, 2026 says the trail reopened on November 2 for permitted camping, and that day hiking to Hanakāpīʻai reopened with reservations, after storm closures earlier in the fall. A newer notice replaces that one, so read the page itself.</p><p>The trail starts inside the park, so park hours apply at the trailhead. See <a href=\"/guide/is-haena-state-park-open-today\">Hāʻena State Park hours and reservations</a>.</p>"
+    "body": "<p>State Parks posts trail closures on its park notices page and in a banner on the Kalalau Trail page. A notice dated November 12, 2026 says the trail reopened on November 2 for permitted camping, and that day hiking to Hanakāpīʻai reopened with reservations, after storm closures earlier in the fall. A newer notice replaces that one, so read the page itself.</p><p>The trail starts inside the park, so park hours apply at the trailhead. See <a href=\"/guide/is-haena-state-park-open-today\">Hāʻena State Park hours and reservations</a>. The highway past Hanalei is down to one lane near Lumahaʻi, with a traffic signal, until June 2027, so allow extra time to reach the trailhead.</p>"
    },
    {
     "h2": "Streams and the beach at Hanakāpīʻai",
@@ -1065,13 +1075,18 @@
    {
     "href": "/guide/is-secret-falls-open-today",
     "label": "Is Secret Falls open today"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
    "https://dlnr.hawaii.gov/dsp/hiking/kauai/kalalau-trail/",
    "https://dlnr.hawaii.gov/dsp/parks/kauai/napali-coast-state-wilderness-park/",
    "https://dlnr.hawaii.gov/dsp/important-park-notices/",
-   "https://gohaena.com/info-faqs/"
+   "https://gohaena.com/info-faqs/",
+   "https://hidot.hawaii.gov/blog/2026/12/08/kuhio-highway-slope-work-near-lumaha%CA%BBi-to-be-completed-june-2027/"
   ]
  },
  {
@@ -1132,6 +1147,10 @@
    {
     "href": "/guide/is-secret-falls-open-today",
     "label": "Is Secret Falls open today"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
@@ -1149,7 +1168,7 @@
   "sections": [
    {
     "h2": "How to check if Polihale is open today",
-    "body": "<p>State Parks posts closures on its park notices page. Polihale was closed with the main gate locked for a hurricane in September 2026. A notice dated November 12, 2026 lists the Kauaʻi parks that had reopened, and Polihale is not among them. When we read the page on December 26, 2026, we found no later notice that reopens it, and the park's own page still showed its usual hours with no word on the closure. State Parks also puts short notices in a red bar at the top of its pages, so read both before you go, or call State Parks on Kauaʻi at (808) 274-3444.</p>"
+    "body": "<p>State Parks posts closures on its park notices page. Polihale was closed with the main gate locked for <a href=\"/guide/kauai-after-hurricane-lowell\">Hurricane Lowell</a> in September 2026. A notice dated November 12, 2026 lists the Kauaʻi parks that had reopened, and Polihale is not among them. When we read the page on December 26, 2026, we found no later notice that reopens it, and the park's own page still showed its usual hours with no word on the closure. State Parks also puts short notices in a red bar at the top of its pages, so read both before you go, or call State Parks on Kauaʻi at (808) 274-3444.</p>"
    },
    {
     "h2": "The access road",
@@ -1191,6 +1210,10 @@
    {
     "href": "/today/",
     "label": "Kauaʻi beach conditions today"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
@@ -1207,7 +1230,7 @@
   "sections": [
    {
     "h2": "How to check if the Secret Falls trail is open today",
-    "body": "<p>State Parks closed the trail in September 2026 after Hurricane Lowell. In the middle of December it told tour companies by email that the trail would open again on December 16, after its staff cleared large trees and repaired the boardwalk. The news site Kauaʻi Now quoted the email on December 19.</p><p>The State's web pages had not caught up when we read them on December 26: the page for Wailua River State Park and the park notice of October 30 still say that hiking beyond the trailhead and access to Uluwehi Falls remain closed. So on the day, ask the company that takes you, or call State Parks on Kauaʻi at (808) 274-3444. If you have a tour booked, ask what it does when rain shuts the trail.</p>"
+    "body": "<p>State Parks closed the trail in September 2026 after <a href=\"/guide/kauai-after-hurricane-lowell\">Hurricane Lowell</a>. In the middle of December it told tour companies by email that the trail would open again on December 16, after its staff cleared large trees and repaired the boardwalk. The news site Kauaʻi Now quoted the email on December 19.</p><p>The State's web pages had not caught up when we read them on December 26: the page for Wailua River State Park and the park notice of October 30 still say that hiking beyond the trailhead and access to Uluwehi Falls remain closed. So on the day, ask the company that takes you, or call State Parks on Kauaʻi at (808) 274-3444. If you have a tour booked, ask what it does when rain shuts the trail.</p>"
    },
    {
     "h2": "What is open on the Wailua River",
@@ -1258,6 +1281,10 @@
    {
     "href": "/today/",
     "label": "Kauaʻi beach conditions today"
+   },
+   {
+    "href": "/guide/kauai-after-hurricane-lowell",
+    "label": "What is open after Hurricane Lowell"
    }
   ],
   "sources": [
@@ -1267,6 +1294,124 @@
    "https://kauainownews.com/2026/12/19/trail-to-uluwehi-falls-reopens-bringing-hope-to-kaua%CA%BBi-businesses-after-months-of-financial-struggle/",
    "https://beatofhawaii.com/kauais-secret-falls-reopens-after-100-days-what-tours-cost-now/",
    "https://health.hawaii.gov/docd/disease_listing/leptospirosis/"
+  ]
+ },
+ {
+  "title": "What Is Open on Kauaʻi After Hurricane Lowell",
+  "targetQuery": "what is open on kauai after hurricane lowell",
+  "slug": "kauai-after-hurricane-lowell",
+  "set": "itinerary",
+  "intro": "Kauaʻi is open to visitors, and most beaches, parks, trails, hotels and tours have reopened since Hurricane Lowell passed on the night of September 7, 2026. This page names what was still closed on December 28, 2026, who closed it, and how things stand in Hanalei, Poʻipū, Kōkeʻe and Wailua.",
+  "sections": [
+   {
+    "h2": "Which Kauaʻi beaches, parks and trails are still closed?",
+    "body": "<p>We found no word of a full reopening for these by December 28, 2026.</p><ul><li><a href=\"/today/salt_pond\">Salt Pond Park</a> in Hanapēpē and its pavilions are closed until further notice, on the County's list of December 18. Questions go to County Parks at (808) 241-4460.</li><li><a href=\"/today/polihale\">Polihale State Park</a>: the State locked the gate in September, and Polihale is not among the parks it has reopened. More on <a href=\"/guide/is-polihale-open-today\">Is Polihale open today?</a></li><li><a href=\"/today/hanamaulu\">Hanamāʻulu Beach Park</a>: the County closed it through December 4 for cleanup and repairs. We found no later notice.</li><li><a href=\"/kauai/trails/kuilau\">Kuilau Ridge</a> and <a href=\"/kauai/trails/okolehao\">ʻŌkolehao</a> trails are closed, on the State's list of November 8.</li><li><a href=\"/kauai/trails/awaawapuhi\">ʻAwaʻawapuhi</a> is open only to the first mile marker, and <a href=\"/kauai/trails/kukui\">Kukui</a> is closed from mile 1.75 down to the river, on the same list.</li><li><a href=\"/kauai/trails/sleeping-giant\">Sleeping Giant</a> and the <a href=\"/kauai/trails/canyon\">Canyon Trail</a>: the State's list names neither one, and some trail guides still show Sleeping Giant as closed. Read the sign at the trailhead.</li><li>Kōkeʻe campground is closed until spring 2027, for work that was planned before the storm.</li><li>The State pier in Waimea town was torn apart by the storm.</li><li>The restrooms at the west end of Poʻipū Beach Park and at Kukuiʻula Harbor Park are closed, on the County's list of December 18.</li></ul><p>High surf and brown water close beaches for a day or two at any time of year. Those are on <a href=\"/today/\">Kauaʻi beach conditions today</a>.</p>"
+   },
+   {
+    "h2": "How is Hanalei after the hurricane?",
+    "body": "<p>Hanalei town is open. So are the parks on <a href=\"/today/hanalei\">Hanalei Bay</a>: none of them is on the County's list of closed parks of December 18. Black Pot Beach Park, beside the pier, reopened on September 24. We found no notice about Hanalei Pier itself, so go by the signs there.</p><p>Past Hanalei, Kūhiō Highway is down to one lane near <a href=\"/today/lumahai\">Lumahaʻi</a>, day and night. A traffic signal lets one side go at a time. The State closed the other lane in November, after severe weather wore away the shoulder, and expects the work to end in June 2027, weather permitting.</p><p><a href=\"/guide/is-haena-state-park-open-today\">Hāʻena State Park</a> and <a href=\"/today/kee\">Keʻe Beach</a> have been open since October 15, and visitors need a reservation from gohaena.com. The park does not extend a parking time slot, so leave Hanalei early. <a href=\"/kauai/activities/limahuli\">Limahuli Garden</a> is open again too, Tuesday to Friday by reservation. The <a href=\"/guide/is-the-kalalau-trail-open-today\">Kalalau Trail</a> has been open again since November 2, with a permit past Hanakāpīʻai.</p>"
+   },
+   {
+    "h2": "How is Poʻipū after the hurricane?",
+    "body": "<p>The storm hit the south and west shores hardest. <a href=\"/today/poipu\">Poʻipū Beach Park</a> is open. The County closed it for three days in November, partly to put back sand that the storm had moved.</p><p>The shops and most hotels are open. Two well known restaurants on the water are not: The Beach House does not expect to open until later in 2027, and RumFire is closed until further notice. <a href=\"/best/kauai-restaurants-closed\">Closed restaurants on Kauaʻi</a> names an open place near each one.</p><p>The visitor center for <a href=\"/kauai/activities/allerton-garden\">Allerton</a> and <a href=\"/kauai/activities/mcbryde-garden\">McBryde</a> gardens reopened on October 19, with reservations. The road to <a href=\"/today/mahaulepu\">Māhāʻulepū</a> crosses private land and is open Saturday to Monday, until 6pm.</p>"
+   },
+   {
+    "h2": "Are Waimea Canyon and Kōkeʻe open?",
+    "body": "<p>Yes, since November 7, during daylight hours and with fewer services. The State said that every lookout and restroom from Waimea Canyon Lookout to Pihea was open. The Kōkeʻe Lodge restaurant and the Kōkeʻe museum followed around November 12. Hours and fees are in <a href=\"/guide/is-waimea-canyon-open-today\">Are Waimea Canyon and Kōkeʻe open today?</a></p><p>The State warned on December 4 of hanging branches and damaged trees in the forests there. Stay on the trail, and turn back when the wind picks up.</p>"
+   },
+   {
+    "h2": "What about Wailua, Kapaʻa and Līhuʻe?",
+    "body": "<p>Morgan's Pond at <a href=\"/today/lydgate\">Lydgate Beach Park</a> reopened on November 24, after crews cleared logs and wood from it. The boats to the <a href=\"/kauai/activities/fern-grotto\">Fern Grotto</a> run again.</p><p>The trail to Uluwehi Falls, better known as Secret Falls, reopened in mid December, the State told tour companies by email. Its own web pages still said closed on December 26. Read <a href=\"/guide/is-secret-falls-open-today\">Is Secret Falls open today?</a> before you book a kayak.</p>"
+   },
+   {
+    "h2": "Which Kauaʻi hotels are open?",
+    "body": "<p>Most of them, among them 1 Hotel Hanalei Bay in Princeville, which reopened on September 28. At these, something was still closed or being repaired. The list comes from KHON, early November, and from the hotels' own pages.</p><ul><li>Sheraton Kauaʻi Resort in Poʻipū is closed. Travel guides name March 1, 2027 as the day it means to open. We found no word from the hotel itself.</li><li>Grand Hyatt Kauaʻi in Poʻipū is open. Its lūʻau is paused. Its lagoon was due back on December 20, which we could not confirm.</li><li>Marriott's Waiohai Beach Club in Poʻipū is open. Two of its pools are closed, the main one until about May 2027.</li><li>Kiahuna Plantation in Poʻipū is open, without 17 units on the ocean side.</li><li>Koʻa Kea in Poʻipū is open. Its own way down to the beach is damaged, so guests walk to Poʻipū Beach past the hotel next door.</li><li>Sheraton Kauaʻi Coconut Beach in Kapaʻa has been open since October 31, with work going on in two buildings.</li><li>Hanalei Colony Resort in Hāʻena has been open since October 15, with repairs on some buildings. It lies past the one lane stretch.</li></ul><p>Ask the hotel what will be closed on your dates before you pay.</p>"
+   },
+   {
+    "h2": "Are boat tours running?",
+    "body": "<p>Yes. Boats to the Nā Pali Coast sail from Port Allen again. The launch ramp there opened on October 2, while the slips of the small boat harbor were still closed on the State's page of October 7. For the harbors at Kukuiʻula and Kīkīaola, the State's list says limited reopening until further notice. If your boat leaves from one of those two, ask the company where to meet.</p>"
+   },
+   {
+    "h2": "Is it all right to visit Kauaʻi now?",
+    "body": "<p>Yes. In the first week after the storm the mayor asked visitors to think again about coming. A few days later he asked those who come to spend their money at local businesses, and in November he said that Kauaʻi is open and is welcoming visitors back.</p>"
+   },
+   {
+    "h2": "How do I check on the day I go?",
+    "body": "<ul><li>County beach parks: the closure notice on the <a href=\"https://www.kauai.gov/Government/Departments-Agencies/Parks\" target=\"_blank\" rel=\"noopener nofollow\">County Parks page</a>, or (808) 241-4460.</li><li>State parks: the <a href=\"https://dlnr.hawaii.gov/dsp/important-park-notices/\" target=\"_blank\" rel=\"noopener nofollow\">State Parks notices</a>, or (808) 274-3444.</li><li>Roads: the <a href=\"https://hidot.hawaii.gov/highways/roadwork/kauai/\" target=\"_blank\" rel=\"noopener nofollow\">State list of Kauaʻi roadwork</a>, new each week.</li><li>Shops, restaurants and tours: <a href=\"https://openkauai.org/\" target=\"_blank\" rel=\"noopener nofollow\">openkauai.org</a>, where a tourism nonprofit marks hundreds of places as open, open in part or closed.</li><li>The ocean: <a href=\"/today/\">Kauaʻi beach conditions today</a>, with the surf alerts and water advisories in force.</li></ul>"
+   }
+  ],
+  "keyFacts": [
+   "Still closed: Salt Pond Park (County list of December 18) and Polihale State Park (no reopening notice by December 28).",
+   "Trails: Kuilau Ridge and ʻŌkolehao are closed. ʻAwaʻawapuhi and Kukui are open in part (State list of November 8).",
+   "Waimea Canyon and Kōkeʻe have been open since November 7, during daylight hours.",
+   "Past Hanalei the highway is one lane near Lumahaʻi until June 2027. Allow extra time for a Hāʻena or Keʻe reservation.",
+   "Most hotels are open. Sheraton Kauaʻi Resort in Poʻipū is not."
+  ],
+  "cautions": [
+   "An open beach is not a calm one. From October to April big swells reach the north and west shores, storm or no storm. Read <a href=\"/today/\">today's conditions</a> and ask the lifeguard before you get in.",
+   "Places open and close again. Check with the agency or the hotel before a long drive.",
+   "How we know: we opened the County and State park notices on December 26, 2026, and read the rest through web search on December 28."
+  ],
+  "internalLinks": [
+   {
+    "href": "/today/",
+    "label": "Kauaʻi beach conditions today"
+   },
+   {
+    "href": "/today/hanalei",
+    "label": "Hanalei Bay today"
+   },
+   {
+    "href": "/today/poipu",
+    "label": "Poʻipū Beach Park today"
+   },
+   {
+    "href": "/guide/is-waimea-canyon-open-today",
+    "label": "Is Waimea Canyon open today"
+   },
+   {
+    "href": "/guide/is-haena-state-park-open-today",
+    "label": "Is Hāʻena State Park open today"
+   },
+   {
+    "href": "/guide/is-polihale-open-today",
+    "label": "Is Polihale open today"
+   },
+   {
+    "href": "/best/kauai-restaurants-closed",
+    "label": "Closed restaurants on Kauaʻi"
+   },
+   {
+    "href": "/guide/where-to-stay-on-kauai",
+    "label": "Where to stay on Kauaʻi"
+   }
+  ],
+  "sources": [
+   "https://www.kauai.gov/Government/Departments-Agencies/Parks",
+   "https://www.kauai.gov/County-Press-Releases/UPDATE-Hanam%C4%81%E2%80%98ulu-Beach-Park-extended-through-Dec.-4-2026",
+   "https://dlnr.hawaii.gov/dsp/important-park-notices/",
+   "https://dlnr.hawaii.gov/blog/2026/11/08/nr26-138/",
+   "https://governor.hawaii.gov/newsroom/dlnr-news-release-koke%CA%BBe-and-waimea-canyon-state-parks-to-reopen-on-saturday-november-7/",
+   "https://beatofhawaii.com/kokee-reopened-we-went-back-to-see-what-changed/",
+   "https://thehawaiivacationguide.com/should-you-cancel-your-trip-to-hawaii/",
+   "https://dlnr.hawaii.gov/blog/2026/10/13/nr26-123/",
+   "https://dlnr.hawaii.gov/dsp/hiking/kauai/kalalau-trail/",
+   "https://hidot.hawaii.gov/blog/2026/12/08/kuhio-highway-slope-work-near-lumaha%CA%BBi-to-be-completed-june-2027/",
+   "https://ntbg.org/gardens/limahuli/",
+   "https://www.visithanaleitown.com/copy-of-hurricane-lowell-1",
+   "https://kauainownews.com/2026/11/11/kaua%CA%BBi-schedules-one-day-closure-of-po%CA%BBipu-beach-park-for-maintenance-sand-restoration/",
+   "https://www.kauai.gov/County-Press-Releases/Morgans-Pond-at-Lydgate-Beach-Park-reopened-2026",
+   "https://kauainownews.com/2026/12/19/trail-to-uluwehi-falls-reopens-bringing-hope-to-kaua%CA%BBi-businesses-after-months-of-financial-struggle/",
+   "https://www.khon2.com/local-news/hawaii-traveler-guide-kauai-hotel-status/",
+   "https://www.thegardenisland.com/2026/10/01/business/1-hotel-hanalei-bay-reopens-following-hurricane-lowell/",
+   "https://www.marriottvacationclubs.com/experiences/resorts/marriotts-waiohai-beach-club.html",
+   "https://www.koakea.com/pages/hurricane-lowell-updates/",
+   "https://kauainownews.com/2026/11/14/entertainment-tonight-showcases-kaua%CA%BBi-as-county-welcomes-back-tourists-after-hurricane-recovery/",
+   "https://www.thegardenisland.com/2026/09/18/hawaii-news/visitors-invited-to-be-part-of-recovery/",
+   "https://dlnr.hawaii.gov/dobor/port-allen-recovery/",
+   "https://dlnr.hawaii.gov/dobor/kauai-island-facilities/",
+   "https://www.civilbeat.org/2026/09/hurricane-lowell-hit-kauai-hard-but-worst-fears-averted/",
+   "https://www.weather.gov/media/hfo/TropicalEventSummary/PSHHFO_2026EP12_Lowell_Summary.pdf"
   ]
  }
 ]

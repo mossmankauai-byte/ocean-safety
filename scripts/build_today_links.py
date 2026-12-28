@@ -27,6 +27,8 @@ TREES = {"today": ("Kauaʻi", "kauai", "guide", "kauai"),
 SKIP = {"how-we-score"}                       # one page shared by all four islands
 LISTS = (("lifeguards", "Beaches with lifeguards"), ("swimming", "Swimming beaches"), ("snorkeling", "Snorkeling beaches"),
          ("kids", "Beaches for kids"), ("sunset", "Sunset beaches"))
+# The guide on what a storm left closed, on the pages of its island while the page is there. Take the page away and the link goes too.
+STORM = {"today": ("/guide/kauai-after-hurricane-lowell", "What is open after Hurricane Lowell")}
 START, END = "<!-- today-links -->", "<!-- /today-links -->"
 BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END) + r"\n?", re.S)
 B_RE = re.compile(r"var B=(\{.*?\});")
@@ -61,6 +63,8 @@ def island_links(tree):
     out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today"),
            ("/hawaii/high-surf-warning-today", "High surf warning today"),
            (f"/hawaii/brown-water-advisory-{land}", f"{label} brown water advisories today")]
+    if tree in STORM:
+        out.insert(2, STORM[tree])
     best = ROOT / land / "best"
     for key, text in LISTS:
         hit = sorted(best.glob(f"*{key}*.html")) if best.is_dir() else []

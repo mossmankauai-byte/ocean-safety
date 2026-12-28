@@ -64,6 +64,12 @@ read at an offset around the hit.
   It says first what else is on the map, then gives each island the same kinds of links. Among its beaches are the ones people search most and those
   Google had never read (December 2026), and no closed park. No counts there: nothing rebuilds it daily. The home page's day in the sitemap goes by this
   text alone. The three start pages name each other as translations: `/` with `/ja/` and `/hi/beaches`, and `/kauai/` with `/hi/`.
+- The guide on the best time to visit Kauaʻi (`guide/best-time-to-visit-kauai.html`, kept by hand) gets its table of the year, two quick facts and the
+  answers on the quietest and the cheapest month from `scripts/build_best_time.py`. It reads the NOAA file of the month pages and
+  `scripts/data/visitor_months.json`: the State's count of visitors and its average price of a hotel night, for each month of one whole year. Until
+  Dec 28 2026 the guide sent people to the south shore for calm water in summer, when swells come from the south, and called January and February peak
+  months, when the State counted few visitors. For a new year read its twelve monthly reports (the addresses are in the file, December comes out at the end of
+  January), change the three lists, `year` and `read` together, and run the builder. An island gets the table once it stands in the file and in `GUIDES`.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and three question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
@@ -200,7 +206,7 @@ read at an offset around the hit.
   the State listed as reopened on Nov 12, nothing later) or that shuts for a day or two with the surf (Keawaʻula, which is
   Yokohama Bay) gets a dated `caution` on its record and a line in `OPEN_NOTES` (`scripts/build_today_pages.py`). The line opens
   the page's "Is it open today" answer: `scripts/add_open_today_faq.py` writes it, by hand and in the daily job, and a line
-  written as `(text, "2026-12-31")` comes off after that day. `LIST_NOTES` beside it is the short form for a row on a list page.
+  written as `(text, "2026-12-31")` comes off after that day. A list holds both kinds, the lasting line first. `LIST_NOTES` beside it is the short form for a row on a list page.
   A new or changed card line needs its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js` (and in
   `scripts/data/lang-beach-text.json` when the beach has a page in those languages). After a change here run
   `python3 scripts/test_open_notes.py` and `node tests/lang/run.mjs`.
@@ -221,6 +227,18 @@ read at an offset around the hit.
   parks news at `honolulu.gov/dpr/news`. Read on Dec 26 2026 through web search. Two parks had no word of a reopening and carry a dated `caution` with a line in
   `OPEN_NOTES` and `LIST_NOTES`: Hanamāʻulu (Kauaʻi, closed for maintenance through Dec 4) and Onekahakaha (Hilo, closed for debris cleanup on Nov 30). The
   lot at Kalepolepo Park in Kīhei is closed too, which is in the `parking` of `sugar_beach_kihei`. Take each line out when the County says it is open.
+- `guide/kauai-after-hurricane-lowell.html` names each beach park, trail, hotel and harbor on Kauaʻi that Hurricane Lowell (September 7, 2026) left closed,
+  with the agency and the day. Its text is in `scripts/data/guide_content_kauai.json`, its search title and description, which name the month and what
+  is still closed, in `scripts/data/ctr_meta_overrides.json`. When one opens again, its card, its line in `OPEN_NOTES` or its row in `closed`
+  (`scripts/data/kauai_lists.json`) changes, and `python3 scripts/test_after_storm.py` fails until this page says so too: change page and file alike, and
+  the day in the opening lines. The hotels, the harbors and the restrooms stand in no record of ours: read their sources again (January 15, 2027). Every
+  Kauaʻi beach page links it (`STORM` in `scripts/build_today_links.py`), and so do the Kauaʻi start page, the home page's text and some fifteen guides.
+- The highway past Hanalei is one lane near Lumahaʻi, day and night, until June 2027 (State Department of Transportation, December 8, 2026; the lower slope
+  is due in March). `ONE_LANE` and the line of `lumahai` in `scripts/build_today_pages.py` come off the pages by themselves after June 30. The sentence on seven
+  cards does not: `parking` of `kee`, `haena`, `tunnels`, `wainiha`, `lumahai` and of the trail `kalalau_2mi`, and the `tip` of the activity `limahuli`,
+  each with its Japanese and Hindi. It also stands in the parking answers of those five beach pages, in `scripts/data/lang-beach-text.json`, in the Hāʻena
+  list of `scripts/data/kauai_lists.json` and in the guides on Hāʻena, the Kalalau Trail, driving times and the storm. `scripts/test_after_storm.py` fails from
+  July 15, 2027 until the sentence is off the cards or the day is moved.
 - A lifeguard station the county has closed for now (Punaluʻu, Dec 26 2026: no water service, so no lifeguards and no restrooms)
   is `lg:"none"` on the beach record, with an `lg_hours` that opens "No lifeguard for now.", the county's own words in `caution`
   and `danger`, a line in `OPEN_NOTES`, and the beach in `TOWER_SHUT` (both in `scripts/build_today_pages.py`): the lists of

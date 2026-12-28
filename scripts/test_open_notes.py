@@ -38,16 +38,19 @@ def last_day_rule():
         ok(T.open_note("_test", "2026-12-31") == text, "a line with a last day is missing on that day")
         ok(T.open_note("_test", "2027-01-01") == "", "a line with a last day is still given the day after")
         ok(T.open_note("_nobody") == "", "a beach with no line gets one")
+        T.OPEN_NOTES["_test"] = ["The gate has set hours.", (text, "2026-12-31")]
+        ok(T.open_note("_test", "2026-12-31") == f"The gate has set hours. {text}", "of two lines one is missing while both are in force")
+        ok(T.open_note("_test", "2027-01-01") == "The gate has set hours.", "of two lines the one with a last day does not come off alone")
     finally:
         del T.OPEN_NOTES["_test"]
 
 
 def the_lines():
     for bid, note in T.OPEN_NOTES.items():
-        text, last = note if isinstance(note, tuple) else (note, "")
-        ok(not re.search("[\u2013\u2014]", text), f"{bid}: a dash in the line")
-        ok(text.endswith("."), f"{bid}: the line has to end with a period, the next sentence follows it")
-        ok(not last or re.fullmatch(r"\d{4}-\d\d-\d\d", last), f"{bid}: the last day is not a date: {last}")
+        for text, last in T.note_lines(note):
+            ok(not re.search("[\u2013\u2014]", text), f"{bid}: a dash in the line")
+            ok(text.endswith("."), f"{bid}: the line has to end with a period, the next sentence follows it")
+            ok(not last or re.fullmatch(r"\d{4}-\d\d-\d\d", last), f"{bid}: the last day is not a date: {last}")
     ok(set(T.LIST_NOTES) <= set(T.OPEN_NOTES), f"in LIST_NOTES and not in OPEN_NOTES: {sorted(set(T.LIST_NOTES) - set(T.OPEN_NOTES))}")
 
 
@@ -71,11 +74,11 @@ def the_pages():
             if note is None:
                 continue
             seen.add(path.stem)
-            text, last = note if isinstance(note, tuple) else (note, "")
-            if not last:
-                ok(shown.startswith(text), f"{where}: the line in OPEN_NOTES is not on the page, run add_open_today_faq.py")
-            elif last < late:
-                ok(text not in shown, f"{where}: a line that ended {last} is still up, the daily job did not take it off")
+            stays = " ".join(text for text, last in T.note_lines(note) if not last)
+            ok(shown.startswith(stays), f"{where}: the line in OPEN_NOTES is not on the page, run add_open_today_faq.py")
+            for text, last in T.note_lines(note):
+                ok(not last or last >= late or text not in shown, f"{where}: a line that ended {last} is still up, the daily job did not take it off")
+                ok(not last or last < T.TODAY or text in shown, f"{where}: a line in force until {last} is not on the page, run add_open_today_faq.py")
     ok(set(T.OPEN_NOTES) <= seen, f"a line for a beach with no page: {sorted(set(T.OPEN_NOTES) - seen)}")
 
 

@@ -72,6 +72,7 @@ SHORE = {
 }
 # Pages about one place: (what to add to the island, the place's name, the line under the map).
 PLACE = {
+    "kauai-after-hurricane-lowell": ("", "Kauaʻi", "A closed park has a grey pin. Tap any pin for its notice, surf and lifeguards."),
     "is-haena-state-park-open-today": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "do-i-need-a-reservation-for-haena-state-park-kee-beach": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "is-polihale-open-today": ("at=polihale", "Polihale", BEACHES),
