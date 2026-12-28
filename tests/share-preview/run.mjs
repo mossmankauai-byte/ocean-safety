@@ -8,7 +8,8 @@
 // a wave or wind number in a preview, an open days note shown on another day than the page's
 // own, a surf alert named on a beach the app does not mark for it (tests/nws/expected.json,
 // fourteen past days on every beach) or left out where it does, one that starts within 24 hours or
-// follows the one in force left out, a midnight written "12 AM", a preview that changes with
+// follows the one in force left out, a flood warning or advisory named at a place outside the area
+// it covers or left out inside it (six made up days in tests/nws/flood.json), a midnight written "12 AM", a preview that changes with
 // how the link was sent, the word "safe" as a verdict, "open" written as anything but a dated
 // open days note, a dash character, text from the link echoed into the page, any byte of the
 // app page changed outside the preview tags, or a slow or failing lookup holding the page back.
@@ -606,6 +607,27 @@ for (const c of cases) for (const [isl, , , islandName] of ISLANDS) {
     if (r.title.length > longest.length) longest = r.title;
   }
 }
+// Six made up days of floods (tests/nws/flood.json) on every beach, trail, activity and market. Which warning or advisory speaks of a place
+// is asked of the app's own rule with our record of the place, so a page with other coordinates shows up here too.
+const flooded = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/flood.json'), 'utf8')), records = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8'));
+const rule = ['nws_surf', 'nws_flood'].map((f) => fs.readFileSync(path.join(ROOT, `scripts/${f}.inc.js`), 'utf8')).join('\n');
+const R = new Function(`${rule}; return { nwsFloods, nwsFlood, NWS_FLOOD };`)(), realNow = Date.now; let wet = 0, dry = 0, both = 0;
+for (const c of flooded) {
+  const now = new Date(c.now); Date.now = () => now.getTime();   // an alert without an end counts for a day from now
+  const up = R.nwsFloods({ features: c.features }).filter((a) => R.NWS_FLOOD[a.ev].rank > 0);
+  const until = (a) => a.end ? ' until ' + new Date(a.to).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/^(\w+), (\w+ \d+),? (?:at )?/, '$1 $2, ').replace(':00', '').replace(/\s/g, ' ') : ', Jan 12';
+  alerts = alertsAt(c.now, c.features);
+  for (const [kind, list] of [['beach', records.beaches], ['hike', records.trails], ['act', records.activities], ['market', records.markets]]) for (const x of list) {
+    const r = await pv(`/?island=${x.island}&${kind}=${x.id}`, now), where = `${c.name}, ${x.island} ${kind} ${x.id}`; if (!r) continue;   // no page of its own
+    const a = kind === 'market' ? null : R.nwsFlood(up, { isl: x.island, lat: x.lat, lon: x.lon, km: 3 }, now.getTime()), storm = (c.big || {})[x.island], i = a ? r.title.indexOf(`NWS ${a.ev}${until(a)}`) : -1, sea = r.title.search(/NWS High Surf/), big = r.title.indexOf(`NWS ${storm}`);
+    if (!a) { dry++; check(!/Flood/.test(r.title), where, `names a flood that is not there: "${r.title}"`); continue; }
+    wet++; if (sea >= 0 || storm) both++;
+    check(i > 0 && r.title.match(/Flood/g).length === 1 && (sea < 0 || (R.NWS_FLOOD[a.ev].rank > 1) === i < sea) && (!storm || /Watch$/.test(storm) || (big > 0 && big < i)), where, `it lies in the area of the ${a.ev}, the title was "${r.title}"`);
+    if (r.title.length > longest.length) longest = r.title;
+  }
+}
+Date.now = realNow;
+check(wet >= 150 && dry >= 1500 && both >= 30, 'real pages', `only ${wet} previews with a flood alert, ${both} beside another alert, ${dry} without`);
 alerts = null;
 check(named >= 300 && unnamed >= 300 && soon >= 40 && then >= 30, 'real pages', `only ${named} previews with an alert, ${soon} with one to come, ${then} with one that follows and ${unnamed} without`);
 feed = 'up';

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Copy the surf alert block from index.html into the older app copies, steward.html and p/demo.html,
-and the matcher in scripts/nws_surf.inc.js into netlify/functions/data/nws_surf.mjs for the assistant connector and
-into dashboard.html for the Home card and the Today tab.
-It also puts scripts/data/today_cond_script.js, with that matcher, on every beach today page (today_script.py).
+and the matchers in scripts/nws_surf.inc.js and scripts/nws_flood.inc.js into netlify/functions/data/nws_surf.mjs for the
+feed and the assistant connector and into dashboard.html for the Home card and the Today tab.
+It also puts scripts/data/today_cond_script.js, with those matchers, on every beach today page (today_script.py).
 
-index.html and the matcher file are the sources. --check changes nothing and exits 1 when a copy is out of date."""
+index.html and the two matcher files are the sources. --check changes nothing and exits 1 when a copy is out of date."""
 import pathlib, re, sys
 import today_script
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -28,19 +28,22 @@ for name in ('steward.html', 'p/demo.html'):
         stale.append(name)
         if '--check' not in sys.argv:
             f.write_text(s)
-# The connector runs on the server and can only import a module, so it gets the matcher with an export line.
+# The feed and the connector run on the server and can only import a module, so they get the matchers with an export line.
 f = ROOT / 'netlify/functions/data/nws_surf.mjs'
-s = '// Written by scripts/sync_nws_copies.py from scripts/nws_surf.inc.js. Do not edit here.\n' \
-    + (ROOT / 'scripts/nws_surf.inc.js').read_text() + 'export { NWS_WORDS, nwsRank, nwsRead, nwsDirs, nwsCovers, nwsFind, nwsWatch, nwsSoon, nwsNext };\n'
+s = '// Written by scripts/sync_nws_copies.py from scripts/nws_surf.inc.js and scripts/nws_flood.inc.js. Do not edit here.\n' \
+    + (ROOT / 'scripts/nws_surf.inc.js').read_text() + (ROOT / 'scripts/nws_flood.inc.js').read_text() \
+    + 'export { NWS_WORDS, nwsRank, nwsRead, nwsDirs, nwsCovers, nwsFind, nwsWatch, nwsSoon, nwsNext,\n' \
+    + '  NWS_FLOOD, nwsFloodRank, nwsFloodSays, nwsFloods, nwsFloodAt, nwsFlood };\n'
 if not f.exists() or f.read_text() != s:
     stale.append('netlify/functions/data/nws_surf.mjs')
     if '--check' not in sys.argv:
         f.write_text(s)
-# The Dashboard keeps the matcher between the same two marks as index.html.
+# The Dashboard keeps each matcher between the same two marks as index.html.
 f = ROOT / 'dashboard.html'
-old = f.read_text()
-a, z = 'NWS SURF MATCH start: copy of scripts/nws_surf.inc.js */\n', '/* NWS SURF MATCH end */'
-s = old[:old.index(a) + len(a)] + (ROOT / 'scripts/nws_surf.inc.js').read_text() + old[old.index(z):]
+old = s = f.read_text()
+for kind in ('surf', 'flood'):
+    a, z = f'NWS {kind.upper()} MATCH start: copy of scripts/nws_{kind}.inc.js */\n', f'/* NWS {kind.upper()} MATCH end */'
+    s = s[:s.index(a) + len(a)] + (ROOT / f'scripts/nws_{kind}.inc.js').read_text() + s[s.index(z):]
 if s != old:
     stale.append('dashboard.html')
     if '--check' not in sys.argv:

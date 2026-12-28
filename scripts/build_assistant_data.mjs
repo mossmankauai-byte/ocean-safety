@@ -142,11 +142,12 @@ for (const island of Object.keys(ISLAND)) {
 }
 // Rip channels and trails, same sources. A channel whose beach is not in the list is dropped.
 const ids = new Set(out.map((b) => `${b.island}/${b.id}`));
-// The shores a trail or an activity lies on, each as [forecast zone, degrees it faces], or the beach that it is: by these the
-// connector finds the surf alert that covers it, as the app does (nwsPlace in index.html).
-function shore(island, x) {
+// The shores a trail or an activity lies on, each as [forecast zone, degrees it faces], or the beach that it is, and whether a stream
+// crosses the trail or runs by the place: by these the connector finds the surf and flood alerts that cover it, as the app does
+// (nwsPlace and nwsFloodFor in index.html).
+function water(island, x) {
   if (x.beach_id && !ids.has(`${island}/${x.beach_id}`)) throw new Error(`${x.id} names the beach ${x.beach_id}, which is not there`);
-  return x.beach_id ? { beach_id: x.beach_id } : x.sea ? { sea: x.sea } : {};
+  return { ...(x.beach_id ? { beach_id: x.beach_id } : x.sea ? { sea: x.sea } : {}), ...(x.stream ? { stream: true } : {}) };
 }
 const channels = [], trails = [];
 for (const island of Object.keys(ISLAND)) {
@@ -163,7 +164,7 @@ for (const island of Object.keys(ISLAND)) {
       id: h.id, island, island_name: ISLAND[island], name: clean(h.name), side: h.r, lat: h.lat, lon: h.lon,
       difficulty: h.difficulty, length_miles: h.length_mi, climb_feet: h.elevation_ft,
       hours: clean(String(h.duration_hr ?? '')), tip: noRatings(clean(h.tip || '')), warning: clean(h.warning || ''),
-      parking: clean(h.parking || ''), official_site: h.website || '', ...shore(island, h),
+      parking: clean(h.parking || ''), official_site: h.website || '', ...water(island, h),
       ...(h.shape ? { shape: h.shape } : {}), ...(h.steward ? { steward: h.steward } : {}),
       ...((h.uses || []).length ? { allowed: h.uses } : {}), ...((h.has || []).length ? { at_the_trail: h.has } : {}),
       ...(h.status ? { status: h.status.k, status_note: clean(h.status.t), status_source: h.status.u } : {}),
@@ -207,7 +208,7 @@ for (const island of Object.keys(ISLAND)) {
       tip: plain(a.tip || ''), indoor: tags.includes('indoor'), rain_ok: tags.includes('indoor') || tags.includes('rain_ok'),
       free: tags.includes('free'), stroller: tags.includes('stroller'),
       ages: ['toddler', 'little_kid', 'school_age', 'teen'].filter((t) => tags.includes(t)).map((t) => t.replace('_', ' ')),
-      website: site(a.website), ...shore(island, a),
+      website: site(a.website), ...water(island, a),
     });
   }
 }

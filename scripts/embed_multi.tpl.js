@@ -23,7 +23,7 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],shut:(SHUT[ik]||{})[k]||''});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11],shut:(SHUT[ik]||{})[k]||''});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
   if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
@@ -139,21 +139,31 @@ __FEED_FN__
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
   function paint(i,R,al){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
-    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
-    function say(hi){if(!flag)return;if(A.big){flag.textContent=ev;return;}var t=[];if(b.shut)t.push('Park closed');if(b.cat==='n')t.push(t.length?'not a swimming beach':'Not a swimming beach');else if(b.cat==='h')t.push(t.length?'known hazards':'Known hazards');if(hi)t.push(t.length?'high surf':'High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)t.push(t.length?'advisory not checked':'Advisory not checked');flag.textContent=t.join(', ');}
+    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,F=nwsWet(al,b.id?b:null),wet=F?F.say:'',shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
+    // A few words for the row of the list, the first one with a capital.
+    function say(hi){
+      if(!flag)return;
+      if(A.big){flag.textContent=ev;return;}
+      var t=[],add=function(s){t.push(t.length?s.toLowerCase():s);};
+      if(b.shut)add('Park closed');
+      if(b.cat==='n')add('Not a swimming beach');else if(b.cat==='h')add('Known hazards');
+      if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)add('Advisory not checked');
+      if(F)add(F.ev.charAt(0)+F.ev.slice(1).toLowerCase());
+      flag.textContent=t.join(', ');
+    }
     var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+(A.tell||due)+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F&&F.out?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high?'b':((!al||due||!R.calm||lv>=th[0])?'w':''),gap=due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F&&F.out?'b':((!al||due||F||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';
     m.innerHTML=(A.big?chip(ev.replace(/ \w+$/,''),ev.split(' ').pop(),'b'):chip('Surf',wv,wc))+chip('Wind',wn,wnc)+chip('UV',uv,uc);
-    var hs=ev?A.tell:'Surf is high today. '+due;
+    var hs=(ev?A.tell:'Surf is high today. '+due)+wet;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
     // A closed park: the readings stay, and nobody is sent to a lifeguard who may not be there.
     // Under a tsunami or a storm alert (A.big) the card says that and what to do, and nothing else.
@@ -161,6 +171,7 @@ __FEED_FN__
     else if(b.shut)note.textContent=shutSay+(high?hs:gap)+'Open the full map before you go.';
     else if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
     else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
+    else if(F&&F.out)note.textContent=gap+(b.cat==='h'?'Known hazards here. ':'')+'Open the full map before you go.';
     else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
     else note.textContent=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}

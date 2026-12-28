@@ -8,7 +8,7 @@
  *    time from scripts/nws_surf.inc.js, and for the real alerts of Dec 27 2026 held to a list written by hand.
  * 2. A place that is one of our beaches (beach_id) says word for word what the card of that beach says, State advisory included.
  * 3. A place with neither never shows a surf note.
- * 4. When the alerts could not be checked, every place by the sea says so and no other does.
+ * 4. When the alerts could not be checked, every place by the sea says so, one by a stream says it of flood alerts, and no other does.
  * 5. "Best trails now" holds no trail by the sea while an alert covers its shore, starts there within 24 hours or could not be
  *    checked, and does hold some on a day with no alert.
  * 6. A card that is open when an alert arrives changes without being opened again, also when no beach of ours is under it.
@@ -79,7 +79,7 @@ const read = (adv) => {
   const keep = WATER.d; WATER.d = { island: ACTIVE.slug, at: new Date().toISOString(), adv };
   for (const [kind, list, openIt] of [['hike', HIKES, openHikeSheet], ['act', ACTS, openActSheet]]) for (const x of list) {
     openIt(x.id); const notes = sc.querySelectorAll('.nws-note'), slot = sc.querySelector('[data-nws-place]');
-    const e = { kind, id: x.id, sea: x.sea || null, beach: x.beach_id || '', note: plain(notes), n: notes.length, red: /#b91c1c/.test(slot.innerHTML), all: slot.textContent.replace(/\s+/g, ' ').trim() };
+    const e = { kind, id: x.id, sea: x.sea || null, beach: x.beach_id || '', stream: !!x.stream, note: plain(notes), n: notes.length, red: /#b91c1c/.test(slot.innerHTML), all: slot.textContent.replace(/\s+/g, ' ').trim() };
     if (x.beach_id) { const b = B.find((y) => y.id === x.beach_id); e.own = b ? plain([Object.assign(document.createElement('div'), { innerHTML: nwsNote(b) + _stateAdvNotice(b, { water: waterFor(b) }) })]) : null; }
     out.push(e);
   }
@@ -87,7 +87,7 @@ const read = (adv) => {
   for (const g of [null, ...OUTLOOK_REGIONS.map((x) => x.r)]) for (const h of bestTrailsForRegion(g)) best.add((h.h || h).id);
   return { out, best: [...best], shut: HIKES.filter((h) => h.status).map((h) => h.id) };
 };
-const seen = { sea: 0, beach: 0, none: 0, on: 0, next: 0, two: 0, adv: 0, bestSea: 0 };
+const seen = { sea: 0, beach: 0, none: 0, stream: 0, on: 0, next: 0, two: 0, adv: 0, bestSea: 0 };
 const DAYS = [...cases, two('Advisory', 'Warning'), two('Advisory', 'Advisory'), two('Warning', 'Advisory'), { name: 'not checked', now: '2026-12-27T08:00:00-10:00', features: null }];
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const page = await open(isl, DAYS[0]);
@@ -96,7 +96,7 @@ await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
     const { out, best, shut } = await page.evaluate(read, adv);
     for (const e of out) {
       const at = `${isl} ${c.name} ${e.id}`;
-      if (!e.sea && !e.beach) { seen.none++; ok(!e.all, `${at}: a place away from the sea says "${e.all.slice(0, 90)}"`); continue; }
+      if (!e.sea && !e.beach) { seen.none++; const due = !c.features && e.stream ? 'Flood alerts could not be checked. Before you go, look at weather.gov/hfo' : ''; if (due) seen.stream++; ok(e.all === due, `${at}: a place away from the sea says "${e.all.slice(0, 90)}"`); continue; }
       if (e.beach) {
         seen.beach++; if (/State brown water/.test(e.all)) seen.adv++;
         if (ok(e.own != null, `${at}: no beach ${e.beach} here`)) ok(e.all === e.own, `${at}: says "${e.all.slice(0, 120)}", the beach "${e.own.slice(0, 120)}"`);
@@ -118,7 +118,7 @@ await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   if (Object.keys(DEC27[isl]).length) { const have = (await page.evaluate(() => HIKES.concat(ACTS).filter((x) => x.sea).map((x) => x.id))).sort(); ok(JSON.stringify(have) === JSON.stringify(Object.keys(DEC27[isl]).sort()), `${isl}: the list written by hand and the records differ: ${have.join(' ')}`); }
   ok(!page.errs.length, `${isl}: page error ${page.errs[0]}`); await page.context().close();
 }));
-ok(seen.on > 60 && seen.next > 10 && seen.two === 12 && seen.adv > 20 && seen.bestSea > 3 && seen.beach > 200 && seen.none > 1000, `too little was seen for the checks above to prove much: ${JSON.stringify(seen)}`);
+ok(seen.on > 60 && seen.next > 10 && seen.two === 12 && seen.adv > 20 && seen.bestSea > 3 && seen.beach > 200 && seen.none > 1000 && seen.stream > 20, `too little was seen for the checks above to prove much: ${JSON.stringify(seen)}`);
 console.log(`cards            ${seen.sea} by the sea (${seen.on} under an alert, ${seen.next} with one to come), ${seen.beach} at a beach, ${seen.none} away from the sea, on ${DAYS.length} days`);
 
 // 6. An open card. The first answer is held back, then an alert that covers no beach of ours: east facing shores of Maui in the zone of Waiheʻe.
