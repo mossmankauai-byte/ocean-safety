@@ -25,6 +25,11 @@ def page(body, head="", day="2026-12-01", said="December 1, 2026"):
             f'<body><header>Beaches</header><p class="upd">Updated {said}</p><p>{body}</p><footer>About</footer></body></html>')
 
 
+def app(code, text):
+    """The home page: the app's own code, and the text for search engines."""
+    return f"<html><body><noscript><div><h1>A map</h1><p>{text}</p></div></noscript><div id=map>{code}</div></body></html>"
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp) / "site"
@@ -51,26 +56,29 @@ def main():
         git("init", "-q")
         for n in names:
             write(n + ".html", page(BEACH))
+        write("index.html", app("One.", BEACH))
         write("scripts/data/kauai_lists.json", '{"pages": {"best/list": {}}}')
         write("sitemap.xml", "<urlset>\n" + "".join(
             f"<url><loc>{S.SITE}/{n.removesuffix('/index')}</loc><lastmod>{'2026-12-20' if n == 'newer' else '2026-12-01'}</lastmod></url>\n"
-            for n in names) + "</urlset>\n")
+            for n in ["", *names]) + "</urlset>\n")
         commit("2026-12-01T12:00:00-10:00")
         for n in ("changed", "newer", "best/list", "open/index"):
             write(n + ".html", page(BEACH + " " + MORE))
         write("header.html", page(BEACH, head=f"<style>/* {MORE} */</style>").replace("Beaches", MORE))
         write("brand.html", page("A wide beach. OceanSafe."))
         write("few.html", page(BEACH.replace("beach", "sandy beach")))
+        write("index.html", app("Two.", BEACH + " " + MORE))
         commit("2026-12-10T12:00:00-10:00")
         write("changed.html", page(BEACH.replace("beach", "sandy beach") + " " + MORE))     # a word later: the day of the real change stays
         write("late.html", page(BEACH + " " + MORE))
+        write("index.html", app(MORE, BEACH + " " + MORE))                         # only the app changed: the day of its text stays
         commit("2026-12-15T23:30:00-10:00")                                        # already the 16th by the clock of the cloud
         write("edited.html", page(BEACH + " " + MORE))
 
         S.ROOT = root
         today = datetime.datetime.now(S.HST).strftime("%Y-%m-%d")
         want = {"changed": "2026-12-10", "header": "2026-12-01", "brand": "2026-12-01", "few": "2026-12-01", "late": "2026-12-15",
-                "newer": "2026-12-20", "best/list": "2026-12-10", "open": "2026-12-10", "edited": today}
+                "newer": "2026-12-20", "best/list": "2026-12-10", "open": "2026-12-10", "edited": today, "": "2026-12-10"}
 
         def run(*args):
             sys.argv = ["x", *args]
@@ -83,7 +91,7 @@ def main():
             return dict(re.findall(rf"<loc>{re.escape(S.SITE)}/([^<]*)</loc><lastmod>([^<]*)<", xml))
 
         before = days()
-        assert run("--list").strip().endswith("5 pages are older in the sitemap than their last change") and days() == before, "--list wrote something"
+        assert run("--list").strip().endswith("6 pages are older in the sitemap than their last change") and days() == before, "--list wrote something"
         run()
         assert days() == want, days()
         got = {n: (root / f"{n}.html").read_text(encoding="utf-8") for n in names}

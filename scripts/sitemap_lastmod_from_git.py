@@ -13,6 +13,10 @@ a short clone it stops at the edge. The day is Hawaiʻi's.
 The page's own dates ("dateModified" and the "Updated" line) move with it when they are older. The Kauaʻi lists keep
 theirs: that is the day their places were read (scripts/data/kauai_lists.json).
 
+The home page is the app, and its code changes nearly every day. Its day goes by its text for search engines alone
+("Crawlable static content", in <noscript>). Until Dec 28 2026 it was left out and stood on December 2, through a
+rewrite of that text.
+
     python3 scripts/sitemap_lastmod_from_git.py          # last of all, before the commit
     python3 scripts/sitemap_lastmod_from_git.py --list   # writes nothing, names the pages
 """
@@ -33,12 +37,17 @@ LEFT_OUT = re.compile(r"<head\b.*?</head>|<script\b.*?</script>|<style\b.*?</sty
                       r"|<!-- live-map.*?<!-- /live-map[^>]*>|Updated [A-Z][a-z]+ \d+, \d{4}", re.S)
 
 
+HOME = re.compile(r"<noscript>(?:(?!</noscript>).)*<h1.*?</noscript>", re.S)
+
+
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
 def words(page):
-    """How often each word stands on the page, as a reader sees it."""
+    """How often each word stands on the page, as a reader sees it. Of the app, its text for search engines."""
+    if app := HOME.search(page):
+        page = app.group(0)
     text = html.unescape(re.sub(r"<[^>]+>", " ", LEFT_OUT.sub(" ", page)))
     return collections.Counter(re.sub(r"\bOcean\s+Safe\b", "OceanSafe", text).split())
 
@@ -125,7 +134,7 @@ def main():
 
     def fix(m):
         name = page_file(m.group(2), files)
-        day = last_change(name, m.group(3)) if name and name != "index.html" else None
+        day = last_change(name, m.group(3)) if name else None
         if not day or day <= m.group(3):
             return m.group(0)
         moved[name] = (m.group(3), day)
