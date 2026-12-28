@@ -42,8 +42,8 @@ const read = async (sel) => {
   }
   return [...new Set(out)].filter(Boolean);
 };
-/** Every line of every record, because a name may stay as it is (a long dash in it is shown as "to"), and every translation as the dictionary holds it, names and all. */
-const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, PLAN_BIKE, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') for (const x of [v, v.replace(/\s*[\u2013\u2014]\s*/g, ' to ')]) s.add(x.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
+/** Every line of every record, because a name may stay as it is (hours are shown with "to" for a dash), and every translation as the dictionary holds it, names and all. */
+const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, PLAN_BIKE, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') for (const x of [v, pcHours(v)]) s.add(x.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
 const KEEP = /OceanSafe|weather\.gov\/hfo|oceansafety\.app(?:\/\w+)?|tsunami\.coast\.noaa\.gov|High Surf (?:Advisory|Warning)|Tsunami (?:Warning|Advisory|Watch)|(?:Hurricane|Tropical Storm) (?:Warning|Watch)|(?:Flash )?Flood (?:Warning|Advisory|Watch)|Open-Meteo|Open Beauty Facts|Longs Drugs|Viator|GetYourGuide|Google|OpenStreetMap|CartoDB|Leaflet|Act 104|English|(?:\b|(?<=\d))(?:AM|PM|LIVE|ft|mph|mi|mm|mL|UV|NWS|NOAA|USGS|EN|II|III|SPF)\b/g;
 
 async function open(isl, lang, tz) {
