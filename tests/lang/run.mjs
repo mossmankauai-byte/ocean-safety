@@ -16,7 +16,7 @@
 //
 // It also reads what the app itself says before anyone goes in: the safety notice, the first screen ("Which island are you
 // on?"), how to get out of a rip current, what to do under a tsunami or a storm alert, and the notes on jellyfish, reefs, runoff
-// and State advisories. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
+// and State advisories, and the months of small and big waves. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
 //
 // No network. Run from the repo root:  node tests/lang/run.mjs
 import fs from 'node:fs';
@@ -109,12 +109,20 @@ const own = {
   'the notes on a beach card': texts(between('const _bigSurfNotice', '// WATER-QUALITY / BACTERIA note')),
   // The event stands alone, the call with and without its full stop, and each sentence in an element of its own.
   'tsunami and storm alerts': Object.entries(vm.runInNewContext(`${read('scripts/nws_surf.inc.js')}; NWS_WORDS`, {})).flatMap(([ev, w]) => [ev, w.call, `${w.call}.`, w.why, w.act]),
+  'the months of the waves': vm.runInNewContext(`${between('const WAVE_MONTHS={', 'let _QA_ANS')}; Object.keys(WAVE_MONTHS).flatMap(waveYear)`, {}),
   'the beaches of the Waikīkī lists': [...APP.matchAll(/\{id:'ws-[^\n]*?cat:'beach'[^\n]*?,tip:('(?:[^'\\]|\\.)*')/g)].map((m) => vm.runInNewContext(m[1], {})),
 };
 let said = 0;
 for (const [where, list] of Object.entries(own)) {
   if (list.length < 3) fails.push(`${where}: only ${list.length} texts read`);
-  for (const text of new Set(list)) for (const lang of ['ja', 'hi']) { said++; if (text !== 'OceanSafe' && !Object.hasOwn(DICT[lang], text) && !PAT[lang].some((p) => p.test(text))) fails.push(`${lang} ${where}: ${text.slice(0, 160)}`); }
+  for (const text of new Set(list)) for (const lang of ['ja', 'hi']) {
+    said++;
+    if (text === 'OceanSafe' || Object.hasOwn(DICT[lang], text)) continue;
+    const hit = PAT[lang].map((p) => text.match(p)).find(Boolean);
+    if (!hit) { fails.push(`${lang} ${where}: ${text.slice(0, 160)}`); continue; }
+    // What a pattern catches is looked up in the dictionary alone: without an entry of its own "from June to October" stays English in a Japanese sentence.
+    for (const part of hit.slice(1)) if (/^[a-z]/.test(part || '') && !Object.hasOwn(DICT[lang], part)) fails.push(`${lang} ${where}: "${part}" stays in English in "${text.slice(0, 120)}"`);
+  }
 }
 if (notes.length) console.log(`${notes.length} tips or parking lines come out in English:\n  ` + notes.join('\n  '));
 if (fails.length) {

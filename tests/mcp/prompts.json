@@ -1,5 +1,5 @@
 {
- "about": "Forty two questions visitors ask, each with the connector call that answers it. tests/mcp/run.mjs runs every one against mocked feeds. expect lists text the answer must hold.",
+ "about": "Forty five questions visitors ask, each with the connector call that answers it. tests/mcp/run.mjs runs every one against mocked feeds. expect lists text the answer must hold.",
  "prompts": [
   {
    "island": "kauai",
@@ -500,6 +500,30 @@
    "expect": [
     "water_advisories_read",
     "/hawaii/brown-water-advisory-kauai"
+   ]
+  },
+  {
+   "island": "kauai",
+   "question": "In which months are the waves small at Hanalei Bay?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Hanalei Bay"
+   },
+   "expect": [
+    "Smallest from May to September, biggest from November to March",
+    "University of Hawaiʻi's wave model"
+   ]
+  },
+  {
+   "island": "hawaii",
+   "question": "What is the best month to swim at Punaluʻu?",
+   "tool": "get_beach",
+   "arguments": {
+    "beach": "Punaluʻu"
+   },
+   "expect": [
+    "No month stands out",
+    "hazard beach in every month"
    ]
   }
  ]

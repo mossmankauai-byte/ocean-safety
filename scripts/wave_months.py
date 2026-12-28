@@ -12,6 +12,8 @@ belongs to a beach. This file holds how they are said, once, for every page that
   scripts/build_shore_pages.py                               the two halves of the year and "When is <side> calm?" on the 16 pages
                                                              of one side of an island
   scripts/build_season_pages.py                              the height at each beach on the eight pages of beaches by season
+  scripts/add_wave_app.py                                    "Best time of year?" on the cards of the app, which has words of its
+                                                             own (waveYear in index.html), and the facts ChatGPT and Claude get
 
 What the words keep to:
 - A height is always given with the place it stands for: open water about half a mile out. At the sand it can be more or less.
@@ -25,7 +27,7 @@ What the words keep to:
 
 After a change here or in the numbers: scripts/add_wave_faq.py, scripts/build_month_weather.py,
 scripts/build_hawaii_pages.py --only=waves-by-month --only=calm-beaches, scripts/build_shore_pages.py and scripts/build_season_pages.py
-with the scripts that go after them (CLAUDE.md), then scripts/live_map.py and scripts/test_wave_months.py.
+with the scripts that go after them (CLAUDE.md), then scripts/live_map.py, scripts/add_wave_app.py and scripts/test_wave_months.py.
 """
 import functools
 import json

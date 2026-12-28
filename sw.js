@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v577-2026-12-28-one-lane';   // The one lane stretch of the highway past Hanalei on the cards of Hāʻena, Keʻe, Tunnels, Wainiha, Lumahaʻi, Kalalau and Limahuli, on top of v576 (PR 286).
+const CACHE_VERSION = 'v578-2026-12-28-wave-months';   // "Best time of year?" on a beach card names the months with the smallest and the biggest waves at that beach, on top of v577 (PR 288).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
