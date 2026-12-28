@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v570-2026-12-27-no-broken-pictures';   // A small picture that does not load (a card opened for the first time with no signal) leaves its place empty, on top of v569 (PR 269).
+const CACHE_VERSION = 'v571-2026-12-27-first-visit-message';   // A first visit is no longer told that a new version is available, on top of v570 (PR 275).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

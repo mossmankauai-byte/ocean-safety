@@ -12261,8 +12261,10 @@ boot().catch(e=>{console.error(e);document.getElementById('loader').classList.ad
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
+      let firstVisit = !navigator.serviceWorker.controller;
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if(firstVisit){ firstVisit = false; return; }   // the first worker takes over: nothing is new
         if(refreshing) return;
         refreshing = true;
         // Don't auto-reload — surface a toast and let the user decide.
