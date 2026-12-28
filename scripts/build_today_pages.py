@@ -85,18 +85,11 @@ REWORD = [
     # Hawaiʻi Island records: rankings, verdict words and editing notes reworded at render
     # Owner's call, 21 Dec 2026: the Hawaiʻi Island pages keep the hazard history the record states
     # (dated drownings, rescue and injury rankings). Only verdict words and editing notes are reworded.
-    ("Best beginner snorkel on the island — green sea turtles", "A beginner snorkel bay where green sea turtles"),
-    # Praise words dropped and dashes before a full clause turned into sentence breaks
+    # Praise words dropped
     ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
-    ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
-    ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
-    ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
-    ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
-    ("for walking and photos only — the water has", "for walking and photos only. The water has"),
-    ("The calmest, most protected swimming on the Kohala coast: an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
+    ("rest on the lava, stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
-    ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),

@@ -111,9 +111,11 @@ def load_dicts():
           "process.stdout.write(JSON.stringify(window.I18N))")
     d = json.loads(subprocess.check_output(["node", "-e", js, str(ROOT)]))
     extra = json.loads((ROOT / "scripts" / "data" / "lang-beach-text.json").read_text(encoding="utf-8"))
+    # The words of this file come first: it was written for the pages, in the house spelling. Until December 28, 2026 most of its texts
+    # differed from the app's by a long dash and so never met the app's own translation of the same line.
     for k, v in extra.items():
         for lang in ("ja", "hi"):
-            d[lang].setdefault(k, v[lang])
+            d[lang][k] = v[lang]
     return d
 
 

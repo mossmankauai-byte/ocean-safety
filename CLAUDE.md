@@ -541,6 +541,16 @@ read at an offset around the hit.
 - A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards
   had one. Where a fact was read goes in `source_notes`. A place that no source knows comes off: the map had an ʻAnini fishing pier that is not
   there and four food trucks nobody lists. `python3 scripts/test_pins.py` reads every card for both.
+- No text a person reads holds a long dash, and `python3 scripts/test_long_dashes.py` reads all of them: the sitemap pages, the app, the Dashboard,
+  the two older copies, the records, the dictionaries and the scripts on partners' pages. Until Dec 28 2026 some 900 texts had one. A builder took them out
+  for the pages, so the pages read right and the map did not. Comments and regular expressions are left alone, and a dash that stands by itself is the mark
+  for "no reading". `pcHours` in `index.html` turns a dash or a hyphen into "to" only between two times or two days: eight cards had printed a phone number as
+  "(808) 967 to 7366", and `node tests/lang/run.mjs` now holds every phone number and web address in the opening hours.
+- A full stop inside a record decides what the pages show of it. The top of a beach page is the `tip` in whole sentences up to 240 characters, and what is left
+  stands under "The one thing to know". A row on a town page is the first 170 characters without any sentence about a death, and the answers take the first
+  sentences of `danger`. So a new full stop can cut a warning off a page. Keep the advice in its sentence with a semicolon, and give it a sentence of its own when
+  the one it stands in names a death. After changing a text, read what the pages make of it. The Japanese and Hindi beach pages take their words from
+  `scripts/data/lang-beach-text.json` first and from the app's dictionary second.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.
