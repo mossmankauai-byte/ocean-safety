@@ -23,3 +23,4 @@ Allow: /?lang=*ref=
 
 Sitemap: https://oceansafety.app/sitemap.xml
 Sitemap: https://oceansafety.app/sitemap-images.xml
+Sitemap: https://oceansafety.app/feed.xml

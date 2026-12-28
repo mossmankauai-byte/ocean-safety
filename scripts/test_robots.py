@@ -19,7 +19,7 @@ SITE = "https://oceansafety.app"
 OTHERS = ["facebookexternalhit", "Twitterbot", "LinkedInBot", "Slackbot-LinkExpanding", "WhatsApp", "Discordbot", "Applebot",
           "ChatGPT-User", "OAI-SearchBot", "GPTBot", "ClaudeBot", "Claude-User", "PerplexityBot", "Bingbot", "Google-Extended"]
 FILES = ["/api/wx?k=alerts", "/api/wx?k=live&lat=21.98&lon=-159.37&island=kauai", "/api/water?k=adv", "/live-map.js", "/convert.js",
-         "/assets/page-alert.js", "/assets/brand.css", "/data/maui.js", "/icons/logo-128.webp", "/embed/badge.js", "/sitemap.xml"]
+         "/assets/page-alert.js", "/assets/brand.css", "/data/maui.js", "/icons/logo-128.webp", "/embed/badge.js", "/sitemap.xml", "/feed.xml"]
 SHARED = ["/?island=kauai&beach=hanalei", "/?lang=ja&island=oahu&beach=waikiki", "/?island=maui&hike=pipiwai", "/?island=oahu"]
 PARTNER = ["/?ref=some-hotel", "/?island=maui&beach=kaanapali&ref=w-card", "/?lang=ja&island=oahu&ref=some-hotel", "/?ref=some-hotel&island=maui"]
 FRAME = ["/?ref=w-page&at=hanalei&island=kauai", "/?ref=w-page&island=oahu&side=north"]
@@ -110,7 +110,7 @@ def main():
         seen += 1
         if rule not in rules.get("googlebot", []):
             bad.append(f"Googlebot's own group lacks the line for everybody: {'Allow' if rule[0] else 'Disallow'}: {rule[1]}")
-    for name in ("sitemap.xml", "sitemap-images.xml"):
+    for name in ("sitemap.xml", "sitemap-images.xml", "feed.xml"):
         seen += 1
         if f"Sitemap: {SITE}/{name}" not in text:
             bad.append(f"robots.txt does not name {name}")

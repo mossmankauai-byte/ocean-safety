@@ -91,6 +91,10 @@ read at an offset around the hit.
   read those of Sharks Cove or Kūhiō Beach. So Google may not open them. A partner's address (`ref=`) it may, so that the link counts, and every other
   crawler may open all of them, because a link that somebody shares needs its preview. A crawler goes by one group alone: a line for everybody stands in
   both. After a change there run `python3 scripts/test_robots.py`, which reads the rules the way Google does, against every page and link of ours.
+- `feed.xml` names the 300 pages that changed last, newest first, for Google and for feed readers. `scripts/build_feed.py` writes it from the days in
+  `sitemap.xml`, and the daily job runs it as its last builder. A pull request leaves the file alone, unless it takes a page out of the sitemap that stands
+  in it: then `--check` in the page checks says so. After the deploy the job tells the hub that the feed names (WebSub). Whether Google reads our pages sooner
+  for it shows in its list of pages it has never read: 142 on Dec 24 2026, to compare on Jan 15 2027.
 - The lists by one dish, one kind of shop or one trail fact on Maui, O'ahu and Hawai'i Island (fish tacos, happy hour,
   gifts and souvenirs, easy hikes, trails that allow dogs) come from the same records the map shows, and each states
   its one fact at the top. A place is on a dish list only when the words on its card name the dish: a tag alone does
