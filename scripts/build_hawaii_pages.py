@@ -147,7 +147,8 @@ def lifeguards(data):
         body += (f'<div class="grp"><h2>{e(isl["label"])}: {len(rows)} beaches with a lifeguard tower</h2>'
                  f'<p class="note">{e(B.hours_summary(rows))} Towers are run by {src}. '
                  f'<a href="/?island={isl["app"]}">Open {e(isl["label"])} on the live map</a> &middot; '
-                 f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a></p>'
+                 f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a> &middot; '
+                 f'<a href="/{key}/beach-map">{e(isl["label"])} beach map to print</a></p>'
                  + "".join(row(isl, b) for b in rows)
                  + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")])
                  + (f'<p class="note">{e(T.tower_shut(data[key]))}</p>' if T.tower_shut(data[key]) else "") + "</div>")
@@ -163,7 +164,8 @@ def lifeguards(data):
            "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
            "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
-           "Each beach page above has a link that opens that beach on the map.")]
+           "Each beach page above has a link that opens that beach on the map. "
+           "To print, there is one sheet for each island with the lifeguard towers marked, such as oceansafety.app/oahu/beach-map .")]
     lede = (f"{n} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island have a county lifeguard tower in OceanSafe's records "
             f"({e(', '.join(counts))}). Each row has the tower hours and links to that beach's page with today's waves, wind and NWS alerts.")
     body = ('<p class="note">The State of Hawaiʻi keeps the official <a href="' + T.STATE_LIST + '" rel="noopener">list of lifeguarded beaches</a>. '
@@ -535,7 +537,8 @@ def versus(data, a, b):
     num = {}
     for k in (a, b):
         d = data[k]
-        num[k] = dict(n=len(d), lg=sum(1 for x in d if T.guarded(x)), sn=sum(1 for x in d if B.does(x, "snorkel")), hz=sum(1 for x in d if B.warn(x)))
+        there = [x for x in d if not x.get("park_closed")]      # no tower and no snorkeling at a park that its agency has closed
+        num[k] = dict(n=len(d), lg=sum(1 for x in there if T.guarded(x)), sn=sum(1 for x in there if B.does(x, "snorkel")), hz=sum(1 for x in d if B.warn(x)))
     st = STATION[a] + STATION[b]
     th = "".join(f"<th>{e(n)}</th>" for n, _ in st)
     trs = "".join(f"<tr><td>{m}</td>" + "".join(f"<td>{NORMALS[s][i][0]:.0f}°F, {NORMALS[s][i][2]:.1f} in</td>" for _, s in st) + "</tr>" for i, m in enumerate(MONTHS))
@@ -554,7 +557,9 @@ def versus(data, a, b):
     body = ('<div class="grp"><h2>Pick by what the trip is for</h2><ul class="list">' + "".join(f"<li><strong>{e(q)}:</strong> {e(t)}</li>" for q, t in rows) + "</ul></div>"
             + side(a) + side(b)
             + f'<div class="grp"><h2>The beaches, by the numbers</h2><table class="rd"><tr><th></th><th>{e(ca)}</th><th>{e(cb)}</th></tr>{cnt}</table>'
-            f'<p class="note">Counted from the beaches on the OceanSafe map, which does not hold every beach. Lifeguard lists: '
+            f'<p class="note">Counted from the beaches on the OceanSafe map, which does not hold every beach.'
+            + "".join(e(f" {S.nm(x)} is not counted for lifeguards or snorkeling while its park is closed ({P.shut_words(x)}).") for k in (a, b) for x in data[k] if x.get("park_closed"))
+            + f' Lifeguard lists: '
             f'<a href="/{a}/best/{a}-beaches-with-lifeguards">{e(ISL[a]["label"])}</a>, <a href="/{b}/best/{b}-beaches-with-lifeguards">{e(ISL[b]["label"])}</a>.</p></div>'
             + f'<div class="grp"><h2>Weather by month: average high and rain</h2><table class="rd"><tr><th>Month</th>{th}</tr>{trs}</table>'
             f'<p class="note">NOAA 1991 to 2020 averages for each airport: {e(year)}. One airport does not stand for a whole island. Windward sides and mountains are wetter.</p></div>'

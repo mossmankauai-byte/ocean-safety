@@ -11,7 +11,7 @@ Usage: python3 scripts/make_island_outlines.py
 import json
 import pathlib
 
-from shapely.geometry import MultiPolygon, Polygon, shape
+from shapely.geometry import MultiPolygon, Polygon, box, shape
 from shapely.ops import unary_union
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -21,16 +21,27 @@ KEEP = 0.00012     # islets smaller than this share of the island are left out
 STEP = 0.0007      # degrees: how far the drawn line may be from the real one
 
 
-def outline(island):
+def whole(island):
     layer = json.loads((ROOT / f"culture/ahupuaa/{island}.geojson").read_text(encoding="utf-8"))
     parts = [shape(f["geometry"]).buffer(0).buffer(CLOSE, join_style=2) for f in layer["features"]]
-    whole = unary_union(parts).buffer(-CLOSE, join_style=2)
-    shapes = sorted(whole.geoms if isinstance(whole, MultiPolygon) else [whole], key=lambda p: -p.area)
+    return unary_union(parts).buffer(-CLOSE, join_style=2)
+
+
+def points(shape_, places=4):
+    return [[round(x, places), round(y, places)] for x, y in shape_.exterior.coords]
+
+
+def outline(island):
+    all_ = whole(island)
+    shapes = sorted(all_.geoms if isinstance(all_, MultiPolygon) else [all_], key=lambda p: -p.area)
     kept = [Polygon(p.exterior).simplify(STEP) for p in shapes if p.area > shapes[0].area * KEEP]
-    return [[[round(x, 4), round(y, 4)] for x, y in p.exterior.coords] for p in kept]
+    return [points(p) for p in kept]
 
 
 if __name__ == "__main__":
     rings = {k: outline(k) for k in ("kauai", "maui", "oahu", "hawaii")}
+    # two pieces as fine as the layer has them, for the closer maps: Ala Moana to Diamond Head, and Kīhei to Mākena
+    rings["waikiki"] = points(whole("oahu").intersection(box(-157.87, 21.24, -157.79, 21.31)), 5)
+    rings["kihei"] = points(whole("maui").intersection(box(-156.49, 20.605, -156.39, 20.745)), 5)
     OUT.write_text(json.dumps(rings, separators=(",", ":")) + "\n", encoding="utf-8")
-    print({k: [len(r) for r in v] for k, v in rings.items()}, OUT.stat().st_size, "bytes")
+    print({k: len(v) for k, v in rings.items()}, OUT.stat().st_size, "bytes")

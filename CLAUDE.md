@@ -292,7 +292,9 @@ read at an offset around the hit.
   short of staff (Spencer, Onekahakaha, Carlsmith and the north tower at Hāpuna, County Fire Commission, August 2026): the line is
   in the page's lifeguard answer and in the `tip` or `danger` of the record. The State list of guarded beaches does not show either
   case, so read the county's news too. `python3 scripts/test_tower_lines.py` fails when a list, a beach page or an island page gives
-  a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record. The day the Punaluʻu station reopens, take back from git history (the change is
+  a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record, and every
+  count ("Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard") in guides, start pages, search descriptions and the tables that compare two islands: a
+  beach counts while its record has a lifeguard and its park is open. Until Dec 28 2026 some fifteen pages still said ten for Maui and for Hawaiʻi Island. The day the Punaluʻu station reopens, take back from git history (the change is
   the commit that added this paragraph): `lg`, `lg_hours`, `danger`, `caution`, `tip` and `parking` of `punaluu`, the last words of
   the `desc` and `rule` of `punaluu_bay_mouth_rip`, the price, tip and tags of `hi_punaluu_black_sand`, the two tables above, the
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
@@ -308,6 +310,13 @@ read at an offset around the hit.
   `node scripts/draw_island_maps.mjs` makes the files, with Playwright. The first one was drawn by hand and sent people to Salt Pond until Dec 28 2026, three months
   after the park closed. After a change to a beach that stands on it, or to the rows of that page, run the second and `python3 scripts/test_island_maps.py`, which
   fails while a file is older than its drawing. `test_safe_words.py` reads the words that stand for a picture as well.
+- The beach map of each island to print (`/kauai/beach-map` and the same on the other three: a page, a PDF, a PNG and a WebP of one sheet, and a picture for link
+  previews) is drawn by the same two scripts. `scripts/build_beach_map_pages.py` writes the page around it. The sheet marks the lifeguard towers, the hazard beaches
+  and the parks that are closed, and says on which day it was made. In the PDF each name opens the page of its beach. The live map under the sheet is shown to everyone. After a change to a
+  beach's name, pin, lifeguard, closure or hazard mark run `node scripts/draw_island_maps.mjs`, `python3 scripts/build_beach_map_pages.py` and `python3 scripts/test_island_maps.py`. The
+  drawing stops when a beach is missing, two lines cross or two names touch: move a column (`columns()`) or shorten a name (`SHORT`). The code on the sheet opens
+  the live map with `qr=map`, which the count of scans on /sales knows (`scripts/data/map_codes.json`). A tap on one of our own PDF, PNG or CSV files is
+  counted as `file_open` (`ph.js`), under "What they did" on /sales.
 - A rip current card puts the current where it is, and its arrow (`dir_deg`) points the way the water runs. Until Dec 26 2026 the ʻAnini card had the
   channel at the east end and told people to stay west of it. The channel is at the west end. Before changing `lat`, `lon` or `dir_deg`, draw the point on
   a map with the shore, and write where each fact was read in `source_notes`. Every `type` needs a label in `typeLabel` (`openChannelSheet` in

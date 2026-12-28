@@ -874,6 +874,10 @@
    {
     "href": "/oahu/guide/see-sea-turtles-oahu",
     "label": "Sea turtles on Oʻahu"
+   },
+   {
+    "href": "/oahu/beach-map",
+    "label": "Oʻahu beach map to print"
    }
   ],
   "sources": [
@@ -1295,6 +1299,10 @@
    {
     "href": "/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble",
     "label": "Snorkel safety on Oʻahu"
+   },
+   {
+    "href": "/oahu/beach-map",
+    "label": "Oʻahu beach map to print"
    }
   ],
   "sources": [
