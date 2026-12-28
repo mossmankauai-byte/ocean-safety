@@ -73,6 +73,8 @@ jobs:
         run: python3 scripts/build_feed.py --check
       - name: No card or page calls a beach safe
         run: python3 scripts/test_safe_words.py
+      - name: The maps we draw say what the records say, and their files are made from the drawing as it stands
+        run: python3 scripts/test_island_maps.py
       - name: No text that people read holds a long dash
         run: python3 scripts/test_long_dashes.py
       - name: A closed trail says so on its page and on every list
