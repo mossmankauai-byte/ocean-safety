@@ -16,6 +16,7 @@
  * 5. When the alerts could not be checked, the card of a place by a stream says so, and no trail by a stream is offered.
  * 6. Whatever is open when an alert comes changes by itself, and is back as it was when the alert is called off.
  * 7. The two older copies of the app, steward.html and p/demo.html.
+ * 8. The last line of the lobby screen names a Flash Flood Warning and nothing below one, beside a storm alert too.
  * What a tour says under a flood alert is in tests/tours, the words in Japanese and Hindi in tests/lang, the beach pages in today.mjs.
  */
 import fs from 'node:fs';
@@ -147,13 +148,13 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
 }).listen(0, () => res(s)); });
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
-async function open(isl, c, file = '') {
+async function open(isl, c, file = '', qs = '') {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: 'Pacific/Honolulu' }), page = await ctx.newPage(); page.errs = []; page.day = c;
   page.on('pageerror', (e) => page.errs.push(e.message)); await page.clock.setFixedTime(new Date(c.now));
   await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
   await page.route(/\/api\/wx\?k=alerts/, (r) => page.day.features ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(trimAlerts({ features: page.day.features }, page.day.now)) }) : r.fulfill({ status: 502, body: '{}' }));
   await page.addInitScript((i) => { try { localStorage.setItem('os_island', i); } catch (e) {} }, isl);
-  await page.goto(`${host}/${file}?island=${isl}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${host}/${file}?island=${isl}${qs}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0, null, { timeout: 30000, polling: 100 });
   await page.evaluate(weather); return page;
 }
@@ -323,6 +324,15 @@ await pool([...ISLANDS.map((isl) => ['steward.html', isl]), ['p/demo.html', 'kau
     await day(page, c); judge(i, isl, await page.evaluate(read, { keep: 'now', than: other ? 'bare' : 'quiet' }), q, file);
   }
   await errsOf(page, `${file} ${isl}`);
+}));
+
+// 8. The lobby screen. It draws itself again when the page comes back into view, or every twelve seconds.
+await pool([['', 'kauai', 0], ['', 'maui', 1], ['', 'maui', 2], ['', 'hawaii', 2], ['', 'kauai', 3], ['', 'maui', 3], ['', 'kauai', 5], ['', 'maui', 5], ['steward.html', 'kauai', 0], ['steward.html', 'hawaii', 2]].map(([file, isl, i]) => async () => {
+  const c = days[i], page = await open(isl, c, file, '&mode=screen'), a = (SIDE[i][isl] || {}).all === FFW && alertsOf(c).find((x) => x.ev === FFW && x.isl.includes(isl)), at = `lobby screen, ${file || 'index.html'}, ${c.name}, ${isl}`;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const l = await page.waitForFunction(() => { const e = document.querySelector('#oslFoot'); return document.querySelector('.osl-verdict') && /as of/i.test(e.textContent) && { t: e.textContent, on: e.classList.contains('stale') }; }, null, { timeout: 15000, polling: 100 }).then((h) => h.jsonValue(), () => ({ t: 'nothing' }));
+  ok(a ? l.on && l.t.includes(` · ${FFW} for part of the island until ${when(a.to)}. ${CALL[FFW]}.`) : /as of/i.test(l.t) && !FLOOD.test(l.t), `${at}: the last line reads "${l.t}"`);
+  await errsOf(page, at);
 }));
 await br.close(); srv.close();
 if (fails.length) { console.log([...new Set(fails)].slice(0, 60).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }

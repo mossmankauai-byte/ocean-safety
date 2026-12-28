@@ -65,7 +65,7 @@ class Element {
   closest() { return null; } querySelector() { return null; } getAttribute() { return null; } setAttribute() {} focus() {}
 }
 
-// d: { at, wx, alerts, alertsAge, water, slug, island, closed, trails, home, events, house }. null for wx, alerts or water is a feed that does not answer
+// d: { at, wx, alerts, alertsAge, water, slug, island, closed, trails, home, events, house, feature: the ids a hotel put first }. null for wx, alerts or water is a feed that does not answer
 async function open(d = {}) {
   const day = { at: hst(8), wx: weather(), alerts: [], alertsAge: 0, water: water(), closed: {}, trails: {}, ...d };
   let now = day.at, n = 0;
@@ -89,7 +89,7 @@ async function open(d = {}) {
     setInterval: (f, ms) => { every.push({ f, ms, at: now + ms }); return 0; },
     open: () => ({ document: { open() {}, write: h => printed.push(h), close() {} }, focus() {}, print() {} }),
     OS_SLUG: day.slug || '', OS_SEGCFG: {}, OS_HOUSE: day.house || [],
-    OS_PLACES: { DATA, CATS: Object.keys(DATA).map(key => ({ key })), st: (cat, id) => (DATA[cat].find(x => x.id === id) || {}).h ? 'off' : 'show' },
+    OS_PLACES: { DATA, CATS: Object.keys(DATA).map(key => ({ key })), st: (cat, id) => (day.feature || []).includes(id) ? 'feature' : (DATA[cat].find(x => x.id === id) || {}).h ? 'off' : 'show' },
   });
   page.window = page;
   // the closures and notices of the day, in place of the ones the records hold today
@@ -520,6 +520,10 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   await D.when('evening'); ok(D.row('Trails', 'awaawapuhi') || D.list('Trails').rows.length === 2, `${day}: this evening the trails are ${D.list('Trails').text}`); ok(!/Flash Flood/.test(D.list('Trails').off), `${day}: this evening a trail is off for an alert that is over by then`);
   // the feed is down: the warning stays up until its own end, and the weather feed down says it as well
   await D.when('now'); D.day.alerts = null; await D.pass(60 * 6e4); ok(D.strip().length === 2 && D.strip()[0].text.startsWith('Flash Flood Warning') && D.strip()[1].text.startsWith('Surf alerts could not be checked.'), `${day}, then no answer: ${JSON.stringify(D.strip())}`);
+  // sights a hotel put first are at the top of their list on a dry day, and not in green under an advisory
+  const own = ['wailua_falls', 'opaekaa_falls', 'wailua_heiau'], level = d => own.map(id => (d.row(TABS[3], id) || {}).level === 'good').join();
+  const dry = level(await open({ at: hst(10), feature: own })), wetter = level(await open({ at: hst(10), alerts: [move(days[0].features[1])], feature: own }));
+  ok(dry === 'true,true,true' && wetter === 'false,false,false', `sights a hotel put first, in green on a dry day ${dry}, under an advisory over Wailua ${wetter}`);
   const E = await open({ at: hst(10), wx: null, alerts: [move(days[0].features[0])] }); ok(E.strip().length === 1 && E.list('Trails').off.includes(NAME.kalalau_2mi) && E.home().includes('Flash Flood Warning for part of Kauaʻi.'), `${day}, no weather: ${E.list('Trails').text}`);
   // two valleys at the same hours are one line, and a second one of its kind does not say again what to do
   const other = (lon, to) => { const f = structuredClone(days[0].features[1]); f.geometry.coordinates[0] = f.geometry.coordinates[0].map(([x, y]) => [x + lon, y - .1]); f.properties.event = 'Flash Flood Warning'; const m = move(f); m.properties.ends = new Date(to).toISOString(); return m; };

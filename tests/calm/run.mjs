@@ -196,17 +196,18 @@ for (const c of big) {
 for (const e of Object.keys(NWS_WORDS)) ok(told[e] >= 4, `${e}: read ${told[e] || 0} times only`);
 
 // ── flood alerts ── the made up days moved to the morning of December 26, whose surf forecast the records hold
-const dry = { 'Flash Flood Warning': 0, 'Flood Warning': 0, 'Flood Advisory': 0, 'to come': 0, 'a watch or nothing': 0, 'high surf too': 0, 'a tropical storm too': 0, 'no beach left': 0 };
+const dry = { 'Flash Flood Warning': 0, 'Flood Warning': 0, 'Flood Advisory': 0, 'to come': 0, 'a watch or nothing': 0, 'high surf too': 0, 'a tropical storm too': 0, 'no beach left': 0, 'far from every beach': 0 };
 const at = (now, fn) => { const D = Date.now; Date.now = () => now; try { return fn(); } finally { Date.now = D; } };
 const moved = (c, by = NOW - Date.parse(c.now)) => c.features.map((f) => { const g = copy(f); for (const k of ['sent', 'effective', 'onset', 'ends', 'expires']) if (g.properties[k]) g.properties[k] = new Date(Date.parse(g.properties[k]) + by).toISOString(); return g; });
 const wetDays = JSON.parse(read('tests/nws/flood.json')).map((c) => ({ ...c, features: moved(c) }));
 wetDays.push({ name: 'an advisory over Wailua that starts in three hours', features: wetDays[0].features.filter((f) => f.properties.event === 'Flood Advisory').map((f) => { const g = copy(f); g.properties.onset = g.properties.effective = new Date(NOW + 3 * H).toISOString(); g.properties.ends = new Date(NOW + 6 * H).toISOString(); return g; }) });
+{ const g = copy(wetDays[0].features.find((f) => f.properties.event === 'Flash Flood Warning')); g.geometry.coordinates = [[[-159.52, 22.05], [-159.48, 22.05], [-159.48, 22.09], [-159.52, 22.09], [-159.52, 22.05]]]; wetDays.push({ name: 'a warning in the mountains of Kauaʻi', features: [g] }); }
 for (const c of wetDays) for (const k of K) for (const q of ['', 'snorkel']) {
   const [al, fl] = at(NOW, () => [nwsRead({ features: c.features }), nwsFloods({ features: c.features })]), D = { ...copy(records[k]), ...(q ? { q } : {}) }, r = write(`${k} ${q} flood`, D, al, true, NOW, fl), plain = write(`${k} ${q} no flood`, D, al), x = `${c.name}, ${k} ${q}: "${r.topText.slice(0, 700)}"`;
   const on = fl.filter((a) => NWS_FLOOD[a.ev].rank > 0), best = (p) => nwsFlood(on, p, NOW) || nwsFlood(on, p, NOW, NOW + 24 * H), storm = (c.big || {})[D.k], big = storm && !/Watch$/.test(storm);
   const hit = D.b.map((b) => [b, best({ isl: D.k, lat: b.la, lon: b.lo, km: 3 })]).filter(([, a]) => a), flash = nwsFlood(on.filter((a) => a.ev === 'Flash Flood Warning'), { isl: D.k }, NOW), names = new Set([...hit.map(([, a]) => a), flash].filter(Boolean).map((a) => a.ev));
   if (!names.size) { ok(r.html === plain.html, `a watch, a flood somewhere else or none at all changes the page: ${x}`); dry['a watch or nothing']++; continue; }
-  if (storm) dry['a tropical storm too']++; if (r.under.length && !big) dry['high surf too']++;
+  if (flash && !hit.length) dry['far from every beach']++; if (storm) dry['a tropical storm too']++; if (r.under.length && !big) dry['high surf too']++;
   const heads = [...r.top.matchAll(/<div class="cn-alert( cn-wait)?"><b>([^<]*)<\/b>([^<]*)/g)].map((m) => ({ amber: !!m[1], b: m[2], rest: m[3] })), first = (re) => heads.findIndex((h) => re.test(h.b));
   for (const ev of names) {
     const w = NWS_FLOOD[ev], h = heads.find((y) => y.b.startsWith(`${ev} for `)), l = hit.filter(([b, a]) => a.ev === ev && r.wet.includes(b.h)), a = hit.map((y) => y[1]).concat(flash || []).find((y) => y.ev === ev), late = a.from > NOW; dry[late ? 'to come' : ev]++;

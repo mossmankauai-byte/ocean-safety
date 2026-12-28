@@ -25,8 +25,8 @@ read at an offset around the hit.
   sentence from `scripts/prerender_conditions.py` on a day with a surf alert or a closed gate, then
   either the stock line ("Swimming conditions today: ...") or the page's own warning ("... is not
   a swimming beach."). Surf alerts come from `/api/wx?k=alerts` through the app's own matcher, with
-  each beach's zone and shore from `netlify/functions/data/beach_shores.mjs`. After a change to any
-  of these, run `node tests/share-preview/run.mjs`. It runs every real page.
+  each beach's zone and shore from `netlify/functions/data/beach_shores.mjs`, and a flood warning or
+  advisory by the coordinates in the page's JSON-LD. After a change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
 - What the Share buttons send is in `index.html` under `// SHARING`. After a change there, to
   a verdict, or to the alert code, run `node tests/share/run.mjs`: it reads every message in
   three languages under past alerts, and clicks Share inside another site's page.
@@ -344,6 +344,23 @@ read at an offset around the hit.
   its own call, which is the weaker one.
   `tests/nws/big.json` holds seven made up days. After a change run `node tests/nws/big.mjs`, which opens the app on each of them on four islands, and
   the tests of the next paragraph, which read the same days, with `tests/mcp/run.mjs`, `tests/tours/run.mjs` and `tests/lang/screens.mjs`.
+- A flood alert goes by an area and not by a shore, and a flash flood is the danger on the trails and in the valleys here. Until Dec 27 2026 nothing of ours
+  read one: on a made up day with a Flash Flood Warning over Hanalei the app put Kalalau under "Best trails now". `scripts/nws_flood.inc.js` holds the five alerts,
+  their words and the rule for which place they speak of, and stands word for word in `index.html`. A place counts within 3 km of the area, a trail as far as
+  it is long (12 km at most). A watch covers whole counties, so it is only on places by a stream. The area comes with `/api/wx?k=alerts` (`trimAlerts` in
+  `netlify/functions/wx.mjs`). `stream` on the record of a trail, an activity or a beach says that a stream crosses the trail, runs by the place or reaches the
+  sea there, and needs a source: `scripts/test_stream_places.py` fails when the words of a card name a stream and the record has neither `stream` nor a reason in
+  `OUT` there. On a tour `stream` is the place on the river as [lat, lon], and every entry of `WALKS` and `PLAN_BIKE` has its own place as `at`.
+- What a flood alert does: no beach in its area is green or a kids pick, and one where a stream reaches the sea has brown water. "Best trails now" and the day
+  plan leave out the area, and any trail by a stream while one is anywhere on the island. A Flash Flood Warning is also in the bar under the header, on the
+  lobby screen and on every page of its island. A watch changes no call at a beach. A storm alert comes before it, high surf after a warning and before an
+  advisory. The Dashboard looks up Kauaʻi's places at their own pins (`floodPin`, `TOUR_AT`), the partner cards say it through `nwsWet` in
+  `scripts/embed_nws_card.inc.js`, the older copies through `scripts/nws_surf_copies.inc.js`, the preview of a shared link by the pin on the place's own page. An alert ends on any quarter hour, so its time is written with
+  minutes, in Japanese and Hindi too. `tests/nws/flood.json` holds six made up days. After a change to the rule, to a `stream` or to a word run
+  `python3 scripts/sync_nws_copies.py`, `node scripts/build_assistant_data.mjs`, `node scripts/build_embed_data.mjs`, `node scripts/calm_now.mjs --asset` and
+  `--pages`, `node scripts/page_alert.mjs --asset`, `node scripts/build_dashboard_places.mjs`, then `python3 scripts/test_stream_places.py`,
+  `node tests/nws/flood.mjs` (20 seconds) and the tests that read the same days: `cards.mjs`, `today.mjs` and `pages.mjs` in `tests/nws/`, and those in
+  `tests/calm`, `tests/share`, `tests/share-preview`, `tests/mcp`, `tests/tours`, `tests/dashboard` and `tests/lang`.
 - The pages people land on from search (764 with the live map: trails, activities, markets, lists, food, towns, guides, months, seasons, statewide) and
   the 319 pages in Japanese and Hindi name the alert in force right under their title. Until Dec 27 2026 none of them did. `scripts/page_alert.inc.js`
   holds what is said on which page: a tsunami or a storm alert on every page of its island; a surf alert on the page of a place it covers, in the words

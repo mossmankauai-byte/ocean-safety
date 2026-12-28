@@ -16710,13 +16710,15 @@ function updateFreshnessIndicator(){
     var dots = document.getElementById('oslDots');
     // While a tsunami or a storm alert tells people to keep away from the shore, the board says that and shows no beach.
     var halt = nwsHalt(), watch = halt ? null : nwsBig();
+    // A Flash Flood Warning anywhere on the island stands in the last line, as it does in the bar of the app.
+    var fl = nwsFloodArea(), flood = fl && nwsFloodRank(fl) > 2 ? ' · ' + fl.ev + (fl.area.length ? ' for part of the island' : '') + (fl.end ? ' until ' + nwsWhen(fl.to, 1) : '') + '. ' + NWS_FLOOD[fl.ev].call + '.' : '';
     if (halt){
       card.innerHTML = '<div class="osl-region"></div><div class="osl-bname">' + halt.ev + '</div><div class="osl-verdict bad"><span>' + NWS_WORDS[halt.ev].call + '</span></div>' +
         '<div class="osl-wait" style="opacity:1;line-height:1.4">' + nwsWhy(null, halt) + ' ' + nwsMore(halt) + '</div>';
       card.querySelector('.osl-region').textContent = shIsle();
       dots.innerHTML = '';
-      foot.textContent = 'As of ' + _lsFmtTime(new Date(NWS.at)) + ' · oceansafety.app' + (nwsDown() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
-      foot.classList.toggle('stale', nwsDown());
+      foot.textContent = 'As of ' + _lsFmtTime(new Date(NWS.at)) + ' · oceansafety.app' + flood + (nwsDown() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
+      foot.classList.toggle('stale', nwsDown() || !!flood);
       return;
     }
     if (!rows){
@@ -16758,8 +16760,8 @@ function updateFreshnessIndicator(){
     }
     var staleLive = !fromCache && asOf && (Date.now() - asOf.getTime() > 30*60*1000);
     foot.textContent = 'Live conditions · as of ' + t + ' · oceansafety.app' +
-      ((fromCache || staleLive) ? ' · refreshing…' : '') + (watch ? ' · ' + nwsStarts(watch) : '') + (nwsDown() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
-    foot.classList.toggle('stale', fromCache || staleLive || nwsDown() || !!watch);
+      ((fromCache || staleLive) ? ' · refreshing…' : '') + (watch ? ' · ' + nwsStarts(watch) : '') + flood + (nwsDown() ? ' · Surf advisories could not be checked. See weather.gov/hfo' : '');
+    foot.classList.toggle('stale', fromCache || staleLive || nwsDown() || !!watch || !!flood);
   }
   function _lsTick(){
     if (!document.hidden) _lsWakeLock();
