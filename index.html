@@ -6917,16 +6917,16 @@ function pcCredit(item){
 // Island lit up, and the place was dropped at once because Kauaʻi does not have it.
 // PLAN tab data — beach walks + the Ke Ala Hele Makalae bike path (beaches/food/drinks reuse B/FOODS/DRINKS).
 const WALKS=[
-  {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
-  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',note:'Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.'},
-  {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',note:'Flat seaside walk on the coastal path; shave ice in town.'},
-  {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',note:'Protected, family-easy walk by the rock-walled pools.'},
-  {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',note:'Two-mile crescent bay to the historic pier.'},
-  {id:'walk_haena',name:'Hāʻena / Kēʻē beach walk',n:'Hāʻena walk',r:'North Shore',area:'Hāʻena',kind:'walk',note:'Reef-edge coast with Nāpali views; Hāʻena State Park needs a reservation.'},
-  {id:'wwk_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',area:'Waimea Canyon',kind:'walk',note:'Drive-up overlook of the “Grand Canyon of the Pacific”; short paved path to the rail. Go in the morning before the clouds build.'},
-  {id:'wwk_swinging_bridge',name:'Hanapēpē Swinging Bridge',n:'Swinging Bridge',r:'West Side',area:'Hanapēpē',kind:'walk',note:'Historic wobbly footbridge over the Hanapēpē River in the old art town.'},
-  {id:'wwk_art_night',name:'Hanapēpē Friday Art Night',n:'Art Night',r:'West Side',area:'Hanapēpē',kind:'walk',hours:'5pm to 8pm Fri',note:'Fridays 5 to 8pm: galleries open late, food trucks and live music in Kauaʻi’s art town.'},
-  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'}
+  {id:'walk_poipu',name:'Poʻipū coastal walk',n:'Poʻipū walk',r:'South Shore',area:'Poʻipū',kind:'walk',at:[21.8732,-159.4549],note:'Easy oceanfront stroll past the blowhole; flat and short, great at sunset.'},
+  {id:'walk_mahaulepu',name:'Māhāʻulepū cliff walk',n:'Māhāʻulepū',r:'South Shore',area:'Poʻipū',kind:'walk',at:[21.8889,-159.4155],note:'Road open Sat to Mon only; other days walk in 2 miles from Shipwreck Beach.'},
+  {id:'walk_kapaa',name:'Kapaʻa coastal path stroll',n:'Kapaʻa path',r:'East Side',area:'Kapaʻa',kind:'walk',at:[22.0743,-159.3175],note:'Flat seaside walk on the coastal path; shave ice in town.'},
+  {id:'walk_lydgate',name:'Lydgate beach walk',n:'Lydgate walk',r:'East Side',area:'Wailua',kind:'walk',at:[22.0407,-159.3364],stream:1,note:'Protected, family-easy walk by the rock-walled pools.'},
+  {id:'walk_hanalei',name:'Hanalei Bay beach walk',n:'Hanalei walk',r:'North Shore',area:'Hanalei',kind:'walk',at:[22.2068,-159.4985],stream:1,note:'Two-mile crescent bay to the historic pier.'},
+  {id:'walk_haena',name:'Hāʻena / Kēʻē beach walk',n:'Hāʻena walk',r:'North Shore',area:'Hāʻena',kind:'walk',at:[22.2198,-159.5661],note:'Reef-edge coast with Nāpali views; Hāʻena State Park needs a reservation.'},
+  {id:'wwk_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',area:'Waimea Canyon',kind:'walk',at:[22.0718,-159.6617],note:'Drive-up overlook of the “Grand Canyon of the Pacific”; short paved path to the rail. Go in the morning before the clouds build.'},
+  {id:'wwk_swinging_bridge',name:'Hanapēpē Swinging Bridge',n:'Swinging Bridge',r:'West Side',area:'Hanapēpē',kind:'walk',at:[21.9121,-159.5869],stream:1,note:'Historic wobbly footbridge over the Hanapēpē River in the old art town.'},
+  {id:'wwk_art_night',name:'Hanapēpē Friday Art Night',n:'Art Night',r:'West Side',area:'Hanapēpē',kind:'walk',at:[21.912,-159.588],hours:'5pm to 8pm Fri',note:'Fridays 5 to 8pm: galleries open late, food trucks and live music in Kauaʻi’s art town.'},
+  {id:'wwk_glass_beach',name:'Glass Beach (Port Allen)',n:'Glass Beach',r:'West Side',area:'ʻEleʻele',kind:'walk',at:[21.8975,-159.5844],note:'Sea-glass cove near Port Allen; tide-pools and a short rugged shoreline walk. Take only photos.'}
   // Kōkeʻe Natural History Museum (id wwk_kokee_museum) is out until someone confirms that it is open again after Hurricane Lowell of September 2026.
   // Its website lists 10:30am to 3:30pm Mon to Fri, 10:30am to 4pm Sat and Sun (read through web search on Dec 27 2026).
 ];
@@ -8730,12 +8730,12 @@ function _tourSurf(c){
   const a=c&&c.nws, n=a?(!c.day_idx&&a.from>Date.now()?a:null):c&&c.nws_soon;
   return n?nwsStarts(n):a?a.ev+(a.all?' in effect':' on some shores'):'';
 }
-// The flood alert a tour has to reckon with on that day: one where its guests meet, or, for a tour that is not on the ocean, a flood warning
-// anywhere on the island, because its road can lie there. stream on a record is the place on the stream it goes to, as [lat, lon]: a watch
-// counts there, and a flood warning takes the tour off the list (no).
+// The flood alert a tour has to reckon with on that day: one where its guests meet, or, for a tour on land that picks them up and drives
+// (no pin), a flood warning anywhere on the island. stream on a record is the place on the stream it goes to, as [lat, lon]: a watch counts
+// there, and a flood warning takes the tour off the list (no).
 function _tourFlood(t, day){
   const d=_nwsDay(day), at=t.stream?{lat:t.stream[0], lon:t.stream[1], stream:1}:t.lat?t:null;
-  const here=at&&nwsFloodFor(at, d[0], d[1]), any=t.category==='water'&&!t.stream?null:nwsFloodArea(null, d[0], d[1]);
+  const here=at&&nwsFloodFor(at, d[0], d[1]), any=at||t.category==='water'?null:nwsFloodArea(null, d[0], d[1]);
   const a=here||(any&&nwsFloodRank(any)>1?any:null);
   return a?{ no:!!(t.stream&&here&&nwsFloodRank(here)>1), say:!day&&a.from>Date.now()?nwsStarts(a):a.ev+' in effect' }:null;
 }
@@ -9242,11 +9242,11 @@ function _planIsKauai(){ return ((window.ACTIVE&&ACTIVE.slug)||'kauai')==='kauai
 function _planRough(){ return _planDayOutlook()==='rough'; }
 function _planWet(){ return !!getShoreConditions(_planArea,_planDay).brown; }
 function _planRoof(x){ return (x.tags||[]).some(function(k){ return k==='rain_ok'||k==='indoor'; }); }
-// Kept off the plan by a flood alert on that day: every trail, beach and outdoor place in its area, and under a watch the ones by a stream. In the
-// area of an advisory what stands under a roof away from a stream stays. at: where a path that has no pin runs.
+// Kept off the plan by a flood alert on that day: every trail, beach and outdoor place in its area, and wherever it is on the island what lies by
+// a stream, beaches apart. In the area of an advisory what stands under a roof away from a stream stays. at: where a path that has no pin runs.
 function _planFlood(x){
-  var d=_nwsDay(_planDay), f=nwsFloodFor(x.at?{lat:x.at[0],lon:x.at[1],length_mi:x.length_mi}:x,d[0],d[1]);
-  return !!f && (!!x.stream || nwsFloodRank(f)>1 || !_planRoof(x));
+  var d=_nwsDay(_planDay), f=nwsFloodFor(x.at?{lat:x.at[0],lon:x.at[1],length_mi:x.length_mi,stream:x.stream}:x,d[0],d[1]);
+  return f ? !!x.stream || nwsFloodRank(f)>1 || !_planRoof(x) : !!x.stream && !x.intents && !!nwsFloodArea(null,d[0],d[1]);
 }
 function _planWalks(part){
   var rough=_planRough();
@@ -9335,7 +9335,7 @@ function _planAfternoon(slots){
     var ww=_planChoose(_planSavedFirst(_planWalks('afternoon'),'walk'));
     if(ww) return {when:'Afternoon',kind:'walk',ref:ww}; // a West thing-to-do (canyon lookout, Hanapēpē, Glass Beach, Russian Fort)
     var usedH=slots.filter(function(s){return s.kind==='hike';}).map(function(s){return s.ref.id;});
-    var h2=_planChoose(_planSavedFirst(_planWestHikes().filter(function(h){return usedH.indexOf(h.id)<0;}),'hike'))||_planWestHikes()[0];
+    var h2=_planChoose(_planSavedFirst(_planWestHikes().filter(function(h){return usedH.indexOf(h.id)<0;}),'hike'));   // none left: something else below, never the same trail twice
     if(h2) return {when:'Afternoon',kind:'hike',ref:h2};
   }
   if(_planIsKauai() && _planArea==='East Side' && !_planWet() && !_planFlood(PLAN_BIKE[0]) && !slots.some(function(s){return s.ref===PLAN_BIKE[0];})) return {when:'Afternoon',kind:'bike',ref:PLAN_BIKE[0]};
@@ -9470,7 +9470,7 @@ function _planWhy(){
   var fl=_planFloodArea();   // a flood alert on this side that day: said under every call, and none is green
   if(fl){
     if(tone==='good'){ tone='ok'; if(!_planDay) title='Use caution today'; }
-    sub+=' '+_floodWhen(fl)+' <span>'+(nwsFloodRank(fl)>0?'We left out the trails and beaches in its area.':'We left out the trails and beaches by a stream.')+'</span>';
+    sub+=' '+_floodWhen(fl)+' <span>'+(nwsFloodRank(fl)>0?'We left out the trails and beaches in its area.':'We left out the trails and beaches by a stream.')+'</span>'+(nwsFloodRank(fl)>1?' <span>'+NWS_FLOOD[fl.ev].act+'</span>':'');
   }
   var anySaved=_planSlots&&_planSlots.some(function(s){return s.ref && isSaved(s.kind,s.ref.id);});
   if(!nw && c.nws_soon) sub+=' '+nwsSayAhead(c.nws_soon);
@@ -12706,12 +12706,12 @@ function bestBeachesForRegion(regionStr){
 
 // Best trails in a given region: the trails of that side of the island, easy ones first. None with a closure note, none that is strenuous
 // or meets a stream on a day of heavy rain, none by the sea while a surf alert covers its shore, starts there within 24 hours or could not
-// be checked, and none while the same is true of a flood alert.
+// be checked, and none while the same is true of a flood alert. A flood alert anywhere on the island takes out every trail that meets a stream.
 function bestTrailsForRegion(regionStr){
   if(nwsHalt()) return [];   // nor any at all under a tsunami or a storm alert
-  const c = getRegionConditions(regionStr), wet = c.precip > 8, now = Date.now();
+  const c = getRegionConditions(regionStr), wet = c.precip > 8, now = Date.now(), flood = nwsFloodArea(null, now, now + NWS_AHEAD);
   return _sideTrails(regionStr)
-    .filter(h => !h.status && !(h.sea && (nwsUn() || nwsPlace(h))) && !(h.stream && nwsUn(h)) && !nwsFloodFor(h, now, now + NWS_AHEAD) && !(wet && (h.stream || h.difficulty === 'strenuous')))
+    .filter(h => !h.status && !(h.sea && (nwsUn() || nwsPlace(h))) && !(h.stream && (flood || nwsUn(h))) && !nwsFloodFor(h, now, now + NWS_AHEAD) && !(wet && (h.stream || h.difficulty === 'strenuous')))
     .sort((a, b) => {
       const dOrder = {easy:0, moderate:1, strenuous:2};
       return (dOrder[a.difficulty] ?? 3) - (dOrder[b.difficulty] ?? 3);
