@@ -16,7 +16,8 @@
  *    all of them there, and where they cannot be named they are counted. One for the whole island is on the pages about its sea and on
  *    those that link to its beaches. Food, markets and trails say nothing and do not ask for the list. It stands after every weather
  *    alert, and is left out under a tsunami alert.
- * 5. The four pages /hawaii/brown-water-advisory-<island> give every place on the State's list, ours or not, with its day.
+ * 5. The four pages /hawaii/brown-water-advisory-<island> give every place on the State's list, ours or not, with its day, and so do
+ *    the four on closed beaches, /hawaii/beach-closures-<island>.
  * 6. None open, a list that did not come, one more than three hours old: nothing is added, what the daily job wrote stays, no beach is
  *    suggested. That none is open is only said dated and where search cannot quote it.
  * 7. An advisory that is posted or lifted while the page is open changes it within 15 minutes. The last answer is shown again at once.
@@ -205,7 +206,7 @@ await pool(['mixed', 'wide', 'none', 'no answer', 'tsunami', 'tsunami, no answer
 lap('the messages');
 
 // ── 4. The pages people land on from search ─────────────────────────────────
-const LIST_OF = (k) => '/hawaii/brown-water-advisory-' + (k === 'hawaii' ? 'big-island' : k), and = (l) => (l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);
+const FOLDER = (k) => (k === 'hawaii' ? 'big-island' : k), LIST_OF = (k) => '/hawaii/brown-water-advisory-' + FOLDER(k), and = (l) => (l.length < 3 ? l.join(' and ') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);
 const COUNT = { ja: (l) => `州の水質注意報が、当サイトのビーチのうち${l.map((o) => `${{ kauai: 'カウアイ島', maui: 'マウイ島', oahu: 'オアフ島', hawaii: 'ハワイ島' }[o.k]}で${o.m}か所中${o.n}か所`).join('、')}で発令中です。`, hi: (l) => `राज्य की पानी की गुणवत्ता की चेतावनी इन जगहों पर लागू है: ${l.map((o) => `${{ kauai: 'काउआʻई', maui: 'माउई', oahu: 'ओʻआहू', hawaii: 'हवाई द्वीप (बिग आइलैंड)' }[o.k]} के ${o.m} में से ${o.n} बीच`).join(', ')}।` };
 const text = (h) => flat(h).replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 /** What page p says on a day of the State's list, from the app's cards and the links of the page: [{red, t, links}], and whether it asks at all. */
@@ -215,7 +216,7 @@ function wanted(p, day) {
     const [isl, id] = own.split(' b:'), b = BEACHES.find((x) => x.island === isl && slug(x.id) === id), l = dohFor(LISTS[day][isl], b.id);
     return { own, asks: true, box: A[own].says.map((s, i) => ({ red: !!dohStop([l[i]], b.stream_mouth), t: [...s, DOH + ' ↗'].map(tr).map((x, j) => (p.lang && !j ? x.replace(/[.。।]$/, '') : x)).join(' '), links: [src] })) };
   }
-  if (/brown-water-advisory/.test(p.u)) return { asks: null, box: [] };          // it has the list itself, see 5
+  if (/brown-water-advisory|beach-closures/.test(p.u)) return { asks: null, box: [] };          // it has the list itself, see 5
   if (p.own || p.kind === 'place' || /tab=food/.test(p.view) || /high-surf-warning-today/.test(p.u)) return { asks: false, box: [] };
   const off = (p.month && p.month !== 'december') || p.season === 'summer', sea = !off && (hub || /^(shore|season)$/.test(p.kind) || /^\/(ja|hi)\/$|^\/hi\/beaches$/.test(p.u) || p.month === 'december'
     || /beach|surf|snorkel|tide|jelly|turtle|seal|swim|wave|rip-|shark|\d-days?-on|first-time|na-pali|kalalau|haena|brown-water/.test(p.u));
@@ -302,11 +303,11 @@ for (const [c, tsunami] of [[TSUNAMI, true], [SURF, false]]) {
   await t.close();
 }
 
-// ── 5. The four pages on brown water ────────────────────────────────────────
+// ── 5. The four pages on brown water, and the four on closed beaches ────────
 await pool([['mixed', feed('mixed')], ['wide', feed('wide')], ['none', feed('none')], ['no answer', () => null], ['three hours old', feed('mixed', NOW - 181 * 6e4)]].map(([day, f]) => async () => {
   const t = await tab(f);
-  for (const k of ISLES) {
-    const u = LIST_OF(k), w = `${u} ${day}`, file = all.find((x) => x.u === u).html, was = /<section class="grp" id="water-now">([^]*?)<\/section><!--\/water-now-->/.exec(file)[1];
+  for (const [k, on] of ISLES.flatMap((i) => [[i, 'brown-water-advisory'], [i, 'beach-closures']])) {
+    const u = `/hawaii/${on}-${FOLDER(k)}`, w = `${u} ${day}`, file = all.find((x) => x.u === u).html, was = /<section class="grp" id="water-now">([^]*?)<\/section><!--\/water-now-->/.exec(file)[1];
     await t.page.goto(OS + u, { waitUntil: 'load' }); await t.page.waitForTimeout(120);
     const r = await t.page.evaluate(() => { const b = document.getElementById('water-now'), c = b.cloneNode(true); c.querySelectorAll('[data-nosnippet]').forEach((x) => x.remove()); return { html: b.innerHTML, t: b.textContent.replace(/\s+/g, ' '), open: c.textContent.replace(/\s+/g, ' '), li: [...b.querySelectorAll('li')].map((x) => x.textContent), links: [...b.querySelectorAll('a')].map((a) => a.getAttribute('href')), alert: document.querySelectorAll('#page-alert').length }; });
     ok(!r.alert, `${w}: says it a second time in a box under the title`);
@@ -328,7 +329,7 @@ await pool([['mixed', feed('mixed')], ['wide', feed('wide')], ['none', feed('non
 lap('the four pages on brown water');
 
 // ── 7. A page that stays open ───────────────────────────────────────────────
-await pool([['/ja/kauai/hanalei', '#page-alert', /州の濁り水注意報/], ['/kauai/near/lihue', '#page-alert', /State brown water advisory at /], ['/hawaii/brown-water-advisory-kauai', '#water-now', /Niumalu/], ['/today/hanalei', '#nws-today', /State brown water advisory\./]].map(([u, sel, re]) => async () => {
+await pool([['/ja/kauai/hanalei', '#page-alert', /州の濁り水注意報/], ['/kauai/near/lihue', '#page-alert', /State brown water advisory at /], ['/hawaii/brown-water-advisory-kauai', '#water-now', /Niumalu/], ['/hawaii/beach-closures-kauai', '#water-now', /Niumalu/], ['/today/hanalei', '#nws-today', /State brown water advisory\./]].map(([u, sel, re]) => async () => {
   let clock = NOW, l = [], down = false; const t = await tab((q) => down ? null : q.get('k') === 'adv' ? { at: new Date(clock).toISOString(), adv: { ...none, kauai: l } } : { ...answer('none', 'kauai', clock), adv: l, more: l.length ? [{ type: 'brown', place: 'Niumalu', posted: '2026-12-27' }] : [] }, { tick: true, keep: true });
   const go = async (min) => { for (let i = 0; i < min * 2; i++) { clock += 3e4; t.s.nws = { at: new Date(clock).toISOString(), features: [] }; await t.page.clock.runFor(3e4); await t.page.waitForTimeout(6); } }, says = async () => re.test(await t.page.evaluate((s) => (document.querySelector(s) || { textContent: '' }).textContent, sel));
   await t.page.goto(OS + u, { waitUntil: 'load' }); await go(1); ok(!(await says()), `${u}: an advisory before there is one`);

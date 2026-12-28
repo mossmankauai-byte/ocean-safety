@@ -35,7 +35,7 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 # What a visitor asks for on the day itself comes first, reference pages last.
 RANK = [
     r"/((maui|oahu|big-island)/)?today/",
-    r"/hawaii/(high-surf-warning-today|brown-water-advisory-)",
+    r"/hawaii/(high-surf-warning-today|brown-water-advisory-|beach-closures-)",
     r"/((kauai|maui|oahu|big-island)/)?(beaches|markets)/",
     r"/((kauai|maui|oahu|big-island)/)?(guide|best|things-to-do|near|food|trails|activities)/|/(hawaii|seasons)/",
     r"/(ja|hi)/",

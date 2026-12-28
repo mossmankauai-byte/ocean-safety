@@ -230,38 +230,46 @@ def has(kw, *parts):
 
 
 # "Is it open today" is what visitors type most (Search Console, Sept to Dec 2026).
-# OceanSafe has no closure feed, so the answer says so, then says what the page does show.
-# A place with a gate, set hours or reservations gets one line from the agency that runs it.
+# We found no agency with a live feed of closures, so the answer goes by the lists of scripts/data/closures.json and names the
+# day they were read: open_today in scripts/closures.py has its words. A place with a gate, set hours, a reservation or a
+# closing gets a line here from the agency that runs it, and the answer opens with that line.
 OPEN_NOTES = {
+    # Read 28 Dec 2026 through a web search: the County's releases on the winter closings (the latest one found is of Sept 25, 2025)
+    # and kauai.guide/kauai-hikes, updated in October 2026. No release for the winter of 2026 came up.
     "queens_bath": "The County of Kauaʻi has locked the access gate to Queen's Bath through each recent winter, and on other days of "
-                   "hazardous ocean conditions, and announces it in press releases at kauai.gov. A locked gate means do not go around it.",
+                   "hazardous ocean conditions, and announces it in press releases at kauai.gov. The latest one on a winter closing that "
+                   "we found is of September 25, 2025. We found none for this winter as of December 28, 2026, and a Kauaʻi trail guide "
+                   "updated in October 2026 (kauai.guide) says the gate is locked. A locked gate means do not go around it.",
     "kee": "Keʻe Beach is inside Hāʻena State Park. Visitors who are not Hawaiʻi residents need an advance reservation from the "
            "State (gohaena.com), and the park can close after heavy rain.",
-    "hanauma_bay": "Hanauma Bay Nature Preserve has set open days, entry hours and a reservation system, listed under Park hours "
-                   "and reservations on this page.",
+    # Read 28 Dec 2026 through a web search of honolulu.gov: the page of the preserve, and the release on the work on its sewer.
+    "hanauma_bay": "Hanauma Bay is closed every Monday and Tuesday, on Christmas Day and on New Year's Day. On the other days entry is "
+                   "from 6:45am to 1:30pm. The City expects to close the bay once more early in 2027 for work on its sewer, and has not "
+                   "named the days.",
     # Read 26 Dec 2026 at kauai.gov/Government/Departments-Agencies/Parks. Take this line out when the County takes the park
     # off its closure notice, together with park_closed and the caution on the salt_pond record in index.html.
     "salt_pond": "The County of Kauaʻi lists Salt Pond Park and its pavilions as closed until further notice after Hurricane Lowell, "
                  "in the closure notice on its Parks and Recreation page at kauai.gov, updated December 18, 2026. The notice does not "
                  "say whether the lifeguard tower is staffed. Call County Parks at (808) 241-4460 for the current status.",
     # Read 26 Dec 2026 on the State Parks notices page (entries of Sept 3, Oct 5 and Nov 12, 2026) and on the park's own page,
-    # which shows its usual hours and no notice. Not confirmed either way since Nov 12, so the park carries no park_closed.
+    # which shows its usual hours and no notice, and looked for again on 28 Dec through a web search. Not confirmed either way since Nov 12, so the park carries no park_closed.
     # Take this line out when State Parks says the park is open, together with the one in LIST_NOTES below. CLAUDE.md lists
     # the other places that say it.
     "polihale": "State Parks closed Polihale State Park and locked the main gate in September 2026 for Hurricane Lowell. Its notice "
                 "of November 12, 2026 lists the Kauaʻi parks that reopened, and Polihale is not among them. We found no later notice "
-                "that reopens it on the State Parks notices page (dlnr.hawaii.gov/dsp/important-park-notices) as of December 26, 2026. "
+                "that reopens it on the State Parks notices page (dlnr.hawaii.gov/dsp/important-park-notices) as of December 28, 2026. "
                 "The park's own page there still shows its usual hours, so call State Parks on Kauaʻi at (808) 274-3444 before "
                 "you drive the five mile dirt road.",
     # Read 26 Dec 2026: the red notice bar at the top of every dlnr.hawaii.gov/dsp page (entry of 12/23/26, a bar that holds
     # notices the notices page does not list), the notices page (reopened 12/11 and 12/17) and the Kaʻena Point State Park page
-    # (12/16/26). This closure follows the surf and lasts a day or two, so the line gives its date and where to read today's
-    # word, and the beach carries no park_closed. The same date is in the caution on the yokohama_bay record and in the status
+    # (12/16/26). The days before are in the State's releases NR26-144, 156, 161 and 164, read 28 Dec 2026 through a web search.
+    # This closure follows the surf and lasts a day or a few, so the line gives its date and where to read today's word, and the
+    # beach carries no park_closed. The same date is in the caution on the yokohama_bay record and in the status
     # of the kaena_point_waianae trail, both in data/oahu.js.
     "yokohama_bay": "State Parks listed the Keawaʻula Section of Kaʻena Point State Park, where this beach is, as closed for dangerous "
-                    "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 26, 2026). It also closed for surf on "
-                    "December 9 and December 16 and reopened within two days each time, so read the red notice bar at the top of "
-                    "dlnr.hawaii.gov/dsp before you drive out.",
+                    "surf, per Ocean Safety, in a notice dated December 23, 2026 (read December 28, 2026). It had closed for surf on "
+                    "November 25 and on December 7, 16 and 18 as well, and opened again within days, so read the red notice bar at "
+                    "the top of dlnr.hawaii.gov/dsp before you drive out.",
     # Read 26 Dec 2026 at grovefarm.com through a web search: the front page says 8am to 6pm, another page there 7am to 6pm, both
     # on Saturday, Sunday and Monday, so the line gives the days and the closing time. The same days are in the parking line of
     # the mahaulepu record in index.html and in "How do you get to Māhāʻulepū?" on today/mahaulepu.html.
@@ -275,18 +283,18 @@ OPEN_NOTES = {
                "area has no water service, and the mayor's office said in mid December 2026 that there are no lifeguards. The County's "
                "lease on the park ended on August 29, 2026. A temporary one began in early December and runs to April 2, 2027, while "
                "the County works to buy the land (Hawaiʻi Tribune-Herald, December 14, 2026).",
-    # Read 26 Dec 2026 through a web search: the County's releases of Nov 2 and Nov 27, 2026 (closed Nov 9 to 30 for upkeep, then
-    # "extended through December 4") and no later one. The County's closure notice updated Dec 18, 2026 does not name the park,
+    # Read 26 and 28 Dec 2026 through a web search: the County's releases of Nov 2 and Nov 27, 2026 (closed Nov 9 to 30 for upkeep,
+    # then "extended through December 4") and no later one. The County's closure notice updated Dec 18, 2026 does not name the park,
     # so it carries no park_closed. Take this line out, with the caution on the hanamaulu record and the one in LIST_NOTES, when
     # the County says it is open.
     "hanamaulu": "The County of Kauaʻi closed Hanamāʻulu Beach Park for maintenance from November 9 through December 4, 2026. We found "
-                 "no later notice that it opened again as of December 26, 2026, and the County's closure notice updated December 18 does "
+                 "no later notice that it opened again as of December 28, 2026, and the County's closure notice updated December 18 does "
                  "not name it. Call County Parks at (808) 241-4460 for the current status.",
-    # Read 26 Dec 2026 through a web search: Big Island Now and Big Island Video News of Nov 30, 2026, both quoting the County
+    # Read 26 and 28 Dec 2026 through a web search: Big Island Now and Big Island Video News of Nov 30, 2026, both quoting the County
     # ("closed Monday due to debris cleanup", all other beach parks open again). No later word either way, so no park_closed.
     # Take it out with the caution on the onekahakaha record and the one in LIST_NOTES when the County says it is open.
     "onekahakaha": "Hawaiʻi County closed Onekahakaha Beach Park after the high surf of Thanksgiving week 2026, and on November 30 it "
-                   "was still closed for debris cleanup. We found no later notice that it opened again as of December 26, 2026. The "
+                   "was still closed for debris cleanup. We found no later notice that it opened again as of December 28, 2026. The "
                    "County closes this park in high surf, so check its closures page at parks.hawaiicounty.gov before you go.",
     # The County's own calendar, "Closure Dates for Park Maintenance" at parks.hawaiicounty.gov, read 26 Dec 2026 through a web
     # search: Isaac Kepoʻokalani Hale Beach Park on the third Thursday, open again at 9am the next day, and Kahaluʻu Beach Park
@@ -295,6 +303,32 @@ OPEN_NOTES = {
                "again at 9am the next day (County schedule through December 2027).",
     "kahaluu": "The County keeps Kahaluʻu Beach Park closed for upkeep until 10am on the first Thursday of each month (County schedule "
                "through December 2027).",
+    # Read 28 Dec 2026 through a web search of honolulu.gov: the release on the closings of July 10 to 13 and 24 to 27, 2026 ("normally
+    # open for public access on weekends and holidays under an agreement") and the page Park Closure Hours ("parking lot gate, 8 p.m.
+    # to 6 a.m."). Neither names the hour on Friday at which it opens, so this line does not either.
+    "bellows": "Bellows is on military land. Under an agreement with the City it is open to the public on weekends and holidays only, and "
+               "the City lists the gate of its parking lot as closed from 8pm to 6am. Military training can close it on a weekend too, as "
+               "it did twice in July 2026.",
+    # Read 28 Dec 2026 through a web search: the County's closures page and Big Island Now of Dec 9, 2026. The County's page still names
+    # the closing after its last day, and no later news says that the work took longer.
+    "spencer": ("Hawaiʻi County closed the park, the beach included, from December 14 to 18, 2026 to repave its parking areas, and expected "
+                "it to open again on December 19. We found no later notice as of December 28, 2026.", "2027-01-31"),
+    # Read 28 Dec 2026 through a web search of dlnr.hawaii.gov: the page of the reserve, which has no date, and the papers of the Land
+    # Board on its closed parts (closed since 2008 in steps of two years, for good in the rules it was shown in October 2024).
+    "ahihi_laperouse": "Parts of the ʻĀhihi Kīnaʻu reserve are closed to visitors. The State's page on the reserve gives 5:30am to 7:30pm "
+                       "daily as the hours of its northern part, the one most people visit (by web search, December 28, 2026). Go only "
+                       "where the posted signs let you.",
+    # Read 28 Dec 2026 through a web search: Maui Now of March 4, 2024. Two guidebooks of 2026 call the trail officially closed after the
+    # Kona storms of March 2026, a third found it on no page of the County. Nobody names an order, so the line gives both.
+    "kaihalulu_red_sand": "Community groups in Hāna asked visitors in March 2024 to stay away from Kaihalulu, because landslides had made "
+                          "the trail dangerous (Maui Now, March 4, 2024). Some travel guides say that the trail has been closed since the "
+                          "storms of March 2026. We found no notice of the County or the State either way as of December 28, 2026. The "
+                          "trail is the only way in, and it crosses private land. Do not attempt it.",
+    # Read 28 Dec 2026 through a web search of honolulu.gov: the release of the mayor's office of December 16, 2026. The same facts are in
+    # lg_hours of the laniakea record in data/oahu.js.
+    "laniakea": "On December 16, 2026 Honolulu Ocean Safety took away Lifeguard Tower 30B here, because large surf was washing out the "
+                "shore under it, and asked people to stay out of the area during high surf. The nearest staffed tower is Tower 30A at "
+                "Chun's Reef.",
 }
 
 
@@ -389,14 +423,10 @@ TOWER_NOTES = {
 }
 
 
-def open_qa(bid, name, agency):
-    note = open_note(bid)
-    return (f"Is {name} open today?",
-            (note + " " if note else "")
-            + f"OceanSafe has no feed of beach or park closures, so this page cannot confirm that {name} is open or closed today. "
-            "What it shows is the ocean: today's wave height, wind and any National Weather Service alerts are at the top of this page. "
-            "Lifeguards and park staff post warning signs, or close the water, for high surf, strong currents, sharks or brown water. "
-            f"Read the signs when you arrive, ask a lifeguard if one is on duty, and check {agency} for notices.")
+def answers(qa):
+    """the questions and answers of a page as HTML, with the names of two pages of ours as links"""
+    import closures as C        # it takes OPEN_NOTES from this file, so it is not loaded at the top
+    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(wave_months.link(e(a)))}</dd>" for q, a in qa)
 
 
 def sunset_qa(b, name, island):
@@ -427,6 +457,7 @@ def map_qa(name, app):
 
 def faqs(b, kw, chans, isl):
     """The questions in this beach's grid row, each answered from this beach's own record."""
+    import closures as C
     name, short, out = b["name"], b["n"], []
     tip, danger = clean(b.get("tip")), clean(b.get("danger"))
     lg = lg_text(b)
@@ -445,7 +476,7 @@ def faqs(b, kw, chans, isl):
                     f"OceanSafe does not call a beach safe. What the record shows: {lg_line} {end(hazard)} "
                     f"Today's wave height and wind for {short} are at the top of this page. "
                     "Read the posted signs and ask a lifeguard before you get in."))
-    out.append(open_qa(b["id"], name, isl["agency"]))
+    out.append(C.open_today(b["id"], name, isl["agency"], datetime.date.fromisoformat(TODAY)))
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
         watch = TOWER_NOTES.get(b["id"], "")
@@ -640,7 +671,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
-                + "".join(f"<dt>{e(q)}</dt><dd>{wave_months.link(e(a))}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
+                + answers(qa) + "</dl>\n</section>\n") if qa else ""
     src = [f'Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.',
            f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',

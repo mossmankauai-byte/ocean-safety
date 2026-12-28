@@ -43,16 +43,18 @@
     return q;
   }
 
-  // The page on high surf warnings gives its answer in the text (alertsNow), so its box holds the flash flood warnings alone. The pages on
-  // brown water have the State's list in theirs (#water-now). Its advisories are asked for only where one can be said.
-  var Q=now0?{isl:ISLES}:about(),slot=null,STATE='os_doh_v1',doh=null,dohAt=0,
+  // The page on high surf warnings gives its answer in the text (alertsNow), and so do the four on closed beaches, for their own island
+  // (one): their box holds the flash flood warnings alone. The pages on brown water and those four have the State's list in their text
+  // (#water-now). Its advisories are asked for only where one can be said.
+  var Q=about(),one=Q.isl.length===1&&Q.isl[0],slot=null,STATE='os_doh_v1',doh=null,dohAt=0,
     wet=!now0&&!document.getElementById('water-now')&&(Q.own?Q.own[1].charAt(0)==='b':Q.sea||!W&&(Q.named||[]).some(function(p){return p[1].charAt(0)==='b';}));
+  if(now0)Q={isl:Q.isl};
   function draw(){
     var t=Date.now(),left=function(a){return a.to>t;},al=(N.list||[]).filter(left),fl=N.floods.filter(left),wa={},h;
     if(wet)ISLES.forEach(function(k){wa[k]=dohRead(doh,k,t);});
     h=pageAlert(Q,now0?[]:al,fl,t,wa);
     clearTimeout(timer);
-    if(now0&&N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true);
+    if(now0&&N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true,one);
     if(h&&!slot){
       slot=document.createElement('div');slot.id='page-alert';slot.setAttribute('role','status');slot.setAttribute('data-nosnippet','');
       var under=title.nextElementSibling&&title.nextElementSibling.matches('.sub')?title.nextElementSibling:title;

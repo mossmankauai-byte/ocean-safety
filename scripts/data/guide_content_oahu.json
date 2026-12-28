@@ -562,6 +562,10 @@
     "label": "Hanauma Bay conditions today"
    },
    {
+    "href": "/hawaii/beach-closures-oahu",
+    "label": "Oʻahu beach closures today"
+   },
+   {
     "href": "/oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble",
     "label": "Snorkel safety on Oʻahu"
    },
@@ -656,6 +660,10 @@
    {
     "href": "/oahu/today/",
     "label": "Today's Oʻahu beach conditions"
+   },
+   {
+    "href": "/hawaii/beach-closures-oahu",
+    "label": "Oʻahu beach closures today"
    }
   ],
   "sources": [
@@ -2245,6 +2253,10 @@
    {
     "href": "/oahu/today/",
     "label": "Oʻahu beach conditions today"
+   },
+   {
+    "href": "/hawaii/beach-closures-oahu",
+    "label": "Oʻahu beach closures today"
    }
   ],
   "sources": [

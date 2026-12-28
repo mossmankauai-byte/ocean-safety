@@ -257,25 +257,26 @@
   // beaches it covers. scripts/page_alert.mjs writes it into the page for the daily job, and the browser writes it again from the
   // alerts it has just read (live). In the written page a tsunami or a storm alert, which can be called off within the hour, is given
   // with the time it was read. That there is none is only said with the time, and never for a search preview.
-  function alertsNow(al,now,read,live){
-    var B=bigOnes(al,ISLES,now),surf=al.filter(function(a){return !NWS_WORDS[a.ev];}),h='',none=[],d=new Date(read),
+  // one: the same for that island alone, on /hawaii/beach-closures-<island>.
+  function alertsNow(al,now,read,live,one){
+    var isles=one?[one]:ISLES,B=bigOnes(al,isles,now),surf=al.filter(function(a){return !NWS_WORDS[a.ev];}),h='',none=[],d=new Date(read),
       at=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s/g,' ')+' on '+d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'})+', Hawaiʻi time';
     function big(o,red){
       return live?bigBox(o,red):box(red,'<b>When this was read, at '+at+', a National Weather Service '+o.a.ev+(o.w?' and a '+o.w.ev+' were':' was')+' in effect for '+list(o.k.map(function(k){return NAME[k];}))+'.</b> Before you go near the water, look at what is in effect now: '+HFO+'.');
     }
     B.red.forEach(function(o){h+=big(o,true);});
     B.amber.forEach(function(o){h+=big(o,false);});
-    ISLES.forEach(function(k){
+    isles.forEach(function(k){
       if(B.on(k))return;
       var all=beaches(k),g=sorted(surf,all,now,true);
       if(!g.length){none.push(NAME[k]);return;}
-      h+='<h3>'+NAME[k]+'</h3>'+g.map(function(o){
+      h+=(one?'':'<h3>'+NAME[k]+'</h3>')+g.map(function(o){
         return box(!!o.m.a,'<b>'+esc(o.t)+facing(o.m.a||o.m.n,k)+'.</b> '+(o.l.length===all.length?'All '+all.length+' of our beaches there: ':o.l.length+' of our '+all.length+' beaches there: ')
           +list(o.l.map(function(p){return link(HUB[k]+p[1].slice(2).replace(/-/g,'_'),esc(T[k][p[1]][0]));}))+'.');
       }).join('');
     });
-    return '<h2>High surf alerts today, by island</h2>'+(h?'<p class="cn-p">From the National Weather Service in Honolulu, read at '+at+'.</p>'+h:'')
-      +(none.length?'<p class="cn-p" data-nosnippet>'+(none.length===4?'No High Surf Advisory or High Surf Warning was in effect at our '+ISLES.reduce(function(n,k){return n+beaches(k).length;},0)+' beaches when this was read, at '+at+', and none was to start within 24 hours.'
+    return '<h2>'+(one?'High surf alerts on '+NAME[one]+' now':'High surf alerts today, by island')+'</h2>'+(h?'<p class="cn-p">From the National Weather Service in Honolulu, read at '+at+'.</p>'+h:'')
+      +(none.length?'<p class="cn-p" data-nosnippet>'+(none.length===isles.length?'No High Surf Advisory or High Surf Warning was in effect at our '+isles.reduce(function(n,k){return n+beaches(k).length;},0)+' beaches '+(one?'on '+NAME[one]+' ':'')+'when this was read, at '+at+', and none was to start within 24 hours.'
         :'No high surf alert at our beaches on '+list(none)+' when this was read.')+'</p>':'')
-      +'<p class="cn-p">'+(h?'Stay out of the water at a beach under an alert, even where it looks calm. ':'')+'The Weather Service can issue, change or end an alert at any hour. The latest is at '+HFO+'.</p>';
+      +'<p class="cn-p">'+(h&&!(one&&B.on(one))?'Stay out of the water at a beach under an alert, even where it looks calm. ':'')+'The Weather Service can issue, change or end an alert at any hour. The latest is at '+HFO+'.</p>';
   }
