@@ -1,0 +1,19 @@
+{
+ "_about": "Visitors by month and what a hotel night cost, from the State of Hawaiʻi (DBEDT). Read by scripts/build_best_time.py. One list of twelve numbers for each, January first. The State calls its monthly counts preliminary and corrects them later by about one percent, so pages round them to the thousand. To bring in a new year: read its twelve reports, change all three lists, 'year' and 'read' together, and run the builder. An island that has no entry here gets no table.",
+ "year": 2025,
+ "read": "2026-12-28",
+ "how": "through web search, which quotes the State's reports",
+ "islands": {
+  "kauai": {
+   "visitors": [111293, 105976, 123555, 119308, 113736, 135476, 143289, 124323, 102105, 117752, 103858, 122921],
+   "hotel_usd": [417, 415, 419, 419, 392, 440, 444, 430, 384, 384, 384, 490],
+   "rooms_pct": [77.1, 79.9, 77.0, 76.9, 74.5, 76.4, 77.4, 75.3, 74.7, 76.0, 70.4, 70.2]
+  }
+ },
+ "checks": "Kauaʻi: the first seven months add up to 852,633, and the State's July release gives 852,671. The twelve add up to 1,423,592, and its December release gives 1,419,943.",
+ "sources": {
+  "visitors": "https://files.hawaii.gov/dbedt/economic/tourism/monthly-highlights/press-release-2025-12.pdf",
+  "hotel": "https://files.hawaii.gov/dbedt/economic/tourism/hotel-performance/Hotel-performance-2025-12.pdf",
+  "each month": ["https://files.hawaii.gov/dbedt/economic/tourism/monthly-highlights/press-release-2025-<01 to 12>.pdf", "https://files.hawaii.gov/dbedt/economic/tourism/hotel-performance/Hotel-performance-2025-<01 to 12>.pdf", "https://files.hawaii.gov/dbedt/economic/tourism/vacation-rental/hawaii-vacation-rental-performance-2025-<04 and 08>.pdf (they repeat the hotel numbers)", "https://dbedt.hawaii.gov/blog/26-12/ (February 2025 as corrected a year later)"]
+ }
+}

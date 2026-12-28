@@ -51,6 +51,10 @@ jobs:
         run: python3 scripts/build_llms_lists.py --check
       - name: Park notices are on their pages and off again after their last day
         run: python3 scripts/test_open_notes.py
+      - name: The page on what is open after Hurricane Lowell names the closures our records hold
+        run: python3 scripts/test_after_storm.py
+      - name: The guide on the best time to visit has the State's visitor numbers and NOAA's weather
+        run: python3 scripts/build_best_time.py --check
       - name: No page gives a lifeguard to a beach that has none
         run: python3 scripts/test_tower_lines.py
       - name: No card or list calls a park free that charges visitors

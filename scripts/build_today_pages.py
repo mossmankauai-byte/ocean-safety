@@ -316,13 +316,29 @@ OPEN_NOTES.update({
 })
 
 
+# Read 28 Dec 2026 through a web search: the State Department of Transportation's releases of Nov 13 and Dec 8, 2026. One lane
+# near milepost 5.4 of Kūhiō Highway, day and night, with a traffic signal, since the shoulder washed out in November: the
+# lower slope is due in March 2027 and the upper one in June 2027, weather permitting. It is on the only road to these five
+# beaches. The same fact is in the parking lines of their records in index.html. CLAUDE.md lists the other places.
+ONE_LANE = ("Allow extra time to get here. The highway past Hanalei is down to one lane near Lumahaʻi, day and night, with a traffic "
+            "signal, until June 2027 (State Department of Transportation, December 8, 2026).", "2027-06-30")
+for _bid in ("wainiha", "tunnels", "haena"):
+    OPEN_NOTES[_bid] = ONE_LANE
+OPEN_NOTES["kee"] = [OPEN_NOTES["kee"], ONE_LANE]
+OPEN_NOTES["lumahai"] = ("The highway beside this beach is down to one lane, day and night, with a traffic signal, until June 2027 "
+                         "(State Department of Transportation, December 8, 2026).", "2027-06-30")
+
+
+def note_lines(note):
+    """An entry of OPEN_NOTES as (text, last day) pairs. It is a text, a (text, "2026-12-31") that comes off after that day, or
+    a list of the two. The last day is '' for a line that stays."""
+    return [n if isinstance(n, tuple) else (n, "") for n in (note if isinstance(note, list) else [note])]
+
+
 def open_note(bid, day=None):
-    """The agency's line for this beach. '' when it has none, or when the line was written with a last day, as
-    (text, "2026-12-31"), and that day has passed in Hawaiʻi. The next run of add_open_today_faq.py then takes it off the page."""
-    note = OPEN_NOTES.get(bid, "")
-    if isinstance(note, tuple):
-        note = note[0] if (day or TODAY) <= note[1] else ""
-    return note
+    """What the agencies say about this beach, in one string: every line that has no last day, and those whose last day has not
+    passed in Hawaiʻi. '' when there is none. The next run of add_open_today_faq.py takes a line that has ended off the page."""
+    return " ".join(text for text, last in note_lines(OPEN_NOTES.get(bid) or []) if not last or (day or TODAY) <= last)
 
 
 # One short line for a beach's row on a list page (build_best_pages.py, build_shore_pages.py), where the answer above is too
