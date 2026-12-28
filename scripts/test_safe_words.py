@@ -13,7 +13,9 @@ This reads what the map shows and what the pages say:
   "safe" in it has to be a sentence that says no ("no safe entry", "not safe to swim"),
 - the rip current cards: short, and without the sources they were written from. A visitor reads
   them on a phone at the water's edge. The sources go in "source_notes", which nobody is shown,
-- every page: phrases that call water or a beach safe ("safest beach", "safe swim", "kid-safe").
+- every page: phrases that call water or a beach safe ("safest beach", "safe swim", "kid-safe"), in its
+  text, its page data, its search description and the words that stand for a picture. Until Dec 28 2026
+  the last were not read, and one of them paired each dangerous beach "with a safer beach".
   scripts/build_today_pages.py refuses the word altogether on the pages it writes.
 
 When a card fails: say what is true instead (guarded or not, sheltered by what, calm in which season),
@@ -33,11 +35,12 @@ FIELD = re.compile(r"""(?:"(tip|danger|caution|desc|rule|warning|when|reason|sto
                    r"""\s*:\s*("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')""")
 SAFE = re.compile(r"\bsafe(?:r|st|ly)?\b", re.I)
 SAYS_NO = re.compile(r"\b(?:no|not|never|nothing|neither|too much|too rough)\b[^.;:]{0,45}\bsafe(?:r|st|ly)?\b|reef[- ]safer?\b|\bfail[- ]safe\b", re.I)
-CLAIM = re.compile(r"\b(?:kid|toddler|family)[- ]safe\b|\bsafe(?:st|r) (?:bet|choice|option|swap|pick)\b"
+CLAIM = re.compile(r"\b(?:kid|toddler|family)[- ]safe\b|\bsafe(?:st|r),? (?:[a-z]+,? )?(?:bet|choice|option|swap|pick|alternative)s?\b"
                    r"|\bsafe(?:st|r)? (?:swim|swims|swimming|beach|beaches|spot|spots|snorkel|snorkeling|water|waters|place to swim|places to swim"
                    r"|for (?:kids|keiki|children|families|toddlers|swimming|beginners))\b", re.I)
 BEFORE_NO = re.compile(r"\b(?:no|not|never|isn't|aren't|don't|doesn't|without|nor|less)\b[^.?!]{0,60}$", re.I)
 SOURCE = re.compile(r"\.com\b|\bTribune\b|Star-Advertiser|Civil Beat|Video News|Big Island Now|Wikipedia|OpenStreetMap|\bOSM\b|Police Department|\bKITV\b|\bKHON\b|West Hawaii Today", re.I)
+ATTR = re.compile(r'\b(?:alt|title|aria-label|content)="([^"]*[Ss]afe[^"]*)"')
 LONGEST = 520          # characters: about ten lines on a phone
 # steward.html, dashboard.html and p/demo.html hold old copies of the records and are not in the sitemap
 SKIP = {"node_modules", "tests", "tools", "docs"}
@@ -92,7 +95,8 @@ def the_pages():
         seen += 1
         page = path.read_text(encoding="utf-8", errors="ignore")
         page = re.sub(r"<script(?![^>]*ld\+json)\b.*?</script>|<style\b.*?</style>", " ", page, flags=re.S)
-        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page)))
+        unseen = " . ".join(ATTR.findall(page))
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", page) + " . " + unseen))
         for m in CLAIM.finditer(text):
             ok(BEFORE_NO.search(text[max(0, m.start() - 70):m.start()]), f"{rel}: calls something safe: ...{text[max(0, m.start() - 70):m.end() + 40]}...")
         ok(True, "")

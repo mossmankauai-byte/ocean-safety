@@ -304,6 +304,10 @@ read at an offset around the hit.
   is read on a phone at the water's edge: `desc` and `rule` stay under 520 characters each, and the sources they were written from go in
   `source_notes`, which nobody is shown. A count of deaths needs a source that says that number, so give the dates that a county, the police or
   the press reported, or none. `python3 scripts/test_safe_words.py` reads every card and page.
+- The picture on `today/dangerous-beaches` (its share picture too) is drawn from the records: `scripts/island_maps.py` says what stands on it and where, and
+  `node scripts/draw_island_maps.mjs` makes the files, with Playwright. The first one was drawn by hand and sent people to Salt Pond until Dec 28 2026, three months
+  after the park closed. After a change to a beach that stands on it, or to the rows of that page, run the second and `python3 scripts/test_island_maps.py`, which
+  fails while a file is older than its drawing. `test_safe_words.py` reads the words that stand for a picture as well.
 - A rip current card puts the current where it is, and its arrow (`dir_deg`) points the way the water runs. Until Dec 26 2026 the ʻAnini card had the
   channel at the east end and told people to stay west of it. The channel is at the west end. Before changing `lat`, `lon` or `dir_deg`, draw the point on
   a map with the shore, and write where each fact was read in `source_notes`. Every `type` needs a label in `typeLabel` (`openChannelSheet` in
