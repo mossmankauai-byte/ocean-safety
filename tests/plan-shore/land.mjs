@@ -10,7 +10,8 @@
  *    rain there is no trail, but for the easy ones on the west side of Kauaʻi.
  * 3. No stop is on a shore that a surf alert covers that day.
  * 4. "Ocean conditions unavailable" stands only where the surf is not known. No place comes twice, each is open at its hour, and no trail
- *    is strenuous or has a closure notice, but for the strenuous ones on the west side of Kauaʻi.
+ *    is strenuous or has a closure notice, but for the strenuous ones on the west side of Kauaʻi. A place that shuts on the first Saturday of
+ *    each month (Twin Falls) is in no plan on that day.
  * 5. The card on top fits the stops: a coastal walk is the better call only over a walk or the bike path.
  * 6. Swap opens a list on every stop, with that stop in it, and all in it goes by these rules. A beach in it carries the call of its own
  *    card, and one whose card says to stay out is not in it. A tap on another place puts it in the plan.
@@ -37,7 +38,7 @@ const alerts = (name) => { const by = Date.parse(cases.follows.now) - Date.parse
 
 /** Runs on the page: the surf, the rain and the alerts of a day, then every plan of the week for every side and every mood. */
 const read = async (live) => {
-  const now = Date.now(), bad = new Set(), n = { plans: 0, checks: 0, beaches: 0, land: 0, rough: 0, wet: 0, alert: 0, unknown: 0, none: 0, coast: 0, swaps: 0, calls: 0, town: 0 };
+  const now = Date.now(), bad = new Set(), n = { plans: 0, checks: 0, beaches: 0, land: 0, rough: 0, wet: 0, alert: 0, unknown: 0, none: 0, coast: 0, swaps: 0, calls: 0, town: 0, first: 0 };
   fetchLiveFeed = async () => {
     LIVE = { wind: 8, wd: 60, cloud: 30, uv: 7, rain: 0, rain72: 0, surf: 1, surf_unknown: false, swell_dir: 320, period: 13, tide: 1.2, tt: 'rising', tide_live: true, temp: 78, live: true, wx_live: true, precip_chance: 10, rain_state: 'off', rain_at: null, ...live }; window._liveFetchedAt = new Date();
     // A week of its own: flat, small, no beach to go in at, big, brown, not known, small.
@@ -48,7 +49,10 @@ const read = async (live) => {
   const rule = (kind, x, when, at) => {
     n.checks++; const say = (m) => bad.add(`${at}: ${x.id} ${m}`), rough = _planDayOutlook() === 'rough', wet = !!getShoreConditions(_planArea, _planDay).brown, west = kauai && _planArea === 'West Side', [t0, t1] = _nwsDay(_planDay);
     if (kind === 'beach') { n.beaches++; if (rough) say('is a beach, on a day kept on land'); if (nwsFor(x, t0, t1)) say('is under a surf alert that day'); return; }
-    if (!_planOpenFor(x, PART[when])) say(`is not open at ${when}`); if (kind === 'food' || kind === 'drink') return;
+    if (!_planOpenFor(x, PART[when])) say(`is not open at ${when}`);
+    const off = /\bclosed\b(?! until)[^.;]* first (\w+day)/i.exec(x.hours || ''), date = new Date(t0 - 36e6);   // the day of the plan in Hawaiʻi, read as UTC
+    if (off && date.getUTCDate() <= 7) { n.first++; if (date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) === off[1]) say(`is closed on the first ${off[1]} of the month`); }
+    if (kind === 'food' || kind === 'drink') return;
     n.land++; if (x.beach_id || B.some((b) => b.id === x.id)) say(`is a beach, and the plan calls it ${kind}`);
     const shores = [...(x.sea || []).map(([zone, facing]) => ({ id: x.id, zone, facing })), ...B.filter((b) => b.id === _PLAN_SHORE_WALK[x.id])]; if (shores.length) n.coast++;
     if (shores.some((b) => nwsFor(b, t0, t1))) say('is on a shore under a surf alert that day');
@@ -83,6 +87,11 @@ const read = async (live) => {
       const to = opts[opts.length - 1], [k, id] = of(to); to.click(); if (_planSlots[i].kind !== k || _planSlots[i].ref.id !== id || !sc.querySelectorAll('.plan-day .plan-slot')[i].textContent.includes(_planSlots[i].ref.name)) bad.add(`${at}: a tap on ${id} in the Swap list does not put it in the plan`);
     }
   }
+  // The lists a plan picks from, for every side: the side's own places first, then those of its towns.
+  for (const a of _planAreas()) for (const [name, l] of Object.entries({ FOODS, DRINKS, ACTS, HIKES })) {
+    _planArea = a.key; const own = _planHere(l).map((x) => x.r === a.key), town = own.indexOf(false); n.town += own.filter((o) => !o).length;
+    if (town >= 0 && own.lastIndexOf(true) > town) bad.add(`${a.key}: ${name} has a place in a town before one of the side's own`);
+  }
   _planRandom = false; _planDay = 0; closeSheet();
   const side = (x) => _planAreas().some((a) => { _planArea = a.key; return _planIn(x); }), lost = [...FOODS, ...DRINKS, ...ACTS, ...(kauai ? [] : HIKES)].filter((x) => !side(x)).map((x) => `${x.id} (${x.r}) is on no side of the island, so no plan has it`);
   if (kauai) for (const x of [...WALKS, ...PLAN_BIKE]) if (/\d ?[ap]m\b/i.test(x.note) && !x.hours) lost.push(`${x.id} names its hours in the text only, so a plan can offer it when it is closed`);
@@ -103,7 +112,7 @@ await Promise.all(['kauai', 'maui', 'oahu', 'hawaii'].map(async (isl) => {
   await ctx.close();
 }));
 await br.close(); srv.close();
-console.log(`${seen.plans} plans: ${seen.beaches} beaches, ${seen.land} stops on land (${seen.coast} by the sea), ${seen.rough} of them on days of big surf or brown water, ${seen.wet} after heavy rain, ${seen.alert} plans under a surf alert, ${seen.unknown} stops with no surf reading, ${seen.none} plans without a stop at ten, ${seen.town} stops in a town of the side, ${seen.swaps} swaps, ${seen.calls} calls on a beach in them`);
-for (const [k, least] of Object.entries({ plans: 8000, beaches: 3000, land: 8000, coast: 500, rough: 2000, wet: 800, alert: 300, unknown: 300, none: 5, swaps: 1500, calls: 200, town: 20 })) if (!(seen[k] >= least)) fails.push(`only ${seen[k]} of "${k}" were seen, too few to prove much`);
+console.log(`${seen.plans} plans: ${seen.beaches} beaches, ${seen.land} stops on land (${seen.coast} by the sea), ${seen.rough} of them on days of big surf or brown water, ${seen.wet} after heavy rain, ${seen.alert} plans under a surf alert, ${seen.unknown} stops with no surf reading, ${seen.none} plans without a stop at ten, ${seen.town} stops and places in a town of the side, ${seen.first} stops in the week of a first Saturday or Thursday off, ${seen.swaps} swaps, ${seen.calls} calls on a beach in them`);
+for (const [k, least] of Object.entries({ plans: 8000, beaches: 3000, land: 8000, coast: 500, rough: 2000, wet: 800, alert: 300, unknown: 300, none: 5, swaps: 1500, calls: 200, town: 200, first: 20 })) if (!(seen[k] >= least)) fails.push(`only ${seen[k]} of "${k}" were seen, too few to prove much`);
 if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length}, ${checks} checks`); process.exit(1); }
 console.log(`PASS, ${checks} checks`);

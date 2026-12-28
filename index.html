@@ -9229,7 +9229,13 @@ function _openAt(h,wd,t){
 // Is `item` open at this part of the day the plan is for?
 var _PLAN_AT={morning:9,late:10,lunch:12.5,afternoon:15,dinner:18};
 function _planOpenFor(item,part){
-  return !_shutNow(item) && _openAt(item && item.hours, new Date(_nwsDay(_planDay)[0]-36e6).getUTCDay(), _PLAN_AT[part]);
+  var h=item && item.hours, day=new Date(_nwsDay(_planDay)[0]-36e6);
+  return !_shutNow(item) && !_firstShut(h,day) && _openAt(h, day.getUTCDay(), _PLAN_AT[part]);
+}
+// "Closed on the first Thursday of each month" (the Hilo zoo, Twin Falls on a Saturday). _readHours goes by the weekday alone and leaves it out.
+function _firstShut(h,day){
+  var m=/\bclosed\b(?! until)[^.;]*?\bfirst (sun|mon|tue|wed|thu|fri|sat)/i.exec(h||'');
+  return !!m && day.getUTCDate()<8 && _DOW[day.getUTCDay()]===m[1].toLowerCase();
 }
 // Shave ice, sweets, juice and coffee are a stop on the way, not a lunch or a dinner.
 var _PLAN_SNACK=/^(?:shave ice|ice cream|desserts?|donuts|juice|a[cç]a[ií]|coffee|old-school bakery|bakery \/ (?:malasadas|donuts|coffee))/i;

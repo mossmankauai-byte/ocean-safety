@@ -480,6 +480,7 @@ def park_fees():
     book = [p for p in rows if p["by"] == "state" and p.get("reserve")]
     state = [x for p in rows if p["by"] == "state" for x in p["name"].replace(" State Parks", " State Park").split(" and ")]
     short = [x.replace(" State Park", "").replace(" State Monument", "").replace(" State Wayside", "").replace(" State Recreation Area", "") for x in state]
+    read = " and ".join(B.human(d) for d in sorted({p.get("read", FEES["read"]) for p in rows}))
     body = ""
     for key in ORDER:
         mine = [p for p in rows if p["island"] == key]
@@ -502,7 +503,7 @@ def park_fees():
              '<li>The $100 charge for visitors from other countries that began in 2026 is for 11 national parks. None of them is in Hawaiʻi.</li></ul></div>'
              f'<div class="grp"><h2>Where there is no fee</h2><p class="note">We found no visitor fee at the beach parks of Kauaʻi County, or at Honolulu\'s city beach parks other than Hanauma Bay, as of {B.human(FEES["read"])}. '
              f'Hotels and private lots set their own prices and are not on this page. Free places on our map: {free}.</p></div>'
-             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {B.human(FEES["read"])}. '
+             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {read}. '
              'Prices change, and the sign or the booking page is the one that counts.</p></div>')
     qa = [("Which Hawaiʻi state parks charge visitors?",
            f"{many}: {', '.join(short[:-1])} and {short[-1]}. Hawaiʻi residents with a state ID do not pay."),
@@ -517,7 +518,7 @@ def park_fees():
           ("Are Hawaiʻi's beaches free?",
            "Most are. Where there is a fee it is charged by the park or its parking lot, and the ones we found are on this page: Hāʻena, Mākena, Waiʻānapanapa, Hāpuna and Kua Bay among the state parks, and Hanauma Bay, Kahaluʻu and two of the Kamaʻole parks among the county ones.")]
     lede = (f"{many} Hawaiʻi state parks charge visitors who live outside Hawaiʻi. Most ask $5 a person and $10 a vehicle, and {few[len(book)]} need a reservation before you come. "
-            "The counties charge at Hanauma Bay, Kahaluʻu and two Kamaʻole beach parks, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
+            "The counties charge at Hanauma Bay, Kahaluʻu, two Kamaʻole beach parks and the zoos in Honolulu and Hilo, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
     return shell("state-park-fees", f"Hawaiʻi State Park Fees for Non-Residents: All {n} Parks",
                  f"What visitors pay at Hawaiʻi's {n} state parks with a fee, at Hanauma Bay and the Kamaʻole beaches, and at the national parks. Which need a reservation.",
                  "What Hawaiʻi's parks charge visitors", "Park fees for visitors", lede, body, qa,
