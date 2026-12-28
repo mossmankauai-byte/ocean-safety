@@ -172,18 +172,23 @@ read at an offset around the hit.
 - A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
   `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
   Japanese and Hindi for price, hours and tip.
-- On which days the sun goes down into the ocean at a beach, behind a neighbor island or behind land is worked out by
-  `scripts/sunset_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter. It takes the outline
-  of the island and, for Lānaʻi, Molokaʻi, Kahoʻolawe, Molokini and Niʻihau, their heights (`scripts/data/neighbor_heights.json`, from the
-  US Geological Survey model that PacIOOS serves). A day counts when at least half of the beach sees it. Trees, buildings and clouds are
-  not in it, and the pages say so. The result is in `scripts/data/sunset_dates.json`, and these read it: the sunset page of each island
-  (`sunset_list` in `scripts/build_best_pages.py`), the question "Can you see the sunset from ...?" on 92 beach pages (`sunset_qa` in
-  `scripts/build_today_pages.py`, placed on all four islands by `scripts/add_sunset_faq.py`), the question on the 48 month pages (`sunset` in
-  `scripts/build_month_weather.py`) and, by hand, the sunset list in `scripts/data/kauai_lists.json`. `GATES` in the script holds the hour a
-  State or county park closes: where that is before sunset, a page says so and does not send anyone there. `NOT_AT_DUSK` holds the ledges
-  that are never offered as a place to watch from (Queen's Bath, China Walls). A lifeguard's hours are never given as if they lasted until
-  sunset. After a pin moves, a park changes its hours or a beach is added, run `python3 scripts/sunset_months.py --write`, the three builders,
-  `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`.
+- On which days the sun goes down into the ocean at a beach, or comes up out of it, behind another island or behind land is worked out by
+  `scripts/sunset_months.py` and `scripts/sunrise_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter.
+  They take the outline of the island and the heights of the islands and islets in front of it (`scripts/data/neighbor_heights.json`, from the US
+  Geological Survey model and, for the islets, the 50 m grid of the Hawaiʻi Mapping Research Group, both served by PacIOOS). A sunrise is a sunset
+  on a map turned around, so the second script asks the first, and a rule or a word is changed there. A day counts when at least half of the beach
+  sees it. Trees, buildings and clouds are not in it, and the pages say so. The results are in `scripts/data/sunset_dates.json` and
+  `sunrise_dates.json`, and these read them: the two lists of each island (`sun_list` in `scripts/build_best_pages.py`, where each function takes the
+  script it asks as `m`), "Can you see the sunset from ...?" and "Can you see the sunrise from ...?" on 152 beach pages (`sun_qa` in
+  `scripts/build_today_pages.py`, placed on all four islands by `scripts/add_sunset_faq.py`, whose `ORDER` is the order of every question that a
+  script places), the question on the 48 month pages (`sunset` in `scripts/build_month_weather.py`; the sunrise waits there until the title test is
+  read) and, by hand, the sunset list in `scripts/data/kauai_lists.json`. `GATES` in each script holds the hour a park closes or opens, by the agency
+  that runs it. A beach whose park is shut at that hour on most days with the view stands last on its list, under a heading that says so: the County
+  parks on Hawaiʻi Island open at 7am, after sunrise all year. `NEVER` holds the places that are not offered at that hour (Queen's Bath, China Walls,
+  Kehena). No lifeguard is on duty at sunrise, and a lifeguard's hours are never given as if they lasted until sunset. `GAPS` gives the days on which
+  the sun comes up between the two Mokulua islands, seen from Lanikai. After a pin moves, a park changes its hours or a beach is added, run both scripts
+  with `--write`, the three builders, `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`, which
+  reads both.
 - In which months the waves are smallest and biggest at a beach, and how high, is in `scripts/data/wave_months.json`, worked out by
   `scripts/fetch_wave_months.py` from the University of Hawaiʻi's wave model (PacIOOS): the sea half a mile off each beach, from August 2019 on, because the
   model was changed in July 2019 and gave the trade wind shores a third of the waves before. `scripts/wave_months.py` holds every word that is said of it, once.

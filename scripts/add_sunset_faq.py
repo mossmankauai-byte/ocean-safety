@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Put "Can you see the sunset from <beach>?" on every beach page where the sun goes down over the water on some days.
+"""Put "Can you see the sunset from <beach>?" and "Can you see the sunrise from <beach>?" on every beach page.
 
-The answer is sunset_qa in build_today_pages.py: the days (scripts/sunset_months.py), the earliest and the latest sunset
-there, the hour the park closes and the hour the lifeguards leave. That builder writes it on the pages of Maui and
-Oʻahu. The pages of Kauaʻi and Hawaiʻi Island are kept by hand, so this script places it there, just above the question
-about the live map. Safe to run again on all four islands: it brings an answer in step on the page and in the page's FAQ
-data, and takes the question off a page that has none any more (the pin moved, or the park closed).
+The answers are sun_qa in build_today_pages.py: the days (scripts/sunset_months.py and sunrise_months.py), the earliest and
+the latest hour, when the park closes or opens, when the lifeguards leave or start, and where the land is in the way all year,
+where on the island it is not. That builder writes them on the pages of Maui and Oʻahu. The pages of Kauaʻi and Hawaiʻi Island
+are kept by hand, so this script places them there, just above the question about the live map. Safe to run again on all four
+islands: it brings an answer in step on the page and in the page's FAQ data, and takes the question off a page that has none
+any more (the park closed). Two other scripts place a question of theirs with place() and run(): add_wave_faq.py and
+add_jelly_faq.py. ORDER is the order of all of them on a page.
 
     python3 scripts/add_sunset_faq.py            # write
     python3 scripts/add_sunset_faq.py --check    # report only, exit 1 if a page would change
@@ -19,11 +21,14 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_season_pages as S  # noqa: E402
 import build_today_pages as T  # noqa: E402
+import sunrise_months as R  # noqa: E402
+import sunset_months as M  # noqa: E402
 
 LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 FIRST = re.compile(r"<dt>Is it safe to swim at (.+?) today\?</dt>")
-STARTS = "Can you see the sunset from "
-NEXT = "Is there a live map for "
+SUNS = {"Can you see the sunset from ": M, "Can you see the sunrise from ": R}
+JELLYFISH, WAVES = "Are there box jellyfish at ", "When are the waves smallest and biggest at "
+ORDER = (JELLYFISH, WAVES, *SUNS, "Is there a live map for ")
 
 
 def pages():
@@ -35,9 +40,10 @@ def pages():
                 yield tree / f"{b['id']}.html", b, isl["app"]
 
 
-def place(page, starts, qa, above, shown=html.escape):
-    """The page with one question where it should stand: above the first question of `above` that the page has, else at the end.
+def place(page, starts, qa, shown=html.escape):
+    """The page with one question where it should stand: above the first of those after it in ORDER that the page has, else at the end.
     starts: the words the question begins with. qa: (question, answer), or None to take it off. shown: the answer as HTML."""
+    above = ORDER[ORDER.index(starts) + 1:]
     m = LD.search(page)
     if '<section class="faq">' not in page:
         return page
@@ -60,20 +66,22 @@ def place(page, starts, qa, above, shown=html.escape):
 
 
 def put(page, b, island):
-    """the page with the question as it should stand"""
+    """the page with both questions as they should stand"""
     first = FIRST.search(page)
-    if not first:
-        return page
-    return place(page, STARTS, T.sunset_qa(b, html.unescape(first[1]), island), (NEXT,))      # the name as the page's own first question spells it
+    if first:
+        name = html.unescape(first[1])      # as the page's own first question spells it
+        for starts, m in SUNS.items():
+            page = place(page, starts, T.sun_qa(b, name, island, m), lambda s: M.link(html.escape(s)))
+    return page
 
 
-def run(write, put, starts):
-    """every beach page through `put`: written, or only counted. starts: how the question begins"""
+def run(write, put, *starts):
+    """every beach page through `put`: written, or only counted. starts: how each question begins"""
     n = asked = 0
     for path, b, island in pages():
         old = path.read_text(encoding="utf-8")
         new = put(old, b, island)
-        asked += f"<dt>{starts}" in new
+        asked += any(f"<dt>{q}" in new for q in starts)
         if new != old:
             n += 1
             if write:
@@ -85,4 +93,4 @@ def run(write, put, starts):
 
 
 if __name__ == "__main__":
-    sys.exit(run("--check" not in sys.argv, put, STARTS))
+    sys.exit(run("--check" not in sys.argv, put, *SUNS))

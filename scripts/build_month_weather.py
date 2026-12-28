@@ -318,7 +318,7 @@ def ocean(isl, I, m):
 @functools.cache
 def towers(key):
     """the beaches on the island's sunset page that have a lifeguard tower"""
-    return [b for b in B.sunset_rows(key) if T.guarded(b)]
+    return [b for b in B.sun_rows(key) if T.guarded(b)]
 
 
 def by_side(isl, rows):
@@ -340,7 +340,7 @@ def sunset(isl, m):
     first = datetime.date(SUN_YEAR, m + 1, 1)
     last = (first + datetime.timedelta(31)).replace(day=1) - datetime.timedelta(1)
     at = lambda d: S.hour(S.clock(d.timetuple().tm_yday, *pin), full=True).replace("pm", " PM")  # noqa: E731
-    by = B.sunset_into(key, towers(key), first.replace(day=15).timetuple().tm_yday)
+    by = B.sun_into(key, towers(key), first.replace(day=15).timetuple().tm_yday)
     over = [w for w in by if w not in ("shut", "land")]
     where = [("into the ocean " if w == "ocean" else f"behind {S.NAMES[w]} ") + by_side(isl, by[w]) for w in over]
     text = (f"At {place} the sun sets at {at(first)} on {M} 1 and at {at(last)} on {M} {last.day}. In the middle of the month, at the beaches "

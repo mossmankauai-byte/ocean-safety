@@ -109,6 +109,7 @@ KIND = [
     (r"rip-currents|dangerous-beaches|get-in-trouble", "show=hazards", "Mapped hazards", "Tap a pin for the hazard and how it hurts people."),
     (r"tide-pools", "show=tidepools", "Tide pools", BEACHES),
     (r"sunset-beaches|beach-for-sunset", "show=photography", "Sunset beaches", BEACHES),
+    (r"sunrise-beaches", "show=photography", "Sunrise beaches", BEACHES),
     (r"swimming-beaches|boogie|safest-beach|beaches-for-kids", "show=swim", "Swimming beaches", BEACHES),
     (r"farmers-markets", "tab=food&sub=farmers", FOOD["farmers"], PLACES),
     (r"souvenirs|bring-home", "tab=food&sub=crafts", FOOD["crafts"], PLACES),

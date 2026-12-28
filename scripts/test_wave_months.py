@@ -139,7 +139,7 @@ def the_beach_pages():
         ok(Q.put(page, b, island) == page, f"{path.relative_to(ROOT)}: not in step, run scripts/add_wave_faq.py")
         asked += page.count(f"<dt>{Q.STARTS}")
         if W.at(island, b["id"]) and not b.get("park_closed"):
-            order = [q for q in re.findall(r"<dt>([^<]+)</dt>", page) if q.startswith((Q.STARTS, A.STARTS, A.NEXT))]
+            order = [q for q in re.findall(r"<dt>([^<]+)</dt>", page) if q.startswith(A.ORDER[A.ORDER.index(Q.STARTS):])]
             ok(order and order[0].startswith(Q.STARTS), f"{path.relative_to(ROOT)}: the question on the waves does not come first: {order}")
     ok(asked == sum(1 for (island, i), b in BOOK.items() if W.at(island, i) and not b.get("park_closed")), f"{asked} beach pages have the question")
 

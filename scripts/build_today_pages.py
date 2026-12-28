@@ -31,6 +31,7 @@ import re
 import sys
 
 import jellyfish
+import sunrise_months as R
 import sunset_months as M
 import today_script
 import wave_months
@@ -425,27 +426,33 @@ TOWER_NOTES = {
 
 
 def answers(qa):
-    """the questions and answers of a page as HTML, with the names of two pages of ours as links"""
+    """the questions and answers of a page as HTML, with the names of the pages of ours that they send to as links"""
     import closures as C        # it takes OPEN_NOTES from this file, so it is not loaded at the top
-    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(jellyfish.link(wave_months.link(e(a))))}</dd>" for q, a in qa)
+    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(jellyfish.link(wave_months.link(M.link(e(a)))))}</dd>" for q, a in qa)
 
 
-def sunset_qa(b, name, island):
-    """On which days you can watch the sun go down over the water from this beach (scripts/sunset_months.py), or None: where the land
-    is in the way all year, in a closed park, and at a place that is no spot to be at dusk."""
-    r = M.load(island).get(b["id"])
-    whole, _ = M.seen(r)
-    if not whole or b.get("park_closed") or b["id"] in M.NOT_AT_DUSK:
+def sun_qa(b, name, island, m):
+    """Whether, and on which days, you can watch the sun go down or come up over the water from this beach. m is the script to ask:
+    sunset_months (M) or sunrise_months (R). Where the land is in the way all year the answer is no, and where on the island it is not.
+    None for a closed park and for a place that is no spot to be at that hour."""
+    if b.get("park_closed") or b["id"] in m.NEVER:
         return None
-    (early, d1), (late, d2) = M.ends(r["pin"])
-    kinds = {run[0] for run in M.smooth(r["days"])}
-    return (f"Can you see the sunset from {name}?", " ".join(x for x in (
-        "Yes." if len(kinds) == 1 else "Yes, all year." if whole == 365 else "For part of the year.",
-        M.sentence(r), LIST_NOTES.get(b["id"], ""),
-        f"Sunset here is at {M.hour(early)} at the earliest, in {' '.join(M.part(d1))}, and at {M.hour(late)} at the latest, in {' '.join(M.part(d2))}.",
-        M.shut(island, b["id"]), M.leave(island, b["id"], lg_text(b)) if guarded(b) else "",
-        "" if b.get("sandy") else "The shore here is mostly rock, so stand well back from the water.",
-        "The dates are worked out from maps, without trees, buildings or clouds.") if x))
+    r = m.load(island)[b["id"]]
+    whole, _ = M.seen(r)
+    (early, d1), (late, d2) = m.ends(r["pin"])
+    times = f"at {M.hour(early)} at the earliest, in {' '.join(M.part(d1))}, and at {M.hour(late)} at the latest, in {' '.join(M.part(d2))}"
+    if not whole:
+        on = "the Big Island" if island == "hawaii" else M.LISTS[island][0]
+        says = ("No. The land is in the way all year." if r["most"] <= .1 else "From most of the beach, no. The land is in the way all year.",
+                f"On {on} the sun {m.DOES} {m.elsewhere(island)}", m.HIDDEN.format(times))
+    else:
+        says = (f"The view is there, but on most days {m.SHUT}." if m.shut_out(island, b["id"]) else
+                "Yes." if len(set(m.into(r))) == 1 else "Yes, all year." if whole == 365 else "For part of the year.",
+                m.about(island, b["id"]), LIST_NOTES.get(b["id"], ""), f"{m.WORD.capitalize()} here is {times}.",
+                m.gate(island, b["id"]), m.guards(island, b["id"], lg_text(b) if guarded(b) else ""),
+                "" if b.get("sandy") else "The shore here is mostly rock, so stand well back from the water.",
+                "The dates are worked out from maps, without trees, buildings or clouds.")
+    return f"Can you see the {m.WORD} from {name}?", " ".join(x for x in (*says, m.all_dates(island)) if x)
 
 
 def map_qa(name, app):
@@ -629,7 +636,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     lg = lg_text(b)
     app_key = isl.get("app", key)
     qa = faqs(b, kw, chans, isl) + [x for x in (jellyfish.answer(b, name, app_key, datetime.date.fromisoformat(TODAY)), wave_months.answer(b, name, app_key),
-                                      sunset_qa(b, name, app_key)) if x] + [map_qa(name, app)]
+                                      sun_qa(b, name, app_key, M), sun_qa(b, name, app_key, R)) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
