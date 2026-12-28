@@ -162,7 +162,9 @@ for (const [k, n] of Object.entries(floods)) ok(n > (k === 'high surf too' ? 0 :
 
 // The check failed or has not come back: the page falls back on what it was written with.
 const hana = beaches.find((p) => p.id === 'hanalei'), UN = 'Surf advisories could not be checked just now.';
-const glance = (h, line) => h.replace(/(<strong>Today at a glance<\/strong>) \([^)]*\)/, '$1 (Wed, Dec 16, read 9:45 AM HST)').replace(/(<p[^>]*>)(?:No )?NWS (?:surf )?alert[^(]*\(/, `$1${line} (`);
+// On a day when the daily job could not read the alerts either, the box has no line about them.
+const TOP = /(<strong>Today at a glance<\/strong>) \([^)]*\)([^]*?<\/p>)/, LINE = /(<p[^>]*>)(?:No )?NWS (?:surf )?alert[^(]*\(/;
+const glance = (h, line) => (LINE.test(h) ? h.replace(LINE, `$1${line} (`) : h.replace(TOP, `$&<p>${line} (official).</p>`)).replace(TOP, '$1 (Wed, Dec 16, read 9:45 AM HST)$2');
 const WROTE = { alert: 'NWS surf alert: High Surf Warning in effect until 6:00 AM HST Thursday, December 17', none: 'No NWS surf alert in effect for this beach at that time', big: 'NWS alert: Tsunami Warning in effect' };
 const EARLIER = 'Earlier reading (Wed, Dec 16, 9:45 AM HST): High Surf Warning in effect until 6:00 AM HST Thursday, December 17. ' + OUT;
 for (const [state, wrote, say] of [[null, 'alert', `${UN} ${EARLIER}`], ['wait', 'alert', EARLIER], [null, 'none', `${UN} ${hana.say}`], ['wait', 'none', hana.say],

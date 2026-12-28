@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the surf alert block from index.html into the older app copies, steward.html and p/demo.html,
+"""Copy the surf alert block from index.html, with the rule for the State's water advisories, into the older app copies, steward.html and p/demo.html,
 and the matchers in scripts/nws_surf.inc.js and scripts/nws_flood.inc.js into netlify/functions/data/nws_surf.mjs for the
 feed and the assistant connector and into dashboard.html for the Home card and the Today tab. The State's water advisories
 (scripts/state_water.inc.js) go into netlify/functions/data/state_water.mjs for the connector and the link previews.
@@ -13,7 +13,7 @@ A, Z = '/* NWS COPY start */\n', '/* NWS COPY end */\n'
 BAR = re.compile(r'<div id="nws-bar".*?</div>\n')
 src = (ROOT / 'index.html').read_text()
 core = src[src.index('// NATIONAL WEATHER SERVICE SURF ALERTS.'):src.index('function gate(b,c){')]
-block = A + core + (ROOT / 'scripts/nws_surf_copies.inc.js').read_text() + Z
+block = A + core + (ROOT / 'scripts/state_water.inc.js').read_text() + (ROOT / 'scripts/nws_surf_copies.inc.js').read_text() + Z
 stale = []
 for name in ('steward.html', 'p/demo.html'):
     f = ROOT / name
