@@ -56,3 +56,17 @@ They replace `widget-how-to-full.mp4` and `widget-how-to.mp4`, which showed the 
 - Captions: burned into the picture. There is no separate caption track.
 - Readings on screen are live readings from the evening of the recording.
 - Used on `/embed/`. Both play only when pressed.
+
+
+## A lighter phone loop (2026-12-27)
+
+`bg-port.mp4` went from 2,312,706 to 1,173,310 bytes. Same cut, same picture size (720x1280), frame rate and
+length: encoded again in two passes at 920 kbit/s from the file before it (commit `39b5947b`).
+
+    ffmpeg -i old.mp4 -an -c:v libx264 -preset veryslow -profile:v high -level:v 3.1 -refs 5 -pix_fmt yuv420p \
+      -b:v 920k -fps_mode passthrough -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+      -pass 1 -f null /dev/null
+    (then the same line with -pass 2 -movflags +faststart bg-port.mp4)
+
+On a slow phone connection the old file stopped five times during its first pass, this one never does.
+To change the loop again, start from the old file or from the footage above, not from this one.
