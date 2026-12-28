@@ -34,8 +34,8 @@
   /* The message says what this page says now: an alert first, else the beach's one line and its lifeguard
      hours, which scripts/build_convert.py wrote on the button. It carries no wave or wind number and never calls
      the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. Under a
-     tsunami or a storm alert the page hands over what to do (data-do), and the message ends there: nobody is told to
-     look at the live reading before they go. */
+     tsunami, a storm or a flood alert the page hands over what to do (data-do), and the message ends there: nobody is
+     told to look at the live reading before they go. */
   function message(btn) {
     var place = btn.getAttribute('data-place'), say = btn.getAttribute('data-say') || '', h1 = document.querySelector('h1');
     if (!place) return (h1 ? h1.textContent.trim() : document.title) + ': ';

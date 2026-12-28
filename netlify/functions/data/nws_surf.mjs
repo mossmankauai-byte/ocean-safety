@@ -178,6 +178,8 @@
     }
     return out;
   }
+  // The same list as it was kept on the phone (os_nws_v1), without what has ended or cannot be read.
+  function nwsKept(l){return (Array.isArray(l)?l:[]).filter(function(a){return a&&NWS_FLOOD.hasOwnProperty(a.ev)&&Array.isArray(a.zones)&&Array.isArray(a.area)&&a.to>Date.now();});}
   // The outer lines of a drawn area, each a list of [longitude, latitude]. With a part that cannot be read there is none, and the
   // alert goes by island.
   function nwsRings(g){
@@ -187,11 +189,16 @@
       return Array.isArray(r)&&r.length>3&&r.every(function(c){return Array.isArray(c)&&typeof c[0]==='number'&&typeof c[1]==='number';});
     })?l:[];
   }
-  // Does alert a speak of place p, {isl, lat, lon, km}? One with an area does when p lies in it or within km of its edge, because
-  // a stream brings the rain of the whole valley. One without goes by island.
+  // Each island as circles, [latitude, longitude, km]. The county code of a warning on Molokaʻi or Lānaʻi is Maui's, so the area
+  // on the map has to reach the island itself.
+  var NWS_LAND={kauai:[[22.06,-159.53,27]],oahu:[[21.48,-157.96,40]],maui:[[20.9,-156.6,16],[20.76,-156.24,28]],hawaii:[[19.6,-155.5,85]]};
+  // Does alert a speak of place p, {isl, lat, lon, km, wet}? One with an area does when p lies in it or within km of its edge, because
+  // a stream brings the rain of the whole valley. One without goes by island. wet: a stream is there. A watch only says that a
+  // flood is possible, so it counts nowhere else. Without lat and lon p is the whole island.
   function nwsFloodAt(a,p){
-    if(!nwsOnIsland(a,p.isl))return false;
-    if(!a.area.length||typeof p.lat!=='number'||typeof p.lon!=='number')return true;
+    if(!nwsOnIsland(a,p.isl)||(nwsFloodRank(a)<0&&!p.wet))return false;
+    if(!a.area.length)return true;
+    if(typeof p.lat!=='number'||typeof p.lon!=='number')return NWS_LAND[p.isl].some(function(c){return nwsFloodAt(a,{isl:p.isl,lat:c[0],lon:c[1],km:c[2],wet:1});});
     var kx=111.32*Math.cos(p.lat*Math.PI/180),ky=110.57;
     return a.area.some(function(r){
       var inside=false,near=1/0,i,j,x,y,u,v,dx,dy,t;

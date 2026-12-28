@@ -75,7 +75,7 @@ for (const c of [...days, ...cases]) {
   ok(t && t.at === c.now && l(t.features) === l(c.features), `${c.name}: the app reads other alerts from what the server sends`);
   ok(t && t.features.every((f) => Object.keys(f.properties).length === 9 && !!f.properties.description === (/^High Surf/.test(f.properties.event) && !!c.features.find((x) => x.properties.event === f.properties.event && x.properties.description))), `${c.name}: the server sends other fields, or the text of a storm bulletin`);
 }
-ok(trimAlerts({ features: [one('Flash Flood Warning', ['HIC007']), one('Tsunami Warning', ['HIC007'])] }).features.length === 1 && trimAlerts({ features: [{}] }) === null && trimAlerts(null) === null, 'the server sends on an alert nobody reads, or takes an answer it cannot read for no alert');
+ok(trimAlerts({ features: [one('High Wind Warning', ['HIC007']), one('Tsunami Warning', ['HIC007'])] }).features.length === 1 && trimAlerts({ features: [{}] }) === null && trimAlerts(null) === null, 'the server sends on an alert nobody reads, or takes an answer it cannot read for no alert');
 console.log(`rule             ${checks} checks`);
 
 // The pages.

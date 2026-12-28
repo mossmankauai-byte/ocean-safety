@@ -191,7 +191,7 @@ footer a{color:var(--mute)}
 </div>
 <script>
 (function(){
-  var B={"short": "Wailea", "lat": 20.6839, "lon": -156.4422, "facing": 245, "category": "conditional", "sheltered": true, "brown": false, "winter": false, "waterTemp": 79, "shoreLow": "South Maui of Maui", "nws": {"zone": "HIZ049", "facing": 245, "isl": "maui", "reef": false}};
+  var B={"short": "Wailea", "lat": 20.6839, "lon": -156.4422, "facing": 245, "category": "conditional", "sheltered": true, "brown": false, "winter": false, "waterTemp": 79, "shoreLow": "South Maui of Maui", "nws": {"zone": "HIZ049", "facing": 245, "isl": "maui", "reef": false, "lat": 20.6839, "lon": -156.4422, "km": 3, "wet": false}};
   var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
   function nwsRank(a){return NWS_RANK[a.ev]||0;}
   var NWS_WORDS={
@@ -284,17 +284,82 @@ footer a{color:var(--mute)}
     });
     return hit;
   }
+  var NWS_FLOOD={
+    'Flash Flood Warning':{rank:3,call:'Keep away from streams',why:'A flash flood is happening or about to happen. A stream can rise within minutes, even where it is not raining.',act:'If you are near a stream or in a valley, move to higher ground now. Do not walk or drive through moving water.'},
+    'Flood Warning':{rank:2,call:'Keep away from streams and low ground',why:'Flooding is happening or about to happen.',act:'Stay on high ground, and do not walk or drive through moving water.'},
+    'Flood Advisory':{rank:1,call:'Keep out of streams',why:'Minor flooding is expected. Streams can rise, and water can stand on roads and low ground.',act:'Do not cross a stream that is fast, brown or above your knees. Wait until it goes down.'},
+    'Flood Watch':{rank:-1,call:'Be ready for streams to rise',why:'Heavy rain could cause flooding. A stream can rise within minutes, even where it is not raining.',act:'Stay clear of streams when it rains, and turn back when the water rises or turns brown.'}
+  };
+  NWS_FLOOD['Flash Flood Watch']=NWS_FLOOD['Flood Watch'];   // its older name, still sent now and then
+  function nwsFloodRank(a){return NWS_FLOOD[a.ev].rank;}
+  var NWS_FLOOD_AT={
+    trail:{near:'This trail is in the area it covers, or close to it.',wet:'A stream crosses this trail or runs by it.'},
+    place:{near:'This place is in the area it covers, or close to it.',wet:'A stream or a river runs by this place.'},
+    beach:{near:'This beach is in the area it covers, or close to it.',wet:'A stream reaches the sea here and can carry mud, debris and bacteria into the water.'}
+  };
+  function nwsFloodSays(a,kind,wet){
+    var w=NWS_FLOOD[a.ev],at=NWS_FLOOD_AT[kind];
+    return [].concat(a.area.length?at.near:[],wet?at.wet:[],w.why,kind==='beach'&&w.rank<0?[]:w.act);
+  }
+  function nwsFloods(j){
+    if(!j||!Array.isArray(j.features))return null;
+    var out=[],i,p,a,z;
+    for(i=0;i<j.features.length;i++){
+      p=j.features[i]&&j.features[i].properties;
+      if(!p||typeof p.event!=='string')return null;
+      if(!NWS_FLOOD.hasOwnProperty(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||'');
+      out.push({ev:p.event,zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],area:nwsRings(j.features[i].geometry),
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z)});
+    }
+    return out;
+  }
+  function nwsKept(l){return (Array.isArray(l)?l:[]).filter(function(a){return a&&NWS_FLOOD.hasOwnProperty(a.ev)&&Array.isArray(a.zones)&&Array.isArray(a.area)&&a.to>Date.now();});}
+  function nwsRings(g){
+    var l=g&&Array.isArray(g.coordinates)?g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]:[];
+    l=l.map(function(x){return x&&x[0];});
+    return l.every(function(r){
+      return Array.isArray(r)&&r.length>3&&r.every(function(c){return Array.isArray(c)&&typeof c[0]==='number'&&typeof c[1]==='number';});
+    })?l:[];
+  }
+  var NWS_LAND={kauai:[[22.06,-159.53,27]],oahu:[[21.48,-157.96,40]],maui:[[20.9,-156.6,16],[20.76,-156.24,28]],hawaii:[[19.6,-155.5,85]]};
+  function nwsFloodAt(a,p){
+    if(!nwsOnIsland(a,p.isl)||(nwsFloodRank(a)<0&&!p.wet))return false;
+    if(!a.area.length)return true;
+    if(typeof p.lat!=='number'||typeof p.lon!=='number')return NWS_LAND[p.isl].some(function(c){return nwsFloodAt(a,{isl:p.isl,lat:c[0],lon:c[1],km:c[2],wet:1});});
+    var kx=111.32*Math.cos(p.lat*Math.PI/180),ky=110.57;
+    return a.area.some(function(r){
+      var inside=false,near=1/0,i,j,x,y,u,v,dx,dy,t;
+      for(i=0,j=r.length-1;i<r.length;j=i++){
+        x=(r[j][0]-p.lon)*kx;y=(r[j][1]-p.lat)*ky;u=(r[i][0]-p.lon)*kx;v=(r[i][1]-p.lat)*ky;dx=u-x;dy=v-y;
+        if((y>0)!==(v>0)&&x-y*dx/dy>0)inside=!inside;
+        t=dx*dx+dy*dy;t=t?Math.max(0,Math.min(1,-(x*dx+y*dy)/t)):0;
+        near=Math.min(near,Math.sqrt(Math.pow(x+t*dx,2)+Math.pow(y+t*dy,2)));
+      }
+      return inside||near<=(p.km||0);
+    });
+  }
+  function nwsFlood(list,p,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      var d=hit&&nwsFloodRank(a)-nwsFloodRank(hit);
+      if(t1>=a.from&&t0<a.to&&nwsFloodAt(a,p)&&(!hit||d>0||(d===0&&a.to>hit.to)))hit=a;
+    });
+    return hit;
+  }
   var body=document.getElementById('cond-body');
   var tz='Pacific/Honolulu';
   function metric(label,val,cls){return '<div class="metric '+(cls||'')+'"><div class="m-val">'+val+'</div><div class="m-lbl">'+label+'</div></div>';}
   function lean(txt,cls){return '<div class="lean '+cls+'">'+txt+'</div>';}
-  var MAX=27e5,EVERY=3e5,DAY=864e5,KEY='os_nws_v1',N={list:null,at:0,failed:false,busy:false},timer=0,retry=0,W=null;
+  var MAX=27e5,EVERY=3e5,DAY=864e5,KEY='os_nws_v1',N={list:null,floods:[],at:0,failed:false,busy:false},timer=0,retry=0,W=null;
   var LINK='<a href="https://www.weather.gov/hfo/" rel="noopener" style="color:inherit;font-weight:700">weather.gov/hfo</a>';
-  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});N.at=+s0.at||0;}}catch(e){}
+  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});N.floods=nwsKept(s0.floods);N.at=+s0.at||0;}}catch(e){}
   function state(){return N.failed?'down':N.list&&Date.now()-N.at<=MAX?'ok':N.busy?'wait':'down';}
   function when(t,end){var d=new Date(t%864e5===36e6?t+(end?-6e4:6e4):t);return d.toLocaleDateString('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');}
   function on(b){return nwsFind(N.list,b,Date.now());}
   function soon(b){var t=Date.now();return nwsSoon(N.list,b,t,t+DAY);}
+  function flood(b){var t=Date.now();return nwsFlood(N.floods,b,t)||nwsFlood(N.floods,b,t,t+DAY);}
+  function risen(b){var f=flood(b);return !!f&&nwsFloodRank(f)>0;}
   function till(a){return a.end?' until '+when(a.to,1):'';}
   function says(x,z){return 'A National Weather Service '+x.ev+' is in effect'+till(z||x)+'. ';}
   function more(x){return /^Tsunami/.test(x.ev)?'Map of the evacuation zones: <a href="https://tsunami.coast.noaa.gov/" rel="noopener" style="color:inherit;font-weight:700">tsunami.coast.noaa.gov</a>.':'The latest from the Weather Service: '+LINK+'.';}
@@ -307,7 +372,7 @@ footer a{color:var(--mute)}
     fetch('/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){
       clearTimeout(t);N.busy=false;
       var l=nwsRead(j),at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
-      if(l&&at&&Date.now()-at<=MAX&&at>=N.at){N.list=l;N.at=at;N.failed=false;try{localStorage.setItem(KEY,JSON.stringify({at:at,list:l}));}catch(e){}}
+      if(l&&at&&Date.now()-at<=MAX&&at>=N.at){N.list=l;N.floods=nwsFloods(j)||[];N.at=at;N.failed=false;try{localStorage.setItem(KEY,JSON.stringify({at:at,list:l,floods:N.floods}));}catch(e){}}
       else{N.failed=true;retry=setTimeout(getAlerts,6e4);}
       draw();
     });
@@ -326,11 +391,14 @@ footer a{color:var(--mute)}
       +(big?big.why+' '+big.act+' '+more(a):(B.nws.reef?'The water inside the reef can look calm while dangerous currents run at the reef edge and in the channels.':a.warn?'Expect very strong breaking waves and powerful currents.':'Strong breaking waves and strong currents make swimming dangerous.')
       +' Stay out of the water, even if it looks calm.')+(w?' '+says(w)+ww.why:''),'bad');
     if(n)h+=lean('A National Weather Service '+n.ev+' starts '+when(n.from)+'. Surf can build before then.','warn');
+    var fl=flood(B.nws),fw=fl&&NWS_FLOOD[fl.ev],in1=fl&&fl.from<=now,up=in1&&fw.rank>0,flash=fw&&fw.rank>2?null:nwsFlood(N.floods.filter(function(x){return nwsFloodRank(x)>2;}),{isl:B.nws.isl},now),xw=flash&&NWS_FLOOD[flash.ev];
+    if(fl)h+=lean('<b>'+fl.ev+'</b> '+fw.call+'.<br>'+(in1?says(fl):'A National Weather Service '+fl.ev+' starts '+when(fl.from)+'. ')+nwsFloodSays(fl,'beach',B.nws.wet).join(' ')+' '+more(fl),fw.rank>1?'bad':'warn');
+    if(flash)h+=lean('<b>'+flash.ev+'</b> '+xw.call+'.<br>It covers part of this island'+till(flash)+'. '+xw.why+' '+xw.act+' '+more(flash),'bad');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
-    var act=big||(!a&&ww);slot.setAttribute('data-do',act?act.call+'. '+act.act:'');
-    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&B.alt&&!on(B.alt)&&!soon(B.alt)?'':'none';
+    var act=big||(!a&&ww)||in1&&fw;slot.setAttribute('data-do',act?(a&&act===fw?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
+    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&!risen(B.nws)&&B.alt&&!on(B.alt)&&!soon(B.alt)&&!risen(B.alt)?'':'none';
     if(glance&&st!=='wait'){
       var g=w?'NWS alert: '+w.ev+' in effect'+till(w)+(a||n?'. ':SRC+' '+ww.call+'.'):'';
       if(big)glance.innerHTML=g+'NWS alert: '+a.ev+' in effect'+till(one?f:a)+SRC+' '+big.call+'.';
@@ -339,17 +407,19 @@ footer a{color:var(--mute)}
       else if(w)glance.innerHTML=g;
       else if(st==='ok')glance.innerHTML='No NWS surf alert in effect for this beach, checked '+when(N.at)+SRC;
       else glance.innerHTML='Surf advisories could not be checked. '+(/^NWS/.test(wrote)?'Written earlier: '+wrote:'');
+      var fg=fl?'NWS alert: '+fl.ev+(in1?' in effect'+till(fl)+'. '+fw.call:' starts '+when(fl.from))+'.':'';
+      if(fl)glance.innerHTML=big?glance.innerHTML+' '+fg:fg+' '+glance.innerHTML;
       var tl=document.getElementById('tldr');
-      if((a||n||w)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
-      glance.style.fontWeight=a||n||w?'600':'';
+      if((a||n||w||fl)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
+      glance.style.fontWeight=a||n||w||fl?'600':'';
     }
-    document.documentElement.setAttribute('data-surf',a?'on':n?'soon':w?'watch':st);
-    if(W)weather(st,a,n||w);
-    var next=Math.min.apply(null,(N.list||[]).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
+    document.documentElement.setAttribute('data-surf',a||up?'on':n?'soon':w?'watch':st);
+    if(W)weather(st,a,n||w||up,up&&B.nws.wet);
+    var next=Math.min.apply(null,(N.list||[]).concat(N.floods).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
     clearTimeout(timer);timer=setTimeout(draw,next-now+250);
   }
 
-  function weather(st,a,n){
+  function weather(st,a,n,runoff){
     var f=W.f,wave=W.wave;
     if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
@@ -363,7 +433,7 @@ footer a{color:var(--mute)}
     html+=metric('Air',air+'°','');
     html+=metric('UV',uv,uv>=8?'bad':(uv>=6?'warn':''));
     html+=metric('Water','~'+B.waterTemp+'°','');
-    var brown=(B.brown&&precip>0.08)||precip>0.25;
+    var brown=runoff||(B.brown&&precip>0.08)||precip>0.25;
     if(brown){html+=metric('Runoff','Brown','bad');}
     html='<div class="metrics">'+html+'</div>';
     if(big){body.innerHTML=html;return;}

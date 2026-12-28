@@ -269,32 +269,43 @@ Date.now = () => NOW; Object.assign(nws, good);
   const { make } = await import(path.join(ROOT, 'scripts/page_alert.mjs')), A = make('');
   const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'netlify/functions/data/beaches.json'), 'utf8')), CODE = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
   const call = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); return { s: r.structuredContent, text: r.content.map((c) => c.text) }; };
-  const tableRow = (island, key) => { const x = A.T[island][key]; return typeof x === 'string' ? A.T[island][x] : x; };
+  const tableKey = (island, key) => { const x = A.T[island][key]; return typeof x === 'string' ? x : key; };
   const LISTS = [['find_beaches', 'beaches', 'b', 'beaches'], ['find_trails', 'trails', 't', 'trails'], ['find_things_to_do', 'activities', 'a', 'places'], ['find_farmers_markets', 'markets'], ['get_rip_channels', 'channels', 'c', 'rip currents']];
-  const BIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8')), CALLS = /^(Leave the shore now|Stay off the beach and out of the water|Be ready to leave the shore|Stay away from the shore|Use caution today)\./, seen = { surf: 0, big: 0, last: 0 };
-  for (const d of [...CASES, ...BIG]) {
+  const BIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8')), FLOODS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/flood.json'), 'utf8')), CALLS = /^(Leave the shore now|Stay off the beach and out of the water|Be ready to leave the shore|Stay away from the shore|Use caution today)\./, seen = { surf: 0, big: 0, last: 0, flood: 0, flash: 0 };
+  for (const d of [...CASES, ...BIG, ...FLOODS]) {
     const now = Date.parse(d.now), high = A.nwsRead({ features: d.features }).filter((a) => /^High Surf/.test(a.ev));
     Date.now = () => now; nws.state = { features: d.features }; nws.point = { features: [] };
     await ask({ beach: 'hanalei' }); // reads the list again: an answer from our records takes one up to a minute old
     nwsAsked.length = 0;
     // The tsunami and storm alerts on an island. Only Maui on the hurricane day has two.
     const big = (island) => [d.big?.[island], island === 'maui' && d.big?.hawaii === 'Hurricane Warning' && 'Hurricane Watch'].filter(Boolean);
+    const key = (island, kind, id) => tableKey(island, kind === 'c' ? 'b:' + DATA.channels.find((c) => c.id === id).beach_id.replace(/_/g, '-') : `${kind}:${id.replace(/_/g, '-')}`);
     const surf = (island, kind, id) => {
-      const x = kind && tableRow(island, kind === 'c' ? 'b:' + DATA.channels.find((c) => c.id === id).beach_id.replace(/_/g, '-') : `${kind}:${id.replace(/_/g, '-')}`), m = x && A.mark(high, island, x, now);
+      const m = kind && A.mark(high, island, A.T[island][key(island, kind, id)].slice(6), now);
       return m ? A.line(m) : '';
     };
+    // The flood alert there, by the area it covers. A market has no row in the table, so it goes by its pin.
+    const floods = A.nwsFloods({ features: d.features }), flashOn = (island) => A.nwsFlood(floods.filter((a) => a.ev === 'Flash Flood Warning'), { isl: island }, now);
+    const flooded = (island, kind, x) => {
+      const p = { isl: island, lat: x.lat, lon: x.lon, km: 3 };
+      return kind ? A.floodAt(floods, [island, key(island, kind, x.id)], now) : A.nwsFlood(floods, p, now) || A.nwsFlood(floods, p, now, now + 864e5);
+    };
+    const flood = (...x) => { const a = flooded(...x); return a ? A.floodLine(a, now) : ''; };
     for (const b of ALL) { // the table and the app agree on the beaches
       const w = WANT[d.name]?.[b.island], said = surf(b.island, 'b', b.id);
       if (w) check(w[b.id] ? said.startsWith(w[b.id]) && (!w._then[b.id] || said.endsWith(w._then[b.id])) : said === (w._due[b.id] || ''), `${d.name}, ${b.island}/${b.id}`, `the pages say "${said}", the app ${w[b.id]}, ${w._then[b.id]}, ${w._due[b.id]}`);
     }
     // What opens the answer, and the alerts the card gets.
-    const opens = (s, text, islands, hit, of, what, where) => {
-      const on = islands.filter((i) => big(i).length), first = s.say_first || '';
-      check(!!first === !!(on.length || hit) && (!first || (text[0] === first && first.startsWith('Say this first. A National Weather Service '))), where, `it opens with "${text[0].slice(0, 120)}"`);
+    const opens = (s, text, islands, hit, wet, of, what, where) => {
+      const on = islands.filter((i) => big(i).length), flash = islands.filter(flashOn), first = s.say_first || '';
+      check(!!first === !!(on.length || hit || wet || flash.length) && (!first || (text[0] === first && first.startsWith('Say this first. A National Weather Service '))), where, `it opens with "${text[0].slice(0, 120)}"`);
       check(hit ? first.includes(`at ${hit} of the ${of} ${what} in this answer`) : !/high surf alert/.test(first), where, `${hit} of ${of} have a surf alert, and it says "${first.slice(-330)}"`);
+      check(wet ? first.includes(`flood alert is in effect, or starts within 24 hours, at ${wet} of the ${of} ${what} in this answer`) : !/ flood alert /.test(first), where, `${wet} of ${of} have a flood alert, and it says "${first.slice(-430)}"`);
+      for (const i of islands) check(new RegExp(`Flash Flood Warning is in effect for [^.]*${CODE[i]}[^.]*\\. Keep away from streams\\.`).test(first) === flash.includes(i), where, `the Flash Flood Warning of ${i} is missing, or there is none: "${first.slice(0, 200)}"`);
       const got = Object.fromEntries(islands.map((i) => [i, (s.alerts || []).filter((a) => a.islands.includes(CODE[i]))]));
       for (const i of islands) {
-        check(got[i].map((a) => a.event).join() === big(i).join(), where, `the card shows ${got[i].map((a) => a.event)} for ${i}, not ${big(i)}`);
+        const want = [...big(i), ...(flash.includes(i) ? ['Flash Flood Warning'] : [])].join();
+        check(got[i].map((a) => a.event).join() === want, where, `the card shows ${got[i].map((a) => a.event)} for ${i}, not ${want}`);
         check(got[i].filter((a) => CALLS.test(a.what_to_do)).length === (big(i).length ? 1 : 0), where, `${i} has more than one call, or none`);
         if (big(i).length) check(new RegExp(`${big(i)[0]} is in effect for [^.]*${CODE[i]}`).test(first), where, `it does not open with the ${big(i)[0]} of ${i}`);
       }
@@ -303,46 +314,48 @@ Date.now = () => NOW; Object.assign(nws, good);
       check(!s.unavailable?.includes('alerts') && !/could not be fully checked/.test(s.note), where, 'reads as unchecked');
       if (/Do not suggest a beach/.test(first)) check(!/Swim near/.test(s.note), where, 'the note says where to swim under an alert to keep away from the shore');
       houseRules(text.join('\n'), where);
-      seen.big += on.length; seen.surf += hit;
+      seen.big += on.length; seen.surf += hit; seen.flood += wet; seen.flash += flash.length;
     };
     for (const island of ['kauai', 'maui', 'oahu', 'hawaii', undefined]) {
       const islands = island ? [island] : Object.keys(CODE);
       for (const [tool, key, kind, what] of LISTS) {
         if (!island && tool === 'get_rip_channels') continue;
-        const { s, text } = await call(tool, { island }), where = `${d.name}, ${tool} ${island || 'on all islands'}`, codes = [];
+        const { s, text } = await call(tool, { island }), where = `${d.name}, ${tool} ${island || 'on all islands'}`, codes = [], hits = [];
         for (const x of s[key]) {
-          const i = island || Object.keys(CODE).find((k) => CODE[k] === x.island), own = surf(i, kind, x.id), want = [...big(i), own].filter(Boolean).join(', ') || undefined;
+          const i = island || Object.keys(CODE).find((k) => CODE[k] === x.island), own = surf(i, kind, x.id), wet = flood(i, kind, x), want = [...big(i), own, wet].filter(Boolean).join(', ') || undefined;
           check(x.alert === want, where, `${x.id} has "${x.alert}", not "${want}"`);
-          codes.push(x.closed ? 2 : own ? 1 : 0);
+          codes.push(x.closed ? 2 : own || wet ? 1 : 0); hits.push([own, kind && wet]);
         }
-        opens(s, text, islands, codes.filter((_, n) => kind && surf(island || Object.keys(CODE).find((k) => CODE[k] === s[key][n].island), kind, s[key][n].id)).length, s[key].length, what, where);
+        opens(s, text, islands, hits.filter((h) => h[0]).length, hits.filter((h) => h[1]).length, s[key].length, what, where);
         if (/^find_(beaches|trails|things)/.test(tool)) { check(codes.every((c, n) => !n || c >= codes[n - 1]), where, `places under an alert, or closed, stand before others: ${codes.join('')}`); seen.last += new Set(codes).size > 1; }
       }
       const jelly = await call('get_box_jellyfish_days', { island });
-      opens(jelly.s, jelly.text, islands, 0, 0, '', `${d.name}, jellyfish ${island || 'on all islands'}`);
+      opens(jelly.s, jelly.text, islands, 0, 0, 0, '', `${d.name}, jellyfish ${island || 'on all islands'}`);
       if (!island) continue;
       const tide = await call('get_tides', { island }), where = `${d.name}, tides ${island}`, wave = big(island).some((e) => /^Tsunami/.test(e));
-      opens(tide.s, tide.text, islands, 0, 0, '', where);
+      opens(tide.s, tide.text, islands, 0, 0, 0, '', where);
       check(wave ? !tide.s.stations.length && /left out while a tsunami alert/.test(tide.s.note) && !/"height_ft"/.test(tide.text.join()) : tide.s.stations.length > 0, where, wave ? 'gives tide times under a tsunami alert' : 'gives no tide times');
     }
     // One beach: every beach by its facts, and one on each island by the other answers.
     for (const b of ALL) for (const tool of ['get_beach', ...(['hanalei', 'hapuna', 'kaanapali', 'waikiki'].includes(b.id) ? ['get_tides', 'get_rip_channels', 'get_box_jellyfish_days'] : [])]) {
-      const { s, text } = await call(tool, { beach: b.id }), where = `${d.name}, ${tool} ${b.id}`, own = surf(b.island, 'b', b.id), bigs = big(b.island), first = s.say_first || '';
+      const { s, text } = await call(tool, { beach: b.id }), where = `${d.name}, ${tool} ${b.id}`, own = surf(b.island, 'b', b.id), bigs = big(b.island), wet = flooded(b.island, 'b', b), flash = flashOn(b.island), stay = own || wet && b.stream_mouth && A.nwsFloodRank(wet) > 0, first = s.say_first || '';
       check((s.alerts || []).filter((a) => a.what_to_do).map((a) => a.event).join() === bigs.join(), where, `alerts: ${(s.alerts || []).map((a) => a.event)}`);
-      check(!!first === !!(own || bigs.length) && (!first || text[0] === first) && first.includes(own) && (!own || /do not suggest getting in the water there until it ends/.test(first)), where, `it opens with "${first}"`);
+      check(!!first === !!(own || bigs.length || wet || flash) && (!first || text[0] === first) && first.includes(own) && /do not suggest getting in the water there until it ends/.test(first) === !!stay, where, `it opens with "${first}"`);
+      check(/Flash Flood Warning is in effect for/.test(first) === !!flash && (wet ? first.includes(`for ${s.name || s.beach.name}: ${A.floodLine(wet, now)}. `) && /Give that/.test(first) : !/Flood (Watch|Advisory)/.test(first)), where, `the flood alert is ${wet && A.floodLine(wet, now)}, and it opens with "${first}"`);
+      if (wet) check(s.alerts.some((a) => a.event === wet.ev && a.what_it_means && !a.starts === wet.from <= now && !a.ends === !wet.end), where, `the flood alert is not among its alerts: ${JSON.stringify(s.alerts)}`);
       if (bigs.length) check(first.startsWith(`Say this first. A National Weather Service ${bigs[0]} is in effect for ${b.island_name}. `), where, `it opens with "${first.slice(0, 160)}"`);
       if (own && !/ from /.test(own.slice(0, 26))) check(s.alerts.some((a) => own.startsWith(a.event) && !a.starts), where, 'the surf alert in force is not among its alerts');
-      if (tool === 'get_beach') for (const x of s.around.beaches) check(x.alert === ([...bigs, surf(b.island, 'b', x.id)].filter(Boolean).join(', ') || undefined), where, `nearby ${x.id} has "${x.alert}"`);
+      if (tool === 'get_beach') for (const x of s.around.beaches) check(x.alert === ([...bigs, surf(b.island, 'b', x.id), flood(b.island, 'b', x)].filter(Boolean).join(', ') || undefined), where, `nearby ${x.id} has "${x.alert}"`);
       if (tool === 'get_tides') check(s.stations.length > 0 === !/^Tsunami/.test(bigs[0]), where, 'tide times under a tsunami alert, or none without one');
     }
     check(!nwsAsked.length, d.name, `the alerts were read ${nwsAsked.length} more times within a minute`);
     // Several beaches read now, on two islands.
     for (const [i, k] of [['kauai', 'oahu'], ['maui', 'hawaii'], ['oahu', 'maui']]) {
       const some = [...ALL.filter((b) => b.island === i).slice(3, 7), ...ALL.filter((b) => b.island === k).slice(-2)], { s, text } = await call('get_beach_conditions', { beaches: some.map((b) => b.id) });
-      opens(s, text, [i, k], some.filter((b) => surf(b.island, 'b', b.id)).length, 6, 'beaches', `${d.name}, six beaches on ${i} and ${k}`);
+      opens(s, text, [i, k], some.filter((b) => surf(b.island, 'b', b.id)).length, some.filter((b) => flood(b.island, 'b', b)).length, 6, 'beaches', `${d.name}, six beaches on ${i} and ${k}`);
     }
   }
-  check(seen.surf > 500 && seen.big > 150 && seen.last > 100, 'alerts in the lists', `too few cases to mean anything: ${JSON.stringify(seen)}`);
+  check(seen.surf > 500 && seen.big > 150 && seen.last > 100 && seen.flood > 100 && seen.flash > 40, 'alerts in the lists', `too few cases to mean anything: ${JSON.stringify(seen)}`);
   // A list a minute old is read again. One that does not come is not waited for longer than 2.5 seconds, and is said, with the last alerts we know.
   Object.assign(nws, good); Date.now = () => NOW; await ask({ beach: 'hanalei' });
   nwsAsked.length = 0; Date.now = () => NOW + 59e3; await call('find_beaches', { island: 'kauai' });

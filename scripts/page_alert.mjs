@@ -32,7 +32,8 @@ function island(k) {
 const ZONE = vm.runInNewContext('(' + /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(app)[1] + ')');
 const slug = (id) => id.replace(/_/g, '-'), short = (s) => s.replace(/\s*\([^)]*\)/g, '').replace(/\s+[\u2012-\u2014]\s+.*/, '').trim();
 // What the flood matcher asks of a place: its pin, how far from there it goes, and whether a stream is there (_floodP in index.html).
-const ground = (x) => [x.lat, x.lon, Math.min(12, Math.max(3, (x.length_mi || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2))), +!!x.stream];
+// Rounded to about 100 m, because every page loads the table: the Weather Service draws its areas to about a kilometer.
+const ground = (x) => [+x.lat.toFixed(3), +x.lon.toFixed(3), +Math.min(12, Math.max(3, (x.length_mi || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2))).toFixed(1), +!!x.stream];
 const T = {};
 for (const k of ['kauai', 'maui', 'oahu', 'hawaii']) {
   const d = island(k), row = T[k] = {};
@@ -89,14 +90,14 @@ const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_s
   + `  var T=${JSON.stringify(T)},\n    W=${JSON.stringify(lang ? words(lang) : null)};\n` + bare(match + page + live.replace("  if(!title||!window.fetch)return;\n", (s) => s + STYLE)) + '})();\n';
 
 // The functions themselves, for the daily job and for the tests.
-export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, nwsFloods, sorted, beaches, bigOnes, line, mark, list, when, till, floodLine, T, NAME, ISLES };')(T, lang ? words(lang) : null);
+export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, nwsFloods, nwsFlood, nwsFloodRank, sorted, beaches, bigOnes, line, mark, list, when, till, floodAt, floodLine, T, NAME, ISLES };')(T, lang ? words(lang) : null);
 
 // What an alert says of one place, as a line, for the assistant connector: the same functions, so an answer and a page never differ.
 function lines() {
   const A = make('');
   return '// Written by scripts/page_alert.mjs from scripts/page_alert.inc.js. Do not edit here.\n'
     + "import { nwsFind, nwsNext, nwsSoon } from './nws_surf.mjs';\nconst DAY = 864e5, TZ = 'Pacific/Honolulu';\n"
-    + bare([A.list, A.when, A.till, A.mark, A.line, A.floodLine].join('\n').replace(/^  /gm, '')) + '\nexport { list, mark, line, floodLine };\n';
+    + bare([A.list, A.when, A.till, A.mark, A.line, A.floodLine].join('\n').replace(/^  /gm, '')) + '\nexport { list, till, mark, line, floodLine };\n';
 }
 const FILES = { 'assets/page-alert.js': asset(''), 'assets/page-alert-ja.js': asset('ja'), 'assets/page-alert-hi.js': asset('hi'), 'netlify/functions/data/nws_lines.mjs': lines() };
 
