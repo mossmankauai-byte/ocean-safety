@@ -1,7 +1,7 @@
-// The surf, tsunami and storm alerts on the pages that have no alert line of their own, and the page
+// The surf, tsunami, storm and flood alerts on the pages that have no alert line of their own, and the page
 // /hawaii/high-surf-warning-today. What is said, and on which page, is in scripts/page_alert.inc.js and page_alert_live.inc.js.
-// This puts them together with the matcher (scripts/nws_surf.inc.js), a table of our beaches and of the trails and activities
-// by the sea, and for Japanese and Hindi the words the app itself uses (data/i18n-ja.js, data/i18n-hi.js).
+// This puts them together with the matchers (scripts/nws_surf.inc.js, scripts/nws_flood.inc.js), a table of our beaches, trails
+// and activities, and for Japanese and Hindi the words the app itself uses (data/i18n-ja.js, data/i18n-hi.js).
 //
 //   node scripts/page_alert.mjs --asset   writes assets/page-alert.js, page-alert-ja.js and page-alert-hi.js for the browser, and
 //                                         netlify/functions/data/nws_lines.mjs, the line of one place for the assistant connector
@@ -9,7 +9,8 @@
 //   node scripts/page_alert.mjs --page    reads {now, features} on stdin and prints {html, lead} for the page above: the answer
 //                                         and the start of its search description. The daily job puts both into the page
 //
-// Run --asset after a change to the matcher, to a beach, to `sea` or `beach_id` of a trail or an activity, or to a word of an alert.
+// Run --asset after a change to a matcher, to a beach, to the name, the pin, the length, `sea`, `stream` or `beach_id` of a trail or an
+// activity, or to a word of an alert.
 // live-map.js brings the script in on the English pages, scripts/build_lang_pages.py and build_lang_guides.py on the others.
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -30,6 +31,8 @@ function island(k) {
 }
 const ZONE = vm.runInNewContext('(' + /const BEACH_NWS_ZONE=(\{[^}]*\});/.exec(app)[1] + ')');
 const slug = (id) => id.replace(/_/g, '-'), short = (s) => s.replace(/\s*\([^)]*\)/g, '').replace(/\s+[\u2012-\u2014]\s+.*/, '').trim();
+// What the flood matcher asks of a place: its pin, how far from there it goes, and whether a stream is there (_floodP in index.html).
+const ground = (x) => [x.lat, x.lon, Math.min(12, Math.max(3, (x.length_mi || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2))), +!!x.stream];
 const T = {};
 for (const k of ['kauai', 'maui', 'oahu', 'hawaii']) {
   const d = island(k), row = T[k] = {};
@@ -37,12 +40,12 @@ for (const k of ['kauai', 'maui', 'oahu', 'hawaii']) {
     if (!ZONE[b.id] || !Number.isFinite(b.facing)) throw new Error(`page_alert: ${b.id} has no forecast zone or facing`);
     if (b.id.includes('-')) throw new Error(`page_alert: ${b.id} has a dash, and alertsNow() makes its address from the id`);
     // The app's own test for water behind a reef (nwsWhy in index.html).
-    row['b:' + slug(b.id)] = [b.name, +(!!b.reef && /lagoon|reef/.test(b.morph || '')), ZONE[b.id], b.facing];
+    row['b:' + slug(b.id)] = [b.name, ...ground(b), +(!!b.reef && /lagoon|reef/.test(b.morph || '')), ZONE[b.id], b.facing];
   }
   for (const [t, list] of [['t', d.hikes], ['a', d.acts]]) for (const x of list || []) {
     const beach = x.beach_id && 'b:' + slug(x.beach_id);
     if (beach && !row[beach]) throw new Error(`page_alert: ${x.id} names the beach ${x.beach_id}, which is not there`);
-    if (beach || x.sea) row[`${t}:${slug(x.id)}`] = beach || [x.name, 0, ...x.sea.flat()];
+    row[`${t}:${slug(x.id)}`] = beach || [x.name, ...ground(x), 0, ...(x.sea || []).flat()];
   }
   // The names without what stands in brackets, except where two would read the same.
   const names = Object.values(row).filter(Array.isArray), seen = {};
@@ -57,11 +60,12 @@ const OWN = {
     clock: { A: '午前{h}時', P: '午後{h}時', m: '{m}分' } },
   hi: { names: { kauai: 'काउआʻई', maui: 'माउई', oahu: 'ओʻआहू', hawaii: 'हवाई द्वीप (बिग आइलैंड)' }, glue: ' ', comma: ', ', isl: ' ({l})', count: '{i} के {m} में से {n} बीच', on: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी इन जगहों पर लागू है: {l}।', due: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी 24 घंटे के अंदर यहाँ लागू होगी: {l}।' },
 };
-const match = read('scripts/nws_surf.inc.js'), page = read('scripts/page_alert.inc.js'), live = read('scripts/page_alert_live.inc.js');
-const { NWS_WORDS, NWS_RANK, S } = new Function(match + page + '; return { NWS_WORDS, NWS_RANK, S };')();
-const EVENTS = Object.keys(NWS_RANK), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const SAID = [...EVENTS, ...Object.values(NWS_WORDS).flatMap((w) => [w.call + '.', w.why, w.act]), ...Object.values(S), ...DAYS, ...MONTHS];
-const TIMED = EVENTS.flatMap((e) => ['A National Weather Service ' + e + ' is in effect.', 'A National Weather Service ' + e + ' is in effect until Mon Dec 28, 6 PM.', 'A National Weather Service ' + e + ' starts Mon Dec 28, 6 PM.', 'A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']);
+const match = read('scripts/nws_surf.inc.js') + read('scripts/nws_flood.inc.js'), page = read('scripts/page_alert.inc.js'), live = read('scripts/page_alert_live.inc.js');
+const { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, S } = new Function(match + page + '; return { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, S };')();
+const EVENTS = Object.keys(NWS_RANK), FLOODS = Object.keys(NWS_FLOOD), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const SAID = [...EVENTS, ...FLOODS, ...[NWS_WORDS, NWS_FLOOD].flatMap(Object.values).flatMap((w) => [w.call + '.', w.why, w.act]), ...Object.values(NWS_FLOOD_AT).flatMap(Object.values), ...Object.values(S), ...DAYS, ...MONTHS];
+const TIMED = [...EVENTS, ...FLOODS].flatMap((e) => ['A National Weather Service ' + e + ' is in effect.', 'A National Weather Service ' + e + ' is in effect until Mon Dec 28, 6 PM.', 'A National Weather Service ' + e + ' starts Mon Dec 28, 6 PM.'])
+  .concat(EVENTS.flatMap((e) => ['A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']));
 function words(lang) {
   const w = { I18N: {}, I18N_PAT: {} };
   new Function('window', read(`data/i18n-${lang}.js`))(w);
@@ -81,18 +85,18 @@ const bare = (s) => s.replace(/^\s*\/\/.*\n/gm, '');
 const CSS = [...read('scripts/prerender_conditions.py').matchAll(/\.cn-(?:alert|wait)[ {][^{}]*\{?[^{}]*\}/g)].map((m) => m[0]).filter((r) => /^\.cn-(alert|alert a|wait)\{/.test(r)).join('');
 if (!/^\.cn-alert\{.*\.cn-alert a\{.*\.cn-wait\{/.test(CSS)) throw new Error('page_alert: the style of the alert box is not in scripts/prerender_conditions.py any more');
 const STYLE = `  if(!document.getElementById('cn-css')){var css=document.createElement('style');css.id='cn-css';css.textContent=${JSON.stringify(CSS + '.cn-alert+.cn-alert{margin-top:8px}')};document.head.appendChild(css);}\n`;
-const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_surf.inc.js, page_alert.inc.js and page_alert_live.inc.js. Do not edit here.\n(function(){\n'
+const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, page_alert.inc.js and page_alert_live.inc.js. Do not edit here.\n(function(){\n'
   + `  var T=${JSON.stringify(T)},\n    W=${JSON.stringify(lang ? words(lang) : null)};\n` + bare(match + page + live.replace("  if(!title||!window.fetch)return;\n", (s) => s + STYLE)) + '})();\n';
 
 // The functions themselves, for the daily job and for the tests.
-export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, sorted, beaches, bigOnes, line, mark, list, when, till, T, NAME, ISLES };')(T, lang ? words(lang) : null);
+export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, nwsFloods, sorted, beaches, bigOnes, line, mark, list, when, till, floodLine, T, NAME, ISLES };')(T, lang ? words(lang) : null);
 
 // What an alert says of one place, as a line, for the assistant connector: the same functions, so an answer and a page never differ.
 function lines() {
   const A = make('');
   return '// Written by scripts/page_alert.mjs from scripts/page_alert.inc.js. Do not edit here.\n'
     + "import { nwsFind, nwsNext, nwsSoon } from './nws_surf.mjs';\nconst DAY = 864e5, TZ = 'Pacific/Honolulu';\n"
-    + bare([A.list, A.when, A.till, A.mark, A.line].join('\n').replace(/^  /gm, '')) + '\nexport { list, mark, line };\n';
+    + bare([A.list, A.when, A.till, A.mark, A.line, A.floodLine].join('\n').replace(/^  /gm, '')) + '\nexport { list, mark, line, floodLine };\n';
 }
 const FILES = { 'assets/page-alert.js': asset(''), 'assets/page-alert-ja.js': asset('ja'), 'assets/page-alert-hi.js': asset('hi'), 'netlify/functions/data/nws_lines.mjs': lines() };
 
