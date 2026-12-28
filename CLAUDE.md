@@ -323,6 +323,12 @@ read at an offset around the hit.
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
+- `steward.html` (the edition for nonprofits, four islands) and `p/demo.html` (what a rental car company is shown) are older copies of the app. The same script
+  writes the map's Kauaʻi lists into both, word for word, with its tours, their rules and its market times. The other three islands come from `data/*.js`, as
+  on the map. Until Dec 27 2026 both held the lists of the summer: Salt Pond as an open beach for kids, closed restaurants, tours that sell another tour. What
+  the map says of a surf, storm or flood alert, a State water advisory or a closed trail is added around their old functions by
+  `scripts/nws_surf_copies.inc.js`. So a new rule in the app needs a line there too. A place that is closed (`park_closed`) is not on them at all. `node
+  tests/nws/copies.mjs` (10 seconds) opens every card and every Swap list of both and holds them to the map.
 - A surf alert counts from 24 hours before it starts. In that time nothing on a beach it covers reads green or "calm", its pin, its shore chip and the
   kids picks included, and the card says when the alert starts (`nwsAhead`, `c.nws_soon` and `nwsHold` in `index.html`). The wave height stays. A card
   under an alert also names the one that follows (`nwsNext`): on Dec 27 2026 an Advisory ran until midnight and a Warning took over. Only the island
@@ -398,10 +404,11 @@ read at an offset around the hit.
   read calm while the list cannot be read and named one the last time. The calm lists leave out a beach that one closes. A page people land on from search names
   the beaches it links to, a page about one island all of them, pages in Japanese and Hindi count them. The daily job writes the line, the lists and a dated start
   of the search description. That none is open is said dated and inside `data-nosnippet` only, and no page calls water clean.
-- The partner cards, the link previews and the connector have the same rule since then. `scripts/sync_nws_copies.py` writes it to
-  `netlify/functions/data/state_water.mjs` for the last two, `scripts/build_embed_data.mjs` puts it into the cards (`wetSay` in
-  `scripts/embed_nws_card.inc.js`). A card never sends anyone into the water at a beach that an advisory closes, high surf or not, and the card of a whole
-  island counts the beaches with one. `node tests/nws/cards.mjs`, `tests/share-preview/run.mjs` and `tests/mcp/run.mjs` read made up lists on every beach.
+- The partner cards, the link previews, the connector and the two older copies of the app have the same rule since then. `scripts/sync_nws_copies.py` writes it
+  to `netlify/functions/data/state_water.mjs` for the previews and the connector and into the copies, `scripts/build_embed_data.mjs` puts it into the cards
+  (`wetSay` in `scripts/embed_nws_card.inc.js`). A card never sends anyone into the water at a beach that an advisory closes, high surf or not, and the card of
+  a whole island counts the beaches with one. `node tests/nws/cards.mjs`, `copies.mjs` beside it, `tests/share-preview/run.mjs` and `tests/mcp/run.mjs` read
+  made up lists on every beach.
 - The four pages `/hawaii/brown-water-advisory-<island>` give every place on the State's list, ours or not. The block at the top is `scripts/water_now.inc.js`,
   for the daily job and the browser alike. The rest is `scripts/build_hawaii_pages.py`, with a count of how often each beach has had one since May 2023 from
   `scripts/data/brown_water_history.json`: `node scripts/brown_water_history.mjs` reads the State's closed ones again, a few times a year. After a change to any of
@@ -422,8 +429,8 @@ read at an offset around the hit.
   `embed/badge.js` is lost), `node scripts/calm_now.mjs --asset`, `node scripts/page_alert.mjs --asset`, then `node scripts/calm_now.mjs --pages` (the
   island and snorkel pages hold the answer and the address of their script). The tests share the days in `tests/nws/cases.json` and what each beach has on them in `expected.json`,
   written by `node tests/nws/run.mjs --update`: the alert, `_then` the one that follows and `_due` the one to come. Run `run.mjs`, `calls.mjs`,
-  `cards.mjs`, `picker.mjs`, `pages.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`, `tests/share/run.mjs`,
-  `tests/share-preview/run.mjs`, `tests/dashboard/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
+  `cards.mjs`, `picker.mjs`, `pages.mjs`, `copies.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`,
+  `tests/share/run.mjs`, `tests/share-preview/run.mjs`, `tests/dashboard/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
 - The line at the top of a beach card is the app's one answer about getting in the water, and nothing else the app says about that beach is bolder.
   Until Dec 27 2026 that line changed with the filter (with Snorkel on, most cards said "Stay out" on a flat day), a quick answer said "look good" under
   a caution, a saved beach read "Calmer today" at 5 feet of surf, and the mark for surfing was green at any height. `outWhy` (the reason to stay out)

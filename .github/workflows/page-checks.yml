@@ -15,6 +15,7 @@ name: Page checks
 # And every Kaua'i list and guide is named in llms.txt, the page list that assistants read.
 # And the Dashboard names a surf alert, a closed park and a closed trail to hotel staff, and never offers one of them.
 # And a species page keeps room for its photo, so the text below does not jump when the picture arrives.
+# And the daily job writes what its feeds say, with the day, and nothing it could not read.
 
 on:
   pull_request:
@@ -80,5 +81,7 @@ jobs:
         run: node tests/tours/run.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
+      - name: The daily job writes dated readings, alerts and advisories, and says so when a feed could not be read
+        run: python3 scripts/test_prerender_conditions.py
       - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules
         run: node tests/mcp/run.mjs
