@@ -164,12 +164,13 @@ document.addEventListener('error', function(e){
   try {
     var E = window._osEarly = {};
     // ask(kind, address, options): send one request and keep it under its kind. p never fails,
-    // it gives the answer or null. sent: when it left. at: when the whole answer had arrived.
+    // it gives the answer or null. sent: when it left. at: when the server took the reading. The
+    // host may hand out one it has kept for up to 70 minutes, and says for how long (Age, seconds).
     // status: the server's answer code, so absent when the request never reached it.
     var ask = window._osAsk = function(kind, url, opts){
-      var c = new AbortController(), e = { url: url, ctrl: c, sent: Date.now(), at: null };
+      var c = new AbortController(), e = { url: url, ctrl: c, sent: Date.now(), at: null }, age = 0;
       opts.signal = c.signal;
-      e.p = fetch(url, opts).then(function(r){ e.status = r.status; return r.ok ? r.json() : null; }).then(function(j){ e.at = new Date(); return j; }).catch(function(){ return null; });
+      e.p = fetch(url, opts).then(function(r){ e.status = r.status; age = +r.headers.get('age') || 0; return r.ok ? r.json() : null; }).then(function(j){ e.at = new Date(Date.now() - age * 1000); return j; }).catch(function(){ return null; });
       return E[kind] = e;
     };
     // Each island's sea level point: ISLANDS[...].seaLevel to two places, as fetchLiveFeed sends it.
@@ -6430,7 +6431,7 @@ function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NW
 // reached the server, or ctrl giving up first, ask() runs on the caller's own clock, as it always
 // did. An early request the server answered with an error gives null and is not sent again: the
 // caller's own request would have met the same error, and each caller already treats null as no
-// answer. Every later call runs ask(). got(at) says an early answer was used, and when it arrived.
+// answer. Every later call runs ask(). got(at) says an early answer was used, and when it was read.
 // fetchLiveFeed and waterFetch use it too. It stands inside the surf alert block because
 // scripts/sync_nws_copies.py copies this block into steward.html and p/demo.html, and nwsFetch
 // has to find it there. Those two pages send no early request, so in them it only runs ask().
@@ -7227,8 +7228,8 @@ async function fetchLiveFeed(){
     const ctrl = new AbortController();
     const timeoutId = setTimeout(() => ctrl.abort(), 8000);
     const slat=(+lat).toFixed(2), slon=(+lon).toFixed(2);
-    const _url = `/api/wx?k=live&lat=${slat}&lon=${slon}&island=${ACTIVE.slug}`; let _pxAt = null;   // _pxAt: when an early answer arrived (see _early)
-    const _px = await _early('live', _url, ctrl, ()=>fetch(_url, {signal: ctrl.signal}).then(r=>r.json()).catch(()=>null), at=>{ _pxAt = at; });
+    const _url = `/api/wx?k=live&lat=${slat}&lon=${slon}&island=${ACTIVE.slug}`; let _pxAt = null;   // _pxAt: when the server took the reading. The host may hand out one it has kept for up to 70 minutes, and says for how long (Age, seconds)
+    const _px = await _early('live', _url, ctrl, ()=>fetch(_url, {signal: ctrl.signal}).then(r=>{ _pxAt = new Date(Date.now() - (+r.headers.get('age') || 0) * 1000); return r.json(); }).catch(()=>null), at=>{ _pxAt = at; });
     clearTimeout(timeoutId);
     await _waterWait;
     if(!_px || !_px.w) throw new Error('conditions proxy unavailable');
@@ -8285,8 +8286,9 @@ function shCalmer(regionStr){
 function shOutlookMessage(region){
   // Only the surf is one beach's number on these shores. Wind stays the side's average.
   var shTop = function(r){ return shoreShowsTop(r) ? ' ' + shT('(beach with the biggest surf)') : ''; };
-  var at = window._liveFetchedAt, live = at instanceof Date && !surfDataStale(), now = Date.now(), a = nwsArea(region.r, now), soon = nwsAreaAhead(region.r, true), big = nwsBig();
+  var at = window._liveFetchedAt, live = at instanceof Date && !surfDataStale(), now = Date.now(), a = nwsArea(region.r, now), soon = nwsAreaAhead(region.r, true), big = nwsBig(), f = nwsFloodArea(region.r);
   if(nwsHalt()) return shBig(big);
+  if(f && nwsFloodRank(f) < 0) f = null;   // a watch is for the Outlook itself, as on a beach card
   var en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en', P = shStops(), brown = en ? 'brown water likely' : shT('Brown water likely'), read = '';
   if(live && region.r && !a){
     var c = shSideRead(region.r);
@@ -8298,12 +8300,13 @@ function shOutlookMessage(region){
     });
     if(sides.length && sides.indexOf('') < 0) read = shT('Surf by side:') + ' ' + sides.join(P[1]) + P[0];
   }
-  if(!read && !a && !soon && !big) return '';
+  if(!read && !a && !soon && !big && !f) return '';
   if(!read && (a || soon)) read = a ? shSay('High surf alerts cover ' + a.n + ' of the ' + a.m + ' beaches we list here.') + shSay('Stay out of the water at those beaches.')
     : shSay('High surf alerts will cover ' + soon.n + ' of the ' + soon.m + ' beaches we list here.');
-  var names = !live || nwsUn() || (a && a.all) ? null : shCalmer(region.r);
+  // The flood alert goes behind the sentences on high surf, which say how many beaches "they" cover, and in front of a plain reading.
+  var names = !live || nwsUn() || (a && a.all) ? null : shCalmer(region.r), flood = f ? shSpans(nwsSay(f) + (f.area.length ? _floodPart : '')) : '';
   return shIsle() + (region.r ? ', ' + shT(region.r) : '') + ' (' + shNow(live ? at : new Date(NWS.at)) + ')' + P[0] + (big ? shSpans(nwsSayAhead(big)) : '')
-    + (a ? shSpans(nwsSay(a)) : (soon ? shSpans(nwsSayAhead(soon)) : '') + (nwsDown() ? shSay('Surf advisories could not be checked.') : '')) + read
+    + (a ? shSpans(nwsSay(a)) : (soon ? shSpans(nwsSayAhead(soon)) : '') + (nwsDown() ? shSay('Surf advisories could not be checked.') : '')) + (a || soon ? read + flood : flood + read)
     + (a && soon ? shSay('High surf alerts reach ' + soon.n + ' more ' + (soon.n === 1 ? 'beach' : 'beaches') + ' from ' + nwsWhen(soon.from) + '.') : '')
     + (names ? (names.length ? shT('Calmer today') + ': ' + names.join(P[1]) : shT('No lifeguarded beach reads calmer right now')) + P[0] : '')
     + shT('Conditions change, so open the live reading before you go:');
