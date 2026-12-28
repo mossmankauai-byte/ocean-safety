@@ -1955,3 +1955,5 @@ window.I18N.ja=Object.assign({"Flash Flood Warning":"鉄砲水警報",
 "We left out the trails and beaches in its area.":"対象区域にあるトレイルとビーチは外しました。",
 "We left out the trails and beaches by a stream.":"川のそばのトレイルとビーチは外しました。"},window.I18N.ja);
 window.I18N_PAT.ja.forEach(function(p){ p[0]=p[0].replace('(?:Hurricane|Tropical Storm) (?:Warning|Watch))','(?:Hurricane|Tropical Storm) (?:Warning|Watch)|(?:Flash )?Flood (?:Warning|Advisory|Watch))'); });
+// A flood alert ends on a quarter of an hour: "12:15 PM".
+[15,30,45].forEach(function(m){ for(var h=0;h<24;h++) window.I18N.ja[(h%12||12)+':'+m+(h<12?' AM':' PM')]=(h<12?'午前':'午後')+h%12+'時'+m+'分'; });

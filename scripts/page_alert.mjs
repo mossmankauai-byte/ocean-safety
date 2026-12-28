@@ -72,7 +72,7 @@ function words(lang) {
   new Function('window', read(`data/i18n-${lang}.js`))(w);
   const D = w.I18N[lang], pats = w.I18N_PAT[lang], d = {}, p = [];
   for (const s of SAID) { if (D[s] == null) throw new Error(`page_alert: no ${lang} for "${s}" in data/i18n-${lang}.js`); d[s] = D[s]; }
-  for (const k of Object.keys(D)) if (/^(\d+|11:59|12:01) [AP]M$/.test(k)) d[k] = D[k];
+  for (const k of Object.keys(D)) if (/^(\d+(:15|:30|:45)?|11:59|12:01) [AP]M$/.test(k)) d[k] = D[k];
   for (const s of TIMED) {
     if (D[s] != null) { d[s] = D[s]; continue; }
     const hit = pats.find((x) => new RegExp('^(?:' + x[0] + ')$').test(s));
