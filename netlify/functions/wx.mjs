@@ -7,7 +7,7 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
-//   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane and tropical storm alerts for Hawaii)
+//   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane, tropical storm and flood alerts for Hawaii)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
 //   /api/wx?k=beaches&island=maui                       -> { at, time, b: { <beach id>: { wave, wind, ... } } } (our beach and island pages, and the daily job that writes them)
 //   /api/wx?k=rain&island=maui                          -> [{ utc_offset_seconds, hourly }] (the app's rain layer, one per grid point)
@@ -20,7 +20,7 @@
 
 import CARD_POINTS from './data/card_points.mjs';
 import { meteo, meteoPlan } from './data/open_meteo.mjs';
-import { nwsRank } from './data/nws_surf.mjs';
+import { nwsRank, NWS_FLOOD } from './data/nws_surf.mjs';
 
 const TZ = 'Pacific%2FHonolulu';
 
@@ -94,7 +94,9 @@ const inHawaii = (lats, lons) => {
 };
 
 // National Weather Service alerts for Hawaii, trimmed to the kinds the app reads (High Surf, tsunami,
-// hurricane and tropical storm: NWS_RANK in scripts/nws_surf.inc.js) and to the fields it reads. `at`
+// hurricane and tropical storm: NWS_RANK in scripts/nws_surf.inc.js, floods: NWS_FLOOD in
+// scripts/nws_flood.inc.js) and to the fields it reads. A flood alert keeps the area the Weather Service
+// has drawn (geometry), which can be a few valleys: a watch has none and goes by its codes. `at`
 // is when this copy was read from the Weather Service, so the app can tell an old cached copy from a
 // fresh one. An answer we cannot read is an error and is never cached, because the app must not take
 // "we could not look" for "there is no alert". The text of a bulletin is sent for High Surf only,
@@ -103,11 +105,12 @@ const NWS_URL = 'https://api.weather.gov/alerts/active?area=HI';
 const NWS_FIELDS = ['event', 'status', 'messageType', 'onset', 'effective', 'ends', 'expires'];
 export function trimAlerts(d, at = new Date().toISOString()) {
   if (!d || !Array.isArray(d.features) || !d.features.every((f) => f && f.properties && typeof f.properties.event === 'string')) return null;
-  const features = d.features.map((f) => f.properties).filter((p) => nwsRank({ ev: p.event })).map((p) => {
+  const flood = (p) => NWS_FLOOD.hasOwnProperty(p.event);
+  const features = d.features.filter((f) => nwsRank({ ev: f.properties.event }) || flood(f.properties)).map(({ properties: p, geometry }) => {
     const properties = { geocode: { UGC: (p.geocode && Array.isArray(p.geocode.UGC)) ? p.geocode.UGC : [] } };
     for (const k of NWS_FIELDS) properties[k] = p[k] ?? null;
     properties.description = /^High Surf/.test(p.event) ? p.description ?? null : null;
-    return { properties };
+    return flood(p) ? { geometry: geometry ?? null, properties } : { properties };
   });
   return { at, features };
 }

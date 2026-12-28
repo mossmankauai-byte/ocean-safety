@@ -3249,12 +3249,105 @@ const BEACH_NWS_ZONE={koloa_landing:'HIZ031',anini:'HIZ029',hanalei:'HIZ029',poi
     return hit;
   }
 /* NWS SURF MATCH end */
-// NWS.list: the alerts from the last answer we could read. NWS.at: when the server read them.
+/* NWS FLOOD MATCH start: copy of scripts/nws_flood.inc.js */
+  // NWS FLOOD MATCH. Which flood alert of the National Weather Service speaks of a place: a trail, an activity or a beach.
+  // index.html carries this block word for word between the NWS FLOOD MATCH markers, under the surf matcher, whose
+  // nwsOnIsland() it needs, and tests/nws/flood.mjs fails if the two differ. Change it here first.
+  //
+  // Floods stand apart from NWS_RANK, where every alert is about the shore and closes a beach. The Weather Service draws the
+  // land under a warning or an advisory on the map, often a few valleys for two or three hours. A watch has no such area: it
+  // goes out by forecast zones, hours before the rain, and counts here for the whole island.
+  //
+  // rank: the highest one at a place is the one its card names. Below 0 a flood is only possible. The words are after the Weather
+  // Service's definitions (weather.gov/safety/flood-watch-warning) and what State Parks tells hikers
+  // (dlnr.hawaii.gov/dsp/health-safety). call: the first line. why and act: what it means and what to do.
+  var NWS_FLOOD={
+    'Flash Flood Warning':{rank:3,call:'Keep away from streams',why:'A flash flood is happening or about to happen. A stream can rise within minutes, even where it is not raining.',act:'If you are near a stream or in a valley, move to higher ground now. Do not walk or drive through moving water.'},
+    'Flood Warning':{rank:2,call:'Keep away from streams and low ground',why:'Flooding is happening or about to happen.',act:'Stay on high ground, and do not walk or drive through moving water.'},
+    'Flood Advisory':{rank:1,call:'Keep out of streams',why:'Minor flooding is expected. Streams can rise, and water can stand on roads and low ground.',act:'Do not cross a stream that is fast, brown or above your knees. Wait until it goes down.'},
+    'Flood Watch':{rank:-1,call:'Be ready for streams to rise',why:'Heavy rain could cause flooding. A stream can rise within minutes, even where it is not raining.',act:'Stay clear of streams when it rains, and turn back when the water rises or turns brown.'}
+  };
+  NWS_FLOOD['Flash Flood Watch']=NWS_FLOOD['Flood Watch'];   // its older name, still sent now and then
+  function nwsFloodRank(a){return NWS_FLOOD[a.ev].rank;}
+  // Why it matters at this place. near: it lies in the area on the map. wet: a stream crosses the trail, runs by the place or
+  // reaches the sea at the beach (stream on the record, checked by scripts/test_stream_places.py).
+  var NWS_FLOOD_AT={
+    trail:{near:'This trail is in the area it covers, or close to it.',wet:'A stream crosses this trail or runs by it.'},
+    place:{near:'This place is in the area it covers, or close to it.',wet:'A stream or a river runs by this place.'},
+    beach:{near:'This beach is in the area it covers, or close to it.',wet:'A stream reaches the sea here and can carry mud, debris and bacteria into the water.'}
+  };
+  // The sentences of the notice at one place, after the one that names the alert and its time. kind: trail, place or beach.
+  function nwsFloodSays(a,kind,wet){
+    var w=NWS_FLOOD[a.ev],at=NWS_FLOOD_AT[kind];
+    return [].concat(a.area.length?at.near:[],wet?at.wet:[],w.why,kind==='beach'&&w.rank<0?[]:w.act);
+  }
+  // nwsFloods(json): the answer nwsRead takes in, its flood alerts out, as a list of their own. null when it cannot be read.
+  // Without ends a flood alert runs until the Weather Service takes it back (end false). to is then how long it counts when no
+  // newer answer comes in: a day.
+  function nwsFloods(j){
+    if(!j||!Array.isArray(j.features))return null;
+    var out=[],i,p,a,z;
+    for(i=0;i<j.features.length;i++){
+      p=j.features[i]&&j.features[i].properties;
+      if(!p||typeof p.event!=='string')return null;
+      if(!NWS_FLOOD.hasOwnProperty(p.event)||(p.status&&p.status!=='Actual')||p.messageType==='Cancel')continue;
+      a=Date.parse(p.onset||p.effective||'');z=Date.parse(p.ends||'');
+      out.push({ev:p.event,zones:(p.geocode&&Array.isArray(p.geocode.UGC))?p.geocode.UGC:[],area:nwsRings(j.features[i].geometry),
+        from:isFinite(a)?a:0,to:isFinite(z)?z:Date.now()+864e5,end:isFinite(z)});
+    }
+    return out;
+  }
+  // The same list as it was kept on the phone (os_nws_v1), without what has ended or cannot be read.
+  function nwsKept(l){return (Array.isArray(l)?l:[]).filter(function(a){return a&&NWS_FLOOD.hasOwnProperty(a.ev)&&Array.isArray(a.zones)&&Array.isArray(a.area)&&a.to>Date.now();});}
+  // The outer lines of a drawn area, each a list of [longitude, latitude]. With a part that cannot be read there is none, and the
+  // alert goes by island.
+  function nwsRings(g){
+    var l=g&&Array.isArray(g.coordinates)?g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]:[];
+    l=l.map(function(x){return x&&x[0];});
+    return l.every(function(r){
+      return Array.isArray(r)&&r.length>3&&r.every(function(c){return Array.isArray(c)&&typeof c[0]==='number'&&typeof c[1]==='number';});
+    })?l:[];
+  }
+  // Each island as circles, [latitude, longitude, km]. The county code of a warning on Molokaʻi or Lānaʻi is Maui's, so the area
+  // on the map has to reach the island itself.
+  var NWS_LAND={kauai:[[22.06,-159.53,27]],oahu:[[21.48,-157.96,40]],maui:[[20.9,-156.6,16],[20.76,-156.24,28]],hawaii:[[19.6,-155.5,85]]};
+  // Does alert a speak of place p, {isl, lat, lon, km, wet}? One with an area does when p lies in it or within km of its edge, because
+  // a stream brings the rain of the whole valley. One without goes by island. wet: a stream is there. A watch only says that a
+  // flood is possible, so it counts nowhere else. Without lat and lon p is the whole island.
+  function nwsFloodAt(a,p){
+    if(!nwsOnIsland(a,p.isl)||(nwsFloodRank(a)<0&&!p.wet))return false;
+    if(!a.area.length)return true;
+    if(typeof p.lat!=='number'||typeof p.lon!=='number')return NWS_LAND[p.isl].some(function(c){return nwsFloodAt(a,{isl:p.isl,lat:c[0],lon:c[1],km:c[2],wet:1});});
+    var kx=111.32*Math.cos(p.lat*Math.PI/180),ky=110.57;
+    return a.area.some(function(r){
+      var inside=false,near=1/0,i,j,x,y,u,v,dx,dy,t;
+      for(i=0,j=r.length-1;i<r.length;j=i++){
+        x=(r[j][0]-p.lon)*kx;y=(r[j][1]-p.lat)*ky;u=(r[i][0]-p.lon)*kx;v=(r[i][1]-p.lat)*ky;dx=u-x;dy=v-y;
+        if((y>0)!==(v>0)&&x-y*dx/dy>0)inside=!inside;
+        t=dx*dx+dy*dy;t=t?Math.max(0,Math.min(1,-(x*dx+y*dy)/t)):0;
+        near=Math.min(near,Math.sqrt(Math.pow(x+t*dx,2)+Math.pow(y+t*dy,2)));
+      }
+      return inside||near<=(p.km||0);
+    });
+  }
+  // The flood alert at place p at any moment from t0 to t1 (one moment when t1 is left out): the highest rank, then the one
+  // that ends last.
+  function nwsFlood(list,p,t0,t1){
+    var hit=null;t1=t1==null?t0:t1;
+    (list||[]).forEach(function(a){
+      var d=hit&&nwsFloodRank(a)-nwsFloodRank(hit);
+      if(t1>=a.from&&t0<a.to&&nwsFloodAt(a,p)&&(!hit||d>0||(d===0&&a.to>hit.to)))hit=a;
+    });
+    return hit;
+  }
+/* NWS FLOOD MATCH end */
+// NWS.list: the alerts from the last answer we could read. NWS.floods: its flood alerts. NWS.at: when the server read them.
 // NWS.failed: the newest try failed. A failed or old check never reads as "no alert": alerts we
 // already know stay up until their own end time, and nwsNote() says the check did not work.
-const NWS={list:null,at:0,failed:false,sig:'',timer:0,retry:0,busy:null};
+const NWS={list:null,floods:[],at:0,failed:false,sig:'',timer:0,retry:0,busy:null};
 const NWS_MAX_AGE=45*60*1000, NWS_EVERY=5*60*1000, NWS_AHEAD=24*60*60*1000, NWS_KEY='os_nws_v1';
-try{ const _n=JSON.parse(localStorage.getItem(NWS_KEY)||'null'); if(_n&&Array.isArray(_n.list)&&_n.at<=Date.now()){ NWS.list=_n.list.filter(a=>a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now()); NWS.at=+_n.at||0; } }catch(e){}
+try{ const _n=JSON.parse(localStorage.getItem(NWS_KEY)||'null'); if(_n&&Array.isArray(_n.list)&&_n.at<=Date.now()){ NWS.list=_n.list.filter(a=>a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now()); NWS.at=+_n.at||0;
+  NWS.floods=nwsKept(_n.floods); } }catch(e){}
 function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NWS_MAX_AGE; }
 // EARLY CONDITIONS, the app's half. The script of that name in <head> may already have sent this
 // request while the page was arriving. ask() is the caller's own request, unchanged. The first
@@ -3263,7 +3356,7 @@ function nwsChecked(){ return !!NWS.list && !NWS.failed && Date.now()-NWS.at<=NW
 // reached the server, or ctrl giving up first, ask() runs on the caller's own clock, as it always
 // did. An early request the server answered with an error gives null and is not sent again: the
 // caller's own request would have met the same error, and each caller already treats null as no
-// answer. Every later call runs ask(). got(at) says an early answer was used, and when it arrived.
+// answer. Every later call runs ask(). got(at) says an early answer was used, and when it was read.
 // fetchLiveFeed and waterFetch use it too. It stands inside the surf alert block because
 // scripts/sync_nws_copies.py copies this block into steward.html and p/demo.html, and nwsFetch
 // has to find it there. Those two pages send no early request, so in them it only runs ask().
@@ -3278,11 +3371,11 @@ function nwsFetch(){
   if(NWS.busy) return NWS.busy;
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),6000);
   NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{
-    const list=nwsRead(j), at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
+    const list=nwsRead(j), floods=nwsFloods(j)||[], at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
     // An answer older than the one we hold tells us nothing new, so it does not replace it.
     if(list && at && Date.now()-at<=NWS_MAX_AGE && at>=NWS.at){
-      NWS.list=list; NWS.at=at; NWS.failed=false;
-      try{ localStorage.setItem(NWS_KEY,JSON.stringify({at,list})); }catch(e){}
+      NWS.list=list; NWS.floods=floods; NWS.at=at; NWS.failed=false;
+      try{ localStorage.setItem(NWS_KEY,JSON.stringify({at,list,floods})); }catch(e){}
     } else {
       NWS.failed=true;
       clearTimeout(NWS.retry); NWS.retry=setTimeout(nwsRefresh,60e3);
@@ -3356,13 +3449,16 @@ const _nwsLink=u=>`<a href="https://${u}/" target="_blank" rel="noopener" style=
 const NWS_LINK=_nwsLink('www.weather.gov/hfo');
 // Where to look next under a tsunami or a storm alert: the map of the evacuation zones, or the Weather Service in Honolulu.
 function nwsMore(a){ return /^Tsunami/.test(a.ev) ? `<span>Map of the evacuation zones:</span> ${_nwsLink('tsunami.coast.noaa.gov')}` : `<span>The latest from the Weather Service:</span> ${NWS_LINK}`; }
-function nwsUnchecked(){
-  return `<span>Surf advisories could not be checked.</span> ${NWS.at?`<span>Last checked ${nwsWhen(NWS.at)}.</span> `:''}<span>Before you go in, look at</span> ${NWS_LINK}`;
+// x: the trail or the activity whose card it is on. Where a stream is, the flood alerts were looked for too.
+function _nwsWhat(x){ return !(x&&x.stream)?'surf advisories':x.sea||x.beach_id?'surf advisories and flood alerts':'flood alerts'; }
+function nwsUnchecked(x){
+  const what=_nwsWhat(x);
+  return `<span>${what[0].toUpperCase()+what.slice(1)} could not be checked.</span> ${NWS.at?`<span>Last checked ${nwsWhen(NWS.at)}.</span> `:''}<span>Before you go${what==='flood alerts'?'':' in'}, look at</span> ${NWS_LINK}`;
 }
 // nwsDown: the newest check failed or is too old. nwsUn: the text to show whenever there is no
 // good answer, the wait for the very first one included. Nothing reads green or calm until then.
 function nwsDown(){ return NWS.failed||(!!NWS.list&&!NWS.busy&&!nwsChecked()); }
-function nwsUn(){ return nwsChecked() ? '' : nwsDown() ? nwsUnchecked() : '<span>Checking for surf advisories.</span>'; }
+function nwsUn(x){ return nwsChecked() ? '' : nwsDown() ? nwsUnchecked(x) : `<span>Checking for ${_nwsWhat(x)}.</span>`; }
 // c: the conditions of a beach, a shore or a day. True while nothing there may read green or calm: no good check, or an
 // alert that starts within 24 hours (c.nws_soon), because surf can build before it does.
 function nwsHold(c){ return !!(nwsUn()||(c&&c.nws_soon)); }
@@ -3406,13 +3502,67 @@ function nwsPlace(x){
 }
 // While a tsunami or a storm alert tells people to keep away from the shore, the card of a place there gives no directions to it.
 function nwsNoWay(x){ return !!(x.sea||x.beach_id)&&!!nwsHalt(); }
-// The notice on the card of a trail or an activity, the counterpart of nwsNote. At a beach it is the note of that beach, with the
-// State's water advisory when there is one.
+// FLOODS. A flood alert speaks of streams and low ground, and most cover a few valleys for some hours. So each trail, activity and beach
+// is looked up on its own. stream on a record: a stream or a river crosses the trail, runs by the place or reaches the sea at the beach
+// (scripts/test_stream_places.py holds the reasons for the ones that name water and have none).
+// How far from its pin a place goes, in km: 3, or more for a long trail, because the pin stands where the walk starts.
+function _floodP(x){
+  const km=(x.length_mi||0)*1.609/(x.shape==='one way'?1:2);
+  return {isl:(window.ACTIVE&&ACTIVE.slug)||'kauai',lat:x.lat,lon:x.lon,km:Math.min(12,Math.max(3,km)),wet:!!x.stream};
+}
+// The flood alert for this place: now, or at any moment between t0 and t1.
+function nwsFloodFor(x,t0,t1){ return nwsFlood(NWS.floods,_floodP(x),t0==null?Date.now():t0,t1); }
+// The one in force at a beach. No beach in its area reads green, and where a stream reaches the sea it counts as brown water (bw).
+// A watch changes no call.
+function nwsFloodOn(b){ const a=nwsFloodFor(b); return a&&nwsFloodRank(a)>0?a:null; }
+// The strongest one on the island, or at any place of one side of it. A watch counts on every side.
+function nwsFloodArea(region,t0,t1){
+  const t=t0==null?Date.now():t0, all=nwsFlood(NWS.floods,{isl:(window.ACTIVE&&ACTIVE.slug)||'kauai',wet:1},t,t1); let hit=null;
+  if(!all||!region) return all;
+  B.filter(b=>b.r===region).concat(_inSide(ACTS,region),_sideTrails(region)).forEach(x=>{
+    const a=nwsFlood(NWS.floods,{..._floodP(x),wet:1},t,t1); if(a&&(!hit||nwsFloodRank(a)>nwsFloodRank(hit))) hit=a;
+  });
+  return hit;
+}
+// The places of a list on one side of the island. A record can name a town or a district instead: `also` in ISLANDS says which side has it.
+function _inSide(list,region){
+  const also=(((window.ACTIVE&&ACTIVE.regions)||[]).find(g=>g.r===region)||{}).also||[];
+  return region?list.filter(x=>x.r===region||also.includes(x.r)):list;
+}
+// The trails of one side. On Kauaʻi they go by the names of the park areas.
+function _sideTrails(region){
+  const own={'North Shore':['Napali Coast'],'West Side':['Kokee','Waimea Canyon']}[region]||[];
+  return _inSide(HIKES,region).concat(region?HIKES.filter(h=>own.includes(h.r)):[]);
+}
+const _floodName=a=>`<b>${a.ev}</b> <span>${NWS_FLOOD[a.ev].call}.</span>`;
+function _floodWhen(a){ return a.from<=Date.now() ? nwsSay(a) : `<span>A National Weather Service ${a.ev} starts ${nwsWhen(a.from)}.</span>`; }
+// The notice of the one in force at a place, or of one that starts there within 24 hours. kind: trail, place or beach.
+function nwsFloodNote(kind,x){
+  const t=Date.now(), a=nwsFloodFor(x)||nwsFloodFor(x,t,t+NWS_AHEAD);
+  return a?_nwsBox(nwsFloodRank(a)>1,`${_floodName(a)}<br>${_floodWhen(a)} ${nwsFloodSays(a,kind,x.stream).map(s=>`<span>${s}</span>`).join(' ')} ${nwsMore(a)}`):'';
+}
+// The same for a side or the island, in Today's Outlook.
+function nwsFloodAreaNote(region){
+  const t=Date.now(), a=nwsFloodArea(region)||nwsFloodArea(region,t,t+NWS_AHEAD), w=a&&NWS_FLOOD[a.ev];
+  return a?_nwsBox(nwsFloodRank(a)>1,`${_floodName(a)}<br>${_floodWhen(a)} ${a.area.length?_floodPart+' ':''}<span>${w.why}</span> <span>${w.act}</span> ${nwsMore(a)}`):'';
+}
+const _floodPart='<span>It covers part of this island.</span>';
+// The notices on the card of a trail or an activity: what the alerts say of its shore and of its stream. A flood warning comes before high
+// surf, an advisory or a watch after it.
 function nwsPlaceNote(kind,x){
-  const s=nwsPlace(x), un=x.sea||x.beach_id?nwsUn():'', b=x.beach_id&&B.find(y=>y.id===x.beach_id), big=nwsBig();
-  if(b) return nwsNote(b)+_stateAdvNotice(b,{water:waterFor(b)});
-  if(big&&!(s&&s.a&&!NWS_WORDS[s.a.ev])) return nwsBigNote(big);   // wherever on the island the place is
+  const b=x.beach_id&&B.find(y=>y.id===x.beach_id), sea=_nwsSeaNote(kind,x,b), at=b||x, a=nwsFloodFor(at);
+  const flood=nwsFloodNote(b?'beach':kind==='hike'?'trail':'place',at);
+  return a&&nwsFloodRank(a)>1&&!nwsBig()?flood+sea:sea+flood;
+}
+// The counterpart of nwsNote. At a beach (b) it is the note of that beach, with the State's water advisory when there is one.
+function _nwsSeaNote(kind,x,b){
+  const s=nwsPlace(x), un=x.sea||x.beach_id||x.stream?nwsUn(x):'', big=nwsBig(), t=Date.now();
   const at=`<span>${kind==='hike'?'Part of this trail is close to the water.':'This place is close to the water.'}</span>`;
+  if(b) return nwsNote(b)+_stateAdvNotice(b,{water:waterFor(b)});
+  if(big&&!(s&&s.a&&!NWS_WORDS[s.a.ev])){   // wherever on the island the place is, and under a storm watch the high surf that is to come
+    const n=nwsRank(big)<0&&_seaShores(x).map(y=>nwsSoon(NWS.list,_nwsB(y),t,t+NWS_AHEAD)).filter(Boolean).sort((p,q)=>p.from-q.from||nwsRank(q)-nwsRank(p))[0];
+    return nwsBigNote(big)+(n?_nwsBox(false,`<b>${n.ev}</b><br>${nwsSayAhead(n)} ${at}`):'');
+  }
   if(s&&s.a) return _nwsBox(true,`<b>${s.a.ev}</b><br>${nwsSay(s.a,s.b)} ${at} <span>Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.</span>${s.n?' '+nwsSayAhead(s.n):''}${un?'<br>'+un:''}`);
   if(s) return _nwsBox(false,`<b>${s.n.ev}</b><br>${nwsSayAhead(s.n)} ${at}${un?'<br>'+un:''}`);
   return un?_nwsBox(false,un):'';
@@ -3420,28 +3570,31 @@ function nwsPlaceNote(kind,x){
 // Runs at the end of every rescore: the bar under the header, and a timer for the next moment an
 // alert starts, ends or comes within 24 hours, or the last check gets too old, so an open page changes on time.
 function nwsPaint(){
-  const bar=document.getElementById('nws-bar'), un=nwsDown(), big=nwsBig(), w=big&&NWS_WORDS[big.ev];
-  const say=(w?`<b>${big.ev}</b> ${nwsRank(big)>0?`<span>${w.call}.</span> `:`<span>${w.why}</span> `}<span>${w.act}</span> ${nwsMore(big)}`:'')+(un?(w?'<br>':'')+nwsUnchecked():'');
+  const bar=document.getElementById('nws-bar'), un=nwsDown(), big=nwsBig(), w=big&&NWS_WORDS[big.ev], fl=nwsFloodArea(), f=fl&&nwsFloodRank(fl)>2?fl:null;
+  const say=[w&&`<b>${big.ev}</b> ${nwsRank(big)>0?`<span>${w.call}.</span> `:`<span>${w.why}</span> `}<span>${w.act}</span> ${nwsMore(big)}`,
+    f&&`${_floodName(f)} ${f.area.length?_floodPart+' ':''}${w?'':`<span>${NWS_FLOOD[f.ev].act}</span> `}${nwsMore(f)}`, un&&nwsUnchecked()].filter(Boolean).join('<br>');
   if(bar&&bar._say!==say){
-    const was=bar.hidden, red=w&&nwsRank(big)>0; bar._say=say; bar.innerHTML=say; bar.hidden=!say;
+    const was=bar.hidden, red=f||w&&nwsRank(big)>0; bar._say=say; bar.innerHTML=say; bar.hidden=!say;
     bar.style.background=red?'#fee2e2':'#fef3c7'; bar.style.borderBottomColor=red?'#b91c1c':'#d97706'; bar.style.color=red?'#7f1d1d':'#78530a';
-    if(was===!!say||w) try{ if(map) map.invalidateSize({pan:false}); }catch(e){}
+    if(was===!!say||w||f) try{ if(map) map.invalidateSize({pan:false}); }catch(e){}
   }
   // The signature of what this rescore drew. When it moved, the open sheet is out of date: a card
   // opened before the alerts answer came in must not keep its old verdict.
-  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon); }).join('')+_nwsPlaces();
+  const was=NWS.sig; NWS.sig=_nwsState()+'|'+B.map(b=>{ const r=scored[b.id], c=(r&&r._c)||{}; return _nwsMark(b,c.nws,c.nws_soon,c.flood); }).join('')+_nwsPlaces()+_floodMark();
   if(was!==NWS.sig) nwsRedraw();
-  const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).forEach(a=>at.push(a.from-NWS_AHEAD,a.from,a.to));
+  const now=Date.now(), at=[NWS.at+NWS_MAX_AGE+1000]; (NWS.list||[]).concat(NWS.floods).forEach(a=>at.push(a.from-NWS_AHEAD,a.from,a.to));
   const next=Math.min.apply(null,at.filter(t=>t>now));
   clearTimeout(NWS.timer); if(isFinite(next)) NWS.timer=setTimeout(nwsTick,Math.min(next-now+250,36e5));
 }
 function _nwsState(){ return nwsChecked()?'ok':nwsDown()?'down':'wait'; }
-// What the alerts say of one beach: the one in force (a), the one that follows it, the one to come (n).
+// What the alerts say of one beach: the one in force (a), the one that follows it, the one to come (n), the flood alert (f).
 // Without an end of its own an alert gets a new "to" at every read, which is no change.
-function _nwsMark(b,a,n){ return a||n?b.id+[a,a&&nwsNext(NWS.list,a,_nwsB(b)),n].map(x=>x?x.ev+x.from+'-'+(x.end?x.to:''):'').join('|'):''; }
-function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a)); }).join('')+_nwsPlaces(); }
+function _nwsMark(b,a,n,f){ return a||n||f?b.id+[a,a&&nwsNext(NWS.list,a,_nwsB(b)),n,f].map(x=>x?x.ev+x.from+'-'+(x.end?x.to:''):'').join('|'):''; }
+function _nwsSig(){ return _nwsState()+'|'+B.map(b=>{ const a=nwsFor(b); return _nwsMark(b,a,nwsAhead(b,a),nwsFloodOn(b)); }).join('')+_nwsPlaces()+_floodMark(); }
 // A trail or a lookout can lie in a zone, or face a way, that no beach here does, so they have marks of their own.
 function _nwsPlaces(){ return HIKES.concat(ACTS).filter(x=>x.sea).map(x=>{ const s=nwsPlace(x); return s?_nwsMark(s.b,s.a,s.n):''; }).join(''); }
+// The flood alerts that are out or start within 24 hours. One can be on any card, so one mark does for all of them.
+function _floodMark(){ const t=Date.now(); return NWS.floods.filter(a=>t<a.to&&t>=a.from-NWS_AHEAD).map(a=>a.ev+a.from+'-'+(a.end?a.to:'')+(t>=a.from)+a.zones+a.area).join('|'); }
 // Repaint only when something changed, open sheet included.
 async function nwsTick(){
   if(!map) return;   // boot() is still loading the island. It rescores once the map exists, alerts included.
@@ -3472,18 +3625,22 @@ function nwsRedraw(){
   sc.scrollTop=y; sh.scrollTop=box;
 }
 async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
-// SURF, TSUNAMI AND STORM ALERTS ON THIS OLDER COPY. steward.html and p/demo.html carry their own older version of the
+// SURF, TSUNAMI, STORM AND FLOOD ALERTS ON THIS OLDER COPY. steward.html and p/demo.html carry their own older version of the
 // app, so the alert is added around its functions and not inside each screen. A covered beach
 // has no surf number here (it reads as unknown), gate() stops it, and the card opens with the alert.
 // Written by scripts/sync_nws_copies.py. Change scripts/nws_surf_copies.inc.js, not this text.
 {
   const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score,
     m0=matchTour, i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict,
-    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour;
+    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour, w1=bw;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);   // the reason that makes a pin red here, whatever the alert. openSheet puts its name on the card.
+  // Floods, as in index.html: no beach in the area is green, and one by a stream reads brown water. The trails and activities here have no
+  // stream on their records, so a flood watch shows on beaches alone.
+  bw=(b,c)=>!!(b.stream&&c&&c.flood)||w1(b,c);
+  const rising=a=>a&&nwsFloodRank(a)>0;
   // Green needs a working alert check, and no alert that starts within 24 hours (nwsHold).
-  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&nwsHold(c)) r.status='yellow'; return r; };
-  regionStatus=r=>{ const s=q0(r); return nwsHalt()?'poor':s==='good'&&(nwsUn()||nwsArea(r,Date.now())||nwsAreaAhead(r))?'ok':s; };
+  score=(b,c,i)=>{ const r=s0(b,c,i); if(r.status==='green'&&(nwsHold(c)||c.flood)) r.status='yellow'; return r; };
+  regionStatus=r=>{ const s=q0(r); return nwsHalt()?'poor':s==='good'&&(nwsUn()||nwsArea(r,Date.now())||nwsAreaAhead(r)||rising(nwsFloodArea(r)))?'ok':s; };
   getRegionConditions=r=>{ const c=g1(r); if(c) c.nws_soon=nwsAreaAhead(r); return c; };
   getDayConditions=i=>{ const c=d0(i); if(c){ c.nws_soon=i===0?nwsAreaAhead(null):null; c.day_idx=i; } return c; };
   const plain=(h,c)=>nwsHold(c)?h.replace(/Calm water|Flat surf/,'Small surf').replace(/Calm( · [\d.]+ ft)/,'Small$1'):h;
@@ -3491,14 +3648,18 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   weatherBar=c=>plain(w0(c),c);
   outlookChipsHtml=c=>plain(h0(c),c);
   matchTour=(t,c)=>{
-    const m=m0(t,c), n=c&&c.nws_soon, day=(c&&c.day_idx)||0, h=nwsHalt(day), w=day||h?null:nwsBig();
+    const m=m0(t,c), n=c&&c.nws_soon, day=(c&&c.day_idx)||0, h=nwsHalt(day), w=day||h?null:nwsBig(), d=_nwsDay(day);
     if(h) return {level:'no',reason:h.ev+' in effect'};
     if(w&&m.level==='yes') return {level:'maybe',reason:nwsStarts(w)+'. Ask the operator before you book'};
+    // Tours have no meeting place here: a flood warning anywhere on the island counts for those on land and for the river kayak.
+    const f=m.level==='yes'&&t&&(t.category!=='water'||t.id==='726812')&&nwsFloodArea(null,d[0],d[1]);
+    if(f&&nwsFloodRank(f)>1) return {level:'maybe',reason:f.ev+' in effect. Ask the operator before you book'};
     if(!t||t.category!=='water'||m.level!=='yes'||!nwsHold(c)) return m;
     return {level:'maybe',reason:(n?nwsStarts(n)+'.':'Surf advisories are not checked yet.')+' Ask the operator before you book'};
   };
-  // On a day with a tsunami or a storm alert: no trail, no tour and no plan, and the sheet says why.
-  bestTrailsForRegion=r=>nwsHalt()?[]:b0(r);
+  // On a day with a tsunami or a storm alert: no trail, no tour and no plan, and the sheet says why. A flood alert, or one that starts within 24
+  // hours, takes out the trails in its area and, wherever on the island it is, those by a stream.
+  bestTrailsForRegion=r=>{ const t=Date.now(), any=nwsFloodArea(null,t,t+NWS_AHEAD); return nwsHalt()?[]:b0(r).filter(h=>!(h.stream&&(any||nwsUn(h)))&&!nwsFloodFor(h,t,t+NWS_AHEAD)); };
   pickFeaturedTour=c=>nwsHalt((c&&c.day_idx)||0)?null:a0(c);
   renderToursSheetContent=()=>{
     const h=nwsHalt(Array.isArray(FORECAST)&&FORECAST[_selectedDayIdx]?_selectedDayIdx:0), sc=document.getElementById('sc'); if(!h) return u0();
@@ -3506,31 +3667,47 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     sc.style.display=''; sc.innerHTML=`<div data-tours="${h.ev}"></div>${nwsBigNote(h)}<div style="margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--mute)">No tours are listed for this day while it is in effect.${back}</div>`;
   };
   if(typeof buildPlanDay==='function'){
-    const l0=buildPlanDay, y0=_planWhy, z0=renderPlanDay;
-    buildPlanDay=()=>nwsHalt(_planDay)?[]:l0();
-    _planWhy=()=>{ const h=nwsHalt(_planDay); return h?`${nwsBigNote(h)} <span>We make no plan for this day while it is in effect.</span>`:y0(); };
+    const l0=buildPlanDay, y0=_planWhy, z0=renderPlanDay, j0=planSwap;
+    // No stop outdoors in the area of a flood alert. The walks here have no place on the map, so they go with their side of the island.
+    const wet=()=>{ const d=_nwsDay(_planDay); return nwsFloodArea(_planArea,d[0],d[1]); };
+    const dry=x=>{ const d=_nwsDay(_planDay); return /^(food|drink)$/.test(x.kind)||!x.ref||!(x.ref.lat?nwsFloodFor(x.ref,d[0],d[1]):rising(wet())); };
+    const own=x=>!/^(walk|bike)$/.test(x.kind)||!window.ACTIVE||ACTIVE.slug==='kauai';   // the walks in this copy are all on Kauaʻi
+    buildPlanDay=()=>nwsHalt(_planDay)?[]:l0().filter(x=>own(x)&&dry(x));
+    _planWhy=()=>{ const h=nwsHalt(_planDay), f=h?null:wet(); return h?`${nwsBigNote(h)} <span>We make no plan for this day while it is in effect.</span>`:y0()+(rising(f)?` ${_floodWhen(f)} <span>We left out the trails and beaches in its area.</span>`:''); };
+    // A Swap list offers only what the plan itself may hold, and no beach under a surf alert that day.
+    planSwap=i=>{
+      j0(i); const d=_nwsDay(_planDay), of={beach:B,hike:HIKES,walk:WALKS,bike:PLAN_BIKE};
+      document.querySelectorAll('#sc .plan-opt').forEach(e=>{
+        const m=/planApply\(\d+,'(\w+)','(.+?)'\)/.exec(e.getAttribute('onclick')), x=m&&{kind:m[1],ref:(of[m[1]]||[]).find(y=>y.id===m[2])};
+        if(x&&x.ref&&!(own(x)&&dry(x)&&!(x.kind==='beach'&&nwsFor(x.ref,d[0],d[1])))) e.remove();
+      });
+    };
     renderPlanDay=()=>{ z0(); if(nwsHalt(_planDay)){ const f=document.querySelector('#sc .plan-foot'); if(f) f.remove(); } };
   }
   // The notice of such an alert on top of every other card and of the Outlook, where no activity is called good under one.
   // While it keeps people from the shore, no card of a beach, a trail, an activity or a rip current gives the way there.
   const noWay=sc=>{ if(nwsHalt()) sc.querySelectorAll('a[href^="https://maps.google.com/"]').forEach(e=>e.remove()); };
-  const top=(n,html)=>{ const f=window[n]; if(f) window[n]=(...a)=>{ const out=f(...a), sc=document.getElementById('sc'); if(sc){ sc.insertAdjacentHTML('afterbegin',html()); if(/Hike|Act|Channel/.test(n)) noWay(sc); } return out; }; };
-  ['openHikeSheet','openActSheet','openStaySheet','openMarketSheet','openFoodSheet','openGrocerySheet','openGasSheet','openCraftSheet','openDrinkSheet','openVenueSheet','openTownList','openSavedSheet','openChannelSheet','openPoiSheet'].forEach(n=>top(n,nwsBigHere));
+  const top=(n,html)=>{ const f=window[n]; if(f) window[n]=(...a)=>{ const out=f(...a), sc=document.getElementById('sc'); if(sc){ sc.insertAdjacentHTML('afterbegin',html(...a)); if(/Hike|Act|Channel/.test(n)) noWay(sc); } return out; }; };
+  // The card of a trail or an activity also names a flood alert there, and changes with it while it is open (nwsRedraw).
+  window._stateAdvNotice=window._stateAdvNotice||(()=>''); window.waterFor=window.waterFor||(()=>null);   // the State's water advisories are not read here
+  const place=(kind,list)=>id=>{ const x=list().find(y=>y.id===id); return x?`<div data-nws-place="${kind}:${id}">${nwsPlaceNote(kind,x)}</div>`:''; };
+  top('openHikeSheet',place('hike',()=>HIKES)); top('openActSheet',place('act',()=>ACTS));
+  ['openStaySheet','openMarketSheet','openFoodSheet','openGrocerySheet','openGasSheet','openCraftSheet','openDrinkSheet','openVenueSheet','openTownList','openSavedSheet','openChannelSheet','openPoiSheet'].forEach(n=>top(n,nwsBigHere));
   let calls=null;
   const x0=renderOutlookSheet;
   renderOutlookSheet=()=>{
     if(!calls) calls=ACTIVITY_OUTLOOKS.map(a=>{ const s=a.score; a.score=c=>{ const r=s(c), w=nwsBig(); return w&&(nwsRank(w)>0||r.level==='good')?{...r,level:nwsRank(w)>0?'poor':'ok',why:w.ev+' in effect'}:r; }; return s; });
     return x0();
   };
-  top('renderOutlookSheet',()=>nwsBig()?nwsBigNote(nwsBig()):'');
-  kidOK=(b,c)=>!c.nws&&!c.nws_soon&&k0(b,c);
+  top('renderOutlookSheet',()=>(nwsBig()?nwsBigNote(nwsBig()):'')+nwsFloodAreaNote((OUTLOOK_REGIONS.find(g=>g.key===window._outlookRegion)||{}).r));
+  kidOK=(b,c)=>!c.nws&&!c.nws_soon&&!c.flood&&k0(b,c);
   // A saved beach under an alert is red and names it, as in index.html, not yellow with a made up height. One with an alert
   // within 24 hours is not green.
   savedVerdict=c=>{
     const v=v0(c), a=v&&v.status!=='warning'&&nwsFor(c.item), n=v&&v.status==='green'&&nwsAhead(c.item);
     return a?{status:'red',color:OS_VERDICT_COL.red,reason:a.ev+' in effect'}:n?{status:'yellow',color:OS_VERDICT_COL.yellow,reason:nwsStarts(n)}:v;
   };
-  getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); c.nws_soon=nwsAhead(b,c.nws); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
+  getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); c.nws_soon=nwsAhead(b,c.nws); c.flood=nwsFloodOn(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch()]); };
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
@@ -3548,11 +3725,11 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   pushItemRoute=(...a)=>{ if(!window._nwsQuiet) p0(...a); };
   openSheet=id=>{
     const out=o0(id), b=B.find(x=>x.id===id), sc=document.getElementById('sc'); if(!b||!sc) return out;
-    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}" style="margin-bottom:12px">${nwsNote(b)}</div>`);
+    sc.insertAdjacentHTML('afterbegin',`<div data-nws-beach="${b.id}" style="margin-bottom:12px">${nwsNote(b)}${nwsFloodNote('beach',b)}</div>`);
     const a=nwsFor(b), w=a&&NWS_WORDS[a.ev]&&document.createTreeWalker(sc,4);
     while(w&&w.nextNode()) if(/Surf Too High/.test(w.currentNode.data)) w.currentNode.data=w.currentNode.data.replace('Surf Too High',a.ev);
     if(a) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','red')||e.classList.replace('amber','red'));
-    else if(nwsAhead(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','amber'));
+    else if(nwsAhead(b)||nwsFloodOn(b)) sc.querySelectorAll('.ib-hero').forEach(e=>e.classList.replace('green','amber'));
     noWay(sc); return out;
   };
   // The map buttons sit at fixed heights here. The notice bar pushes the rest of the page down, so

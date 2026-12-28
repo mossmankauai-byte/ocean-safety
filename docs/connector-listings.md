@@ -27,7 +27,7 @@ Wait until the pull request that adds the card and the new tools is merged and l
 | find_native_species | Find native species | Plants and animals found only in Hawaiʻi, with where they are recorded and notes with a named source |
 
 All eleven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
-An answer on beaches, trails, markets, rip currents, tides or things to do opens with the National Weather Service surf, storm or tsunami alert in effect there, and the row of each place names its own.
+An answer on beaches, trails, markets, rip currents, tides or things to do opens with the National Weather Service surf, flood, storm or tsunami alert in effect there, and the row of each place names its own.
 
 ## 1. Claude connector directory
 

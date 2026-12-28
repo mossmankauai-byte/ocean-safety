@@ -8,7 +8,8 @@
  *    names for that beach, its end, and stay out, with the beach's own line left out.
  * 3. An alert that starts later, one that arrives while the page is open, and a check that failed or is
  *    still waiting, on a page written with an alert and on one without. A tsunami or a storm alert on the
- *    days of tests/nws/big.json: the message says what to do and ends there.
+ *    days of tests/nws/big.json: the message says what to do and ends there. The same under a flood warning or advisory
+ *    (tests/nws/flood.json). Under a flood watch, or before a flood alert starts, the beach keeps its own line.
  * 4. The counts: one share_tap for a tap, share_sent only when the menu was finished, one share_landing for
  *    a visit on a shared link, and the same mark on the rest of that visit (ph.js).
  * 5. With no share menu, the button copies the whole message.
@@ -132,6 +133,28 @@ for (const c of JSON.parse(read('tests/nws/big.json'))) await each(some, c.now, 
   ok(!r.text.includes(p.say) && !/before you go/.test(r.text) && r.text.length <= 420, `${x}: ${r.text.length} characters: ${r.text}`);
 });
 ok(bigs > 60, `a tsunami or a storm alert on ${bigs} messages, so those checks prove little`);
+
+// Flood alerts go by the area on the map. Which one speaks of a beach is the rule's own answer (scripts/nws_flood.inc.js).
+const rule = (now) => new Function('Date', `${read('scripts/nws_surf.inc.js')}${read('scripts/nws_flood.inc.js')}; return { NWS_FLOOD, nwsFloods, nwsFlood };`)(Object.assign(class extends Date {}, { now: () => now }));
+const recs = JSON.parse(read('netlify/functions/data/beaches.json')).beaches, floods = { 'a warning or an advisory': 0, 'a watch': 0, 'one to come': 0, 'high surf too': 0 };
+const byStream = beaches.filter((p, i) => i % 8 === 0 || recs.find((b) => b.island === p.isl && b.id === p.id).stream_mouth);
+for (const c of JSON.parse(read('tests/nws/flood.json'))) {
+  const t = Date.parse(c.now), F = rule(t), l = F.nwsFloods({ features: c.features });
+  await each(byStream, c.now, answer(c), {}, (p, r) => {
+    const b = recs.find((q) => q.island === p.isl && q.id === p.id), P = { isl: p.isl, lat: b.lat, lon: b.lon, km: 3, wet: b.stream_mouth }, on = F.nwsFlood(l, P, t), a = on || F.nwsFlood(l, P, t, t + 864e5), w = a && F.NWS_FLOOD[a.ev];
+    const x = `${c.name}, ${p.t}/${p.id}: ${r.text}`, surf = /High Surf \w+ is in effect/.test(r.text), storm = (c.big || {})[p.isl], sent = r.text.match(/A National Weather Service (?:Flash )?Flood [^.]+\./g) || [];
+    ok(sent.length === (a ? 1 : 0) && (!a || sent[0].includes(`${a.ev} ${on ? 'is in effect' : 'starts '}`)), `the flood alert: ${x}`);
+    ok(!/undefined|\bnull\b|[<>\u2012-\u2015]|\.\.|\s\s/.test(r.text) && r.text.length <= 520, `${r.text.length} characters: ${x}`);
+    if (storm && (!/Watch$/.test(storm) || !on)) return ok(!r.text.includes(p.say), `the beach's own line beside a ${storm}: ${x}`);
+    if (on && w.rank > 0) {
+      floods['a warning or an advisory']++; if (surf) floods['high surf too']++;
+      return ok(r.text.endsWith(`. ${P.wet || surf ? `${OUT} ` : ''}${w.call}. ${w.act} Open the live page: ${HOST}${p.url}?via=msg`) && !r.text.includes(p.say), `what to do: ${x}`);
+    }
+    if (a) floods[on ? 'a watch' : 'one to come']++;
+    ok(r.text.endsWith(`${surf ? OUT : p.say} ${TAIL}${HOST}${p.url}?via=msg`), `the beach's own line: ${x}`);
+  });
+}
+for (const [k, n] of Object.entries(floods)) ok(n > (k === 'high surf too' ? 0 : 3), `${k}: on ${n} messages only`);
 
 // The check failed or has not come back: the page falls back on what it was written with.
 const hana = beaches.find((p) => p.id === 'hanalei'), UN = 'Surf advisories could not be checked just now.';

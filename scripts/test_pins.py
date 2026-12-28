@@ -33,6 +33,7 @@ RAN = 0
 ON_FILL = {"magic_island"}
 # Says that it was once America's first restaurant on Yelp. That is the place's own claim to fame, not our score.
 SAID = {"da_poke_shack"}
+SPOT = r'"lat(?:itude)?": (-?[\d.]+), "lon(?:gitude)?": (-?[\d.]+)'
 OIL = {"chevron", "texaco", "shell", "76", "hele", "costco", "safeway", "aloha", "tesoro"}
 LISTS = {"beaches": "B", "hikes": "HIKES", "acts": "ACTS", "foods": "FOODS", "food_trucks": "FOOD_TRUCKS", "drinks": "DRINKS",
          "gas_stations": "GAS_STATIONS", "local_crafts": "LOCAL_CRAFTS", "groceries": "GROCERIES", "fmarkets": "FMARKETS", "channels": "CHANNELS"}
@@ -151,9 +152,15 @@ def main():
     pages = [p for t in ("today", "maui/today", "oahu/today", "big-island/today") for p in sorted((ROOT / t).glob("*.html")) if p.stem in pins]
     ok(len(pages) == 154, f"{len(pages)} beach pages, expected 154")
     for p in pages:
-        held = re.findall(r'"lat(?:itude)?": (-?[\d.]+), "lon(?:gitude)?": (-?[\d.]+)', p.read_text(encoding="utf-8"))
-        ok(len(held) == 2 and all([float(a), float(o)] == pins[p.stem] for a, o in held),
-           f"{p.relative_to(ROOT)} stands on an old pin. Run python3 scripts/sync_nws_copies.py")
+        # Three times its own: for search engines, for what is close by and for the flood alerts. Once that of the beach it suggests instead.
+        t = p.read_text(encoding="utf-8")
+        near, link = re.search(r'"alt": \{[^}]*\}', t), re.search(r'<a class="alt"[^>]* href="[^"]*/([\w-]+)"', t)
+        held = [(p.stem, *x) for x in re.findall(SPOT, t.replace(near[0], "") if near else t)]
+        ok(len(held) == 3, f"{p.relative_to(ROOT)} holds its position {len(held)} times, expected 3")
+        ok(not near or link, f"{p.relative_to(ROOT)} holds the position of another beach and has no link to one")
+        held += [(link[1].replace("-", "_"), *x) for x in re.findall(SPOT, near[0])] if near and link else []
+        ok(all([float(a), float(o)] == pins.get(b) for b, a, o in held),
+           f"{p.relative_to(ROOT)} stands on an old pin, or tells search engines one. Run python3 scripts/sync_nws_copies.py")
     desk = node("scripts/build_dashboard_places.mjs", "--check")
     ok(desk.returncode == 0, (desk.stdout + desk.stderr).strip()[:300])
 

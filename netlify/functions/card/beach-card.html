@@ -366,10 +366,10 @@ h1:focus{outline:none}
     var box = $('alerts'); box.textContent = '';
     list.forEach(function (a) {
       if (!str(a.event)) return;
-      var d = el('div', 'alert'), t = el('div', '', [str(a.event)].concat(Array.isArray(a.islands) ? a.islands.map(str) : []).join(', '));
+      var d = el('div', 'alert'), t = el('div', '', [str(a.event)].concat(Array.isArray(a.islands) ? a.islands.map(function (i) { return (a.part_of_island === true ? 'part of ' : '') + str(i); }) : []).join(', '));
       d.appendChild(art('hazard'));
       t.appendChild(el('small', '', 'National Weather Service' + (edge(a.starts) ? ', starts ' + edge(a.starts) : '') + (edge(a.ends, true) ? ', until ' + edge(a.ends, true) : '')));
-      if (str(a.what_to_do)) t.appendChild(el('small', '', str(a.what_to_do)));   // a tsunami or a storm alert
+      if (str(a.what_to_do) || str(a.what_it_means)) t.appendChild(el('small', '', str(a.what_to_do) || str(a.what_it_means)));   // a tsunami, a storm or a flood alert
       d.appendChild(t); box.appendChild(d);
     });
   }

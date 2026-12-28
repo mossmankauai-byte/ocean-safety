@@ -10,16 +10,16 @@
 // Beach records, rip channels, trails, farmers markets and family activities come from data/beaches.json,
 // and the in chat card from data/card.json (source: card/beach-card.html). Both are built by
 // scripts/build_assistant_data.mjs. Ahupuaʻa and native species come from data/culture.json, built by
-// python3 scripts/build_culture_pages.py --assistant. The surf alert rule in data/nws_surf.mjs is the app's own,
-// copied by scripts/sync_nws_copies.py, and the line it makes for one place in data/nws_lines.mjs is the one on our
-// pages, written by scripts/page_alert.mjs. No stays, tours or other paid listings are served.
+// python3 scripts/build_culture_pages.py --assistant. The rules for surf and flood alerts in data/nws_surf.mjs are the
+// app's own, copied by scripts/sync_nws_copies.py, and the line they make for one place in data/nws_lines.mjs is the one
+// on our pages, written by scripts/page_alert.mjs. No stays, tours or other paid listings are served.
 // The card follows the MCP Apps extension (spec 2026-01-26): a ui:// resource the beach tools point to.
 // Hosts without card support get the same text and structuredContent as before.
 
 import DATA from './data/beaches.json' with { type: 'json' };
 import CARD from './data/card.json' with { type: 'json' };
-import { NWS_WORDS, nwsRank, nwsRead, nwsDirs, nwsCovers } from './data/nws_surf.mjs';
-import { list as inWords, mark, line } from './data/nws_lines.mjs';
+import { NWS_WORDS, NWS_FLOOD, nwsRank, nwsRead, nwsDirs, nwsCovers, nwsFloods, nwsFlood, nwsFloodAt, nwsFloodRank, nwsFloodSays } from './data/nws_surf.mjs';
+import { list as inWords, mark, line, floodLine, till } from './data/nws_lines.mjs';
 import { meteo } from './data/open_meteo.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 
@@ -448,21 +448,22 @@ const recentAlerts = async () => (Math.abs(Date.now() - readAt) < 6e4 ? { checke
 // The alerts for one beach. A surf alert follows the same rule as the app (scripts/nws_surf.inc.js): the zone, then
 // the shores the bulletin names, and anything unclear counts as covered. One that names only other shores is
 // kept apart, so the answer never says there is no advisory in the area. A tsunami, hurricane or tropical storm alert
-// covers the whole island, whichever of its zones or counties it names.
+// covers the whole island, whichever of its zones or counties it names. A flood warning names a county and draws its area on the map.
 function alertsFor(b, state, point) {
   const here = { zone: b.nws_zone, facing: b.facing_deg, isl: b.island }, seen = new Set(), on = [], other = [], now = Date.now();
   // The same alert usually sits in both lists as two objects, so it is told apart by its id.
   const keyOf = (f) => f.properties.id || JSON.stringify(f.properties), atPoint = new Set(point.map(keyOf));
   const inZone = (f) => { const z = f.properties.geocode?.UGC; return Array.isArray(z) && z.includes(b.nws_zone); };
-  const zoned = state.filter(inZone);
-  for (const f of [...state.filter((x) => nwsRank({ ev: x.properties.event })), ...zoned, ...point]) {
+  const zoned = state.filter(inZone), flood = (f) => (nwsFloods({ features: [f] }) || [])[0], floods = b.id ? state.filter((f) => flood(f) && nwsFloodAt(flood(f), ground(b))) : [];
+  for (const f of [...state.filter((x) => nwsRank({ ev: x.properties.event })), ...zoned, ...floods, ...point]) {
     const p = f.properties, key = keyOf(f), wide = NWS_WORDS[p.event];
-    // A tsunami or a storm alert runs until the Weather Service takes it back: expires is only the end of its bulletin.
-    const ends = p.ends || (wide ? undefined : p.expires), end = Date.parse(ends || '');
+    // A tsunami, a storm or a flood alert runs until the Weather Service takes it back: expires is only the end of its bulletin.
+    const ends = p.ends || (wide || flood(f) ? undefined : p.expires), end = Date.parse(ends || '');
     if (seen.has(key) || (p.status && p.status !== 'Actual') || p.messageType === 'Cancel' || end <= now) continue;
     seen.add(key);
     const a = { event: p.event, headline: p.headline, ends, source: 'National Weather Service' };
     if (wide) a.what_to_do = `${wide.call}. ${wide.why} ${wide.act}`; else if (Date.parse(p.onset) > now) a.starts = p.onset;
+    if (flood(f) && b.id) a.what_it_means = nwsFloodSays(flood(f), 'beach', b.stream_mouth).join(' ');
     const surf = (nwsRead({ features: [f] }) || [])[0];
     if (surf) {
       const faces = nwsDirs(surf.tx, b.island);
@@ -523,6 +524,9 @@ const graver = (x, y) => nwsRank({ ev: y.event }) - nwsRank({ ev: x.event });
 const BEACHES = new Map(DATA.beaches.map((b) => [b.id, b]));
 // The shores of a place as [forecast zone, facing, zone, facing ...]: a beach has one, a rip current that of its beach, a trail those it runs along.
 const shores = (x) => (x.nws_zone ? [x.nws_zone, x.facing_deg] : x.beach_id ? shores(BEACHES.get(x.beach_id)) : (x.sea || []).flat());
+// The same for the flood matcher: the pin of a place, how far from there it goes, and whether a stream is there (_floodP in index.html).
+const ground = (x) => (x.beach_id ? ground(BEACHES.get(x.beach_id))
+  : { isl: x.island, lat: x.lat, lon: x.lon, km: Math.min(12, Math.max(3, (x.length_miles || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2))), wet: !!(x.stream || x.stream_mouth) });
 const OUT = 'do not suggest getting in the water there until it ends, even if it looks calm', BACK = 'tell people to stay well back from the shore there until it ends, even if the sea looks calm';
 // Under an alert to keep away from the shore the note does not say where to swim.
 function saying(lines, out) {
@@ -534,8 +538,26 @@ function bookOf({ checked, features }) {
   const wide = (island) => (byIsland[island] ||= alertsFor({ island }, features, []).on.filter((a) => a.what_to_do));
   // The surf alert in force at one place, the one that follows it, or one that starts within 24 hours, in the words of our pages.
   const surf = (x) => {
-    if (!byPlace.has(x)) { const s = shores(x), m = s.length ? mark(high, x.island, ['', 0, ...s], now) : null; byPlace.set(x, m ? line(m) : ''); }
+    if (!byPlace.has(x)) { const s = shores(x), m = s.length ? mark(high, x.island, s, now) : null; byPlace.set(x, m ? line(m) : ''); }
     return byPlace.get(x);
+  };
+  // The flood alert at one place, by the area it covers: in force, or one that starts within 24 hours.
+  const floods = nwsFloods({ features }) || [], wet = new Map();
+  const flood = (x) => {
+    if (!wet.has(x)) { const p = ground(x); wet.set(x, nwsFlood(floods, p, now) || nwsFlood(floods, p, now, now + 864e5)); }
+    return wet.get(x);
+  };
+  // A Flash Flood Warning leaves people minutes, so it is said first for its island, whatever was asked: [island, the warning].
+  const flashIn = (islands) => islands.map((i) => [i, nwsFlood(floods.filter((a) => a.ev === 'Flash Flood Warning'), { isl: i }, now)]).filter(([, a]) => a);
+  const advice = (a) => `${NWS_FLOOD[a.ev].why} ${NWS_FLOOD[a.ev].act}`;
+  const flashFirst = (islands) => {
+    const got = flashIn(islands), w = NWS_FLOOD['Flash Flood Warning'];
+    return got.length ? [`A National Weather Service Flash Flood Warning is in effect for ${inWords(got.map(([i, a]) => `${a.area.length ? 'part of ' : ''}${ISLANDS[i]}${till(a)}`))}. ${w.call}. ${advice(got[0][1])} Do not suggest a trail, a beach or a drive in its area until it ends.`] : [];
+  };
+  const floodOn = (rows, what) => {
+    const hit = rows.map(flood).filter(Boolean), top = hit.reduce((p, a) => (p && nwsFloodRank(p) >= nwsFloodRank(a) ? p : a), null);
+    return top ? [`A National Weather Service flood alert is in effect, or starts within 24 hours, at ${hit.length} of the ${rows.length} ${what} in this answer. Each has it in its row, under alert. Give it with every one of them you name.`
+      + (top.ev === 'Flash Flood Warning' ? '' : ' ' + advice(top))] : [];
   };
   // rows: the records an answer names. what: the word for them. then: what to say of the ones under a surf alert.
   const surfOn = (rows, what, then) => {
@@ -544,17 +566,23 @@ function bookOf({ checked, features }) {
   };
   const unread = checked ? '' : ' ' + UNREAD;
   return {
-    wide, surfOn,
-    at: (x) => [...wide(x.island).map((a) => a.event), surf(x)].filter(Boolean).join(', ') || undefined,
-    // Closed places last, and places under a surf alert before them, so a pick never starts with either.
-    order(list, closed) { const by = [[], [], []]; for (const x of list) by[closed(x) ? 2 : surf(x) ? 1 : 0].push(x); return by.flat(); },
+    wide,
+    at: (x) => [...wide(x.island).map((a) => a.event), surf(x), flood(x) && floodLine(flood(x), now)].filter(Boolean).join(', ') || undefined,
+    // Closed places last, and places under a surf or a flood alert before them, so a pick never starts with either.
+    order(list, closed) { const by = [[], [], []]; for (const x of list) by[closed(x) ? 2 : surf(x) || flood(x) ? 1 : 0].push(x); return by.flat(); },
+    // What to say first about several places, and the alerts for the card. got: [island, its tsunami and storm alerts].
+    several(out, got, rows, what, then) {
+      const islands = [...new Set(got.map(([i]) => i))], flash = flashIn(islands);
+      if (flash.length) out.alerts = [...(out.alerts || []), ...flash.map(([i, a]) => ({ event: a.ev, ends: a.end ? new Date(a.to - 36e6).toISOString().slice(0, 19) + '-10:00' : undefined, source: 'National Weather Service', what_to_do: `${NWS_FLOOD[a.ev].call}. ${advice(a)}`, islands: [ISLANDS[i]], part_of_island: !!a.area.length || undefined }))];
+      return saying([...bigFirst(got), ...flashFirst(islands), ...surfOn(rows, what, then), ...floodOn(rows, what)], out);
+    },
     // The answer on several places, on one island or, when none was asked for, on all four.
     onList(out, island, rows = [], what = '', then = '') {
       const got = (island ? [island] : Object.keys(ISLANDS)).map((i) => [i, wide(i)]);
       out.alerts = bigList(got);
       if (!checked) out.unavailable = [...(out.unavailable || []), 'alerts'];
       out.note += unread;
-      return saying([...bigFirst(got), ...surfOn(rows, what, then)], out);
+      return this.several(out, got, rows, what, then);
     },
     // The answer on one beach: its alerts in full, as the live conditions give them.
     onBeach(out, b) {
@@ -565,8 +593,12 @@ function bookOf({ checked, features }) {
       out.note += unread;
       return saying(this.first(b, got.on), out);
     },
-    // What to say first about one beach.
-    first: (b, alerts) => [...bigFirst([[b.island, alerts]]), ...(surf(b) ? [`National Weather Service, for ${b.name}: ${surf(b)}. Give that, and ${OUT}.`] : [])],
+    // What to say first about one beach. Where a stream reaches the sea, a flood means brown water.
+    first(b, alerts) {
+      const said = [...bigFirst([[b.island, alerts]]), ...flashFirst([b.island])], a = flood(b), more = a ? nwsFloodSays(a, 'beach', b.stream_mouth).filter((s) => !said.join(' ').includes(s)) : [];
+      return [...said, ...(surf(b) ? [`National Weather Service, for ${b.name}: ${surf(b)}. Give that, and ${OUT}.`] : []),
+        ...(a ? [`National Weather Service, for ${b.name}: ${floodLine(a, now)}. ${more.map((s) => s + ' ').join('')}Give that${b.stream_mouth && nwsFloodRank(a) > 0 ? ', and ' + OUT : ''}.`] : [])];
+    },
   };
 }
 
@@ -721,7 +753,7 @@ async function conditionsFor(names) {
     note: liveNote(unavailable),
   };
   out.island_map = islands.length === 1 ? islandMap(islands[0]) : SITE;
-  return saying([...bigFirst(alerts), ...book.surfOn(found, 'beaches', OUT)], out);
+  return book.several(out, alerts, found, 'beaches', OUT);
 }
 
 const cultureMap = (island) => `${SITE}/?island=${island}&theme=culture`;
@@ -914,7 +946,7 @@ async function callTool(name, args = {}) {
       trails: shown.map((t) => ({
         name: t.name, id: t.id, alert: book.at(t), island: t.island_name, side: t.side, difficulty: t.difficulty, lat: t.lat, lon: t.lon,
         closure_notice: t.status_note || undefined, closure_source: t.status_source || undefined, closed: t.status === 'closed' || undefined,
-        length_miles: t.length_miles, length_is: t.shape || undefined, climb_feet: t.climb_feet, hours: t.hours,
+        length_miles: t.length_miles, length_is: t.shape || undefined, climb_feet: t.climb_feet, hours: t.hours, by_a_stream: t.stream,
         also_allowed: t.allowed, at_the_trail: t.at_the_trail,
         warning: t.warning || undefined, parking: t.parking || undefined, local_tip: t.tip || undefined,
         official_site: t.official_site || undefined, map: placeLink('hike', t),

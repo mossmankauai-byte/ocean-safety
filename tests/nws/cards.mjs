@@ -21,6 +21,9 @@
  * 8. On the seven made up days of big.json every card of an island under a tsunami alert, a hurricane warning or a tropical
  *    storm warning says that and what to do, in the rule's words, and nothing else: no wave height, no closed park, no estimate.
  *    A storm watch stands beside the rest and keeps the surf out of the calm color. The other islands do not hear of it.
+ * 9. On the six made up days of flood.json a card of a beach in the area of a flood warning or advisory says so, and to stay out of
+ *    the water where a stream reaches the sea. Its surf is not in the calm color. No other card names a flood, a watch is on none,
+ *    and under a storm alert the card has the words of that alone. The island overview names the strongest one on the island.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,6 +142,25 @@ await pool(big.flatMap((c) => Object.keys(beaches).flatMap((isl) => [[0.8, met0]
 }))));
 for (const e of Object.keys(WORDS)) ok(told[e] > 40, `${e}: read on ${told[e] || 0} cards only`);
 console.log('island alerts    ' + Object.entries(told).map(([e, n]) => `${e} ${n}`).join(', ') + ' cards, with and without a reading');
+
+// Flood alerts, by the area they cover. The rule is held to the map in flood.mjs. Here it is asked about our record of each beach.
+// Without an end a warning counts for a day from now, so the rule gets the clock of the day.
+let T = 0; const RULE = new Function('Date', `${read('scripts/nws_surf.inc.js')}${read('scripts/nws_flood.inc.js')}; return { nwsFloods, nwsFlood, NWS_FLOOD, NWS_FLOOD_AT };`)(class extends Date { static now() { return T; } }), REC = Object.fromEntries(JSON.parse(read('netlify/functions/data/beaches.json')).beaches.map((b) => [`${b.island}/${b.id}`, b]));
+const ISLE = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, wet = {};
+await pool(JSON.parse(read('tests/nws/flood.json')).flatMap((c) => Object.keys(beaches).flatMap((isl) => [[0.3, met0, { live: 0.3 }], [null, null, {}]].map(([sea, met, o]) => async () => {
+  const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }, sea, met, o), down = sea === null, now = Date.parse(c.now), storm = (c.big || {})[isl]; T = now; const fl = RULE.nwsFloods(c).filter((a) => RULE.NWS_FLOOD[a.ev].rank > 0);
+  for (const [k, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], b = REC[`${isl}/${id}`], over = id === 'over', at = `${c.name}, ${isl}/${id}, ${k}${down ? ', no reading' : ''}: surf box "${x.chip}", row "${x.row}", "${x.note}"`; if (!b && !over) { ok(noApp.has(`${isl}/${id}`), `no record of ${isl}/${id}`); continue; }
+    const p = over ? { isl, wet: 1 } : { isl, lat: b.lat, lon: b.lon, km: 3, wet: b.stream_mouth }, a = RULE.nwsFlood(fl, p, now), out = !over && b.stream_mouth;
+    if (!a || /Warning$/.test(storm)) { ok(!/flood/i.test(x.note + (x.row || '')), `names a flood that is not there, or beside a storm alert: ${at}`); continue; }
+    wet[a.ev] = (wet[a.ev] || 0) + 1; const where = !a.area.length ? '' : over ? ` for part of ${ISLE[isl]}` : ' here or close by';
+    ok(x.note.includes(`A ${a.ev} is in effect${where} (National Weather Service). ${out ? `${RULE.NWS_FLOOD_AT.beach.wet} Stay out of the water. ` : `${RULE.NWS_FLOOD[a.ev].call}. `}`), `does not say the alert: ${at}`);
+    ok(!/modeled estimate/i.test(x.note) && (down ? x.chip === 'none' : x.chip === (out || x.ev ? 'b' : 'w')), `the surf reads calm, or not as the app has it: ${at}`); ok(!out || !/before you go in\./.test(x.note), `sends people into the water: ${at}`);
+    ok(!x.row || x.row.toLowerCase().includes(a.ev.toLowerCase()), `the list row does not say it: ${at}`); if (!over) closure(r, isl, id, c.name);
+  }
+}))));
+for (const e of Object.keys(RULE.NWS_FLOOD).filter((e) => RULE.NWS_FLOOD[e].rank > 0)) ok(wet[e] > 20, `${e}: read on ${wet[e] || 0} cards only`);
+console.log('flood alerts     ' + Object.entries(wet).map(([e, n]) => `${e} ${n}`).join(', ') + ' cards, with and without a reading');
 
 const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null, 'copy 46 minutes old': { status: 200, age: 46 * 60e3, body: { features: cases[0].features } }, 'copy with no time': { status: 200, body: { at: null, features: cases[0].features } } };
 await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((isl) => async () => {

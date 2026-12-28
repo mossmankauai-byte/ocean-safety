@@ -7,7 +7,7 @@
   var SITE="https://oceansafety.app";
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",21.9788,-159.3672],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone, long north swell bends in, a second way open to swell, a stream reaches the sea]}
   var DATA=__DATA__;
   // island: {beach id: who closed the park and the date of the notice}. A closed park says so before anything else.
   var SHUT=__SHUT__;
@@ -20,7 +20,7 @@
   var I=ISL[ik];
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
-  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10]}:null;
+  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:!!r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11]}:null;
   var shut=(b&&(SHUT[ik]||{})[key])||'',shutSay=shut?'Park closed until further notice ('+shut+'). ':'';
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
@@ -63,16 +63,16 @@ __FEED_FN__
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
   // Under a tsunami or a storm alert (A.big) the card says that and what to do, and nothing else.
-  function fail(al){var A=nwsSay(al,b?b.z:null,b?b.fc:null);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=A.big?A.tell:shutSay+(n?'Not a swimming beach. ':'')+(A.tell||A.due)+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut?'.':' in.');}
+  function fail(al){var A=nwsSay(al,b?b.z:null,b?b.fc:null),F=nwsWet(al,b);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=A.big?A.tell:shutSay+(n?'Not a swimming beach. ':'')+A.tell+(F?F.say:'')+A.due+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut||F&&F.out?'.':' in.');}
   var nws=nwsGet();
   Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due;
+    var al=res[2],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due,F=nwsWet(al,b),wet=F?F.say:'';
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
-    var high=!!ev||lv>=th[1];var hs=ev?A.tell:'Surf is high today. '+due;
-    var c=high?'b':((!al||due||!R.calm||lv>=th[0])?'w':'');
-    var gap=due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var high=!!ev||lv>=th[1];var hs=(ev?A.tell:'Surf is high today. '+due)+wet;
+    var c=high||F&&F.out?'b':((!al||due||F||!R.calm||lv>=th[0])?'w':'');
+    var gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=A.big?chip(ev.replace(/ \w+$/,''),ev.split(' ').pop(),'b'):chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));
@@ -83,6 +83,7 @@ __FEED_FN__
     else if(shut){note.innerHTML=shutSay+(high?hs:gap)+'Open the full map before you go.';}
     else if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
     else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
+    else if(F&&F.out){note.innerHTML=gap+(b.category==='h'?'Known hazards here. ':'')+'Open the full map before you go.';}
     else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
     else{note.innerHTML=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
   }).catch(function(){nws.then(fail);});

@@ -12,7 +12,10 @@
  * 6. On the seven made up days of big.json every page of an island under a tsunami or a storm alert says it and what to do,
  *    in the rule's words, and nothing calmer. Under a storm watch it still names the surf alert of its beach. The pages of
  *    the other islands do not hear of it.
- * 7. A reading that is missing says n/a, never 0, and no answer at all says conditions are unavailable.
+ * 7. On the six made up days of flood.json a page names the flood alert the rule (scripts/nws_flood.inc.js) finds at its beach,
+ *    now or within 24 hours, and a Flash Flood Warning elsewhere on its island. Under a warning or an advisory nothing reads
+ *    calm, and where a stream reaches the sea the water is brown. The line on surf stays true.
+ * 8. A reading that is missing says n/a, never 0, and no answer at all says conditions are unavailable.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,6 +115,31 @@ for (const c of big) await each(pages, c.now, body(c), {}, (p, r) => {
 for (const e of Object.keys(WORDS)) ok(told[e] > 20, `${e}: read on ${told[e] || 0} pages only`);
 ok(surfToo > 5, `a surf alert beside a storm watch was read on ${surfToo} pages only`);
 console.log('island alerts    ' + Object.entries(told).map(([e, n]) => `${e} ${n}`).join(', ') + ` pages, ${surfToo} of them with a surf alert too`);
+
+// Flood alerts, by the area on the map. A watch has none: it goes by island and counts where a stream reaches the sea.
+const rule = (now) => new Function('Date', `${read('scripts/nws_surf.inc.js')}${read('scripts/nws_flood.inc.js')}; return { NWS_FLOOD, NWS_FLOOD_AT, nwsFloods, nwsFlood, nwsFloodRank };`)(Object.assign(class extends Date {}, { now: () => now })), recs = JSON.parse(read('netlify/functions/data/beaches.json')).beaches, floods = {};
+for (const c of JSON.parse(read('tests/nws/flood.json'))) {
+  const t = Date.parse(c.now), FL = rule(t), l = FL.nwsFloods({ features: c.features }), ELSE = 'It covers part of this island', at = FL.NWS_FLOOD_AT.beach;
+  const here = (b) => { const P = { isl: b.island, lat: b.lat, lon: b.lon, km: 3, wet: b.stream_mouth }, on = FL.nwsFlood(l, P, t), a = on || FL.nwsFlood(l, P, t, t + 864e5); return { a, on, w: a && FL.NWS_FLOOD[a.ev] }; };
+  await each(pages, c.now, body(c), {}, (p, r) => {
+    const b = recs.find((x) => x.island === p.isl && x.id === p.id), { a, on, w } = here(b), up = on && w.rank > 0, wet = b.stream_mouth, flash = !(w && w.rank > 2) && FL.nwsFlood(l.filter((x) => FL.nwsFloodRank(x) > 2), { isl: p.isl }, t);
+    const big = c.big && c.big[p.isl], surf = evs(r.slot), altId = (/<a class="alt"[^>]*href="\/today\/(\w+)"/.exec(p.html) || [])[1], x = `${c.name}, ${p.isl}/${p.id}: "${r.slot}" "${r.glance}" "${r.body}" alt ${r.alt}`, say = (m) => (floods[m] = (floods[m] || 0) + 1);
+    ok(!/\b12 AM\b/.test(r.slot + r.glance), `a time reads "12 AM": ${x}`);
+    ok(r.slot.includes(ELSE) === !!flash && (!flash || r.slot.includes('Flash Flood Warning Keep away from streams.')), `the Flash Flood Warning elsewhere on the island: ${x}`);
+    if (flash) say('a warning elsewhere on the island');
+    ok(big || surf || /No NWS surf alert in effect for this beach, checked/.test(r.glance), `the line on surf is gone: ${x}`);
+    if (!a) { ok(!/Flood/.test(r.glance + r.body) && (flash || !/Flood/.test(r.slot)), `names a flood alert that is not for this beach: ${x}`); return; }
+    say(a.ev + (on ? '' : ' to come'));
+    ok(r.slot.includes(`${a.ev} ${w.call}.`) && r.slot.includes(`A National Weather Service ${a.ev} ${on ? 'is in effect' : 'starts '}`) && r.slot.includes(w.why), `the alert is not named: ${x}`);
+    ok(r.slot.includes(w.act) === w.rank > 0 && r.slot.includes(at.near) === a.area.length > 0 && r.slot.includes(at.wet) === wet, `what to do, or why it counts here: ${x}`);
+    ok(r.glance.includes(`NWS alert: ${a.ev} ${on ? 'in effect' : 'starts '}`) && (big && !/Watch$/.test(big) || r.glance.startsWith(`NWS alert: ${a.ev}`)), `the box at the top: ${x}`);
+    if (up) ok(!r.good && !CALM.test(r.body) && (wet && !big && !surf ? /Runoff/.test(r.body) : true), `reads calm, or clear water, under it: ${x}`);
+    else if (!surf && !big) ok(/calmer today|not a swimming beach/.test(r.body), `an alert that only says a flood is possible, or has not started, takes the reading away: ${x}`);
+    if (altId) { const o = here(recs.find((y) => y.island === 'kauai' && y.id === altId)); if (w.rank > 0 || (o.w && o.w.rank > 0)) ok(!r.alt, `sends people to another beach: ${x}`); }
+  });
+}
+for (const k of ['Flash Flood Warning', 'Flood Warning', 'Flood Advisory', 'Flood Watch', 'Flood Watch to come', 'a warning elsewhere on the island']) ok(floods[k] > 4, `${k}: read on ${floods[k] || 0} pages only`);
+console.log('flood alerts     ' + Object.entries(floods).map(([e, n]) => `${e} ${n}`).join(', '));
 
 const c0 = by.dec16_warning, bad = { 'server error': { status: 502, body: '{}' }, malformed: { status: 200, body: '{"features": [' }, 'wrong shape': body(c0, [{ x: 1 }]), 'no answer': null, '46 minutes old': body(c0, [], 46 * 6e4), 'no time on it': { status: 200, body: '{"features":[]}' } };
 for (const [k, f] of Object.entries(bad)) await each(k === 'server error' ? pages : pages.filter((p, i) => i % 6 === 0 || p.html.includes('class="alt"')), c0.now, f, {}, (p, r) => {

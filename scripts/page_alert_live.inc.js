@@ -3,7 +3,7 @@
   // a reader who looked at one of them before sees the box with the first paint. A failed check changes nothing.
   var title=document.querySelector('h1'),map=document.getElementById('live-map'),now0=document.getElementById('alerts-now');
   if(!title||!window.fetch)return;
-  var path=location.pathname.replace(/(\/index)?\.html$/,'').replace(/(.)\/$/,'$1'),KEY='os_nws_v1',MAX=27e5,EVERY=3e5,N={list:null,at:0,busy:false},timer=0;
+  var path=location.pathname.replace(/(\/index)?\.html$/,'').replace(/(.)\/$/,'$1'),KEY='os_nws_v1',MAX=27e5,EVERY=3e5,N={list:null,floods:[],at:0,busy:false},timer=0;
 
   // The key in T of a link to one of our places: its page in any language, or its card in the app. null for any other link.
   function key(dir,t,id){var k=dir==='big-island'?'hawaii':dir,x=t+':'+id.replace(/_/g,'-'),r=T[k]&&T[k][x];return r?[k,typeof r==='string'?r:x]:null;}
@@ -42,24 +42,22 @@
     return q;
   }
 
-  var Q=now0?null:about(),slot=null;
+  // The page on high surf warnings gives its answer in the text (alertsNow), so its box holds the flash flood warnings alone.
+  var Q=now0?{isl:ISLES}:about(),slot=null;
   function draw(){
-    var t=Date.now(),al=(N.list||[]).filter(function(a){return a.to>t;}),h;
+    var t=Date.now(),left=function(a){return a.to>t;},al=(N.list||[]).filter(left),fl=N.floods.filter(left),h=pageAlert(Q,now0?[]:al,fl,t);
     clearTimeout(timer);
-    if(now0){if(N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true);}
-    else{
-      h=pageAlert(Q,al,t);
-      if(h&&!slot){
-        slot=document.createElement('div');slot.id='page-alert';slot.setAttribute('role','status');slot.setAttribute('data-nosnippet','');
-        var under=title.nextElementSibling&&title.nextElementSibling.matches('.sub')?title.nextElementSibling:title;
-        under.parentNode.insertBefore(slot,under.nextSibling);
-      }
-      if(slot&&slot.innerHTML!==h)slot.innerHTML=h;
-      // The answer on an island's landing page was written by the daily job. Its alert gives way to this one.
-      if(N.at&&t-N.at<=MAX)[].forEach.call(document.querySelectorAll('#island-summary .cn-alert'),function(x){x.parentNode.removeChild(x);});
+    if(now0&&N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true);
+    if(h&&!slot){
+      slot=document.createElement('div');slot.id='page-alert';slot.setAttribute('role','status');slot.setAttribute('data-nosnippet','');
+      var under=title.nextElementSibling&&title.nextElementSibling.matches('.sub')?title.nextElementSibling:title;
+      under.parentNode.insertBefore(slot,under.nextSibling);
     }
+    if(slot&&slot.innerHTML!==h)slot.innerHTML=h;
+    // The answer on an island's landing page was written by the daily job. Its alert gives way to this one.
+    if(N.at&&t-N.at<=MAX)[].forEach.call(document.querySelectorAll('#island-summary .cn-alert'),function(x){x.parentNode.removeChild(x);});
     // Again at the next moment an alert starts, ends or comes within 24 hours.
-    var next=Math.min.apply(null,al.reduce(function(l,a){return l.concat(a.from-DAY,a.from,a.to);},[]).filter(function(x){return x>t;}).concat(t+36e5));
+    var next=Math.min.apply(null,al.concat(fl).reduce(function(l,a){return l.concat(a.from-DAY,a.from,a.to);},[]).filter(function(x){return x>t;}).concat(t+36e5));
     timer=setTimeout(draw,next-t+250);
   }
   function getAlerts(){
@@ -70,11 +68,12 @@
     fetch('/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){
       clearTimeout(t);N.busy=false;
       var l=nwsRead(j),at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
-      if(l&&at&&Date.now()-at<=MAX&&at>=N.at){N.list=l;N.at=at;try{localStorage.setItem(KEY,JSON.stringify({at:at,list:l}));}catch(e){}}
+      if(l&&at&&Date.now()-at<=MAX&&at>=N.at){N.list=l;N.floods=nwsFloods(j);N.at=at;try{localStorage.setItem(KEY,JSON.stringify({at:at,list:l,floods:N.floods}));}catch(e){}}
       draw();
     });
   }
-  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});N.at=+s0.at||0;draw();}}catch(e){}
+  try{var s0=JSON.parse(localStorage.getItem(KEY)||'null');if(s0&&Array.isArray(s0.list)&&s0.at<=Date.now()){N.list=s0.list.filter(function(a){return a&&a.ev&&Array.isArray(a.zones)&&typeof a.tx==='string'&&a.to>Date.now();});
+    N.floods=nwsKept(s0.floods);N.at=+s0.at||0;draw();}}catch(e){}
   getAlerts();
   setInterval(function(){if(!document.hidden)getAlerts();},EVERY);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-N.at>EVERY)getAlerts();});

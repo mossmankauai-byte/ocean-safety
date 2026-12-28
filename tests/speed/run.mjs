@@ -16,13 +16,21 @@
  *    holds only while the script in <head> and the code it asks for (fetchLiveFeed, nwsFetch, waterFetch) name the same
  *    address, letter for letter.
  * 4. When the server refuses one of the three, it is still asked once, the app starts, and no error is thrown.
+ * 5. A small picture of ours that does not come leaves its place empty, never the browser's broken picture, and shows when it
+ *    loads after all. That is a beach card opened for the first time with no signal: the stored app has only the pictures that
+ *    were on screen before.
+ * 6. "New version available" comes up when a new version takes over an open page, and never on a first visit, where the worker
+ *    that takes over is the first one. On a first visit that worker gets the list of the pictures on screen, once. The worker
+ *    here is a stand in: it takes over when the test says so.
+ * 7. The time beside LIVE is when the server took the reading, at the start and at a later refresh. The host hands out one it
+ *    has kept for up to 70 minutes and says for how long (Age), and the app's limit of 90 minutes counts from the reading.
  *
  * On the day it was written it failed on the app of the day before (34 of 102 checks) and on eight ways of breaking this one:
  * the room held for the hint lines, for the filter row or for the pills row taken away, a button started 24px off, the address
  * of live conditions or of water advisories changed in <head> alone, a refused answer asked again, a tour link not marked. One
  * it lets through: the 7-DAY button taking its place inside the header, a move of a few pixels sideways that stays under the
  * limit.
- * Not here: the stored app (sw.js), and the fonts of the pages, which need DM Sans, and that is not in the repo.
+ * Not here: the stored app itself (sw.js), and the fonts of the pages, which need DM Sans, and that is not in the repo.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -102,19 +110,34 @@ const watch = () => {
   requestAnimationFrame(tick);
 };
 
-/** One start of the app. slow: the answers are held back. refuse: the kind of request the server answers with an error. */
-async function start({ name, url, frame = false, slow = true, refuse = '' }) {
-  const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 412, height: 823 }, isMobile: true, hasTouch: true, timezoneId: 'Pacific/Honolulu' });
+/** Runs in the page before anything else: a stand in for the browser's service workers. back: this phone was here before, so a
+ *  worker is in charge from the start. window.__takeOver() lets a worker take over, as the first one does on a first visit and
+ *  a new version does later, and says whether the page now offers a new version and how long each list was that it sent. */
+const standIn = (back) => {
+  const got = [], worker = { postMessage: (m) => got.push(m) }, sw = new EventTarget(), add = sw.addEventListener.bind(sw); let now = back ? worker : null;
+  Object.defineProperties(sw, { controller: { get: () => now }, register: { value: async () => ({}) }, addEventListener: { value: (...a) => { add(...a); window.__waits = true; } } });
+  Object.defineProperty(navigator, 'serviceWorker', { value: sw });
+  window.__takeOver = () => { now = worker; sw.dispatchEvent(new Event('controllerchange')); return { offer: !!document.getElementById('swUpdateToast'), lists: got.filter((m) => m.type === 'CACHE_URLS').map((m) => m.payload.urlsToCache.length) }; };
+};
+
+/** One start of the app. slow: the answers are held back. refuse: the kind of request the server answers with an error. lost:
+ *  the pictures that never come, by the start of their address. visit: 'first' or 'back', with the stand in for the workers.
+ *  kept: for how many seconds the host has had the live reading, at the start and at the refresh after it. */
+async function start({ name, url, frame = false, slow = true, refuse = '', lost = '', visit = '', kept = null }) {
+  const ctx = await br.newContext({ serviceWorkers: visit ? 'allow' : 'block', viewport: { width: 412, height: 823 }, isMobile: true, hasTouch: true, timezoneId: 'Pacific/Honolulu' });
   const page = await ctx.newPage(), asked = [], errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
-  await page.clock.setFixedTime(new Date(NOW)); await page.addInitScript(watch);
-  await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
+  // A clock that is set hides from the page which files it loaded, and the list for the worker is made of those.
+  if (visit) await page.addInitScript(standIn, visit === 'back'); else await page.clock.setFixedTime(new Date(NOW));
+  await page.addInitScript(watch);
+  await page.route('**/*', (r) => r.request().url().startsWith(host) && !(lost && r.request().url().startsWith(host + lost)) ? r.continue() : r.abort());
   await page.route(/\/api\//, async (r) => {
     const u = new URL(r.request().url()), kind = u.pathname === '/api/water' ? 'water' : u.searchParams.get('k') || u.pathname;
     asked.push({ kind, address: u.pathname + u.search });
     await wait(slow ? HELD[kind] || 300 : 40);
     if (kind === refuse || !ANSWER[kind]) return r.fulfill({ status: kind === refuse ? 502 : 404, contentType: 'application/json', body: '{"error":"made up"}' }).catch(() => {});
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(ANSWER[kind](u)) }).catch(() => {});
+    const age = kept && kind === 'live' ? { age: String(kept[asked.filter((a) => a.kind === kind).length - 1]) } : {};
+    return r.fulfill({ headers: { 'content-type': 'application/json', ...age }, body: JSON.stringify(ANSWER[kind](u)) }).catch(() => {});
   });
   await page.goto(host + url, { waitUntil: 'domcontentloaded' });
   let view = page; if (frame) for (let i = 0; i < 200 && !(view = page.frames().find((f) => f.url().includes('ref=w-preview'))); i++) await wait(25);
@@ -123,8 +146,18 @@ async function start({ name, url, frame = false, slow = true, refuse = '' }) {
   await page.waitForTimeout(slow ? SETTLE : 1500);
   // The 7-DAY button shows only once a forecast has landed, so it stands for a live reading in the header.
   const seen = await view.evaluate(() => { const b = document.getElementById('hdrFcToggle'); return { ...window.__speed, pins: document.querySelectorAll('.leaflet-marker-icon').length, reading: !!b && b.getClientRects().length > 0 }; });
+  const gone = !lost ? null : await view.evaluate(async (from) => {
+    const none = [...document.images].filter((i) => i.src.startsWith(from) && i.complete && !i.naturalWidth), one = none[0];
+    const res = { none: none.length, drawn: none.filter((i) => getComputedStyle(i).visibility !== 'hidden').length };
+    if (one) { const came = new Promise((r) => { one.addEventListener('load', r, { once: true }); setTimeout(r, 3000); }); one.src = '/icons/logo-128.webp'; await came; res.back = one.naturalWidth > 0 && getComputedStyle(one).visibility === 'visible'; }
+    return res;
+  }, host + lost);
+  // A worker takes over, and later another one.
+  const took = !visit ? null : await page.waitForFunction(() => window.__waits, null, { timeout: 20000 }).then(() => page.evaluate(() => [window.__takeOver(), window.__takeOver()]), () => []);
+  const once = [...asked];
+  const old = !kept ? null : await view.evaluate(async () => { const s = () => Math.round((Date.now() - window._liveFetchedAt) / 1000), l = [s(), surfDataStale()]; await fetchLiveFeed(); return [...l, s(), surfDataStale()]; });
   await ctx.close();
-  return { name, frame, refuse, up, asked, errs, ...seen };
+  return { name, frame, refuse, visit, up, asked: once, errs, gone, took, kept, old, ...seen };
 }
 
 const STILL = [
@@ -136,8 +169,11 @@ const STILL = [
   { name: 'a partner frame 360px wide', url: '/frame?w=360', frame: true },
 ];
 const REFUSED = ['live', 'alerts', 'water'].map((kind) => ({ name: `Kauaʻi, ${kind} refused`, url: '/?island=kauai', slow: false, refuse: kind }));
+const LOST = [{ name: 'a beach card whose small pictures do not come', url: '/?island=kauai&beach=hanalei', slow: false, lost: '/icons/drawn/int-' }];
+const VISITS = [{ name: 'a first visit', url: '/?island=kauai', slow: false, visit: 'first' }, { name: 'a later visit', url: '/?island=kauai', slow: false, visit: 'back' }];
+const KEPT = [{ name: 'a reading the host has kept', url: '/?island=kauai', slow: false, kept: [1200, 5700] }];
 // Three starts at a time: each has its own browser context, and no check here reads a clock.
-const all = [...STILL, ...REFUSED], out = [];
+const all = [...STILL, ...REFUSED, ...LOST, ...VISITS, ...KEPT], out = [];
 for (let i = 0; i < all.length; i += 3) out.push(...await Promise.all(all.slice(i, i + 3).map(start)));
 await br.close(); srv.close();
 
@@ -152,6 +188,27 @@ for (const s of out) {
   // 3 and 4. Once each, refused or not.
   for (const k of ['live', 'alerts', 'water']) ok(times(k) === 1, `${s.name}: ${k} was asked ${times(k)} times, not once${times(k) ? ': ' + one.filter((a) => a.kind === k).map((a) => a.address).join(' and ') : ''}. The script in <head> and the code it asks for must name the same address`);
   ok(twice.length === 0, `${s.name}: asked twice: ${[...new Set(twice)].join(', ')}`);
+  // 5. No broken picture, and one that comes later is seen.
+  if (s.gone) {
+    ok(s.gone.none > 0, `${s.name}: the card asked for none of them, so this was not checked`);
+    ok(s.gone.drawn === 0, `${s.name}: ${s.gone.drawn} of ${s.gone.none} stand there as the browser's broken picture (NO BROKEN PICTURES in <head>)`);
+    ok(s.gone.back, `${s.name}: one that loaded later stayed hidden`);
+    continue;
+  }
+  // 6. A new version is offered when there is one.
+  if (s.visit) {
+    const [one = {}, two = {}] = s.took, first = s.visit === 'first';
+    ok(s.took.length === 2, `${s.name}: the app never waited for a worker, so this was not checked`);
+    ok(one.offer === !first, first ? `${s.name}: "New version available" came up when the first worker took over (firstVisit, where index.html registers sw.js)` : `${s.name}: a new version took over and the app did not say so`);
+    if (first) ok(two.offer, `${s.name}: a new version took over while the page was still open and the app did not say so`);
+    ok(String(two.lists && two.lists.map((n) => n > 0)) === (first ? 'true' : ''), `${s.name}: the worker was sent ${two.lists ? two.lists.length : 'no'} lists of pictures (${two.lists}), not ${first ? 'one' : 'none'}`);
+    continue;
+  }
+  // 7. As old as the host says, and past 90 minutes no longer live.
+  if (s.kept) {
+    ok(String(s.old) === String([s.kept[0], false, s.kept[1], true]), `${s.name}: kept for ${s.kept.join(' and ')} seconds, and the app takes it for ${s.old[0]} and ${s.old[2]} seconds old (too old to call live: ${s.old[1]} and ${s.old[3]}, not false and true). See the Age header in the script in <head> and in fetchLiveFeed`);
+    continue;
+  }
   // A refused answer may move the map: "Surf advisories could not be checked" is a line of its own above it.
   if (s.refuse) continue;
   // 1 and 2. Nothing moves.
