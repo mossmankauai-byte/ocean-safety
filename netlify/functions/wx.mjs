@@ -135,17 +135,30 @@ export function cardReadings(pts, w, m, at = new Date().toISOString()) {
   for (const [id, [wi, mi]] of Object.entries(pts.b)) b[id] = [num(W && W[wi].wind_speed_10m), num(W && W[wi].uv_index), num(M && M[mi].wave_height)];
   return { at, b, whole: Object.values(b).every((r) => r.every((v) => v !== null)) };
 }
+const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
+// Waves at these points. A beach that shares a point (card_points.mjs) is asked for at its own pin when that point has
+// no waves while others do. On Dec 27 2026 one had lost them, and two beaches with waves of their own read "n/a".
+// Gives back the points and the answer together, since such a beach then stands on a row of its own.
+async function waves(pts, fields) {
+  const read = (l, ...time) => getSea(`${MARINE}?${q(l)}${fields}&length_unit=imperial`, ...time);
+  const m = await read(pts.m), rows = [].concat(m || []), pin = (id) => pts.b[id].slice(2);
+  if (rows.length !== pts.m.length || !hasSea(rows)) return [pts, m];
+  const lost = Object.keys(pts.b).filter((id) => !hasSea(rows[pts.b[id][1]]) && String(pin(id)) !== String(pts.m[pts.b[id][1]]));
+  const own = lost.length ? [].concat(await read(lost.map(pin), 2500, 1200) || []) : [];
+  if (!lost.length || own.length !== lost.length) return [pts, m];
+  const b = { ...pts.b, ...Object.fromEntries(lost.map((id, i) => [id, [pts.b[id][0], rows.length + i, ...pin(id)]])) };
+  return [{ ...pts, m: [...pts.m, ...lost.map(pin)], b }, [...rows, ...own]];
+}
 async function cards(url) {
   const island = url.searchParams.get('island') || '';
   const pts = Object.hasOwn(CARD_POINTS, island) && url.search === '?k=cards&island=' + island ? CARD_POINTS[island] : null;
   const answer = (body, status, edge) => new Response(JSON.stringify(body), { status, headers: { ...HEADERS, 'cache-control': edge ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': edge || 'no-store' } });
   if (!pts) return answer({ error: 'bad request' }, 400);
-  const q = (l) => `latitude=${l.map((p) => p[0]).join(',')}&longitude=${l.map((p) => p[1]).join(',')}&timezone=${TZ}`;
-  const [w, m] = await Promise.all([
+  const [w, [at, m]] = await Promise.all([
     getJSON(`${OM}?${q(pts.w)}&current=wind_speed_10m,uv_index&wind_speed_unit=mph`, 6000),
-    getSea(`${MARINE}?${q(pts.m)}&current=wave_height&length_unit=imperial`),
+    waves(pts, '&current=wave_height'),
   ]);
-  const out = cardReadings(pts, w, m);
+  const out = cardReadings(at, w, m);
   const brief = 'public, durable, s-maxage=300';
   if (!out) return answer({ at: new Date().toISOString(), b: null }, 200, brief);
   return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : brief);
