@@ -26,7 +26,11 @@ read at an offset around the hit.
   either the stock line ("Swimming conditions today: ...") or the page's own warning ("... is not
   a swimming beach."). Surf alerts come from `/api/wx?k=alerts` through the app's own matcher, with
   each beach's zone and shore from `netlify/functions/data/beach_shores.mjs`, and a flood warning or
-  advisory by the coordinates in the page's JSON-LD. After a change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
+  advisory by the coordinates in the page's JSON-LD. `PLACES` in the same file, written by
+  `scripts/build_assistant_data.mjs`, holds the shores of a trail or an activity by the sea, how far a long
+  trail goes, and the 23 beaches with a second card on the Family tab: those have no page of their own, so a
+  share of one gets the preview of the beach. The State's water advisories come from `/api/water?k=adv`, with
+  the day they were read. After a change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
 - What the Share buttons send is in `index.html` under `// SHARING`. After a change there, to
   a verdict, or to the alert code, run `node tests/share/run.mjs`: it reads every message in
   three languages under past alerts, and clicks Share inside another site's page.
@@ -381,6 +385,11 @@ read at an offset around the hit.
   `netlify/functions/card/beach-card.html`: after an edit run `node scripts/build_assistant_data.mjs`, which copies it to `data/card.json`. After a change to
   any of these run `node tests/mcp/run.mjs` and `node tests/mcp/buttons.mjs` (with `--alerts` only the cards under an alert, ten seconds).
   A change to `docs/server.json` on main is published to the public MCP registry.
+- The same file reads the State's water advisories (`stateWater`, five minutes in memory, and the last good list for three hours). `water_advisory` stands on
+  the row of a beach that one closes, and such a beach comes after the others. `water_advisories` holds each with its place, its day and what to do. In an
+  answer on one beach right now an empty list means that none was open at `water_advisories_read`, so "is there a brown water advisory at Hanalei" has an
+  answer. `stay_out` on one beach says that a surf alert, a flood by a stream or an advisory closes it, and then no sentence on where to swim follows. A list
+  that could not be read is named in `unavailable`, never taken for none. Beside an alert to keep away from the shore nothing of it is said.
 - The State's water advisories (brown water, bacteria, a sewage spill) come from `/api/water`: `?island=` with the rivers and the bacteria tests, `?k=adv` with the
   open ones of all four islands. Until Dec 27 2026 only the app and the Dashboard read them, and seven were open on Kauaʻi. `scripts/state_water.inc.js` holds
   what a page needs: which are for a beach (`dohFor`), whether one closes it (`dohStop`: one of its own, or brown water over the island where a stream reaches the
@@ -389,6 +398,10 @@ read at an offset around the hit.
   read calm while the list cannot be read and named one the last time. The calm lists leave out a beach that one closes. A page people land on from search names
   the beaches it links to, a page about one island all of them, pages in Japanese and Hindi count them. The daily job writes the line, the lists and a dated start
   of the search description. That none is open is said dated and inside `data-nosnippet` only, and no page calls water clean.
+- The partner cards, the link previews and the connector have the same rule since then. `scripts/sync_nws_copies.py` writes it to
+  `netlify/functions/data/state_water.mjs` for the last two, `scripts/build_embed_data.mjs` puts it into the cards (`wetSay` in
+  `scripts/embed_nws_card.inc.js`). A card never sends anyone into the water at a beach that an advisory closes, high surf or not, and the card of a whole
+  island counts the beaches with one. `node tests/nws/cards.mjs`, `tests/share-preview/run.mjs` and `tests/mcp/run.mjs` read made up lists on every beach.
 - The four pages `/hawaii/brown-water-advisory-<island>` give every place on the State's list, ours or not. The block at the top is `scripts/water_now.inc.js`,
   for the daily job and the browser alike. The rest is `scripts/build_hawaii_pages.py`, with a count of how often each beach has had one since May 2023 from
   `scripts/data/brown_water_history.json`: `node scripts/brown_water_history.mjs` reads the State's closed ones again, a few times a year. After a change to any of

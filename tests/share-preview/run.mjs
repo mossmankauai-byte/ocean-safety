@@ -9,7 +9,9 @@
 // own, a surf alert named on a beach the app does not mark for it (tests/nws/expected.json,
 // fourteen past days on every beach) or left out where it does, one that starts within 24 hours or
 // follows the one in force left out, a flood warning or advisory named at a place outside the area
-// it covers or left out inside it (six made up days in tests/nws/flood.json), a midnight written "12 AM", a preview that changes with
+// it covers or left out inside it (six made up days in tests/nws/flood.json), a State water advisory (brown water, bacteria, sewage)
+// named at a beach it is not for or left out where it is, a trail or an activity by the sea without the surf alert its card in the
+// app names, a beach shared from the Family tab without the preview of its own page, a midnight written "12 AM", a preview that changes with
 // how the link was sent, the word "safe" as a verdict, "open" written as anything but a dated
 // open days note, a dash character, text from the link echoed into the page, any byte of the
 // app page changed outside the preview tags, or a slow or failing lookup holding the page back.
@@ -94,9 +96,12 @@ let feed = 'up';   // up | down | slow | never | real
 const cases = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/cases.json'), 'utf8'));
 const alertsAt = (at, features) => () => new Response(JSON.stringify({ at: new Date(at).toISOString(), features }), { status: 200, headers: { 'content-type': 'application/json' } });
 let alerts = null, alertsAsked = 0;   // null: read just now, no surf alert
+let state = null, stateAsked = 0;     // the State's water advisories, as /api/water?k=adv answers. null: read just now, none open
+const stateAt = (at, adv) => () => new Response(JSON.stringify({ at: new Date(at).toISOString(), adv: { kauai: [], maui: [], oahu: [], hawaii: [], ...adv } }));
 globalThis.fetch = async (url) => {
   const p = new URL(url).pathname;
   if (p === '/api/wx') { check(new URL(url).search === '?k=alerts', 'alerts', `asked ${url}`); alertsAsked++; if (!alerts) return new Response(JSON.stringify({ at: new Date(clock).toISOString(), features: [] })); return alerts(); }
+  if (p === '/api/water') { check(new URL(url).search === '?k=adv', 'State', `asked ${url}`); stateAsked++; return (state || stateAt(clock, {}))(); }
   asked.push(p);
   if (feed === 'down') throw new Error('page fetch failed');
   if (feed === 'slow') await new Promise((r) => setTimeout(r, 1700));
@@ -105,7 +110,7 @@ globalThis.fetch = async (url) => {
   return body ? new Response(body, { status: 200, headers: { 'content-type': 'text/html' } }) : new Response('Not found', { status: 404 });
 };
 let clock = NOW;   // the time a preview is drawn, which a fresh alerts answer carries too
-const pv = (link, now = NOW) => { asked = []; alertsAsked = 0; clock = now; return previewFor(new URL(SITE + link), SITE, now); };
+const pv = (link, now = NOW) => { asked = []; alertsAsked = 0; stateAsked = 0; clock = now; return previewFor(new URL(SITE + link), SITE, now); };
 // What the function says of a beach whose page has no words of its own.
 const GENERIC = 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.';
 // A wave or wind reading, in the shapes the beach pages write one.
@@ -302,6 +307,41 @@ for (const [why, answer, named] of [
   check(Date.now() - t < 290, 'alert', `${why}: held the preview for ${Date.now() - t} ms of its 300`);
 }
 alerts = null;
+
+// ── the State's water advisories ──
+// Named with the day the preview was drawn, after a surf alert, and not beside a tsunami or a storm alert. Never what to do.
+const adv = (type, ...ids) => ({ type, place: 'A Place', posted: '2026-12-01', wide: !ids.length, beaches: ids });
+for (const [why, list, open, link, title] of [
+  ['brown water', [], { kauai: [adv('brown', 'kee')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: State brown water advisory, Dec 21'],
+  ['at another beach', [], { kauai: [adv('brown', 'kee')] }, 'island=kauai&beach=anini', 'ʻAnini Beach, Kauaʻi: live surf and wind reading'],
+  ['a beach of that name on another island', [], { maui: [adv('sewage', 'kee')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: live surf and wind reading'],
+  ['two kinds at one beach', [], { kauai: [adv('bacteria', 'kee'), adv('sewage', 'kee', 'anini')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: State bacteria advisory, Dec 21. State sewage spill advisory, Dec 21'],
+  ['the whole island', [], { kauai: [adv('brown')] }, 'island=kauai&beach=poipu', 'Poʻipū Beach Park, Kauaʻi: State brown water advisory for the whole island, Dec 21'],
+  ['the whole island, on a trail inland', [], { kauai: [adv('brown')] }, 'island=kauai&hike=sleeping_giant', 'Sleeping Giant (Nounou East), Kauaʻi'],
+  ['the whole island, on a market', [], { kauai: [adv('brown')] }, 'island=kauai&market=fm_hanalei_sat', 'Hanalei Farmers Market, Kauaʻi'],
+  ['after a surf alert', northern, { kauai: [adv('brown', 'kee')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS High Surf Warning until Wed Dec 23, 6 AM. State brown water advisory, Dec 21'],
+  ['beside a storm watch', [wide('Hurricane Watch', K)], { kauai: [adv('brown', 'kee')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS Hurricane Watch, Dec 21. State brown water advisory, Dec 21'],
+  ['under a tsunami warning', [wide('Tsunami Warning', K)], { kauai: [adv('brown', 'kee')] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: NWS Tsunami Warning, Dec 21'],
+  ['at a beach that is not for swimming', [], { kauai: [adv('brown', 'lumahai')] }, 'island=kauai&beach=lumahai', 'Lumahaʻi Beach, Kauaʻi: not a swimming beach. State brown water advisory, Dec 21'],
+  ['on a closed day', [], { oahu: [adv('bacteria', 'hanauma_bay')] }, 'island=oahu&beach=hanauma_bay', 'Hanauma Bay, Oʻahu, Dec 21: closed today. State bacteria advisory, Dec 21'],
+  ['a kind the app does not know', [], { kauai: [{ ...adv('brown', 'kee'), type: 'algae' }] }, 'island=kauai&beach=kee', 'Keʻe Beach, Kauaʻi: live surf and wind reading'],
+]) {
+  alerts = alertsAt(NOW, list); state = stateAt(NOW, open);
+  const r = await pv('/?' + link);
+  say.push(r);
+  check(r && r.title === title, 'State', `${why}: title was "${r && r.title}"`);
+  check(stateAsked === (/beach=/.test(link) ? 1 : 0), 'State', `${why}: asked for the State's list ${stateAsked} times`);
+}
+alerts = null;
+for (const [why, answer, named] of [
+  ['a list 2 hours 59 minutes old', stateAt(NOW - 179 * 6e4, { kauai: [adv('brown', 'kee')] }), true], ['a list 3 hours and a minute old', stateAt(NOW - 181 * 6e4, { kauai: [adv('brown', 'kee')] }), false],
+  ['a list that could not be read', () => new Response(JSON.stringify({ at: NOW.toISOString(), adv: null })), false], ['an error', () => new Response('{}', { status: 502 }), false], ['broken JSON', () => new Response('{"at": "2026-12-'), false],
+  ['another shape', () => new Response(JSON.stringify({ at: NOW.toISOString(), adv: { kauai: 'none' } })), false], ['a failed request', () => { throw new Error('State down'); }, false], ['an answer that never comes', () => new Promise(() => {}), false],
+]) {
+  state = answer; clock = NOW; const t = Date.now(), r = await previewFor(new URL(SITE + '/?island=kauai&beach=kee'), SITE, NOW, 300);
+  check(r && r.title === `Keʻe Beach, Kauaʻi: ${named ? 'State brown water advisory, Dec 21' : 'live surf and wind reading'}` && Date.now() - t < 290, 'State', `${why}: "${r && r.title}" after ${Date.now() - t} ms of its 300`);
+}
+state = null;
 
 // ── which page is read ──
 await pv('/go/hawaii?beach=hapuna');
@@ -619,7 +659,8 @@ for (const c of flooded) {
   alerts = alertsAt(c.now, c.features);
   for (const [kind, list] of [['beach', records.beaches], ['hike', records.trails], ['act', records.activities], ['market', records.markets]]) for (const x of list) {
     const r = await pv(`/?island=${x.island}&${kind}=${x.id}`, now), where = `${c.name}, ${x.island} ${kind} ${x.id}`; if (!r) continue;   // no page of its own
-    const a = kind === 'market' ? null : R.nwsFlood(up, { isl: x.island, lat: x.lat, lon: x.lon, km: 3 }, now.getTime()), storm = (c.big || {})[x.island], i = a ? r.title.indexOf(`NWS ${a.ev}${until(a)}`) : -1, sea = r.title.search(/NWS High Surf/), big = r.title.indexOf(`NWS ${storm}`);
+    const km = Math.min(12, Math.max(3, (x.length_miles || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2)));   // _floodP in index.html
+    const a = kind === 'market' ? null : R.nwsFlood(up, { isl: x.island, lat: x.lat, lon: x.lon, km }, now.getTime()), storm = (c.big || {})[x.island], i = a ? r.title.indexOf(`NWS ${a.ev}${until(a)}`) : -1, sea = r.title.search(/NWS High Surf/), big = r.title.indexOf(`NWS ${storm}`);
     if (!a) { dry++; check(!/Flood/.test(r.title), where, `names a flood that is not there: "${r.title}"`); continue; }
     wet++; if (sea >= 0 || storm) both++;
     check(i > 0 && r.title.match(/Flood/g).length === 1 && (sea < 0 || (R.NWS_FLOOD[a.ev].rank > 1) === i < sea) && (!storm || /Watch$/.test(storm) || (big > 0 && big < i)), where, `it lies in the area of the ${a.ev}, the title was "${r.title}"`);
@@ -627,6 +668,62 @@ for (const c of flooded) {
   }
 }
 Date.now = realNow;
+// A trail counts as far as it goes, like its card: a warning past 3 km from the pin and short of its far end is named, one past the end is not.
+let far = 0;
+for (const x of records.trails) {
+  const km = Math.min(12, x.length_miles * 1.609 / (x.shape === 'one way' ? 1 : 2)), now = new Date(flooded[0].now), of = flooded[0].features.find((f) => /Flash Flood Warning/.test(f.properties.event));
+  if (km < 3.4) continue;
+  far++;
+  for (const [d, named] of [[(3 + km) / 2, true], [km + .4, false]]) {
+    const s = x.lat + d / 111, n = s + .02, w = x.lon - .005, e = x.lon + .005;
+    const UGC = [{ kauai: 'HIC007', oahu: 'HIC003', maui: 'HIC009', hawaii: 'HIC001' }[x.island]];
+    alerts = alertsAt(flooded[0].now, [{ geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] }, properties: { ...of.properties, geocode: { UGC } } }]);
+    const r = await pv(`/?island=${x.island}&hike=${x.id}`, now);
+    check(!!r && /Flash Flood Warning/.test(r.title) === named, `flood, ${x.island} hike ${x.id}`, `the area starts ${d.toFixed(1)} km from the pin and the trail goes ${km.toFixed(1)} km, the title was "${r && r.title}"`);
+  }
+}
+check(far >= 20, 'real pages', `only ${far} trails that go past 3 km`);
+// A trail or an activity by the sea names the surf alert its card in the app names. mark and line are the words of our pages, which
+// tests/nws/pages.mjs holds to the app. The title writes the alert that follows, and one to come on another shore, in its own way.
+const { mark, line } = await import(path.join(ROOT, 'netlify/functions/data/nws_lines.mjs')), { nwsRead } = await import(path.join(ROOT, 'netlify/functions/data/nws_surf.mjs'));
+const shoresOf = (x) => x.sea ? x.sea.flat() : x.beach_id ? (({ nws_zone, facing_deg }) => [nws_zone, facing_deg])(records.beaches.find((b) => b.id === x.beach_id)) : [];
+const bySea = [['hike', records.trails], ['act', records.activities]].flatMap(([kind, list]) => list.map((x) => ({ kind, x, s: shoresOf(x) }))); let shore = 0, inland = 0, onWay = 0;
+for (const c of cases) {
+  const now = new Date(c.now), high = nwsRead({ features: c.features }).filter((a) => /^High Surf/.test(a.ev)); alerts = alertsAt(c.now, c.features);
+  for (const { kind, x, s } of bySea) {
+    const r = await pv(`/?island=${x.island}&${kind}=${x.id}`, now), where = `${c.name}, ${x.island} ${kind} ${x.id}`, m = s.length ? mark(high, x.island, s, now.getTime()) : null; if (!r) continue;   // no page of its own
+    const says = m ? 'NWS ' + line(m).replace(', then a High Surf ', ', then ').replace(', and a High Surf ', '. NWS High Surf ') : '';
+    if (m) { shore++; if (m.n) onWay++; } else inland++;
+    check(says ? r.title.endsWith(': ' + says) : !/High Surf/.test(r.title), where, `its card says "${says || 'no alert'}", the title was "${r.title}"`);
+  }
+}
+check(shore >= 60 && inland >= 1000 && onWay >= 5, 'real pages', `only ${shore} previews of a trail or an activity with a surf alert, ${onWay} with one to come, ${inland} without`);
+alerts = null;
+// The State's advisories on every real beach page, by the rule and the words of our pages (scripts/state_water.inc.js).
+const DOH = new Function(`${fs.readFileSync(path.join(ROOT, 'scripts/state_water.inc.js'), 'utf8')}; return { dohFor, DOH_WORDS };`)(); let stated = 0;
+for (const wideToo of [false, true]) for (const [isl, , , islandName] of ISLANDS) {
+  const mine = records.beaches.filter((b) => b.island === isl), open = [...mine.filter((_, i) => i % 3 === 0).map((b, i) => adv(['brown', 'bacteria', 'sewage'][i % 3], b.id)), ...(wideToo ? [adv('brown')] : [])];
+  state = stateAt(NOW, { [isl]: open });
+  for (const b of mine) {
+    const r = await pv(`/?island=${isl}&beach=${b.id}`), on = DOH.dohFor(open, b.id), says = on.map((a) => `${DOH.DOH_WORDS[a.type][0]}${a.wide ? ' for the whole island' : ''}, Dec 21`).join('. ');
+    if (says) stated++;
+    check(r && (says ? r.title.endsWith(says) && r.title.includes(`, ${islandName}`) && r.title.match(/State \w+ (?:water |spill )?advisory/g).length === on.length : !/State \w+ (?:water |spill )?advisory/.test(r.title)), `State, ${isl} ${b.id}`, `the State has "${says || 'none'}" open there, the title was "${r && r.title}"`);
+    if (r && r.title.length > longest.length) longest = r.title;
+  }
+}
+state = null;
+check(stated >= 180, 'real pages', `only ${stated} previews with a State advisory`);
+// A beach on the Family tab is shared under the name of its card there. It has no page but that of the beach, which speaks for it.
+const { SHORES, PLACES } = await import(path.join(ROOT, 'netlify/functions/data/beach_shores.mjs')); let family = 0;
+for (const [isl, , dir] of ISLANDS) for (const [key, p] of Object.entries(PLACES[isl])) {
+  const [kind, id] = key.split(':'), where = `${isl} ${key}`, file = fs.existsSync(path.join(ROOT, dir, kind === 'hike' ? 'trails' : 'activities', id.replace(/_/g, '-') + '.html'));
+  check(file === !p.same && (!p.beach || !!SHORES[isl][p.beach]), where, `it has ${file ? 'a' : 'no'} page of its own, and the table says otherwise`);
+  if (!p.same) continue;
+  family++;
+  const r = await pv(`/?island=${isl}&${kind}=${id}`), beach = await pv(`/?island=${isl}&beach=${p.beach}`);
+  check(r && beach && r.title === beach.title && r.desc === beach.desc && r.image === beach.image, where, `the preview was "${r && r.title}", that of the beach "${beach && beach.title}"`);
+}
+check(family >= 20, 'real pages', `only ${family} beaches of the Family tab`);
 check(wet >= 150 && dry >= 1500 && both >= 30, 'real pages', `only ${wet} previews with a flood alert, ${both} beside another alert, ${dry} without`);
 alerts = null;
 check(named >= 300 && unnamed >= 300 && soon >= 40 && then >= 30, 'real pages', `only ${named} previews with an alert, ${soon} with one to come, ${then} with one that follows and ${unnamed} without`);
@@ -652,4 +749,4 @@ if (failures.length) {
   for (const f of failures) console.error('  ' + f);
   process.exit(1);
 }
-console.log(`PASS: ${checks} checks. Real pages run through: ${beaches} beaches (${notSwimming} not swimming beaches), ${places} trails, activities and markets, ${others} other pages refused. Past alerts: named on ${named} beach previews (${then} with the one that follows), ${soon} more before one starts, left off ${unnamed}. No network.`);
+console.log(`PASS: ${checks} checks. Real pages run through: ${beaches} beaches (${notSwimming} not swimming beaches), ${places} trails, activities and markets, ${others} other pages refused. Past alerts: named on ${named} beach previews (${then} with the one that follows), ${soon} more before one starts, left off ${unnamed}. By the sea: ${shore} trails and activities. Floods: ${wet}. State advisories: ${stated}. No network.`);

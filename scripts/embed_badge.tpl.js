@@ -63,15 +63,16 @@ __FEED_FN__
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
   // Under a tsunami or a storm alert (A.big) the card says that and what to do, and nothing else.
-  function fail(al){var A=nwsSay(al,b?b.z:null,b?b.fc:null),F=nwsWet(al,b);m.innerHTML='';var n=b&&b.category==='n';note.innerHTML=A.big?A.tell:shutSay+(n?'Not a swimming beach. ':'')+A.tell+(F?F.say:'')+A.due+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut||F&&F.out?'.':' in.');}
-  var nws=nwsGet();
-  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due,F=nwsWet(al,b),wet=F?F.say:'';
+  // The note is set as text: the State's names of places are in it.
+  function fail(al,doh){var A=nwsSay(al,b?b.z:null,b?b.fc:null),F=wetSay(al,doh,b,key);m.innerHTML='';var n=b&&b.category==='n';note.textContent=A.big?A.tell:shutSay+(n?'Not a swimming beach. ':'')+A.tell+F.say+A.due+(b&&b.category==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(n||shut||F.out?'.':' in.');}
+  var told=Promise.all([nwsGet(),dohGet()]);
+  Promise.all([cardsGet(),seaGet(),told]).then(function(res){
+    var al=res[2][0],doh=res[2][1],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due,F=wetSay(al,doh,b,key),wet=F.say;
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
-    if(wd==null&&uv==null&&lv<0){return fail(al);}
+    if(wd==null&&uv==null&&lv<0){return fail(al,doh);}
     var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
     var high=!!ev||lv>=th[1];var hs=(ev?A.tell:'Surf is high today. '+due)+wet;
-    var c=high||F&&F.out?'b':((!al||due||F||!R.calm||lv>=th[0])?'w':'');
+    var c=high||F.out?'b':((!al||due||F.warn||!R.calm||lv>=th[0])?'w':'');
     var gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     html+=A.big?chip(ev.replace(/ \w+$/,''),ev.split(' ').pop(),'b'):chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
@@ -79,12 +80,12 @@ __FEED_FN__
     m.innerHTML=html;
     // The swimming and hazard labels stay. A high surf warning is added to them, never swapped in.
     // A closed park: the readings stay, and nobody is sent to a lifeguard who may not be there.
-    if(A.big)note.innerHTML=A.tell;
-    else if(shut){note.innerHTML=shutSay+(high?hs:gap)+'Open the full map before you go.';}
-    else if(b&&b.category==='n'){note.innerHTML='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
-    else if(high){note.innerHTML=hs+(b&&b.category==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';}
-    else if(F&&F.out){note.innerHTML=gap+(b.category==='h'?'Known hazards here. ':'')+'Open the full map before you go.';}
-    else if(b&&b.category==='h'){note.innerHTML=gap+'Known hazards here. Open the full map before you go in.';}
-    else{note.innerHTML=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
-  }).catch(function(){nws.then(fail);});
+    if(A.big)note.textContent=A.tell;
+    else if(shut){note.textContent=shutSay+(high?hs:gap)+'Open the full map before you go.';}
+    else if(b&&b.category==='n'){note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';}
+    else if(high){note.textContent=hs+(b&&b.category==='h'?'Known hazards here. ':'')+(F.out?'Open the full map before you go.':'Check the full conditions before entering.');}
+    else if(F.out){note.textContent=gap+(b.category==='h'?'Known hazards here. ':'')+'Open the full map before you go.';}
+    else if(b&&b.category==='h'){note.textContent=gap+'Known hazards here. Open the full map before you go in.';}
+    else{note.textContent=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';}
+  }).catch(function(){told.then(function(x){fail(x[0],x[1]);});});
 })();

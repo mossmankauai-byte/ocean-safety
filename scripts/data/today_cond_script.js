@@ -82,8 +82,8 @@
     adv.forEach(function(x){h+=lean('<b>'+DOH_WORDS[x.type][0]+'.</b><br>'+esc(dohSays(x,now).join(' '))+DOH+'.',dohStop([x],B.nws.wet)?'bad':'warn');});
     if(river)h+=lean('Runoff likely. Bacteria may be higher near the river mouth. River gauge running high: '+esc(river.name)+'. That is above the daily average on 95 of 100 days (USGS).','warn');
     // For the message of the Text your group button: what it is, or the dated line that was kept, and whether it takes the place of the
-    // beach's own line.
-    slot.setAttribute('data-water',kept?kept.trim():adv.map(function(x){return DOH_WORDS[x.type][0]+'. '+dohSays(x,now).join(' ');}).join(' '));
+    // beach's own line. Nothing of it under a tsunami or a storm alert, where the message has to come to what to do.
+    slot.setAttribute('data-water',big?'':kept?kept.trim():adv.map(function(x){return DOH_WORDS[x.type][0]+'. '+dohSays(x,now).join(' ');}).join(' '));
     slot.setAttribute('data-out',foul||kept?'1':'');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');

@@ -16,7 +16,7 @@ Wait until the pull request that adds the card and the new tools is merged and l
 |---|---|---|
 | find_beaches | Find Hawaiʻi beaches | Beaches by island, side, activity, kid friendly, lifeguard |
 | get_beach | Beach facts | Lifeguard hours, hazards, parking, entry, mapped rip currents, local tip, with a map card |
-| get_beach_conditions | Live conditions at a beach | Waves, swell, wind, rain, UV and National Weather Service alerts, each with its time, with a map card |
+| get_beach_conditions | Live conditions at a beach | Waves, swell, wind, rain, UV, National Weather Service alerts and the State's water advisories, each with its time, with a map card |
 | get_tides | Tide times today | NOAA high and low tides for today and tomorrow |
 | get_rip_channels | Mapped rip currents | Where the mapped currents are and the rule locals follow |
 | get_box_jellyfish_days | Box jellyfish days | The days after each full moon when box jellyfish usually arrive |
@@ -27,7 +27,8 @@ Wait until the pull request that adds the card and the new tools is merged and l
 | find_native_species | Find native species | Plants and animals found only in Hawaiʻi, with where they are recorded and notes with a named source |
 
 All eleven are read only. None takes a sign in. No answer carries an ad, a deal or a paid link.
-An answer on beaches, trails, markets, rip currents, tides or things to do opens with the National Weather Service surf, storm or tsunami alert in effect there, and the row of each place names its own.
+An answer on beaches, trails, markets, rip currents, tides or things to do opens with the National Weather Service surf, flood, storm or tsunami alert in effect there, and the row of each place names its own.
+An answer on beaches, rip currents or things to do also names the water advisories the Hawaiʻi Department of Health has open there (brown water, bacteria, sewage).
 
 ## 1. Claude connector directory
 
@@ -48,7 +49,7 @@ Copy for the Listing step:
 
   The connector gives readings and records only. It does not tell anyone whether to go in the water, and it says so in every answer. If a live feed cannot be read, the answer says that and gives no numbers. There is no sign in and no account. No answer carries an ad, a deal or a paid link.
 
-  Sources: OceanSafe beach records, Open-Meteo, the National Weather Service and NOAA tide predictions.
+  Sources: OceanSafe beach records, Open-Meteo, the National Weather Service, the Hawaiʻi Department of Health and NOAA tide predictions.
 
 - **Categories** (1 to 5): Travel, Weather, Maps, Health and safety (pick the nearest names the portal offers)
 - **Documentation URL**: https://oceansafety.app/assistant

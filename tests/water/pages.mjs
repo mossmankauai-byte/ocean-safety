@@ -9,7 +9,8 @@
  * 2. A beach page names each advisory of its beach in the app's words, red when it closes the beach, and in one dated line in the box at
  *    the top. Nothing beside it reads calm, and a beach that is closed by one is never the one suggested. A river that runs high is said.
  * 3. The message of its Text your group button names the advisory, in place of the beach's own line when the beach is closed by it. While the
- *    State's list cannot be read it holds the dated line that stands in the page.
+ *    State's list cannot be read it holds the dated line that stands in the page, and once the list is read without it that line is gone.
+ *    Under a tsunami warning the message has nothing of it.
  * 4. The pages people land on from search: a page about one beach, in Japanese and Hindi too, says what the card in the app says in that
  *    language. A page that links to beaches names the ones with an advisory of their own and no other, a page about a whole island names
  *    all of them there, and where they cannot be named they are counted. One for the whole island is on the pages about its sea and on
@@ -27,7 +28,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dohFor, dohStop, dohSays, dohLine, DOH_WORDS } from '../../scripts/water_now.mjs';
-import { ISLES, HUB, NAME, slug, flat, sitePages } from '../nws/site.mjs';
+import { ISLES, HUB, NAME, slug, flat, quiet, sitePages } from '../nws/site.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(import.meta.dirname, '../..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); return c; };
@@ -114,7 +115,7 @@ lap('the app read');
 // ── 2. The beach pages ──────────────────────────────────────────────────────
 const outside = new Set(), JSONS = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }, OS = 'https://os.test';
 const SCRIPTS = Object.fromEntries(['/live-map.js', '/convert.js', '/assets/page-alert.js', '/assets/page-alert-ja.js', '/assets/page-alert-hi.js', '/assets/water-now.js'].map((f) => [f, read(f.slice(1))]));
-const beachPages = ISLES.flatMap((isl) => on(isl).map((b) => { const u = HUB[isl] + b.id; return { isl, id: b.id, stream: b.stream_mouth, u, k: `${isl} b:${slug(b.id)}`, html: read(u.slice(1) + '.html') }; }));
+const beachPages = ISLES.flatMap((isl) => on(isl).map((b) => { const u = HUB[isl] + b.id; return { isl, id: b.id, stream: b.stream_mouth, u, k: `${isl} b:${slug(b.id)}`, html: quiet(read(u.slice(1) + '.html')) }; }));
 // s: what the servers answer. water(q): the answer to /api/water, null for one that does not come. swap: pages with another text than the file.
 async function tab(water, { nws = { at: new Date(NOW - 6e4).toISOString(), features: [] }, now = NOW, tick = false, keep = false } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { water, nws, asked: [], swap: {} }; page.errs = [];
@@ -188,15 +189,15 @@ lap('the beach pages');
 
 // ── 3. The message of the button ────────────────────────────────────────────
 const HELD = 'State brown water advisory, posted October 9 and still open on December 26, 2026 (official: X).';
-await pool(['mixed', 'wide', 'none', 'no answer'].map((day) => async () => {
-  const t = await tab(day === 'no answer' ? () => null : feed(day)); await t.page.addInitScript(() => { window.sent = []; window.posthog = { __loaded: true, capture() {} }; Object.defineProperty(Navigator.prototype, 'share', { value: (d) => { window.sent.push(d); return Promise.resolve(); }, configurable: true }); });
+await pool(['mixed', 'wide', 'none', 'no answer', 'tsunami', 'tsunami, no answer'].map((day) => async () => {
+  const wave = /^tsunami/.test(day), lost = /no answer/.test(day), t = await tab(lost ? () => null : feed(wave ? 'mixed' : day), wave ? { nws: { at: new Date(NOW - 6e4).toISOString(), features: TSUNAMI.features } } : {}); await t.page.addInitScript(() => { window.sent = []; window.posthog = { __loaded: true, capture() {} }; Object.defineProperty(Navigator.prototype, 'share', { value: (d) => { window.sent.push(d); return Promise.resolve(); }, configurable: true }); });
   for (const x of beachPages.filter((y, i) => i % 11 === 0 || /^(hanalei|poipu|hanamaulu)$/.test(y.id))) {
-    if (day === 'no answer') t.s.swap[x.u] = x.html.replace(/(<div class="tldr" id="tldr"[^]*?<\/p>)/, '$1' + KEPT);
+    if (lost || day === 'none') t.s.swap[x.u] = x.html.replace(/(<div class="tldr" id="tldr"[^]*?<\/p>)/, '$1' + KEPT);
     const v = (APP[day] || APP.none)[x.k], w = `${x.u} ${day}, the message`, say = /class="cv-share"[^>]*data-say="([^"]*)"/.exec(x.html)[1].replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
     await t.page.goto(OS + x.u, { waitUntil: 'load' }); await t.page.waitForFunction(() => !/Checking for surf/.test(document.querySelector('#nws-today').textContent), null, { timeout: 15000, polling: 20 }); await t.page.waitForTimeout(60);
     await t.page.click('.cv-share'); const m = await t.page.evaluate(() => window.sent.pop().text), says = v.says.map((s) => s.join(' '));
-    if (day === 'no answer') ok(m.includes(HELD) && !m.includes(say), `${w}: "${m}"`); else ok(says.every((s) => m.includes(s)) && m.includes(say) === !v.stop, `${w}: "${m}", the app says ${JSON.stringify(says)} and stops for "${v.stop}"`);
-    if (!says.length && day !== 'no answer') ok(!/State (?:brown|bacteria|sewage|water)|advisor/i.test(m), `${w}: "${m}"`);
+    if (wave) ok(/ Tsunami Warning is in effect\b[^.]*\. Leave the shore now\. /.test(m) && !m.includes(say) && m.length <= 420, `${w}: "${m}"`); else if (lost) ok(m.includes(HELD) && !m.includes(say), `${w}: "${m}"`); else ok(says.every((s) => m.includes(s)) && m.includes(say) === !v.stop, `${w}: "${m}", the app says ${JSON.stringify(says)} and stops for "${v.stop}"`);
+    if (wave || !says.length && !lost) ok(!/State (?:brown|bacteria|sewage|water)|advisor/i.test(m), `${w}: "${m}"`);
     ok(!/undefined|null|[<>\u2012-\u2015]|\s\s/.test(m), `${w}: "${m}"`);
   }
   ok(!t.page.errs.length, `page error: ${t.page.errs[0]}`); await t.close();
