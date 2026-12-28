@@ -299,6 +299,7 @@ def one_map(data, style):
                  f'<li><a href="/{key}/markets/today">{c["markets"]} farmers markets, with the ones open today</a></li>'
                  f'<li><a href="/{key}/activities/">{c["acts"]} family places</a>, and <a href="/{key}/activities/rainy-day">the ones for a rainy day</a></li>'
                  f'<li><a href="/?island={app}&amp;theme=culture">{c["ahu"]} ahupuaʻa on the Culture layer</a></li>'
+                 f'<li><a href="/{key}/beach-map">A beach map to print</a>, one page with the lifeguard towers marked</li>'
                  f'</ul><p class="note"><a href="/?island={app}">Open the {e(isl["label"])} map →</a></p></div>\n')
     species = len(C["species"])
     h1 = "One free map for a Hawaiʻi trip: beaches, trails, markets, things to do and culture"

@@ -47,7 +47,7 @@
     embed_loaded: 'Widget map loaded', embed_open: 'Our page opened from a widget', embed_copy: 'Widget code copied', embed_email: 'Widget code emailed',
     share_menu: 'Share sheet opened', share_tap: 'Share tapped', share_sent: 'Share finished on a beach page', share_landing: 'Visit from a shared link',
     page_map: 'Page with a place for the live map', page_map_used: 'Live map used inside a page', open_map_click: 'Live map opened from a page', nearby_click: 'Nearby beach tapped on a beach page',
-    amenity_tap: 'Amenity tap', amenity_request: 'Amenity request' };
+    amenity_tap: 'Amenity tap', amenity_request: 'Amenity request', file_open: 'Map to print or table opened' };
   var WAYS = { msg: 'Message (text, or copied)', wa: 'WhatsApp', line: 'LINE', copy: 'Copied link' };
   var KINDS = { beach: 'Beach', hike: 'Trail', act: 'Activity', market: 'Farmers market', food: 'Food', stay: 'Stay', tour: 'Tours', channel: 'Rip current', outlook: "Today's Outlook", list: 'Island list' };
   var SIDES = { all: 'Whole island', kau: 'Kaʻū', hilo: 'Hilo and Puna' };
@@ -56,7 +56,8 @@
     ['Culture layer', /^culture_/],
     ['Map and tabs', /^(layer_tap|subtab_tap|island_switch|island_pick|outlook_open)$/],
     ['Videos', /^video_/],
-    ['Partner taps', /^(tour_lead|promo_|amenity_)/]
+    ['Partner taps', /^(tour_lead|promo_|amenity_)/],
+    ['Files of our pages', /^file_open$/]
   ];
   var FILTERS = [
     ['ch', 'Source', CHANNELS],

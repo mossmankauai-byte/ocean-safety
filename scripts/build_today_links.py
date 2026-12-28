@@ -62,6 +62,7 @@ def island_links(tree):
     label, land, guide, name = TREES[tree]
     out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today"),
            (f"/hawaii/beach-closures-{land}", f"{label} beach closures today"),
+           (f"/{land}/beach-map", f"{'Big Island' if land == 'big-island' else label} beach map to print"),
            ("/hawaii/high-surf-warning-today", "High surf warning today"),
            (f"/hawaii/brown-water-advisory-{land}", f"{label} brown water advisories today")]
     if tree in STORM:

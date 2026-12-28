@@ -4470,4 +4470,28 @@
       <image:loc>https://oceansafety.app/og/pages/guide/kauai-after-hurricane-lowell.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/kauai/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/maui/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/oahu/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/big-island/beach-map.png</image:loc>
+    </image:image>
+  </url>
 </urlset>

@@ -350,6 +350,21 @@ def beach_map(island, made):
     return svg(W, H, out)
 
 
+def share(island):
+    """the picture that a link to the page of the sheet shows: the island and its beaches, without their names"""
+    at = project(island, 560, 44, 596, 542)
+    mine = [b for b in BEACHES.values() if b["island"] == island]
+    guarded = [b for b in mine if b["lifeguard"] != "none" and not b.get("park_closed")]
+    out = [f'<rect width="1200" height="630" fill="{SEA}"/>', land(island, at, 2.5)]
+    for b in sorted(mine, key=lambda b: b in guarded):
+        x, y = at(b["lat"], b["lon"])
+        out.append(mark(b, x, y, 9))
+    out += [text(60, 178, 84, NAME[island], TEAL, 600, family=HEAD), text(60, 268, 84, "beach map", TEAL, 600, family=HEAD),
+            text(62, 342, 34, f"{len(mine)} beaches by shore"), mark(guarded[0], 73, 383, 11), text(94, 394, 34, f"{len(guarded)} with a lifeguard tower"),
+            text(62, 446, 34, "Free to print", BROWN, 700), text(62, 570, 30, "oceansafety.app", TEAL, 700)]
+    return svg(1200, 630, out)
+
+
 def code(island, x, y, side):
     """the QR code of the live map on this island, `side` units wide"""
     c = read("scripts/data/map_codes.json")[island]
@@ -383,6 +398,7 @@ def drawings(made="{made}"):
     for island, folder in FOLDER.items():
         out[f"map-{island}"] = {"svg": beach_map(island, made), "width": W, "height": H, "title": f"{NAME[island]} beach map, OceanSafe", "panel": PANEL, "files": {
             f"{folder}/beach-map.png": 2, f"{folder}/beach-map.webp": 1.5, f"{folder}/beach-map.pdf": 1}}
+        out[f"share-{island}"] = {"svg": share(island), "width": 1200, "height": 630, "files": {f"og/pages/{folder}/beach-map.png": 1}}
     return out
 
 

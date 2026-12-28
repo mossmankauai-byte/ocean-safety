@@ -113,7 +113,7 @@ const OUT = `event IN ('outbound_click', 'affiliate_click')`;
 const ACTIONS = ['culture_on', 'culture_off', 'culture_card', 'culture_card_dwell', 'culture_tab', 'culture_species',
   'culture_spotted', 'culture_real_photo', 'culture_voice', 'culture_protocol', 'culture_where', 'culture_path',
   'layer_tap', 'subtab_tap', 'island_switch', 'island_pick', 'outlook_open', 'video_play', 'video_watch',
-  'tour_lead', 'promo_tap', 'promo_request', 'amenity_tap', 'amenity_request'];
+  'tour_lead', 'promo_tap', 'promo_request', 'amenity_tap', 'amenity_request', 'file_open'];
 
 const FILTERS = {
   ch: ['youtube', 'qr', 'partner', 'ai', 'search', 'social', 'other_site', 'direct'],

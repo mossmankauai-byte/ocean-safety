@@ -41,5 +41,33 @@
    "big-island/beach-map.webp",
    "big-island/beach-map.pdf"
   ]
+ },
+ "share-kauai": {
+  "stamp": "759032c12f578120",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/kauai/beach-map.png"
+  ]
+ },
+ "share-maui": {
+  "stamp": "5c5dca4849002b85",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/maui/beach-map.png"
+  ]
+ },
+ "share-oahu": {
+  "stamp": "c84be94c8d3e15b2",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/oahu/beach-map.png"
+  ]
+ },
+ "share-hawaii": {
+  "stamp": "caeb0bfb32c9ebc3",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/big-island/beach-map.png"
+  ]
  }
 }

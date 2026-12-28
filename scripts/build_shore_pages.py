@@ -112,8 +112,9 @@ def rip_lines(b):
 
 
 def hazard(b):
-    text = plain(b.get("danger") or b.get("tip"))
-    return T.end(T.sentences(text, 170)) if text.strip() else ""
+    # a record can open with what people call the place, in quotes and with a colon: what follows is the hazard
+    text = plain(re.sub(r'^"[^"]+": *', "", b.get("danger") or b.get("tip") or ""))
+    return T.end(T.sentences(text[:1].upper() + text[1:], 170)) if text.strip() else ""
 
 
 def has_page(key, b):
@@ -260,6 +261,7 @@ def links(key):
            (f"Box jellyfish calendar, {lab}", f"/{key}/beaches/box-jellyfish-calendar-{key}")]
     out += [(f"{name} beaches", f"/{key}/beaches/{slug}") for _, (name, slug) in SIDES[key].items()]
     out.append((f"{lab} beach lists: lifeguards, kids, snorkeling", f"/{key}/best/"))
+    out.append((f"{'Big Island' if key == 'big-island' else lab} beach map to print", f"/{key}/beach-map"))
     return out
 
 
