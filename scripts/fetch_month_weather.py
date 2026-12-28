@@ -15,9 +15,8 @@ Two public sources, each named on the page:
     PacIOOS ERDDAP (dataset dhw_5km), one day in seven, at one open water point a few miles off each
     shore. Years before 2003 are left out: that part of the record carries a research only licence.
 
-Wave height is left out on purpose. The open ocean height from a wave model does not tell one shore from
-another in summer, when a long south swell looks small offshore and still breaks hard, so a table of it
-would read as a verdict it cannot give.
+Wave heights are not here: one number for the whole ocean around an island tells nobody about a shore. The months and
+heights of the waves come beach by beach from another model, see scripts/fetch_wave_months.py.
 
 Run: python3 scripts/fetch_month_weather.py [--cache DIR]
 Takes about ten minutes with an empty cache. It is not part of the daily job. Run it again when NOAA

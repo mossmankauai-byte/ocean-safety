@@ -87,6 +87,10 @@ jobs:
         run: python3 scripts/test_stream_places.py
       - name: Sunset days, hours and beaches are the ones worked out from the map, on every page that gives them
         run: python3 scripts/test_sunset.py
+      - name: The months and heights of the waves are the ones worked out for each beach, on every page that gives them
+        run: python3 scripts/test_wave_months.py
+      - name: The month pages and the guides with a table of the year give the numbers on record
+        run: python3 scripts/test_month_weather.py
       - name: A farmers market shows on each day it runs, and nowhere once it has stopped
         run: python3 scripts/test_markets.py
       - name: An answer in a page's structured data is the answer on the page

@@ -212,3 +212,8 @@
 /feed.xml
   Content-Type: application/atom+xml; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
+
+# The table file of /hawaii/waves-by-month. In search the page stands for it.
+/hawaii/waves-by-month.csv
+  Content-Type: text/csv; charset=utf-8
+  Link: <https://oceansafety.app/hawaii/waves-by-month>; rel="canonical"
