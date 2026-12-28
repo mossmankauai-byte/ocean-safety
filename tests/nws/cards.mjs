@@ -24,6 +24,9 @@
  * 9. On the six made up days of flood.json a card of a beach in the area of a flood warning or advisory says so, and to stay out of
  *    the water where a stream reaches the sea. Its surf is not in the calm color. No other card names a flood, a watch is on none,
  *    and under a storm alert the card has the words of that alone. The island overview names the strongest one on the island.
+ * 10. The State's water advisories (brown water, bacteria, sewage): a card says every one open for its beach or for the whole island,
+ *    in the words of our pages, with a red surf box and nothing that sends anyone in where one closes the beach. The overview counts the
+ *    beaches. A list that was not read, or is over three hours old, says nothing. A name in it is text, whatever it holds.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +55,7 @@ const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: proce
 
 // Calm sea and light wind, so the only thing that can raise a warning is the alert.
 // live is the app's feed: null when it is down, else the wave height at the island point.
-async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0, shut = null } = {}) {
+async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0, shut = null, doh = {}, dohAge = 0 } = {}) {
   const src = (f) => shut ? js[f].replace(SHUT_RE, () => 'var SHUT=' + JSON.stringify(shut) + ';') : js[f];
   const ids = beaches[isl].map((b) => b.id), groups = [];
   for (let i = 0; i < ids.length; i += 12) groups.push(ids.slice(i, i + 12));
@@ -73,6 +76,7 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
       const row = [met && met.wind_speed_10m, met && met.uv_index, sea];
       return send({ at: new Date(Date.parse(now) - readAge).toISOString(), b: Object.fromEntries(['_island', ...ids].map((k) => [k, row])) });
     }
+    if (u.endsWith('/api/water?k=adv')) return doh === null ? r.abort() : send({ at: new Date(Date.parse(now) - dohAge).toISOString(), adv: { kauai: [], maui: [], oahu: [], hawaii: [], ...doh } });
     if (u.includes('/api/wx?k=live') && live !== null) {
       const time = new Date(Date.parse(now) - liveAge - 10 * 36e5).toISOString().slice(0, 16), current = { time, wave_height: live, wave_direction: 0 };
       return send({ s: { current }, sm: null });
@@ -84,11 +88,11 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
   await page.waitForTimeout(150);
   const out = await page.evaluate(() => {
     const badge = {}, multi = {}, ev = (t) => (/High Surf (?:Warning|Advisory)(?= is in effect)/.exec(t) || [''])[0], due = (t) => { const m = /A (High Surf (?:Warning|Advisory)) starts ([^()]+) \(National Weather Service\)\. /.exec(t); return m ? `${m[1]} from ${m[2]}` : ''; };
-    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = (c.querySelector('.osb-chip') || { className: 'none' }).className; badge[s.dataset.k] = { ev: ev(n), due: due(n), note: n, all: c.querySelector('.osb-m').textContent, chip: p.replace('osb-chip', '').trim() }; }
+    for (const s of document.querySelectorAll('script[src*="badge"]')) { const c = s.nextElementSibling, n = c.querySelector('.osb-note').textContent, p = (c.querySelector('.osb-chip') || { className: 'none' }).className; badge[s.dataset.k] = { ev: ev(n), due: due(n), note: n, all: c.querySelector('.osb-m').textContent, chip: p.replace('osb-chip', '').trim(), tags: c.querySelector('.osb-note').children.length }; }
     for (const s of document.querySelectorAll('script[src*="multi"]')) {
       let h = s.nextElementSibling; while (h && !h.shadowRoot) h = h.nextElementSibling;
       const notes = [...h.shadowRoot.querySelectorAll('.osm-note')], chips = [...h.shadowRoot.querySelectorAll('.osm-m')].map((m) => m.querySelector('.osm-chip')), rows = [...h.shadowRoot.querySelectorAll('[data-i]')].filter((r) => r.querySelector('.osm-x'));
-      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), due: due(notes[i].textContent), note: notes[i].textContent, all: (chips[i] ? chips[i].parentNode.textContent : ''), chip: (chips[i] || { className: 'none' }).className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null }; });
+      s.dataset.k.split(',').forEach((k, i) => { multi[k] = { ev: ev(notes[i].textContent), due: due(notes[i].textContent), note: notes[i].textContent, all: (chips[i] ? chips[i].parentNode.textContent : ''), chip: (chips[i] || { className: 'none' }).className.replace('osm-chip', '').trim(), row: rows[i] ? rows[i].querySelector('i').textContent : null, tags: notes[i].children.length }; });
     }
     return { badge, multi };
   });
@@ -97,7 +101,7 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
 }
 async function pool(jobs, n = 6) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
 
-const sum = {}, soon = {}, met0 = { wind_speed_10m: 6, uv_index: 3 };
+const sum = {}, soon = {}, met0 = { wind_speed_10m: 6, uv_index: 3 }, none0 = { status: 200, body: { features: [] } };
 await pool(cases.flatMap((c) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }), app = want[c.name][isl]; let n = 0, d = 0;
   for (const { id } of beaches[isl]) {
@@ -155,12 +159,43 @@ await pool(JSON.parse(read('tests/nws/flood.json')).flatMap((c) => Object.keys(b
     if (!a || /Warning$/.test(storm)) { ok(!/flood/i.test(x.note + (x.row || '')), `names a flood that is not there, or beside a storm alert: ${at}`); continue; }
     wet[a.ev] = (wet[a.ev] || 0) + 1; const where = !a.area.length ? '' : over ? ` for part of ${ISLE[isl]}` : ' here or close by';
     ok(x.note.includes(`A ${a.ev} is in effect${where} (National Weather Service). ${out ? `${RULE.NWS_FLOOD_AT.beach.wet} Stay out of the water. ` : `${RULE.NWS_FLOOD[a.ev].call}. `}`), `does not say the alert: ${at}`);
-    ok(!/modeled estimate/i.test(x.note) && (down ? x.chip === 'none' : x.chip === (out || x.ev ? 'b' : 'w')), `the surf reads calm, or not as the app has it: ${at}`); ok(!out || !/before you go in\./.test(x.note), `sends people into the water: ${at}`);
+    ok(!/modeled estimate/i.test(x.note) && (down ? x.chip === 'none' : x.chip === (out || x.ev ? 'b' : 'w')), `the surf reads calm, or not as the app has it: ${at}`); ok(!out || !/before you go in\.|before entering/.test(x.note), `sends people into the water: ${at}`);
     ok(!x.row || x.row.toLowerCase().includes(a.ev.toLowerCase()), `the list row does not say it: ${at}`); if (!over) closure(r, isl, id, c.name);
   }
 }))));
 for (const e of Object.keys(RULE.NWS_FLOOD).filter((e) => RULE.NWS_FLOOD[e].rank > 0)) ok(wet[e] > 20, `${e}: read on ${wet[e] || 0} cards only`);
 console.log('flood alerts     ' + Object.entries(wet).map(([e, n]) => `${e} ${n}`).join(', ') + ' cards, with and without a reading');
+
+// The State's water advisories. tests/water/pages.mjs holds the words and the rule to the app. Here they are asked about our record of each beach.
+const DOH = new Function(`${read('scripts/state_water.inc.js')}; return { dohRead, dohFor, dohStop, dohSays, DOH_WORDS };`)(), CALM = { live: 0.3 }, state = {};
+const lists = (isl) => {
+  const own = beaches[isl].map((b) => b.id).filter((id) => REC[`${isl}/${id}`]), stream = own.find((id) => REC[`${isl}/${id}`].stream_mouth), dry = own.filter((id) => !REC[`${isl}/${id}`].stream_mouth);
+  const adv = (type, place, posted, ...ids) => ({ type, place, posted, wide: !ids.length, beaches: ids }), here = 'Somewhere <img src=x onerror="document.title=1"> & Beach';
+  const some = [adv('brown', 'A Stream', '2025-10-09', stream), adv('bacteria', "Gillin's Beach", '2026-01-02', stream, dry[0]), adv('sewage', here, '2026-01-03', dry[1])];
+  return { some, wide: [adv('brown', '', '2026-01-02'), adv('sewage', 'A Spill', null, dry[2])] };
+};
+const waterDays = { some: ['some', none0, 0.3, met0, CALM], wide: ['wide', none0, 0.3, met0, CALM], 'high surf': ['some', none0, 4, met0, {}], 'no reading': ['some', none0, null, null, {}], 'no alerts': ['wide', null, 0.3, met0, CALM],
+  'not read': [null, none0, 0.3, met0, CALM], 'over three hours old': ['some', none0, 0.3, met0, { ...CALM, dohAge: 181 * 60e3 }], 'none open': ['', none0, 0.3, met0, CALM] };
+await pool(Object.entries(waterDays).flatMap(([day, [which, nws, sea, met, o]]) => Object.keys(beaches).map((isl) => async () => {
+  const now = cases[0].now, l = which ? lists(isl)[which] : [], known = o.dohAge ? [] : l, r = await cards(isl, now, nws, sea, met, { ...o, doh: which === null ? null : { [isl]: l, [isl === 'maui' ? 'oahu' : 'maui']: lists(isl).wide } });
+  for (const [k, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], b = REC[`${isl}/${id}`], over = id === 'over', on = DOH.dohFor(known, id), out = !over && DOH.dohStop(on, b && b.stream_mouth), at = `${day}, ${isl}/${id}, ${k}: surf box "${x.chip}", row "${x.row}", "${x.note}"`;
+    const says = on.map((a) => `${DOH.DOH_WORDS[a.type][0]}. ${DOH.dohSays(a, Date.parse(now)).join(' ')}`), n = new Set(known.filter((a) => !a.wide).flatMap((a) => a.beaches)).size;
+    ok(says.every((s) => x.note.includes(s + ' ')) && (x.note.match(/State \w+ (?:water |spill )?advisory\./g) || []).length === says.length, `not every State advisory, or one too many: ${at}`);
+    ok(!x.tags, `a name of the State's list became markup: ${at}`); on.forEach((a) => { state[a.type] = (state[a.type] || 0) + 1; });
+    if (over) { ok(n ? x.note.includes(n > 1 ? `State water advisories are open at ${n} beaches on the full map. ` : 'A State water advisory is open at one beach on the full map. ') : !/on the full map/.test(x.note.replace(/live conditions on the full map/, '')), `counts ${n} beaches otherwise: ${at}`); if (n) state.over = (state.over || 0) + 1; }
+    if (out) ok((met ? x.chip === 'b' : x.chip === 'none') && !/before you go in\.|before entering|modeled estimate/i.test(x.note), `an advisory closes the beach and the card sends people in: ${at}`);
+    else if (day === 'some' || day === 'wide' || which === null || which === '' || o.dohAge) ok(noApp.has(`${isl}/${id}`) || x.chip === (on.length ? 'w' : ''), `the surf box does not fit the advisories: ${at}`);
+    if (day === 'high surf') ok(x.chip === 'b' && /surf is high today/i.test(x.note), `the high surf is lost beside an advisory: ${at}`);
+    ok(!x.row || on.every((a) => x.row.includes(DOH.DOH_WORDS[a.type][0])) && (on.length > 0 || !/State/.test(x.row)), `the list row says something else: ${at}`); ok(!on.length || x.row !== '', `the list row is empty: ${at}`);
+  }
+})));
+await pool(big.filter((c) => Object.values(c.big).some((e) => e && !/^(Hurricane|Tropical Storm) Watch$/.test(e))).flatMap((c) => Object.keys(beaches).filter((isl) => c.big[isl] && !/^(Hurricane|Tropical Storm) Watch$/.test(c.big[isl])).map((isl) => async () => {
+  const r = await cards(isl, c.now, { status: 200, body: { features: c.features } }, 0.8, met0, { doh: { [isl]: lists(isl).some } });
+  for (const [k, set] of Object.entries(r)) for (const id in set) ok(!/State (?:\w+ ){1,2}advisor/.test(set[id].note + (set[id].row || '')), `${c.name}, ${isl}/${id}, ${k}: a water advisory beside a tsunami or a storm alert, "${set[id].note}"`);
+})));
+for (const k of ['brown', 'bacteria', 'sewage', 'over']) ok(state[k] >= 20, `State advisories, ${k}: read on ${state[k] || 0} cards only`);
+console.log('State water      ' + Object.entries(state).map(([k, n]) => `${k === 'over' ? 'counted on the overview' : k} ${n}`).join(', ') + ' cards, on ' + Object.keys(waterDays).join(', '));
 
 const bad = { 'server error': { status: 502, body: '{}' }, 'malformed JSON': { status: 200, body: '{"features": [' }, 'wrong shape': { status: 200, body: { features: [{ x: 1 }] } }, 'no answer': null, 'copy 46 minutes old': { status: 200, age: 46 * 60e3, body: { features: cases[0].features } }, 'copy with no time': { status: 200, body: { at: null, features: cases[0].features } } };
 await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((isl) => async () => {
@@ -177,7 +212,7 @@ await pool(Object.keys(beaches).map((isl) => async () => {
   for (const [w, set] of Object.entries(r)) for (const id in set) ok(set[id].chip === 'b' && /surf is high today/i.test(set[id].note), `open ocean 4 ft ${w} ${isl}/${id}: surf box "${set[id].chip}", "${set[id].note}"`);
 }));
 console.log('open ocean 4 ft  no alert in effect: high surf warning on every beach');
-const none = { status: 200, body: { features: [] } }, empty = { wind_speed_10m: null, uv_index: null };
+const none = none0, empty = { wind_speed_10m: null, uv_index: null };
 const down = { 'wind down, 9 ft': [9, null, 'b', /surf is high today/i], 'wind empty, 9 ft': [9, empty, 'b', /surf is high today/i], 'surf down': [null, undefined, 'w', /could not read the surf/i], 'all down': [null, null, 'none', /check live conditions/i] };
 await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, none, sea, met);

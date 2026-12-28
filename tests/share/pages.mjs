@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { quiet } from '../nws/site.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -31,7 +32,7 @@ const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails
 try { execFileSync('python3', ['-B', 'scripts/build_convert.py', '--check'], { cwd: root, encoding: 'utf8' }); ok(true); }
 catch (e) { ok(false, `scripts/build_convert.py --check: ${(e.stdout || '') + (e.stderr || '')}`); }
 
-const all = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, t, id: f.slice(0, -5), html: read(`${t}/${f}`) })));
+const all = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, t, id: f.slice(0, -5), html: quiet(read(`${t}/${f}`)) })));
 const beaches = all.filter((p) => p.html.includes('id="cond-body"')), hubs = all.filter((p) => p.id === 'index');
 for (const p of [...beaches, ...hubs]) {
   const b = /<button[^>]*class="cv-share"[^>]*data-place="([^"]*)" data-say="([^"]*)"/.exec(p.html);
@@ -56,6 +57,8 @@ async function tab(now, feed, { menu = 'done', count = false, ...size } = {}) {
     if (u.hostname === 'api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
     if (u.origin !== HOST) return r.abort();
     if (u.pathname === '/api/wx') { if (s.feed === 'wait') return; return s.feed ? r.fulfill({ ...JSONS, ...s.feed }) : r.abort(); }
+    // The State's list was read and is empty. The message under an advisory is in tests/water/pages.mjs.
+    if (u.pathname === '/api/water') return r.fulfill({ ...JSONS, body: JSON.stringify({ at: new Date(now).toISOString(), island: u.searchParams.get('island'), adv: [] }) });
     const p = all.find((x) => x.url === u.pathname);
     if (p) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: s.html || p.html });
     const f = path.join(root, u.pathname);

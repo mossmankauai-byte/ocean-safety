@@ -396,15 +396,61 @@
     });
     return hit;
   }
+  // STATE WATER ADVISORIES: brown water, bacteria, sewage. The Department of Health lists the open ones. Our server reads that list
+  // (netlify/functions/water.mjs) and names the beaches whose pin is in the area the State drew or within 500 m of it. The words and
+  // the rule are those of the card in the app (_W_ADV and waterStop in index.html): tests/water/pages.mjs compares them.
+  // Everything here only ever adds caution. An island that was not read, or was read more than three hours ago, says nothing, and
+  // nothing here says that there is no advisory or that the water is clean.
+  var DOH_WORDS={
+    brown:['State brown water advisory','Stay out of the water here today. The State says brown or murky water may carry more pollution than normal.'],
+    bacteria:['State bacteria advisory','Stay out of the water here today. A State test found bacteria over the State limit.'],
+    sewage:['State sewage spill advisory','Stay out of the water until the State lifts this advisory.']},
+    DOH_WIDE='This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.',
+    DOH_URL='https://eha-cloud.doh.hawaii.gov/cwb/#!/landing';
+  // The advisories of island isl out of an answer of /api/water, for one island or for all four (k=adv). null: not read, or too old.
+  function dohRead(j,isl,now){
+    var l=j&&(Array.isArray(j.adv)?j.island===isl&&j.adv:j.adv&&j.adv[isl]);
+    return Array.isArray(l)&&now-Date.parse(j.at)<=108e5?l.filter(function(a){return DOH_WORDS[a.type]&&Array.isArray(a.beaches);}):null;
+  }
+  // The ones that speak of beach id, one of each kind: those posted for its shore first, then those for the whole island.
+  function dohFor(l,id){
+    var seen={};
+    l=l||[];
+    return l.filter(function(a){return !a.wide&&a.beaches.indexOf(id)>=0;}).concat(l.filter(function(a){return a.wide;})).filter(function(a){return !seen[a.type]&&(seen[a.type]=1);});
+  }
+  // The one among them that closes the beach for swimming. Brown water over a whole island does where a stream reaches the sea (stream).
+  function dohStop(l,stream){return l.filter(function(a){return !a.wide||a.type!=='brown'||stream;})[0]||null;}
+  // "Oct 9", with the year when it is not this one. long: "October 9".
+  function dohDay(d,now,long){
+    var o={timeZone:'Pacific/Honolulu',month:long?'long':'short',day:'numeric'};
+    if(d.slice(0,4)!==new Date(now-36e6).toISOString().slice(0,4))o.year='numeric';
+    return new Date(d+'T12:00:00-10:00').toLocaleDateString('en-US',o);
+  }
+  // The sentences after its name, as on the card in the app: what to do, then since when and for which place.
+  function dohSays(a,now){
+    return [a.wide&&a.type==='brown'?DOH_WIDE:DOH_WORDS[a.type][1]].concat(a.posted?'Posted '+dohDay(a.posted,now)+(a.place?' for '+a.place:'')+'.':[]);
+  }
+  // The same in one line that stays true after today, for the box at the top of a beach page and for what the daily job writes:
+  // "State brown water advisory, posted October 9 for Hanama\u02bbulu Beach and still open on December 27, 2026". now: when it was read.
+  function dohLine(a,now){
+    var day=new Date(now-36e6).toISOString().slice(0,10),on=dohDay(day,0,1),at=(a.place?' for '+a.place:'')+(a.wide?' for the whole island':'');
+    return DOH_WORDS[a.type][0]+(!a.posted?at+', open on '+on:a.posted===day?', posted on '+on+at:', posted '+dohDay(a.posted,now,1)+at+' and still open on '+on);
+  }
   // NWS on the cards. The matchers above are scripts/nws_surf.inc.js and nws_flood.inc.js, the same text the app
   // carries, so a card and the app flag the same beaches. One request for all of Hawaii, to the same
   // copy on our server the app reads, so the weather service never sees the visitor. The request
   // names no beach. null means the lookup did not work, or the copy is over 45 minutes old (the
   // app's limit). The card then says so and shows nothing in its calm color.
-  function nwsGet(){
+  function askSite(q){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
-    return fetch(SITE+'/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){clearTimeout(t);return null;});
+    return fetch(SITE+q,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null;}).then(function(j){clearTimeout(t);return j;});
   }
+  function nwsGet(){
+    return askSite('/api/wx?k=alerts').then(function(j){var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){return null;});
+  }
+  // The State's open water advisories of this island (brown water, bacteria, sewage), from the copy on our server. The rule and the
+  // words above are scripts/state_water.inc.js. null means it could not be read: the card then says nothing of them, as the app does.
+  function dohGet(){return askSite('/api/water?k=adv').then(function(j){return dohRead(j,ik,Date.now());}).catch(function(){return null;});}
   // The alert in effect now: its name, or '' for none. zone null is the island overview, which
   // names an alert when it covers any beach on the island, as the app does.
   function nwsFor(al,zone,fc){
@@ -444,6 +490,18 @@
     if(!a||w.rank<0)return null;
     return {ev:a.ev,out:!!(b&&b.wet),say:'A '+a.ev+' is in effect'+(!a.area.length?'':b?' here or close by':' for part of '+ISL[ik][0])+' (National Weather Service). '+(b&&b.wet?NWS_FLOOD_AT.beach.wet+' Stay out of the water. ':w.call+'. ')};
   }
+  // What a card says of the water itself: the flood alert, then the State's advisories (l, from dohGet) for this beach (id), or for the
+  // island on the overview (b null). say: the sentences. out: the card says to stay out, by the rule of the app. warn: the surf is not in
+  // the calm color. flags: a few words each for a row of the list. An advisory for single beaches is counted on the overview and
+  // leaves its color alone: it says nothing about the rest of the island.
+  function wetSay(al,l,b,id){
+    var now=Date.now(),F=nwsWet(al,b),on=dohFor(l,id),at=[],n;
+    if(!b)(l||[]).forEach(function(a){if(!a.wide)at=at.concat(a.beaches.filter(function(x){return at.indexOf(x)<0;}));});
+    n=at.length;
+    return {out:!!(b&&(F&&F.out||dohStop(on,b.wet))),warn:!!(F||on.length),
+      say:(F?F.say:'')+on.map(function(a){return DOH_WORDS[a.type][0]+'. '+dohSays(a,now).join(' ')+' ';}).join('')+(!n?'':n>1?'State water advisories are open at '+n+' beaches on the full map. ':'A State water advisory is open at one beach on the full map. '),
+      flags:(F?[F.ev.charAt(0)+F.ev.slice(1).toLowerCase()]:[]).concat(on.map(function(a){return DOH_WORDS[a.type][0];}))};
+  }
   // READINGS: everything on the card comes from our own server, so no weather service sees the
   // visitor. Two requests, each for the whole island: /api/wx?k=live is the app's feed, for the surf
   // number. /api/wx?k=cards is wind, UV and the open ocean wave at each beach. An answer that failed
@@ -473,9 +531,9 @@
   // When either did not load or is old, the surf is never in the calm color.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function paint(i,R,al){
+  function paint(i,R,al,doh){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
-    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,F=nwsWet(al,b.id?b:null),wet=F?F.say:'',shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
+    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,F=wetSay(al,doh,b.id?b:null,b.id),wet=F.say,shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
     // A few words for the row of the list, the first one with a capital.
     function say(hi){
       if(!flag)return;
@@ -484,17 +542,17 @@
       if(b.shut)add('Park closed');
       if(b.cat==='n')add('Not a swimming beach');else if(b.cat==='h')add('Known hazards');
       if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)add('Advisory not checked');
-      if(F)add(F.ev.charAt(0)+F.ev.slice(1).toLowerCase());
+      F.flags.forEach(function(s){if(/^State/.test(s))t.push(s);else add(s);});
       flag.textContent=t.join(', ');
     }
     var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F&&F.out?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F&&F.out?'b':((!al||due||F||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((!al||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';
@@ -506,17 +564,15 @@
     if(A.big)note.textContent=A.tell;
     else if(b.shut)note.textContent=shutSay+(high?hs:gap)+'Open the full map before you go.';
     else if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
-    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
-    else if(F&&F.out)note.textContent=gap+(b.cat==='h'?'Known hazards here. ':'')+'Open the full map before you go.';
+    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+(F.out?'Open the full map before you go.':'Check the full conditions before entering.');
+    else if(F.out)note.textContent=gap+(b.cat==='h'?'Known hazards here. ':'')+'Open the full map before you go.';
     else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
     else note.textContent=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     say(high);
   }
-  var nws=nwsGet();
-  function failAll(al){B.forEach(function(b,i){paint(i,reading(null,null),al);});}
-  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2];
-    B.forEach(function(b,i){paint(i,reading(res[0],res[1],b.id||'_island',b.id?b:null),al);});
-  }).catch(function(){nws.then(failAll);});
+  var told=Promise.all([nwsGet(),dohGet()]);
+  Promise.all([cardsGet(),seaGet(),told]).then(function(res){
+    B.forEach(function(b,i){paint(i,reading(res[0],res[1],b.id||'_island',b.id?b:null),res[2][0],res[2][1]);});
+  }).catch(function(){told.then(function(x){B.forEach(function(b,i){paint(i,reading(null,null),x[0],x[1]);});});});
 })();

@@ -489,6 +489,18 @@
     "read_today",
     "wave_height_ft"
    ]
+  },
+  {
+   "island": "kauai",
+   "question": "Is there a brown water advisory at Hanalei Bay right now?",
+   "tool": "get_beach_conditions",
+   "arguments": {
+    "beach": "Hanalei Bay"
+   },
+   "expect": [
+    "water_advisories_read",
+    "/hawaii/brown-water-advisory-kauai"
+   ]
   }
  ]
 }

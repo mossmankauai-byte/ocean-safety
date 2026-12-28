@@ -3,10 +3,16 @@
   // copy on our server the app reads, so the weather service never sees the visitor. The request
   // names no beach. null means the lookup did not work, or the copy is over 45 minutes old (the
   // app's limit). The card then says so and shows nothing in its calm color.
-  function nwsGet(){
+  function askSite(q){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
-    return fetch(SITE+'/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){clearTimeout(t);return null;});
+    return fetch(SITE+q,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null;}).then(function(j){clearTimeout(t);return j;});
   }
+  function nwsGet(){
+    return askSite('/api/wx?k=alerts').then(function(j){var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){return null;});
+  }
+  // The State's open water advisories of this island (brown water, bacteria, sewage), from the copy on our server. The rule and the
+  // words above are scripts/state_water.inc.js. null means it could not be read: the card then says nothing of them, as the app does.
+  function dohGet(){return askSite('/api/water?k=adv').then(function(j){return dohRead(j,ik,Date.now());}).catch(function(){return null;});}
   // The alert in effect now: its name, or '' for none. zone null is the island overview, which
   // names an alert when it covers any beach on the island, as the app does.
   function nwsFor(al,zone,fc){
@@ -45,4 +51,16 @@
     var a=al&&nwsFlood(al.floods,b?{isl:ik,lat:b.lat,lon:b.lon,km:3,wet:b.wet}:{isl:ik,wet:1},Date.now()),w=a&&NWS_FLOOD[a.ev];
     if(!a||w.rank<0)return null;
     return {ev:a.ev,out:!!(b&&b.wet),say:'A '+a.ev+' is in effect'+(!a.area.length?'':b?' here or close by':' for part of '+ISL[ik][0])+' (National Weather Service). '+(b&&b.wet?NWS_FLOOD_AT.beach.wet+' Stay out of the water. ':w.call+'. ')};
+  }
+  // What a card says of the water itself: the flood alert, then the State's advisories (l, from dohGet) for this beach (id), or for the
+  // island on the overview (b null). say: the sentences. out: the card says to stay out, by the rule of the app. warn: the surf is not in
+  // the calm color. flags: a few words each for a row of the list. An advisory for single beaches is counted on the overview and
+  // leaves its color alone: it says nothing about the rest of the island.
+  function wetSay(al,l,b,id){
+    var now=Date.now(),F=nwsWet(al,b),on=dohFor(l,id),at=[],n;
+    if(!b)(l||[]).forEach(function(a){if(!a.wide)at=at.concat(a.beaches.filter(function(x){return at.indexOf(x)<0;}));});
+    n=at.length;
+    return {out:!!(b&&(F&&F.out||dohStop(on,b.wet))),warn:!!(F||on.length),
+      say:(F?F.say:'')+on.map(function(a){return DOH_WORDS[a.type][0]+'. '+dohSays(a,now).join(' ')+' ';}).join('')+(!n?'':n>1?'State water advisories are open at '+n+' beaches on the full map. ':'A State water advisory is open at one beach on the full map. '),
+      flags:(F?[F.ev.charAt(0)+F.ev.slice(1).toLowerCase()]:[]).concat(on.map(function(a){return DOH_WORDS[a.type][0];}))};
   }

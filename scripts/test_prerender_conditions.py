@@ -203,13 +203,26 @@ def _run(tree, files, fixture, *flags):
         shutil.rmtree(tmp)
 
 
+def _bulletin(day):
+    """The bulletin of Dec 26 moved to another day."""
+    return DEC26.replace("Sat Dec 26 2026", day.strftime("%a %b ") + f"{day.day} {day.year}").replace("Sunday", (day + P.datetime.timedelta(days=1)).strftime("%A"))
+
+
+def _hub(day):
+    """The Kauaʻi record as the job builds it, on another day. Never the one in today/index.html for a made up day: that page holds the
+    bulletin of its last run, and a check that reads it fails as soon as the bulletin has moved on."""
+    recs = P.beach_records()
+    spots = [(i, recs[f"/today/{i}"]["name"], {"nws": b, "lat": b["lat"], "lon": b["lon"]}, FULL) for (isl, i), b in S.beaches().items() if isl == "kauai"]
+    return P.hub_data("today", "Kauaʻi", spots, SF.parse(_bulletin(day)), recs)
+
+
 def test_island_page_opens_with_the_answer():
     slot = lambda h: P.CALM_RE.sub(lambda _: P.CALM_SLOT.split("\n")[0], P.CALM_DATA_RE.sub("<!-- calm-data --><!-- /calm-data -->", h))
     files = {f: (ROOT / f).read_text() for f in ("today/index.html", "today/poipu.html", "today/hanalei.html", "today/polihale.html", "kauai/index.html", "kauai-beaches.html")}
     files["today/index.html"] = slot(files["today/index.html"])
     # The forecast in the fixture has to cover the hour the test runs in, so move the bulletin to today.
     today = P.datetime.datetime.now(P.HST)
-    srf = DEC26.replace("Sat Dec 26 2026", today.strftime("%a %b ") + f"{today.day} {today.year}").replace("Sunday", (today + P.datetime.timedelta(days=1)).strftime("%A"))
+    srf = _bulletin(today)
     assert SF.period_at(SF.parse(srf), today) is not None
     out = _run("today", files, dict(FIXTURE, features=[], srf=srf))
     hub = out["today/index.html"]
@@ -404,7 +417,6 @@ def test_tsunami_and_storm_alerts_go_by_island():
     """They cover every beach of an island, they are not in a search description, which Google keeps for a week, and where no
     script keeps the words live they carry the time they were read."""
     pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
-    hub = json.loads(P.CALM_JSON_RE.search((ROOT / "today/index.html").read_text(encoding="utf-8"))[1])
     seen = set()
     for c in json.loads((ROOT / "tests/nws/big.json").read_text()):
         now = P.datetime.datetime.fromisoformat(c["now"])
@@ -427,7 +439,7 @@ def test_tsunami_and_storm_alerts_go_by_island():
             sn = text(P.snorkel_now("today", "tunnels", FULL, a, "NWS surf forecast: 1 to 2 ft.", ""))
             assert ("waves near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
             seen.add(want)
-        ans = P.calm_answers(now, {"today": hub}, c["features"])["today"]
+        ans = P.calm_answers(now, {"today": _hub(now)}, c["features"])["today"]
         land, want = text(P.landing_block("Kauaʻi", "today", ans, now)), c["big"]["kauai"]
         assert ans["ev"] == want and (f"a National Weather Service {want} was in effect for Kauaʻi." in land) == bool(want), land
         assert not want or f"When this was read, at {P.stamp(c['now'][:16])}, " in land and f"{want} in effect" not in land, land
