@@ -58,7 +58,9 @@ def shown_name(h, B):
 
 def island_links(tree):
     label, land, guide, name = TREES[tree]
-    out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today")]
+    out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today"),
+           ("/hawaii/high-surf-warning-today", "High surf warning today"),
+           (f"/hawaii/brown-water-advisory-{land}", f"{label} brown water advisories today")]
     best = ROOT / land / "best"
     for key, text in LISTS:
         hit = sorted(best.glob(f"*{key}*.html")) if best.is_dir() else []

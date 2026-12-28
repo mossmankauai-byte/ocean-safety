@@ -1,16 +1,17 @@
   // THE ALERT ON A PAGE. Every page about an island that has no alert line of its own: trails, activities, markets, lists,
   // towns, guides, the statewide pages, and the beach pages in Japanese and Hindi. Above it stand the two matchers
-  // (scripts/nws_surf.inc.js and nws_flood.inc.js) and two tables that scripts/page_alert.mjs writes: T, our beaches, trails
-  // and activities, and W, the words of the page's language (null in English).
+  // (scripts/nws_surf.inc.js and nws_flood.inc.js), the rule for the State's water advisories (state_water.inc.js) and two tables that
+  // scripts/page_alert.mjs writes: T, our beaches, trails and activities, and W, the words of the page's language (null in English).
   //
   // Rules. A tsunami or a storm alert goes on every page of its island, because a reader can be anywhere on it. A surf alert
   // goes by shore: it is on the page of a place it covers, and on a page that sends people to such places, with their names.
   // A page about the sea that names none says how many of our beaches are under one. No other page shows one, so a list of
   // restaurants does not. A flood alert goes by the area it covers, in the same two ways, and a Flash Flood Warning goes on every
-  // page of its island, because it leaves people minutes. An alert that starts within 24 hours is said as well. And no page ever
-  // says that there is no alert: a check that fails leaves the page as it was.
+  // page of its island, because it leaves people minutes. An alert that starts within 24 hours is said as well. A State water advisory
+  // goes by the beach it is posted for: on the page of that beach, and by name on a page that sends people to it. And no page ever
+  // says that there is no alert or advisory: a check that fails leaves the page as it was.
   var DAY=864e5,TZ='Pacific/Honolulu',ISLES=['kauai','maui','oahu','hawaii'],NAME={kauai:'Kauaʻi',maui:'Maui',oahu:'Oʻahu',hawaii:'Hawaiʻi Island'},
-    HUB={kauai:'/today/',maui:'/maui/today/',oahu:'/oahu/today/',hawaii:'/big-island/today/'},ALL='/hawaii/high-surf-warning-today';
+    HUB={kauai:'/today/',maui:'/maui/today/',oahu:'/oahu/today/',hawaii:'/big-island/today/'},ALL='/hawaii/high-surf-warning-today',WATERS='/hawaii/brown-water-advisory-';
   // The sentences said in every language. scripts/page_alert.mjs looks each of them up in the app's dictionaries and stops when one is missing.
   var S={trail:'Part of this trail is close to the water.',place:'This place is close to the water.',
     back:'Waves can sweep over rocks and low ground there. Stay well back from the shore, even if the sea looks calm.',
@@ -115,11 +116,11 @@
     return box(true,head(a.ev)+say(['A National Weather Service '+a.ev+' is in effect'+till(one?f:a)+'.'].concat(f&&!one?['A '+f.ev+' follows'+till(f)+'.']:[],
       t==='b'?[x[5]?S.reef:a.warn?S.warn:S.adv,S.out]:at.concat(S.back),next))+end);
   }
-  // The names of places, in the order of the page: up to seven, else six and how many more.
+  // The names of places, in the order of the page: up to seven, else six and how many more. all: they are not from the page.
   function beach(p){return p[1].charAt(0)==='b';}
-  function names(l){
+  function names(l,all){
     var n=l.map(function(p){return esc(T[p[0]][p[1]][0]);}),more=n.length>7?n.length-6:0;
-    return more?n.slice(0,6).join(', ')+' and '+more+' more '+(l.every(beach)?'beaches':'places')+' on this page':list(n);
+    return more?n.slice(0,6).join(', ')+' and '+more+' more '+(l.every(beach)?'beaches':'places')+(all?'':' on this page'):list(n);
   }
   // On a page that sends people to several places: which of them are under one.
   function namesBox(al,places,now){
@@ -180,10 +181,54 @@
     }).join('<br>')+' '+S.latest+' '+HFO):'';
   }
 
+  // STATE WATER ADVISORIES. wa: the open ones of each island ({kauai: [...]}), null where the State's list was not read. On the page of a
+  // beach they stand in the sentences of its card in the app. A page that sends people to beaches names the ones with an advisory of their
+  // own, and a page about a whole island (hub) names every one there. In Japanese and Hindi, and on a page about all four islands, they
+  // are counted. One for the whole island is on every page about the sea there and on every page that sends people to its beaches.
+  function posted(wa,p,t){
+    var i=p[1].slice(2).replace(/-/g,'_');
+    return beach(p)&&(wa[p[0]]||[]).some(function(a){return !a.wide&&(!t||a.type===t)&&a.beaches.indexOf(i)>=0;});
+  }
+  function waterBox(q,wa,now){
+    var src=link(DOH_URL,tr('Hawaiʻi Department of Health ↗')),all=q.hub&&q.isl.length===1,to=W?[]:all?beaches(q.isl[0]):q.named||[],h='',lines=[],there=[],l=[],by={},x;
+    function lists(isl,one){
+      return ' From the Hawaiʻi Department of Health. '+(isl.length>1?one+' on ':'')+list(isl.map(function(k){return link(WATERS+(k==='hawaii'?'big-island':k),isl.length>1?NAME[k]:one+' on '+NAME[k]);}))+(isl.length>1?'.':'');
+    }
+    if(q.own){
+      if(!beach(q.own))return '';
+      x=dohFor(wa[q.own[0]],q.own[1].slice(2).replace(/-/g,'_'));
+      return x.map(function(a){return box(!!dohStop([a],T[q.own[0]][q.own[1]][4]),head(DOH_WORDS[a.type][0])+say(dohSays(a,now))+' '+src);}).join('');
+    }
+    Object.keys(DOH_WORDS).forEach(function(t){
+      l=to.filter(function(p){return posted(wa,p,t);});
+      l.forEach(function(p){if(there.indexOf(p[0])<0)there.push(p[0]);});
+      if(l.length)lines.push('<b>'+DOH_WORDS[t][0]+'</b> at '+names(l,all)+'.');
+    });
+    if(lines.length)h=box(false,lines.join('<br>')+' Stay out of the water there until the State lifts the advisory.'+lists(there,'Every advisory'));
+    else if(W?q.sea:q.hub){
+      l=q.isl.map(function(k){var b=beaches(k);return {k:k,m:b.length,n:b.filter(function(p){return posted(wa,p);}).length};}).filter(function(o){return o.n;});
+      if(l.length)h=box(false,W?'<b>'+W.doh.replace('{l}',l.map(function(o){return W.count.replace('{i}',esc(W.names[o.k])).replace('{m}',o.m).replace('{n}',o.n);}).join(W.comma))+'</b> '+tr(DOH_WORDS.sewage[1])+' '+src
+        :'<b>State water advisories are open at '+list(l.map(function(o){return o.n+' of our '+o.m+' beaches on '+NAME[o.k];}))+'.</b> Stay out of the water there until the State lifts them.'+lists(l.map(function(o){return o.k;}),'Which beaches'));
+    }
+    // The same one for several islands is one box.
+    q.isl.forEach(function(k){
+      if(q.sea||to.some(function(p){return p[0]===k&&beach(p);}))dohFor(wa[k],'').forEach(function(a){
+        var s=say(dohSays(a,now)),id=a.type+s;
+        (by[id]=by[id]||{t:a.type,s:s,k:[]}).k.push(k);
+      });
+    });
+    return h+Object.keys(by).map(function(id){
+      var o=by[id];
+      return box(false,'<b>'+tr(DOH_WORDS[o.t][0])+(W?W.isl.replace('{l}',esc(o.k.map(function(k){return W.names[k];}).join(W.comma)))+'</b> '+o.s+' '+src
+        :' for '+list(o.k.map(function(k){return NAME[k];}))+'.</b> '+(o.k.length>1?o.s.replace('the whole island','the whole of each island'):o.s)+lists(o.k,'Every advisory')));
+    }).join('');
+  }
+
   // q, what the page is about: {isl: its islands, own: [island, key] for the page of one place, named: the places it sends
-  // people to, each [island, key], sea: it is about the water}. In Japanese and Hindi the beaches are counted, never named.
-  // A flood warning stands before a surf alert, a flood advisory or a watch after it, and both after a tsunami or a storm alert.
-  function pageAlert(q,al,fl,now){
+  // people to, each [island, key], sea: it is about the water, hub: about a whole island}. In Japanese and Hindi the beaches are counted,
+  // never named. A flood warning stands before a surf alert, a flood advisory or a watch after it, both after a tsunami or a storm alert,
+  // and the State's water advisories come last. Under a tsunami or a storm alert those are left out: nobody is to be at the shore.
+  function pageAlert(q,al,fl,now,wa){
     var B=bigOnes(al,q.isl,now),surf=al.filter(function(a){return !NWS_WORDS[a.ev];}),open=function(k){return !B.on(k);},h='',s='';
     var flash=fl.filter(function(a){return a.ev==='Flash Flood Warning';}),mine=q.own&&floodAt(fl,q.own,now),named=!W&&q.named||[],red='',amber='';
     q.isl.forEach(function(k){
@@ -201,7 +246,9 @@
       // An alert in force elsewhere on the island comes before one that only starts later at a place on the page.
       s=n&&!on(c)?n:c+n;
     }
-    return h?h+s+red+amber:red+s+amber;
+    var state={};
+    q.isl.forEach(function(k){state[k]=wa&&open(k)?wa[k]:null;});
+    return (h?h+s+red+amber:red+s+amber)+waterBox(q,state,now);
   }
 
   // THE ANSWER OF /hawaii/high-surf-warning-today: every alert in effect, island by island, with the shores it names and each of our

@@ -1,7 +1,7 @@
-// The surf, tsunami, storm and flood alerts on the pages that have no alert line of their own, and the page
-// /hawaii/high-surf-warning-today. What is said, and on which page, is in scripts/page_alert.inc.js and page_alert_live.inc.js.
-// This puts them together with the matchers (scripts/nws_surf.inc.js, scripts/nws_flood.inc.js), a table of our beaches, trails
-// and activities, and for Japanese and Hindi the words the app itself uses (data/i18n-ja.js, data/i18n-hi.js).
+// The surf, tsunami, storm and flood alerts and the State's water advisories on the pages that have no alert line of their own, and
+// the page /hawaii/high-surf-warning-today. What is said, and on which page, is in scripts/page_alert.inc.js and page_alert_live.inc.js.
+// This puts them together with the matchers (scripts/nws_surf.inc.js, nws_flood.inc.js, state_water.inc.js), a table of our beaches,
+// trails and activities, and for Japanese and Hindi the words the app itself uses (data/i18n-ja.js, data/i18n-hi.js).
 //
 //   node scripts/page_alert.mjs --asset   writes assets/page-alert.js, page-alert-ja.js and page-alert-hi.js for the browser, and
 //                                         netlify/functions/data/nws_lines.mjs, the line of one place for the assistant connector
@@ -55,18 +55,18 @@ for (const k of ['kauai', 'maui', 'oahu', 'hawaii']) {
 }
 
 // THE WORDS. Every sentence the box can say in Japanese and Hindi comes from the app's dictionaries. The few that only a page needs
-// stand here: names, comma, count and isl make the lists of islands, on and due the sentence around one.
+// stand here: names, comma, count and isl make the lists of islands, on, due and doh the sentence around one.
 const OWN = {
-  ja: { names: { kauai: 'カウアイ島', maui: 'マウイ島', oahu: 'オアフ島', hawaii: 'ハワイ島' }, glue: '', comma: '、', isl: '（{l}）', count: '{i}で{m}か所中{n}か所', on: '高波注意報または高波警報が、当サイトのビーチのうち{l}で発令中です。', due: '高波注意報または高波警報が、24時間以内に当サイトのビーチのうち{l}で発令されます。',
+  ja: { names: { kauai: 'カウアイ島', maui: 'マウイ島', oahu: 'オアフ島', hawaii: 'ハワイ島' }, glue: '', comma: '、', isl: '（{l}）', count: '{i}で{m}か所中{n}か所', on: '高波注意報または高波警報が、当サイトのビーチのうち{l}で発令中です。', due: '高波注意報または高波警報が、24時間以内に当サイトのビーチのうち{l}で発令されます。', doh: '州の水質注意報が、当サイトのビーチのうち{l}で発令中です。',
     clock: { A: '午前{h}時', P: '午後{h}時', m: '{m}分' } },
-  hi: { names: { kauai: 'काउआʻई', maui: 'माउई', oahu: 'ओʻआहू', hawaii: 'हवाई द्वीप (बिग आइलैंड)' }, glue: ' ', comma: ', ', isl: ' ({l})', count: '{i} के {m} में से {n} बीच', on: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी इन जगहों पर लागू है: {l}।', due: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी 24 घंटे के अंदर यहाँ लागू होगी: {l}।' },
+  hi: { names: { kauai: 'काउआʻई', maui: 'माउई', oahu: 'ओʻआहू', hawaii: 'हवाई द्वीप (बिग आइलैंड)' }, glue: ' ', comma: ', ', isl: ' ({l})', count: '{i} के {m} में से {n} बीच', on: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी इन जगहों पर लागू है: {l}।', due: 'ऊँची लहरों की एडवाइज़री या गंभीर चेतावनी 24 घंटे के अंदर यहाँ लागू होगी: {l}।', doh: 'राज्य की पानी की गुणवत्ता की चेतावनी इन जगहों पर लागू है: {l}।' },
 };
-const match = read('scripts/nws_surf.inc.js') + read('scripts/nws_flood.inc.js'), page = read('scripts/page_alert.inc.js'), live = read('scripts/page_alert_live.inc.js');
-const { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, S } = new Function(match + page + '; return { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, S };')();
+const match = read('scripts/nws_surf.inc.js') + read('scripts/nws_flood.inc.js') + read('scripts/state_water.inc.js'), page = read('scripts/page_alert.inc.js'), live = read('scripts/page_alert_live.inc.js');
+const { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, DOH_WORDS, DOH_WIDE, S } = new Function(match + page + '; return { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, DOH_WORDS, DOH_WIDE, S };')();
 const EVENTS = Object.keys(NWS_RANK), FLOODS = Object.keys(NWS_FLOOD), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const SAID = [...EVENTS, ...FLOODS, ...[NWS_WORDS, NWS_FLOOD].flatMap(Object.values).flatMap((w) => [w.call + '.', w.why, w.act]), ...Object.values(NWS_FLOOD_AT).flatMap(Object.values), ...Object.values(S), ...DAYS, ...MONTHS];
+const SAID = [...EVENTS, ...FLOODS, ...[NWS_WORDS, NWS_FLOOD].flatMap(Object.values).flatMap((w) => [w.call + '.', w.why, w.act]), ...Object.values(NWS_FLOOD_AT).flatMap(Object.values), ...Object.values(DOH_WORDS).flat(), DOH_WIDE, 'Hawaiʻi Department of Health ↗', ...Object.values(S), ...DAYS, ...MONTHS];
 const TIMED = [...EVENTS, ...FLOODS].flatMap((e) => ['A National Weather Service ' + e + ' is in effect.', 'A National Weather Service ' + e + ' is in effect until Mon Dec 28, 6 PM.', 'A National Weather Service ' + e + ' starts Mon Dec 28, 6 PM.'])
-  .concat(EVENTS.flatMap((e) => ['A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']));
+  .concat(EVENTS.flatMap((e) => ['A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']), ['Posted Dec 28.', 'Posted Dec 28 for Hanamaʻulu Beach.']);
 function words(lang) {
   const w = { I18N: {}, I18N_PAT: {} };
   new Function('window', read(`data/i18n-${lang}.js`))(w);
@@ -86,11 +86,11 @@ const bare = (s) => s.replace(/^\s*\/\/.*\n/gm, '');
 const CSS = [...read('scripts/prerender_conditions.py').matchAll(/\.cn-(?:alert|wait)[ {][^{}]*\{?[^{}]*\}/g)].map((m) => m[0]).filter((r) => /^\.cn-(alert|alert a|wait)\{/.test(r)).join('');
 if (!/^\.cn-alert\{.*\.cn-alert a\{.*\.cn-wait\{/.test(CSS)) throw new Error('page_alert: the style of the alert box is not in scripts/prerender_conditions.py any more');
 const STYLE = `  if(!document.getElementById('cn-css')){var css=document.createElement('style');css.id='cn-css';css.textContent=${JSON.stringify(CSS + '.cn-alert+.cn-alert{margin-top:8px}')};document.head.appendChild(css);}\n`;
-const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, page_alert.inc.js and page_alert_live.inc.js. Do not edit here.\n(function(){\n'
+const asset = (lang) => '// Written by scripts/page_alert.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, state_water.inc.js, page_alert.inc.js and page_alert_live.inc.js. Do not edit here.\n(function(){\n'
   + `  var T=${JSON.stringify(T)},\n    W=${JSON.stringify(lang ? words(lang) : null)};\n` + bare(match + page + live.replace("  if(!title||!window.fetch)return;\n", (s) => s + STYLE)) + '})();\n';
 
 // The functions themselves, for the daily job and for the tests.
-export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, nwsFloods, nwsFlood, nwsFloodRank, sorted, beaches, bigOnes, line, mark, list, when, till, floodAt, floodLine, T, NAME, ISLES };')(T, lang ? words(lang) : null);
+export const make = (lang) => new Function('T', 'W', match + page + '; return { pageAlert, alertsNow, nwsRead, nwsFloods, nwsFlood, nwsFloodRank, sorted, beaches, bigOnes, line, mark, list, when, till, floodAt, floodLine, dohRead, dohFor, dohStop, T, NAME, ISLES };')(T, lang ? words(lang) : null);
 
 // What an alert says of one place, as a line, for the assistant connector: the same functions, so an answer and a page never differ.
 function lines() {

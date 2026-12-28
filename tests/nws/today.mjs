@@ -1,5 +1,6 @@
 /* Surf alert check for the beach today pages. Opens the real pages in a browser with every outside
- * request faked and the clock pinned, on the same alerts as run.mjs. Calm sea, so only the alert can warn. About a minute.
+ * request faked and the clock pinned, on the same alerts as run.mjs. Calm sea and no State water advisory, so only the alert
+ * can warn (those have their own test, tests/water/pages.mjs). About a minute.
  *
  *   node tests/nws/today.mjs        Run it with no other browser suite going.
  *
@@ -40,6 +41,7 @@ async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
     const u = r.request().url(), p = new URL(u).pathname, json = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } };
+    if (u.startsWith('https://os.test/api/water?island=')) return r.fulfill({ ...json, body: JSON.stringify({ at: new Date(now).toISOString(), island: u.split('=')[1], adv: [], rivers: {}, tests: {} }) });
     if (u.startsWith('https://os.test/api/wx?k=alerts')) { const f = typeof s.feed === 'function' ? s.feed() : s.feed; return f ? r.fulfill({ ...json, ...f }) : r.abort(); }
     const q = u.startsWith('https://os.test/') && pages.find((x) => `/${x.t}/${x.id}` === p);
     if (q) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: q.html });

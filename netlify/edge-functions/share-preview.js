@@ -93,8 +93,9 @@ export function hawaiiToday(now) {
 //   Dec 26: NWS High Surf Warning until Sun 12:00 PM (read 8:00 AM HST).
 //   Dec 26: Sat, open today, entry 6:45 a.m. to 1:30 p.m.; NWS High Surf Advisory until Sun 6:00 PM (read 8:00 AM HST).
 //   Dec 28: Mon, closed today (read 8:00 AM HST).
+//   Dec 27: NWS High Surf Warning until Mon 6:00 PM; State brown water advisory since Oct 9 (read 5:10 PM HST).
 // Returns the sentence, its date and the open days note, or null when it is missing or has another shape.
-const LEAD = /^([A-Z][a-z]{2} \d{1,2}): (?:[A-Z][a-z]{2}, ((?:open|closed) today[^();]{0,80})(?:; NWS [^();]{1,120})?|NWS [^();]{1,120}) \(read \d{1,2}:\d{2} [AP]M HST\)/;
+const LEAD = /^([A-Z][a-z]{2} \d{1,2}): (?:[A-Z][a-z]{2}, ((?:open|closed) today[^();]{0,80})|(?:NWS|State) [^();]{1,120})(?:; (?:NWS|State) [^();]{1,120}){0,4} \(read \d{1,2}:\d{2} [AP]M HST\)/;
 export function parseLead(desc) {
   const m = String(desc || '').match(LEAD);
   return m ? { sentence: m[0], date: m[1], open: m[2] || '' } : null;
