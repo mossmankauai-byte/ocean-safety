@@ -453,27 +453,31 @@
   ]
  },
  {
-  "title": "Best Time to Visit Maui: Weather, Surf, Whales and Crowds",
+  "title": "Best Time to Visit Maui: Weather, Crowds and Prices by Month",
   "targetQuery": "best time to visit maui",
   "slug": "best-time-to-visit-maui",
   "set": "seasonal",
-  "intro": "There is no bad month on Maui, but each season changes what you can do in the water. Winter brings whales and big north shore surf. Summer brings the calmest north and west side snorkeling and the hottest, driest weather. Spring and fall sit between the two. Here is how to match the month to the trip you want.",
+  "intro": "The best time to visit Maui depends on what you come for. For fewer people and lower hotel prices, pick September, October or May. For whales, pick January to March. Honolua Bay usually has its smallest waves from April to September, and Kahului gets under 1 inch of rain a month from May to October. Big surf reaches the north shore from November to April.",
   "sections": [
    {
     "h2": "Winter, December through March",
-    "body": "<p>This is whale season. NOAA's sanctuary gives the humpback season as November through April, and the shallow water between Maui, Lānaʻi and Kahoʻolawe is one of the main places they gather. You can watch from shore along the road to Lahaina and from the beaches of Kīhei and Wailea.</p><p>It is also north swell season. North shore beaches and the northwest corner of West Maui get large surf, and Honolua Bay stops being a snorkel spot. South Maui is the calmer side. Kahului averages 2 to 2.8 inches of rain a month, the wettest stretch of its year, with highs near 82°F.</p>"
+    "body": "<p>This is whale season. NOAA's sanctuary gives the humpback season as November through April, and the shallow water between Maui, Lānaʻi and Kahoʻolawe is one of the main places they gather. You can watch from shore along the road to Lahaina and from the beaches of Kīhei and Wailea.</p><p>It is also north swell season. North shore beaches and the northwest corner of West Maui get large surf, and Honolua Bay stops being a snorkel spot. South Maui gets the least of it. Kahului averages 2 to 2.8 inches of rain a month, the wettest stretch of its year, with highs of 82 to 83°F.</p>"
    },
    {
     "h2": "Spring, April and May",
-    "body": "<p>Rain drops quickly. Kahului averages 1.3 inches in April and 0.7 in May. The last whales leave, the north swells fade, and the first south swells have not built much yet, so this is one of the calmer windows on every shore at once.</p>"
+    "body": "<p>Rain drops quickly. Kahului averages 1.3 inches in April and 0.7 in May. The last whales leave, the north swells fade, and the first south swells have not built much yet, so the surf tends to be smaller on both sides. May is also one of the quieter months for visitors, and hotels cost less than in winter.</p>"
    },
    {
     "h2": "Summer, June through September",
-    "body": "<p>The driest and hottest months, with Kahului highs near 88 to 90°F and almost no rain on the leeward side. North and west side snorkeling spots like Honolua Bay, Kapalua Bay and Kahekili are at their calmest. South shore beaches pick up summer swell, so watch the shorebreak at Mākena and Wailea.</p><p>Trade winds are strongest and most reliable in summer, which keeps it comfortable and makes afternoons windy in Kīhei and Māʻalaea. Hurricane season runs June 1 through November 30.</p>"
+    "body": "<p>The driest and hottest months, with Kahului highs near 88 to 90°F and almost no rain on the leeward side. Honolua Bay usually has its smallest waves, and at Kapalua Bay and Kahekili big days are rarer than in winter. South facing beaches pick up summer swell, so watch the shorebreak at Big Beach in Mākena and at Wailea.</p><p>Trade winds are strongest and most reliable in summer, which keeps it comfortable and makes afternoons windy in Kīhei and Māʻalaea. Hurricane season runs June 1 through November 30.</p>"
    },
    {
     "h2": "Fall, October and November",
-    "body": "<p>September and October are the warmest ocean months and usually among the quieter ones for visitors. The first winter swells arrive on the north shore, the rain returns in November, and the first whales show up.</p>"
+    "body": "<p>September and October are the warmest ocean months and usually among the quieter ones for visitors, and in 2025 hotels cost the least then. The first winter swells arrive on the north shore, the rain returns in November, and the first whales show up.</p>"
+   },
+   {
+    "h2": "Which month fits your trip?",
+    "body": "<ul><li>Fewer people: September, May and October.</li><li>Lower hotel prices: September, October and November.</li><li>Whales: January to March. See <a href=\"/maui/guide/whale-watching-maui\">whale watching on Maui</a>.</li><li>Snorkeling at Honolua Bay: April to September, when the waves there are usually at their smallest.</li><li>Big waves to watch, from well back on the sand: November to March, at Hoʻokipa.</li><li>Dry weather: May to October, in Kahului and Kīhei.</li></ul>"
    },
    {
     "h2": "Things that need booking in any season",
@@ -483,8 +487,8 @@
   "keyFacts": [
    "Humpback whale season in Hawaiʻi runs November through April, per NOAA's sanctuary.",
    "Kahului averages under 1 inch of rain a month from May through October.",
-   "North shore and northwest Maui get their biggest surf from November through April. South Maui is calmer then.",
-   "South shore beaches get more surf from May through October. North and west snorkel spots are calmest then.",
+   "North shore and northwest Maui get their biggest surf from November through April. Off Wailea a typical day has about 1 foot of waves in every month, half a mile out.",
+   "South facing beaches such as Big Beach get their bigger days from May through October. Honolua Bay usually has its smallest waves from April through September.",
    "Hurricane season in the Central Pacific runs June 1 through November 30.",
    "Haleakalā sunrise, Waiʻānapanapa and ʻĪao Valley all require advance reservations for visitors."
   ],
@@ -528,7 +532,8 @@
    "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
    "https://hawaiihumpbackwhale.noaa.gov/",
    "https://www.nps.gov/hale/planyourvisit/sunrise.htm",
-   "https://gostateparks.hawaii.gov/waianapanapa/faq"
+   "https://gostateparks.hawaii.gov/waianapanapa/faq",
+   "https://www.pacioos.hawaii.edu/waves/model-maui/"
   ]
  },
  {

@@ -1,19 +1,49 @@
 {
- "_about": "Visitors by month and what a hotel night cost, from the State of Hawaiʻi (DBEDT). Read by scripts/build_best_time.py. One list of twelve numbers for each, January first. The State calls its monthly counts preliminary and corrects them later by about one percent, so pages round them to the thousand. To bring in a new year: read its twelve reports, change all three lists, 'year' and 'read' together, and run the builder. An island that has no entry here gets no table.",
+ "_about": "How many visitors are on each island in each month, and what a hotel night costs there, from the State of Hawaiʻi (DBEDT). Read by scripts/build_best_time.py. One list of twelve numbers for each, January first. 'per_day' is the State's average daily census: the visitors on the island on an average day. That is the number that says how crowded it is. 'visitors' is how many came in the month, which makes February look quiet because it is short. Both count the people who flew to Hawaiʻi; those on a cruise ship are not in them, except in the 'per_day' of the whole State. The first count of a month is preliminary, and the State has corrected single months by as much as 12 percent later: October 2025 on Kauaʻi was 117,752 visitors at first and 104,168 in the end. So take the numbers of a year from the releases of the year after, which name both counts for the same month a year before, or from the annual visitor workbook. To bring in a new year: change the lists of an island, 'total', 'year' and 'read' together, and run the builder. 'first_counts' holds the months (1 to 12) whose 'per_day' is still a first count. An island that has no entry here gets no table.",
  "year": 2025,
  "read": "2026-12-28",
- "how": "through web search, which quotes the State's reports",
+ "how": "through web search, which quotes the State's reports and its workbook",
+ "first_counts": [3, 4, 11, 12],
  "islands": {
   "kauai": {
-   "visitors": [111293, 105976, 123555, 119308, 113736, 135476, 143289, 124323, 102105, 117752, 103858, 122921],
+   "per_day": [28462, 28436, 28980, 28295, 26952, 33639, 33459, 28337, 21027, 24250, 27183, 29365],
+   "visitors": [110918, 105769, 127773, 121292, 113303, 134030, 143321, 124312, 92626, 104168, 106459, 123661],
+   "total": 1407632,
    "hotel_usd": [417, 415, 419, 419, 392, 440, 444, 430, 384, 384, 384, 490],
    "rooms_pct": [77.1, 79.9, 77.0, 76.9, 74.5, 76.4, 77.4, 75.3, 74.7, 76.0, 70.4, 70.2]
+  },
+  "maui": {
+   "per_day": [57960, 58929, 59089, 51804, 46841, 57740, 57288, 51265, 41741, 47160, 54479, 65128],
+   "visitors": [203663, 200353, 237498, 207986, 192392, 223145, 237610, 213639, 172327, 189658, 209314, 243887],
+   "total": 2531472,
+   "hotel_area": "Maui County",
+   "hotel_usd": [592, 578, 577, 539, 495, 558, 558, 501, 424, 434, 472, 689],
+   "rooms_pct": [62.0, 71.4, 67.8, 62.8, 59.0, 63.4, 66.7, 62.0, 59.3, 65.6, 66.3, 67.6]
+  },
+  "oahu": {
+   "per_day": [110976, 109178, 116929, 113246, 104637, 122314, 118332, 110767, 99884, 96682, 102195, 108322],
+   "visitors": [451445, 438196, 502064, 470637, 459436, 486340, 525173, 504845, 447567, 454554, 426367, 499075],
+   "total": 5665698,
+   "hotel_usd": [292, 282, 281, 282, 268, 290, 307, 289, 259, 261, 272, 331],
+   "rooms_pct": [77.8, 82.3, 77.5, 77.9, 76.6, 79.7, 83.5, 80.8, 75.1, 77.3, 72.9, 82.0]
+  },
+  "hawaii": {
+   "per_day": [45366, 39795, 38020, 34728, 30829, 38434, 38397, 32212, 25867, 29946, 31225, 43431],
+   "visitors": [159312, 141968, 157766, 137478, 130213, 155217, 160836, 142022, 118085, 126593, 124356, 166315],
+   "total": 1724952,
+   "hotel_usd": [458, 459, 457, 444, 388, 432, 446, 444, 354, 376, 431, 596],
+   "rooms_pct": [77.4, 80.4, 75.9, 68.0, 69.9, 69.2, 68.3, 66.8, 61.6, 63.9, 65.0, 70.1]
   }
  },
- "checks": "Kauaʻi: the first seven months add up to 852,633, and the State's July release gives 852,671. The twelve add up to 1,423,592, and its December release gives 1,419,943.",
+ "state": {
+  "per_day": [246491, 240627, 245813, 231353, 210760, 253252, 248918, 223317, 191994, 201697, 217412, 249958]
+ },
+ "checks": "per_day: the four islands together stay 700 to 4,300 a day under the State in every month, which is Molokaʻi, Lānaʻi and the cruise ships. Over the year they give Kauaʻi 10.29 million visitor days, and the State's report has 10.43 million. visitors: the twelve months of Kauaʻi, Maui and Oʻahu add up to 'total', the State's count for the year (Oʻahu to within one). Those of Hawaiʻi Island are 4,791 short, 0.3 percent, because the workbook's row for it could not be read: January, February, May, June and July are from the releases of 2026, March and April from the first releases (these seven are 0.2 percent over the State's sum for January to July), August to October are the corrected counts, November and December are first counts, together 2 percent under the State's sum for the two. The releases on November and December 2026 will name the corrected counts for those months of 2025, 'per_day' too. Hotel prices and rooms taken are those of each month's own report; a year later the State gives them about one percent lower. The June share of rooms on Maui is worked out from the June 2026 report (71.8 percent, up 8.4 points), the March share from the revenue in that month's report.",
  "sources": {
-  "visitors": "https://files.hawaii.gov/dbedt/economic/tourism/monthly-highlights/press-release-2025-12.pdf",
+  "per_day": "https://dbedt.hawaii.gov/blog/26-66/",
+  "visitors": "https://files.hawaii.gov/dbedt/economic/tourism/annual-reports/2025-annual-visitor.pdf",
+  "visitors by month": "https://files.hawaii.gov/dbedt/economic/tourism/annual-reports/2025-annual-visitor.xlsx",
   "hotel": "https://files.hawaii.gov/dbedt/economic/tourism/hotel-performance/Hotel-performance-2025-12.pdf",
-  "each month": ["https://files.hawaii.gov/dbedt/economic/tourism/monthly-highlights/press-release-2025-<01 to 12>.pdf", "https://files.hawaii.gov/dbedt/economic/tourism/hotel-performance/Hotel-performance-2025-<01 to 12>.pdf", "https://files.hawaii.gov/dbedt/economic/tourism/vacation-rental/hawaii-vacation-rental-performance-2025-<04 and 08>.pdf (they repeat the hotel numbers)", "https://dbedt.hawaii.gov/blog/26-12/ (February 2025 as corrected a year later)"]
+  "each month": ["https://dbedt.hawaii.gov/blog/26-06/, 26-12, 26-47, 26-50, 26-54, 26-62, 26-66 and 26-72 (January, February and May to October 2026, each with the numbers of the year before)", "https://dbedt.hawaii.gov/blog/25-16/, 25-21, 25-51 and 26-04 (March, April, November and December 2025, first counts)", "https://files.hawaii.gov/dbedt/economic/tourism/hotel-performance/Hotel-performance-2025-<01 to 12>.pdf"]
  }
 }
