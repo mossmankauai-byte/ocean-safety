@@ -10,6 +10,7 @@ name: Page checks
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 # And no page gives a lifeguard to a beach whose record says there is none.
 # And no card or page calls a beach safe, and a closed trail says so wherever it is listed.
+# And the guides to things to do on Maui and O'ahu hold the prices, hours and warnings of today's cards.
 # And a farmers market is on every page on each day it runs, and nowhere once it has stopped.
 # And a page that says the sun sets into the ocean is right about the day, the hour and the beach.
 # And every Kaua'i list and guide is named in llms.txt, the page list that assistants read.
@@ -53,6 +54,10 @@ jobs:
         run: python3 scripts/test_tower_lines.py
       - name: No card or list calls a park free that charges visitors
         run: python3 scripts/test_visitor_fees.py
+      - name: The guides to things to do follow the cards
+        run: python3 scripts/build_things_to_do.py --check
+      - name: A page gets the day its text changed in the sitemap, and only then
+        run: python3 scripts/test_sitemap_lastmod.py
       - name: No card or page calls a beach safe
         run: python3 scripts/test_safe_words.py
       - name: A closed trail says so on its page and on every list
