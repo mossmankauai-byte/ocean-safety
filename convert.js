@@ -36,14 +36,16 @@
      the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. Under a
      tsunami, a storm or a flood alert the page hands over what to do (data-do), and the message ends there: nobody is
      told to look at the live reading before they go. A flood watch says only that streams may rise, so under one the
-     beach keeps its line. */
+     beach keeps its line. A State water advisory (data-water) is named after a surf or a flood alert, and left out under a
+     tsunami or a storm alert. One that closes the beach (data-out) takes the place of the beach's own line, and so does
+     the dated line from the last time the State's list was read, while it cannot be read. */
   function message(btn) {
     var place = btn.getAttribute('data-place'), say = btn.getAttribute('data-say') || '', h1 = document.querySelector('h1');
     if (!place) return (h1 ? h1.textContent.trim() : document.title) + ': ';
     if (what.kind === 'list') return place + '. ' + say.replace(/\.$/, '') + ': ';
     var text = function (id) { var el = document.getElementById(id); return el ? el.textContent : ''; };
     var now = text('nws-today'), glance = text('tldr'), stay = 'Stay out of the water, even if it looks calm.';
-    var act = (document.getElementById('nws-today') || btn).getAttribute('data-do') || '';
+    var slot = document.getElementById('nws-today') || btn, act = slot.getAttribute('data-do') || '', water = slot.getAttribute('data-water') || '';
     var on = now.match(/A National Weather Service [^.]+ is in effect[^.]*\./g) || [];
     var next = /A (?:High Surf|Tsunami|Hurricane|Tropical Storm) [^.]+ follows[^.]*\./.exec(now);
     var soon = now.match(/A National Weather Service [^.]+ starts [^.]+\./g) || [];
@@ -55,8 +57,9 @@
     var parts = [place + '.'].concat(on, next ? next[0] : [], soon);
     if (none && /could not be checked/.test(now)) parts.push('Surf advisories could not be checked just now.');
     if (was) parts.push('Earlier reading' + (at ? ' (' + at[1] + ', ' + at[2] + ')' : '') + ': ' + was[1] + '.');
+    if (water) parts.push(water);
     if (act && was && act.indexOf(stay) < 0) parts.push(stay);
-    parts.push(act || (on.some(sea) || was ? stay : say));
+    parts.push(act || (on.some(sea) || was ? stay : slot.getAttribute('data-out') ? '' : say));
     parts.push(act ? 'Open the live page: ' : 'Conditions change, so open the live reading before you go: ');
     return parts.filter(Boolean).join(' ');
   }

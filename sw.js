@@ -17,7 +17,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v573-2026-12-27-own-weather-feed';   // Every reading in the app asks our own server, the rain layer too, on top of v572 (PR 279).
+const CACHE_VERSION = 'v575-2026-12-27-own-weather-feed';   // Every reading in the app asks our own server, the rain layer too, on top of v574 (PR 284).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

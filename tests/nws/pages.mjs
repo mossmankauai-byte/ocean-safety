@@ -32,6 +32,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { make, lead } from '../../scripts/page_alert.mjs';
+import { ISLES, HUB, NAME, slug, flat, sitePages } from './site.mjs';
 import { two } from './two_shores.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -39,52 +40,11 @@ const cases = JSON.parse(read('tests/nws/cases.json')), big = JSON.parse(read('t
 const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); return c; };
 const only = new RegExp((process.argv.find((a) => a.startsWith('--only=')) || '--only=').slice(7)), part = String(only) !== '/(?:)/';
 const T0 = Date.now(), lap = (m) => { if (process.argv.includes('--time')) console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${m}`); };
-const ISLES = ['kauai', 'maui', 'oahu', 'hawaii'], DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', 'big-island': 'hawaii' }, HUB = { kauai: '/today/', maui: '/maui/today/', oahu: '/oahu/today/', hawaii: '/big-island/today/' };
-const NAME = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, SURF = '/hawaii/high-surf-warning-today';
-const slug = (id) => id.replace(/_/g, '-'), flat = (s) => s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+const SURF = '/hawaii/high-surf-warning-today';
 
 // ── The pages, and what each is about, read from the page itself ────────────
 try { execFileSync('node', ['scripts/page_alert.mjs', '--check'], { cwd: root }); } catch (e) { ok(false, String(e.stdout)); }
-const file = (u) => [u + '.html', u.replace(/\/$/, '') + '/index.html', u].find((f) => fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile());
-const all = read('sitemap.xml').match(/<loc>[^<]+/g).map((x) => x.slice(5).replace('https://oceansafety.app', '') || '/').filter((u) => u !== '/' && file(u)).map((u) => ({ u, html: read(file(u)) }));
-const pages = [];
-for (const p of all) {
-  const lang = (/^\/(ja|hi)(?:\/|$)/.exec(p.u) || [])[1] || '', map = /<section class="lm" id="live-map" data-view="([^"]*)" data-kind="([^"]*)"/.exec(p.html), own = /id="calm-now"|data-kind="beach"/.test(p.html);
-  if (lang) { ok(p.html.split(`<script src="/assets/page-alert-${lang}.js" defer></script>`).length === 2, `${p.u}: does not load the alert script of its language once`); pages.push({ ...p, lang, kind: '', view: '' }); continue; }
-  if (/page-alert/.test(p.html)) ok(false, `${p.u}: names the alert script, which live-map.js brings in`);
-  if (map && !own) { ok(p.html.includes('<script src="/live-map.js" defer></script>'), `${p.u}: has the live map without its script`); pages.push({ ...p, lang, kind: map[2], view: map[1].replace(/&amp;/g, '&') }); }
-}
-ok(pages.length > 1050 && pages.filter((p) => p.lang === 'ja').length > 160 && pages.filter((p) => p.lang === 'hi').length > 150, `${pages.length} pages found, expected more than 1050`);
-const key = (dir, t, id) => { const isl = DIR[dir]; return isl && `${isl} ${t}:${slug(id)}`; };
-// The place an address of ours stands for, on its own page or as a card of the app.
-function place(href) {
-  const u = new URL(href.replace(/&amp;/g, '&'), 'https://oceansafety.app/'), p = u.pathname.replace(/\.html$/, ''); let m;
-  if (u.host !== 'oceansafety.app') return null;
-  if ((m = /^\/(?:(maui|oahu|big-island)\/)?today\/([\w-]+)$/.exec(p))) return key(m[1] || 'kauai', 'b', m[2]);
-  if ((m = /^\/(?:ja|hi)\/(kauai|maui|oahu|big-island)\/([\w-]+)$/.exec(p))) return key(m[1], 'b', m[2]);
-  if ((m = /^\/(kauai|maui|oahu|big-island)\/(trail|activitie)s\/([\w-]+)$/.exec(p))) return key(m[1], m[2][0], m[3]);
-  for (const [q, t] of [['beach', 'b'], ['hike', 't'], ['act', 'a']]) if (p === '/' && u.searchParams.get(q)) return `${u.searchParams.get('island')} ${t}:${slug(u.searchParams.get(q))}`;
-  return null;
-}
-// The text of a page: without the menus, the map and the rows of links around it, each cut to its own end.
-function inner(h) {
-  const open = /<(?:(script|header|nav|footer)\b|([a-z]+) (?=[^>]*(?:id="island-summary"|class="(?:lm|cta|crosslinks)[" ])))/;
-  for (let m; (m = open.exec(h));) {
-    const tag = new RegExp(`<(/?)${m[1] || m[2]}\\b[^>]*>`, 'g'); let n = 0, e; tag.lastIndex = m.index;
-    do { e = tag.exec(h); n += !e ? -n : e[1] ? -1 : 1; } while (n);
-    h = h.slice(0, m.index) + (e ? h.slice(tag.lastIndex) : '');
-  }
-  return h;
-}
-for (const p of pages) {
-  const dir = (/^\/(?:(?:ja|hi)\/)?(kauai|maui|oahu|big-island)(?:\/|$)/.exec(p.u) || /^\/hawaii\/(?!.*-vs-).*-(kauai|maui|oahu|big-island)$/.exec(p.u) || [])[1];
-  p.isl = dir ? [DIR[dir]] : /^(statewide|map)$/.test(p.kind) || p.u === '/seasons/' || p.lang ? ISLES : [(/island=(\w+)/.exec(p.view) || [])[1]];
-  p.own = place(p.u);
-  const text = inner(p.html.slice(p.html.indexOf('<div class="wrap"')));
-  p.links = [...new Set([...text.matchAll(/<a\b[^>]*?href="([^"#]+)/g)].map((m) => place(m[1])).filter(Boolean))];
-  p.month = (/-in-(january|february|march|april|may|june|july|august|september|october|november|december)$/.exec(p.u) || [])[1];
-  p.season = (/-in-(winter|summer)$/.exec(p.u) || [])[1];
-}
+const { pages, file, all } = sitePages(root, ok);
 
 // ── What the app says of every beach, trail and activity on a day ───────────
 const TYPE = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
@@ -148,6 +108,11 @@ async function tab(d, { keep = false, tick = false, readings = false } = {}) {
     if (u.host !== 'os.test') { if (!/fonts\.g|posthog/.test(u.host)) outside.add(u.href); return r.abort(); }
     // A beach page and a page with the calm list ask us for their readings too. Here they get none.
     if (readings && u.pathname === '/api/wx' && /^\?k=beaches&island=\w+$/.test(u.search)) return r.abort();
+    // None of the State's water advisories is open: those are tests/water/pages.mjs.
+    if (u.pathname === '/api/water') {
+      const isl = u.searchParams.get('island'); ok(isl ? /brown-water-advisory|\/today\//.test(page.url()) : u.search === '?k=adv', `${page.url()} asked for ${u.href}`);
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(d.now).toISOString(), ...(isl ? { island: isl, rivers: {}, adv: [], more: [], tests: {} } : { adv: { kauai: [], maui: [], oahu: [], hawaii: [] } }) }) });
+    }
     if (u.pathname === '/api/wx') { ok(u.search === '?k=alerts', `asked for ${u.href}`); return s.feed ? r.fulfill({ contentType: 'application/json', body: s.feed }) : r.abort(); }
     if (JS[u.pathname]) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: JS[u.pathname] });
     if (q.resourceType() === 'document' && q.frame() === page.mainFrame() && at[u.pathname]) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: old(at[u.pathname].html) });

@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { quiet } from '../nws/site.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -31,7 +32,7 @@ const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails
 try { execFileSync('python3', ['-B', 'scripts/build_convert.py', '--check'], { cwd: root, encoding: 'utf8' }); ok(true); }
 catch (e) { ok(false, `scripts/build_convert.py --check: ${(e.stdout || '') + (e.stderr || '')}`); }
 
-const all = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, t, id: f.slice(0, -5), html: read(`${t}/${f}`) })));
+const all = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, t, id: f.slice(0, -5), html: quiet(read(`${t}/${f}`)) })));
 const beaches = all.filter((p) => p.html.includes('id="cond-body"')), hubs = all.filter((p) => p.id === 'index');
 for (const p of [...beaches, ...hubs]) {
   const b = /<button[^>]*class="cv-share"[^>]*data-place="([^"]*)" data-say="([^"]*)"/.exec(p.html);
@@ -55,6 +56,8 @@ async function tab(now, feed, { menu = 'done', count = false, ...size } = {}) {
     if (u.origin !== HOST) return r.abort();
     if (u.pathname === '/api/wx' && u.searchParams.get('k') === 'beaches') return r.fulfill({ ...JSONS, body: JSON.stringify({ at: new Date(now).toISOString(), time: '2026-12-16T08:00', b: Object.fromEntries(beaches.map((x) => [x.id, { wave: 0.8, wind: 6, air: 79, rain: 0, uv: 3 }])) }) });
     if (u.pathname === '/api/wx') { if (s.feed === 'wait') return; return s.feed ? r.fulfill({ ...JSONS, ...s.feed }) : r.abort(); }
+    // The State's list was read and is empty. The message under an advisory is in tests/water/pages.mjs.
+    if (u.pathname === '/api/water') return r.fulfill({ ...JSONS, body: JSON.stringify({ at: new Date(now).toISOString(), island: u.searchParams.get('island'), adv: [] }) });
     const p = all.find((x) => x.url === u.pathname);
     if (p) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: s.html || p.html });
     const f = path.join(root, u.pathname);
@@ -158,7 +161,9 @@ for (const [k, n] of Object.entries(floods)) ok(n > (k === 'high surf too' ? 0 :
 
 // The check failed or has not come back: the page falls back on what it was written with.
 const hana = beaches.find((p) => p.id === 'hanalei'), UN = 'Surf advisories could not be checked just now.';
-const glance = (h, line) => h.replace(/(<strong>Today at a glance<\/strong>) \([^)]*\)/, '$1 (Wed, Dec 16, read 9:45 AM HST)').replace(/(<p[^>]*>)(?:No )?NWS (?:surf )?alert[^(]*\(/, `$1${line} (`);
+// On a day when the daily job could not read the alerts either, the box has no line about them.
+const TOP = /(<strong>Today at a glance<\/strong>) \([^)]*\)([^]*?<\/p>)/, LINE = /(<p[^>]*>)(?:No )?NWS (?:surf )?alert[^(]*\(/;
+const glance = (h, line) => (LINE.test(h) ? h.replace(LINE, `$1${line} (`) : h.replace(TOP, `$&<p>${line} (official).</p>`)).replace(TOP, '$1 (Wed, Dec 16, read 9:45 AM HST)$2');
 const WROTE = { alert: 'NWS surf alert: High Surf Warning in effect until 6:00 AM HST Thursday, December 17', none: 'No NWS surf alert in effect for this beach at that time', big: 'NWS alert: Tsunami Warning in effect' };
 const EARLIER = 'Earlier reading (Wed, Dec 16, 9:45 AM HST): High Surf Warning in effect until 6:00 AM HST Thursday, December 17. ' + OUT;
 for (const [state, wrote, say] of [[null, 'alert', `${UN} ${EARLIER}`], ['wait', 'alert', EARLIER], [null, 'none', `${UN} ${hana.say}`], ['wait', 'none', hana.say],

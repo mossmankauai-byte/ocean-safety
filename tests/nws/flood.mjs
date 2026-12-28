@@ -217,7 +217,7 @@ const when = (t) => { const d = new Date(t - 10 * H), h = d.getUTCHours(), m = d
 const time = (a, now) => a.from <= now ? `A National Weather Service ${a.ev} is in effect${a.end ? ' until ' + when(a.to) : ''}.` : `A National Weather Service ${a.ev} starts ${when(a.from)}.`;
 const notice = (a, now, kind, x) => [`${a.ev} ${CALL[a.ev]}.`, time(a, now), a.area && NEAR[kind], x.stream && WET[kind], M.NWS_FLOOD[a.ev].why, !(kind === 'beach' && a.rank < 0) && M.NWS_FLOOD[a.ev].act, LINK].filter(Boolean).join(' ');
 const FLOOD = /(?:Flash )?Flood (?:Warning|Advisory|Watch)/, PRAISE = /calm conditions|conditions are calm|calmer today|look good|good now|marginal for|comfortable|family friendly|enjoy the water/i;
-const seen = { mud: 0, long: 0, due: 0, ahead: 0, none: 0, same: 0, beach: 0, stream: 0, watch: 0, side: 0, stop: 0, out: 0, trail: 0, gone: 0 };
+const seen = { mud: 0, long: 0, due: 0, ahead: 0, none: 0, same: 0, beach: 0, stream: 0, watch: 0, side: 0, stop: 0, out: 0, walk: 0, trail: 0, gone: 0 };
 
 /** Holds what a page shows on day i of an island to the bulletin. g: as read, q: the same day without the flood alerts. old: an older copy. */
 function judge(i, isl, g, q, old = '') {
@@ -266,22 +266,25 @@ function judge(i, isl, g, q, old = '') {
     // The color of a side is that of its beaches: red once brown water reaches one of them, and never better than without the alert.
     const LEVEL = { good: 3, ok: 2, neutral: 1, poor: 0 }; ok(LEVEL[s.status || 'ok'] <= LEVEL[was.status || 'ok'], at(`${name} is ${s.status}, and ${was.status} without the alert`));
     const here = g.cards.filter((x) => x.kind === 'beach' && x.r === s.r && !x.hazard), mud = here.find((x) => x.stream && (due(list, isl, x, now) || {}).rank > 0); if (mud && !old && !g.halt && !here.some((x) => x.surf)) { seen.mud++; ok(s.status === 'poor', at(`${name} is ${s.status}, and brown water reaches ${mud.id}`)); }
-    for (const id of s.trails) { const x = g.cards.find((y) => y.kind === 'trail' && y.id === id), n = due(list, isl, x, now, now + 24 * H); seen.trail++; ok(!n && !(x.stream && !old && list.some((y) => y.isl.includes(isl) && (y.rank < 0 || side.all) && y.from <= now + 24 * H && y.to > now)), at(`${name}: "Best trails now" offers ${id}`)); }
+    for (const id of s.trails) { const x = g.cards.find((y) => y.kind === 'trail' && y.id === id), n = due(list, isl, x, now, now + 24 * H); seen.trail++; ok(!n && !(x.stream && list.some((y) => y.isl.includes(isl) && (y.rank < 0 || side.all) && y.from <= now + 24 * H && y.to > now)), at(`${name}: "Best trails now" offers ${id}`)); }
     seen.gone += was.trails.filter((id) => !s.trails.includes(id)).length;
   }
   for (const p of g.plans) {
     const plan = PLAN[i][isl] === undefined ? [] : PLAN[i][isl], ev = plan && plan[p.d] && plan[p.d][p.key], name = `plan ${p.key} day ${p.d}`, d0 = Date.parse(c.now.slice(0, 11) + '06:00:00-10:00') + p.d * 24 * H, t0 = p.d ? d0 : now, t1 = d0 + 13 * H;
     if (plan === null || plan[p.d] === null) { ok(!p.stops.length && !p.swap.length, at(`${name}: ${p.stops.length} stops under a storm alert`)); continue; }
     const a = ev && list.find((y) => y.ev === ev && y.isl.includes(isl)), wet = list.some((y) => y.isl.includes(isl) && y.from <= t1 && y.to > t0 && (!y.area || side.all));
-    if (!old) ok(ev ? p.why.includes(time(a, now)) && p.why.includes(a.rank > 0 ? 'We left out the trails and beaches in its area.' : 'We left out the trails and beaches by a stream.') && !p.good && p.why.includes(M.NWS_FLOOD[ev].act) === a.rank > 1 : !FLOOD.test(p.why), at(`${name}: "${p.why}", it should name "${ev || 'none'}"`));
-    if (old && ev && a.rank > 0) ok(p.why.includes(time(a, now)), at(`${name}: "${p.why}"`));
+    ok(ev ? p.why.includes(time(a, now)) && p.why.includes(a.rank > 0 ? 'We left out the trails and beaches in its area.' : 'We left out the trails and beaches by a stream.') && !p.good && p.why.includes(M.NWS_FLOOD[ev].act) === a.rank > 1 : !FLOOD.test(p.why), at(`${name}: "${p.why}", it should name "${ev || 'none'}"`));
     for (const [l, how] of [[p.stops, 'sends people to'], [p.swap, 'offers to swap for']]) for (const x of l) {
-      seen.stop++; if (old && !x.lat) continue; const f = due(list, isl, x, t0, t1); if (f === undefined) continue;
+      seen.stop++; const f = due(list, isl, x, t0, t1); if (f === undefined) continue;
       // Under an advisory a place with a roof stays, when no stream runs by it. A place by a stream goes wherever on the island it is.
-      ok(f ? f.rank === 1 && x.roof && !x.stream && x.kind === 'act' : old || !x.stream || x.kind === 'beach' || !wet, at(`${name}: ${how} ${x.kind} ${x.id} (${f ? f.ev : 'by a stream'})`));
+      ok(f ? f.rank === 1 && x.roof && !x.stream && x.kind === 'act' : !x.stream || x.kind === 'beach' || !wet, at(`${name}: ${how} ${x.kind} ${x.id} (${f ? f.ev : 'by a stream'})`));
     }
     const was = q.plans.find((y) => y.key === p.key && y.d === p.d); seen.out += was.stops.filter((x) => !p.stops.some((y) => y.id === x.id)).length;
-    if (!ev && !wet) ok(!g.differ[`plan ${p.key} ${p.d}`], at(`${name} is not what it is without the alert: ${g.differ[`plan ${p.key} ${p.d}`]}`));
+    // A walk goes by its own place, not by island: one that no alert speaks of stays on offer.
+    const here = p.stops.concat(p.swap); for (const x of was.stops.concat(was.swap)) if (/walk|bike/.test(x.kind) && !x.stream && due(list, isl, x, t0, t1) === null) { seen.walk++; ok(here.some((y) => y.id === x.id), at(`${name}: ${x.kind} ${x.id} is gone, and no alert speaks of it`)); }
+    // An older copy goes by how a beach is now, on a later day too: one with brown water now is not its pick for tomorrow.
+    const left = old && p.d ? was.stops.filter((x) => !p.stops.some((y) => y.id === x.id)) : [], held = left.length && left.every((x) => x.kind === 'beach' && due(list, isl, x, now));
+    if (!ev && !wet && !held) ok(!g.differ[`plan ${p.key} ${p.d}`], at(`${name} is not what it is without the alert: ${g.differ[`plan ${p.key} ${p.d}`]}`));
   }
 }
 const without = (c) => ({ ...c, features: c.features.filter((f) => !/Flood/.test(f.properties.event)) }), quiet = { ...days[0], features: [] };
@@ -315,7 +318,7 @@ await pool([['kauai', 0, FFW, [['a beach by a stream', () => openSheet('hanalei'
   await errsOf(page, `an open card on ${isl}`);
 }));
 
-// 7. The two older copies. Their Kauaʻi trails and activities have no stream on the record, and their walks no place on the map.
+// 7. The two older copies. Their records are those of the map.
 await pool([...ISLANDS.map((isl) => ['steward.html', isl]), ['p/demo.html', 'kauai']].map(([file, isl]) => async () => {
   const page = await open(isl, quiet, file), base = await page.evaluate(read, { keep: 'quiet' });
   for (const [i, c] of days.entries()) {

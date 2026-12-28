@@ -3,7 +3,8 @@
 // Kauaʻi from the B array in index.html, the other islands from data/<island>.js.
 // Only plain facts go out: names, places, lifeguard staffing, hazards, parking, the local tip,
 // plus the rip channels and trails from the same files, and the in chat card (card.json).
-// Also writes beach_shores.mjs, each beach's NWS zone and the way it faces, small enough for the
+// Also writes beach_shores.mjs, each beach's NWS zone and the way it faces, and what an alert has to know of a trail or an
+// activity (the shores it runs along, its beach, how far it goes from its pin), small enough for the
 // link preview (netlify/edge-functions/share-preview.js) to load on every shared link.
 // Run after any beach data change:  node scripts/build_assistant_data.mjs
 import fs from 'node:fs';
@@ -231,8 +232,15 @@ const target = process.argv.includes('--out') ? process.argv[process.argv.indexO
 fs.mkdirSync(target, { recursive: true });
 fs.writeFileSync(path.join(target, 'beaches.json'), JSON.stringify({ built, ...all }));
 fs.writeFileSync(path.join(target, 'card.json'), JSON.stringify({ html: cardHtml }));
+// What an alert has to know of a trail or an activity: its shores, or the beach of ours it is, and how far it goes from its pin when
+// that is more than the 3 km that count around any place (_floodP in index.html). same: it is that beach on the Family tab, tagged
+// beach, and has no page of its own among the activities.
+const reach = (x) => Math.min(12, (x.length_miles || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2));
+const forAlerts = (x) => ({ ...(x.beach_id ? { beach: x.beach_id, ...((x.tags || []).includes('beach') ? { same: 1 } : {}) } : x.sea ? { sea: x.sea } : {}), ...(reach(x) > 3 ? { km: Math.ceil(reach(x) * 10) / 10 } : {}) });
 fs.writeFileSync(path.join(target, 'beach_shores.mjs'), '// Written by scripts/build_assistant_data.mjs. Do not edit here. island: { beach: [NWS zone, facing in degrees] }\nexport const SHORES = {\n'
-  + Object.keys(ISLAND).map((k) => `  ${k}: ${JSON.stringify(Object.fromEntries(out.filter((b) => b.island === k).map((b) => [b.id, [b.nws_zone, b.facing_deg]])))}`).join(',\n') + '\n};\n');
+  + Object.keys(ISLAND).map((k) => `  ${k}: ${JSON.stringify(Object.fromEntries(out.filter((b) => b.island === k).map((b) => [b.id, [b.nws_zone, b.facing_deg]])))}`).join(',\n') + '\n};\n'
+  + '// island: { "hike:id" or "act:id": { sea: the shores it runs along, beach: the beach of ours it is, same: it has no page but that of the beach, km: how far it goes from its pin } }\nexport const PLACES = {\n'
+  + Object.keys(ISLAND).map((k) => `  ${k}: ${JSON.stringify(Object.fromEntries([...trails.filter((x) => x.island === k).map((x) => ['hike:' + x.id, forAlerts(x)]), ...PLACES[k].acts.map((x) => ['act:' + x.id, forAlerts(x)])].filter(([, x]) => Object.keys(x).length)))}`).join(',\n') + '\n};\n');
 console.log(out.length, 'beaches;', Object.fromEntries(Object.keys(ISLAND).map((k) => [k, out.filter((b) => b.island === k).length])),
   channels.length, 'channels;', trails.length, 'trails;', markets.length, 'markets;', activities.length, 'activities;', bad ? 'DASHES LEFT IN DATA' : 'no dashes');
 if (bad) process.exit(1);

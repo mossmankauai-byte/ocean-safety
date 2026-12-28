@@ -480,6 +480,7 @@ def park_fees():
     book = [p for p in rows if p["by"] == "state" and p.get("reserve")]
     state = [x for p in rows if p["by"] == "state" for x in p["name"].replace(" State Parks", " State Park").split(" and ")]
     short = [x.replace(" State Park", "").replace(" State Monument", "").replace(" State Wayside", "").replace(" State Recreation Area", "") for x in state]
+    read = " and ".join(B.human(d) for d in sorted({p.get("read", FEES["read"]) for p in rows}))
     body = ""
     for key in ORDER:
         mine = [p for p in rows if p["island"] == key]
@@ -502,7 +503,7 @@ def park_fees():
              '<li>The $100 charge for visitors from other countries that began in 2026 is for 11 national parks. None of them is in Hawaiʻi.</li></ul></div>'
              f'<div class="grp"><h2>Where there is no fee</h2><p class="note">We found no visitor fee at the beach parks of Kauaʻi County, or at Honolulu\'s city beach parks other than Hanauma Bay, as of {B.human(FEES["read"])}. '
              f'Hotels and private lots set their own prices and are not on this page. Free places on our map: {free}.</p></div>'
-             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {B.human(FEES["read"])}. '
+             f'<div class="grp"><h2>Where the prices come from</h2><p class="note">Each row links to the agency that runs the place. We read them on {read}. '
              'Prices change, and the sign or the booking page is the one that counts.</p></div>')
     qa = [("Which Hawaiʻi state parks charge visitors?",
            f"{many}: {', '.join(short[:-1])} and {short[-1]}. Hawaiʻi residents with a state ID do not pay."),
@@ -517,7 +518,7 @@ def park_fees():
           ("Are Hawaiʻi's beaches free?",
            "Most are. Where there is a fee it is charged by the park or its parking lot, and the ones we found are on this page: Hāʻena, Mākena, Waiʻānapanapa, Hāpuna and Kua Bay among the state parks, and Hanauma Bay, Kahaluʻu and two of the Kamaʻole parks among the county ones.")]
     lede = (f"{many} Hawaiʻi state parks charge visitors who live outside Hawaiʻi. Most ask $5 a person and $10 a vehicle, and {few[len(book)]} need a reservation before you come. "
-            "The counties charge at Hanauma Bay, Kahaluʻu and two Kamaʻole beach parks, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
+            "The counties charge at Hanauma Bay, Kahaluʻu, two Kamaʻole beach parks and the zoos in Honolulu and Hilo, and the national parks have their own fees. This page has every one we found, with a link to the agency's own page.")
     return shell("state-park-fees", f"Hawaiʻi State Park Fees for Non-Residents: All {n} Parks",
                  f"What visitors pay at Hawaiʻi's {n} state parks with a fee, at Hanauma Bay and the Kamaʻole beaches, and at the national parks. Which need a reservation.",
                  "What Hawaiʻi's parks charge visitors", "Park fees for visitors", lede, body, qa,
@@ -675,8 +676,40 @@ def jellyfish():
                  f"Box jellyfish calendar for Hawaiʻi, {span}", "Box jellyfish calendar", lede, body, qa, [])
 
 
+# The State's list as it stands. scripts/water_now.mjs writes it for the daily job (brown_water_now in scripts/prerender_conditions.py), and
+# assets/water-now.js reads it again when the page is opened. This builder keeps what is there.
+# Where advisories were posted most often and how long they lasted is counted from scripts/data/brown_water_history.json, every one since
+# May 2023. scripts/brown_water_history.mjs brings that file up to date.
+HISTORY = json.loads((ROOT / "scripts/data/brown_water_history.json").read_text(encoding="utf-8"))
+HISTORY_ROWS = 10
+
+
 def brown_slug(k):
     return f"brown-water-advisory-{k}"
+
+
+def water_now(key):
+    p = ROOT / f"hawaii/{brown_slug(key)}.html"
+    m = P.WATER_NOW_RE.search(p.read_text(encoding="utf-8")) if p.exists() else None
+    return m.group(0) if m else '<section class="grp" id="water-now"></section><!--/water-now-->'
+
+
+def brown_past(key, near):
+    """The counts for one island: every advisory posted for it, the beaches in the area of the ones that name a shore, how many days the closed
+    ones were open. near: beach id -> its record on our map."""
+    k = ISL[key]["app"]
+    days = lambda x: (datetime.date.fromisoformat(x["closed"]) - datetime.date.fromisoformat(x["posted"])).days
+    here = [x for x in HISTORY["events"] if x["island"] == k]
+    by = {}
+    for x in here:
+        for b in x["beaches"]:
+            if b in near:
+                by.setdefault(b, []).append(x["posted"])
+    top = sorted(by.items(), key=lambda kv: (-len(kv[1]), S.nm(near[kv[0]])))
+    least = max(3, len(top[HISTORY_ROWS - 1][1]) if len(top) >= HISTORY_ROWS else 0)      # a tie at the last row is not cut in two
+    done = sorted(days(x) for x in here if x["closed"])
+    return {"n": len(here), "wide": sum(x["wide"] for x in here), "top": [(b, l) for b, l in top if len(l) >= least],
+            "half": done[(len(done) - 1) // 2], "long": sum(d > 30 for d in done), "done": len(done)}
 
 
 def brown_water(data, key):
@@ -685,38 +718,53 @@ def brown_water(data, key):
     rows = sorted([b for b in data[key] if b.get("stream")], key=lambda b: (b["r"], S.nm(b)))
     items = [(f"{S.nm(b)}, {lab}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
     other = links((f"/hawaii/{brown_slug(k)}", ISL[k]["label"]) for k in ORDER if k != key)
-    body = ('<div class="grp"><h2>Where today\'s advisories are posted</h2>'
-            f'<p class="note">The State Department of Health Clean Water Branch posts every open advisory on its '
-            f'<a href="{CWB_LIST}" rel="noopener">water quality advisories page</a>, by beach, with the date it was posted and the date it closed. '
-            f'Some advisories cover a whole island. Filter the list by island to see {e(lab)}. OceanSafe does not copy that list to this page, so read today\'s there.</p></div>'
-            '<div class="grp"><h2>What the advisory says</h2>'
+    near = {b["id"]: b for b in data[key]}
+    old = brown_past(key, near)
+    since, read = (datetime.date.fromisoformat(HISTORY[x]) for x in ("since", "read"))
+    span = f"between {since:%B} {since.day}, {since.year} and {read:%B} {read.day}, {read.year}"
+    trs = "".join(f'<tr><td><a href="{isl["page"](b)}">{e(S.nm(near[b]))}</a></td><td>{len(l)}</td><td>{e(B.human(max(l)))}</td></tr>' for b, l in old["top"])
+    lasted = (f"Of the {old['done']} brown water advisories the State posted for {lab} {span} and has closed since, half were closed within {old['half']} days"
+              + (f" and {old['long']} stayed open for more than 30" if old["long"] > 1 else "") + ".")
+    body = (f'{water_now(key)}\n<div class="grp"><h2>What the advisory says</h2>'
             f'<p class="note">The Department\'s advisories say to stay out of water that looks brown or murky, '
             'especially after storms or heavy rain, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine. '
             'It also warns about leptospirosis in streams and other fresh water. '
             f'The Department\'s <a href="{CWB_GEN}" rel="noopener">general advisory page</a> says storm runoff can carry sewage, micro-organisms and chemicals into coastal water.</p></div>'
+            f'<div class="grp"><h2>Where they are posted most often on {e(lab)}</h2>'
+            f'<p class="note">The State posted {old["n"]} brown water advisories for {e(lab)} {span}'
+            + (f', {old["wide"]} of them for the whole island' if old["wide"] else "") + '. These beaches were in the area of the others most often.</p>'
+            f'<table class="rd"><tr><th>Beach</th><th>Advisories</th><th>Latest posted</th></tr>{trs}</table>'
+            f'<p class="note">{e(lasted)}</p>'
+            '<p class="note">Counted from the State\'s own list. A beach counts when the area the State drew on its map covers the beach or comes within 500 meters of it. '
+            'The number says how often an advisory was posted there, not how clean the water is on any day.</p></div>'
             f'<div class="grp"><h2>{len(rows)} {e(lab)} beaches with a stream in the record</h2>'
             '<p class="note">Runoff reaches the ocean at stream and river mouths. These are the beaches whose OceanSafe record notes a stream. '
-            'A beach that is not here can still be under an advisory, so the State list is the one to read. Hazard warnings are on the beach pages.</p>'
+            'A beach that is not here can still be under an advisory. Hazard warnings are on the beach pages.</p>'
             + "".join(row(isl, b, hz=False) for b in rows) + "</div>"
-            f'<div class="grp"><h2>Rain and readings today</h2><p class="note">A beach page shows today\'s rain along with waves and wind: '
-            f'<a href="{isl["hub"]}">{e(lab)} beaches today</a>. For the other checks, see <a href="/hawaii/check-a-beach-before-you-go">how to check a beach before you go</a>. '
+            '<div class="grp"><h2>Where this list comes from</h2><p class="note">The State Department of Health Clean Water Branch posts every advisory on its '
+            f'<a href="{CWB_LIST}" rel="noopener">water quality advisories page</a>. OceanSafe reads that list again when this page is opened, from a copy that is up to 45 minutes old. '
+            'The State\'s page is the official one.</p>'
+            f'<p class="note">The page of a beach shows its advisory with today\'s rain, waves and wind: <a href="{isl["hub"]}">{e(lab)} beaches today</a>. '
+            'For the other checks, see <a href="/hawaii/check-a-beach-before-you-go">how to check a beach before you go</a>. '
             f'Brown water on the other islands: {other}.</p></div>')
     qa = [(f"Is there a brown water advisory on {lab} today?",
-           "The State Department of Health Clean Water Branch posts every open advisory on its water quality advisories page, by beach and by island. "
-           "OceanSafe does not copy the list, so read today's there."),
+           f"The top of this page lists every water advisory the State Department of Health has open on {lab}, place by place, with the day each was posted and the time the list was read. "
+           "An advisory stays open until the State closes it, so one from weeks ago can still count."),
+          (f"Which {lab} beaches get brown water advisories most often?",
+           f"The State's list names these most {span}: " + ", ".join(f"{S.nm(near[b])} {len(l)}" for b, l in old["top"][:5]) + ". That is how often one was posted there, not how clean the water is on any day."),
+          ("How long does a brown water advisory last?", lasted),
           ("How long should I stay out after heavy rain?",
            "The Department's advisories say to stay out of brown or murky water, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine."),
           ("What is in brown water?",
            "The Department of Health says storm runoff can carry sewage, micro-organisms and chemicals. Its advisories also warn about leptospirosis in fresh water."),
           (f"Which {lab} beaches have a stream?",
            f"OceanSafe's records note a stream at {len(rows)} {lab} beaches: {', '.join(S.nm(b) for b in rows)}.")]
-    lede = (f"After heavy rain, streams carry runoff into the ocean and the State posts brown water advisories by beach. "
-            f"This page shows where to read today's list for {e(lab)}, what the advisory tells you to do, and which {e(lab)} beaches have a stream.")
-    body += video_block("brown")
-    return shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Where to Check | OceanSafe",
-                 f"Where the Hawaiʻi Department of Health posts today's brown water advisories for {lab}, what the advisory says to do after heavy rain, "
-                 f"and the {len(rows)} {lab} beaches with a stream in the record.",
-                 f"Brown water advisory on {lab} today: where to check", f"Brown water, {lab}", lede, body, qa, items)
+    lede = (f"Every water advisory the State has open on {e(lab)}, place by place, with the day it was posted. After heavy rain streams carry runoff into the ocean, "
+            "and an advisory stays open until the State closes it.")
+    body += video_block("brown") + '\n<script src="/assets/water-now.js" defer></script>'
+    return P.with_css(shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Which Beaches | OceanSafe",
+                            f"The State's open water advisories on {lab}, by beach and posting day. Where brown water is posted most often, how long it lasts and when to stay out.",
+                            f"Brown water advisory on {lab} today: which beaches", f"Brown water, {lab}", lede, body, qa, items))
 
 
 # ── tides ───────────────────────────────────────────────────────────────────

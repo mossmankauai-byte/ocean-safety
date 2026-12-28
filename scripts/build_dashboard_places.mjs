@@ -1,6 +1,7 @@
-/* The Dashboard's own copies of the guide's Kauaʻi records, refreshed from the records.
+/* The copies of the guide's Kauaʻi records on other pages of ours, refreshed from the records: the Dashboard, the pick list of the creator
+ * page and the two older copies of the app.
  *
- *   node scripts/build_dashboard_places.mjs           write dashboard.html and creator-pois.json
+ *   node scripts/build_dashboard_places.mjs           write dashboard.html, creator-pois.json, steward.html and p/demo.html
  *   node scripts/build_dashboard_places.mjs --check   say whether the copies are current, write nothing
  *
  * dashboard.html carries three one line tables copied from index.html: EXP and INFO, which the Today
@@ -13,6 +14,11 @@
  * beach (z) come along, and the desk reads them before the weather: node tests/dashboard/run.mjs. So do the stream
  * a flood alert is about (stream) and, in TOUR_AT, where the guests of each kind of tour meet.
  * creator-pois.json, the pick list of creator-dash.html on three islands, is kept the same way.
+ *
+ * steward.html and p/demo.html are older copies of the app that partners are shown. Their Kauaʻi lists are the map's own, word for word, and so
+ * are the tour rules (which day a tour runs, what an alert does to it). Until Dec 27 2026 they were typed in once: a park the County had closed
+ * was a stop of a day plan there, and five farmers markets that had stopped were on the map. What the older code does with a closed park, trail
+ * or shop is in scripts/nws_surf_copies.inc.js. node tests/nws/copies.mjs opens every card.
  * Run it after any change to a Kauaʻi record. scripts/test_pins.py runs the check.
  */
 import fs from 'node:fs';
@@ -31,9 +37,9 @@ const list = (name) => {
   return vm.runInNewContext('(' + app.slice(from, to) + ')', { RULES: new Proxy({}, { get: () => () => () => false }), _roughOut: () => false });
 };
 const by = (...names) => Object.fromEntries(names.flatMap(list).map((r) => [r.id, r]));
-// north swell bending onto a west beach: the beaches swellFloor() in index.html covers
+// north swell bending onto a west beach: the beaches swellFloor() in index.html covers, by any way their water is open to swell
 const BEND = vm.runInNewContext('(' + app.match(/const BEND=(\{.*\});/)[1] + ')');
-const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.facing >= BEND.faceLo && b.facing <= BEND.faceHi;
+const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && [b.facing].concat(b.swell_facing ?? []).some((f) => f >= BEND.faceLo && f <= BEND.faceHi);
 // the Weather Service forecast zone of each beach, and the zones of each island
 const NWS_ZONE = vm.runInNewContext('(' + app.match(/^const BEACH_NWS_ZONE=(\{.*\});/m)[1] + ')');
 const ISLAND_ZONES = vm.runInNewContext('(' + app.match(/^var GATE_ZONES = (\{.*?\});/m)[1] + ')');
@@ -71,7 +77,7 @@ const exp = vm.runInNewContext('(' + table(html, 'EXP')[1] + ')');
 swap('EXP', '{' + Object.keys(exp).filter((id) => BEACH[id] || (gone.push('beach ' + id), false)).map((id) => {
   const b = BEACH[id], on = (k, v) => (v ? `,${k}:1` : ''), good = (b.intents || []).join(',');
   if (!NWS_ZONE[id]) throw new Error('build_dashboard_places: no Weather Service zone for ' + id);
-  return `${id}:{f:${b.facing},z:'${NWS_ZONE[id]}'${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
+  return `${id}:{f:${b.facing}${b.swell_facing == null ? '' : `,sf:${JSON.stringify(b.swell_facing)}`},sh:'${b.swell_side || b.r}',z:'${NWS_ZONE[id]}'${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
 }).join(',') + '}');
 
 // INFO: what the desk prints
@@ -119,11 +125,35 @@ const picks = JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(picksB
     .map((r) => ({ id: r.id, name: recs[KIND[k]][r.id].name, region: recs[KIND[k]][r.id].r }))]))];
 }))) + (picksBefore.endsWith('\n') ? '\n' : '');
 
-const out = [...new Set(gone)].join(', '), same = html === before && picks === picksBefore;
+// The older copies of the app: a list, or the tours with the rules in front of them, from its first line to its last
+const LISTS = ['B', 'P', 'CHANNELS', 'HIKES', 'ACTS', 'FMARKETS', 'FOODS', 'GAS_STATIONS', 'LOCAL_CRAFTS', 'GROCERIES', 'DRINKS', 'WALKS', 'PLAN_BIKE'];
+const span = (text, name, first = name) => {
+  const m = text.match(new RegExp(`^(let|const) ${first}\\s*=\\s*(?=[[{])`, 'm')), list = m && text.slice(m.index).match(new RegExp(`^(?:let|const) ${name}\\s*=\\s*([[{])`, 'm'));
+  if (!list) return null;
+  const from = m.index + m[0].length;
+  return { from, to: text.indexOf(list[1] === '[' ? '\n];' : '\n};', m.index + list.index) + 3 };
+};
+// how the days and hours of a market are read, which stands right before the markets are drawn
+const markets = (text) => { const to = text.indexOf('let mktMkrs={};'), from = text.indexOf('// WHEN A MARKET RUNS.'); return { from: from < 0 ? to : from, to }; };
+const copies = ['steward.html', 'p/demo.html'].map((name) => {
+  const old = fs.readFileSync(path.join(root, name), 'utf8'); let text = old;
+  for (const args of [...LISTS.map((n) => [n]), ['TOURS_LIBRARY', 'RULES']]) {
+    const here = span(text, ...args), map = span(app, ...args);
+    if (!map || (!here && !['WALKS', 'PLAN_BIKE'].includes(args[0]))) throw new Error('build_dashboard_places: no ' + args[0] + ' in ' + (map ? name : 'index.html'));
+    if (here) text = text.slice(0, here.from) + app.slice(map.from, map.to) + text.slice(here.to);
+  }
+  const here = markets(text), map = markets(app);
+  text = text.slice(0, here.from) + app.slice(map.from, map.to) + text.slice(here.to);
+  return { name, text, same: text === old };
+});
+
+const stale = [...(html === before ? [] : ['dashboard.html']), ...(picks === picksBefore ? [] : ['creator-pois.json']), ...copies.filter((c) => !c.same).map((c) => c.name)];
+const out = [...new Set(gone)].join(', ');
 if (process.argv.includes('--check')) {
-  console.log(same ? 'dashboard.html and creator-pois.json match the records' : 'dashboard.html or creator-pois.json holds old copies of the records. Run node scripts/build_dashboard_places.mjs' + (out ? '. No longer on the map: ' + out : ''));
-  process.exit(same ? 0 : 1);
+  console.log(!stale.length ? 'dashboard.html, creator-pois.json, steward.html and p/demo.html match the records' : stale.join(', ') + ': old copies of the records. Run node scripts/build_dashboard_places.mjs' + (out ? '. No longer on the map: ' + out : ''));
+  process.exit(stale.length ? 1 : 0);
 }
 fs.writeFileSync(file, html);
 fs.writeFileSync(pickFile, picks);
-console.log(same ? 'dashboard.html and creator-pois.json were current' : 'dashboard.html and creator-pois.json written' + (out ? ', taken out: ' + out : ''));
+for (const c of copies) fs.writeFileSync(path.join(root, c.name), c.text);
+console.log(!stale.length ? 'dashboard.html, creator-pois.json, steward.html and p/demo.html were current' : 'written: ' + stale.join(', ') + (out ? '. Taken out: ' + out : ''));

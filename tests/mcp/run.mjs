@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local test for the OceanSafe assistant connector (netlify/functions/mcp.mjs).
-// No network: Open-Meteo, the National Weather Service and NOAA are mocked.
+// No network: Open-Meteo, the National Weather Service, NOAA and our own list of the State's water advisories are mocked.
 // Run from the repo root:  node tests/mcp/run.mjs
 // Add --card-sample <file> to also write one tool result, for a look at the card.
 //
@@ -8,7 +8,7 @@
 // a dash character, the word "safe" as a verdict, a count of drownings or rescues,
 // a place with no map link, utm_source, paid links, an island outside the four,
 // a reading left in an answer whose feed was down, card data that is stale, or a
-// surf, flood, storm or tsunami alert that an answer does not open with and name at each place.
+// surf, flood, storm or tsunami alert, or a State water advisory, that an answer does not open with and name at each place.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -33,19 +33,28 @@ const WANT = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/expected.json
 // many beaches, so it never carries the surf alert. That is how Hanalei and Sunset Beach missed one.
 const marineAlert = (now) => ({ features: [{ properties: { id: 'sca', event: 'Small Craft Advisory', headline: 'Small Craft Advisory', status: 'Actual', messageType: 'Alert', ends: new Date(now + 864e5).toISOString(), geocode: { UGC: ['PHZ116'] } } }] });
 const nws = { state: { features: CASES.find((c) => c.name === 'dec16_warning').features }, point: marineAlert(NOW) };
-const asked = [], nwsAsked = [];
+// Our own list of the State's open water advisories (/api/water?k=adv): by island, or 'down', 'hangs' or an answer to give as it is.
+const DRY = { kauai: [], maui: [], oahu: [], hawaii: [] }, state = { water: DRY };
+const asked = [], nwsAsked = [], waterAsked = [];
+const hang = (opts) => new Promise((_, no) => { // the timer keeps Node running until the connector gives up
+  const up = setTimeout(() => {}, 2e4);
+  opts.signal.addEventListener('abort', () => { clearTimeout(up); no(new Error('timed out')); });
+});
 globalThis.fetch = async (url, opts) => {
   const host = new URL(url).host;
   asked.push(host);
   if (!feedsUp) throw new Error('feed down');
+  if (String(url) === `${SITE}/api/water?k=adv`) {
+    waterAsked.push(url);
+    if (state.water === 'down') return new Response('{}', { status: 503 });
+    if (state.water === 'hangs') return hang(opts);
+    return new Response(JSON.stringify(state.water.raw || { at: new Date(Date.now()).toISOString(), adv: state.water }), { status: 200 });
+  }
   if (host === 'api.weather.gov') {
     const kind = String(url).includes('point=') ? 'point' : 'state';
     nwsAsked.push(kind);
     if (nws[kind] === 'down') return new Response('{}', { status: 503 });
-    if (nws[kind] === 'hangs') return new Promise((_, no) => { // the timer keeps Node running until the connector gives up
-      const up = setTimeout(() => {}, 2e4);
-      opts.signal.addEventListener('abort', () => { clearTimeout(up); no(new Error('timed out')); });
-    });
+    if (nws[kind] === 'hangs') return hang(opts);
     return new Response(JSON.stringify(nws[kind]), { status: 200, headers: { 'content-type': 'application/json' } });
   }
   if (!FEEDS[host]) throw new Error('feed down');
@@ -165,7 +174,7 @@ check(DATA.beaches.length === 154 && DATA.beaches.every((b) => b.parking), 'reco
 
 // ── the 30 visitor questions ──
 const { prompts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/mcp/prompts.json'), 'utf8'));
-check(prompts.length === 42, 'prompts', 'expected 42 questions');
+check(prompts.length === 43, 'prompts', 'expected 43 questions');
 for (const i of ['kauai', 'maui', 'oahu', 'hawaii']) check(prompts.filter((p) => p.island === i).length >= 6, 'prompts', `fewer than 6 questions for ${i}`);
 for (const n of names) check(prompts.some((p) => p.tool === n), 'prompts', `no question uses ${n}`);
 let sample = null;
@@ -250,7 +259,7 @@ Date.now = () => NOW; Object.assign(nws, good);
       const big = r.alerts.find((x) => x.what_to_do), src = d.features.find((f) => f.properties.event === ev).properties;
       check(big?.event === ev && (/ Watch$/.test(ev) && !/^Tsunami/.test(ev) || a === big), where, `the alerts are ${r.alerts.map((x) => x.event)}`);
       check(big?.ends === (src.ends || undefined) && !big?.starts, where, 'an end or a start the Weather Service did not give');
-      check(/Swim near a lifeguard/.test(r.note) === /^(Hurricane|Tropical Storm) Watch$/.test(ev), where, 'the note says where to swim under an alert to keep away from the shore, or not under a storm watch');
+      check(/Swim near a lifeguard/.test(r.note) === (/^(Hurricane|Tropical Storm) Watch$/.test(ev) && !/do not suggest getting in the water/.test(r.say_first)), where, 'the note says where to swim under an alert to keep away from the shore, or not under a storm watch');
       check(r.say_first?.startsWith(`Say this first. A National Weather Service ${ev} is in effect for ${b.island_name}. ${big?.what_to_do}`) && /Do not suggest a beach/.test(r.say_first) === !/^(Hurricane|Tropical Storm) Watch$/.test(ev), where, `the answer starts with "${r.say_first?.slice(0, 200)}"`);
     }
     houseRules(JSON.stringify(await ask({ beaches: ['hanalei', 'hapuna', 'kaanapali', 'waikiki'] })), d.name);
@@ -370,6 +379,154 @@ Date.now = () => NOW; Object.assign(nws, good);
     check(/^High Surf Warning/.test(s.beaches.find((b) => b.id === 'hanalei').alert) && /high surf alert/.test(text[0]), where, 'the warning we knew of was dropped');
   }
   Date.now = () => NOW; Object.assign(nws, good);
+}
+{ // THE STATE'S WATER ADVISORIES in every kind of answer, on made up days. What a beach has is worked out here from the list alone: one posted
+  // for its shore closes it, and so does one over the whole island, but brown water over an island only where a stream reaches the sea.
+  // tests/water/pages.mjs compares the same words and the same rule with the app.
+  const { make } = await import(path.join(ROOT, 'scripts/page_alert.mjs')), A = make(''), LIVE = Date.parse('2026-12-28T04:10:00Z'), TODAY = '2026-12-27'; // 6:10 PM in Hawaiʻi, already tomorrow in UTC
+  const CODE = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, ISLES = Object.keys(CODE), PAGE = (i) => `${SITE}/hawaii/brown-water-advisory-${{ hawaii: 'big-island' }[i] || i}`;
+  const NAME = { brown: 'State brown water advisory', bacteria: 'State bacteria advisory', sewage: 'State sewage spill advisory' };
+  const DO = { brown: 'Stay out of the water here today. The State says brown or murky water may carry more pollution than normal.', bacteria: 'Stay out of the water here today. A State test found bacteria over the State limit.', sewage: 'Stay out of the water until the State lifts this advisory.' };
+  const BROWN_WIDE = 'Stay out of water that looks brown or murky, and away from stream mouths.', LIFTED = 'do not suggest getting in the water there until the State lifts it, even if it looks clear';
+  const adv = (type, place, posted, ...beaches) => ({ type, place, posted, wide: !beaches.length, beaches });
+  const DAYS = {
+    'a few beaches': { ...DRY, kauai: [adv('brown', 'Hanamaʻulu Beach', '2026-10-09', 'hanamaulu'), adv('brown', "Gillin's Beach", TODAY, 'mahaulepu', 'shipwreck')], maui: [adv('bacteria', 'Wailea Beach', '2026-12-26', 'wailea')], oahu: [adv('sewage', 'Kailua Beach', TODAY, 'kailua_beach_park')] },
+    'two kinds at one beach, one of last year': { ...DRY, maui: [adv('sewage', 'Big Beach', '2025-12-30', 'big_beach_makena'), adv('bacteria', 'Big Beach', '2026-12-01', 'big_beach_makena')], hawaii: [adv('brown', 'Hāpuna', '2026-12-24', 'hapuna')] },
+    'brown water over two islands': { ...DRY, kauai: [adv('bacteria', 'Poʻipū', '2026-12-20', 'poipu'), adv('brown', '', TODAY)], oahu: [adv('brown', '', '2026-12-25')] },
+    'bacteria over an island': { ...DRY, maui: [adv('bacteria', '', '2026-12-26')] },
+    'none open': DRY,
+  };
+  const call = async (name, args) => { const r = await rpc('tools/call', { name, arguments: args }); return { s: r.structuredContent, text: r.content.map((c) => c.text) }; };
+  const long = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const where = (x) => (x.place ? ` for ${x.place}` : '') + (x.wide ? ' for the whole island' : '');
+  const line = (x) => NAME[x.type] + (x.posted === TODAY ? `, posted on ${long(x.posted)}${where(x)}` : `, posted ${long(x.posted).replace(', 2026', '')}${where(x)} and still open on December 27, 2026`);
+  const kinds = (l) => [...new Set(l.map((x) => NAME[x.type]))], shuts = (b) => (x) => !x.wide || x.type !== 'brown' || !!b.stream_mouth;
+  let day, high, seen; // the State's list of the day, the surf alerts beside it, what the checks have met
+  const at = (b) => { const l = day[b.island]; return [...l.filter((x) => x.beaches.includes(b.id)), ...l.filter((x) => x.wide)].filter((x, i, a) => a.findIndex((y) => y.type === x.type) === i); };
+  const beachOf = { b: (id, i) => ALL.find((b) => b.id === id && b.island === i), c: (id, i) => beachOf.b(DATA.channels.find((c) => c.id === id).beach_id, i), a: (id, i) => { const p = DATA.activities.find((x) => x.id === id); return p.beach_id && beachOf.b(p.beach_id, i); } };
+  const surf = (b) => { const m = A.mark(high, b.island, [b.nws_zone, b.facing_deg], Date.now()); return m ? A.line(m) : ''; };
+  const row = (b) => (b && at(b).filter(shuts(b)).map(line).join('. ')) || undefined;
+  const toDo = (x) => (x.wide && x.type === 'brown' ? `This covers the whole island. ${BROWN_WIDE}` : DO[x.type]);
+  const item = (x, islands) => ({ event: NAME[x.type], ...(x.place ? { place: x.place } : {}), ...(x.wide ? { whole_island: true } : {}), ...(islands ? { islands } : {}), posted: long(x.posted), what_to_do: toDo(x), source: 'Hawaiʻi Department of Health', source_url: 'https://eha-cloud.doh.hawaii.gov/cwb/#!/landing' });
+  // An answer on several places. beaches: the beach of each row, or nothing where the row is no place in the water.
+  const several = ({ s, text }, islands, beaches, what, bySea, name, alerted = false) => {
+    const first = s.say_first || '', hit = beaches.filter((b) => row(b)), whole = bySea ? islands.flatMap((i) => day[i].filter((x) => x.wide).map((x) => [i, x])) : [], own = kinds(hit.flatMap((b) => at(b).filter(shuts(b))));
+    check(!!first === !!(hit.length || whole.length || alerted) && (!first || text[0] === first && first.startsWith('Say this first. A ')), name, `it opens with "${first.slice(0, 160)}"`);
+    check(hit.length ? own.some((k) => first.includes(`A ${k}`)) && own.every((k) => first.includes(k)) && first.includes(` is open at ${hit.length} of the ${beaches.length} ${what} in this answer. Each has it in its row, under water_advisory. Give it with every one of them you name, and ${LIFTED}.`) : !/water_advisory/.test(first), name, `${hit.length} of ${beaches.length} have one, and it says "${first.slice(-330)}"`);
+    for (const i of ISLES) for (const x of ['brown', 'bacteria', 'sewage'].map((t) => adv(t, '', TODAY))) {
+      const is = whole.find(([k, y]) => k === i && y.type === x.type);
+      check(first.includes(`A ${NAME[x.type]} is open for all of ${CODE[i]}${is ? `, posted ${long(is[1].posted)}. ${x.type === 'brown' ? BROWN_WIDE : DO[x.type]}` : ''}`) === !!is, name, `the ${NAME[x.type]} for all of ${i} is ${is ? 'missing' : 'made up'}: "${first.slice(-260)}"`);
+    }
+    check(same(s.water_advisories, whole.length ? whole.map(([i, x]) => item(x, [CODE[i]])) : undefined), name, `the card is given ${JSON.stringify(s.water_advisories)}`);
+    const on = islands.filter((i) => whole.some(([k]) => k === i) || hit.some((b) => b.island === i));
+    check(same(s.water_advisory_pages, on.length ? on.map(PAGE) : undefined), name, `pages: ${s.water_advisory_pages}`);
+    check(!s.unavailable?.length && !/could not be/.test(s.note), name, 'reads as unchecked');
+    houseRules(text.join('\n'), name);
+    seen.rows += hit.length; seen.whole += whole.length;
+  };
+  // The answer on one beach.
+  const one = ({ s, text }, b, live, name) => {
+    const l = at(b), shut = l.filter(shuts(b)), stay = shut.length || surf(b), first = s.say_first || '';
+    check(same(s.water_advisories, l.length || live ? l.map((x) => item(x)) : undefined), name, `lists ${JSON.stringify(s.water_advisories)}`);
+    check(same(s.water_advisory_pages, l.length || live ? [PAGE(b.island)] : undefined) && s.water_advisories_read === (live ? '2026-12-27T18:10' : undefined), name, `pages ${s.water_advisory_pages}, read ${s.water_advisories_read}`);
+    check(s.stay_out === (stay ? true : undefined) && /Swim near a lifeguard/.test(s.note) === !stay, name, `${stay ? 'does not say' : 'says'} to stay out, or the note says where to swim all the same: ${s.note}`);
+    check(!!first === !!(l.length || surf(b)) && (!first || text[0] === first), name, `it opens with "${first}"`);
+    for (const x of l) check(first.includes(`Hawaiʻi Department of Health, for ${b.name}: ${line(x)}. ${toDo(x)} Give that${shuts(b)(x) ? `, and ${LIFTED}` : ''}.`), name, `does not say "${line(x)}": "${first}"`);
+    check(first.split('Department of Health').length - 1 === l.length && first.split(LIFTED).length - 1 === shut.length, name, `says more than there is: "${first}"`);
+    if (l.length && surf(b)) check(first.indexOf('National Weather Service') < first.indexOf('Department of Health'), name, 'the State comes before the Weather Service');
+    if (s.around) for (const x of s.around.beaches) check(x.water_advisory === row(beachOf.b(x.id, b.island)), name, `nearby ${x.id} has "${x.water_advisory}"`);
+    houseRules(text.join('\n'), name);
+    seen.shut += shut.length > 0; seen.open += l.length > shut.length;
+  };
+  const LISTS = [['find_beaches', 'beaches', 'b', 'beaches'], ['find_things_to_do', 'activities', 'a', 'places'], ['get_rip_channels', 'channels', 'c', 'rip currents'], ['find_trails', 'trails'], ['find_farmers_markets', 'markets']];
+  seen = { rows: 0, whole: 0, shut: 0, open: 0, last: 0 };
+  // The connector keeps a list for five minutes, so the clock goes through the day before.
+  const goTo = async (list, now, features = []) => {
+    day = list; high = A.nwsRead({ features }).filter((a) => /^High Surf/.test(a.ev)); state.water = list; nws.state = { features }; nws.point = { features: [] };
+    for (const t of [now - 864e5, now]) { Date.now = () => t; await ask({ beach: 'hanalei' }); }
+  };
+  // The first list beside the surf alerts of Dec 16, moved to this day, then each list on a day without any.
+  const surfDay = structuredClone(CASES.find((c) => c.name === 'dec16_warning').features);
+  for (const { properties: p } of surfDay) { p.onset = p.effective = p.sent = '2026-12-27T06:00:00-10:00'; p.ends = p.expires = '2026-12-28T18:00:00-10:00'; }
+  for (const [n, more] of [['a few beaches', 'with high surf'], ...Object.keys(DAYS).map((k) => [k, ''])]) {
+    await goTo(DAYS[n], LIVE, more ? surfDay : []);
+    const name = (x) => `State advisories, ${n}${more && ' ' + more}, ${x}`;
+    for (const island of [...ISLES, undefined]) {
+      const islands = island ? [island] : ISLES;
+      for (const [tool, key, kind, what] of LISTS) {
+        if (!island && tool === 'get_rip_channels') continue;
+        const r = await call(tool, { island }), on = name(`${tool} ${island || 'on all islands'}`), rows = r.s[key], beaches = rows.map((x) => kind && beachOf[kind](x.id, ISLES.find((i) => CODE[i] === x.island)));
+        rows.forEach((x, i) => check(x.water_advisory === row(beaches[i]), on, `${x.id} has "${x.water_advisory}", not "${row(beaches[i])}"`));
+        if (kind) several(r, islands, beaches, what, beaches.some(Boolean), on, rows.some((x) => x.alert));
+        else check(!/water_advisor|Department of Health/.test(JSON.stringify(r.s)), on, 'speaks of the water');
+        if (/^find_(beaches|things)/.test(tool)) { const codes = rows.map((x, i) => (x.closed ? 2 : x.alert || x.water_advisory ? 1 : 0)); check(codes.every((c, i) => !i || c >= codes[i - 1]), on, `a place under an advisory stands before others: ${codes.join('')}`); seen.last += rows.some((x) => x.water_advisory); }
+      }
+      several(await call('get_box_jellyfish_days', { island }), islands, [], '', true, name(`jellyfish ${island || 'on all islands'}`));
+      if (island) several(await call('get_tides', { island }), islands, [], '', true, name(`tides ${island}`));
+    }
+    for (const b of ALL) {
+      one(await call('get_beach', { beach: b.id }), b, false, name(`get_beach ${b.id}`));
+      one(await call('get_beach_conditions', { beach: b.id }), b, true, name(`get_beach_conditions ${b.id}`));
+      if (at(b).length && /hanamaulu|wailea|hapuna|kailua_beach_park|poipu|hanalei|waikiki/.test(b.id)) for (const tool of ['get_tides', 'get_rip_channels', 'get_box_jellyfish_days']) one(await call(tool, { beach: b.id }), b, false, name(`${tool} ${b.id}`));
+    }
+    for (const ids of [['hanamaulu', 'poipu', 'wailea', 'waikiki'], ['hapuna', 'big_beach_makena', 'hanalei', 'kailua_beach_park'], ['lydgate', 'anahola']]) {
+      const r = await call('get_beach_conditions', { beaches: ids }), some = ids.map((id) => ALL.find((b) => b.id === id)), on = name(`read together: ${ids}`);
+      r.s.beaches.forEach((x, i) => check(x.id === ids[i] && x.water_advisory === row(some[i]), on, `${x.id} has "${x.water_advisory}"`));
+      several(r, [...new Set(some.map((b) => b.island))], some, 'beaches', true, on, some.some(surf));
+    }
+  }
+  check(seen.rows > 60 && seen.whole > 20 && seen.shut > 150 && seen.open > 80 && seen.last > 5, 'State advisories', `too few cases to mean anything: ${JSON.stringify(seen)}`);
+
+  // Beside a tsunami or a storm alert that tells people to keep away from the shore the State's advisories are left out, on its islands only.
+  const BIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/big.json'), 'utf8')), each = { kauai: 'hanamaulu', maui: 'wailea', oahu: 'kailua_beach_park', hawaii: 'hapuna' };
+  for (const d of [BIG[0], BIG[3]]) {
+    const now = Date.parse(d.now), list = Object.fromEntries(ISLES.map((i) => [i, [adv('brown', '', '2026-12-20'), adv('sewage', 'Here', '2026-12-20', each[i])]]));
+    await goTo(list, now, d.features);
+    for (const i of ISLES) {
+      const ev = d.big[i], away = ev && !/^(Hurricane|Tropical Storm) Watch$/.test(ev);
+      for (const [tool, args] of [['get_beach', { beach: each[i] }], ['get_beach_conditions', { beach: each[i] }], ['find_beaches', { island: i }], ['get_rip_channels', { island: i }], ['get_tides', { island: i }], ['get_beach_conditions', { beaches: [each[i], ALL.find((b) => b.island === i && b.id !== each[i]).id] }]]) {
+        const { s } = await call(tool, args), on = `${d.name}, State advisories, ${tool} ${i}`, all = JSON.stringify(s);
+        check(/State (brown water|bacteria|sewage spill) advisory/.test(all) === !away, on, away ? 'names one beside an alert to keep away from the shore' : 'does not name one');
+        check(!/water_advisories"?:\[\]|water_advisories_read/.test(all) || !away, on, 'reads as if there were none');
+        check(!s.unavailable?.includes('State water advisories'), on, 'reads as unchecked');
+        if (!away && ev) check(s.say_first.indexOf(ev) >= 0 && s.say_first.indexOf(ev) < s.say_first.indexOf('State '), on, `it opens with "${s.say_first}"`);
+      }
+    }
+  }
+
+  // The list is read once in five minutes, and not at all for trails and markets. When it does not come, the last one counts for three hours and no longer.
+  await goTo(DAYS['a few beaches'], LIVE);
+  const reads = async (now, name, args) => { Date.now = () => now; waterAsked.length = 0; await call(name, args); return waterAsked.length; };
+  check(await reads(LIVE + 29e4, 'find_beaches', { island: 'kauai' }) === 0 && await reads(LIVE + 29e4, 'get_beach_conditions', { beaches: ['hanalei', 'poipu', 'kee'] }) === 0, 'State list within five minutes', 'read again too soon');
+  check(await reads(LIVE + 31e4, 'find_trails', { island: 'kauai' }) === 0 && await reads(LIVE + 31e4, 'find_farmers_markets', { island: 'kauai' }) === 0, 'State list for trails and markets', 'read for nothing');
+  check(await reads(LIVE + 31e4, 'get_beach_conditions', { beaches: ['hanalei', 'poipu', 'kee'] }) === 1, 'State list after five minutes', `read ${waterAsked.length} times`);
+  const unread = (s) => !!s.unavailable?.includes('State water advisories') && /State's water advisories \(brown water, bacteria, sewage\) could not be checked, so do not say there are none\. The Department of Health lists the open ones at https:\/\/eha-cloud\.doh\.hawaii\.gov/.test(s.note);
+  const bad = { down: 'down', 'no list': { raw: { at: new Date(LIVE).toISOString(), adv: null } }, 'something else': { raw: { title: 'hi' } }, 'an empty answer': { raw: [] } };
+  for (const [what, water] of Object.entries(bad)) {
+    await goTo(DAYS['a few beaches'], LIVE);
+    state.water = water;
+    for (const [h, known] of [[2.9, true], [3.1, false]]) for (const [tool, args] of [['find_beaches', { island: 'kauai' }], ['get_beach', { beach: 'hanamaulu' }], ['get_beach_conditions', { beach: 'hanamaulu' }], ['get_beach_conditions', { beaches: ['hanamaulu', 'poipu'] }], ['get_rip_channels', { island: 'kauai' }], ['get_tides', { beach: 'hanamaulu' }], ['get_box_jellyfish_days', {}], ['find_things_to_do', { island: 'maui' }]]) {
+      Date.now = () => LIVE + h * 36e5;
+      const { s, text } = await call(tool, args), on = `State list ${what}, ${h} hours after the last one, ${tool}`, one = args.beach || args.beaches;
+      check(unread(s) === !known, on, known ? 'says that it could not be checked' : 'does not say that it could not be checked');
+      if (one) check(/State brown water advisory, posted October 9 for Hanamaʻulu Beach/.test(JSON.stringify(s)) === known, on, known ? 'the last list was dropped' : 'an old list still counts');
+      if (tool === 'get_beach_conditions' && args.beach) check(Array.isArray(s.water_advisories) === known, on, 'an empty list where nothing was read');
+      houseRules(text.join('\n'), on);
+    }
+  }
+  // Read at 11 PM, asked at 1 AM, and no new list since: the line gives the day it was read.
+  await goTo(DAYS['a few beaches'], Date.parse('2026-12-28T09:00:00Z')); state.water = 'down'; Date.now = () => Date.parse('2026-12-28T11:00:00Z');
+  check(/still open on December 27, 2026/.test((await call('get_beach', { beach: 'hanamaulu' })).s.say_first), 'a State list read before midnight', 'the line gives a day on which it was not read');
+  { // One island missing from the list, a stamp nobody can read, and a list that never comes.
+    Date.now = () => LIVE + 20 * 36e5; state.water = { raw: { at: new Date(LIVE + 20 * 36e5).toISOString(), adv: { kauai: DAYS['a few beaches'].kauai, maui: null } } };
+    check(!unread((await call('get_beach', { beach: 'hanamaulu' })).s) && unread((await call('get_beach', { beach: 'wailea' })).s) && unread((await call('get_beach', { beach: 'waikiki' })).s) && unread((await call('find_beaches', {})).s), 'a State list without Maui', 'an island that was not read reads as clear, or the one that was reads as unchecked');
+    Date.now = () => LIVE + 40 * 36e5; state.water = { raw: { at: 'soon', adv: DRY } };
+    check(unread((await call('find_beaches', { island: 'kauai' })).s), 'a State list without a time', 'counts');
+    Date.now = () => LIVE + 60 * 36e5; state.water = 'hangs';
+    const t0 = performance.now(), { s } = await call('find_beaches', { island: 'kauai' }), took = performance.now() - t0;
+    check(took < 3500 && unread(s) && s.beaches.length > 9, 'a State list that never comes', `took ${Math.round(took)} ms, or does not say so`);
+  }
+  state.water = DRY; Object.assign(nws, good); Date.now = () => NOW; await ask({ beach: 'hanalei' });
 }
 // A lookup that fails, or answers with something unreadable, is said out loud, and a known alert that has not ended stays.
 for (const [what, bad] of [['down', 'down'], ['malformed', { title: 'hi' }], ['a feature with no event', { features: [{ properties: {} }] }]]) {

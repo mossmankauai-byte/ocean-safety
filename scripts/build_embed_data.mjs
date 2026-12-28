@@ -29,9 +29,9 @@ const SURF = {
   r: JSON.parse(need(/const REEF=(\{[^}]+\});/, 'REEF')[1].replace(/([{,])\s*([A-Za-z0-9]+):/g, '$1"$2":').replace(/:\./g, ':0.')),
 };
 const BEND = vm.runInNewContext('(' + need(/const BEND=(\{.*\});/, 'BEND')[1] + ')');
-SURF.n = Object.fromEntries(['peak', 'T0', 'T1', 'offFull', 'offNone', 'swLo', 'swHi'].map(k => [k, BEND[k]]));
-// The beaches swellFloor() in index.html covers.
-const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.facing >= BEND.faceLo && b.facing <= BEND.faceHi;
+SURF.n = Object.fromEntries(['peak', 'T0', 'T1', 'offFull', 'offNone', 'swLo', 'swHi', 'faceLo', 'faceHi'].map(k => [k, BEND[k]]));
+// The beaches swellFloor() in index.html covers, for each way they are open that lies between faceLo and faceHi.
+const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && [b.facing].concat(b.swell_facing || []).some(f => f >= BEND.faceLo && f <= BEND.faceHi);
 for (const src of [
   "  if(!BEND.shores[b.r]||b.reef||b.morph==='lagoon'||b.facing<BEND.faceLo||b.facing>BEND.faceHi)return EXPOSURE_FLOOR;",
   "  if(!Number.isFinite(T)||(dir<BEND.swLo&&dir>BEND.swHi))return EXPOSURE_FLOOR;",
@@ -44,11 +44,13 @@ for (const src of [
   "  const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));",
   "      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));",
   "      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));",
+  "  const sh=D.shores&&D.shores[b.swell_side||b.r];",
   "  const v=(sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;",
-  "  return Number.isFinite(b.swell_facing)?Math.max(v,effShore(D,Object.assign({},b,{facing:b.swell_facing,swell_facing:null}))):v;",
+  "  return b.swell_facing==null?v:[].concat(b.swell_facing).reduce((m,f)=>Math.max(m,effShore(D,Object.assign({},b,{facing:f,swell_facing:null}))),v);",
   "surf: surfValid ? +Math.max(s.current.wave_height, s.current.wave_height*FEED_CAL.surf.factor).toFixed(1) : null,",
 ]) if (!app.includes(src)) throw new Error('build_embed_data: the app surf math changed in index.html (missing: ' + src.trim().slice(0, 60) + '). Update scripts/embed_surf.inc.js to match, then this check.');
-// Kauaʻi beach records sit inside index.html. The pin, facing, reef and shore are read from there by id.
+// Kauaʻi beach records sit inside index.html. The pin, facing, reef and shore are read from there by id, and the
+// other ways the water is open to swell (swell_facing: one, or a list).
 for (const [id, b] of Object.entries(all.kauai)) {
   const i = app.indexOf("{id:'" + id + "',");
   // A place the app has no beach record for carries its own pin, facing and reef in embed-kauai.json.
@@ -62,6 +64,9 @@ for (const [id, b] of Object.entries(all.kauai)) {
   if (!fc || !rg || !at) throw new Error('build_embed_data: no facing, shore or pin for ' + id + ' in index.html');
   b.lat = +(+at[1]).toFixed(4); b.lon = +(+at[2]).toFixed(4); b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
   b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1]; b.stream = /[,{\s]stream:true/.test(rec);
+  const sf = rec.match(/[,{\s]swell_facing:(\d+|\[[\d,\s]+\])/), side = rec.match(/[,{\s]swell_side:'([^']+)'/);
+  if (/swell_(facing|side):/.test(rec) && !sf && !side) throw new Error('build_embed_data: cannot read swell_facing for ' + id + ' in index.html');
+  b.swell_facing = sf && JSON.parse(sf[1]); b.swell_side = side && side[1];
   const pc = rec.match(/[,{\s]park_closed:\{by:'([^']+)',on:'([^']+)'/);
   if (/[,{\s]park_closed:/.test(rec) && !pc) throw new Error('build_embed_data: cannot read park_closed for ' + id + ' in index.html');
   b.shut = shutWords(pc && { by: pc[1], on: pc[2] });
@@ -76,7 +81,7 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, stream: !!b.stream, shut: shutWords(b.park_closed) };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, swell_side: b.swell_side, stream: !!b.stream, shut: shutWords(b.park_closed) };
   }
   all[k] = out;
 }
@@ -91,7 +96,8 @@ for (const [k, beaches] of Object.entries(all)) {
   for (const [id, b] of Object.entries(beaches)) {
     if (!ZONES[id]) throw new Error('build_embed_data: no NWS zone for ' + k + '/' + id + ' in BEACH_NWS_ZONE in index.html');
     if (!Number.isFinite(b.facing) || !b.r) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
-    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r, ZONES[id]];
+    // The side stands here for its sea reading alone, so it is the one whose offshore point the app reads for the beach.
+    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.swell_side || b.r, ZONES[id]];
     if (bends(b) || b.swell_facing || b.stream) compact[k][id].push(bends(b) ? 1 : 0);
     if (b.swell_facing || b.stream) compact[k][id].push(b.swell_facing || 0);
     if (b.stream) compact[k][id].push(1);
@@ -107,7 +113,9 @@ const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'ut
 if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
 const floodMatch = fs.readFileSync(path.join(root, 'scripts/nws_flood.inc.js'), 'utf8');
 if (!app.includes(floodMatch)) throw new Error('build_embed_data: index.html and scripts/nws_flood.inc.js carry different flood alert matchers');
-const nwsFn = nwsMatch + floodMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
+// The State's water advisories go by the same rule and in the same words as on our pages.
+const stateMatch = fs.readFileSync(path.join(root, 'scripts/state_water.inc.js'), 'utf8');
+const nwsFn = nwsMatch + floodMatch + stateMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
 const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'utf8').replace(/\n$/, '');
 const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that

@@ -10,11 +10,11 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const at = (f) => new URL(f, import.meta.url), src = (f) => readFileSync(at(f), 'utf8');
-const both = src('nws_surf.inc.js') + src('nws_flood.inc.js') + src('calm_now.inc.js');
+const both = ['nws_surf', 'nws_flood', 'state_water', 'calm_now'].map((f) => src(`${f}.inc.js`)).join('');
 const { NWS_WORDS, nwsOnIsland, nwsRead, calmNow } = new Function(`${both}; return { NWS_WORDS, nwsOnIsland, nwsRead, calmNow };`)();
 
 const ASSET = at('../assets/calm-now.js');
-const asset = '// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, calm_now.inc.js and calm_now_live.inc.js. Do not edit here.\n(function(){\n'
+const asset = '// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, state_water.inc.js, calm_now.inc.js and calm_now_live.inc.js. Do not edit here.\n(function(){\n'
   + (both + src('calm_now_live.inc.js')).replace(/^\s*\/\/.*\n/gm, '') + '})();\n';
 
 if (process.argv.includes('--asset')) writeFileSync(ASSET, asset);

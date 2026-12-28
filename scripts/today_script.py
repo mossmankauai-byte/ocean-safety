@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The live script on every beach today page: scripts/data/today_cond_script.js, with the shared matchers for
-surf and flood alerts (scripts/nws_surf.inc.js, scripts/nws_flood.inc.js) and the beach's own values put in.
+surf and flood alerts (scripts/nws_surf.inc.js, scripts/nws_flood.inc.js), the rule for the State's water advisories
+(scripts/state_water.inc.js) and the beach's own values put in.
 
 build_today_pages.py uses script() for the pages it builds. scripts/sync_nws_copies.py uses write_pages()
 to put the same script on every today page, the hand kept Kauaʻi ones included. The one other thing it writes is
@@ -36,12 +37,18 @@ def beaches():
         else:
             rec = (ROOT / f"data/{isl}.js").read_text(encoding="utf-8")
             rec = rec[re.search(r'"?id"?: ?"' + i + '"', rec).start():]
-        morph = re.search(r"\bmorph\"?: ?[\"'](\w+)", re.split(r"[{,]\s*\"?id\"?: ?[\"']", rec[5:])[0])
+        rec = re.split(r"[{,]\s*\"?id\"?: ?[\"']", rec[5:])[0]
+        morph = re.search(r"\bmorph\"?: ?[\"'](\w+)", rec)
+        more = re.search(r"\bswell_facing\"?: ?(\[[^\]]*\]|\d+)", rec)      # the further ways its waves come in, for the shore forecast
         # The same test as nwsWhy() in index.html: reef protected water gets the reef sentence. The rest is what the flood
         # matcher asks of a beach (_floodP in index.html): its pin, 3 km around it, and whether a stream reaches the sea there.
-        out[isl, i] = {"zone": r["nws_zone"], "facing": r["facing_deg"], "isl": isl,
+        # The State's water advisories name it by its id.
+        out[isl, i] = {"id": i, "zone": r["nws_zone"], "facing": r["facing_deg"], "isl": isl,
                        "reef": bool(r["reef"] and morph and re.search("lagoon|reef", morph[1])),
                        "lat": r["lat"], "lon": r["lon"], "km": 3, "wet": r["stream_mouth"]}
+        if more:
+            more = json.loads(more[1])
+            out[isl, i]["sf"] = more if isinstance(more, list) else [more]
     return out
 
 
@@ -72,7 +79,7 @@ def script(B, isl, beach, alt=None):
     if alt and alt not in shut():
         B["alt"] = beaches()[alt]
     js = (ROOT / "scripts/data/today_cond_script.js").read_text(encoding="utf-8")
-    match = "".join((ROOT / f"scripts/{f}.inc.js").read_text(encoding="utf-8") for f in ("nws_surf", "nws_flood"))
+    match = "".join((ROOT / f"scripts/{f}.inc.js").read_text(encoding="utf-8") for f in ("nws_surf", "nws_flood", "state_water"))
     if js.count(SLOT) != 1 or js.count("var B={};") != 1:
         raise SystemExit("scripts/data/today_cond_script.js lost its var B or its matcher slot")
     js = js.replace("var B={};", "var B=" + json.dumps(B, ensure_ascii=False) + ";").replace(SLOT, match)

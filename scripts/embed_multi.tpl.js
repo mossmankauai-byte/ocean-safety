@@ -8,7 +8,7 @@
   var SITE="https://oceansafety.app",MAX=12;
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",21.9788,-159.3672],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, the side whose sea it reads, NWS zone, long north swell bends in, other ways open to swell (one or a list), a stream reaches the sea]}
   var DATA=__DATA__;
   // island: {beach id: who closed the park and the date of the notice}. A closed park says so before anything else.
   var SHUT=__SHUT__;
@@ -137,9 +137,9 @@ __FEED_FN__
   // When either did not load or is old, the surf is never in the calm color.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
-  function paint(i,R,al){
+  function paint(i,R,al,doh){
     var b=B[i],m=sl[i].querySelector('.osm-m'),note=sl[i].querySelector('.osm-note'),r=rw[i],x=r?r.querySelectorAll('.osm-x'):null,flag=r?r.querySelector('i'):null;
-    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,F=nwsWet(al,b.id?b:null),wet=F?F.say:'',shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
+    var A=nwsSay(al,b.id?b.z:null,b.id?b.fc:null),ev=A.ev,due=A.due,F=wetSay(al,doh,b.id?b:null,b.id),wet=F.say,shutSay=b.shut?'Park closed until further notice ('+b.shut+'). ':'';
     // A few words for the row of the list, the first one with a capital.
     function say(hi){
       if(!flag)return;
@@ -148,17 +148,17 @@ __FEED_FN__
       if(b.shut)add('Park closed');
       if(b.cat==='n')add('Not a swimming beach');else if(b.cat==='h')add('Known hazards');
       if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)add('Advisory not checked');
-      if(F)add(F.ev.charAt(0)+F.ev.slice(1).toLowerCase());
+      F.flags.forEach(function(s){if(/^State/.test(s))t.push(s);else add(s);});
       flag.textContent=t.join(', ');
     }
     var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F&&F.out?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F&&F.out?'b':((!al||due||F||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((!al||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';
@@ -170,17 +170,15 @@ __FEED_FN__
     if(A.big)note.textContent=A.tell;
     else if(b.shut)note.textContent=shutSay+(high?hs:gap)+'Open the full map before you go.';
     else if(b.cat==='n')note.textContent='Not a swimming beach. '+(high?hs:gap)+'Open the full map for known hazards.';
-    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+'Check the full conditions before entering.';
-    else if(F&&F.out)note.textContent=gap+(b.cat==='h'?'Known hazards here. ':'')+'Open the full map before you go.';
+    else if(high)note.textContent=hs+(b.cat==='h'?'Known hazards here. ':'')+(F.out?'Open the full map before you go.':'Check the full conditions before entering.');
+    else if(F.out)note.textContent=gap+(b.cat==='h'?'Known hazards here. ':'')+'Open the full map before you go.';
     else if(b.cat==='h')note.textContent=gap+'Known hazards here. Open the full map before you go in.';
     else note.textContent=!gap&&R.calm?'A modeled estimate. Always check the full map and ask a lifeguard.':gap+'Check the full conditions and ask a lifeguard before you go in.';
     if(x){cell(x[0],wv,wc);cell(x[1],wn,wnc);cell(x[2],uv,uc);}
     say(high);
   }
-  var nws=nwsGet();
-  function failAll(al){B.forEach(function(b,i){paint(i,reading(null,null),al);});}
-  Promise.all([cardsGet(),seaGet(),nws]).then(function(res){
-    var al=res[2];
-    B.forEach(function(b,i){paint(i,reading(res[0],res[1],b.id||'_island',b.id?b:null),al);});
-  }).catch(function(){nws.then(failAll);});
+  var told=Promise.all([nwsGet(),dohGet()]);
+  Promise.all([cardsGet(),seaGet(),told]).then(function(res){
+    B.forEach(function(b,i){paint(i,reading(res[0],res[1],b.id||'_island',b.id?b:null),res[2][0],res[2][1]);});
+  }).catch(function(){told.then(function(x){B.forEach(function(b,i){paint(i,reading(null,null),x[0],x[1]);});});});
 })();

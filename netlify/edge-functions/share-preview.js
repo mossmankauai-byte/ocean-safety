@@ -14,14 +14,20 @@
 // name that reads as the beach being open.
 //
 // Alerts: a National Weather Service High Surf Advisory or Warning is named, with its end
-// time, on the beaches it covers and no others. A tsunami, hurricane or tropical storm alert
+// time, on the beaches it covers and no others, and on a trail or an activity by the sea whose
+// shore it covers (PLACES in beach_shores.mjs). A tsunami, hurricane or tropical storm alert
 // covers a whole island, so it is named on every place there, trails and markets too, with
 // today's date when the bulletin gives no end. What it asks of people is left to the app: the
 // preview is still in the chat days later. Read from the app's own feed and matched with the
 // app's own rule (netlify/functions/data/nws_surf.mjs), so a preview and the card it opens
 // always agree. A flood warning or advisory covers a few valleys, so it is named on a beach, a
 // trail or an activity in that area or within 3 km of it, by the coordinates in the structured
-// data of the place's own page. A flood watch is left to the app: streams may rise, no more.
+// data of the place's own page. A trail counts as far as it goes, 12 km at most. A flood watch is
+// left to the app: streams may rise, no more. A water advisory of the State's Department of Health
+// (brown water, bacteria, a sewage spill) is named on its beach with the day it was read, from
+// /api/water and with the rule of our beach pages (state_water.mjs), except beside a tsunami or a
+// storm alert. A beach that has a second card on the Family tab is shared under that card's name:
+// it gets the preview of the beach, because it has no other page.
 // The beach page's dated sentence is not used for this: it is written a few
 // times a day, and an alert can start or end in between. With no answer, or one older than the
 // app would trust, the preview says nothing about alerts.
@@ -61,7 +67,8 @@
 // and its Content-Range is corrected by the bytes the head grew.
 
 import { NWS_WORDS, nwsRead, nwsFind, nwsSoon, nwsNext, nwsWatch, nwsFloods, nwsFlood, nwsFloodRank } from '../functions/data/nws_surf.mjs';
-import { SHORES } from '../functions/data/beach_shores.mjs';
+import { DOH_WORDS, dohRead, dohFor } from '../functions/data/state_water.mjs';
+import { SHORES, PLACES } from '../functions/data/beach_shores.mjs';
 
 const ISLAND_DIR = { kauai: '', maui: '/maui', oahu: '/oahu', hawaii: '/big-island' };
 const OG_DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', hawaii: 'big-island' };
@@ -93,8 +100,9 @@ export function hawaiiToday(now) {
 //   Dec 26: NWS High Surf Warning until Sun 12:00 PM (read 8:00 AM HST).
 //   Dec 26: Sat, open today, entry 6:45 a.m. to 1:30 p.m.; NWS High Surf Advisory until Sun 6:00 PM (read 8:00 AM HST).
 //   Dec 28: Mon, closed today (read 8:00 AM HST).
+//   Dec 27: NWS High Surf Warning until Mon 6:00 PM; State brown water advisory since Oct 9 (read 5:10 PM HST).
 // Returns the sentence, its date and the open days note, or null when it is missing or has another shape.
-const LEAD = /^([A-Z][a-z]{2} \d{1,2}): (?:[A-Z][a-z]{2}, ((?:open|closed) today[^();]{0,80})(?:; NWS [^();]{1,120})?|NWS [^();]{1,120}) \(read \d{1,2}:\d{2} [AP]M HST\)/;
+const LEAD = /^([A-Z][a-z]{2} \d{1,2}): (?:[A-Z][a-z]{2}, ((?:open|closed) today[^();]{0,80})|(?:NWS|State) [^();]{1,120})(?:; (?:NWS|State) [^();]{1,120}){0,4} \(read \d{1,2}:\d{2} [AP]M HST\)/;
 export function parseLead(desc) {
   const m = String(desc || '').match(LEAD);
   return m ? { sentence: m[0], date: m[1], open: m[2] || '' } : null;
@@ -232,15 +240,29 @@ async function nwsAlerts(origin, now) {
   return j && now - Date.parse(j.at) <= ALERT_MAX_AGE ? { list: nwsRead(j), floods: nwsFloods(j) || [] } : null;
 }
 
+// The State's water advisories, as /api/water gives them for all four islands, or null when they cannot be read.
+async function stateWater(origin) {
+  const r = await fetch(origin + '/api/water?k=adv', { headers: { accept: 'application/json' } });
+  return r.ok ? r.json() : null;
+}
+
 // The alert covering this place now or within 24 hours, as "NWS High Surf Warning until Fri Dec 26, 6 AM" (the
 // app's own way of writing the time), or ''. One with no end time carries today's date. A storm watch closes no
-// beach and is named after the alert that is in effect there. Without a beach only the alerts for the whole
-// island count. spot: the coordinates of the place, for the area of a flood warning or advisory, or null.
-function alertOn(alerts, isl, beach, spot, now) {
+// beach and is named after the alert that is in effect there. shores: [zone, facing] of a beach, or of each shore a trail or an
+// activity by the sea lies on. Without one only the alerts for the whole island count.
+// spot: the coordinates of the place, for the area of a flood warning or advisory, or null. km: how far the place goes from there.
+// state: what the State says of the water at this beach. It stands last, and not beside a tsunami or a storm alert.
+function alertOn(alerts, isl, shores, spot, now, { km = 3, state = '' } = {}) {
   const { list, floods } = alerts || { list: null, floods: [] };
-  const [zone, facing] = SHORES[isl][beach] || [];
-  const at = { zone, facing, isl }, here = zone ? list : (list || []).filter((x) => NWS_WORDS[x.ev]);
-  const a = nwsFind(here, at, now), soon = a ? null : nwsSoon(here, at, now, now + 864e5);
+  const here = shores.length ? list : (list || []).filter((x) => NWS_WORDS[x.ev]);
+  // Of several shores the one under a Warning speaks, then the first with an alert, as on the card of the place (nwsPlace in index.html).
+  const each = (shores.length ? shores : [[]]).map(([zone, facing]) => {
+    const at = { zone, facing, isl }, a = nwsFind(here, at, now);
+    return { at, a, soon: a ? null : nwsSoon(here, at, now, now + 864e5) };
+  });
+  const on = each.find((x) => x.a && x.a.warn) || each.find((x) => x.a);
+  const next = each.filter((x) => x.soon && (!on || (x.soon.warn && !on.a.warn))).sort((p, r) => p.soon.from - r.soon.from)[0];
+  const { at } = on || next || each[0], a = on ? on.a : null, soon = next ? next.soon : null;
   // Midnight reads as either night: an end there is 11:59 PM of the day before, a start is 12:01 AM, as in the app.
   const when = (t, end) => {
     const say = (o) => new Date(t % 864e5 === 36e6 ? t + (end ? -6e4 : 6e4) : t).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o });
@@ -251,16 +273,16 @@ function alertOn(alerts, isl, beach, spot, now) {
   // Beside a tsunami or storm alert only a Hurricane Watch adds to what the alert says, and only to a Tropical Storm Warning.
   let w = nwsWatch(here, at, now), says = '';
   if (w && a && NWS_WORDS[a.ev] && !(w.ev === 'Hurricane Watch' && /^Tropical/.test(a.ev))) w = null;
-  if (soon) says = 'NWS ' + soon.ev + ' from ' + when(soon.from);
-  else if (a && !a.end) says = today(a);
+  if (a && !a.end) says = today(a);
   else if (a) {
     const n = nwsNext(here, a, at), one = n && n.ev === a.ev;
     says = 'NWS ' + a.ev + till(one ? n : a) + (n && !one ? ', then ' + n.ev.replace('High Surf ', '') + till(n) : '');
   }
-  const out = [says, w ? today(w) : ''];
-  const flood = spot && nwsFlood(floods.filter((x) => nwsFloodRank(x) > 0), { isl, lat: spot[0], lon: spot[1], km: 3 }, now);
+  const out = [says, soon ? 'NWS ' + soon.ev + ' from ' + when(soon.from) : '', w ? today(w) : ''], big = a && NWS_WORDS[a.ev];
+  const flood = spot && nwsFlood(floods.filter((x) => nwsFloodRank(x) > 0), { isl, lat: spot[0], lon: spot[1], km }, now);
   // As on the card in the app: a flood warning before high surf, an advisory after it, and both after a tsunami or a storm alert.
-  if (flood) out.splice(nwsFloodRank(flood) > 1 && !(a && NWS_WORDS[a.ev]) ? 0 : 2, 0, today(flood));
+  if (flood) out.splice(nwsFloodRank(flood) > 1 && !big ? 0 : out.length, 0, today(flood));
+  if (!big) out.push(state);
   return out.filter(Boolean).join('. ');
 }
 
@@ -269,24 +291,31 @@ export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS)
   const island = islandFrom(url);
   const beach = q.get('beach');
   const alerts = capped(nwsAlerts(origin, now), ms - 100);   // late alerts must not cost the rest
+  let water;   // the State's list, asked for once and only for a beach
+  // "State brown water advisory, Dec 27", with today's date: it runs until the State lifts it, and a preview is kept for a long time.
+  const stateOn = async (isl, id) => dohFor(dohRead(await (water ||= capped(stateWater(origin), ms - 100)), isl, now.getTime()), id)
+    .map((a) => DOH_WORDS[a.type][0] + (a.wide ? ' for the whole island' : '') + ', ' + hawaiiToday(now)).join('. ');
+  const ofBeach = async (isl, id) => {
+    const state = stateOn(isl, id), t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + id);
+    const place = t && placeFor(t.places, isl, 'beach', id);
+    if (!place) return null;
+    const name = place.name;
+    const lead = parseLead(t.dated);
+    const open = lead && lead.date === hawaiiToday(now) ? lead.open : '';
+    const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + id + '.jpg');
+    const own = ownWords(t.dated, lead);
+    const says = [open, NO_SWIM.test(own) ? 'not a swimming beach' : '', alertOn(await alerts, isl, [SHORES[isl][id]].filter(Boolean), place.at, now.getTime(), { state: await state })].filter(Boolean);
+    return {
+      title: name + ', ' + ISLAND_NAME[isl] + (open ? ', ' + lead.date : '') + ': ' + (says.join('. ') || 'live surf and wind reading'),
+      desc: own || 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
+      image
+    };
+  };
   if (beach) {
     if (!ID_OK.test(beach)) return null;
-    const order = island ? [island] : ['kauai', 'maui', 'oahu', 'hawaii'];
-    for (const isl of order) {
-      const t = await pageTags(origin, ISLAND_DIR[isl] + '/today/' + beach);
-      const place = t && placeFor(t.places, isl, 'beach', beach);
-      if (!place) continue;
-      const name = place.name;
-      const lead = parseLead(t.dated);
-      const open = lead && lead.date === hawaiiToday(now) ? lead.open : '';
-      const image = t.image || (origin + '/og/beaches/' + OG_DIR[isl] + '/' + beach + '.jpg');
-      const own = ownWords(t.dated, lead);
-      const says = [open, NO_SWIM.test(own) ? 'not a swimming beach' : '', alertOn(await alerts, isl, beach, place.at, now.getTime())].filter(Boolean);
-      return {
-        title: name + ', ' + ISLAND_NAME[isl] + (open ? ', ' + lead.date : '') + ': ' + (says.join('. ') || 'live surf and wind reading'),
-        desc: own || 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.',
-        image
-      };
+    for (const isl of island ? [island] : Object.keys(ISLAND_DIR)) {
+      const tags = await ofBeach(isl, beach);
+      if (tags) return tags;
     }
     return null;
   }
@@ -294,12 +323,15 @@ export async function previewFor(url, origin, now = new Date(), ms = FETCHER_MS)
     const id = q.get(kind);
     if (!id) continue;
     if (!ID_OK.test(id)) return null;
-    const isl = island || 'kauai';
+    const isl = island || 'kauai', { sea = [], beach: own, same, km } = PLACES[isl][kind + ':' + id] || {};
+    if (same) return ofBeach(isl, own);   // a beach on the Family tab: its page is the one of the beach
+    const state = own ? stateOn(isl, own) : '';
     // Place pages use hyphens where the app's ids use underscores.
     const t = await pageTags(origin, '/' + OG_DIR[isl] + '/' + PLACE_DIR[kind] + '/' + id.replace(/_/g, '-'));
     const place = t && placeFor(t.places, isl, kind, id);
     if (!place) return null;
-    const name = place.name, says = alertOn(await alerts, isl, '', kind === 'market' ? null : place.at, now.getTime());
+    const name = place.name, shores = own ? [SHORES[isl][own]] : sea;
+    const says = alertOn(await alerts, isl, shores, kind === 'market' ? null : place.at, now.getTime(), { km, state: await state });
     return { title: (/,/.test(name) ? name : name + ', ' + ISLAND_NAME[isl]) + (says ? ': ' + says : ''), desc: t.desc, image: t.image };
   }
   return null;

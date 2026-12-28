@@ -124,11 +124,15 @@ def test_surf_forecast_at_a_beach():
     assert all(got.values()), [k for k, v in got.items() if not v]
     now = lambda k: (got[k][0], got[k][1][0])
     assert now(("kauai", "poipu")) == ("south", (2, 4)) and now(("kauai", "hanalei")) == ("north", (20, 30))
-    assert now(("oahu", "haleiwa_alii"))[1] == (20, 30), "a west facing beach on the North Shore takes the north swell"
-    assert now(("kauai", "salt_pond"))[1] == (12, 16)
+    assert now(("oahu", "haleiwa_alii"))[1] == (20, 30) and now(("kauai", "salt_pond"))[1] == (12, 16)
+    assert now(("maui", "kapalua_bay"))[0] == "north" and now(("maui", "wahikuli"))[0] == "west", "north swell comes into Kapalua Bay, which faces west"
+    ways = lambda isl, i: SF.shores(B[isl, i]["zone"], B[isl, i]["facing"], B[isl, i].get("sf", ()))
+    assert ways("hawaii", "kohanaiki") == ways("hawaii", "kahaluu") == ways("oahu", "nanakuli") == {"south", "west"} and ways("kauai", "poipu") == {"south"}
+    held = sum(len(re.findall(r"\bswell_facing\"?: ?[\[\d]", (S.ROOT / f).read_text(encoding="utf-8"))) for f in ("index.html", "data/maui.js", "data/oahu.js", "data/hawaii.js"))
+    assert held == sum("sf" in b for b in B.values()) > 30 and all(0 <= f < 360 for b in B.values() for f in b.get("sf", ())), held
     for k, b in B.items():                 # a beach between two shores never gets the lower one
         rows = SF.area_for(s, b["zone"])["rows"]
-        mine = [r for r in SF.shores(b["zone"], b["facing"]) if r in rows]
+        mine = [r for r in SF.shores(b["zone"], b["facing"], b.get("sf", ())) if r in rows]
         assert got[k][1][0][1] == max(rows[r][0][1] for r in mine or rows), k
     assert SF.at_beach(None, {"zone": "HIZ029", "facing": 0}) is None and SF.at_beach(s, {"zone": "HIZ999", "facing": 0}) is None
 
@@ -198,13 +202,26 @@ def _run(tree, files, fixture, *flags):
         shutil.rmtree(tmp)
 
 
+def _bulletin(day):
+    """The bulletin of Dec 26 moved to another day."""
+    return DEC26.replace("Sat Dec 26 2026", day.strftime("%a %b ") + f"{day.day} {day.year}").replace("Sunday", (day + P.datetime.timedelta(days=1)).strftime("%A"))
+
+
+def _hub(day):
+    """The Kauaʻi record as the job builds it, on another day. Never the one in today/index.html for a made up day: that page holds the
+    bulletin of its last run, and a check that reads it fails as soon as the bulletin has moved on."""
+    recs = P.beach_records()
+    spots = [(i, recs[f"/today/{i}"]["name"], {"nws": b, "lat": b["lat"], "lon": b["lon"]}, FULL) for (isl, i), b in S.beaches().items() if isl == "kauai"]
+    return P.hub_data("today", "Kauaʻi", spots, SF.parse(_bulletin(day)), recs)
+
+
 def test_island_page_opens_with_the_answer():
     slot = lambda h: P.CALM_RE.sub(lambda _: P.CALM_SLOT.split("\n")[0], P.CALM_DATA_RE.sub("<!-- calm-data --><!-- /calm-data -->", h))
     files = {f: (ROOT / f).read_text() for f in ("today/index.html", "today/poipu.html", "today/hanalei.html", "today/polihale.html", "kauai/index.html", "kauai-beaches.html")}
     files["today/index.html"] = slot(files["today/index.html"])
     # The forecast in the fixture has to cover the hour the test runs in, so move the bulletin to today.
     today = P.datetime.datetime.now(P.HST)
-    srf = DEC26.replace("Sat Dec 26 2026", today.strftime("%a %b ") + f"{today.day} {today.year}").replace("Sunday", (today + P.datetime.timedelta(days=1)).strftime("%A"))
+    srf = _bulletin(today)
     assert SF.period_at(SF.parse(srf), today) is not None
     out = _run("today", files, dict(FIXTURE, features=[], srf=srf))
     hub = out["today/index.html"]
@@ -399,7 +416,6 @@ def test_tsunami_and_storm_alerts_go_by_island():
     """They cover every beach of an island, they are not in a search description, which Google keeps for a week, and where no
     script keeps the words live they carry the time they were read."""
     pages = {f"{isl}/{i}": b for (isl, i), b in S.beaches().items()}
-    hub = json.loads(P.CALM_JSON_RE.search((ROOT / "today/index.html").read_text(encoding="utf-8"))[1])
     seen = set()
     for c in json.loads((ROOT / "tests/nws/big.json").read_text()):
         now = P.datetime.datetime.fromisoformat(c["now"])
@@ -422,7 +438,7 @@ def test_tsunami_and_storm_alerts_go_by_island():
             sn = text(P.snorkel_now("today", "tunnels", FULL, a, "NWS surf forecast: 1 to 2 ft.", ""))
             assert ("waves near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
             seen.add(want)
-        ans = P.calm_answers(now, {"today": hub}, c["features"])["today"]
+        ans = P.calm_answers(now, {"today": _hub(now)}, c["features"])["today"]
         land, want = text(P.landing_block("Kauaʻi", "today", ans, now)), c["big"]["kauai"]
         assert ans["ev"] == want and (f"a National Weather Service {want} was in effect for Kauaʻi." in land) == bool(want), land
         assert not want or f"When this was read, at {P.stamp(c['now'][:16])}, " in land and f"{want} in effect" not in land, land
@@ -468,6 +484,90 @@ def test_the_high_surf_page():
     said = words(P.high_surf_now(day, big[3]["features"], at(big[3]["now"])))
     assert "a National Weather Service Tropical Storm Warning and a Hurricane Watch were in effect for Maui." in said and "High Surf Warning until" in said, said
     assert P.high_surf_now("<p>another page</p>", [], at("2026-12-29T06:00:00-10:00")) == "<p>another page</p>"
+
+
+def test_state_water_advisories():
+    """The State's open water advisories on the beach pages, the island page and the four brown water pages. An island whose list was not
+    read keeps what its pages have, and that none is open is never said where a search preview can quote it."""
+    now = P.datetime.datetime.now(P.HST)
+    day = lambda d: f"{d:%B} {d.day}, {d.year}"
+    old, new = now - P.datetime.timedelta(days=79), now - P.datetime.timedelta(days=1)
+    short = lambda d: f"{d:%b} {d.day}" + (f", {d.year}" if d.year != now.year else "")
+    long_ = lambda d: f"{d:%B} {d.day}" + (f", {d.year}" if d.year != now.year else "")
+    adv = lambda kind, place, d, *ids: {"type": kind, "place": place, "posted": f"{d:%Y-%m-%d}", "wide": not ids, "beaches": list(ids)}
+    kauai = lambda *l, more=(): {"kauai": {"at": now.isoformat(), "island": "kauai", "rivers": {}, "tests": {}, "adv": list(l), "more": list(more)}}
+    beaches, brown, maui = ("hanamaulu", "lydgate", "wailua", "hanalei", "poipu", "tunnels"), "hawaii/brown-water-advisory-kauai.html", "hawaii/brown-water-advisory-maui.html"
+    files = {f: (ROOT / f).read_text() for f in (*(f"today/{b}.html" for b in beaches), "today/index.html", "kauai/index.html", brown, maui)}
+    run = lambda pages, water: _run("today", pages, dict(FIXTURE, features=[], water=water))
+    descs = lambda h: [m[3] for m in P.DESC_RE.finditer(h)]
+    line = lambda h: [re.sub(r"\s+(?=[).])", "", re.sub(r"\s+", " ", text(x))).strip() for x in P.WATER_LINE_RE.findall(h)]
+    box = lambda h, r: re.sub(r"\s+", " ", text(r.search(h)[0]))
+    open_ = lambda h: re.sub(r"<p[^>]*data-nosnippet[^>]*>.*?</p>", "", h, flags=re.S)
+
+    quiet = run(files, kauai())                                    # read, and none is open
+    for b in beaches:
+        h = quiet[f"today/{b}.html"]
+        assert line(h) == [] and not any("State" in d and "advisory" in d for d in descs(h)), b
+    assert 'class="alt" href="/today/lydgate"' in quiet["today/wailua.html"] and "/today/wailua" in P.NEAR_RE.search(quiet["today/lydgate.html"])[0]
+    said = box(quiet[brown], P.WATER_NOW_RE)
+    assert "No water advisory was open on Kauaʻi when we read the list" in said and day(now) in said, said
+    assert "No water advisory" not in open_(P.WATER_NOW_RE.search(quiet[brown])[0]) and all("Dec" not in d and "advisory at" not in d for d in descs(quiet[brown])), descs(quiet[brown])
+    assert quiet[maui] == files[maui], "an island that was not read"
+
+    some = kauai(adv("brown", "Hanamaʻulu Beach", old, "hanamaulu"), adv("sewage", "Lydgate <b>Park</b>", new, "lydgate"), adv("bacteria", "Lydgate", old, "lydgate"), adv("brown", "Wailua", old, "wailua"),
+                 more=[{"type": "brown", "place": "Waimea Bay Landing", "posted": f"{new:%Y-%m-%d}"}])
+    got = run(quiet, some)
+    h = got["today/hanamaulu.html"]
+    assert line(h) == [f"State brown water advisory, posted {long_(old)} for Hanamaʻulu Beach and still open on {day(now)} (official: Hawaiʻi Department of Health)."], line(h)
+    glance = re.search(r'<div class="tldr" id="tldr".*?<!--/tldr-->', h, re.S)[0]
+    assert glance.index('id="water-line"') < glance.index("data-nosnippet") < glance.index("Today at a glance"), "it still reads true next week, so it is open to previews"
+    assert [d.startswith(f"Dec 1: State brown water advisory since {short(old)} (read 5:00 AM HST). ") for d in descs(h)] == [True] * 3, descs(h)
+    two = line(got["today/lydgate.html"])
+    assert len(two) == 1 and f"State sewage spill advisory, posted {long_(new)} for Lydgate &lt;b&gt;Park&lt;/b&gt; and still open" in two[0] and "State bacteria advisory, posted" in two[0], two
+    assert descs(got["today/lydgate.html"])[0].startswith(f"Dec 1: State sewage spill advisory since {short(new)}; State bacteria advisory since {short(old)} (read ")
+    assert P.LEAD_RE.sub("", descs(h)[0], count=1) == P.LEAD_RE.sub("", descs(quiet["today/hanamaulu.html"])[0], count=1)
+    # Nobody is sent to one of them: not as the calmer beach, not among the beaches nearby, not on the island page.
+    assert 'class="alt" style="display:none" href="/today/lydgate"' in got["today/wailua.html"] and "/today/wailua" not in P.NEAR_RE.search(got["today/lydgate.html"])[0]
+    D = json.loads(P.CALM_JSON_RE.search(got["today/index.html"])[1])
+    assert D["wa"]["adv"] == some["kauai"]["adv"] and "rivers" not in D["wa"] and [b["i"] for b in D["b"] if b.get("sm")] == ["hanalei", "hanamaulu", "lydgate", "wailua"], D["b"]
+    for f in ("today/index.html", "kauai/index.html"):
+        top = box(got[f], P.CALM_RE if f.startswith("today") else P.SUM_RE)
+        assert "State brown water advisory at" in top and "Hanamāʻulu Beach Park" in top and "State sewage spill advisory at Lydgate" in top, top
+    said = box(got[brown], P.WATER_NOW_RE)
+    assert "State brown water advisories at 3 places." in said and "Waimea Bay Landing , posted" in said and f"{day(now)}, Hawaiʻi time" in said and "&lt;b&gt;" in P.WATER_NOW_RE.search(got[brown])[0], said
+    assert re.match(rf"{now:%b} {now.day}: State brown water advisory at Waimea Bay Landing, .* and .*, Kauaʻi \(read \d+:\d\d [AP]M HST\)\. ", descs(got[brown])[0]), descs(got[brown])
+    assert "No water" not in said and f'"dateModified":"{now:%Y-%m-%d}"' in got[brown].replace('": "', '":"') and got[maui] == files[maui]
+    house_rules(glance, "the box of a beach under a State advisory")
+    house_rules(got[brown], brown)
+
+    # The next run cannot read the list. What was said stays, with its own day, and nothing is called calmer.
+    gone = run(got, {})
+    assert line(gone["today/hanamaulu.html"]) == line(h) and line(gone["today/lydgate.html"]) == two and gone[brown] == got[brown]
+    assert all('class="alt" href' not in gone[f"today/{b}.html"] and "read calmer" not in gone[f"today/{b}.html"] for b in beaches)
+    assert json.loads(P.CALM_JSON_RE.search(gone["today/index.html"])[1])["wa"] == D["wa"] and "State brown water advisory at" in box(gone["today/index.html"], P.CALM_RE)
+    # And the one after that finds them lifted.
+    done = run(gone, kauai())
+    assert all(line(done[f"today/{b}.html"]) == [] and descs(done[f"today/{b}.html"]) == descs(quiet[f"today/{b}.html"]) for b in beaches)
+    assert 'class="alt" href="/today/lydgate"' in done["today/wailua.html"] and descs(done[brown]) == descs(quiet[brown])
+
+    # Brown water over the whole island: said at every beach, and it closes those where a stream reaches the sea.
+    wide = run(quiet, kauai(adv("brown", "", new)))
+    for b in beaches:
+        assert line(wide[f"today/{b}.html"]) == [f"State brown water advisory, posted {long_(new)} for the whole island and still open on {day(now)} (official: Hawaiʻi Department of Health)."], b
+    assert 'class="alt" style="display:none" href="/today/lydgate"' in wide["today/wailua.html"] and "State brown water advisory for the whole island" in box(wide["today/index.html"], P.CALM_RE)
+    assert descs(wide[brown])[0].startswith(f"{now:%b} {now.day}: State brown water advisory for all of Kauaʻi, posted {short(new)} (read "), descs(wide[brown])
+
+    # The snorkel section of a beach page gives no numbers under one that closes the beach.
+    fc = "NWS surf forecast for north facing shores: 2 to 4 ft Saturday morning (official: X)."
+    foul = {"line": ["State brown water advisory, posted December 1 for Tunnels and still open on December 2, 2026"], "said": [], "out": True}
+    shut, some_ = (text(P.snorkel_now("today", "tunnels", FULL, {}, fc, "", w)) for w in (foul, {**foul, "out": False}))
+    assert "State brown water advisory, posted December 1" in shut and "Stay out of the water." in shut and " ft Saturday" not in shut and "waves near" not in shut, shut
+    assert "2 to 4 ft Saturday" in some_ and "waves near" in some_
+
+    # What this script writes, the daily job also commits.
+    job = (ROOT / ".github/workflows/daily-freshness.yml").read_text()
+    add = re.search(r"git add (.*)", job)[1].split()
+    assert len(P.BROWN) == 4 and all((ROOT / f).exists() and f in add for f in (*P.BROWN, P.HIGH_SURF)), "a page this script writes is not in the git add line of the daily job"
 
 
 def test_nearby_other_islands_readings_only():

@@ -135,15 +135,21 @@ def read(get):
     return srf
 
 
-# Coasts that take a swell their beaches do not face. Pōkaʻī Bay and Electric Beach face south on the Waiʻanae
-# coast, Haleʻiwa Aliʻi faces west on the North Shore, and east swell runs along all of Kaʻū and Puna.
+# Coasts that take a swell whichever way a beach on them faces: west swell from Pākala to Kekaha on Kauaʻi and on Oʻahu's
+# Waiʻanae coast, north swell from Polihale round to Kalihiwai, on Oʻahu's North Shore and from Honolua to Fleming on Maui,
+# and east swell on all of Kaʻū and lower Puna.
 COAST = {"HIZ003": "west", "HIZ006": "west", "HIZ007": "north", "HIZ017": "north", "HIZ029": "north", "HIZ052": "east"}
 
 
-def shores(zone, facing):
-    """The forecast shores a beach counts under: any within 50 degrees of the way it faces, and its coast's own."""
-    out = {d for d, a in DEG.items() if abs((facing - a + 180) % 360 - 180) <= 50}
-    return out | ({COAST[zone]} if zone in COAST else set())
+def shores(zone, facing, more=()):
+    """The forecast shores a beach counts under: any within 60 degrees of the way it faces, any within 50 of a further way its
+    waves come in (swell_facing on its record), and its coast's own.
+
+    Both widths come from a year of the University of Hawaiʻi's nearshore wave model (Dec 2025 to Dec 2026, every second day).
+    Until Dec 27, 2026 it was 50 degrees and the facing alone. That gave 37 beaches a number of a shore that was too small: Kapalua
+    Bay had the west shore's on days when north swell broke in the bay, Pine Trees in Kona never had the south shore's."""
+    near = lambda f, w: {d for d, a in DEG.items() if abs((f - a + 180) % 360 - 180) <= w}
+    return near(facing, 60).union({COAST[zone]} if zone in COAST else (), *(near(f, 50) for f in more))
 
 
 def area_for(srf, zone):
@@ -151,13 +157,14 @@ def area_for(srf, zone):
 
 
 def at_beach(srf, b):
-    """b: {zone, facing}. (shore, [(low, high) for each period]). A beach between two shores gets the higher one,
-    and a beach whose shore is not listed gets the highest of its area. None when there is no forecast."""
+    """b: {zone, facing} and sf, the further ways its waves come in, where it has any. (shore, [(low, high) for each period]).
+    A beach between two shores gets the higher one, and a beach whose shore is not listed gets the highest of its area.
+    None when there is no forecast."""
     area = area_for(srf, b["zone"])
     if not area:
         return None
     rows = area["rows"]
-    mine = [s for s in shores(b["zone"], b["facing"]) if s in rows] or list(rows)
+    mine = [s for s in shores(b["zone"], b["facing"], b.get("sf", ())) if s in rows] or list(rows)
     top = max(sorted(mine), key=lambda s: ([r[1] for r in rows[s]], [r[0] for r in rows[s]]))
     return top, [max((rows[s][i] for s in mine), key=lambda r: (r[1], r[0])) for i in range(4)]
 

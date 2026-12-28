@@ -362,14 +362,15 @@ h1:focus{outline:none}
   // the card gives no lifeguard hours, no advice on where to swim and no button to another beach, as the app does.
   var AWAY = /Tsunami (Warning|Advisory|Watch)|(Hurricane|Tropical Storm) Warning/;
   function away(data) { return arr(data.alerts).some(function (a) { return AWAY.test(str(a.event)); }); }
+  // The alerts of the Weather Service, then the State's water advisories, which have the day they were posted and their place.
   function alerts(list) {
     var box = $('alerts'); box.textContent = '';
     list.forEach(function (a) {
       if (!str(a.event)) return;
       var d = el('div', 'alert'), t = el('div', '', [str(a.event)].concat(Array.isArray(a.islands) ? a.islands.map(function (i) { return (a.part_of_island === true ? 'part of ' : '') + str(i); }) : []).join(', '));
       d.appendChild(art('hazard'));
-      t.appendChild(el('small', '', 'National Weather Service' + (edge(a.starts) ? ', starts ' + edge(a.starts) : '') + (edge(a.ends, true) ? ', until ' + edge(a.ends, true) : '')));
-      if (str(a.what_to_do) || str(a.what_it_means)) t.appendChild(el('small', '', str(a.what_to_do) || str(a.what_it_means)));   // a tsunami, a storm or a flood alert
+      t.appendChild(el('small', '', (str(a.source) || 'National Weather Service') + (edge(a.starts) ? ', starts ' + edge(a.starts) : '') + (edge(a.ends, true) ? ', until ' + edge(a.ends, true) : '') + (str(a.posted) ? ', posted ' + str(a.posted) + (str(a.place) ? ' for ' + str(a.place) : '') : '')));
+      if (str(a.what_to_do) || str(a.what_it_means)) t.appendChild(el('small', '', str(a.what_to_do) || str(a.what_it_means)));   // a tsunami, a storm or a flood alert, a State advisory
       d.appendChild(t); box.appendChild(d);
     });
   }
@@ -379,12 +380,16 @@ h1:focus{outline:none}
     $('readings').hidden = true; $('missing').hidden = true; $('map').hidden = true; $('swell').hidden = true; $('full').hidden = true;
     $('opentext').textContent = 'Open in OceanSafe'; $('note').textContent = NOTE;
   }
-  // The alert at one place, on its row in a list.
-  function under(d, x) { if (str(x.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(x.alert))); }
+  // The alert at one place, on its row in a list, and the State's water advisory there.
+  function under(d, x) {
+    if (str(x.alert)) d.appendChild(el('div', 'ls warn', 'National Weather Service: ' + str(x.alert)));
+    if (str(x.water_advisory)) d.appendChild(el('div', 'ls warn', str(x.water_advisory)));
+  }
   function missing(data) {
-    var gone = Array.isArray(data.unavailable) ? data.unavailable.filter(function (x) { return typeof x === 'string'; }) : [];
-    $('missing').hidden = !gone.length;
-    if (gone.length) $('missing').textContent = 'No live reading for ' + gone.join(', ') + ' just now. ' + (gone.indexOf('alerts') >= 0 ? 'There may be alerts not shown here: see weather.gov/hfo. ' : '') + 'Check with the lifeguard on duty.';
+    var all = Array.isArray(data.unavailable) ? data.unavailable.filter(function (x) { return typeof x === 'string'; }) : [], gone = all.filter(function (x) { return x !== 'State water advisories'; });
+    $('missing').hidden = !all.length;
+    if (all.length) $('missing').textContent = (gone.length ? 'No live reading for ' + gone.join(', ') + ' just now. ' : '') + (gone.indexOf('alerts') >= 0 ? 'There may be alerts not shown here: see weather.gov/hfo. ' : '')
+      + (gone.length < all.length ? 'State water advisories could not be checked just now. ' : '') + 'Check with the lifeguard on duty.';
   }
   var ARROW = 'M12 3v15M6 12l6 6 6-6';
 
@@ -426,7 +431,8 @@ h1:focus{outline:none}
     $('readings').hidden = !grid.childNodes.length;
     $('stamp').textContent = stamp.join('; ') + (stamp.length ? '. The beach faces ' + (R && R.surf && str(R.surf.beach_faces) || 'the open ocean') + '.' : '');
     row('hazard', 'Park closed', str(b.closure_notice));
-    if (!away(data)) row('pin-lifeguard', 'Lifeguard', [str(b.lifeguard), str(b.lifeguard_hours) !== str(b.lifeguard) ? str(b.lifeguard_hours) : ''].filter(Boolean).join('. '));
+    var lg = str(b.lifeguard), hours = str(b.lifeguard_hours); // the hours can open with the same words
+    if (!away(data)) row('pin-lifeguard', 'Lifeguard', hours.indexOf(lg) === 0 ? hours : [lg, hours].filter(Boolean).join('. '));
     row('hazard', 'Known hazard', str(data.known_hazards) || str(data.hazard) || str(b.hazard) || str(data.caution) || str(b.caution));
     row(PARK, 'Parking', str(data.parking) || str(b.parking));
     if (str(data.local_tip)) row('int-photo', 'Local tip', str(data.local_tip));
@@ -688,8 +694,8 @@ h1:focus{outline:none}
     else if (Array.isArray(data.channels)) rips(data);
     else if (b && str(b.name)) beach(data, b);
     else return;
-    alerts(arr(data.alerts)); missing(data);
-    if (away(data)) $('note').textContent = $('note').textContent.replace(' Swim near a lifeguard, and if in doubt, stay out.', '');
+    alerts(arr(data.alerts).concat(arr(data.water_advisories))); missing(data);
+    if (away(data) || data.stay_out === true) $('note').textContent = $('note').textContent.replace(' Swim near a lifeguard, and if in doubt, stay out.', '');
     shown = data; askNext(data);
     $('back').hidden = !trail.length;
     if (trail.length) $('backtext').textContent = 'Back to ' + trail[trail.length - 1].title;

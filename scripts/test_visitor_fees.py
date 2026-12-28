@@ -37,7 +37,8 @@ OLD = [("Park entry $5/car", "Kōkeʻe and Waimea Canyon charge $5 a person and 
        ("$10 adults / kids free", "Kīlauea Point is $11 with the booking fee"),
        ("book via gostateparks.hawaii.gov. No permit, no entry", "Hāʻena is booked at gohaena.com"),
        ("reservation through gostateparks.hawaii.gov. No reservation, no entry", "Hāʻena is booked at gohaena.com"),
-       ("Free (reservation required)", "Keʻe Beach is in Hāʻena State Park, which charges visitors $5 a person")]
+       ("Free (reservation required)", "Keʻe Beach is in Hāʻena State Park, which charges visitors $5 a person"),
+       ("Free (donations welcome)", "the Hilo zoo charges admission since August 1, 2025")]
 SKIP = {"node_modules", "tests", "tools", "docs"}
 
 FAILS = []
@@ -118,18 +119,19 @@ def the_free_lists(recs):
 
 
 def the_free_sentences(recs):
-    """The guides that say "Free on the map: this place, that place"."""
+    """The guides that say "Free on the map: this place, that place", or "Free: this place" in a sentence of their own."""
     seen = 0
     paid = {recs[c]["name"]: p for p in FEES["places"] for c in p["cards"] if c in recs}
     for path in sorted(ROOT.rglob("*.html")):
         if SKIP & set(path.relative_to(ROOT).parts):
             continue
-        for said in re.findall(r"Free on the map: ([^<]*)", path.read_text(encoding="utf-8", errors="ignore")):
+        for said in re.findall(r"Free on the map: ([^<]*)|<p>Free: ([^.<]*)", path.read_text(encoding="utf-8", errors="ignore")):
             seen += 1
-            said = html.unescape(said)
+            said = html.unescape("".join(said))
             for name, p in paid.items():
-                ok(name not in said, f"{path.relative_to(ROOT)}: says {name} is free, and it charges visitors {p['pays']}")
-    ok(seen >= 2, "no guide with a line of free places was found: its words changed, so this check reads nothing")
+                ok(name not in said and p["say"].removeprefix("the ") not in said,
+                   f"{path.relative_to(ROOT)}: says {name} is free, and it charges visitors {p['pays']}")
+    ok(seen >= 3, "no guide with a line of free places was found: its words changed, so this check reads nothing")
 
 
 def old_prices():
