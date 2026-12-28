@@ -198,6 +198,17 @@ read at an offset around the hit.
   called calm, and none of it is a forecast. After a beach is added or its pin moves by more than 300 m, fetch again (an hour, with numpy and netCDF4). After any
   change run these five builders with the scripts that go after them, `python3 scripts/live_map.py`, `python3 scripts/add_wave_app.py`, then
   `python3 scripts/test_wave_months.py`, `python3 scripts/test_month_weather.py` and `node tests/lang/run.mjs`.
+- What our pages say of box jellyfish is written once, in `scripts/jellyfish.py`: the days, 8 to 12 after each full moon, worked out from the moon, the 61 times since
+  2018 that a warning for them went up (`scripts/data/jellyfish_signs.json`, each with its first day, its beaches and its report), and what to do about a sting.
+  These carry it: the calendar of each island (`scripts/build_shore_pages.py`), `/hawaii/box-jellyfish-calendar` with its table file `hawaii/box-jellyfish-signs.csv`
+  (`scripts/build_hawaii_pages.py`), and the question "Are there box jellyfish at ...?" on the page of each beach that a warning named
+  (`scripts/build_today_pages.py`, placed on all four islands by `scripts/add_jelly_faq.py`). Until Dec 28 2026 four of these pages told people to scrape a sting
+  with a card, which tests at the University of Hawaiʻi found makes it worse. First aid is a lifeguard, vinegar, tweezers and heat, never scraping and never ice, with no
+  minutes, no temperature and no word on seawater, because the sources differ on those. A day on the calendar is a pattern, never a forecast, and a day off it
+  is never called free of them. The daily job builds all of it, because the next days change with the date. To add a warning, put it into the file, then run
+  `python3 scripts/build_shore_pages.py`, `python3 scripts/build_hawaii_pages.py --only=box-jellyfish-calendar`, `python3 scripts/add_jelly_faq.py`,
+  `python3 scripts/live_map.py`, `python3 scripts/build_page_cards.py --no-draw` and `python3 scripts/test_jelly_pages.py`, which also reads every page and card of the
+  site for other advice on a sting.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -399,7 +410,7 @@ read at an offset around the hit.
 - Last of all, before the commit, run `python3 scripts/sitemap_lastmod_from_git.py`. It gives each page whose text changed the day of that change, in
   `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
   the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is
-  `python3 scripts/test_sitemap_lastmod.py`.
+  `python3 scripts/test_sitemap_lastmod.py`. The daily job runs it too, for the pages that it has just written.
 - A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
   stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
   to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test

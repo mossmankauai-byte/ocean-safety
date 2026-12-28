@@ -24,6 +24,10 @@ How a page is made
   * Waves by month: how high the sea stands off every beach, and in which months it is smallest and biggest, from
     scripts/data/wave_months.json (scripts/fetch_wave_months.py), in the words of scripts/wave_months.py. The same numbers
     for all twelve months go into the table file hawaii/waves-by-month.csv, written with the page.
+  * Box jellyfish calendar for the four islands: the windows after each full moon, on which day after it the warnings of the last
+    years went up, first aid for a sting, and each island's own calendar. The words, the dates and the list of warnings are those of
+    scripts/jellyfish.py. The whole list goes into the table file hawaii/box-jellyfish-signs.csv, written with the page. The daily job
+    runs this one page (--only=box-jellyfish-calendar), because the next days change with the date.
   * Beach closures today, one page an island: what the counties and the State list as closed, read by hand into
     scripts/data/closures.json (scripts/closures.py), with the surf alerts and the State's water advisories in effect.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
@@ -52,6 +56,7 @@ import build_month_weather as M  # noqa: E402
 import wave_months as WM  # noqa: E402
 import closures as C  # noqa: E402
 import build_trail_pages as TR  # noqa: E402
+from title_fit import fit  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 ORDER = ("kauai", "maui", "oahu", "big-island")
@@ -415,7 +420,7 @@ def check_page():
          f"OceanSafe has a page per beach with today's wave height, wind, rain and NWS alerts: {hubs}. "
          'Or open the <a href="/">live map</a> and tap the beach.'),
         ("Learn the beach warning signs.",
-         f'<a href="{STATE_SIGNS}" rel="noopener">Hawaiʻi Ocean Safety</a>, run by the State, shows what each one means. The signs themselves go up at the '
+         f'<a href="{J.STATE}" rel="noopener">Hawaiʻi Ocean Safety</a>, run by the State, shows what each one means. The signs themselves go up at the '
          "beach, so read them when you get there, and stay out of the water where one says No Swimming."),
         ("After heavy rain, check for brown water.",
          f'The State Department of Health <a href="{DOH}" rel="noopener">Clean Water Branch</a> posts brown water advisories. '
@@ -723,13 +728,12 @@ def learn(data):
 # Each page says where the agency posts today's answer and never states that answer itself.
 import datetime  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
+import jellyfish as J  # noqa: E402
 
 SURF_INFO = "https://www.weather.gov/hfo/highsurfinfo"
 CFW = "https://forecast.weather.gov/product.php?site=NWS&issuedby=HFO&product=CFW&format=txt&version=1&glossary=0"
 CWB_LIST = "https://eha-cloud.doh.hawaii.gov/cwb/#!/landing"
 CWB_GEN = "https://health.hawaii.gov/cwb/clean-water-branch-home-page/general-health-advisory/"
-AQUARIUM = "https://www.waikikiaquarium.org/interact/box-jellyfish-calendar/"
-STATE_SIGNS = "https://oceansafety.hawaii.gov/understanding-beach-warning-signs/"
 # NWS Honolulu high surf criteria, full face heights in feet, read from SURF_INFO on 21 Dec 2026.
 SURF_READ = "2026-12-21"      # the day SURF_ROWS was read there
 SURF_ROWS = [("North facing shores", 15, 25), ("West facing shores, Hawaiʻi Island", 8, 12),
@@ -802,43 +806,52 @@ def high_surf(data):
 
 
 def jellyfish():
-    moons = SH.jelly_windows(TODAY)
-    d = datetime.timedelta
-    trs = "".join(f"<tr><td>{SH.fmt(m)}</td><td>{SH.fmt(m + d(8))} to {SH.fmt(m + d(10))}</td><td>{SH.fmt(m + d(8))} to {SH.fmt(m + d(12))}</td></tr>" for m in moons)
-    y0, y1 = moons[0].year, moons[-1].year
-    span = f"{y0}" if y0 == y1 else f"{y0} and {y1}"
-    cal = [(f"/{k}/beaches/box-jellyfish-calendar-{k}", f'{ISL[k]["label"]} calendar and beaches') for k in ORDER
-           if (ROOT / f"{k}/beaches/box-jellyfish-calendar-{k}.html").exists()]
-    rows = "".join(f'<a class="row" href="{h}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
-                   '<span class="rarrow">→</span></a>' for h, t in cal)
-    body = (f'<div class="grp"><h2>Dates for {span}</h2>'
-            f'<table class="rd"><tr><th>Full moon</th><th>Most often</th><th>Can come</th></tr>{trs}</table>'
+    moons, now = J.windows(TODAY), datetime.date.fromisoformat(TODAY)
+    span, when = J.span(moons), J.when(moons, now)
+    rows = "".join(f'<a class="row" href="/{k}/beaches/box-jellyfish-calendar-{k}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">'
+                   f'{e(ISL[k]["label"])} calendar and beaches</span></span><span class="rarrow">→</span></a>' for k in ORDER)
+    signs = [r for _, r in J.every()]
+    on = J.in_time(signs)
+    none = [ISL[k]["label"] for k in ORDER if not J.warnings(ISL[k]["app"])]
+    found = (f"We searched news reports and county releases and found {len(signs)} times since {signs[-1]['day']:%B %Y} that a sign for box jellyfish went up at a beach in "
+             f"Hawaiʻi, a beach was closed for them or people were told to stay out. {len(on)} of them came {J.spread(on)}.")
+    body = (f'<div class="grp"><h2>Dates for {span}</h2>{J.table(moons)}'
             '<p class="note">Dates in Hawaiʻi time, worked out from the moon. A moon pattern, not a forecast or a sighting. '
-            'They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p></div>'
+            'They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p></div><!--/jelly-dates-->'
+            f'{J.first_aid_block()}'
             f'<div class="grp"><h2>Each island\'s calendar, with the beaches on those sides</h2>{rows}</div>'
+            f'<div class="grp"><h2>On which day after the full moon warnings went up</h2><p>{e(found)}</p>{J.by_day_table()}'
+            f'<p class="note">Found by web search on {J.human(J.READ)}. {f"We found none for {e(J.listed(none))}. " if none else ""}The list is not complete: a sign can go up '
+            'without a news report. Every warning, with its first day, '
+            f'its beaches, its full moon and its report, is in one table file: <a href="/{J.FILE}">box-jellyfish-signs.csv</a>. You may use it. Please name OceanSafe as the '
+            'source, with a link to this page.</p></div>'
             '<div class="grp"><h2>Who publishes the dates</h2>'
-            f'<p class="note">The <a href="{AQUARIUM}" rel="noopener">Waikīkī Aquarium</a> publishes a box jellyfish calendar. It is watched from Waikīkī on Oʻahu '
+            f'<p class="note">The <a href="{J.AQUARIUM}" rel="noopener">Waikīkī Aquarium</a> publishes a box jellyfish calendar. It is watched from Waikīkī on Oʻahu '
             'and marks days 8, 9 and 10 after the full moon as high probability, with days 7 and 11 as low. '
-            f'The State\'s <a href="{STATE_SIGNS}" rel="noopener">Hawaiʻi Ocean Safety</a> site says box jellyfish come to south and leeward shores 9 to 10 days after the full moon. '
-            f'We found no agency calendar for Kauaʻi, Maui or Hawaiʻi Island as of {B.human(TODAY)}, so the dates for those islands are the same moon pattern, not a local count.</p></div>'
+            f'The State\'s <a href="{J.STATE}" rel="noopener">Hawaiʻi Ocean Safety</a> site says box jellyfish come to south and leeward shores 9 to 10 days after the full moon. '
+            f'We found no agency calendar for Kauaʻi, Maui or Hawaiʻi Island as of {J.human(J.READ)}, so the dates for those islands are the same moon pattern, not a local count.</p>'
+            f'<p class="note">The counts at Waikīkī, 14 years of them, are in <a href="{J.COUNTS}" rel="noopener">a study in PLoS ONE, 2013</a>, which we read about through web search.</p></div>'
             '<div class="grp"><h2>On the day</h2><p class="note">Lifeguards post a sign when box jellyfish are in the water. '
             'A sign at the beach outranks any calendar. '
             f'Beaches on other sides of each island are listed by island: {island_hubs()}.</p></div>')
     qa = [("When are box jellyfish in Hawaiʻi?",
-           "Usually 8 to 12 days after each full moon, most often days 8 to 10, on south and leeward shores. The table on this page lists each window for the next 12 months."),
+           "Usually 8 to 12 days after each full moon, most often days 8 to 10, on south and leeward shores. "
+           f"{when}. The table on this page lists each window for the next 12 months."),
+          ("Which beaches in Hawaiʻi get box jellyfish?",
+           "The State says south and leeward shores. " + " ".join(J.places(ISL[k]["app"]) for k in ("oahu", "kauai", "big-island"))
+           + " Each island's page lists its beaches on those sides."),
+          J.SEASON, J.HOUR, J.STUNG,
           ("Is there an official box jellyfish calendar?",
            "The Waikīkī Aquarium publishes one for Oʻahu and marks days 8 to 10 after the full moon as high probability. The State's Hawaiʻi Ocean Safety site says 9 to 10 days. "
            "We found no agency calendar for the other islands."),
-          ("Which shores get box jellyfish?",
-           "The State says south and leeward shores. On Oʻahu that includes Waikīkī, Ala Moana and the leeward coast. Each island's page lists its beaches on those sides."),
           ("Are box jellyfish there on other days?",
            "They can be. The Waikīkī Aquarium says its dates are estimates and that jellyfish may be present any day. Read the posted signs and ask the lifeguard.")]
     lede = ("Box jellyfish come to Hawaiʻi's south and leeward shores on a moon cycle, usually 8 to 12 days after a full moon. "
-            "These are the windows for the next 12 months, who publishes them, and each island's own page.")
+            f"{when}. Of the {len(signs)} warnings we found since {signs[-1]['day'].year}, {len(on)} came {J.spread(on)}.")
     body += video_block("jelly")
-    return shell("box-jellyfish-calendar", f"Box Jellyfish Calendar Hawaiʻi {span}: Four Islands | OceanSafe",
-                 f"Box jellyfish dates for Hawaiʻi in {span}: each window after the full moon, who publishes the calendar, and the pages for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
-                 f"Box jellyfish calendar for Hawaiʻi, {span}", "Box jellyfish calendar", lede, body, qa, [])
+    return shell("box-jellyfish-calendar", fit(f"Hawaiʻi Box Jellyfish Calendar {span}: Four Islands | OceanSafe"),
+                 J.describe("in Hawaiʻi", moons, now, "What to do about a sting, and where warnings went up.", "First aid, and where warnings went up."),
+                 f"Hawaiʻi box jellyfish calendar {span}", "Box jellyfish calendar", lede, body, qa, [], [J.dataset(TODAY)])
 
 
 # The State's list as it stands. scripts/water_now.mjs writes it for the daily job (brown_water_now in scripts/prerender_conditions.py), and
@@ -1058,7 +1071,7 @@ def tide_page(st):
         dd = datetime.date.fromisoformat(day)
         hi = ", ".join(f"{clock(t)} ({ft(v)} ft)" for t, v, kind in by[day] if kind == "H") or "none"
         lo = ", ".join(f"{clock(t)} ({ft(v)} ft)" for t, v, kind in by[day] if kind == "L") or "none"
-        trs += f'<tr data-d="{day}"><td>{SH.fmt(dd)}</td><td>{hi}</td><td>{lo}</td></tr>'
+        trs += f'<tr data-d="{day}"><td>{J.fmt(dd)}</td><td>{hi}</td><td>{lo}</td></tr>'
     span = [v for day in days for _, v, _ in by[day]]
     kind = ("NOAA works these out from a reference station and applies a time and height offset for this spot."
             if s["kind"] == "S" else "NOAA works these out from the tide record at this station.")
@@ -1123,12 +1136,13 @@ DAILY = ([("high-surf-warning-today", "High surf warning today: which shores")]
 
 
 def daily_pages(data):
-    pages = {"hawaii/high-surf-warning-today.html": high_surf(data), "hawaii/box-jellyfish-calendar.html": jellyfish(),
-             **{f"hawaii/{brown_slug(k)}.html": brown_water(data, k) for k in ORDER},
-             **{f"hawaii/{closed_slug(k)}.html": closures(data, k) for k in ORDER}}
+    """{path: the function that writes the page}"""
+    pages = {"hawaii/high-surf-warning-today.html": lambda: high_surf(data), "hawaii/box-jellyfish-calendar.html": jellyfish,
+             **{f"hawaii/{brown_slug(k)}.html": lambda k=k: brown_water(data, k) for k in ORDER},
+             **{f"hawaii/{closed_slug(k)}.html": lambda k=k: closures(data, k) for k in ORDER}}
     if TIDES:
-        pages["hawaii/tide-times.html"] = tide_hub()
-        pages.update({f"hawaii/{tide_slug(st)}.html": tide_page(st) for st in TIDES["stations"]})
+        pages["hawaii/tide-times.html"] = tide_hub
+        pages.update({f"hawaii/{tide_slug(st)}.html": lambda st=st: tide_page(st) for st in TIDES["stations"]})
     return pages
 
 
@@ -1160,20 +1174,22 @@ def hub():
 STYLE = T.hub_style() + B.EXTRA_STYLE + "table.rd{display:table}ol.list li{margin-bottom:8px}\n"
 
 
-def build():
+def build(only=()):
+    """Every page, or with `only` the pages whose file name starts with one of its words, and every address for the sitemap.
+    A page that is not asked for is not made: the daily job wants the box jellyfish calendar, and must not stop at a tide table that has run out."""
     data = {k: beaches(k) for k in ORDER}
-    lg_html, n = lifeguards(data)
-    pages = {"hawaii/lifeguarded-beaches.html": lg_html,
-             "hawaii/calm-beaches-in-winter.html": calm_side(data),
-             "hawaii/waves-by-month.html": waves_by_month(data),
-             "hawaii/check-a-beach-before-you-go.html": check_page(),
-             "hawaii/waterfalls.html": waterfalls(data),
-             "hawaii/state-park-fees.html": park_fees(),
-             "hawaii/black-sand-beaches.html": sand(data),
-             "hawaii/beginner-surf-beaches.html": learn(data),
-             **{f"hawaii/{pair_slug(a, b)}.html": versus(data, a, b) for a, b in PAIRS},
-             **daily_pages(data),
-             "hawaii/index.html": hub()}
+    make = {"hawaii/lifeguarded-beaches.html": lambda: lifeguards(data)[0],
+            "hawaii/calm-beaches-in-winter.html": lambda: calm_side(data),
+            "hawaii/waves-by-month.html": lambda: waves_by_month(data),
+            "hawaii/check-a-beach-before-you-go.html": check_page,
+            "hawaii/waterfalls.html": lambda: waterfalls(data),
+            "hawaii/state-park-fees.html": park_fees,
+            "hawaii/black-sand-beaches.html": lambda: sand(data),
+            "hawaii/beginner-surf-beaches.html": lambda: learn(data),
+            **{f"hawaii/{pair_slug(a, b)}.html": lambda a=a, b=b: versus(data, a, b) for a, b in PAIRS},
+            **daily_pages(data),
+            "hawaii/index.html": hub}
+    pages = {p: f() for p, f in make.items() if not only or p.startswith(tuple(f"hawaii/{o}" for o in only))}
     urls = ([f"{SITE}/hawaii/{s}" for s, _ in PAGES + DAILY]
             + ([f"{SITE}/hawaii/{tide_slug(st)}" for st in TIDES["stations"]] if TIDES else []) + [f"{SITE}/hawaii/"])
     return pages, urls
@@ -1181,18 +1197,17 @@ def build():
 
 def main():
     write = "--check" not in sys.argv
-    pages, urls = build()
+    pages, urls = build([a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")])
     for p, h in pages.items():
         T.check(p, h)
     if write:
-        only = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")]
-        if only:
-            pages = {p: h for p, h in pages.items() if any(p.startswith(f"hawaii/{o}") for o in only)}
         for p, h in pages.items():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
         if "hawaii/waves-by-month.html" in pages:
             (ROOT / WAVE_FILE).write_text(wave_file({k: beaches(k) for k in ORDER}), encoding="utf-8")
+        if "hawaii/box-jellyfish-calendar.html" in pages:
+            (ROOT / J.FILE).write_text(J.table_file(), encoding="utf-8")
         added = T.update_sitemap(urls)
         print(f"built {len(pages)} statewide pages; {added} new sitemap entries")
     else:

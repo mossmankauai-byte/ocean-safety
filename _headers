@@ -217,3 +217,8 @@
 /hawaii/waves-by-month.csv
   Content-Type: text/csv; charset=utf-8
   Link: <https://oceansafety.app/hawaii/waves-by-month>; rel="canonical"
+
+# The table file of /hawaii/box-jellyfish-calendar. In search the page stands for it.
+/hawaii/box-jellyfish-signs.csv
+  Content-Type: text/csv; charset=utf-8
+  Link: <https://oceansafety.app/hawaii/box-jellyfish-calendar>; rel="canonical"

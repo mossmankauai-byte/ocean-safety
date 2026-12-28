@@ -273,11 +273,12 @@ def block(v):
 
 def seat(h, rel):
     """Where the map goes: right under the page's answer. On a month page the answer is its weather section, on a
-    weather by month guide the tables of the year."""
+    weather by month guide the tables of the year, on a box jellyfish calendar the dates."""
     i = h.find("<!-- /mw:weather -->")
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
-    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/closures-now-->", "<!--/alerts-now-->", "<!--/water-now-->"):
+    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/closures-now-->", "<!--/alerts-now-->", "<!--/water-now-->",
+                 "<!--/jelly-dates-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")

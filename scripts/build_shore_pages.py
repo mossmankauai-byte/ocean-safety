@@ -4,8 +4,10 @@
 For each of the four islands, at /<island>/beaches/:
   * <island>-rip-currents: every beach whose record names a rip or current, and every
     mapped rip channel, with the record's own line for each.
-  * box-jellyfish-calendar-<island>: the moon pattern dates for the next twelve months
-    and the sides of the island where box jellyfish come in.
+  * box-jellyfish-calendar-<island>: the moon pattern dates for the next twelve months,
+    the days when warnings went up on the island, first aid for a sting, and the sides
+    where box jellyfish come in. The words, the dates and the list of warnings are those
+    of scripts/jellyfish.py.
   * one page per side of the island (North Shore Oʻahu, Kona, South Maui and so on):
     each beach on that side, its lifeguard hours and hazard, the State season lines
     for that shore, how high the waves stand off it in both halves of the year
@@ -26,7 +28,7 @@ Rules, the same as the other builders:
     rip channels in netlify/functions/data/beaches.json. Season lines are quoted from
     the State surf seasons page, advisory sizes from the NWS Honolulu table, the rip
     current steps from NOAA. The jellyfish dates are computed from full moon times,
-    the same way the /mcp connector does it.
+    the same way the /mcp connector does it, and each warning links to its report.
   * Never a verdict, never a death or rescue count, no dashes: T.check runs on every page.
 
 Usage:
@@ -35,7 +37,6 @@ Usage:
 """
 import datetime
 import json
-import math
 import pathlib
 import re
 import sys
@@ -45,12 +46,12 @@ import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+import jellyfish as J  # noqa: E402
 import wave_months as W  # noqa: E402
 from add_list_map_question import TITLE as BIG_ISLAND  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 NOAA_RIP = "https://www.nhc.noaa.gov/rip-currents/survive.html"
-AQUARIUM = "https://www.waikikiaquarium.org/"
 CHANNELS = ROOT / "netlify/functions/data/beaches.json"
 DATA_KEY = {"kauai": "kauai", "maui": "maui", "oahu": "oahu", "big-island": "hawaii"}
 
@@ -126,44 +127,6 @@ def names(rows):
 
 def human(d):
     return f"{d.strftime('%B')} {d.day}, {d.year}"
-
-
-# ── full moons, Meeus chapter 49, the same as netlify/functions/mcp.mjs ─────
-def full_moon(k):
-    t = k / 1236.85
-    r = math.pi / 180
-    E = 1 - 0.002516 * t - 0.0000074 * t * t
-    M = (2.5534 + 29.1053567 * k - 0.0000014 * t * t) * r
-    Mp = (201.5643 + 385.81693528 * k + 0.0107582 * t * t) * r
-    F = (160.7108 + 390.67050284 * k - 0.0016118 * t * t) * r
-    Om = (124.7746 - 1.56375588 * k + 0.0020672 * t * t) * r
-    s = math.sin
-    jde = (2451550.09766 + 29.530588861 * k + 0.00015437 * t * t
-           - 0.40614 * s(Mp) + 0.17302 * E * s(M) + 0.01614 * s(2 * Mp) + 0.01043 * s(2 * F)
-           + 0.00734 * E * s(Mp - M) - 0.00515 * E * s(Mp + M) + 0.00209 * E * E * s(2 * M)
-           - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M)
-           - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F)
-           - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om))
-    utc = datetime.datetime(1970, 1, 1) + datetime.timedelta(days=jde - 2440587.5, seconds=-72)
-    return (utc - datetime.timedelta(hours=10)).date()          # Hawaiʻi time
-
-
-def jelly_windows(start, months=12):
-    d0 = datetime.date.fromisoformat(start)
-    k = math.floor(((d0 - datetime.date(2000, 1, 6)).days) / 29.530588861) - 1.5     # full moons sit at k + 0.5
-    out = []
-    while True:
-        m = full_moon(k)
-        k += 1
-        if m + datetime.timedelta(days=12) < d0:
-            continue
-        if m > d0 + datetime.timedelta(days=30.5 * months):
-            return out
-        out.append(m)
-
-
-def fmt(d):
-    return f"{d.strftime('%a')} {d.strftime('%b')} {d.day}"
 
 
 ICS = {}        # island key -> calendar file text, filled by jelly_page
@@ -367,53 +330,53 @@ def rip_page(key, beaches, chans, style):
 
 def jelly_page(key, beaches, style):
     isl = S.ISLANDS[key]
-    lab = isl["label"]
+    lab, app = isl["label"], isl["app"]
     sides = [s for s in SIDES[key] if s in JELLY_SIDES]
     rows = [b for b in beaches if b["r"] in sides]
-    moons = jelly_windows(TODAY)
+    moons, now = J.windows(TODAY), datetime.date.fromisoformat(TODAY)
     url = f"{SITE}/{key}/beaches/box-jellyfish-calendar-{key}"
-    d = datetime.timedelta
-    trs = "".join(f"<tr><td>{fmt(m)}</td><td>{fmt(m + d(8))} to {fmt(m + d(10))}</td><td>{fmt(m + d(8))} to {fmt(m + d(12))}</td></tr>"
-                  for m in moons)
     ICS[key] = jelly_ics(key, lab, moons, url)
-    y0, y1 = moons[0].year, moons[-1].year
-    span = f"{y0}" if y0 == y1 else f"{y0} and {y1}"
-    now = datetime.date.fromisoformat(TODAY)
-    nxt = next(m for m in moons if m + d(12) >= now)
-    when = (f"The current window runs to {human(nxt + d(12))}" if nxt + d(8) <= now
-            else f"The next window starts {human(nxt + d(8))}")
-    side_names = "the " + " and ".join(T.clean(s) for s in sides) if len(sides) < 3 else ", ".join(T.clean(s) for s in sides[:-1]) + " and " + T.clean(sides[-1])
+    span, when = J.span(moons), J.when(moons, now)
+    side_names = J.sides(sides)
+    also = f" {J.places(app)}" if J.warnings(app) else ""
     qa = [(f"When are box jellyfish on {lab}?",
            "Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. "
            f"{when}. This is a moon pattern, not a forecast or a sighting."),
+          J.today_qa(app, moons, now),
           (f"Which {lab} beaches get box jellyfish?",
-           f"The pattern is seen on south and leeward facing sides. On {lab} that is {side_names}, which covers {names(rows[:12])}"
-           + (" and others." if len(rows) > 12 else ".")),
-          ("What do I do if I get stung?",
-           "Get out of the water and tell a lifeguard. Rinse with vinegar if the guard has it and pick off any tentacle pieces "
-           "with a gloved hand or a card. Call 911 for trouble breathing, chest pain or a big area of skin."),
+           f"The pattern is seen on south and leeward facing sides, on {lab} that is {side_names}.{also} "
+           f"They can come to the other beaches on those sides too: this page lists all {len(rows)}."),
+          J.SEASON, J.HOUR, J.STUNG,
           ("Where does this calendar come from?",
            "OceanSafe works out the full moon times and adds 8 to 12 days. The Waikīkī Aquarium publishes a calendar on the "
            "same pattern. Look for posted signs and ask the lifeguard on the day.")]
     qa.append(map_qa(key, f"{lab} beaches"))
     srows = "".join(row(key, b) for b in rows)
-    body = f"""<h1>Box jellyfish calendar {e(span)}: {e(lab)}</h1>
-<p class="lede">Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. On {e(lab)} that means {e(side_names)}. {e(when)}.</p>
-<p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}. Dates in Hawaiʻi time.</p>
-<table class="rd"><tr><th>Full moon</th><th>Most often</th><th>Can come</th></tr>{trs}</table>
+    big = ", the Big Island," if key == "big-island" else ""
+    lede = (f"Box jellyfish usually come to south and leeward shores 8 to 12 days after a full moon, most often days 8 to 10. On {lab}{big} that means "
+            f"{side_names}. {when}. {J.short(app)}").strip()
+    body = f"""<h1>{e(lab)} box jellyfish calendar {e(span)}</h1>
+<p class="lede">{e(lede)}</p>
+<p class="upd">Updated {human(now)}. Dates in Hawaiʻi time.</p>
+{J.table(moons)}
 {ICS_LINK.format(href=f"/{key}/beaches/box-jellyfish-calendar-{key}.ics")}
 <p class="note">A moon pattern, not a forecast or a sighting. They can come a day early or late, or on other days. Look for posted signs and ask the lifeguard.</p>
+<!--/jelly-dates-->
+{J.first_aid_block()}
+{J.warnings_block(app)}
 <div class="grp"><h2>{e(lab)} beaches on these sides</h2>{srows}</div>
 {map_list(key, rows)}
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Full moon times: computed by OceanSafe (Meeus, Astronomical Algorithms), the same as the app and the OceanSafe assistant connector.</li>
-<li>The 8 to 12 day pattern: the <a href="{AQUARIUM}" rel="noopener">Waikīkī Aquarium</a> box jellyfish calendar uses the same pattern.</li>
+{J.sources()}
 <li>Which beaches are on which side: OceanSafe's own beach records.</li>
 </ul></div>"""
-    title = f"Box jellyfish calendar {span}, {lab}: dates by full moon and the beaches they reach | OceanSafe"
-    desc = (f"{lab} box jellyfish calendar for {span}: the days 8 to 12 after each full moon, in Hawaiʻi time, and the "
-            f"{len(rows)} beaches on the sides where they come in. {when}.")
+    name = "Big Island" if key == "big-island" else lab
+    title = f"{name} Box Jellyfish Calendar {span}: Dates by Full Moon | OceanSafe"
+    tails = (("Beaches where warnings went up, and what to do about a sting.", "Past warnings by beach, and first aid.") if len(J.warnings(app)) > 1
+             else (f"The {len(rows)} beaches on those sides, and what to do about a sting.", f"The {len(rows)} beaches there, and first aid."))
+    desc = J.describe("on " + ("the " if key == "big-island" else "") + name, moons, now, *tails)
     return url, rows, shell(key, title, desc, url, f"Box jellyfish calendar, {lab}",
                             ld_for(f"Box jellyfish calendar, {lab}", url, lab, rows, qa, key, "Box jellyfish calendar"), style,
                             "Box jellyfish calendar", body)

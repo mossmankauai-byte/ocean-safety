@@ -1,0 +1,96 @@
+{
+ "_why": "Warnings about box jellyfish that a county or the State gave for a beach in Hawaiʻi: a sign put up by lifeguards, a beach closed for them, or advice to stay out. One entry for each run of days: signs that stay up, or go up at other beaches in the same days, are one entry, and day is the first of them that a report names. No agency keeps a list, so these come from news reports and county releases found by web search on the day in read. places says which of our beaches a place on the list is; shores are the two entries that name no single beach. scripts/jellyfish.py holds every word that is made of them and works out how many days after the full moon each one came.",
+ "read": "2026-12-28",
+ "places": {
+  "oahu": {
+   "Waikīkī": ["waikiki", "kuhio_beach", "queens_surf", "grays_beach", "fort_derussy", "duke_kahanamoku", "kaimana"],
+   "Ala Moana": ["ala_moana", "magic_island"],
+   "Hanauma Bay": ["hanauma_bay"],
+   "Nānākuli": ["nanakuli"],
+   "Māʻili": ["maili"],
+   "Pōkaʻī Bay": ["pokai_bay"],
+   "Kahe Point": ["electric_beach"],
+   "Mākaha": ["makaha"]
+  },
+  "kauai": {
+   "Salt Pond": ["salt_pond"],
+   "Poʻipū": ["poipu"],
+   "Kekaha": ["kekaha"]
+  },
+  "hawaii": {
+   "Spencer Beach Park": ["spencer"]
+  },
+  "maui": {}
+ },
+ "shores": ["south and west shores", "other West Hawaiʻi beaches"],
+ "signs": {
+  "oahu": [
+   {"day": "2018-06-07", "at": ["Waikīkī", "Hanauma Bay"], "url": "https://www.staradvertiser.com/2018/06/07/breaking-news/43-stung-by-box-jellyfish-at-waikiki-beach-hanauma-bay/"},
+   {"day": "2018-08-06", "at": ["Hanauma Bay"], "closed": ["Hanauma Bay"], "url": "https://www.staradvertiser.com/2018/08/06/breaking-news/box-jellyfish-force-closure-of-hanauma-bay/"},
+   {"day": "2018-11-02", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2018/11/02/breaking-news/box-jelly-warning-signs-posted-at-waikiki-ala-moana-beaches/"},
+   {"day": "2018-12-30", "at": ["Waikīkī", "Ala Moana", "Hanauma Bay"], "url": "https://www.hawaiinewsnow.com/2018/12/30/box-jellyfish-warning-waikiki-ala-moana/", "also": "https://www.staradvertiser.com/2018/12/31/breaking-news/box-jellyfish-advisory-issued-for-ala-moana-waikiki-hanauma-bay/"},
+   {"day": "2019-03-29", "at": ["Hanauma Bay"], "closed": ["Hanauma Bay"], "url": "https://www.staradvertiser.com/2019/03/29/breaking-news/hanauma-bay-closed-due-to-influx-of-box-jellyfish/"},
+   {"day": "2019-05-27", "at": ["Waikīkī"], "url": "https://www.hawaiinewsnow.com/2019/05/28/ouch-box-jellyfish-sting-more-than-waikiki-beaches/"},
+   {"day": "2019-11-21", "at": ["Waikīkī", "Ala Moana", "Hanauma Bay"], "url": "https://www.staradvertiser.com/2019/11/21/breaking-news/warning-signs-for-box-jellyfish-posted-at-3-popular-oahu-beaches/"},
+   {"day": "2020-04-16", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2020/04/16/breaking-news/high-surf-advisory-in-effect-for-all-islands-box-jellyfish-warning-brown-water-advisory-posted-for-some-beaches/"},
+   {"day": "2021-02-06", "at": ["Waikīkī", "Ala Moana", "Hanauma Bay"], "url": "https://www.staradvertiser.com/2021/02/06/breaking-news/warning-signs-posted-in-hanauma-bay-waikiki-and-ala-moana-beaches-after-box-jellyfish-sightings/"},
+   {"day": "2021-04-05", "at": ["Waikīkī", "Ala Moana", "Nānākuli"], "url": "https://www.staradvertiser.com/2021/04/05/breaking-news/jellyfish-advisory-issued-for-3-oahu-beaches/"},
+   {"day": "2021-08-02", "at": ["Waikīkī", "Pōkaʻī Bay", "Māʻili"], "url": "https://www.staradvertiser.com/2021/08/02/breaking-news/box-jellyfish-advisory-posted-for-waikiki-beach-pokai-bay/", "also": "https://www.staradvertiser.com/2021/08/03/breaking-news/warning-signs-posted-for-box-jellyfish-at-maili-beach-park/"},
+   {"day": "2021-11-28", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2021/11/28/breaking-news/warning-signs-posted-after-box-jellyfish-spotted-at-beaches-in-waikiki-ala-moana-areas/"},
+   {"day": "2021-12-28", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2021/12/28/breaking-news/box-jellyfish-advisories-posted-for-waikiki-ala-moana-beaches/"},
+   {"day": "2022-01-27", "at": ["Waikīkī", "Ala Moana", "Nānākuli"], "url": "https://www.staradvertiser.com/2022/01/27/breaking-news/warning-signs-for-box-jellyfish-posted-at-3-oahu-beaches/"},
+   {"day": "2022-02-27", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2022/02/27/breaking-news/honolulu-ocean-safety-reports-influx-of-box-jellyfish-in-waikiki/"},
+   {"day": "2022-03-27", "at": ["Hanauma Bay", "Waikīkī", "Nānākuli"], "closed": ["Hanauma Bay"], "url": "https://www.staradvertiser.com/2022/03/27/breaking-news/hanauma-bay-closed-warning-signs-posted-in-waikiki-and-nanakuli-after-box-jellyfish-spotted/"},
+   {"day": "2022-05-23", "at": ["Waikīkī", "Ala Moana", "Māʻili"], "url": "https://www.staradvertiser.com/2022/05/23/breaking-news/box-jellyfish-advisory-issued-for-waikiki-shoreline/", "also": "https://www.staradvertiser.com/2022/05/24/breaking-news/warning-signs-for-box-jellyfish-posted-at-popular-oahu-kauai-beaches/"},
+   {"day": "2022-06-23", "at": ["south and west shores"], "url": "https://www.staradvertiser.com/2022/06/23/breaking-news/box-jellyfish-advisory-posted-for-oahus-south-west-shores/"},
+   {"day": "2022-07-22", "at": ["Waikīkī", "Mākaha"], "url": "https://www.khon2.com/local-news/box-jellyfish-advisory-for-waikiki-makaha/"},
+   {"day": "2022-10-19", "at": ["Waikīkī"], "url": "https://www.hawaiinewsnow.com/2022/10/19/warning-signs-posted-after-box-jellyfish-spotted-waikiki-areas/"},
+   {"day": "2023-01-16", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.hawaiinewsnow.com/2023/01/16/beachgoers-urged-use-caution-after-box-jellyfish-spotted-waikiki-ala-moana/"},
+   {"day": "2023-02-14", "at": ["Waikīkī", "Ala Moana", "Nānākuli", "Māʻili"], "url": "https://www.staradvertiser.com/2023/02/14/breaking-news/high-surf-for-east-shores-box-jellyfish-for-parts-of-oahu/"},
+   {"day": "2023-05-15", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2023/05/15/breaking-news/box-jellyfish-advisory-posted-for-ala-moana-waikiki-beaches/"},
+   {"day": "2023-09-10", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2023/09/10/breaking-news/warning-signs-posted-after-box-jellyfish-spotted-in-waikiki/"},
+   {"day": "2023-10-08", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2023/10/08/breaking-news/box-jellyfish-spotted-in-waikiki-and-ala-moana-beach-park/"},
+   {"day": "2024-01-04", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2024/01/04/breaking-news/box-jellyfish-spotted-at-waikiki-and-ala-moana-beaches/"},
+   {"day": "2024-03-04", "at": ["Waikīkī", "Nānākuli", "Kahe Point"], "url": "https://www.kitv.com/news/local/box-jellyfish-advisories-in-effect-across-several-oahu-beaches/article_ec3aa026-da65-11ee-8336-ef80076f11df.html"},
+   {"day": "2024-06-01", "at": ["Waikīkī"], "url": "https://www.khon2.com/local-news/advisory-posted-after-venomous-jellyfish-spotted-on-waikiki-beaches/"},
+   {"day": "2024-06-30", "at": ["Waikīkī", "Pōkaʻī Bay"], "url": "https://www.staradvertiser.com/2024/06/30/breaking-news/box-jellyfish-sighted-in-waikiki/"},
+   {"day": "2024-12-24", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2024/12/24/breaking-news/box-jellyfish-advisories-posted-for-waikiki-ala-moana-beaches-2/"},
+   {"day": "2025-01-22", "at": ["Waikīkī", "Ala Moana", "Hanauma Bay"], "url": "https://www.staradvertiser.com/2025/01/22/breaking-news/box-jellyfish-signs-posted-for-waikiki-ala-moana-beaches/"},
+   {"day": "2025-04-21", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2025/04/21/breaking-news/signs-for-box-jellyfish-posted-at-waikiki-ala-moana-beaches/"},
+   {"day": "2025-05-20", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2025/05/20/breaking-news/box-jellyfish-alert-issued-for-waikiki-beaches/"},
+   {"day": "2025-06-19", "at": ["Waikīkī"], "url": "https://www.hawaiinewsnow.com/2025/06/20/box-jellyfish-advisory-issued-waikiki-beach/"},
+   {"day": "2025-07-21", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2025/07/21/breaking-news/box-jellyfish-warning-issued-for-waikiki-beaches/"},
+   {"day": "2025-08-18", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2025/08/18/breaking-news/box-jellyfish-advisory-issued-for-waikiki-beaches/"},
+   {"day": "2025-08-26", "at": ["Nānākuli"], "url": "https://www.staradvertiser.com/2025/08/26/breaking-news/box-jellyfish-alert-issued-for-nanakuli-beach/"},
+   {"day": "2025-10-16", "at": ["Waikīkī", "Māʻili"], "url": "https://www.staradvertiser.com/2025/10/16/breaking-news/box-jellyfish-alert-issued-for-waikiki-maili-beaches/"},
+   {"day": "2025-11-14", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2025/11/14/breaking-news/box-jellyfish-advisory-issued-for-oahus-south-shores/"},
+   {"day": "2026-01-11", "at": ["Waikīkī", "Ala Moana", "Hanauma Bay"], "url": "https://www.hawaiinewsnow.com/2026/01/11/first-responders-treat-multiple-jellyfish-stings-waikiki/"},
+   {"day": "2026-02-10", "at": ["Waikīkī", "Ala Moana", "Māʻili"], "url": "https://www.staradvertiser.com/2026/02/10/breaking-news/box-jellyfish-advisory-issued-for-ala-moana-waikiki-beaches/"},
+   {"day": "2026-05-11", "at": ["Waikīkī"], "url": "https://www.staradvertiser.com/2026/05/11/breaking-news/box-jellyfish-alert-issued-for-waikiki-beaches-2/"},
+   {"day": "2026-08-09", "at": ["Waikīkī", "Pōkaʻī Bay"], "url": "https://www.hawaiinewsnow.com/2026/08/09/ocean-safety-issues-box-jellyfish-advisory-waikiki-pokai-bay/"},
+   {"day": "2026-10-05", "at": ["Waikīkī", "Ala Moana"], "url": "https://www.staradvertiser.com/2026/10/05/breaking-news/shark-box-jellyfish-alerts-issued-for-oahu-beaches/"}
+  ],
+  "kauai": [
+   {"day": "2018-03-12", "at": ["Salt Pond"], "url": "https://www.thegardenisland.com/2018/03/12/hawaii-news/officials-advising-no-swimming-on-north-shore-box-jellyfish-reported-at-salt-pond-beach/"},
+   {"day": "2020-01-19", "at": ["Salt Pond", "Kekaha"], "url": "https://www.thegardenisland.com/2020/01/19/hawaii-news/box-jellyfish-sighted-at-kekaha-salt-pond/"},
+   {"day": "2020-02-17", "at": ["Salt Pond"], "url": "https://www.staradvertiser.com/2020/02/17/breaking-news/kauai-warns-of-box-jellyfish-at-salt-pond-beach/"},
+   {"day": "2020-07-14", "at": ["Salt Pond"], "url": "https://kauainownews.com/2020/07/14/box-jellyfish-washing-up-on-beach-park-in-hanapepe/"},
+   {"day": "2021-02-06", "at": ["Salt Pond", "Kekaha", "Poʻipū"], "url": "https://kauainownews.com/2021/02/06/box-jellyfish-spotted-at-various-kauai-beaches/"},
+   {"day": "2022-01-28", "at": ["Salt Pond"], "url": "https://kauainownews.com/2022/01/28/box-jellyfish-sighted-at-at-salt-pond-beach/"},
+   {"day": "2022-03-27", "at": ["Salt Pond"], "url": "https://kauainownews.com/2022/03/27/box-jellyfish-warning-signs-posted-at-salt-pond-beach/"},
+   {"day": "2022-05-24", "at": ["Poʻipū", "Salt Pond"], "url": "https://kauainownews.com/2022/05/24/box-jellyfish-warnings-posted-at-poipu-salt-pond-beach-parks/"},
+   {"day": "2022-06-23", "at": ["Poʻipū", "Salt Pond"], "url": "https://kauainownews.com/2022/06/23/box-jellyfish-signs-posted-at-poipu-salt-pond/"},
+   {"day": "2023-02-15", "at": ["Salt Pond", "south and west shores"], "url": "https://kauainownews.com/2023/02/15/beware-of-box-jellyfish-at-salt-pond-beach-parks-south-and-west-facing-shores-on-kaua%CA%BBi/"},
+   {"day": "2023-03-16", "at": ["Salt Pond", "Poʻipū"], "url": "https://kauainownews.com/2023/03/16/box-jellyfish-warning-at-salt-pond-and-po%CA%BBipu-beach-on-kaua%CA%BBi/"},
+   {"day": "2024-03-04", "at": ["Salt Pond", "Poʻipū"], "url": "https://kauainownews.com/2024/03/04/no-swimming-advised-at-salt-pond-poipu-beaches-because-of-box-jellyfish/"},
+   {"day": "2024-04-03", "at": ["Salt Pond", "Poʻipū"], "url": "https://kauainownews.com/2024/04/03/box-jellyfish-signs-up-at-salt-pond-beach-park-safety-official-advise-avoiding-swimming/"},
+   {"day": "2024-06-30", "at": ["Salt Pond"], "url": "https://www.kauai.gov/County-Press-Releases/Ocean-Safety-officials-post-Box-Jellyfish-signs-at-Salt-Pond-Beach-Park-advise-avoiding-swimming-June-30-2024"},
+   {"day": "2024-11-24", "at": ["Salt Pond"], "url": "https://kauainownews.com/2024/11/24/box-jellyfish-spotted-at-salt-pond-beach-park/"},
+   {"day": "2025-01-22", "at": ["Salt Pond"], "url": "https://kauainownews.com/2025/01/22/box-jellyfish-reported-at-salt-pond-beach-park/"}
+  ],
+  "hawaii": [
+   {"day": "2022-01-27", "at": ["Spencer Beach Park", "other West Hawaiʻi beaches"], "url": "https://bigislandnow.com/2022/01/27/civil-defense-dlnr-reports-box-jellyfish-at-some-west-hawaii-beaches/", "also": "https://www.bigislandvideonews.com/2022/01/27/box-jellyfish-reported-at-spencer-beach-other-west-hawai%CA%BBi-spots/"}
+  ],
+  "maui": []
+ }
+}
