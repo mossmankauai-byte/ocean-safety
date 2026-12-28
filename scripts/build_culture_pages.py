@@ -50,6 +50,8 @@ import build_today_pages as T  # noqa: E402  (shared head, style, house rule che
 from title_fit import fit  # noqa: E402
 
 ROOT, SITE, TODAY = T.ROOT, T.SITE, T.TODAY
+# Pixel size of each species photo, by address. scripts/species_photo_sizes.py keeps the file.
+PHOTO_SIZES = json.loads((ROOT / "scripts/data/species_photo_sizes.json").read_text(encoding="utf-8"))
 e = html.escape
 GRID = ROOT / "scripts/data/culture-word-grid.csv"
 STYLE_FILE = "culture/pages.css"     # one shared sheet, so 780 pages do not each carry the style
@@ -452,7 +454,9 @@ def sp_page(s, kw, peers, fetched, style):
     photo = ""
     ph = s["photo"]
     if ph and len(ph) >= 4 and ph[1] and ph[2] in ("cc0", "cc-by", "cc-by-sa"):
-        photo = (f'<div class="photo"><img src="{e(ph[1])}" alt="Photo of {e(name)}" loading="lazy">'
+        wh = PHOTO_SIZES.get(ph[1])  # room for the photo before it loads, so the text below does not jump
+        dims = f' width="{wh[0]}" height="{wh[1]}" style="height:auto"' if wh else ""
+        photo = (f'<div class="photo"><img src="{e(ph[1])}"{dims} alt="Photo of {e(name)}" loading="lazy">'
                  f'<p class="cite">Photo: {e(ph[3])}, {e(ph[2].upper())}, via <a href="https://www.inaturalist.org/taxa/{ph[0]}" rel="noopener">iNaturalist</a></p></div>')
     elif ph:
         photo = f'<p class="cite" style="margin-top:8px"><a href="https://www.inaturalist.org/taxa/{ph[0]}" rel="noopener">See photos of {e(name)} on iNaturalist</a></p>'

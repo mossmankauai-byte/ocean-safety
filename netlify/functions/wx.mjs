@@ -77,7 +77,10 @@ const HEADERS = {
   // Netlify edge: fresh 10 min, then serve stale up to 1h while it revalidates in the background.
   'netlify-cdn-cache-control': 'public, durable, s-maxage=600, stale-while-revalidate=3600',
 };
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: HEADERS });
+// An error from a service behind this function is never kept, by a browser or by the CDN. With the headers
+// above a phone held the 502 for two minutes: a reload asked nobody, and the first ask after the service was
+// back still got the error. A request this function refuses (400) may be kept: the same question, the same answer.
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: status >= 500 ? { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'no-store' } : HEADERS });
 // An answer with a sea reading missing is kept for one minute only. At the full 10 minutes plus an
 // hour stale, one missed call to the wave model left every card and visitor on the island with no surf.
 const BRIEF = { ...HEADERS, 'cache-control': 'no-store', 'netlify-cdn-cache-control': 'public, durable, s-maxage=60' };
@@ -317,12 +320,15 @@ export default async (req) => {
   // The app gives this whole call 8 s. USGS can stall for 10 s or more (seen 2026-12-15), and
   // waiting on it made the Kauaʻi call miss that window, so visitors got snapshot conditions.
   // The optional legs get short timeouts; a slow one comes back null and the app fail-safes.
-  const [w, s, td, usgs, smRaw] = await Promise.all([
+  const legs = [
     getJSON(fUrl, 6000), getSea(sUrl), getJSON(tidesUrl(isl.tide), 4000),
     sites ? getJSON(usgsUrl(sites), 3000) : Promise.resolve(null),
     getSea(smUrl),
-  ]);
-  if (!w) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
+  ];
+  // Without the forecast the answer is this same error whatever the other legs bring, so it goes out
+  // as soon as the forecast has failed. It used to wait for the slowest of the others first.
+  if (!(await legs[0])) return json({ error: 'upstream' }, 502); // forecast is required; marine/tides/usgs may be null (app fail-safes)
+  const [w, s, td, usgs, smRaw] = await Promise.all(legs);
   // Parse USGS daily-MAX discharge per shore into q (e.g. Kauaʻi { north, east }); null when
   // this island has no gauges or none reported. The client treats a null q (no gauges, USGS
   // down, or an old cached response without q) as "no extra fire" so the precip leg governs

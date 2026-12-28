@@ -316,7 +316,8 @@ read at an offset around the hit.
   (`scripts/build_water_stations.py` knows where they are), at the agency, or from the street address, and draw it on a map before you trust it: two
   of our sources had the same wrong point. After moving one run `node scripts/build_assistant_data.mjs`, `python3 scripts/build_water_stations.py`,
   `node scripts/build_embed_data.mjs`, `node scripts/build_card_points.mjs` and `build_embed_data.mjs` again, `node scripts/build_dashboard_places.mjs`,
-  `python3 scripts/sync_nws_copies.py` (a beach page measures what is close by from its own copy of the pin, and tells search engines that spot), the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
+  `python3 scripts/sync_nws_copies.py` (a beach page measures what is close by from its own copy of the pin, and tells search engines that spot),
+  `python3 scripts/build_today_links.py` (the two nearest beaches at the foot of that page), the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
@@ -423,6 +424,11 @@ read at an offset around the hit.
   once a piece is translated. Until Dec 27 2026 the safety notice every visitor accepts and the box jellyfish and runoff warnings came
   out in English in Japanese and Hindi. After a change to a text of the app run `node tests/lang/run.mjs`, then `node tests/lang/screens.mjs`,
   which opens the app's own screens in both languages and lists every text still in English.
+- The translation layer never looks up the text of a script or a style block. The page's last script (the sunscreen check of a beach card)
+  comes after the one that loads the dictionary, and until Dec 27 2026 a Japanese pattern (`(.+?) · (.+)`) matched its text when the dictionary
+  landed before the end of the page: the text went back on one line, its first `//` comment took the rest and the script never ran. A pattern is
+  anchored at both ends and `.+` takes anything, so a new one can match more than the text it was written for. After a change to the layer or
+  to the end of the page run `node tests/lang/late.mjs`, which holds the end of the page back until the dictionary has been sent.
 - The Today tab and the Home card of the Dashboard have code of their own for calls the guide also makes, so a fix in `index.html` does not
   reach them. Until Dec 27 2026 the tab never named a surf alert, put a park the County had closed and two trails the State had closed in front of
   hotel staff as good picks, and on another island read Kauaʻi's beaches with that island's surf. What an agency says now comes before the weather
@@ -438,6 +444,27 @@ read at an offset around the hit.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.
+- The screen holds still while a page loads, and each piece of that is a measured number. In the app the header, the filter row
+  and the forecast strip keep their room before the live answer lands: `LIVE DATA ROOM` in the CSS of `index.html`, and the
+  script in `<head>` that sets `os-norow` for a tour link and for a map in our own pages that gets no filter row. After a change
+  to the header, a chip, the filter row or the strip, run `node tests/speed/run.mjs`: it opens the app on a slow connection it
+  makes up, because on a fast one everything lands before the first paint and reads as zero, and it fails when the map or a
+  button on it moves by more than 2px. On the pages, `assets/brand.css` draws device fonts at the width of
+  DM Sans and Fraunces until those arrive (measure again if either font changes), and a species photo has its width and height
+  on the tag from `scripts/data/species_photo_sizes.json`: after adding a species or changing its photo run
+  `python3 scripts/species_photo_sizes.py`. The page checks run it with `--check`.
+- The app asks for live conditions, surf alerts and water advisories from a script in `<head>` (`EARLY CONDITIONS`) while the
+  page is still arriving, and `_early()` hands each answer to the request that would have asked for it, only when the address
+  is the same letter for letter. So an address changes in both places: the head script, and `fetchLiveFeed`, `nwsFetch` or
+  `waterFetch`. `_early` stands inside the surf alert block because `scripts/sync_nws_copies.py` copies that block into
+  `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time. `node tests/speed/run.mjs`
+  counts the requests of a start: a kind asked twice means the two places no longer name the same address.
+- `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
+  `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
+  with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.
+- On a pull request a browser gate of "Dashboard gates" runs only when a file it reads has changed. The lists are `INPUTS` in
+  `.github/checks/gate-plan.py`. A gate that reads a file not on its list fails at its `--verify` step, which names the file:
+  add it to `INPUTS`.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
