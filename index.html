@@ -15935,8 +15935,8 @@ function updateFreshnessIndicator(){
       });
       if(!window.__oscEsc){ window.__oscEsc=true; document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&window.__osCurtainUp) closeLive(); }); }
     }
-    // The app's SW "New version available" toast is z-index 99999 and can fire on
-    // first load — keep it from floating over the demo overlay while it's up.
+    // The app's SW "New version available" toast is z-index 99999 and can come up while
+    // the page opens: keep it from floating over the demo overlay while it's up.
     function _tstz(v){ var t=document.getElementById('swUpdateToast'); if(t) t.style.display=v; }
     function show(){ build(); document.getElementById('osfpCurtain').classList.add('on'); window.__osCurtainUp=true;
       _tstz('none'); setTimeout(function(){ if(window.__osCurtainUp) _tstz('none'); },1200); setTimeout(function(){ if(window.__osCurtainUp) _tstz('none'); },3000); }
@@ -16613,8 +16613,9 @@ boot().catch(e=>{console.error(e);document.getElementById('loader').classList.ad
 </script>
 <script>
 // Register the Workbox service worker for offline support and PWA install.
-// On a new SW activation we show a small "Updated — tap to reload" toast so
-// the user isn't surprised by a silent map reset / scroll jump mid-session.
+// When a new version takes over an open page we show a small toast with a Reload button, so
+// the user isn't surprised by a silent map reset / scroll jump mid-session. The worker of a
+// first visit takes over too, and nothing is new then: no toast.
 if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install inside another site's page
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then(reg => {
@@ -16623,15 +16624,19 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
       // takes control, hand it the list (Workbox CACHE_URLS, see WARM UP in sw.js). Pictures and
       // fonts only, told by their ending: never a page, a script, island data or /api/. The
       // browser already holds each file, so the host answers 304 with no body.
-      const firstVisit = !navigator.serviceWorker.controller;
+      let firstVisit = !navigator.serviceWorker.controller;
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if(refreshing) return;
+        if(firstVisit){
+          firstVisit = false;
+          try {
+            const have = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.indexOf(location.origin + '/') === 0 && /\.(?:webp|png|jpe?g|gif|svg|avif|ico|woff2?)$/.test(new URL(u).pathname));
+            navigator.serviceWorker.controller.postMessage({ type:'CACHE_URLS', payload:{ urlsToCache:[...new Set(have)] } });
+          } catch(e){}
+          return;
+        }
         refreshing = true;
-        if(firstVisit){ try {
-          const have = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.indexOf(location.origin + '/') === 0 && /\.(?:webp|png|jpe?g|gif|svg|avif|ico|woff2?)$/.test(new URL(u).pathname));
-          navigator.serviceWorker.controller.postMessage({ type:'CACHE_URLS', payload:{ urlsToCache:[...new Set(have)] } });
-        } catch(e){} }
         // Don't auto-reload — surface a toast and let the user decide.
         const t = document.createElement('div');
         t.id = 'swUpdateToast';
