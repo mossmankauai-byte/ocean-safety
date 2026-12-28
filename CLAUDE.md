@@ -64,12 +64,16 @@ read at an offset around the hit.
   It says first what else is on the map, then gives each island the same kinds of links. Among its beaches are the ones people search most and those
   Google had never read (December 2026), and no closed park. No counts there: nothing rebuilds it daily. The home page's day in the sitemap goes by this
   text alone. The three start pages name each other as translations: `/` with `/ja/` and `/hi/beaches`, and `/kauai/` with `/hi/`.
-- The guide on the best time to visit Kauaʻi (`guide/best-time-to-visit-kauai.html`, kept by hand) gets its table of the year, two quick facts and the
-  answers on the quietest and the cheapest month from `scripts/build_best_time.py`. It reads the NOAA file of the month pages and
-  `scripts/data/visitor_months.json`: the State's count of visitors and its average price of a hotel night, for each month of one whole year. Until
-  Dec 28 2026 the guide sent people to the south shore for calm water in summer, when swells come from the south, and called January and February peak
-  months, when the State counted few visitors. For a new year read its twelve monthly reports (the addresses are in the file, December comes out at the end of
-  January), change the three lists, `year` and `read` together, and run the builder. An island gets the table once it stands in the file and in `GUIDES`.
+- The four guides on the best time to visit an island (`GUIDES` in `scripts/build_best_time.py`) get their table of the year, two quick facts, the answers on the
+  quietest and the cheapest month and three lines of sources from that script. It reads the NOAA file of the month pages and
+  `scripts/data/visitor_months.json`: the State's visitors on the island on an average day (`per_day`) and its average price of a hotel night, for each month
+  of 2025. A crowd is never measured by how many came in the month: February is short and winter visitors stay longer, so by arrivals it reads as quiet, as our Kauaʻi guide
+  said for three hours on Dec 28 2026. The State's first count of a month is not its last: October 2025 on Kauaʻi went from 117,752 visitors to 104,168. The
+  corrected ones stand in the releases of the year after, beside the new month, and `first_counts` names the months still waiting for theirs. The rest of a guide is
+  written by hand, in the page and in `scripts/data/guide_content_<island>.json` alike (Kauaʻi's in the page alone), and the script stops at a sentence there that
+  calls a month quiet, busy, cheap or expensive against the numbers. Until Dec 28 2026 the Kauaʻi guide sent people to the south shore for calm water in summer, when
+  swells come from the south, and the one for Hawaiʻi Island held the hurricane outlook, the Ironman and the free park days of 2026. For a new year change the
+  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and five question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals

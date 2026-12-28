@@ -432,27 +432,31 @@
   ]
  },
  {
-  "title": "Best Time to Visit Oʻahu: Weather, Surf and Crowds by Season",
+  "title": "Best Time to Visit Oʻahu: Weather, Crowds and Prices by Month",
   "targetQuery": "best time to visit oahu",
   "slug": "best-time-to-visit-oahu",
   "set": "seasonal",
-  "intro": "Oʻahu is a year round island, and the season mostly changes where the calm water is. Winter is for watching North Shore surf and swimming in Waikīkī. Summer opens the North Shore to snorkelers and brings small surf to town. Here is how to match the month to the trip.",
+  "intro": "The best time to visit Oʻahu depends on what you come for. For fewer people and lower hotel prices, pick September or October. For big North Shore surf to watch from the sand, pick November to February. To snorkel on the North Shore, pick May to September, when the waves there are usually at their smallest. It is warm all year: the average high in Waikīkī runs from 81°F in January to 88°F in August and September.",
   "sections": [
    {
     "h2": "Winter, November through March",
-    "body": "<p>The North Shore gets its big swells, and the famous surf contests wait for the largest days. Waimea Bay, Pipeline and Sunset are for watching from the sand. The south shore is at its calmest, so Waikīkī, Ala Moana and Hanauma Bay are the swimming and snorkeling picks.</p><p>It is the wetter half of the year, though Honolulu still averages only about 2 inches of rain a month, with highs near 80 to 82°F. Humpback whales are offshore from November through April, and Makapuʻu Point is a well known place to watch from land.</p>"
+    "body": "<p>The North Shore gets its big swells, and the famous surf contests wait for the largest days. Waimea Bay, Pipeline and Sunset are for watching from the sand. Most of that swell misses the south shore, so Waikīkī, Ala Moana and Hanauma Bay are where people swim and snorkel then.</p><p>It is the wetter half of the year, though Waikīkī still averages only 2 to 3.2 inches of rain a month, with highs of 81 to 84°F. Humpback whales are offshore from November through April, and Makapuʻu Point is a well known place to watch from land.</p>"
    },
    {
     "h2": "Spring, April and May",
-    "body": "<p>Rain drops to under an inch a month in Honolulu. North swells fade and summer south swells are only starting, so this is one of the calmer windows on every shore.</p>"
+    "body": "<p>Rain drops to about an inch a month in Waikīkī. North swells fade and summer south swells are only starting, so the surf tends to be smaller on both sides. May has fewer visitors than April or June.</p>"
    },
    {
     "h2": "Summer, June through September",
-    "body": "<p>The driest, hottest stretch, with Honolulu highs of 87 to 89°F. The North Shore goes flat, and Sharks Cove, Three Tables and Waimea Bay turn into snorkel and swim spots. South swells bring surf to Waikīkī and Ala Moana and make the shorebreak at Sandy Beach heavier.</p><p>It is also the busiest season for families. Hurricane season runs June 1 through November 30.</p>"
+    "body": "<p>The driest, hottest stretch, with highs of 87 to 88°F in Waikīkī. The North Shore usually has its smallest waves, and Sharks Cove, Three Tables and Waimea Bay turn into snorkel and swim spots. A big swell can still come, so look at the day. South swells bring surf to Waikīkī and Ala Moana. The shorebreak at Sandy Beach is heavy in every season.</p><p>June and July are also the busiest months for visitors. Hurricane season runs June 1 through November 30.</p>"
    },
    {
     "h2": "Fall, September and October",
-    "body": "<p>Warm water, fewer visitors and the last of the calm North Shore days before the first winter swells arrive, usually in October or November.</p>"
+    "body": "<p>Warm water, and in 2025 the fewest visitors and the lowest hotel prices of the year. The first winter swells reach the North Shore in October or November.</p>"
+   },
+   {
+    "h2": "Which month fits your trip?",
+    "body": "<ul><li>Fewer people and lower hotel prices: September and October.</li><li>Big waves to watch, from well back on the sand: November to February, on the North Shore.</li><li>Snorkeling at Sharks Cove and Three Tables: May to September, when the waves there are usually at their smallest.</li><li>Whales: most often seen from January to March. See <a href=\"/oahu/guide/whale-watching-oahu\">whale watching on Oʻahu</a>.</li><li>Dry weather in Waikīkī: May to September, with about 1 inch of rain a month or less.</li></ul>"
    },
    {
     "h2": "Things to book in any season",
@@ -460,9 +464,9 @@
    }
   ],
   "keyFacts": [
-   "North Shore surf season runs roughly November through April. The south shore is calmest then.",
+   "North Shore surf season runs roughly November through April. At Waimea Bay the waves are usually smallest from May through September.",
    "From May through October the North Shore is usually flat to small and the south shore gets more surf.",
-   "Honolulu averages under 1 inch of rain a month from April through September.",
+   "Waikīkī averages 1.2 inches of rain a month or less from April through September.",
    "Humpback whale season in Hawaiʻi runs November through April, per NOAA's sanctuary.",
    "Hanauma Bay is closed Mondays and Tuesdays in every season.",
    "Hurricane season in the Central Pacific runs June 1 through November 30."
@@ -507,7 +511,8 @@
    "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/",
    "https://hawaiihumpbackwhale.noaa.gov/",
    "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/",
-   "https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/"
+   "https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/",
+   "https://www.pacioos.hawaii.edu/waves/model-oahu/"
   ]
  },
  {
