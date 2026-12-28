@@ -5,9 +5,9 @@
  * jellyfish, runoff and reef warnings came out in English, and nothing said so.
  *
  * It opens them on ordinary days and under alerts: the made up tsunami and storm days of tests/nws/big.json, where every screen
- * has to say what to do, and the real surf alerts of December 27, 2026.
+ * has to say what to do, the real surf alerts of December 27, 2026, and the made up flood days of tests/nws/flood.json.
  *
- *   node tests/lang/screens.mjs [--print]        About 50 seconds.
+ *   node tests/lang/screens.mjs [--print]        About 80 seconds.
  *
  * A name, or a line of a record that has no translation yet, may be in English. Everything the app itself says may not, and a
  * sentence put together from a pattern may not keep an English word inside. When this fails, add the text to data/i18n-ja.js and
@@ -28,6 +28,8 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const NOW = '2026-12-27T10:20:00-10:00', left = new Map(), count = { ja: 0, hi: 0 }, swaps = { ja: 0, hi: 0 }; let errs = [];
 const days = (f) => JSON.parse(fs.readFileSync(path.join(root, 'tests/nws', f), 'utf8')), BIG = days('big.json'), SURF = days('cases.json').find((c) => c.name === 'follows');
+// The flood days are in January. Here they are moved to the days the forecast below has.
+const FLOOD = days('flood.json').map((c) => JSON.parse(JSON.stringify(c).replace(/2027-01-(\d\d)/g, (_, d) => `2026-12-${+d + 15}`)));
 
 /** Every text and label under `sel` that a visitor can see or hear, once the translation layer is done with it. */
 const read = async (sel) => {
@@ -40,9 +42,9 @@ const read = async (sel) => {
   }
   return [...new Set(out)].filter(Boolean);
 };
-/** Every line of every record, because a name may stay as it is, and every translation as the dictionary holds it, names and all. */
-const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, PLAN_BIKE, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') s.add(v.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
-const KEEP = /OceanSafe|weather\.gov\/hfo|oceansafety\.app(?:\/\w+)?|tsunami\.coast\.noaa\.gov|High Surf (?:Advisory|Warning)|Tsunami (?:Warning|Advisory|Watch)|(?:Hurricane|Tropical Storm) (?:Warning|Watch)|Open-Meteo|Open Beauty Facts|Longs Drugs|Viator|GetYourGuide|Google|OpenStreetMap|CartoDB|Leaflet|Act 104|English|(?:\b|(?<=\d))(?:AM|PM|LIVE|ft|mph|mi|mm|mL|UV|NWS|NOAA|USGS|EN|II|III|SPF)\b/g;
+/** Every line of every record, because a name may stay as it is (a long dash in it is shown as "to"), and every translation as the dictionary holds it, names and all. */
+const records = (lang) => { const s = new Set(Object.values(I18N[lang]).map((x) => x.replace(/\s+/g, ' ').trim())), all = [B, HIKES, ACTS, FMARKETS, FOODS, FOOD_TRUCKS, GROCERIES, LOCAL_CRAFTS, GAS_STATIONS, DRINKS, CHANNELS, VENUES, WALKS, PLAN_BIKE, TOURS_LIBRARY, Object.values(P)]; const add = (v, d = 0) => { if (typeof v === 'string') for (const x of [v, v.replace(/\s*[\u2013\u2014]\s*/g, ' to ')]) s.add(x.replace(/\s+/g, ' ').trim()); else if (v && typeof v === 'object' && d < 3) Object.values(v).forEach((x) => add(x, d + 1)); }; all.forEach((L) => L && add(L)); return [...s]; };
+const KEEP = /OceanSafe|weather\.gov\/hfo|oceansafety\.app(?:\/\w+)?|tsunami\.coast\.noaa\.gov|High Surf (?:Advisory|Warning)|Tsunami (?:Warning|Advisory|Watch)|(?:Hurricane|Tropical Storm) (?:Warning|Watch)|(?:Flash )?Flood (?:Warning|Advisory|Watch)|Open-Meteo|Open Beauty Facts|Longs Drugs|Viator|GetYourGuide|Google|OpenStreetMap|CartoDB|Leaflet|Act 104|English|(?:\b|(?<=\d))(?:AM|PM|LIVE|ft|mph|mi|mm|mL|UV|NWS|NOAA|USGS|EN|II|III|SPF)\b/g;
 
 async function open(isl, lang, tz) {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: tz }), page = await ctx.newPage(); page.day = { now: NOW, features: [] };
@@ -97,14 +99,20 @@ async function visit(isl, lang) {
   }
   await day({}); for (const id of await page.evaluate(() => CHANNELS.map((c) => c.id))) { await page.evaluate((id) => openChannelSheet(id), id); await take(`the current ${id}`); await page.evaluate(() => closeSheet()); }
   const places = await page.evaluate(() => { const one = (l, g) => (l.find(g) || {}).id; return [['openHikeSheet', one(HIKES, (h) => h.sea)], ['openHikeSheet', one(HIKES, (h) => !h.sea && !h.beach_id)], ['openActSheet', one(ACTS, (a) => a.sea)], ['openActSheet', one(ACTS, (a) => a.beach_id)], ['openActSheet', one(ACTS, (a) => !a.sea && !a.beach_id)], ['openFoodSheet', FOODS[0].id], ['openMarketSheet', FMARKETS[0].id], ['openChannelSheet', CHANNELS[0].id]].filter((x) => x[1]); });
-  for (const c of [...BIG.filter((c) => c.big[isl]), SURF]) {
+  for (const c of [...BIG.filter((c) => c.big[isl]), SURF, ...FLOOD]) {
     page.day = c; await page.clock.setFixedTime(new Date(c.now));
     await page.evaluate(async () => { while (NWS.busy) await NWS.busy; clearTimeout(NWS.retry); NWS.list = null; NWS.at = 0; NWS.failed = false; localStorage.removeItem(NWS_KEY); await nwsFetch(); });
+    // On a flood day also a beach, a trail and an activity in the area, one of each by a stream and one that is not, and the sides it is on.
+    const wet = await page.evaluate(() => {
+      const t = Date.now(), on = (x) => nwsFloodFor(x) || nwsFloodFor(x, t, t + NWS_AHEAD), two = (l) => [(x) => x.stream, (x) => !x.stream].map((f) => (l.find((x) => f(x) && on(x)) || {}).id).filter(Boolean);
+      return { beaches: two(B), places: [...two(HIKES).map((id) => ['openHikeSheet', id]), ...two(ACTS.filter((a) => !a.beach_id)).map((id) => ['openActSheet', id])], sides: _planAreas().map((x) => x.key).filter((k) => nwsFloodArea(k) || nwsFloodArea(k, t, t + NWS_AHEAD)) };
+    });
+    if (FLOOD.includes(c) && !wet.beaches.length) continue;
     await day({}); await take(`the map, ${c.name}`, '#topbar,#tabs,#subtabs,#nws-bar,#offline-bar,.leaflet-marker-pane,#shoreBar,.shore-bar');
-    for (const id of ids) await card(`a beach card, ${c.name}`, id, {});
-    for (const [fn, id] of places) { await page.evaluate(([fn, id]) => window[fn](id), [fn, id]); await take(`${fn} ${id}, ${c.name}`); await page.evaluate(() => closeSheet()); }
+    for (const id of new Set([...ids, ...wet.beaches])) await card(`a beach card, ${c.name}`, id, {});
+    for (const [fn, id] of [...places, ...wet.places]) { await page.evaluate(([fn, id]) => window[fn](id), [fn, id]); await take(`${fn} ${id}, ${c.name}`); await page.evaluate(() => closeSheet()); }
     for (const r of await page.evaluate(() => OUTLOOK_REGIONS.map((x) => x.key))) { await page.evaluate((r) => { window._outlookRegion = r; openOutlookSheet('surf'); }, r); await take(`the outlook, ${r}, ${c.name}`); await page.evaluate(() => closeSheet()); }
-    for (const a of await page.evaluate(() => _planAreas().map((x) => x.key).slice(0, 2))) for (const d of [0, 1, 2]) await plan(a, d, c.name);
+    for (const a of [...wet.sides, ...await page.evaluate(() => _planAreas().map((x) => x.key))].slice(0, 2)) for (const d of [0, 1, 2]) await plan(a, d, c.name);
     for (const d of [0, 1, 2]) { await page.evaluate((d) => openToursSheet(d), d); await take(`the tours, day ${d}, ${c.name}`); await page.evaluate(() => closeSheet()); }
     await page.evaluate(() => openSavedSheet()); await take(`the saved list, ${c.name}`); await page.evaluate(() => closeSheet());
     await page.evaluate(() => openIslandGate()); await page.waitForTimeout(200); await take(`the first screen, ${c.name}`, '#islandGate'); await page.evaluate(() => _gateClose());

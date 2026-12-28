@@ -8242,7 +8242,7 @@ function shBig(a){
 function shBeachMessage(id){
   var bc = window._shBeach, b = B.find(function(x){ return x.id === id; }); if(!b) return '';
   var a = nwsFor(b), live = !!bc && bc.id === id && bc.k !== 'grey' && bc.at instanceof Date && (Date.now() - bc.at.getTime()) <= MAX_DATA_AGE_MS;
-  var n = b.warning_only || b.park_closed && !a ? null : nwsAhead(b, a), f = nwsFloodOn(b);
+  var shut = b.park_closed && !a, n = b.warning_only || shut ? null : nwsAhead(b, a), f = shut ? null : nwsFloodOn(b);
   if(!live && !a && !n && !f) return '';
   var bits = [], P = shStops(), en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en';
   if(live){

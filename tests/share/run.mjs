@@ -1,12 +1,14 @@
 /* Share check. Opens index.html in a real browser with every outside request blocked and the clock
- * pinned, feeds it past National Weather Service alerts (tests/nws/cases.json), and reads what each
- * Share button would send.
+ * pinned, feeds it past National Weather Service alerts (tests/nws/cases.json) and made up flood
+ * alerts (tests/nws/flood.json), and reads what each Share button would send.
  *
  *   node tests/share/run.mjs [--list]      --list prints one message of each kind
  *
  * 1. Beach and Today's Outlook messages for every beach and side, in English, Japanese and Hindi.
  *    An alert comes first and takes the surf number away. "Calm" needs green swim or snorkel
- *    scoring, and "calmer" a lifeguard as well. No message says "safe".
+ *    scoring, and "calmer" a lifeguard as well. No message says "safe". A flood alert in force is
+ *    named at a beach in its area and on that side, and where a stream reaches the sea the call is
+ *    to stay out.
  * 2. The same with a failed alert check, one still waiting, an old surf reading, and none at all.
  * 3. A share sheet that is open when an alert arrives or ends changes its message.
  * 4. Links. The place, the language and a partner's tag travel, a widget's tag does not. A visit
@@ -21,7 +23,8 @@ const require = createRequire(import.meta.url);
 const pw = require(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const list = process.argv.includes('--list'), T0 = Date.now();
-const cases = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8')).map((c) => [c.name, c]));
+const days = (f) => JSON.parse(fs.readFileSync(path.join(root, 'tests/nws', f), 'utf8'));
+const cases = Object.fromEntries([...days('cases.json').map((c) => [c.name, c]), ...days('flood.json').map((c, i) => [`flood ${i + 1}`, c])]);
 const ISLANDS = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' };
 const fails = []; let checks = 0;
 const ok = (c, m) => { checks++; if (!c) fails.push(m); return c; };
@@ -62,14 +65,15 @@ async function open(island, now, { surf = 0.8, qs = '', feed, tick = false } = {
 }
 // Every message the page can send now, beside what the app itself knows about each place.
 const read = (page) => page.evaluate(() => {
+  const flood = (a) => a && nwsFloodRank(a) > 0 ? a.ev : '';          // a watch is on the card and not in a message
   const beaches = B.filter((b) => !b.warning_only).map((b) => {
     openSheet(b.id); const a = nwsFor(b), c = scored[b.id]._c, k = window._shBeach.k, n = nwsAhead(b, a), x = a && nwsNext(NWS.list, a, _nwsB(b));
-    return { id: b.id, name: b.name, shut: b.park_closed ? `${document.getElementById('sheet').innerText} ${_QA_ANS.join(' ')}`.replace(/<[^>]+>|\s+/g, ' ') : '', m: shBeachMessage(b.id), ev: a ? a.ev : '', due: n ? `A National Weather Service ${n.ev} starts ${nwsWhen(n.from)}. Surf can build before then.` : '', then: x ? `A ${x.ev} follows until ${nwsWhen(x.to, 1)}.` : '', k, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
+    return { id: b.id, name: b.name, shut: b.park_closed ? `${document.getElementById('sheet').innerText} ${_QA_ANS.join(' ')}`.replace(/<[^>]+>|\s+/g, ' ') : '', m: shBeachMessage(b.id), ev: a ? a.ev : '', due: n ? `A National Weather Service ${n.ev} starts ${nwsWhen(n.from)}. Surf can build before then.` : '', then: x ? `A ${x.ev} follows until ${nwsWhen(x.to, 1)}.` : '', k, flood: flood(nwsFloodFor(b)), stream: !!b.stream, water: score(b, c, ['snorkel', 'swim']).status === 'green', es: c.surf_unknown ? null : c.es };
   });
   closeSheet();
   const sides = OUTLOOK_REGIONS.map((g) => {
     const a = nwsArea(g.r, Date.now()), n = nwsAreaAhead(g.r), here = B.filter((b) => !b.warning_only && (!g.r || b.r === g.r));
-    return { key: g.key, m: shOutlookMessage(g), ev: a ? a.ev : '', due: n ? nwsWhen(n.from) : '', then: a && a.next ? `A ${a.next.ev} follows until ${nwsWhen(a.next.to, 1)}.` : '', all: !!(a && a.all),
+    return { key: g.key, m: shOutlookMessage(g), ev: a ? a.ev : '', due: n ? nwsWhen(n.from) : '', then: a && a.next ? `A ${a.next.ev} follows until ${nwsWhen(a.next.to, 1)}.` : '', all: !!(a && a.all), flood: flood(nwsFloodArea(g.r)),
       calmer: here.filter((b) => !noLifeguard(b) && !nwsFor(b) && !nwsAhead(b) && score(b, scored[b.id]._c, ['snorkel', 'swim']).status === 'green').map((b) => b.name), names: here.map((b) => b.name) };
   });
   return { beaches, sides };
@@ -82,6 +86,7 @@ const SAY = {
   ja: { out: '本日は海に入らないでください', calm: /穏やか(?!と判定されているところはありません)/, un: '高波の注意報・警報を確認できませんでした。', tail: '海況は変わります。出かける前に最新の観測値を確認してください:', time: 'ハワイ時間' },
   hi: { out: 'आज पानी में न जाएँ', calm: /शांत(?! नहीं)/, un: 'जाँची नहीं जा सकी', tail: 'हालात बदलते रहते हैं, इसलिए जाने से पहले ताज़ा रीडिंग देखें:', time: 'हवाई समय' },
 };
+const FLOOD = { 'Flash Flood Warning': ['鉄砲水警報', 'अचानक बाढ़ की गंभीर चेतावनी'], 'Flood Warning': ['洪水警報', 'बाढ़ की गंभीर चेतावनी'], 'Flood Advisory': ['洪水注意報', 'बाढ़ की एडवाइज़री'] };
 const NO_CALMER = 'No lifeguarded beach reads calmer right now';
 // What holds for every message, whatever the day is like.
 function common(tag, m, w, L, names) {
@@ -89,11 +94,13 @@ function common(tag, m, w, L, names) {
   ok(!/\bsafe\b|安全|सुरक्षित|\b99(\.0)?\b|undefined|null|NaN|\[object|[<>\u2012-\u2015]/i.test(m), `${tag}: ${m}`);
   if (!L) return;
   let t = m; for (const n of names) t = t.split(n).join(' ');
-  t = t.replace(/High Surf (Advisory|Warning)|\b(ft|mph|AM|PM|am|pm)\b/g, ' ');
+  t = t.replace(/High Surf (Advisory|Warning)|(Flash )?Flood (Advisory|Warning)|\b(ft|mph|AM|PM|am|pm)\b/g, ' ');
   ok(!/[A-Za-z]{3,}/.test(t), `${tag}: English left: ${/[A-Za-z][A-Za-z' ]+/.exec(t)} in ${m}`);
 }
 // state: '' checked, 'failed' or 'waiting' for the alert check, 'stale' for an old surf reading.
 function judge(tag, r, isl, L, state = '') {
+  // The flood alert a message has to name, once, or none.
+  const floods = (m, ev) => ok(ev ? m.split(L ? FLOOD[ev][L === 'ja' ? 0 : 1] : `A National Weather Service ${ev} is in effect`).length === 2 : !/Flood|洪水|鉄砲水|बाढ़/.test(m), `${tag}: ${ev || 'no flood alert'} is in force here, the message says ${m}`);
   const w = SAY[L], place = ISLANDS[isl], names = [...r.beaches.map((b) => b.name), ...Object.values(ISLANDS)].sort((a, b) => b.length - a.length);
   for (const b of r.beaches) {
     const t = `${tag} ${b.id}`;
@@ -102,7 +109,8 @@ function judge(tag, r, isl, L, state = '') {
     if (b.shut) ok(/park (is )?closed/i.test(b.shut) && !/look good|on duty now|There is a county lifeguard|a lifeguard tower\b(?! here)|Lifeguarded/.test(b.shut) && !/calm (conditions|today)/i.test(b.shut), `${t}: the closed park's card says ${b.shut.slice(0, 900)}`);
     if (b.shut && !b.ev) { ok(b.m === '' && b.k === 'grey', `${t}: a closed park went out with ${b.k} ${b.m}`); continue; }
     if (!ok(b.m.startsWith(`${b.name}, ${place} (`), `${t}: does not open with the place: ${b.m}`)) continue;
-    common(t, b.m, w, L, names);
+    common(t, b.m, w, L, names); floods(b.m, b.flood); if (b.flood) seen.flood++;
+    if (b.flood) ok(b.k !== 'green' && !w.calm.test(b.m) && (!b.stream || b.m.includes(`): ${w.out}`)), `${t}: ${b.flood} in force${b.stream ? ', a stream reaches the sea here' : ''}, the card is ${b.k} and the message says ${b.m}`);
     if (b.ev) {
       ok(b.m.includes(`): ${w.out}`) && !w.calm.test(b.m), `${t}: covered, but says ${b.m}`);
       if (!L) ok(b.m.includes(`A National Weather Service ${b.ev} is in effect until `), `${t}: alert or its end not named: ${b.m}`);
@@ -122,7 +130,7 @@ function judge(tag, r, isl, L, state = '') {
     if (!L && state !== 'stale') ok(s.m.includes(s.due) && s.m.includes(s.then), `${t}: the alert to come or the one that follows is not named: ${s.m}`);
     if (state === 'stale' && !s.ev) { ok(s.m === '', `${t}: an old reading went out: ${s.m}`); continue; }
     if (!ok(s.m.startsWith(place), `${t}: does not open with the island: ${s.m}`)) continue;
-    common(t, s.m, w, L, names);
+    common(t, s.m, w, L, names); floods(s.m, s.flood);
     if (s.ev && !L) ok(s.m.includes(`. A National Weather Service ${s.ev} is in effect until `), `${t}: alert or its end not named: ${s.m}`);
     if (s.ev && s.key !== 'all') ok(!/\d ?ft\b/.test(s.m), `${t}: a surf number under an alert: ${s.m}`);
     const said = s.names.filter((n) => s.m.includes(n)), wrong = said.filter((n) => !s.calmer.includes(n));
@@ -137,8 +145,10 @@ const say = (m) => console.log(m);
 
 // 1. Every beach and side, with real alerts and with none.
 const RUNS = [...['dec16_warning', 'dec23_advisory', 'south_summer', 'split_shores', 'not_started', 'follows', 'all_clear'].map((c) => [c, '']), ...['dec23_advisory', 'dec16_warning', 'follows', 'all_clear'].flatMap((c) => [[c, 'ja'], [c, 'hi']])];
-const seen = {}, ahead = { due: 0, then: 0 };
-await pool(RUNS.flatMap(([name, L]) => Object.keys(ISLANDS).map((isl) => async () => {
+// The flood days, on the islands where something is in force: a warning and an advisory, one beside high surf, one for a whole island.
+const FLOODS = [['flood 1', 'kauai'], ['flood 3', 'maui'], ['flood 3', 'oahu'], ['flood 3', 'hawaii'], ['flood 4', 'maui'], ['flood 6', 'kauai']].flatMap(([c, isl]) => ['', 'ja', 'hi'].map((L) => [c, L, [isl]]));
+const seen = { flood: 0 }, ahead = { due: 0, then: 0 };
+await pool([...RUNS, ...FLOODS].flatMap(([name, L, on = Object.keys(ISLANDS)]) => on.map((isl) => async () => {
   const c = cases[name], tag = `${name} ${isl} ${L || 'en'}`, p = await open(isl, c.now, { qs: L && '&lang=' + L, feed: () => answer(c) });
   await inLang(p, L); const r = await read(p); judge(tag, r, isl, L);
   if (name === 'all_clear') ok(r.beaches.every((b) => !b.ev) && r.sides.some((s) => s.names.some((n) => s.m.includes(n))), `${tag}: no calmer beach named on a clear day, so the checks above prove nothing`);
@@ -149,8 +159,9 @@ await pool(RUNS.flatMap(([name, L]) => Object.keys(ISLANDS).map((isl) => async (
   if (name === 'all_clear' && !L) { await p.evaluate(setFeed, 6); await p.evaluate(async () => { await fetchLive(); await rescore(); }); judge(tag + ' surf 6', await read(p), isl, L); }
   await done(p, tag);
 })));
-for (const k in seen) say(`messages         ${k}: ${seen[k]} covered beaches`);
+for (const k in seen) if (k !== 'flood') say(`messages         ${k}: ${seen[k]} covered beaches`);
 ok(seen['dec23_advisory en'] > 0 && seen['dec16_warning en'] > 0, 'no beach was covered, so the alert checks prove nothing');
+ok(seen.flood > 60, `only ${seen.flood} messages from a beach with a flood alert`); say(`messages         ${seen.flood} from a beach with a flood alert`);
 ok(ahead.due > 0 && ahead.then > 0, `no alert to come (${ahead.due}) or none that follows (${ahead.then}), so those checks prove nothing`);
 say(`messages         ${ahead.due} before an alert starts, ${ahead.then} name the one that follows`);
 

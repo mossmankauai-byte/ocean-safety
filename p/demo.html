@@ -3657,8 +3657,9 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     if(!t||t.category!=='water'||m.level!=='yes'||!nwsHold(c)) return m;
     return {level:'maybe',reason:(n?nwsStarts(n)+'.':'Surf advisories are not checked yet.')+' Ask the operator before you book'};
   };
-  // On a day with a tsunami or a storm alert: no trail, no tour and no plan, and the sheet says why.
-  bestTrailsForRegion=r=>nwsHalt()?[]:b0(r).filter(h=>!nwsFloodFor(h));
+  // On a day with a tsunami or a storm alert: no trail, no tour and no plan, and the sheet says why. A flood alert, or one that starts within 24
+  // hours, takes out the trails in its area and, wherever on the island it is, those by a stream.
+  bestTrailsForRegion=r=>{ const t=Date.now(), any=nwsFloodArea(null,t,t+NWS_AHEAD); return nwsHalt()?[]:b0(r).filter(h=>!(h.stream&&(any||nwsUn(h)))&&!nwsFloodFor(h,t,t+NWS_AHEAD)); };
   pickFeaturedTour=c=>nwsHalt((c&&c.day_idx)||0)?null:a0(c);
   renderToursSheetContent=()=>{
     const h=nwsHalt(Array.isArray(FORECAST)&&FORECAST[_selectedDayIdx]?_selectedDayIdx:0), sc=document.getElementById('sc'); if(!h) return u0();
@@ -3666,13 +3667,21 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
     sc.style.display=''; sc.innerHTML=`<div data-tours="${h.ev}"></div>${nwsBigNote(h)}<div style="margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--mute)">No tours are listed for this day while it is in effect.${back}</div>`;
   };
   if(typeof buildPlanDay==='function'){
-    const l0=buildPlanDay, y0=_planWhy, z0=renderPlanDay;
+    const l0=buildPlanDay, y0=_planWhy, z0=renderPlanDay, j0=planSwap;
     // No stop outdoors in the area of a flood alert. The walks here have no place on the map, so they go with their side of the island.
     const wet=()=>{ const d=_nwsDay(_planDay); return nwsFloodArea(_planArea,d[0],d[1]); };
     const dry=x=>{ const d=_nwsDay(_planDay); return /^(food|drink)$/.test(x.kind)||!x.ref||!(x.ref.lat?nwsFloodFor(x.ref,d[0],d[1]):rising(wet())); };
     const own=x=>!/^(walk|bike)$/.test(x.kind)||!window.ACTIVE||ACTIVE.slug==='kauai';   // the walks in this copy are all on Kauaʻi
     buildPlanDay=()=>nwsHalt(_planDay)?[]:l0().filter(x=>own(x)&&dry(x));
     _planWhy=()=>{ const h=nwsHalt(_planDay), f=h?null:wet(); return h?`${nwsBigNote(h)} <span>We make no plan for this day while it is in effect.</span>`:y0()+(rising(f)?` ${_floodWhen(f)} <span>We left out the trails and beaches in its area.</span>`:''); };
+    // A Swap list offers only what the plan itself may hold, and no beach under a surf alert that day.
+    planSwap=i=>{
+      j0(i); const d=_nwsDay(_planDay), of={beach:B,hike:HIKES,walk:WALKS,bike:PLAN_BIKE};
+      document.querySelectorAll('#sc .plan-opt').forEach(e=>{
+        const m=/planApply\(\d+,'(\w+)','(.+?)'\)/.exec(e.getAttribute('onclick')), x=m&&{kind:m[1],ref:(of[m[1]]||[]).find(y=>y.id===m[2])};
+        if(x&&x.ref&&!(own(x)&&dry(x)&&!(x.kind==='beach'&&nwsFor(x.ref,d[0],d[1])))) e.remove();
+      });
+    };
     renderPlanDay=()=>{ z0(); if(nwsHalt(_planDay)){ const f=document.querySelector('#sc .plan-foot'); if(f) f.remove(); } };
   }
   // The notice of such an alert on top of every other card and of the Outlook, where no activity is called good under one.
