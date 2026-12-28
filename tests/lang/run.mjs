@@ -68,8 +68,21 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
     }
   }
 }
+const APP = read('index.html');
+const between = (a, b) => { const s = APP.indexOf(a), e = APP.indexOf(b, s); if (s < 0 || e < 0) throw new Error(`index.html: "${a}" to "${b}" not found`); return APP.slice(s, e); };
 // The things to do. A card prints the hours as pcHours in index.html writes them, so that is the text to look up. A price like "$25" needs no words.
-const printed = (h) => h.replace(/\s*[\u2013\u2014]\s*/g, ' to ').replace(/(\w)-(\w)/g, '$1 to $2');
+const printed = vm.runInNewContext(`${between('const PC_RANGE = ', 'function pcIcon')}; pcHours`, {});
+// It writes "to" between two times or two days and nowhere else. Until December 28, 2026 eight cards gave a phone number as "(808) 967 to 7366".
+let hours = 0;
+for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) for (const name of ['foods', 'food_trucks', 'gas_stations', 'local_crafts', 'groceries', 'drinks', 'fmarkets', 'acts']) {
+  for (const p of records(island, name.toUpperCase(), name)) {
+    if (!p.hours) continue;
+    hours++;
+    const keep = p.hours.match(/\(?\d{3}\)?[ .-]?\d{3}-\d{4}|[\w-]+(?:\.[\w-]+)+(?:\/[\w/-]*)?|(?:walk|pop|call|order|pick|take|drive)-\w+/gi) || [], out = printed(p.hours);
+    for (const w of keep) if (!out.includes(w)) fails.push(`${island}/${p.id} hours: "${w}" is printed as something else in "${out.slice(0, 110)}"`);
+  }
+}
+if (hours < 600) fails.push(`only ${hours} opening hours read`);
 let cards = 0;
 for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
   const list = records(island, 'ACTS', 'acts');
@@ -81,8 +94,7 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
   }
 }
 // What the app itself says. Texts with a number or a name in them are read by tests/lang/screens.mjs.
-const APP = read('index.html'), PAT = Object.fromEntries(['ja', 'hi'].map((l) => [l, (box.window.I18N_PAT[l] || []).map((p) => new RegExp(`^${p[0]}$`))]));
-const between = (a, b) => { const s = APP.indexOf(a), e = APP.indexOf(b, s); if (s < 0 || e < 0) throw new Error(`index.html: "${a}" to "${b}" not found`); return APP.slice(s, e); };
+const PAT = Object.fromEntries(['ja', 'hi'].map((l) => [l, (box.window.I18N_PAT[l] || []).map((p) => new RegExp(`^${p[0]}$`))]));
 const plain = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /** The texts between the tags of a piece of markup, without comments, drawings and texts put together by code. */
 const texts = (html) => html.replace(/<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>|^\s*\/\/.*$/gm, '').split(/<[a-z!\/][^>]*>|' : '/i).map(plain).filter((s) => /[A-Za-z]{3,}/.test(s) && !/[`{}$]|^['"]| \? | \+ |^\S+\.app\/\w+$/.test(s));
@@ -106,7 +118,7 @@ for (const [where, list] of Object.entries(own)) {
 }
 if (notes.length) console.log(`${notes.length} tips or parking lines come out in English:\n  ` + notes.join('\n  '));
 if (fails.length) {
-  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard, tell of a thing to do or stand on the app's own screens have no translation\n  ` + fails.join('\n  '));
+  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard, tell of a thing to do or stand on the app's own screens have no translation or print wrong\n  ` + fails.join('\n  '));
   process.exit(1);
 }
-console.log(`language check passed: ${lines} beach card lines, ${cards} on things to do and ${said / 2} texts of the app's own, Japanese and Hindi`);
+console.log(`language check passed: ${hours} opening hours, ${lines} beach card lines, ${cards} on things to do and ${said / 2} texts of the app's own, Japanese and Hindi`);
