@@ -22,7 +22,7 @@ import build_today_pages as T  # noqa: E402
 
 LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 FIRST = re.compile(r"<dt>Is it safe to swim at (.+?) today\?</dt>")
-MINE = re.compile(r"<dt>Can you see the sunset from [^<]+\?</dt><dd>.*?</dd>", re.S)
+STARTS = "Can you see the sunset from "
 NEXT = "Is there a live map for "
 
 
@@ -35,23 +35,23 @@ def pages():
                 yield tree / f"{b['id']}.html", b, isl["app"]
 
 
-def put(page, b, island):
-    """the page with the question as it should stand"""
-    first, m = FIRST.search(page), LD.search(page)
-    if not first or '<section class="faq">' not in page:
+def place(page, starts, qa, above, shown=html.escape):
+    """The page with one question where it should stand: above the first question of `above` that the page has, else at the end.
+    starts: the words the question begins with. qa: (question, answer), or None to take it off. shown: the answer as HTML."""
+    m = LD.search(page)
+    if '<section class="faq">' not in page:
         return page
-    qa = T.sunset_qa(b, html.unescape(first[1]), island)      # the name as the page's own first question spells it
     ld = json.loads(m[2])
     faq = next(g for g in ld["@graph"] if g.get("@type") == "FAQPage")
-    ask = [q for q in faq["mainEntity"] if not q["name"].startswith("Can you see the sunset from ")]
-    page = MINE.sub("", page)
+    ask = [q for q in faq["mainEntity"] if not q["name"].startswith(starts)]
+    page = re.sub(rf"<dt>{re.escape(starts)}[^<]*</dt><dd>.*?</dd>", "", page, flags=re.S)
     if qa:
-        at = next((i for i, q in enumerate(ask) if q["name"].startswith(NEXT)), len(ask))
+        at = next((i for i, q in enumerate(ask) if q["name"].startswith(above)), len(ask))
         ask.insert(at, {"@type": "Question", "name": qa[0], "acceptedAnswer": {"@type": "Answer", "text": qa[1]}})
-        i = page.find(f"<dt>{NEXT}", page.index('<section class="faq">'))
-        if i < 0:
-            i = page.index("</dl>", page.index('<section class="faq">'))
-        page = page[:i] + f"<dt>{html.escape(qa[0])}</dt><dd>{html.escape(qa[1])}</dd>" + page[i:]
+        start = page.index('<section class="faq">')
+        found = [i for i in (page.find(f"<dt>{a}", start) for a in above) if i > 0]
+        i = min(found) if found else page.index("</dl>", start)
+        page = page[:i] + f"<dt>{html.escape(qa[0])}</dt><dd>{shown(qa[1])}</dd>" + page[i:]
     if ask != faq["mainEntity"]:
         faq["mainEntity"] = ask
         m = LD.search(page)
@@ -59,12 +59,21 @@ def put(page, b, island):
     return page
 
 
-def main(write):
+def put(page, b, island):
+    """the page with the question as it should stand"""
+    first = FIRST.search(page)
+    if not first:
+        return page
+    return place(page, STARTS, T.sunset_qa(b, html.unescape(first[1]), island), (NEXT,))      # the name as the page's own first question spells it
+
+
+def run(write, put, starts):
+    """every beach page through `put`: written, or only counted. starts: how the question begins"""
     n = asked = 0
     for path, b, island in pages():
         old = path.read_text(encoding="utf-8")
         new = put(old, b, island)
-        asked += bool(MINE.search(new))
+        asked += f"<dt>{starts}" in new
         if new != old:
             n += 1
             if write:
@@ -76,4 +85,4 @@ def main(write):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--check" not in sys.argv))
+    sys.exit(run("--check" not in sys.argv, put, STARTS))

@@ -362,6 +362,10 @@
     "label": "Big Island surf season by shore"
    },
    {
+    "href": "/hawaii/waves-by-month",
+    "label": "Hawaiʻi waves by month"
+   },
+   {
     "href": "/big-island-travel-guide",
     "label": "Big Island travel guide"
    },
@@ -500,11 +504,11 @@
   "sections": [
    {
     "h2": "Winter: the north and west shores take the hits",
-    "body": "<p>For the winter season, November through April, the state describes north shores as getting consistent huge and dangerous swells, and says inexperienced surfers and swimmers of any skill level should avoid entering the water at those beaches during high-surf conditions. On this island the north-facing shore is Pololū Valley. West shores get north swell wrapping around to create high surf, and the state lists that in both seasons, so the Kohala and Kona strip is never fully out of season: Hāpuna, Kaunaʻoa, Waialea, Mauʻumae, Spencer, Kīholo, Kua Bay, Makalawena and Mahaiʻula all face roughly west.</p><p>Hāpuna is the one that catches visitors out. It is a wide white-sand beach with a lifeguard, and the state parks warning for it is direct: dangerous rip currents and pounding shore breaks during periods of high surf, and waves over 3 feet high are for experts, with all others to stay out of the water. Check <a href=\"/big-island/today/hapuna\">Hāpuna conditions</a> and <a href=\"/big-island/today/kua_bay\">Kua Bay conditions</a> before you commit to a beach day up there.</p>"
+    "body": "<p>For the winter season, November through April, the state describes north shores as getting consistent huge and dangerous swells, and says inexperienced surfers and swimmers of any skill level should avoid entering the water at those beaches during high-surf conditions. On this island the north-facing shore is Pololū Valley. West shores get north swell wrapping around to create high surf, and the state lists that in both seasons. Most of it comes in winter. In the University of Hawaiʻi's wave model the waves are biggest from December to February off Kona and the Kohala Coast alike, and even then a typical day has 2 to 3 feet off Kona and 1.5 to 2 feet off Kohala, in the open water about half a mile out. A big swell can come in any month. Hāpuna, Kaunaʻoa, Waialea, Mauʻumae, Spencer, Kīholo, Kua Bay, Makalawena and Mahaiʻula all face roughly west.</p><p>Hāpuna is the one that catches visitors out. It is a wide white-sand beach with a lifeguard, and the state parks warning for it is direct: dangerous rip currents and pounding shore breaks during periods of high surf, and waves over 3 feet high are for experts, with all others to stay out of the water. Check <a href=\"/big-island/today/hapuna\">Hāpuna conditions</a> and <a href=\"/big-island/today/kua_bay\">Kua Bay conditions</a> before you commit to a beach day up there.</p>"
    },
    {
     "h2": "Summer: the Kaʻū south coast turns on",
-    "body": "<p>In the summer season, May through October, the state says large swells can arrive frequently on south shores; in winter it lists those same shores as flat-to-small. On the Big Island that means the Kaʻū coast: Punaluʻu, Whittington and Honuʻapo, Kaʻalualu, Papakōlea and Ka Lae. The more southwest-facing Kona spots pick up the same swell, and <a href=\"/big-island/today/kahaluu\">Kahaluʻu</a> faces south-southwest.</p><p>This coast has no lifeguard for now. Punaluʻu is the only beach in Kaʻū on the state's lifeguarded list, and its county station is closed while the area has no water service (December 2026). Papakōlea, Ka Lae, Kaʻalualu and Whittington are not on it, and they have no shade and long walks or rough tracks between you and help.</p>"
+    "body": "<p>In the summer season, May through October, the state says large swells can arrive frequently on south shores. On the Big Island that means the Kaʻū coast: Punaluʻu, Whittington and Honuʻapo, Kaʻalualu, Papakōlea and Ka Lae. In winter the state lists south shores as flat-to-small. That line is written for all islands, and it does not fit this coast: in the University of Hawaiʻi's wave model the open water off Kaʻū has 4 to 5 feet on a typical day in winter and in summer alike. The more southwest-facing Kona spots pick up the same swell, and <a href=\"/big-island/today/kahaluu\">Kahaluʻu</a> faces south-southwest.</p><p>This coast has no lifeguard for now. Punaluʻu is the only beach in Kaʻū on the state's lifeguarded list, and its county station is closed while the area has no water service (December 2026). Papakōlea, Ka Lae, Kaʻalualu and Whittington are not on it, and they have no shade and long walks or rough tracks between you and help.</p>"
    },
    {
     "h2": "The Hilo and Puna side is a trade-wind coast year round",
@@ -526,8 +530,8 @@
   "keyFacts": [
    "The state's ocean safety guidance runs a summer season from May through October and a winter season from November through April.",
    "North shores, including Pololū, get consistent huge and dangerous swells in the November through April winter season.",
-   "West shores including Hāpuna, Kaunaʻoa, Kua Bay and Makalawena are listed as taking wrapped north swell in both seasons, so the Kohala and Kona coast has no fully calm season.",
-   "South shores including Punaluʻu, Honuʻapo, Ka Lae and Papakōlea get large swells frequently from May through October and are flat-to-small in winter.",
+   "West shores including Hāpuna, Kaunaʻoa, Kua Bay and Makalawena are listed as taking wrapped north swell in both seasons. In the University of Hawaiʻi's wave model their waves are biggest from December to February and smallest from April to October.",
+   "South shores including Punaluʻu, Honuʻapo, Ka Lae and Papakōlea get large swells frequently from May through October. The state lists south shores as flat-to-small in winter, but off Kaʻū a typical day has 4 to 5 feet all year.",
    "The state uses the same wording for east shores in both seasons: strong trade winds can create large, rough waves.",
    "The state parks warning for Hāpuna is that waves over 3 feet high are for experts and all others should stay out of the water.",
    "Hawaiʻi Island has ten lifeguarded beaches on the state's list, staffed 9:30 a.m. to 4:45 p.m., seven days a week. The station at one of them, Punaluʻu, is closed for now (December 2026).",

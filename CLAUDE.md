@@ -71,14 +71,14 @@ read at an offset around the hit.
   months, when the State counted few visitors. For a new year read its twelve monthly reports (the addresses are in the file, December comes out at the end of
   January), change the three lists, `year` and `read` together, and run the builder. An island gets the table once it stands in the file and in `GUIDES`.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
-  title, the weather table by area, the sea temperature line and three question sections from
+  title, the weather table by area, the sea temperature line and five question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
   by weather station and the NOAA Coral Reef Watch sea temperature record, fetched by
   `scripts/fetch_month_weather.py`. It writes between `<!-- mw:... -->` marks, can run again, and keeps the
   guide lists, `llms.txt` and the guide data on the same title. The same script writes the year tables on the four
   `<island>-weather-month-by-month` guides (`<!-- mw:year -->`), each month linked to its page. A column head there is
-  short, so `YEAR[...]["where"]` says in words which station it is. No wave heights on these pages: an open
-  ocean average says nothing about one shore. Half the titles name the areas and half do not: a test to
+  short, so `YEAR[...]["where"]` says in words which station it is. A wave height stands on these pages only by
+  side and by beach (the wave calendar, further down): an average for the whole ocean around an island says nothing about one shore. Half the titles name the areas and half do not: a test to
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
   then `python3 scripts/test_month_weather.py`.
@@ -178,6 +178,20 @@ read at an offset around the hit.
   that are never offered as a place to watch from (Queen's Bath, China Walls). A lifeguard's hours are never given as if they lasted until
   sunset. After a pin moves, a park changes its hours or a beach is added, run `python3 scripts/sunset_months.py --write`, the three builders,
   `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`.
+- In which months the waves are smallest and biggest at a beach, and how high, is in `scripts/data/wave_months.json`, worked out by
+  `scripts/fetch_wave_months.py` from the University of Hawaiʻi's wave model (PacIOOS): the sea half a mile off each beach, from August 2019 on, because the
+  model was changed in July 2019 and gave the trade wind shores a third of the waves before. `scripts/wave_months.py` holds every word that is said of it, once.
+  These say it: the question "When are the waves smallest and biggest at ...?" on 151 beach pages (`scripts/build_today_pages.py`, placed on all four islands by
+  `scripts/add_wave_faq.py`), the question on the 48 month pages with its table and the table of the year on the four surf season guides
+  (`scripts/build_month_weather.py`), the two halves of the year and "When is ... calm?" on the 16 pages of one side of an island (`scripts/build_shore_pages.py`),
+  the height on each row of the eight season pages (`scripts/build_season_pages.py`), and `/hawaii/waves-by-month` with its table file
+  `hawaii/waves-by-month.csv` and the January heights on `/hawaii/calm-beaches-in-winter` (`scripts/build_hawaii_pages.py`). Until Dec 28 2026 83 of our beach
+  pages tied no season to the waves, and the last page said that the calmer water in January is on the south side of every island. That came from the State's
+  winter line for all south facing shores, "Flat-to-small waves.", and it is wrong for Kaʻū, Pohoiki, Sandy Beach and Shipwreck Beach, which have as much sea in
+  winter as in summer: a page that quotes the line names them behind it (`winter_line`). A height always comes with the place it stands for (open water, half a
+  mile out), a small one is never called calm, and none of it is a forecast. The app does not read these numbers. After a beach is added or its pin moves by
+  more than 300 m, fetch again (an hour, with numpy and netCDF4). After any change run these five builders with the scripts that go after them,
+  `python3 scripts/live_map.py`, then `python3 scripts/test_wave_months.py` and `python3 scripts/test_month_weather.py`.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -196,7 +210,8 @@ read at an offset around the hit.
   `scripts/build_today_pages.py` and run `python3 scripts/add_open_today_faq.py`, take the entry out of `closed` in
   `scripts/data/kauai_lists.json` and the Salt Pond lines out of `say` and `guard` in `data/convert-pages.json` (pick a
   new line for Text your group), then run `node scripts/build_assistant_data.mjs`, `node scripts/calm_now.mjs --asset`,
-  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs` and the
+  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs`,
+  `python3 scripts/add_wave_faq.py`, `python3 scripts/build_month_weather.py` and the
   builders above. Pages kept by hand that
   name the closure hold "lists Salt Pond Park", "park is closed" or "Park closed": `today/salt_pond.html`,
   `today/kekaha.html`, `today/pakala.html`, `today/polihale.html` (these three also lost their "Calmer beach nearby" link

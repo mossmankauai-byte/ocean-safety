@@ -32,6 +32,7 @@ import sys
 
 import sunset_months as M
 import today_script
+import wave_months
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -594,7 +595,8 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
-    qa = faqs(b, kw, chans, isl) + [x for x in (sunset_qa(b, name, isl.get("app", key)),) if x] + [map_qa(name, app)]
+    app_key = isl.get("app", key)
+    qa = faqs(b, kw, chans, isl) + [x for x in (wave_months.answer(b, name, app_key), sunset_qa(b, name, app_key)) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
@@ -638,7 +640,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
-                + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
+                + "".join(f"<dt>{e(q)}</dt><dd>{wave_months.link(e(a))}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
     src = [f'Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.',
            f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',

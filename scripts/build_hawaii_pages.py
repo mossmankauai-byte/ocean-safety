@@ -11,14 +11,19 @@ How a page is made
   * Lifeguarded beaches: every beach whose record has a county lifeguard tower, on the four
     islands, grouped by island, with the hours from the record (B.lg) and a link to the beach page.
   * Calm side in winter: the State of Hawaiʻi surf seasons lines for each shore (S.SEASONS),
-    quoted, then the south facing beaches with a lifeguard tower on each island from the records.
-    It names a side of each island, never a "calmest island" verdict.
+    quoted, then the beaches with a lifeguard tower on the side of each island with the smaller waves, each with the height of
+    the sea off it in January (scripts/data/wave_months.json). That is the south shore on Kauaʻi, Maui and Oʻahu and the west
+    facing Kohala Coast on Hawaiʻi Island: until Dec 28 2026 the page said the south side of every island, and Kaʻū, the
+    south of Hawaiʻi Island, has 4 to 5 feet in January. It names a side of each island, never a "calmest island" verdict.
   * Check a beach before you go: the steps, each pointing at the official source that answers it.
   * Island vs island: six pages, one per pair. Counts come from the beach records, the weather table from
     the NOAA normals in scripts/data/climate_normals.json, the season lines from the State page, and the
     drive times and park facts from each island's guide pages. The "pick" lines are by trip, never a verdict on water.
   * Waterfalls, black sand and beginner surf on all four islands, from the activity, trail and beach records.
   * What the parks charge visitors: every state, county and federal place with a fee, from scripts/data/visitor_fees.json.
+  * Waves by month: how high the sea stands off every beach, and in which months it is smallest and biggest, from
+    scripts/data/wave_months.json (scripts/fetch_wave_months.py), in the words of scripts/wave_months.py. The same numbers
+    for all twelve months go into the table file hawaii/waves-by-month.csv, written with the page.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
 
 Usage:
@@ -29,6 +34,8 @@ Usage:
 The tide pages print the next 30 days from scripts/data/tides.json (scripts/fetch_tides.py). Fetch again
 and rebuild them before the file runs out; the build stops if it has.
 """
+import csv
+import io
 import json
 import pathlib
 import sys
@@ -38,6 +45,8 @@ import build_today_pages as T  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_best_pages as B  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+import build_month_weather as M  # noqa: E402
+import wave_months as WM  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 ORDER = ("kauai", "maui", "oahu", "big-island")
@@ -63,7 +72,7 @@ def row(isl, b, extra="", hz=True):
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}{extra}</span><span class="rarrow">→</span></a>')
 
 
-def shell(slug, title, desc, h1, short, lede, body, qa, items):
+def shell(slug, title, desc, h1, short, lede, body, qa, items, more=()):
     url = f"{SITE}/hawaii/{slug}" if slug else f"{SITE}/hawaii/"
     graph = [{"@type": "CollectionPage" if items else "WebPage", "name": h1, "url": url, "dateModified": TODAY,
               "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
@@ -78,6 +87,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items):
     if qa:
         graph.append({"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
+    graph += more
     ld = {"@context": "https://schema.org", "@graph": graph}
     faq_html = ('<section class="faq grp"><h2>Questions visitors ask</h2><dl>'
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>") if qa else ""
@@ -156,8 +166,16 @@ def lifeguards(data):
 
 
 # ── the calm side in winter ─────────────────────────────────────────────────
+def january(isl, b):
+    """how high the sea stands off a beach in January, as a line for its row"""
+    r = WM.at(isl["app"], b["id"])
+    return "" if not r else (f'<span class="rd">Typical day in January: {WM.num(r["typical"][0])} ft half a mile out, one day in ten over '
+                             f'{WM.num(r["one_in_ten"][0])} ft</span>')
+
+
 def calm_side(data):
     W = S.SEASONS["winter"]["lines"]
+    on = lambda key, side, m=0: WM.on_side(key, side, [m])                                                                    # noqa: E731
     quote = "".join(f'<blockquote class="q">{e(S.SHORE_LABEL[s])}: {e(W[s])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
                     for s in ("north", "west", "east", "south"))
     body, items, per = "", [], []
@@ -166,35 +184,45 @@ def calm_side(data):
         rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
                       key=lambda b: (not B.full(b), not T.sheltered(b), S.nm(b)))
         if not rows:
-            # Hawaiʻi Island's guarded beaches face west (the Kona and Kohala coast). Show those with a reef in front,
-            # under the State's west line, instead of leaving the island out.
+            # Hawaiʻi Island: the south facing Kaʻū coast has no tower, and its waves are not the smaller ones. Those of the west facing Kohala Coast are.
             rows = sorted([b for b in data[key] if S.shore(b) == "west" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
                           key=lambda b: (not T.sheltered(b), S.nm(b)))
             if not rows: continue
             items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
-            body += (f'<div class="grp"><h2>{e(isl["label"])}: no south facing beach has a tower; these face west</h2>'
-                     f'<p class="note">The State\'s winter line for west facing shores: "{e(W["west"])}" Read the NWS surf forecast for the day.</p>'
-                     + "".join(row(isl, b) for b in rows)
+            per.append((isl["label"], rows))
+            body += (f'<div class="grp"><h2>{e(isl["label"])}: beaches with a lifeguard tower on the west facing Kohala Coast</h2>'
+                     f'<p class="note">Here the south is not the side with the smaller waves: on a typical day in January the sea has {on("hawaii", "Kaʻū")} off the Kaʻū coast and '
+                     f'{on("hawaii", "Kohala")} off the Kohala Coast. The State\'s winter line for west facing shores: "{e(W["west"])}" Read the NWS surf '
+                     "forecast for the day.</p>"
+                     + "".join(row(isl, b, january(isl, b)) for b in rows)
                      + f'<p class="note">More in <a href="/seasons/{key}-beaches-in-winter">{e(isl["label"])} beaches in winter</a>.</p></div>')
             continue
         per.append((isl["label"], rows))
         items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
         body += (f'<div class="grp"><h2>{e(isl["label"])}: south facing beaches with a lifeguard tower</h2>'
-                 + "".join(row(isl, b) for b in rows)
+                 + "".join(row(isl, b, january(isl, b)) for b in rows)
                  + left_out([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b) and b.get("park_closed")])
                  + f'<p class="note">More in <a href="/seasons/{key}-beaches-in-winter">{e(isl["label"])} beaches in winter</a>.</p></div>')
     first = "; ".join(f"{lab}: {B.names(r[:3])}" for lab, r in per)
+    warm = [round(M.sea(isl)[0]) for isl in json.loads(M.DATA.read_text(encoding="utf-8"))["islands"].values()]
     qa = [("Which Hawaiian island has the calmest beaches in January?",
-           "No island is calm all the way around in January. Every island gets the big winter swell on its north facing shores, "
-           f"and the State of Hawaiʻi describes south facing shores in winter as \"{W['south']}\" So the calmer water in January "
-           f"is on the south side of each island. South facing beaches with a lifeguard tower include {first}."),
+           "It goes by the shore, not by the island: every island gets the big winter swell on its north facing shores. On a typical day in January the open water "
+           f"half a mile out has {on('maui', 'South Maui')} in South Maui, {on('hawaii', 'Kohala')} on the Kohala Coast of Hawaiʻi Island, {on('oahu', 'South Shore')} on "
+           f"the south shore of Oʻahu and {on('kauai', 'South Shore')} on the south shore of Kauaʻi. The north shores of Kauaʻi and Oʻahu have {on('kauai', 'North Shore')} "
+           f"and {on('oahu', 'North Shore')}. Beaches with a lifeguard tower on the sides with the smaller waves include {first}."),
+          ("Can you swim in Hawaiʻi in January?",
+           f"Many people do. The ocean averages {min(warm)}°F to {max(warm)}°F around the islands then. What decides it is the beach and the day: north facing shores have "
+           "their biggest waves in January, and a swell can wrap around to the other sides. Pick a beach with a lifeguard tower on the side with the smaller waves, "
+           "and read its waves and alerts that morning."),
           ("Is the north shore rough in winter?",
            f"The State of Hawaiʻi's winter line for north facing shores, November through April, is \"{W['north']}\""),
           ("Do west facing beaches get big surf in winter?",
            f"Sometimes. The State's winter line for west facing shores is \"{W['west']}\" Read the NWS surf forecast for the day."),
           ("Does the calm side change in summer?",
-           "Yes. From May through October the State describes south facing shores as \"" + S.SEASONS["summer"]["lines"]["south"]
-           + "\" and north facing shores as \"" + S.SEASONS["summer"]["lines"]["north"] + "\""),
+           "On most islands. From May through October the State describes south facing shores as \"" + S.SEASONS["summer"]["lines"]["south"]
+           + "\" and north facing shores as \"" + S.SEASONS["summer"]["lines"]["north"] + "\" On a typical day in July the open water has "
+           f"{on('kauai', 'North Shore', 6)} on the north shore of Kauaʻi and {on('oahu', 'South Shore', 6)} on the south shore of Oʻahu. South Maui stays small, at "
+           f"{on('maui', 'South Maui', 6)}."),
           ("Anything else to watch on south shores?",
            "Box jellyfish come in on some south and leeward shores about 8 to 12 days after each full moon. "
            "Each island has a calendar page with the dates.")]
@@ -202,13 +230,139 @@ def calm_side(data):
             + '<div class="grp"><h2>Box jellyfish dates</h2><ul class="list">'
             + "".join(f'<li><a href="/{k}/beaches/box-jellyfish-calendar-{k}">Box jellyfish calendar, {e(ISL[k]["label"])}</a></li>'
                       for k in ORDER if (ROOT / f"{k}/beaches/box-jellyfish-calendar-{k}.html").exists()) + "</ul></div>")
-    lede = ("In January the calmer water on every Hawaiian island is on its south facing shores. North facing shores take the big "
-            "winter swells. That is the State of Hawaiʻi's surf season pattern, quoted below. Below it, the south facing beaches "
-            "with a lifeguard tower on Kauaʻi, Maui and Oʻahu. On Hawaiʻi Island the towers are on the west facing Kona and Kohala coast.")
-    return shell("calm-beaches-in-winter", "Calmest Hawaiʻi beaches in January and winter: the south side of each island | OceanSafe",
-                 "Which Hawaiian island has the calmest beaches in January? The south facing shore of each one. The State's winter surf lines "
-                 "and the south facing beaches with a lifeguard tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
-                 "Calmer beaches in January and winter: the south side of every island", "Calm side in winter", lede, body, qa, items)
+    lede = ("In January the smallest waves in Hawaiʻi are off South Maui, West Maui from Olowalu to Kāʻanapali, the Kohala Coast of Hawaiʻi Island and Waikīkī. On "
+            "Kauaʻi the south shore around Poʻipū has the smallest. North facing shores take the big winter swells. Here is what the State says about each shore, and "
+            "the beaches with a lifeguard tower on the side of each island with the smaller waves, with the height of the sea on a typical day in January. The "
+            f"heights are for the open water half a mile out, from the University of Hawaiʻi's wave model, {WM.years()}. All months: "
+            f'<a href="{WM.PAGE}">{WM.PAGE_NAME}</a>.')
+    return shell("calm-beaches-in-winter", "Calmest Hawaiʻi Beaches in January and Winter | OceanSafe",
+                 "Which Hawaiian island has the calmest beaches in January? It goes by the shore: South Maui, the Kohala Coast, Waikīkī and Poʻipū, with wave heights.",
+                 "Calmer beaches in January and winter, shore by shore", "Calm side in winter", lede, body, qa, items)
+
+
+# ── waves by month ──────────────────────────────────────────────────────────
+GLOSSARY = "https://forecast.weather.gov/glossary.php?word=wave+height"
+WAVE_FILE = "hawaii/waves-by-month.csv"
+
+
+def in_model(data):
+    """[(island key, record, its waves), ...] for every beach with a page that is open and that the model has water for"""
+    return [(key, b, r) for key in ORDER for b in data[key] if not b.get("park_closed") for r in [WM.at(ISL[key]["app"], b["id"])] if r]
+
+
+def wave_cells(r):
+    """the two cells of a beach: its small and its big months, or one wide cell where no month stands out"""
+    line = lambda run, day, ten: f"{WM.short(run)}<br><strong>{WM.num(day)}</strong> / {WM.num(ten)} ft"                          # noqa: E731
+    if WM.has_season(r):
+        return f"<td>{line(*r['small'])}</td><td>{line(*r['big'])}</td>"
+    low, high = WM.num(min(r["typical"])), WM.num(max(r["typical"]))
+    w, s = WM.num(r["winter"][1]), WM.num(r["summer"][1])
+    ten = f"{w} ft" if w == s else f"{w} ft Nov to Apr, {s} ft May to Oct"
+    return f"<td colspan=\"2\">No month stands out<br><strong>{low if low == high else f'{low} to {high}'}</strong> / {ten}</td>"
+
+
+def wave_list(key, rows):
+    """every beach of an island by side, smallest waves of the big months first"""
+    isl, out = ISL[key], ""
+    for side, where in WM.SIDES[isl["app"]].items():
+        some = sorted([(b, r) for k, b, r in rows if k == key and b["r"] == side], key=lambda x: (x[1]["big"][1], x[1]["big"][2], S.nm(x[0])))
+        out += (f'<tr><th colspan="3">{e(WM.cap(where))}</th></tr>'
+                + "".join(f'<tr><td><a href="{isl["page"](b["id"])}">{e(S.nm(b))}</a>'
+                          + ('<br><span class="hz">Hazard beach</span>' if WM.flagged(b, isl["app"]) else "") + f"</td>{wave_cells(r)}</tr>" for b, r in some))
+    return out
+
+
+def waves_by_month(data):
+    """When the waves are smallest and biggest at each beach of the four islands, and how high."""
+    rows, d = in_model(data), WM.data()
+    body = ('<div class="grp"><h2>How to read the heights</h2><p class="note">Each height is for the open water about half a mile off the beach, not for the '
+            f'sand. It is the significant wave height: the average of the highest third of the waves (<a href="{GLOSSARY}" rel="noopener">National Weather '
+            "Service</a>). Single waves can be close to twice as high. A typical day is the middle one of all the days read in those months, and one day in "
+            "ten goes over the second height.</p>"
+            '<p class="note">At the beach itself a long swell can break higher than it stands out there, and a reef, a bay or a breakwater can make the waves smaller. '
+            "A small number is not an all clear: rip currents and shorebreak are there on small days too, and a big swell can come in any month. On the "
+            "day, read the waves, the wind and the alerts on the page of the beach. At a hazard beach OceanSafe does not suggest getting in, in any month.</p></div>")
+    for key in ORDER:
+        isl = ISL[key]
+        cfg = M.ISL[isl["app"]]
+        surf = f"/{cfg['dir']}/{cfg['stem'].removesuffix('-in-')}-surf-season-when-each-shore-is-calm"
+        gone = [b for b in data[key] if b.get("park_closed")]
+        name = f"{isl['label']} (Big Island)" if key == "big-island" else isl["label"]
+        body += (f'<div class="grp"><h2>{e(name)} waves by month</h2><p>{e(WM.year_line(isl["app"]))}</p>{M.wave_year_table(isl["app"])}'
+                 + (f'<p class="note">{e(WM.also(isl["app"]))}</p>' if WM.also(isl["app"]) else "")
+                 + f'<h3 style="margin:18px 0 6px">Every beach on {e(isl["label"])}: when the waves are smallest and biggest</h3>'
+                 '<p class="note">The months, then the height of a typical day / the height that one day in ten goes over.</p>'
+                 '<table class="rd"><tbody style="vertical-align:top"><tr><th>Beach</th><th>Smallest waves</th><th>Biggest waves</th></tr>'
+                 f"{wave_list(key, rows)}</tbody></table>{left_out(gone)}"
+                 f'<p class="note">More: <a href="{surf}">{e(isl["label"])} surf season by shore</a> &middot; '
+                 f'<a href="/seasons/{key}-beaches-in-winter">{e(isl["label"])} beaches in winter</a> &middot; '
+                 f'<a href="/seasons/{key}-beaches-in-summer">in summer</a></p></div>')
+    models = ", ".join(f'<a href="{d["source_url"][ISL[k]["app"]]}" rel="noopener">{e(ISL[k]["label"])}</a>' for k in ORDER)
+    body += ('<div class="grp"><h2>Where the heights come from</h2><p class="note">They are worked out from the wave model that the University of Hawaiʻi runs for the '
+             f"water around each island ({models}). We read it at noon in Hawaiʻi on two days in five, {WM.years()}, {d['days']:,} days in all, and took its points "
+             "0.4 to 1.3 km off each beach, in the directions in which the coast looks at the open sea. It is a model, not a measurement. Earlier years are left out, "
+             "because the model was changed in July 2019 and had much smaller waves on the trade wind shores before that. It has no water for a crater or a "
+             "harbor, so Hanauma Bay and Kahului Harbor are missing.</p>"
+             f'<p class="note">All twelve months for every beach, both heights, are in one table file: <a href="/{WAVE_FILE}">waves-by-month.csv</a>. You may '
+             "use it. Please name the source: PacIOOS, University of Hawaiʻi, worked out by OceanSafe, with a link to this page.</p>"
+             '<p class="note">The Pacific Islands Ocean Observing System (PacIOOS) is funded through the National Oceanic and Atmospheric Administration (NOAA) as a '
+             "Regional Association within the U.S. Integrated Ocean Observing System (IOOS). PacIOOS is coordinated by the University of Hawaiʻi School of Ocean and "
+             "Earth Science and Technology (SOEST). It gives the data out for free and says that they may contain inaccuracies.</p></div>")
+    on = lambda key, side, m: WM.on_side(key, side, [m])                                                                      # noqa: E731
+    waimea = WM.at("oahu", "waimea_bay")
+    small = [(key, b) for key, b, r in rows if WM.step(max(r["typical"])) <= 2 and WM.step(max(r["one_in_ten"])) <= 3 and not WM.flagged(b, ISL[key]["app"])]
+    qa = [("When is big wave season in Hawaiʻi?",
+           "On the north shores, from about November to March. In the open water half a mile out, a typical day in January has "
+           f"{on('kauai', 'North Shore', 0)} on the north shore of Kauaʻi, {on('oahu', 'North Shore', 0)} on the North Shore of Oʻahu and "
+           f"{on('maui', 'North Shore', 0)} on the north shore of Maui. In July it has {on('kauai', 'North Shore', 6)}, {on('oahu', 'North Shore', 6)} and "
+           f"{on('maui', 'North Shore', 6)}. The State's ocean safety guidance counts the winter season from November through April."),
+          ("Which Hawaiian island has the smallest waves in January?",
+           "It goes by the shore, not by the island. On a typical day in January the open water half a mile out has "
+           f"{on('maui', 'South Maui', 0)} in South Maui, {on('hawaii', 'Kohala', 0)} on the Kohala Coast of Hawaiʻi Island, {on('oahu', 'South Shore', 0)} on the "
+           f"south shore of Oʻahu and {on('kauai', 'South Shore', 0)} on the south shore of Kauaʻi, against {on('kauai', 'North Shore', 0)} on the north shore "
+           f"of Kauaʻi and {on('oahu', 'North Shore', 0)} on the North Shore of Oʻahu."),
+          ("Do the south shores have big waves in summer?",
+           f"They have their bigger months then, but the difference is small. On the south shore of Oʻahu a typical day has {on('oahu', 'South Shore', 6)} in July and "
+           f"{on('oahu', 'South Shore', 0)} in January, and on the south shore of Kauaʻi {on('kauai', 'South Shore', 6)} and {on('kauai', 'South Shore', 0)}. A south swell "
+           "can still come up to High Surf Advisory height, so read the alert for the day."),
+          ("How big are the waves on the North Shore of Oʻahu?",
+           f"In the open water half a mile off Waimea Bay, a typical day has {WM.about(waimea['typical'][0])} in January and {WM.about(waimea['typical'][6])} in July. One "
+           f"day in ten goes over {WM.feet(waimea['one_in_ten'][0])} in January. A long winter swell breaks higher at the beach than it stands out there."),
+          ("Which beaches have small waves all year?",
+           f"Off {len(small)} of the beaches on this page a typical day has 2 feet or less in every month, and one day in ten goes over 3 feet at most: "
+           + "; ".join(f"{ISL[key]['label']}: {', '.join(S.nm(b) for k, b in small if k == key)}" for key in ORDER if any(k == key for k, _ in small))
+           + ". Small waves are not the only thing to check: read the page of the beach for its currents, its bottom and its lifeguard hours.")]
+    lede = (f"In which months are the waves small, and in which are they big? Here is the answer for {len(rows)} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, in feet, "
+            f"from the University of Hawaiʻi's wave model for {WM.years()}. On the north shores the big months are November to March. In South Maui and on the "
+            "Kohala Coast the waves are small for most of the year.")
+    title = "Hawaiʻi Waves by Month: Wave Heights Beach by Beach | OceanSafe"
+    h1 = "Hawaiʻi waves by month, beach by beach"
+    what = (f"How high the sea stands off {len(rows)} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island in each month of the year, in feet of significant wave height: the "
+            f"height of a typical day and the height that one day in ten goes over. Worked out from the PacIOOS nearshore wave models, {WM.years()}.")
+    ends = [f for f in (min, max)]
+    lat, lon = ([f(b[c] for _, b, _ in rows) for f in ends] for c in ("lat", "lon"))
+    dataset = {"@type": "Dataset", "name": "Wave heights by month off the beaches of Hawaiʻi", "description": what, "url": SITE + WM.PAGE, "isAccessibleForFree": True,
+               "creator": {"@type": "Organization", "name": "OceanSafe", "url": SITE + "/"}, "dateModified": TODAY,
+               "isBasedOn": [d["source_url"][ISL[k]["app"]] for k in ORDER], "creditText": "PacIOOS, University of Hawaiʻi, worked out by OceanSafe",
+               "temporalCoverage": f"{d['from']}/{d['to']}",
+               "spatialCoverage": {"@type": "Place", "name": "Hawaiʻi", "geo": {"@type": "GeoShape", "box": f"{lat[0]:.2f} {lon[0]:.2f} {lat[1]:.2f} {lon[1]:.2f}"}},
+               "measurementTechnique": "SWAN nearshore wave model on a grid of about 500 meters, read at noon in Hawaiʻi on two days in five",
+               "variableMeasured": [{"@type": "PropertyValue", "name": f"Significant wave height, {n}", "unitText": "feet"}
+                                    for n in ("typical day of the month (median)", "height that one day in ten goes over (90th percentile)")],
+               "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{SITE}/{WAVE_FILE}"}]}
+    return shell(WM.PAGE.rsplit("/", 1)[1], title,
+                 f"In which months the waves are smallest and biggest at {len(rows)} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, and how high they run on a typical day.",
+                 h1, "Waves by month", lede, body, qa, [], [dataset])
+
+
+def wave_file(data):
+    """the table file: one row for each beach, feet, twelve typical days and twelve heights that one day in ten goes over"""
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(["island", "side", "beach", "latitude", "longitude", *(f"{k}_{m[:3].lower()}_ft" for k in ("typical_day", "one_day_in_ten_over") for m in WM.MONTHS), "page"])
+    for key, b, r in in_model(data):
+        w.writerow([ISL[key]["label"], T.clean(b["r"]), S.nm(b), b["lat"], b["lon"], *r["typical"], *r["one_in_ten"], SITE + ISL[key]["page"](b["id"])])
+    return out.getvalue()
 
 
 # ── check a beach before you go ─────────────────────────────────────────────
@@ -886,6 +1040,7 @@ def daily_pages(data):
 VS = [(pair_slug(a, b), " vs ".join("Big Island" if k == "big-island" else SHORT[k] for k in (a, b))) for a, b in PAIRS]
 PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
+         ("waves-by-month", "Waves by month, beach by beach"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
          ("state-park-fees", "What the parks charge visitors"),
@@ -915,6 +1070,7 @@ def build():
     lg_html, n = lifeguards(data)
     pages = {"hawaii/lifeguarded-beaches.html": lg_html,
              "hawaii/calm-beaches-in-winter.html": calm_side(data),
+             "hawaii/waves-by-month.html": waves_by_month(data),
              "hawaii/check-a-beach-before-you-go.html": check_page(),
              "hawaii/waterfalls.html": waterfalls(data),
              "hawaii/state-park-fees.html": park_fees(),
@@ -940,6 +1096,8 @@ def main():
         for p, h in pages.items():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
+        if "hawaii/waves-by-month.html" in pages:
+            (ROOT / WAVE_FILE).write_text(wave_file({k: beaches(k) for k in ORDER}), encoding="utf-8")
         added = T.update_sitemap(urls)
         print(f"built {len(pages)} statewide pages; {added} new sitemap entries")
     else:

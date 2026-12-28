@@ -31,7 +31,8 @@
 - High surf warning today in Hawaiʻi: every High Surf Advisory and High Surf Warning in effect, the shores it names, when it ends and the beaches it covers, with the time it was read, rewritten a few times a day: https://oceansafety.app/hawaii/high-surf-warning-today
 - Brown water advisories today, one page per island: every water advisory the State Department of Health has open, place by place, with the day it was posted, and how often the State has posted one at each beach since May 2023. Kauaʻi: https://oceansafety.app/hawaii/brown-water-advisory-kauai Maui: https://oceansafety.app/hawaii/brown-water-advisory-maui Oʻahu: https://oceansafety.app/hawaii/brown-water-advisory-oahu Hawaiʻi Island: https://oceansafety.app/hawaii/brown-water-advisory-big-island
 - Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
-- Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
+- Calmer beaches in January and winter, shore by shore, with the height of the waves on a typical January day: https://oceansafety.app/hawaii/calm-beaches-in-winter
+- Hawaiʻi waves by month: when the waves are smallest and biggest at 151 beaches on four islands, and how high, from the University of Hawaiʻi's wave model: https://oceansafety.app/hawaii/waves-by-month
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
 - Box jellyfish calendar for Hawaiʻi, the windows after each full moon for the next 12 months: https://oceansafety.app/hawaii/box-jellyfish-calendar
