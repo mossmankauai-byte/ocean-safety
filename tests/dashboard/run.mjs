@@ -1,6 +1,6 @@
 // The Dashboard's Today tab and Home card on made up days: node tests/dashboard/run.mjs
 // Their scripts run in Node as they stand in dashboard.html, on a page that only keeps text. Each day here sets the clock, the weather
-// feed, the Weather Service's alerts and the State's water answer, then reads what the front desk would. No browser and no network.
+// feed, the Weather Service's surf, storm and flood alerts and the State's water answer, then reads what the front desk would. No browser and no network.
 // Until Dec 27 2026 the tab never named a surf alert, offered a park the County had closed and two trails the State had closed, and
 // on another island it read Kauaʻi's beaches with that island's surf.
 // Another file can be read in place of dashboard.html: node tests/dashboard/run.mjs <file>
@@ -443,6 +443,96 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   // the all clear: the next answer no longer holds it
   const F = await open({ alerts: [one('Tsunami Warning')] }); F.day.alerts = []; await F.pass(11 * 6e4);
   ok(!F.strip().length && F.list('Beaches').rows.length === 3, `after the all clear: ${JSON.stringify(F.strip())}`);
+}
+
+// ---- 19. flood alerts: the days of tests/nws/flood.json, moved to Dec 27 at the same hour. Which alert speaks of which place is asked of the
+// guide's own rule (scripts/nws_flood.inc.js, tested in tests/nws/flood.mjs) with the guide's own records, so a pin or a stream that is missing
+// from the Dashboard's tables shows
+{
+  const NAMES = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, FLOOD = /Flood (Warning|Advisory|Watch)/;
+  const CALL = { 'Flash Flood Warning': 'Keep away from streams', 'Flood Warning': 'Keep away from streams and low ground', 'Flood Advisory': 'Keep out of streams', 'Flood Watch': 'Be ready for streams to rise' };
+  const guide = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const recs = name => { const m = guide.match(new RegExp(`^(?:let|const) ${name}\\s*=\\s*\\[`, 'm')), i = m.index + m[0].length - 1; return vm.runInNewContext('(' + guide.slice(i, guide.indexOf('\n];', i) + 2) + ')', { RULES: new Proxy({}, { get: () => () => () => false }), _roughOut: () => false }); };
+  const REC = Object.fromEntries([...recs('B').map(x => ['beach:' + x.id, x]), ...recs('HIKES').map(x => ['hike:' + x.id, x]), ...recs('ACTS').map(x => ['act:' + x.id, x]), ...recs('FMARKETS').map(x => ['market:' + x.id, x])]);
+  const TOUR = Object.fromEntries(recs('TOURS_LIBRARY').map(t => [t.id, t])), GID = Object.fromEntries([...TODAY.matchAll(/\{ id:'(\w+)', gid:'(\d+)'/g)].map(m => [m[1], m[2]]));
+  const days = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/flood.json'), 'utf8')), midnight = hst(24) - 1;
+  ok(days.length === 6 && Object.keys(GID).length === 8, 'the flood days or the kinds of tours are not all here');
+  for (const d of days) {
+    const by = Date.parse(d.now) - hst(10), back = t => t && new Date(Date.parse(t) - by).toISOString(), at = hst(10);
+    const alerts = d.features.map(f => ({ ...f, properties: { ...f.properties, onset: back(f.properties.onset), ends: back(f.properties.ends) } }));
+    class Then extends Date { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } }
+    const rule = vm.createContext({ Date: Then }); vm.runInContext(fs.readFileSync(path.join(ROOT, 'scripts/nws_surf.inc.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts/nws_flood.inc.js'), 'utf8'), rule);
+    const floods = rule.nwsFloods({ features: alerts }), rank = a => (a ? rule.nwsFloodRank(a) : 0);
+    // the alert at a place of the guide in those hours. One that is one of our beaches answers as that beach
+    const there = (key, t0, t1) => { const r = REC[key], x = r.beach_id ? REC['beach:' + r.beach_id] : r; return rule.nwsFlood(floods, { isl: 'kauai', lat: x.lat, lon: x.lon, km: Math.min(12, Math.max(3, (x.length_mi || 0) * 1.609 / (x.shape === 'one way' ? 1 : 2))), wet: !!x.stream }, t0, t1); };
+    const wet = key => { const r = REC[key]; return !!(r.beach_id ? REC['beach:' + r.beach_id] : r).stream; };
+    for (const isl of Object.keys(NAMES)) {
+      const kauai = isl === 'kauai', big = (d.big || {})[isl], halt = big && !/Watch$/.test(big), day = `${d.name}, ${isl}`;
+      const own = floods.filter(a => a.to > at && a.from <= at + 864e5 && rule.nwsFloodAt(a, { isl, wet: 1 })), now = own.filter(a => a.from <= at);
+      const D = await open({ at, alerts, slug: kauai ? '' : 'a-hotel', island: isl }), out = await always(D, day), strip = D.strip().filter(s => FLOOD.test(s.text)), home = D.home();
+      if (!own.length) { ok(!/Flood/.test(out), `${day}: a flood alert of another island, or one that is over, is named: ${(out.match(/.{40}Flood.{60}/) || [''])[0]}`); if (kauai && !big) ok(D.list('Beaches').rows.length === 3 && D.list('Beaches').rows.every(r => r.level === 'good'), `${day}: ${JSON.stringify(D.list('Beaches').rows)}`); continue; }
+      ok(strip.length === own.length && own.every(a => strip.some(s => s.text.startsWith(a.ev) && s.text.includes(`${NAMES[isl]}. ${CALL[a.ev]}. A National Weather Service ${a.ev} ${a.from <= at ? 'is in effect' : 'starts'}`) && s.level === (rank(a) > 1 ? 'skip' : 'fair') && s.text.includes('The latest from the Weather Service: weather.gov/hfo.') && s.text.includes(a.area.length ? (kauai ? 'of Kauaʻi' : 'for part of') : `${a.ev} for ${NAMES[isl]}.`))), `${day}: the top says ${JSON.stringify(strip)}`);
+      ok(now.every(a => home.includes(`${a.ev} for ${a.area.length ? 'part of ' : ''}${NAMES[isl]}. ${CALL[a.ev]}. A National Weather Service ${a.ev} is in effect`)) && own.every(a => now.includes(a) || !home.includes(a.ev)) && (/Waves/.test(home) || big || /Surf alert/.test(home)), `${day}: Home says "${home}"`);
+      ok(own.every(a => D.day && out.includes(a.ev)), `${day}: the printed card or the tab leaves one out`);
+      // a warning stands before high surf, an advisory or a watch after it
+      const order = D.strip().map(s => (/^(Tsunami|Hurricane|Tropical)/.test(s.text) ? 0 : /^High Surf/.test(s.text) ? 2 : s.level === 'skip' ? 1 : 3)); ok(order.every((x, i) => !i || order[i - 1] <= x), `${day}: the lines stand as ${order}`);
+      if (!kauai || halt) continue;
+
+      // every beach, trail, sight and market of the lists, and its note
+      for (const [cat, kind, list] of [['beaches', 'beach', 'Beaches'], ['hikes', 'hike', 'Trails'], ['activities', 'act', TABS[3]]]) for (const { id } of DATA[cat]) {
+        if (HAZARD.has(id) && kind === 'beach') continue;
+        const key = `${kind}:${id}`, a = there(key, at, kind === 'beach' ? at : midnight), next = there(key, at, at + 864e5), n = await D.note(key), row = D.row(list, id), off = D.list(list).off;
+        const shut = rank(a) > 1 && kind !== 'beach' || rank(a) > 0 && wet(key), roof = kind === 'act' && (INFO.P[id].tags || []).some(t => t === 'indoor' || t === 'rain_ok');
+        const say = `${day}: ${key} (${a ? a.ev : 'nothing'}${wet(key) ? ', by a stream' : ''})`;
+        ok(off.includes(NAME[id]) === shut, `${say}: the line under the list says "${off}"`);
+        // off for the day: a beach and a trail for the rest of it, a sight until the alert is over
+        const later = D.band().slice(1).includes('good');
+        if (shut) ok(!row && !(kind !== 'act' && later) && (later ? /^(Best time|Indoor)/ : /^Not/).test(D.best()), `${say}: ${JSON.stringify(row)} [${D.band()}] "${D.best()}"`);
+        else if (rank(a) && !(kind === 'beach' && rank(a) < 0) && !roof) ok(!row || (row.level === 'fair' && row.sub.includes(`${a.ev} in effect`)), `${say}: ${JSON.stringify(row)}`);
+        else if (!next) ok(!FLOOD.test(n) && (!row || !FLOOD.test(row.sub)), `${say}: the note or the row names a flood alert: ${(n.match(/.{60}Flood.{60}/) || [''])[0]}`);
+        const named = a || next;
+        if (named) ok(n.includes(`A National Weather Service ${named.ev} ${named.from <= at ? 'is in effect' : 'starts'}`) && n.includes(wet(key) ? (kind === 'hike' ? 'A stream crosses this trail or runs by it.' : kind === 'beach' || REC[key].beach_id ? 'A stream reaches the sea here' : 'A stream or a river runs by this place.') : named.area.length ? 'the area it covers, or close to it.' : named.ev), `${say}: the note says "${n.slice(0, 400)}"`);
+        ok(kind !== 'beach' || rank(a) < 1 || !/Best time: (6 to 9|9 to 11) am/.test(D.best()), `${say}: the best time is one that is over, or one under the alert: "${D.best()}"`);
+      }
+      // the tours, as in the guide: where the guests meet, the river the kayaks go up, and for a tour that drives a flood warning anywhere
+      for (const [id, gid] of Object.entries(GID)) {
+        const t = TOUR[gid], pin = t.stream ? { lat: t.stream[0], lon: t.stream[1], wet: true } : t.lat ? { lat: t.lat, lon: t.lon, wet: false } : null;
+        const here = pin && rule.nwsFlood(floods, { isl: 'kauai', km: 3, ...pin }, at, midnight), any = pin || t.category === 'water' ? null : rule.nwsFlood(floods, { isl: 'kauai', wet: 1 }, at, midnight), a = here || (rank(any) > 1 ? any : null);
+        const n = await D.note('tour:' + id), row = D.row('Tours', id), off = D.list('Tours').off, no = !!t.stream && rank(a) > 1, say = `${day}: tour ${id} (${a ? a.ev : 'nothing'})`;
+        ok(off.includes({ kayak: 'Wailua River kayak' }[id] || '-') === no && (!no || (!row && D.band().every(l => l === 'skip') && D.best() === `Not today. ${a.ev} in effect.`)), `${say}: "${off}" [${D.band()}] "${D.best()}"`);
+        ok(!!a === FLOOD.test(n) && (!a || no || (n.includes(`${a.ev} in effect. Ask the operator before you book.`) && (!row || row.level === 'fair'))), `${say}: ${JSON.stringify(row)} "${n.slice(0, 200)}"`);
+      }
+      const card = await D.print(); ok(own.every(a => card.includes(`Kauaʻi. ${CALL[a.ev]}.`)), `${day}: the printed card says "${card.slice(0, 400)}"`);
+    }
+  }
+
+  // the first day of the file by name: what is off, what is gold, and the shores
+  const move = f => ({ ...f, properties: { ...f.properties, onset: new Date(hst(9.2)).toISOString(), ends: new Date(hst(12.25)).toISOString() } }), day = 'a warning over Hanalei until 12:15';
+  const D = await open({ at: hst(10), alerts: [move(days[0].features[0])], events: [{ id: 9, title: 'Hula by the bay', start: '2026-12-27T17:00:00-10:00', end: '2026-12-27T20:00:00-10:00', venue: { name: 'The pier', city: 'Hanalei', lat: 22.21, lon: -159.5 } }, { id: 8, title: 'Slack key', start: '2026-12-27T17:00:00-10:00', end: '2026-12-27T20:00:00-10:00', venue: { name: 'The hall', city: 'Kōloa', lat: 21.905, lon: -159.465 } }] });
+  ok(D.strip()[0].text.startsWith('Flash Flood Warning on the north and west sides of Kauaʻi. Keep away from streams.') && D.strip()[0].text.includes('until Sun Dec 27, 12:15 PM.') && D.strip()[0].text.includes('Keep guests away from trails, streams and waterfalls there.'), `${day}: ${JSON.stringify(D.strip())}`);
+  ok(D.wheel().North.level === 'fair' && /ft, Flash Flood Warning$/.test(D.wheel().North.text) && D.wheel().South.level === 'good' && !/Flood/.test(D.wheel().South.text), `${day}: ${JSON.stringify(D.wheel())}`);
+  ok(D.list('Beaches').off === `Not today: ${NAME.hanalei} (Flash Flood Warning).` && D.list('Beaches').rows.map(r => r.id).join() === 'poipu,salt_pond,kekaha', `${day}: ${D.list('Beaches').text}`);
+  ok(!D.row('Trails', 'kalalau_2mi') && D.list('Trails').off.includes(NAME.kalalau_2mi) && D.row('Trails', 'canyon').level === 'good', `${day}: ${D.list('Trails').text}`);
+  ok(!D.list('Events').rows.some(r => r.id === '9') && D.list('Events').rows.some(r => r.id === '8'), `${day}: the events are ${JSON.stringify(D.list('Events').rows)}`);
+  const lookout = await D.note('act:hanalei_lookout'); ok(D.band().join() === 'good,skip,skip,good,good' && D.best().startsWith('Best time: 2 to 4 pm. Flash Flood Warning for part of the day.') && lookout.includes('Flash Flood Warning. Keep away from streams'), `${day}: the lookout reads [${D.band()}] "${D.best()}"`);
+  await D.note('beach:hanalei'); ok(D.band().join() === 'good,skip,skip,skip,skip' && D.best() === 'Not a swim day here. Flash Flood Warning.', `${day}: Hanalei reads [${D.band()}] "${D.best()}"`);
+  await D.note('beach:anini'); ok(D.band().join() === 'good,fair,fair,good,good' && D.best().startsWith('Best time: 2 to 4 pm.'), `${day}: ʻAnini reads [${D.band()}] "${D.best()}"`);
+  await D.when('evening'); ok(D.row('Trails', 'awaawapuhi') || D.list('Trails').rows.length === 2, `${day}: this evening the trails are ${D.list('Trails').text}`); ok(!/Flash Flood/.test(D.list('Trails').off), `${day}: this evening a trail is off for an alert that is over by then`);
+  // the feed is down: the warning stays up until its own end, and the weather feed down says it as well
+  await D.when('now'); D.day.alerts = null; await D.pass(60 * 6e4); ok(D.strip().length === 2 && D.strip()[0].text.startsWith('Flash Flood Warning') && D.strip()[1].text.startsWith('Surf alerts could not be checked.'), `${day}, then no answer: ${JSON.stringify(D.strip())}`);
+  const E = await open({ at: hst(10), wx: null, alerts: [move(days[0].features[0])] }); ok(E.strip().length === 1 && E.list('Trails').off.includes(NAME.kalalau_2mi) && E.home().includes('Flash Flood Warning for part of Kauaʻi.'), `${day}, no weather: ${E.list('Trails').text}`);
+  // two valleys at the same hours are one line, and a second one of its kind does not say again what to do
+  const other = (lon, to) => { const f = structuredClone(days[0].features[1]); f.geometry.coordinates[0] = f.geometry.coordinates[0].map(([x, y]) => [x + lon, y - .1]); f.properties.event = 'Flash Flood Warning'; const m = move(f); m.properties.ends = new Date(to).toISOString(); return m; };
+  const T = await open({ at: hst(10), alerts: [move(days[0].features[0]), other(-.08, hst(12.25))] }); ok(T.strip().length === 1 && /^Flash Flood Warning (for Kauaʻi|on the north, .*sides of Kauaʻi)\./.test(T.strip()[0].text), `two valleys: ${JSON.stringify(T.strip())}`);
+  const U = await open({ at: hst(10), alerts: [move(days[0].features[0]), other(-.08, hst(14))] }); ok(U.strip().length === 2 && U.strip()[0].text.includes('higher ground') && U.strip()[0].text.includes('until Sun Dec 27, 2 PM.') && !U.strip()[1].text.includes('higher ground') && U.strip()[1].text.includes('until Sun Dec 27, 12:15 PM.'), `two ends: ${JSON.stringify(U.strip())}`);
+}
+
+// ---- 20. the best time is one that is still to come. At 3 PM the green morning of a beach is over
+{
+  const w = weather(), D = await open({ at: hst(15), wx: w }); await D.note('beach:hanalei'); ok(D.best().startsWith('Best time: 2 to 4 pm.'), `at 3 PM Hanalei reads "${D.best()}"`);
+  const late = weather(); late.s.hourly.time.forEach((t, i) => { if (+t.slice(11, 13) >= 14) late.s.hourly.wave_height[i] = 14; });
+  const E = await open({ at: hst(15), wx: late }); await E.note('beach:hanalei'); ok(E.band()[0] === 'good' && E.band()[4] === 'skip' && E.best() === 'Not a swim day here. Big surf for the rest of the day.', `surf that rises after 2 PM: [${E.band()}] "${E.best()}"`);
+  const N = await open({ at: hst(21) }); await N.note('beach:hanalei'); ok(N.best().startsWith('Best time: 6 to 9 am.'), `after dark, with the whole day over: "${N.best()}"`);
 }
 
 if (fails.length) { console.log(`${fails.length} of ${ran} checks failed`); for (const f of fails) console.log('  ' + f); process.exit(1); }
