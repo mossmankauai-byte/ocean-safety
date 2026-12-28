@@ -49,7 +49,8 @@
   // activity) and the id.
   // mark: what the surf alerts say of the shores s of a place on island k, as the app's card does (nwsPlace in index.html): the one in
   // force at one of them (a), a Warning before an Advisory, with the one that follows it there (f), and one that starts within 24 hours
-  // (n), named beside a only when it is the stronger one or comes to the same shore. null for none.
+  // (n), named beside a only when it comes to the same shore or is the stronger one, and then not when f already names a Warning by
+  // the hour it starts. null for none.
   function mark(al,k,s,now){
     var l=[],on,i,b,a,f;
     for(i=0;i<s.length;i+=2){
@@ -57,7 +58,8 @@
       l.push({a:a,f:f,n:f?null:nwsSoon(al,b,now,now+DAY)});
     }
     on=l.filter(function(o){return o.a&&o.a.warn;})[0]||l.filter(function(o){return o.a;})[0];
-    var n=l.filter(function(o){return o.n&&(!on||o===on||(o.n.warn&&!on.a.warn));}).map(function(o){return o.n;}).sort(function(p,q){return p.from-q.from;})[0];
+    f=on&&on.f;
+    var n=l.filter(function(o){return o.n&&(!on||o===on||(o.n.warn&&!on.a.warn&&!(f&&f.warn&&f.from<=o.n.from)));}).map(function(o){return o.n;}).sort(function(p,q){return p.from-q.from;})[0];
     return on||n?{a:on?on.a:null,f:on?on.f:null,n:n||null}:null;
   }
   function surfAt(al,p,now){return mark(al,p[0],T[p[0]][p[1]].slice(6),now);}
@@ -65,7 +67,7 @@
   // Two of one kind in a row read as one that lasts longer.
   function line(m){
     var a=m.a,f=m.f,one=f&&f.ev===a.ev;
-    return a?a.ev+till(one?f:a)+(f&&!one?', then a '+f.ev+till(f):m.n?', and a '+m.n.ev+' from '+when(m.n.from):''):m.n.ev+' from '+when(m.n.from);
+    return a?a.ev+till(one?f:a)+(f&&!one?', then a '+f.ev+till(f):'')+(m.n?', and a '+m.n.ev+' from '+when(m.n.from):''):m.n.ev+' from '+when(m.n.from);
   }
   // The places of a list (each [island, key in T]) by what is said of them: [{m, t: the line, l: places}], alerts in force first.
   function sorted(al,places,now,apart){

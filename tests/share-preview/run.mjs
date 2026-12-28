@@ -445,7 +445,8 @@ check(await call('/?island=maui&show=snorkel&via=msg') === undefined && nexts ==
 check(await call('/?island=kauai&beach=hanalei', ctx(), 'POST') === undefined && nexts === 0, 'handler', 'only GET is handled');
 
 // The function reads the clock itself, so the alert here is in effect now, whenever the test runs.
-const ENDS = new Date(Math.ceil(Date.now() / 36e5) * 36e5 + 864e5);
+// Not at midnight in Hawaiʻi, which a title writes as 11:59 PM of the day before: this test failed every night from 11 PM to midnight.
+const HOUR = Math.ceil(Date.now() / 36e5) * 36e5 + 864e5, ENDS = new Date(HOUR % 864e5 === 36e6 ? HOUR + 36e5 : HOUR);
 const TODAY_TITLE = `Hanalei Bay, Kauaʻi: NWS High Surf Advisory until ${ENDS.toLocaleDateString('en-US', { timeZone: 'Pacific/Honolulu', weekday: 'short', month: 'short', day: 'numeric' }).replace(/,/g, '')}, ${ENDS.toLocaleTimeString('en-US', { timeZone: 'Pacific/Honolulu', hour: 'numeric' }).replace(/\s/g, ' ')}`;
 alerts = () => alertsAt(Date.now(), [{ properties: { event: 'High Surf Advisory', status: 'Actual', messageType: 'Alert', onset: new Date(Date.now() - 36e5).toISOString(), ends: ENDS.toISOString(), geocode: { UGC: ['HIZ029'] }, description: '* WHERE...North facing shores of Kauai.' } }])();
 feed = 'up';
@@ -688,7 +689,8 @@ check(far >= 20, 'real pages', `only ${far} trails that go past 3 km`);
 const { mark, line } = await import(path.join(ROOT, 'netlify/functions/data/nws_lines.mjs')), { nwsRead } = await import(path.join(ROOT, 'netlify/functions/data/nws_surf.mjs'));
 const shoresOf = (x) => x.sea ? x.sea.flat() : x.beach_id ? (({ nws_zone, facing_deg }) => [nws_zone, facing_deg])(records.beaches.find((b) => b.id === x.beach_id)) : [];
 const bySea = [['hike', records.trails], ['act', records.activities]].flatMap(([kind, list]) => list.map((x) => ({ kind, x, s: shoresOf(x) }))); let shore = 0, inland = 0, onWay = 0;
-for (const c of cases) {
+const { both: warnings, two } = await import(path.join(ROOT, 'tests/nws/two_shores.mjs'));
+for (const c of [...cases, two('Advisory', 'Warning'), two('Warning', 'Advisory'), warnings('18:00'), warnings('12:00')]) {
   const now = new Date(c.now), high = nwsRead({ features: c.features }).filter((a) => /^High Surf/.test(a.ev)); alerts = alertsAt(c.now, c.features);
   for (const { kind, x, s } of bySea) {
     const r = await pv(`/?island=${x.island}&${kind}=${x.id}`, now), where = `${c.name}, ${x.island} ${kind} ${x.id}`, m = s.length ? mark(high, x.island, s, now.getTime()) : null; if (!r) continue;   // no page of its own

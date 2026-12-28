@@ -14,11 +14,12 @@
   // TOURS. What each GetYourGuide id sells, who runs it, where guests meet and when it leaves was read on Dec 27 2026: scripts/data/tours_sold.json says
   // where. An id sells what it sells, whatever the title here says. Until then 18 of the 22 cards of Maui and Oʻahu named another tour, company or harbor.
   // `place` is where guests meet, with a pin (`lat`, `lon`, `n`) when that is one place. `runs` holds the days, months and hour, read by _tourRuns in index.html.
+  // `sea` on a boat holds the shores it runs along, and `beach_id` the beach of ours a tour is at: its waves and its surf alert are read there (_tourSea in index.html).
   // The rules read surf in feet, wind in miles an hour and, as `precip`, the rain of the whole day in millimeters: under 2 is light, from 8 on heavy.
   // Use the rule names that stand here and no new one: a phone can hold this file with an older index.html, and a name it lacks stops the whole island.
   // A new sentence needs its Japanese and Hindi. After a change run node tests/tours/run.mjs.
   var rough = function(c){ return !!(c.brown || c.nws || (c.es > 6 && !c.surf_unknown)); };   // a day without a surf reading counts as 99 feet
-  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast. A day on land fits better" };
+  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast on some shores. This one stays on land" };
   var LAND_OK = { level:"yes", reason:"This one does not depend on the ocean" };
   var WET_STOPS = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. The stops and trails will be wet" };
   var WET_DECK = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. You will get wet" };
@@ -33,6 +34,7 @@
   var BOAT_OK = { level:"yes", reason:"No big surf, strong wind or brown water in the forecast" };
   var SUNSET = [
     { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. The sunset sail may be canceled" },
+    { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
     { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. The deck may be cold and bumpy" },
     WET_DECK,
     { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
@@ -1818,24 +1820,28 @@
   { id:"163839", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Molokini Snorkel and Performance Sail with Lunch",
     subtitle:"5 hours · From $204 · ★ 4.8 (248)", when:"Leaves at 7:30 AM. Breakfast and lunch on board",
     n:"Molokini Sail", lat:20.79090, lon:-156.51228, place:"Sail Maui, slip 72 · Māʻalaea Harbor", runs:{ leaves:7 },
+    sea:[["HIZ046",190],["HIZ049",240,"South Maui",1]],
     rules:BOAT, default:BOAT_OK },
   { id:"417325", category:"water", g:"scuba-mask", color:"#1d6e8c", title:"Lānaʻi Snorkel and Dolphin Raft Tour",
     subtitle:"5 hours · From $205 · ★ 4.7 (11)", when:"Small raft. From December to April one snorkel stop becomes whale watching",
     n:"Lānaʻi Raft", lat:20.88427, lon:-156.68520, place:"Check in at Dive Maui, 1223 Front Street · Lahaina",   // the raft itself leaves from Mala Ramp
-    runs:{ leaves:9 },
+    runs:{ leaves:9 }, sea:[["HIZ018",240,"West Maui",1],["HIZ044",190]],   // across to the south side of Lānaʻi
     rules:[
       { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
       { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
       { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
       { if:RULES.rainActive(2), level:"maybe", reason:"Rain in the forecast. The raft is open, so you will get wet" }
     ], default:{ level:"yes", reason:"No big surf, strong wind or more than light rain in the forecast" } },
   { id:"21992", category:"water", g:"sailboat", color:"#e07856", title:"Kāʻanapali Sunset Dinner Sail",
     subtitle:"2.5 hours · From $169 · ★ 4.8 (165)", when:"Daily. Leaves between 3:30 and 4:30 PM, earlier in winter",
     n:"Dinner Sail", lat:20.92398, lon:-156.69490, place:"Beach kiosk at the Outrigger · Kāʻanapali", runs:{ leaves:15 },
+    sea:[["HIZ018",280,"West Maui",1]],
     rules:SUNSET, default:SUNSET_OK },
   { id:"978873", category:"water", g:"sailboat", color:"#2a6f97", title:"Snorkel and Sunset Sail with Barbecue",
     subtitle:"4 hours · From $122 · ★ 4.9 (11)", when:"Leaves in the afternoon, with a water slide on board",
     place:"Leaves from Lahaina or Māʻalaea, by the option you book", runs:{ leaves:15 },
+    sea:[["HIZ018",240,"West Maui"],["HIZ046",230,"South Maui"]],
     rules:[
       { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
       { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
@@ -1859,6 +1865,7 @@
   { id:"194552", category:"water", g:"kayak", color:"#16a34a", title:"Turtle Town Kayak and Snorkel Tour",
     subtitle:"3.5 hours · From $151 · ★ 4.8 (113)", when:"A guided morning paddle with a snorkel stop",
     n:"Turtle Town Kayak", lat:20.65383, lon:-156.44101, place:"On the beach at Mākena Landing · South Maui", runs:{ leaves:10.5 },
+    sea:[["HIZ049",240,"South Maui"]],
     rules:[
       { if:RULES.bigSurf(4), level:"no", reason:"Too much surf in the forecast to launch a kayak from the beach" },
       { if:RULES.brown(), level:"maybe", reason:"Brown water in the forecast. There may be little to see under water" },
@@ -1876,8 +1883,9 @@
   { id:"925544", category:"water", g:"surf", color:"#0e7490", title:"Two-Hour Beginner Surf Lesson",
     subtitle:"2 hours · From $104 · ★ 4.9 (70)", when:"Lessons at 8 AM, 10 AM and noon, six days a week. Group lesson from age 11",
     n:"Surf Lesson", lat:20.73131, lon:-156.45207, place:"Surf Club Maui, Kalama Beach Park · Kīhei", runs:{ leaves:12 },
+    sea:[["HIZ049",245,"South Maui"]],
     rules:[
-      { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast, too much for a first lesson" },
+      { if:RULES.bigSurf(4), level:"no", reason:"Big surf in the forecast, too much for a first lesson" },
       { if:RULES.brown(), level:"maybe", reason:"Brown water in the forecast. The lesson may move or be canceled" },
       { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. The water will be choppy for a first lesson" }
     ], default:BOAT_OK },

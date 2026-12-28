@@ -4711,12 +4711,14 @@ function nwsAreaNote(region){
 // way the shore faces in degrees], as a beach has them. beach_id: the place is one of the beaches here and has what that one has.
 // A record carries one of the two when the place itself comes within reach of the waves, never for a view of the sea from above
 // (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
-// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
-// stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it comes to the
+// same shore or is the stronger one, and then not when the one that follows a already is by that hour. Until Dec 28 2026 the card of
+// Kaʻena Point named the same Warning twice. b: the shore of a, else of n. null for none.
 function _seaShores(x){ return (x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)); }
 function nwsPlace(x){
   const l=_seaShores(x).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
-  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
+  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), then=on&&nwsNext(NWS.list,on.a,_nwsB(on.b)), said=n=>then&&then.warn&&then.from<=n.from;
+  const next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn&&!said(s.n)))).sort((s,t)=>s.n.from-t.n.from)[0];
   return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
 }
 // While a tsunami or a storm alert tells people to keep away from the shore, the card of a place there gives no directions to it.
@@ -4891,7 +4893,7 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
 {
   const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score,
     i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict,
-    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour, w1=bw;
+    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour, m0=matchTour, w1=bw;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);   // the reason that makes a pin red here, whatever the alert. openSheet puts its name on the card.
   // Floods, as in index.html: no beach in the area is green, and one by a stream reads brown water.
   bw=(b,c)=>!!(b.stream&&c&&c.flood)||w1(b,c);
@@ -4919,6 +4921,12 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   // A trail by the sea is no pick under a surf alert on its shore.
   bestTrailsForRegion=r=>{ const t=Date.now(), any=nwsFloodArea(null,t,t+NWS_AHEAD); return nwsHalt()?[]:b0(r).filter(h=>!(h.sea&&(nwsUn()||nwsPlace(h)))&&!(h.stream&&(any||nwsUn(h)))&&!nwsFloodFor(h,t,t+NWS_AHEAD)); };
   pickFeaturedTour=c=>nwsHalt((c&&c.day_idx)||0)?null:a0(c);
+  // The day strip shows no surf number on a day with an alert on any shore (rescore below). A tour gets that number back, and the alert with it: a
+  // boat goes by the sea and by the alerts of its own shores, as on the map.
+  matchTour=(t,c)=>{
+    const i=(c&&c.day_idx)||0, f=c&&Array.isArray(FORECAST)&&FORECAST[i], d=_nwsDay(i);
+    return m0(t,f&&f.held&&(i||!surfDataStale())?{...c,...f.held,nws:nwsArea(null,d[0],d[1])}:c);
+  };
   renderToursSheetContent=()=>{
     const h=nwsHalt(Array.isArray(FORECAST)&&FORECAST[_selectedDayIdx]?_selectedDayIdx:0), sc=document.getElementById('sc'); if(!h) return u0();
     const back=nwsHalt()?'':' <span role="button" tabindex="0" onclick="selectTourDate(0)" style="color:var(--ocean);font-weight:700;cursor:pointer">Today</span>';
@@ -4984,7 +4992,7 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch(),dohGet()]); };
   // The rental car map is older still. It asks for the waves at one point, so its four sides all had the sea off Līhuʻe, and it reads the waves and
   // the wind without the corrections of the map (FEED_CAL). Here it gets what the map reads, from our own feed: that point with its swell and its
-  // wind waves apart, and one off each side (LIVE.shores). With no answer it keeps what its own fetch brought. Its west side shows its most
+  // wind waves apart, and one off each side (LIVE.shores, and shores of each day for the boats). With no answer it keeps what its own fetch brought. Its west side shows its most
   // exposed beach, as on the map, and a bigger number there never makes the side greener.
   if(!/_px\.sm/.test(f0)){
     const fin=v=>Number.isFinite(v)?v:null, f1=fetchLive, g2=getRegionConditions, q2=regionStatus, RANK={neutral:0,good:0,ok:1,poor:2};
@@ -5000,7 +5008,7 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
         if(one) Object.assign(LIVE,one,{surf_unknown:false,shores:Object.fromEntries(Object.entries(j.sm||{}).map(([r,m])=>[r,sea(m)]).filter(x=>x[1]))});
         else if(Number.isFinite(LIVE.surf)) LIVE.surf=+hCal(LIVE.surf).toFixed(1);
       }
-      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); });
+      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); f.shores=j&&shoreDay(j.smd,f.date); });
     };
     let flat=false;
     getRegionConditions=r=>{
@@ -5012,7 +5020,11 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   }
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
-    (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
+    (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{
+      const d=_nwsDay(i), on=nwsArea(null,d[0],d[1]);
+      if(on&&!f.held){ f.held={es:f.es,surf_unknown:!!f.surf_unknown}; f.es=SURF_UNAVAILABLE; f.surf_unknown=true; }
+      if(!on&&f.held){ Object.assign(f,f.held); delete f.held; }   // the alert is over
+    });
     await r0(); nwsPaint();
   };
   bestTime=(b,r,c)=>{
@@ -6109,8 +6121,40 @@ function _tourFlood(t, day){
   const a=here||(any&&nwsFloodRank(any)>1?any:null);
   return a?{ no:!!(t.stream&&here&&nwsFloodRank(here)>1), say:!day&&a.from>Date.now()?nwsStarts(a):a.ev+' in effect' }:null;
 }
-// Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
+// THE SEA A TOUR GOES OUT ON. Until Dec 28 2026 every boat of an island went by the sea at one point. On Maui that is Kahului, so the kayak at Mākena was
+// off the list on four days out of five for surf that never came there. sea on a water tour: the shores it runs along, each as [forecast zone, the way
+// the shore faces, side, share]. The first two say which surf alert is its own, as on a trail (_seaShores). With a side the height counts too: what
+// reaches a coast there that faces this way, or, with a share, that part of the open sea off the side (1 out on the water, less behind a reef).
+// An empty list is a river. beach_id: the tour is at one of the beaches here and reads what that beach reads.
+// The values were fitted to 181 days of the University of Hawaiʻi's wave model along each route. null: no reading, and the island's number stands.
+function _tourSea(t, c){
+  const f = FORECAST && FORECAST[(c && c.day_idx) || 0], b = t.beach_id && B.find(x => x.id === t.beach_id), sides = (t.sea || []).filter(s => s[2]);
+  if(!f || !f.shores || c.surf_unknown || !(b || sides.length)) return null;
+  if(b) return effShore({surf:c.es, swell_dir:f.swell_dir, period:f.period, shores:f.shores}, b);
+  const es = sides.map(([, facing, side, share]) => { const s = f.shores[side]; return s ? share ? s.surf * share : eff(s.surf, s.swell_dir, {facing, r:side}, s) : NaN; });
+  return es.every(Number.isFinite) ? Math.max(...es) : null;
+}
+// The conditions of a day for one tour: a water tour gets its own sea and the surf alert of its own shores, any other the island's.
+function _tourAt(t, c){
+  if(!t || t.category !== 'water' || !(t.sea || t.beach_id)) return c;
+  const d = _nwsDay((c && c.day_idx) || 0), l = _seaShores(t), on = l.map(b => nwsFor(b, d[0], d[1])), es = _tourSea(t, c);
+  const a = on.reduce((x, y) => y && (!x || nwsRank(y) > nwsRank(x)) ? y : x, null);
+  const n = c.day_idx ? null : l.map(b => nwsAhead(b)).filter(Boolean).sort((x, y) => x.from - y.from)[0] || null;
+  return { ...c, es: es === null ? c.es : es, own: es !== null, nws: a && { ...a, all: on.every(Boolean) }, nws_soon: n };
+}
+// A tour's reason, and behind it the height of its own sea, because the line above the list gives the one of a single point. Each stands in a tag of
+// its own, so that its Japanese and Hindi are found.
+function _tourWhy(m){ return `<span>${m.reason}</span>${m.es == null ? '' : ` · <span>${m.es.toFixed(1)} ft surf where you go</span>`}`; }
+// "Calmer" on a boat's badge: a yes with less than 2 feet on its own sea, which is as far as surfWord says small. A river is not calmer, it is good.
+function _tourCalm(m){ return m.level === 'yes' && m.es != null && m.es < 2; }
+// The call for a tour on a day: level (yes, maybe, no), reason, a badge when it runs on another day, and es, the height of its own sea. Under a surf
+// alert on its shores no height is given.
 function matchTour(t, c){
+  const at = _tourAt(t, c), m = _tourCall(t, at);
+  return at.own && !at.nws && !m.badge && !nwsHalt(at.day_idx || 0) ? { ...m, es: at.es } : m;
+}
+// Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
+function _tourCall(t, c){
   // A tsunami or a storm alert on that day takes every tour off the list, and a storm watch today takes back every plain yes, on land too.
   const day=(c&&c.day_idx)||0, h=nwsHalt(day), w=day||h?null:nwsBig(), m = _matchTour(t, c);
   if(h) return { level:'no', reason:h.ev+' in effect' };
@@ -6118,7 +6162,7 @@ function matchTour(t, c){
   const f=m.level === 'no' ? null : _tourFlood(t, day);
   if(f && f.no) return { level:'no', reason:f.say };
   if(f && m.level === 'yes') return { level:'maybe', reason:f.say+'. Ask the operator before you book' };
-  // A surf alert on any shore in view, or no working alert check: a boat or water tour is never a plain yes.
+  // A surf alert on one of its shores, or no working alert check: a boat or water tour is never a plain yes.
   if(!t || t.category !== 'water' || m.level !== 'yes') return m;
   const s=_tourSurf(c);
   if(s) return { level:'maybe', reason:s+'. Ask the operator before you book' };
@@ -6146,6 +6190,7 @@ let TOURS_LIBRARY = [
     n: 'Nā Pali Snorkel', lat: 21.9594, lon: -159.6919, place: 'Meets at Kīkīaola Small Boat Harbor · Kekaha',
     when: 'Meets at 9:45 AM. Best with a low swell',
     runs: { leaves: 9.75 },
+    sea: [['HIZ003',270,'West Side',1],['HIZ029',325,'North Shore']],   // open water off Polihale, then along the cliffs
     rules: [   // no rule on rain: the reading is Līhuʻe's, and this harbor is on the dry west side
       { if: RULES.brown(),       level:'no',    reason:'Brown water in the forecast. A boat may change its stop or cancel' },
       { if: RULES.bigSurf(7),    level:'no',    reason:'Big surf in the forecast. A boat may change its route or cancel' },
@@ -6186,7 +6231,7 @@ let TOURS_LIBRARY = [
     runs: { leaves: 12 },   // no hour is given, and seven hours do not fit after noon
     rules: [
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The canyon may be hidden' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'This one does not depend on the ocean' }
   },
@@ -6219,6 +6264,7 @@ let TOURS_LIBRARY = [
     n: 'Wailua Kayak', lat: 22.05204, lon: -159.33377, place: 'Check in at 4-361 Kūhiō Highway · Wailua', stream: [22.042, -159.36],   // the Fern Grotto, about halfway up the river
     when: 'A river paddle and a muddy walk to the falls. Most leave in the morning',
     runs: { leaves: 13 },
+    sea: [],   // a river
     rules: [
       { if: RULES.rainActive(8), level:'no',    reason:'Heavy rain in the forecast. The river may rise and the falls trail turns to mud' },
       { if: RULES.brown(),       level:'maybe', reason:'River may be high after recent rain' },
@@ -6238,8 +6284,10 @@ let TOURS_LIBRARY = [
     n: 'Sunset Cruise', lat: 21.9504, lon: -159.3580, place: 'Departs Nāwiliwili Small Boat Harbor · Līhuʻe',
     when: 'Sails near sunset. Best when wind and swell are low',
     runs: { leaves: 16 },
+    sea: [['HIZ030',110,'East Side',1],['HIZ031',170,'South Shore',1]],
     rules: [
       { if: RULES.bigSurf(6),     level:'no',    reason:'Big surf in the forecast. The sunset sail may be canceled' },
+      { if: RULES.bigSurf(4),     level:'maybe', reason:'Some swell in the forecast. Expect a bumpy ride' },
       { if: RULES.windAbove(22),  level:'maybe', reason:'Windy in the forecast. The deck may be cold and bumpy' },
       { if: RULES.rainActive(8),  level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
       { if: RULES.cloudAbove(80), level:'maybe', reason:'Cloudy in the forecast. The sunset may be hidden' }
@@ -6260,7 +6308,7 @@ let TOURS_LIBRARY = [
     rules: [
       { if: RULES.windAbove(28), level:'no',    reason:'Strong wind in the forecast. Ziplines stop in high wind' },
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'No heavy rain or strong wind in the forecast' }
   },
@@ -6276,7 +6324,7 @@ let TOURS_LIBRARY = [
     runs: { leaves: 15.5 },
     rules: [
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The garden paths will be wet' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'This one does not depend on the ocean' }
   }
@@ -6451,15 +6499,13 @@ function renderToursSheetContent(){
     </div>
     <div class="poi-local-tip" style="${good ? 'background:#dcfce7;border-left:3px solid #16a34a;color:#14532d' : 'background:#fef9c3;border-left:3px solid #ca8a04;color:#713f12'}">
       <span style="font-size:14px;flex-shrink:0">${good ? '✓' : '!'}</span>
-      <span><strong>${good ? (useForecast && _selectedDayIdx > 0 ? 'Why this day:' : 'Why now:') : (featuredMatch.badge || 'Use caution') + ':'}</strong> ${featuredMatch.reason}</span>
+      <span><strong>${good ? (useForecast && _selectedDayIdx > 0 ? 'Why this day:' : 'Why now:') : (featuredMatch.badge || 'Use caution') + ':'}</strong> ${_tourWhy(featuredMatch)}</span>
     </div>
     <div style="margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;min-height:170px">
       <div data-gyg-href="https://widget.getyourguide.com/default/availability.frame" data-gyg-tour-id="${featured.id}" data-gyg-locale-code="en-US" data-gyg-currency="USD" data-gyg-widget="availability" data-gyg-variant="horizontal" data-gyg-partner-id="FV7E5LX"><span style="display:none">Powered by GetYourGuide</span></div>
     </div>`;
 
   const scoreOf = lvl => lvl === 'yes' ? 2 : lvl === 'maybe' ? 1 : 0;
-  // "Calmer" only with a surf reading and no rough water, as in index.html.
-  const sea = t => t.category === 'water' && !c.surf_unknown && !_roughOut(c);
   const tourSections = TOURS_LIBRARY
     .filter(t => t.id !== featured.id)
     .map(t => ({t, m: matchTour(t, c)}))
@@ -6467,13 +6513,13 @@ function renderToursSheetContent(){
     .sort((a,b) => scoreOf(b.m.level) - scoreOf(a.m.level))
     .map(({t, m}) => {
       const badge = m.level === 'yes'
-        ? {color:'#16a34a', bg:'#dcfce7', text:sea(t)?'Calmer today':'Good today'}
+        ? {color:'#16a34a', bg:'#dcfce7', text:_tourCalm(m)?'Calmer today':'Good today'}
         : m.level === 'maybe'
         ? {color:'#ca8a04', bg:'#fef9c3', text:m.badge||'Use caution'}
         : {color:'#9ca3af', bg:'#f3f4f6', text:'Not recommended'};
       // Adjust badge text for non-today selections
       if(useForecast && _selectedDayIdx > 0){
-        if(m.level === 'yes') badge.text = `${sea(t)?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
+        if(m.level === 'yes') badge.text = `${_tourCalm(m)?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
         else if(m.level === 'maybe' && !m.badge) badge.text = `Caution ${FORECAST[_selectedDayIdx].dayName}`;
       }
       return `
@@ -6486,7 +6532,7 @@ function renderToursSheetContent(){
             </div>
             <div style="background:${badge.bg};color:${badge.color};font-size:9px;font-weight:700;padding:3px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;flex-shrink:0">${badge.text}</div>
           </div>
-          <div style="font-size:11px;color:var(--mute);margin-bottom:8px;padding-left:2px;line-height:1.4">${m.reason}</div>
+          <div style="font-size:11px;color:var(--mute);margin-bottom:8px;padding-left:2px;line-height:1.4">${_tourWhy(m)}</div>
           <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px;min-height:140px">
             <div data-gyg-href="https://widget.getyourguide.com/default/availability.frame" data-gyg-tour-id="${t.id}" data-gyg-locale-code="en-US" data-gyg-currency="USD" data-gyg-widget="availability" data-gyg-variant="horizontal" data-gyg-partner-id="FV7E5LX"><span style="display:none">Powered by GetYourGuide</span></div>
           </div>
@@ -8289,7 +8335,7 @@ function renderOutlookSheet(){
       <div style="width:42px;height:42px;border-radius:50%;background:${featuredColor};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${featured.icon}</div>
       <div style="flex:1;min-width:0">
         <div style="font-weight:700;color:var(--ink);font-size:14px;line-height:1.3">${featured.title}</div>
-        <div style="font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4">${featuredMatch ? featuredMatch.reason : ''}</div>
+        <div style="font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4">${featuredMatch ? _tourWhy(featuredMatch) : ''}</div>
       </div>
       <div style="font-size:22px;color:var(--ocean);flex-shrink:0;line-height:1">›</div>
     </div>

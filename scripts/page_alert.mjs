@@ -66,7 +66,7 @@ const { NWS_WORDS, NWS_RANK, NWS_FLOOD, NWS_FLOOD_AT, DOH_WORDS, DOH_WIDE, S } =
 const EVENTS = Object.keys(NWS_RANK), FLOODS = Object.keys(NWS_FLOOD), DAYS = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const SAID = [...EVENTS, ...FLOODS, ...[NWS_WORDS, NWS_FLOOD].flatMap(Object.values).flatMap((w) => [w.call + '.', w.why, w.act]), ...Object.values(NWS_FLOOD_AT).flatMap(Object.values), ...Object.values(DOH_WORDS).flat(), DOH_WIDE, 'Hawaiʻi Department of Health ↗', ...Object.values(S), ...DAYS, ...MONTHS];
 const TIMED = [...EVENTS, ...FLOODS].flatMap((e) => ['A National Weather Service ' + e + ' is in effect.', 'A National Weather Service ' + e + ' is in effect until Mon Dec 28, 6 PM.', 'A National Weather Service ' + e + ' starts Mon Dec 28, 6 PM.'])
-  .concat(EVENTS.flatMap((e) => ['A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']), ['Posted Dec 28.', 'Posted Dec 28 for Hanamaʻulu Beach.']);
+  .concat(EVENTS.flatMap((e) => ['A ' + e + ' follows.', 'A ' + e + ' follows until Mon Dec 28, 6 PM.']), ['Posted Dec 28, 2025.', 'Posted Dec 28, 2025 for Hanamaʻulu Beach.', 'Posted Dec 28.', 'Posted Dec 28 for Hanamaʻulu Beach.']);   // with its year first: the pattern without one matches that too
 function words(lang) {
   const w = { I18N: {}, I18N_PAT: {} };
   new Function('window', read(`data/i18n-${lang}.js`))(w);
