@@ -41,7 +41,8 @@ read at an offset around the hit.
   zone code starts and takes a part it cannot read from the bulletin before. After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
-  loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
+  loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them, and
+  `scripts/link_sister_islands.py`, which links a guide to its copies on the other islands (the four snorkel conditions pages among them).
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
   `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point, `pins=` a list:
   the food, trail and things to do lists show exactly the places they name, food trucks, bars, coffee and shops included. `pins=` without a

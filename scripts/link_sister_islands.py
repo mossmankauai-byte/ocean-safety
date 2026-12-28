@@ -7,11 +7,12 @@ copy to the others, so a reader, a crawler or an assistant that lands on the
 Kauaʻi page finds the Maui, Oʻahu and Hawaiʻi Island ones.
 
 The row sits between <!-- sister-islands --> markers, so a rerun replaces it.
-Run it after the guide generators, which write pages without the row.
+Run it after the guide generators, which write pages without the row. The daily job runs it too: until
+Dec 28, 2026 it wrote the four snorkel conditions pages afresh each night and left their row off.
 
 Usage:
     python3 scripts/link_sister_islands.py           # write
-    python3 scripts/link_sister_islands.py --check   # report, write nothing
+    python3 scripts/link_sister_islands.py --check   # report, write nothing, fail when a page is behind
 """
 import pathlib
 import re
@@ -101,6 +102,8 @@ def main():
                 if not check:
                     f.write_text(new, encoding="utf-8")
     print(f"{changed} pages {'would change' if check else 'changed'}; {missing} listed pages not found")
+    if check and changed:
+        sys.exit("Run python3 scripts/link_sister_islands.py")
 
 
 if __name__ == "__main__":

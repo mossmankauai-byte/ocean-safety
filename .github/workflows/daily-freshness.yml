@@ -55,6 +55,8 @@ jobs:
         if: steps.fresh.outputs.skip != '1'
         continue-on-error: true
         run: python3 scripts/add_open_today_faq.py
+      - name: Put the links between the four snorkel pages back (the shore builder writes them without)
+        run: python3 scripts/link_sister_islands.py
       - name: Put each page's own share picture back (the builders write the default)
         run: python3 scripts/build_page_cards.py --no-draw
       - name: Put the live map back on the pages the builders wrote afresh
