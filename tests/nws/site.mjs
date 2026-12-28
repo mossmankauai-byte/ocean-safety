@@ -5,11 +5,15 @@
  *
  * A page: {u: its address, html, lang: ja, hi or empty, kind and view of its live map, isl: its islands, own: the place it is about, links: the
  * places its text sends people to, month, season}. A place is "kauai b:hanalei" (b beach, t trail, a activity).
+ *
+ *   quiet(html)      a beach page as the daily job leaves it on a day without a State water advisory. A test with made up days starts from
+ *                    that, or it fails on the first real advisory: a page that cannot read the State's list keeps the line it was written with.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 export const ISLES = ['kauai', 'maui', 'oahu', 'hawaii'], HUB = { kauai: '/today/', maui: '/maui/today/', oahu: '/oahu/today/', hawaii: '/big-island/today/' };
 export const NAME = { kauai: 'Kauaʻi', maui: 'Maui', oahu: 'Oʻahu', hawaii: 'Hawaiʻi Island' }, DIR = { kauai: 'kauai', maui: 'maui', oahu: 'oahu', 'big-island': 'hawaii' };
+export const quiet = (html) => html.replace(/<p id="water-line"[^>]*>[^]*?<\/p>/, '');
 export const slug = (id) => id.replace(/_/g, '-'), flat = (s) => s.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
 const key = (dir, t, id) => { const isl = DIR[dir]; return isl && `${isl} ${t}:${slug(id)}`; };

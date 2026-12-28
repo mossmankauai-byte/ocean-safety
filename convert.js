@@ -36,9 +36,9 @@
      the water calm. Under an alert the beach's own line stays out, because it can read as leave to go in. Under a
      tsunami, a storm or a flood alert the page hands over what to do (data-do), and the message ends there: nobody is
      told to look at the live reading before they go. A flood watch says only that streams may rise, so under one the
-     beach keeps its line. A State water advisory (data-water) is named after the alerts. One that closes the beach
-     (data-out) takes the place of the beach's own line, and so does the dated line from the last time the State's list
-     was read, while it cannot be read. */
+     beach keeps its line. A State water advisory (data-water) is named after a surf or a flood alert, and left out under a
+     tsunami or a storm alert. One that closes the beach (data-out) takes the place of the beach's own line, and so does
+     the dated line from the last time the State's list was read, while it cannot be read. */
   function message(btn) {
     var place = btn.getAttribute('data-place'), say = btn.getAttribute('data-say') || '', h1 = document.querySelector('h1');
     if (!place) return (h1 ? h1.textContent.trim() : document.title) + ': ';

@@ -430,7 +430,7 @@ footer a{color:var(--mute)}
     if(!river||!river.high)river=null;
     adv.forEach(function(x){h+=lean('<b>'+DOH_WORDS[x.type][0]+'.</b><br>'+esc(dohSays(x,now).join(' '))+DOH+'.',dohStop([x],B.nws.wet)?'bad':'warn');});
     if(river)h+=lean('Runoff likely. Bacteria may be higher near the river mouth. River gauge running high: '+esc(river.name)+'. That is above the daily average on 95 of 100 days (USGS).','warn');
-    slot.setAttribute('data-water',kept?kept.trim():adv.map(function(x){return DOH_WORDS[x.type][0]+'. '+dohSays(x,now).join(' ');}).join(' '));
+    slot.setAttribute('data-water',big?'':kept?kept.trim():adv.map(function(x){return DOH_WORDS[x.type][0]+'. '+dohSays(x,now).join(' ');}).join(' '));
     slot.setAttribute('data-out',foul||kept?'1':'');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');

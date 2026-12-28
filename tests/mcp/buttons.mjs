@@ -4,7 +4,7 @@
 // for all four islands, and checks that each press brings back a card with a map, then that Back returns.
 // Live feeds are mocked. Needs Playwright with Chromium. Run from the repo root:
 //   node tests/mcp/buttons.mjs [--shots <folder>] [--alerts]
-// With --alerts it opens the cards of the days with an alert and presses no other button, which takes ten seconds and not a minute.
+// With --alerts it opens the cards of the days with an alert or a State water advisory and presses no other button, which takes ten seconds and not a minute.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -18,8 +18,11 @@ const FEEDS = {
   'api.weather.gov': { features: [] },
   'api.tidesandcurrents.noaa.gov': { predictions: [{ t: '2026-12-16 03:12', v: '1.734', type: 'H' }, { t: '2026-12-16 10:05', v: '0.212', type: 'L' }] },
 };
+// Our own list of the State's open water advisories (/api/water?k=adv), none unless a check below sets one.
+const DRY = { kauai: [], maui: [], oahu: [], hawaii: [] };
+let state = DRY;
 globalThis.fetch = async (url) => {
-  const u = new URL(url), feed = u.searchParams.has('point') ? { features: [] } : FEEDS[u.host]; // the lookup by point finds nothing of its own
+  const u = new URL(url), feed = u.pathname === '/api/water' ? state && { at: new Date(Date.now()).toISOString(), adv: state } : u.searchParams.has('point') ? { features: [] } : FEEDS[u.host]; // the lookup by point finds nothing of its own
   if (!feed) throw new Error('feed down');
   return new Response(JSON.stringify(feed), { status: 200 });
 };
@@ -215,6 +218,46 @@ for (const [name, args] of [['find_beaches', { island: 'maui', kid_friendly: tru
   f = await open(await call('find_trails', { island: 'maui' }));
   check(await f.locator('#missing').isVisible() && /alerts/.test(await f.locator('#missing').textContent()), 'a list does not say that the alerts could not be checked');
   Date.now = clock; FEEDS['api.weather.gov'] = { features: [] };
+
+  // The State's water advisories: at the top of the card of one beach, or for a whole island, and on the row of each beach that one closes.
+  // A name from the State's list is text and never markup, and the State comes after the Weather Service.
+  const adv = (type, place, posted, ...beaches) => ({ type, place, posted, wide: !beaches.length, beaches });
+  const when = async (list, now, features = []) => { state = list; FEEDS['api.weather.gov'] = { features }; for (const t of [now - 864e5, now]) { const off = t - clock(); Date.now = () => clock() + off; await call('get_beach_conditions', { beach: 'hanalei' }); } };
+  const DAY = Date.parse('2026-12-27T18:10:00-10:00'), note = async (f) => /Swim near a lifeguard/.test(await f.locator('#note').textContent());
+  await when({ ...DRY, kauai: [adv('brown', 'Hanamaʻulu Beach', '2026-10-09', 'hanamaulu'), adv('sewage', '<b>Here</b>', '2026-12-27', 'hanalei')], maui: [adv('bacteria', 'Wailea Beach', '2025-12-26', 'wailea'), adv('brown', '', '2026-12-27')] }, DAY, days.find((x) => x.name === 'follows').features);
+  for (const [name, args, top, stays] of [
+    ['get_beach_conditions', { beach: 'hanamaulu' }, ['State brown water advisory\nHawaiʻi Department of Health, posted October 9, 2026 for Hanamaʻulu Beach\nStay out of the water here today. The State says brown or murky water may carry more pollution than normal.'], true],
+    ['get_beach', { beach: 'wailea' }, ['State bacteria advisory\nHawaiʻi Department of Health, posted December 26, 2025 for Wailea Beach\nStay out of the water here today. A State test found bacteria over the State limit.', 'State brown water advisory\nHawaiʻi Department of Health, posted December 27, 2026\nThis covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.'], true],
+    ['get_beach', { beach: 'kaanapali' }, ['State brown water advisory\nHawaiʻi Department of Health, posted December 27, 2026\nThis covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.'], false],
+    ['get_tides', { beach: 'hanamaulu' }, ['State brown water advisory\n'], false],
+    ['find_beaches', { island: 'maui', side: 'South Maui' }, ['State brown water advisory, Maui\nHawaiʻi Department of Health, posted December 27, 2026\n'], false],
+    ['find_beaches', { island: 'kauai' }, [], false], ['get_beach', { beach: 'poipu' }, [], false], ['find_trails', { island: 'maui' }, [], false], ['find_farmers_markets', { island: 'maui' }, [], false],
+  ]) {
+    const d = await call(name, args), where = `State advisories, ${name} ${JSON.stringify(args)}`;
+    f = await open(d);
+    const got = (await strips(f)).filter((x) => !/^High Surf/.test(x));
+    check(got.length === top.length && top.every((t, i) => got[i].startsWith(t)), `${where}: at the top stands ${JSON.stringify(got)}`);
+    if (/^get_beach/.test(name)) check(await note(f) === !stays, `${where}: ${stays ? 'the note says where to swim at a beach to stay out of' : 'the note lost its advice'}`);
+    if (d.beaches) {
+      const want = d.beaches.slice(0, 12).filter((x) => x.water_advisory).map((x) => x.water_advisory);
+      check(JSON.stringify(await f.locator('.row .warn', { hasText: /^State / }).allTextContents()) === JSON.stringify(want), `${where}: the State's advisories on the rows are not those of the answer`);
+      check(await f.locator('.ask').count() > 0, `${where}: the buttons are gone`);
+    }
+    check(!/Say this first/.test(await f.locator('#card').textContent()), `${where}: shows what is meant for the assistant`);
+  }
+  f = await open(await call('get_beach_conditions', { beaches: ['hanamaulu', 'poipu', 'wailea', 'hanalei'] }));
+  check(JSON.stringify(await f.locator('.row .warn', { hasText: /^State / }).allTextContents()) === JSON.stringify(['State brown water advisory, posted October 9 for Hanamaʻulu Beach and still open on December 27, 2026', 'State bacteria advisory, posted December 26, 2025 for Wailea Beach and still open on December 27, 2026', 'State sewage spill advisory, posted on December 27, 2026 for <b>Here</b>']), `State advisories, beaches read today: ${JSON.stringify(await f.locator('.row .warn').allTextContents())}`);
+  f = await open(await call('get_beach_conditions', { beach: 'hanalei' }));
+  const both = (await strips(f)).map((x) => x.split('\n').slice(0, 2).join(': '));
+  check(both.length > 1 && /^High Surf/.test(both[0]) && both.at(-1) === 'State sewage spill advisory: Hawaiʻi Department of Health, posted December 27, 2026 for <b>Here</b>' && !(await f.locator('#alerts b').count()), `State advisories beside high surf, or a name read as markup: ${JSON.stringify(both)}`);
+  // Not read: said once, in words of its own, and with the Weather Service's when neither came.
+  await when(null, DAY + 9 * 36e5);
+  f = await open(await call('find_beaches', { island: 'maui' }));
+  check(await f.locator('#missing').textContent() === 'State water advisories could not be checked just now. Check with the lifeguard on duty.', `the State's list down: "${await f.locator('#missing').textContent()}"`);
+  FEEDS['api.weather.gov'] = { title: 'hi' }; Date.now = ((t) => () => t() + 2 * 6e4)(Date.now);
+  f = await open(await call('find_beaches', { island: 'maui' }));
+  check(await f.locator('#missing').textContent() === 'No live reading for alerts just now. There may be alerts not shown here: see weather.gov/hfo. State water advisories could not be checked just now. Check with the lifeguard on duty.', `both lists down: "${await f.locator('#missing').textContent()}"`);
+  Date.now = clock; FEEDS['api.weather.gov'] = { features: [] }; state = DRY;
 }
 
 // A failed call says so and keeps the card.

@@ -107,7 +107,9 @@ const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'ut
 if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
 const floodMatch = fs.readFileSync(path.join(root, 'scripts/nws_flood.inc.js'), 'utf8');
 if (!app.includes(floodMatch)) throw new Error('build_embed_data: index.html and scripts/nws_flood.inc.js carry different flood alert matchers');
-const nwsFn = nwsMatch + floodMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
+// The State's water advisories go by the same rule and in the same words as on our pages.
+const stateMatch = fs.readFileSync(path.join(root, 'scripts/state_water.inc.js'), 'utf8');
+const nwsFn = nwsMatch + floodMatch + stateMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
 const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'utf8').replace(/\n$/, '');
 const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that
