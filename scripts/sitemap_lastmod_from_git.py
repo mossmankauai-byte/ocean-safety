@@ -17,8 +17,13 @@ The home page is the app, and its code changes nearly every day. Its day goes by
 ("Crawlable static content", in <noscript>). Until Dec 28 2026 it was left out and stood on December 2, through a
 rewrite of that text.
 
+The daily job runs it too, after its builders. Its clone holds no history, so there it looks only at the pages that the
+job itself has just changed: until Dec 28 2026 the markets of the day, the rainy day pages and the box jellyfish calendars
+kept an old day whenever nobody ran this by hand.
+
     python3 scripts/sitemap_lastmod_from_git.py          # last of all, before the commit
     python3 scripts/sitemap_lastmod_from_git.py --list   # writes nothing, names the pages
+    python3 scripts/sitemap_lastmod_from_git.py --urls-out changed.txt   # and adds their addresses to this file, for IndexNow
 """
 import collections
 import datetime
@@ -152,6 +157,11 @@ def main():
                 p.write_text(new, encoding="utf-8")
     if not listing:
         sm.write_text(xml, encoding="utf-8")
+        if "--urls-out" in sys.argv[1:]:
+            out = pathlib.Path(sys.argv[sys.argv.index("--urls-out") + 1])
+            told = out.read_text(encoding="utf-8").split() if out.is_file() else []
+            told += [u for u in (m.group(2) for m in entry.finditer(xml)) if page_file(u, files) in moved and u not in told]
+            out.write_text("".join(u + "\n" for u in told), encoding="utf-8")
     print(f"{len(moved)} pages {'are older in the sitemap than their last change' if listing else 'moved to the day of their last change'}")
 
 

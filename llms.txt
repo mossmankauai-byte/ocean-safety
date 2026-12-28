@@ -36,7 +36,8 @@
 - Hawaiʻi waves by month: when the waves are smallest and biggest at 151 beaches on four islands, and how high, from the University of Hawaiʻi's wave model: https://oceansafety.app/hawaii/waves-by-month
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
-- Box jellyfish calendar for Hawaiʻi, the windows after each full moon for the next 12 months: https://oceansafety.app/hawaii/box-jellyfish-calendar
+- Box jellyfish calendar for Hawaiʻi: the windows after each full moon for the next 12 months, what to do about a sting, and on which day after the full moon warnings went up: https://oceansafety.app/hawaii/box-jellyfish-calendar
+- Table file (CSV) of the warnings for box jellyfish we found since 2018, with the day, the beaches, the full moon and the report of each: https://oceansafety.app/hawaii/box-jellyfish-signs.csv
 - Hawaiʻi tide times by station, eight NOAA stations on four islands: https://oceansafety.app/hawaii/tide-times
 
 ## Island pages

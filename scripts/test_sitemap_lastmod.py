@@ -105,6 +105,16 @@ def main():
         subprocess.run(["git", "clone", "-q", "--depth", "1", root.as_uri(), str(short)], check=True, capture_output=True)
         S.ROOT = short
         assert run().startswith("0 pages"), "the edge of a short clone counts as a change"
+
+        # The daily job: a clone without history, a page its builders have just written, and the addresses it already means to tell IndexNow.
+        root, told = short, pathlib.Path(tmp) / "changed-urls.txt"
+        before = days()
+        told.write_text(f"{S.SITE}/header\n", encoding="utf-8")
+        write("late.html", page(BEACH + " " + MORE.replace("nine to five", "eight to six").replace("fills early on a winter weekend", "is closed all of January 2027 for repaving")))
+        assert run("--urls-out", str(told)).startswith("1 pages"), "a page that the job has just written keeps its old day"
+        assert days() == {**before, "late": today}, days()
+        assert told.read_text(encoding="utf-8").split() == [f"{S.SITE}/header", f"{S.SITE}/late"], told.read_text(encoding="utf-8")
+        assert run("--urls-out", str(told)).startswith("0 pages") and len(told.read_text(encoding="utf-8").split()) == 2, "an address stands there twice"
     print("ok: a page gets the day its text changed, and nothing else moves it")
 
 
