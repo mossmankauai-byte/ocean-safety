@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 
+import jellyfish
 import sunset_months as M
 import today_script
 import wave_months
@@ -426,7 +427,7 @@ TOWER_NOTES = {
 def answers(qa):
     """the questions and answers of a page as HTML, with the names of two pages of ours as links"""
     import closures as C        # it takes OPEN_NOTES from this file, so it is not loaded at the top
-    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(wave_months.link(e(a)))}</dd>" for q, a in qa)
+    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(jellyfish.link(wave_months.link(e(a))))}</dd>" for q, a in qa)
 
 
 def sunset_qa(b, name, island):
@@ -627,7 +628,8 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
     app_key = isl.get("app", key)
-    qa = faqs(b, kw, chans, isl) + [x for x in (wave_months.answer(b, name, app_key), sunset_qa(b, name, app_key)) if x] + [map_qa(name, app)]
+    qa = faqs(b, kw, chans, isl) + [x for x in (jellyfish.answer(b, name, app_key, datetime.date.fromisoformat(TODAY)), wave_months.answer(b, name, app_key),
+                                      sunset_qa(b, name, app_key)) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
