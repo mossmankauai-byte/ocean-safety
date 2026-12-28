@@ -753,6 +753,10 @@
     "body": "<p>Reservations are made on recreation.gov. They cost $1 per vehicle and are valid only for the day reserved. Tickets are released at 7:00 a.m. Hawaiʻi time up to 60 days ahead, and a second portion for each day is released 2 days ahead. Each visitor can hold one sunrise reservation per three day period.</p><p>The Park Service is clear that calling or visiting the park does not get you one, and that reservations are not refunded or exchanged for weather.</p>"
    },
    {
+    "h2": "What time the sun comes up",
+    "body": "<p>At sea level below the mountain the sun rises at 5:43 a.m. at the earliest, in early June, and at 7:04 a.m. at the latest, in mid January. From 10,023 feet you look farther over the horizon, so at the summit it comes up about 7 minutes before that, between 5:36 and 6:57 a.m. through the year. That is worked out with the method of NOAA's solar calculator, for a morning without clouds on the horizon. The times at sea level for each month are on our page of <a href=\"/maui/best/maui-sunrise-beaches\">Maui sunrise beaches by month</a>.</p>"
+   },
+   {
     "h2": "What else you pay",
     "body": "<p>The reservation is separate from park entry. The entrance fee is $30 per private vehicle and is valid for 3 days in both the Summit and Kīpahulu districts, so it also covers a later trip to the pools at ʻOheʻo. The park does not accept cash. Bring a credit or debit card, or a national parks pass.</p>"
    },
@@ -775,7 +779,8 @@
    "One sunrise reservation per visitor per three day period.",
    "Park entry is a separate $30 per vehicle, valid 3 days. The park does not accept cash.",
    "The Park Service gives the drive as 2.5 hours from Kahului, 3 from Wailea and 3.5 from Lahaina.",
-   "The summit is at 10,023 feet and is regularly below freezing before dawn. There is no gas in the park."
+   "The summit is at 10,023 feet and is regularly below freezing before dawn. There is no gas in the park.",
+   "At the summit the sun comes up between about 5:36 a.m. in early June and 6:57 a.m. in mid January."
   ],
   "cautions": [
    "Reservations are not refunded for weather. Cloud can cover the summit on any morning.",
@@ -802,6 +807,10 @@
    {
     "href": "/hawaii/state-park-fees",
     "label": "What each Hawaiʻi park charges visitors"
+   },
+   {
+    "href": "/maui/best/maui-sunrise-beaches",
+    "label": "Maui sunrise beaches by month"
    },
    {
     "href": "/maui/today/",

@@ -33,6 +33,7 @@ import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+import sunrise_months as R  # noqa: E402
 import sunset_months as M  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
@@ -83,13 +84,16 @@ def island_lists(k, lab):
              fact="list swimming as an activity, have a full time county lifeguard tower and carry no hazard warning in the app",
              pick=lambda b: does(b, "swim") and full(b) and not warn(b),
              order=lambda b: (b["r"], S.nm(b))),
-        sunset_list(k),
+        sun_list(k, M),
+        sun_list(k, R),
     ]
 
 
-# ── the sunset lists ────────────────────────────────────────────────────────
-# The days come from scripts/data/sunset_dates.json (scripts/sunset_months.py): what the sun goes down into at each beach through
-# the year. A beach is on its island's list when that is water, or an island across the water, on some days at least.
+# ── the lists of sunsets and sunrises ───────────────────────────────────────
+# The days come from scripts/data/sunset_dates.json and sunrise_dates.json (scripts/sunset_months.py and sunrise_months.py): what the sun goes
+# down into, or comes up out of, at each beach through the year. A beach is on its island's list when that is water, or an island across the
+# water, on some days at least. One whose park is closed at that hour on most of those days comes last, under a heading of its own. `at` is the
+# place that the times on the page are for. The functions below take the script they ask as m: M for the sunset, R for the sunrise.
 SUNSET = {
     "maui": dict(h1="Maui sunset beaches by month: into the ocean, or behind Lānaʻi and Molokaʻi",
                  title="Maui sunset beaches by month, with sunset times", name="Maui", at=("Kāʻanapali", "kaanapali"),
@@ -103,54 +107,72 @@ SUNSET = {
                        title="Big Island sunset beaches by month, with sunset times", name="Big Island",
                        at=("Kailua-Kona", "kamakahonu"), or_behind=""),
 }
+SUNRISE = {
+    "maui": dict(h1="Maui sunrise beaches by month: where the sun comes up out of the ocean",
+                 title="Maui sunrise beaches by month, with sunrise times", name="Maui", at=("Hāna", "hana_bay")),
+    "oahu": dict(h1="Oʻahu sunrise beaches by month, and when the sun rises between the Mokulua islands",
+                 title="Oʻahu sunrise beaches by month, with sunrise times", name="Oʻahu", at=("Lanikai", "lanikai")),
+    "kauai": dict(h1="Kauaʻi sunrise beaches by month: where the sun comes up out of the ocean",
+                  title="Kauaʻi sunrise beaches by month, with sunrise times", name="Kauaʻi", at=("Kapaʻa", "kapaa_beach_park")),
+    "big-island": dict(h1="Big Island sunrise beaches by month: where the sun comes up out of the ocean",
+                       title="Big Island sunrise beaches by month, with sunrise times", name="Big Island", at=("Hilo", "onekahakaha")),
+}
+# The words that differ between the two.
+SUN = {M: dict(page=SUNSET, does="sets", over="sets into the ocean", behind="goes down behind", rise="set into the ocean",
+               dark="It is dark about 25 minutes after sunset.", shut="the park closes before the sun is down that month",
+               none="None of these beaches has the view at an hour when it is open."),
+       R: dict(page=SUNRISE, does="rises", over="comes up over the water", behind="comes up behind", rise="rise out of the ocean",
+               dark="It gets light about 25 minutes before sunrise.", shut="the way in or the lot is closed at sunrise on most days that month",
+               none="None of the beaches here that are open at sunrise has the view then.")}
 DEC, JUN = 349, 166                 # December 15 and June 15
 
 
-def sun_at(k, b):
-    return M.load(S.ISLANDS[k]["app"]).get(b["id"])
+def sun_at(k, b, m=M):
+    return m.load(S.ISLANDS[k]["app"]).get(b["id"])
 
 
-def sunset_list(k):
-    p = SUNSET[k]
-    return dict(slug=f"{k}-sunset-beaches", h1=p["h1"], title=p["title"], short="Sunset by month",
-                fact="look out over the water at sunset for at least part of the year",
-                pick=lambda b: M.seen(sun_at(k, b))[0] > 0 and b["id"] not in M.NOT_AT_DUSK,
-                order=lambda b: (warn(b), *(-n for n in M.seen(sun_at(k, b))), S.nm(b)),
-                line=lambda b: " ".join(x for x in (M.sentence(sun_at(k, b)), M.shut(S.ISLANDS[k]["app"], b["id"])) if x), sunset=p)
+def sun_list(k, m):
+    p, app = SUN[m]["page"][k], S.ISLANDS[k]["app"]
+    return dict(slug=f"{k}-{m.WORD}-beaches", h1=p["h1"], title=p["title"], short=f"{m.WORD.capitalize()} by month",
+                fact=f"look out over the water at {m.WORD} for at least part of the year",
+                pick=lambda b: M.seen(sun_at(k, b, m))[0] > 0 and b["id"] not in m.NEVER,
+                order=lambda b: (m.shut_out(app, b["id"]), warn(b), *(-n for n in M.seen(sun_at(k, b, m))), S.nm(b)),
+                line=lambda b: " ".join(x for x in (m.about(app, b["id"]), m.gate(app, b["id"])) if x), sun=m)
 
 
-def sunset_ends(k):
-    """the earliest and the latest sunset of the year at the place the island's times are for"""
-    return M.ends(M.load(S.ISLANDS[k]["app"])[SUNSET[k]["at"][1]]["pin"])
+def sun_ends(k, m=M):
+    """the earliest and the latest sunset (sunrise) of the year at the place the island's times are for"""
+    return m.ends(m.load(S.ISLANDS[k]["app"])[SUN[m]["page"][k]["at"][1]]["pin"])
 
 
-def sunset_table(k):
-    place, bid = SUNSET[k]["at"]
-    pin = M.load(S.ISLANDS[k]["app"])[bid]["pin"]
-    at = lambda m, d: M.hour(M.clock(datetime.date(2027, m, d).timetuple().tm_yday, *pin), full=True)  # noqa: E731
-    rows = "".join(f"<tr><td>{datetime.date(2027, m, 1):%B}</td><td>{at(m, 1)}</td><td>{at(m, 15)}</td></tr>" for m in range(1, 13))
-    return (f'<div class="grp"><h2>Sunset times at {e(place)}, by month</h2><table class="rd"><tbody>'
+def sun_table(k, m):
+    place, bid = SUN[m]["page"][k]["at"]
+    pin = m.load(S.ISLANDS[k]["app"])[bid]["pin"]
+    at = lambda month, d: M.hour(m.clock(datetime.date(2027, month, d).timetuple().tm_yday, *pin), full=True)  # noqa: E731
+    rows = "".join(f"<tr><td>{datetime.date(2027, n, 1):%B}</td><td>{at(n, 1)}</td><td>{at(n, 15)}</td></tr>" for n in range(1, 13))
+    return (f'<div class="grp"><h2>{m.WORD.capitalize()} times at {e(place)}, by month</h2><table class="rd"><tbody>'
             f"<tr><th>Month</th><th>On the 1st</th><th>On the 15th</th></tr>{rows}</tbody></table>"
-            f'<p class="note">Hawaiʻi has no daylight saving time. It is dark about 25 minutes after sunset. Worked out with the method of '
+            f'<p class="note">Hawaiʻi has no daylight saving time. {SUN[m]["dark"]} Worked out with the method of '
             "NOAA's solar calculator, and right to about a minute in any year.</p></div>")
 
 
-def sunset_rows(k):
-    """the beaches on this island's sunset list, in the list's order"""
-    return members(k, [b for b in S.beaches_for(k) if has_page(k, b)], sunset_list(k))
+def sun_rows(k, m=M):
+    """the beaches on this island's sunset (sunrise) list, in the list's order"""
+    return members(k, [b for b in S.beaches_for(k) if has_page(k, b)], sun_list(k, m))
 
 
-def sunset_into(k, rows, day):
-    """{what the sun goes down into on a day of the year: the beaches}, the ocean first, then the islands on the horizon, then "shut" (the
-    park closes before the sun is down) and the land last"""
+def sun_into(k, rows, day, m=M):
+    """{what the sun goes down into, or comes up out of, on a day of the year: the beaches}, the ocean first, then the islands on the horizon,
+    then "shut" (the park is closed at that hour) and the land last"""
     by, app = {}, S.ISLANDS[k]["app"]
     for b in rows:
-        into = M.each_day(M.smooth(sun_at(k, b)["days"]))[day - 1]
-        by.setdefault("shut" if into != "land" and M.shuts_first(app, b["id"], day) else into, []).append(b)
+        into = m.into(sun_at(k, b, m))[day - 1]
+        by.setdefault("shut" if into != "land" and m.closed(app, b["id"], day) else into, []).append(b)
     return {w: by[w] for w in sorted(by, key=lambda w: (w != "ocean", w == "shut", w == "land"))}
 
 
-SAID = {"spencer": "Spencer Beach", "magic_sands": "Magic Sands"}       # beaches whose full name does not shorten well
+SAID = {"spencer": "Spencer Beach", "magic_sands": "Magic Sands",       # beaches whose full name does not shorten well
+        "diamond_head_beach": "Diamond Head Beach Park"}
 
 
 def brief(rows):
@@ -158,36 +180,96 @@ def brief(rows):
     return M.listed([SAID.get(b["id"]) or re.sub(r"\s*\([^)]*\)", "", S.nm(b)).replace(" Beach Park", "") for b in rows])
 
 
-def sunset_faqs(key, lab, rows, all_b):
-    place = SUNSET[key]["at"][0]
+def sun_faqs(key, lab, rows, all_b, m):
+    app, say, sun = S.ISLANDS[key]["app"], SUN[m], m.WORD
+    place = say["page"][key]["at"][0]
     here = "the Big Island" if key == "big-island" else lab
-    (early, d1), (late, d2) = sunset_ends(key)
-    year = [b for b in rows if M.seen(sun_at(key, b))[0] == 365]
-    rest = [b for b in rows if b not in year]
-    out = [(f"Where can you see the sunset on {here}?",
-            (f"The sun goes down over the water all year at {brief(year)}. " if year else "")
-            + (f"It does for part of the year at {brief(rest)}. The dates are in each row of this page. " if rest and year else
-               f"The sun goes down over the water for part of the year at {brief(rest)}. The dates are in each row of this page. " if rest else "")
-            + "That is worked out from the map, not a recommendation."
-            + "".join(f" Check before you drive to {brief([b])}. {T.LIST_NOTES[b['id']]}" for b in rows if b["id"] in T.LIST_NOTES)),
-           (f"What time is sunset on {here}?",
-            f"At {place} the earliest sunset of the year is at {M.hour(early)}, in {' '.join(M.part(d1))}, and the latest at {M.hour(late)}, "
-            f"in {' '.join(M.part(d2))}. Hawaiʻi has no daylight saving time. It is dark about 25 minutes after sunset.")]
+    (early, d1), (late, d2) = sun_ends(key, m)
+    shut = [b for b in rows if m.shut_out(app, b["id"])]
+    year = [b for b in rows if b not in shut and M.seen(sun_at(key, b, m))[0] == 365]
+    rest = [b for b in rows if b not in shut and b not in year]
+    where = [f"The sun {m.DOES} all year at {brief(year)}."] if year else []
+    if rest:
+        where.append(f"It does for part of the year at {brief(rest)}." if year else f"The sun {m.DOES} for part of the year at {brief(rest)}.")
+    if shut:
+        where.append(f"The view is there too at {brief(shut)}, but on most days {m.SHUT}.")
+    where += ["The dates are in each row of this page.", "That is worked out from the map, not a recommendation."]
+    where += [f"Check before you drive to {brief([b])}. {T.LIST_NOTES[b['id']]}" for b in rows if b["id"] in T.LIST_NOTES]
+    out = [(f"Where can you see the {sun} on {here}?", " ".join(where)),
+           (f"What time is {sun} on {here}?",
+            f"At {place} the earliest {sun} of the year is at {M.hour(early)}, in {' '.join(M.part(d1))}, and the latest at {M.hour(late)}, "
+            f"in {' '.join(M.part(d2))}. Hawaiʻi has no daylight saving time. {say['dark']}")]
+    if m is R:
+        out += sunrise_asked(key, rows)
     for month, day in (("December", DEC), ("June", JUN)):
-        by = sunset_into(key, rows, day)
-        says = [f"In the middle of {month} the sun sets into the ocean at {brief(by['ocean'])}."] if by.get("ocean") else []
-        says += [f"It goes down behind {M.NAMES[w]} at {brief(by[w])}." for w in by if w not in ("ocean", "shut", "land")]
+        by = sun_into(key, rows, day, m)
+        says = [f"In the middle of {month} the sun {say['over']} at {brief(by['ocean'])}."] if by.get("ocean") else []
+        says += [f"It {say['behind']} {M.NAMES[w]} at {brief(by[w])}." for w in by if w not in ("ocean", "shut", "land")]
+        says = says or [say["none"]]
         if by.get("shut"):
-            says.append(f"At {brief(by['shut'])} the park closes before the sun is down that month.")
+            says.append(f"At {brief(by['shut'])} {say['shut']}.")
         if by.get("land"):
             says.append(f"At {brief(by['land'])} the land is in the way that month.")
-        out.append((f"Where on {here} does the sun set into the ocean in {month}?", " ".join(says)))
-    others = [b for b in all_b if does(b, "sunset") and not M.seen(sun_at(key, b))[0]]
-    out.append(("Why are some sunset spots not on this list?",
-                f"This list needs a view over the water to the sun itself. At the other {lab} beaches on our map the land is in the way all year"
-                + (f", also at {brief(others)}, where people go for the colors in the sky." if others else ".")
-                + "".join(f" {t}" for b, t in M.NOT_AT_DUSK.items() if any(x["id"] == b for x in all_b))))
+        out.append((f"Where on {here} does the sun {say['rise']} in {month}?", " ".join(says)))
+    others = [b for b in all_b if does(b, sun) and not M.seen(sun_at(key, b, m))[0]]
+    out.append((f"Why are some {sun} spots not on this list?",
+                f"This list needs a view over the water to the sun itself, from at least half of the beach. At the other {lab} beaches on our map the land "
+                "is in the way all year" + (f", also at {brief(others)}, where people go for the colors in the sky." if others else ".")
+                + "".join(f" {t}" for b, t in m.NEVER.items() if any(x["id"] == b for x in all_b))))
     return out
+
+
+def dated(first, last):
+    """'February 11 to 26', from two days of the year"""
+    a, z = (datetime.date(2027, 1, 1) + datetime.timedelta(d - 1) for d in (first, last))
+    return f"{a:%B} {a.day} to {z.day}" if a.month == z.month else f"{a:%B} {a.day} to {z:%B} {z.day}"
+
+
+def sunrise_asked(key, rows):
+    """The questions on a sunrise that belong to one island. The facts from an agency were read through web search on December 28, 2026, and the
+    links to them are in SUNRISE_FROM."""
+    app = S.ISLANDS[key]["app"]
+    towers = [int(m[1]) * 60 + int(m[2] or 0) for b in rows if T.guarded(b) for m in [re.search(r"(\d+)(?::(\d\d))? ?am", lg(b))]]
+    swim = (f"No lifeguard is on duty then. The towers at these beaches start at {M.hour(min(towers))} or later, after sunrise all year." if towers else
+            "None of these beaches has a lifeguard tower that is staffed every day.")
+    swim = ("Can you swim at sunrise?", swim + " The State of Hawaiʻi also advises staying out of the water at dawn, dusk and night, when some sharks come "
+            "inshore to feed. Watch from the sand, and get in later, at a beach with a lifeguard on duty.")
+    if key == "kauai":
+        return [("Can you see the sunrise from Poʻipū or Hanalei?",
+                 "From most of Poʻipū Beach and from Hanalei Bay, no. The land is in the way all year. Near Poʻipū the beach with the view is Shipwreck Beach, "
+                 f"in front of the Grand Hyatt. {R.about(app, 'shipwreck')} On the north shore it is ʻAnini. {R.about(app, 'anini')}"),
+                ("Is there a place on Kauaʻi named for the sunrise?",
+                 "Yes. Hikinaakalā, the heiau at the north end of Lydgate Beach Park, means the rising sun. State Parks says that dawn was celebrated there for "
+                 "centuries with prayers and chants. It is a sacred place, so look from outside its walls."), swim]
+    if key == "maui":
+        return [("Can you see the sunrise from Kāʻanapali, Kīhei or Wailea?",
+                 "No. On the west and south shores the island is in the way all year, and the sun comes up over the mountains, later than the times on this page. "
+                 "The beaches here are around Hāna, at the end of a long and winding road, so this is a sunrise for people who stay there."),
+                ("Do you need a reservation for the sunrise on Haleakalā?",
+                 "Yes, for every vehicle that enters the national park between 3am and 7am. It costs $1 at recreation.gov, on top of the entrance fee. Reservations "
+                 "open at 7am, 60 days ahead and again two days ahead."), swim]
+    if key == "oahu":
+        north, middle, south = ([dated(*r) for r in runs] for runs in R.load(app)["lanikai"]["gap"])
+        pin = R.load(app)["diamond_head_beach"]["pin"]
+        climb = M.on(lambda d: R.clock(d, *pin) >= 6 * 60 + 45)
+        latest = R.ends(R.load(app)["makapuu"]["pin"])[1][0]
+        return [("When does the sun rise between the Mokulua islands?",
+                 f"Seen from the middle of Lanikai Beach, about {M.listed(middle)}. From the north end of the beach it is about {M.listed(north)}, and from the south "
+                 f"end about {M.listed(south)}. Worked out from maps, and right to a few days."),
+                ("Can you see the sunrise from Waikīkī?",
+                 "No. The land is in the way all year. The nearest beach on this list is Diamond Head Beach Park, below the lighthouse. "
+                 f"{R.about(app, 'diamond_head_beach')} {R.gate(app, 'diamond_head_beach')}"),
+                ("Can you hike Diamond Head or Makapuʻu for the sunrise?",
+                 "Diamond Head in winter, Makapuʻu at no time of the year. The State opens Diamond Head at 6am, visitors from out of state need a reservation, and "
+                 f"the summit is 0.8 miles up the trail. {M.first_up(climb)} the sun rises after 6:45am, which leaves time for the climb. The park is closed on "
+                 "December 25 and January 1. The State opens the gate to the Makapuʻu lighthouse trail at 7am. The sun is up by "
+                 f"{M.hour(latest)} all year, too soon for the walk to the top."), swim]
+    return [("Can you see the sunrise from Kona or Waikoloa?",
+             "No. On the west side of the island the land is in the way all year, and the sun comes up over the mountains, later than the times on this page."),
+            ("Can you watch the sunrise from Mauna Kea?",
+             "Yes. The University of Hawaiʻi at Hilo, which looks after the mountain, keeps the summit open to visitors from 30 minutes before sunrise to 30 minutes "
+             "after sunset. Above the Visitor Information Station only vehicles with four-wheel or all-wheel drive are allowed, and the road closes for snow, "
+             "ice and wind."), swim]
 
 
 def text(b):
@@ -318,8 +400,11 @@ DEATHS = re.compile(r"\b(drown\w*|die[sd]?|death\w*|fatal\w*|killed|rescue\w*)\b
 
 def hazard(b):
     """The record's hazard line through T.clean, minus any sentence about deaths: a list row states the hazard, not a toll."""
-    text = " ".join(x for x in T.SENT.split(T.clean(b.get("danger") or b.get("tip"))) if not DEATHS.search(x) and not re.search(r"\bsafe", x, re.I))
-    return T.end(T.sentences(text, 170)) if text.strip() else "See the beach page."
+    for field in ("danger", "tip"):
+        text = " ".join(x for x in T.SENT.split(T.clean(b.get(field) or "")) if not DEATHS.search(x) and not re.search(r"\bsafe", x, re.I))
+        if text.strip():
+            return T.end(T.sentences(text, 170))
+    return "See the beach page."
 
 
 def human(iso):
@@ -328,15 +413,16 @@ def human(iso):
 
 
 def hours_summary(rows):
+    every = "The one with a lifeguard tower lists" if len(rows) == 1 else f"{'Both' if len(rows) == 2 else f'All {len(rows)}'} with a lifeguard tower list"
     n = collections.Counter(lg(b) for b in rows)
     common = max(n, key=lambda t: (n[t], t == "8am to 6:30pm daily"))   # a tie keeps the City's standard hours first
     same = [b for b in rows if lg(b) == common]
     other = [b for b in rows if lg(b) != common]
-    s = (f"All {len(rows)} with a lifeguard tower list {common}." if not other
+    s = (f"{every} {common}." if not other
          else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
     plain = {re.sub(r"\s*\([^()]*\)", "", lg(b)).rstrip(".") for b in rows}      # hours without the source or tower note
     if other and len(plain) == 1:                  # same hours at every tower: one plain sentence, not a split list
-        return f"All {len(rows)} with a lifeguard tower list {plain.pop()}."
+        return f"{every} {plain.pop()}."
     if other:
         s += " The others: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in other) + "."
     return s
@@ -345,7 +431,7 @@ def hours_summary(rows):
 def faqs(key, isl, L, rows, all_b):
     lab = isl["label"]
     n = len(rows)
-    out = sunset_faqs(key, lab, rows, all_b) if L.get("sunset") else [
+    out = sun_faqs(key, lab, rows, all_b, L["sun"]) if L.get("sun") else [
         (f"Which {lab} beaches does this list include?" if L["slug"] != "waikiki-beaches" else "Which beaches are on Waikīkī?",
          f"{n} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. "
          "That is a fact from the beach records, not a recommendation.")]
@@ -408,13 +494,39 @@ def faqs(key, isl, L, rows, all_b):
 DAY_YOU_GO = """<li>Swim near a lifeguard tower and ask the guards where to get in.</li>
 <li>Watch the water for a few full minutes before you go in.</li>
 """
-SUNSET_DAY = """<li>Watch from dry sand, not from wet rock, and keep facing the ocean.</li>
+SUN_DAY = {M: """<li>Watch from dry sand, not from wet rock, and keep facing the ocean.</li>
 <li>Be out of the water before the sun is down. In summer every lifeguard tower closes before sunset.</li>
 <li>Bring a light if the way back to the car is a trail.</li>
-"""
-SUNSET_FROM = """<li>Sunset dates: worked out from the outline of the island (the State's map of land divisions) and the height of the islands on the horizon (US Geological Survey elevation model, from PacIOOS). A day counts when at least half of the beach sees the sun go down over the water. Trees, buildings and clouds are not in it.</li>
+""", R: """<li>Be there 25 minutes before sunrise, when it gets light.</li>
+<li>Watch from dry sand, not from wet rock, and keep facing the ocean.</li>
+<li>Stay out of the water at dawn. No lifeguard is on duty yet, and it is an hour that <a href="https://dlnr.hawaii.gov/sharks/shark-safety/safety-tips/" rel="noopener">the State's shark safety tips</a> advise against.</li>
+<li>Bring a light if the way from the car is a trail.</li>
+"""}
+SUN_FROM = {M: """<li>Sunset dates: worked out from the outline of the island (the State's map of land divisions) and the height of the islands on the horizon (US Geological Survey elevation model, from PacIOOS). A day counts when at least half of the beach sees the sun go down over the water. Trees, buildings and clouds are not in it.</li>
 <li>Closing times of parks: Hawaiʻi State Parks and Hawaiʻi County, read December 26, 2026.</li>
-"""
+""", R: """<li>Sunrise dates: worked out from the outline of the island (the State's map of land divisions) and the height of the islands on the horizon (US Geological Survey elevation model, and for the islets close to shore a 50 meter grid by the Hawaiʻi Mapping Research Group, both from PacIOOS). A day counts when at least half of the beach sees the sun come up over the water. Trees, buildings and clouds are not in it.</li>
+"""}
+# Where the hours and the answers of sunrise_asked() were read, December 28, 2026, through web search.
+SUNRISE_FROM = {
+    "kauai": 'Hikinaakalā: <a href="https://dlnr.hawaii.gov/dsp/files/2019/05/Hikinaakala-Brochure.pdf" rel="noopener">Hawaiʻi State Parks</a> and the <a href="https://www.nps.gov/places/wailua-complex-of-heiaus.htm" rel="noopener">National Park Service</a>. Kauaʻi County posts the hours of its beach parks at each park, and we found no list of them.',
+    "maui": 'Opening times: <a href="https://www.mauicounty.gov/facilities/facility/details/hana-bay-beach-park-150" rel="noopener">Maui County</a> and <a href="https://dlnr.hawaii.gov/dsp/parks/maui/waianapanapa-state-park/" rel="noopener">Hawaiʻi State Parks</a>. Haleakalā: the <a href="https://www.nps.gov/hale/planyourvisit/haleakala-sunrise-reservations-faq.htm" rel="noopener">National Park Service</a>. We found no hours for Koki Beach and Hāmoa.',
+    "oahu": 'Opening times: the <a href="https://www.honolulu.gov/dpr/park-closure-hours/" rel="noopener">City and County of Honolulu</a>, and State Parks for <a href="https://dlnr.hawaii.gov/dsp/parks/oahu/diamond-head-state-monument/" rel="noopener">Diamond Head</a> and <a href="https://dlnr.hawaii.gov/dsp/parks/oahu/kaiwi-state-scenic-shoreline/" rel="noopener">Makapuʻu</a>. The City says that its parks are typically closed from 10pm to 5am, and we found no hours by name for Sandy Beach, Makapuʻu Beach Park and Pounders.',
+    "big-island": 'Opening times: <a href="https://www.parks.hawaiicounty.gov/administration/frequently-asked-questions-faqs" rel="noopener">Hawaiʻi County</a>. Mauna Kea: the <a href="https://hilo.hawaii.edu/maunakea/visitor-information/public-safety" rel="noopener">University of Hawaiʻi at Hilo</a>. We found no hours for the lookout at Pololū.',
+}
+# What else of ours a reader of a sunrise page wants: (address, name).
+SUNRISE_MORE = {
+    "kauai": (),
+    "maui": (("/maui/guide/haleakala-sunrise-reservations", "Haleakalā sunrise reservations"),),
+    "oahu": (("/oahu/trails/lanikai-pillbox", "Lanikai Pillbox trail"), ("/oahu/guide/diamond-head-reservations", "Diamond Head reservations")),
+    "big-island": (("/big-island/guide/mauna-kea-summit-and-stargazing", "Mauna Kea summit"),),
+}
+
+
+def sun_more(key, m):
+    """under the times: the other end of the day, and what else we have on it"""
+    n = R if m is M else M
+    links = [(f"/{key}/best/{key}-{n.WORD}-beaches", f"{SUN[n]['page'][key]['name']} {n.WORD} beaches by month"), *(SUNRISE_MORE[key] if m is R else ())]
+    return '<p class="note">See also: ' + " &middot; ".join(f'<a href="{u}">{e(name)}</a>' for u, name in links) + ".</p>"
 
 
 def page(key, isl, L, rows, all_b, style):
@@ -433,15 +545,18 @@ def page(key, isl, L, rows, all_b, style):
     lede = (f"{len(rows)} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. Each one links to its page with today's "
             "wave height, wind and lifeguard hours.")
     times, day_you_go, from_what = "", DAY_YOU_GO, "These are facts from the beach records, not a recommendation or a ranking."
-    if L.get("sunset"):
-        (early, _), (late, _) = sunset_ends(key)
-        desc = (f"{L['sunset']['name']} sunset times by month, and the dates the sun sets into the ocean at each of {len(rows)} beaches"
-                f"{L['sunset']['or_behind']}. Lifeguard and gate hours too.")
-        lede = (f"At {len(rows)} {lab} beaches on our map you can watch the sun go down into the ocean{L['sunset']['or_behind']}. On which days depends on the beach, "
-                "because the sun sets farther south in winter and farther north in summer. The dates are in each row, and the beaches with the "
-                f"most days come first. At {L['sunset']['at'][0]} the sun sets between {M.hour(early)} and {M.hour(late)} through the year.")
-        times, day_you_go = sunset_table(key), SUNSET_DAY
-        from_what = "The sunset dates are worked out from maps, and the rest is from the beach records. This is not a recommendation or a ranking."
+    m = L.get("sun")
+    if m:
+        p, here = SUN[m]["page"][key], "the Big Island" if key == "big-island" else lab
+        (early, _), (late, _) = sun_ends(key, m)
+        desc = (f"{p['name']} sunset times by month, and the dates the sun sets into the ocean at each of {len(rows)} beaches{p['or_behind']}. "
+                "Lifeguard and gate hours too." if m is M else
+                f"{p['name']} sunrise times by month, and the dates the sun comes up over the ocean at each of {len(rows)} beaches. Which parks open in time, too.")
+        lede = (f"On {here} the sun {m.DOES} {m.elsewhere(isl['app'])} The rows give the dates for {len(rows)} beaches, most days first. They differ because "
+                f"the sun {SUN[m]['does']} farther south in winter and farther north in summer. At {p['at'][0]} it {SUN[m]['does']} between {M.hour(early)} and "
+                f"{M.hour(late)} through the year.")
+        times, day_you_go = sun_table(key, m) + sun_more(key, m), SUN_DAY[m]
+        from_what = f"The {m.WORD} dates are worked out from maps, and the rest is from the beach records. This is not a recommendation or a ranking."
     og = L["h1"]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": og, "url": url, "dateModified": TODAY,
@@ -457,19 +572,21 @@ def page(key, isl, L, rows, all_b, style):
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}]}
 
-    items = ""
+    items, last = {False: "", True: ""}, False       # True: the park is closed at sunset (sunrise) on most days
     for b in rows:
+        last = bool(m) and m.shut_out(isl["app"], b["id"])
         sh = S.shore(b)
         bits = [T.clean(b["r"]), lg(b)]
-        if T.sheltered(b) and not L.get("sunset"): bits.append("Reef or breakwater in front")
+        if T.sheltered(b) and not m: bits.append("Reef or breakwater in front")
         if sh in ("north", "west"): bits.append(f"{sh.capitalize()} facing: big surf is common in winter")
         line = f'<span class="rd">{e(" · ".join(bits))}</span>'
         about = L["line"](b) if L.get("line") else said(b, L["say"]) if L.get("say") else ""
         if about: line += f'<span class="rd" style="display:block;margin-top:3px">{e(about)}</span>'
         if warn(b): line += f'<span class="rd hz">Hazard warning: {e(hazard(b))}</span>'
         if b["id"] in T.LIST_NOTES: line += f'<span class="rd hz">{e(T.LIST_NOTES[b["id"]])}</span>'
-        items += (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if warn(b) else "rn"}"></span>'
+        items[last] += (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if warn(b) else "rn"}"></span>'
                   f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}</span><span class="rarrow">→</span></a>')
+    shut_html = f'<div class="grp"><h2>The view is there, but on most days {e(m.SHUT)}</h2>{items[True]}</div>\n' if items[True] else ""
     winter = ""
     shores = [s for s in ("north", "west") if any(S.shore(b) == s for b in rows)]
     if shores:
@@ -503,8 +620,8 @@ def page(key, isl, L, rows, all_b, style):
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
 </div>
-{paper}<div class="grp">{items}</div>
-{times}{winter}
+{paper}<div class="grp">{items[False]}</div>
+{shut_html}{times}{winter}
 <div class="grp"><h2>On the day you go</h2>
 <ul class="list">
 <li>Read the <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a> surf forecast and look for an advisory or warning.</li>
@@ -516,7 +633,7 @@ def page(key, isl, L, rows, all_b, style):
 <li>Lifeguard towers and hours: {agency_html} and the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>
 <li>Winter surf lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
 <li>Activities, the direction a beach faces, reefs in front and hazard warnings: OceanSafe's own beach records.</li>
-{SUNSET_FROM if L.get("sunset") else ""}</ul></div>
+{SUN_FROM[m] if m else ""}{f"<li>{SUNRISE_FROM[key]} All read December 28, 2026, through web search.</li>" + chr(10) if m is R else ""}</ul></div>
 <footer>
 <p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More {e(lab)} lists: {others} &middot; <a href="{isl['hub']}">{e(lab)} beaches today</a> &middot; <a href="/seasons/{key}-beaches-in-winter">{e(lab)} in winter</a></p>
@@ -525,6 +642,10 @@ def page(key, isl, L, rows, all_b, style):
 </body>
 </html>
 """
+
+
+HUB_TITLE = {"kauai": "Kauaʻi beach lists: lifeguards, snorkeling, swimming, sunsets", "maui": "Maui beach lists: lifeguards, snorkeling, swimming, sunsets",
+             "oahu": "Oʻahu beach lists: lifeguards, snorkeling, swimming and Waikīkī", "big-island": "Big Island beach lists: lifeguards, snorkeling, swimming"}
 
 
 def hub(key, isl, made, style):
@@ -539,7 +660,7 @@ def hub(key, isl, made, style):
     rows = "".join(f'<a class="row" href="/{key}/best/{L["slug"]}"><span class="rdot rn"></span><span class="rmain">'
                    f'<span class="rnm">{e(L["h1"])}</span><span class="rd">{len(r)} {e(lab)} records that {e(L["fact"].split(". ")[0])}</span></span>'
                    '<span class="rarrow">→</span></a>' for L, r in made)
-    return T.HEAD.format(title=e(f"{lab} beach lists: lifeguards, snorkeling, swimming, sunsets" + (" and Waikīkī" if key == "oahu" else "") + " | OceanSafe"),
+    return T.HEAD.format(title=e(HUB_TITLE[key]),
                          desc=e(f"{lab} beaches grouped by one fact from the beach records: lifeguard towers, a reef in front, "
                                 "snorkeling, swimming, which way they face. Not a ranking."),
                          url=url, og=e(f"{lab} beach lists"), ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>

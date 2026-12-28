@@ -15,13 +15,16 @@ July, or behind the next island. This works it out from two things:
 Trees and buildings are not in it, and neither are clouds.
 
 --write puts the days for every beach on the map in scripts/data/sunset_dates.json, with the pin they were worked out
-from. scripts/build_best_pages.py (the sunset list of each island) and sunset_qa in scripts/build_today_pages.py (the
+from. scripts/build_best_pages.py (the sunset list of each island) and sun_qa in scripts/build_today_pages.py (the
 question on each beach page) read that file, and scripts/test_sunset.py fails when a pin has moved since.
+scripts/sunrise_months.py does the same for the sunrise. Both have the names that those two builders ask for: WORD, DOES, NEVER,
+SHUT, load, clock, ends, into, about, gate, closed, shut_out, guards, elsewhere, all_dates.
 
 Run: python3 scripts/sunset_months.py [kauai|maui|oahu|hawaii ...]    print the days
      python3 scripts/sunset_months.py --write                         write them for all four islands
 """
 import datetime
+import functools
 import json
 import math
 import multiprocessing
@@ -44,6 +47,7 @@ EARTH = 6_371_000 * 7 / 6                     # meters: the radius of the earth,
 EYE = 2           # meters above the water
 OVER = .15        # degrees above the sea horizon from which an island hides the sun
 SHORT = 10        # days: a shorter run is left out of the words
+WORD, DOES = "sunset", "goes down over the water"
 NAMES = {"lanai": "Lānaʻi", "molokai": "Molokaʻi", "kahoolawe": "Kahoʻolawe", "molokini": "Molokini", "niihau": "Niʻihau",
          "lehua": "Lehua", "land": "the land"}
 
@@ -133,23 +137,37 @@ GATES = {
 }
 # What a visitor has to do before the day to be let in.
 BOOK = {("kauai", "kee"): "Visitors from out of state need a reservation from gohaena.com to go in at Keʻe."}
+SHUT = "the park closes before sunset"
+HIDDEN = "The sun sets {}, and is gone earlier here, behind the land."
 # Never offered as a sunset spot, though the view is there: ledges that waves sweep people off.
-NOT_AT_DUSK = {
+NEVER = {
     "queens_bath": "Queen's Bath is left out on purpose. Waves have swept people off its lava ledge, and the way back is a steep trail in the dark.",
     "china_walls": "China Walls is left out on purpose. Large sets sweep along its ledge without warning and pull people into deep water.",
 }
+# Where on the island it does, for a beach that never sees it: the shores, and two or three beaches there with an answer of their own.
+ELSEWHERE = {"kauai": ("on the south, west and north shores", {"poipu": "Poʻipū", "kekaha": "Kekaha", "hanalei": "Hanalei Bay"}),
+             "maui": ("on the west and south shores", {"kaanapali": "Kāʻanapali", "wailea": "Wailea"}),
+             "oahu": ("on the leeward and south shores", {"ko_olina_lagoon": "Ko Olina", "waikiki": "Waikīkī"}),
+             "hawaii": ("on the Kohala and Kona coasts", {"hapuna": "Hāpuna", "magic_sands": "Magic Sands"})}
+# The page of each island with every beach and its dates (scripts/build_best_pages.py): its name and its folder.
+LISTS = {"kauai": ("Kauaʻi", "kauai"), "maui": ("Maui", "maui"), "oahu": ("Oʻahu", "oahu"), "hawaii": ("Big Island", "big-island")}
 # Lifeguard hours that change with the season: Maui County's page (mauicounty.gov/463), read December 26 2026.
 SUMMER_HOURS = {("maui", 18 * 60 + 15): (18 * 60 + 45, 75, 258, "from March 16 to September 15")}
 VIEW = [(math.sin(math.radians(a)), math.cos(math.radians(a))) for a in LOOK]
 
 
-def clear(outline, lat, lon):
-    """for each direction in LOOK: the share of the beach, 0 to 1, from which its own island is not in the way"""
+def beach(outline, lat, lon):
+    """(the outline in meters from the pin, the spots to stand on). No spots: the pin is more than REACH from any water"""
     kx, ky = 111_320 * math.cos(math.radians(lat)), 110_750
     land = [[((x - lon) * kx, (y - lat) * ky) for x, y in ring] for ring in outline]
-    here = spots(land) or ([] if on_land(land, 0, 0) else [(0, 0)])      # Magic Island is fill, and the State's outline leaves it out
+    return land, spots(land) or ([] if on_land(land, 0, 0) else [(0, 0)])      # Magic Island is fill, and the State's outline leaves it out
+
+
+def clear(outline, lat, lon):
+    """for each direction in LOOK: the share of the beach, 0 to 1, from which its own island is not in the way"""
+    land, here = beach(outline, lat, lon)
     if not here:
-        return None                       # the pin stands more than REACH from any water
+        return None
     shore = west_side(land)
     seen = [hidden(shore, x, y) for x, y in here]
     return [1 - sum(s[k] for s in seen) / len(here) for k in range(len(LOOK))]
@@ -162,12 +180,17 @@ def heights(island):
     data = json.loads((ROOT / "scripts/data/neighbor_heights.json").read_text(encoding="utf-8"))["islands"]
     out = {}
     for i in HORIZON[island]:
-        d, points = data[i], []
-        for r, row in enumerate(d["rows"]):
-            first, *up = map(int, row.split()) if row else (0,)
-            points += [(d["south"] + (r + .5) * d["cell"], d["west"] + (first + c + .5) * d["cell"], m) for c, m in enumerate(up) if m]
-        out[i] = d["cell"], points
+        out[i] = data[i]["cell"], cells(data[i])
     return out
+
+
+def cells(d):
+    """[(lat, lon, meters), ...] of an island in neighbor_heights.json"""
+    points = []
+    for r, row in enumerate(d["rows"]):
+        first, *up = map(int, row.split()) if row else (0,)
+        points += [(d["south"] + (r + .5) * d["cell"], d["west"] + (first + c + .5) * d["cell"], m) for c, m in enumerate(up) if m]
+    return points
 
 
 def horizon(islands, lat, lon):
@@ -217,17 +240,20 @@ def clock(day, lat, lon, low=0.833):
 
 
 def days(outline, islands, lat, lon):
-    """(days, part). days is [[what, first day, last day], ...] around the year: 'ocean', 'land' or the id of an island. part is the
-    days on which fewer than four in five spots see the sun over the water. None when the pin is far from water"""
+    """{days, part, most}. days is [[what, first day, last day], ...] around the year: 'ocean', 'land' or the id of an island. part is the
+    days on which fewer than four in five spots see the sun over the water. most is the largest share of the spots that sees it on any
+    day. days is None when the pin is far from water"""
     seen = clear(outline, lat, lon)
     if seen is None:
-        return None, []
-    there, what, part = horizon(islands, lat, lon), [], []
-    for d in range(1, 366):
-        k = round(2 * (toward(sun(d)[0], lat) - 240))
-        what.append("land" if seen[k] < .5 else there[k] or "ocean")
-        part.append(.5 <= seen[k] < .8)
-    return runs_of(what), [r[1:] for r in runs_of(part) if r[0]]
+        return {"days": None, "part": [], "most": 0}
+    there, at = horizon(islands, lat, lon), [round(2 * (toward(sun(d)[0], lat) - 240)) for d in range(1, 366)]
+    return {"days": runs_of(["land" if seen[k] < .5 else there[k] or "ocean" for k in at]), **some(seen[k] for k in at)}
+
+
+def some(shares):
+    """the days on which only part of the beach sees it, and the largest share on any day"""
+    shares = list(shares)
+    return {"part": [r[1:] for r in runs_of([.5 <= s < .8 for s in shares]) if r[0]], "most": round(max(shares), 2)}
 
 
 def runs_of(each):
@@ -296,8 +322,9 @@ def listed(words):
     return ", ".join(words[:-1]) + " and " + words[-1] if len(words) > 1 else words[0]
 
 
-def sentence(r):
-    """what the sun goes down into through the year at a beach, in words. r is its entry in sunset_dates.json"""
+def sentence(r, does="sets", water="into the ocean"):
+    """what the sun goes down into through the year at a beach, in words. r is its entry in sunset_dates.json.
+    scripts/sunrise_months.py asks for the same about a sunrise, with words of its own"""
     runs, extra = smooth(r["days"]), ""
     kinds = by_kind(runs)
     if len(kinds) > 4:                       # Big Beach, with three islands in front of it: the short visits go in a line of their own
@@ -305,17 +332,17 @@ def sentence(r):
         runs = smooth(runs_of(["ocean" if w in brief else w for w in each_day(runs)]))
         kinds, extra = by_kind(runs), f" For two weeks or so at a time in between, {' or '.join(NAMES[k] for k in brief)} is in the way."
     if len(kinds) == 1:
-        says = "into the ocean all year"
+        says = (water if "ocean" in kinds else f"behind {NAMES[next(iter(kinds))]}") + " all year"
     else:
         order = sorted(kinds, key=lambda k: (k != "ocean", k == "land", -sum(length((k, *s)) for s in kinds[k])))
-        bits = [("into the ocean " if k == "ocean" else f"behind {NAMES[k]} ")
+        bits = [(f"{water} " if k == "ocean" else f"behind {NAMES[k]} ")
                 + ("the rest of the year" if k == order[-1] else listed([span(*s) for s in kinds[k]])) for k in order]
         says = ", ".join(bits[:-1]) + ("" if len(bits) == 2 and len(kinds[order[0]]) == 1 else ",") + " and " + bits[-1]
     part = [p for p in r["part"] if length(("", *p)) >= 2 * SHORT]
     if part:
         whole = sum(length(("", *p)) for p in part) > .9 * sum(w != "land" for w in each_day(runs))
         extra += " Only part of the beach sees it." if whole else " " + first_up(listed([span(*p) for p in part])) + " only part of the beach sees it."
-    return f"The sun sets {says}.{extra}"
+    return f"The sun {does} {says}.{extra}"
 
 
 def by_kind(runs):
@@ -334,8 +361,9 @@ def each_day(runs):
     return out
 
 
+@functools.cache
 def load(island=None):
-    """{beach: {pin, days, part}} for one island, or {island: {...}} for all, from the file --write makes"""
+    """{beach: {pin, days, part, most}} for one island, or {island: {...}} for all, from the file --write makes"""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     return data[island] if island else {i: data[i] for i in ISLANDS}
 
@@ -346,20 +374,59 @@ def seen(r):
     return sum(w != "land" for w in each), each.count("ocean")
 
 
+def on(holds):
+    """the days of the year on which holds(day) is true, in words: 'all year', 'from mid September to late March' or ''"""
+    runs = [r[1:] for r in runs_of([holds(d) for d in range(1, 366)]) if r[0] and length(r) > 3]
+    return "all year" if runs and length(("", *runs[0])) == 365 else listed([span(*s) for s in runs]) if runs else ""
+
+
+def into(r):
+    """what the sun goes down into on each day of the year, without the short runs"""
+    return each_day(smooth(r["days"]))
+
+
+def about(island, beach):
+    """what is said of the view from a beach"""
+    return sentence(load(island)[beach])
+
+
+def elsewhere(island, table=ELSEWHERE, load=load):
+    """for a beach that never sees it: where on the island it does, and when"""
+    (where, beaches), by = table[island], {}
+    for b, name in beaches.items():
+        what = into(load(island)[b])
+        by.setdefault(on(lambda d: what[d - 1] != "land"), []).append(name)
+    return f"{where}, {listed([f'at {listed(names)} {when}' for when, names in by.items()])}."
+
+
+def all_dates(island, word=WORD):
+    """the sentence that names the page of the island with every beach on it. link makes a link of it"""
+    return f"All the dates: {LISTS[island][0]} {word} beaches by month."
+
+
+def link(text_html):
+    """an answer as HTML, with the names of those pages as links"""
+    for name, key in LISTS.values():
+        for word in (WORD, "sunrise"):
+            page = f"{name} {word} beaches by month"
+            text_html = text_html.replace(f"All the dates: {page}", f'All the dates: <a href="/{key}/best/{key}-{word}-beaches">{page}</a>')
+    return text_html
+
+
 # ── the clock ───────────────────────────────────────────────────────────────
 def hour(minutes, full=False):
     """7pm, or 7:00pm when it stands in a column with others"""
     h, m = divmod(round(minutes), 60)
-    return f"{h - 12}:{m:02d}pm" if m or full else f"{h - 12}pm"
+    return f"{h % 12 or 12}{f':{m:02d}' if m or full else ''}{'am' if h < 12 else 'pm'}"
 
 
-def ends(pin):
+def ends(pin, clock=clock):
     """((minutes, day) of the earliest sunset of the year, the same of the latest)"""
     each = [(clock(d, *pin), d) for d in range(1, 366)]
     return min(each), max(each)
 
 
-def leave(island, beach, hours):
+def guards(island, beach, hours):
     """When the lifeguards leave, set against the sunset. '' unless the record gives one plain set of hours for every day."""
     m = re.match(r"[\d:]+am to (\d+)(?::(\d\d))?pm daily", hours)
     if not m:
@@ -370,13 +437,19 @@ def leave(island, beach, hours):
             f"The lifeguards leave {when}. Come out of the water when they do" + (f": the sun sets later than that {late}." if late else "."))
 
 
-def shuts_first(island, beach, day):
+def closed(island, beach, day):
     """True when the park a beach is in closes before the sun is down on this day of the year"""
     _, base, season = GATES.get((island, beach), ("", 24 * 60, None))
     return round(clock(day, *load(island)[beach]["pin"])) > on_day(base, season, day)
 
 
-def shut(island, beach):
+def shut_out(island, beach, load=load, closed=closed):
+    """True when the park is closed at that hour on more than half of the days with the view"""
+    view = [d for d, what in enumerate(into(load(island)[beach]), 1) if what != "land"]
+    return sum(closed(island, beach, d) for d in view) > len(view) / 2
+
+
+def gate(island, beach):
     """When the park a beach is in closes, set against the sunset there, and what to book. '' where no agency gives an hour."""
     if (island, beach) not in GATES:
         return ""
@@ -394,19 +467,17 @@ def on_day(base, season, day):
 def beside(base, season, pin):
     """An hour set against the sunset: ('at 6pm', 'from late December to early November'), the second part being the days on which
     the sun sets later than that, 'all year' or ''. season is (hour, first day, last day, words) or None"""
-    late = [r[1:] for r in runs_of([round(clock(d, *pin)) > on_day(base, season, d) for d in range(1, 366)]) if r[0] and length(r) > 3]
     also = f", and at {hour(season[0])} {season[3]}" if season else ""
-    return f"at {hour(base)}{also}", "all year" if late and length(("", *late[0])) == 365 else listed([span(*s) for s in late]) if late else ""
+    return f"at {hour(base)}{also}", on(lambda d: round(clock(d, *pin)) > on_day(base, season, d))
 
 
 def one(job):
     island, beach, pin = job
-    got, part = days(rings(island), heights(island), *pin)
-    return island, beach, {"pin": list(pin), "days": got, "part": part}
+    return island, beach, {"pin": list(pin), **days(rings(island), heights(island), *pin)}
 
 
-def work_out(islands=ISLANDS):
-    """{island: {beach: {pin, days}}} for every beach on the map"""
+def work_out(islands=ISLANDS, one=one):
+    """{island: {beach: {pin, days, part, most}}} for every beach on the map"""
     jobs = [(i, b, pin) for i in islands for b, pin in pins(i).items()]
     out = {i: {} for i in islands}
     with multiprocessing.Pool() as pool:
@@ -415,15 +486,18 @@ def work_out(islands=ISLANDS):
     return out
 
 
+def save(path, about, got):
+    lines = ",\n".join(f' "{i}": {{\n' + ",\n".join(f'  "{b}": {json.dumps(r)}' for b, r in sorted(got[i].items())) + "\n }" for i in ISLANDS)
+    path.write_text(f'{{\n "about": {json.dumps(about)},\n{lines}\n}}\n', encoding="utf-8")
+    print(f"{path.relative_to(ROOT)}: {sum(map(len, got.values()))} beaches")
+
+
 def main():
     if "--write" in sys.argv:
-        got = work_out()
-        lines = ",\n".join(f' "{i}": {{\n' + ",\n".join(f'  "{b}": {json.dumps(r)}' for b, r in sorted(got[i].items())) + "\n }" for i in ISLANDS)
         about = ("What the sun goes down into at each beach, from the first to the last day of the year (1 is January 1). Written by "
                  "python3 scripts/sunset_months.py --write, never by hand. days is null for a pin with no water within 250 m. part is "
-                 "the days on which only part of the beach sees the sun over the water.")
-        DATA.write_text(f'{{\n "about": {json.dumps(about)},\n{lines}\n}}\n', encoding="utf-8")
-        print(f"{DATA.relative_to(ROOT)}: {sum(map(len, got.values()))} beaches")
+                 "the days on which only part of the beach sees the sun over the water, and most the largest share of it that does on any day.")
+        save(DATA, about, work_out())
         return
     start = datetime.date(2027, 1, 1)
     for island, beaches in work_out([a for a in sys.argv[1:] if a in ISLANDS] or ISLANDS).items():
