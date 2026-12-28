@@ -73,7 +73,9 @@ read at an offset around the hit.
   written by hand, in the page and in `scripts/data/guide_content_<island>.json` alike (Kauaʻi's in the page alone), and the script stops at a sentence there that
   calls a month quiet, busy, cheap or expensive against the numbers. Until Dec 28 2026 the Kauaʻi guide sent people to the south shore for calm water in summer, when
   swells come from the south, and the one for Hawaiʻi Island held the hurricane outlook, the Ironman and the free park days of 2026. For a new year change the
-  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too.
+  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too. The same numbers for all
+  four islands side by side stand on `/hawaii/best-time-to-visit-hawaii` (`best_time` in `scripts/build_hawaii_pages.py`). Its build stops when a sentence about
+  all islands or all months no longer holds, and the script's `--check` compares its two tables with the file.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and five question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
