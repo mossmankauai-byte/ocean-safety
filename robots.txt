@@ -5,5 +5,21 @@ Disallow: /review.html
 # The app in a frame on our own pages (scripts/live_map.py), the same document at every address.
 Disallow: /*ref=w-page
 
+# Google reads the app at one address, the home page. Our pages link to it at some 1,900 more, one for each place
+# (/?island=kauai&beach=hanalei), and each is the same document of 1.6 MB with the home page as its canonical. In the last
+# days of December 2026 they took half of Google's visits while pages of ours went unread. A partner's link (ref=) stays
+# open, so that it counts. Only Google: a link preview or an assistant has to open a place that somebody shares.
+# A crawler goes by one group alone, so this one repeats the lines above. python3 scripts/test_robots.py
+User-agent: Googlebot
+Allow: /
+Disallow: /review
+Disallow: /review.html
+Disallow: /*ref=w-page
+Disallow: /?island=
+Disallow: /?lang=
+Disallow: /?safety
+Allow: /?island=*ref=
+Allow: /?lang=*ref=
+
 Sitemap: https://oceansafety.app/sitemap.xml
 Sitemap: https://oceansafety.app/sitemap-images.xml

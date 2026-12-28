@@ -285,7 +285,7 @@ def hub_page(lang, beaches, D):
     n = len(beaches)
     url = SITE + HUB_PATH[lang]
     other = "hi" if lang == "ja" else "ja"
-    alts = [(lang, url), (other, SITE + HUB_PATH[other]), ("x-default", SITE + HUB_PATH["ja"])]
+    alts = [(lang, url), (other, SITE + HUB_PATH[other]), ("en", SITE + "/"), ("x-default", SITE + "/")]   # the home page names both in turn
     parts = [f"<h1>{esc(t['hub_h1'])}</h1>", f'<p class="sub">{esc(t["hub_lead"].format(n=n))}</p>',
              f'<a class="cta" href="{SITE}/?lang={lang}">{esc(t["hub_cta"])}<small>{esc(t["cta_sub"])}</small></a>']
     if lang == "ja" and (ROOT / "scripts" / "data" / "guide_content_ja.json").exists():

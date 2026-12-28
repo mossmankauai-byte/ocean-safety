@@ -61,7 +61,9 @@ read at an offset around the hit.
 - The four island cards of the picker (`#islandGate`) name a surf alert in force on the island where the surf number would
   be, and never carry a green dot. After a change there or to the alert code, run `node tests/nws/picker.mjs`.
 - The text under "Crawlable static content" in `index.html` is what search engines and assistants read as the home page.
-  It says first what else is on the map, then gives each island the same links. No counts there: nothing rebuilds it daily.
+  It says first what else is on the map, then gives each island the same kinds of links. Among its beaches are the ones people search most and those
+  Google had never read (December 2026), and no closed park. No counts there: nothing rebuilds it daily. The home page's day in the sitemap goes by this
+  text alone. The three start pages name each other as translations: `/` with `/ja/` and `/hi/beaches`, and `/kauai/` with `/hi/`.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and three question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
@@ -78,6 +80,11 @@ read at an offset around the hit.
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
   `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
+- `robots.txt` has a group for Google alone. Our pages link into the app at some 1,900 addresses (`/?island=kauai&beach=hanalei`), each the same
+  document of 1.6 MB with the home page as its canonical. From Dec 23 to 26 2026 they were 42 of the 78 pages in Google's own list of its visits, and it had never
+  read those of Sharks Cove or Kūhiō Beach. So Google may not open them. A partner's address (`ref=`) it may, so that the link counts, and every other
+  crawler may open all of them, because a link that somebody shares needs its preview. A crawler goes by one group alone: a line for everybody stands in
+  both. After a change there run `python3 scripts/test_robots.py`, which reads the rules the way Google does, against every page and link of ours.
 - The lists by one dish, one kind of shop or one trail fact on Maui, O'ahu and Hawai'i Island (fish tacos, happy hour,
   gifts and souvenirs, easy hikes, trails that allow dogs) come from the same records the map shows, and each states
   its one fact at the top. A place is on a dish list only when the words on its card name the dish: a tag alone does
