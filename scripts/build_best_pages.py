@@ -486,6 +486,10 @@ def page(key, isl, L, rows, all_b, style):
                                for o in LISTS[key] if o["slug"] != L["slug"])
     left = left_out(all_b, L)
     left_html = f'<p class="note">{e(left)}</p>\n' if left else ""
+    # the same towers on paper: the sheet of scripts/build_beach_map_pages.py
+    paper = "" if not L["slug"].endswith("-beaches-with-lifeguards") else (
+        f'<p class="note">To print: <a href="/{key}/beach-map">a map of {len(all_b)} {e("Big Island" if key == "big-island" else lab)} beaches '
+        'on one sheet, lifeguard towers marked</a>.</p>\n')
     return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
@@ -499,7 +503,7 @@ def page(key, isl, L, rows, all_b, style):
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
 </div>
-<div class="grp">{items}</div>
+{paper}<div class="grp">{items}</div>
 {times}{winter}
 <div class="grp"><h2>On the day you go</h2>
 <ul class="list">

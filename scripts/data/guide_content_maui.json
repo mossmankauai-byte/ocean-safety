@@ -592,6 +592,10 @@
    {
     "href": "/maui/beaches/east-maui-hana-beaches",
     "label": "Hāna side beaches"
+   },
+   {
+    "href": "/maui/beach-map",
+    "label": "Maui beach map to print"
    }
   ],
   "sources": [
@@ -963,6 +967,10 @@
    {
     "href": "/maui/guide/see-sea-turtles-maui",
     "label": "Sea turtles on Maui"
+   },
+   {
+    "href": "/maui/beach-map",
+    "label": "Maui beach map to print"
    }
   ],
   "sources": [
@@ -1390,6 +1398,10 @@
    {
     "href": "/maui/guide/maui-snorkel-safety-where-people-get-in-trouble",
     "label": "Snorkel safety on Maui"
+   },
+   {
+    "href": "/maui/beach-map",
+    "label": "Maui beach map to print"
    }
   ],
   "sources": [

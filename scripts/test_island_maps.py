@@ -6,9 +6,11 @@ Lowell, the text of the page was corrected and the picture went on sending peopl
 
 - every file is made from the drawing that scripts/island_maps.py gives today, and has its size,
 - the picture of the dangerous beaches names the beaches of that page, and no other,
-- the words that stand for it on the page name them too.
+- the words that stand for it on the page name them too,
+- the beach map of an island has every beach of our records once, with the mark its record gives it, and so has
+  the list on the page around it; in the PDF each name opens the page of its beach, and the code the live map.
 
-When it fails: node scripts/draw_island_maps.mjs
+When it fails: node scripts/draw_island_maps.mjs, then python3 scripts/build_beach_map_pages.py
 
 Run: python3 scripts/test_island_maps.py
 """
@@ -74,9 +76,33 @@ def the_danger_page():
     ok(data and json.loads(data[1]) == alt, "today/dangerous-beaches: the page data describes another picture than the page")
 
 
+def the_beach_maps():
+    drawn = M.drawings()
+    for island, folder in M.FOLDER.items():
+        mine = {b["page"]: b for b in M.BEACHES.values() if b["island"] == island}
+        svg = drawn[f"map-{island}"]["svg"]
+        names = re.findall(r'<text [^>]*data-href="([^"]+)"[^>]*>(.*?)</text>', svg)
+        ok(sorted(u for u, _ in names) == sorted(mine), f"{folder}: {len(names)} names on the sheet, {len(mine)} beaches in the records")
+        for url, said in names:
+            b = mine.get(url)
+            shut = bool(b and b.get("park_closed"))
+            ok(b and ("(park closed)" in said) == shut and (" !</tspan>" in said) == (M.rough(b) and not shut),
+               f"{folder}: the sheet marks this beach otherwise than its record: {re.sub('<[^>]+>', '', said)}")
+        kinds = {url: "shut" if b.get("park_closed") else "tower" if b["lifeguard"] != "none" else "none" for url, b in mine.items()}
+        towers = list(kinds.values()).count("tower")
+        ok(f"{len(mine)} beaches by shore. {towers} have a lifeguard tower." in svg, f"{folder}: the line under the title counts otherwise than the records ({len(mine)}, {towers})")
+
+        page = (ROOT / folder / "beach-map.html").read_text(encoding="utf-8")
+        rows = {f"https://oceansafety.app{href}": kind for href, kind in re.findall(r'<a class="row" href="([^"]+)"><span class="rdot (\w+)"></span>', page)}
+        ok(rows == kinds, f"{folder}/beach-map.html: the list differs from the records at {sorted(u for u in {*rows, *kinds} if rows.get(u) != kinds.get(u))[:5]}")
+        links = re.findall(rb"/URI \((https://[^)]+)\)", (ROOT / folder / "beach-map.pdf").read_bytes())
+        ok(sorted(x.decode() for x in links) == sorted([*mine, f"https://oceansafety.app/?island={island}"]), f"{folder}/beach-map.pdf: {len(links)} links, not one for each beach and one for the live map")
+
+
 def main():
     the_files()
     the_danger_page()
+    the_beach_maps()
     for f in FAILS[:30]:
         print("FAIL", f)
     print(f"{'FAIL' if FAILS else 'PASS'} · {RAN} checks, {len(FAILS)} failed")

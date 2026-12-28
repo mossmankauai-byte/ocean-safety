@@ -11,6 +11,10 @@ went on giving visitors hours for a tower with nobody in it. This reads the copi
 - the data behind the "lowest surf first" list on the four island pages.
 
 It also reads the other way: a beach with a tower whose own page says there is no lifeguard.
+And the counts: "Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard" is a number written into
+guides, start pages and search descriptions by hand. Two towers were shut in December 2026 (Punaluʻu, and Hāna
+Bay, which is staffed for a children's program only), and until Dec 28 some fifteen pages went on saying ten.
+A beach counts when its record has a lifeguard and its park is not closed.
 And hours printed in any of those places are the hours in the record. Until Dec 26 2026 nine Maui
 beaches had three different sets of hours on the site, all older than the County's own page.
 The records are read from netlify/functions/data/beaches.json (node scripts/build_assistant_data.mjs).
@@ -26,6 +30,8 @@ import pathlib
 import re
 import sys
 
+import build_shore_pages as SH
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
 HOURS = re.compile(r"\d{1,2}(:\d\d)?\s?[ap]\.?m\.?\s*to\s*\d{1,2}(:\d\d)?\s?[ap]\.?m", re.I)
@@ -33,6 +39,25 @@ SPAN = re.compile(r"(\d{1,2})(?::(\d\d))?\s?([ap])\.?m\.?\s*to\s*(\d{1,2})(?::(\
 TOWER = re.compile(r"(^|· )Lifeguard tower( ·|$)")
 ROW = re.compile(r'<a class="row[^"]*" href="(?:' + re.escape(SITE) + r')?(/[^"#?]+)"[^>]*>(.*?)</a>', re.S)
 SKIP = {"node_modules", "tests", "tools", "docs"}
+
+WORDS = dict(zip("one two three four five six seven eight nine ten eleven twelve".split(), range(1, 13)))
+N = r"(?P<n>\d+|(?i:" + "|".join(WORDS) + "))"
+ISLE = {"Kauaʻi": "kauai", "Maui": "maui", "Oʻahu": "oahu", "Hawaiʻi Island": "hawaii", "Big Island": "hawaii",
+        "カウアイ島": "kauai", "マウイ島": "maui", "オアフ島": "oahu", "ハワイ島": "hawaii"}
+OF = "(?P<isle>" + "|".join(ISLE) + ")"
+# the sentences that count: how many of our beaches on an island have a lifeguard, and out of how many
+COUNTS = [re.compile(p) for p in (
+    r"[Oo]f the (?P<all>\d+) " + OF + r" beaches OceanSafe tracks,? (?:only )?" + N + " have",
+    N + r" of the (?P<all>\d+) " + OF + r" beaches OceanSafe tracks have",
+    r"(?P<all>\d+) beach pages\. " + N + " have a lifeguard tower",
+    r"which " + N + " have a (?:county )?lifeguard tower",
+    r"(?P<all>\d+) beaches by shore(?:, | and marks the )" + N + r" (?:of them with|that have) a lifeguard tower",
+    N + r" of the (?P<all>\d+) on this map have a lifeguard tower",
+    N + r" (?:" + OF + r" )?beaches (?:on this island )?have (?:county |daily )?lifeguards",
+    r"OceanSafeが記録する" + OF + r"(?P<all>\d+)か所のビーチのうち、[^。]{0,40}?(?P<n>\d+)か所",
+)]
+COUNTED = ("beaches OceanSafe tracks", " beach pages. ", " have a lifeguard tower", " have a county lifeguard tower", " of them with a lifeguard tower",
+           " have lifeguards", " have county lifeguards", " have daily lifeguards", "OceanSafeが記録する")
 
 FAILS = []
 RAN = 0
@@ -128,11 +153,70 @@ def the_island_pages(recs):
                 same_hours(page, b, hours)
 
 
+def island(rel, named=None):
+    if named:
+        return ISLE[named]
+    m = re.search(r"kauai|maui|oahu|big-island|hawaii", str(rel))
+    return m and m[0].replace("big-island", "hawaii")
+
+
+def the_counts(recs):
+    def guarded(rows):
+        return sum(b["lifeguard"] != "none" and not b.get("park_closed") for b in rows)
+    have = {k: [b for b in recs.values() if b["island"] == k] for k in ("kauai", "maui", "oahu", "hawaii")}
+    seen = 0
+
+    def read(rel, words):
+        nonlocal seen
+        for p in COUNTS:
+            for m in p.finditer(words):
+                g = m.groupdict()
+                key = island(rel, g.get("isle"))
+                ok(key in have, f"{rel}: no island for this count: {m[0][:120]}")
+                if key not in have:
+                    continue
+                seen += 1
+                said = WORDS.get(g["n"].lower()) or int(g["n"])
+                ok(said == guarded(have[key]) and int(g.get("all") or len(have[key])) == len(have[key]),
+                   f"{rel}: the records have {len(have[key])} beaches there and {guarded(have[key])} with a lifeguard: {m[0][:120]}")
+
+    for path in sorted(ROOT.rglob("*.html")):
+        rel = path.relative_to(ROOT)
+        s = "" if SKIP & set(rel.parts) else path.read_text(encoding="utf-8", errors="ignore")
+        if any(w in s for w in COUNTED):
+            read(rel, " ".join([text(s)] + [html.unescape(x) for x in re.findall(r'<meta [^>]*content="([^"]*)"', s)]))
+    # and what those pages are written from
+    data = ROOT / "scripts/data"
+    for path in sorted(data.glob("guide_content_*.json")):
+        read(path.name, path.read_text(encoding="utf-8"))
+    for page, meta in json.loads((data / "ctr_meta_overrides.json").read_text(encoding="utf-8")).items():
+        read(page, json.dumps(meta, ensure_ascii=False))
+    ok(seen > 60, f"only {seen} counts were found: the sentences changed, so this check reads nothing")
+
+    # one row for each shore on the start pages, and the tables that compare two islands
+    for key, app in (("maui", "maui"), ("oahu", "oahu"), ("big-island", "hawaii")):
+        s = (ROOT / key / "index.html").read_text(encoding="utf-8")
+        for side, (_, slug) in SH.SIDES[key].items():
+            rows = [b for b in have[app] if b["side"] == side]
+            m = re.search(rf'href="/{key}/beaches/{slug}"><div class="nm">[^<]*</div><div class="d">(\d+) beach pages[^<]*?(?:(\d+) lifeguarded|(no lifeguard) on this coast)</div>', s)
+            ok(m and int(m[1]) == len(rows) and int(m[2] or 0) == guarded(rows),
+               f"{key}/index.html: the row of {slug} says {m and m[0][-90:]}, the records have {len(rows)} beaches and {guarded(rows)} with a lifeguard")
+    tables = sorted((ROOT / "hawaii").glob("*-vs-*.html"))
+    ok(len(tables) == 6, f"{len(tables)} pages compare two islands, not 6")
+    for path in tables:
+        two = [have[island(x)] for x in path.stem.split("-vs-")]
+        s = path.read_text(encoding="utf-8")
+        for label, want in (("Beaches in our records", len), ("With a county lifeguard tower", guarded)):
+            m = re.search(rf"<td>{label}</td><td>(\d+)</td><td>(\d+)</td>", s)
+            ok(m and [int(m[1]), int(m[2])] == [want(x) for x in two], f"{path.stem}: {label} {m and m.groups()}, the records say {[want(x) for x in two]}")
+
+
 def main():
     recs = records()
     the_lists(recs)
     the_beach_pages(recs)
     the_island_pages(recs)
+    the_counts(recs)
     ok(READ > 500, f"only {READ} lines with lifeguard hours were found: the markup changed, so this check reads nothing")
     for f in FAILS[:40]:
         print("FAIL", f)

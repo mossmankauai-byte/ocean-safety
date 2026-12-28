@@ -39,7 +39,7 @@ STYLE = (".sheet{display:block;margin:16px 0 8px;border:1px solid var(--border);
          "font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}"
          # who prints the page itself gets the sheet and nothing around it
          "@media print{@page{size:landscape;margin:.2in}body{background:#fff}.wrap{max-width:none;padding:0}"
-         ".wrap>:not(.sheet){display:none!important}.sheet{border:0;margin:0}}\n")
+         ".wrap>:not(.sheet){display:none!important}.sheet{border:0;margin:0}.sheet img{width:auto;max-width:100%;max-height:7.7in;margin:0 auto}}\n")
 # the guide on where a phone loses its signal, where an island has one
 SIGNAL = {"kauai": "/guide/cell-service-connectivity-kauai", "maui": "/maui/guide/cell-service-connectivity-maui",
           "big-island": "/big-island/guide/cell-service-connectivity-big-island"}

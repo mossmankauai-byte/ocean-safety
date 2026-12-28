@@ -1328,6 +1328,10 @@
    {
     "href": "/big-island-travel-guide",
     "label": "Big Island travel guide"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "cautions": [
@@ -1415,6 +1419,10 @@
    {
     "href": "/big-island/guide/mauna-kea-summit-and-stargazing",
     "label": "Mauna Kea summit"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "sources": [
@@ -1775,6 +1783,10 @@
    {
     "href": "/things-to-do-big-island",
     "label": "Things to do on the Big Island"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "cautions": [

@@ -70,11 +70,11 @@ function faults(panel) {
   return out;
 }
 
-/* in the page: a link over each name, so that the names in the PDF open the page of the beach */
+/* in the page: a link over each name and over the code, so that a tap in the PDF opens the page of the beach or the live map */
 function links() {
   for (const t of document.querySelectorAll('svg [data-href]')) {
     const r = t.getBoundingClientRect(), a = document.createElement('a');
-    a.href = t.dataset.href; a.setAttribute('aria-label', t.textContent);
+    a.href = t.dataset.href; a.setAttribute('aria-label', t.dataset.say || t.textContent);
     a.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     document.body.append(a);
   }

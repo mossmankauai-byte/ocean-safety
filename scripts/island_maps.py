@@ -3,13 +3,22 @@
 
 danger    the picture of today/dangerous-beaches: the beaches of that page, and the two with a lifeguard
           that it names instead (assets/infographics/kauai-dangerous-beaches.png and .webp)
+map       the beach map of an island, one sheet to print: every beach by shore, the lifeguard towers, the parks
+          that are closed, and a code that opens the live map (<island>/beach-map.png, .webp and .pdf). In the PDF
+          a tap on a name opens the page of that beach.
+share     the picture that a link to that page shows (og/pages/<island>/beach-map.png)
 
 This file says what stands on a map and where. scripts/draw_island_maps.mjs makes the picture files from it,
 with the fonts of the site, and stops when two texts touch or one leaves the sheet. It notes in
 scripts/data/island_maps.json which drawing each file was made from, so that scripts/test_island_maps.py can
 tell when a record has changed and the file has not.
 
-After a change to a beach that stands on a map: node scripts/draw_island_maps.mjs
+The names of a beach map stand in columns beside the island, each joined to its beach by a line. columns() says
+which shore stands where. The script stops when a beach is missing, when two lines cross or when a line runs through
+another beach's mark: then move a column, give a name a shorter form (SHORT) or another height (AS_IF).
+
+After a change to a beach (its name, pin, lifeguard, closure or hazards): node scripts/draw_island_maps.mjs, then
+python3 scripts/build_beach_map_pages.py for the pages around the sheets.
 
 Usage: python3 scripts/island_maps.py    writes all drawings as JSON to standard output
 """
@@ -366,7 +375,8 @@ def share(island):
 
 
 def code(island, x, y, side):
-    """the QR code of the live map on this island, `side` units wide"""
+    """The QR code of the live map on this island, `side` units wide. Nobody can scan the screen they are looking at,
+    so in the PDF it is a link as well."""
     c = read("scripts/data/map_codes.json")[island]
     n = c["size"]
     path = []
@@ -374,7 +384,8 @@ def code(island, x, y, side):
         for m in re.finditer("1+", format(int(row, 16), f"0{n}b")):
             wide = m.end() - m.start()
             path.append(f"M{m.start()} {i}h{wide}v1h-{wide}z")
-    return f'<g transform="translate({x} {y}) scale({side / n:.5f})"><path d="{"".join(path)}" fill="#000" shape-rendering="crispEdges"/></g>'
+    return (f'<g data-href="https://oceansafety.app/?island={island}" data-say="Open the live map" transform="translate({x} {y}) scale({side / n:.5f})">'
+            f'<path d="{"".join(path)}" fill="#000" shape-rendering="crispEdges"/></g>')
 
 
 def scale_bar(at, island, y):
