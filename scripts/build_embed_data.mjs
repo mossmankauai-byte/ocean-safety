@@ -61,7 +61,7 @@ for (const [id, b] of Object.entries(all.kauai)) {
   const fc = rec.match(/[,{\s]facing:(\d+)/), rg = rec.match(/[,{\s]r:'([^']+)'/), at = rec.match(/[,{\s]lat:([\d.]+),\s*lon:(-[\d.]+)/);
   if (!fc || !rg || !at) throw new Error('build_embed_data: no facing, shore or pin for ' + id + ' in index.html');
   b.lat = +(+at[1]).toFixed(4); b.lon = +(+at[2]).toFixed(4); b.facing = +fc[1]; b.reef = /[,{\s]reef:true/.test(rec); b.r = rg[1];
-  b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1];
+  b.morph = (rec.match(/[,{\s]morph:'([^']+)'/) || [])[1]; b.stream = /[,{\s]stream:true/.test(rec);
   const pc = rec.match(/[,{\s]park_closed:\{by:'([^']+)',on:'([^']+)'/);
   if (/[,{\s]park_closed:/.test(rec) && !pc) throw new Error('build_embed_data: cannot read park_closed for ' + id + ' in index.html');
   b.shut = shutWords(pc && { by: pc[1], on: pc[2] });
@@ -76,7 +76,7 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, shut: shutWords(b.park_closed) };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, stream: !!b.stream, shut: shutWords(b.park_closed) };
   }
   all[k] = out;
 }
@@ -92,8 +92,9 @@ for (const [k, beaches] of Object.entries(all)) {
     if (!ZONES[id]) throw new Error('build_embed_data: no NWS zone for ' + k + '/' + id + ' in BEACH_NWS_ZONE in index.html');
     if (!Number.isFinite(b.facing) || !b.r) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
     compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.r, ZONES[id]];
-    if (bends(b) || b.swell_facing) compact[k][id].push(bends(b) ? 1 : 0);
-    if (b.swell_facing) compact[k][id].push(b.swell_facing);
+    if (bends(b) || b.swell_facing || b.stream) compact[k][id].push(bends(b) ? 1 : 0);
+    if (b.swell_facing || b.stream) compact[k][id].push(b.swell_facing || 0);
+    if (b.stream) compact[k][id].push(1);
   }
 }
 // island: {beach id: who closed the park and the date of the notice}. Empty when no park is closed.
@@ -104,7 +105,9 @@ const surfFn = fs.readFileSync(path.join(root, 'scripts/embed_surf.inc.js'), 'ut
 if (!app.includes('const NWS_MAX_AGE=45*60*1000')) throw new Error('build_embed_data: the app changed how old an alert copy may be. Update scripts/embed_nws_card.inc.js to match.');
 const nwsMatch = fs.readFileSync(path.join(root, 'scripts/nws_surf.inc.js'), 'utf8');
 if (!app.includes(nwsMatch)) throw new Error('build_embed_data: index.html and scripts/nws_surf.inc.js carry different surf alert matchers');
-const nwsFn = nwsMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
+const floodMatch = fs.readFileSync(path.join(root, 'scripts/nws_flood.inc.js'), 'utf8');
+if (!app.includes(floodMatch)) throw new Error('build_embed_data: index.html and scripts/nws_flood.inc.js carry different flood alert matchers');
+const nwsFn = nwsMatch + floodMatch + fs.readFileSync(path.join(root, 'scripts/embed_nws_card.inc.js'), 'utf8').replace(/\n$/, '');
 const feedFn = fs.readFileSync(path.join(root, 'scripts/embed_feed.inc.js'), 'utf8').replace(/\n$/, '');
 const tpl = fs.readFileSync(path.join(root, 'scripts/embed_badge.tpl.js'), 'utf8').replace('__FEED_FN__', () => feedFn).replace('__SURF_FN__', () => surfFn).replace('__NWS_FN__', () => nwsFn);
 // Plain ASCII output, so the ʻokina and kahakō survive on partner pages that

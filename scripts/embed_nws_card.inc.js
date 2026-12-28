@@ -1,11 +1,11 @@
-  // NWS on the cards. The matcher above is scripts/nws_surf.inc.js, the same text the app carries,
-  // so a card and the app flag the same beaches. One request for all of Hawaii, to the same
+  // NWS on the cards. The matchers above are scripts/nws_surf.inc.js and nws_flood.inc.js, the same text the app
+  // carries, so a card and the app flag the same beaches. One request for all of Hawaii, to the same
   // copy on our server the app reads, so the weather service never sees the visitor. The request
   // names no beach. null means the lookup did not work, or the copy is over 45 minutes old (the
   // app's limit). The card then says so and shows nothing in its calm color.
   function nwsGet(){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
-    return fetch(SITE+'/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);var at=j?Date.parse(j.at):0;return at&&Date.now()-at<=27e5?nwsRead(j):null;}).catch(function(){clearTimeout(t);return null;});
+    return fetch(SITE+'/api/wx?k=alerts',o).then(function(r){return r.ok?r.json():null}).then(function(j){clearTimeout(t);var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){clearTimeout(t);return null;});
   }
   // The alert in effect now: its name, or '' for none. zone null is the island overview, which
   // names an alert when it covers any beach on the island, as the app does.
@@ -38,4 +38,11 @@
     var ww=w&&NWS_WORDS[w.ev];
     return {ev:ev,big:big,tell:ev?is(ev)+(big?big.call+'. '+big.act+' ':'')+(w?is(w.ev):''):'',due:(w&&!ev?is(w.ev)+ww.call+'. '+ww.act+' ':'')+due,
       flag:big?ev:ev?'High surf':w?w.ev:due?'High surf expected':''};
+  }
+  // The flood alert in effect at this beach, or on the island for the overview (b null), or null. say: its sentences. out: a stream brings
+  // it to the beach, so the card says to stay out, as the app does. A watch is left to the map. The surf is never in the calm color then.
+  function nwsWet(al,b){
+    var a=al&&nwsFlood(al.floods,b?{isl:ik,lat:b.lat,lon:b.lon,km:3,wet:b.wet}:{isl:ik,wet:1},Date.now()),w=a&&NWS_FLOOD[a.ev];
+    if(!a||w.rank<0)return null;
+    return {ev:a.ev,out:!!(b&&b.wet),say:'A '+a.ev+' is in effect'+(!a.area.length?'':b?' here or close by':' for part of '+ISL[ik][0])+' (National Weather Service). '+(b&&b.wet?NWS_FLOOD_AT.beach.wet+' Stay out of the water. ':w.call+'. ')};
   }

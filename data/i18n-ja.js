@@ -1922,3 +1922,38 @@ window.I18N.ja=Object.assign({"morning":"朝",
 "You have 1 saved place from before":"以前に保存した場所が1件あります",
 "Tap the heart to save a place, saved first.":"ハートをタップすると保存できます。保存した場所が先に表示されます。"},window.I18N.ja);
 window.I18N_PAT.ja=[["You have (\\d+) saved places from before","以前に保存した場所が{1}件あります"],["Swap (morning|late morning|lunch|afternoon|evening) in (.+)\\.","{2}の{1}の行き先を変更"]].concat(window.I18N_PAT.ja||[]);
+// Flood alerts of the National Weather Service (Dec 27 2026). Machine translated, NEEDS-NATIVE-REVIEW.
+window.I18N.ja=Object.assign({"Flash Flood Warning":"鉄砲水警報",
+"Flood Warning":"洪水警報",
+"Flood Advisory":"洪水注意報",
+"Flood Watch":"洪水監視情報（ウォッチ）",
+"Flash Flood Watch":"鉄砲水監視情報（ウォッチ）",
+"Keep away from streams.":"川に近づかないでください。",
+"Keep away from streams and low ground.":"川や低い土地に近づかないでください。",
+"Keep out of streams.":"川に入らないでください。",
+"Be ready for streams to rise.":"川の増水に備えてください。",
+"A flash flood is happening or about to happen. A stream can rise within minutes, even where it is not raining.":"鉄砲水が発生しているか、まもなく発生します。雨が降っていない場所でも、川は数分で増水することがあります。",
+"If you are near a stream or in a valley, move to higher ground now. Do not walk or drive through moving water.":"川の近くや谷にいる場合は、今すぐ高い場所へ移動してください。流れている水の中を歩いたり、車で通ったりしないでください。",
+"Flooding is happening or about to happen.":"洪水が発生しているか、まもなく発生します。",
+"Stay on high ground, and do not walk or drive through moving water.":"高い場所にとどまり、流れている水の中を歩いたり、車で通ったりしないでください。",
+"Minor flooding is expected. Streams can rise, and water can stand on roads and low ground.":"小規模な洪水が予想されます。川が増水し、道路や低い土地が冠水することがあります。",
+"Do not cross a stream that is fast, brown or above your knees. Wait until it goes down.":"流れが速い川、濁った川、膝より深い川は渡らないでください。水が引くまで待ってください。",
+"Heavy rain could cause flooding. A stream can rise within minutes, even where it is not raining.":"大雨により洪水が起きる可能性があります。雨が降っていない場所でも、川は数分で増水することがあります。",
+"Stay clear of streams when it rains, and turn back when the water rises or turns brown.":"雨が降ったら川から離れ、水かさが増したり濁ったりしたら引き返してください。",
+"This trail is in the area it covers, or close to it.":"このトレイルは対象区域の中か、その近くにあります。",
+"This place is in the area it covers, or close to it.":"この場所は対象区域の中か、その近くにあります。",
+"This beach is in the area it covers, or close to it.":"このビーチは対象区域の中か、その近くにあります。",
+"A stream crosses this trail or runs by it.":"このトレイルは川を渡るか、川沿いを通ります。",
+"A stream or a river runs by this place.":"この場所のそばを川が流れています。",
+"A stream reaches the sea here and can carry mud, debris and bacteria into the water.":"ここでは川が海に流れ込み、泥やがれき、細菌が海に運ばれることがあります。",
+"It covers part of this island.":"対象はこの島の一部です。",
+"Flood alerts could not be checked.":"洪水の注意報・警報を確認できませんでした。",
+"Surf advisories and flood alerts could not be checked.":"高波と洪水の注意報・警報を確認できませんでした。",
+"Checking for flood alerts.":"洪水の注意報・警報を確認しています。",
+"Checking for surf advisories and flood alerts.":"高波と洪水の注意報・警報を確認しています。",
+"Before you go, look at":"出かける前に、こちらを確認してください：",
+"We left out the trails and beaches in its area.":"対象区域にあるトレイルとビーチは外しました。",
+"We left out the trails and beaches by a stream.":"川のそばのトレイルとビーチは外しました。"},window.I18N.ja);
+window.I18N_PAT.ja.forEach(function(p){ p[0]=p[0].replace('(?:Hurricane|Tropical Storm) (?:Warning|Watch))','(?:Hurricane|Tropical Storm) (?:Warning|Watch)|(?:Flash )?Flood (?:Warning|Advisory|Watch))'); });
+// A flood alert ends on a quarter of an hour: "12:15 PM".
+[15,30,45].forEach(function(m){ for(var h=0;h<24;h++) window.I18N.ja[(h%12||12)+':'+m+(h<12?' AM':' PM')]=(h<12?'午前':'午後')+h%12+'時'+m+'分'; });

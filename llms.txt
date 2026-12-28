@@ -29,6 +29,7 @@
 
 ## All four islands on one page
 - High surf warning today in Hawaiʻi: every High Surf Advisory and High Surf Warning in effect, the shores it names, when it ends and the beaches it covers, with the time it was read, rewritten a few times a day: https://oceansafety.app/hawaii/high-surf-warning-today
+- Brown water advisories today, one page per island: every water advisory the State Department of Health has open, place by place, with the day it was posted, and how often the State has posted one at each beach since May 2023. Kauaʻi: https://oceansafety.app/hawaii/brown-water-advisory-kauai Maui: https://oceansafety.app/hawaii/brown-water-advisory-maui Oʻahu: https://oceansafety.app/hawaii/brown-water-advisory-oahu Hawaiʻi Island: https://oceansafety.app/hawaii/brown-water-advisory-big-island
 - Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
 - Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go

@@ -10,7 +10,8 @@
  * longer has comes out of all three. The tables list a part of the guide: a new place is added by hand,
  * its id alone is enough ({"id":"x"} in DATA, "x":{"k":"food"} in INFO.P), and this fills in the rest.
  * A park the County closed (park_closed), a trail the State closed (status) and the Weather Service zone of each
- * beach (z) come along, and the desk reads them before the weather: node tests/dashboard/run.mjs.
+ * beach (z) come along, and the desk reads them before the weather: node tests/dashboard/run.mjs. So do the stream
+ * a flood alert is about (stream) and, in TOUR_AT, where the guests of each kind of tour meet.
  * creator-pois.json, the pick list of creator-dash.html on three islands, is kept the same way.
  * Run it after any change to a Kauaʻi record. scripts/test_pins.py runs the check.
  */
@@ -27,7 +28,7 @@ const list = (name) => {
   const m = app.match(new RegExp(`^(?:let|const) ${name}\\s*=\\s*\\[`, 'm'));
   if (!m) throw new Error('build_dashboard_places: no ' + name + ' in index.html');
   const from = m.index + m[0].length - 1, to = app.indexOf('\n];', from) + 2;
-  return vm.runInNewContext('(' + app.slice(from, to) + ')', { RULES: new Proxy({}, { get: () => () => () => false }) });
+  return vm.runInNewContext('(' + app.slice(from, to) + ')', { RULES: new Proxy({}, { get: () => () => () => false }), _roughOut: () => false });
 };
 const by = (...names) => Object.fromEntries(names.flatMap(list).map((r) => [r.id, r]));
 // north swell bending onto a west beach: the beaches swellFloor() in index.html covers
@@ -36,8 +37,10 @@ const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.
 // the Weather Service forecast zone of each beach, and the zones of each island
 const NWS_ZONE = vm.runInNewContext('(' + app.match(/^const BEACH_NWS_ZONE=(\{.*\});/m)[1] + ')');
 const ISLAND_ZONES = vm.runInNewContext('(' + app.match(/^var GATE_ZONES = (\{.*?\});/m)[1] + ')');
-const BEACH = by('B'), TRAIL = by('HIKES'), RIP = by('CHANNELS');
+const BEACH = by('B'), TRAIL = by('HIKES'), RIP = by('CHANNELS'), TOUR = by('TOURS_LIBRARY');
 const PLACE = by('ACTS', 'FMARKETS', 'FOODS', 'FOOD_TRUCKS', 'DRINKS', 'GAS_STATIONS', 'LOCAL_CRAFTS', 'GROCERIES', 'VENUES');
+// a park that is one of our beaches lies by the stream of that beach
+for (const p of Object.values(PLACE)) if (p.beach_id && BEACH[p.beach_id].stream) p.stream = true;
 
 // one table: the line that starts with `var NAME = ` and holds nothing else
 const table = (html, name) => {
@@ -54,8 +57,8 @@ const copy = (rec, fields, first) => {
 };
 
 const INFO_BEACH = ['park_closed', 'caution', 'tip', 'parking', 'lg_hours', 'photo', 'photo_credit', 'depth', 'water_temp', 'lat', 'lon', 'sandy', 'name'];
-const INFO_TRAIL = ['status', 'difficulty', 'tip', 'warning', 'parking', 'photo', 'photo_credit', 'length_mi', 'elevation_ft', 'duration_hr', 'lat', 'lon', 'name'];
-const INFO_PLACE = ['park_closed', 'name', 'r', 'type', 'day', 'days', 'start_min', 'end_min', 'also', 'hours', 'address', 'parking', 'tip', 'phone', 'lat', 'lon'];
+const INFO_TRAIL = ['status', 'stream', 'shape', 'difficulty', 'tip', 'warning', 'parking', 'photo', 'photo_credit', 'length_mi', 'elevation_ft', 'duration_hr', 'lat', 'lon', 'name'];
+const INFO_PLACE = ['park_closed', 'stream', 'beach_id', 'name', 'r', 'type', 'day', 'days', 'start_min', 'end_min', 'also', 'hours', 'address', 'parking', 'tip', 'phone', 'lat', 'lon'];
 
 let html = before;
 const gone = [];
@@ -79,6 +82,12 @@ const fresh = (old, recs, fields, kind) => Object.fromEntries(Object.keys(old)
 swap('INFO', JSON.stringify({
   B: fresh(info.B, BEACH, INFO_BEACH, 'beach'), H: fresh(info.H, TRAIL, INFO_TRAIL, 'trail'), P: fresh(info.P, PLACE, INFO_PLACE, 'place'),
 }));
+
+// TOUR_AT: the pin of each tour the desk has a kind for, or the river it goes up, for the flood alerts
+swap('TOUR_AT', JSON.stringify(Object.fromEntries([...html.matchAll(/^    \{ id:'\w+', gid:'(\d+)'/gm)].map(([, gid]) => {
+  if (!TOUR[gid]) throw new Error('build_dashboard_places: no tour ' + gid + ' in index.html');
+  return [gid, copy(TOUR[gid], ['category', 'lat', 'lon', 'stream'])];
+}))));
 
 // DATA: the Places tab. h and why are the Dashboard's own (a hazard the host may not recommend); the rest is the record's
 const data = JSON.parse(table(html, 'DATA')[1]);
