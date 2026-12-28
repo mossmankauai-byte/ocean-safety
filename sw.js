@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v572-2026-12-27-flood-alerts';   // Flood alerts on trails, streams and beaches, on top of v571 (PR 277).
+const CACHE_VERSION = 'v573-2026-12-27-things-to-do';   // Prices, hours and closed days of the things to do on three islands, on top of v572 (PR 279).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

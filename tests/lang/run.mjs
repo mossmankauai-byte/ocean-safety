@@ -11,6 +11,9 @@
 // (a new block at the end, as the last ones do it), and for a beach that has a page under
 // /ja/ or /hi/ to scripts/data/lang-beach-text.json too.
 //
+// On the cards of things to do it fails on the price, the hours and the tip as well. Until
+// Dec 27 2026 only Kauaʻi's had them, and 93 cards on the other three islands were in English.
+//
 // It also reads what the app itself says before anyone goes in: the safety notice, the first screen ("Which island are you
 // on?"), how to get out of a rip current, what to do under a tsunami or a storm alert, and the notes on jellyfish, reefs, runoff
 // and State advisories. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
@@ -37,8 +40,9 @@ function arrayAt(src, open) {
   }
   throw new Error('array not closed');
 }
-function beaches(island) {
-  const src = read(island === 'kauai' ? 'index.html' : `data/${island}.js`), mark = island === 'kauai' ? 'let B=[' : 'beaches: [';
+/** One list of an island: Kauaʻi's stand in index.html as `let B=[`, the others in data/<island>.js as `beaches: [`. */
+function records(island, own, name) {
+  const src = read(island === 'kauai' ? 'index.html' : `data/${island}.js`), mark = island === 'kauai' ? `let ${own}=[` : `${name}: [`;
   const at = src.indexOf(mark);
   if (at < 0) throw new Error(`${island}: "${mark}" not found`);
   return arrayAt(src, at + mark.length - 1);
@@ -52,7 +56,7 @@ const MUST = ['caution', 'danger', 'lg_hours'], NICE = ['parking', 'tip'];
 const fails = [], notes = [];
 let lines = 0;
 for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
-  const list = beaches(island);
+  const list = records(island, 'B', 'beaches');
   if (list.length < 25) fails.push(`${island}: only ${list.length} beaches read`);
   for (const b of list) for (const field of [...MUST, ...NICE]) {
     const text = b[field];
@@ -62,6 +66,18 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
       if (DICT[lang][text]) continue;
       (MUST.includes(field) ? fails : notes).push(`${lang} ${island}/${b.id} ${field}: ${text.slice(0, 110)}`);
     }
+  }
+}
+// The things to do. A card prints the hours as pcHours in index.html writes them, so that is the text to look up. A price like "$25" needs no words.
+const printed = (h) => h.replace(/\s*[\u2013\u2014]\s*/g, ' to ').replace(/(\w)-(\w)/g, '$1 to $2');
+let cards = 0;
+for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
+  const list = records(island, 'ACTS', 'acts');
+  if (list.length < 25) fails.push(`${island}: only ${list.length} things to do read`);
+  for (const a of list) for (const [field, text] of [['price', a.price], ['hours', a.hours && printed(a.hours)], ['tip', a.tip]]) {
+    if (!text || !/[a-z]{2}/i.test(text)) continue;
+    cards++;
+    for (const lang of ['ja', 'hi']) if (!DICT[lang][text]) fails.push(`${lang} ${island}/${a.id} ${field}: ${text.slice(0, 110)}`);
   }
 }
 // What the app itself says. Texts with a number or a name in them are read by tests/lang/screens.mjs.
@@ -90,7 +106,7 @@ for (const [where, list] of Object.entries(own)) {
 }
 if (notes.length) console.log(`${notes.length} tips or parking lines come out in English:\n  ` + notes.join('\n  '));
 if (fails.length) {
-  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard or stand on the app's own screens have no translation\n  ` + fails.join('\n  '));
+  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard, tell of a thing to do or stand on the app's own screens have no translation\n  ` + fails.join('\n  '));
   process.exit(1);
 }
-console.log(`language check passed: ${lines} beach card lines and ${said / 2} texts of the app's own, Japanese and Hindi`);
+console.log(`language check passed: ${lines} beach card lines, ${cards} on things to do and ${said / 2} texts of the app's own, Japanese and Hindi`);

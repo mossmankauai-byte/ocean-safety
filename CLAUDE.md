@@ -242,7 +242,8 @@ read at an offset around the hit.
   town, place and list builders put open trails first and the notice on the row. After a change to a `status`, run
   `node scripts/build_assistant_data.mjs`, the builders in `build_trail_pages.py`, `build_near_pages.py`, `build_place_pages.py` and
   `build_kauai_lists.py`, then `python3 scripts/live_map.py` and `python3 scripts/test_closed_trails.py`. Pages kept by hand that name one:
-  `guide/is-waimea-canyon-open-today.html`, `things-to-do-big-island.html` and `things-to-do-oahu.html`, with their copies in `scripts/data/guide_content_*.json`.
+  `guide/is-waimea-canyon-open-today.html` and `things-to-do-big-island.html`, with their copies in `scripts/data/guide_content_*.json`. The trail line of
+  `things-to-do-oahu.html` and `things-to-do-maui.html` leaves such a trail out (`scripts/build_things_to_do.py`).
 - What a page calls close by is measured in a straight line and says so, and a place on the far side of a mountain, a cliff or a river is left
   out. `scripts/no_road.py` holds those walls for each island, as pairs of areas: Keʻe and Kōkeʻe, Wailea and ʻUlupalakua (3 miles on the map,
   40 by road), Mānoa and Kailua, Waipiʻo and Pololū, and so on. The list was drawn up on Dec 26 2026 by measuring the drive between every two of our
@@ -259,14 +260,30 @@ read at an offset around the hit.
   website, read Dec 26 2026). The days are written in: `parking` of `mahaulepu` in `index.html` with its Japanese and Hindi, `OPEN_NOTES` and
   `LIST_NOTES` in `scripts/build_today_pages.py`, and "How do you get to Māhāʻulepū?" on `today/mahaulepu.html` (page and data). It is no sunset
   spot: the road closes first.
-- What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 21 places, 14 of them state parks,
-  read at the State, county and national park sites on the day in `read`. `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
+- What a park charges people who do not live in Hawaiʻi is in one file, `scripts/data/visitor_fees.json`: 24 places, 14 of them state parks,
+  read at the State, county and national park sites on the day in `read` (a row read on another day has its own). `scripts/build_hawaii_pages.py` writes `hawaii/state-park-fees.html`
   from it and `scripts/build_near_pages.py` writes the line on the three lists of free things to do. The cards hold the price in their own words
   (`price`, `parking`, `tip` in `index.html` and `data/*.js`, each with its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js`),
   and `cards` in the file says which. A resident price is not the price: a park that charges visitors is never "Free" and never on a free list.
   To change one: read the park's own page, change the file and its day, change the cards it names, then run
   `python3 scripts/build_hawaii_pages.py --only=state-park-fees`, the builders of the pages those cards are on, `python3 scripts/live_map.py`
-  and `python3 scripts/test_visitor_fees.py`, which reads every card and page. Hāʻena is booked at gohaena.com, not on the State's site.
+  and `python3 scripts/test_visitor_fees.py`, which reads every card and page. Hāʻena is booked at gohaena.com, not on the State's site. The two zoos and
+  Foster Botanical Garden are in the file since Dec 27 2026: until then the Hilo zoo, which has charged visitors since August 1, 2025, stood on our list of
+  free things to do on Hawaiʻi Island. The County raises that price by a dollar a year.
+- The 93 activity cards of Maui, Oʻahu and Hawaiʻi Island (`acts` in `data/*.js`) were looked up one by one on Dec 27 2026: about 25 had an old price or
+  old hours, and the day plan goes by the hours. Where each fact was read, and on which day, is in `source_notes`. The price stands whole in a small tile:
+  40 characters at most. `hours` hold no hyphen, because the app turns one into "to". Two times and no day of the week draw the bar that says open or
+  closed, the words "24 hours" always do, and any other text stands as written. The plan reads "Closed on the first Thursday of each month" too
+  (`_firstShut` in `index.html`). The first sentence of a `tip` says what the place is and where, because the town pages show that sentence alone. Price,
+  hours and tip need their Japanese and Hindi: `node tests/lang/run.mjs` asks for all three on every activity card of the four islands, and
+  `node tests/plan-shore/land.mjs` reads the days. After a change run `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_near_pages.py`,
+  `build_trail_pages.py`, `build_things_to_do.py`, `build_hawaii_pages.py` for a waterfall or a price in the file above, `python3 scripts/live_map.py` and
+  `node scripts/page_alert.mjs --asset`. The four rainy day pages follow with the daily job (`build_map_pages.py`).
+- `things-to-do-maui.html` and `things-to-do-oahu.html`, and the same two guides in `scripts/data/guide_content_*.json`, are written from the cards by
+  `scripts/build_things_to_do.py`: every place by area with the start of its tip, each sentence that names a danger, its price and its hours, then the
+  trails, what is free and what is fine in the rain. Both had been written once in December 2026 and stood still: they promised a monk seal at an aquarium
+  that has none and counted 10 trails where the map has 19 and 26. `--check` writes nothing and fails when a page is behind the cards, and the page checks
+  run it. `things-to-do-kauai.html` and `things-to-do-big-island.html` are kept by hand.
 - A farmers market is one record and one pin, however many days it runs: `day` is the first day, `days` every day that keeps
   `start_min` to `end_min`, and `also` the days with hours of their own. Never read `day` alone. The app reads all three through
   `mktSlots`, the pages through `scripts/market_times.py`, the connector through `times` in its data, the Dashboard through
@@ -307,6 +324,10 @@ read at an offset around the hit.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
   rewrite every page they own, so keep only the pages your change is on.
+- Last of all, before the commit, run `python3 scripts/sitemap_lastmod_from_git.py`. It gives each page whose text changed the day of that change, in
+  `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
+  the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is
+  `python3 scripts/test_sitemap_lastmod.py`.
 - A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
   stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
   to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test
