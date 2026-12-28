@@ -1,0 +1,113 @@
+{
+ "_why": "What the counties and the State list as closed by the sea, for the pages /hawaii/beach-closures-<island> (scripts/closures.py). A place of ours stands here by its id and takes its words from OPEN_NOTES in scripts/build_today_pages.py, so that its own page and this one say the same. A place that is not on our map, and a line that OPEN_NOTES has no use for, has its words here in text. parks, by k: closed (an agency lists it as closed), unsure (closed earlier, and we found no word that it opened again), part (open, with something in it closed), away (no agency closed it, and people are asked to stay away). days: open, with set days, a gate or a reservation. say: the few words behind the name in the short answer at the top. shut: the days a place is closed by its own rule, as weekdays (Monday is 0), dates (month-day) or nth ([weekday, which one of the month]). until: the last day an entry is true. road: beaches behind the one lane at Lumahaʻi. own: a line for the page of a beach that is on neither list, where a closing next door or a habit of the County touches it. warning: what the County or the State did under a High Surf Warning here, for the question on it. shark: the same for a shark. past: times beaches were closed before. post: where each agency posts it. read: the day all of it was gone through. After a change run python3 scripts/build_hawaii_pages.py --only=beach-closures, python3 scripts/live_map.py, python3 scripts/add_open_today_faq.py (the answer to \"Is it open today?\" on each beach page), then python3 scripts/test_closures.py and python3 scripts/test_open_notes.py.",
+ "read": "2026-12-28",
+ "islands": {
+  "kauai": {
+   "parks": [
+    {"id": "salt_pond", "name": "Salt Pond Beach Park", "k": "closed", "url": "https://www.kauai.gov/Government/Departments-Agencies/Parks", "label": "County Parks"},
+    {"id": "polihale", "k": "unsure", "url": "https://dlnr.hawaii.gov/dsp/important-park-notices/", "label": "State Parks notices", "more": ["/guide/is-polihale-open-today", "Is Polihale open today?"]},
+    {"id": "hanamaulu", "k": "unsure", "url": "https://www.kauai.gov/County-Press-Releases/UPDATE-Hanam%C4%81%E2%80%98ulu-Beach-Park-extended-through-Dec.-4-2026", "label": "County release"},
+    {"id": "queens_bath", "k": "unsure", "say": "the gate", "url": "https://www.kauai.gov/County-Press-Releases/Access-gate-to-Queen%E2%80%99s-Bath-closed-through-winter-2025", "label": "County release"},
+    {"id": "poipu", "k": "part", "say": "the restrooms at its west end are closed", "text": "The County lists the restrooms at its west end as closed until further notice after Hurricane Lowell, and those at Kukuiʻula Harbor Park too (notice updated December 18, 2026). We found no notice that closes the beach as of December 28, 2026.", "url": "https://www.kauai.gov/Government/Departments-Agencies/Parks", "label": "County Parks"}
+   ],
+   "days": [
+    {"id": "kee", "say": "visitors need a reservation", "url": "https://gohaena.com/", "label": "gohaena.com", "more": ["/guide/is-haena-state-park-open-today", "Is Hāʻena State Park open today?"]},
+    {"id": "mahaulepu", "say": "the road in is open Saturday to Monday only", "shut": {"weekdays": [1, 2, 3, 4]}, "url": "https://www.grovefarm.com/", "label": "Grove Farm"}
+   ],
+   "road": ["lumahai", "wainiha", "tunnels", "haena", "kee"],
+   "warning": "On December 22 and 27, 2024 the County closed every beach on the north shore under one. On December 26, 2026 it advised people not to swim along north facing shores.",
+   "shark": "Hanalei Bay was closed on November 5, 2025 and was still closed on November 7.",
+   "past": [
+    {"when": "December 22 and 27, 2024", "text": "Under a High Surf Warning the County closed every beach on the north shore, from Kaʻakaʻaniu (Larsen's) to Keʻe and along the Nā Pali Coast.", "url": "https://www.kauai.gov/County-Press-Releases/All-Kaua%E2%80%98i-north-shore-beaches-closed-due-to-High-Surf-Warning-and-dangerous-ocean-conditions-12.27.24", "label": "County of Kauaʻi"},
+    {"when": "November 5, 2025", "text": "Hanalei Bay was closed to swimming after a shark bite. It was still closed on November 7, because sharks were seen again.", "url": "https://www.kauai.gov/County-Press-Releases/UPDATE-Hanalei-Bay-closed-to-swimming-due-to-shark-bite", "label": "County of Kauaʻi"},
+    {"when": "December 26, 2026", "text": "Under a High Surf Warning the County advised no swimming along all north facing shores. That release was advice, not a closure.", "url": "https://www.kauai.gov/County-Press-Releases/Officials-advise-no-swimming-recreational-ocean-activities-on-north-facing-shores-Dec.-26-2026", "label": "County of Kauaʻi"}
+   ],
+   "post": [
+    {"what": "County beach parks", "text": "the closure notice on the Parks and Recreation page, or County Parks at (808) 241-4460", "url": "https://www.kauai.gov/Government/Departments-Agencies/Parks", "label": "kauai.gov, Parks"},
+    {"what": "Surf, sharks and the gate at Queen's Bath", "text": "the County's press releases, or the Ocean Safety Bureau at (808) 241-4984", "url": "https://www.kauai.gov/County-Press-Releases", "label": "kauai.gov, press releases"},
+    {"what": "State parks (Hāʻena, Polihale, Nā Pali Coast)", "text": "the notices of State Parks, or its Kauaʻi office at (808) 274-3444", "url": "https://dlnr.hawaii.gov/dsp/important-park-notices/", "label": "State Parks notices"}
+   ]
+  },
+  "maui": {
+   "parks": [
+    {"name": "Kalepolepo Park", "say": "Kīhei", "k": "closed", "text": "Maui County lists this park in Kīhei as closed after storm damage, with repairs under way (page updated December 21, 2026). Its lot is one of the places people park for Sugar Beach. The one at Mai Poina ʻOe Iaʻu is not on the list.", "url": "https://www.mauicounty.gov/3252/Park-Closures-and-Updates", "label": "Maui County"},
+    {"name": "Kamehameha Iki Park", "say": "Lahaina", "k": "closed", "text": "This park in Lahaina has been closed since the fire of August 2023, and is still on the County's list of December 21, 2026.", "url": "https://www.mauicounty.gov/3252/Park-Closures-and-Updates", "label": "Maui County"},
+    {"id": "ahihi_laperouse", "k": "part", "say": "parts of the reserve are closed to visitors", "url": "https://dlnr.hawaii.gov/ecosystems/nars/maui/ahihi-kinau-2/", "label": "State Division of Forestry and Wildlife"},
+    {"id": "kaihalulu_red_sand", "name": "Kaihalulu (Red Sand Beach)", "k": "away", "url": "https://mauinow.com/2024/03/04/hana-groups-issue-advisory-against-visiting-wai%CA%BBoka-and-kaihalulu-in-east-maui/", "label": "Maui Now"}
+   ],
+   "rest": "The County's page says that a park it does not list keeps its regular hours.",
+   "days": [
+    {"id": "waianapanapa", "name": "Waiʻānapanapa", "say": "visitors need a reservation", "text": "Visitors from out of state need a reservation, and none is sold on the same day. The State closed the beach for large surf on November 26, 2026 while the rest of the park stayed open.", "url": "https://dlnr.hawaii.gov/blog/2026/11/26/nr26-145/", "label": "State release", "more": ["/maui/guide/is-waianapanapa-state-park-open-today", "Is Waiʻānapanapa open today?"]},
+    {"name": "Mākena State Park", "ids": ["big_beach_makena", "little_beach_puu_olai"], "say": "from 5am to 7pm", "text": "The State park here is open from 5am to 7pm, and to 7:45pm from May to July. Little Beach, over the hill at the north end of Big Beach, closes at 4pm on weekends.", "url": "https://dlnr.hawaii.gov/dsp/parks/maui/makena-state-park/", "label": "State Parks"}
+   ],
+   "own": {
+    "sugar_beach_kihei": "The lot at Kalepolepo Park, one of the places people park for this beach, is closed for now: Maui County lists that park as closed after storm damage (page updated December 21, 2026)."
+   },
+   "warning": "On December 21, 2024 the County closed Hoʻokipa, Baldwin and Tavares Bay for high surf.",
+   "past": [
+    {"when": "November 26, 2026", "text": "The State closed the black sand beach at Waiʻānapanapa for large surf. It was open again the next day.", "url": "https://dlnr.hawaii.gov/blog/2026/11/26/nr26-145/", "label": "State release"},
+    {"when": "December 21, 2024", "text": "The County closed Hoʻokipa, Baldwin and Tavares Bay for high surf. Hoʻokipa opened again on December 24. Baldwin and Tavares Bay stayed closed until the debris was cleared, around New Year.", "url": "https://mauinow.com/2024/12/24/ho%CA%BBokipa-reopens-baldwin-tavares-bay-remain-closed-due-to-debris-from-high-surf/", "label": "Maui Now"},
+    {"when": "January 2023", "text": "Hoʻokipa, Baldwin and Kūʻau Bay were closed for high surf and flooding.", "url": "https://mauinow.com/2023/01/23/ho%CA%BBokipa-baldwin-and-ku%CA%BBau-bay-beach-parks-remain-closed-due-to-high-surf-and-flooding/", "label": "Maui Now"}
+   ],
+   "post": [
+    {"what": "County beach parks", "text": "the list called Park Closures and Updates", "url": "https://www.mauicounty.gov/3252/Park-Closures-and-Updates", "label": "mauicounty.gov"},
+    {"what": "State parks (Mākena, Waiʻānapanapa)", "text": "the notices of State Parks, and the red bar at the top of its pages", "url": "https://dlnr.hawaii.gov/dsp/important-park-notices/", "label": "State Parks notices"}
+   ]
+  },
+  "oahu": {
+   "parks": [
+    {"id": "yokohama_bay", "k": "unsure", "url": "https://dlnr.hawaii.gov/dsp/", "label": "State Parks"},
+    {"id": "laniakea", "k": "away", "say": "during high surf", "url": "https://www.honolulu.gov/mayor/laniakea-beach-lifeguard-tower-removed-due-to-coastal-erosion-public-urged-to-avoid-the-shoreline-in-this-area/", "label": "City and County of Honolulu"}
+   ],
+   "rest": "The City has no single list of closed beach parks that we could find. It announces each closing in its parks news.",
+   "days": [
+    {"id": "hanauma_bay", "say": "closed every Monday and Tuesday, on Christmas Day and on New Year's Day", "shut": {"weekdays": [0, 1], "dates": ["12-25", "01-01"]}, "url": "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/", "label": "City Parks", "more": ["/oahu/guide/hanauma-bay-reservations", "Hanauma Bay reservations"]},
+    {"id": "bellows", "say": "weekends and holidays only", "url": "https://www.honolulu.gov/dpr/dpr-news/bellows-closure-in-july/", "label": "City Parks"},
+    {"name": "City beach parks at night", "text": "Most are closed from 10pm to 5am. The City says that a closed park may be crossed at any time, so people who fish or surf can still reach the water.", "url": "https://www.honolulu.gov/dpr/park-closure-hours/", "label": "City Parks"}
+   ],
+   "warning": "In November and December 2026 the State closed the end of Kaʻena Point State Park where Yokohama Bay is for dangerous surf, again and again, and opened it within days.",
+   "past": [
+    {"when": "November and December 2026", "text": "The State closed the Keawaʻula end of Kaʻena Point State Park, where Yokohama Bay is, for dangerous surf on November 25 and on December 7, 16 and 18, and listed it as closed again on December 23.", "url": "https://dlnr.hawaii.gov/blog/2026/12/18/nr26-164/", "label": "State release"},
+    {"when": "March 23, 2026", "text": "After a Kona low storm a brown water advisory covered the whole island. The City's Ocean Safety Department said that no beach was closed, and asked people to stay out of the ocean.", "url": "https://www.honolulu.gov/mayor/ocean-safety-dept-urges-people-to-stay-out-of-the-ocean-after-the-kona-low-storm/", "label": "City and County of Honolulu"}
+   ],
+   "post": [
+    {"what": "City beach parks", "text": "the parks news of the City", "url": "https://www.honolulu.gov/dpr/news/", "label": "honolulu.gov, parks news"},
+    {"what": "Hanauma Bay", "text": "the City's page, or (808) 768-6861", "url": "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/", "label": "honolulu.gov, Hanauma Bay"},
+    {"what": "State parks (Kaʻena Point)", "text": "the red bar at the top of the State Parks pages, and its notices", "url": "https://dlnr.hawaii.gov/dsp/important-park-notices/", "label": "State Parks notices"}
+   ]
+  },
+  "hawaii": {
+   "parks": [
+    {"name": "Hakalau Beach Park", "k": "closed", "text": "Hawaiʻi County lists it as closed, for the cleanup of lead and for the State's work on the bridge above it.", "url": "https://www.parks.hawaiicounty.gov/facilities-parks/parks-and-facilities-closures", "label": "Hawaiʻi County"},
+    {"name": "Coconut Island (Mokuola) in Hilo", "k": "closed", "text": "The island is closed while its footbridge is rebuilt. In October 2026 the mayor spoke of a temporary bridge by June or July 2027.", "url": "https://www.hawaiinewsnow.com/2026/10/06/hawaii-island-mayor-offers-timeline-cost-estimates-mokuola-bridge-rebuild/", "label": "Hawaii News Now"},
+    {"id": "onekahakaha", "k": "unsure", "url": "https://bigislandnow.com/2026/11/30/onekahakaha-and-waiolena-beach-parks-closed-monday-due-to-debris-cleanup/", "label": "Big Island Now"},
+    {"name": "Waiʻolena Beach Park", "say": "Hilo", "k": "unsure", "text": "Closed with Onekahakaha after the same surf, and still closed for debris cleanup on November 30, 2026. We found no later word.", "url": "https://bigislandnow.com/2026/11/30/onekahakaha-and-waiolena-beach-parks-closed-monday-due-to-debris-cleanup/", "label": "Big Island Now"},
+    {"id": "spencer", "name": "Spencer Beach Park", "k": "unsure", "say": "repaving, planned to end on December 18", "until": "2027-01-31", "url": "https://bigislandnow.com/2026/12/09/big-island-beach-park-to-temporarily-close-starting-dec-14/", "label": "Big Island Now"},
+    {"id": "punaluu", "k": "part", "say": "no lifeguards and no restrooms for now", "url": "https://www.hawaiitribune-herald.com/2026/12/14/hawaii-news/county-obtains-new-lease-for-punaluu-beach-park/", "label": "Hawaiʻi Tribune-Herald"}
+   ],
+   "rest": "The County's list can lag. It still named Miloliʻi Beach Park, which opened again on December 18, 2026.",
+   "days": [
+    {"id": "pohoiki", "say": "closed for upkeep on the third Thursday of the month", "shut": {"nth": [3, 3]}, "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "County schedule"},
+    {"id": "kahaluu", "say": "closed until 10am on the first Thursday of the month", "shut": {"nth": [3, 1]}, "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "County schedule"},
+    {"name": "State parks in Kona and Kohala", "ids": ["hapuna", "waialea", "kekaha_kai", "mahaiula", "makalawena", "kua_bay", "kiholo"], "say": "gates lock at 5pm on December 31, 2026", "until": "2026-12-31", "text": "Hāpuna Beach with Waialea Bay, Kekaha Kai with Kua Bay and Mahaiʻula, and Kīholo close early on Thursday, December 31, 2026. State Parks locks the gates at 5:00 PM, before sunset.", "url": "https://dlnr.hawaii.gov/dsp/", "label": "State Parks"}
+   ],
+   "own": {
+    "richardson": "The County closes this park in high surf, so look at its closures page (parks.hawaiicounty.gov) before you go while a surf alert is up.",
+    "carlsmith": "The County closes this park in high surf, so look at its closures page (parks.hawaiicounty.gov) before you go while a surf alert is up.",
+    "leleiwi": "The County closes this park in high surf, so look at its closures page (parks.hawaiicounty.gov) before you go while a surf alert is up."
+   },
+   "warning": "One closed the Hilo beach parks from February 24 to 26, 2026. In June 2026 the County closed beach parks in Kona for high surf.",
+   "past": [
+    {"when": "November 25 to 30, 2026", "text": "The County closed Onekahakaha, James Kealoha and Waiʻolena in Hilo for high surf, and the parking lots at Carlsmith, Waiʻuli, Lokoaka and Richardson.", "url": "https://bigislandnow.com/2026/11/25/high-surf-wind-and-coastal-flooding-warnings-for-big-island-3-county-parks-closed/", "label": "Big Island Now"},
+    {"when": "June 2026", "text": "In Kona the County closed Kahaluʻu, Laʻaloa (Magic Sands), Old Kona Airport and Kohanaiki for high surf from June 2 to 4, and beaches there again in the middle of the month.", "url": "https://bigislandnow.com/2026/06/02/update-several-west-hawai%CA%BBi-beach-parks-closed-because-of-high-surf-advisory/", "label": "Big Island Now"},
+    {"when": "May 15, 2026", "text": "Carlsmith and James Kealoha were closed for the rest of the day after a shark was seen.", "url": "https://www.hawaiicounty.gov/Home/Components/News/News/4521/720", "label": "Hawaiʻi County"},
+    {"when": "February 24 to 26, 2026", "text": "A High Surf Warning closed the Hilo beach parks from the Bayfront to Richardson, and Kolekole.", "url": "https://www.bigislandvideonews.com/2026/02/24/high-surf-warning-closes-hilo-beach-parks-bayfront-highway/", "label": "Big Island Video News"}
+   ],
+   "post": [
+    {"what": "County beach parks", "text": "the list of closures", "url": "https://www.parks.hawaiicounty.gov/facilities-parks/parks-and-facilities-closures", "label": "parks.hawaiicounty.gov"},
+    {"what": "Upkeep days", "text": "the County's schedule, through December 2027", "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "closure dates for park maintenance"},
+    {"what": "State parks (Hāpuna, Kekaha Kai, Kīholo)", "text": "the notices of State Parks, and the red bar at the top of its pages", "url": "https://dlnr.hawaii.gov/dsp/important-park-notices/", "label": "State Parks notices"}
+   ]
+  }
+ }
+}

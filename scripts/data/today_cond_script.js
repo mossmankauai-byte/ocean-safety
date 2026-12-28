@@ -160,7 +160,7 @@
     }
     var mo=parseInt(new Date().toLocaleString('en-US',{timeZone:tz,month:'numeric'}),10);
     var winter=(mo>=11||mo<=3);
-    if(winter&&B.winter){html+=lean(B.nws.isl==='kauai'?'It’s the winter swell season on the north shore. Large surf is common and many north-shore beaches close to swimming November through March.':'It is winter swell season. North- and west-facing shores can see large surf and strong currents November through March.','warn');}
+    if(winter&&B.winter){html+=lean(B.nws.isl==='kauai'?'It’s the winter swell season on the north shore. Large surf is common from November through March, and on many days the County advises no swimming on north facing shores.':'It is winter swell season. North- and west-facing shores can see large surf and strong currents November through March.','warn');}
     if(brown&&!told){html+=lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn');}
     body.innerHTML=html;
   }

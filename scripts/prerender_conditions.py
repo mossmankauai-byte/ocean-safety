@@ -99,6 +99,7 @@ HIGH_SURF = "hawaii/high-surf-warning-today.html"
 NOW_RE = re.compile(r'(<section class="grp" id="alerts-now">).*?(</section><!--/alerts-now-->)', re.S)     # on that page
 UPD_RE = re.compile(r'(<p class="upd">Updated )[^<]*(</p>)')
 BROWN = {"hawaii/brown-water-advisory-" + ("big-island" if k == "hawaii" else k) + ".html": k for k in ISLES.values()}
+CLOSED = {f.replace("brown-water-advisory", "beach-closures"): k for f, k in BROWN.items()}
 WATER_NOW_RE = re.compile(r'(<section class="grp" id="water-now">).*?(</section><!--/water-now-->)', re.S)      # on those four
 WATER_LINE_RE = re.compile(r'<p id="water-line"[^>]*>.*?</p>')                                                   # on a beach page
 SUM_RE = re.compile(r'<div id="island-summary">.*?</div><!--/island-summary-->', re.S)     # on the island landing pages
@@ -858,15 +859,15 @@ def landing_block(island, tree, ans, now):
             f'<p class="cn-p"><a href="/{tree}/">Every {e(island)} beach, lowest surf first</a></p></div><!--/island-summary-->')
 
 
-def high_surf_now(h, feats, now):
+def high_surf_now(h, feats, now, isl=None):
     """The page that answers "high surf warning today in Hawaiʻi": every alert in effect by island and shore with the beaches it covers, and
-    the dated start of its search description. The words come from scripts/page_alert.inc.js, which the browser runs again when the
+    the dated start of its search description. isl: the same for that island alone, on its page of beach closures. The words come from scripts/page_alert.inc.js, which the browser runs again when the
     page is opened. When the alerts were not read the page stays as it was: each alert on it has its end and the time it was read."""
     if feats is None or not NOW_RE.search(h):
         return h
     try:
         r = subprocess.run(["node", str(pathlib.Path(__file__).resolve().parent / "page_alert.mjs"), "--page"], check=True, capture_output=True, text=True,
-                           timeout=60, input=json.dumps({"now": now.isoformat(), "features": feats}))
+                           timeout=60, input=json.dumps({"now": now.isoformat(), "features": feats, "isl": isl}))
         got = json.loads(r.stdout)
     except Exception as ex:
         print(f"  high surf page not written: {ex.__class__.__name__} {getattr(ex, 'stderr', '') or ''}"[:300])
@@ -883,6 +884,20 @@ def brown_water_now(h, got, now):
     if not got or not WATER_NOW_RE.search(h):
         return h
     new = with_desc(WATER_NOW_RE.sub(lambda m: m[1] + got["html"] + m[2], h, count=1), got["lead"])
+    new = MOD_RE.sub(rf"\g<1>{now.date().isoformat()}\g<2>", new)
+    return with_css(UPD_RE.sub(rf"\g<1>{now.strftime('%B')} {now.day}, {now.year}\g<2>", new, count=1))
+
+
+def closures_now(h, isl, feats, got, now):
+    """The page that answers "<island> beach closures today": the parts that go by the day (scripts/closures.py), the surf alerts of the
+    island with the dated start of its search description, and the State's water advisories. What could not be read stays as it was: it
+    names the time it was read."""
+    import closures
+    new = high_surf_now(closures.for_day(h, isl, now.date()), feats, now, isl)
+    if got:
+        new = WATER_NOW_RE.sub(lambda m: m[1] + got["html"] + m[2], new, count=1)
+    if new == h:
+        return h
     new = MOD_RE.sub(rf"\g<1>{now.date().isoformat()}\g<2>", new)
     return with_css(UPD_RE.sub(rf"\g<1>{now.strftime('%B')} {now.day}, {now.year}\g<2>", new, count=1))
 
@@ -1048,6 +1063,13 @@ def main():
     for f, k in BROWN.items():
         page = ROOT / f
         if page.exists() and (new := brown_water_now(old := page.read_text(encoding="utf-8"), words["pages"].get(k), now)) != old:
+            changed_urls.append(f"{SITE}/{f.replace('.html', '')}")
+            if not args.dry_run:
+                page.write_text(new, encoding="utf-8")
+
+    for f, k in CLOSED.items():
+        page = ROOT / f
+        if page.exists() and (new := closures_now(old := page.read_text(encoding="utf-8"), k, feats, words["pages"].get(k), now)) != old:
             changed_urls.append(f"{SITE}/{f.replace('.html', '')}")
             if not args.dry_run:
                 page.write_text(new, encoding="utf-8")

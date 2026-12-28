@@ -384,27 +384,27 @@
     q.isl.forEach(function(k){state[k]=wa&&open(k)?wa[k]:null;});
     return (h?h+s+red+amber:red+s+amber)+waterBox(q,state,now);
   }
-  function alertsNow(al,now,read,live){
-    var B=bigOnes(al,ISLES,now),surf=al.filter(function(a){return !NWS_WORDS[a.ev];}),h='',none=[],d=new Date(read),
+  function alertsNow(al,now,read,live,one){
+    var isles=one?[one]:ISLES,B=bigOnes(al,isles,now),surf=al.filter(function(a){return !NWS_WORDS[a.ev];}),h='',none=[],d=new Date(read),
       at=d.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s/g,' ')+' on '+d.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric',year:'numeric'})+', Hawaiʻi time';
     function big(o,red){
       return live?bigBox(o,red):box(red,'<b>When this was read, at '+at+', a National Weather Service '+o.a.ev+(o.w?' and a '+o.w.ev+' were':' was')+' in effect for '+list(o.k.map(function(k){return NAME[k];}))+'.</b> Before you go near the water, look at what is in effect now: '+HFO+'.');
     }
     B.red.forEach(function(o){h+=big(o,true);});
     B.amber.forEach(function(o){h+=big(o,false);});
-    ISLES.forEach(function(k){
+    isles.forEach(function(k){
       if(B.on(k))return;
       var all=beaches(k),g=sorted(surf,all,now,true);
       if(!g.length){none.push(NAME[k]);return;}
-      h+='<h3>'+NAME[k]+'</h3>'+g.map(function(o){
+      h+=(one?'':'<h3>'+NAME[k]+'</h3>')+g.map(function(o){
         return box(!!o.m.a,'<b>'+esc(o.t)+facing(o.m.a||o.m.n,k)+'.</b> '+(o.l.length===all.length?'All '+all.length+' of our beaches there: ':o.l.length+' of our '+all.length+' beaches there: ')
           +list(o.l.map(function(p){return link(HUB[k]+p[1].slice(2).replace(/-/g,'_'),esc(T[k][p[1]][0]));}))+'.');
       }).join('');
     });
-    return '<h2>High surf alerts today, by island</h2>'+(h?'<p class="cn-p">From the National Weather Service in Honolulu, read at '+at+'.</p>'+h:'')
-      +(none.length?'<p class="cn-p" data-nosnippet>'+(none.length===4?'No High Surf Advisory or High Surf Warning was in effect at our '+ISLES.reduce(function(n,k){return n+beaches(k).length;},0)+' beaches when this was read, at '+at+', and none was to start within 24 hours.'
+    return '<h2>'+(one?'High surf alerts on '+NAME[one]+' now':'High surf alerts today, by island')+'</h2>'+(h?'<p class="cn-p">From the National Weather Service in Honolulu, read at '+at+'.</p>'+h:'')
+      +(none.length?'<p class="cn-p" data-nosnippet>'+(none.length===isles.length?'No High Surf Advisory or High Surf Warning was in effect at our '+isles.reduce(function(n,k){return n+beaches(k).length;},0)+' beaches '+(one?'on '+NAME[one]+' ':'')+'when this was read, at '+at+', and none was to start within 24 hours.'
         :'No high surf alert at our beaches on '+list(none)+' when this was read.')+'</p>':'')
-      +'<p class="cn-p">'+(h?'Stay out of the water at a beach under an alert, even where it looks calm. ':'')+'The Weather Service can issue, change or end an alert at any hour. The latest is at '+HFO+'.</p>';
+      +'<p class="cn-p">'+(h&&!(one&&B.on(one))?'Stay out of the water at a beach under an alert, even where it looks calm. ':'')+'The Weather Service can issue, change or end an alert at any hour. The latest is at '+HFO+'.</p>';
   }
   var title=document.querySelector('h1'),map=document.getElementById('live-map'),now0=document.getElementById('alerts-now');
   if(!title||!window.fetch)return;
@@ -443,14 +443,15 @@
     q.named=named();
     return q;
   }
-  var Q=now0?{isl:ISLES}:about(),slot=null,STATE='os_doh_v1',doh=null,dohAt=0,
+  var Q=about(),one=Q.isl.length===1&&Q.isl[0],slot=null,STATE='os_doh_v1',doh=null,dohAt=0,
     wet=!now0&&!document.getElementById('water-now')&&(Q.own?Q.own[1].charAt(0)==='b':Q.sea||!W&&(Q.named||[]).some(function(p){return p[1].charAt(0)==='b';}));
+  if(now0)Q={isl:Q.isl};
   function draw(){
     var t=Date.now(),left=function(a){return a.to>t;},al=(N.list||[]).filter(left),fl=N.floods.filter(left),wa={},h;
     if(wet)ISLES.forEach(function(k){wa[k]=dohRead(doh,k,t);});
     h=pageAlert(Q,now0?[]:al,fl,t,wa);
     clearTimeout(timer);
-    if(now0&&N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true);
+    if(now0&&N.at&&t-N.at<=MAX)now0.innerHTML=alertsNow(al,t,N.at,true,one);
     if(h&&!slot){
       slot=document.createElement('div');slot.id='page-alert';slot.setAttribute('role','status');slot.setAttribute('data-nosnippet','');
       var under=title.nextElementSibling&&title.nextElementSibling.matches('.sub')?title.nextElementSibling:title;
