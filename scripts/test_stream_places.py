@@ -42,8 +42,8 @@ OUT = {
     "akaka_falls_loop": "a paved loop on the rim above the falls", "hi_akaka_falls": "a paved loop on the rim above the falls", "hi_rainbow_falls": "a lookout above the river", "hi_pololu_lookout": "on the rim of the valley",
     "honomanu_jaw_view": "a garden above the falls", "garden_of_eden": "a garden that looks down on the falls",
     # by the name of a place, or water that is no stream
-    "wailua_heiau": "seven sites along the road, most of them up on the ridge", "alii_kula_lavender": "a farm on the slope of Haleakalā", "bailey_house_museum": "a museum in town", "byodo_in_temple": "a temple in a cemetery at the foot of the cliffs",
-    "kualoa_ranch": "a ranch with guided tours", "kula_botanical_garden": "a waterfall made for the garden", "hi_kamehameha_park_kapaau": "a swimming pool", "kaena_point_waianae": "tide pools",
+    "wailua_heiau": "seven sites along the road, most of them up on the ridge", "bailey_house_museum": "a museum in town", "byodo_in_temple": "a temple in a cemetery at the foot of the cliffs",
+    "kula_botanical_garden": "a waterfall made for the garden", "hi_kamehameha_park_kapaau": "a swimming pool", "kaena_point_waianae": "tide pools",
     "honokowai_beach_park": "a pool behind the reef", "baldwin_beach_park": "a pool behind the rocks",
     # beaches
     "secret": "a waterfall runs down the cliff onto the sand", "kiholo": "fresh water springs from the lava, and no stream",

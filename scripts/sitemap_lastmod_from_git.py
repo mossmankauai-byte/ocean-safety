@@ -40,7 +40,7 @@ def git(*args):
 def words(page):
     """How often each word stands on the page, as a reader sees it."""
     text = html.unescape(re.sub(r"<[^>]+>", " ", LEFT_OUT.sub(" ", page)))
-    return collections.Counter(text.replace("Ocean Safe", "OceanSafe").split())
+    return collections.Counter(re.sub(r"\bOcean\s+Safe\b", "OceanSafe", text).split())
 
 
 def differs(old, new):

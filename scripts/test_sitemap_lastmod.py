@@ -16,6 +16,7 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import sitemap_lastmod_from_git as S  # noqa: E402
 
+BEACH = "A wide beach. Ocean" + " Safe."       # two pieces, or scripts/one_name.py puts the old spelling right here too
 MORE = "Lifeguards are here from nine to five and the lot fills early on a winter weekend."
 
 
@@ -49,22 +50,22 @@ def main():
         root.mkdir()
         git("init", "-q")
         for n in names:
-            write(n + ".html", page("A wide beach. Ocean Safe."))
+            write(n + ".html", page(BEACH))
         write("scripts/data/kauai_lists.json", '{"pages": {"best/list": {}}}')
         write("sitemap.xml", "<urlset>\n" + "".join(
             f"<url><loc>{S.SITE}/{n.removesuffix('/index')}</loc><lastmod>{'2026-12-20' if n == 'newer' else '2026-12-01'}</lastmod></url>\n"
             for n in names) + "</urlset>\n")
         commit("2026-12-01T12:00:00-10:00")
         for n in ("changed", "newer", "best/list", "open/index"):
-            write(n + ".html", page("A wide beach. Ocean Safe. " + MORE))
-        write("header.html", page("A wide beach. Ocean Safe.", head=f"<style>/* {MORE} */</style>").replace("Beaches", MORE))
+            write(n + ".html", page(BEACH + " " + MORE))
+        write("header.html", page(BEACH, head=f"<style>/* {MORE} */</style>").replace("Beaches", MORE))
         write("brand.html", page("A wide beach. OceanSafe."))
-        write("few.html", page("A wide sandy beach. Ocean Safe."))
+        write("few.html", page(BEACH.replace("beach", "sandy beach")))
         commit("2026-12-10T12:00:00-10:00")
-        write("changed.html", page("A wide sandy beach. Ocean Safe. " + MORE))     # a word later: the day of the real change stays
-        write("late.html", page("A wide beach. Ocean Safe. " + MORE))
+        write("changed.html", page(BEACH.replace("beach", "sandy beach") + " " + MORE))     # a word later: the day of the real change stays
+        write("late.html", page(BEACH + " " + MORE))
         commit("2026-12-15T23:30:00-10:00")                                        # already the 16th by the clock of the cloud
-        write("edited.html", page("A wide beach. Ocean Safe. " + MORE))
+        write("edited.html", page(BEACH + " " + MORE))
 
         S.ROOT = root
         today = datetime.datetime.now(S.HST).strftime("%Y-%m-%d")
