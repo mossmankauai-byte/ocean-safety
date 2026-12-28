@@ -2352,6 +2352,10 @@
    {
     "href": "/maui/today/",
     "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/hawaii/beach-closures-maui",
+    "label": "Maui beach closures today"
    }
   ],
   "sources": [
@@ -2413,6 +2417,10 @@
    {
     "href": "/maui/today/",
     "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/hawaii/beach-closures-maui",
+    "label": "Maui beach closures today"
    }
   ],
   "sources": [
@@ -2600,6 +2608,10 @@
    {
     "href": "/maui/today/",
     "label": "Maui beach conditions today"
+   },
+   {
+    "href": "/hawaii/beach-closures-maui",
+    "label": "Maui beach closures today"
    }
   ],
   "sources": [

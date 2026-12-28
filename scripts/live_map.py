@@ -59,6 +59,8 @@ HALF = ("<script>(function(d,k){var h=/[?&]lm=([ab])\\b/.exec(location.search);t
 BEACHES = "Tap a pin for surf, lifeguards and hazards."
 PLACES = "Tap a pin for hours, directions and tips."
 TRAILS = "Tap a pin for length, climb and closures."
+CLOSED = "A closed park has a grey pin. Tap any pin for its notice, surf and lifeguards."
+NOTICE = "Tap a pin for its notices, surf and lifeguards."
 
 FOOD = {"drinks": "Bars and drinks", "coffee": "Coffee", "farmers": "Farmers markets", "crafts": "Local shops", "food": "Places to eat"}
 SHORE = {
@@ -72,7 +74,8 @@ SHORE = {
 }
 # Pages about one place: (what to add to the island, the place's name, the line under the map).
 PLACE = {
-    "kauai-after-hurricane-lowell": ("", "Kauaʻi", "A closed park has a grey pin. Tap any pin for its notice, surf and lifeguards."),
+    "kauai-after-hurricane-lowell": ("", "Kauaʻi", CLOSED), "beach-closures-kauai": ("", "Kauaʻi", CLOSED),
+    "beach-closures-maui": ("", "Maui", NOTICE), "beach-closures-oahu": ("", "Oʻahu", NOTICE), "beach-closures-big-island": ("", "Hawaiʻi Island", NOTICE),
     "is-haena-state-park-open-today": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "do-i-need-a-reservation-for-haena-state-park-kee-beach": ("at=kee", "Hāʻena State Park and Keʻe Beach", BEACHES),
     "is-polihale-open-today": ("at=polihale", "Polihale", BEACHES),
@@ -274,7 +277,7 @@ def seat(h, rel):
     i = h.find("<!-- /mw:weather -->")
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
-    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/alerts-now-->", "<!--/water-now-->"):
+    for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/closures-now-->", "<!--/alerts-now-->", "<!--/water-now-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")

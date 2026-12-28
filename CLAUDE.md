@@ -252,6 +252,16 @@ read at an offset around the hit.
   parks news at `honolulu.gov/dpr/news`. Read on Dec 26 2026 through web search. Two parks had no word of a reopening and carry a dated `caution` with a line in
   `OPEN_NOTES` and `LIST_NOTES`: Hanamāʻulu (Kauaʻi, closed for maintenance through Dec 4) and Onekahakaha (Hilo, closed for debris cleanup on Nov 30). The
   lot at Kalepolepo Park in Kīhei is closed too, which is in the `parking` of `sugar_beach_kihei`. Take each line out when the County says it is open.
+- `/hawaii/beach-closures-<island>` answers "are the beaches open today", one page for each island. `scripts/data/closures.json` holds each beach park that a county
+  or the State has closed, or closed and never called open again, with who says so, where, and the day all of it was read (`read`). `scripts/closures.py` holds
+  every word that is made of it. A beach of ours takes its text from its line in `OPEN_NOTES`, so that its own page and this one say the same. We found no agency
+  with a live feed, so the lists are read by hand, and the local news with them: Miloliʻi stood as closed on the County's list ten days after it had opened
+  again. "Is <beach> open today?" on all 154 beach pages is answered from the same file (`open_today`): what an agency says of the place, its own schedule (Hanauma
+  Bay, day by day), or that we found no closure for it on the day of `read`. Until Dec 28 2026 it said that we have no feed of closures. The daily job writes the parts that go by the day (a bay that shuts on Tuesdays, a line with a last day) with the surf alerts of the island and the State's
+  water advisories (`closures_now` in `scripts/prerender_conditions.py`), and the browser reads those two again when the page is opened. "Open" is never said of a
+  beach on no list: only that we found it on none, and on which day. After a change to the list, to a `park_closed`, to `OPEN_NOTES` or to the `status` of a trail run
+  `python3 scripts/build_hawaii_pages.py --only=beach-closures`, `python3 scripts/live_map.py`, `python3 scripts/add_open_today_faq.py`, then `python3 scripts/test_closures.py`
+  and `python3 scripts/test_open_notes.py`. The first check also fails 60 days after `read`: go through every list again, then change the day.
 - `guide/kauai-after-hurricane-lowell.html` names each beach park, trail, hotel and harbor on Kauaʻi that Hurricane Lowell (September 7, 2026) left closed,
   with the agency and the day. Its text is in `scripts/data/guide_content_kauai.json`, its search title and description, which name the month and what
   is still closed, in `scripts/data/ctr_meta_overrides.json`. When one opens again, its card, its line in `OPEN_NOTES` or its row in `closed`

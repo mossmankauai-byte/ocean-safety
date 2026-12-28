@@ -7,7 +7,8 @@
 //                                         netlify/functions/data/nws_lines.mjs, the line of one place for the assistant connector
 //   node scripts/page_alert.mjs --check   exits 1 when one of them is out of date
 //   node scripts/page_alert.mjs --page    reads {now, features} on stdin and prints {html, lead} for the page above: the answer
-//                                         and the start of its search description. The daily job puts both into the page
+//                                         and the start of its search description. The daily job puts both into the page. With
+//                                         "isl" the same for one island, on its page /hawaii/beach-closures-<island>
 //
 // Run --asset after a change to a matcher, to a beach, to the name, the pin, the length, `sea`, `stream` or `beach_id` of a trail or an
 // activity, or to a word of an alert.
@@ -103,10 +104,11 @@ const FILES = { 'assets/page-alert.js': asset(''), 'assets/page-alert-ja.js': as
 
 // "Dec 27: NWS High Surf Warning until Mon Dec 28, 11:59 PM on Kauaʻi and Oʻahu (read 11:47 AM HST). ", or nothing. Google shows its
 // copy for about a week, so each alert has its end, a tsunami or a storm alert is left out, and that there is none is never said.
-export function lead(A, al, now) {
+// On the page of one island (one) its name is in the title already.
+export function lead(A, al, now, one) {
   const by = {}, B = A.bigOnes(al, A.ISLES, now), t = (o) => new Date(now).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', ...o }).replace(/\s/g, ' ');
-  for (const k of A.ISLES) { const g = !B.on(k) && A.sorted(al.filter((a) => /^High Surf/.test(a.ev)), A.beaches(k), now)[0]; if (g) (by[g.t] ||= []).push(A.NAME[k]); }
-  const said = Object.entries(by).map(([x, isl]) => `${x} on ${A.list(isl)}`).join('; ');
+  for (const k of one ? [one] : A.ISLES) { const g = !B.on(k) && A.sorted(al.filter((a) => /^High Surf/.test(a.ev)), A.beaches(k), now)[0]; if (g) (by[g.t] ||= []).push(A.NAME[k]); }
+  const said = Object.entries(by).map(([x, isl]) => one ? x : `${x} on ${A.list(isl)}`).join('; ');
   return said && `${t({ month: 'short', day: 'numeric' })}: NWS ${said} (read ${t({ hour: 'numeric', minute: '2-digit' })} HST). `;
 }
 
@@ -118,6 +120,6 @@ if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).
     console.log('the alert scripts of the pages and the connector are up to date');
   } else if (process.argv.includes('--page')) {
     const q = JSON.parse(fs.readFileSync(0, 'utf8')), now = Date.parse(q.now), A = make(''), al = A.nwsRead({ features: q.features }).filter((a) => a.to > now);
-    console.log(JSON.stringify({ html: A.alertsNow(al, now, now, false), lead: lead(A, al, now) }));
+    console.log(JSON.stringify({ html: A.alertsNow(al, now, now, false, q.isl), lead: lead(A, al, now, q.isl) }));
   } else { console.log('use --asset, --check or --page'); process.exit(2); }
 }

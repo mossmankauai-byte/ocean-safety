@@ -20,7 +20,8 @@
  *    comes before high surf, an advisory or a watch after it, and both after a storm alert.
  * 7. One box, right under the title, kept out of search previews. No page ever says that there is no alert, and a check that fails
  *    or is malformed changes nothing.
- * 8. /hawaii/high-surf-warning-today lists each beach under an alert once, under its island, with a link to its page, in the browser
+ * 8. /hawaii/high-surf-warning-today and, for their own island, the four pages /hawaii/beach-closures-<island>
+ *    list each beach under an alert once, under its island, with a link to its page, in the browser
  *    and in what the daily job writes into it.
  * 9. An alert that starts, ends or arrives while the page is open changes it on time. The last answer is shown again without a
  *    connection, until the alert ends.
@@ -40,7 +41,7 @@ const cases = JSON.parse(read('tests/nws/cases.json')), big = JSON.parse(read('t
 const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); return c; };
 const only = new RegExp((process.argv.find((a) => a.startsWith('--only=')) || '--only=').slice(7)), part = String(only) !== '/(?:)/';
 const T0 = Date.now(), lap = (m) => { if (process.argv.includes('--time')) console.log(`[${((Date.now() - T0) / 1000).toFixed(0)} s] ${m}`); };
-const SURF = '/hawaii/high-surf-warning-today';
+const SURF = '/hawaii/high-surf-warning-today', SHUT = (k) => '/hawaii/beach-closures-' + (k === 'hawaii' ? 'big-island' : k);       // both kinds give the surf alerts in their text
 
 // ── The pages, and what each is about, read from the page itself ────────────
 try { execFileSync('node', ['scripts/page_alert.mjs', '--check'], { cwd: root }); } catch (e) { ok(false, String(e.stdout)); }
@@ -108,7 +109,7 @@ async function tab(d, { keep = false, tick = false, free = false } = {}) {
     if (u.host !== 'os.test') { if (!free && !/fonts\.g|posthog/.test(u.host)) outside.add(u.href); return r.abort(); }
     // None of the State's water advisories is open: those are tests/water/pages.mjs.
     if (u.pathname === '/api/water') {
-      const isl = u.searchParams.get('island'); ok(isl ? /brown-water-advisory|\/today\//.test(page.url()) : u.search === '?k=adv', `${page.url()} asked for ${u.href}`);
+      const isl = u.searchParams.get('island'); ok(isl ? /brown-water-advisory|beach-closures|\/today\//.test(page.url()) : u.search === '?k=adv', `${page.url()} asked for ${u.href}`);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(d.now).toISOString(), ...(isl ? { island: isl, rivers: {}, adv: [], more: [], tests: {} } : { adv: { kauai: [], maui: [], oahu: [], hawaii: [] } }) }) });
     }
     if (u.pathname === '/api/wx') { ok(u.search === '?k=alerts', `asked for ${u.href}`); return s.feed ? r.fulfill({ contentType: 'application/json', body: s.feed }) : r.abort(); }
@@ -180,8 +181,9 @@ function check(p, d, r) {
   if (p.lang) for (const x of r.box) { const left = flat(x.html).replace(/weather\.gov\/hfo|tsunami\.coast\.noaa\.gov|\((?:[A-Z]\w+ )+\w+\)|\d+(?::\d+)? [AP]M|\bmph\b/g, '').match(/[A-Za-z]{3,}/g); ok(!left, `${w}: English left: ${left}`); }
   const wet = r.box.map((b) => ({ ...b, t: flat(b.html) })).filter((b) => isFlood(b.t)), off = (p.month && p.month !== MONTHS[month]) || (p.season === 'winter' && month > 3 && month < 9) || (p.season === 'summer' && (month < 3 || month > 9));
   const linked = [...new Set(p.links.map((k) => real(k, EN)))].filter((k) => EN[k] && p.isl.includes(k.split(' ')[0]));
-  floods(p, wet, w, A, EN, p.own || p.month || off || p.u === SURF || p.kind === 'place' || /tab=food/.test(p.view) ? [] : linked);
-  if (p.u === SURF) { ok(wet.length === r.box.length, `${w}: has the box of the other pages as well`); return; }
+  const list = p.u === SURF || p.u === SHUT(p.isl[0]);
+  floods(p, wet, w, A, EN, p.own || p.month || off || list || p.kind === 'place' || /tab=food/.test(p.view) ? [] : linked);
+  if (list) { ok(wet.length === r.box.length, `${w}: has the box of the other pages as well`); return; }
   // Tsunami and storm alerts, in the words of the notice every card of the island has.
   const card = (i, a = A) => (a[i + ' big'] || { note: [] }).note, halt = p.isl.filter((i) => EN[i + ' big'] && EN[i + ' big'].on), watch = p.isl.filter((i) => EN[i + ' big'] && !EN[i + ' big'].on);
   const said = text.filter((x) => !isFlood(x) && (p.lang ? /津波|ハリケーン|熱帯暴風雨|सुनामी|हरिकेन|तूफ़ान/.test(x) && !/^(?:高波|ऊँची लहर)/.test(x) : /^(?:Tsunami|Hurricane|Tropical Storm)/.test(x)));
@@ -240,7 +242,7 @@ function check(p, d, r) {
 
 // Every page on the day with the most in it, then a sample of each kind on all the others.
 const pick = (l, n) => l.filter((_, i) => i % Math.max(1, Math.floor(l.length / n)) === 0).slice(0, n), kinds = [...new Set(pages.map((p) => p.lang + p.kind))];
-const watchlist = ['/kauai/trails/kalalau-2mi', '/kauai/trails/mahaulepu-trail', '/kauai/activities/spouting-horn', '/oahu/trails/kaena-point-north', '/oahu/activities/kaena-point-trail', '/maui/trails/kapalua-coastal', '/kauai/near/hanalei', '/oahu/near/haleiwa', '/hawaii/lifeguarded-beaches', '/hawaii/', '/hawaii-map/', '/seasons/', '/seasons/oahu-beaches-in-winter', '/seasons/kauai-beaches-in-summer', '/guide/kauai-in-december', '/maui/guide/maui-in-july', '/today/dangerous-beaches', '/kauai/', '/ja/', '/hi/beaches', '/ja/oahu/pokai_bay', '/hi/kauai/anini', SURF];
+const watchlist = [...ISLES.map(SHUT), '/kauai/trails/kalalau-2mi', '/kauai/trails/mahaulepu-trail', '/kauai/activities/spouting-horn', '/oahu/trails/kaena-point-north', '/oahu/activities/kaena-point-trail', '/maui/trails/kapalua-coastal', '/kauai/near/hanalei', '/oahu/near/haleiwa', '/hawaii/lifeguarded-beaches', '/hawaii/', '/hawaii-map/', '/seasons/', '/seasons/oahu-beaches-in-winter', '/seasons/kauai-beaches-in-summer', '/guide/kauai-in-december', '/maui/guide/maui-in-july', '/today/dangerous-beaches', '/kauai/', '/ja/', '/hi/beaches', '/ja/oahu/pokai_bay', '/hi/kauai/anini', SURF];
 const jobs = DAYS.flatMap((d) => {
   const full = d.id === 'follows', l = full ? pages : [...new Set([...watchlist.map((u) => at[u]).filter(Boolean), ...pages.filter((p) => p.own && (!p.lang && /High Surf/.test(APP[` ${d.id}`][p.own].note.join(' ')) || APP[` ${d.id}`][p.own].flood.length)), ...kinds.flatMap((k) => pick(pages.filter((p) => p.lang + p.kind === k), 3))])];
   const mine = l.filter((p) => only.test(p.u) && (!p.lang || LANG_DAYS.includes(d.id))), out = []; for (let i = 0; i < mine.length; i += 60) out.push([d, mine.slice(i, i + 60)]); return out;
@@ -251,7 +253,7 @@ await pool(jobs.map(([d, l]) => async () => {
   const t = await tab(d);
   for (const p of l) {
     const r = await show(t, p.u); opened++; check(p, d, r);
-    if (p.u === SURF) statewide(d, r.now, true);
+    if (p.u === SURF) statewide(d, r.now, true); else if (p.u === SHUT(p.isl[0])) statewide(d, r.now, true, p.isl[0]);
     if (t.page.errs.length) fails.push(`${p.u}: page error ${t.page.errs.splice(0)[0]}`);
   }
   await t.close();
@@ -259,31 +261,36 @@ await pool(jobs.map(([d, l]) => async () => {
 ok(part || seen.own > 40 && seen.names > 150 && seen.count > 100 && seen.none > 400 && seen.big > 150 && seen.due > 40 && seen.lang > 80 && seen.flood > 60 && seen.floodLang > 50 && seen.flash > 100 && seen.flashNames > 10 && seen.floodNames > 20, `too little was seen for the checks above to prove much: ${JSON.stringify(seen)}`);
 lap(`${opened} pages opened`);
 
-// ── The statewide page ──────────────────────────────────────────────────────
-function statewide(d, html, live) {
-  const w = `${SURF} ${d.id}${live ? '' : ', as the daily job writes it'}`, EN = APP[` ${d.id}`], part = html.split('<h3>'), got = {};
-  for (const s of part.slice(1)) { const isl = ISLES.find((i) => s.startsWith(NAME[i] + '</h3>')); ok(isl && !got[isl], `${w}: a part for "${s.slice(0, 20)}"`); got[isl] = s; }
-  for (const i of ISLES) {
+// ── The statewide page, and the same answer for one island ──────────────────
+function statewide(d, html, live, one) {
+  const w = `${one ? SHUT(one) : SURF} ${d.id}${live ? '' : ', as the daily job writes it'}`, EN = APP[` ${d.id}`], part = html.split('<h3>'), got = one ? { [one]: html } : {}, isles = one ? [one] : ISLES; let calm;
+  if (one) ok(part.length === 1 && html.includes(`<h2>High surf alerts on ${NAME[one]} now</h2>`) && !ISLES.some((i) => i !== one && html.includes(NAME[i])), `${w}: not about ${NAME[one]} alone: ${flat(html).slice(0, 200)}`);
+  else for (const s of part.slice(1)) { const isl = ISLES.find((i) => s.startsWith(NAME[i] + '</h3>')); ok(isl && !got[isl], `${w}: a part for "${s.slice(0, 20)}"`); got[isl] = s; }
+  for (const i of isles) {
     const halt = EN[Object.keys(EN).find((k) => k.startsWith(i + ' b:'))], b = Object.entries(EN).filter(([k]) => k.startsWith(i + ' b:')), stop = halt.on && !/^High Surf/.test(halt.note[0]);
     const need = stop ? [] : b.filter(([, v]) => v.on || v.note.some((s) => /High Surf \w+ starts/.test(s))).map(([k]) => HUB[i] + k.split('b:')[1].replace(/-/g, '_')).sort();
+    calm = !stop && !need.length;          // on the page of one island: that it has no surf alert is said beside a storm watch too, and not under an alert to keep away from the shore
     const links = [...(got[i] || '').matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).sort();
     ok(JSON.stringify(links) === JSON.stringify(need), `${w}: ${NAME[i]} has ${links.length} beaches, the app ${need.length}: ${links.filter((x) => !need.includes(x)).concat(need.filter((x) => !links.includes(x)))}`);
     if (live) for (const l of links) ok(file(l), `${w}: ${l} is no page`);
-    // Each box: its color, and the alert it names, is the one of its beaches.
-    for (const g of (got[i] || '').split('<div class="cn-alert').slice(1)) { const red = !g.startsWith(' cn-wait'), x = flat('<' + g).replace(/^[^>]*>/, ''), e = EV.exec(x); ok(e && / for [\w, ]+ facing shores\. |M\. /.test(x), `${w}: "${x.slice(0, 120)}"`);
+    // Each box: its color, and the alert it names, is the one of its beaches. On the page of one island a tsunami or a storm alert has its box there too.
+    for (const g of (got[i] || '').split('<div class="cn-alert').slice(1).filter((x) => !one || !/^[^>]*><b>(?:Tsunami|Hurricane|Tropical Storm|When this was read)/.test(x))) { const red = !g.startsWith(' cn-wait'), x = flat('<' + g).replace(/^[^>]*>/, ''), e = EV.exec(x); ok(e && / for [\w, ]+ facing shores\. |M\. /.test(x), `${w}: "${x.slice(0, 120)}"`);
       for (const [, l] of g.matchAll(/href="\/[^"]*\/([\w-]+)"/g)) { const v = EN[`${i} b:${slug(l)}`]; ok(v && v.on === red && e && v.note.join(' ').includes(e[1]), `${w}: ${l} under "${e && e[0]}", the app says ${v && v.note.slice(0, 2)}`); } }
   }
-  const bare = html.replace(/<p[^>]*data-nosnippet\b[^>]*>.*?<\/p>/g, ''), any = Object.entries(EN).some(([k, v]) => !k.endsWith(' flash') && (v.on || v.note.length));
-  ok(!/\bNo high|\bNone\b/i.test(flat(bare)), `${w}: says that there is none where search can quote it: ${flat(bare).slice(0, 300)}`); ok(!any === / beaches when this was read/.test(flat(html)), `${w}: ${any ? 'there is an alert' : 'there is none'}, and it says "${flat(html).slice(0, 200)}"`);
+  const bare = html.replace(/<p[^>]*data-nosnippet\b[^>]*>.*?<\/p>/g, ''), any = Object.entries(EN).some(([k, v]) => isles.includes(k.split(' ')[0]) && !k.endsWith(' flash') && (v.on || v.note.length));
+  ok(!/\bNo high|\bNone\b/i.test(flat(bare)), `${w}: says that there is none where search can quote it: ${flat(bare).slice(0, 300)}`); ok((one ? calm : !any) === (one ? / beaches on [^.]{4,14} when this was read/ : / beaches when this was read/).test(flat(html)), `${w}: ${any ? 'there is an alert' : 'there is none'}, and it says "${flat(html).slice(0, 200)}"`);
   ok(/read,? at \d+:\d\d [AP]M on \w+day, \w+ \d+, \d{4}, Hawaiʻi time/.test(flat(html)), `${w}: no time it was read`);
-  if (/tsunami|storm|hurricane/i.test(flat(html))) ok(live ? /Leave the shore now|Stay away from the shore|Use caution today|Stay off the beach|Be ready to leave/.test(html) : /When this was read, at [^<]* was in effect for/.test(html), `${w}: ${flat(html).slice(0, 300)}`);
+  if (/tsunami|storm|hurricane/i.test(flat(html))) ok(live ? /Leave the shore now|Stay away from the shore|Use caution today|Stay off the beach|Be ready to leave/.test(html) : /When this was read, at [^<]* (?:was|were) in effect for/.test(html), `${w}: ${flat(html).slice(0, 300)}`);
 }
 const P = make(''), LEAD = /^\w{3} \d+: NWS High Surf .* \(read \d+:\d\d [AP]M HST\)\. $/;
 for (const d of DAYS) {
-  const now = Date.parse(d.now), al = P.nwsRead({ features: d.features }).filter((a) => a.to > now), l = lead(P, al, now), EN = APP[` ${d.id}`];
-  statewide(d, P.alertsNow(al, now, now, false), false);
+  // An alert without an end of its own counts from the clock, so the clock stands on the made up day while they are read, as it does for the job.
+  const now = Date.parse(d.now), clock = Date.now; Date.now = () => now; const al = P.nwsRead({ features: d.features }).filter((a) => a.to > now); Date.now = clock;
+  const l = lead(P, al, now), EN = APP[` ${d.id}`];
+  statewide(d, P.alertsNow(al, now, now, false), false); for (const i of ISLES) statewide(d, P.alertsNow(al, now, now, false, i), false, i);
   const surf = ISLES.filter((i) => Object.entries(EN).some(([k, v]) => k.startsWith(i + ' b:') && /High Surf/.test(v.note.join(' ')) && !(v.on && !/^High Surf/.test(v.note[0]))));
   ok(surf.length ? LEAD.test(l) && ISLES.every((i) => l.includes(NAME[i]) === surf.includes(i)) && !/tsunami|storm|hurricane/i.test(l) : l === '', `${d.id}: the start of the search description is "${l}", the app has surf alerts on ${surf}`);
+  for (const i of ISLES) { const x = lead(P, al, now, i); ok(surf.includes(i) ? LEAD.test(x) && !ISLES.some((k) => x.includes(NAME[k])) && !/tsunami|storm|hurricane|;/i.test(x) : x === '', `${d.id}: on the closures page of ${NAME[i]} the search description starts with "${x}"`); }
 }
 const told = P.nwsRead({ features: by.follows.features }), f0 = Date.parse(by.follows.now);
 ok(lead(P, told, f0) === 'Dec 27: NWS High Surf Advisory until Sun Dec 27, 11:59 PM, then a High Surf Warning until Mon Dec 28, 11:59 PM on Kauaʻi, Maui and Oʻahu; High Surf Advisory until Mon Dec 28, 11:59 PM on Hawaiʻi Island (read 8:00 AM HST). ', `the start of the search description of Dec 27: ${lead(P, told, f0)}`);
@@ -303,7 +310,7 @@ ok(/<h3>Kauaʻi<\/h3><div class="cn-alert"><b>High Surf Advisory until Sun Dec 2
 const F = by.follows, KAL = '/kauai/trails/kalalau-2mi';
 await Promise.all([async () => {
   const t = await tab(F);
-  for (const [name, feed] of [['failed', null], ['malformed', '{"at":"x"}'], ['empty', '{}'], ['old', feedOf(F, 50 * 6e4)]]) for (const u of [KAL, '/kauai/near/hanalei', '/ja/kauai/hanalei', '/kauai/', SURF]) {
+  for (const [name, feed] of [['failed', null], ['malformed', '{"at":"x"}'], ['empty', '{}'], ['old', feedOf(F, 50 * 6e4)]]) for (const u of [KAL, '/kauai/near/hanalei', '/ja/kauai/hanalei', '/kauai/', SURF, SHUT('kauai')]) {
     t.s.feed = feed; const came = (ev) => t.page.waitForEvent(ev, { predicate: (r) => r.url().includes('/api/wx'), timeout: 5000 }).then(() => true, () => false), w = came('requestfinished'), x = came('requestfailed');
     await t.page.goto('https://os.test' + u, { waitUntil: 'load' }); ok(await Promise.race([w, x]), `${u}: it never asked for the alerts`); await t.page.waitForTimeout(60); const r = await t.page.evaluate(LOOK), was = /<section class="grp" id="alerts-now">([\s\S]*?)<\/section>/.exec(at[u].html);
     ok(!r.box.length, `${u}: after a ${name} check it says "${r.box.map((b) => flat(b.html))}"`); if (was) ok(flat(r.now) === flat(was[1]), `${u}: a ${name} check changed the answer`);

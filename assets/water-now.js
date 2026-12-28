@@ -55,7 +55,7 @@
       +Object.keys(high).map(function(r){return box(false,'<b>River gauge running high: '+esc(r)+'.</b> That is above the daily average on 95 of 100 days (USGS), so runoff is likely near the river mouth. Beaches it can reach: '+beaches(high[r])+'.');}).join('')
       +'<p class="cn-p">With or without an advisory, stay out of water that looks brown or murky, and away from stream mouths after heavy rain. An advisory stays open until the State closes it. The list itself is at the <a href="'+DOH_URL+'" rel="noopener">Hawaiʻi Department of Health</a>.</p>';
   }
-  var box=document.getElementById('water-now'),m=/brown-water-advisory-(kauai|maui|oahu|big-island)/.exec(location.pathname),D=null;
+  var box=document.getElementById('water-now'),m=/(?:brown-water-advisory|beach-closures)-(kauai|maui|oahu|big-island)/.exec(location.pathname),D=null;
   if(!box||!m||!window.fetch)return;
   function draw(){var h=D&&waterNow(D,Date.now(),true);if(h&&box.innerHTML!==h)box.innerHTML=h;}
   function ask(){

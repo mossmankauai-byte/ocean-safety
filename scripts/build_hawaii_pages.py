@@ -24,6 +24,8 @@ How a page is made
   * Waves by month: how high the sea stands off every beach, and in which months it is smallest and biggest, from
     scripts/data/wave_months.json (scripts/fetch_wave_months.py), in the words of scripts/wave_months.py. The same numbers
     for all twelve months go into the table file hawaii/waves-by-month.csv, written with the page.
+  * Beach closures today, one page an island: what the counties and the State list as closed, read by hand into
+    scripts/data/closures.json (scripts/closures.py), with the surf alerts and the State's water advisories in effect.
   * The same house rule check as every other page (T.check): no dashes, no counts, never "safe".
 
 Usage:
@@ -38,6 +40,7 @@ import csv
 import io
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -47,6 +50,8 @@ import build_best_pages as B  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import build_month_weather as M  # noqa: E402
 import wave_months as WM  # noqa: E402
+import closures as C  # noqa: E402
+import build_trail_pages as TR  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 ORDER = ("kauai", "maui", "oahu", "big-island")
@@ -739,11 +744,15 @@ def island_hubs():
     return links((ISL[k]["hub"], f'{ISL[k]["label"]} beaches today') for k in ORDER)
 
 
+def standing(rel):
+    """A page as it stands, or nothing."""
+    return (ROOT / rel).read_text(encoding="utf-8") if (ROOT / rel).exists() else ""
+
+
 # The alerts in effect. scripts/page_alert.mjs writes them for the daily job (high_surf_now in scripts/prerender_conditions.py), and the
 # browser reads them again when the page is opened. This builder keeps what is there.
-def alerts_now():
-    p = ROOT / P.HIGH_SURF
-    m = P.NOW_RE.search(p.read_text(encoding="utf-8")) if p.exists() else None
+def alerts_now(rel=P.HIGH_SURF):
+    m = P.NOW_RE.search(standing(rel))
     return m.group(0) if m else '<section class="grp" id="alerts-now"></section><!--/alerts-now-->'
 
 
@@ -770,7 +779,9 @@ def high_surf(data):
             'See <a href="/hawaii/calm-beaches-in-winter">the calm side in winter</a> and <a href="/seasons/">beaches by season</a>.</p></div>'
             '<div class="grp"><h2>If your shore is named</h2><p class="note">An advisory or warning for the shore you are going to means stay out of the water there. '
             'Pick a beach on a shore that is not named, with a lifeguard tower, and ask the lifeguard before you get in. '
-            '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches OceanSafe lists on the four islands</a> are on one page.</p></div>')
+            '<a href="/hawaii/lifeguarded-beaches">The lifeguarded beaches OceanSafe lists on the four islands</a> are on one page.</p>'
+            '<p class="note">An alert does not close a beach by itself. Which beach parks are closed: '
+            f'{links((f"/hawaii/{closed_slug(k)}", ISL[k]["label"]) for k in ORDER)}.</p></div>')
     qa = [("Is there a high surf warning in Hawaiʻi today?",
            "The list at the top of this page is read from the National Weather Service each time you open it. It has every High Surf Advisory and High Surf "
            "Warning in effect on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, the shores each one names, when it ends and the beaches it covers. "
@@ -842,9 +853,8 @@ def brown_slug(k):
     return f"brown-water-advisory-{k}"
 
 
-def water_now(key):
-    p = ROOT / f"hawaii/{brown_slug(key)}.html"
-    m = P.WATER_NOW_RE.search(p.read_text(encoding="utf-8")) if p.exists() else None
+def water_now(rel):
+    m = P.WATER_NOW_RE.search(standing(rel))
     return m.group(0) if m else '<section class="grp" id="water-now"></section><!--/water-now-->'
 
 
@@ -879,7 +889,7 @@ def brown_water(data, key):
     trs = "".join(f'<tr><td><a href="{isl["page"](b)}">{e(S.nm(near[b]))}</a></td><td>{len(l)}</td><td>{e(B.human(max(l)))}</td></tr>' for b, l in old["top"])
     lasted = (f"Of the {old['done']} brown water advisories the State posted for {lab} {span} and has closed since, half were closed within {old['half']} days"
               + (f" and {old['long']} stayed open for more than 30" if old["long"] > 1 else "") + ".")
-    body = (f'{water_now(key)}\n<div class="grp"><h2>What the advisory says</h2>'
+    body = (f'{water_now(f"hawaii/{brown_slug(key)}.html")}\n<div class="grp"><h2>What the advisory says</h2>'
             f'<p class="note">The Department\'s advisories say to stay out of water that looks brown or murky, '
             'especially after storms or heavy rain, and to stay out for 48 to 72 hours after the rain stops and the beach has had full sunshine. '
             'It also warns about leptospirosis in streams and other fresh water. '
@@ -900,6 +910,7 @@ def brown_water(data, key):
             'The State\'s page is the official one.</p>'
             f'<p class="note">The page of a beach shows its advisory with today\'s rain, waves and wind: <a href="{isl["hub"]}">{e(lab)} beaches today</a>. '
             'For the other checks, see <a href="/hawaii/check-a-beach-before-you-go">how to check a beach before you go</a>. '
+            f'Which beach parks are closed: <a href="/hawaii/{closed_slug(key)}">{e(lab)} beach closures today</a>. '
             f'Brown water on the other islands: {other}.</p></div>')
     qa = [(f"Is there a brown water advisory on {lab} today?",
            f"The top of this page lists every water advisory the State Department of Health has open on {lab}, place by place, with the day each was posted and the time the list was read. "
@@ -919,6 +930,88 @@ def brown_water(data, key):
     return P.with_css(shell(brown_slug(key), f"Brown Water Advisory {lab} Today: Which Beaches | OceanSafe",
                             f"The State's open water advisories on {lab}, by beach and posting day. Where brown water is posted most often, how long it lasts and when to stay out.",
                             f"Brown water advisory on {lab} today: which beaches", f"Brown water, {lab}", lede, body, qa, items))
+
+
+# ── closed beaches ──────────────────────────────────────────────────────────
+# What the counties and the State list as closed, read by hand into scripts/data/closures.json. The parts that go by the day are in
+# scripts/closures.py, and the daily job writes them again (closures_now in scripts/prerender_conditions.py), with the surf alerts of the
+# island and the State's water advisories. This builder keeps the last two as they stand in the page.
+PLACE = {**{k: ISL[k]["label"] for k in ORDER}, "big-island": "Big Island"}      # the name people search by
+H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+SHARK = [("https://dlnr.hawaii.gov/blog/2015/03/18/nr15-047/", "March 2015"), ("https://dlnr.hawaii.gov/blog/2023/10/03/nr23-166/", "October 2023")]
+
+
+def closed_slug(key):
+    return C.SLUG[ISL[key]["app"]]
+
+
+def closed_desc(k):
+    """The search description: the closed parks by name with the day they were read, then as much as fits of what else is there."""
+    parks, _ = C.now_on(k, C.READ)
+    short = lambda x: C.name(k, x).split(" (")[0].replace(" in Hilo", "").replace(" State Park", "").replace(" Beach Park", "").replace("Queen's Bath", "")   # noqa: E731
+    gone, unsure = ([n for x in parks if x["k"] == kind and (n := short(x))] for kind in ("closed", "unsure"))
+    said = ([f"{C.listed(gone)} closed"] if gone else ["no park listed as closed for long"]) + ([f"{C.listed(unsure)} not confirmed open"] if unsure else [])
+    head = f"As of {C.human(C.READ)}: {', '.join(said)}."
+    return next(d for d in (f"{head} {more}" for more in ("With each source, today's surf alerts and water advisories.", "With today's surf alerts and water advisories.",
+                                                          "With surf alerts and water advisories.", "With today's surf alerts.")) if len(d) <= 160)
+
+
+def closures(data, key):
+    data, k, isl, name = data[key], ISL[key]["app"], ISL[key], PLACE[key]
+    lab, here, gov = isl["label"], C.DATA["islands"][k], "City" if key == "oahu" else "County"
+    rel, day, read = f"hawaii/{closed_slug(key)}.html", datetime.date.fromisoformat(TODAY), C.human(C.READ)
+    old = standing(rel)
+    part = lambda which: C.written(which, k, day, old)      # noqa: E731
+    shut = [t for t in json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["trails"]
+            if t["island"] == k and t.get("status") in ("closed", "partial")]
+    trails = "".join(f'<li><a href="/{key}/trails/{t["id"].replace("_", "-")}">{e(t["name"])}</a>: {e(TR.closure(t))}. {e(t["status_note"])} Source: {C.out(t["status_source"], C.host(t["status_source"]))}.</li>' for t in shut)
+    guides = "".join(f'<a class="row" href="/{f.relative_to(ROOT).with_suffix("").as_posix()}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{H1_RE.search(f.read_text(encoding="utf-8"))[1]}</span></span>'
+                     '<span class="rarrow">→</span></a>' for g in ("is-*-open-today.html", "*-reservations.html")
+                     for f in sorted((ROOT / ("guide" if key == "kauai" else f"{key}/guide")).glob(g)))
+    past = "".join(f'<li><strong>{e(x["when"])}.</strong> {e(x["text"])} {C.out(x["url"], x["label"])}.</li>' for x in here["past"])
+    post = "".join(f'<li><strong>{e(x["what"])}:</strong> {e(x["text"])}. {C.out(x["url"], x["label"])}.</li>' for x in here["post"])
+    other = links((f"/hawaii/{closed_slug(o)}", PLACE[o]) for o in ORDER if o != key)
+    sharks = "After a shark bite or a sighting, a beach is typically closed until noon of the next day, for a mile to each side, and for longer when sharks are still seen."
+    body = (f'<div class="grp"><h2>Which {e(name)} beaches are closed today?</h2>{part("closed")}'
+            f'<p class="note">We found no agency here with a live feed of park closures. On {read} we went through what the {gov}, the State and the local news say, by web search, '
+            f'and each closure below names its source. {e(here.get("rest", ""))}</p>'
+            '<p class="note">A lifeguard can close a beach for the day, for big surf or because of a shark, and that stands on none of these lists. Read the signs when you get there.</p></div>\n'
+            f'{alerts_now(rel)}\n{water_now(rel)}\n<!--/closures-now-->\n{part("parks")}\n{part("days")}\n'
+            + (f'<div class="grp"><h2>Closed trails on {e(lab)}</h2><ul class="list">{trails}</ul></div>\n' if trails else "")
+            + f'<div class="grp"><h2>Is it open today? One page for each</h2>{guides}</div>\n'
+            f'<div class="grp"><h2>Who closes a beach</h2><ul class="list">'
+            f'<li>The {gov} closes its beach parks, and its lifeguards can close a beach at any hour, for surf or because of a shark.</li>'
+            '<li>State Parks closes the state parks, for storms, for dangerous surf and for repairs.</li>'
+            f'<li>{sharks} State Department of Land and Natural Resources, {" and ".join(C.out(u, w) for u, w in SHARK)}.</li>'
+            '<li>A High Surf Warning comes from the National Weather Service and a water advisory from the State Department of Health. Neither locks a gate. Both mean stay out of the water, '
+            'and a park that is open does not change that.</li></ul></div>\n'
+            f'<div class="grp"><h2>Earlier closures on {e(lab)}, and warnings without one</h2><ul class="list">{past}</ul></div>\n'
+            f'<div class="grp"><h2>Where closures are posted</h2><ul class="list">{post}</ul></div>\n{part("others")}\n'
+            f'<div class="grp"><h2>How this page is kept</h2><p class="note">The surf alerts and the State\'s water advisories are read again each time this page is opened. The closures were last read on {read}. '
+            f'If a sign or a gate says something else, go by the sign. Closures on the other islands: {other}. '
+            f'The waves and the wind at every beach right now: <a href="{isl["hub"]}">{e(lab)} beaches today</a>.</p></div>'
+            '\n<script src="/assets/water-now.js" defer></script>')
+    # What the answer below says stays right until the next reading: it names the day, and leaves out a closing with a last day of its own.
+    gone, unsure, some, away = ([x for x in here["parks"] if x["k"] == kind] for kind in C.HEADS)
+    set_days = [x for x in here["days"] if x.get("say") and "until" not in x]
+    named, said = {i for x in here["parks"] + set_days for i in C.ids(x)}, lambda l: C.listed([C.name(k, x) for x in l])
+    qa = [(f"Are {name} beaches open today?",
+           f"On {read} we found {said(gone) if gone else 'no beach park'} listed as closed until further notice"
+           + (f", and no word that {said(unsure)} had opened again" if unsure else "") + ". "
+           + (f"{said(set_days)} {'are' if len(set_days) > 1 else 'is'} open with set days, set hours or a reservation. " if set_days else "")
+           + "".join(f"{C.name(k, x)} is open in part: {x['say']}. " for x in some)
+           + "".join(f"People are asked to stay away from {C.name(k, x)}{' ' + x['say'] if x.get('say') else ''}. " for x in away)
+           + f"The other {len(data) - len(named)} beaches on our map were on no list of closures. The top of this page has the list for today. An open beach can still have surf or currents that call for staying out."),
+          ("Does a High Surf Warning close the beach?",
+           f"Not by itself. The National Weather Service issues the warning, and it means stay out of the water. The {gov}, its lifeguards or State Parks decide whether a beach is closed. " + here["warning"]),
+          ("Does a brown water advisory close the beach?",
+           "No. The State Department of Health asks people to stay out of water that looks brown or murky, and the advisory locks no gate. It stays open until the State lifts it."),
+          ("How long is a beach closed after a shark sighting?", f"{sharks} {here['shark']}".strip() if here.get("shark") else sharks),
+          (f"Where do I check whether a beach park on {lab} is open?",
+           " ".join(f"{x['what']}: {x['text']} ({x['label']})." for x in here["post"]))]
+    lede = (f"Which beach parks on {e(lab)}{' (the Big Island)' if key == 'big-island' else ''} are closed, who says so and on which day, with the surf alerts and the State's water advisories in effect right now.")
+    title = next(x for x in (f"{name} Beach Closures Today: What Is Open{more} | OceanSafe" for more in (" and Closed", "")) if len(x) <= 65)
+    return P.with_css(shell(closed_slug(key), title, closed_desc(k), f"{name} beach closures today: what is open and what is closed", f"Beach closures, {name}", lede, body, qa, []))
 
 
 # ── tides ───────────────────────────────────────────────────────────────────
@@ -1022,7 +1115,8 @@ def tide_hub():
 
 
 # Pages whose answer changes by the day. Listed in their own group on the hub.
-DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
+DAILY = ([("high-surf-warning-today", "High surf warning today: which shores")]
+         + [(closed_slug(k), f"Beach closures today, {PLACE[k]}") for k in ORDER] + [
           ("box-jellyfish-calendar", "Box jellyfish calendar, four islands")]
          + [(brown_slug(k), f'Brown water advisory, {ISL[k]["label"]}') for k in ORDER]
          + ([("tide-times", "Tide times by station")] if TIDES else []))
@@ -1030,7 +1124,8 @@ DAILY = ([("high-surf-warning-today", "High surf warning today: which shores"),
 
 def daily_pages(data):
     pages = {"hawaii/high-surf-warning-today.html": high_surf(data), "hawaii/box-jellyfish-calendar.html": jellyfish(),
-             **{f"hawaii/{brown_slug(k)}.html": brown_water(data, k) for k in ORDER}}
+             **{f"hawaii/{brown_slug(k)}.html": brown_water(data, k) for k in ORDER},
+             **{f"hawaii/{closed_slug(k)}.html": closures(data, k) for k in ORDER}}
     if TIDES:
         pages["hawaii/tide-times.html"] = tide_hub()
         pages.update({f"hawaii/{tide_slug(st)}.html": tide_page(st) for st in TIDES["stations"]})

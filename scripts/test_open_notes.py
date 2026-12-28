@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Checks for the agency lines in "Is <beach> open today?" (OPEN_NOTES in build_today_pages.py).
+"""Checks for "Is <beach> open today?" on the beach pages (open_today in scripts/closures.py, OPEN_NOTES in build_today_pages.py).
 
-Why: that question is what visitors type most, and a line there says a park is closed. It has
-to reach the page, say the same in the answer people read and in the data search engines read,
-and be gone when it stops being true. A line written with a last day (New Year's Eve gates)
-comes off when the daily job runs add_open_today_faq.py: this fails if it is still up two days later.
+Why: that question is what visitors type most, and the answer says that a park is closed, or that we found no closure on a
+certain day. It has to be the one the lists give, on every beach page, the same in the text people read and in the data
+search engines read, and it has to change when a line ends or a day with a closed gate comes. The daily job writes it
+(add_open_today_faq.py), so an answer may be up to two days old here, and this fails when it is older.
 
 Run: python3 scripts/test_open_notes.py
 """
@@ -18,9 +18,11 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_open_today_faq as A  # noqa: E402
 import build_today_pages as T  # noqa: E402
+import closures as C  # noqa: E402
 
 FAILS = []
 RAN = 0
+DAY = datetime.date
 
 
 def ok(cond, msg):
@@ -48,44 +50,70 @@ def last_day_rule():
 def the_lines():
     for bid, note in T.OPEN_NOTES.items():
         for text, last in T.note_lines(note):
-            ok(not re.search("[\u2013\u2014]", text), f"{bid}: a dash in the line")
+            ok(not re.search("[\u2012-\u2015]", text), f"{bid}: a dash in the line")
             ok(text.endswith("."), f"{bid}: the line has to end with a period, the next sentence follows it")
             ok(not last or re.fullmatch(r"\d{4}-\d\d-\d\d", last), f"{bid}: the last day is not a date: {last}")
     ok(set(T.LIST_NOTES) <= set(T.OPEN_NOTES), f"in LIST_NOTES and not in OPEN_NOTES: {sorted(set(T.LIST_NOTES) - set(T.OPEN_NOTES))}")
 
 
+def the_answer():
+    """What the answer holds, for every beach, on a week of days and on the days on which something ends."""
+    today = DAY.fromisoformat(T.TODAY)
+    ends = {DAY.fromisoformat(x) + datetime.timedelta(n) for x in ("2026-12-31", "2027-01-31", T.ONE_LANE[1]) for n in (0, 1)}
+    none = f"On {C.human(C.READ)} we went through the closure notices of the "
+    for (k, bid), b in C.RECS.items():
+        isl = C.DATA["islands"][k]
+        for day in sorted({today + datetime.timedelta(n) for n in range(7)} | {d for d in ends if d >= today}):
+            q, a = C.open_today(bid, b["name"], "the County", day)
+            parks, days = C.now_on(k, day)
+            shut, own = next((x for x in parks if bid in C.ids(x)), None), isl.get("own", {}).get(bid, "")
+            who = f"{bid} on {day}"
+            ok(q == f"Is {b['name']} open today?" and a.endswith(f"Every closure we found: {b['island_name']} beach closures today."), f"{who}: {q} {a[-80:]}")
+            ok((none in a) == (shut is None), f"{who}: says that we found no closure at a place that has one, or does not say it: {a[:200]}")
+            for text, last in T.note_lines(T.OPEN_NOTES.get(bid) or []):
+                ok((text in a) == (not last or day.isoformat() <= last), f"{who}: the line '{text[:50]}' is there after its last day, or missing before it")
+            ok(own in a, f"{who}: its own line is missing")
+            ok("this page cannot confirm" not in a and not re.search(r"\b(?:un)?safe\b|None\b(?! of this)|  |\.\.", a), f"{who}: {a[:200]}")
+            plain = a if shut or bid in T.OPEN_NOTES or any(bid in C.ids(x) for x in days) else ""
+            ok(plain or not re.search(r"\bis (?:an )?open\b", a), f"{who}: calls a beach open that no schedule calls so")
+    said = lambda bid, *d: C.open_today(bid, "it", "the County", DAY(*d))[1]     # noqa: E731
+    for bid, d, line in (("hanauma_bay", (2026, 12, 28), "Monday, December 28, 2026 is a closed day, and the next open one is Wednesday, December 30, 2026."),
+                         ("hanauma_bay", (2026, 12, 30), "Wednesday, December 30, 2026 is an open day."),
+                         ("hanauma_bay", (2027, 1, 1), "Friday, January 1, 2027 is a closed day, and the next open one is Saturday, January 2, 2027."),
+                         ("mahaulepu", (2026, 12, 28), "Monday, December 28, 2026 is an open day."),
+                         ("mahaulepu", (2026, 12, 29), "Tuesday, December 29, 2026 is a closed day, and the next open one is Saturday, January 2, 2027."),
+                         ("kahaluu", (2027, 1, 7), "The next one is today, Thursday, January 7, 2027."),
+                         ("pohoiki", (2027, 1, 7), "The next one is Thursday, January 21, 2027.")):
+        if any(bid in C.ids(x) and x.get("shut") for isl in C.DATA["islands"].values() for x in isl["days"]):
+            ok(line in said(bid, *d), f"{bid} on {DAY(*d)}: {said(bid, *d)}")
+    ok(C.link("Every closure we found: Hawaiʻi Island beach closures today.") == 'Every closure we found: <a href="/hawaii/beach-closures-big-island">Hawaiʻi Island beach closures today</a>.', "the link to the page of all closures")
+
+
 def the_pages():
-    late = (datetime.date.fromisoformat(T.TODAY) - datetime.timedelta(days=2)).isoformat()
-    seen = set()
-    for tree in A.TREES:
-        for path in sorted((T.ROOT / tree).glob("*.html")):
-            if path.name in A.SKIP:
-                continue
-            page = path.read_text(encoding="utf-8")
-            m = A.OPEN_Q.search(page)
-            if not m:
-                continue
-            q, shown = html.unescape(m.group(1)), html.unescape(m.group(3))
-            ld = json.loads(A.LD.search(page).group(2))
-            data = [x["acceptedAnswer"]["text"] for g in ld["@graph"] if g.get("@type") == "FAQPage" for x in g["mainEntity"] if x["name"] == q]
-            where = path.relative_to(T.ROOT)
-            ok(data == [shown], f"{where}: the open today answer on the page and in its data differ")
-            note = T.OPEN_NOTES.get(path.stem)
-            if note is None:
-                continue
-            seen.add(path.stem)
-            stays = " ".join(text for text, last in T.note_lines(note) if not last)
-            ok(shown.startswith(stays), f"{where}: the line in OPEN_NOTES is not on the page, run add_open_today_faq.py")
-            for text, last in T.note_lines(note):
-                ok(not last or last >= late or text not in shown, f"{where}: a line that ended {last} is still up, the daily job did not take it off")
-                ok(not last or last < T.TODAY or text in shown, f"{where}: a line in force until {last} is not on the page, run add_open_today_faq.py")
+    today, seen = DAY.fromisoformat(T.TODAY), set()
+    for path, agency in A.pages():
+        page, where = path.read_text(encoding="utf-8"), path.relative_to(T.ROOT)
+        asked = A.OPEN_Q.findall(page)
+        ok(len(asked) == 1, f"{where}: asks {len(asked)} times whether it is open today")
+        if len(asked) != 1:
+            continue
+        seen.add(path.stem)
+        q, name, shown = asked[0]
+        data = [x["acceptedAnswer"]["text"] for g in json.loads(A.LD.search(page)[2])["@graph"] if g.get("@type") == "FAQPage" for x in g["mainEntity"] if x["name"] == html.unescape(q)]
+        ok(data == [html.unescape(re.sub(r"<[^>]+>", "", shown))], f"{where}: the open today answer on the page and in its data differ")
+        want = [A.shown(C.open_today(path.stem, html.unescape(name), agency, today - datetime.timedelta(n))[1]) for n in range(3)]
+        ok(shown in want, f"{where}: the open today answer is not the one the lists give. Run python3 scripts/add_open_today_faq.py")
+        to = re.search(r'<a href="(/hawaii/beach-closures-[\w-]+)">', shown)
+        ok(to and (T.ROOT / (to[1].strip("/") + ".html")).is_file(), f"{where}: no link to the page of all closures")
+    ok(seen == set(C.ISLAND), f"beaches without a page, or pages without a beach: {sorted(seen ^ set(C.ISLAND))}")
     ok(set(T.OPEN_NOTES) <= seen, f"a line for a beach with no page: {sorted(set(T.OPEN_NOTES) - seen)}")
 
 
 last_day_rule()
 the_lines()
+the_answer()
 the_pages()
 if FAILS:
-    print("FAIL\n  " + "\n  ".join(FAILS))
+    print(f"open today answers: {len(FAILS)} of {RAN} checks failed\n  " + "\n  ".join(FAILS[:25]))
     sys.exit(1)
-print(f"open today lines: {RAN} checks passed")
+print(f"open today answers: {RAN} checks passed")
