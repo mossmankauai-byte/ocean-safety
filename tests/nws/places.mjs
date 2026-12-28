@@ -19,7 +19,7 @@ import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { alert, two } from './two_shores.mjs';
+import { alert, both, two } from './two_shores.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const cases = JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8'));
@@ -38,8 +38,8 @@ const DAY = 864e5, short = (a) => a.ev.replace('High Surf ', '');
 function expected(c, isl, sea) {
   const now = Date.parse(c.now), list = M.nwsRead({ features: c.features }), b = sea.map(([zone, facing]) => ({ zone, facing, isl })), on = b.map((x) => M.nwsFind(list, x, now)), warn = on.some((a) => a && a.warn), any = on.some(Boolean);
   const due = b.map((x, i) => (on[i] && M.nwsNext(list, on[i], x) ? null : M.nwsSoon(list, x, now, now + DAY)));
-  const at = warn ? on.findIndex((a) => a && a.warn) : on.findIndex(Boolean), next = due.filter((a, i) => a && (!any || i === at || (a.warn && !warn))).sort((x, y) => x.from - y.from)[0];
-  const then = any && M.nwsNext(list, on[at], b[at]);
+  const at = warn ? on.findIndex((a) => a && a.warn) : on.findIndex(Boolean), then = any && M.nwsNext(list, on[at], b[at]);
+  const next = due.filter((a, i) => a && (!any || i === at || (a.warn && !warn && !(then && then.warn && then.from <= a.from)))).sort((x, y) => x.from - y.from)[0];
   return { on: any ? short(on[at]) : '', then: then && then.ev !== on[at].ev ? short(then) : '', next: next ? short(next) : '' };
 }
 // The real alerts of Dec 27 2026, 8 AM, read against the bulletin by hand: in force > the one that follows, + one that starts elsewhere on the trail.
@@ -49,8 +49,8 @@ const DEC27 = {
   oahu: { kaena_point_north: 'Advisory > Warning', kaena_point_waianae: 'Advisory > Warning', kaena_point_trail: 'Advisory > Warning', halona_blowhole_lookout: '', laie_point_state_wayside: '' },
   hawaii: { pololu_valley: 'Advisory', kaawaloa_captain_cook: '', papakolea_green_sand: '', place_of_refuge: '', kaloko_honokohau: '', kiholo_bay: '', onomea_donkey: 'Advisory', puna_trail: 'Advisory', ala_kahakai: '', hi_puuhonua_honaunau: '', hi_liliuokalani_gardens: 'Advisory', hi_hawaii_tropical_garden: 'Advisory' },
 };
-// Two shores: the alert that starts at the other one is named only when it is the stronger one.
-const TWO = { 'two shores, Advisory then Warning': 'Advisory + Warning', 'two shores, Advisory then Advisory': 'Advisory', 'two shores, Warning then Advisory': 'Warning' }, POINTS = ['kaena_point_north', 'kaena_point_waianae', 'kaena_point_trail', 'kapalua_coastal'];
+// Two shores: the alert that starts at the other one is named only when it is the stronger one, and not when the first shore's next one already is.
+const TWO = { 'two shores, Advisory then Warning': 'Advisory + Warning', 'two shores, Advisory then Advisory': 'Advisory', 'two shores, Warning then Advisory': 'Warning', 'two shores, a Warning at the other from 18:00': 'Advisory > Warning', 'two shores, a Warning at the other from 12:00': 'Advisory > Warning + Warning' }, POINTS = ['kaena_point_north', 'kaena_point_waianae', 'kaena_point_trail', 'kapalua_coastal'];
 
 async function open(isl, c, lang) {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: 'Pacific/Honolulu' }), page = await ctx.newPage(); page.errs = []; page.day = c;
@@ -88,7 +88,7 @@ const read = (adv) => {
   return { out, best: [...best], shut: HIKES.filter((h) => h.status).map((h) => h.id) };
 };
 const seen = { sea: 0, beach: 0, none: 0, stream: 0, on: 0, next: 0, two: 0, adv: 0, bestSea: 0 };
-const DAYS = [...cases, two('Advisory', 'Warning'), two('Advisory', 'Advisory'), two('Warning', 'Advisory'), { name: 'not checked', now: '2026-12-27T08:00:00-10:00', features: null }];
+const DAYS = [...cases, two('Advisory', 'Warning'), two('Advisory', 'Advisory'), two('Warning', 'Advisory'), both('18:00'), both('12:00'), { name: 'not checked', now: '2026-12-27T08:00:00-10:00', features: null }];
 await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   const page = await open(isl, DAYS[0]);
   for (const c of DAYS) {
@@ -118,7 +118,7 @@ await pool(['kauai', 'maui', 'oahu', 'hawaii'].map((isl) => async () => {
   if (Object.keys(DEC27[isl]).length) { const have = (await page.evaluate(() => HIKES.concat(ACTS).filter((x) => x.sea).map((x) => x.id))).sort(); ok(JSON.stringify(have) === JSON.stringify(Object.keys(DEC27[isl]).sort()), `${isl}: the list written by hand and the records differ: ${have.join(' ')}`); }
   ok(!page.errs.length, `${isl}: page error ${page.errs[0]}`); await page.context().close();
 }));
-ok(seen.on > 60 && seen.next > 10 && seen.two === 12 && seen.adv > 20 && seen.bestSea > 3 && seen.beach > 200 && seen.none > 1000 && seen.stream > 20, `too little was seen for the checks above to prove much: ${JSON.stringify(seen)}`);
+ok(seen.on > 60 && seen.next > 10 && seen.two === 20 && seen.adv > 20 && seen.bestSea > 3 && seen.beach > 200 && seen.none > 1000 && seen.stream > 20, `too little was seen for the checks above to prove much: ${JSON.stringify(seen)}`);
 console.log(`cards            ${seen.sea} by the sea (${seen.on} under an alert, ${seen.next} with one to come), ${seen.beach} at a beach, ${seen.none} away from the sea, on ${DAYS.length} days`);
 
 // 6. An open card. The first answer is held back, then an alert that covers no beach of ours: east facing shores of Maui in the zone of Waiheʻe.

@@ -10,6 +10,7 @@
   // TOURS. What each GetYourGuide id sells, who runs it, where guests meet and when it leaves was read on Dec 27 2026: scripts/data/tours_sold.json says
   // where. An id sells what it sells, whatever the title here says.
   // `place` is where guests meet, with a pin (`lat`, `lon`, `n`) when that is one place. `runs` holds the days, months and hour, read by _tourRuns in index.html.
+  // `sea` on a boat holds the shores it runs along, and `beach_id` the beach of ours a tour is at: its waves and its surf alert are read there (_tourSea in index.html).
   // The rules read surf in feet, wind in miles an hour and, as `precip`, the rain of the whole day in millimeters: under 2 is light, from 8 on heavy.
   // Use the rule names that stand here and no new one: a phone can hold this file with an older index.html, and a name it lacks stops the whole island.
   // A new sentence needs its Japanese and Hindi. After a change run node tests/tours/run.mjs.
@@ -25,6 +26,7 @@
   var BOAT_OK = { level:"yes", reason:"No big surf, strong wind or brown water in the forecast" };
   var SUNSET = [
     { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. The sunset sail may be canceled" },
+    { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
     { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. The deck may be cold and bumpy" },
     WET_DECK,
     { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
@@ -1563,8 +1565,10 @@
   { id:"76846", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Kona Night Manta Ray Adventure",
     subtitle:"2.5 hours · From $122 · ★ 4.9 (1,435)", when:"After dark. The start moves with the sunset",
     n:"Manta Rays", lat:19.66966, lon:-156.02272, place:"Hang Loose Boat Tours · Honokōhau Harbor boat ramp", runs:{ leaves:21 },
+    sea:[["HIZ023",260,"Kona",1]],
     rules:[
       { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. Night trips may be canceled" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
       { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect a bumpy ride" },
       { if:RULES.brown(), level:"maybe", reason:"Brown water in the forecast. There may be little to see under water" },
       WET_SEA
@@ -1572,21 +1576,26 @@
   { id:"176787", category:"water", g:"scuba-mask", color:"#0e7490", title:"Morning Snorkel Cruise to the Captain Cook Monument",
     subtitle:"4.5 hours · From $179 · ★ 4.9 (53)", when:"Leaves at 8:30 AM for Kealakekua Bay",
     n:"Kealakekua Snorkel", lat:19.56136, lon:-155.96204, place:"Sea Paradise, 78-7130 Kaleiopapa Street · Keauhou Bay", runs:{ leaves:8 },
+    sea:[["HIZ023",260,"Kona",1]],
     rules:BOAT, default:BOAT_OK },
   { id:"148256", category:"water", g:"scuba-mask", color:"#e07856", title:"Kona Snorkel Cruise with Barbecue",
     subtitle:"4.5 hours · From $195 · ★ 4.8 (153)", when:"Check in at 7:30 AM for 8 AM. Free parking at 75-5629 Kuakini Highway",
     n:"Kona Snorkel", lat:19.63917, lon:-155.99696, place:"Body Glove · Kailua Pier", runs:{ leaves:7.5 },
+    sea:[["HIZ023",260,"Kona",1]],
     rules:BOAT, default:BOAT_OK },
   { id:"395286", category:"water", g:"sailboat", color:"#e07856", title:"Kona Sunset Catamaran Sail with Cocktails",
     subtitle:"1.5 hours · From $109 · ★ 5.0 (28)", when:"Sails at 5 PM in winter and 5:30 PM in summer. Check in 20 minutes before",
     n:"Sunset Sail", lat:19.66873, lon:-156.02666, place:"Hawaii Nautical, slip 38 · Honokōhau Harbor", runs:{ leaves:16.5 },
+    sea:[["HIZ023",260,"Kona",1]],
     rules:SUNSET, default:SUNSET_OK },
   { id:"76840", category:"water", g:"sailboat", color:"#0e7490", title:"Kona Whale Watching Cruise",
     subtitle:"2.5 hours · From $115 · ★ 4.8 (289)", when:"Humpback season, from December to mid April",
     n:"Whale Watch", lat:19.66985, lon:-156.02245, place:"Hang Loose Boat Tours · Honokōhau Harbor pavilion",
     runs:{ leaves:12.5, months:["12-01","04-15"], say:"It runs from December to mid April" },
+    sea:[["HIZ023",260,"Kona",1]],
     rules:[
       { if:RULES.bigSurf(7), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
       { if:RULES.windAbove(24), level:"maybe", reason:"Windy in the forecast. Whales are harder to spot in whitecaps" },
       WET_DECK
     ], default:SUNSET_OK },

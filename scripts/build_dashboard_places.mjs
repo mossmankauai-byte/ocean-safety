@@ -12,7 +12,7 @@
  * its id alone is enough ({"id":"x"} in DATA, "x":{"k":"food"} in INFO.P), and this fills in the rest.
  * A park the County closed (park_closed), a trail the State closed (status) and the Weather Service zone of each
  * beach (z) come along, and the desk reads them before the weather: node tests/dashboard/run.mjs. So do the stream
- * a flood alert is about (stream) and, in TOUR_AT, where the guests of each kind of tour meet.
+ * a flood alert is about (stream) and, in TOUR_AT, where the guests of each kind of tour meet and which shores a boat runs along.
  * creator-pois.json, the pick list of creator-dash.html on three islands, is kept the same way.
  *
  * steward.html and p/demo.html are older copies of the app that partners are shown. Their Kauaʻi lists are the map's own, word for word, and so
@@ -89,10 +89,10 @@ swap('INFO', JSON.stringify({
   B: fresh(info.B, BEACH, INFO_BEACH, 'beach'), H: fresh(info.H, TRAIL, INFO_TRAIL, 'trail'), P: fresh(info.P, PLACE, INFO_PLACE, 'place'),
 }));
 
-// TOUR_AT: the pin of each tour the desk has a kind for, or the river it goes up, for the flood alerts
+// TOUR_AT: of each tour the desk has a kind for its pin, or the river it goes up, for the flood alerts, and the shores a boat runs along
 swap('TOUR_AT', JSON.stringify(Object.fromEntries([...html.matchAll(/^    \{ id:'\w+', gid:'(\d+)'/gm)].map(([, gid]) => {
   if (!TOUR[gid]) throw new Error('build_dashboard_places: no tour ' + gid + ' in index.html');
-  return [gid, copy(TOUR[gid], ['category', 'lat', 'lon', 'stream'])];
+  return [gid, copy(TOUR[gid], ['category', 'lat', 'lon', 'stream', 'sea'])];
 }))));
 
 // DATA: the Places tab. h and why are the Dashboard's own (a hazard the host may not recommend); the rest is the record's

@@ -5,7 +5,7 @@
 {
   const g0=gate, k0=kidOK, c0=getCond, f0=fetchLive, r0=rescore, o0=openSheet, t0=bestTime, p0=pushItemRoute, s0=score,
     i0=condIcons, h0=outlookChipsHtml, w0=weatherBar, q0=regionStatus, n0=nwsPaint, v0=savedVerdict,
-    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour, w1=bw;
+    g1=getRegionConditions, d0=getDayConditions, b0=bestTrailsForRegion, u0=renderToursSheetContent, a0=pickFeaturedTour, m0=matchTour, w1=bw;
   gate=(b,c)=>c.nws?'Surf Too High':g0(b,c);   // the reason that makes a pin red here, whatever the alert. openSheet puts its name on the card.
   // Floods, as in index.html: no beach in the area is green, and one by a stream reads brown water.
   bw=(b,c)=>!!(b.stream&&c&&c.flood)||w1(b,c);
@@ -33,6 +33,12 @@
   // A trail by the sea is no pick under a surf alert on its shore.
   bestTrailsForRegion=r=>{ const t=Date.now(), any=nwsFloodArea(null,t,t+NWS_AHEAD); return nwsHalt()?[]:b0(r).filter(h=>!(h.sea&&(nwsUn()||nwsPlace(h)))&&!(h.stream&&(any||nwsUn(h)))&&!nwsFloodFor(h,t,t+NWS_AHEAD)); };
   pickFeaturedTour=c=>nwsHalt((c&&c.day_idx)||0)?null:a0(c);
+  // The day strip shows no surf number on a day with an alert on any shore (rescore below). A tour gets that number back, and the alert with it: a
+  // boat goes by the sea and by the alerts of its own shores, as on the map.
+  matchTour=(t,c)=>{
+    const i=(c&&c.day_idx)||0, f=c&&Array.isArray(FORECAST)&&FORECAST[i], d=_nwsDay(i);
+    return m0(t,f&&f.held&&(i||!surfDataStale())?{...c,...f.held,nws:nwsArea(null,d[0],d[1])}:c);
+  };
   renderToursSheetContent=()=>{
     const h=nwsHalt(Array.isArray(FORECAST)&&FORECAST[_selectedDayIdx]?_selectedDayIdx:0), sc=document.getElementById('sc'); if(!h) return u0();
     const back=nwsHalt()?'':' <span role="button" tabindex="0" onclick="selectTourDate(0)" style="color:var(--ocean);font-weight:700;cursor:pointer">Today</span>';
@@ -98,7 +104,7 @@
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch(),dohGet()]); };
   // The rental car map is older still. It asks for the waves at one point, so its four sides all had the sea off Līhuʻe, and it reads the waves and
   // the wind without the corrections of the map (FEED_CAL). Here it gets what the map reads, from our own feed: that point with its swell and its
-  // wind waves apart, and one off each side (LIVE.shores). With no answer it keeps what its own fetch brought. Its west side shows its most
+  // wind waves apart, and one off each side (LIVE.shores, and shores of each day for the boats). With no answer it keeps what its own fetch brought. Its west side shows its most
   // exposed beach, as on the map, and a bigger number there never makes the side greener.
   if(!/_px\.sm/.test(f0)){
     const fin=v=>Number.isFinite(v)?v:null, f1=fetchLive, g2=getRegionConditions, q2=regionStatus, RANK={neutral:0,good:0,ok:1,poor:2};
@@ -114,7 +120,7 @@
         if(one) Object.assign(LIVE,one,{surf_unknown:false,shores:Object.fromEntries(Object.entries(j.sm||{}).map(([r,m])=>[r,sea(m)]).filter(x=>x[1]))});
         else if(Number.isFinite(LIVE.surf)) LIVE.surf=+hCal(LIVE.surf).toFixed(1);
       }
-      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); });
+      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); f.shores=j&&shoreDay(j.smd,f.date); });
     };
     let flat=false;
     getRegionConditions=r=>{
@@ -126,7 +132,11 @@
   }
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
-    (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
+    (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{
+      const d=_nwsDay(i), on=nwsArea(null,d[0],d[1]);
+      if(on&&!f.held){ f.held={es:f.es,surf_unknown:!!f.surf_unknown}; f.es=SURF_UNAVAILABLE; f.surf_unknown=true; }
+      if(!on&&f.held){ Object.assign(f,f.held); delete f.held; }   // the alert is over
+    });
     await r0(); nwsPaint();
   };
   bestTime=(b,r,c)=>{

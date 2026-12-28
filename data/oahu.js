@@ -10,11 +10,12 @@
   // TOURS. What each GetYourGuide id sells, who runs it, where guests meet and when it leaves was read on Dec 27 2026: scripts/data/tours_sold.json says
   // where. An id sells what it sells, whatever the title here says. Until then 18 of the 22 cards of Maui and Oʻahu named another tour, company or harbor.
   // `place` is where guests meet, with a pin (`lat`, `lon`, `n`) when that is one place. `runs` holds the days, months and hour, read by _tourRuns in index.html.
+  // `sea` on a boat holds the shores it runs along, and `beach_id` the beach of ours a tour is at: its waves and its surf alert are read there (_tourSea in index.html).
   // The rules read surf in feet, wind in miles an hour and, as `precip`, the rain of the whole day in millimeters: under 2 is light, from 8 on heavy.
   // Use the rule names that stand here and no new one: a phone can hold this file with an older index.html, and a name it lacks stops the whole island.
   // A new sentence needs its Japanese and Hindi. After a change run node tests/tours/run.mjs.
   var rough = function(c){ return !!(c.brown || c.nws || (c.es > 6 && !c.surf_unknown)); };   // a day without a surf reading counts as 99 feet
-  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast. A day on land fits better" };
+  var ON_LAND = { if:rough, level:"yes", reason:"Rough or brown water in the forecast on some shores. This one stays on land" };
   var LAND_OK = { level:"yes", reason:"This one does not depend on the ocean" };
   var WET_STOPS = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. The stops and trails will be wet" };
   var WET_DECK = { if:RULES.rainActive(8), level:"maybe", reason:"Heavy rain in the forecast. You will get wet" };
@@ -22,6 +23,7 @@
   var BOAT_OK = { level:"yes", reason:"No big surf, strong wind or brown water in the forecast" };
   var SUNSET = [
     { if:RULES.bigSurf(6), level:"no", reason:"Big surf in the forecast. The sunset sail may be canceled" },
+    { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
     { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. The deck may be cold and bumpy" },
     WET_DECK,
     { if:RULES.cloudAbove(80), level:"maybe", reason:"Cloudy in the forecast. The sunset may be hidden" }
@@ -1619,12 +1621,14 @@
     ], default:{ level:"yes", reason:"Little or no rain in the forecast. The walk is early, before the heat" } },
   { id:"646097", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Hanauma Bay Ticket with Snorkel Gear",
     subtitle:"Ticket and gear · From $85 · ★ 4.0 (120)", when:"No ride to the bay included",
-    place:"Pick up the gear in Waikīkī",
+    place:"Pick up the gear in Waikīkī", beach_id:"hanauma_bay",
     runs:{ days:["wed","thu","fri","sat","sun"], off:["12-25","01-01"], ahead:3,
       say:"Sold at least 60 hours ahead. The bay is closed on Monday, Tuesday, Christmas Day and New Year's Day" },
     rules:[
       { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. The bay may close to swimmers" },
-      { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. The bay may close to swimmers" },
+      // the app's own limits: over 2 feet no snorkeling is green, and over 3 nobody is sent into the water
+      { if:RULES.bigSurf(3), level:"no", reason:"Too much surf in the forecast to snorkel in the bay" },
+      { if:RULES.bigSurf(2), level:"maybe", reason:"Some swell in the forecast. Expect stronger currents in the reef channels" },
       { if:RULES.windAbove(22), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
       WET_SEA
     ], default:BOAT_OK },
@@ -1639,8 +1643,10 @@
     n:"Kāneʻohe Bay Boat", lat:21.52050, lon:-157.83735, place:"Kualoa Ranch, 49-560 Kamehameha Highway · Kāneʻohe",
     runs:{ leaves:14, days:["mon","tue","wed","thu","fri","sat"], say:"Not on Sunday or on a federal holiday. Pick another day",
       off:["12-25","01-01","2027-01-18","2027-02-15","2027-05-31","2027-06-18","2027-06-19","2027-07-05","2027-09-06","2027-10-11","2027-11-11","2027-11-25","2027-12-24"] },
+    sea:[["HIZ035",60,"Windward",.65]],   // the reef across the mouth of the bay takes the rest
     rules:[
       { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
       { if:RULES.windAbove(25), level:"maybe", reason:"Windy in the forecast. Expect a bumpy ride" },
       WET_DECK
     ], default:SUNSET_OK },
@@ -1649,6 +1655,7 @@
     subtitle:"2 hours · From $110 · ★ 4.7 (57)", when:"From May 1 to October 31. Check in 30 minutes before, at the yellow boat",
     n:"Haleʻiwa Snorkel", lat:21.59267, lon:-158.10533, place:"Ocean Outfitters, slip 19 · Haleʻiwa Harbor",
     runs:{ leaves:14, months:["05-01","10-31"], say:"It runs from May 1 to October 31" },
+    sea:[["HIZ007",320,"North Shore",1]],
     rules:[
       { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
       { if:RULES.bigSurf(4), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
@@ -1663,6 +1670,7 @@
     subtitle:"1.5 hours · From $99 · ★ 4.7 (375)", when:"Sails at 5 PM in winter and 5:30 PM in summer. Check in 20 minutes before",
     n:"Sunset Cruise", lat:21.29405, lon:-157.85687, place:"Honu Lani, slip F28 · Kewalo Basin Harbor",
     runs:{ days:["sat","sun","mon","tue","wed","thu"], leaves:16.5, off:["12-25","01-01"], say:"It does not sail on Friday, Christmas Day or New Year's Day. Pick another day" },
+    sea:[["HIZ033",195,"Honolulu",.7]],   // close in, off Waikīkī
     rules:SUNSET, default:SUNSET_OK },
   { id:"163488", category:"air", g:"helicopter", color:"#5a4217", title:"Oʻahu Helicopter Tour, Doors Off or On",
     subtitle:"60 minutes · ★ 4.9 (483)", when:"Check in 45 minutes before the flight",
@@ -1688,9 +1696,11 @@
   { id:"652208", category:"water", g:"scuba-mask", color:"#0f4c5c", title:"Ko Olina Snorkel Cruise and Dolphin Watch",
     subtitle:"2.5 to 3.5 hours · From $214 · ★ 4.2 (16)", when:"Check in at 7:30 AM for 8 AM",
     n:"Ko Olina Snorkel", lat:21.32674, lon:-158.12074, place:"Ocean Joy Cruises, 92-100 Waipahe Place · Ko Olina Marina", runs:{ leaves:7.5 },
+    sea:[["HIZ006",245,"Leeward",1]],
     rules:[
       { if:RULES.brown(), level:"no", reason:"Brown water in the forecast. A boat may change its stop or cancel" },
       { if:RULES.bigSurf(5), level:"no", reason:"Big surf in the forecast. A boat may change its route or cancel" },
+      { if:RULES.bigSurf(4), level:"maybe", reason:"Some swell in the forecast. Expect a bumpy ride" },
       { if:RULES.windAbove(24), level:"maybe", reason:"Windy in the forecast. Expect chop, and less to see under water" },
       WET_SEA
     ], default:BOAT_OK },

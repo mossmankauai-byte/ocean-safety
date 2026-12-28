@@ -222,13 +222,14 @@
       l.push({a:a,f:f,n:f?null:nwsSoon(al,b,now,now+DAY)});
     }
     on=l.filter(function(o){return o.a&&o.a.warn;})[0]||l.filter(function(o){return o.a;})[0];
-    var n=l.filter(function(o){return o.n&&(!on||o===on||(o.n.warn&&!on.a.warn));}).map(function(o){return o.n;}).sort(function(p,q){return p.from-q.from;})[0];
+    f=on&&on.f;
+    var n=l.filter(function(o){return o.n&&(!on||o===on||(o.n.warn&&!on.a.warn&&!(f&&f.warn&&f.from<=o.n.from)));}).map(function(o){return o.n;}).sort(function(p,q){return p.from-q.from;})[0];
     return on||n?{a:on?on.a:null,f:on?on.f:null,n:n||null}:null;
   }
   function surfAt(al,p,now){return mark(al,p[0],T[p[0]][p[1]].slice(6),now);}
   function line(m){
     var a=m.a,f=m.f,one=f&&f.ev===a.ev;
-    return a?a.ev+till(one?f:a)+(f&&!one?', then a '+f.ev+till(f):m.n?', and a '+m.n.ev+' from '+when(m.n.from):''):m.n.ev+' from '+when(m.n.from);
+    return a?a.ev+till(one?f:a)+(f&&!one?', then a '+f.ev+till(f):'')+(m.n?', and a '+m.n.ev+' from '+when(m.n.from):''):m.n.ev+' from '+when(m.n.from);
   }
   function sorted(al,places,now,apart){
     var by={},out=[];

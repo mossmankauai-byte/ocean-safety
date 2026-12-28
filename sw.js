@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v574-2026-12-27-swell-ways';   // The way 13 beaches face, and the further ways the waves come in at 37, on top of v573 (PR 283).
+const CACHE_VERSION = 'v575-2026-12-28-boat-seas';   // Each boat tour goes by the sea it sails, and a shared beach names the State's advisory, on top of v574 (PR 284).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

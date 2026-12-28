@@ -10,14 +10,17 @@
  *    named at a beach in its area and on that side, and where a stream reaches the sea the call is
  *    to stay out.
  * 2. The same with a failed alert check, one still waiting, an old surf reading, and none at all.
- * 3. A share sheet that is open when an alert arrives or ends changes its message.
- * 4. Links. The place, the language and a partner's tag travel, a widget's tag does not. A visit
+ * 3. The State's water advisories, made up: a message names each one the card of the beach names, once, with its day, and one that
+ *    closes the beach says to stay out, with an old surf reading too.
+ * 4. A share sheet that is open when an alert arrives or ends changes its message.
+ * 5. Links. The place, the language and a partner's tag travel, a widget's tag does not. A visit
  *    from a share is marked on each of its events, once, and never inside a frame.
- * 5. Inside another site's page, real clicks on Copy message and Copy link reach the clipboard.
+ * 6. Inside another site's page, real clicks on Copy message and Copy link reach the clipboard.
  */
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const pw = require(process.env.PLAYWRIGHT || 'playwright');
@@ -49,12 +52,13 @@ const setFeed = (surf) => {
   };
 };
 const answer = (c, features = c.features, now = c.now) => [200, JSON.stringify({ at: new Date(now).toISOString(), features })];
-async function open(island, now, { surf = 0.8, qs = '', feed, tick = false } = {}) {
+async function open(island, now, { surf = 0.8, qs = '', feed, water, tick = false } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage(); page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
   await page.route('**/*', (r) => r.request().url().startsWith(APP) ? r.continue() : r.abort());
   if (feed) await page.route(/\/api\/wx\?k=alerts/, (r) => { const [status, body] = feed(); return r.fulfill({ status, body, contentType: 'application/json' }); });
+  if (water) await page.route(/\/api\/water\?/, (r) => r.fulfill({ status: 200, body: JSON.stringify({ at: new Date(now).toISOString(), island, rivers: {}, tests: {}, more: [], adv: water }), contentType: 'application/json' }));
   await page.addInitScript((i) => { try { localStorage.setItem('os_island', i); } catch (e) {} }, island);
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.goto(`${APP}/?island=${island}${qs}`, { waitUntil: 'domcontentloaded' });
@@ -188,7 +192,55 @@ await pool(['', 'ja', 'hi'].flatMap((L) => [
   ok(t[0] === 'Poʻipū Beach Park, Kauaʻi. On the free OceanSafe map:' && t[1] === 0, `no surf reading: sheet says ${t}`); await done(p, 'no reading'); }
 say('no reading       failed check, waiting check, old surf, no surf');
 
-// 3. The share sheet is open while an alert starts, and while one ends.
+// 3. The State's water advisories. The words are written out here by hand: name, what is said of one for the whole island, its day.
+const STATE = {
+  '': { brown: 'State brown water advisory.', bacteria: 'State bacteria advisory.', sewage: 'State sewage spill advisory.', wide: 'This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.', posted: { '2026-12-20': 'Posted Dec 20', '2025-12-30': 'Posted Dec 30, 2025' }, at: (d, x) => (x ? `${d} for ${x}.` : `${d}.`) },
+  ja: { brown: '州の濁り水注意報。', bacteria: '州の細菌注意報。', sewage: '州の下水流出注意報。', wide: '島全体が対象です。', posted: { '2026-12-20': '12月20日に発表', '2025-12-30': '2025年12月30日に発表' }, at: (d, x) => (x ? `${d}（${x}）。` : `${d}。`) },
+  hi: { brown: 'राज्य की ब्राउन वॉटर चेतावनी।', bacteria: 'राज्य की बैक्टीरिया चेतावनी।', sewage: 'राज्य की सीवेज रिसाव चेतावनी।', wide: 'यह पूरे द्वीप के लिए है।', posted: { '2026-12-20': '20 दिसंबर को जारी', '2025-12-30': '30 दिसंबर 2025 को जारी' }, at: (d, x) => (x ? `${d} (${x})।` : `${d}।`) },
+};
+const RECORDS = JSON.parse(fs.readFileSync(path.join(root, 'netlify/functions/data/beaches.json'), 'utf8')).beaches, wet = { named: 0, shut: 0, open: 0, old: 0, both: 0 };
+// The dictionaries know most of the places by name.
+const DICT = { window: {} }; for (const l of ['ja', 'hi']) vm.runInNewContext(fs.readFileSync(path.join(root, `data/i18n-${l}.js`), 'utf8'), DICT);
+const placeIn = (L, x) => (L && x && DICT.window.I18N[L][x]) || x;
+await pool(['', 'ja', 'hi'].flatMap((L) => Object.keys(ISLANDS).map((isl) => async () => {
+  // Of five beaches three have one kind each, one has two kinds and one has none. On a second day brown water is out for the whole
+  // island too, on a third the alerts of Dec 23 are in force. All three are the same afternoon, so one page does for them.
+  const w = STATE[L], mine = RECORDS.filter((b) => b.island === isl), at = (b, type, posted) => ({ type, place: b.name, posted, wide: false, beaches: [b.id] });
+  const own = mine.flatMap((b, i) => [[at(b, 'brown', '2026-12-20')], [at(b, 'bacteria', '2025-12-30')], [at(b, 'sewage', null)], [at(b, 'sewage', '2026-12-20'), at(b, 'bacteria', '2026-12-20')], []][i % 5]);
+  const p = await open(isl, cases.all_clear.now, { qs: L && '&lang=' + L, feed: () => answer(cases.all_clear), water: own }); await inLang(p, L);
+  ok(await p.evaluate((n) => WATER.d && WATER.d.adv.length === n, own.length), `State ${isl} ${L || 'en'}: the list did not land`);
+  for (const [day, water, features, old] of [['a quiet day', own, []], ['old surf', own, [], true], ['the whole island', [...own, { type: 'brown', place: '', posted: '2026-12-20', wide: true, beaches: [] }], []], ['beside high surf', own, cases.dec23_advisory.features]]) {
+    const tag = `State, ${day}, ${isl} ${L || 'en'}`;
+    await p.evaluate(async ([adv, features, old]) => { await fetchLiveFeed(); WATER.d.adv = adv; NWS.list = nwsRead({ features }); if (old) window._liveFetchedAt = new Date(Date.now() - 3 * 36e5); await rescore(); }, [water, features, !!old]);
+    const r = await read(p), names = [...r.beaches.map((b) => b.name), ...Object.values(ISLANDS)].sort((a, b) => b.length - a.length);
+    for (const b of r.beaches) {
+      const t = `${tag} ${b.id}`, on = water.filter((a) => a.beaches.includes(b.id)).concat(water.filter((a) => a.wide)).filter((a, i, l) => l.findIndex((x) => x.type === a.type) === i), shuts = on.some((a) => !a.wide || b.stream);
+      if (b.shut && !b.ev) { ok(b.m === '', `${t}: a closed park went out with ${b.m}`); continue; }
+      if (old && !shuts && !b.ev) { ok(b.m === '', `${t}: an old reading went out: ${b.m}`); wet.old++; continue; }
+      common(t, b.m, SAY[L], L, names);
+      for (const k of ['brown', 'bacteria', 'sewage']) {
+        const a = on.find((x) => x.type === k), said = b.m.split(w[k].slice(0, -1)).length - 1;
+        ok(said === (a ? 1 : 0), `${t}: names the ${k} advisory ${said} times: ${b.m}`); if (!a) continue;
+        ok(b.m.includes(w[k] + (L === 'ja' ? '' : ' ') + (a.wide ? w.wide : a.posted ? w.at(w.posted[a.posted], placeIn(L, a.place)) : '')), `${t}: the day or the place of the ${k} advisory is not there: ${b.m}`);
+        if (a.wide) ok(b.m.includes(w.at(w.posted[a.posted], '')), `${t}: the day of the advisory for the island is not there: ${b.m}`);
+        wet.named++; if (b.ev) wet.both++;
+      }
+      if (shuts || b.ev) { wet.shut++; ok(b.m.includes(`): ${SAY[L].out}`) && !SAY[L].calm.test(b.m), `${t}: an advisory closes it, and the message says ${b.m}`); } else wet.open++;
+      ok(/\d ?ft\b/.test(b.m) === (!old && !b.ev), `${t}: ${old ? 'an old' : b.ev ? 'a' : 'no'} surf number${b.ev ? ' under an alert' : ''}: ${b.m}`);
+    }
+    for (const s of r.sides) if (s.m) {
+      common(`${tag} side ${s.key}`, s.m, SAY[L], L, names);
+      let m = s.m; const said = names.filter((n) => m.includes(n) && (m = m.split(n).join(' ')) !== null), no = said.filter((n) => r.beaches.some((b) => b.name === n && water.some((a) => a.beaches.includes(b.id))));
+      ok(!no.length, `${tag} side ${s.key}: names ${no} as calmer, which the State has closed`);
+    }
+    if (list && isl === 'kauai' && !old) say(r.beaches.filter((b) => b.m).slice(0, 5).map((b) => '   ' + b.m).join('\n'));
+  }
+  await done(p, `State ${isl} ${L || 'en'}`);
+})));
+ok(wet.named > 1000 && wet.shut > 700 && wet.open > 100 && wet.old > 40 && wet.both > 50, `too little was seen for the checks on advisories to prove much: ${JSON.stringify(wet)}`);
+say(`State advisories ${wet.named} named, ${wet.both} of them beside a surf alert, ${wet.shut} beaches to stay out of`);
+
+// 4. The share sheet is open while an alert starts, and while one ends.
 await pool([['starts', '2026-12-23T05:50:00-10:00', cases.not_started], ['ends', '2026-12-25T04:50:00-10:00', cases.dec23_advisory]].map(([k, now, c]) => async () => {
   let t = Date.parse(now); const p = await open('kauai', now, { tick: true, feed: () => answer(c, c.features, t) });
   const shown = () => p.evaluate(() => document.querySelector('#shSheet.on .sh-msg').textContent);
@@ -205,7 +257,7 @@ await pool([['starts', '2026-12-23T05:50:00-10:00', cases.not_started], ['ends',
   say(`open share sheet alert ${k}: the message changed by itself`); await done(p, `alert ${k}`);
 }));
 
-// 4 and 5 run on the live site's own address, served from this folder, so the counting code is on.
+// 5 and 6 run on the live site's own address, served from this folder, so the counting code is on.
 // PostHog itself is blocked: its loader keeps a list of what would have been sent.
 const SITE = 'https://oceansafety.app';
 const ready = (fr) => fr.waitForFunction(() => typeof shOpen === 'function' && typeof B !== 'undefined' && B.length > 0 && (!/[?&]beach=/.test(location.search) || document.querySelector('#sheet.on #sc button[data-name]')), null, { timeout: 30000, polling: 100 });
@@ -276,7 +328,7 @@ await pool([
 ]);
 say('links            tagged once, no widget tag, counted');
 
-// 5. Another site's page with the full map in it, from the code /embed/ gives out: as it is today, and as
+// 6. Another site's page with the full map in it, from the code /embed/ gives out: as it is today, and as
 // partners pasted it before it allowed the share menu (Kayak Kauaʻi and Never Off Duty, December 2026).
 const maker = await visit(`${SITE}/embed/`, { wait: (f) => f.waitForSelector('#bsel option[value="poipu"]', { state: 'attached' }) });
 const CODE = await maker.page.evaluate(() => {

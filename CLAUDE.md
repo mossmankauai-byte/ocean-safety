@@ -31,9 +31,10 @@ read at an offset around the hit.
   trail goes, and the 23 beaches with a second card on the Family tab: those have no page of their own, so a
   share of one gets the preview of the beach. The State's water advisories come from `/api/water?k=adv`, with
   the day they were read. After a change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
-- What the Share buttons send is in `index.html` under `// SHARING`. After a change there, to
-  a verdict, or to the alert code, run `node tests/share/run.mjs`: it reads every message in
-  three languages under past alerts, and clicks Share inside another site's page.
+- What the Share buttons send is in `index.html` under `// SHARING`. A State water advisory goes out by
+  name and day in the words of the card (`_advSays`). After a change there, to a verdict, or to the alert
+  code, run `node tests/share/run.mjs`: it reads every message in three languages under past alerts and
+  made up advisories, and clicks Share inside another site's page.
 - Text your group on the beach pages is `convert.js`. The words on each button come from the page
   itself: `data/convert-pages.json` picks the line and `scripts/build_convert.py` writes it, and stops
   when the page no longer says it. After a change to any of these, run `node tests/share/pages.mjs`.
@@ -134,6 +135,17 @@ read at an offset around the hit.
   that the water is calm. The Dashboard has its own copy of Kauaʻi's rules (`TOURS` in `dashboard.html`): the same check compares the two. A top pick that
   comes with a warning has an amber box, never the green one with a tick. The tour offered under a day plan is a plain yes for that day, one that meets
   within about an hour's drive of the first stop when there is one, and a tap opens the list on that day and that tour.
+- A boat goes by the sea it sails, not by the one point its island is read at. `sea` on a tour (`TOURS_LIBRARY`, `tours` in `data/*.js`) lists the shores it
+  runs along, each as `[forecast zone, degrees the shore faces, side of the island, share]`, or `beach_id` names the one beach it stays at. The first two say
+  which surf alert is about it, the side whose forecast it reads (`_tourSea` in `index.html`). With a share it is that part of the open sea there, for a boat
+  that goes out into it. Without one it is the height that reaches a shore facing that way, for one that stays in the lee. The largest counts. `sea: []` is a
+  river, which no surf alert closes. The values were fitted to 181 days of the University of Hawaiʻi's wave model along each route: the numbers, and how to
+  fit a new tour, are in the project's files, `seo-research/boat-tours-sea-dec-28-2026.md`. Until Dec 28 2026 the sail off Kāʻanapali went by the sea at Kahului
+  and was off the list on 73 of those days, with its own sea over the limit on 4, and the Nā Pali boat missed 35 of its 53 rough days. A card gives the height behind
+  its call, and says "Calmer" only under 2 feet of it (`_tourCalm`). A tour without `sea` falls back to the island's number, so an older island file still
+  works. The Dashboard has the same (`tourSea`, `tourAlert`), with the shores in `TOUR_AT`. In the two older copies the day strip shows no number beside a surf
+  alert, so the add-on keeps it for the boats in `f.held`. After a change run `node scripts/build_dashboard_places.mjs`, `python3 scripts/sync_nws_copies.py`,
+  then `tests/tours/run.mjs`, `tests/dashboard/run.mjs`, `tests/plan-shore/run.mjs` and `tests/nws/copies.mjs`.
 - A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
   `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
   Japanese and Hindi for price, hours and tip.
@@ -361,7 +373,9 @@ read at an offset around the hit.
   covers its shore, starts there within 24 hours or could not be checked. Until Dec 27 2026 only a beach did it: 19 trails, among them Kalalau and Kaʻena
   Point, and 37 activity cards, 26 of them beaches with a second card on the Family tab, said nothing under a High Surf Warning. A new trail or activity
   gets one of the two, or a reason in `OUT` of `scripts/test_sea_places.py`, which measures every pin and path against the coast. After a change run it
-  and `node tests/nws/places.mjs`, which opens all 218 cards on 18 made up days.
+  and `node tests/nws/places.mjs`, which opens all 218 cards on 20 made up days. A place on two shores names a Warning at the other one, and not when the
+  one that follows on the first already is a Warning by that hour. That rule stands in `nwsPlace`, in `mark` (`scripts/page_alert.inc.js`) and in `alertOn`
+  (the link previews).
 - A tsunami, a hurricane and a tropical storm alert go by island, not by shore, and come before everything else. Until Dec 27 2026 no card and no page of
   ours read one: on a made up day with a Tsunami Warning and small surf the app said "Calm conditions today". `NWS_RANK` in `scripts/nws_surf.inc.js`
   puts all nine alerts in order of strength, and `NWS_WORDS` holds what every surface says of the seven that go by island: the call, why, and what to do,
