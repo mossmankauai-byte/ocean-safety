@@ -398,7 +398,7 @@ footer a{color:var(--mute)}
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
-    var act=big||(!a&&ww)||in1&&fw;slot.setAttribute('data-do',act?(a&&act===fw?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
+    var act=big||up&&fw||!a&&ww;slot.setAttribute('data-do',act?(act===fw&&(a||B.nws.wet)?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
     if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&!risen(B.nws)&&B.alt&&!on(B.alt)&&!soon(B.alt)&&!risen(B.alt)?'':'none';
     if(glance&&st!=='wait'){
       var g=w?'NWS alert: '+w.ev+' in effect'+till(w)+(a||n?'. ':SRC+' '+ww.call+'.'):'';

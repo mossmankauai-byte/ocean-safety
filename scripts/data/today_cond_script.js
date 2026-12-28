@@ -67,7 +67,8 @@
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
     // What to do under a tsunami, a storm or a flood alert, for the message of the Text your group button (convert.js).
-    var act=big||(!a&&ww)||in1&&fw;slot.setAttribute('data-do',act?(a&&act===fw?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
+    // A flood watch hands over nothing. A flood closes the water where a stream reaches the sea, and beside a surf alert.
+    var act=big||up&&fw||!a&&ww;slot.setAttribute('data-do',act?(act===fw&&(a||B.nws.wet)?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
     // The suggested beach shows only when a good check finds no alert, now or in the next 24 hours, at either beach.
     if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&!risen(B.nws)&&B.alt&&!on(B.alt)&&!soon(B.alt)&&!risen(B.alt)?'':'none';
     if(glance&&st!=='wait'){

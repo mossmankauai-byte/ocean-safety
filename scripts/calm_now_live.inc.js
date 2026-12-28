@@ -3,10 +3,10 @@
   // service directly. A failed check, or a copy over 45 minutes old, is said on the page and picks no beach.
   var box=document.getElementById('calm-now'),list=document.getElementById('calm-list'),rec=document.getElementById('calm-data');
   if(!box||!list||!rec||!window.fetch)return;
-  var D=JSON.parse(rec.textContent),al=D.al||[],fresh=null,busy=false,readAt=0,MAX=27e5;
+  var D=JSON.parse(rec.textContent),al=D.al||[],fl=[],fresh=null,busy=false,readAt=0,MAX=27e5;
   function draw(){
     if(fresh===null)return;
-    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now);
+    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now,fl);
     if(box.innerHTML!==r.top)box.innerHTML=r.top;
     if(list.innerHTML!==r.list)list.innerHTML=r.list;
   }
@@ -19,7 +19,7 @@
       clearTimeout(t);busy=false;
       var l=nwsRead(j),at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
       fresh=!!(l&&at&&Date.now()-at<=MAX);
-      if(fresh){al=l;readAt=at;}
+      if(fresh){al=l;fl=nwsFloods(j)||[];readAt=at;}
       draw();
     });
   }
