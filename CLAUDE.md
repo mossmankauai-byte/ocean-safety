@@ -460,6 +460,8 @@ read at an offset around the hit.
 - `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
   `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
   with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.
+  With no signal it has the small pictures that were on screen before, so a card opened for the first time lacks its own. `NO BROKEN
+  PICTURES` in `<head>` leaves their places empty instead of showing the browser's broken picture, and `node tests/speed/run.mjs` checks it.
 - On a pull request a browser gate of "Dashboard gates" runs only when a file it reads has changed. The lists are `INPUTS` in
   `.github/checks/gate-plan.py`. A gate that reads a file not on its list fails at its `--verify` step, which names the file:
   add it to `INPUTS`.
