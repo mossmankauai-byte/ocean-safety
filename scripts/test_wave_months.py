@@ -5,7 +5,7 @@ Why: until Dec 28 2026 our page on calm beaches in January said that the calmer 
 Hawaiʻi Island that is Kaʻū, with 4 to 5 feet on a typical day, when the Kohala Coast has 1.5 to 2.5. The heights are now worked
 out for every beach (scripts/fetch_wave_months.py) and kept in scripts/data/wave_months.json, and these read them: the page of
 each beach, the month pages, the surf season guides, the 16 pages of one side of an island, the eight pages of beaches by season,
-/hawaii/waves-by-month and /hawaii/calm-beaches-in-winter.
+/hawaii/waves-by-month, /hawaii/calm-beaches-in-winter, "Best time of year?" on the cards of the app and the facts ChatGPT and Claude get.
 
 - the file holds every beach on the map at the pin it has now, or says why it does not,
 - its numbers hang together: twelve months, the big days over the typical ones, the big months over the small ones,
@@ -13,7 +13,8 @@ each beach, the month pages, the surf season guides, the 16 pages of one side of
 - the answer of a beach gives the numbers of its record, says where they stand, and calls nothing calm or safe,
 - the beach pages, the side and season pages, the statewide page and its table file say what the file says,
 - where a page quotes the State's winter line for south facing shores, "Flat-to-small waves.", it names the beaches the line does not fit,
-- the sentences on those pages that were written by hand still hold.
+- the sentences on those pages that were written by hand still hold,
+- the app and the assistant connector hold the same record, and the app says its months and heights.
 
 The month pages and the surf season guides are checked by scripts/test_month_weather.py.
 After a beach is added or moved: scripts/fetch_wave_months.py, then the builders that scripts/wave_months.py names.
@@ -27,10 +28,12 @@ import json
 import math
 import pathlib
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import add_sunset_faq as A  # noqa: E402
+import add_wave_app as P  # noqa: E402
 import add_wave_faq as Q  # noqa: E402
 import build_hawaii_pages as H  # noqa: E402
 import build_season_pages as S  # noqa: E402
@@ -220,6 +223,29 @@ def the_statewide_page():
     ok(H.SITE + W.PAGE in (ROOT / "llms.txt").read_text(encoding="utf-8"), "the page is not in llms.txt")
 
 
+def the_app():
+    """what waveYear in index.html says of every beach, run as it stands there"""
+    page = P.APP.read_text(encoding="utf-8")
+    ok(P.app(page) == page, "index.html: the table is not in step, run scripts/add_wave_app.py")
+    ok(P.SAID.read_text(encoding="utf-8") == P.said(), f"{P.SAID.name}: not in step, run scripts/add_wave_app.py")
+    code = page[page.index("const WAVE_MONTHS={"):page.index("let _QA_ANS")]
+    year = json.loads(subprocess.run(["node", "-e", code + "process.stdout.write(JSON.stringify(Object.fromEntries(Object.keys(WAVE_MONTHS).map(i => [i, waveYear(i)]))))"],
+                                     capture_output=True, text=True, check=True).stdout)
+    rows, ft = list(P.beaches()), lambda v: f"{W.num(v)} ft"                                                                  # noqa: E731
+    ok(set(year) == {b["id"] for b, _, _ in rows} and len(year) == len(rows), f"the app has the waves of {len(year)} beaches for {len(rows)} pages")
+    for b, island, r in rows:
+        said = year.get(b["id"], [])
+        if W.has_season(r):
+            want = [f"{words} {W.span(run)}: about {ft(day)} on a typical day, over {ft(ten)} on one day in ten."
+                    for words, (run, day, ten) in (("The waves are smallest", r["small"]), ("They are biggest", r["big"]))]
+        else:
+            low, high, w, s = min(r["typical"]), max(r["typical"]), r["winter"][1], r["summer"][1]
+            want = ["No month stands out for small or big waves.",
+                    f"A typical day has about {ft(low)} all year." if W.step(low) == W.step(high) else f"A typical day has {W.num(low)} to {ft(high)} all year.",
+                    f"One day in ten goes over {ft(w)} in winter and {ft(s)} in summer." if W.bigger_half(r) else f"One day in ten goes over {ft(max(w, s))}."]
+        ok(said[:-2] == want and "half a mile out" in " ".join(said[-2:]) and not BAD.search(" ".join(said)), f"{island} {b['id']}: the app says {said}, the record {want}")
+
+
 def by_hand():
     """sentences on the statewide pages that no number is filled into"""
     side = lambda island, s: D["sides"][island][s]                                                                            # noqa: E731
@@ -253,7 +279,7 @@ def by_hand():
         ok(words in text(f.read_text(encoding="utf-8")), f"{f.name}: a sentence checked here has other words now: {words}")
 
 
-for step in (the_file, what_everyone_knows, the_answers, the_beach_pages, the_side_pages, the_season_pages, the_winter_line, the_statewide_page, by_hand):
+for step in (the_file, what_everyone_knows, the_answers, the_beach_pages, the_side_pages, the_season_pages, the_winter_line, the_statewide_page, the_app, by_hand):
     step()
 print(f"{RAN} checks, {len(FAILS)} failures")
 for f in FAILS[:40]:

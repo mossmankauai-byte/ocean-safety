@@ -2124,3 +2124,25 @@ window.I18N.ja=Object.assign({"$54.95 adults, $44.95 ages 4 to 12":"大人54.95�
 "Seaside house of lava rock on Aliʻi Drive, built in 1838 by Governor Kuakini and later a summer home of King Kalākaua and Queen Kapiʻolani. You walk through on your own, or join the guided tour at 11:30am for $22. Reserving is encouraged. There are stairs to climb. If that is hard for you, call (808) 595-6291 two days ahead.":"アリイ・ドライブの海辺に立つ溶岩造りの館。1838年にクアキニ知事が建て、のちにカラカウア王とカピオラニ王妃の夏の家になりました。自分のペースで見て回るか、午前11時30分のガイドツアー（22ドル）に参加します。予約がすすめられています。階段があるので、難しい方は2日前までに (808) 595-6291 へ電話してください。",
 "9am to 7pm daily":"毎日 午前9時〜午後7時",
 "Open all year, no set hours. Since July 1, 2026 there is no parking at any time on Mokulua Drive, and signs limit it on the other streets: park at the Kailua Beach lots and walk about 0.6 miles to the trailhead":"通年開放、時間の定めなし。2026年7月1日からモクルア・ドライブは終日駐車禁止で、ほかの通りも標識で制限されています。カイルア・ビーチの駐車場に停め、登山口まで約1キロ歩いてください"},window.I18N.ja);
+// "Best time of year?" on a beach card: the months and heights of the waves (waveYear in index.html)
+window.I18N.ja=Object.assign({"from May to September":"5月〜9月",
+"from November to March":"11月〜3月",
+"from December to February":"12月〜2月",
+"from April to October":"4月〜10月",
+"from November to February":"11月〜2月",
+"from April to November":"4月〜11月",
+"in January and February":"1月と2月",
+"from April to September":"4月〜9月",
+"from May to October":"5月〜10月",
+"from March to November":"3月〜11月",
+"from June to October":"6月〜10月",
+"from July to November":"7月〜11月",
+"These are heights in the open water half a mile out, from the University of Hawaiʻi's wave model.":"岸から約800m沖の波の高さで、ハワイ大学の波浪モデルによるものです。",
+"Big swells can come in any month.":"大きなうねりは、どの月にも来ることがあります。",
+"No month stands out for small or big waves.":"特に波が小さい月や大きい月はありません。"},window.I18N.ja);
+window.I18N_PAT.ja=[["The waves are smallest (.+): about ([\\d.]+) ft on a typical day, over ([\\d.]+) ft on one day in ten\\.","波が最も小さいのは{1}：普段の日は約 {2} ft、10日に1日は {3} ft を超えます。"],
+["They are biggest (.+): about ([\\d.]+) ft on a typical day, over ([\\d.]+) ft on one day in ten\\.","最も大きいのは{1}：普段の日は約 {2} ft、10日に1日は {3} ft を超えます。"],
+["A typical day has about ([\\d.]+) ft all year\\.","普段の日は一年中、約 {1} ft です。"],
+["A typical day has ([\\d.]+) to ([\\d.]+) ft all year\\.","普段の日は一年中、{1}〜{2} ft です。"],
+["One day in ten goes over ([\\d.]+) ft\\.","10日に1日は {1} ft を超えます。"],
+["One day in ten goes over ([\\d.]+) ft in winter and ([\\d.]+) ft in summer\\.","10日に1日、冬は {1} ft、夏は {2} ft を超えます。"]].concat(window.I18N_PAT.ja||[]);

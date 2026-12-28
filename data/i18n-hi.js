@@ -2295,3 +2295,25 @@ window.I18N.hi=Object.assign({"$54.95 adults, $44.95 ages 4 to 12":"वयस्
 "9am to 7pm daily":"रोज़ सुबह 9 से शाम 7 बजे तक",
 "Open all year, no set hours. Since July 1, 2026 there is no parking at any time on Mokulua Drive, and signs limit it on the other streets: park at the Kailua Beach lots and walk about 0.6 miles to the trailhead":"साल भर खुला, कोई तय समय नहीं। 1 जुलाई 2026 से मोकुलुआ ड्राइव पर किसी भी समय पार्किंग मना है, और बाक़ी सड़कों पर संकेतों से सीमित है: कैलुआ बीच की पार्किंग में गाड़ी खड़ी करके ट्रेल की शुरुआत तक लगभग 0.6 मील चलें",
 "No lot. Since July 1, 2026 there is no parking at any time on Mokulua Drive, and signs limit it on the other streets here. Cars are towed. Park at Kailua Beach Park and walk about 0.6 miles, then use the marked public paths between the houses.":"पार्किंग की जगह नहीं है। 1 जुलाई 2026 से मोकुलुआ ड्राइव पर किसी भी समय पार्किंग मना है, और यहाँ की बाक़ी सड़कों पर संकेतों से सीमित है। गाड़ियाँ टो की जाती हैं। कैलुआ बीच पार्क में गाड़ी खड़ी करके लगभग 0.6 मील चलें, फिर घरों के बीच बने चिह्नित सार्वजनिक रास्तों से बीच पर जाएँ।"},window.I18N.hi);
+// "Best time of year?" on a beach card: the months and heights of the waves (waveYear in index.html)
+window.I18N.hi=Object.assign({"from May to September":"मई से सितंबर तक",
+"from November to March":"नवंबर से मार्च तक",
+"from December to February":"दिसंबर से फ़रवरी तक",
+"from April to October":"अप्रैल से अक्टूबर तक",
+"from November to February":"नवंबर से फ़रवरी तक",
+"from April to November":"अप्रैल से नवंबर तक",
+"in January and February":"जनवरी और फ़रवरी में",
+"from April to September":"अप्रैल से सितंबर तक",
+"from May to October":"मई से अक्टूबर तक",
+"from March to November":"मार्च से नवंबर तक",
+"from June to October":"जून से अक्टूबर तक",
+"from July to November":"जुलाई से नवंबर तक",
+"These are heights in the open water half a mile out, from the University of Hawaiʻi's wave model.":"ये ऊँचाइयाँ किनारे से आधा मील बाहर खुले समुद्र की हैं, हवाई विश्वविद्यालय के वेव मॉडल से।",
+"Big swells can come in any month.":"बड़ी स्वेल किसी भी महीने में आ सकती है।",
+"No month stands out for small or big waves.":"कोई महीना छोटी या बड़ी लहरों के लिए अलग नहीं है।"},window.I18N.hi);
+window.I18N_PAT.hi=[["The waves are smallest (.+): about ([\\d.]+) ft on a typical day, over ([\\d.]+) ft on one day in ten\\.","लहरें सबसे छोटी {1}: आम दिन करीब {2} ft, और दस में से एक दिन {3} ft से ज़्यादा।"],
+["They are biggest (.+): about ([\\d.]+) ft on a typical day, over ([\\d.]+) ft on one day in ten\\.","लहरें सबसे बड़ी {1}: आम दिन करीब {2} ft, और दस में से एक दिन {3} ft से ज़्यादा।"],
+["A typical day has about ([\\d.]+) ft all year\\.","आम दिन पूरे साल करीब {1} ft।"],
+["A typical day has ([\\d.]+) to ([\\d.]+) ft all year\\.","आम दिन पूरे साल {1} से {2} ft।"],
+["One day in ten goes over ([\\d.]+) ft\\.","दस में से एक दिन {1} ft से ज़्यादा।"],
+["One day in ten goes over ([\\d.]+) ft in winter and ([\\d.]+) ft in summer\\.","दस में से एक दिन सर्दियों में {1} ft और गर्मियों में {2} ft से ज़्यादा।"]].concat(window.I18N_PAT.hi||[]);

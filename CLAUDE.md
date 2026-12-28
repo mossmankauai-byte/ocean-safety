@@ -185,13 +185,15 @@ read at an offset around the hit.
   `scripts/add_wave_faq.py`), the question on the 48 month pages with its table and the table of the year on the four surf season guides
   (`scripts/build_month_weather.py`), the two halves of the year and "When is ... calm?" on the 16 pages of one side of an island (`scripts/build_shore_pages.py`),
   the height on each row of the eight season pages (`scripts/build_season_pages.py`), and `/hawaii/waves-by-month` with its table file
-  `hawaii/waves-by-month.csv` and the January heights on `/hawaii/calm-beaches-in-winter` (`scripts/build_hawaii_pages.py`). Until Dec 28 2026 83 of our beach
-  pages tied no season to the waves, and the last page said that the calmer water in January is on the south side of every island. That came from the State's
-  winter line for all south facing shores, "Flat-to-small waves.", and it is wrong for Kaʻū, Pohoiki, Sandy Beach and Shipwreck Beach, which have as much sea in
-  winter as in summer: a page that quotes the line names them behind it (`winter_line`). A height always comes with the place it stands for (open water, half a
-  mile out), a small one is never called calm, and none of it is a forecast. The app does not read these numbers. After a beach is added or its pin moves by
-  more than 300 m, fetch again (an hour, with numpy and netCDF4). After any change run these five builders with the scripts that go after them,
-  `python3 scripts/live_map.py`, then `python3 scripts/test_wave_months.py` and `python3 scripts/test_month_weather.py`.
+  `hawaii/waves-by-month.csv` and the January heights on `/hawaii/calm-beaches-in-winter` (`scripts/build_hawaii_pages.py`). `scripts/add_wave_app.py` carries
+  the numbers into the app ("Best time of year?" on a beach card, `WAVE_MONTHS` and `waveYear` in `index.html`) and into `waves_by_month` of the facts that
+  ChatGPT and Claude get. Until Dec 28 2026 83 of our beach pages tied no season to the waves, and the last page said that the calmer water in January is on the
+  south side of every island. That came from the State's winter line for all south facing shores, "Flat-to-small waves.", and it is wrong for Kaʻū, Pohoiki,
+  Sandy Beach and Shipwreck Beach, which have as much sea in winter as in summer: a page that quotes the line names them behind it (`winter_line`), and the app
+  quotes it only at the three beaches without numbers. A height always comes with the place it stands for (open water, half a mile out), a small one is never
+  called calm, and none of it is a forecast. After a beach is added or its pin moves by more than 300 m, fetch again (an hour, with numpy and netCDF4). After any
+  change run these five builders with the scripts that go after them, `python3 scripts/live_map.py`, `python3 scripts/add_wave_app.py`, then
+  `python3 scripts/test_wave_months.py`, `python3 scripts/test_month_weather.py` and `node tests/lang/run.mjs`.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -211,7 +213,7 @@ read at an offset around the hit.
   `scripts/data/kauai_lists.json` and the Salt Pond lines out of `say` and `guard` in `data/convert-pages.json` (pick a
   new line for Text your group), then run `node scripts/build_assistant_data.mjs`, `node scripts/calm_now.mjs --asset`,
   `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs`,
-  `python3 scripts/add_wave_faq.py`, `python3 scripts/build_month_weather.py` and the
+  `python3 scripts/add_wave_faq.py`, `python3 scripts/add_wave_app.py`, `python3 scripts/build_month_weather.py` and the
   builders above. Pages kept by hand that
   name the closure hold "lists Salt Pond Park", "park is closed" or "Park closed": `today/salt_pond.html`,
   `today/kekaha.html`, `today/pakala.html`, `today/polihale.html` (these three also lost their "Calmer beach nearby" link

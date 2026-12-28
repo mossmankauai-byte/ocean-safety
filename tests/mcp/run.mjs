@@ -174,7 +174,7 @@ check(DATA.beaches.length === 154 && DATA.beaches.every((b) => b.parking), 'reco
 
 // ── the 30 visitor questions ──
 const { prompts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/mcp/prompts.json'), 'utf8'));
-check(prompts.length === 43, 'prompts', 'expected 43 questions');
+check(prompts.length === 45, 'prompts', 'expected 45 questions');
 for (const i of ['kauai', 'maui', 'oahu', 'hawaii']) check(prompts.filter((p) => p.island === i).length >= 6, 'prompts', `fewer than 6 questions for ${i}`);
 for (const n of names) check(prompts.some((p) => p.tool === n), 'prompts', `no question uses ${n}`);
 let sample = null;

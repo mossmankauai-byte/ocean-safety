@@ -23,6 +23,7 @@ import { NWS_WORDS, NWS_FLOOD, nwsRank, nwsRead, nwsDirs, nwsCovers, nwsFloods, 
 import { list as inWords, mark, line, floodLine, till } from './data/nws_lines.mjs';
 import { DOH_WORDS, DOH_URL, dohRead, dohFor, dohStop, dohSays, dohLine } from './data/state_water.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
+import WAVES from './data/wave_months.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
 const PROTOCOL = '2025-06-18';
@@ -417,6 +418,8 @@ function facts(b) {
     reef: b.reef, sandy_entry: b.sandy_entry, stream_mouth: b.stream_mouth,
     good_for: b.good_for, kid_friendly: kidPick(b), local_tip: b.tip || undefined,
     faces_deg: b.facing_deg,
+    // In which months the waves are smallest and biggest there, as the beach's own page says it.
+    waves_by_month: WAVES.beaches[b.id] && { text: WAVES.beaches[b.id], source: WAVES.source, note: 'Past days, no forecast: big swells can come in any month.', every_beach: SITE + '/hawaii/waves-by-month' },
     source: `OceanSafe beach records (updated ${DATA.built})`,
   };
 }
