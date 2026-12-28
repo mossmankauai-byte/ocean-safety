@@ -218,8 +218,10 @@ def sheltered(b):
 
 
 def winter(b):
-    f = float(b.get("facing", 180))
-    return f >= 270 or f <= 45
+    """the big winter swell comes in here: the beach faces north or northwest, or its waves come from there too (swell_facing)"""
+    more = b.get("swell_facing")
+    ways = [b.get("facing", 180)] + ([] if more is None else more if isinstance(more, list) else [more])
+    return any(float(f) >= 270 or float(f) <= 45 for f in ways)
 
 
 def needs(b):

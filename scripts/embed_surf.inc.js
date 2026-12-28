@@ -7,9 +7,9 @@
   function fin(v){return typeof v==='number'&&isFinite(v);}
   function hCal(h){return Math.max(h,h*SC.f);}
   function cosTo(d,b){var a=(d-b.fc+360)%360;return Math.cos((a>180?a-360:a)*Math.PI/180);}
-  // b.bn marks a west beach that long north swell bends onto (the app's BEND rule).
+  // b.bn marks a beach on a west side: long north swell bends on for each way it is open between N.faceLo and N.faceHi (the app's BEND rule).
   function flr(d,T,b){
-    var N=SC.n;if(!b.bn||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
+    var N=SC.n;if(!b.bn||b.fc<N.faceLo||b.fc>N.faceHi||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
     function u(x){return Math.max(0,Math.min(1,x));}
     return SC.fl+(N.peak-SC.fl)*u((T-N.T0)/(N.T1-N.T0))*u((N.offNone-Math.abs((d-b.fc+540)%360-180))/(N.offNone-N.offFull));
   }
@@ -33,7 +33,7 @@
     if(fin(p.ww_h)&&fin(p.ww_d))v=Math.max(v,hCal(p.ww_h)*proj(p.ww_d,b));
     return v;
   }
-  // px is the feed answer for the island. b carries fc (facing), rf (reef) and r (shore name).
+  // px is the feed answer for the island. b carries fc (facing), rf (reef) and r (the side whose point it reads).
   // With no beach picked the card shows the island point itself. A beach the app has no
   // record for has no app number, so it gets none here either.
   function surfFor(px,b){
@@ -42,6 +42,6 @@
     if(!fin(b.fc))return null;
     var v=effPt(base,b),sh=px.sm&&seaPt(px.sm[b.r]);
     if(sh)v=Math.max(v,effPt(sh,b));
-    // b.sf: a second way the water is open to swell (swell_facing in the beach record). Larger wins.
-    return b.sf?Math.max(v,surfFor(px,{fc:b.sf,rf:b.rf,r:b.r,bn:b.bn})):v;
+    // b.sf: the other ways the water is open to swell, one or a list (swell_facing in the beach record). The largest reading counts.
+    return b.sf?[].concat(b.sf).reduce(function(m,f){return Math.max(m,surfFor(px,{fc:f,rf:b.rf,r:b.r,bn:b.bn}));},v):v;
   }

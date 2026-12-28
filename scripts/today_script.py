@@ -37,13 +37,18 @@ def beaches():
         else:
             rec = (ROOT / f"data/{isl}.js").read_text(encoding="utf-8")
             rec = rec[re.search(r'"?id"?: ?"' + i + '"', rec).start():]
-        morph = re.search(r"\bmorph\"?: ?[\"'](\w+)", re.split(r"[{,]\s*\"?id\"?: ?[\"']", rec[5:])[0])
+        rec = re.split(r"[{,]\s*\"?id\"?: ?[\"']", rec[5:])[0]
+        morph = re.search(r"\bmorph\"?: ?[\"'](\w+)", rec)
+        more = re.search(r"\bswell_facing\"?: ?(\[[^\]]*\]|\d+)", rec)      # the further ways its waves come in, for the shore forecast
         # The same test as nwsWhy() in index.html: reef protected water gets the reef sentence. The rest is what the flood
         # matcher asks of a beach (_floodP in index.html): its pin, 3 km around it, and whether a stream reaches the sea there.
         # The State's water advisories name it by its id.
         out[isl, i] = {"id": i, "zone": r["nws_zone"], "facing": r["facing_deg"], "isl": isl,
                        "reef": bool(r["reef"] and morph and re.search("lagoon|reef", morph[1])),
                        "lat": r["lat"], "lon": r["lon"], "km": 3, "wet": r["stream_mouth"]}
+        if more:
+            more = json.loads(more[1])
+            out[isl, i]["sf"] = more if isinstance(more, list) else [more]
     return out
 
 

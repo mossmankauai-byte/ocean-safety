@@ -96,6 +96,34 @@
   };
   getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); c.nws_soon=nwsAhead(b,c.nws); c.flood=nwsFloodOn(b); c.doh=shutBy(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch(),dohGet()]); };
+  // The rental car map is older still. It asks for the waves at one point, so its four sides all had the sea off Līhuʻe, and it reads the waves and
+  // the wind without the corrections of the map (FEED_CAL). Here it gets what the map reads, from our own feed: that point with its swell and its
+  // wind waves apart, and one off each side (LIVE.shores). With no answer it keeps what its own fetch brought. Its west side shows its most
+  // exposed beach, as on the map, and a bigger number there never makes the side greener.
+  if(!/_px\.sm/.test(f0)){
+    const fin=v=>Number.isFinite(v)?v:null, f1=fetchLive, g2=getRegionConditions, q2=regionStatus, RANK={neutral:0,good:0,ok:1,poor:2};
+    const sea=m=>m&&Number.isFinite(m.wave_height)?{surf:+hCal(m.wave_height).toFixed(1),swell_dir:Math.round(m.wave_direction??0),period:Math.round(m.wave_period??0),
+      sw_h:fin(m.swell_wave_height),sw_t:fin(m.swell_wave_period),sw_d:fin(m.swell_wave_direction),ww_h:fin(m.wind_wave_height),ww_t:fin(m.wind_wave_period),ww_d:fin(m.wind_wave_direction)}:null;
+    fetchLive=async()=>{
+      const was=LIVE, days=FORECAST, ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),8000);
+      const px=fetch('/api/wx?k=live&lat=21.98&lon=-159.37&island=kauai',{signal:ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));
+      await f1();
+      const j=await px, one=j&&j.s&&sea(j.s.current);
+      if(LIVE&&LIVE!==was){
+        LIVE.wind+=FEED_CAL.wind.addMph;
+        if(one) Object.assign(LIVE,one,{surf_unknown:false,shores:Object.fromEntries(Object.entries(j.sm||{}).map(([r,m])=>[r,sea(m)]).filter(x=>x[1]))});
+        else if(Number.isFinite(LIVE.surf)) LIVE.surf=+hCal(LIVE.surf).toFixed(1);
+      }
+      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); });
+    };
+    let flat=false;
+    getRegionConditions=r=>{
+      const c=g2(r);
+      if(c&&!c.surf_unknown&&shoreShowsTop(r)) c.es=flat?0:Math.max(c.es,...B.filter(b=>b.r===r).map(b=>(scored[b.id]||{})._c).filter(x=>x&&!x.surf_unknown).map(x=>x.es));
+      return c;
+    };
+    regionStatus=r=>{ const now=q2(r); if(!shoreShowsTop(r)) return now; flat=true; const calm=q2(r); flat=false; return RANK[calm]>RANK[now]?calm:now; };
+  }
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
     (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });

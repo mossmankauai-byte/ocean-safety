@@ -37,9 +37,9 @@ const list = (name) => {
   return vm.runInNewContext('(' + app.slice(from, to) + ')', { RULES: new Proxy({}, { get: () => () => () => false }), _roughOut: () => false });
 };
 const by = (...names) => Object.fromEntries(names.flatMap(list).map((r) => [r.id, r]));
-// north swell bending onto a west beach: the beaches swellFloor() in index.html covers
+// north swell bending onto a west beach: the beaches swellFloor() in index.html covers, by any way their water is open to swell
 const BEND = vm.runInNewContext('(' + app.match(/const BEND=(\{.*\});/)[1] + ')');
-const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && b.facing >= BEND.faceLo && b.facing <= BEND.faceHi;
+const bends = (b) => !!BEND.shores[b.r] && !b.reef && b.morph !== 'lagoon' && [b.facing].concat(b.swell_facing ?? []).some((f) => f >= BEND.faceLo && f <= BEND.faceHi);
 // the Weather Service forecast zone of each beach, and the zones of each island
 const NWS_ZONE = vm.runInNewContext('(' + app.match(/^const BEACH_NWS_ZONE=(\{.*\});/m)[1] + ')');
 const ISLAND_ZONES = vm.runInNewContext('(' + app.match(/^var GATE_ZONES = (\{.*?\});/m)[1] + ')');
@@ -77,7 +77,7 @@ const exp = vm.runInNewContext('(' + table(html, 'EXP')[1] + ')');
 swap('EXP', '{' + Object.keys(exp).filter((id) => BEACH[id] || (gone.push('beach ' + id), false)).map((id) => {
   const b = BEACH[id], on = (k, v) => (v ? `,${k}:1` : ''), good = (b.intents || []).join(',');
   if (!NWS_ZONE[id]) throw new Error('build_dashboard_places: no Weather Service zone for ' + id);
-  return `${id}:{f:${b.facing},z:'${NWS_ZONE[id]}'${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
+  return `${id}:{f:${b.facing}${b.swell_facing == null ? '' : `,sf:${JSON.stringify(b.swell_facing)}`},sh:'${b.swell_side || b.r}',z:'${NWS_ZONE[id]}'${on('reef', b.reef)}${on('stream', b.stream)},rmm:${b.rain_mm}${on('kid', b.kid)}${on('tidal', b.tidal)}${on('west', b.west)}${on('bend', bends(b))},lg:'${b.lg}'${good ? `,i:'${good}'` : ''}}`;
 }).join(',') + '}');
 
 // INFO: what the desk prints

@@ -4,6 +4,7 @@ and the matchers in scripts/nws_surf.inc.js and scripts/nws_flood.inc.js into ne
 feed and the assistant connector and into dashboard.html for the Home card and the Today tab. The State's water advisories
 (scripts/state_water.inc.js) go into netlify/functions/data/state_water.mjs for the connector and the link previews.
 It also puts scripts/data/today_cond_script.js, with those matchers, on every beach today page (today_script.py).
+Both older copies read the height of the waves at a beach and score it with the app's own functions, which stand in them between marks too.
 
 index.html and the two matcher files are the sources. --check changes nothing and exits 1 when a copy is out of date."""
 import pathlib, re, sys
@@ -14,6 +15,14 @@ BAR = re.compile(r'<div id="nws-bar".*?</div>\n')
 src = (ROOT / 'index.html').read_text()
 core = src[src.index('// NATIONAL WEATHER SERVICE SURF ALERTS.'):src.index('function gate(b,c){')]
 block = A + core + (ROOT / 'scripts/state_water.inc.js').read_text() + (ROOT / 'scripts/nws_surf_copies.inc.js').read_text() + Z
+# How high the waves are at a beach, from the exposure floor to effShore(), and the score of a beach with the rules it asks. Until December 27, 2026
+# each copy had its own: the rental car map read 0 feet at a beach that faces away from the swell, and up to 6 feet of surf took nothing off a swim.
+part = lambda a, z: src[src.index(a):src.index(z, src.index(a))]
+number = lambda rx: re.search(rx, part('const FEED_CAL = {', '\n};'))[1]
+OWN = 'const FEED_CAL={surf:{factor:%s},wind:{addMph:%s}},EXPOSURE_FLOOR=%s;   // the numbers of FEED_CAL in index.html that this copy asks for\n' % (
+    number(r'surf: \{ factor: ([\d.]+)'), number(r'addMph: ([\d.]+)'), number(r'exposureFloor: ([\d.]+)'))
+COPIED = {'WAVE HEIGHT': part('// T2 EXPOSURE FLOOR applied', 'function oc(wind,wd,b){'),
+          'BEACH SCORE': part('// North-facing beaches (within 45', 'function kidOK(b,c){') + part('function score(b,c,ints){', '\n}\n') + '\n}\n'}
 stale = []
 for name in ('steward.html', 'p/demo.html'):
     f = ROOT / name
@@ -25,6 +34,10 @@ for name in ('steward.html', 'p/demo.html'):
     s = s[:i] + block + s[i:]
     i = s.index('</div>', s.index('id="offline-bar"')) + len('</div>\n')
     s = s[:i] + BAR.search(src)[0] + s[i:]
+    for kind, text in COPIED.items():
+        a, z = f'/* {kind} COPY start */\n', f'/* {kind} COPY end */\n'
+        own = OWN if kind == 'WAVE HEIGHT' and 'const FEED_CAL = {' not in s else ''
+        s = s[:s.index(a) + len(a)] + own + text + s[s.index(z):]
     if s != old:
         stale.append(name)
         if '--check' not in sys.argv:

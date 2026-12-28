@@ -452,6 +452,21 @@ read at an offset around the hit.
   written by `node tests/nws/run.mjs --update`: the alert, `_then` the one that follows and `_due` the one to come. Run `run.mjs`, `calls.mjs`,
   `cards.mjs`, `picker.mjs`, `pages.mjs`, `copies.mjs` and, with no other browser test going, `today.mjs` in `tests/nws/`, then `tests/calm/run.mjs`,
   `tests/share/run.mjs`, `tests/share-preview/run.mjs`, `tests/dashboard/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
+- The way a beach faces (`facing`) and the further ways its waves come in (`swell_facing`, one direction or a list) are measured, never taken from the name of
+  its shore. `effShore` in `index.html` takes the largest height of them all. Until Dec 27 2026 the 13 beaches with a wrong direction read the sea of another
+  shore, and at 37 a second way in was missing. Kapalua Bay stood as open to the southwest and read 1 foot on days when north swell broke in the bay. The
+  directions were chosen against a year of the University of Hawaiʻi's nearshore wave model (PacIOOS SWAN, every second day): compare it with `effShore`
+  without the reef factor on both sides, or every reef beach comes out wrong. The tables, the evidence and the beaches left as they are stand in the project's
+  files, `seo-research/swell-directions-dec-27-2026.md`. `swell_side` names another side's offshore point for a beach that its own side's point does not see
+  (Pololū). A surf alert still goes by `facing` alone. The Weather Service's forecast by shore goes by both (`shores` in `scripts/surf_forecast.py`), and so
+  does the line about the winter swell on the beach pages of Maui and Oʻahu (`winter` in `scripts/build_today_pages.py`). The word for a shore, north, east,
+  south or west facing, comes from `facing` in every list. After a change run `python3 scripts/test_facing.py` (with an id it prints how the coast runs
+  there), `node .github/checks/scoring-check.js "$PWD" --update` and `node tests/nws/run.mjs --update`, and read what changed in both before you keep it.
+- The wave height is worked out the same way in five places, and `node tests/plan-shore/run.mjs` holds the other four to the map: the partner cards
+  (`scripts/embed_surf.inc.js`, the directions in `scripts/build_embed_data.mjs`), the two older copies of the app (`WAVE HEIGHT COPY` and `BEACH SCORE COPY`,
+  written by `scripts/sync_nws_copies.py`) and the Dashboard (`effShore(R,b)` there, `sf` and `sh` in its table). The Dashboard reads the sea off each shore of
+  Kauaʻi, now and by the hour, from `/api/wx?k=hours&island=kauai` (`hours` in `netlify/functions/wx.mjs`). Until Dec 27 2026 it read one point off Līhuʻe for
+  the whole island and gave Hanalei under 1.5 feet on days when the map gave 4 or more.
 - The line at the top of a beach card is the app's one answer about getting in the water, and nothing else the app says about that beach is bolder.
   Until Dec 27 2026 that line changed with the filter (with Snorkel on, most cards said "Stay out" on a flat day), a quick answer said "look good" under
   a caution, a saved beach read "Calmer today" at 5 feet of surf, and the mark for surfing was green at any height. `outWhy` (the reason to stay out)
