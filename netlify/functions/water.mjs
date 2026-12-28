@@ -1,12 +1,15 @@
 // OceanSafe water quality feed: river levels, State advisories and State bacteria tests, per beach.
 //
-//   /api/water?island=oahu -> { at, island, rivers, adv, tests }
+//   /api/water?island=oahu -> { at, island, rivers, adv, more, tests }
 //     rivers: { <beach id>: { name, high, now, avg, cfs, t } }
 //     adv:    [ { type, place, posted, wide, beaches: [ids] } ]
+//     more:   [ { type, place, posted } ], open at places on the island that are none of our beaches
 //     tests:  { <beach id>: { d, place, v, lim, over } } or { d, place, old: true }
+//   /api/water?k=adv -> { at, adv: { kauai: [...], maui: [...], oahu: [...], hawaii: [...] } }
+//     The advisories alone, for the pages, the partner cards and link previews. Read by scripts/state_water.inc.js.
 //
-// Each of the three parts is null when its source could not be read. Null is never "all clear":
-// the app then says nothing new and its rain rule runs alone. Everything here can only add caution.
+// Each part is null when its source could not be read. Null is never "all clear": the app then says
+// nothing new and its rain rule runs alone. Everything here can only add caution.
 //
 // Sources
 //   USGS river gauges: api.waterdata.usgs.gov (the replacement for waterservices.usgs.gov, which
@@ -133,7 +136,12 @@ export function wktKm(wkt, lat, lon) {
 const ADV_TYPES = {
   'Brown Water Advisory': 'brown', 'Beach Advisory': 'bacteria', 'Beach Notification': 'bacteria', 'Sewage Spill': 'sewage',
 };
-export function readAdvisories(j, island, beaches) {
+// The State writes some names with a plain apostrophe or a quotation mark: "Hanama'ulu Beach". The one in "Gillin's" stays.
+// Names go into our pages, so nothing that could be read as markup leaves here.
+const named = (s) => okina(s.replace(/<[^>]*>|[<>]/g, ' ').replace(/\s+/g, ' ').trim());
+const okina = (s) => s.replace(/(^|[\s(])['\u2018\u2019`](?=\p{L})/gu, '$1ʻ').replace(/(\p{L})['\u2018\u2019`](?=\p{L})(?!s\b)/gu, '$1ʻ');
+// Every advisory open on an island, also at a place that is none of our beaches (beaches is empty then).
+function openAdvisories(j, island, beaches) {
   if (!j || !Array.isArray(j.list)) return null;
   const out = [];
   for (const e of j.list) {
@@ -143,13 +151,15 @@ export function readAdvisories(j, island, beaches) {
     const wide = !!(e.isStatewide || e.isIslandWide);
     const locs = (e.locations || []).filter((l) => l && l.geometry);
     const ids = wide ? [] : beaches.filter((b) => locs.some((l) => wktKm(l.geometry, b.lat, b.lon) <= ADV_KM)).map((b) => b.id);
-    if (!wide && !ids.length) continue;
     const ms = stateMs(e.postedDate);
     const place = e.locationName || ((/ at (.+?),[^,]*$/.exec(e.title || '') || [])[1]) || '';
-    out.push({ type, place: wide ? '' : place, posted: Number.isFinite(ms) ? hstDay(ms) : null, wide, beaches: ids });
+    out.push({ type, place: wide ? '' : named(place), posted: Number.isFinite(ms) ? hstDay(ms) : null, wide, beaches: ids });
   }
   return out;
 }
+const ours = (a) => a.wide || a.beaches.length > 0;
+export const readAdvisories = (j, island, beaches) => { const all = openAdvisories(j, island, beaches); return all && all.filter(ours); };
+export const readOthers = (j, island, beaches) => { const all = openAdvisories(j, island, beaches); return all && all.filter((a) => !ours(a)).map(({ type, place, posted }) => ({ type, place, posted })); };
 
 export function readTests(j, stationsFor, stations, now) {
   if (!j || !Array.isArray(j.list)) return null;
@@ -177,11 +187,18 @@ export function readTests(j, stationsFor, stations, now) {
   return out;
 }
 
+const on = (island) => DATA.beaches.filter((b) => b.island === island);
+const OPEN = `${CWB}/events?expand=locations&statuses=Open`;
+
 export default async (req) => {
-  const q = new URL(req.url).searchParams.get('island');
+  const p = new URL(req.url).searchParams, q = p.get('island');
   const island = STATE_ISLAND[q] ? q : 'kauai';
   const now = Date.now();
-  const beaches = DATA.beaches.filter((b) => b.island === island);
+  if (p.get('k') === 'adv') {
+    const j = await getJSON(OPEN), adv = j && Array.isArray(j.list) ? Object.fromEntries(Object.keys(STATE_ISLAND).map((k) => [k, readAdvisories(j, k, on(k))])) : null;
+    return answer({ at: new Date(now).toISOString(), adv }, adv);
+  }
+  const beaches = on(island);
   const ids = new Set(beaches.map((b) => b.id));
   const stationsFor = Object.fromEntries(Object.entries(STATIONS.beaches).filter(([id]) => ids.has(id)));
   const gauges = GAUGES[island];
@@ -191,22 +208,26 @@ export default async (req) => {
   const [rj, aj, tj] = await Promise.all([
     getJSON(`${USGS}?f=json&parameter_code=00060&skipGeometry=true&properties=monitoring_location_id,time,value&limit=5000&time=P1D&monitoring_location_id=${sites.join(',')}`,
       key ? { 'X-Api-Key': key } : {}),
-    getJSON(`${CWB}/events?expand=locations&statuses=Open`),
+    getJSON(OPEN),
     getJSON(`${CWB}/sample-test-results?contaminantId=9&islandId=${STATE_ISLAND[island]}&sampleDateAfter=${hstDay(now - (TEST_DAYS + 1) * 24 * HOUR)}`),
   ]);
   const body = {
     at: new Date(now).toISOString(), island,
     rivers: readRivers(rj, gauges, now),
     adv: readAdvisories(aj, island, beaches),
+    more: readOthers(aj, island, beaches),
     tests: readTests(tj, stationsFor, STATIONS.stations, now),
   };
-  const whole = body.rivers && body.adv && body.tests;
+  return answer(body, body.rivers && body.adv && body.tests);
+};
+
+function answer(body, whole) {
   return new Response(JSON.stringify(body), { headers: {
     'content-type': 'application/json; charset=utf-8',
     'access-control-allow-origin': '*',
     'cache-control': 'public, max-age=120',
     // One shared copy per island. A partial answer is kept for a minute only, then tried again.
     'netlify-cdn-cache-control': whole ? 'public, durable, s-maxage=900, stale-while-revalidate=1800' : 'public, s-maxage=60',
-    'netlify-vary': 'query=island',
+    'netlify-vary': 'query=island|k',
   } });
-};
+}

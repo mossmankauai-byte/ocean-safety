@@ -173,7 +173,7 @@ footer a{color:var(--mute)}
 </section>
 
 <!-- today-links -->
-<div class="crosslinks"><div class="lbl">More for Kauaʻi</div><div class="chips"><a class="chip" href="/kauai/">Kauaʻi beaches</a><a class="chip" href="/today/">Kauaʻi beach conditions today</a><a class="chip" href="/kauai/best/kauai-beaches-with-lifeguards">Kauaʻi: beaches with lifeguards</a><a class="chip" href="/kauai/best/kauai-swimming-beaches">Kauaʻi: swimming beaches</a><a class="chip" href="/kauai/best/kauai-snorkeling-beaches">Kauaʻi: snorkeling beaches</a><a class="chip" href="/kauai/best/kauai-beaches-for-kids-and-toddlers">Kauaʻi: beaches for kids</a><a class="chip" href="/kauai/best/kauai-sunset-beaches">Kauaʻi: sunset beaches</a><a class="chip" href="/guide/kauai-weather-month-by-month">Kauaʻi weather by month</a><a class="chip" href="/guide/kauai-surf-season-when-each-shore-is-calm">Kauaʻi surf seasons by shore</a><a class="chip" href="/seasons/kauai-beaches-in-winter">Kauaʻi beaches in winter</a><a class="chip" href="/seasons/kauai-beaches-in-summer">Kauaʻi beaches in summer</a><a class="chip" href="/today/lydgate">Nearby: Lydgate Beach Park</a><a class="chip" href="/today/waipouli">Nearby: Waipouli Beach</a><a class="chip" href="/ja/kauai/wailua" hreflang="ja" lang="ja">日本語</a></div></div>
+<div class="crosslinks"><div class="lbl">More for Kauaʻi</div><div class="chips"><a class="chip" href="/kauai/">Kauaʻi beaches</a><a class="chip" href="/today/">Kauaʻi beach conditions today</a><a class="chip" href="/hawaii/high-surf-warning-today">High surf warning today</a><a class="chip" href="/hawaii/brown-water-advisory-kauai">Kauaʻi brown water advisories today</a><a class="chip" href="/kauai/best/kauai-beaches-with-lifeguards">Kauaʻi: beaches with lifeguards</a><a class="chip" href="/kauai/best/kauai-swimming-beaches">Kauaʻi: swimming beaches</a><a class="chip" href="/kauai/best/kauai-snorkeling-beaches">Kauaʻi: snorkeling beaches</a><a class="chip" href="/kauai/best/kauai-beaches-for-kids-and-toddlers">Kauaʻi: beaches for kids</a><a class="chip" href="/kauai/best/kauai-sunset-beaches">Kauaʻi: sunset beaches</a><a class="chip" href="/guide/kauai-weather-month-by-month">Kauaʻi weather by month</a><a class="chip" href="/guide/kauai-surf-season-when-each-shore-is-calm">Kauaʻi surf seasons by shore</a><a class="chip" href="/seasons/kauai-beaches-in-winter">Kauaʻi beaches in winter</a><a class="chip" href="/seasons/kauai-beaches-in-summer">Kauaʻi beaches in summer</a><a class="chip" href="/today/lydgate">Nearby: Lydgate Beach Park</a><a class="chip" href="/today/waipouli">Nearby: Waipouli Beach</a><a class="chip" href="/ja/kauai/wailua" hreflang="ja" lang="ja">日本語</a></div></div>
 <!-- /today-links -->
 <div class="crosslinks">
   <div class="lbl">More East Side beaches today</div>
@@ -187,7 +187,7 @@ footer a{color:var(--mute)}
 </div>
 <script>
 (function(){
-  var B={"short": "Wailua", "lat": 22.0445, "lon": -159.336, "facing": 0, "category": "conditional", "sheltered": false, "brown": true, "winter": false, "waterTemp": 78, "shoreLow": "east side", "nws": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": false, "lat": 22.0445, "lon": -159.336, "km": 3, "wet": true}, "alt": {"zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": true, "lat": 22.0417, "lon": -159.335, "km": 3, "wet": true}};
+  var B={"short": "Wailua", "lat": 22.0445, "lon": -159.336, "facing": 0, "category": "conditional", "sheltered": false, "brown": true, "winter": false, "waterTemp": 78, "shoreLow": "east side", "nws": {"id": "wailua", "zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": false, "lat": 22.0445, "lon": -159.336, "km": 3, "wet": true}, "alt": {"id": "lydgate", "zone": "HIZ030", "facing": 90, "isl": "kauai", "reef": true, "lat": 22.0417, "lon": -159.335, "km": 3, "wet": true}};
   var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
   function nwsRank(a){return NWS_RANK[a.ev]||0;}
   var NWS_WORDS={
@@ -343,6 +343,34 @@ footer a{color:var(--mute)}
     });
     return hit;
   }
+  var DOH_WORDS={
+    brown:['State brown water advisory','Stay out of the water here today. The State says brown or murky water may carry more pollution than normal.'],
+    bacteria:['State bacteria advisory','Stay out of the water here today. A State test found bacteria over the State limit.'],
+    sewage:['State sewage spill advisory','Stay out of the water until the State lifts this advisory.']},
+    DOH_WIDE='This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.',
+    DOH_URL='https://eha-cloud.doh.hawaii.gov/cwb/#!/landing';
+  function dohRead(j,isl,now){
+    var l=j&&(Array.isArray(j.adv)?j.island===isl&&j.adv:j.adv&&j.adv[isl]);
+    return Array.isArray(l)&&now-Date.parse(j.at)<=108e5?l.filter(function(a){return DOH_WORDS[a.type]&&Array.isArray(a.beaches);}):null;
+  }
+  function dohFor(l,id){
+    var seen={};
+    l=l||[];
+    return l.filter(function(a){return !a.wide&&a.beaches.indexOf(id)>=0;}).concat(l.filter(function(a){return a.wide;})).filter(function(a){return !seen[a.type]&&(seen[a.type]=1);});
+  }
+  function dohStop(l,stream){return l.filter(function(a){return !a.wide||a.type!=='brown'||stream;})[0]||null;}
+  function dohDay(d,now,long){
+    var o={timeZone:'Pacific/Honolulu',month:long?'long':'short',day:'numeric'};
+    if(d.slice(0,4)!==new Date(now-36e6).toISOString().slice(0,4))o.year='numeric';
+    return new Date(d+'T12:00:00-10:00').toLocaleDateString('en-US',o);
+  }
+  function dohSays(a,now){
+    return [a.wide&&a.type==='brown'?DOH_WIDE:DOH_WORDS[a.type][1]].concat(a.posted?'Posted '+dohDay(a.posted,now)+(a.place?' for '+a.place:'')+'.':[]);
+  }
+  function dohLine(a,now){
+    var day=new Date(now-36e6).toISOString().slice(0,10),on=dohDay(day,0,1),at=(a.place?' for '+a.place:'')+(a.wide?' for the whole island':'');
+    return DOH_WORDS[a.type][0]+(!a.posted?at+', open on '+on:a.posted===day?', posted on '+on+at:', posted '+dohDay(a.posted,now,1)+at+' and still open on '+on);
+  }
   var body=document.getElementById('cond-body');
   var tz='Pacific/Honolulu';
   function metric(label,val,cls){return '<div class="metric '+(cls||'')+'"><div class="m-val">'+val+'</div><div class="m-lbl">'+label+'</div></div>';}
@@ -373,11 +401,20 @@ footer a{color:var(--mute)}
       draw();
     });
   }
+  var S=null,DOH=' <a href="'+DOH_URL+'" rel="noopener" style="color:inherit;font-weight:700">Hawaiʻi Department of Health</a>';
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function getWater(){
+    fetch('/api/water?island='+B.nws.isl).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(j){
+      if(j&&j.island===B.nws.isl&&isFinite(Date.parse(j.at))){S=j;draw();}
+    });
+  }
+  function closed(b){return dohStop(dohFor(dohRead(S,b.isl,Date.now()),b.id),b.wet);}
   var slot=document.createElement('div');slot.id='nws-today';slot.setAttribute('role','status');body.parentNode.insertBefore(slot,body);
   var alt=document.querySelector('a.alt');
   var glance=[].filter.call(document.querySelectorAll('#tldr p'),function(p){return /^(No )?NWS (surf )?alert/.test(p.textContent);})[0],wrote=glance?glance.innerHTML:'',box=document.querySelector('#tldr p');
   if(!glance&&box){glance=box.cloneNode(false);box.parentNode.insertBefore(glance,box.nextSibling);}
   var SRC=' (official: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>).';
+  var wline=document.getElementById('water-line');
   function draw(){
     var st=state(),now=Date.now(),a=on(B.nws),f=a&&nwsNext(N.list,a,B.nws),one=f&&f.ev===a.ev,big=a&&NWS_WORDS[a.ev],n=f||big?null:soon(B.nws),w=nwsWatch(N.list,B.nws,now),h='';
     if(big&&w&&(w.ev!=='Hurricane Watch'||!/^Tropical/.test(a.ev)))w=null;
@@ -390,11 +427,22 @@ footer a{color:var(--mute)}
     var fl=flood(B.nws),fw=fl&&NWS_FLOOD[fl.ev],in1=fl&&fl.from<=now,up=in1&&fw.rank>0,flash=fw&&fw.rank>2?null:nwsFlood(N.floods.filter(function(x){return nwsFloodRank(x)>2;}),{isl:B.nws.isl},now),xw=flash&&NWS_FLOOD[flash.ev];
     if(fl)h+=lean('<b>'+fl.ev+'</b> '+fw.call+'.<br>'+(in1?says(fl):'A National Weather Service '+fl.ev+' starts '+when(fl.from)+'. ')+nwsFloodSays(fl,'beach',B.nws.wet).join(' ')+' '+more(fl),fw.rank>1?'bad':'warn');
     if(flash)h+=lean('<b>'+flash.ev+'</b> '+xw.call+'.<br>It covers part of this island'+till(flash)+'. '+xw.why+' '+xw.act+' '+more(flash),'bad');
+    var got=dohRead(S,B.nws.isl,now),adv=dohFor(got,B.nws.id),foul=dohStop(adv,B.nws.wet),river=got&&S.rivers&&S.rivers[B.nws.id],kept=!got&&wline&&wline.textContent;
+    if(!river||!river.high)river=null;
+    adv.forEach(function(x){h+=lean('<b>'+DOH_WORDS[x.type][0]+'.</b><br>'+esc(dohSays(x,now).join(' '))+DOH+'.',dohStop([x],B.nws.wet)?'bad':'warn');});
+    if(river)h+=lean('Runoff likely. Bacteria may be higher near the river mouth. River gauge running high: '+esc(river.name)+'. That is above the daily average on 95 of 100 days (USGS).','warn');
+    slot.setAttribute('data-water',kept?kept.trim():adv.map(function(x){return DOH_WORDS[x.type][0]+'. '+dohSays(x,now).join(' ');}).join(' '));
+    slot.setAttribute('data-out',foul||kept?'1':'');
     if(st==='down')h+=lean(unchecked(),'warn');
     else if(st==='wait')h+=lean('Checking for surf advisories.','warn');
     if(slot.innerHTML!==h){slot.innerHTML=h;slot.style.marginBottom=h?'11px':'';}
     var act=big||up&&fw||!a&&ww;slot.setAttribute('data-do',act?(act===fw&&(a||B.nws.wet)?'Stay out of the water, even if it looks calm. ':'')+act.call+'. '+act.act:'');
-    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&!risen(B.nws)&&B.alt&&!on(B.alt)&&!soon(B.alt)&&!risen(B.alt)?'':'none';
+    if(alt)alt.style.display=st==='ok'&&!a&&!n&&!w&&!risen(B.nws)&&B.alt&&!on(B.alt)&&!soon(B.alt)&&!risen(B.alt)&&got&&!closed(B.alt)?'':'none';
+    if(got&&box){
+      if(!wline){wline=box.cloneNode(false);wline.id='water-line';wline.style.fontWeight='600';box.parentNode.insertBefore(wline,box.nextSibling);}
+      wline.innerHTML=adv.map(function(x){return esc(dohLine(x,Date.parse(S.at)))+' (official:'+DOH.replace(' style="color:inherit;font-weight:700"','')+').';}).join(' ');
+      wline.style.display=adv.length?'':'none';
+    }
     if(glance&&st!=='wait'){
       var g=w?'NWS alert: '+w.ev+' in effect'+till(w)+(a||n?'. ':SRC+' '+ww.call+'.'):'';
       if(big)glance.innerHTML=g+'NWS alert: '+a.ev+' in effect'+till(one?f:a)+SRC+' '+big.call+'.';
@@ -409,13 +457,12 @@ footer a{color:var(--mute)}
       if((a||n||w||fl)&&tl.firstChild!==glance)tl.insertBefore(glance,tl.firstChild);
       glance.style.fontWeight=a||n||w||fl?'600':'';
     }
-    document.documentElement.setAttribute('data-surf',a||up?'on':n?'soon':w?'watch':st);
-    if(W)weather(st,a,n||w||up,up&&B.nws.wet);
-    var next=Math.min.apply(null,(N.list||[]).concat(N.floods).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000]).filter(function(t){return t>now;}).concat(now+36e5));
+    document.documentElement.setAttribute('data-surf',a||up||foul?'on':n?'soon':w?'watch':st);
+    if(W)weather(st,a,n||w||up||foul||river||kept,up&&B.nws.wet||river||foul&&foul.type==='brown',foul,river||foul);
+    var next=Math.min.apply(null,(N.list||[]).concat(N.floods).reduce(function(l,x){return l.concat(x.from-DAY,x.from,x.to);},[N.at+MAX+1000,got?Date.parse(S.at)+108e5+1000:0]).filter(function(t){return t>now;}).concat(now+36e5));
     clearTimeout(timer);timer=setTimeout(draw,next-now+250);
   }
-
-  function weather(st,a,n,runoff){
+  function weather(st,a,n,runoff,foul,told){
     var f=W.f,wave=W.wave;
     if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
@@ -442,6 +489,7 @@ footer a{color:var(--mute)}
       html+=lean('Surf data is unavailable right now, check with a lifeguard before going in.','warn');
     }else if(wave>=th[1]){
       html+=lean('Surf is running high on the '+B.shoreLow+' today. Even protected spots can be unsafe, stay out unless lifeguards say otherwise.','bad');
+    }else if(foul){
     }else if(wave>=th[0]){
       html+=lean('Surf is elevated today. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
     }else if(st==='ok'&&!n){
@@ -450,13 +498,13 @@ footer a{color:var(--mute)}
     var mo=parseInt(new Date().toLocaleString('en-US',{timeZone:tz,month:'numeric'}),10);
     var winter=(mo>=11||mo<=3);
     if(winter&&B.winter){html+=lean(B.nws.isl==='kauai'?'It’s the winter swell season on the north shore. Large surf is common and many north-shore beaches close to swimming November through March.':'It is winter swell season. North- and west-facing shores can see large surf and strong currents November through March.','warn');}
-    if(brown){html+=lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn');}
+    if(brown&&!told){html+=lean('Recent rain may be pushing brown water from a nearby stream mouth. Avoid murky water, lower visibility and higher bacteria.','warn');}
     body.innerHTML=html;
   }
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
   var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
-  getAlerts();draw();
-  setInterval(getAlerts,EVERY);
+  getAlerts();getWater();draw();
+  setInterval(getAlerts,EVERY);setInterval(getWater,9e5);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(N.failed||Date.now()-N.at>EVERY)getAlerts();}});
   addEventListener('online',getAlerts);
   Promise.all([

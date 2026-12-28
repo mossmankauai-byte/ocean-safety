@@ -1,4 +1,4 @@
-// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, calm_now.inc.js and calm_now_live.inc.js. Do not edit here.
+// Written by scripts/calm_now.mjs from scripts/nws_surf.inc.js, nws_flood.inc.js, state_water.inc.js, calm_now.inc.js and calm_now_live.inc.js. Do not edit here.
 (function(){
   var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
   function nwsRank(a){return NWS_RANK[a.ev]||0;}
@@ -155,7 +155,35 @@
     });
     return hit;
   }
-  function calmNow(D,al,fresh,now,fl){
+  var DOH_WORDS={
+    brown:['State brown water advisory','Stay out of the water here today. The State says brown or murky water may carry more pollution than normal.'],
+    bacteria:['State bacteria advisory','Stay out of the water here today. A State test found bacteria over the State limit.'],
+    sewage:['State sewage spill advisory','Stay out of the water until the State lifts this advisory.']},
+    DOH_WIDE='This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.',
+    DOH_URL='https://eha-cloud.doh.hawaii.gov/cwb/#!/landing';
+  function dohRead(j,isl,now){
+    var l=j&&(Array.isArray(j.adv)?j.island===isl&&j.adv:j.adv&&j.adv[isl]);
+    return Array.isArray(l)&&now-Date.parse(j.at)<=108e5?l.filter(function(a){return DOH_WORDS[a.type]&&Array.isArray(a.beaches);}):null;
+  }
+  function dohFor(l,id){
+    var seen={};
+    l=l||[];
+    return l.filter(function(a){return !a.wide&&a.beaches.indexOf(id)>=0;}).concat(l.filter(function(a){return a.wide;})).filter(function(a){return !seen[a.type]&&(seen[a.type]=1);});
+  }
+  function dohStop(l,stream){return l.filter(function(a){return !a.wide||a.type!=='brown'||stream;})[0]||null;}
+  function dohDay(d,now,long){
+    var o={timeZone:'Pacific/Honolulu',month:long?'long':'short',day:'numeric'};
+    if(d.slice(0,4)!==new Date(now-36e6).toISOString().slice(0,4))o.year='numeric';
+    return new Date(d+'T12:00:00-10:00').toLocaleDateString('en-US',o);
+  }
+  function dohSays(a,now){
+    return [a.wide&&a.type==='brown'?DOH_WIDE:DOH_WORDS[a.type][1]].concat(a.posted?'Posted '+dohDay(a.posted,now)+(a.place?' for '+a.place:'')+'.':[]);
+  }
+  function dohLine(a,now){
+    var day=new Date(now-36e6).toISOString().slice(0,10),on=dohDay(day,0,1),at=(a.place?' for '+a.place:'')+(a.wide?' for the whole island':'');
+    return DOH_WORDS[a.type][0]+(!a.posted?at+', open on '+on:a.posted===day?', posted on '+on+at:', posted '+dohDay(a.posted,now,1)+at+' and still open on '+on);
+  }
+  function calmNow(D,al,fresh,now,fl,wa){
     var DAY=864e5,tz='Pacific/Honolulu',HFO='<a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>';
     function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
     function fmt(t,o){o.timeZone=tz;return new Date(t).toLocaleString('en-US',o).replace(/\s/g,' ');}
@@ -214,16 +242,29 @@
           +(n&&x.area.length?(n>1?'The '+n+' '+kind+'beaches':'The '+kind+'beach')+' in that area or close to it '+(n>1?'stand':'stands')+' apart in the list below. ':'')+w.why+' '+w.act+' Source: '+HFO+'.</div>';
       }).join('');
     }
+    var W=wa&&Array.isArray(wa.adv)?wa:D.wa,read=W?Date.parse(W.at):0,adv=W?dohRead(W,D.k,read):null,riv=wa&&now-Date.parse(wa.at)<=108e5&&wa.rivers||{};
+    rows.forEach(function(o){o.wt=dohFor(adv,o.b.i);o.ws=dohStop(o.wt,o.b.sm);o.rv=!!(o.b.sm&&riv[o.b.i]&&riv[o.b.i].high);});
+    function water(){
+      var s='';
+      ['brown','sewage','bacteria'].forEach(function(t){
+        var l=rows.filter(function(o){return o.wt.some(function(x){return x.type===t&&!x.wide;});}).map(function(o){return a(o.b);}),
+          wide=(adv||[]).filter(function(x){return x.wide&&x.type===t;})[0],why=DOH_WORDS[t][1].replace('here today','there');
+        if(l.length)s+=' <b>'+DOH_WORDS[t][0]+' at '+list(l.length>6?l.slice(0,5).concat(l.length-5+' more beaches'):l)+'.</b> '+why;
+        if(wide)s+=' <b>'+DOH_WORDS[t][0]+' for the whole island'+(wide.posted?', posted '+dohDay(wide.posted,now,1):'')+'.</b> '+(t==='brown'?DOH_WIDE.replace('This covers the whole island. ',''):why);
+      });
+      return s&&'<div class="cn-alert cn-wait">'+s.slice(1)+' Source: <a href="'+DOH_URL+'" rel="noopener">Hawaiʻi Department of Health</a>, read at '+at(read)+'. <a href="/hawaii/brown-water-advisory-'+(D.k==='hawaii'?'big-island':D.k)+'">Every place on its list</a>.</div>';
+    }
 
     function up(r,e){return r?r[e]:99;}
     function low(p,q){return up(p.r,1)-up(q.r,1)||up(p.r,0)-up(q.r,0)||up(p.x,1)-up(q.x,1)||(p.b.v==null)-(q.b.v==null)||p.b.v-q.b.v||(!p.b.g)-(!q.b.g)||(p.b.n<q.b.n?-1:1);}
     var under=rows.filter(function(o){return o.al;}).sort(low),never=rows.filter(function(o){return !o.al&&o.b.c==='noswim';}).sort(low),
       shut=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&o.b.shut;}).sort(low),
       wet=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&!o.b.shut&&o.fl;}).sort(low),
-      open=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&!o.b.shut&&!o.fl;}).sort(low);
+      dry=rows.filter(function(o){return !o.al&&o.b.c!=='noswim'&&!o.b.shut&&!o.fl;}).sort(low),
+      foul=dry.filter(function(o){return o.ws;}),runs=dry.filter(function(o){return !o.ws&&o.rv;}),open=dry.filter(function(o){return !o.ws&&!o.rv;});
     var h=box+flood(true),when=(part(now)==='overnight'?'Early '+day(now):day(now)+', '+part(now)),mo=+fmt(now,{month:'numeric'}),winter=mo>=11||mo<=3;
     if(said.length&&!big)h+='<div class="cn-alert"><b>'+said.map(function(s){return esc(s.t)+'.';}).join(' ')+'</b> Stay out of the water at every '+kind+'beach '+(said.length>1?'they cover':'it covers')+' ('+under.length+' on this list), even where it looks calm. Source: '+HFO+'.</div>';
-    h+=flood(false);
+    h+=flood(false)+(big?'':water());
     if(!fresh)h+='<div class="cn-alert cn-wait">Surf alerts could not be read at '+clock(now)+' '+day(now)+'. Look at '+HFO+' before you go in.</div>';
     var use=open.filter(function(o){return o.b.c==='swim'&&o.b.g&&!(winter&&o.b.w)&&!(o.b.off&&o.b.off.indexOf(new Date(now-36e6).getUTCDay())>=0);});
     function shore(o){return esc(o.b.o)+' facing shores'+(o.b.a?' '+esc(o.b.a):'');}
@@ -232,12 +273,12 @@
       return list(show.map(function(o){return a(o.b)+(same?'':' ('+esc(o.b.g)+')');}))+(same?', '+(show.length>1?'each ':'')+esc(show[0].b.g):'')+(top.length>show.length?'. '+(top.length-show.length)+' more in the list':'');
     }
     if(big);
-    else if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide '+[].concat(under.length?'is under a surf alert':[],wet.length?'is under a flood alert':[],shut.length?'is closed':[],never.length?'is not a swimming beach':[]).join(', ').replace(/, ([^,]*)$/,' or $1')+'.</b></p>';
+    else if(!open.length)h+='<p class="cn-a"><b>'+esc(when)+': every '+esc(D.n)+' '+kind+'beach in this guide '+[].concat(under.length?'is under a surf alert':[],wet.length?'is under a flood alert':[],foul.length?'is under a State water advisory':[],runs.length?'has a river running high beside it':[],shut.length?'is closed':[],never.length?'is not a swimming beach':[]).join(', ').replace(/, ([^,]*)$/,' or $1')+'.</b></p>';
     else if(pi>=0&&open[0].r){
       var blind=open.filter(function(o){return !o.r;}).length,lo=open.filter(function(o){return !o.b.hz&&o.r;})[0]||open[0],rest=F.s.filter(function(s){return !(s.o===lo.b.o&&(s.a||'')===(lo.b.a||''));}).sort(function(p,q){return p.r[pi][1]-q.r[pi][1];});
       var lower=function(s){return s.r[pi][1]<lo.r[1]||(s.r[pi][1]===lo.r[1]&&s.r[pi][0]<lo.r[0]);},why=function(s){
         var on=rows.filter(function(o){return o.b.o===s.o&&(o.b.a||'')===(s.a||'');});
-        return !on.length?', where this guide has no '+kind+'beach':on.some(function(o){return o.al&&o.b.c!=='noswim';})?', where the beaches are under a surf alert':on.some(function(o){return wet.indexOf(o)>=0;})?', where the beaches are under a flood alert or close to one':on.some(function(o){return shut.indexOf(o)>=0;})?', where '+list(on.filter(function(o){return shut.indexOf(o)>=0;}).map(function(o){return esc(o.b.n);}))+(on.filter(function(o){return shut.indexOf(o)>=0;}).length>1?' are':' is')+' closed':', where the beaches are not for swimming or carry a hazard warning';
+        return !on.length?', where this guide has no '+kind+'beach':on.some(function(o){return o.al&&o.b.c!=='noswim';})?', where the beaches are under a surf alert':on.some(function(o){return wet.indexOf(o)>=0;})?', where the beaches are under a flood alert or close to one':on.some(function(o){return foul.indexOf(o)>=0;})?', where the beaches are under a State water advisory':on.some(function(o){return runs.indexOf(o)>=0;})?', where a river beside the beaches is running high':on.some(function(o){return shut.indexOf(o)>=0;})?', where '+list(on.filter(function(o){return shut.indexOf(o)>=0;}).map(function(o){return esc(o.b.n);}))+(on.filter(function(o){return shut.indexOf(o)>=0;}).length>1?' are':' is')+' closed':', where the beaches are not for swimming or carry a hazard warning';
       };
       h+='<p class="cn-a"><b>'+esc(when)+': the lowest surf '+(kind||rest.some(lower)?'at '+esc(D.n)+' '+(kind||'swimming ')+'beaches':'on '+esc(D.n))+' is forecast on '+shore(lo)+', '+ft(lo.r,1)+'.</b>'
         +(lo.x&&lo.x[1]>=lo.r[1]+2?' It builds there to '+ft(lo.x,1)+' after that.':'')
@@ -245,7 +286,7 @@
       if(blind)h+='<p class="cn-p">The forecast for '+blind+' of the beaches below could not be read, so this answer leaves '+(blind>1?'them':'it')+' out.</p>';
       if(fresh&&use.length&&use[0].r){
         var same=use[0].r[1]===lo.r[1],its=rows.filter(function(o){return o.b.o===lo.b.o&&(o.b.a||'')===(lo.b.a||'')&&o.b.c==='swim'&&o.b.g;}),
-          gone=[].concat(its.some(function(o){return o.al||o.fl;})?'under an alert':[],its.some(function(o){return !o.al&&!o.fl&&(o.b.shut||(o.b.off&&o.b.off.indexOf(new Date(now-36e6).getUTCDay())>=0));})?'closed today':[],its.some(function(o){return !o.al&&!o.fl&&winter&&o.b.w;})?'known for big surf in winter':[],its.some(function(o){return !o.r;})?'among those without a forecast':[]);
+          gone=[].concat(its.some(function(o){return o.al||o.fl;})?'under an alert':[],its.some(function(o){return foul.indexOf(o)>=0;})?'under a State water advisory':[],its.some(function(o){return runs.indexOf(o)>=0;})?'beside a river running high':[],its.some(function(o){return !o.al&&!o.fl&&(o.b.shut||(o.b.off&&o.b.off.indexOf(new Date(now-36e6).getUTCDay())>=0));})?'closed today':[],its.some(function(o){return !o.al&&!o.fl&&winter&&o.b.w;})?'known for big surf in winter':[],its.some(function(o){return !o.r;})?'among those without a forecast':[]);
         h+='<p class="cn-p">'+(same?'Swimming beaches there with a lifeguard tower: '+towers(use)+'.':(its.length?(its.length>1?'The swimming beaches there with a lifeguard tower are ':'The swimming beach there with a lifeguard tower is ')+gone.join(' or ')+'. The lowest forecast at another one with a tower is ':'No swimming beach there has a lifeguard tower. The lowest forecast at one that does is ')+ft(use[0].r,1)+', on '+shore(use[0])+': '+towers(use)+'.')+'</p>';
       }
       h+='<p class="cn-p">Other shores: '+rest.map(function(s){return esc(s.o)+' facing'+(s.a?' '+esc(s.a):'')+', '+ft(s.r[pi],1)+(lower(s)?why(s):'');}).join('; ')+'. This is the '+HFO+' surf forecast of '+clock(F.at)+' '+day(F.at)+', the full face of the wave.</p>';
@@ -253,29 +294,30 @@
       h+='<p class="cn-a"><b>'+esc(when)+': the Weather Service surf forecast for '+esc(D.n)+' could not be read.</b> The list below is in order of our own model reading only.</p>';
       if(fresh&&use.length&&use[0].b.v!=null)h+='<p class="cn-p">Lowest model waves at a swimming beach with a lifeguard tower: '+towers(use)+'.</p>';
     }
+    if(!big&&!adv&&use.length)h+='<p class="cn-p">The State\'s water advisories could not be read. Look at the <a href="'+DOH_URL+'" rel="noopener">Hawaiʻi Department of Health list</a> before you go in.</p>';
     if(!big)h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
 
     var top=h;
     h='';
     function row(o){
       var b=o.b;
-      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+'</small></td><td>'+(o.r&&!big?ft(o.r):'n/a')+'</td><td>'
+      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+o.wt.filter(function(x){return !x.wide;}).map(function(x){return '. '+DOH_WORDS[x.type][0]+(x.posted?' since '+dohDay(x.posted,now):'');}).join('')+'</small></td><td>'+(o.r&&!big?ft(o.r):'n/a')+'</td><td>'
         +(o.al?o.al.ev.split(' ').pop():b.v==null?'n/a':b.v.toFixed(1)+' ft')+'</td><td>'+(b.d==null?'n/a':Math.round(b.d)+' mph')+'</td></tr>';
     }
     function group(t,l){return l.length?(t?'<tr class="cn-g"><th colspan="4">'+t+'</th></tr>':'')+l.map(row).join(''):'';}
     var p0=pi<0?'':' '+(part(now)==='overnight'?'overnight':part(now)==='evening'?'tonight':'this '+part(now));
     h+='<h2>Every '+esc(D.n)+' '+kind+'beach'+(big?'':', lowest surf first')+'</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Model reading</th><th>Wind</th></tr>'
-      +group('',open)+group(big?'Under the '+big.ev+': '+NWS_WORDS[big.ev].call.replace(/^./,function(c){return c.toLowerCase();}):'Under a surf alert: stay out of the water',under)+(big?'':group('Under a flood alert or close to one: stay away from streams and brown water',wet))+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
+      +group('',open)+group(big?'Under the '+big.ev+': '+NWS_WORDS[big.ev].call.replace(/^./,function(c){return c.toLowerCase();}):'Under a surf alert: stay out of the water',under)+(big?'':group('Under a flood alert or close to one: stay away from streams and brown water',wet)+group('Under a State water advisory: stay out of the water',foul)+group('A river beside it is running high: brown water is likely',runs))+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
     h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
       +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
     return {top:top,list:h,alert:alert,box:box,ev:(big||watch||{}).ev||''};
   }
   var box=document.getElementById('calm-now'),list=document.getElementById('calm-list'),rec=document.getElementById('calm-data');
   if(!box||!list||!rec||!window.fetch)return;
-  var D=JSON.parse(rec.textContent),al=D.al||[],fl=[],fresh=null,busy=false,readAt=0,MAX=27e5;
+  var D=JSON.parse(rec.textContent),al=D.al||[],fl=[],wa=null,fresh=null,busy=false,readAt=0,MAX=27e5;
   function draw(){
     if(fresh===null)return;
-    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now,fl);
+    var now=Date.now(),r=calmNow(D,al,fresh&&now-readAt<=MAX,now,fl,wa);
     if(box.innerHTML!==r.top)box.innerHTML=r.top;
     if(list.innerHTML!==r.list)list.innerHTML=r.list;
   }
@@ -291,6 +333,9 @@
       if(fresh){al=l;fl=nwsFloods(j)||[];readAt=at;}
       draw();
     });
+  }
+  function getWater(){
+    fetch('/api/water?island='+D.k).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(j&&j.island===D.k){wa=j;draw();}});
   }
   function getWaves(){
     var q=function(k){return D.b.map(function(b){return b[k];}).join(',');},base='latitude='+q('la')+'&longitude='+q('lo')+'&timezone=Pacific%2FHonolulu&forecast_days=1';
@@ -308,7 +353,8 @@
       draw();
     }).catch(function(){});
   }
-  getAlerts();getWaves();
+  getAlerts();getWater();getWaves();
   setInterval(getAlerts,3e5);
+  setInterval(function(){if(!document.hidden)getWater();},9e5);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-readAt>3e5)getAlerts();});
 })();

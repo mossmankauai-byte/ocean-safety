@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import handler, { GAUGES, readRivers, readAdvisories, readTests, wktKm } from '../../netlify/functions/water.mjs';
+import handler, { GAUGES, readRivers, readAdvisories, readOthers, readTests, wktKm } from '../../netlify/functions/water.mjs';
 import DATA from '../../netlify/functions/data/beaches.json' with { type: 'json' };
 import STATIONS from '../../netlify/functions/data/water-stations.json' with { type: 'json' };
 
@@ -69,6 +69,18 @@ ok('closed advisories and permit notices are left out, island wide ones kept, un
   assert.equal(readAdvisories(null, 'kauai', on('kauai')), null);
 });
 
+ok('names come with their ʻokina, an English apostrophe stays, and markup never leaves the server', () => {
+  const at = (name) => readAdvisories({ list: [ev({ isIslandWide: false, locationName: name, locations: kalihiwai.locations })] }, 'kauai', on('kauai'))[0].place;
+  assert.deepEqual(["Hanama'ulu Beach", "Gillin's Beach", "'Anini Beach", 'Kapa\u2018a (Kealia side)', "Po'ipu (Ko'a Kea)", "Children\u2019s Pool"].map(at),
+    ['Hanamaʻulu Beach', "Gillin's Beach", 'ʻAnini Beach', 'Kapaʻa (Kealia side)', 'Poʻipu (Koʻa Kea)', 'Children\u2019s Pool']);
+  assert.equal(at('Mill <img src=x onerror=alert(1)> Pier  <b'), 'Mill Pier b');
+});
+ok('a place that is none of our beaches is kept apart, with its type and its day', () => {
+  const niumalu = ev({ locationName: 'Niumalu Beach Park', locations: [{ locationType: 'SP', geometry: 'POINT (-159.3625 21.9536)' }] }), l = { list: [kalihiwai, niumalu, waimeaBact] };
+  assert.deepEqual(readOthers(l, 'kauai', on('kauai')), [{ type: 'brown', place: 'Niumalu Beach Park', posted: '2026-11-30' }]);
+  assert.equal(readAdvisories(l, 'kauai', on('kauai')).length, 1); assert.equal(readOthers(null, 'kauai', on('kauai')), null);
+});
+
 // ---- tests
 const smp = (stationId, d, amount) => ({ amount, sampleTest: { sample: { stationId, sampleDate: d + 'T00:00:00.0000000', sampler: 'someone@doh.hawaii.gov', receivedByName: 'Some One' } } });
 ok('newest test wins, higher of two on one day, old ones carry a date and no number', () => {
@@ -80,9 +92,9 @@ ok('newest test wins, higher of two on one day, old ones carry a date and no num
 
 // ---- the whole handler, sources mocked
 const realFetch = globalThis.fetch;
-const call = async (island, map) => {
+const call = async (island, map, query = 'island=' + island) => {
   globalThis.fetch = async (u) => { const k = Object.keys(map).find((x) => String(u).includes(x)); return k && map[k] ? new Response(JSON.stringify(map[k])) : new Response('', { status: 503 }); };
-  try { return await handler(new Request('https://x/api/water?island=' + island)); } finally { globalThis.fetch = realFetch; }
+  try { return await handler(new Request('https://x/api/water?' + query)); } finally { globalThis.fetch = realFetch; }
 };
 const full = await call('kauai', { 'usgs.gov': day('16068000', 300), '/events': { list: [kalihiwai] }, 'sample-test-results': { list: [smp(142, new Date(Date.now() - 864e5).toISOString().slice(0, 10), 10)] } });
 const fullText = await full.text();
@@ -94,6 +106,16 @@ ok('all sources down: three nulls, kept one minute', () => {
   assert.deepEqual([downBody.rivers, downBody.adv, downBody.tests], [null, null, null]);
   assert.match(down.headers.get('netlify-cdn-cache-control'), /s-maxage=60$/);
 });
+const four = await call('', { '/events': { list: [{ ...kalihiwai, createdBy: { email: 'someone@doh.hawaii.gov' } }, waimeaBact, ev({ isStatewide: true, islandId: null, type: 'Sewage Spill' })] } }, 'k=adv');
+const fourText = await four.text(), fourBody = JSON.parse(fourText);
+ok('the open advisories of all four islands in one answer, and nothing else in it', () => {
+  assert.deepEqual(Object.keys(fourBody), ['at', 'adv']); assert.deepEqual(Object.keys(fourBody.adv).sort(), ['hawaii', 'kauai', 'maui', 'oahu']);
+  assert.deepEqual(Object.fromEntries(Object.entries(fourBody.adv).map(([k, l]) => [k, l.map((a) => a.type)])), { kauai: ['brown', 'sewage'], oahu: ['bacteria', 'sewage'], maui: ['sewage'], hawaii: ['sewage'] });
+  assert.ok(!/doh\.hawaii\.gov|createdBy/.test(fourText)); assert.match(four.headers.get('netlify-cdn-cache-control'), /s-maxage=900/);
+});
+const noFour = await call('', {}, 'k=adv'), noFourBody = await noFour.json();
+ok('State list down: null for all four, never an empty list, kept one minute', () => { assert.equal(noFourBody.adv, null); assert.match(noFour.headers.get('netlify-cdn-cache-control'), /s-maxage=60$/); });
+ok('each kind of answer has its own shared copy', () => { for (const r of [full, four]) assert.match(r.headers.get('netlify-vary'), /^query=(?=.*\bisland\b)(?=.*\bk\b)/); });
 const odd = await (await call('nowhere', {})).json();
 ok('unknown island reads as Kauai', () => assert.equal(odd.island, 'kauai'));
 

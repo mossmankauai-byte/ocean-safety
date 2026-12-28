@@ -381,6 +381,21 @@ read at an offset around the hit.
   `netlify/functions/card/beach-card.html`: after an edit run `node scripts/build_assistant_data.mjs`, which copies it to `data/card.json`. After a change to
   any of these run `node tests/mcp/run.mjs` and `node tests/mcp/buttons.mjs` (with `--alerts` only the cards under an alert, ten seconds).
   A change to `docs/server.json` on main is published to the public MCP registry.
+- The State's water advisories (brown water, bacteria, a sewage spill) come from `/api/water`: `?island=` with the rivers and the bacteria tests, `?k=adv` with the
+  open ones of all four islands. Until Dec 27 2026 only the app and the Dashboard read them, and seven were open on Kauaʻi. `scripts/state_water.inc.js` holds
+  what a page needs: which are for a beach (`dohFor`), whether one closes it (`dohStop`: one of its own, or brown water over the island where a stream reaches the
+  sea), the sentences of its card (`dohSays`) and the dated line (`dohLine`). They are the words and the rule of `_W_ADV`, `waterFor`, `waterStop` and
+  `_stateAdvNotice` in `index.html`: change both. A beach page names one in its boxes, in the box at the top and in the message of Text your group, and does not
+  read calm while the list cannot be read and named one the last time. The calm lists leave out a beach that one closes. A page people land on from search names
+  the beaches it links to, a page about one island all of them, pages in Japanese and Hindi count them. The daily job writes the line, the lists and a dated start
+  of the search description. That none is open is said dated and inside `data-nosnippet` only, and no page calls water clean.
+- The four pages `/hawaii/brown-water-advisory-<island>` give every place on the State's list, ours or not. The block at the top is `scripts/water_now.inc.js`,
+  for the daily job and the browser alike. The rest is `scripts/build_hawaii_pages.py`, with a count of how often each beach has had one since May 2023 from
+  `scripts/data/brown_water_history.json`: `node scripts/brown_water_history.mjs` reads the State's closed ones again, a few times a year. After a change to any of
+  this run `python3 scripts/sync_nws_copies.py`, `node scripts/water_now.mjs --asset`, `node scripts/calm_now.mjs --asset` and `--pages`,
+  `node scripts/page_alert.mjs --asset`, then `node tests/water/run.mjs`, `node tests/water/pages.mjs` (the pages against the app on made up days, 45 seconds, with no
+  other browser test going), `tests/calm/run.mjs`, `today.mjs` and `pages.mjs` in `tests/nws/`, `tests/share-preview/run.mjs` and
+  `python3 scripts/test_prerender_conditions.py`. Both page tests find their pages through `tests/nws/site.mjs`.
 - `/hawaii/high-surf-warning-today` answers its own question: each alert by island and shore, until when, with a link to every beach it covers
   (`alertsNow` in `scripts/page_alert.inc.js`). The daily job writes the answer and a dated start of the search description into the page
   (`high_surf_now` in `scripts/prerender_conditions.py`), the browser writes it again from the alerts it has just read. `scripts/build_hawaii_pages.py`
