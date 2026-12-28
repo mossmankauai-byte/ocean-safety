@@ -162,7 +162,7 @@
     "r": "North Shore",
     "lat": 21.5933,
     "lon": -158.108,
-    "facing": 300,
+    "facing": 320,
     "reef": true,
     "morph": "reef_shielded",
     "sb": 4,
@@ -193,7 +193,7 @@
     "warning_only": false,
     "access_level": "easy",
     "danger": "Calmest of the major North Shore parks and the only reasonable family swim option, but it is still an open North Shore coast: a harbor channel current runs nearby and winter NW swell brings surf and rip risk. Swim only in the guarded, sheltered pocket, in calm conditions, and check with the lifeguard tower first.",
-    "source_notes": "Lifeguard CONFIRMED: Honolulu Ocean Safety Tower 31 at Haleʻiwa Aliʻi Beach Park, full-time, 8:00am–6:30pm (honolulu.gov/hosd & oceansafety.hawaii.gov). CORRECTED hours from draft 9am–5:30pm to 8am–6:30pm. Facing ~300 (WNW), partly shielded by Haleʻiwa harbor/reef. ADDED explicit danger string + strengthened tip even though kept non-warning (calmest guarded exception); kid:true retained only because it is the protected, guarded park. North Shore overall has high resident drowning rates — re-confirm warning posture against live conditions. NEEDS-HUMAN-VERIFY"
+    "source_notes": "Lifeguard CONFIRMED: Honolulu Ocean Safety Tower 31 at Haleʻiwa Aliʻi Beach Park, full-time, 8:00am–6:30pm (honolulu.gov/hosd & oceansafety.hawaii.gov). CORRECTED hours from draft 9am–5:30pm to 8am–6:30pm. Partly shielded by the Haleʻiwa harbor and reef. Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. ADDED explicit danger string + strengthened tip even though kept non-warning (calmest guarded exception); kid:true retained only because it is the protected, guarded park. North Shore overall has high resident drowning rates — re-confirm warning posture against live conditions. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "sharks_cove",
@@ -773,6 +773,7 @@
     "lat": 21.2853,
     "lon": -157.6722,
     "facing": 175,
+    "swell_facing": 100,
     "reef": false,
     "morph": "open_beach",
     "sb": 10,
@@ -811,6 +812,7 @@
     "lat": 21.261363,
     "lon": -157.711716,
     "facing": 200,
+    "swell_facing": 140,
     "reef": false,
     "morph": "open",
     "sb": 9,
@@ -884,7 +886,8 @@
     "r": "Leeward",
     "lat": 21.4428,
     "lon": -158.1894,
-    "facing": 200,
+    "facing": 245,
+    "swell_facing": [230, 280],
     "reef": true,
     "morph": "bay",
     "sb": 1,
@@ -912,7 +915,7 @@
     "tip": "A breakwater shelters the bay, the calmest lifeguarded swim on the Waianae coast. Even so, children have nearly drowned here, so keep young kids within arm's reach and never leave them unattended. Honor that you are a guest in a tight-knit local community.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Pokai_Bucht_auf_Oahu.jpg?width=800", "photo_credit": "Hakilon / CC BY 3.0",
     "pois": [],
-    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Tower 45 at Pōkaʻī Bay Beach Park (85-923 Bayview St) on official honolulu.gov/hosd tower-locations list (8am–6:30pm daily). oceansafety.hawaii.gov also lists Pokai Beach. Note: one Hawaii Ocean Safety page indexes Pokai under a 'North Shore' heading (data-entry artifact); the Honolulu tower roster is authoritative and places it on the Waianae coast. Breakwater-protected bay opens ~S/SSW; facing 200 reasonable. Coords plausible. NEEDS-HUMAN-VERIFY"
+    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Tower 45 at Pōkaʻī Bay Beach Park (85-923 Bayview St) on official honolulu.gov/hosd tower-locations list (8am–6:30pm daily). oceansafety.hawaii.gov also lists Pokai Beach. Note: one Hawaii Ocean Safety page indexes Pokai under a 'North Shore' heading (data-entry artifact); the Honolulu tower roster is authoritative and places it on the Waianae coast. Breakwater-protected bay opens ~S/SSW; Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. Coords plausible. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "makaha",
@@ -922,6 +925,7 @@
     "lat": 21.476965,
     "lon": -158.220908,
     "facing": 245,
+    "swell_facing": 300,
     "reef": false,
     "morph": "open_beach",
     "sb": 6,
@@ -962,7 +966,8 @@
     "r": "Leeward",
     "lat": 21.4192,
     "lon": -158.1785,
-    "facing": 215,
+    "facing": 250,
+    "swell_facing": [215, 300],
     "reef": false,
     "morph": "open_beach",
     "sb": 5,
@@ -993,7 +998,7 @@
     "tip": "A long sandy park with big lawns and two lifeguard towers. Sandbars shift and shorebreak can be sharp when swell is up — swim in front of a staffed tower and ask about the day's current.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Pacific_Ocean_at_M%C4%81%CA%BBili_Beach_Park_-_Maili,_Oahu,_Hawaii.jpg?width=800", "photo_credit": "Tony Webster / CC BY 2.0",
     "pois": [],
-    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Towers 43A (87-210) & 43B (87-225 Farrington Hwy) at Māʻili Beach Park on honolulu.gov/hosd list (8am–6:30pm daily); oceansafety.hawaii.gov lists 'Maili Beach'. Adversarial downgrade to warning_only=true: open west-coast exposure, dumping shorebreak/rip on swell; 2007-11 HI Health drowning data covers this stretch. Faces ~SW/W; facing 215 reasonable. Coords plausible. NEEDS-HUMAN-VERIFY"
+    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Towers 43A (87-210) & 43B (87-225 Farrington Hwy) at Māʻili Beach Park on honolulu.gov/hosd list (8am–6:30pm daily); oceansafety.hawaii.gov lists 'Maili Beach'. Adversarial downgrade to warning_only=true: open west-coast exposure, dumping shorebreak/rip on swell; 2007-11 HI Health drowning data covers this stretch. Faces ~SW/W; Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. Coords plausible. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "nanakuli",
@@ -1002,7 +1007,7 @@
     "r": "Leeward",
     "lat": 21.376232,
     "lon": -158.141765,
-    "facing": 210,
+    "facing": 235,
     "reef": false,
     "morph": "open_beach",
     "sb": 5,
@@ -1033,7 +1038,7 @@
     "tip": "A community beach park with a lifeguard tower and decent summer snorkeling on the calm days. Winter and big-swell days bring a dumping shorebreak — swim near the tower and check conditions first.",
     "photo": "",
     "pois": [],
-    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Tower 41 'Kalanianaʻole Beach Park (Nānākuli)' (89-269 Farrington Hwy) on honolulu.gov/hosd list (8am–6:30pm daily); oceansafety.hawaii.gov lists 'Nanakuli Beach'. Adversarial downgrade to warning_only=true: to-hawaii.com documents strong shorebreak even in summer plus winter high surf/currents; drownings documented on this stretch (2007-11 HI Health data). Faces ~SSW; facing 210 reasonable. Coords plausible. NEEDS-HUMAN-VERIFY"
+    "source_notes": "lg=full_time CONFIRMED: Honolulu Ocean Safety Tower 41 'Kalanianaʻole Beach Park (Nānākuli)' (89-269 Farrington Hwy) on honolulu.gov/hosd list (8am–6:30pm daily); oceansafety.hawaii.gov lists 'Nanakuli Beach'. Adversarial downgrade to warning_only=true: to-hawaii.com documents strong shorebreak even in summer plus winter high surf/currents; drownings documented on this stretch (2007-11 HI Health data). Faces ~SSW; Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. Coords plausible. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "electric_beach",
@@ -1042,7 +1047,8 @@
     "r": "Leeward",
     "lat": 21.3518,
     "lon": -158.1306,
-    "facing": 200,
+    "facing": 250,
+    "swell_facing": [230, 280],
     "reef": true,
     "morph": "reef_shielded",
     "sb": 3,
@@ -1071,7 +1077,7 @@
     "tip": "The power-plant warm-water outflow draws a remarkable concentration of fish and turtles, making it one of the Leeward coast's best snorkels — but it is a ~200-yard open-water swim over a rocky entry with real currents, and a snorkeler drowned here in 2023. Go only on calm days, with a buddy and a dive flag, and talk to the lifeguard first.",
     "photo": "",
     "pois": [],
-    "source_notes": "CORRECTION — draft lg=none is WRONG. Honolulu Ocean Safety installed Lifeguard Tower 40 at Kahe Point Beach Park (92-301 Farrington Hwy) on 3 Aug 2023 — first new tower in 11 years (honolulu.gov mayor announcement; Spectrum/Civil Beat). Now on honolulu.gov/hosd tower-locations list at 8am–6:30pm; the 2023 press release stated 9am–5:30pm, so HOURS DISCREPANCY — verify. Adversarial warning_only=true retained: documented 2023 snorkeler drowning (Stephen Phan, 49) and recognized rescue hot spot; no safe swim entry (rocky bench + 200yd open-water swim/currents). Snorkel reputation/swim distance from snorkeling-report.com, oahudiveguide.com, hawaii-guide.com. Coords CORRECTED to ~21.3518/-158.1306 (Kahe Point per geo refs); draft 21.3578/-158.1331 was ~0.6km off [verify]. Faces ~SSW; facing 200 reasonable; rocky entry so sandy=false. NEEDS-HUMAN-VERIFY"
+    "source_notes": "CORRECTION — draft lg=none is WRONG. Honolulu Ocean Safety installed Lifeguard Tower 40 at Kahe Point Beach Park (92-301 Farrington Hwy) on 3 Aug 2023 — first new tower in 11 years (honolulu.gov mayor announcement; Spectrum/Civil Beat). Now on honolulu.gov/hosd tower-locations list at 8am–6:30pm; the 2023 press release stated 9am–5:30pm, so HOURS DISCREPANCY — verify. Adversarial warning_only=true retained: documented 2023 snorkeler drowning (Stephen Phan, 49) and recognized rescue hot spot; no safe swim entry (rocky bench + 200yd open-water swim/currents). Snorkel reputation/swim distance from snorkeling-report.com, oahudiveguide.com, hawaii-guide.com. Coords CORRECTED to ~21.3518/-158.1306 (Kahe Point per geo refs); draft 21.3578/-158.1331 was ~0.6km off [verify]. Faces ~SSW; Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. rocky entry so sandy=false. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "yokohama_bay",
@@ -1085,6 +1091,7 @@
     "caution": "State Parks closes this end of Kaʻena Point State Park (Keawaʻula) when the surf is dangerous, on and off this December. Its notice of December 23, 2026 lists it as closed (read Dec 26, 2026). Read the red notice bar at the top of dlnr.hawaii.gov/dsp before you drive out.",
     "access_level": "moderate",
     "facing": 260,
+    "swell_facing": 300,
     "reef": false,
     "morph": "open_beach",
     "sb": 8,
@@ -1423,6 +1430,7 @@
     "lat": 21.705377,
     "lon": -157.996833,
     "facing": 20,
+    "swell_facing": 330,
     "reef": true,
     "morph": "lagoon",
     "sb": 1,

@@ -65,7 +65,7 @@ class Element {
   closest() { return null; } querySelector() { return null; } getAttribute() { return null; } setAttribute() {} focus() {}
 }
 
-// d: { at, wx, alerts, alertsAge, water, slug, island, closed, trails, home, events, house, feature: the ids a hotel put first }. null for wx, alerts or water is a feed that does not answer
+// d: { at, wx, hours, alerts, alertsAge, water, slug, island, closed, trails, home, events, house, feature: the ids a hotel put first }. null for wx, alerts or water is a feed that does not answer
 async function open(d = {}) {
   const day = { at: hst(8), wx: weather(), alerts: [], alertsAge: 0, water: water(), closed: {}, trails: {}, ...d };
   let now = day.at, n = 0;
@@ -73,6 +73,7 @@ async function open(d = {}) {
   const els = {}, el = id => els[id] || (els[id] = new Element()), tab = new Element(), listen = {}, timers = new Map(), every = [], printed = [], asked = [];
   el('view-today').hidden = true;
   const answer = u => {
+    if (u.searchParams.get('k') === 'hours') return day.hours;
     if (u.pathname === '/api/wx') return u.searchParams.get('k') === 'alerts' ? day.alerts && { at: new Date(now - day.alertsAge).toISOString(), features: day.alerts } : day.wx;
     if (u.pathname === '/api/water') return day.water && { at: new Date(now - (day.waterAge || 0)).toISOString(), ...day.water };
     if (u.pathname === '/api/events') return day.events && { events: day.events };
@@ -511,7 +512,7 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   const D = await open({ at: hst(10), alerts: [move(days[0].features[0])], events: [{ id: 9, title: 'Hula by the bay', start: '2026-12-27T17:00:00-10:00', end: '2026-12-27T20:00:00-10:00', venue: { name: 'The pier', city: 'Hanalei', lat: 22.21, lon: -159.5 } }, { id: 8, title: 'Slack key', start: '2026-12-27T17:00:00-10:00', end: '2026-12-27T20:00:00-10:00', venue: { name: 'The hall', city: 'Kōloa', lat: 21.905, lon: -159.465 } }] });
   ok(D.strip()[0].text.startsWith('Flash Flood Warning on the north and west sides of Kauaʻi. Keep away from streams.') && D.strip()[0].text.includes('until Sun Dec 27, 12:15 PM.') && D.strip()[0].text.includes('Keep guests away from trails, streams and waterfalls there.'), `${day}: ${JSON.stringify(D.strip())}`);
   ok(D.wheel().North.level === 'fair' && /ft, Flash Flood Warning$/.test(D.wheel().North.text) && D.wheel().South.level === 'good' && !/Flood/.test(D.wheel().South.text), `${day}: ${JSON.stringify(D.wheel())}`);
-  ok(D.list('Beaches').off === `Not today: ${NAME.hanalei} (Flash Flood Warning).` && D.list('Beaches').rows.map(r => r.id).join() === 'poipu,salt_pond,kekaha', `${day}: ${D.list('Beaches').text}`);
+  ok(D.list('Beaches').off === `Not today: ${NAME.hanalei} (Flash Flood Warning).` && D.list('Beaches').rows.map(r => r.id).join() === 'salt_pond,poipu,kekaha', `${day}: ${D.list('Beaches').text}`);
   ok(!D.row('Trails', 'kalalau_2mi') && D.list('Trails').off.includes(NAME.kalalau_2mi) && D.row('Trails', 'canyon').level === 'good', `${day}: ${D.list('Trails').text}`);
   ok(!D.list('Events').rows.some(r => r.id === '9') && D.list('Events').rows.some(r => r.id === '8'), `${day}: the events are ${JSON.stringify(D.list('Events').rows)}`);
   const lookout = await D.note('act:hanalei_lookout'); ok(D.band().join() === 'good,skip,skip,good,good' && D.best().startsWith('Best time: 2 to 4 pm. Flash Flood Warning for part of the day.') && lookout.includes('Flash Flood Warning. Keep away from streams'), `${day}: the lookout reads [${D.band()}] "${D.best()}"`);
@@ -537,6 +538,26 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   const late = weather(); late.s.hourly.time.forEach((t, i) => { if (+t.slice(11, 13) >= 14) late.s.hourly.wave_height[i] = 14; });
   const E = await open({ at: hst(15), wx: late }); await E.note('beach:hanalei'); ok(E.band()[0] === 'good' && E.band()[4] === 'skip' && E.best() === 'Not a swim day here. Big surf for the rest of the day.', `surf that rises after 2 PM: [${E.band()}] "${E.best()}"`);
   const N = await open({ at: hst(21) }); await N.note('beach:hanalei'); ok(N.best().startsWith('Best time: 6 to 9 am.'), `after dark, with the whole day over: "${N.best()}"`);
+}
+
+// ---- 21. the sea off each shore. Until Dec 27 2026 every beach was read at the one point off Līhuʻe, so with 10 feet off the north shore
+// and 1 foot there Hanalei read flat. The hours come in an answer of their own. Without it a band counts the shore as it reads now
+{
+  const sides = (north, south = 1, rest = 1) => ({ 'North Shore': weather({ ft: north, dir: 0, per: 14 }).s, 'South Shore': weather({ ft: south, dir: 180, per: 14 }).s, 'East Side': weather({ ft: rest }).s, 'West Side': weather({ ft: rest, dir: 270 }).s });
+  const drops = s => { for (const { hourly: h } of Object.values(s)) h.time.forEach((t, i) => { if (+t.slice(11, 13) >= 14) for (const k of ['wave_height', 'swell_wave_height', 'wind_wave_height']) h[k][i] = 1; }); return s; };   // from 2 PM on 1 foot
+  const now = s => ({ ...weather(), sm: Object.fromEntries(Object.entries(s).map(([r, x]) => [r, x.current])) }), byHour = s => ({ at: '', h: Object.fromEntries(Object.entries(s).map(([r, x]) => [r, x.hourly])) });
+  const big = drops(sides(10)), all = drops(sides(12, 12, 12));
+  const D = await open({ wx: now(big), hours: byHour(big) }), day = '10 feet off the north shore'; await always(D, day);
+  ok(D.wheel().North.level === 'skip' && D.wheel().North.text === 'North shore: up to 11.2 ft' && ['South', 'East', 'West'].every(s => D.wheel()[s].level === 'good'), `${day}: the wheel is ${JSON.stringify(D.wheel())}`);
+  ok(D.list('Beaches').rows.every(r => r.level === 'good' && EXP[r.id].sh !== 'North Shore'), `${day}: the beaches are ${JSON.stringify(D.list('Beaches').rows)}`);
+  const note = await D.note('beach:hanalei'); ok(/Big surf ?, 11\.2 ft on this shore right now/.test(note) && D.band().join() === 'skip,skip,skip,good,good' && D.best().startsWith('Best time: 2 to 4 pm.'), `${day}: Hanalei reads [${D.band()}] "${D.best()}" ${note.slice(0, 160)}`);
+  await D.note('beach:kalapaki'); ok(D.band().every(l => l === 'good'), `${day}: Kalapakī reads [${D.band()}]`);
+  ok(D.asked.filter(u => u === '/api/wx?k=hours&island=kauai').length === 1, `${day}: asked ${D.asked}`);
+  ok(/Waves 1 ft 7s period, off Līhuʻe/.test(D.home()) && /Waves 1 ft 7s period, off Līhuʻe/.test(D.top()) && /Waves 1 ft off Līhuʻe, swell/.test(await D.print()), `${day}: the one reading does not say where it is from: ${D.home()}`);
+  const E = await open({ wx: now(big) }); await E.note('beach:hanalei'); ok(E.band().every(l => l === 'skip') && E.best() === 'Not a swim day here. Big surf through the day.', `${day}, no hours: Hanalei reads [${E.band()}] "${E.best()}"`);
+  const B = await open({ wx: now(all), hours: byHour(all) }), boat = await B.note('tour:napali'); ok(!/Nā Pali boat and snorkel Good/.test(boat) && B.band()[0] !== 'good' && B.band()[3] === 'good', `12 feet on every side: the boat reads [${B.band()}] ${boat.slice(0, 90)}`);
+  const F = await open({ wx: now(sides(1, 6)) }); ok(F.wheel().South.level === 'skip' && F.wheel().North.level === 'good', `6 feet off the south shore: ${JSON.stringify(F.wheel())}`);
+  const G = await open({ slug: 'x', island: 'maui', wx: now(big) }); ok(!G.asked.some(u => /k=hours/.test(u)) && /off Kahului/.test(G.top()), `Maui: asked ${G.asked}, ${G.top().slice(0, 200)}`);
 }
 
 if (fails.length) { console.log(`${fails.length} of ${ran} checks failed`); for (const f of fails) console.log('  ' + f); process.exit(1); }

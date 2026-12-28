@@ -129,11 +129,15 @@ def test_surf_forecast_at_a_beach():
     assert all(got.values()), [k for k, v in got.items() if not v]
     now = lambda k: (got[k][0], got[k][1][0])
     assert now(("kauai", "poipu")) == ("south", (2, 4)) and now(("kauai", "hanalei")) == ("north", (20, 30))
-    assert now(("oahu", "haleiwa_alii"))[1] == (20, 30), "a west facing beach on the North Shore takes the north swell"
-    assert now(("kauai", "salt_pond"))[1] == (12, 16)
+    assert now(("oahu", "haleiwa_alii"))[1] == (20, 30) and now(("kauai", "salt_pond"))[1] == (12, 16)
+    assert now(("maui", "kapalua_bay"))[0] == "north" and now(("maui", "wahikuli"))[0] == "west", "north swell comes into Kapalua Bay, which faces west"
+    ways = lambda isl, i: SF.shores(B[isl, i]["zone"], B[isl, i]["facing"], B[isl, i].get("sf", ()))
+    assert ways("hawaii", "kohanaiki") == ways("hawaii", "kahaluu") == ways("oahu", "nanakuli") == {"south", "west"} and ways("kauai", "poipu") == {"south"}
+    held = sum(len(re.findall(r"\bswell_facing\"?: ?[\[\d]", (S.ROOT / f).read_text(encoding="utf-8"))) for f in ("index.html", "data/maui.js", "data/oahu.js", "data/hawaii.js"))
+    assert held == sum("sf" in b for b in B.values()) > 30 and all(0 <= f < 360 for b in B.values() for f in b.get("sf", ())), held
     for k, b in B.items():                 # a beach between two shores never gets the lower one
         rows = SF.area_for(s, b["zone"])["rows"]
-        mine = [r for r in SF.shores(b["zone"], b["facing"]) if r in rows]
+        mine = [r for r in SF.shores(b["zone"], b["facing"], b.get("sf", ())) if r in rows]
         assert got[k][1][0][1] == max(rows[r][0][1] for r in mine or rows), k
     assert SF.at_beach(None, {"zone": "HIZ029", "facing": 0}) is None and SF.at_beach(s, {"zone": "HIZ999", "facing": 0}) is None
 

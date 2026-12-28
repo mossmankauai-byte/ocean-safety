@@ -15,13 +15,16 @@ const marine = (h, dir, time = days(7)) => ({
 });
 
 // 1. The proxy: smd added, every old key kept, and a failed shore call gives null, not an error.
-let shoreUp = true;
+let shoreUp = true, gap = -1;
+const HOURS = Array.from({ length: 24 }, (_, h) => `2026-12-23T${String(h).padStart(2, '0')}:00`);
 globalThis.fetch = async (url) => {
   const u = new URL(url), many = (u.searchParams.get('latitude') || '').split(',');
   if (u.host === 'api.open-meteo.com') return Response.json({ current: {}, daily: {} });
   if (u.host !== 'marine-api.open-meteo.com') return Response.json({});
   if (many.length === 1) return Response.json(marine(5, 70));
   if (!shoreUp) return new Response('down', { status: 500 });
+  // ?k=hours asks for today's hours and nothing by the day. Each point answers with its own latitude for a height, so a shore that got another one's hours shows.
+  if (/&forecast_days=1(?:&|$)/.test(url)) return Response.json(many.map((la, i) => i === gap ? { current: { wave_height: null } } : { current: { wave_height: 5 }, hourly: { time: HOURS, wave_height: HOURS.map((_, h) => +la + h / 1000) } }));
   assert.match(url, /&daily=wave_height_max,wave_direction_dominant/);
   return Response.json(many.map((_, i) => marine(10 + i, 345)));
 };
@@ -36,6 +39,27 @@ for (const [isl, n] of Object.entries(REGIONS)) {
 }
 shoreUp = false;
 { const j = await (await wx(new Request('https://x/api/wx?k=live&island=kauai'))).json(); assert.equal(j.sm, null); assert.equal(j.smd, null); assert.ok(j.s); }
+// The hours of today off each shore, which the Dashboard reads for its day bands.
+{
+  const ask = async (q) => { const r = await wx(new Request(`https://x/api/wx?${q}`)); return { r, j: await r.json() }; };
+  let { r, j } = await ask('k=hours&island=kauai');
+  assert.equal(r.status, 200); assert.deepEqual(j.h, {}, 'the wave model down: no hours, and no error');
+  const short = r.headers.get('netlify-cdn-cache-control') || r.headers.get('cache-control');
+  shoreUp = true;
+  for (const [isl, n] of Object.entries(REGIONS)) {
+    ({ r, j } = await ask(`k=hours&island=${isl}`));
+    assert.equal(Object.keys(j.h).length, n, `${isl}: hours for every shore`);
+    assert.ok(Object.values(j.h).every((h) => h.time.length === 24 && h.wave_height.length === 24), `${isl}: 24 hours each`);
+    assert.notEqual(r.headers.get('netlify-cdn-cache-control') || r.headers.get('cache-control'), short, 'a whole answer is kept longer than one with nothing in it');
+  }
+  ({ j } = await ask('k=hours&island=kauai'));
+  const at0 = (s) => j.h[s].wave_height[0];
+  assert.ok(at0('North Shore') > at0('East Side') && at0('East Side') > at0('South Shore'), 'each shore has the hours of its own point');
+  gap = 1; ({ r, j } = await ask('k=hours&island=kauai')); gap = -1;
+  assert.equal(Object.keys(j.h).length, 3, 'a shore without a reading is left out, the others stay');
+  assert.equal(r.headers.get('netlify-cdn-cache-control') || r.headers.get('cache-control'), short, 'and that answer is not kept long');
+  for (const q of ['k=hours', 'k=hours&island=lanai', 'k=hours&island=constructor', 'k=hours&island=kauai&x=1']) assert.equal((await ask(q)).r.status, 400, `${q} is refused`);
+}
 
 // 2. The pages: run their real functions on a north swell day.
 const grab = (src, re) => { const m = re.exec(src); assert.ok(m, `not found: ${re}`); return m[0]; };
@@ -164,32 +188,73 @@ for (const page of ['index.html', 'steward.html']) {
   }
   console.log(`${page}: ok, ${n} shore colours`);
 }
-// 3. The records, the partner cards and the Dashboard carry the same rule.
+// 3. One sea, one number: on made up seas the partner cards read the waves of the app at every beach of the four islands, and the Dashboard
+// at Kauaʻi's. The two older copies hold the app's own functions, word for word.
 {
-  const read = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8');
-  const sf = [...read('data/hawaii.js').matchAll(/"id": "(\w+)",(?:(?!"id":)[\s\S])*?"swell_facing": (\d+)/g)].map((m) => `${m[1]}:${m[2]}`);
-  assert.deepEqual(sf, ['richardson:10', 'carlsmith:10', 'leleiwi:10', 'onekahakaha:10']);
-  const BEND = vm.runInNewContext(`(${/const BEND=(\{.*\});/.exec(read('index.html'))[1]})`);
-  assert.equal(/const BEND=.*/.exec(read('steward.html'))[0], /const BEND=.*/.exec(read('index.html'))[0], 'steward has the same numbers');
-  const dash = vm.runInNewContext(`(${/var BEND = (\{.*\});/.exec(read('dashboard.html'))[1]})`);
-  for (const k of Object.keys(dash)) assert.equal(dash[k], BEND[k], `dashboard ${k}`);
-  assert.deepEqual([...read('dashboard.html').matchAll(/(\w+):\{f:\d+[^}]*bend:1/g)].map((m) => m[1]).sort(), ['kekaha', 'polihale']);
-  // The hourly bands carry the wave period, so they read the same as the Dashboard's current reading.
+  const read = (f) => fs.readFileSync(new URL(f, ROOT), 'utf8'), app = read('index.html'), at = app.indexOf('let B=[');
+  const beaches = { kauai: vm.runInNewContext(`(${app.slice(at + 6, app.indexOf('\n];', at) + 2)})`) };
+  for (const k of ['maui', 'oahu', 'hawaii']) {
+    const c = vm.createContext({ ISLANDS: { [k]: {} }, RULES: new Proxy({}, { get: () => () => () => false }) }); c.window = c;
+    vm.runInContext(read(`data/${k}.js`), c); beaches[k] = c.ISLANDS[k].data.beaches;
+  }
+  const A = vm.createContext({});
+  vm.runInContext([/const FEED_CAL = \{[\s\S]*?\n\};/, /const EXPOSURE_FLOOR[^\n]*/, /const BEND=[^\n]*/, /const REEF=[^\n]*/, /function proj\([^\n]*/, /function hCal\([^\n]*/,
+    ...['swellFloor', 'reefFactor', 'eff', 'effShore'].map((f) => new RegExp(`\\nfunction ${f}\\([\\s\\S]*?\\n\\}`))].map((re) => grab(app, re)).join('\n'), A);
+  // Whole degrees and seconds, because the app rounds them and the Dashboard does not. Every third sea has no swell of its own.
+  const sea = (i, k) => {
+    const r = (n) => { const x = Math.sin((i * 97 + k * 13 + n) * 12.9898) * 43758.5453; return x - Math.floor(x); }, deg = (n) => Math.floor(r(n) * 360), m = { wave_height: 0.4 + r(1) * 14, wave_direction: deg(2), wave_period: 5 + Math.floor(r(3) * 14) };
+    return i % 3 ? { ...m, swell_wave_height: m.wave_height * r(4), swell_wave_direction: deg(5), swell_wave_period: 7 + Math.floor(r(6) * 12), wind_wave_height: m.wave_height * r(7), wind_wave_direction: deg(8), wind_wave_period: 6 } : m;
+  };
+  const n = (v) => (Number.isFinite(v) ? v : null);   // what fetchLiveFeed() makes of a reading
+  const live = (m) => ({ surf: +A.hCal(m.wave_height).toFixed(1), swell_dir: m.wave_direction, period: m.wave_period, sw_h: n(m.swell_wave_height), sw_t: n(m.swell_wave_period), sw_d: n(m.swell_wave_direction), ww_h: n(m.wind_wave_height), ww_d: n(m.wind_wave_direction) });
+  const feeds = Object.fromEntries(Object.entries(beaches).map(([isl, list]) => { const sides = [...new Set(list.flatMap((b) => [b.r, b.swell_side].filter(Boolean)))];
+    return [isl, Array.from({ length: 60 }, (_, i) => { const px = { s: { current: sea(i, 0) }, sm: Object.fromEntries(sides.map((r, k) => [r, sea(i, k + 1)])) };
+      return { px, D: { ...live(px.s.current), shores: Object.fromEntries(sides.map((r) => [r, live(px.sm[r])])) } }; })]; }));
+  const all = Object.entries(beaches).flatMap(([isl, list]) => list.map((b) => [isl, b])), more = all.filter(([, b]) => b.swell_facing != null || b.swell_side);
+  for (const [isl, b] of more) assert.ok(feeds[isl].some(({ D }) => A.effShore(D, b) > A.effShore(D, { ...b, swell_facing: null }) + 0.1 || (b.swell_side && Math.abs(A.effShore(D, b) - A.effShore(D, { ...b, swell_side: null })) > 0.1)), `${b.id}: no made up sea reaches its other ways in`);
+  assert.ok(more.length > 40, 'the records name the other ways the water is open to swell');
+  let same = 0;
+  for (const f of ['embed/badge.js', 'embed/multi.js']) {
+    const e = read(f), C = vm.createContext({}), from = e.indexOf('var SC={'), end = e.indexOf('\n  }\n', e.indexOf('function surfFor(')) + 5;
+    vm.runInContext(e.slice(from, end), C);
+    const recs = Object.fromEntries([...e.matchAll(/"(\w+)":\[("[^\n]*?)\](?=[,}])/g)].filter((m) => !m[2].includes('],"')).map((m) => { try { return [m[1], JSON.parse(`[${m[2]}]`)]; } catch { return [m[1], null]; } }).filter((r) => r[1]));
+    // Kōloa Landing has a card and no record in the app. Eleven beaches of Kauaʻi have a record and no card.
+    const held = Object.values(JSON.parse(read('embed/beaches.json'))).flat().map((b) => b.id), row = (id) => { const r = recs[id]; return { fc: r[5], rf: !!r[6], r: r[7], bn: r[9], sf: r[10] }; };
+    assert.deepEqual(held.filter((id) => !recs[id] || !all.some(([, b]) => b.id === id)), ['koloa_landing'], `${f}: beaches without a row or a record`);
+    for (const [isl, b] of all.filter(([, b]) => recs[b.id])) {
+      const card = row(b.id);
+      for (const { px, D } of feeds[isl]) { const x = C.surfFor(px, card), y = A.effShore(D, b); same++; assert.ok(Math.abs(x - y) < 1e-9, `${f} ${b.id}: the card reads ${x}, the app ${y}`); }
+    }
+    assert.deepEqual(Object.keys(recs).filter((id) => recs[id][9]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], `${f}: the beaches north swell bends on to`);
+  }
+  const d = read('dashboard.html'), fn = (name) => grab(d, new RegExp(`\\n  function ${name}\\((?:[^\\n]*\\}(?=\\n)|[\\s\\S]*?\\n  \\})`));
+  const c = vm.createContext({ pad: (v) => String(v).padStart(2, '0'), WIND_ADD: 4, seaH: null });
+  vm.runInContext([/ {2}var SURF_FACTOR[^\n]*/, / {2}var REEF = [^\n]*/, / {2}var BEND = [^\n]*/].map((re) => grab(d, re)).join('\n')
+    + ['num', 'cosOn', 'u01', 'swellFloor', 'proj', 'hCal', 'reefFactor', 'eff', 'effShore', 'seaOf', 'shoresAt', 'hoursOn', 'hourR'].map(fn).join('\n'), c);
+  for (const k of Object.keys(c.BEND)) assert.equal(c.BEND[k], vm.runInContext('BEND', A)[k], `dashboard ${k}`);
+  const EXP = vm.runInNewContext(`(${/^ {2}var EXP = (\{.*\});$/m.exec(d)[1]})`), of = (m) => c.seaOf((k) => m[k]);
+  assert.deepEqual(Object.keys(EXP).filter((id) => EXP[id].bend).sort(), ['kekaha', 'polihale']);
+  for (const [id, b] of Object.entries(EXP)) for (const { px, D } of feeds.kauai) {
+    const R = { ...of(px.s.current), shores: Object.fromEntries(Object.entries(px.sm).map(([r, m]) => [r, of(m)])) }, x = c.effShore(R, b), y = A.effShore(D, beaches.kauai.find((q) => q.id === id)); same++;
+    assert.ok(Math.abs(x - y) < 0.06, `dashboard ${id}: ${x}, the app ${y}`);
+  }
+  // Its day bands read each hour by the same rule: the wave period comes along, and the sea off the beach's own shore for that hour. A shore
+  // without hours counts as it reads now.
   {
-    const d = read('dashboard.html'), fn = (n) => grab(d, new RegExp(`\\n  function ${n}\\((?:[^\\n]*\\}(?=\\n)|[\\s\\S]*?\\n  \\})`));
-    const c = vm.createContext({ pad: (v) => String(v).padStart(2, '0'), WIND_ADD: 4 });
-    vm.runInContext([/ {2}var SURF_FACTOR[^\n]*/, / {2}var REEF = [^\n]*/, / {2}var BEND = [^\n]*/].map((re) => grab(d, re)).join('\n')
-      + ['cosOn', 'u01', 'swellFloor', 'proj', 'hCal', 'reefFactor', 'eff', 'hoursOn', 'hourR'].map(fn).join('\n'), c);
     const T = Array.from({ length: 24 }, (_, h) => `2026-12-25T${String(h).padStart(2, '0')}:00`), k = (v) => fill(24, v);
     const wx1 = { w: { hourly: { time: T, temperature_2m: k(75) } }, s: { hourly: { time: T, wave_height: k(10), wave_direction: k(340), wave_period: k(14) } } };
-    const x = c.hoursOn(wx1, '2026-12-25')[8], b = { f: 225, bend: 1 };
-    assert.ok(Math.abs(c.eff(c.hourR({}, x), b) - 11.2 * 0.6) < 1e-9, 'hourly reads the bend');
-    assert.ok(Math.abs(c.eff(c.hourR({}, x), { f: 225 }) - 11.2 * 0.3) < 1e-9, 'and only where it applies');
+    const x = c.hoursOn(wx1, '2026-12-25')[8], b = { f: 225, bend: 1, sh: 'West Side' }, near = (v, w, m) => assert.ok(Math.abs(v - w) < 1e-9, `${m}: ${v} is not ${w}`);
+    near(c.effShore(c.hourR({}, x), b), 11.2 * 0.6, 'hourly reads the bend'); near(c.effShore(c.hourR({}, x), { f: 225 }), 11.2 * 0.3, 'and only where it applies');
+    const R = { now: { date: '2026-12-25' }, shores: { 'West Side': of({ wave_height: 20, wave_direction: 225, wave_period: 9 }) } };
+    near(c.effShore(c.hourR(R, x), b), 22.4, 'no hours: the shore counts as it reads now');
+    c.seaH = { 'West Side': { time: T, wave_height: T.map((_, h) => h), wave_direction: k(225), wave_period: k(9) } };
+    near(c.effShore(c.hourR(R, x), b), 8 * 1.12, 'the hour of its own shore'); near(c.effShore(c.hourR({ ...R, now: { date: '2026-12-26' } }, x), b), 22.4, 'yesterday’s hours do not count');
   }
-  for (const f of ['embed/badge.js', 'embed/multi.js']) {
-    const e = read(f), recs = [...e.matchAll(/"(\w+)":\[("[^\]]*?)\]/g)].map((m) => [m[1], JSON.parse(`[${m[2]}]`)]);
-    assert.deepEqual(recs.filter((r) => r[1][9]).map((r) => r[0]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], f);
-    assert.deepEqual(recs.filter((r) => r[1][10] === 10).map((r) => r[0]).sort(), ['carlsmith', 'leleiwi', 'onekahakaha', 'richardson'], f);
+  for (const f of ['steward.html', 'p/demo.html']) for (const kind of ['WAVE HEIGHT', 'BEACH SCORE']) {
+    const held = read(f).split(`/* ${kind} COPY start */\n`)[1]?.split(`/* ${kind} COPY end */`)[0] ?? '';
+    const own = held.split('\n').filter((l) => l && !app.includes(l)); same++;
+    assert.ok(held.length > 2000 && own.every((l) => l.startsWith('const FEED_CAL={')), `${f}: the ${kind.toLowerCase()} differs from index.html. Run python3 scripts/sync_nws_copies.py`);
   }
+  console.log(`the same waves everywhere: ok, ${same} readings compared`);
 }
 console.log('plan-shore: all checks passed');

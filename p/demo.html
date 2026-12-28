@@ -1997,7 +1997,7 @@ const B=[
    photo:'https://live.staticflickr.com/8093/8549882237_62a1dd11ca_b.jpg',photo_credit:'Gord Webster / CC BY-SA 2.0',
    pois:['sunscreen']},
   {id:'poipu',landmark:true,name:"Poʻipū Beach Park",n:'Poipu',r:'South Shore',lat:21.8732,lon:-159.4549,
-   facing:180,reef:true,morph:'reef_shielded',sb:3,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (Kauaʻi Ocean Safety Bureau)',sq:7,scenic:8,len:1000,
+   facing:180,swell_facing:150,reef:true,morph:'reef_shielded',sb:3,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (Kauaʻi Ocean Safety Bureau)',sq:7,scenic:8,len:1000,
    depth:7,stream:false,rain_mm:45,tidal:false,west:false,kid:true,black:false,water_temp:78,
    parking:'Free parking lot next to the beach. Busy on weekends, so arrive early. The County lists the restrooms at the west end of the park as closed until further notice (notice updated Dec 18, 2026).',
    intents:['snorkel','swim','walk'],
@@ -2088,7 +2088,7 @@ const B=[
    warning_only:true,danger:'Brutal shorebreak, strong currents and no lifeguard. People have drowned here. Treacherous all year.',
    // No park_closed field here, because the park's own page shows its usual hours and no notice. Where this was read: OPEN_NOTES in scripts/build_today_pages.py.
    caution:"State Parks closed Polihale and locked the main gate in September 2026 for Hurricane Lowell. Its notice of November 12, 2026 lists the Kauaʻi parks that reopened, and Polihale is not among them. We found no later notice that reopens it (read Dec 26, 2026). Call State Parks on Kauaʻi at (808) 274-3444 before you drive out.",
-   facing:270,reef:false,morph:'open',sb:9,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:9,scenic:10,len:11000,
+   facing:300,swell_facing:270,reef:false,morph:'open',sb:9,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:9,scenic:10,len:11000,
    depth:9,stream:false,rain_mm:5,tidal:false,west:true,kid:false,black:false,water_temp:78,
    access_level:'difficult',parking:'Five mile dirt road that can flood after rain. The State recommends four wheel drive and says rental companies may not allow their cars on it. It lists restrooms and showers at the park.',
    intents:[],tip:'Spectacular sunset and stargazing, but stay out of the water entirely.',photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/PolihaleStatePark.jpg/1280px-PolihaleStatePark.jpg',photo_credit:'YuriVict / CC BY 3.0',pois:[]},
@@ -2112,7 +2112,7 @@ const B=[
    photo:'https://upload.wikimedia.org/wikipedia/commons/9/9a/Kealia_Beach_Kauai_Hawaii_%2845554020174%29.jpg',photo_credit:'dronepicr / CC BY 2.0',pois:[]},
   {id:'anahola',name:'Anahola Beach Park',n:'Anahola',r:'East Side',lat:22.1460,lon:-159.3010,
    caution:"Guarded daily, and the reef-shielded east end of the bay is usually the calmer water. The Anahola River mouth mid-beach is the hazard: rip currents on an outgoing tide, murky water after rain, and it sits away from the tower. Swim toward the east end.",
-   facing:75,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am–6pm daily',sq:6,scenic:8,len:1200,
+   facing:45,swell_facing:75,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am–6pm daily',sq:6,scenic:8,len:1200,
    depth:5,stream:true,rain_mm:35,tidal:false,west:false,kid:true,black:false,water_temp:78,
    access_level:'easy',parking:'Paved county lot with restrooms and showers. Rarely fills.',
    intents:['swim','snorkel','walk','photography'],
@@ -2127,7 +2127,7 @@ const B=[
    tip:'Wheelchair-accessible beach. Protected bay, usually gentle enough for kids and beginners.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Kalapaki_Beach_Sunset_-_Kauai_-_Hawaii_%2854032044730%29.jpg/1280px-Kalapaki_Beach_Sunset_-_Kauai_-_Hawaii_%2854032044730%29.jpg',photo_credit:'Tony Webster / CC BY-SA 2.0',pois:[]},
   {id:'mahaulepu',name:'Māhāʻulepū Beach',n:'Mahaulepu',r:'South Shore',lat:21.888895,lon:-159.415532,
-   facing:180,reef:false,morph:'open',sb:5,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:8,scenic:10,len:2500,
+   facing:140,swell_facing:[130,180],reef:false,morph:'open',sb:5,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:8,scenic:10,len:2500,
    depth:6,stream:false,rain_mm:25,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'moderate',parking:"Past the Grand Hyatt a dirt road crosses Grove Farm land. The company's website says it is open to the public on Saturday, Sunday and Monday only, and closes at 6pm (read December 2026). On other days walk in from Shipwreck Beach on the heritage trail, about 2 miles each way. 4WD helps after rain.",
    intents:['walk','photography','tidepools'],
@@ -2157,7 +2157,7 @@ const B=[
    tip:'Famous left point break for experienced surfers. Long walk in from Hwy 50. Not a swim beach — rocky, currents, no lifeguard.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/a/a9/Aerial-makaweli-kauai.jpg',photo_credit:'Christopher P. Becker / CC BY-SA 3.0',pois:[]},
   {id:'shipwreck',name:'Shipwreck Beach (Keoneloa)',n:'Shipwreck',r:'South Shore',lat:21.874331,lon:-159.43904,
-   facing:160,reef:false,morph:'open_beach',sb:7,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',scenic:8,len:600,
+   facing:160,swell_facing:130,reef:false,morph:'open_beach',sb:7,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',scenic:8,len:600,
    depth:7,stream:false,rain_mm:40,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'easy',parking:'Free public beach access lot at the end of Ainakō St, by the resort. Fills by mid-morning.',
    intents:['walk','sunset','photography'],
@@ -2174,7 +2174,7 @@ const B=[
   // === Added 2026-12-02 from the visitor towns gap list ===
   {id:'baby_beach_poipu',name:'Baby Beach (Poʻipū)',n:'Baby Beach',r:'South Shore',lat:21.8796,lon:-159.4716,facing:180,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',sq:1,scenic:7,len:150,depth:2,stream:false,rain_mm:40,tidal:false,kid:true,black:false,water_temp:78,access_level:'easy',parking:'Roadside parking along Hoʻona Rd; the beach access is between houses.',intents:['swim','walk'],tip:'A tiny, shallow pocket behind a rock reef on Hoʻona Rd, made for small kids in calm water.',pois:[],warning_only:false,danger:'No lifeguard. Very shallow over rock in places, and south swell in summer can push water over the reef.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Baby Beach, Poʻipū). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'lawai_beach',name:'Lāwaʻi Beach (Beach House)',n:'Lawai Beach',r:'South Shore',lat:21.8818,lon:-159.4778,facing:190,reef:true,morph:'reef_shielded',sb:3,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',sq:6,scenic:8,len:100,depth:4,stream:false,rain_mm:40,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Roadside parking along Lāwaʻi Rd by the Beach House restaurant. Small and busy.',intents:['snorkel','sunset'],tip:'The roadside snorkel spot by the Beach House restaurant, with turtles and reef fish close in on calm days.',pois:[],warning_only:false,danger:'No lifeguard. Rocky entry, and a current runs west along the shore when surf is up. Snorkel only on flat mornings and stay close in.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand at the snorkel spot by the Beach House; a geocoder put \'Lawai Beach\' 2 km west. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
-  {id:'hideaways',name:'Hideaways (Pali Ke Kua)',n:'Hideaways',r:'North Shore',lat:22.2233,lon:-159.4954,facing:330,reef:true,morph:'pocket_beach',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are in Hanalei Bay.',sq:5,scenic:9,len:200,depth:5,stream:false,rain_mm:40,tidal:false,kid:false,black:false,water_temp:78,access_level:'difficult',parking:'Very few stalls by the trailhead next to the Puʻu Poa condos in Princeville. Steep trail with ropes and rails down.',intents:['snorkel','photography'],tip:'A small cove below the Princeville cliffs with good summer snorkeling when the water is flat.',pois:[],warning_only:true,danger:'Steep, slick trail down. In winter north swell the cove fills with surge and a strong rip runs out the middle. No lifeguard. Summer flat days only.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Hideaways Beach). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
+  {id:'hideaways',name:'Hideaways (Pali Ke Kua)',n:'Hideaways',r:'North Shore',lat:22.2233,lon:-159.4954,facing:330,swell_facing:10,reef:true,morph:'pocket_beach',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are in Hanalei Bay.',sq:5,scenic:9,len:200,depth:5,stream:false,rain_mm:40,tidal:false,kid:false,black:false,water_temp:78,access_level:'difficult',parking:'Very few stalls by the trailhead next to the Puʻu Poa condos in Princeville. Steep trail with ropes and rails down.',intents:['snorkel','photography'],tip:'A small cove below the Princeville cliffs with good summer snorkeling when the water is flat.',pois:[],warning_only:true,danger:'Steep, slick trail down. In winter north swell the cove fills with surge and a strong rip runs out the middle. No lifeguard. Summer flat days only.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Hideaways Beach). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'wainiha',name:'Wainiha Bay',n:'Wainiha',r:'North Shore',lat:22.2139,lon:-159.5399,facing:0,reef:false,morph:'open_beach',sb:8,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are Hāʻena and Hanalei.',sq:6,scenic:9,len:600,depth:8,stream:true,rain_mm:30,tidal:false,kid:false,black:false,water_temp:77,access_level:'easy',parking:'Roadside pullouts on Kūhiō Hwy past the Wainiha bridges.',intents:['walk','photography'],tip:'A wild river mouth bay between Lumahaʻi and Hāʻena, beautiful to walk.',pois:[],warning_only:true,danger:'Strong currents from the river and the open bay, and a shorebreak that builds with any north swell. No lifeguard. Do not swim here; Hāʻena Beach Park with its tower is a few minutes west.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand at the river mouth; geocoders returned Lumahaʻi. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaa BP',r:'East Side',lat:22.0743,lon:-159.3175,facing:85,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Keālia.',sq:3,scenic:6,len:800,depth:3,stream:true,rain_mm:35,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Free county lot by the pool and pavilion off Kūhiō Hwy in Kapaʻa town.',intents:['walk','sunrise'],tip:'Town beach in Kapaʻa with the coastal bike path running along it. Better for a walk or a sunrise than a swim.',pois:[],warning_only:false,danger:'No lifeguard. Shallow reef and rocks along most of the shore, and runoff after rain.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Kapaʻa Beach Park). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'waipouli',name:'Waipouli Beach',n:'Waipouli',r:'East Side',lat:22.0608,lon:-159.3199,facing:90,reef:false,morph:'open_beach',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Lydgate.',sq:3,scenic:7,len:1500,depth:6,stream:false,rain_mm:35,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Public access paths between the Waipouli resorts off Kūhiō Hwy; limited public stalls.',intents:['walk','sunrise'],tip:'The resort strip between Wailua and Kapaʻa. Long and windy, great for a sunrise walk.',pois:[],warning_only:false,danger:'No lifeguard. Open to east trade swell with currents along the shore. Swim at Lydgate\'s ponds instead.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Waipouli Beach Resort area). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
@@ -4182,7 +4182,9 @@ B.forEach(b=>{if(!b.channels)b.channels=[]});
 const C={
   isf:.80,
   lm:{full_time:1,seasonal_active:.85,seasonal_off:.6,rescue_tube:.45,none:.25},
-  rip:{lagoon:.15,reef_shielded:.3,open_beach:.7,pocket_beach:.85,channel_reef:1},
+  // Island records also use the short shapes open, pocket and bay. Without these keys rip() fell
+  // back to .7 for 38 beaches, so pocket coves read as open beaches. Bays keep the open beach weight.
+  rip:{lagoon:.15,reef_shielded:.3,open_beach:.7,pocket_beach:.85,channel_reef:1,open:.7,pocket:.85,bay:.7},
   ceil:{snorkel:2,swim:3,walk:6},
   th:{ks:1.5,ksb:3,kw:10,kt:1,rb:.7,rb2:2},
   wt:{
@@ -4223,7 +4225,99 @@ function surfDataStale(){
   if(!(t instanceof Date) || isNaN(t.getTime())) return true; // never fetched / failed → treat as stale
   return (Date.now() - t.getTime()) > MAX_DATA_AGE_MS;
 }
-function eff(surf,sd,b){const a=(sd-b.facing+360)%360,n=a>180?a-360:a;return surf*Math.max(0,Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
+/* WAVE HEIGHT COPY start */
+const FEED_CAL={surf:{factor:1.12},wind:{addMph:4.0}},EXPOSURE_FLOOR=0.30;   // the numbers of FEED_CAL in index.html that this copy asks for
+// T2 EXPOSURE FLOOR applied: Math.max(0,…) → Math.max(EXPOSURE_FLOOR,…). The floor only
+// RAISES the lower bound of the cosine factor, so eff() is MONOTONIC-UP vs the old form
+// for every (facing, swell) pair. surf here is already SURF_CAL-calibrated upstream.
+// ── SOUTH-SWELL FIX (staged 2026-06-24; see weather-validation/MAG-MEMO.md) ──────────
+// proj(dir,b): the legacy exposure law — floored cosine of (swell vs facing) × static reef
+// damp. Factored out UNCHANGED so eff() reuses it per sea-state partition.
+// NORTH SWELL ONTO WEST SHORES. Long period swell from the northwest through the northeast bends onto
+// a west shore well past 90 degrees off, so there the floor rises from 0.30 to as much as 0.60. It ramps
+// in from 9 to 12 second periods and fades out from 120 to 160 degrees off the way the beach faces.
+// Reefs, lagoons and every other shore keep EXPOSURE_FLOOR. Never under the floor, so it can only raise
+// a reading. Scored against NWS surf forecasts, winters 2024-25 to 2026-27.
+const BEND={shores:{'West Side':true,'Leeward':true},peak:.6,T0:9,T1:12,offFull:120,offNone:160,swLo:285,swHi:45,faceLo:210,faceHi:300};
+function swellFloor(dir,T,b){
+  if(!BEND.shores[b.r]||b.reef||b.morph==='lagoon'||b.facing<BEND.faceLo||b.facing>BEND.faceHi)return EXPOSURE_FLOOR;
+  if(!Number.isFinite(T)||(dir<BEND.swLo&&dir>BEND.swHi))return EXPOSURE_FLOOR;
+  const n=Math.abs((dir-b.facing+540)%360-180),u=x=>Math.max(0,Math.min(1,x));
+  return EXPOSURE_FLOOR+(BEND.peak-EXPOSURE_FLOOR)*u((T-BEND.T0)/(BEND.T1-BEND.T0))*u((BEND.offNone-n)/(BEND.offNone-BEND.offFull));
+}
+// These two shores show their most exposed beach, hazard listings included, not the average of the rated
+// ones: the average left out Polihale, Mākaha and Yokohama and read green on most big west days.
+function shoreShowsTop(region){return !!BEND.shores[region]}
+function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
+// hCal(h): calibrate a partition height the SAME monotonic-up way as the legacy total (T1 surf
+// factor) — max(h, h×factor) can only hold or raise.
+function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}
+// REEF RELAXATION (Bug 2). A head-on, long-period SOUTH swell wraps onto a south-facing reef far
+// more than the blunt static 0.4 damp allows (Poʻipū read ~0.7 ft on a real 3–5 ft day). Relax
+// 0.4 → up to 1.0, period-ramped, ONLY when BOTH a south-sector swell SOURCE (swLo–swHi) AND a
+// south FACING (faceLo–faceHi) apply — so winter NW reef breaks (wrong facing AND wrong source)
+// are excluded and stay at 0.4. reefFactor ∈ [0.4,1.0] ALWAYS ⇒ never below static 0.4 ⇒
+// monotonic-up by construction. Constants are STAGED [assumption] pending the NWS-SRF backtest.
+const REEF={base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225};
+function reefFactor(dir,T,cosOn,b){
+  if(!b.reef)return 1;
+  if(!(cosOn>0)||!Number.isFinite(T)||dir<REEF.swLo||dir>REEF.swHi||b.facing<REEF.faceLo||b.facing>REEF.faceHi)return REEF.base;
+  const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));
+  return REEF.base+r*(REEF.max-REEF.base);
+}
+// eff(surf,sd,b,pt): effective on-beach surf. STARTS at the legacy value surf×proj(dominant)
+// — byte-identical to the old eff — then credits each ON-FACING sea-state PARTITION (Bug 1: the
+// single dominant-direction collapse discarded the head-on south swell the model already has).
+// Swell branch uses reefFactor (Bug 2); wind-wave branch keeps static 0.4 via proj(). Every step
+// is Math.max(v, non-negative) ⇒ eff_new ≥ eff_legacy for ALL inputs (monotonic-up: can never
+// under-warn vs today, can never lower a reading). pt is OPTIONAL: absent (SNAP/offline/old cached
+// proxy without partitions) ⇒ branches skipped ⇒ returns exactly the legacy value. NO period
+// amplifier on top — that rejected knob tripped winter 'Surf Too High' (see MAG-MEMO).
+function eff(surf,sd,b,pt){
+  let v=surf*proj(sd,b,pt?pt.period:null);
+  if(pt){
+    if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
+      const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
+      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+    }
+    if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
+      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));
+  }
+  return v;
+}
+// One forecast date from the proxy's per shore daily block (_px.smd), shaped like LIVE.shores so
+// effShore() reads both. Matched by date, never by position. A shore with no finite wave height for
+// that date is left out, and getShoreConditions() then shows the island-wide number unscaled.
+function shoreDay(smd,date){
+  let out=null;
+  for(const [rg,m] of Object.entries(smd||{})){
+    const i=(m&&Array.isArray(m.time))?m.time.indexOf(date):-1;
+    const v=k=>(i>=0&&m[k]&&Number.isFinite(m[k][i]))?m[k][i]:null;
+    const h=v('wave_height_max'), dir=v('wave_direction_dominant');
+    if(h===null||dir===null) continue;
+    (out=out||{})[rg]={
+      surf:+hCal(h).toFixed(1), swell_dir:Math.round(dir), period:Math.round(v('wave_period_max')??0),
+      sw_h:v('swell_wave_height_max'), sw_t:v('swell_wave_period_max'), sw_d:v('swell_wave_direction_dominant'),
+      ww_h:v('wind_wave_height_max'), ww_t:v('wind_wave_period_max'), ww_d:v('wind_wave_direction_dominant')
+    };
+  }
+  return out;
+}
+// Effective surf for a beach: the single marine point, raised by the beach's own shore point
+// when the proxy sent one (LIVE.shores, keyed by b.r). Max of the two, so a shore point can only
+// make a beach read bigger. Hilo no longer reads Kona's sea on a big east swell.
+// swell_side: the side whose point the beach reads instead, where its own side's lies off another coast
+// (Pololū looks north, and Kohala's point is off the west coast).
+// swell_facing: the other ways the water is open to swell, where the way the beach faces misses them, one
+// direction or a list. The largest reading counts, so one more way in can only raise it. Chosen against a year of
+// the University of Hawaiʻi's nearshore wave model (scripts/test_facing.py). Wind and alert matching keep b.facing.
+function effShore(D,b){
+  const base=eff(D.surf,D.swell_dir,b,D);
+  const sh=D.shores&&D.shores[b.swell_side||b.r];
+  const v=(sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;
+  return b.swell_facing==null?v:[].concat(b.swell_facing).reduce((m,f)=>Math.max(m,effShore(D,Object.assign({},b,{facing:f,swell_facing:null}))),v);
+}
+/* WAVE HEIGHT COPY end */
 function oc(wind,wd,b){const a=(wd-b.facing+360)%360,n=a>180?a-360:a;return wind*Math.cos(n*Math.PI/180)}
 function rip(b,c){return cl((C.rip[b.morph]||.7)*Math.min(1.5,(c.per||10)/12)*(c.tt==='falling'?1.2:1)*.6)}
 function bw(b,c){return b.stream&&c.rain>=(b.rain_mm||30)}
@@ -4888,6 +4982,34 @@ async function nwsRefresh(){ await nwsFetch(); await nwsTick(); }
   };
   getCond=async b=>{ const c=await c0(b); c.nws=nwsFor(b); c.nws_soon=nwsAhead(b,c.nws); c.flood=nwsFloodOn(b); c.doh=shutBy(b); if(c.nws){ c.es=SURF_UNAVAILABLE; c.surf_unknown=true; } return c; };
   fetchLive=async()=>{ await Promise.all([f0(),nwsFetch(),dohGet()]); };
+  // The rental car map is older still. It asks for the waves at one point, so its four sides all had the sea off Līhuʻe, and it reads the waves and
+  // the wind without the corrections of the map (FEED_CAL). Here it gets what the map reads, from our own feed: that point with its swell and its
+  // wind waves apart, and one off each side (LIVE.shores). With no answer it keeps what its own fetch brought. Its west side shows its most
+  // exposed beach, as on the map, and a bigger number there never makes the side greener.
+  if(!/_px\.sm/.test(f0)){
+    const fin=v=>Number.isFinite(v)?v:null, f1=fetchLive, g2=getRegionConditions, q2=regionStatus, RANK={neutral:0,good:0,ok:1,poor:2};
+    const sea=m=>m&&Number.isFinite(m.wave_height)?{surf:+hCal(m.wave_height).toFixed(1),swell_dir:Math.round(m.wave_direction??0),period:Math.round(m.wave_period??0),
+      sw_h:fin(m.swell_wave_height),sw_t:fin(m.swell_wave_period),sw_d:fin(m.swell_wave_direction),ww_h:fin(m.wind_wave_height),ww_t:fin(m.wind_wave_period),ww_d:fin(m.wind_wave_direction)}:null;
+    fetchLive=async()=>{
+      const was=LIVE, days=FORECAST, ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),8000);
+      const px=fetch('/api/wx?k=live&lat=21.98&lon=-159.37&island=kauai',{signal:ctrl.signal}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t));
+      await f1();
+      const j=await px, one=j&&j.s&&sea(j.s.current);
+      if(LIVE&&LIVE!==was){
+        LIVE.wind+=FEED_CAL.wind.addMph;
+        if(one) Object.assign(LIVE,one,{surf_unknown:false,shores:Object.fromEntries(Object.entries(j.sm||{}).map(([r,m])=>[r,sea(m)]).filter(x=>x[1]))});
+        else if(Number.isFinite(LIVE.surf)) LIVE.surf=+hCal(LIVE.surf).toFixed(1);
+      }
+      if(FORECAST&&FORECAST!==days) FORECAST.forEach(f=>{ f.wind+=FEED_CAL.wind.addMph; if(!f.surf_unknown) f.es=+hCal(f.es).toFixed(1); });
+    };
+    let flat=false;
+    getRegionConditions=r=>{
+      const c=g2(r);
+      if(c&&!c.surf_unknown&&shoreShowsTop(r)) c.es=flat?0:Math.max(c.es,...B.filter(b=>b.r===r).map(b=>(scored[b.id]||{})._c).filter(x=>x&&!x.surf_unknown).map(x=>x.es));
+      return c;
+    };
+    regionStatus=r=>{ const now=q2(r); if(!shoreShowsTop(r)) return now; flat=true; const calm=q2(r); flat=false; return RANK[calm]>RANK[now]?calm:now; };
+  }
   rescore=async()=>{
     // A forecast day with an alert on any shore shows no surf number and no water call.
     (Array.isArray(FORECAST)?FORECAST:[]).forEach((f,i)=>{ const d=_nwsDay(i); if(nwsArea(null,d[0],d[1])){ f.es=SURF_UNAVAILABLE; f.surf_unknown=true; } });
@@ -4954,26 +5076,64 @@ function gate(b,c){
   if(b.black&&!b.intents.length)return 'No Safe Activities';
   return null;
 }
-// Same floor as steward.html: an unguarded beach with a recorded drowning (b.drown) is never
-// shown as family friendly, even on a calm day. It only ever removes the tag.
-function kidHazardFloor(b){ return !!b.drown && noLifeguard(b); }
-function kidOK(b,c){return b.kid&&b.sandy&&!kidHazardFloor(b)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&c.rating<=1&&!b.black}
+function kidOK(b,c){return b.kid&&b.sandy&&!kidHazardFloor(b,c)&&!c.surf_unknown&&c.es<=C.th.ks&&b.sb<=C.th.ksb&&c.wind<=C.th.kw&&c.tide>=C.th.kt&&!bw(b,c)&&c.rating<=1&&!b.black}
+/* BEACH SCORE COPY start */
+// North-facing beaches (within 45° of due north) take Kauaʻi's winter swell. Nov–Mar
+// (c.mo 10,11,0,1,2) is the accepted North Shore high-surf season — Hanalei's own caption
+// reads "closes to swimming roughly November through March". c.mo is today's month.
+function northWinter(b,c){const f=b.facing;return (f<=45||f>=315)&&(c.mo>=10||c.mo<=2)}
+// Off-model hazard floor for child-safety. MONOTONIC: only ever REMOVES the kid-safe tag,
+// never grants it. Closes two hazards the nearshore wave model cannot see on a calm reading:
+//  (1) intrinsic — an UNGUARDED beach with a documented in-water fatality (b.drown) is never
+//      auto-tagged "kid-safe", even model-calm; an unwatched drowning spot is not a kid pick.
+//  (2) seasonal — a drowning-history beach WITHOUT a full-time guard, on a north-facing shore
+//      in winter, when distant-swell channel/exit currents run under a calm nearshore number.
+// Full-time-guarded beaches (Lydgate's walled lagoon, Poʻipū, Kalapakī) are exempt from (2)
+// and, lacking b.lg==='none', from (1) — genuinely-safe guarded/summer use is preserved.
+// A beach is unguarded iff b.lg says so. NEVER use b.lg_hours as the proxy: it is a DISPLAY
+// string, and 8 records set it to the non-empty text "No lifeguard" (or "No lifeguard —
+// closest at Haena"), which is TRUTHY. So !!b.lg_hours reported those beaches as GUARDED and
+// silently suppressed every no-lifeguard warning below — big-surf hazard, the amber danger
+// state, the "no lifeguard" reason — on exactly the unguarded beaches that need them.
+// Missing lg counts as unguarded: the less reassuring default is the safe one.
+function noLifeguard(b){ return !b.lg || b.lg === 'none'; }
+function kidHazardFloor(b,c){
+  // drown_zone:'channel' = the documented fatality is OUTSIDE the swimmable water, in a reef
+  // channel this app already surfaces as its own CHANNELS hazard with its own warning. That
+  // should not blanket-disqualify a protected lagoon that is calm and family-usable inside the
+  // reef. Opt-in per record; absent (every other beach) keeps the original rule unchanged.
+  // Only rule (1) is exempted — rule (2) below still pulls these beaches in winter.
+  if(b.drown&&b.drown_zone!=='channel'&&b.lg==='none')return true;
+  if(b.drown&&b.lg!=='full_time'&&northWinter(b,c))return true;
+  return false;
+}
 function score(b,c,ints){
   // Warning-only beaches always show, never hidden
   if(b.warning_only)return{status:'warning',reason:b.danger,sc:{},kid:false,top:[]};
   const fail=gate(b,c);
   if(fail)return{status:'hidden',reason:fail,sc:{},kid:false,top:[]};
   const lm=C.lm[b.lg]||.25,r=rip(b,c),bwf=bw(b,c)?0:1;
+  // Winter off-model rip: a drowning-history north-facing beach in the Nov–Mar swell season
+  // has channel/exit currents the nearshore surf number underreads on a calm reading. Drop
+  // the in-water recs (snorkel/swim) — the same beach keeps them Apr–Oct. Only ever REMOVES.
+  const offSeasonRip=b.drown&&b.lg!=='full_time'&&northWinter(b,c);
   const sc={};
-  if(ints.includes('snorkel')&&b.intents.includes('snorkel'))
-    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.max(0,Math.pow(1-Math.max(0,c.oc)/15,1.5))+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
-  if(ints.includes('swim')&&b.intents.includes('swim'))
+  // SURF-CEILING GATE (safety, monotonic-toward-caution). ws() only zeros the WAVE
+  // sub-score past a ceiling — the wind/tide/rip/lifeguard/depth terms still sum to a
+  // positive score, so a too-rough beach used to keep RECOMMENDING snorkel/swim (they
+  // leaked into `top`, the chips, the bestTime window, and the "snorkel close to shore"
+  // tip) even when the hero strip already flagged them red. Drop the whole activity once
+  // effective surf exceeds the SAME ceiling _intentV uses for its red verdict (snorkel 2 ft,
+  // swim 3 ft, tidepools 2 ft). This can only REMOVE a recommendation, never add one.
+  if(ints.includes('snorkel')&&b.intents.includes('snorkel')&&c.es<=C.ceil.snorkel&&!offSeasonRip)
+    sc.snorkel=cl((C.wt.snorkel.wave*ws(c.es,C.ceil.snorkel)+C.wt.snorkel.wind*Math.pow(Math.max(0,1-Math.max(0,c.oc)/15),1.5)+C.wt.snorkel.tide*gs(c.tide,2.5,1.5)+C.wt.snorkel.rip*Math.max(0,1-r*r)+C.wt.snorkel.lg*lm+C.wt.snorkel.depth*(b.depth<6?1:b.depth<10?.8:.5))*(b.sq/10)*bwf*C.isf);
+  if(ints.includes('swim')&&b.intents.includes('swim')&&c.es<=C.ceil.swim&&!offSeasonRip)
     sc.swim=cl((C.wt.swim.wave*ws(c.es,C.ceil.swim)+C.wt.swim.wind*Math.max(0,1-Math.abs(c.oc)/20)+C.wt.swim.tide*gs(c.tide,2,1.8)+C.wt.swim.rip*Math.max(0,1-r*r)+C.wt.swim.lg*lm+C.wt.swim.sb*Math.max(0,1-b.sb*c.es/30))*bwf*C.isf);
   if(ints.includes('sunset')&&b.intents.includes('sunset')){
     const fd=Math.abs(((b.facing-270)+360)%360),fn=fd>180?360-fd:fd;
     sc.sunset=cl(C.wt.sunset.facing*Math.max(.1,1-fn/180)+C.wt.sunset.cloud*Math.max(0,1-c.cloud/100)+C.wt.sunset.wind*Math.max(0,1-c.wind/18)+C.wt.sunset.crowd*crowd(c.dow,c.h));
   }
-  if(ints.includes('tidepools')&&b.intents.includes('tidepools')&&b.tidal)
+  if(ints.includes('tidepools')&&b.intents.includes('tidepools')&&b.tidal&&c.es<=2)
     sc.tidepools=cl(C.wt.tidepools.tide*gs(c.tide,.3,.4)+C.wt.tidepools.wave*ws(c.es,2)+C.wt.tidepools.wind*Math.max(0,1-c.wind/20));
   if(ints.includes('photography')&&b.intents.includes('photography')){
     const s=b.scenic/10;
@@ -4982,10 +5142,11 @@ function score(b,c,ints){
   if(ints.includes('walk')&&b.intents.includes('walk')&&b.len>=200)
     sc.walk=cl(C.wt.walk.wind*Math.max(0,1-c.wind/20)+C.wt.walk.wave*ws(c.es,C.ceil.walk)+C.wt.walk.uv*Math.max(0,1-Math.max(0,c.uv-9)/6)+C.wt.walk.len*Math.min(1,b.len/5000));
   const mx=Math.max(...Object.values(sc),0);
-  const status=mx>=C.green?'green':mx>=C.yellow?'yellow':'hidden';
+  const status=mx>=C.green&&!c.nws_soon&&!c.flood?'green':mx>=C.yellow?'yellow':'hidden';   // no green within 24 hours of a surf alert, nor in the area of a flood alert
   const top=Object.entries(sc).sort((a,b2)=>b2[1]-a[1]).slice(0,2).map(([k])=>k);
   return{status,sc,kid:kidOK(b,c),top};
 }
+/* BEACH SCORE COPY end */
 
 // CONDITIONS — OFFLINE SNAPSHOT (2026-04-25, Kauai late April)
 // Live data replaced with snapshot. Edit SNAP below to test different scenarios.
@@ -5427,12 +5588,12 @@ async function getCond(b){
   // treated as a fetch failure: surf reads "unavailable", never a current calm "go".
   const surfUnknown = !!(D && D.surf_unknown) || !Number.isFinite(D.surf) || surfDataStale();
   const c = {
-    es: surfUnknown ? SURF_UNAVAILABLE : eff(D.surf,D.swell_dir,b),
+    es: surfUnknown ? SURF_UNAVAILABLE : effShore(D,b),
     oc:oc(D.wind,D.wd,b),
     tide:D.tide, per:D.period, tt:D.tt,
     wind:D.wind, cloud:D.cloud, uv:uvDay,
     rain:D.rain, rating:0,
-    golden, dow:new Date().getDay(), h
+    golden, dow:new Date().getDay(), mo:new Date().getMonth(), h
   };
   c.surf_unknown = surfUnknown;
   // Brown-water flag. bw(b,c) reads c.rain (mm×10, app convention) against the
@@ -5518,9 +5679,6 @@ function initMap(){
   }
 }
 
-// A beach is unguarded when b.lg says so, or says nothing. Never test b.lg_hours: it is display
-// text, and "No lifeguard" there counts as true, which hid the big surf warning at unguarded beaches.
-function noLifeguard(b){ return !b.lg || b.lg === 'none'; }
 // Drowning-hazard predicate — true if this beach in current conditions is
 // dangerous enough to warrant the unmistakable "do not enter" pictogram
 // rather than the regular green/amber/red disk. Triggers a stronger visual
@@ -5835,7 +5993,7 @@ function renderActs(){
   // Beaches: kid-friendly beach pins only — first filter, default for the Family tab.
   if(sub === 'beaches'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only || kidHazardFloor(b))return;
+      if(!b.kid || b.warning_only || kidHazardFloor(b,{mo:new Date().getMonth()}))return;
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -5853,7 +6011,7 @@ function renderActs(){
   });
   if(sub === 'all'){
     B.forEach(b=>{
-      if(!b.kid || b.warning_only || kidHazardFloor(b))return;
+      if(!b.kid || b.warning_only || kidHazardFloor(b,{mo:new Date().getMonth()}))return;
       const r=scored[b.id]||{status:'green',kid:true};
       const mk=L.marker([b.lat,b.lon],{icon:mkIcon(b,r)}).addTo(map);
       mk.on('click',()=>openSheet(b.id));
@@ -7754,7 +7912,7 @@ function subtabCountsFor(tabName){
 }
 
 function familyFilterCounts(){
-  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only && !kidHazardFloor(b)).length : 0;
+  const beaches  = (typeof B !== 'undefined') ? B.filter(b => b.kid && !b.warning_only && !kidHazardFloor(b,{mo:new Date().getMonth()})).length : 0;
   const hazards  = (typeof B !== 'undefined') ? B.filter(b => b.warning_only).length : 0;
   const easyHikes = (typeof HIKES !== 'undefined') ? HIKES.filter(h => h.difficulty === 'easy').length : 0;
   const c = (t) => ACTS.filter(a => a.type === t).length;

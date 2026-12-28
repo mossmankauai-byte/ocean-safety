@@ -9,6 +9,7 @@
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
 //   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane, tropical storm and flood alerts for Hawaii)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
+//   /api/wx?k=hours&island=kauai                        -> { at, h: { <region name>: hourly marine block } } (today by the hour per shore, for the day bands of the Dashboard)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
 // param only ever indexes the fixed in-code ISLAND_WX map (unknown -> kauai), and USGS gauge
@@ -164,6 +165,25 @@ async function cards(url) {
   return answer({ at: out.at, b: out.b }, 200, out.whole ? 'public, durable, s-maxage=1800, stale-while-revalidate=1800' : brief);
 }
 
+// The sea off each shore of one island for every hour of today, for the day bands in the Dashboard's desk notes. k=live has a
+// shore's reading now and its highest of the day, and hours at the island's one point alone: on Dec 27 2026 that point read
+// 6.9 feet with 10 off the north shore. Four small readings, asked for once in 10 minutes however many desks are open. Only the
+// exact request is answered, as for the cards. A shore without hours is left out, and the desk then counts its reading now.
+async function hours(url) {
+  const island = url.searchParams.get('island') || '';
+  const shores = Object.hasOwn(SHORE_PTS, island) && url.search === '?k=hours&island=' + island ? SHORE_PTS[island] : null;
+  if (!shores) return json({ error: 'bad request' }, 400);
+  const pts = [...new Set(Object.values(shores).map(String))];
+  const [, m] = await waves({ m: pts.map((p) => p.split(',')), b: {} }, `&current=wave_height&hourly=${MAR_HRLY}&forecast_days=1`);
+  const list = [].concat(m || []), h = {};
+  for (const [region, p] of Object.entries(shores)) {
+    const r = list[pts.indexOf(String(p))];
+    if (r && r.hourly && Array.isArray(r.hourly.time) && Array.isArray(r.hourly.wave_height)) h[region] = r.hourly;
+  }
+  const body = { at: new Date().toISOString(), h };
+  return Object.keys(h).length === Object.keys(shores).length ? json(body) : new Response(JSON.stringify(body), { status: 200, headers: BRIEF });
+}
+
 async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -196,6 +216,7 @@ export default async (req) => {
 
   if (k === 'alerts') return alerts();
   if (k === 'cards') return cards(url);
+  if (k === 'hours') return hours(url);
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');

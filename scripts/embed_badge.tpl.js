@@ -7,7 +7,7 @@
   var SITE="https://oceansafety.app";
   // island: [label, hub path, center lat, center lon]
   var ISL={"kauai":["Kauaʻi","/today/",21.9788,-159.3672],"maui":["Maui","/maui/today/",20.8893,-156.4729],"oahu":["Oʻahu","/oahu/today/",21.3069,-157.8583],"hawaii":["Hawaiʻi Island","/big-island/today/",19.64,-155.9969]};
-  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, shore, NWS zone, long north swell bends in, a second way open to swell, a stream reaches the sea]}
+  // island: {beach id: [name, lat, lon, sheltered, category s=swim c=conditional n=not a swimming beach, h=people swim here but it has known hazards, facing in degrees, reef, the side whose sea it reads, NWS zone, long north swell bends in, other ways open to swell (one or a list), a stream reaches the sea]}
   var DATA=__DATA__;
   // island: {beach id: who closed the park and the date of the notice}. A closed park says so before anything else.
   var SHUT=__SHUT__;
