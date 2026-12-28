@@ -13,6 +13,8 @@
  * 5. A State water advisory on a beach: its card opens with the State's words, the call is to stay out, it is no kids pick, no green pin and has no
  *    good time in the water. One for a whole island closes only the beaches where a stream reaches the sea. A list that could not be read, or
  *    that is older than three hours, changes nothing. Under a tsunami warning the advisory is not named.
+ * 6. The tours: with another sea off every side of the island on each of seven days, a tour reads on both copies what it reads on the map, the
+ *    height of its own sea included. The same with a surf alert on the south shores alone, when the strip of days shows no surf number.
  * The alerts of the Weather Service on these copies are in run.mjs, big.mjs and flood.mjs.
  */
 import fs from 'node:fs';
@@ -32,13 +34,15 @@ const server = await new Promise((done) => { const s = http.createServer((q, r) 
 const host = `http://127.0.0.1:${server.address().port}`, browser = await pw.chromium.launch();
 // Wednesday, January 6, 2027, 10 AM in Hawaiʻi. The phone is in New York, where it is 3 PM.
 const NOW = '2027-01-06T20:00:00Z', big = JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/big.json'), 'utf8'))[0];
-async function open(file, isl, water, now = NOW, features = []) {
+async function open(file, isl, water, now = NOW, features = [], feed = null) {
   const page = await (await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, timezoneId: 'America/New_York' })).newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
   await page.clock.setFixedTime(new Date(now));
   await page.route('**/*', (r) => (r.request().url().startsWith(host) ? r.continue() : r.abort()));
   await page.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: now, features }) }));
   await page.route(/\/api\/water/, (r) => (water ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(water) }) : r.fulfill({ status: 503, body: '' })));
+  // the map and steward.html ask our own feed, the rental car map asks the weather service it comes from as well
+  if (feed) for (const [url, body] of [[/\/api\/wx\?k=live/, feed], [/\/\/api\.open-meteo\.com/, feed.w], [/\/\/marine-api\.open-meteo\.com/, feed.s]]) await page.route(url, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }));
   await page.addInitScript((i) => { try { localStorage.setItem('os_island', i); } catch (e) {} }, isl);
   await page.goto(`${host}/${file}?island=${isl}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof getCond === 'function' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0, null, { timeout: 30000, polling: 100 });
@@ -141,6 +145,52 @@ for (const file of ['steward.html', 'p/demo.html']) {
   const t = await open(file, 'kauai', { at: big.now, adv: { kauai: [{ type: 'brown', place: 'Poipu Beach', beaches: ['poipu'], ...POSTED }] } }, big.now, big.features);
   const g = await t.page.evaluate(() => { openSheet('poipu'); return { ev: (nwsBig() || {}).ev, note: sc().querySelectorAll('[data-doh]').length }; });
   ok(g.ev && !g.note, `${file}: beside a ${g.ev} the card names a water advisory`); await t.page.context().close();
+}
+
+// 6. The tours, against the map.
+{
+  const SIDES = new Function('NORTH_MAUI', `return ${/const SHORE_PTS = (\{[\s\S]*?\n\});/.exec(fs.readFileSync(path.join(root, 'netlify/functions/wx.mjs'), 'utf8'))[1]}`)([]);
+  const dates = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(NOW) - 36e6 + i * 864e5).toISOString().slice(0, 10)), day7 = (f) => dates.map((d, i) => f(d, i)), FT = [0.6, 2.4, 4.6, 9, 1.4, 6.4, 3.2];
+  const sea = (dir, k) => ({ current: { wave_height: FT[k % 7], wave_direction: dir, wave_period: 11 }, daily: { time: dates, wave_height_max: day7((d, i) => FT[(i + k) % 7]), wave_direction_dominant: day7(() => dir), wave_period_max: day7(() => 11) } });
+  const live = (isl) => {
+    const one = sea(330, 3), off = Object.keys(SIDES[isl]).map((s, k) => [s, sea(/North|Central/.test(s) ? 340 : /South|Honolulu|Ka\u02bb\u016b/.test(s) ? 200 : /West|Leeward|Kona|Kohala/.test(s) ? 270 : 70, k * 2)]);
+    return { w: { current: { temperature_2m: 78, relative_humidity_2m: 70, precipitation: 0, cloud_cover: 20, wind_speed_10m: 8, wind_direction_10m: 60, uv_index: 6 },
+      hourly: { time: dates.flatMap((d) => Array.from({ length: 24 }, (_, h) => `${d}T${String(h).padStart(2, '0')}:00`)), precipitation: Array(168).fill(0), precipitation_probability: Array(168).fill(10), temperature_2m: Array(168).fill(78), cloud_cover: Array(168).fill(20), wind_speed_10m: Array(168).fill(8), wind_direction_10m: Array(168).fill(60), uv_index: Array(168).fill(5), weather_code: Array(168).fill(1) },
+      daily: { time: dates, temperature_2m_max: day7(() => 82), temperature_2m_min: day7(() => 70), precipitation_sum: day7((d, i) => (i === 4 ? 9 : 0)), precipitation_probability_max: day7(() => 10), wind_speed_10m_max: day7((d, i) => (i === 6 ? 25 : 9)), uv_index_max: day7(() => 8), cloud_cover_mean: day7(() => 20), weather_code: day7(() => 1), sunrise: day7((d) => `${d}T07:15`), sunset: day7((d) => `${d}T18:08`) } },
+      s: one, td: null, q: null, sm: Object.fromEntries(off.map(([s, m]) => [s, m.current])), smd: Object.fromEntries(off.map(([s, m]) => [s, m.daily])) };
+  };
+  const south = structuredClone(JSON.parse(fs.readFileSync(path.join(root, 'tests/nws/cases.json'), 'utf8')).find((c) => c.name === 'south_summer').features);
+  for (const f of south) Object.assign(f.properties, { onset: '2027-01-06T16:00:00Z', ends: '2027-01-08T04:00:00Z' });   // today and tomorrow
+  const calls = async (file, isl) => {
+    const { page, errors } = await open(file, isl, list({}), NOW, [], live(isl));
+    const out = await page.evaluate(async ([south, strips]) => {
+      await fetchLive(); const got = {};
+      for (const [k, fs] of [['no alert', []], ['an alert in the south', south], ['the alert is over', []]]) {
+        NWS.list = nwsRead({ features: fs }); await rescore();
+        got[k] = [0, 1, 2, 3, 4, 5, 6].map((d) => { const c = getDayConditions(d); return TOURS_LIBRARY.map((t) => { const m = matchTour(t, c); return { id: t.id, water: t.category === 'water', level: m.level, say: `${m.badge ? m.badge + ': ' : ''}${m.reason}`, es: m.es == null ? null : +m.es.toFixed(3) }; }); });
+        got[k + ', surf'] = FORECAST.map((f) => (f.es >= SURF_UNAVAILABLE || f.surf_unknown ? null : +f.es.toFixed(3)));
+        if (strips) { openToursSheet(); got[k + ', sheet'] = [0, 1, 2, 3, 4, 5, 6].map((d) => { selectTourDate(d); return txt(sc()); }); }
+      }
+      return got;
+    }, [south, true]);
+    ok(!errors.length, `${file} ${isl} tours: ${errors[0]}`); await page.context().close(); return out;
+  };
+  let own = 0, open2 = 0, calmer = 0;
+  await Promise.all(['kauai', 'maui', 'oahu', 'hawaii'].map(async (isl) => {
+    const [map, ...copies] = await Promise.all(['index.html', 'steward.html', ...(isl === 'kauai' ? ['p/demo.html'] : [])].map((f) => calls(f, isl)));
+    // An alert that is over leaves nothing behind: the number of each day is back and every boat reads as before
+    copies.concat(map).forEach((copy, n) => { const at = `${n === copies.length ? 'index.html' : ['steward.html', 'p/demo.html'][n]} ${isl}`, was = JSON.stringify(copy['no alert, surf']);
+      ok(JSON.stringify(copy['the alert is over, surf']) === was && !/null/.test(was) && JSON.stringify(copy['the alert is over']) === JSON.stringify(copy['no alert']), `${at}: once the alert is over the days read ${JSON.stringify(copy['the alert is over, surf'])}, before it ${was}`); });
+    for (const k of ['no alert', 'an alert in the south']) copies.concat(map).forEach((copy, n) => copy[k].forEach((l, d) => {
+      const at = `${n === copies.length ? 'index.html' : ['steward.html', 'p/demo.html'][n]} ${isl}, ${k}, day ${d}`, page = copy[`${k}, sheet`][d], shown = l.filter((t) => t.level !== 'no');
+      l.forEach((t, i) => { ok(JSON.stringify(t) === JSON.stringify(map[k][d][i]), `${at}: ${t.id} reads ${t.level}, "${t.say}", ${t.es} ft. On the map ${JSON.stringify(map[k][d][i])}`); if (t.es != null) { own++; if (k !== 'no alert' && d < 2) open2++; } });
+      // the sheet itself: each tour on it with its reason and its height, and "Calmer" only beside less than 2 feet
+      ok((page.match(/ft surf where you go/g) || []).length === shown.filter((t) => t.es != null).length, `${at}: the sheet gives ${(page.match(/ft surf where you go/g) || []).length} heights, ${shown.filter((t) => t.es != null).length} tours have one`);
+      const calm = (page.match(/Calmer (today|\w{3})/g) || []).length; ok(calm <= shown.filter((t) => t.level === 'yes' && t.es != null && t.es < 2).length, `${at}: ${calm} boats read calmer`); calmer += calm;
+      ok(!/undefined|\bNaN\b/.test(page), `${at}: ${(/.{30}(undefined|NaN)/.exec(page) || [''])[0]}`);
+    }));
+  }));
+  ok(own > 200 && open2 > 6 && calmer > 5, `tours: ${own} own seas, ${open2} of them beside an alert on another shore, ${calmer} badges that say calmer, so little is tested`);
 }
 
 await browser.close(); server.close();

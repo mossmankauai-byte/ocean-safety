@@ -111,9 +111,11 @@ def load_dicts():
           "process.stdout.write(JSON.stringify(window.I18N))")
     d = json.loads(subprocess.check_output(["node", "-e", js, str(ROOT)]))
     extra = json.loads((ROOT / "scripts" / "data" / "lang-beach-text.json").read_text(encoding="utf-8"))
+    # The words of this file come first: it was written for the pages, in the house spelling. Until December 28, 2026 most of its texts
+    # differed from the app's by a long dash and so never met the app's own translation of the same line.
     for k, v in extra.items():
         for lang in ("ja", "hi"):
-            d[lang].setdefault(k, v[lang])
+            d[lang][k] = v[lang]
     return d
 
 
@@ -283,7 +285,7 @@ def hub_page(lang, beaches, D):
     n = len(beaches)
     url = SITE + HUB_PATH[lang]
     other = "hi" if lang == "ja" else "ja"
-    alts = [(lang, url), (other, SITE + HUB_PATH[other]), ("x-default", SITE + HUB_PATH["ja"])]
+    alts = [(lang, url), (other, SITE + HUB_PATH[other]), ("en", SITE + "/"), ("x-default", SITE + "/")]   # the home page names both in turn
     parts = [f"<h1>{esc(t['hub_h1'])}</h1>", f'<p class="sub">{esc(t["hub_lead"].format(n=n))}</p>',
              f'<a class="cta" href="{SITE}/?lang={lang}">{esc(t["hub_cta"])}<small>{esc(t["cta_sub"])}</small></a>']
     if lang == "ja" and (ROOT / "scripts" / "data" / "guide_content_ja.json").exists():

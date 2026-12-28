@@ -13,6 +13,9 @@ How a page is made
   * Each beach is placed on a shore by the direction its record says it faces
     (`facing` in data/<island>.js, or the B array in index.html for Kauai).
   * Lifeguard and hazard facts come from that beach's own record.
+  * How high the sea stands off each beach on a typical day of the season comes from scripts/data/wave_months.json, in the words
+    of scripts/wave_months.py. On Hawaiʻi Island the State's line does not lead to the smaller waves: its south facing coast, Kaʻū,
+    has no lifeguard for now and 4 to 5 feet all year, and until Dec 28 2026 the answer on where to swim in winter named that side.
   * A season page states the usual pattern, never today's forecast and never a
     verdict. It sends the reader to today's page for the beach.
   * The same banned word check as the beach pages runs on every page.
@@ -31,6 +34,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+import wave_months as W  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 STATE_SEASONS = "https://oceansafety.hawaii.gov/hawaiis-surf-seasons/"
@@ -140,11 +144,19 @@ def faqs(key, isl, season, by):
     calm_guarded = [b for b in calm_rows if T.guarded(b) and not b.get("park_closed")]      # no tower is claimed at a closed park
     m = S["month_list"]
     out = []
-    pick = calm_guarded or calm_rows
-    a = (f"The State of Hawaiʻi's surf season pattern for {S['months']} says: \"{S['intro']}\" "
-         f"For {S['label'].lower()} on {L}, the State's line for {calm} facing shores is \"{S['lines'][calm]}\" ")
-    if pick:
-        a += (f"{L} beaches on that side{' with a county lifeguard tower' if calm_guarded else ''} include {names(pick, isl, 5)}. ")
+    pick = (calm_guarded or calm_rows)[:5]
+    a = f"The State of Hawaiʻi's surf season pattern for {S['months']} says: \"{S['intro']}\" "
+    if key == "big-island":
+        pick = [b for b in by["west"] if b["r"] == "Kohala" and T.guarded(b) and not b.get("warning_only") and not b.get("park_closed")]
+        a += (f"On {L} the smallest waves are off the west facing Kohala Coast: {W.half('hawaii', kohala(by), season)} on a typical {season} day in the open "
+              f"water about half a mile out, against {W.half('hawaii', [b['id'] for b in by['south'] if b['r'] == 'Kaʻū'], season)} off the south facing Kaʻū coast. "
+              f"Kohala Coast beaches with a county lifeguard tower include {names(pick, isl)}. ")
+    else:
+        a += f"For {season} on {L}, the State's line for {calm} facing shores is \"{S['lines'][calm]}\" "
+        if pick:
+            high = W.half(isl["app"], [b["id"] for b in pick], season)
+            a += (f"{L} beaches on that side{' with a county lifeguard tower' if calm_guarded else ''} include {names(pick, isl)}. "
+                  + (f"On a typical {season} day the open water about half a mile off {'them' if len(pick) > 1 else 'it'} has {high}. " if high else ""))
     a += "That is the usual pattern, not a forecast. Check the National Weather Service surf forecast and ask a lifeguard on the day."
     out.append((f"Where can I swim on {L} in {m[1]} or {m[2]}?", a))
     adv, warn = nws(key, "north")
@@ -161,6 +173,17 @@ def faqs(key, isl, season, by):
                 f"The State of Hawaiʻi lists the {S['label'].lower()} season as {S['months']}, and the "
                 f"{other} season as {SEASONS[other]['months']}. The pattern is the same on every island."))
     return out
+
+
+def kohala(by):
+    """the beaches on the west facing Kohala Coast"""
+    return [b["id"] for b in by["west"] if b["r"] == "Kohala"]
+
+
+def waves(isl, b, season):
+    """' · Typical winter day 5 ft, one in ten over 8 ft' for the row of a beach, or '' where the park is closed or the model has no water"""
+    r = W.at(isl["app"], b["id"])
+    return "" if not r or b.get("park_closed") else f" · Typical {season} day {W.num(r[season][0])} ft, one in ten over {W.num(r[season][1])} ft"
 
 
 def href(isl, b):
@@ -200,12 +223,13 @@ def season_page(key, isl, season, beaches, style):
             f'<a class="row" href="{href(isl, b)}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(nm(b))}</span><span class="rd">{e(T.clean(b["r"]))} · '
             f'{"Park closed (" + P.shut_words(b) + ")" if b.get("park_closed") else "Lifeguard tower" if T.guarded(b) else "No lifeguard"}'
-            f'{" · Reef or breakwater in front" if T.sheltered(b) else ""}{" · Hazard warning" if b.get("warning_only") else ""}'
+            f'{" · Reef or breakwater in front" if T.sheltered(b) else ""}{" · Hazard warning" if b.get("warning_only") else ""}{waves(isl, b, season)}'
             '</span></span><span class="rarrow">→</span></a>' for b in rows)
         sections += (f'<div class="grp"><h2>{e(SHORE_LABEL[s])} in {S["label"].lower()}</h2>'
                      f'<blockquote class="q">{e(S["lines"][s])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
                      f'<p class="note">On {e(L)} that covers {e(", ".join(T.clean(r) for r in regions_on(rows)))}. A High Surf Advisory starts at '
-                     f'{adv} foot wave faces here and a warning at {warn} feet (National Weather Service Honolulu).</p>'
+                     f'{adv} foot wave faces here and a warning at {warn} feet (National Weather Service Honolulu).'
+                     f'{e(W.winter_line(isl["app"], rows, nm)) if (season, s) == ("winter", "south") else ""}</p>'
                      f"{items}</div>")
     faq_html = ('<section class="faq grp"><h2>Questions visitors ask</h2><dl>'
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
@@ -218,6 +242,7 @@ def season_page(key, isl, season, beaches, style):
 <nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/seasons/">Beaches by season</a> &rsaquo; {e(og)}</nav>
 <h1>{e(L)} beaches in {e(S['label'].lower())}: {e(S['months'])}</h1>
 <p class="lede">The State of Hawaiʻi says: "{e(S['intro'])}" Below is what that means for each shore of {e(L)}, with every beach on that shore. This is the usual pattern, not today's forecast. Tap a beach for today's wave height, wind and lifeguard hours.</p>
+<p class="note">The heights in the lists are for the open water about half a mile out, not at the sand: a typical day of the season, and the height that one day in ten goes over. They come from the University of Hawaiʻi's wave model, {W.years()}. Every month: <a href="{W.PAGE}">{W.PAGE_NAME}</a>.</p>
 <div class="legend">
   <span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>
   <span><span class="sw a"></span> Carries a hazard warning in the app</span>
@@ -235,6 +260,7 @@ def season_page(key, isl, season, beaches, style):
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season months and the line for each shore: <a href="{STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
 <li>Advisory and warning sizes: <a href="{NWS_SURF}" rel="noopener">High Surf Advisory and Warning criteria</a>, National Weather Service Honolulu.</li>
+<li>Wave heights: the University of Hawaiʻi's <a href="{W.about_model(isl['app'])[0]}" rel="noopener">wave model</a> for the water around the island (PacIOOS), {W.years()}.</li>
 <li>Which way each beach faces, lifeguard towers and hazard warnings: OceanSafe's own beach records.</li>
 </ul></div>
 <footer>

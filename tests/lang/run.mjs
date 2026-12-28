@@ -16,7 +16,7 @@
 //
 // It also reads what the app itself says before anyone goes in: the safety notice, the first screen ("Which island are you
 // on?"), how to get out of a rip current, what to do under a tsunami or a storm alert, and the notes on jellyfish, reefs, runoff
-// and State advisories. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
+// and State advisories, and the months of small and big waves. Until December 27, 2026 all of these came out in English. tests/lang/screens.mjs reads every screen as it stands, and needs a browser.
 //
 // No network. Run from the repo root:  node tests/lang/run.mjs
 import fs from 'node:fs';
@@ -68,8 +68,21 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
     }
   }
 }
+const APP = read('index.html');
+const between = (a, b) => { const s = APP.indexOf(a), e = APP.indexOf(b, s); if (s < 0 || e < 0) throw new Error(`index.html: "${a}" to "${b}" not found`); return APP.slice(s, e); };
 // The things to do. A card prints the hours as pcHours in index.html writes them, so that is the text to look up. A price like "$25" needs no words.
-const printed = (h) => h.replace(/\s*[\u2013\u2014]\s*/g, ' to ').replace(/(\w)-(\w)/g, '$1 to $2');
+const printed = vm.runInNewContext(`${between('const PC_RANGE = ', 'function pcIcon')}; pcHours`, {});
+// It writes "to" between two times or two days and nowhere else. Until December 28, 2026 eight cards gave a phone number as "(808) 967 to 7366".
+let hours = 0;
+for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) for (const name of ['foods', 'food_trucks', 'gas_stations', 'local_crafts', 'groceries', 'drinks', 'fmarkets', 'acts']) {
+  for (const p of records(island, name.toUpperCase(), name)) {
+    if (!p.hours) continue;
+    hours++;
+    const keep = p.hours.match(/\(?\d{3}\)?[ .-]?\d{3}-\d{4}|[\w-]+(?:\.[\w-]+)+(?:\/[\w/-]*)?|(?:walk|pop|call|order|pick|take|drive)-\w+/gi) || [], out = printed(p.hours);
+    for (const w of keep) if (!out.includes(w)) fails.push(`${island}/${p.id} hours: "${w}" is printed as something else in "${out.slice(0, 110)}"`);
+  }
+}
+if (hours < 600) fails.push(`only ${hours} opening hours read`);
 let cards = 0;
 for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
   const list = records(island, 'ACTS', 'acts');
@@ -81,8 +94,7 @@ for (const island of ['kauai', 'maui', 'oahu', 'hawaii']) {
   }
 }
 // What the app itself says. Texts with a number or a name in them are read by tests/lang/screens.mjs.
-const APP = read('index.html'), PAT = Object.fromEntries(['ja', 'hi'].map((l) => [l, (box.window.I18N_PAT[l] || []).map((p) => new RegExp(`^${p[0]}$`))]));
-const between = (a, b) => { const s = APP.indexOf(a), e = APP.indexOf(b, s); if (s < 0 || e < 0) throw new Error(`index.html: "${a}" to "${b}" not found`); return APP.slice(s, e); };
+const PAT = Object.fromEntries(['ja', 'hi'].map((l) => [l, (box.window.I18N_PAT[l] || []).map((p) => new RegExp(`^${p[0]}$`))]));
 const plain = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /** The texts between the tags of a piece of markup, without comments, drawings and texts put together by code. */
 const texts = (html) => html.replace(/<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>|^\s*\/\/.*$/gm, '').split(/<[a-z!\/][^>]*>|' : '/i).map(plain).filter((s) => /[A-Za-z]{3,}/.test(s) && !/[`{}$]|^['"]| \? | \+ |^\S+\.app\/\w+$/.test(s));
@@ -97,16 +109,24 @@ const own = {
   'the notes on a beach card': texts(between('const _bigSurfNotice', '// WATER-QUALITY / BACTERIA note')),
   // The event stands alone, the call with and without its full stop, and each sentence in an element of its own.
   'tsunami and storm alerts': Object.entries(vm.runInNewContext(`${read('scripts/nws_surf.inc.js')}; NWS_WORDS`, {})).flatMap(([ev, w]) => [ev, w.call, `${w.call}.`, w.why, w.act]),
+  'the months of the waves': vm.runInNewContext(`${between('const WAVE_MONTHS={', 'let _QA_ANS')}; Object.keys(WAVE_MONTHS).flatMap(waveYear)`, {}),
   'the beaches of the Waikīkī lists': [...APP.matchAll(/\{id:'ws-[^\n]*?cat:'beach'[^\n]*?,tip:('(?:[^'\\]|\\.)*')/g)].map((m) => vm.runInNewContext(m[1], {})),
 };
 let said = 0;
 for (const [where, list] of Object.entries(own)) {
   if (list.length < 3) fails.push(`${where}: only ${list.length} texts read`);
-  for (const text of new Set(list)) for (const lang of ['ja', 'hi']) { said++; if (text !== 'OceanSafe' && !Object.hasOwn(DICT[lang], text) && !PAT[lang].some((p) => p.test(text))) fails.push(`${lang} ${where}: ${text.slice(0, 160)}`); }
+  for (const text of new Set(list)) for (const lang of ['ja', 'hi']) {
+    said++;
+    if (text === 'OceanSafe' || Object.hasOwn(DICT[lang], text)) continue;
+    const hit = PAT[lang].map((p) => text.match(p)).find(Boolean);
+    if (!hit) { fails.push(`${lang} ${where}: ${text.slice(0, 160)}`); continue; }
+    // What a pattern catches is looked up in the dictionary alone: without an entry of its own "from June to October" stays English in a Japanese sentence.
+    for (const part of hit.slice(1)) if (/^[a-z]/.test(part || '') && !Object.hasOwn(DICT[lang], part)) fails.push(`${lang} ${where}: "${part}" stays in English in "${text.slice(0, 120)}"`);
+  }
 }
 if (notes.length) console.log(`${notes.length} tips or parking lines come out in English:\n  ` + notes.join('\n  '));
 if (fails.length) {
-  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard, tell of a thing to do or stand on the app's own screens have no translation\n  ` + fails.join('\n  '));
+  console.error(`FAIL: ${fails.length} of the lines that warn, close, name a lifeguard, tell of a thing to do or stand on the app's own screens have no translation or print wrong\n  ` + fails.join('\n  '));
   process.exit(1);
 }
-console.log(`language check passed: ${lines} beach card lines, ${cards} on things to do and ${said / 2} texts of the app's own, Japanese and Hindi`);
+console.log(`language check passed: ${hours} opening hours, ${lines} beach card lines, ${cards} on things to do and ${said / 2} texts of the app's own, Japanese and Hindi`);

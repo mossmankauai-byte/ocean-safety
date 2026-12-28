@@ -31,7 +31,8 @@
 - High surf warning today in Hawaiʻi: every High Surf Advisory and High Surf Warning in effect, the shores it names, when it ends and the beaches it covers, with the time it was read, rewritten a few times a day: https://oceansafety.app/hawaii/high-surf-warning-today
 - Brown water advisories today, one page per island: every water advisory the State Department of Health has open, place by place, with the day it was posted, and how often the State has posted one at each beach since May 2023. Kauaʻi: https://oceansafety.app/hawaii/brown-water-advisory-kauai Maui: https://oceansafety.app/hawaii/brown-water-advisory-maui Oʻahu: https://oceansafety.app/hawaii/brown-water-advisory-oahu Hawaiʻi Island: https://oceansafety.app/hawaii/brown-water-advisory-big-island
 - Lifeguarded beaches in Hawaiʻi, every tower on all four islands with hours: https://oceansafety.app/hawaii/lifeguarded-beaches
-- Calmer beaches in January and winter, the south side of each island: https://oceansafety.app/hawaii/calm-beaches-in-winter
+- Calmer beaches in January and winter, shore by shore, with the height of the waves on a typical January day: https://oceansafety.app/hawaii/calm-beaches-in-winter
+- Hawaiʻi waves by month: when the waves are smallest and biggest at 151 beaches on four islands, and how high, from the University of Hawaiʻi's wave model: https://oceansafety.app/hawaii/waves-by-month
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
 - Box jellyfish calendar for Hawaiʻi, the windows after each full moon for the next 12 months: https://oceansafety.app/hawaii/box-jellyfish-calendar
@@ -248,7 +249,7 @@
   - Maui Driving Times: Between Towns, the Road to Hāna and Haleakalā: https://oceansafety.app/maui/guide/maui-driving-times-between-towns
   - Maui Weather Month by Month: Kahului, Hāna and the Summit: https://oceansafety.app/maui/guide/maui-weather-month-by-month
   - Maui Surf Season: When Each Shore Is Calm: https://oceansafety.app/maui/guide/maui-surf-season-when-each-shore-is-calm
-  - Best Time to Visit Maui: Weather, Surf, Whales and Crowds: https://oceansafety.app/maui/guide/best-time-to-visit-maui
+  - Best Time to Visit Maui: Weather, Crowds and Prices by Month: https://oceansafety.app/maui/guide/best-time-to-visit-maui
   - Cell Service on Maui: Where You Lose Signal: https://oceansafety.app/maui/guide/cell-service-connectivity-maui
   - Maui Sunscreen Law: Mineral Only Since October 2022: https://oceansafety.app/maui/guide/reef-safe-sunscreen-maui-mineral-only-law
   - Snorkel Safety on Maui: Where People Get in Trouble: https://oceansafety.app/maui/guide/maui-snorkel-safety-where-people-get-in-trouble
@@ -287,7 +288,7 @@
   - Oʻahu Driving Times: Waikīkī to the North Shore, Kailua and Beyond: https://oceansafety.app/oahu/guide/oahu-driving-times-between-towns
   - Oʻahu Weather Month by Month: Honolulu, Waikīkī and the Windward Side: https://oceansafety.app/oahu/guide/oahu-weather-month-by-month
   - Oʻahu Surf Season: When Each Shore Is Calm: https://oceansafety.app/oahu/guide/oahu-surf-season-when-each-shore-is-calm
-  - Best Time to Visit Oʻahu: Weather, Surf and Crowds by Season: https://oceansafety.app/oahu/guide/best-time-to-visit-oahu
+  - Best Time to Visit Oʻahu: Weather, Crowds and Prices by Month: https://oceansafety.app/oahu/guide/best-time-to-visit-oahu
   - Hanauma Bay Reservations: Hours, Fees and How to Get In: https://oceansafety.app/oahu/guide/hanauma-bay-reservations
   - Diamond Head Reservations: Fees, Hours and the Hike: https://oceansafety.app/oahu/guide/diamond-head-reservations
   - Oʻahu Sunscreen Law: What Is Banned and What to Pack: https://oceansafety.app/oahu/guide/reef-safe-sunscreen-oahu-hawaii-law
@@ -507,6 +508,7 @@
   - Are Waimea Canyon and Kōkeʻe Open Today? Hours, Fees and Closures: https://oceansafety.app/guide/is-waimea-canyon-open-today
   - Is Polihale Open Today? The Access Road, Hours and Closures: https://oceansafety.app/guide/is-polihale-open-today
   - Is Secret Falls Open Today? The Trail and the Wailua River: https://oceansafety.app/guide/is-secret-falls-open-today
+  - What Is Open on Kauaʻi After Hurricane Lowell: https://oceansafety.app/guide/kauai-after-hurricane-lowell
 - Kauaʻi: When to go & weather
   - Best Time to Visit Kauaʻi: https://oceansafety.app/guide/best-time-to-visit-kauai
   - Kauaʻi Weather Month by Month: https://oceansafety.app/guide/kauai-weather-month-by-month
@@ -542,7 +544,7 @@
   - Is Hawaiʻi Volcanoes National Park Open Today? Hours, Fees and Closures: https://oceansafety.app/big-island/guide/is-hawaii-volcanoes-national-park-open-today
   - Is Waipiʻo Valley Road Open Today? Who Can Go Down and How to Check: https://oceansafety.app/big-island/guide/is-waipio-valley-road-open-today
 - Hawaiʻi Island: When to go & weather
-  - The Best Time to Visit the Big Island: Season by Season: https://oceansafety.app/big-island/guide/best-time-to-visit-the-big-island
+  - Best Time to Visit the Big Island: Weather, Crowds, Prices: https://oceansafety.app/big-island/guide/best-time-to-visit-the-big-island
   - Big Island Weather Month by Month: What to Actually Expect: https://oceansafety.app/big-island/guide/big-island-weather-month-by-month
   - Big Island Surf Season: When Each Shore Is Calm (and When It Is Not): https://oceansafety.app/big-island/guide/big-island-surf-season-when-each-shore-is-calm
   - Mauna Kea: Summit Access, Stargazing, and What to Bring: https://oceansafety.app/big-island/guide/mauna-kea-summit-and-stargazing

@@ -125,7 +125,7 @@ def test_the_beach_pages():
     for path, b, island in A.pages():
         page = path.read_text(encoding="utf-8")
         ok(A.put(page, b, island) == page, f"{path.relative_to(T.ROOT)}: run python3 scripts/add_sunset_faq.py")
-        asked += bool(A.MINE.search(page))
+        asked += f"<dt>{A.STARTS}" in page
     ok(asked == sum(len(B.sunset_rows(k)) for k in S.ISLANDS), f"{asked} beach pages answer the question, the four lists hold {sum(len(B.sunset_rows(k)) for k in S.ISLANDS)}")
 
 

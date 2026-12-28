@@ -33,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { make, lead } from '../../scripts/page_alert.mjs';
 import { ISLES, HUB, NAME, slug, flat, sitePages } from './site.mjs';
-import { two } from './two_shores.mjs';
+import { both, two } from './two_shores.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const cases = JSON.parse(read('tests/nws/cases.json')), big = JSON.parse(read('tests/nws/big.json')), flood = JSON.parse(read('tests/nws/flood.json')), want = JSON.parse(read('tests/nws/expected.json')), by = Object.fromEntries(cases.map((c) => [c.name, c]));
@@ -56,7 +56,7 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch({ args: ['--blink-settings=imagesEnabled=false', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'], ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
 const pool = async (jobs, n = 4) => { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
 const APP = {};          // language, day -> "island b:id" -> {note, on, due, line of its shores}
-const DAYS = [...cases.map((c) => ({ ...c, id: c.name })), ...big.map((c, i) => ({ ...c, id: `big ${i + 1}` })), ...flood.map((c, i) => ({ ...c, id: `flood ${i + 1}` })), ...[two('Advisory', 'Warning'), two('Warning', 'Advisory')].map((c) => ({ ...c, id: c.name }))], LANG_DAYS = ['follows', 'dec16_warning', 'not_started', 'split_shores', 'big 1', 'big 5', 'flood 1', 'flood 3', 'flood 4'];
+const DAYS = [...cases.map((c) => ({ ...c, id: c.name })), ...big.map((c, i) => ({ ...c, id: `big ${i + 1}` })), ...flood.map((c, i) => ({ ...c, id: `flood ${i + 1}` })), ...[two('Advisory', 'Warning'), two('Warning', 'Advisory'), both('18:00'), both('12:00')].map((c) => ({ ...c, id: c.name }))], LANG_DAYS = ['follows', 'dec16_warning', 'not_started', 'split_shores', 'big 1', 'big 5', 'flood 1', 'flood 3', 'flood 4'];
 await pool(['', 'ja', 'hi'].flatMap((lang) => ISLES.map((isl) => async () => {
   const ctx = await br.newContext({ serviceWorkers: 'block', timezoneId: 'Pacific/Honolulu' }), page = await ctx.newPage(), days = lang ? DAYS.filter((d) => LANG_DAYS.includes(d.id)) : DAYS; let d = days[0];
   await page.clock.setFixedTime(new Date(d.now));

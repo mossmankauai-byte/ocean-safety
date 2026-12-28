@@ -12,7 +12,8 @@ What it changes on each page, and nothing else:
   * the first sentences of the intro and the station lines in Quick facts
   * the first paragraph of "Weather in <month>" becomes a table by area
   * a sea temperature paragraph at the end of "The ocean in <month>"
-  * four question sections before "What to book", repeated as FAQ data. The fourth, on sunsets, reads scripts/data/sunset_dates.json
+  * five question sections before "What to book", repeated as FAQ data. The fourth, on the waves, reads scripts/data/wave_months.json
+    and has a table of the beaches with a lifeguard tower under it. The fifth, on sunsets, reads scripts/data/sunset_dates.json
   * one more source, the date the page changed, and its lastmod in sitemap.xml
   * the page's title wherever it is listed: the two guide lists per island, llms.txt, and the guide
     data those lists are built from (scripts/data/guide_content_<island>.json)
@@ -21,11 +22,14 @@ Hand written lines (surf season notes, what to book, before you go) are left as 
 
 It also writes the whole year into the four "<island> weather month by month" guides: two tables, average high
 and low and average rain, for the parts of the island people ask about, each month linked to its page. That
-block sits between <!-- mw:year --> marks, after the Quick facts box. Nothing else on those guides is touched.
+block sits between <!-- mw:year --> marks, after the Quick facts box. The four surf season guides get the waves of the year
+at five beaches the same way, between <!-- mw:waves --> marks. Nothing else on those guides is touched.
 
-Numbers come from scripts/data/month_weather.json, built by scripts/fetch_month_weather.py.
+Numbers come from scripts/data/month_weather.json, built by scripts/fetch_month_weather.py, and the wave heights from
+scripts/data/wave_months.json, built by scripts/fetch_wave_months.py and said by scripts/wave_months.py.
 Never a verdict: an average is described as an average, and no beach is called calm or fine to swim.
-No wave heights either: an open ocean average cannot tell a visitor what breaks on a given shore.
+A wave height is given for a side or a beach, half a mile out. An average for the whole ocean around an island says nothing
+about one shore, which is why these pages had no wave heights until Dec 28 2026.
 
 Run after scripts/generate_island_guides.mjs if that ever rewrites these pages:
     python3 scripts/build_month_weather.py [--dry-run]
@@ -44,6 +48,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_best_pages as B  # noqa: E402
 import build_today_pages as T  # noqa: E402
 import sunset_months as S  # noqa: E402
+import wave_months as W  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts/data/month_weather.json"
@@ -181,10 +186,10 @@ def area_name(a):
     return f"{a['label']} ({a['at']})" if a["at"] else a["label"]
 
 
-def month_link(isl, i):
-    """The month's name, linked to that month's page for the island."""
+def month_link(isl, i, letters=None):
+    """The month's name, or its first letters, linked to that month's page for the island."""
     cfg = ISL[isl]
-    return f'<a href="/{cfg["dir"]}/{cfg["stem"]}{MONTHS[i].lower()}">{MONTHS[i]}</a>'
+    return f'<a href="/{cfg["dir"]}/{cfg["stem"]}{MONTHS[i].lower()}">{MONTHS[i][:letters]}</a>'
 
 
 # How a sentence names an area whose table label is a side of the island.
@@ -349,8 +354,26 @@ def sunset(isl, m):
             f'{e(text)}<a href="/{key}/best/{key}-sunset-beaches">{e(page)}</a>.', f"{text}{page}.")
 
 
+@functools.cache
+def wave_rows(isl):
+    """the beaches of the island's table of waves: those with a lifeguard tower that are open and that the app does not flag"""
+    key = {"hawaii": "big-island"}.get(isl, isl)
+    return [(b, r) for b in B.S.beaches_for(key) if T.guarded(b) and not b.get("park_closed") and not W.flagged(b, isl) for r in [W.at(isl, b["id"])] if r]
+
+
+def wave_table(isl, m):
+    """under the answer on the waves: how high they stand off the beaches with a lifeguard tower, smallest first"""
+    key, M = {"hawaii": "big-island"}.get(isl, isl), MONTHS[m]
+    rows = sorted(wave_rows(isl), key=lambda x: (x[1]["typical"][m], x[1]["one_in_ten"][m], B.S.nm(x[0])))
+    return (f"{TABLE}<tr><th {TH}>Beaches with a lifeguard tower</th><th {TH}>Typical day in {M}</th><th {TH}>One day in ten goes over</th></tr>"
+            + "".join(f'<tr><td {TD}><a href="{B.ISLANDS[key]["page"](b["id"])}">{e(B.S.nm(b))}</a></td><td {TD}>{W.num(r["typical"][m])} ft</td>'
+                      f'<td {TD}>{W.num(r["one_in_ten"][m])} ft</td></tr>' for b, r in rows)
+            + "</table></div><p>Open water about half a mile out, smallest waves first. Beaches that OceanSafe flags as hazard beaches are not in "
+              "this table.</p>")
+
+
 def questions(isl, I, m):
-    """(question, answer as HTML, answer as plain text) for the four sections and the FAQ data."""
+    """(question, answer as HTML, answer as plain text, what stands under the answer) for the five sections and the FAQ data."""
     A, M, cfg = I["areas"], MONTHS[m], ISL[isl]
     low = [a for a in sea_level(A) if a["prcp"]]
     dry, wet = min(low, key=lambda a: a["prcp"][m]), max(low, key=lambda a: a["prcp"][m])
@@ -370,14 +393,16 @@ def questions(isl, I, m):
     if up:
         hot += " " + " ".join(f"{said(a, True)} averages a high of {deg(a['tmax'][m])} and a low of {deg(a['tmin'][m])}." for a in up)
     hot += " These are NOAA's 1991 to 2020 averages."
-    return [(f"Does it rain a lot {cfg['on']} in {M}?", e(rain), rain),
-            (f"How hot is it {cfg['on']} in {M}?", e(hot), hot),
-            (f"What is the water temperature around {cfg['name']} in {M}?", e(water), water),
-            sunset(isl, m)]
+    waves = W.month_answer(isl, m)
+    return [(f"Does it rain a lot {cfg['on']} in {M}?", e(rain), rain, ""),
+            (f"How hot is it {cfg['on']} in {M}?", e(hot), hot, ""),
+            (f"What is the water temperature around {cfg['name']} in {M}?", e(water), water, ""),
+            (f"How big are the waves {cfg['on']} in {M}?", W.link(e(waves)), waves, wave_table(isl, m)),
+            (*sunset(isl, m), "")]
 
 
 def faq_html(qs):
-    return "<!-- mw:faq -->" + "".join(f'<section class="sec"><h2>{e(q)}</h2><p>{a}</p></section>' for q, a, _ in qs) + "<!-- /mw:faq -->"
+    return "<!-- mw:faq -->" + "".join(f'<section class="sec"><h2>{e(q)}</h2><p>{a}</p>{under}</section>' for q, a, _, under in qs) + "<!-- /mw:faq -->"
 
 
 SOURCES = [("https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php", "coralreefwatch.noaa.gov/product/5km/index_5km_sst.php")]
@@ -449,7 +474,7 @@ def page(h, isl, I, m, today):
         return s[:x.start()] + faq_html(qs) + s[x.start():]
     out = swap(out, "faq", faq_html(qs), first_faq)
 
-    for url, label in SOURCES:
+    for url, label in [*SOURCES, W.about_model(isl)]:
         if url not in out:
             x = must(r'(<details class="src"><summary>Sources</summary><ul>.*?)(</ul></details>)', out, "Sources list", re.S)
             out = out[:x.start()] + x[1] + f'<li><a href="{url}" target="_blank" rel="noopener nofollow">{label}</a></li>' + x[2] + out[x.end():]
@@ -463,7 +488,7 @@ def page(h, isl, I, m, today):
             art["dateModified"] = date
         g["@graph"] = [n for n in g["@graph"] if n.get("@type") != "FAQPage"]
         g["@graph"].append({"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": t}} for q, _, t in qs]})
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": t}} for q, _, t, _ in qs]})
         return x[1] + (json.dumps(g, ensure_ascii=False) if spaced else json.dumps(g, ensure_ascii=False, separators=(",", ":"))) + x[3]
     must(LD_RE, out, "page data")
     out = LD_RE.sub(ld, out, count=1)
@@ -476,6 +501,9 @@ def page(h, isl, I, m, today):
 YTH = 'style="text-align:left;padding:6px 4px;border-bottom:2px solid #0b485b"'
 YTD = 'style="padding:6px 4px;border-bottom:1px solid #e5e7eb;vertical-align:top;white-space:nowrap"'
 CAP = 'style="text-align:left;font-weight:700;padding:0 4px 6px;color:#2b3635"'
+# five beaches side by side on a phone 360 px wide
+WTH = 'style="text-align:left;vertical-align:bottom;padding:6px 3px;border-bottom:2px solid #0b485b;font-size:12.5px"'
+WTD = 'style="padding:6px 3px;border-bottom:1px solid #e5e7eb;vertical-align:top;white-space:nowrap"'
 YTABLE = '<div style="overflow-x:auto;margin:10px 0 14px"><table style="width:100%;border-collapse:collapse;font-size:13.5px">'
 COUNT = {3: "three", 4: "four", 5: "five", 6: "six"}
 YEAR_SOURCES = [("https://www.ncei.noaa.gov/access/us-climate-normals/", "ncei.noaa.gov/access/us-climate-normals"),
@@ -523,15 +551,32 @@ def year(isl, I):
             f"<p>{e(Y['where'])}</p>{high}{note}</section><!-- /mw:year -->")
 
 
-def year_page(h, isl, I, today):
-    """The weather month by month guide with the year tables written in. dateModified moves only when the text did."""
-    block = year(isl, I)
+def wave_year_table(isl):
+    """the waves of the year at five beaches of the island (W.SHOWN), each month and each beach linked"""
+    key = {"hawaii": "big-island"}.get(isl, isl)
+    shown = [(name, side, bid, W.at(isl, bid)) for bid, (name, side) in W.SHOWN[isl].items()]
+    head = "".join(f'<th {WTH}><a href="{B.ISLANDS[key]["page"](bid)}">{e(name).replace(chr(0xad), "&shy;")}</a><br>'
+                   f'<span style="font-weight:400;font-size:11.5px">{e(side)}</span></th>' for name, side, bid, _ in shown)
+    rows = "".join(f"<tr><td {WTD}>{month_link(isl, m, 3)}</td>" + "".join(f"<td {WTD}>{W.cell(r, m)}</td>" for *_, r in shown) + "</tr>" for m in range(12))
+    return (f"{YTABLE}<caption {CAP}>Wave height by month, feet: typical day / one day in ten over</caption><tr><th {WTH} aria-label=\"Month\"></th>{head}</tr>"
+            f"{rows}</table></div>")
 
+
+def wave_year(isl):
+    """The block for the island's surf season guide."""
+    also = f" {W.also(isl)}" if W.also(isl) else ""
+    return (f'<!-- mw:waves --><section class="sec"><h2>{e(ISL[isl]["head"])} waves by month</h2><p>How high the waves stand off five beaches in each '
+            f"month, from the University of Hawaiʻi's wave model, {W.years()}. The first number is a typical day, the second the height that one day "
+            f'in ten goes over.</p>{wave_year_table(isl)}<p style="margin-top:8px">{W.link(e(W.OPEN_WATER + also + W.EVERY))}</p></section><!-- /mw:waves -->')
+
+
+def guide_page(h, name, block, sources, today):
+    """A guide with a table of the year written in under its Quick facts. dateModified moves only when the text did."""
     def first(s):
         x = must(r'<div class="facts"><h2>Quick facts</h2><ul>.*?</ul></div>', s, "Quick facts box", re.S)
         return s[:x.end()] + "\n" + block + s[x.end():]
-    out = swap(h, "year", block, first)
-    for url, label in YEAR_SOURCES:
+    out = swap(h, name, block, first)
+    for url, label in sources:
         if url not in out:
             x = must(r'(<details class="src"><summary>Sources</summary><ul>.*?)(</ul></details>)', out, "Sources list", re.S)
             out = out[:x.start()] + x[1] + f'<li><a href="{url}" target="_blank" rel="noopener nofollow">{label}</a></li>' + x[2] + out[x.end():]
@@ -586,6 +631,13 @@ def targets():
             yield isl, m, ROOT / cfg["dir"] / f"{cfg['stem']}{M.lower()}.html"
 
 
+def guides(data):
+    """(page, name of the marks, the block, its sources) for the eight guides that carry a table of the year"""
+    for isl, cfg in ISL.items():
+        yield ROOT / YEAR[isl]["file"], "year", year(isl, data[isl]), YEAR_SOURCES
+        yield ROOT / cfg["dir"] / f"{cfg['stem'].removesuffix('-in-')}-surf-season-when-each-shore-is-calm.html", "waves", wave_year(isl), [W.about_model(isl)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -601,10 +653,9 @@ def main():
             if not a.dry_run:
                 p.write_text(new, encoding="utf-8")
     years = []
-    for isl, Y in YEAR.items():
-        p = ROOT / Y["file"]
+    for p, name, block, sources in guides(data):
         h = p.read_text(encoding="utf-8")
-        new = year_page(h, isl, data[isl], today)
+        new = guide_page(h, name, block, sources, today)
         if new != h:
             years.append(p)
             if not a.dry_run:
@@ -625,7 +676,7 @@ def main():
                     raise SystemExit(f"{loc} is not in sitemap.xml exactly once")
             sm.write_text(x, encoding="utf-8")
     verb = "would change" if a.dry_run else "changed"
-    print(f"{len(changed)} of 48 month pages {verb}, {len(years)} of 4 year guides {verb}, {len(listed)} lists {verb}")
+    print(f"{len(changed)} of 48 month pages {verb}, {len(years)} of 8 guides with a table of the year {verb}, {len(listed)} lists {verb}")
 
 
 if __name__ == "__main__":

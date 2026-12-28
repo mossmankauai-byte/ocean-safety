@@ -10,6 +10,7 @@ name: Page checks
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
 # And no page gives a lifeguard to a beach whose record says there is none.
 # And no card or page calls a beach safe, and a closed trail says so wherever it is listed.
+# And no text that people read, on the map or on a page, holds a long dash.
 # And the guides to things to do on Maui and O'ahu hold the prices, hours and warnings of today's cards.
 # And a farmers market is on every page on each day it runs, and nowhere once it has stopped.
 # And a page that says the sun sets into the ocean is right about the day, the hour and the beach.
@@ -54,6 +55,10 @@ jobs:
         run: python3 scripts/build_llms_lists.py --check
       - name: Park notices are on their pages and off again after their last day
         run: python3 scripts/test_open_notes.py
+      - name: The page on what is open after Hurricane Lowell names the closures our records hold
+        run: python3 scripts/test_after_storm.py
+      - name: The guide on the best time to visit has the State's visitor numbers and NOAA's weather
+        run: python3 scripts/build_best_time.py --check
       - name: No page gives a lifeguard to a beach that has none
         run: python3 scripts/test_tower_lines.py
       - name: No card or list calls a park free that charges visitors
@@ -62,8 +67,14 @@ jobs:
         run: python3 scripts/build_things_to_do.py --check
       - name: A page gets the day its text changed in the sitemap, and only then
         run: python3 scripts/test_sitemap_lastmod.py
+      - name: Google reads our pages and not the copies of the app, and a shared link stays open to everybody else
+        run: python3 scripts/test_robots.py
+      - name: The feed of the pages that changed last can be read, and names pages of the sitemap only
+        run: python3 scripts/build_feed.py --check
       - name: No card or page calls a beach safe
         run: python3 scripts/test_safe_words.py
+      - name: No text that people read holds a long dash
+        run: python3 scripts/test_long_dashes.py
       - name: A closed trail says so on its page and on every list
         run: python3 scripts/test_closed_trails.py
       - name: Nothing is called close by when no road joins the two
@@ -80,6 +91,10 @@ jobs:
         run: python3 scripts/test_stream_places.py
       - name: Sunset days, hours and beaches are the ones worked out from the map, on every page that gives them
         run: python3 scripts/test_sunset.py
+      - name: The months and heights of the waves are the ones worked out for each beach, on every page that gives them
+        run: python3 scripts/test_wave_months.py
+      - name: The month pages and the guides with a table of the year give the numbers on record
+        run: python3 scripts/test_month_weather.py
       - name: A farmers market shows on each day it runs, and nowhere once it has stopped
         run: python3 scripts/test_markets.py
       - name: An answer in a page's structured data is the answer on the page

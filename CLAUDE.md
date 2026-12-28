@@ -31,9 +31,10 @@ read at an offset around the hit.
   trail goes, and the 23 beaches with a second card on the Family tab: those have no page of their own, so a
   share of one gets the preview of the beach. The State's water advisories come from `/api/water?k=adv`, with
   the day they were read. After a change to any of these, run `node tests/share-preview/run.mjs`. It runs every real page.
-- What the Share buttons send is in `index.html` under `// SHARING`. After a change there, to
-  a verdict, or to the alert code, run `node tests/share/run.mjs`: it reads every message in
-  three languages under past alerts, and clicks Share inside another site's page.
+- What the Share buttons send is in `index.html` under `// SHARING`. A State water advisory goes out by
+  name and day in the words of the card (`_advSays`). After a change there, to a verdict, or to the alert
+  code, run `node tests/share/run.mjs`: it reads every message in three languages under past alerts and
+  made up advisories, and clicks Share inside another site's page.
 - Text your group on the beach pages is `convert.js`. The words on each button come from the page
   itself: `data/convert-pages.json` picks the line and `scripts/build_convert.py` writes it, and stops
   when the page no longer says it. After a change to any of these, run `node tests/share/pages.mjs`.
@@ -61,16 +62,28 @@ read at an offset around the hit.
 - The four island cards of the picker (`#islandGate`) name a surf alert in force on the island where the surf number would
   be, and never carry a green dot. After a change there or to the alert code, run `node tests/nws/picker.mjs`.
 - The text under "Crawlable static content" in `index.html` is what search engines and assistants read as the home page.
-  It says first what else is on the map, then gives each island the same links. No counts there: nothing rebuilds it daily.
+  It says first what else is on the map, then gives each island the same kinds of links. Among its beaches are the ones people search most and those
+  Google had never read (December 2026), and no closed park. No counts there: nothing rebuilds it daily. The home page's day in the sitemap goes by this
+  text alone. The three start pages name each other as translations: `/` with `/ja/` and `/hi/beaches`, and `/kauai/` with `/hi/`.
+- The four guides on the best time to visit an island (`GUIDES` in `scripts/build_best_time.py`) get their table of the year, two quick facts, the answers on the
+  quietest and the cheapest month and three lines of sources from that script. It reads the NOAA file of the month pages and
+  `scripts/data/visitor_months.json`: the State's visitors on the island on an average day (`per_day`) and its average price of a hotel night, for each month
+  of 2025. A crowd is never measured by how many came in the month: February is short and winter visitors stay longer, so by arrivals it reads as quiet, as our Kauaʻi guide
+  said for three hours on Dec 28 2026. The State's first count of a month is not its last: October 2025 on Kauaʻi went from 117,752 visitors to 104,168. The
+  corrected ones stand in the releases of the year after, beside the new month, and `first_counts` names the months still waiting for theirs. The rest of a guide is
+  written by hand, in the page and in `scripts/data/guide_content_<island>.json` alike (Kauaʻi's in the page alone), and the script stops at a sentence there that
+  calls a month quiet, busy, cheap or expensive against the numbers. Until Dec 28 2026 the Kauaʻi guide sent people to the south shore for calm water in summer, when
+  swells come from the south, and the one for Hawaiʻi Island held the hurricane outlook, the Ironman and the free park days of 2026. For a new year change the
+  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
-  title, the weather table by area, the sea temperature line and three question sections from
+  title, the weather table by area, the sea temperature line and five question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
   by weather station and the NOAA Coral Reef Watch sea temperature record, fetched by
   `scripts/fetch_month_weather.py`. It writes between `<!-- mw:... -->` marks, can run again, and keeps the
   guide lists, `llms.txt` and the guide data on the same title. The same script writes the year tables on the four
   `<island>-weather-month-by-month` guides (`<!-- mw:year -->`), each month linked to its page. A column head there is
-  short, so `YEAR[...]["where"]` says in words which station it is. No wave heights on these pages: an open
-  ocean average says nothing about one shore. Half the titles name the areas and half do not: a test to
+  short, so `YEAR[...]["where"]` says in words which station it is. A wave height stands on these pages only by
+  side and by beach (the wave calendar, further down): an average for the whole ocean around an island says nothing about one shore. Half the titles name the areas and half do not: a test to
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
   then `python3 scripts/test_month_weather.py`.
@@ -84,6 +97,15 @@ read at an offset around the hit.
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
   `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
+- `robots.txt` has a group for Google alone. Our pages link into the app at some 1,900 addresses (`/?island=kauai&beach=hanalei`), each the same
+  document of 1.6 MB with the home page as its canonical. From Dec 23 to 26 2026 they were 42 of the 78 pages in Google's own list of its visits, and it had never
+  read those of Sharks Cove or Kūhiō Beach. So Google may not open them. A partner's address (`ref=`) it may, so that the link counts, and every other
+  crawler may open all of them, because a link that somebody shares needs its preview. A crawler goes by one group alone: a line for everybody stands in
+  both. After a change there run `python3 scripts/test_robots.py`, which reads the rules the way Google does, against every page and link of ours.
+- `feed.xml` names the 300 pages that changed last, newest first, for Google and for feed readers. `scripts/build_feed.py` writes it from the days in
+  `sitemap.xml`, and the daily job runs it as its last builder. A pull request leaves the file alone, unless it takes a page out of the sitemap that stands
+  in it: then `--check` in the page checks says so. After the deploy the job tells the hub that the feed names (WebSub). Whether Google reads our pages sooner
+  for it shows in its list of pages it has never read: 142 on Dec 24 2026, to compare on Jan 15 2027.
 - The lists by one dish, one kind of shop or one trail fact on Maui, O'ahu and Hawai'i Island (fish tacos, happy hour,
   gifts and souvenirs, easy hikes, trails that allow dogs) come from the same records the map shows, and each states
   its one fact at the top. A place is on a dish list only when the words on its card name the dish: a tag alone does
@@ -141,6 +163,17 @@ read at an offset around the hit.
   that the water is calm. The Dashboard has its own copy of Kauaʻi's rules (`TOURS` in `dashboard.html`): the same check compares the two. A top pick that
   comes with a warning has an amber box, never the green one with a tick. The tour offered under a day plan is a plain yes for that day, one that meets
   within about an hour's drive of the first stop when there is one, and a tap opens the list on that day and that tour.
+- A boat goes by the sea it sails, not by the one point its island is read at. `sea` on a tour (`TOURS_LIBRARY`, `tours` in `data/*.js`) lists the shores it
+  runs along, each as `[forecast zone, degrees the shore faces, side of the island, share]`, or `beach_id` names the one beach it stays at. The first two say
+  which surf alert is about it, the side whose forecast it reads (`_tourSea` in `index.html`). With a share it is that part of the open sea there, for a boat
+  that goes out into it. Without one it is the height that reaches a shore facing that way, for one that stays in the lee. The largest counts. `sea: []` is a
+  river, which no surf alert closes. The values were fitted to 181 days of the University of Hawaiʻi's wave model along each route: the numbers, and how to
+  fit a new tour, are in the project's files, `seo-research/boat-tours-sea-dec-28-2026.md`. Until Dec 28 2026 the sail off Kāʻanapali went by the sea at Kahului
+  and was off the list on 73 of those days, with its own sea over the limit on 4, and the Nā Pali boat missed 35 of its 53 rough days. A card gives the height behind
+  its call, and says "Calmer" only under 2 feet of it (`_tourCalm`). A tour without `sea` falls back to the island's number, so an older island file still
+  works. The Dashboard has the same (`tourSea`, `tourAlert`), with the shores in `TOUR_AT`. In the two older copies the day strip shows no number beside a surf
+  alert, so the add-on keeps it for the boats in `f.held`. After a change run `node scripts/build_dashboard_places.mjs`, `python3 scripts/sync_nws_copies.py`,
+  then `tests/tours/run.mjs`, `tests/dashboard/run.mjs`, `tests/plan-shore/run.mjs` and `tests/nws/copies.mjs`.
 - A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
   `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
   Japanese and Hindi for price, hours and tip.
@@ -156,6 +189,22 @@ read at an offset around the hit.
   that are never offered as a place to watch from (Queen's Bath, China Walls). A lifeguard's hours are never given as if they lasted until
   sunset. After a pin moves, a park changes its hours or a beach is added, run `python3 scripts/sunset_months.py --write`, the three builders,
   `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`.
+- In which months the waves are smallest and biggest at a beach, and how high, is in `scripts/data/wave_months.json`, worked out by
+  `scripts/fetch_wave_months.py` from the University of Hawaiʻi's wave model (PacIOOS): the sea half a mile off each beach, from August 2019 on, because the
+  model was changed in July 2019 and gave the trade wind shores a third of the waves before. `scripts/wave_months.py` holds every word that is said of it, once.
+  These say it: the question "When are the waves smallest and biggest at ...?" on 151 beach pages (`scripts/build_today_pages.py`, placed on all four islands by
+  `scripts/add_wave_faq.py`), the question on the 48 month pages with its table and the table of the year on the four surf season guides
+  (`scripts/build_month_weather.py`), the two halves of the year and "When is ... calm?" on the 16 pages of one side of an island (`scripts/build_shore_pages.py`),
+  the height on each row of the eight season pages (`scripts/build_season_pages.py`), and `/hawaii/waves-by-month` with its table file
+  `hawaii/waves-by-month.csv` and the January heights on `/hawaii/calm-beaches-in-winter` (`scripts/build_hawaii_pages.py`). `scripts/add_wave_app.py` carries
+  the numbers into the app ("Best time of year?" on a beach card, `WAVE_MONTHS` and `waveYear` in `index.html`) and into `waves_by_month` of the facts that
+  ChatGPT and Claude get. Until Dec 28 2026 83 of our beach pages tied no season to the waves, and the last page said that the calmer water in January is on the
+  south side of every island. That came from the State's winter line for all south facing shores, "Flat-to-small waves.", and it is wrong for Kaʻū, Pohoiki,
+  Sandy Beach and Shipwreck Beach, which have as much sea in winter as in summer: a page that quotes the line names them behind it (`winter_line`), and the app
+  quotes it only at the three beaches without numbers. A height always comes with the place it stands for (open water, half a mile out), a small one is never
+  called calm, and none of it is a forecast. After a beach is added or its pin moves by more than 300 m, fetch again (an hour, with numpy and netCDF4). After any
+  change run these five builders with the scripts that go after them, `python3 scripts/live_map.py`, `python3 scripts/add_wave_app.py`, then
+  `python3 scripts/test_wave_months.py`, `python3 scripts/test_month_weather.py` and `node tests/lang/run.mjs`.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -174,7 +223,8 @@ read at an offset around the hit.
   `scripts/build_today_pages.py` and run `python3 scripts/add_open_today_faq.py`, take the entry out of `closed` in
   `scripts/data/kauai_lists.json` and the Salt Pond lines out of `say` and `guard` in `data/convert-pages.json` (pick a
   new line for Text your group), then run `node scripts/build_assistant_data.mjs`, `node scripts/calm_now.mjs --asset`,
-  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs` and the
+  `python3 scripts/sync_nws_copies.py`, `python3 scripts/build_convert.py`, `node scripts/build_embed_data.mjs`,
+  `python3 scripts/add_wave_faq.py`, `python3 scripts/add_wave_app.py`, `python3 scripts/build_month_weather.py` and the
   builders above. Pages kept by hand that
   name the closure hold "lists Salt Pond Park", "park is closed" or "Park closed": `today/salt_pond.html`,
   `today/kekaha.html`, `today/pakala.html`, `today/polihale.html` (these three also lost their "Calmer beach nearby" link
@@ -188,7 +238,7 @@ read at an offset around the hit.
   the State listed as reopened on Nov 12, nothing later) or that shuts for a day or two with the surf (Keawaʻula, which is
   Yokohama Bay) gets a dated `caution` on its record and a line in `OPEN_NOTES` (`scripts/build_today_pages.py`). The line opens
   the page's "Is it open today" answer: `scripts/add_open_today_faq.py` writes it, by hand and in the daily job, and a line
-  written as `(text, "2026-12-31")` comes off after that day. `LIST_NOTES` beside it is the short form for a row on a list page.
+  written as `(text, "2026-12-31")` comes off after that day. A list holds both kinds, the lasting line first. `LIST_NOTES` beside it is the short form for a row on a list page.
   A new or changed card line needs its Japanese and Hindi in `data/i18n-ja.js` and `data/i18n-hi.js` (and in
   `scripts/data/lang-beach-text.json` when the beach has a page in those languages). After a change here run
   `python3 scripts/test_open_notes.py` and `node tests/lang/run.mjs`.
@@ -209,6 +259,18 @@ read at an offset around the hit.
   parks news at `honolulu.gov/dpr/news`. Read on Dec 26 2026 through web search. Two parks had no word of a reopening and carry a dated `caution` with a line in
   `OPEN_NOTES` and `LIST_NOTES`: Hanamāʻulu (Kauaʻi, closed for maintenance through Dec 4) and Onekahakaha (Hilo, closed for debris cleanup on Nov 30). The
   lot at Kalepolepo Park in Kīhei is closed too, which is in the `parking` of `sugar_beach_kihei`. Take each line out when the County says it is open.
+- `guide/kauai-after-hurricane-lowell.html` names each beach park, trail, hotel and harbor on Kauaʻi that Hurricane Lowell (September 7, 2026) left closed,
+  with the agency and the day. Its text is in `scripts/data/guide_content_kauai.json`, its search title and description, which name the month and what
+  is still closed, in `scripts/data/ctr_meta_overrides.json`. When one opens again, its card, its line in `OPEN_NOTES` or its row in `closed`
+  (`scripts/data/kauai_lists.json`) changes, and `python3 scripts/test_after_storm.py` fails until this page says so too: change page and file alike, and
+  the day in the opening lines. The hotels, the harbors and the restrooms stand in no record of ours: read their sources again (January 15, 2027). Every
+  Kauaʻi beach page links it (`STORM` in `scripts/build_today_links.py`), and so do the Kauaʻi start page, the home page's text and some fifteen guides.
+- The highway past Hanalei is one lane near Lumahaʻi, day and night, until June 2027 (State Department of Transportation, December 8, 2026; the lower slope
+  is due in March). `ONE_LANE` and the line of `lumahai` in `scripts/build_today_pages.py` come off the pages by themselves after June 30. The sentence on seven
+  cards does not: `parking` of `kee`, `haena`, `tunnels`, `wainiha`, `lumahai` and of the trail `kalalau_2mi`, and the `tip` of the activity `limahuli`,
+  each with its Japanese and Hindi. It also stands in the parking answers of those five beach pages, in `scripts/data/lang-beach-text.json`, in the Hāʻena
+  list of `scripts/data/kauai_lists.json` and in the guides on Hāʻena, the Kalalau Trail, driving times and the storm. `scripts/test_after_storm.py` fails from
+  July 15, 2027 until the sentence is off the cards or the day is moved.
 - A lifeguard station the county has closed for now (Punaluʻu, Dec 26 2026: no water service, so no lifeguards and no restrooms)
   is `lg:"none"` on the beach record, with an `lg_hours` that opens "No lifeguard for now.", the county's own words in `caution`
   and `danger`, a line in `OPEN_NOTES`, and the beach in `TOWER_SHUT` (both in `scripts/build_today_pages.py`): the lists of
@@ -368,7 +430,9 @@ read at an offset around the hit.
   covers its shore, starts there within 24 hours or could not be checked. Until Dec 27 2026 only a beach did it: 19 trails, among them Kalalau and Kaʻena
   Point, and 37 activity cards, 26 of them beaches with a second card on the Family tab, said nothing under a High Surf Warning. A new trail or activity
   gets one of the two, or a reason in `OUT` of `scripts/test_sea_places.py`, which measures every pin and path against the coast. After a change run it
-  and `node tests/nws/places.mjs`, which opens all 218 cards on 18 made up days.
+  and `node tests/nws/places.mjs`, which opens all 218 cards on 20 made up days. A place on two shores names a Warning at the other one, and not when the
+  one that follows on the first already is a Warning by that hour. That rule stands in `nwsPlace`, in `mark` (`scripts/page_alert.inc.js`) and in `alertOn`
+  (the link previews).
 - A tsunami, a hurricane and a tropical storm alert go by island, not by shore, and come before everything else. Until Dec 27 2026 no card and no page of
   ours read one: on a made up day with a Tsunami Warning and small surf the app said "Calm conditions today". `NWS_RANK` in `scripts/nws_surf.inc.js`
   puts all nine alerts in order of strength, and `NWS_WORDS` holds what every surface says of the seven that go by island: the call, why, and what to do,
@@ -534,6 +598,16 @@ read at an offset around the hit.
 - A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards
   had one. Where a fact was read goes in `source_notes`. A place that no source knows comes off: the map had an ʻAnini fishing pier that is not
   there and four food trucks nobody lists. `python3 scripts/test_pins.py` reads every card for both.
+- No text a person reads holds a long dash, and `python3 scripts/test_long_dashes.py` reads all of them: the sitemap pages, the app, the Dashboard,
+  the two older copies, the records, the dictionaries and the scripts on partners' pages. Until Dec 28 2026 some 900 texts had one. A builder took them out
+  for the pages, so the pages read right and the map did not. Comments and regular expressions are left alone, and a dash that stands by itself is the mark
+  for "no reading". `pcHours` in `index.html` turns a dash or a hyphen into "to" only between two times or two days: eight cards had printed a phone number as
+  "(808) 967 to 7366", and `node tests/lang/run.mjs` now holds every phone number and web address in the opening hours.
+- A full stop inside a record decides what the pages show of it. The top of a beach page is the `tip` in whole sentences up to 240 characters, and what is left
+  stands under "The one thing to know". A row on a town page is the first 170 characters without any sentence about a death, and the answers take the first
+  sentences of `danger`. So a new full stop can cut a warning off a page. Keep the advice in its sentence with a semicolon, and give it a sentence of its own when
+  the one it stands in names a death. After changing a text, read what the pages make of it. The Japanese and Hindi beach pages take their words from
+  `scripts/data/lang-beach-text.json` first and from the app's dictionary second.
 - A builder takes today's date in Hawaiʻi time (`TODAY` in `scripts/build_today_pages.py`), never from the machine clock.
   The cloud and the daily job keep UTC, where it is already tomorrow after 2 PM in Hawaiʻi, and until Dec 26 2026 pages
   built in the afternoon said "Updated" with tomorrow's date.

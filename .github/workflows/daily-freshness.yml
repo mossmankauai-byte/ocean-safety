@@ -61,6 +61,10 @@ jobs:
         run: python3 scripts/build_page_cards.py --no-draw
       - name: Put the live map back on the pages the builders wrote afresh
         run: python3 scripts/live_map.py
+      - name: Write the feed of the pages that changed last
+        if: steps.fresh.outputs.skip != '1'
+        continue-on-error: true   # the day's readings go out with or without it
+        run: python3 scripts/build_feed.py
       - name: Commit and push if changed
         id: push
         if: steps.fresh.outputs.skip != '1'
@@ -68,6 +72,7 @@ jobs:
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
           git add sitemap.xml scripts/data/open_notes_on_pages.json today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai-beaches.html maui-beaches.html oahu-beaches.html big-island-beaches.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ hawaii/high-surf-warning-today.html hawaii/brown-water-advisory-kauai.html hawaii/brown-water-advisory-maui.html hawaii/brown-water-advisory-oahu.html hawaii/brown-water-advisory-big-island.html kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
+          git diff --staged --quiet || git add feed.xml   # never a commit for the feed alone
           if git diff --staged --quiet; then
             echo "Nothing to refresh."
           else
@@ -90,3 +95,7 @@ jobs:
                                        headers={"Content-Type": "application/json; charset=utf-8"})
           print(len(urls), "urls sent, status", urllib.request.urlopen(req, timeout=30).status)
           PY
+      - name: Tell the hub that the feed changed (WebSub, Google follows it)
+        if: steps.push.outputs.pushed == '1' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: python3 scripts/build_feed.py --ping

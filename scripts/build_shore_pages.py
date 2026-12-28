@@ -8,7 +8,8 @@ For each of the four islands, at /<island>/beaches/:
     and the sides of the island where box jellyfish come in.
   * one page per side of the island (North Shore Oʻahu, Kona, South Maui and so on):
     each beach on that side, its lifeguard hours and hazard, the State season lines
-    for that shore and the surf advisory sizes.
+    for that shore, how high the waves stand off it in both halves of the year
+    (scripts/wave_months.py) and the surf advisory sizes.
   * <island>-snorkel-conditions-today: where the surf is lowest among the beaches listed for
     snorkeling, then each of them, written by the same function and from the same record as
     the island's today hub (prerender_conditions.py), and kept live by the same script.
@@ -44,6 +45,7 @@ import build_today_pages as T  # noqa: E402
 from title_fit import fit  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
+import wave_months as W  # noqa: E402
 from add_list_map_question import TITLE as BIG_ISLAND  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
@@ -88,7 +90,13 @@ def lg(b):
 
 
 def the(short):
-    return ("the " + short) if short.startswith(("North Shore", "South Shore", "East Side", "West Side", "Windward", "Leeward", "Kohala")) else short
+    """a side in a sentence: the North Shore of Kauaʻi, the Kohala Coast, Windward Oʻahu, Kona"""
+    m = re.match(r"((?:North|South) Shore|(?:East|West) Side) (.+)", short)
+    return f"the {m[1]} of {m[2]}" if m else f"the {short}" if short.startswith("Kohala") else short
+
+
+def on_the(short):
+    return ("on " if the(short).startswith("the ") else "in ") + the(short)
 
 
 def plain(s):
@@ -239,7 +247,7 @@ def map_qa(key, what):
 
 def faq_block(qa):
     return ('<section class="faq grp"><h2>Questions visitors ask</h2><dl>'
-            + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
+            + "".join(f"<dt>{e(q)}</dt><dd>{W.link(e(a))}</dd>" for q, a in qa) + "</dl></section>")
 
 
 def ld_for(name, url, lab, rows, qa, key, crumb):
@@ -429,7 +437,8 @@ def side_page(key, side, beaches, chans, style):
         seas += (f'<div class="grp"><h2>{e(S.SHORE_LABEL[s])}: {e(names(on[:6]))}{" and others" if len(on) > 6 else ""}</h2>'
                  f'<blockquote class="q">Winter, November through April: {e(S.SEASONS["winter"]["lines"][s])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
                  f'<blockquote class="q">Summer, May through October: {e(S.SEASONS["summer"]["lines"][s])}<cite>Hawaiʻi Ocean Safety, State of Hawaiʻi</cite></blockquote>'
-                 f'<p class="note">The National Weather Service Honolulu issues a High Surf Advisory for {e(s)} facing shores at {adv} foot '
+                 + (f'<p class="note">{e(high)}{e(W.winter_line(isl["app"], on, S.nm)) if s == "south" else ""}</p>' if (high := W.halves(isl["app"], [b["id"] for b in on])) else "")
+                 + f'<p class="note">The National Weather Service Honolulu issues a High Surf Advisory for {e(s)} facing shores at {adv} foot '
                  f'wave faces and a warning at {warn} feet.</p></div>')
     items = "".join(row(key, b, " ".join(x for x in (("Hazard warning: " + hazard(b)) if b.get("warning_only") and hazard(b) else "",
                                                      T.LIST_NOTES.get(b["id"])) if x)) for b in rows)
@@ -437,7 +446,10 @@ def side_page(key, side, beaches, chans, style):
     mine = [c for c in chans if c["beach_id"] in {b["id"] for b in rows}]
     main = shores[0]
     adv, _ = S.nws(key, main)
-    qa = [(f"Is there a surf advisory on {the(short)} today?",
+    unlike = W.winter_line(isl["app"], [b for b in rows if S.shore(b) == "south"], S.nm, short) if main == "south" else ""
+    # Pololū is in Kohala and has the sea of the Hilo side
+    apart = "".join(f" {S.nm(b)} has bigger waves, {W.spread(r['typical'])} on a typical day." for b in rows for r in [W.at(isl["app"], b["id"])] if r and r["side"] != side)
+    qa = [(f"Is there a surf advisory {on_the(short)} today?",
            f"Each {short} beach page shows any National Weather Service surf advisory or warning in force today, with the wave "
            f"height and wind. An advisory for {main} facing shores starts at {adv} foot wave faces. "
            "The NWS Honolulu surf forecast is at weather.gov/hfo."),
@@ -446,10 +458,12 @@ def side_page(key, side, beaches, chans, style):
             if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records.")
            + "".join(f" The park at {S.nm(b)} is closed until further notice ({P.shut_words(b)})." for b in rows if b.get("park_closed"))),
           (f"When is {the(short)} calm?",
-           f"By the State of Hawaiʻi's season lines, {main} facing shores in winter: \"{S.SEASONS['winter']['lines'][main]}\" "
-           f"In summer: \"{S.SEASONS['summer']['lines'][main]}\" Wave conditions change by the day, so read today's numbers.")]
+           f"{W.side_year(isl['app'], side, {b['id']: S.nm(b) for b in beaches}.get)}{apart} Those are heights in the open water about half a mile out. {W.source()}. "
+           f"The State of Hawaiʻi's season lines for {main} facing shores say in winter: \"{S.SEASONS['winter']['lines'][main]}\" "
+           f"In summer: \"{S.SEASONS['summer']['lines'][main]}\"{unlike} Wave conditions change by the day, so read "
+           f"today's numbers.{W.EVERY}")]
     if mine:
-        qa.append((f"Are there rip currents on {the(short)}?",
+        qa.append((f"Are there rip currents {on_the(short)}?",
                    "The app maps these here: " + "; ".join(f"{T.clean(c['name'])} at {S.nm(next(b for b in rows if b['id'] == c['beach_id']))}" for c in mine)
                    + f". All {lab} rip lines are on the rip currents page."))
     if side in JELLY_SIDES:
@@ -457,7 +471,7 @@ def side_page(key, side, beaches, chans, style):
                    "This side is one where they usually come in 8 to 12 days after a full moon. The dates are on the box jellyfish calendar page."))
     qa.append(map_qa(key, f"{short} beaches"))
     body = f"""<h1>{e(sname)} beaches today: surf, lifeguards and the hazard at each</h1>
-<p class="lede">{len(rows)} beaches on {e(the(short))} in OceanSafe's records: {e(names(rows))}. Each one links to its page with today's wave height, wind, lifeguard hours and any NWS surf advisory.</p>
+<p class="lede">OceanSafe has {len(rows)} beaches {e(on_the(short))}: {e(names(rows))}. Each one links to its page with today's wave height, wind, lifeguard hours and any NWS surf advisory.</p>
 <p class="upd">Updated {human(datetime.date.fromisoformat(TODAY))}</p>
 <div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span><span><span class="sw a"></span> Carries a hazard warning in the app</span></div>
 <div class="grp">{items}</div>
@@ -466,6 +480,7 @@ def side_page(key, side, beaches, chans, style):
 {faq_block(qa)}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Season lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, State of Hawaiʻi. Advisory sizes: <a href="{S.NWS_SURF}" rel="noopener">NWS Honolulu</a>.</li>
+<li>Wave heights in both halves of the year: the University of Hawaiʻi's <a href="{W.about_model(isl["app"])[0]}" rel="noopener">wave model</a> (PacIOOS), {W.years()}.</li>
 <li>Lifeguard towers and hours: the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a> and the county.</li>
 <li>Which side a beach is on, the way it faces, reefs and hazards: OceanSafe's own beach records.</li>
 </ul></div>"""

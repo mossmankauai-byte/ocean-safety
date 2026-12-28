@@ -238,6 +238,15 @@ for (const page of ['index.html', 'steward.html']) {
     const R = { ...of(px.s.current), shores: Object.fromEntries(Object.entries(px.sm).map(([r, m]) => [r, of(m)])) }, x = c.effShore(R, b), y = A.effShore(D, beaches.kauai.find((q) => q.id === id)); same++;
     assert.ok(Math.abs(x - y) < 0.06, `dashboard ${id}: ${x}, the app ${y}`);
   }
+  // A boat goes by the open sea of the sides it sails, the same number on both: _tourSea in the app, tourSea on the Dashboard.
+  {
+    vm.runInContext('let FORECAST = null; const B = [], day = f => { FORECAST = [f]; };' + grab(app, /\nfunction _tourSea\([\s\S]*?\n\}/), A); vm.runInContext(`var window = {}, EXP = {}, TOUR_AT = ${/^ {2}var TOUR_AT = (\{.*\});$/m.exec(d)[1]};` + fn('tourSea'), c);
+    const boats = Object.entries(c.TOUR_AT).filter(([, t]) => t.sea && t.sea.length); assert.ok(boats.length === 2 && boats.some(([, t]) => t.sea.some((s) => !s[3])), 'a boat along a coast that faces one way, and one out on open water');
+    for (const [gid, t] of boats) for (const { px, D } of feeds.kauai) {
+      const R = { ...of(px.s.current), shores: Object.fromEntries(Object.entries(px.sm).map(([r, m]) => [r, of(m)])) }, x = c.tourSea({ gid }, R); A.f = { swell_dir: D.swell_dir, period: D.period, shores: D.shores }; A.t = t;
+      const y = vm.runInContext('day(f), _tourSea(t, { es: 1, day_idx: 0 })', A); same++; assert.ok(Math.abs(x - y) < 0.06, `dashboard, boat ${gid}: ${x}, the app ${y}`);
+    }
+  }
   // Its day bands read each hour by the same rule: the wave period comes along, and the sea off the beach's own shore for that hour. A shore
   // without hours counts as it reads now.
   {

@@ -52,9 +52,9 @@ const weather = (page, surf, more = {}) => page.evaluate(async ([surf, more]) =>
 async function pool(jobs, n = 4) { const q = jobs.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); }
 
 // 1 to 4. The marks under the picture that are about the water, by their English names.
-const seen = { green: 0, amber: 0, red: 0, grey: 0, calmer: 0 }, also = {};
+const seen = { green: 0, amber: 0, red: 0, grey: 0, calmer: 0, years: 0 }, also = {};
 const cards = () => {
-  const out = [], n = { green: 0, amber: 0, red: 0, grey: 0, calmer: 0 }, sc = document.querySelector('#sc'), first = {}, keep = ints;
+  const out = [], n = { green: 0, amber: 0, red: 0, grey: 0, calmer: 0, years: 0 }, sc = document.querySelector('#sc'), first = {}, keep = ints;
   const all = ['snorkel', 'swim', 'walk', 'photography', 'tidepools', 'sunset'], call = () => { const v = sc.querySelector('.bc-verdict'); return v ? `${v.className.split(' ')[1]}: ${v.innerText.replace(/\s+/g, ' ')}` : ''; };
   return (async () => {
     for (const [name, set] of [['no', all], ['Snorkel', ['snorkel']], ['Swim', ['swim']], ['Photography', ['photography']]]) {
@@ -62,7 +62,11 @@ const cards = () => {
       for (const b of B) {
         openSheet(b.id); const c = call();
         if (name !== 'no') { if (c !== first[b.id]) out.push(`${b.id}: with the ${name} filter the call is "${c}", with no filter "${first[b.id]}"`); continue; }
-        first[b.id] = c; if (!c) continue;
+        first[b.id] = c;
+        // The months of small waves are no invitation: at a hazard beach the answer says that first.
+        const year = _QA_ANS[_QA_ANS.length - 1].replace(/<[^>]+>/g, ''), own = /half a mile out/.test(year); n.years += own;
+        if (own && (!!b.warning_only || b.id === 'queens_bath') !== /^OceanSafe flags this as a hazard beach/.test(year)) out.push(`${b.id}: "Best time of year?" says "${year.slice(0, 90)}"`);
+        if (!c) continue;
         const k = c.split(':')[0], ans = _QA_ANS.join(' ').replace(/<[^>]+>/g, ''), best = (sc.querySelector('.best-time') || { textContent: '' }).textContent; n[k]++;
         if (k !== 'green') {
           const m = /[^.]*look good[^.]*/.exec(ans); if (m) out.push(`${b.id}: ${k} card, but an answer says "${m[0].trim()}"`);
@@ -144,10 +148,10 @@ await pool(ISLANDS.map((isl) => async () => {
   }
   ok(!page.errs.length, `${isl}: page error ${page.errs[0]}`); await page.context().close();
 }));
-ok(seen.green > 20 && seen.amber > 20 && seen.red > 20 && seen.calmer > 5, `not every kind of card was seen, so the checks above prove little: ${JSON.stringify(seen)}`);
+ok(seen.green > 20 && seen.amber > 20 && seen.red > 20 && seen.calmer > 5 && seen.years > 1000, `not every kind of card was seen, so the checks above prove little: ${JSON.stringify(seen)}`);
 ok(also.family > 100 && also.plan > 200 && also.calm > 10 && also.good > 10 && also.later > 200 && also.currents > 100, `too little of the plan, the sides and the currents was seen: ${JSON.stringify(also)}`);
 console.log(`sides and plan   ${also.family} Family pins, ${also.good} green sides, ${also.plan} beaches in plans for today (${also.calm} call the water calm), ${also.later} in plans for later days, ${also.currents} currents`);
-console.log(`cards            ${seen.green} green, ${seen.amber} amber, ${seen.red} red, ${seen.grey} grey at ${SURF.join(', ')} ft, ${seen.calmer} rows that say calmer`);
+console.log(`cards            ${seen.green} green, ${seen.amber} amber, ${seen.red} red, ${seen.grey} grey at ${SURF.join(', ')} ft, ${seen.calmer} rows that say calmer, ${seen.years} answers on the months of small waves`);
 
 // 6. Every text node on its own, because that is what the translation layer works on.
 const KEEP = /OceanSafe|weather\.gov\/hfo|High Surf (?:Advisory|Warning)|\b(?:AM|PM|ft|mph|mi|UV|Google|NWS|II|III)\b/g, read = { ja: 0, hi: 0 };

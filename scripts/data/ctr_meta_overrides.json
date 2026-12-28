@@ -129,8 +129,8 @@
     "desc": "North shore and northwest Maui get big surf November through April. South Maui gets swell May through October. West Maui can get wrapped swell in both. Shore by shore."
   },
   "maui/guide/best-time-to-visit-maui": {
-    "title": "Best Time to Visit Maui: Weather, Whales and Calm Water by Month",
-    "desc": "Whales November through April. Driest May through October. Calm north and west side snorkeling in summer, calm south side in winter. What each season is good for."
+    "title": "Best Time to Visit Maui: Weather, Crowds and Prices by Month",
+    "desc": "September had the fewest visitors and the lowest hotel prices on Maui in 2025, December the most and the highest. Rain, whales, surf and prices by month."
   },
   "maui/guide/cell-service-connectivity-maui": {
     "title": "Maui Cell Service: Where You Lose Signal (Road to Hāna Dead Zones)",
@@ -169,8 +169,8 @@
     "desc": "The North Shore gets huge surf November through April and is flat to small in summer. The south shore is the reverse. Windward depends on the trade winds. Shore by shore."
   },
   "oahu/guide/best-time-to-visit-oahu": {
-    "title": "Best Time to Visit Oʻahu: Weather and Calm Water by Month",
-    "desc": "Winter: watch North Shore surf, swim in Waikīkī. Summer: the North Shore opens to snorkelers. Driest April through September. What each season is good for."
+    "title": "Best Time to Visit Oʻahu: Weather, Crowds and Prices by Month",
+    "desc": "September and October had the fewest visitors and the lowest hotel prices on Oʻahu in 2025, June the biggest crowds. Rain, surf and prices for each month."
   },
   "oahu/guide/hanauma-bay-reservations": {
     "title": "Hanauma Bay Reservations: Open Days, Hours, $25 Fee, How to Book",
@@ -563,5 +563,17 @@
   "best/where-to-eat-near-waimea-canyon": {
     "title": "Waimea Restaurants (Kauai): 16 Places to Eat Near the Canyon",
     "desc": "Where to eat before or after Waimea Canyon: early coffee, plate lunch, shrimp and tacos in Waimea, and the one kitchen up in the parks, with hours."
+  },
+  "guide/kauai-after-hurricane-lowell": {
+    "title": "What Is Open on Kauaʻi After Hurricane Lowell (December 2026)",
+    "desc": "Kauaʻi is open. Still closed on December 28: Salt Pond Park, Polihale, two trails and one Poʻipū hotel. Past Hanalei the road is one lane until June 2027."
+  },
+  "guide/best-time-to-visit-kauai": {
+    "title": "Best Time to Visit Kauaʻi: Weather, Crowds and Prices by Month",
+    "desc": "September had the fewest visitors and the lowest hotel prices on Kauaʻi in 2025, June and July the biggest crowds. Rain, surf and prices for each month."
+  },
+  "big-island/guide/best-time-to-visit-the-big-island": {
+    "title": "Best Time to Visit the Big Island: Weather, Crowds, Prices",
+    "desc": "September had the fewest visitors and the lowest hotel prices on the Big Island in 2025. Kona and Hilo rain, whales, surf and prices for each month."
   }
 }

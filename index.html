@@ -32,7 +32,7 @@
         }
       });
       // One-time verification: open oceansafety.app/?sentrycheck to send a test event.
-      if(/[?&]sentrycheck\b/.test(location.search)){ try{ window.Sentry.captureMessage('OceanSafe Sentry check OK — ' + new Date().toISOString()); }catch(e){} }
+      if(/[?&]sentrycheck\b/.test(location.search)){ try{ window.Sentry.captureMessage('OceanSafe Sentry check OK, ' + new Date().toISOString()); }catch(e){} }
       } catch(e){}
     };
     var s = document.createElement('script');
@@ -67,8 +67,10 @@
 <meta name="twitter:image" content="https://oceansafety.app/icons/og-image.png">
 <link rel="canonical" href="https://oceansafety.app/">
 <link rel="alternate" hreflang="en" href="https://oceansafety.app/">
-<link rel="alternate" hreflang="hi" href="https://oceansafety.app/hi/">
+<link rel="alternate" hreflang="ja" href="https://oceansafety.app/ja/">
+<link rel="alternate" hreflang="hi" href="https://oceansafety.app/hi/beaches">
 <link rel="alternate" hreflang="x-default" href="https://oceansafety.app/">
+<link rel="alternate" type="application/atom+xml" title="OceanSafe: pages that changed last" href="https://oceansafety.app/feed.xml">
 <script>
 // WIDGET MODE (2026-12-21). The free /embed/ snippet frames this guide on another site and
 // tags the visit ?ref=w-<tag>. The w- prefix is reserved for it, the way cr- is for creators,
@@ -428,321 +430,6 @@ html.os-page #sheet{max-height:calc(100% - 20px)}html.os-page .hero{height:132px
           "https://github.com/mossmankauai-byte/ocean-safety",
           "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.mossmankauai-byte/oceansafe"
         ]
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "ʻAnini Beach",
-      "url": "https://oceansafety.app/?beach=anini",
-      "description": "Kauaʻi",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2255,
-        "longitude": -159.5012
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Poʻipū Beach Park",
-      "url": "https://oceansafety.app/?beach=poipu",
-      "description": "Lifeguarded, sandy entry, reef protection. Hawaiian monk seals haul out here — give them 50ft of space.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.8726,
-        "longitude": -159.4598
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Salt Pond Beach",
-      "url": "https://oceansafety.app/?beach=salt_pond",
-      "description": "Kauaʻi",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.9077,
-        "longitude": -159.5985
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Hanalei Bay",
-      "url": "https://oceansafety.app/?beach=hanalei",
-      "description": "2-mile crescent backed by Nā Pali mountains. Closes for swimming Nov–Mar. River mouth = brown water after rain.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2097,
-        "longitude": -159.5033
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Lydgate Beach Park",
-      "url": "https://oceansafety.app/?beach=lydgate",
-      "description": "Stone breakwater creates the most protected lagoon on the east side. Perfect for first-time snorkelers.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.0388,
-        "longitude": -159.3406
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Keʻe Beach",
-      "url": "https://oceansafety.app/?beach=kee",
-      "description": "End of the road. Raised reef lagoon, excellent visibility. Summer only — if surf breaks over the reef, don",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2244,
-        "longitude": -159.5827
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Queen",
-      "url": "https://oceansafety.app/?beach=queens_bath",
-      "description": "Lava ledge — not a beach. Waves sweep the shelf year-round. Multiple fatalities. Summer flat conditions only.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2272,
-        "longitude": -159.4808
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Brennecke Beach",
-      "url": "https://oceansafety.app/?beach=brennecke",
-      "description": "Steep, dumping shorebreak directly onto hard sand. Severe neck and back injuries reported regularly. Bodyboard/surf only if you have local-equivalent experience; otherwise watch from shore.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.8719,
-        "longitude": -159.4583
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Lumahaʻi Beach",
-      "url": "https://oceansafety.app/?beach=lumahai",
-      "description": "",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2128,
-        "longitude": -159.5395
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Secret Beach (Kauapea)",
-      "url": "https://oceansafety.app/?beach=secret",
-      "description": "No lifeguard and strong currents. Visitors died in the water here in January 2019, July 2024 and October 2024. The waterfall area is unguarded and dangerous too.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2197,
-        "longitude": -159.4076
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Kalihiwai Bay",
-      "url": "https://oceansafety.app/?beach=kalihiwai",
-      "description": "Stream mouth has strong currents. Surf can pick up suddenly. No lifeguard.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2185,
-        "longitude": -159.4302
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Polihale State Park",
-      "url": "https://oceansafety.app/?beach=polihale",
-      "description": "Brutal shorebreak, strong currents and no lifeguard. People have drowned here. Treacherous all year.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.081,
-        "longitude": -159.7625
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Tunnels (Mākua)",
-      "url": "https://oceansafety.app/?beach=tunnels",
-      "description": "Best snorkel on the north shore in summer. Dangerous in winter — channels become exit rips.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.2247,
-        "longitude": -159.5675
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Keālia Beach",
-      "url": "https://oceansafety.app/?beach=kealia",
-      "description": "Long sandy stretch good for walking. Strong shorebreak — body surfers only.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.0936,
-        "longitude": -159.3033
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Kalapakī Beach",
-      "url": "https://oceansafety.app/?beach=kalapaki",
-      "description": "Wheelchair-accessible beach. Protected bay, usually gentle enough for kids and beginners.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.954,
-        "longitude": -159.353
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Māhāʻulepū Beach",
-      "url": "https://oceansafety.app/?beach=mahaulepu",
-      "description": "Wild and undeveloped — walk the heritage trail along the cliffs. Watch for monk seals.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.8731,
-        "longitude": -159.415
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Wailua Beach",
-      "url": "https://oceansafety.app/?beach=wailua",
-      "description": "River meets ocean here — currents at the mouth. Good for picnics on the sand.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.0445,
-        "longitude": -159.336
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Kekaha Beach Park",
-      "url": "https://oceansafety.app/?beach=kekaha",
-      "description": "Long sandy stretch on the west side. Strong currents most of the year — swim only when calm and lifeguards confirm. Sunsets here are exceptional.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.9711,
-        "longitude": -159.7106
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Pakala (Infinities)",
-      "url": "https://oceansafety.app/?beach=pakala",
-      "description": "Famous left point break for experienced surfers. Long walk in from Hwy 50. Not a swim beach — rocky, currents, no lifeguard.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.9305,
-        "longitude": -159.6028
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Shipwreck Beach (Keoneloa)",
-      "url": "https://oceansafety.app/?beach=shipwreck",
-      "description": "Iconic Grand Hyatt-adjacent beach with the dramatic cliff (Makawehi) at the east end. Strong shorebreak — bodyboarders only, watch from shore otherwise. Sunrise walk to the lithified dunes is the move.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 21.8651,
-        "longitude": -159.4357
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
-      }
-    },
-    {
-      "@type": "TouristAttraction",
-      "name": "Donkey Beach (Paliku)",
-      "url": "https://oceansafety.app/?beach=donkey",
-      "description": "10-minute walk down from the highway pullout north of Kapaʻa. Often empty. Strong currents, occasional clothing-optional users. Worth it for solitude and the cliffside trail.",
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 22.1119,
-        "longitude": -159.3092
-      },
-      "containedInPlace": {
-        "@type": "Place",
-        "name": "Kauaʻi, Hawaiʻi"
       }
     }
   ]
@@ -2426,8 +2113,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <h2>Kauaʻi</h2>
     <ul>
       <li><a href="/today/">Kauaʻi beaches today, lowest surf first</a></li>
-      <li>Popular beaches: <a href="/today/hanalei">Hanalei Bay</a>, <a href="/today/poipu">Poʻipū Beach Park</a>, <a href="/today/tunnels">Tunnels (Mākua)</a>, <a href="/today/kee">Keʻe Beach</a>, <a href="/today/anini">ʻAnini Beach</a>, <a href="/today/lydgate">Lydgate Beach Park</a>, <a href="/today/polihale">Polihale State Park</a>, <a href="/today/shipwreck">Shipwreck Beach (Keoneloa)</a>, <a href="/today/lumahai">Lumahaʻi Beach</a>, <a href="/today/salt_pond">Salt Pond Beach</a></li>
-      <li>Beaches: <a href="/kauai/beaches/">by shore</a>, <a href="/kauai/beaches/kauai-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/kauai-beaches-in-winter">in winter</a>, <a href="/seasons/kauai-beaches-in-summer">in summer</a>, <a href="/kauai/best/">lists for swimming, snorkeling and kids</a>, <a href="/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Popular beaches: <a href="/today/hanalei">Hanalei Bay</a>, <a href="/today/poipu">Poʻipū Beach Park</a>, <a href="/today/tunnels">Tunnels (Mākua)</a>, <a href="/today/kee">Keʻe Beach</a>, <a href="/today/anini">ʻAnini Beach</a>, <a href="/today/lydgate">Lydgate Beach Park</a>, <a href="/today/polihale">Polihale State Park</a>, <a href="/today/shipwreck">Shipwreck Beach (Keoneloa)</a>, <a href="/today/lumahai">Lumahaʻi Beach</a>, <a href="/today/kalapaki">Kalapakī Beach</a>, <a href="/today/kekaha">Kekaha Beach Park</a></li>
+      <li>Beaches: <a href="/kauai/beaches/">by shore</a>, <a href="/kauai/beaches/kauai-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/kauai-beaches-in-winter">in winter</a>, <a href="/seasons/kauai-beaches-in-summer">in summer</a>, <a href="/kauai/best/">lists for swimming, snorkeling and kids</a>, <a href="/kauai/best/kauai-snorkeling-beaches">every snorkeling beach</a>, <a href="/today/dangerous-beaches">the most dangerous ones</a>, <a href="/today/queens_bath">Queen's Bath and its gate</a></li>
+      <li>Is it open today: <a href="/guide/kauai-after-hurricane-lowell">Kauaʻi after Hurricane Lowell</a>, <a href="/guide/is-polihale-open-today">Polihale</a>, <a href="/guide/is-haena-state-park-open-today">Hāʻena State Park</a>, <a href="/guide/is-the-kalalau-trail-open-today">the Kalalau Trail</a>, <a href="/guide/is-secret-falls-open-today">Secret Falls</a>, <a href="/guide/is-waimea-canyon-open-today">Waimea Canyon</a></li>
       <li>On land: <a href="/kauai/trails/">trails</a>, <a href="/kauai/markets/">farmers markets</a>, <a href="/best/">places to eat</a>, <a href="/kauai/activities/">family places</a></li>
       <li><a href="/things-to-do-kauai">Things to do on Kauaʻi</a>: <a href="/best/things-to-do-kauai-when-it-rains">when it rains</a>, <a href="/best/best-things-to-do-kauai-with-kids">with kids</a>, <a href="/best/best-free-things-to-do-kauai">free</a>, <a href="/best/stroller-and-wheelchair-accessible-things-to-do-kauai">with a stroller or wheelchair</a></li>
       <li>Guides: <a href="/kauai-beaches">every shore</a>, <a href="/kauai-travel-guide">planning a visit</a></li>
@@ -2438,8 +2126,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <h2>Maui</h2>
     <ul>
       <li><a href="/maui/today/">Maui beaches today, lowest surf first</a></li>
-      <li>Popular beaches: <a href="/maui/today/kaanapali">Kāʻanapali Beach</a>, <a href="/maui/today/kapalua_bay">Kapalua Bay</a>, <a href="/maui/today/wailea">Wailea Beach</a>, <a href="/maui/today/keawakapu">Keawakapu Beach</a>, <a href="/maui/today/kamaole_iii">Kamaʻole Beach Park III</a>, <a href="/maui/today/big_beach_makena">Big Beach (Oneloa, Mākena State Park)</a>, <a href="/maui/today/dt_fleming">D.T. Fleming Beach Park</a>, <a href="/maui/today/hamoa">Hāmoa Beach</a>, <a href="/maui/today/hookipa">Hoʻokipa Beach Park</a>, <a href="/maui/today/baby_beach_paia">Baby Beach (Pāʻia)</a></li>
-      <li>Beaches: <a href="/maui/beaches/">by shore</a>, <a href="/maui/beaches/maui-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/maui-beaches-in-winter">in winter</a>, <a href="/seasons/maui-beaches-in-summer">in summer</a>, <a href="/maui/best/">lists for swimming, snorkeling and kids</a>, <a href="/maui/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Popular beaches: <a href="/maui/today/kaanapali">Kāʻanapali Beach</a>, <a href="/maui/today/kapalua_bay">Kapalua Bay</a>, <a href="/maui/today/wailea">Wailea Beach</a>, <a href="/maui/today/keawakapu">Keawakapu Beach</a>, <a href="/maui/today/kamaole_iii">Kamaʻole Beach Park III</a>, <a href="/maui/today/big_beach_makena">Big Beach (Oneloa, Mākena State Park)</a>, <a href="/maui/today/dt_fleming">D.T. Fleming Beach Park</a>, <a href="/maui/today/hamoa">Hāmoa Beach</a>, <a href="/maui/today/hookipa">Hoʻokipa Beach Park</a>, <a href="/maui/today/baby_beach_paia">Baby Beach (Pāʻia)</a>, <a href="/maui/today/napili_bay">Nāpili Bay</a>, <a href="/maui/today/honolua_bay">Honolua Bay</a>, <a href="/maui/today/kahekili_airport">Kahekili Beach Park (Airport Beach)</a>, <a href="/maui/today/mokapu_ulua">Mokapu and Ulua Beach</a>, <a href="/maui/today/sugar_beach_kihei">Sugar Beach (Kīhei)</a></li>
+      <li>Beaches: <a href="/maui/beaches/">by shore</a>, <a href="/maui/beaches/maui-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/maui-beaches-in-winter">in winter</a>, <a href="/seasons/maui-beaches-in-summer">in summer</a>, <a href="/maui/best/">lists for swimming, snorkeling and kids</a>, <a href="/maui/best/maui-snorkeling-beaches">every snorkeling beach</a>, <a href="/maui/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Is it open today: <a href="/maui/guide/is-haleakala-summit-open-today">the Haleakalā summit</a>, <a href="/maui/guide/is-iao-valley-open-today">ʻĪao Valley</a>, <a href="/maui/guide/is-waianapanapa-state-park-open-today">Waiʻānapanapa State Park</a></li>
       <li>On land: <a href="/maui/trails/">trails</a>, <a href="/maui/markets/">farmers markets</a>, <a href="/maui/food/">places to eat</a>, <a href="/maui/activities/">family places</a></li>
       <li><a href="/things-to-do-maui">Things to do on Maui</a>: <a href="/maui/activities/rainy-day">when it rains</a>, <a href="/maui/things-to-do/things-to-do-maui-with-kids">with kids</a>, <a href="/maui/things-to-do/free-things-to-do-maui">free</a>, <a href="/maui/things-to-do/stroller-and-wheelchair-accessible-things-to-do-maui">with a stroller or wheelchair</a></li>
       <li>Guides: <a href="/maui-beaches">every shore</a>, <a href="/maui-travel-guide">planning a visit</a></li>
@@ -2450,8 +2139,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <h2>Oʻahu</h2>
     <ul>
       <li><a href="/oahu/today/">Oʻahu beaches today, lowest surf first</a></li>
-      <li>Popular beaches: <a href="/oahu/today/waikiki">Waikīkī Beach (Beach Center)</a>, <a href="/oahu/today/hanauma_bay">Hanauma Bay</a>, <a href="/oahu/today/lanikai">Lanikai Beach</a>, <a href="/oahu/today/kailua_beach_park">Kailua Beach Park</a>, <a href="/oahu/today/waimea_bay">Waimea Bay</a>, <a href="/oahu/today/sunset_beach">Sunset Beach</a>, <a href="/oahu/today/ala_moana">Ala Moana Beach Park</a>, <a href="/oahu/today/ko_olina_lagoon">Ko Olina Lagoons</a>, <a href="/oahu/today/makaha">Mākaha Beach</a>, <a href="/oahu/today/electric_beach">Electric Beach (Kahe Point)</a></li>
-      <li>Beaches: <a href="/oahu/beaches/">by shore</a>, <a href="/oahu/beaches/oahu-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/oahu-beaches-in-winter">in winter</a>, <a href="/seasons/oahu-beaches-in-summer">in summer</a>, <a href="/oahu/best/">lists for swimming, snorkeling and kids</a>, <a href="/oahu/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Popular beaches: <a href="/oahu/today/waikiki">Waikīkī Beach (Beach Center)</a>, <a href="/oahu/today/hanauma_bay">Hanauma Bay</a>, <a href="/oahu/today/lanikai">Lanikai Beach</a>, <a href="/oahu/today/kailua_beach_park">Kailua Beach Park</a>, <a href="/oahu/today/waimea_bay">Waimea Bay</a>, <a href="/oahu/today/sunset_beach">Sunset Beach</a>, <a href="/oahu/today/ala_moana">Ala Moana Beach Park</a>, <a href="/oahu/today/ko_olina_lagoon">Ko Olina Lagoons</a>, <a href="/oahu/today/makaha">Mākaha Beach</a>, <a href="/oahu/today/electric_beach">Electric Beach (Kahe Point)</a>, <a href="/oahu/today/sharks_cove">Sharks Cove (Pūpūkea)</a>, <a href="/oahu/today/kuhio_beach">Kūhiō Beach</a>, <a href="/oahu/today/queens_surf">Queen's Surf Beach</a>, <a href="/oahu/today/kaimana">Kaimana Beach (Sans Souci)</a>, <a href="/oahu/today/laniakea">Laniākea Beach</a>, <a href="/oahu/today/white_plains">White Plains Beach</a></li>
+      <li>Beaches: <a href="/oahu/beaches/">by shore</a>, <a href="/oahu/beaches/oahu-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/oahu-beaches-in-winter">in winter</a>, <a href="/seasons/oahu-beaches-in-summer">in summer</a>, <a href="/oahu/best/">lists for swimming, snorkeling and kids</a>, <a href="/oahu/best/oahu-snorkeling-beaches">every snorkeling beach</a>, <a href="/oahu/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Is it open today: <a href="/oahu/guide/is-diamond-head-open-today">Diamond Head</a></li>
       <li>On land: <a href="/oahu/trails/">trails</a>, <a href="/oahu/markets/">farmers markets</a>, <a href="/oahu/food/">places to eat</a>, <a href="/oahu/activities/">family places</a></li>
       <li><a href="/things-to-do-oahu">Things to do on Oʻahu</a>: <a href="/oahu/things-to-do/things-to-do-oahu-when-it-rains">when it rains</a>, <a href="/oahu/things-to-do/things-to-do-oahu-with-kids">with kids</a>, <a href="/oahu/things-to-do/free-things-to-do-oahu">free</a>, <a href="/oahu/things-to-do/stroller-and-wheelchair-accessible-things-to-do-oahu">with a stroller or wheelchair</a></li>
       <li>Guides: <a href="/oahu-beaches">every shore</a>, <a href="/oahu-travel-guide">planning a visit</a></li>
@@ -2462,8 +2152,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     <h2>Hawaiʻi Island</h2>
     <ul>
       <li><a href="/big-island/today/">Hawaiʻi Island beaches today, lowest surf first</a></li>
-      <li>Popular beaches: <a href="/big-island/today/hapuna">Hāpuna Beach</a>, <a href="/big-island/today/honaunau_two_step">Hōnaunau Bay (Two Step)</a>, <a href="/big-island/today/punaluu">Punaluʻu Black Sand Beach</a>, <a href="/big-island/today/kua_bay">Kua Bay (Maniniʻōwali)</a>, <a href="/big-island/today/magic_sands">Laʻaloa Beach (Magic Sands / White Sands)</a>, <a href="/big-island/today/carlsmith">Carlsmith Beach Park (Four Mile)</a>, <a href="/big-island/today/kahaluu">Kahaluʻu Beach Park</a>, <a href="/big-island/today/spencer">Samuel M. Spencer Beach Park</a>, <a href="/big-island/today/kaunaoa">Kaunaʻoa Beach (Mauna Kea)</a>, <a href="/big-island/today/waialea">Waialea Bay (Beach 69)</a></li>
-      <li>Beaches: <a href="/big-island/beaches/">by shore</a>, <a href="/big-island/beaches/big-island-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/big-island-beaches-in-winter">in winter</a>, <a href="/seasons/big-island-beaches-in-summer">in summer</a>, <a href="/big-island/best/">lists for swimming, snorkeling and kids</a>, <a href="/big-island/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Popular beaches: <a href="/big-island/today/hapuna">Hāpuna Beach</a>, <a href="/big-island/today/honaunau_two_step">Hōnaunau Bay (Two Step)</a>, <a href="/big-island/today/punaluu">Punaluʻu Black Sand Beach</a>, <a href="/big-island/today/kua_bay">Kua Bay (Maniniʻōwali)</a>, <a href="/big-island/today/magic_sands">Laʻaloa Beach (Magic Sands / White Sands)</a>, <a href="/big-island/today/carlsmith">Carlsmith Beach Park (Four Mile)</a>, <a href="/big-island/today/kahaluu">Kahaluʻu Beach Park</a>, <a href="/big-island/today/spencer">Samuel M. Spencer Beach Park</a>, <a href="/big-island/today/kaunaoa">Kaunaʻoa Beach (Mauna Kea)</a>, <a href="/big-island/today/waialea">Waialea Bay (Beach 69)</a>, <a href="/big-island/today/a_bay">ʻAnaehoʻomalu Bay (A-Bay)</a>, <a href="/big-island/today/richardson">Richardson Ocean Park</a>, <a href="/big-island/today/papakolea">Papakōlea Green Sand Beach</a></li>
+      <li>Beaches: <a href="/big-island/beaches/">by shore</a>, <a href="/big-island/beaches/big-island-snorkel-conditions-today">snorkel conditions today</a>, <a href="/seasons/big-island-beaches-in-winter">in winter</a>, <a href="/seasons/big-island-beaches-in-summer">in summer</a>, <a href="/big-island/best/">lists for swimming, snorkeling and kids</a>, <a href="/big-island/best/big-island-snorkeling-beaches">every snorkeling beach</a>, <a href="/big-island/today/dangerous-beaches">the most dangerous ones</a></li>
+      <li>Is it open today: <a href="/big-island/guide/is-hawaii-volcanoes-national-park-open-today">Hawaiʻi Volcanoes National Park</a>, <a href="/big-island/guide/is-waipio-valley-road-open-today">the Waipiʻo Valley road</a></li>
       <li>On land: <a href="/big-island/trails/">trails</a>, <a href="/big-island/markets/">farmers markets</a>, <a href="/big-island/food/">places to eat</a>, <a href="/big-island/activities/">family places</a></li>
       <li><a href="/things-to-do-big-island">Things to do on Hawaiʻi Island</a>: <a href="/big-island/things-to-do/things-to-do-big-island-when-it-rains">when it rains</a>, <a href="/big-island/things-to-do/things-to-do-big-island-with-kids">with kids</a>, <a href="/big-island/things-to-do/free-things-to-do-big-island">free</a>, <a href="/big-island/things-to-do/stroller-and-wheelchair-accessible-things-to-do-big-island">with a stroller or wheelchair</a></li>
       <li>Guides: <a href="/big-island-beaches">every shore</a>, <a href="/big-island-travel-guide">planning a visit</a></li>
@@ -2670,7 +2361,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 <div id="shoreChips"></div>
 </div>
 
-<div id="nores">No beaches match — try different filters</div>
+<div id="nores">No beaches match. Try different filters</div>
 <div id="appFooter" style="display:none">
   <a onclick="openDisclaimer()">Safety Info</a>
   <span class="footer-sep">·</span>
@@ -2697,7 +2388,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
       <h4>Android (Chrome)</h4>
       <p>1. Tap the <b>three-dot menu</b> in the top right<br>2. Tap <b>Add to Home Screen</b> or <b>Install App</b><br>3. Tap <b>Install</b> to confirm</p>
       <h4>Desktop (Chrome / Edge)</h4>
-      <p>1. Look for the <b>install icon</b> (⊕ or download symbol) in the URL bar on the right<br>2. Click it and confirm — the app gets its own window</p>
+      <p>1. Look for the <b>install icon</b> (⊕ or download symbol) in the URL bar on the right<br>2. Click it and confirm. The app gets its own window</p>
       <p style="font-size:13px;color:#666;margin-top:14px"><b>Why install?</b> Faster access, full-screen experience, works offline at the beach where signal is weak.</p>
     </div>
     <div class="dis-footer">
@@ -2715,13 +2406,13 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
     </div>
     <div class="dis-body">
       <p class="dis-lead">Effective 26 December 2026 · Version 2.4</p>
-      <p>No accounts, no signup, no login — we never learn your name. This is the short version; the full, code-audited policy lives at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
+      <p>No accounts, no signup, no login. We never learn your name. This is the short version; the full, code-audited policy lives at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
       <h4>What leaves your phone</h4>
-      <p>If you tap <b>Locate Me</b>, a position rounded to about 1&nbsp;km is sent to our server to fetch your local forecast — your exact position stays on your device. We count visits with privacy-respecting analytics (PostHog), watch for crashes (Sentry), and, on partner links, count opens. All of it rides a random id, never your name.</p>
+      <p>If you tap <b>Locate Me</b>, a position rounded to about 1&nbsp;km is sent to our server to fetch your local forecast. Your exact position stays on your device. We count visits with privacy-respecting analytics (PostHog), watch for crashes (Sentry), and, on partner links, count opens. All of it rides a random id, never your name.</p>
       <h4>What we don't do</h4>
       <p>We don't sell your data, run ads, build ad profiles, or set tracking cookies. If your browser sends <b>Do&nbsp;Not&nbsp;Track</b>, we turn all counting off.</p>
       <h4>Your call</h4>
-      <p>Clear site data in your browser to wipe everything held on your device. Questions or deletion: <a href="mailto:privacy@oceansafety.app" style="color:#0f4c5c;text-decoration:underline">privacy@oceansafety.app</a>. Full detail — including every third party that sees your visit — is at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
+      <p>Clear site data in your browser to wipe everything held on your device. Questions or deletion: <a href="mailto:privacy@oceansafety.app" style="color:#0f4c5c;text-decoration:underline">privacy@oceansafety.app</a>. Full detail, including every third party that sees your visit, is at <a href="/privacy" style="color:#0f4c5c;text-decoration:underline;font-weight:600">oceansafety.app/privacy</a>.</p>
     </div>
     <div class="dis-footer">
       <button class="dis-accept" onclick="closePrivacy()">Close</button>
@@ -2868,9 +2559,9 @@ const ISLANDS = {
           {id:'ws-k-hi-beach-park',n:'Kūhiō Beach Park',cat:'beach',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Waikiki%20Beach,%20Honolulu%20(503273)%20(17281283612).jpg?width=1600',photo_credit:'Robert Linsdell / CC BY 2.0',lat:21.2749,lon:-157.8248,b:'kuhio_beach',tip:'Lifeguards by day. Keep children off the wall: it is slick, and the water beside it is deep. Two ponds behind a breakwater.'},
           {id:'ws-moana-surfrider-first-lady-of-waik-k',n:'Moana Surfrider (First Lady of Waikīkī)',cat:'historic',lat:21.2765,lon:-157.8262,tip:'The \'First Lady of Waikiki,\' a 1901 colonial hotel with a landmark banyan courtyard open to the public.'},
           {id:'ws-the-royal-hawaiian-pink-palace',n:'The Royal Hawaiian (Pink Palace)',cat:'historic',lat:21.2769,lon:-157.8285,tip:'The 1927 \'Pink Palace of the Pacific,\' Waikiki\'s most photographed hotel; walk the gardens and beachfront.'},
-          {id:'ws-honolulu-coffee-moana-surfrider',n:'Honolulu Coffee (Moana Surfrider)',cat:'coffee',lat:21.277,lon:-157.827,tip:'Kona coffee and pastries just off the Moana Surfrider\'s lobby, opening around dawn — the closest real cup to the Kuhio Beach sand.'},
+          {id:'ws-honolulu-coffee-moana-surfrider',n:'Honolulu Coffee (Moana Surfrider)',cat:'coffee',lat:21.277,lon:-157.827,tip:'Kona coffee and pastries just off the Moana Surfrider\'s lobby, opening around dawn. The closest real cup to the Kuhio Beach sand.'},
           {id:'ws-hula-grill-waikiki',n:'Hula Grill Waikiki',cat:'food',lat:21.277,lon:-157.8277,tip:'Second-floor open-air lanai above Duke\'s at the Outrigger; breakfast and Hawaiian plates with a rail-side view straight over the sand.'},
-          {id:'ws-tropics-bar-grill',n:'Tropics Bar & Grill',cat:'drinks',lat:21.2816,lon:-157.8375,tip:'Casual beachfront tables on the sand at Duke Kahanamoku Beach, serving breakfast through dinner — one of the few sit-down options at the Ewa end.'},
+          {id:'ws-tropics-bar-grill',n:'Tropics Bar & Grill',cat:'drinks',lat:21.2816,lon:-157.8375,tip:'Casual beachfront tables on the sand at Duke Kahanamoku Beach, serving breakfast through dinner, one of the few sit-down options at the Ewa end.'},
           {id:'ws-lapperts-hawaii',n:'Lappert\'s Hawaii',cat:'treats',lat:21.2829,lon:-157.8376,tip:'Hawaii-made ice cream, shakes and shave ice in the Hilton\'s Rainbow Bazaar; the only real treats stop at the Ewa end of the beach.'},
           {id:'ws-duke-kahanamoku-beach',n:'Duke Kahanamoku Beach',cat:'beach',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Morning%20at%20Waikiki%20Beach%20(16338496204).jpg?width=1600',photo_credit:'Daniel Ramirez / CC BY 2.0',lat:21.2817,lon:-157.8378,b:'duke_kahanamoku',tip:'Lifeguards by day. The channel out to the harbor carries current. Sand at the ʻEwa end by the Hilton pier, busy by mid-morning.'},
           {id:'ws-duke-kahanamoku-lagoon',n:'Duke Kahanamoku Lagoon',cat:'beach',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Lagoon%20Waikiki%20Beach%20(30541908381).jpg?width=1600',photo_credit:'Tony Hisgett / CC BY 2.0',lat:21.2824,lon:-157.8393,b:'duke_kahanamoku',tip:'No lifeguard on the lagoon, so stay within reach of children. Man-made, shallow and enclosed, behind the beach.'},
@@ -2890,7 +2581,7 @@ const ISLANDS = {
           {id:'ws-central-waik-k-beach-royal-hawaiian-beach',n:'Central Waikīkī Beach (Royal Hawaiian Beach)',cat:'beach',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Crowded_Waikiki_Beach_(7002299901).jpg?width=1600',photo_credit:'Daniel Ramirez / CC BY 2.0',lat:21.277,lon:-157.8274,b:'waikiki',tip:'Lifeguards by day. Surfboards share the water, so stay in the swim zone. Wide sand in front of the Royal Hawaiian.'},
           {id:'ws-royal-grove-at-royal-hawaiian-center',n:'Royal Grove at Royal Hawaiian Center',cat:'sight',lat:21.27702,lon:-157.828,tip:'Free weekday lei-making, ukulele and hula classes including keiki sessions; no reservation needed.'},
           {id:'ws-island-vintage-shave-ice',n:'Island Vintage Shave Ice',cat:'treats',lat:21.27738,lon:-157.828,tip:'Real-fruit shave ice, smoothies and ice cream; big bowls kids can share while strolling the strip.'},
-          {id:'ws-u-s-army-museum-of-hawaii',n:'U.S. Army Museum of Hawaii',cat:'historic',lat:21.279,lon:-157.8338,tip:'Free museum built inside a WWI coastal gun battery at Fort DeRussy, with tanks and a helicopter outside that kids can climb right up to; Tuesday–Saturday 10–5, closed Sunday and Monday.'},
+          {id:'ws-u-s-army-museum-of-hawaii',n:'U.S. Army Museum of Hawaii',cat:'historic',lat:21.279,lon:-157.8338,tip:'Free museum built inside a WWI coastal gun battery at Fort DeRussy, with tanks and a helicopter outside that kids can climb right up to; Tuesday to Saturday 10am to 5pm, closed Sunday and Monday.'},
           {id:'ws-fort-derussy-beach-park',n:'Fort DeRussy Beach Park',cat:'beach',lat:21.2802,lon:-157.8342,b:'fort_derussy',tip:'No lifeguard here: with children, use the sand by the Dukes or Kūhiō tower. Wide and shaded, with a lawn, restrooms and showers.'},
           {id:'ws-duke-kahanamoku-lagoon',n:'Duke Kahanamoku Lagoon',cat:'beach',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Lagoon%20Waikiki%20Beach%20(30541908381).jpg?width=1600',photo_credit:'Tony Hisgett / CC BY 2.0',lat:21.2825,lon:-157.8391,b:'duke_kahanamoku',tip:'No lifeguard on the lagoon, so stay within reach of children. Man-made, shallow and enclosed, behind the beach.'} ]},
         { name:'Diamond Head end', label:'Diamond Head', lblAt:[21.2678,-157.8185], outline:[[21.27487,-157.81748],[21.27327,-157.8168],[21.2707,-157.81605],[21.26902,-157.81586],[21.26725,-157.81623],[21.26556,-157.81729],[21.26495,-157.81754],[21.26355,-157.81856],[21.26123,-157.81824],[21.26024,-157.81825],[21.25985,-157.81982],[21.26015,-157.81996],[21.26059,-157.82038],[21.26091,-157.82086],[21.26097,-157.82111],[21.26125,-157.82138],[21.26222,-157.82178],[21.26233,-157.82179],[21.26241,-157.82159],[21.26399,-157.82214],[21.26394,-157.82251],[21.2649,-157.82275],[21.2651,-157.82211],[21.26695,-157.82263],[21.26721,-157.82268],[21.26723,-157.82259],[21.26832,-157.82294],[21.26898,-157.82293],[21.27025,-157.82308],[21.27125,-157.82331],[21.27109,-157.82381],[21.27114,-157.82383],[21.27133,-157.82322],[21.27152,-157.8232],[21.2715,-157.82276],[21.27162,-157.82242],[21.27192,-157.82013],[21.27281,-157.81773],[21.27304,-157.81716],[21.27335,-157.8167],[21.27403,-157.8163]], pois:[
@@ -3309,7 +3000,7 @@ let B=[
    caution:"The channel at the west end, toward Princeville, has strong currents and a history of drownings. Stay at the beach park end, inside the reef. In winter swell the channel and the outer water turn dangerous, so check today's surf.",
    facing:0,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (tower at the Wanini end, opened Oct 2026)',sq:8,scenic:9,len:2200,
    depth:5,stream:false,rain_mm:40,tidal:false,west:false,kid:true,drown:true,drown_zone:'channel',black:false,water_temp:78,
-   parking:'Small lot off Anini Rd. Fills fast on weekends — arrive before 8am. Careful of cats driving in.',
+   parking:'Small lot off Anini Rd. Fills fast on weekends. Arrive before 8am. Careful of cats driving in.',
    intents:['snorkel','swim','walk','photography','tidepools'],
    tip:"Kauaʻi's largest reef creates a protected lagoon. Best snorkel at mid-to-high tide.",
    photo:'https://live.staticflickr.com/8093/8549882237_62a1dd11ca_b.jpg',photo_credit:'Gord Webster / CC BY-SA 2.0',
@@ -3319,7 +3010,7 @@ let B=[
    depth:7,stream:false,rain_mm:45,tidal:false,west:false,kid:true,black:false,water_temp:78,
    parking:'Free parking lot next to the beach. Busy on weekends, so arrive early. The County lists the restrooms at the west end of the park as closed until further notice (notice updated Dec 18, 2026).',
    intents:['snorkel','swim','walk'],
-   tip:'Lifeguarded, sandy entry, reef protection. Hawaiian monk seals haul out here — give them 50ft of space.',
+   tip:'Lifeguarded, sandy entry, reef protection. Hawaiian monk seals haul out here. Give them 50ft of space.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Aerial-Poipu-Beach-Park-Kauai.jpg/1280px-Aerial-Poipu-Beach-Park-Kauai.jpg',photo_credit:'Polihale / CC BY-SA 3.0',
    pois:['holoholo','captandys']},
   {id:'salt_pond',name:'Salt Pond Beach',n:'Salt Pond',r:'West Side',lat:21.9003,lon:-159.6073,
@@ -3334,18 +3025,18 @@ let B=[
    pois:['sunscreen','kauaisea']},
   {id:'hanalei',landmark:true,name:'Hanalei Bay',n:'Hanalei',r:'North Shore',lat:22.2068,lon:-159.4985,
    caution:"Guarded daily, and Kauaʻi's most popular swim bay in summer. Winter north swell brings big surf and a strong river-mouth current, and there have been drownings here. Swim near a tower and follow the flags.",
-   facing:355,reef:false,morph:'open_beach',sb:4,sandy:true,lg:'full_time',lg_hours:'8am–6pm daily',sq:4,scenic:10,len:7920,
+   facing:355,reef:false,morph:'open_beach',sb:4,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:4,scenic:10,len:7920,
    depth:9,stream:true,rain_mm:25,tidal:false,west:false,kid:true,drown:true,black:false,water_temp:77,
    parking:'Black Pot Beach lot fills by 8am on weekends. Overflow parking on Weke Rd.',
    intents:['swim','walk','sunset','photography'],
-   tip:'2-mile crescent backed by Nā Pali mountains. Guarded daily — follow the flags; winter north swell brings big surf. River mouth = brown water after rain.',
+   tip:'2-mile crescent backed by Nā Pali mountains. Guarded daily. Follow the flags; winter north swell brings big surf. River mouth = brown water after rain.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Hanalei_Bay_2_-_Kauai.jpg/1280px-Hanalei_Bay_2_-_Kauai.jpg',photo_credit:'Ralf Beier / CC BY 3.0',
    pois:['napali','kayakwailua']},
   {id:'lydgate',landmark:true,name:'Lydgate Beach Park',n:'Lydgate',r:'East Side',lat:22.0417,lon:-159.3350,
    caution:"The walled lagoon is guarded and usually calm, good for young kids. The open beach outside the breakwater has strong surf and current, and a drowning has happened there. Keep little ones inside the lagoon.",
    facing:90,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (Kauaʻi Ocean Safety Bureau)',sq:7,scenic:6,len:600,
    depth:4,stream:true,rain_mm:40,tidal:false,west:false,kid:true,drown:true,black:false,water_temp:78,
-   parking:'Large free lot — easiest beach access on the east side.',
+   parking:'Large free lot, the easiest beach access on the east side.',
    intents:['snorkel','swim','walk','tidepools'],
    tip:'Stone breakwater creates the most protected lagoon on the east side. Perfect for first-time snorkelers.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg/1280px-Lydgate_Beach%2C_Kauai%2C_Hawaii.jpeg',photo_credit:'Grace808 / CC BY-SA 3.0',
@@ -3353,25 +3044,25 @@ let B=[
   {id:'kee',landmark:true,name:"Keʻe Beach",n:"Ke'e",r:'North Shore',lat:22.2221,lon:-159.5827,
    facing:330,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily (Kauaʻi Ocean Safety Bureau)',sq:9,scenic:10,len:400,
    depth:6,stream:false,rain_mm:20,tidal:false,west:false,kid:false,black:false,water_temp:77,
-   parking:'Inside Hāʻena State Park. Visitors from out of state need a reservation from gohaena.com, even on foot: $5 a person, parking extra. Dates open 30 days ahead, and none are sold at the gate. The nearest free parking is the county lot at Hāʻena Beach Park, about 3/4 mile east. It fills early.',
+   parking:'Inside Hāʻena State Park. Visitors from out of state need a reservation from gohaena.com, even on foot: $5 a person, parking extra. Dates open 30 days ahead, and none are sold at the gate. The nearest free parking is the county lot at Hāʻena Beach Park, about 3/4 mile east. It fills early. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',
    intents:['snorkel','photography','walk','tidepools'],
    tip:"End of the road. Raised reef lagoon, excellent visibility. Summer only: if surf breaks over the reef, don't enter. Visitors from out of state need a park reservation.",
    photo:'https://live.staticflickr.com/1497/23865814933_f7eef4cb36_b.jpg',photo_credit:'Peter Burka / CC BY-SA 2.0',
    pois:['napali']},
   {id:'haena',name:'Hāʻena Beach Park',n:'Haena',r:'North Shore',lat:22.2198,lon:-159.5661,
-   caution:"Guarded daily, but there is no reef in front of the park — open swell funnels straight in between Mākua and Hauwa reefs. The shorebreak and backwash are what injure people here, and there have been drownings. Ask the lifeguard before entering, and stay out in any north swell.",
-   facing:0,reef:false,morph:'open_beach',sb:8,sandy:true,lg:'full_time',lg_hours:'8am–6pm daily',sq:6,scenic:10,len:800,
+   caution:"Guarded daily, but there is no reef in front of the park. Open swell funnels straight in between Mākua and Hauwa reefs. The shorebreak and backwash are what injure people here, and there have been drownings. Ask the lifeguard before entering, and stay out in any north swell.",
+   facing:0,reef:false,morph:'open_beach',sb:8,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:6,scenic:10,len:800,
    depth:8,stream:false,rain_mm:60,tidal:false,west:false,kid:true,drown:true,black:false,water_temp:77,
-   access_level:'easy',parking:'County lot at the park, fills early. This is the last free lot — Hāʻena State Park and Keʻe beyond it need a reservation.',
+   access_level:'easy',parking:'County lot at the park, fills early. This is the last free lot. Hāʻena State Park and Keʻe beyond it need a reservation. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',
    intents:['snorkel','walk','photography','sunset'],
-   tip:'Maniniholo Dry Cave is across the road and Nā Pali starts here. Pounding shorebreak — calm-summer snorkeling only, and only when the lifeguard says so.',
+   tip:'Maniniholo Dry Cave is across the road and Nā Pali starts here. Pounding shorebreak. Snorkel only on a flat summer day, and only when the lifeguard says so.',
    pois:['napali']},
   {id:'queens_bath',name:"Queen's Bath",n:"Queen's Bath",r:'North Shore',lat:22.229127,lon:-159.487534,
    facing:0,reef:false,morph:'channel_reef',sb:9,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest tower is ʻAnini (Wanini end).',sq:7,scenic:9,len:0,
    depth:6,stream:false,rain_mm:5,tidal:true,west:false,kid:false,black:true,water_temp:77,
    access_level:'difficult',parking:'Small lot on Punahele Rd in Princeville. Steep, muddy trail down to the ledge, about 15 minutes.',
    intents:['tidepools','photography'],
-   tip:'Lava ledge — not a beach. Waves sweep the shelf year-round. Multiple fatalities. Summer flat conditions only.',
+   tip:'Lava ledge, not a beach. Waves sweep the shelf year-round. Multiple fatalities. Summer flat conditions only.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/2/28/Queen%27s_Bath_Kauai_Hawaii.JPG',photo_credit:'Operacook / Public domain',
    pois:[]},
   {id:'brennecke',name:'Brennecke Beach',n:'Brennecke',r:'South Shore',lat:21.873054,lon:-159.451389,
@@ -3379,16 +3070,16 @@ let B=[
    depth:8,stream:false,rain_mm:45,tidal:false,west:false,kid:false,black:true,water_temp:78,
    parking:'Shared lot with Poipu Beach Park.',
    intents:['photography'],
-   tip:'Famous for body surfing — but the shorebreak that draws skilled riders has injured many visitors. The break dumps directly onto sand at a steep angle. Watch from shore; swim at Poʻipū next door instead.',
+   tip:'Famous for body surfing, but the shorebreak that draws skilled riders has injured many visitors. The break dumps directly onto sand at a steep angle. Watch from shore; swim at Poʻipū next door instead.',
    photo:'https://live.staticflickr.com/2656/4129537817_600dc13284_b.jpg',photo_credit:'Nicki Dugan Pogue / CC BY-SA 2.0',pois:[],
    warning_only:true, access_level:'easy',
    danger:'Steep, dumping shorebreak directly onto hard sand. Severe neck and back injuries reported regularly. Bodyboard/surf only if you have local-equivalent experience; otherwise watch from shore.'},
   // === WARNING-ONLY BEACHES (popular but dangerous) ===
   {id:'lumahai',name:'Lumahaʻi Beach',n:'Lumahai',r:'North Shore',lat:22.215851,lon:-159.529546,
-   warning_only:true,danger:'"Luma-die" — strong shorebreak and currents. Multiple drownings. No safe entry.',
+   warning_only:true,danger:'"Luma-die": strong shorebreak and currents. Multiple drownings. No safe entry.',
    facing:0,reef:false,morph:'open',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard',sq:9,scenic:10,len:2000,
    depth:7,stream:true,rain_mm:80,tidal:false,west:false,kid:false,black:false,water_temp:77,
-   access_level:'moderate',parking:'Roadside pullouts on Kūhiō Hwy.',
+   access_level:'moderate',parking:'Roadside pullouts on Kūhiō Hwy. The highway is one lane near here until June 2027, with a traffic signal.',
    intents:[],tip:'Stunning to photograph from shore. Do not swim here, ever.',photo:'https://upload.wikimedia.org/wikipedia/commons/5/5e/Lumahai_Beach.jpg',photo_credit:'Syced / CC0',pois:[]},
   {id:'secret',name:'Secret Beach (Kauapea)',n:'Secret',r:'North Shore',lat:22.222544,lon:-159.417568,
    warning_only:true,danger:'No lifeguard and strong currents. Visitors died in the water here in January 2019, July 2024 and October 2024. The waterfall area is unguarded and dangerous too.',
@@ -3414,11 +3105,11 @@ let B=[
   // === SCOREABLE BEACHES (new additions with full data) ===
   {id:'tunnels',landmark:true,name:'Tunnels (Mākua)',n:'Tunnels',r:'North Shore',lat:22.2238,lon:-159.5609,
    caution:"Great summer snorkeling, but there is no lifeguard, and winter swell turns the reef channels into strong exit currents. There have been drownings here. Summer and calm days only; watch from shore in any north swell.",
-   facing:0,reef:true,morph:'lagoon',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard — closest at Haena',sq:9,scenic:10,len:1500,
+   facing:0,reef:true,morph:'lagoon',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard, closest at Hāʻena',sq:9,scenic:10,len:1500,
    depth:6,stream:false,rain_mm:55,tidal:true,west:false,kid:true,drown:true,black:false,water_temp:78,
-   access_level:'moderate',parking:'Very few roadside spots on Kūhiō Hwy by the two beach paths. Most people park in the free county lot at Hāʻena Beach Park and walk east along the sand, about 10 minutes. The Hāʻena State Park lot is for Keʻe and needs a reservation.',
+   access_level:'moderate',parking:'Very few roadside spots on Kūhiō Hwy by the two beach paths. Most people park in the free county lot at Hāʻena Beach Park and walk east along the sand, about 10 minutes. The Hāʻena State Park lot is for Keʻe and needs a reservation. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',
    intents:['snorkel','swim','photography','tidepools'],
-   tip:'Best snorkel on the north shore in summer. Dangerous in winter — channels become exit rips.',
+   tip:'Best snorkel on the north shore in summer. Dangerous in winter. Channels become exit rips.',
    photo:'https://live.staticflickr.com/5604/15774647476_747ac74f98_b.jpg',photo_credit:'Garden State Hiker / CC BY 2.0',pois:[]},
   {id:'kealia',name:'Keālia Beach',n:'Kealia',r:'East Side',lat:22.0985,lon:-159.3049,
    caution:"A heavy shorebreak drops straight onto the sand here and has caused serious injury. Best near the lifeguard tower on calm days; otherwise a beach to enjoy from the sand.",
@@ -3426,15 +3117,15 @@ let B=[
    depth:5,stream:false,rain_mm:40,tidal:false,west:false,kid:true,black:false,water_temp:78,
    access_level:'easy',parking:'Large paved lot off Kuhio Hwy. Restrooms.',
    intents:['walk','photography','sunset'],
-   tip:'Long sandy stretch good for walking. Strong shorebreak — body surfers only.',
+   tip:'Long sandy stretch good for walking. Strong shorebreak. Body surfers only.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/9/9a/Kealia_Beach_Kauai_Hawaii_%2845554020174%29.jpg',photo_credit:'dronepicr / CC BY 2.0',pois:[]},
   {id:'anahola',name:'Anahola Beach Park',n:'Anahola',r:'East Side',lat:22.1460,lon:-159.3010,
    caution:"Guarded daily, and the reef-shielded east end of the bay is usually the calmer water. The Anahola River mouth mid-beach is the hazard: rip currents on an outgoing tide, murky water after rain, and it sits away from the tower. Swim toward the east end.",
-   facing:45,swell_facing:75,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am–6pm daily',sq:6,scenic:8,len:1200,
+   facing:45,swell_facing:75,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'full_time',lg_hours:'8am to 6pm daily',sq:6,scenic:8,len:1200,
    depth:5,stream:true,rain_mm:35,tidal:false,west:false,kid:true,black:false,water_temp:78,
    access_level:'easy',parking:'Paved county lot with restrooms and showers. Rarely fills.',
    intents:['swim','snorkel','walk','photography'],
-   tip:'Local east-side pick with ironwood shade and camping. Swim the east end — stay off the river mouth in the middle, especially on a falling tide or after rain.',
+   tip:'Local east-side pick with ironwood shade and camping. Swim the east end. Stay off the river mouth in the middle, especially on a falling tide or after rain.',
    pois:[]},
   {id:'kalapaki',name:'Kalapakī Beach',n:'Kalapaki',r:'East Side',lat:21.960229,lon:-159.351722,
    caution:"No lifeguard here, so you are watching your own kids. The inner bay is shallow and protected, which is what makes it good for little ones, but it deepens and the current picks up toward the harbor mouth, and Nawiliwili is a working harbor with boat traffic. Keep them in close, and give the water a day to clear after heavy rain.",
@@ -3449,7 +3140,7 @@ let B=[
    depth:6,stream:false,rain_mm:25,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'moderate',parking:"Past the Grand Hyatt a dirt road crosses Grove Farm land. The company's website says it is open to the public on Saturday, Sunday and Monday only, and closes at 6pm (read December 2026). On other days walk in from Shipwreck Beach on the heritage trail, about 2 miles each way. 4WD helps after rain.",
    intents:['walk','photography','tidepools'],
-   tip:'Wild and undeveloped — walk the heritage trail along the cliffs. Watch for monk seals.',
+   tip:'Wild and undeveloped. Walk the heritage trail along the cliffs. Watch for monk seals.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Mahaulepu.jpg/1280px-Mahaulepu.jpg',photo_credit:'DarTar / CC BY 3.0',pois:[]},
   {id:'wailua',name:'Wailua Beach',n:'Wailua',r:'East Side',lat:22.0445,lon:-159.3360,
    caution:"No lifeguard. The river mouth and shorebreak create strong currents whenever there's east swell, and a drowning has happened here. Wade only, and stay out when surf is up.",
@@ -3457,7 +3148,7 @@ let B=[
    depth:5,stream:true,rain_mm:50,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'easy',parking:'Roadside on Kuhio Hwy.',
    intents:['walk','photography'],
-   tip:'River meets ocean here — currents at the mouth. Good for picnics on the sand.',
+   tip:'River meets ocean here, with currents at the mouth. Good for picnics on the sand.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Wailua_Beach%2C_Kapaa_-_panoramio.jpg/1280px-Wailua_Beach%2C_Kapaa_-_panoramio.jpg',photo_credit:'Bob Linsdell / CC BY 3.0',pois:[]},
   // ─── ADDED 2026-05-18 — geographic balance (west + south + east) ───
   {id:'kekaha',name:'Kekaha Beach Park',n:'Kekaha',r:'West Side',lat:21.971733,lon:-159.730408,
@@ -3465,21 +3156,21 @@ let B=[
    depth:6,stream:false,rain_mm:35,tidal:false,west:true,kid:false,black:false,water_temp:78,
    access_level:'easy',parking:'Free roadside parking along Kaumualiʻi Hwy (Route 50) beside the park, with restrooms and showers at the pavilion.',
    intents:['walk','sunset','photography'],
-   tip:'Long sandy stretch on the west side. Strong currents most of the year — swim only when calm and lifeguards confirm. Sunsets here are exceptional.',
+   tip:'Long sandy stretch on the west side. Strong currents most of the year. Swim only when calm and lifeguards confirm. Sunsets here are exceptional.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Kekaha_Beach_Park_Kauai_Hawaii_%2845554285104%29.jpg/1280px-Kekaha_Beach_Park_Kauai_Hawaii_%2845554285104%29.jpg',photo_credit:'dronepicr / CC BY 2.0',pois:[]},
   {id:'pakala',name:'Pakala (Infinities)',n:'Pakala',r:'West Side',lat:21.9385,lon:-159.6493,
    facing:200,reef:true,morph:'channel_reef',sb:4,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest tower is Salt Pond Beach Park, which the County lists as closed until further notice (notice updated Dec 18, 2026).',scenic:7,len:400,
    depth:5,stream:false,rain_mm:30,tidal:false,west:true,kid:false,black:false,water_temp:78,
    access_level:'difficult',parking:'Roadside pullout on Kaumualiʻi Hwy near Makaweli. The path crosses private land, so access is not guaranteed.',
    intents:['surf','photography'],
-   tip:'Famous left point break for experienced surfers. Long walk in from Hwy 50. Not a swim beach — rocky, currents, no lifeguard.',
+   tip:'Famous left point break for experienced surfers. Long walk in from Hwy 50. Not a swim beach: rocky, currents, no lifeguard.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/a/a9/Aerial-makaweli-kauai.jpg',photo_credit:'Christopher P. Becker / CC BY-SA 3.0',pois:[]},
   {id:'shipwreck',name:'Shipwreck Beach (Keoneloa)',n:'Shipwreck',r:'South Shore',lat:21.874331,lon:-159.43904,
    facing:160,swell_facing:130,reef:false,morph:'open_beach',sb:7,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',scenic:8,len:600,
    depth:7,stream:false,rain_mm:40,tidal:false,west:false,kid:false,black:false,water_temp:78,
    access_level:'easy',parking:'Free public beach access lot at the end of Ainakō St, by the resort. Fills by mid-morning.',
    intents:['walk','sunset','photography'],
-   tip:'Iconic Grand Hyatt-adjacent beach with the dramatic cliff (Makawehi) at the east end. Strong shorebreak — bodyboarders only, watch from shore otherwise. Sunrise walk to the lithified dunes is the move.',
+   tip:'Iconic Grand Hyatt-adjacent beach with the dramatic cliff (Makawehi) at the east end. Strong shorebreak. Bodyboarders only, watch from shore otherwise. Sunrise walk to the lithified dunes is the move.',
    photo:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Keoniloa_Bay_and_Shipwreck_Beach%2C_Koloa_-_panoramio.jpg/1280px-Keoniloa_Bay_and_Shipwreck_Beach%2C_Koloa_-_panoramio.jpg',photo_credit:'Bob Linsdell / CC BY 3.0',pois:[]},
   {id:'donkey',name:"Donkey Beach (Paliku)",n:'Donkey',r:'East Side',lat:22.114833,lon:-159.296712,
    caution:"Remote and unguarded, fully open to east swell, with currents that have swept swimmers out before. Watch from the sand or wade only; not a place to swim when surf is running.",
@@ -3493,7 +3184,7 @@ let B=[
   {id:'baby_beach_poipu',name:'Baby Beach (Poʻipū)',n:'Baby Beach',r:'South Shore',lat:21.8796,lon:-159.4716,facing:180,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',sq:1,scenic:7,len:150,depth:2,stream:false,rain_mm:40,tidal:false,kid:true,black:false,water_temp:78,access_level:'easy',parking:'Roadside parking along Hoʻona Rd; the beach access is between houses.',intents:['swim','walk'],tip:'A tiny, shallow pocket behind a rock reef on Hoʻona Rd, made for small kids in calm water.',pois:[],warning_only:false,danger:'No lifeguard. Very shallow over rock in places, and south swell in summer can push water over the reef.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Baby Beach, Poʻipū). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'lawai_beach',name:'Lāwaʻi Beach (Beach House)',n:'Lawai Beach',r:'South Shore',lat:21.8818,lon:-159.4778,facing:190,reef:true,morph:'reef_shielded',sb:3,sandy:false,lg:'none',lg_hours:'No lifeguard. Nearest towers are at Poʻipū Beach Park.',sq:6,scenic:8,len:100,depth:4,stream:false,rain_mm:40,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Roadside parking along Lāwaʻi Rd by the Beach House restaurant. Small and busy.',intents:['snorkel','sunset'],tip:'The roadside snorkel spot by the Beach House restaurant, with turtles and reef fish close in on calm days.',pois:[],warning_only:false,danger:'No lifeguard. Rocky entry, and a current runs west along the shore when surf is up. Snorkel only on flat mornings and stay close in.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand at the snorkel spot by the Beach House; a geocoder put \'Lawai Beach\' 2 km west. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'hideaways',name:'Hideaways (Pali Ke Kua)',n:'Hideaways',r:'North Shore',lat:22.2233,lon:-159.4954,facing:330,swell_facing:10,reef:true,morph:'pocket_beach',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are in Hanalei Bay.',sq:5,scenic:9,len:200,depth:5,stream:false,rain_mm:40,tidal:false,kid:false,black:false,water_temp:78,access_level:'difficult',parking:'Very few stalls by the trailhead next to the Puʻu Poa condos in Princeville. Steep trail with ropes and rails down.',intents:['snorkel','photography'],tip:'A small cove below the Princeville cliffs with good summer snorkeling when the water is flat.',pois:[],warning_only:true,danger:'Steep, slick trail down. In winter north swell the cove fills with surge and a strong rip runs out the middle. No lifeguard. Summer flat days only.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Hideaways Beach). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
-  {id:'wainiha',name:'Wainiha Bay',n:'Wainiha',r:'North Shore',lat:22.2139,lon:-159.5399,facing:0,reef:false,morph:'open_beach',sb:8,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are Hāʻena and Hanalei.',sq:6,scenic:9,len:600,depth:8,stream:true,rain_mm:30,tidal:false,kid:false,black:false,water_temp:77,access_level:'easy',parking:'Roadside pullouts on Kūhiō Hwy past the Wainiha bridges.',intents:['walk','photography'],tip:'A wild river mouth bay between Lumahaʻi and Hāʻena, beautiful to walk.',pois:[],warning_only:true,danger:'Strong currents from the river and the open bay, and a shorebreak that builds with any north swell. No lifeguard. Do not swim here; Hāʻena Beach Park with its tower is a few minutes west.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand at the river mouth; geocoders returned Lumahaʻi. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
+  {id:'wainiha',name:'Wainiha Bay',n:'Wainiha',r:'North Shore',lat:22.2139,lon:-159.5399,facing:0,reef:false,morph:'open_beach',sb:8,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest towers are Hāʻena and Hanalei.',sq:6,scenic:9,len:600,depth:8,stream:true,rain_mm:30,tidal:false,kid:false,black:false,water_temp:77,access_level:'easy',parking:'Roadside pullouts on Kūhiō Hwy past the Wainiha bridges. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',intents:['walk','photography'],tip:'A wild river mouth bay between Lumahaʻi and Hāʻena, beautiful to walk.',pois:[],warning_only:true,danger:'Strong currents from the river and the open bay, and a shorebreak that builds with any north swell. No lifeguard. Do not swim here; Hāʻena Beach Park with its tower is a few minutes west.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand at the river mouth; geocoders returned Lumahaʻi. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaa BP',r:'East Side',lat:22.0743,lon:-159.3175,facing:85,reef:true,morph:'reef_shielded',sb:2,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Keālia.',sq:3,scenic:6,len:800,depth:3,stream:true,rain_mm:35,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Free county lot by the pool and pavilion off Kūhiō Hwy in Kapaʻa town.',intents:['walk','sunrise'],tip:'Town beach in Kapaʻa with the coastal bike path running along it. Better for a walk or a sunrise than a swim.',pois:[],warning_only:false,danger:'No lifeguard. Shallow reef and rocks along most of the shore, and runoff after rain.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Kapaʻa Beach Park). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'waipouli',name:'Waipouli Beach',n:'Waipouli',r:'East Side',lat:22.0608,lon:-159.3199,facing:90,reef:false,morph:'open_beach',sb:6,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Lydgate.',sq:3,scenic:7,len:1500,depth:6,stream:false,rain_mm:35,tidal:false,kid:false,black:false,water_temp:78,access_level:'easy',parking:'Public access paths between the Waipouli resorts off Kūhiō Hwy; limited public stalls.',intents:['walk','sunrise'],tip:'The resort strip between Wailua and Kapaʻa. Long and windy, great for a sunrise walk.',pois:[],warning_only:false,danger:'No lifeguard. Open to east trade swell with currents along the shore. Swim at Lydgate\'s ponds instead.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates from OpenStreetMap (Waipouli Beach Resort area). Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
   {id:'baby_beach_kapaa',name:'Baby Beach (Kapaʻa)',n:'Baby Beach',r:'East Side',lat:22.068541,lon:-159.317093,facing:85,reef:true,morph:'lagoon',sb:1,sandy:true,lg:'none',lg_hours:'No lifeguard. Nearest tower is Keālia.',sq:1,scenic:6,len:200,depth:2,stream:false,rain_mm:35,tidal:false,kid:true,black:false,water_temp:78,access_level:'easy',parking:'Roadside parking on Moanakai Rd in north Kapaʻa.',intents:['swim','walk'],tip:'A shallow pool behind a reef in north Kapaʻa, used by local families with small kids.',pois:[],warning_only:false,danger:'No lifeguard. Very shallow over rock and reef; outside the reef line the water is open and rough.',source_notes:'Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand on Moanakai Rd; verify. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY'},
@@ -3683,11 +3374,11 @@ let HIKES=[
    difficulty:'strenuous',length_mi:4,elevation_ft:800,duration_hr:'4-5',
    tip:'No camping permit needed for the first 2 miles, to Hanakāpīʻai Beach. DO NOT swim there: many people have drowned at this beach. The falls are 2 more miles inland.',
    warning:'Slippery when wet, flash flood risk in stream crossings. Strong currents at beach.',
-   parking:'Haena State Park — reservation required (gohaena.com).'},
+   parking:'Hāʻena State Park. Reservation required (gohaena.com). Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.'},
   {id:'awaawapuhi',name:'ʻAwaʻawapuhi Trail',n:'Awaawapuhi',r:'Kokee',lat:22.1414,lon:-159.6488,
    difficulty:'strenuous',length_mi:6.5,elevation_ft:1600,duration_hr:'4-6',
-   tip:'Spectacular Napali Coast views from cliff overlook. Trail descends 1600ft — coming back up is the workout.',
-   warning:'Sheer cliffs at the end — no railings. Bring 2L water minimum.',
+   tip:'Spectacular Nā Pali Coast views from cliff overlook. Trail descends 1600ft. Coming back up is the workout.',
+   warning:'Sheer cliffs at the end, no railings. Bring 2L water minimum.',
    parking:'Trailhead off Kokee Rd, mile 17. Visitors pay $5 a person and $10 a vehicle, one payment for Kōkeʻe and Waimea Canyon.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/awaawapuhi-trail/61",status:{k:"partial",open_mi:1,t:"Open only to the first mile marker, the State said on Nov 8, 2026. The cliff overlook is past that point.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/awaawapuhi-trail/61"}},
   {id:'canyon',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Red_sand_Waimea_Canyon_Park_Kauai,_Hawaii_(45365032885).jpg?width=1600',photo_credit:'dronepicr / CC BY 2.0',name:'Canyon Trail',n:'Canyon',r:'Waimea Canyon',lat:22.1096,lon:-159.6698,stream:1,
@@ -3699,18 +3390,18 @@ let HIKES=[
   {id:'sleeping_giant',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Sleeping_Giant.JPG?width=1600',photo_credit:'Nadine.teacher / CC BY-SA 3.0',name:'Sleeping Giant (Nounou East)',n:'Sleeping Giant',r:'East Side',lat:22.06177,lon:-159.34668,
    difficulty:'moderate',length_mi:3.5,elevation_ft:1000,duration_hr:'2-3',
    tip:'Family-friendly hike with summit picnic area. Switchbacks well-graded.',
-   warning:'Final scramble to "chest" of giant is exposed and steep — turn back at the picnic table if uncomfortable.',
+   warning:'Final scramble to "chest" of giant is exposed and steep. Turn back at the picnic table if uncomfortable.',
    parking:'Haleilio Rd trailhead, free.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/nounou-east-trail/97",status:{k:"check",t:"Some guides still list this trail as closed after Hurricane Lowell. It was not on the State closed list of Nov 8, 2026. Check before you drive.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/nounou-east-trail/97"}},
   {id:'pihea',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Kalalau_Valley_viewed_from_the_Na_Pali_Kona_Forest_Reserve_Pihea_Trail.jpg?width=1600',photo_credit:'Gh5046 / public domain',name:'Pihea Trail to Alakaʻi',n:'Pihea',r:'Kokee',lat:22.14741,lon:-159.63135,
    difficulty:'moderate',length_mi:3.7,elevation_ft:500,duration_hr:'2-3',
    tip:'Boardwalk through highest swamp on earth. Native birds and rare plants.',
-   warning:'Boardwalk slippery when wet — and it rains constantly here. Wear grip shoes.',
+   warning:'Boardwalk slippery when wet, and it rains constantly here. Wear grip shoes.',
    parking:'Puu O Kila Lookout at end of Kokee Rd. Visitors pay $5 a person and $10 a vehicle, one payment for Kōkeʻe and Waimea Canyon.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/pihea-trail/67"},
   {id:'kuilau',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Makaleha_Mountains_as_seen_from_Moalepe_Trail.jpg?width=1000',photo_credit:'Frank Schulenburg / CC BY-SA 4.0',name:'Kuilau Ridge Trail',n:'Kuilau',r:'East Side',lat:22.07132,lon:-159.41636,
    difficulty:'easy',length_mi:4.4,elevation_ft:600,duration_hr:'2',
-   tip:'Best easy hike on Kauai — wide grass path, jungle views, picnic area. Stroller-friendly start.',
+   tip:'Best easy hike on Kauaʻi: wide grass path, jungle views, picnic area. Stroller-friendly start.',
    warning:'Can be muddy after rain. Mosquitoes in summer.',
    parking:'Keahua Arboretum at end of Kuamoo Rd.',
    steward:"state",website:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kuilau-trail/91",status:{k:"closed",t:"The State listed this trail closed on Nov 8, 2026, after Hurricane Lowell.",u:"https://hawaiitrails.ehawaii.gov/trails/#/trail/kuilau-trail/91"}},
@@ -3751,7 +3442,7 @@ let HIKES=[
 // FAMILY ACTIVITIES — free or low-cost
 let ACTS=[
   {id:'anaina_hou',name:'Anaina Hou Playground',n:'Anaina Hou',r:'North Shore',lat:22.2110,lon:-159.4161,
-   type:'playground',price:'Free',hours:'9am–7pm daily',duration_min:60,
+   type:'playground',price:'Free',hours:'9am to 7pm daily',duration_min:60,
    tip:'17,000 sqft of play space partly built from recycled milk jugs. Hawaiian-themed structures, skateboard ramp, restrooms.',
    tags:['playground','free','ada','stroller','restrooms','shaded','toddler','little_kid']},
   {id:'kilauea_lighthouse',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/KilaueaLighthouse,_Kauai,_Hawaii.jpg?width=1600',photo_credit:'Cofgrindr8 / CC BY-SA 4.0',name:'Kīlauea Point Lighthouse',n:'Kilauea Lighthouse',r:'North Shore',lat:22.2317,lon:-159.4019,
@@ -3768,11 +3459,11 @@ let ACTS=[
    tags:['scenic','free','ada','stroller','parking_easy','toddler','little_kid','school_age']},
   {id:'hanapepe_swing',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Hanapepe_Swinging_Bridge,_Kauai,_Hawaii.jpg?width=1600',photo_credit:'Richard N Horne / CC BY-SA 4.0',name:'Hanapepe Swinging Bridge',n:'Hanapepe Bridge',r:'West Side',lat:21.912087,lon:-159.586899,stream:1,
    type:'town',price:'Free',hours:'Always open',duration_min:30,
-   tip:'Bouncy footbridge across Hanapepe River — great for kid thrills. Combine with Friday Night Art Walk.',
+   tip:'Bouncy footbridge across Hanapēpē River, great for kid thrills. Combine with Friday Night Art Walk.',
    tags:['town','free','little_kid','school_age']},
   {id:'limahuli',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Limahuli_Garden_and_Preserve,_Kauai,_Hawaii_-_general_view.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Limahuli Garden',n:'Limahuli Garden',r:'North Shore',lat:22.220039,lon:-159.575684,stream:1,
    type:'cultural',price:'$30 ages 13 and up',hours:'Enter 8:15am to 2:15pm Tue to Thu, 8:45am to 2:15pm Fri. The garden closes at 4pm. Closed Sat to Mon',duration_min:90,
-   tip:'Garden of native and Polynesian plants in a valley below the cliffs near Hāʻena. A self guided trail with some steep steps, free for ages 12 and under. Reserve first: parking spots open 30 days ahead, and the North Shore Shuttle stops here.',
+   tip:'Garden of native and Polynesian plants in a valley below the cliffs near Hāʻena. A self guided trail with some steep steps, free for ages 12 and under. Reserve first: parking spots open 30 days ahead, and the North Shore Shuttle stops here. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',
    source_notes:'ntbg.org/gardens/limahuli, read through web search on Dec 26, 2026: open Tuesday to Friday, closed Saturdays until further notice, gate closes 2:15 pm.',
    tags:['cultural','wildlife','school_age','teen']},
   {id:'kauai_museum',name:'Kauai Museum',n:'Kauai Museum',r:'East Side',lat:21.974966,lon:-159.368286,
@@ -3795,7 +3486,7 @@ let ACTS=[
    tags:['playground','free','restrooms','shaded','toddler','little_kid','parking_easy']},
   {id:'kapaa_beach_park',name:'Kapaʻa Beach Park',n:'Kapaʻa Beach Park',r:'East Side',lat:22.074245,lon:-159.316452,beach_id:'kapaa_beach_park',
    type:'playground',price:'Free',hours:'Sunrise to sunset',duration_min:90,
-   tip:'Playground next to the coastal multi-use path — bike rentals nearby for the 8-mile Kapaʻa-to-Donkey Beach ride. Restrooms, pavilion, ocean across the path.',
+   tip:'Playground next to the coastal multi-use path, with bike rentals nearby for the 8-mile Kapaʻa-to-Donkey Beach ride. Restrooms, pavilion, ocean across the path.',
    tags:['playground','beach','free','restrooms','little_kid','school_age','teen','parking_easy']},
 
   // WILDLIFE
@@ -3820,7 +3511,7 @@ let ACTS=[
   // SCENIC
   {id:'wailua_falls',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Wailua_Falls,_Kauai.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Wailua Falls',n:'Wailua Falls',r:'East Side',lat:22.034014,lon:-159.378838,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:"Daily 7:00am to 7:45pm. Credit card only",duration_min:20,
-   tip:'80-ft twin waterfall featured in the Fantasy Island opening. Roadside viewpoint — no hiking needed. Best light in the morning.',
+   tip:'80-ft twin waterfall featured in the Fantasy Island opening. Roadside viewpoint, no hiking needed. Best light in the morning.',
    tags:['scenic','ada','stroller','parking_easy','toddler','little_kid','school_age','teen']},
   {id:'opaekaa_falls',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Opaekaa_Falls,_Kauai,_Hawaii.jpeg?width=1600',photo_credit:'Grace808 / CC BY-SA 3.0',name:'ʻOpaekaʻa Falls Lookout',n:'ʻOpaekaʻa Falls',r:'East Side',lat:22.04639,lon:-159.35849,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:"Daily 7:00am to 7:45pm. Credit card only. The same ticket covers Wailua Falls",duration_min:15,
@@ -3851,15 +3542,15 @@ let ACTS=[
 
   // TOWN
   {id:'old_koloa',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Koloa,_Kauai.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Old Kōloa Town',n:'Old Kōloa',r:'South Shore',lat:21.904295,lon:-159.464981,
-   type:'town',price:'Free',hours:'Most shops 10am–6pm',duration_min:60,
+   type:'town',price:'Free',hours:'Most shops 10am to 6pm',duration_min:60,
    tip:'Kauaʻi\'s first sugar plantation town, restored. One walkable street of cafes and small shops under big trees, with what is left of the old mill across the road.',
    tags:['town','free','shaded','restrooms','little_kid','school_age','teen','rain_ok']},
   {id:'hanalei_town',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Hanalei,_Kauai_HI.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Hanalei Town',n:'Hanalei Town',r:'North Shore',lat:22.203154,lon:-159.49678,
-   type:'town',price:'Free',hours:'Most shops 10am–6pm',duration_min:90,
+   type:'town',price:'Free',hours:'Most shops 10am to 6pm',duration_min:90,
    tip:'One block of historic plantation-era buildings turned shave ice, surf shops, art galleries, and local food trucks. Walkable from Hanalei Bay.',
    tags:['town','free','restrooms','little_kid','school_age','teen']},
   {id:'kilauea_town',name:'Kīlauea Town Center',n:'Kīlauea Town',r:'North Shore',lat:22.212181,lon:-159.406891,
-   type:'town',price:'Free',hours:'Most shops 9am–6pm',duration_min:60,
+   type:'town',price:'Free',hours:'Most shops 9am to 6pm',duration_min:60,
    tip:'Tiny town anchored by the historic Kong Lung building. Bakery, pizza, ice cream, gift shops. Combine with the Kīlauea Lighthouse, or with the Anaina Hou market down the road on Saturday or Sunday.',
    tags:['town','free','restrooms','little_kid','school_age','teen','parking_easy']},
 
@@ -3871,7 +3562,7 @@ let ACTS=[
    tags:['cultural','garden','reservations','school_age','teen']},
   {id:'wailua_heiau',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Holoholok%C5%AB_Heiau_(14730222126).jpg?width=1600',photo_credit:'Teemu008 / CC BY-SA 2.0',name:'Wailua Heiau Complex',n:'Wailua Heiau',r:'East Side',lat:22.0424,lon:-159.3354,
    type:'cultural',price:'$5/person + $10 parking (nonresidents)',hours:"Daily during daylight hours. Credit card only, at the kiosks",duration_min:30,
-   tip:'String of seven sacred sites along the Wailua River — Hawaiian royalty\'s spiritual capital. Hikinaakalā Heiau and Holoholokū Heiau are roadside-accessible.',
+   tip:'String of seven sacred sites along the Wailua River, Hawaiian royalty\'s spiritual capital. Hikinaakalā Heiau and Holoholokū Heiau are roadside-accessible.',
    tags:['cultural','school_age','teen','parking_easy']},
   {id:'grove_farm',name:'Grove Farm Homestead Museum',n:'Grove Farm',r:'East Side',lat:21.965469,lon:-159.369171,
    type:'cultural',price:'$20 adults, $10 ages 5 to 12',hours:'10am to 3pm Mon, Wed and Thu, tours at 10am and 1pm by reservation',duration_min:120,
@@ -4119,13 +3810,13 @@ function openStaySheet(id){
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
       <span style="background:${themeColor}22;color:${themeColor};padding:4px 10px;border-radius:14px;font-size:11.5px;font-weight:600;text-transform:capitalize">${s.theme.replace('-',' ')}</span>
       <span style="background:var(--warm);color:var(--ink);padding:4px 10px;border-radius:14px;font-size:11.5px;font-weight:600">${s.beds} bed · ${s.baths} bath</span>
-      <span style="background:var(--gold-lt);color:#7a5f1a;padding:4px 10px;border-radius:14px;font-size:11.5px;font-weight:600">$${s.price_low}–$${s.price_high}/night</span>
+      <span style="background:var(--gold-lt);color:#7a5f1a;padding:4px 10px;border-radius:14px;font-size:11.5px;font-weight:600">$${s.price_low} to $${s.price_high}/night</span>
     </div>
     <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${s.tip}</span></div>
     ${nearBeach ? `
       <div style="margin-top:14px;padding:10px 12px;background:var(--ocean-lt);border-radius:10px;font-size:12px;color:var(--ocean);display:flex;align-items:center;gap:8px;cursor:pointer" onclick="openSheet('${s.near_beach_id}')">
         <span style="font-size:16px">↳</span>
-        <span><b>Closest beach:</b> ${nearBeach.name} — tap for live conditions</span>
+        <span><b>Closest beach:</b> ${nearBeach.name}. Tap for live conditions</span>
       </div>` : ''}
     <div class="poi-cta-row">
       <a href="${s.booking_url}" target="_blank" rel="sponsored noopener" class="poi-cta-main" style="background:${s.platform==='booking' ? '#003580' : '#3662d8'}">Book on ${s.platform==='booking' ? 'Booking.com' : 'VRBO'}</a>
@@ -4410,9 +4101,9 @@ let FOODS=[
    tags:['thai','chinese','dinner'],venue:'coconut_marketplace'},
   {id:'cm_hibiscus_sweet',name:'Hibiscus Sweet',n:'Hibiscus Sweet',r:'East Side',lat:22.0544,lon:-159.3287,
    type:'desserts & sweets',price:'$',
-   tip:'Desserts and sweets stop inside Coconut Marketplace — easy after-dinner walk from the courtyard.',
+   tip:'Desserts and sweets stop inside Coconut Marketplace, an easy after-dinner walk from the courtyard.',
    tags:['dessert','sweet','snack'],venue:'coconut_marketplace'},
-  {id:'cm_island_country_deli',name:'Island Country Markets – Deli & Coffee',n:'Island Country',r:'East Side',lat:22.0544,lon:-159.3287,
+  {id:'cm_island_country_deli',name:'Island Country Markets, Deli & Coffee',n:'Island Country',r:'East Side',lat:22.0544,lon:-159.3287,
    type:'deli & coffee',price:'$',
    tip:'Deli sandwiches, coffee, smoothies, and açaí bowls in the market at Coconut Marketplace. Quickest grab-and-go on site.',
    tags:['deli','coffee','sandwiches','smoothie','acai'],venue:'coconut_marketplace'},
@@ -4439,7 +4130,7 @@ let FOODS=[
    tags:['diner','ramen','breakfast','lunch'],venue:'kukuiula_village'},
   {id:'kv_table_at_poipu',name:'Table at Poipu',n:'Table at Poipu',r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'pop-up / chef-curated',price:'$$$',
-   tip:'Pop-up restaurant concept featuring chef-curated dishes at the Shops at Kukuiʻula. Concept and hours rotate — check ahead.',
+   tip:'Pop-up restaurant concept featuring chef-curated dishes at the Shops at Kukuiʻula. Concept and hours rotate. Check ahead.',
    tags:['pop_up','dinner'],venue:'kukuiula_village'},
   {id:'kv_lapperts_kukuiula',name:"Lappert's Hawaii",n:"Lappert's",r:'South Shore',lat:21.8839,lon:-159.4696,
    type:'ice cream / coffee',price:'$',
@@ -5365,43 +5056,43 @@ let GAS_STATIONS=[
   
   {id:'chevron_kapaa',name:"Texaco Kapaʻa",n:'Texaco Kapaʻa',r:'East Side',lat:22.065994,lon:-159.319066,
    hours:'24/7',brand:'Texaco',
-   tip:'Open 24 hours — useful for early-morning drives to north shore or for late returns. On the busy Kuhio Hwy strip in Kapaʻa.'},
+   tip:'Open 24 hours, useful for early-morning drives to north shore or for late returns. On the busy Kuhio Hwy strip in Kapaʻa.'},
   {id:'aloha_wailua',name:'Shell Wailua (Rainbow Gas & Mini Mart)',n:'Shell Wailua',r:'East Side',lat:22.05162,lon:-159.333583,
-   hours:'5am–10pm daily',brand:'Shell',
-   tip:'Right by the Wailua River — handy on your way back from kayak tours or the Coconut Coast.'},
+   hours:'5am to 10pm daily',brand:'Shell',
+   tip:'Right by the Wailua River, handy on your way back from kayak tours or the Coconut Coast.'},
   {id:'costco_lihue',phone:'(808) 241-4030',website:'https://costco.com',name:'Costco Līhuʻe (members)',n:'Costco Gas',r:'East Side',lat:21.96735,lon:-159.38316,
-   hours:'6am–8:30pm Mon–Sat, 7am–7pm Sun',brand:'Costco',
-   tip:'Cheapest gas on the island, often $0.40–$0.60 less per gallon. Costco membership required. Long lines on weekend mornings — go midweek if possible.'},
+   hours:'6am to 8:30pm Mon to Sat, 7am to 7pm Sun',brand:'Costco',
+   tip:'Cheapest gas on the island, often $0.40 to $0.60 less per gallon. Costco membership required. Long lines on weekend mornings. Go midweek if possible.'},
   {id:'76_lihue',name:'76 Lihue Airport',n:'76 Lihue',r:'East Side',lat:21.978929,lon:-159.368341,
-   hours:'5am–11pm daily',brand:'76',
-   tip:'Closest to the airport — fill up before returning a rental car here.'},
+   hours:'5am to 11pm daily',brand:'76',
+   tip:'Closest to the airport. Fill up before returning a rental car here.'},
   {id:'76_koloa',name:"Texaco Kōloa",n:'Texaco Kōloa',r:'South Shore',lat:21.903546,lon:-159.466518,
-   hours:'5am–10pm daily',brand:'Texaco',
+   hours:'5am to 10pm daily',brand:'Texaco',
    tip:'Last cheap gas before Poipu resorts. Stop here on the way down rather than at the resort-area station.'},
   {id:'shell_hanapepe',name:'Shell Hanapēpē',n:'Shell Hanapēpē',r:'West Side',lat:21.908779,lon:-159.590243,
-   hours:'5am–10pm daily',brand:'Shell',
-   tip:'Mid-west-side stop. Fill up here before heading up to Waimea Canyon or out to Polihale — there is no gas at the canyon or beyond.'},
+   hours:'5am to 10pm daily',brand:'Shell',
+   tip:'Mid-west-side stop. Fill up here before heading up to Waimea Canyon or out to Polihale. There is no gas at the canyon or beyond.'},
   {id:'chevron_waimea',name:"Shell Waimea",n:'Shell Waimea',r:'West Side',lat:21.95487,lon:-159.667786,
-   hours:'5am–10pm daily',brand:'Shell',
+   hours:'5am to 10pm daily',brand:'Shell',
    tip:'Last gas station on the west side. Top off before driving up Waimea Canyon Drive or out to Polihale Beach.'}
 ];
 
 let LOCAL_CRAFTS=[
   {id:'kong_lung',phone:'(808) 828-1822',website:'https://konglung.com',name:'Kong Lung Trading Co.',n:'Kong Lung',r:'North Shore',lat:22.211961,lon:-159.4069,
-   type:'gifts & home',hours:'10am–6pm daily',
-   tip:'Upscale gift shop in historic Kīlauea building — Hawaiian art, books, kitchenware, jewelry. Anchor of the Kīlauea town center for over 30 years.',
+   type:'gifts & home',hours:'10am to 6pm daily',
+   tip:'Upscale gift shop in historic Kīlauea building: Hawaiian art, books, kitchenware, jewelry. Anchor of the Kīlauea town center for over 30 years.',
    tags:['gifts','art','books','kilauea']},
   {id:'hanalei_trading',phone:"(808) 826-1373",name:'Hanalei Trading Co.',n:'Hanalei Trading',r:'North Shore',lat:22.203665,lon:-159.492819,
-   type:'apparel & gifts',hours:"Mon–Sat 9am–8pm, Sun 10am–6pm",
+   type:'apparel & gifts',hours:"Mon to Sat 9am to 8pm, Sun 10am to 6pm",
    tip:'Local apparel, beach gear, hats, and Kauaʻi-made gifts in the heart of Hanalei town. Good stop for souvenirs that aren\u2019t made overseas.',
    tags:['apparel','gifts','hanalei']},
   {id:'hanapepe_art_walk',website:'https://hanapepe.org',name:'Hanapēpē Friday Art Night',n:'Hanapēpē Art Night',r:'West Side',lat:21.9113,lon:-159.5871,
    type:'art galleries (Fri 5 to 8pm)',hours:"Friday evenings only, 5pm to 8pm",
-   tip:'A dozen+ galleries open late, food trucks, live music. Hanapēpē\u2019s old-town main street fills up — best night for original Kauaʻi art.',
+   tip:'A dozen+ galleries open late, food trucks, live music. Hanapēpē\u2019s old-town main street fills up. Best night for original Kauaʻi art.',
    tags:['art','gallery','friday','event']},
   {id:'kauai_coffee',phone:'(808) 335-0813',website:'https://kauaicoffee.com',name:'Kauai Coffee Visitor Center',n:'Kauai Coffee',r:'South Shore',lat:21.899896,lon:-159.560976,
-   type:'coffee + estate tour',hours:'9am–5pm daily',
-   tip:'Largest coffee farm in the U.S. Free self-guided walk, tastings, and bagged single-estate beans. Buy a few bags to ship home — they vacuum-pack at the counter.',
+   type:'coffee + estate tour',hours:'9am to 5pm daily',
+   tip:'Largest coffee farm in the U.S. Free self-guided walk, tastings, and bagged single-estate beans. Buy a few bags to ship home. They vacuum-pack at the counter.',
    tags:['coffee','tasting','tour','souvenir']},
   {id:'kilohana_plantation',phone:'(808) 245-5608',website:'https://kilohanakauai.com',name:'Kilohana Plantation Shops',n:'Kilohana',r:'East Side',lat:21.971127,lon:-159.391449,
    // Read Dec 26 2026 through web search: the owners said in September that the estate would stay partly closed for months after Hurricane Lowell,
@@ -5412,7 +5103,7 @@ let LOCAL_CRAFTS=[
   // COCONUT MARKETPLACE — see VENUES below; folded into the venue's single fixed pin.
   {id:'cm_auntie_lyndas',name:"Auntie Lynda's Treasures",n:"Auntie Lynda's",r:'East Side',lat:22.0544,lon:-159.3287,
    type:'gifts',
-   tip:'Local gift shop inside Coconut Marketplace — souvenirs, jewelry, and small Kauaʻi-made pieces.',
+   tip:'Local gift shop inside Coconut Marketplace: souvenirs, jewelry, and small Kauaʻi-made pieces.',
    tags:['gifts'],venue:'coconut_marketplace'},
   // Kauai Handmade (id cm_kauai_handmade) came off on Dec 26, 2026: its Yelp listing says the shop closed in July 2026 and sells online only.
   {id:'cm_kauai_pottery',name:'Kauai Pottery',n:'Kauai Pottery',r:'East Side',lat:22.0544,lon:-159.3287,
@@ -5425,7 +5116,7 @@ let LOCAL_CRAFTS=[
    tags:['crafts','gifts'],venue:'coconut_marketplace'},
   {id:'cm_elephant_walk',name:'Elephant Walk Gift Gallery & Boutique',n:'Elephant Walk',r:'East Side',lat:22.0544,lon:-159.3287,
    type:'gifts & gallery',
-   tip:'Gift gallery and boutique at Coconut Marketplace — art, home pieces, and apparel under one roof.',
+   tip:'Gift gallery and boutique at Coconut Marketplace: art, home pieces, and apparel under one roof.',
    tags:['gifts','gallery'],venue:'coconut_marketplace'},
   // KUKUIʻULA VILLAGE — see VENUES below; folded into the venue's single fixed pin. Deliberately
   // excluded: the apparel/surf/swim chains (lululemon, Tommy Bahama, Reyn Spooner, Crazy Shirts,
@@ -5487,35 +5178,35 @@ let LOCAL_CRAFTS=[
 
 let GROCERIES=[
   {id:'foodland_princeville',phone:'(808) 826-9880',website:'https://foodland.com',name:'Foodland Princeville',n:'Foodland Pville',r:'North Shore',lat:22.213897,lon:-159.47462,
-   type:'full grocery',price:'$$',hours:"6am–9pm daily",
+   type:'full grocery',price:'$$',hours:"6am to 9pm daily",
    tip:'Best north shore grocery. Has a poke counter, hot food, full deli. Pricier than Lihue but most convenient if you\'re staying in Princeville or Hanalei.',
    tags:['grocery','deli','poke','hot_food','wide_selection']},
   {id:'big_save_hanalei',phone:'(808) 826-6652',website:'https://timessupermarkets.com',name:'Big Save Hanalei',n:'Big Save Hanalei',r:'North Shore',lat:22.203283,lon:-159.497107,
-   type:'grocery',price:'$$',hours:"7am–7:30pm daily",
+   type:'grocery',price:'$$',hours:"7am to 7:30pm daily",
    tip:'Smaller selection than Foodland but central Hanalei location. Decent produce, basics, beach supplies.',
    tags:['grocery','convenience','beach_supplies']},
   {id:'healthy_hut',phone:'(808) 828-6626',name:'Healthy Hut Market',n:'Healthy Hut',r:'North Shore',lat:22.203073,lon:-159.407625,
-   type:'organic / health food',price:'$$$',hours:'8am–8pm daily',
+   type:'organic / health food',price:'$$$',hours:'8am to 8pm daily',
    tip:'Organic, gluten-free, vegan options. Bulk bins, kombucha on tap, hot bar. Pricey but the only health-focused store on the north shore.',
    tags:['organic','vegan','gluten_free','health_food']},
   {id:'big_save_kapaa',phone:'(808) 822-4971',website:'https://timessupermarkets.com',name:'Big Save Kapaʻa',n:'Big Save Kapaʻa',r:'East Side',lat:22.068792,lon:-159.320362,
-   type:'grocery',price:'$$',hours:"6am–11pm daily",
+   type:'grocery',price:'$$',hours:"6am to 11pm daily",
    tip:'Main grocery for the east side after Foodland Waipouli closed. Solid produce, deli, bakery, beach supplies. Convenient to Kapaʻa rentals.',
    tags:['grocery','convenience','deli','wide_selection']},
   {id:'times_lihue',phone:"(808) 245-7777",website:'https://timessupermarkets.com',name:'Times Supermarket',n:'Times',r:'East Side',lat:21.969442,lon:-159.37976,
-   type:'grocery',price:'$',hours:"5am–11pm daily",
+   type:'grocery',price:'$',hours:"5am to 11pm daily",
    tip:'Locals\' choice for everyday groceries. Less trendy than Foodland, better prices on basics.',
    tags:['grocery','cheap','local','wide_selection']},
   {id:'costco_lihue',name:'Costco Līhuʻe',n:'Costco',r:'East Side',lat:21.967071,lon:-159.379681,
-   type:'warehouse club',price:'$',hours:'10am–8:30pm Mon-Fri, 9:30am–6pm weekends',
+   type:'warehouse club',price:'$',hours:'10am to 8:30pm Mon to Fri, 9:30am to 6pm weekends',
    tip:'Membership required. Cheapest gas on the island. Bulk staples for longer rental stays. Famous for the rotisserie chicken.',
    tags:['bulk','cheap','membership','gas']},
   {id:'living_foods_poipu',phone:'(808) 742-2323',website:"https://www.livingfoodshawaii.com",name:'Living Foods Market',n:'Living Foods',r:'South Shore',lat:21.884552,lon:-159.469677,
-   type:'organic / gourmet',price:'$$$',hours:'7am–9pm daily',
+   type:'organic / gourmet',price:'$$$',hours:'7am to 9pm daily',
    tip:'Upscale market in Kukui\'ula Village. Wine selection, prepared foods, hot bar, organic produce. The Whole Foods of the south shore.',
    tags:['organic','gourmet','wine','prepared_foods']},
   {id:'big_save_koloa',phone:'(808) 742-1614',website:'https://timessupermarkets.com',name:'Big Save Kōloa',n:'Big Save Kōloa',r:'South Shore',lat:21.904742,lon:-159.462822,
-   type:'grocery',price:'$$',hours:'7am–9pm daily',
+   type:'grocery',price:'$$',hours:'7am to 9pm daily',
    tip:'Closest grocery to Poipu beach rentals. Solid all-around store, includes liquor section.',
    tags:['grocery','convenience','liquor']},
   // Breakfast, coffee and a few kitchens in the towns, looked up on Dec 27, 2026.
@@ -5588,7 +5279,7 @@ let DRINKS=[
   // where a visitor looks for it, and it is what puts the venue pin on that subtab's map.
   {id:'cm_bvs_bourbon_ale',name:"BV's Bourbon & Ale House",n:"BV's Bourbon",r:'East Side',lat:22.0544,lon:-159.3287,
    type:'bar / pub',price:'$$',
-   tip:'Bourbon list, draft beer, and pub food at Coconut Marketplace — the sit-down bar on site.',
+   tip:'Bourbon list, draft beer, and pub food at Coconut Marketplace, the sit-down bar on site.',
    tags:['bar','pub'],venue:'coconut_marketplace'},
   // ADDED DEC 26, 2026 with the food lists in /best/, looked up again that day (see FOODS).
   {id:'aloha_aina_juice',phone:'(808) 378-4256',name:'Aloha ʻĀina Juice Cafe',n:'Aloha ʻĀina Juice',r:'East Side',lat:21.96925,lon:-159.387192,
@@ -6570,12 +6261,14 @@ function nwsAreaNote(region){
 // way the shore faces in degrees], as a beach has them. beach_id: the place is one of the beaches here and has what that one has.
 // A record carries one of the two when the place itself comes within reach of the waves, never for a view of the sea from above
 // (scripts/test_sea_places.py holds the list of those). Every alert at one of its shores is on its card.
-// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it is the
-// stronger one or comes to the same shore. b: the shore of a, else of n. null for none.
+// a: the one in force, a Warning before an Advisory. n: one that starts within 24 hours, named beside a only when it comes to the
+// same shore or is the stronger one, and then not when the one that follows a already is by that hour. Until Dec 28 2026 the card of
+// Kaʻena Point named the same Warning twice. b: the shore of a, else of n. null for none.
 function _seaShores(x){ return (x.sea||[]).map(s=>({id:x.id,zone:s[0],facing:s[1]})).concat(B.filter(b=>b.id===x.beach_id)); }
 function nwsPlace(x){
   const l=_seaShores(x).map(b=>{ const a=nwsFor(b); return {b,a,n:nwsAhead(b,a)}; });
-  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn))).sort((s,t)=>s.n.from-t.n.from)[0];
+  const on=l.find(s=>s.a&&s.a.warn)||l.find(s=>s.a), then=on&&nwsNext(NWS.list,on.a,_nwsB(on.b)), said=n=>then&&then.warn&&then.from<=n.from;
+  const next=l.filter(s=>s.n&&(!on||s===on||(s.n.warn&&!on.a.warn&&!said(s.n)))).sort((s,t)=>s.n.from-t.n.from)[0];
   return on||next?{b:(on||next).b,a:on?on.a:null,n:next?next.n:null}:null;
 }
 // While a tsunami or a storm alert tells people to keep away from the shore, the card of a place there gives no directions to it.
@@ -6856,7 +6549,7 @@ function toggleSaved(kind, id, btn){
   // If tapping ONE heart shows multiple [saves] toggle lines, that's a duplicate-event problem.
   // If it shows one line but the total is unexpectedly high, you have lingering entries — use
   // "Clear all saved" in the Saved sheet to reset and reproduce on a clean state.
-  if(window._debugMode) console.log('[saves] toggle', k, '→', wasAdd ? 'ADDED' : 'REMOVED', '— total now', Object.keys(s).length, '— keys:', Object.keys(s));
+  if(window._debugMode) console.log('[saves] toggle', k, '→', wasAdd ? 'ADDED' : 'REMOVED', ', total now', Object.keys(s).length, ', keys:', Object.keys(s));
   // Reflect new state on every matching button currently in the DOM.
   // Also: when an item is unsaved AND its heart sits inside a saved-list card,
   // fade the card out and remove it so the saved sheet auto-cleans.
@@ -8100,8 +7793,8 @@ function _tourLocRow(t){
   const pin='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   const tappable = (typeof t.lat==='number' && typeof t.lon==='number');
   const cta = tappable ? ' · <span style="text-decoration:underline">See on map</span>' : '';
-  const attr = tappable ? `onclick="event.stopPropagation();closeToursAndFly('${t.id}')" style="cursor:pointer;"` : 'style="cursor:default;"';
-  return `<div ${attr} class="tour-loc" style="display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:10.5px;color:var(--ocean);font-weight:600">${pin}<span><span>${t.place}</span>${cta}</span></div>`;
+  const attr = tappable ? `onclick="event.stopPropagation();closeToursAndFly('${t.id}')" ` : '';
+  return `<div ${attr}class="tour-loc" style="cursor:${tappable?'pointer':'default'};display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:10.5px;color:var(--ocean);font-weight:600">${pin}<span><span>${t.place}</span>${cta}</span></div>`;
 }
 // WHEN A MARKET RUNS. `days` holds every day that keeps start_min to end_min (`day` when there is one), and `also` the
 // days with hours of their own, so a market is one pin however many days it runs. The day and the clock are Hawaiʻi's,
@@ -8161,11 +7854,10 @@ const PC_TAGS = {
   cash_only:['info','Cash only'], reservations:['info','Reservations'], reservation:['info','Reservation needed'],
   reservation_required:['info','Reservation needed']
 };
-// Hours come in as free text. Read the dashes and hyphens as "to" so the card never shows one.
-function pcHours(h){
-  if(!h) return '';
-  return String(h).replace(/\s*[–—]\s*/g,' to ').replace(/(\w)-(\w)/g,'$1 to $2');
-}
+// Hours come in as free text. A dash or a hyphen between two times or two days is read as "to". Any other one stays as it is: until
+// December 28, 2026 eight cards gave a phone number as "(808) 967 to 7366".
+const PC_RANGE = /\b(\d{1,2}(?::\d\d)?(?: ?[ap]\.?m?\.?)?|noon|midnight|sunrise|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*) ?[-\u2012-\u2015] ?(?=\d{1,2}(?::\d\d)?(?: ?[ap]\.?m?)?\b|noon|midnight|late\b|clos(?:e|ing)\b|sunset|(?:mon|tue|wed|thu|fri|sat|sun))/gi;
+function pcHours(h){ return h ? String(h).replace(PC_RANGE,'$1 to ') : ''; }
 function pcIcon(name){ return 'icons/drawn/' + name + '.webp'; }
 function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p==='$$$'||p==='$$$$') ? 'splurge' : ''; }
 // SHARING (2026-12-21). The Share button opens a small sheet with a ready message, so one
@@ -8246,19 +7938,21 @@ function shBeachMessage(id){
   var bc = window._shBeach, b = B.find(function(x){ return x.id === id; }); if(!b) return '';
   var a = nwsFor(b), live = !!bc && bc.id === id && bc.k !== 'grey' && bc.at instanceof Date && (Date.now() - bc.at.getTime()) <= MAX_DATA_AGE_MS;
   var shut = b.park_closed && !a, n = b.warning_only || shut ? null : nwsAhead(b, a), f = shut ? null : nwsFloodOn(b);
-  if(!live && !a && !n && !f) return '';
+  // The State's water advisories, by name and day. One that closes the beach goes out without a surf reading too.
+  var w = {water: shut ? null : waterFor(b)}, stop = waterStop(b, w), adv = _advSays(w.water && w.water.adv).map(function(x){ return shSay(x.name) + (x.all ? shSay(x.say) : '') + (x.since ? shSay(x.since) : ''); }).join('');
+  if(!live && !a && !n && !f && !stop) return '';
   var bits = [], P = shStops(), en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en';
   if(live){
     if(bc.surf != null && !a) bits.push(shT('surf') + ' ' + bc.surf.toFixed(1) + ' ft');
     if(bc.wind != null) bits.push(shT('wind') + ' ' + Math.round(bc.wind) + ' mph');
-    bc.flags.forEach(function(f){ bits.push(shT(f)); });
+    bc.flags.forEach(function(x){ if(Object.values(WATER_REASON).indexOf(x) < 0) bits.push(shT(x)); });   // adv says that one
   }
   if(en) bits = bits.map(function(x, i){ return i ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1); });
   if(a && NWS_WORDS[a.ev]) return b.name + ', ' + shBig(a);
   var call = (a ? shT('Stay out of the water today') + P[0] + shSpans(nwsSay(a, b))
-    : shT(!live || bc.k === 'green' && (n || f || nwsUn()) ? 'Use caution today' : bc.call) + P[0]) + (n ? shSpans(nwsSayAhead(n)) : '') + (f ? shSpans(nwsSay(f)) : '')
+    : shT(stop ? 'Stay out of the water today' : !live || bc.k === 'green' && (n || f || nwsUn()) ? 'Use caution today' : bc.call) + P[0]) + (n ? shSpans(nwsSayAhead(n)) : '') + (f ? shSpans(nwsSay(f)) : '') + adv
     + (!a && nwsDown() ? shSay('Surf advisories could not be checked.') : '');
-  return b.name + ', ' + shIsle() + ' (' + shNow(live ? bc.at : new Date(NWS.at)) + '): ' + call + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
+  return b.name + ', ' + shIsle() + ' (' + shNow(live ? bc.at : new Date(a || n || f ? NWS.at : WATER.d.at)) + '): ' + call + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
 }
 // One side's average as Today's Outlook and the map's shore bar read it (getRegionConditions),
 // or null when it is not a live reading: no beach on that side was read, or the surf is unknown.
@@ -8763,8 +8457,40 @@ function _tourFlood(t, day){
   const a=here||(any&&nwsFloodRank(any)>1?any:null);
   return a?{ no:!!(t.stream&&here&&nwsFloodRank(here)>1), say:!day&&a.from>Date.now()?nwsStarts(a):a.ev+' in effect' }:null;
 }
-// Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
+// THE SEA A TOUR GOES OUT ON. Until Dec 28 2026 every boat of an island went by the sea at one point. On Maui that is Kahului, so the kayak at Mākena was
+// off the list on four days out of five for surf that never came there. sea on a water tour: the shores it runs along, each as [forecast zone, the way
+// the shore faces, side, share]. The first two say which surf alert is its own, as on a trail (_seaShores). With a side the height counts too: what
+// reaches a coast there that faces this way, or, with a share, that part of the open sea off the side (1 out on the water, less behind a reef).
+// An empty list is a river. beach_id: the tour is at one of the beaches here and reads what that beach reads.
+// The values were fitted to 181 days of the University of Hawaiʻi's wave model along each route. null: no reading, and the island's number stands.
+function _tourSea(t, c){
+  const f = FORECAST && FORECAST[(c && c.day_idx) || 0], b = t.beach_id && B.find(x => x.id === t.beach_id), sides = (t.sea || []).filter(s => s[2]);
+  if(!f || !f.shores || c.surf_unknown || !(b || sides.length)) return null;
+  if(b) return effShore({surf:c.es, swell_dir:f.swell_dir, period:f.period, shores:f.shores}, b);
+  const es = sides.map(([, facing, side, share]) => { const s = f.shores[side]; return s ? share ? s.surf * share : eff(s.surf, s.swell_dir, {facing, r:side}, s) : NaN; });
+  return es.every(Number.isFinite) ? Math.max(...es) : null;
+}
+// The conditions of a day for one tour: a water tour gets its own sea and the surf alert of its own shores, any other the island's.
+function _tourAt(t, c){
+  if(!t || t.category !== 'water' || !(t.sea || t.beach_id)) return c;
+  const d = _nwsDay((c && c.day_idx) || 0), l = _seaShores(t), on = l.map(b => nwsFor(b, d[0], d[1])), es = _tourSea(t, c);
+  const a = on.reduce((x, y) => y && (!x || nwsRank(y) > nwsRank(x)) ? y : x, null);
+  const n = c.day_idx ? null : l.map(b => nwsAhead(b)).filter(Boolean).sort((x, y) => x.from - y.from)[0] || null;
+  return { ...c, es: es === null ? c.es : es, own: es !== null, nws: a && { ...a, all: on.every(Boolean) }, nws_soon: n };
+}
+// A tour's reason, and behind it the height of its own sea, because the line above the list gives the one of a single point. Each stands in a tag of
+// its own, so that its Japanese and Hindi are found.
+function _tourWhy(m){ return `<span>${m.reason}</span>${m.es == null ? '' : ` · <span>${m.es.toFixed(1)} ft surf where you go</span>`}`; }
+// "Calmer" on a boat's badge: a yes with less than 2 feet on its own sea, which is as far as surfWord says small. A river is not calmer, it is good.
+function _tourCalm(m){ return m.level === 'yes' && m.es != null && m.es < 2; }
+// The call for a tour on a day: level (yes, maybe, no), reason, a badge when it runs on another day, and es, the height of its own sea. Under a surf
+// alert on its shores no height is given.
 function matchTour(t, c){
+  const at = _tourAt(t, c), m = _tourCall(t, at);
+  return at.own && !at.nws && !m.badge && !nwsHalt(at.day_idx || 0) ? { ...m, es: at.es } : m;
+}
+// Run a tour's declarative rule list against current conditions. First matching rule wins; falls through to default.
+function _tourCall(t, c){
   // A tsunami or a storm alert on that day takes every tour off the list, and a storm watch today takes back every plain yes, on land too.
   const day=(c&&c.day_idx)||0, h=nwsHalt(day), w=day||h?null:nwsBig(), m = _matchTour(t, c);
   if(h) return { level:'no', reason:h.ev+' in effect' };
@@ -8772,7 +8498,7 @@ function matchTour(t, c){
   const f=m.level === 'no' ? null : _tourFlood(t, day);
   if(f && f.no) return { level:'no', reason:f.say };
   if(f && m.level === 'yes') return { level:'maybe', reason:f.say+'. Ask the operator before you book' };
-  // A surf alert on any shore in view, or no working alert check: a boat or water tour is never a plain yes.
+  // A surf alert on one of its shores, or no working alert check: a boat or water tour is never a plain yes.
   if(!t || t.category !== 'water' || m.level !== 'yes') return m;
   const s=_tourSurf(c);
   if(s) return { level:'maybe', reason:s+'. Ask the operator before you book' };
@@ -8800,6 +8526,7 @@ let TOURS_LIBRARY = [
     n: 'Nā Pali Snorkel', lat: 21.9594, lon: -159.6919, place: 'Meets at Kīkīaola Small Boat Harbor · Kekaha',
     when: 'Meets at 9:45 AM. Best with a low swell',
     runs: { leaves: 9.75 },
+    sea: [['HIZ003',270,'West Side',1],['HIZ029',325,'North Shore']],   // open water off Polihale, then along the cliffs
     rules: [   // no rule on rain: the reading is Līhuʻe's, and this harbor is on the dry west side
       { if: RULES.brown(),       level:'no',    reason:'Brown water in the forecast. A boat may change its stop or cancel' },
       { if: RULES.bigSurf(7),    level:'no',    reason:'Big surf in the forecast. A boat may change its route or cancel' },
@@ -8840,7 +8567,7 @@ let TOURS_LIBRARY = [
     runs: { leaves: 12 },   // no hour is given, and seven hours do not fit after noon
     rules: [
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The canyon may be hidden' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'This one does not depend on the ocean' }
   },
@@ -8873,6 +8600,7 @@ let TOURS_LIBRARY = [
     n: 'Wailua Kayak', lat: 22.05204, lon: -159.33377, place: 'Check in at 4-361 Kūhiō Highway · Wailua', stream: [22.042, -159.36],   // the Fern Grotto, about halfway up the river
     when: 'A river paddle and a muddy walk to the falls. Most leave in the morning',
     runs: { leaves: 13 },
+    sea: [],   // a river
     rules: [
       { if: RULES.rainActive(8), level:'no',    reason:'Heavy rain in the forecast. The river may rise and the falls trail turns to mud' },
       { if: RULES.brown(),       level:'maybe', reason:'River may be high after recent rain' },
@@ -8892,8 +8620,10 @@ let TOURS_LIBRARY = [
     n: 'Sunset Cruise', lat: 21.9504, lon: -159.3580, place: 'Departs Nāwiliwili Small Boat Harbor · Līhuʻe',
     when: 'Sails near sunset. Best when wind and swell are low',
     runs: { leaves: 16 },
+    sea: [['HIZ030',110,'East Side',1],['HIZ031',170,'South Shore',1]],
     rules: [
       { if: RULES.bigSurf(6),     level:'no',    reason:'Big surf in the forecast. The sunset sail may be canceled' },
+      { if: RULES.bigSurf(4),     level:'maybe', reason:'Some swell in the forecast. Expect a bumpy ride' },
       { if: RULES.windAbove(22),  level:'maybe', reason:'Windy in the forecast. The deck may be cold and bumpy' },
       { if: RULES.rainActive(8),  level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
       { if: RULES.cloudAbove(80), level:'maybe', reason:'Cloudy in the forecast. The sunset may be hidden' }
@@ -8914,7 +8644,7 @@ let TOURS_LIBRARY = [
     rules: [
       { if: RULES.windAbove(28), level:'no',    reason:'Strong wind in the forecast. Ziplines stop in high wind' },
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. You will get wet' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'No heavy rain or strong wind in the forecast' }
   },
@@ -8930,7 +8660,7 @@ let TOURS_LIBRARY = [
     runs: { leaves: 15.5 },
     rules: [
       { if: RULES.rainActive(8), level:'maybe', reason:'Heavy rain in the forecast. The garden paths will be wet' },
-      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast. A day on land fits better' }
+      { if: _roughOut,           level:'yes',   reason:'Rough or brown water in the forecast on some shores. This one stays on land' }
     ],
     default: { level:'yes', reason:'This one does not depend on the ocean' }
   }
@@ -9523,7 +9253,7 @@ function _planOffer(){
   if(!t) return '';
   var sub=String(t.subtitle||'').replace(/–|—/g,' to ');
   return '<div class="plan-offer" onclick="openToursSheet('+_planDay+');scrollToTourCard(\''+t.id+'\')"><div class="plan-offer-k">Want a guide instead</div>'+
-    '<div class="plan-offer-n">'+t.title+'</div><div class="plan-offer-s">'+(m.reason?'<span>'+m.reason+'</span> · ':'')+'<span>'+sub+'</span></div>'+
+    '<div class="plan-offer-n">'+t.title+'</div><div class="plan-offer-s">'+(m.reason?_tourWhy(m)+' · ':'')+'<span>'+sub+'</span></div>'+
     '<div class="plan-offer-d">Paid link. OceanSafe may earn a small commission at no extra cost to you. It never changes the water call above.</div></div>';
 }
 function planToggleCtl(){ _planCtlOpen=!_planCtlOpen; renderPlanDay(); }
@@ -9837,7 +9567,7 @@ function renderToursSheetContent(){
     </div>
     <div class="poi-local-tip" style="${good ? 'background:#dcfce7;border-left:3px solid #16a34a;color:#14532d' : 'background:#fef9c3;border-left:3px solid #ca8a04;color:#713f12'}">
       <span style="font-size:14px;flex-shrink:0">${good ? '✓' : '!'}</span>
-      <span><strong>${good ? (useForecast && _selectedDayIdx > 0 ? 'Why this day:' : 'Why now:') : (featuredMatch.badge || 'Use caution') + ':'}</strong> ${featuredMatch.reason}</span>
+      <span><strong>${good ? (useForecast && _selectedDayIdx > 0 ? 'Why this day:' : 'Why now:') : (featuredMatch.badge || 'Use caution') + ':'}</strong> ${_tourWhy(featuredMatch)}</span>
     </div>
     ${_tourLocRow(featured)}
     <div style="margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;min-height:170px">
@@ -9846,8 +9576,6 @@ function renderToursSheetContent(){
     ${_tourAskRow(featured.title, featuredMatch.level, askDay)}`;
 
   const scoreOf = lvl => lvl === 'yes' ? 2 : lvl === 'maybe' ? 1 : 0;
-  // "Calmer" only with a surf reading and no rough water: the river kayak also runs on a day of big surf.
-  const sea = t => t.category === 'water' && !c.surf_unknown && !_roughOut(c);
   const tourSections = TOURS_LIBRARY
     .filter(t => t.id !== featured.id)
     .map(t => ({t, m: matchTour(t, c)}))
@@ -9855,13 +9583,13 @@ function renderToursSheetContent(){
     .sort((a,b) => scoreOf(b.m.level) - scoreOf(a.m.level))
     .map(({t, m}) => {
       const badge = m.level === 'yes'
-        ? {color:'#16a34a', bg:'#dcfce7', text:sea(t)?'Calmer today':'Good today'}
+        ? {color:'#16a34a', bg:'#dcfce7', text:_tourCalm(m)?'Calmer today':'Good today'}
         : m.level === 'maybe'
         ? {color:'#ca8a04', bg:'#fef9c3', text:m.badge||'Use caution'}
         : {color:'#9ca3af', bg:'#f3f4f6', text:'Not recommended'};
       // Adjust badge text for non-today selections
       if(useForecast && _selectedDayIdx > 0){
-        if(m.level === 'yes') badge.text = `${sea(t)?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
+        if(m.level === 'yes') badge.text = `${_tourCalm(m)?'Calmer':'Good'} ${FORECAST[_selectedDayIdx].dayName}`;
         else if(m.level === 'maybe' && !m.badge) badge.text = `Caution ${FORECAST[_selectedDayIdx].dayName}`;
       }
       return `
@@ -9875,7 +9603,7 @@ function renderToursSheetContent(){
             </div>
             <div style="background:${badge.bg};color:${badge.color};font-size:9px;font-weight:700;padding:3px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;flex-shrink:0">${badge.text}</div>
           </div>
-          <div style="font-size:11px;color:var(--mute);margin-bottom:8px;padding-left:2px;line-height:1.4">${m.reason}</div>
+          <div style="font-size:11px;color:var(--mute);margin-bottom:8px;padding-left:2px;line-height:1.4">${_tourWhy(m)}</div>
           <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px;min-height:140px">
             <div data-gyg-href="https://widget.getyourguide.com/default/availability.frame" data-gyg-tour-id="${t.id}" data-gyg-locale-code="en-US" data-gyg-currency="USD" data-gyg-widget="availability" data-gyg-variant="horizontal" data-gyg-partner-id="${_gygPid()}"${_gygCmpAttr()}><span style="display:none">Powered by GetYourGuide</span></div>
           </div>
@@ -9889,7 +9617,7 @@ function renderToursSheetContent(){
     ${featuredCard}
     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 12px;background:var(--warm);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--mute)">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" style="flex-shrink:0"><circle cx="7" cy="7" r="5.5"/><line x1="7" y1="6" x2="7" y2="10"/><circle cx="7" cy="4.5" r=".6" fill="currentColor"/></svg>
-      <span>${dateContext}. <b>A general guide, not a safety guarantee.</b> Tour operators make the final call on conditions and may cancel or reroute — follow their guidance.</span>
+      <span>${dateContext}. <b>A general guide, not a safety guarantee.</b> Tour operators make the final call on conditions and may cancel or reroute. Follow their guidance.</span>
     </div>
     ${_tourDeskCard()}
     <div class="slbl" style="margin-top:18px">More Curated Tours</div>
@@ -10196,7 +9924,7 @@ function openRoadmapSheet(){
     <div class="poi-local-tip" style="margin-top:12px"><span style="font-size:14px;flex-shrink:0">◈</span><span>${blurb}</span></div>
     ${sections}
     <div style="margin-top:18px;padding:12px;background:var(--warm);border:1px solid var(--border);border-radius:10px;font-size:11px;line-height:1.5;color:var(--mute);${px?'display:none':''}">
-      <strong style="color:var(--ink)">Want to partner?</strong> Local businesses, hotels, and visitor centers — get featured. <a href="mailto:nick@oceansafety.app" style="color:var(--ocean);font-weight:600">Get in touch</a>.
+      <strong style="color:var(--ink)">Want to partner?</strong> Local businesses, hotels, and visitor centers can get featured. <a href="mailto:nick@oceansafety.app" style="color:var(--ocean);font-weight:600">Get in touch</a>.
     </div>`;
   document.getElementById('sheet').classList.add('on');
   document.getElementById('overlay').classList.add('on');
@@ -10927,12 +10655,12 @@ function condLine(b,r,c){
   const sd=c.es<1?'flat':c.es<2?'calm':c.es<3.5?'moderate':'rough';
   const wd=c.wind<8?'light winds':c.wind<15?'trade winds':'strong winds';
   const t=r.top[0];
-  if(t==='snorkel')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} water, ${wd} — good snorkeling today.`;
-  if(t==='swim')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} surf, ${wd} — comfortable for swimming.`;
-  if(t==='sunset')return`Clear skies and ${wd} — good evening for sunset.`;
-  if(t==='tidepools')return'Low tide window — best time to explore the reef shelf.';
-  if(t==='photography')return`${wd.charAt(0).toUpperCase()+wd.slice(1)}, ${Math.round(c.cloud)}% cloud — good light today.`;
-  if(t==='walk')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} surf, ${wd} — good beach walk.`;
+  if(t==='snorkel')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} water, ${wd}, good snorkeling today.`;
+  if(t==='swim')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} surf, ${wd}, comfortable for swimming.`;
+  if(t==='sunset')return`Clear skies and ${wd}, good evening for sunset.`;
+  if(t==='tidepools')return'Low tide window. Best time to explore the reef shelf.';
+  if(t==='photography')return`${wd.charAt(0).toUpperCase()+wd.slice(1)}, ${Math.round(c.cloud)}% cloud, good light today.`;
+  if(t==='walk')return`${sd.charAt(0).toUpperCase()+sd.slice(1)} surf, ${wd}, good beach walk.`;
   return`${sd.charAt(0).toUpperCase()+sd.slice(1)} water today.`;
 }
 function channelCard(cid){
@@ -10965,7 +10693,7 @@ function openPoiSheet(pid){
   const p=P[pid];if(!p)return;
   const incHTML=(p.includes||[]).filter(i=>!window.OS_WIDGET||!i.includes('$')).map(i=>`<div class="poi-inc-item"><div class="poi-inc-dot"></div><div>${i}</div></div>`).join('');
   const tipHTML=p.tip?`<div class="poi-local-tip"><span style="font-size:14px;flex-shrink:0">◈</span><span>${p.tip}</span></div>`:'';
-  const codeHTML=p.code?`<div class="pcode" style="margin-top:12px"><span class="pcodelbl">CODE&nbsp;</span><span class="pcodev">${p.code}</span><span class="pcodelbl">&nbsp;—&nbsp;${p.cl}</span></div>`:'';
+  const codeHTML=p.code?`<div class="pcode" style="margin-top:12px"><span class="pcodelbl">CODE&nbsp;</span><span class="pcodev">${p.code}</span><span class="pcodelbl">&nbsp;·&nbsp;${p.cl}</span></div>`:'';
   const dirURL=`https://maps.google.com/?q=${encodeURIComponent(p.address+', Kauai')}`;
   document.getElementById('sc').innerHTML=`
     <div class="poi-hero" style="background:${heroBg(heroPhoto(p), p.hero_col||'var(--ocean-lt)')}">
@@ -11051,13 +10779,18 @@ const _W_ADV = {
   bacteria:['State bacteria advisory.','Stay out of the water here today. A State test found bacteria over the State limit.'],
   sewage:['State sewage spill advisory.','Stay out of the water until the State lifts this advisory.']
 };
-function _stateAdvNotice(b, c){
+// Each kind of advisory in a list once, the one posted for this shore before one for the whole island: its name, what to do, and
+// since when and for which place. The card and the Share message both read it.
+function _advSays(l){
   const seen = {};
-  return ((c && c.water && c.water.adv) || []).filter(a=>_W_ADV[a.type] && !seen[a.type] && (seen[a.type] = 1)).map(a=>{
-    const [t, s] = _W_ADV[a.type];
-    const say = a.wide && a.type === 'brown' ? 'This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.' : s;
+  return (l || []).filter(a=>_W_ADV[a.type] && !seen[a.type] && (seen[a.type] = 1)).map(a=>({name:_W_ADV[a.type][0], all:!!a.wide && a.type === 'brown',
+    say: a.wide && a.type === 'brown' ? 'This covers the whole island. Stay out of water that looks brown or murky, and away from stream mouths.' : _W_ADV[a.type][1],
+    since: a.posted ? `Posted ${_wDay(a.posted)}${a.place ? ` for ${a.place}` : ''}.` : ''}));
+}
+function _stateAdvNotice(b, c){
+  return _advSays(c && c.water && c.water.adv).map(a=>{
     return `<div class="w-adv" style="margin:10px 0 4px;padding:10px 12px;background:#fef3c7;border-left:3px solid #d97706;border-radius:8px;color:#78530a;font-size:13px;line-height:1.45;display:flex;align-items:flex-start;gap:8px">${_W_DROP('#d97706')}
-        <span><b>${t}</b> <span>${say}</span>${a.posted ? ` <span>Posted ${_wDay(a.posted)}${a.place ? ` for ${a.place}` : ''}.</span>` : ''} <a href="https://eha-cloud.doh.hawaii.gov/cwb/#!/landing" target="_blank" rel="noopener" style="color:#78530a;text-decoration:underline">Hawaiʻi Department of Health ↗</a></span>
+        <span><b>${a.name}</b> <span>${a.say}</span>${a.since ? ` <span>${a.since}</span>` : ''} <a href="https://eha-cloud.doh.hawaii.gov/cwb/#!/landing" target="_blank" rel="noopener" style="color:#78530a;text-decoration:underline">Hawaiʻi Department of Health ↗</a></span>
       </div>`;
   }).join('');
 }
@@ -11089,12 +10822,27 @@ function _wqNotice(id, brown, b, c){
 // ── Quick answers on the beach sheet ─────────────────────────────────────────
 // The questions visitors ask most about one beach, answered in a tap from the
 // beach record and today's conditions. No AI, no network call. Answers describe
-// the beach and the day; they never call a beach safe. Season lines are quoted
-// from the State surf seasons page, the same text as the /seasons/ pages.
+// the beach and the day; they never call a beach safe. "Best time of year?" gives
+// the months and heights of the waves off this beach (waveYear). Where we have none,
+// it quotes the season lines of the State surf seasons page.
 const QA_SEASON = {
   winter:{months:'November through April', lines:{north:'Consistent huge and dangerous swells.', east:'Strong trade winds can create large, rough waves.', south:'Flat-to-small waves.', west:'Swells from the north can wrap around to create high surf.'}},
   summer:{months:'May through October', lines:{north:'Flat-to-small waves, areas exposed to trade winds can see larger swells.', east:'Strong trade winds can create large, rough waves.', south:'Large swells can arrive frequently.', west:'Swells from the north can wrap around to create high surf.'}}
 };
+// In which months the waves are smallest and biggest off each beach, and how high, in feet. From the University of Hawaiʻi's wave model
+// through scripts/data/wave_months.json. scripts/add_wave_app.py writes the table and says what stands in a row. Never edit it by hand.
+const WAVE_MONTHS={anini:[4,8,3.5,5,10,2,6,7],poipu:[2.5,3.5,4],hanalei:[4,8,2,3,10,2,4,6],lydgate:[3,4,6,5],kee:[4,8,3.5,5,10,2,7,11],haena:[4,8,3.5,4,10,2,6,9],queens_bath:[4,8,3.5,5,10,2,7,10],brennecke:[3,4,5],lumahai:[4,8,3,4,10,2,5,7],secret:[4,8,3.5,5,10,2,6,9],kalihiwai:[4,8,3,4,10,2,5,7],polihale:[4,8,2.5,4,11,1,7,11],tunnels:[4,8,3.5,5,10,2,6,9],kealia:[3.5,5,7,6],anahola:[5,6,8,6],kalapaki:[2.5,3,4],mahaulepu:[3,5,6],wailua:[3,4,6,5],kekaha:[2.5,3.5,4],pakala:[2.5,3,3.5],shipwreck:[3,4,6],donkey:[4,5,8,6],baby_beach_poipu:[2.5,3,4],lawai_beach:[2.5,3,3.5],hideaways:[4,8,3,4,10,2,6,9],wainiha:[4,8,3.5,4,10,2,5,8],kapaa_beach_park:[3,5,7,6],waipouli:[3,5,7,6],baby_beach_kapaa:[3,5,7,6],moloaa:[4,7,9,6],hanamaulu:[3,4,5],kaanapali:[1.5,2,3,2.5],blackrock_puukekaa:[1.5,2,3,2.5],kahekili_airport:[1.5,2,3,2.5],kapalua_bay:[2.5,3.5,5,3.5],napili_bay:[2,3,5,3],dt_fleming:[2,3.5,5,3.5],honokowai:[1.5,2,3,2.5],launiupoko:[1,1.5,2],olowalu:[1,1.5,2.5],ukumehame:[1,1.5,2],honolua_bay:[3,8,2,3,10,1,3,5],slaughterhouse_mokuleia:[3,8,2,3,10,1,3.5,5],kamaole_i:[0.5,1,1.5],kamaole_ii:[0.5,1,1.5],kamaole_iii:[0.5,1,1.5],charley_young:[0.5,1,1.5],keawakapu:[0.5,1,1.5],mokapu_ulua:[0.5,1,1.5],wailea:[1,1,1.5],polo:[1,1,1.5],maluaka:[1,1.5,1.5,2],makena_landing:[1,1.5,2],big_beach_makena:[1.5,2,2,2.5],little_beach_puu_olai:[1.5,2,2,2.5],kanaha:[4,8,2.5,3,10,2,3.5,5],baldwin:[4,8,3,4,10,2,6,8],baby_beach_paia:[4,8,3,4,10,2,5,7],spreckelsville:[4,8,3,4,10,2,6,7],sugar_cove:[4,8,3,4,10,2,5,7],tavares:[4,8,3,4,10,2,6,8],hookipa:[4,8,3.5,5,10,2,6,9],hana_bay:[5,6,8,6],hamoa:[4,5,8,6],koki:[4,6,8,6],waianapanapa:[5,7,9,6],kaihalulu_red_sand:[5,6,8,6],hanakaoo:[1.5,1.5,2],wahikuli:[1.5,1.5,2],kahana_pohaku:[2,2.5,3.5,2.5],oneloa_ironwoods:[2.5,3.5,5,3.5],kihei_cove_park:[0.5,1,1.5],sugar_beach_kihei:[0.5,1,1.5],palauea_white_rock:[1,1,2],ahihi_laperouse:[2,3,4],waimea_bay:[4,8,2,3.5,10,1,5,9],ehukai_pipeline:[4,8,2.5,4,10,1,6,10],sunset_beach:[4,8,2.5,4,10,1,7,11],haleiwa_alii:[4,8,2,3.5,10,2,6,7],sharks_cove:[4,8,2.5,3.5,10,2,5,8],laniakea:[4,8,2.5,3.5,10,1,6,10],three_tables:[4,8,2.5,3.5,10,2,5,8],chuns_reef:[4,8,2,3.5,10,1,6,10],lanikai:[3,3.5,4],kailua_beach_park:[3,3.5,4],kalama_beach:[3,4,5],waimanalo_bay:[3.5,4,5],bellows:[3,4,5],kualoa:[2.5,3,3],makapuu:[3.5,5,7,6],waikiki:[2,2.5,2.5,3.5],ala_moana:[2,2.5,3],kaimana:[2.5,3,4],sandy_beach:[3,5,7,6],china_walls:[3,4,5],ko_olina_lagoon:[4,9,2.5,3.5,11,1,3.5,5],pokai_bay:[5,9,2,3,11,1,2.5,4],makaha:[4,9,2.5,3.5,11,1,3.5,5],maili:[2.5,3.5,4,3.5],nanakuli:[1.5,2,2.5],electric_beach:[1.5,2.5,3,2.5],yokohama_bay:[4,8,2,3,11,1,3,5],duke_kahanamoku:[2,2.5,3],fort_derussy:[2,2.5,3],grays_beach:[2,2.5,3,3.5],kuhio_beach:[2,2.5,2.5,3],queens_surf:[2,3,3,3.5],magic_island:[2,2.5,3],diamond_head_beach:[2.5,3.5,4],waialae_kahala:[2.5,3,3.5],kuilima_cove:[4,8,4,5,10,2,7,10],haleiwa_beach_park:[4,8,2.5,3.5,10,2,6,7],pounders:[3.5,4,5,4],white_plains:[3,3.5,4],kahaluu:[2,10,1.5,2.5,0,1,2.5,4],magic_sands:[1.5,2.5,3,2.5],kua_bay:[3,9,1.5,2,11,1,2.5,4],makalawena:[3,9,1.5,2.5,11,1,2.5,5],mahaiula:[3,9,2,3,11,1,3,5],honaunau_two_step:[2,10,2,3,0,1,2.5,5],kamakahonu:[1.5,2,2.5],kekaha_kai:[3,9,1.5,2.5,11,1,2.5,5],hapuna:[3,10,0.5,1.5,11,1,1.5,2.5],kaunaoa:[3,10,0.5,1.5,11,1,1.5,2.5],spencer:[3,10,1,1.5,11,1,1.5,3],waialea:[3,10,0.5,1.5,11,1,1.5,2.5],mauumae:[3,10,0.5,1.5,11,1,1.5,2.5],kiholo:[3,9,1,2,11,1,2,3.5],pololu:[4,5,7,5],richardson:[4,6,8,6],carlsmith:[3.5,5,7,5],leleiwi:[4,6,8,6],onekahakaha:[4,5,7,5],honolii:[3.5,4,6,5],pohoiki:[4,5,7,6],kehena:[4,5,7,6],punaluu:[4,5,6],papakolea:[5,5,7],south_point:[5,5,7],kaalualu:[4,5,6],whittington:[4,5,6],honuapo:[4,5,6],a_bay:[3,9,1,1.5,11,1,2,3],mauna_lani_makaiwa:[3,9,1,1.5,11,1,1.5,3],kukio_kikaua:[3,9,1.5,2,11,1,2.5,4],puako:[3,10,1,1.5,11,1,1.5,2.5],mahukona:[1.5,2,3,2.5],kealakekua_manini:[6,10,1.5,2.5,0,1,2,3.5],old_kona_airport:[1.5,2.5,3],kohanaiki:[2,3,3.5,3],hookena:[3,10,1.5,2.5,0,1,2.5,5]};
+/** The answer of one beach, sentence by sentence, each of which has its Japanese and Hindi. Empty where we have none. */
+function waveYear(id){
+  const w = WAVE_MONTHS[id], M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  if(!w) return [];
+  const on = (a, z) => a === z ? `in ${M[a]}` : (a + 1) % 12 === z ? `in ${M[a]} and ${M[z]}` : `from ${M[a]} to ${M[z]}`;
+  const part = (words, i) => `${words} ${on(w[i], w[i + 1])}: about ${w[i + 2]} ft on a typical day, over ${w[i + 3]} ft on one day in ten.`;
+  const all = w.length > 4 ? [part('The waves are smallest', 0), part('They are biggest', 4)] : ['No month stands out for small or big waves.',
+    w[0] === w[1] ? `A typical day has about ${w[0]} ft all year.` : `A typical day has ${w[0]} to ${w[1]} ft all year.`,
+    w[3] ? `One day in ten goes over ${w[2]} ft in winter and ${w[3]} ft in summer.` : `One day in ten goes over ${w[2]} ft.`];
+  return [...all, "These are heights in the open water half a mile out, from the University of Hawaiʻi's wave model.", 'Big swells can come in any month.'];
+}
 let _QA_ANS = [];
 function _qaShore(f){ f = ((+f || 0) % 360 + 360) % 360; return (f >= 315 || f < 45) ? 'north' : f <= 135 ? 'east' : f < 225 ? 'south' : 'west'; }
 function _qaGuarded(x){ return x && (x.lg === 'full_time' || x.lg === 'seasonal_active'); }
@@ -11178,7 +10926,9 @@ function beachQA(b, c, r, intentV){
   const sea = (mo >= 5 && mo <= 10) ? 'summer' : 'winter', oth = sea === 'winter' ? 'summer' : 'winter';
   const sh = _qaShore(b.facing), slug = ((window.ACTIVE && ACTIVE.slug) || 'kauai') === 'hawaii' ? 'big-island' : ((window.ACTIVE && ACTIVE.slug) || 'kauai');
   const season = x => `${say(`In ${x} (${QA_SEASON[x].months}):`)} ${say(`"${QA_SEASON[x].lines[sh]}"`)}`;
-  qa.push(['Best time of year?', `${say(`This beach faces ${sh}.`)} ${say(`The State of Hawaiʻi says of ${sh} facing shores:`)} ${season(sea)} ${season(oth)} <a href="/seasons/${slug}-beaches-in-${sea}" target="_blank" rel="noopener">Every shore in ${sea}</a>`]);
+  const year = waveYear(b.id);
+  if(year.length && (b.warning_only || b.id === 'queens_bath')) year.unshift("OceanSafe flags this as a hazard beach, so we don't suggest getting in here.");
+  qa.push(['Best time of year?', `${year.length ? year.map(x => say(x)).join(' ') : `${say(`This beach faces ${sh}.`)} ${say(`The State of Hawaiʻi says of ${sh} facing shores:`)} ${season(sea)} ${season(oth)}`} <a href="/seasons/${slug}-beaches-in-${sea}" target="_blank" rel="noopener">Every shore in ${sea}</a>`]);
   _QA_ANS = qa.map(x => x[1]);
   return `<div class="qa-wrap"><div class="qa-lbl">Quick answers</div><div class="qa-row">${qa.map((x, i) => `<button type="button" class="qa-chip" aria-expanded="false" onclick="_qaPick(this,${i})">${x[0]}</button>`).join('')}</div><div class="qa-ans" id="qa-ans" hidden></div></div>`;
 }
@@ -11193,7 +10943,7 @@ function _qaPick(btn, i){
 function openSheet(id){
   const _bw = B.find(x=>x.id===id);
   if(_bw && _bw.warning_only){
-    const accLbl = _bw.access_level==='difficult'?'Difficult — 4WD/hike':_bw.access_level==='moderate'?'Moderate':'Easy';
+    const accLbl = _bw.access_level==='difficult'?'Difficult: 4WD or hike':_bw.access_level==='moderate'?'Moderate':'Easy';
     const _sc=document.getElementById('sc');_sc.style.display='';_sc.innerHTML=`
       <div class="poi-hero" style="background:linear-gradient(135deg,#d97706,#e07856);color:#fff">
         <div class="poi-hero-icon" style="color:#fff;font-size:24px">ⓘ</div>
@@ -11224,7 +10974,7 @@ function openSheet(id){
         <div class="poi-cell"><div class="poi-cell-l">Water temp</div><div class="poi-cell-v">${_bw.water_temp||77}°F</div></div>
         <div class="poi-cell"><div class="poi-cell-l">Access</div><div class="poi-cell-v" style="font-size:11px">${accLbl}</div></div>
         <div class="poi-cell"><div class="poi-cell-l">Beach length</div><div class="poi-cell-v">${Math.max(.1, _bw.len/1609.34).toFixed(1)} mi</div></div>
-        ${_bw.stream?`<div class="poi-cell"><div class="poi-cell-l">Stream</div><div class="poi-cell-v">Yes — extra risk</div></div>`:''}
+        ${_bw.stream?`<div class="poi-cell"><div class="poi-cell-l">Stream</div><div class="poi-cell-v">Yes, extra risk</div></div>`:''}
         ${_bw.depth?`<div class="poi-cell"><div class="poi-cell-l">Depth</div><div class="poi-cell-v">${_bw.depth>=8?'Deep':_bw.depth>=5?'Moderate':'Shallow'}</div></div>`:''}
       </div>
       <div class="poi-local-tip" style="margin-top:14px"><span style="font-size:14px;flex-shrink:0">◈</span><span><b>Tip:</b> ${_bw.tip||'Visit only with experienced locals or stay on shore.'}</span></div>
@@ -11367,7 +11117,7 @@ function openSheet(id){
     if(c && c.wind >= 18) fullReasons.push(`wind ${c.wind}mph`);
     if(c && c.tt === 'falling') fullReasons.push('falling tide');
     if(noLifeguard(b)) fullReasons.push('no lifeguard');
-    const fullStr = fullReasons.length ? `Use caution today — ${fullReasons.join(', ')}` : 'Use caution today';
+    const fullStr = fullReasons.length ? `Use caution today: ${fullReasons.join(', ')}` : 'Use caution today';
     _heroCaution = `<div class="hero-caution-band" title="${fullStr.replace(/"/g,'&quot;')}">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fdf2d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="17" r=".8" fill="#fdf2d6" stroke="none"/></svg>
       <b>Caution</b><span class="sep">·</span>${topReason}
@@ -12823,7 +12573,7 @@ function renderOutlookSheet(){
       <div style="width:42px;height:42px;border-radius:50%;background:#fdf6e6;box-shadow:0 0 0 2px ${featuredColor};display:flex;align-items:center;justify-content:center;flex-shrink:0">${osTourImg(featured,32)}</div>
       <div style="flex:1;min-width:0">
         <div style="font-weight:700;color:var(--ink);font-size:14px;line-height:1.3">${featured.title}</div>
-        <div style="font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4">${featuredMatch ? featuredMatch.reason : ''}</div>
+        <div style="font-size:11px;color:var(--mute);margin-top:3px;line-height:1.4">${featuredMatch ? _tourWhy(featuredMatch) : ''}</div>
       </div>
       <div style="font-size:22px;color:var(--ocean);flex-shrink:0;line-height:1">›</div>
     </div>
@@ -13655,12 +13405,12 @@ function locationHelpContent(platform){
       <ol>
         <li>Click the <strong>shield</strong> or <strong>lock</strong> icon in the URL bar.</li>
         <li><strong>Permissions → Location → Clear</strong>.</li>
-        <li>Reload below — you'll be prompted fresh.</li>
+        <li>Reload below. You'll be prompted fresh.</li>
       </ol>`,
     'generic': `
       <p>Find your browser's site permissions panel and reset Location for this site to <strong>Allow</strong>, then reload.</p>`
   };
-  const note = `<div class="note"><strong>Heads up:</strong> websites can't open Settings directly — that's a privacy guardrail across all browsers. The steps above are the only way.</div>`;
+  const note = `<div class="note"><strong>Heads up:</strong> websites can't open Settings directly. That's a privacy guardrail across all browsers. The steps above are the only way.</div>`;
   return blocks[platform] + note;
 }
 function showLocationHelp(){
@@ -13705,7 +13455,7 @@ function updateLiveNow(){
     // The chip does two different jobs — say which one, so it isn't just "button" to a screen reader.
     chip.setAttribute('aria-label', window._activeTab === 'shopping'
       ? 'Show these places as a list'
-      : "Today's outlook — tap to open");
+      : "Today's outlook, tap to open");
   }
 }
 
@@ -14590,7 +14340,7 @@ function _applyDemoBrand(){
     if(!document.getElementById('demoBrandTag')){
       var tag = document.createElement('div');
       tag.id = 'demoBrandTag';
-      tag.textContent = 'Preview — not affiliated, for demonstration.';
+      tag.textContent = 'Preview. Not affiliated, for demonstration.';
       tag.style.cssText = 'font-family:"DM Sans",sans-serif;font-size:9.5px;font-weight:600;color:#8aa0a8;letter-spacing:.01em;line-height:1.3;padding:0 0 6px';
       var tb1 = document.querySelector('#topbar .tb1');
       if(tb1 && tb1.insertAdjacentElement){ tb1.insertAdjacentElement('afterend', tag); }
@@ -14719,7 +14469,7 @@ function _tourAskRow(title, level, dayWord){
   if(_smsCapable()){
     return `<a href="sms:${phone}?&body=${encodeURIComponent(body)}" data-lbl="${_pesc(lbl)}" onclick="_tourAskTrack(this)" style="${st}">${svg}<span>Text the tour desk about this</span></a>`;
   }
-  return `<button type="button" data-body="${_pesc(body)}" data-phone="${phone}" data-lbl="${_pesc(lbl)}" onclick="_tourAskCopy(this)" style="${st}">${svg}<span data-ask-note>Ask the tour desk — copies a ready-to-send message</span></button>`;
+  return `<button type="button" data-body="${_pesc(body)}" data-phone="${phone}" data-lbl="${_pesc(lbl)}" onclick="_tourAskCopy(this)" style="${st}">${svg}<span data-ask-note>Ask the tour desk. Copies a ready-to-send message</span></button>`;
 }
 function _tourAskTrack(el){
   try { _partnerTrack('tour_lead', 'sms|' + (el.getAttribute('data-lbl') || '')); } catch(e){}
@@ -14729,7 +14479,7 @@ function _tourAskCopy(btn){
     _partnerTrack('tour_lead', 'copy|' + (btn.getAttribute('data-lbl') || ''));
     const phone = btn.getAttribute('data-phone') || '';
     const note = btn.querySelector('[data-ask-note]');
-    const done = function(){ if(note) note.textContent = 'Message copied — text it to ' + phone; };
+    const done = function(){ if(note) note.textContent = 'Message copied. Text it to ' + phone; };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(btn.getAttribute('data-body') || '').then(done, done);
     else done();
   } catch(e){}
@@ -15140,7 +14890,7 @@ function _renderPartnerPromos(cfg){
   const chip = document.createElement('button');
   chip.id = 'promoChip';
   chip.type = 'button';
-  chip.setAttribute('aria-label', 'Offers from ' + _demoName(cfg.name || 'your resort') + ' — ' + live.length + ' available, tap to view');
+  chip.setAttribute('aria-label', 'Offers from ' + _demoName(cfg.name || 'your resort') + ': ' + live.length + ' available, tap to view');
   chip.setAttribute('onclick', '_promoSheetOpen()');
   chip.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--ocean,#0f4c5c)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12.6 21.4a2 2 0 0 1-2.8 0l-7-7a2 2 0 0 1-.6-1.5V5a2 2 0 0 1 2-2h7.9a2 2 0 0 1 1.4.6l7.1 7a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>'
     + '<span id="promoChipCount" aria-hidden="true">' + live.length + '</span>'
@@ -15341,7 +15091,7 @@ function _promoPopShow(x){
     +     '<div style="font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)">Offer from ' + _pesc(name) + '</div>'
     +     '<div style="font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.3;margin-top:2px">' + _pesc(x.p.title) + '</div>'
     +     (winLbl ? '<span style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:700;color:#8a6d1f;background:#fdf6e3;border:1px solid #e9d9b0;border-radius:999px;padding:3px 9px">' + clockSvg + _pesc(winLbl) + '</span>' : '')
-    +     '<div style="font-size:10.5px;color:var(--mute);margin-top:6px;line-height:1.4">Property offer — separate from the safety report.</div>'
+    +     '<div style="font-size:10.5px;color:var(--mute);margin-top:6px;line-height:1.4">Property offer, separate from the safety report.</div>'
     +   '</div>'
     + '</div>'
     + '<button type="button" onclick="_promoPopSee(' + x.i + ')" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:10px;border:none;border-radius:10px;background:var(--ocean,#0f4c5c);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">See offer</button>';
@@ -15731,7 +15481,7 @@ function showIslandLoadError(isl){
     ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0b2a33;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5';
     ov.innerHTML='<div style="font-size:44px;margin-bottom:12px" aria-hidden="true">&#9888;&#65039;</div>'
       +'<div style="font-size:20px;font-weight:800;max-width:22em;margin-bottom:10px">Couldn’t load '+name+' safety data</div>'
-      +'<div style="font-size:15px;max-width:26em;opacity:.92;margin-bottom:8px">Do not rely on this screen for ocean conditions — the beach, hazard, surf, and weather data for '+name+' did not load.</div>'
+      +'<div style="font-size:15px;max-width:26em;opacity:.92;margin-bottom:8px">Do not rely on this screen for ocean conditions. The beach, hazard, surf, and weather data for '+name+' did not load.</div>'
       +'<div style="font-size:15px;max-width:26em;opacity:.95;margin-bottom:22px"><b>In an emergency, dial 911.</b></div>'
       +'<button type="button" onclick="location.reload()" style="background:#f5c518;color:#0b2a33;border:0;border-radius:999px;padding:12px 26px;font-size:15px;font-weight:800;cursor:pointer">Retry</button>';
     (document.body||document.documentElement).appendChild(ov);
@@ -15751,7 +15501,7 @@ async function boot(){
       await ensureIsland(ACTIVE.slug);
       repointIslandGlobals(ACTIVE.data);
     } catch(e){
-      try { console.error('[island] failed to load ' + ACTIVE.slug + ' — refusing to fall back to Kauaʻi', e); } catch(_){}
+      try { console.error('[island] failed to load ' + ACTIVE.slug + ', refusing to fall back to Kauaʻi', e); } catch(_){}
       showIslandLoadError(ACTIVE);
       return;   // hard stop: do not paint ANY beach / hazard / rain / wx data
     }
@@ -15963,7 +15713,7 @@ function updateFreshnessIndicator(){
     a.href = href;
     a.className = 'demoTogSeg' + (active ? ' on' : '');
     a.textContent = label;
-    a.setAttribute('aria-label', label + ' plan preview' + (active ? ' — showing now' : ''));
+    a.setAttribute('aria-label', label + ' plan preview' + (active ? ', showing now' : ''));
     if (active) a.setAttribute('aria-current','true');
     return a;
   }
@@ -15991,7 +15741,7 @@ function updateFreshnessIndicator(){
     var xSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     ov.innerHTML = '<div style="position:relative;background:#fff;border-radius:16px;max-width:360px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;box-shadow:0 16px 44px rgba(0,0,0,.3)">'
       + '<button type="button" data-diff-close aria-label="Close" style="position:absolute;top:8px;right:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:#5c7480;cursor:pointer;padding:0">' + xSvg + '</button>'
-      + '<div style="font-weight:800;font-size:15px;color:#12333d;padding-right:30px">Free vs paid — what changes</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#12333d;padding-right:30px">Free vs paid: what changes</div>'
       + '<div style="display:grid;grid-template-columns:1.05fr 1fr 1.15fr;gap:2px 10px;margin-top:12px">'
       +   '<div></div><div style="font-size:10px;font-weight:800;letter-spacing:.06em;color:#5c7480;padding-bottom:4px">FREE</div><div style="font-size:10px;font-weight:800;letter-spacing:.06em;color:#0f4c5c;padding-bottom:4px">PAID</div>'
       +   row('Branding', 'OceanSafe', 'Your property')
@@ -16001,7 +15751,7 @@ function updateFreshnessIndicator(){
       +   row('Analytics', 'Full', 'Full')
       +   row('Price', 'Free forever', 'Pricing on request')
       + '</div>'
-      + '<div style="font-size:10.5px;color:#5c7480;margin-top:12px;line-height:1.45">Safety data and analytics are complete on both plans — never gated.</div>'
+      + '<div style="font-size:10.5px;color:#5c7480;margin-top:12px;line-height:1.45">Safety data and analytics are complete on both plans, never gated.</div>'
       + '</div>';
     ov.addEventListener('click', function(ev){
       if(ev.target === ov || (ev.target.closest && ev.target.closest('[data-diff-close]'))) ov.style.display = 'none';
@@ -16011,7 +15761,7 @@ function updateFreshnessIndicator(){
   diff.onclick = function(){ if(window.__osOpenCurtain){ window.__osOpenCurtain(); } else { window.__osOpenDiffTable(); } };
   bar.appendChild(diff);
   var tag = document.createElement('div');
-  tag.textContent = isFree ? 'Free plan — OceanSafe branding, 1 amenity' : 'Paid plan — co-branded, offers live';
+  tag.textContent = isFree ? 'Free plan: OceanSafe branding, 1 amenity' : 'Paid plan: co-branded, offers live';
   tag.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:62px;z-index:1200;font-size:10.5px;font-weight:600;color:#5c7480;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 10px;font-family:"DM Sans",sans-serif;pointer-events:none';
   document.body.appendChild(bar);
   document.body.appendChild(tag);
@@ -16026,10 +15776,10 @@ function updateFreshnessIndicator(){
     var A = '/assets/shot-fp-';
     // Guest-guide diffs — side-by-side FREE|PAID screenshot pairs.
     var GUEST = [
-      {k:'brand',t:'Your logo and welcome',s:'The guide opens in their name — not ours.'},
+      {k:'brand',t:'Your logo and welcome',s:'The guide opens in their name, not ours.'},
       {k:'offer',t:'A timed offer, on the guest’s phone',s:'A promotion pops up during the window they set.'},
       {k:'pick', t:'Their picks, starred in gold',s:'The beaches they recommend get a gold badge.'},
-      {k:'amen', t:'Every amenity, in full',s:'Free shows one; paid shows all — hours, phone, price.'}
+      {k:'amen', t:'Every amenity, in full',s:'Free shows one; paid shows all: hours, phone, price.'}
     ];
     function ensureStyle(){
       if(document.getElementById('oscStyle')) return;
@@ -16085,17 +15835,17 @@ function updateFreshnessIndicator(){
       var xSvg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       var guestRows=GUEST.map(pairRow).join('');
       var dash=''
-        +'<div class="osc-row"><div class="osc-t">The full picture — free</div><div class="osc-s">Guest sessions, when they plan, what they tap. Full analytics, never gated — on either plan.</div>'
-        + panel('','osc-lab-both','Free + Paid — included','analytics','Full guest analytics on both plans')
+        +'<div class="osc-row"><div class="osc-t">The full picture, free</div><div class="osc-s">Guest sessions, when they plan, what they tap. Full analytics, never gated on either plan.</div>'
+        + panel('','osc-lab-both','Free + Paid: included','analytics','Full guest analytics on both plans')
         +'</div>'
-        +'<div class="osc-row"><div class="osc-t">Promotions — drop a flyer, capture the demand</div><div class="osc-s">Free shows the demand you’re not capturing; paid lets you act — drag in a PDF flyer, set a window, and it becomes an offer chip plus a timed pop-up on their phones.</div>'
-        + panel('','osc-lab-free','Free — the demand, locked','promo-free','Free plan: locked promotions and idle-demand estimate')
-        + panel('osc-panel-paid','osc-lab-paid','Paid — drag &amp; drop','promo-paid','Paid plan: drag-and-drop flyer with a timed pop-up window')
+        +'<div class="osc-row"><div class="osc-t">Promotions: drop a flyer, capture the demand</div><div class="osc-s">Free shows the demand you’re not capturing; paid lets you act: drag in a PDF flyer, set a window, and it becomes an offer chip plus a timed pop-up on their phones.</div>'
+        + panel('','osc-lab-free','Free: the demand, locked','promo-free','Free plan: locked promotions and idle-demand estimate')
+        + panel('osc-panel-paid','osc-lab-paid','Paid: drag &amp; drop','promo-paid','Paid plan: drag-and-drop flyer with a timed pop-up window')
         +'</div>';
       ov.innerHTML='<div class="osc-card">'
         +'<button type="button" class="osc-x" data-osc-x aria-label="Close">'+xSvg+'</button>'
         +'<div class="osc-h">Free vs paid, side by side</div>'
-        +'<div class="osc-sub">The same safety guide on both plans. Paid makes it theirs — and turns guest demand into revenue.</div>'
+        +'<div class="osc-sub">The same safety guide on both plans. Paid makes it theirs and turns guest demand into revenue.</div>'
         +'<div class="osc-sec">In the guest’s guide</div>'
         +guestRows
         +'<div class="osc-sec">In your dashboard</div>'
@@ -16104,7 +15854,7 @@ function updateFreshnessIndicator(){
         +'<button type="button" class="osc-go" data-osc-go>See it as your property</button>'
         +'<button type="button" class="osc-live" data-osc-live>Explore the live guide</button>'
         +'</div>'
-        +'<div class="osc-foot">Safety data and full analytics are on both plans — never gated. <button type="button" class="osc-table" data-osc-table>See the full table</button></div>'
+        +'<div class="osc-foot">Safety data and full analytics are on both plans, never gated. <button type="button" class="osc-table" data-osc-table>See the full table</button></div>'
         +'</div>';
       document.body.appendChild(ov);
       ov.addEventListener('click',function(e){
@@ -16159,9 +15909,9 @@ function updateFreshnessIndicator(){
       + '<div style="display:flex;align-items:center;gap:9px;padding-right:26px">' + tagSvg
       +   '<div style="font-weight:800;font-size:14.5px;color:#12333d">See it as your property</div>'
       + '</div>'
-      + '<div style="font-size:11.5px;color:#5c7480;margin-top:5px;line-height:1.4">Search your hotel to see its logo and name on the paid demo. Any name works &mdash; it stays in this browser only.</div>'
+      + '<div style="font-size:11.5px;color:#5c7480;margin-top:5px;line-height:1.4">Search your hotel to see its logo and name on the paid demo. Any name works. It stays in this browser only.</div>'
       + '<div style="position:relative;margin-top:11px">'
-      +   '<input id="demoNameInput" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="demoNameList" autocomplete="off" maxlength="60" placeholder="Search Kaua&#699;i hotels &mdash; or type any name" style="width:100%;padding:11px 12px;border:1px solid rgba(15,76,92,.28);border-radius:10px;font-size:14px;font-family:inherit;color:#12333d;box-sizing:border-box">'
+      +   '<input id="demoNameInput" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="demoNameList" autocomplete="off" maxlength="60" placeholder="Search Kaua&#699;i hotels or type any name" style="width:100%;padding:11px 12px;border:1px solid rgba(15,76,92,.28);border-radius:10px;font-size:14px;font-family:inherit;color:#12333d;box-sizing:border-box">'
       +   '<ul id="demoNameList" role="listbox" aria-label="Matching hotels" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;list-style:none;margin:0;padding:4px;background:#fff;border:1px solid rgba(15,76,92,.2);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.2);max-height:236px;overflow-y:auto"></ul>'
       + '</div>'
       + '<div style="display:flex;align-items:center;gap:12px;margin-top:11px">'
@@ -17023,10 +16773,10 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
           { id:"d1", title:"Reef-safe sunscreen SPF 50", desc:"Mineral reef-safe SPF 50 that won't harm the coral.", long:"A mineral, reef-safe SPF 50 that goes on smooth and protects without the chemicals that bleach coral. Broad-spectrum and water-resistant for a full 80 minutes, so it stays put through snorkel sessions and long afternoons on the sand. The travel-friendly 3 oz tube tucks into any beach bag.", category:"sun", price_cents:2200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1594527964562-32ed6eb11709?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d2", title:"Polarized UV sunglasses", desc:"Polarized lenses with 100% UV in a light, floating frame.", long:"Polarized lenses cut the hard glare off the water and white sand so you can actually see, with 100% UVA/UVB protection for all-day wear. The lightweight frame floats if it slips off in the shorebreak, and the flexible arms keep a comfortable grip on the boat or the trail. A do-everything pair for sun, surf, and the drive home.", category:"sun", price_cents:3500, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=400&fit=crop&q=70", gallery:["https://images.unsplash.com/photo-1611222777277-61319d63ca94?w=400&h=400&fit=crop&q=70","https://images.unsplash.com/photo-1584036553516-bf83210aa16c?w=400&h=400&fit=crop&q=70"], buy_url:"#" },
           { id:"d3", title:"Snorkel mask & fin set", desc:"Tempered-glass mask and adjustable fins, anti-fog coated.", long:"A complete snorkel set with a tempered-glass mask and an easy-clear purge valve, paired with adjustable fins that fit a range of foot sizes. The anti-fog coating keeps your view clear so you actually see the honu and reef fish, and the soft silicone skirt seals comfortably without pinching. Rinses clean and packs down for the next bay.", category:"snorkel", sizes:["S/M","L/XL"], price_cents:4500, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1544551763-8485fc927679?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
-          { id:"d4", title:"Waterproof dry bag (20L)", desc:"Roll-top dry bag that floats — keeps phone and towel dry.", long:"A roll-top dry bag that keeps your phone, towel, and keys bone-dry through splashes, spray, and the occasional dunk — and it floats if it goes overboard. Welded seams and a sturdy buckle hold a reliable seal, while the adjustable strap makes it easy to carry from the car to the kayak. Sized at 20L for a full beach day.", category:"bags", sizes:["10L","20L","30L"], price_cents:2800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1580259348994-343cba02b738?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
+          { id:"d4", title:"Waterproof dry bag (20L)", desc:"Roll-top dry bag that floats. Keeps phone and towel dry.", long:"A roll-top dry bag that keeps your phone, towel, and keys bone-dry through splashes, spray, and the occasional dunk, and it floats if it goes overboard. Welded seams and a sturdy buckle hold a reliable seal, while the adjustable strap makes it easy to carry from the car to the kayak. Sized at 20L for a full beach day.", category:"bags", sizes:["10L","20L","30L"], price_cents:2800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1580259348994-343cba02b738?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d5", title:"Quick-dry rashguard (UPF 50)", desc:"UPF 50 rashguard with quick-dry, no-chafe seams.", long:"A UPF 50 rash guard that gives you all-day sun protection without re-applying sunscreen every hour. The quick-dry fabric sheds water fast and the flatlock seams lie flat so they won't chafe on a long paddle or snorkel. A flattering, do-anything layer for the water, the boat, or a walk into town after.", category:"apparel", sizes:["S","M","L","XL"], price_cents:3200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1763844072520-e480cb2cec8c?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d6", title:"Reef-safe water shoes", desc:"Grippy, quick-dry water shoes for rocky reef entries.", long:"Grippy, quick-dry water shoes that protect your feet on the sharp rock and reef of Kauaʻi's shorelines. Drain holes clear water fast, the snug heel stays on through current, and the flexible sole feels natural whether you're tide-pooling or walking the lava-rock coast. Light enough to wear all day and rinse clean after.", category:"snorkel", sizes:["7","8","9","10","11"], price_cents:3000, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1611845139540-234dcdb78957?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
-          { id:"d7", title:"Packable rain shell", desc:"Windproof rain shell that packs into its own pocket.", long:"A windproof, water-resistant shell that packs down into its own pocket — exactly what you want for the sudden north-shore showers that blow through and clear in minutes. The adjustable hood and cuffs seal out the weather, and the whole thing weighs almost nothing in a daypack. Toss it in for the hike, the boat, or the drive to Hāʻena.", category:"apparel", sizes:["S","M","L","XL"], price_cents:4900, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1769447148616-bddf73b6801f?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
+          { id:"d7", title:"Packable rain shell", desc:"Windproof rain shell that packs into its own pocket.", long:"A windproof, water-resistant shell that packs down into its own pocket, exactly what you want for the sudden north-shore showers that blow through and clear in minutes. The adjustable hood and cuffs seal out the weather, and the whole thing weighs almost nothing in a daypack. Toss it in for the hike, the boat, or the drive to Hāʻena.", category:"apparel", sizes:["S","M","L","XL"], price_cents:4900, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1769447148616-bddf73b6801f?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#" },
           { id:"d8", title:"Microfiber beach towel", desc:"Sand-free microfiber towel that dries fast, packs small.", long:"A sand-free microfiber towel that dries far faster than cotton and packs down to a fraction of the size in your bag. The fine weave releases sand with a quick shake instead of dragging it home, and it's plenty large for stretching out on the beach or drying off after a swim. A simple upgrade you'll reach for every trip to the water.", category:"bags", price_cents:2400, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1635353059173-461b9c459f2a?w=400&h=400&fit=crop&q=70", gallery:["https://images.unsplash.com/photo-1766727923634-39d57e8d7538?w=400&h=400&fit=crop&q=70","https://images.unsplash.com/photo-1635352558665-0b01650e9b84?w=400&h=400&fit=crop&q=70"], buy_url:"#" },
           { id:"h1", title:"Lauhala Straw Sun Hat", desc:"Wide-brim woven straw hat for all-day shade on the sand.", long:"A classic wide-brim straw sun hat woven for breathability and gentle shade, perfect for long beach days, snorkel trips, and slow walks through town. The natural fiber weave keeps your head cool while the structured brim shields your face from the Kauai sun. Packs flexibly and bounces back into shape.", category:"hats", price_cents:3800, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1518061124653-4b85d51931f1?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["S/M","L/XL"] },
           { id:"h2", title:"Round-Crown Beach Hat", desc:"Soft round-crown straw hat with a clean, minimal silhouette.", long:"A lightweight round-crown straw hat with a tidy, minimal silhouette that pairs with everything from a swimsuit to a sundress. Built for easy packing in a tote or carry-on, it offers reliable sun coverage without the bulk. A go-to for sunrise beach strolls and afternoon farmers markets.", category:"hats", price_cents:3200, currency:"usd", buyable:true, image_url:"https://images.unsplash.com/photo-1583703779199-e6ed378df595?w=400&h=400&fit=crop&q=70", gallery:[], buy_url:"#", sizes:["One Size"] },
@@ -17078,18 +16828,18 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
   function _storeMatches(p){ return _storeCat==="all" || p.category===_storeCat; }
   function storeToast(msg){ var t=document.getElementById('osStoreToast'); if(!t){ t=document.createElement('div'); t.id='osStoreToast'; t.className='os-store-toast'; document.body.appendChild(t); } t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('show'); },2600); }
   function storeBuy(slug,pid){
-    if(!slug||!pid){ storeToast("Sorry — that item can't be checked out right now."); return; }
+    if(!slug||!pid){ storeToast("Sorry, that item can't be checked out right now."); return; }
     if(typeof _islandSellable==='function' && !_islandSellable()){ storeToast("Online checkout isn't available on this island yet."); return; }  // C-3 client mirror; server gate is authoritative
-    if(!STORE_CFG.FUNCTIONS_BASE){ storeToast("Preview only — checkout works once your live shop is set up."); return; }
-    storeToast("One moment — setting up checkout…");
+    if(!STORE_CFG.FUNCTIONS_BASE){ storeToast("Preview only. Checkout works once your live shop is set up."); return; }
+    storeToast("One moment, setting up checkout…");
     // Square rail: prices are looked up server-side; the fn 409s in plain English
     // ("this shop isn't open for orders right now") when a shop can't take orders.
     // v1 is pickup-only — the catalog carries no fulfillment mode for the shop, and
     // the server enforces the shop's real mode (partners.fulfillment_mode) anyway.
     fetch(STORE_CFG.FUNCTIONS_BASE+"/create-square-checkout",{ method:"POST", headers:{ "Content-Type":"application/json","Authorization":"Bearer "+STORE_CFG.PUBLISHABLE_KEY }, body:JSON.stringify({ slug:slug, items:[{ product_id:pid, qty:1 }], fulfillment:"pickup", island:(window.ACTIVE?ACTIVE.slug:'kauai') }) })
       .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(o){ return { ok:r.ok, o:o }; }); })
-      .then(function(x){ var dest=_su(x.o&&x.o.checkout_url); if(!x.ok||!dest){ throw new Error((x.o&&typeof x.o.error==="string"&&x.o.error)?x.o.error:"Checkout didn't go through — please try again in a minute."); } location.href=dest; })
-      .catch(function(e){ storeToast(String((e&&e.message)||"Checkout didn't go through — please try again in a minute.")); });
+      .then(function(x){ var dest=_su(x.o&&x.o.checkout_url); if(!x.ok||!dest){ throw new Error((x.o&&typeof x.o.error==="string"&&x.o.error)?x.o.error:"Checkout didn't go through. Please try again in a minute."); } location.href=dest; })
+      .catch(function(e){ storeToast(String((e&&e.message)||"Checkout didn't go through. Please try again in a minute.")); });
   }
   function _storeCard(shop,p){
     var ph=_si(p.title);
@@ -17114,11 +16864,11 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
       out.push('<div class="os-store-shop"><div class="os-store-shead"><div class="os-store-logo">'+(logo?('<img src="'+_se(logo)+'" alt="">'):(/^\(/.test(shop.name)?'<span style="font-size:8px;font-weight:800;letter-spacing:.05em">LOGO</span>':_si(shop.name)))+'</div><div><div class="os-store-sname">'+_se(shop.name)+'</div><div class="os-store-smeta">'+_se(shop.short||shop.region||"")+'</div></div>'+(STORE_DEMO?'<span class="os-store-pill demo">Preview</span>':'')+'</div>'+(promo?('<div class="os-store-promo">'+_se(promo.title)+'</div>'):'')+'<div class="os-store-prods">'+prods.map(function(p){ return _storeCard(shop,p); }).join("")+'</div></div>');
     });
     var anyProducts=(STORE_CATALOG.shops||[]).some(function(s){ return (s.products||[]).length; });
-    var emptyMsg=anyProducts?'Nothing in this category — pick another.':'This shop is empty — products show up here once they’re added.';
+    var emptyMsg=anyProducts?'Nothing in this category. Pick another.':'This shop is empty. Products show up here once they’re added.';
     var shopsHtml=out.length?out.join(""):'<div class="os-store-empty">'+emptyMsg+'</div>';
     sc.innerHTML='<div class="os-store-h">Island shops</div>'
-      +'<p class="os-store-lead">A preview of how a shop looks in OceanSafe — your products, your photos. Browse by category below.</p>'
-      +(STORE_DEMO?'<div class="os-store-demo"><span><b>Preview / demo only.</b> Sample products that show how the shop looks. Your live shop starts empty — you add your own items, photos &amp; prices from your dashboard.</span></div>':'')
+      +'<p class="os-store-lead">A preview of how a shop looks in OceanSafe, with your products and your photos. Browse by category below.</p>'
+      +(STORE_DEMO?'<div class="os-store-demo"><span><b>Preview / demo only.</b> Sample products that show how the shop looks. Your live shop starts empty. You add your own items, photos &amp; prices from your dashboard.</span></div>':'')
       +'<div class="os-store-conds">'+condsHtml+'</div>'
       +'<div>'+shopsHtml+'</div>';
     sc.querySelectorAll('.os-store-cond').forEach(function(b){ b.onclick=function(){ _storeCat=b.dataset.c; renderStoreSheetContent(); }; });
@@ -17133,7 +16883,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
     // The inline placeholder catalog (ids like "d1") keeps the note below, so the
     // guest app behaves exactly as before until a real shop catalog is loaded.
     if(STORE_CFG.FUNCTIONS_BASE && shop && shop.slug && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(prod.id||""))){ storeBuy(shop.slug,prod.id); return; }
-    storeToast("Online checkout is coming soon — thanks for stopping by!");
+    storeToast("Online checkout is coming soon. Thanks for stopping by!");
   }
   function _renderDetail(){
     var sc=document.getElementById('sc'); if(!sc) return;
@@ -17156,7 +16906,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
       +'<div class="os-store-dtitle">'+_se(prod.title)+'</div>'
       +'<div class="os-store-dmeta">'+price+rating+'</div>'+longd+sizes
       +'<button class="os-store-buy" data-buy="1">Buy now ↗</button>'
-      +'<div class="os-store-buynote">'+(STORE_DEMO?'Demo — links to the shop’s own checkout / buy link when live.':'')+'</div>';
+      +'<div class="os-store-buynote">'+(STORE_DEMO?'Demo. Links to the shop’s own checkout / buy link when live.':'')+'</div>';
     sc.scrollTop=0;
     var back=sc.querySelector('[data-back]'); if(back) back.onclick=function(){ _storeProduct=null; renderStoreSheetContent(); };
     sc.querySelectorAll('.os-store-thumb').forEach(function(b){ b.onclick=function(){ _storeImgIdx=parseInt(b.dataset.i,10)||0; _renderDetail(); }; });
@@ -17247,9 +16997,9 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
     high:["octocrylene","homosalate","4-methylbenzylidene camphor","enzacamene","butylparaben"],
     chem:["avobenzone","octisalate","octyl salicylate"],
     mineral:["zinc oxide","titanium dioxide"]};
-  var MEAN={avoid:"Contains a Hawaiʻi-banned or high-concern chemical filter. Illegal to sell here — and best skipped.",
+  var MEAN={avoid:"Contains a Hawaiʻi-banned or high-concern chemical filter. Illegal to sell here, and best skipped.",
     caution:"Chemical UV filters present, or a mineral of unknown nano-status. Not banned, but there’s a reef-safer choice.",
-    safer:"Non-nano mineral filters only — no banned or high-concern chemicals."};
+    safer:"Non-nano mineral filters only. No banned or high-concern chemicals."};
   var LAB={avoid:"Avoid",caution:"Caution",safer:"Reef-safer"};
   var camIcon='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
   var infoIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01" stroke-linecap="round"/></svg>';
@@ -17261,7 +17011,7 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
     if((h=f(R.banned)).length) return {v:"avoid",hits:h,bad:true};
     if((h=f(R.high)).length) return {v:"caution",hits:h,why:"high-concern filter"};
     if((h=f(R.chem)).length) return {v:"caution",hits:h,why:"chemical UV filter"};
-    var m=f(R.mineral); if(m.length) return {v:"caution",hits:m,why:"looks mineral — confirm non-nano and that no chemical filters are listed"};
+    var m=f(R.mineral); if(m.length) return {v:"caution",hits:m,why:"looks mineral. Confirm non-nano and that no chemical filters are listed"};
     return null;
   }
   function swap(v){return v==="safer"?"":'<div class="rs-swap">↪ <b>Reef-safer swap:</b> a non-nano zinc option like <b>Mama Kuleana</b> (made on Kauaʻi).</div>';}
@@ -17306,31 +17056,31 @@ if('serviceWorker' in navigator && !window.OS_WIDGET){   // no offline install i
       return zxReader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}}, 'rsVid', function(result){
         if(result&&scanning){ var raw=result.getText?result.getText():String(result); rsStopScan(); window.rsLookup(raw); }
       });
-    }).then(function(){ if(scanning&&lbl)lbl.textContent='◎ Point at the barcode — hold steady'; })
-    .catch(function(e){ scanning=false; if(cam)cam.classList.remove('live'); if(btn)btn.innerHTML=camIcon+'Scan a barcode'; if(lbl)lbl.textContent=(e&&e.message==='load')?'Couldn’t load the scanner — type the barcode below':'Camera blocked — allow access, or type the barcode below'; });
+    }).then(function(){ if(scanning&&lbl)lbl.textContent='◎ Point at the barcode. Hold steady'; })
+    .catch(function(e){ scanning=false; if(cam)cam.classList.remove('live'); if(btn)btn.innerHTML=camIcon+'Scan a barcode'; if(lbl)lbl.textContent=(e&&e.message==='load')?'Couldn’t load the scanner. Type the barcode below':'Camera blocked. Allow access, or type the barcode below'; });
   };
   window.rsLookup=function(code){
     code=String(code||'').replace(/\D/g,'');
-    if(code.length<6){ note('Enter a full barcode number — the 12–13 digits under the bars.'); return; }
+    if(code.length<6){ note('Enter a full barcode number: the 12 or 13 digits under the bars.'); return; }
     note('Looking up <b>'+code+'</b> on Open Beauty Facts…');
     fetch('https://world.openbeautyfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,ingredients_text').then(function(r){return r.json();}).then(function(j){
       if(j.status!==1||!j.product){ note('No match for <b>'+code+'</b> in Open Beauty Facts yet. Paste the ingredients below instead.'); return; }
-      var p=j.product, ing=(p.ingredients_text||'').trim(), nm=[p.brands,p.product_name].filter(Boolean).join(' — ')||('Barcode '+code);
+      var p=j.product, ing=(p.ingredients_text||'').trim(), nm=shEsc([p.brands,p.product_name].filter(Boolean).join(' · '))||('Barcode '+code); // anyone can edit that database, so its words are escaped
       if(!ing){ note('Found <b>'+nm+'</b>, but no ingredient list on file. Paste the panel below.'); return; }
-      var res=verdict(ing); if(!res){ note('Found <b>'+nm+'</b>, but no known UV filter in its listed ingredients — check the physical label.'); return; }
-      render(res,nm,'Ingredients via Open Beauty Facts (community data · '+code+') — confirm against the physical label.');
+      var res=verdict(ing); if(!res){ note('Found <b>'+nm+'</b>, but no known UV filter in its listed ingredients. Check the physical label.'); return; }
+      render(res,nm,'Ingredients via Open Beauty Facts (community data · '+code+'). Confirm against the physical label.');
     }).catch(function(){ note('Couldn’t reach Open Beauty Facts (offline?). Paste the ingredients below instead.'); });
   };
   window.rsReadPaste=function(){
     var el=$('rsPaste'); if(!el)return; var v=el.value.trim(); if(!v)return;
     var res=verdict(v); if(!res){ note('No known UV filter recognized. Double-check you pasted the <b>Active Ingredients</b> line.'); return; }
-    render(res,'pasted label','Read from the text you pasted — confirm against the bottle.');
+    render(res,'pasted label','Read from the text you pasted. Confirm against the bottle.');
   };
   window.rsSheetHtml=function(b){
     try{ if(window.rsStopScan) rsStopScan(); }catch(e){}
-    var hint=hasCam?'Point the camera at the barcode &mdash; OceanSafe looks the product up on <b>Open Beauty Facts</b> (needs a connection). The camera image stays on your phone; only the number is looked up.':'Type the barcode number, or paste the ingredients below.';
+    var hint=hasCam?'Point the camera at the barcode. OceanSafe looks the product up on <b>Open Beauty Facts</b> (needs a connection). The camera image stays on your phone; only the number is looked up.':'Type the barcode number, or paste the ingredients below.';
     var scanBtn=hasCam?'<button class="rs-btn" id="rsScanBtn" onclick="rsToggleScan()">'+camIcon+'Scan a barcode</button>':'';
-    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="/icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle — is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b> — not the marketing — for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b> — a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
+    return '<div class="rs-wrap"><details class="rs-fold"><summary><img class="rs-sum-logo" src="/icons/favicon-32.png" alt="OceanSafe"><span class="rs-sum-tt"><b>Reef-safe sunscreen check</b><span>Scan a bottle. Is it safe for the reef?</span></span><svg class="rs-cta-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="rs-body"><p class="rs-lead">Scan or type a sunscreen barcode and OceanSafe reads the <b>active ingredients</b>, not the marketing, for Hawaiʻi’s reef (Act 104 bans oxybenzone &amp; octinoxate).</p><div class="rs-cam" id="rsCam"><video id="rsVid" playsinline muted></video><div class="rs-frame"></div><span class="rs-lbl" id="rsCamlbl">◎ Tap “Scan a barcode” to start</span></div>'+scanBtn+'<div class="rs-bcrow"><input id="rsBcode" inputmode="numeric" placeholder="…or type the barcode number" onkeydown="if(event.key===\'Enter\')rsLookup(this.value)"><button class="rs-btn ghost" onclick="rsLookup(document.getElementById(\'rsBcode\').value)">Look up</button></div><p class="rs-hint">'+hint+'</p><div id="rsResult"></div><div class="rs-bcrow" style="margin-top:10px"><input id="rsPaste" placeholder="…or paste the Active Ingredients" onkeydown="if(event.key===\'Enter\')rsReadPaste()"><button class="rs-btn ghost" onclick="rsReadPaste()">Read</button></div><div class="rs-note2">'+infoIcon+'<div><b>“Reef-safe” on a label is unregulated</b>: a bottle can say reef-friendly and still flag Caution. Formulations change, so confirm the current label.</div></div></div></details></div>';
   };
 })();
 </script>

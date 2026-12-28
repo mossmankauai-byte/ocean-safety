@@ -32,6 +32,7 @@ import sys
 
 import sunset_months as M
 import today_script
+import wave_months
 from ctr_beach_meta import HAZARD, tail_for, title_for
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -85,18 +86,11 @@ REWORD = [
     # Hawaiʻi Island records: rankings, verdict words and editing notes reworded at render
     # Owner's call, 21 Dec 2026: the Hawaiʻi Island pages keep the hazard history the record states
     # (dated drownings, rescue and injury rankings). Only verdict words and editing notes are reworded.
-    ("Best beginner snorkel on the island — green sea turtles", "A beginner snorkel bay where green sea turtles"),
-    # Praise words dropped and dashes before a full clause turned into sentence breaks
+    # Praise words dropped
     ("One of the island's most stunning undeveloped white-sand beaches, reached", "An undeveloped white-sand beach, reached"),
-    ("No lifeguard and remote — swim conservatively", "No lifeguard and remote. Swim conservatively"),
-    ("rest on the lava — stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
-    ("Beautiful from the sand — treat", "Beautiful from the sand. Treat"),
-    ("the shorebreak is no joke — boogie-boarders", "the shorebreak is no joke. Boogie-boarders"),
-    ("for walking and photos only — the water has", "for walking and photos only. The water has"),
-    ("The calmest, most protected swimming on the Kohala coast: an offshore reef knocks the swell down, making it the go-to for young kids and first-time snorkelers.", "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers."),
+    ("rest on the lava, stunning and worth the rough drive. But there is", "rest on the lava, at the end of a rough drive. There is"),
     ("makes it one of the best easy snorkels in Kohala on calm summer mornings", "makes for easy snorkeling on calm summer mornings"),
     ("there is no easy, safe exit if the surf comes up", "there is no easy exit if the surf comes up"),
-    ("Best snorkel on the Hilo side — cold", "A snorkel cove on the Hilo side: cold"),
     ("The best-known surf break on the Hilo side", "A well-known surf break on the Hilo side"),
     ("but not risk-free: a swimmer drowned here in 2005 after being overcome by waves and current, and the County",
      "but not risk-free: waves and current can overcome a swimmer, and the County"),
@@ -323,13 +317,29 @@ OPEN_NOTES.update({
 })
 
 
+# Read 28 Dec 2026 through a web search: the State Department of Transportation's releases of Nov 13 and Dec 8, 2026. One lane
+# near milepost 5.4 of Kūhiō Highway, day and night, with a traffic signal, since the shoulder washed out in November: the
+# lower slope is due in March 2027 and the upper one in June 2027, weather permitting. It is on the only road to these five
+# beaches. The same fact is in the parking lines of their records in index.html. CLAUDE.md lists the other places.
+ONE_LANE = ("Allow extra time to get here. The highway past Hanalei is down to one lane near Lumahaʻi, day and night, with a traffic "
+            "signal, until June 2027 (State Department of Transportation, December 8, 2026).", "2027-06-30")
+for _bid in ("wainiha", "tunnels", "haena"):
+    OPEN_NOTES[_bid] = ONE_LANE
+OPEN_NOTES["kee"] = [OPEN_NOTES["kee"], ONE_LANE]
+OPEN_NOTES["lumahai"] = ("The highway beside this beach is down to one lane, day and night, with a traffic signal, until June 2027 "
+                         "(State Department of Transportation, December 8, 2026).", "2027-06-30")
+
+
+def note_lines(note):
+    """An entry of OPEN_NOTES as (text, last day) pairs. It is a text, a (text, "2026-12-31") that comes off after that day, or
+    a list of the two. The last day is '' for a line that stays."""
+    return [n if isinstance(n, tuple) else (n, "") for n in (note if isinstance(note, list) else [note])]
+
+
 def open_note(bid, day=None):
-    """The agency's line for this beach. '' when it has none, or when the line was written with a last day, as
-    (text, "2026-12-31"), and that day has passed in Hawaiʻi. The next run of add_open_today_faq.py then takes it off the page."""
-    note = OPEN_NOTES.get(bid, "")
-    if isinstance(note, tuple):
-        note = note[0] if (day or TODAY) <= note[1] else ""
-    return note
+    """What the agencies say about this beach, in one string: every line that has no last day, and those whose last day has not
+    passed in Hawaiʻi. '' when there is none. The next run of add_open_today_faq.py takes a line that has ended off the page."""
+    return " ".join(text for text, last in note_lines(OPEN_NOTES.get(bid) or []) if not last or (day or TODAY) <= last)
 
 
 # One short line for a beach's row on a list page (build_best_pages.py, build_shore_pages.py), where the answer above is too
@@ -585,7 +595,8 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     intro = sentences(tip, 260)
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
-    qa = faqs(b, kw, chans, isl) + [x for x in (sunset_qa(b, name, isl.get("app", key)),) if x] + [map_qa(name, app)]
+    app_key = isl.get("app", key)
+    qa = faqs(b, kw, chans, isl) + [x for x in (wave_months.answer(b, name, app_key), sunset_qa(b, name, app_key)) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
@@ -629,7 +640,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one_html = (f'<section>\n  <h2 class="sh">The one thing to know</h2>\n  <p style="font-size:15px;color:#33403f">{e(one)}</p>\n</section>\n'
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
-                + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
+                + "".join(f"<dt>{e(q)}</dt><dd>{wave_months.link(e(a))}</dd>" for q, a in qa) + "</dl>\n</section>\n") if qa else ""
     src = [f'Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.',
            f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',

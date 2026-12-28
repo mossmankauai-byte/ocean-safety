@@ -261,7 +261,9 @@ function alertOn(alerts, isl, shores, spot, now, { km = 3, state = '' } = {}) {
     return { at, a, soon: a ? null : nwsSoon(here, at, now, now + 864e5) };
   });
   const on = each.find((x) => x.a && x.a.warn) || each.find((x) => x.a);
-  const next = each.filter((x) => x.soon && (!on || (x.soon.warn && !on.a.warn))).sort((p, r) => p.soon.from - r.soon.from)[0];
+  // One that starts at another shore is named when it is the stronger one, and not when the one that follows here already is.
+  const then = on && nwsNext(here, on.a, on.at), said = (x) => then && then.warn && then.from <= x.from;
+  const next = each.filter((x) => x.soon && (!on || (x.soon.warn && !on.a.warn && !said(x.soon)))).sort((p, r) => p.soon.from - r.soon.from)[0];
   const { at } = on || next || each[0], a = on ? on.a : null, soon = next ? next.soon : null;
   // Midnight reads as either night: an end there is 11:59 PM of the day before, a start is 12:01 AM, as in the app.
   const when = (t, end) => {
@@ -275,8 +277,8 @@ function alertOn(alerts, isl, shores, spot, now, { km = 3, state = '' } = {}) {
   if (w && a && NWS_WORDS[a.ev] && !(w.ev === 'Hurricane Watch' && /^Tropical/.test(a.ev))) w = null;
   if (a && !a.end) says = today(a);
   else if (a) {
-    const n = nwsNext(here, a, at), one = n && n.ev === a.ev;
-    says = 'NWS ' + a.ev + till(one ? n : a) + (n && !one ? ', then ' + n.ev.replace('High Surf ', '') + till(n) : '');
+    const one = then && then.ev === a.ev;
+    says = 'NWS ' + a.ev + till(one ? then : a) + (then && !one ? ', then ' + then.ev.replace('High Surf ', '') + till(then) : '');
   }
   const out = [says, soon ? 'NWS ' + soon.ev + ' from ' + when(soon.from) : '', w ? today(w) : ''], big = a && NWS_WORDS[a.ev];
   const flood = spot && nwsFlood(floods.filter((x) => nwsFloodRank(x) > 0), { isl, lat: spot[0], lon: spot[1], km }, now);

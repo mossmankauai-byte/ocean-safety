@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Tests for scripts/build_month_weather.py. No network: the numbers come from scripts/data/month_weather.json.
+"""Tests for scripts/build_month_weather.py. No network: the numbers come from scripts/data/month_weather.json and, for the waves,
+from scripts/data/wave_months.json, which scripts/test_wave_months.py checks.
 
 Run: python3 scripts/test_month_weather.py   (or pytest)
 
 Checks: the record is whole and in range, a page as the guide generator writes it takes the new blocks
 and keeps its hand written lines, a second run changes nothing, every title fits, and nothing the
-script writes carries a dash, a verdict, a wave height or a number that is not in the record, and
-every list that names a month page uses the page's own title. Also: each month page links the months
-around it, the four weather month by month guides carry the year tables with every cell from the
-record, and the Big Island guides quote Hilo's current normals.
+script writes carries a dash, a verdict or a number that is not in the record. A wave height stands only
+in the question on the waves and its table, and says that it is for the open water off the beaches. Every
+list that names a month page uses the page's own title. Also: each month page links the months
+around it, the four weather month by month guides carry the year tables and the four surf season guides
+the waves of the year, with every cell from the record, and the Big Island guides quote Hilo's current normals.
 """
+import html
 import json
 import pathlib
 import re
@@ -53,6 +56,20 @@ def text(h):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))
 
 
+HEIGHT = re.compile(r"\b(wave|waves|swell|surf) ?height|\d ft\b|\d feet (?:on|in) ", re.I)
+
+
+def no_waves(h):
+    """a page without the section on the waves, the only place on it where a wave height may stand"""
+    out, n = re.subn(r'<section class="sec"><h2>How big are the waves on [^<]+</h2>.*?</section>', "", h, flags=re.S)
+    assert n == 1, "the section on the waves is missing"
+    return out
+
+
+def grid(table):
+    return [[text(c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)] for r in re.findall(r"<tr>(.*?)</tr>", table, re.S)]
+
+
 def test_record_is_whole_and_in_range():
     assert set(DATA) == set(B.ISL)
     for isl, I in DATA.items():
@@ -91,7 +108,8 @@ def test_fresh_page_takes_the_blocks_and_keeps_its_own_lines():
     art = g["@graph"][0]
     assert art["headline"].startswith("Big Island Weather in August") and art["dateModified"] == "2027-01-02" and art["datePublished"] == "2026-12-21"
     faq = [n for n in g["@graph"] if n["@type"] == "FAQPage"]
-    assert len(faq) == 1 and len(faq[0]["mainEntity"]) == 4
+    assert len(faq) == 1 and len(faq[0]["mainEntity"]) == 5
+    assert out.count(f'href="{B.W.about_model("hawaii")[0]}"') == 1
     assert out.count('href="https://coralreefwatch.noaa.gov/product/5km/index_5km_sst.php"') == 1
     assert out.count("ncei.noaa.gov/access/us-climate-normals/\"") == 1
 
@@ -128,22 +146,42 @@ def test_wettest_and_driest_are_true_of_the_table():
             assert f"at {B.inches(wet)}. Average highs near sea level" in w, (isl, m)
 
 
-def test_four_questions_answer_from_the_record():
+def test_five_questions_answer_from_the_record():
     for isl, I in DATA.items():
         for m in range(12):
             qs = B.questions(isl, I, m)
-            assert [q.split(" ")[0] for q, _, _ in qs] == ["Does", "How", "What", "What"] and all(f"in {B.MONTHS[m]}" in q for q, _, _ in qs)
-            for q, a_html, a_text in qs:
-                assert "<" not in a_text and 60 <= len(a_text) <= (750 if "sunset" in q else 600), (isl, m, q, len(a_text))
+            assert [" ".join(q.split(" ")[:2]) for q, *_ in qs] == ["Does it", "How hot", "What is", "How big", "What time"] and all(f"in {B.MONTHS[m]}" in q for q, *_ in qs)
+            for q, a_html, a_text, under in qs:
+                assert "<" not in a_text and 60 <= len(a_text) <= (780 if "sunset" in q or "waves" in q else 600), (isl, m, q, len(a_text))
                 assert re.sub(r"<[^>]+>", "", a_html) == B.e(a_text), (isl, m, q)                 # the page says what the data says
                 assert not re.search(r"\b1 days\b|under 1 day|about 0 days", a_text), (isl, m, a_text)
+                assert bool(under) == ("waves" in q), (isl, m, q)
+
+
+def test_waves_of_the_month():
+    """Under the question on the waves stands every beach with a lifeguard tower that is open and not flagged, with its two heights,
+    the smallest first. The answer names each side of the island, half a mile out, and is no forecast."""
+    for isl in DATA:
+        key = {"hawaii": "big-island"}.get(isl, isl)
+        want = {b["id"]: b for b in B.B.S.beaches_for(key) if B.T.guarded(b) and not b.get("park_closed") and not b.get("warning_only")
+                and not (isl == "kauai" and b.get("black"))}
+        for m in range(12):
+            q, _, a, under = B.questions(isl, DATA[isl], m)[3]
+            rows = grid(under)[1:]
+            ids = [h.rsplit("/", 1)[1] for h in re.findall(r'<a href="([^"]+)"', under)]
+            assert ids and set(ids) == {i for i in want if B.W.at(isl, i)} and len(ids) == len(rows), (isl, m, ids)
+            for i, r in zip(ids, rows):
+                w = B.W.at(isl, i)
+                assert r == [html.escape(B.B.S.nm(want[i]), quote=False), f"{B.W.num(w['typical'][m])} ft", f"{B.W.num(w['one_in_ten'][m])} ft"], (isl, m, i, r)
+            assert [B.W.at(isl, i)["typical"][m] for i in ids] == sorted(B.W.at(isl, i)["typical"][m] for i in ids), (isl, m)
+            assert all(where in a for where in B.W.SIDES[isl].values()) and "half a mile off the beaches" in a and "That is no forecast" in a, (isl, m)
 
 
 def test_every_month_page():
     for isl, m, p in B.targets():
         h = p.read_text(encoding="utf-8")
         out = B.page(h, isl, DATA[isl], m, "2027-01-02")
-        assert B.page(out, isl, DATA[isl], m, "2027-02-03") == out, p
+        assert out == h, f"{p}: not the record any more, run scripts/build_month_weather.py"
         title = re.search(r"<title>(.*?)</title>", out)[1]
         assert len(title) <= 65 and f"Weather in {B.MONTHS[m]}" in title, title
         assert re.search(r"<h1>(.*?)</h1>", out)[1] == title
@@ -154,7 +192,8 @@ def test_every_month_page():
         assert not re.search(r"[\u2012-\u2015]", w), p                               # no en or em dash
         assert not re.search(r"\b(safe|safer|safest|calm|calmer|calmest)\b", text(w), re.I), p   # averages, never a verdict
         assert "None" not in w and "nan" not in w.lower(), p
-        assert not re.search(r"\b(wave|waves|swell|surf) ?height|\d ft\b|\b1 days\b|under 1 day\b", text(w), re.I), p   # no wave heights, sound plurals
+        assert not re.search(r"\b1 days\b|under 1 day\b", text(w), re.I), p                    # sound plurals
+        assert not HEIGHT.search(text(no_waves(w))), p                                         # a wave height only where the waves are asked for
         json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', out, re.S)[1])
 
 
@@ -225,14 +264,15 @@ FRESH_YEAR = """<!DOCTYPE html>
 
 
 def test_fresh_guide_takes_the_year_tables():
-    out = B.year_page(FRESH_YEAR, "hawaii", DATA["hawaii"], "2027-01-02")
+    put = lambda h, day: B.guide_page(h, "year", B.year("hawaii", DATA["hawaii"]), B.YEAR_SOURCES, day)      # noqa: E731
+    out = put(FRESH_YEAR, "2027-01-02")
     assert out.count("<!-- mw:year -->") == 1 and out.count("<!-- /mw:year -->") == 1
     assert out.index("Quick facts") < out.index("<!-- mw:year -->") < out.index("Two coasts, two calendars")
     assert "The Big Island is not one climate." in out and "The Kona coast does the opposite." in out
     assert '"dateModified":"2027-01-02"' in out and '"datePublished":"2026-07-29"' in out
     for url, _ in B.YEAR_SOURCES:
         assert out.count(f'href="{url}"') == 1, url
-    assert B.year_page(out, "hawaii", DATA["hawaii"], "2027-02-03") == out          # same text, so the date stays
+    assert put(out, "2027-02-03") == out          # same text, so the date stays
 
 
 def test_year_tables_are_the_record():
@@ -242,7 +282,6 @@ def test_year_tables_are_the_record():
         block = B.year(isl, I)
         tables = re.findall(r"<table[^>]*>(.*?)</table>", block, re.S)
         assert len(tables) == 2, isl
-        grid = lambda t: [[text(c).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S)] for r in re.findall(r"<tr>(.*?)</tr>", t, re.S)]
         temp, rain = grid(tables[0]), grid(tables[1])
         est = lambda i: any(k in A[i]["est"] for k in ("tmax", "tmin"))
         assert temp[0] == ["Month"] + [n + ("*" if est(i) else "") for i, n in Y["temp"]] + ["Sea"], isl
@@ -265,16 +304,35 @@ def test_year_tables_are_the_record():
         w = text(block)
         assert not re.search(r"[\u2012-\u2015]", block), isl                         # no en or em dash
         assert not re.search(r"\b(safe|safer|safest|calm|calmer|calmest)\b", w, re.I), isl
-        assert not re.search(r"\b(wave|waves|swell|surf) ?height|\d ft\b", w, re.I) and "None" not in block, isl
+        assert not HEIGHT.search(w) and "None" not in block, isl
 
 
-def test_every_year_guide_is_in_step():
-    """The four guides on disk carry the block the record gives, after Quick facts and before the hand written sections."""
-    for isl, Y in B.YEAR.items():
-        p = ROOT / Y["file"]
+def test_wave_table_of_the_year_is_the_record():
+    """The table on a surf season guide: five beaches with their side, twelve months, two heights a cell, and where they stand."""
+    for isl in DATA:
+        cfg, block, shown = B.ISL[isl], B.wave_year(isl), B.W.SHOWN[isl]
+        (table,) = re.findall(r"<table[^>]*>(.*?)</table>", block, re.S)
+        rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)
+        assert grid(table)[0] == [""] + [f"{name} {side}".replace("\u00ad", "&shy;") for name, side in shown.values()], (isl, grid(table)[0])
+        for m in range(12):
+            cells = [text(c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", rows[m + 1], re.S)]
+            assert cells == [B.MONTHS[m][:3]] + [f"{B.W.num(B.W.at(isl, i)['typical'][m])} / {B.W.num(B.W.at(isl, i)['one_in_ten'][m])}" for i in shown], (isl, m, cells)
+        hrefs = re.findall(r'<a href="([^"]+)">', table)
+        assert hrefs[len(shown):] == [f"/{cfg['dir']}/{cfg['stem']}{M.lower()}" for M in B.MONTHS] and all((ROOT / (h[1:] + ".html")).is_file() for h in hrefs), isl
+        assert [h.rsplit("/", 1)[1] for h in hrefs[:len(shown)]] == list(shown), isl
+        w = text(block)
+        assert "open water about half a mile out, not at the sand" in w and "no forecast" in w and B.W.years() in w, isl
+        assert not re.search(r"[\u2012-\u2015]", block) and not re.search(r"\b(safe|safer|safest|calm|calmer|calmest)\b", w, re.I), isl
+
+
+def test_every_guide_with_a_table_is_in_step():
+    """The eight guides on disk carry the block the record gives, after Quick facts and before the hand written sections."""
+    assert len(list(B.guides(DATA))) == 8
+    for p, name, block, sources in B.guides(DATA):
         h = p.read_text(encoding="utf-8")
-        assert B.year_page(h, isl, DATA[isl], "2027-01-02") == h, f"{p}: run scripts/build_month_weather.py"
-        assert h.count("<!-- mw:year -->") == 1 and h.index('<div class="facts">') < h.index("<!-- mw:year -->") < h.index('<div class="notes">'), p
+        assert B.guide_page(h, name, block, sources, "2027-01-02") == h, f"{p}: run scripts/build_month_weather.py"
+        assert h.count(f"<!-- mw:{name} -->") == 1 and h.index('<div class="facts">') < h.index(f"<!-- mw:{name} -->") < h.index('<div class="notes">'), p
+        assert all(h.count(f'href="{url}"') == 1 for url, _ in sources), p
         assert len(re.findall(r"<h1>", h)) == 1, p
         json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)[1])
 
