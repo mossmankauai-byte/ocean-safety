@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks scripts/sitemap_lastmod_from_git.py on a small site of its own.
+"""Checks scripts/sitemap_lastmod_from_git.py on a small site of its own, and that a builder leaves a page alone while its text stands.
 
     python3 scripts/test_sitemap_lastmod.py
 """
@@ -30,7 +30,29 @@ def app(code, text):
     return f"<html><body><noscript><div><h1>A map</h1><p>{text}</p></div></noscript><div id=map>{code}</div></body></html>"
 
 
+def kept():
+    """A builder writes a page again every morning. The live map and the share picture that later scripts put on it are not a change."""
+    import build_today_pages as T
+    import live_map as LM
+    rel, site, own = "maui/beaches/south-maui-beaches.html", f"{S.SITE}/icons/og-image.png", f"{S.SITE}/og/pages/maui/beaches/south-maui-beaches.jpg"
+
+    def built(text, picture=site, **on):
+        return page(f"</p><h1>South Maui beaches</h1><p>{text}", f'<meta property="og:image" content="{picture}">\n<meta name="twitter:image" content="{picture}">', **on)
+
+    now = dict(day="2026-12-28", said="December 28, 2026")
+    stands = LM.put(built(BEACH, own), rel)
+    assert "<!-- live-map -->" in stands and "lm-css" in stands, "the live map is not on the test page"
+    with tempfile.TemporaryDirectory() as tmp:
+        f = pathlib.Path(tmp) / "page.html"
+        for what, new, writes in (("only the day", built(BEACH, **now), False), ("a word", built(BEACH + " " + MORE, **now), True),
+                                  ("a picture that the builder chose", built(BEACH, f"{S.SITE}/og/hawaii/waves.jpg", **now), True)):
+            f.write_text(stands, encoding="utf-8")
+            assert T.write_page(f, new) is writes, f"{what} changed, and the page was {'left' if writes else 'written'}"
+            assert f.read_text(encoding="utf-8") == (new if writes else stands), what
+
+
 def main():
+    kept()
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp) / "site"
 

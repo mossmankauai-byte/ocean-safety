@@ -588,6 +588,10 @@
    {
     "href": "/oahu/beaches/box-jellyfish-calendar-oahu",
     "label": "Box jellyfish calendar"
+   },
+   {
+    "href": "/hawaii/open-on-holidays",
+    "label": "What is open on holidays in Hawaiʻi"
    }
   ],
   "sources": [
@@ -672,6 +676,10 @@
    {
     "href": "/hawaii/beach-closures-oahu",
     "label": "Oʻahu beach closures today"
+   },
+   {
+    "href": "/hawaii/open-on-holidays",
+    "label": "What is open on holidays in Hawaiʻi"
    }
   ],
   "sources": [
@@ -2273,6 +2281,10 @@
    {
     "href": "/hawaii/beach-closures-oahu",
     "label": "Oʻahu beach closures today"
+   },
+   {
+    "href": "/hawaii/open-on-holidays",
+    "label": "What is open on holidays in Hawaiʻi"
    }
   ],
   "sources": [

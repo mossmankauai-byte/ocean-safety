@@ -167,6 +167,13 @@ def ics_path(key):
     return ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.ics"
 
 
+def write_ics(key, text):
+    """The calendar file, left alone when nothing but its stamp, the day it was made, would change."""
+    path, new, stamp = ics_path(key), text.encode("utf-8"), re.compile(rb"DTSTAMP:\w+")
+    if not path.exists() or stamp.sub(b"", path.read_bytes()) != stamp.sub(b"", new):
+        path.write_bytes(new)
+
+
 # ── page parts ──────────────────────────────────────────────────────────────
 def row(key, b, extra=""):
     isl = S.ISLANDS[key]
@@ -617,7 +624,7 @@ def ics_only():
     without rebuilding every shore page."""
     build()
     for key, text in ICS.items():
-        ics_path(key).write_bytes(text.encode("utf-8"))
+        write_ics(key, text)
         page = ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.html"
         h = page.read_text(encoding="utf-8")
         link = ICS_LINK.format(href=f"/{key}/beaches/box-jellyfish-calendar-{key}.ics")
@@ -641,7 +648,7 @@ def main():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
         for key, text in ICS.items():
-            ics_path(key).write_bytes(text.encode("utf-8"))
+            write_ics(key, text)
         for p, h in hubs.values():
             p.write_text(h, encoding="utf-8")
         added = T.update_sitemap(urls)
