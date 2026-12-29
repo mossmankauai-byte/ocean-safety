@@ -30,6 +30,7 @@ import pathlib
 import re
 import sys
 
+import beach_access
 import jellyfish
 import sunrise_months as R
 import sunset_months as M
@@ -465,7 +466,7 @@ TOWER_NOTES = {
 def answers(qa):
     """the questions and answers of a page as HTML, with the names of the pages of ours that they send to as links"""
     import closures as C        # it takes OPEN_NOTES from this file, so it is not loaded at the top
-    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(jellyfish.link(wave_months.link(M.link(e(a)))))}</dd>" for q, a in qa)
+    return "".join(f"<dt>{e(q)}</dt><dd>{C.link(beach_access.link(jellyfish.link(wave_months.link(M.link(e(a))))))}</dd>" for q, a in qa)
 
 
 def sun_qa(b, name, island, m):
@@ -676,7 +677,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     one = danger or tip[len(intro):].strip()
     lg = lg_text(b)
     app_key = isl.get("app", key)
-    qa = faqs(b, kw, chans, isl) + [x for x in (jellyfish.answer(b, name, app_key, datetime.date.fromisoformat(TODAY)), wave_months.answer(b, name, app_key),
+    qa = faqs(b, kw, chans, isl) + [x for x in (beach_access.answer(b, name, app_key), jellyfish.answer(b, name, app_key, datetime.date.fromisoformat(TODAY)), wave_months.answer(b, name, app_key),
                                       sun_qa(b, name, app_key, M), sun_qa(b, name, app_key, R)) if x] + [map_qa(name, app)]
     hazard = b["id"] in HAZARD.get(f"{path}/today", ())
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page

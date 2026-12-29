@@ -67,6 +67,7 @@ import unicodedata
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import beach_access as BA  # noqa: E402
 import ctr_page_meta as meta  # noqa: E402
 import market_times as times  # noqa: E402
 
@@ -414,7 +415,7 @@ def build(h, page, path, checked, over):
             sys.exit(f"{path}: expected one path line")
         h = h[:m.end(1)] + e(page["crumb"]) + h[m.start(2):]
     h = one(INTRO_RE, h, f'<p class="intro">{e(page["intro"])}</p>', path, "opening paragraph")
-    h = one(NOTE_RE, h, f'<p style="{NOTE_STYLE}">{e(page["note"])}</p>', path, "line under the opening paragraph")
+    h = one(NOTE_RE, h, f'<p style="{NOTE_STYLE}">{BA.list_link(e(page["note"]))}</p>', path, "line under the opening paragraph")
     lines = h.split("\n")
     rows = [i for i, line in enumerate(lines) if line.startswith(ROW_START)]
     if not rows or rows != list(range(rows[0], rows[-1] + 1)):

@@ -366,6 +366,9 @@ def paid_note(path):
             '<a href="/hawaii/state-park-fees">What each park charges</a></p>\n')
 
 
+BEACH = '<p class="intro">For the beach: <a href="/hawaii/wheelchair-accessible-beaches">who lends a beach wheelchair, and where there is a mat on the sand</a></p>\n'      # on the lists of accessible things to do
+
+
 def topic_pages(k, acts):
     isl = ISLANDS[k]
     path, lab = isl["path"], isl["label"]
@@ -395,7 +398,7 @@ def topic_pages(k, acts):
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"
         if exists(root):
             more += f'<a class="chip" href="/{root}">All things to do on {e(short)}</a>'
-        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + (paid_note(path) if slug.startswith("free-") else "") + "\n".join(cards)
+        body = (f'<h1>{e(h1)}</h1>\n<p class="intro">{e(intro)}</p>\n' + (paid_note(path) if slug.startswith("free-") else BEACH if "wheelchair" in slug else "") + "\n".join(cards)
                 + f'\n<a class="cta" href="/?island={k}">See beach conditions today on the OceanSafe map →<small>Every place on this list is on the map, free and no signup</small></a>'
                 + f'\n<div class="crosslinks"><div class="lbl">More for {e(short)}</div><div class="chips">{more}<a class="chip" href="/{path}/today/">{e(lab)} beach conditions today</a></div></div>')
         ld = json.dumps({"@context": "https://schema.org", "@graph": [

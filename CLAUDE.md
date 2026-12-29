@@ -226,6 +226,11 @@ read at an offset around the hit.
   Kauaʻi or Hawaiʻi Island, and the connector answered a question on surfing on Kauaʻi with Pakala, a break for experts. To change a school: read its website again,
   change its line, run what the head of `scripts/surf_schools.py` names, then `python3 scripts/test_surf_schools.py`. It reads each price and age back from the pages
   and fails 400 days after `read`: go through every school again then, and look for closed ones.
+- Which beaches lend a beach wheelchair or have a mat for one is in `scripts/data/beach_access.json`, read at each agency through web search on the day in `read`, and
+  `scripts/beach_access.py` holds every word made of it: `/hawaii/wheelchair-accessible-beaches`, and "Can you get on the sand with a wheelchair at ...?" on the beaches with a chair
+  or a mat (`scripts/build_today_pages.py`, placed on all four islands by `scripts/add_access_faq.py`). `chair` is `lent`, `asked` (the agency says to call on its status) or `out`. A line says who lists
+  the chair and which number to call, never that it is there, and a closed park is on none. After a change run `python3 scripts/build_hawaii_pages.py --only=wheelchair`,
+  `python3 scripts/add_access_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_beach_access.py`, which fails 200 days after `read`.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity

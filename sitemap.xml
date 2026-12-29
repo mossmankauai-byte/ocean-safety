@@ -74,7 +74,7 @@
   <url><loc>https://oceansafety.app/best/best-farmers-markets-kauai-and-what-days</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/where-to-buy-kauai-coffee-chocolate-and-salt-to-bring-home</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/do-i-need-a-rental-car-kauai-how-to-get-around</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/best/stroller-and-wheelchair-accessible-things-to-do-kauai</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oceansafety.app/best/stroller-and-wheelchair-accessible-things-to-do-kauai</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-snorkeling-on-the-north-shore</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-breakfast-brunch-on-the-east-side</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-bars-breweries-on-the-south-shore</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -4643,7 +4643,7 @@
 <url><loc>https://oceansafety.app/big-island/near/hilo-airport-ito</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/maui/things-to-do/free-things-to-do-maui</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://oceansafety.app/maui/things-to-do/things-to-do-maui-with-kids</loc><lastmod>2026-12-27</lastmod></url>
-<url><loc>https://oceansafety.app/maui/things-to-do/stroller-and-wheelchair-accessible-things-to-do-maui</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://oceansafety.app/maui/things-to-do/stroller-and-wheelchair-accessible-things-to-do-maui</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/things-to-do/things-to-do-oahu-when-it-rains</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/things-to-do/free-things-to-do-oahu</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/things-to-do/things-to-do-oahu-with-kids</loc><lastmod>2026-12-28</lastmod></url>
@@ -5431,6 +5431,10 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-beginner-surf-beaches</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/hawaii/wheelchair-accessible-beaches</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

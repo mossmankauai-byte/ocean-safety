@@ -28,7 +28,8 @@ LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 FIRST = re.compile(r"<dt>Is it safe to swim at (.+?) today\?</dt>")
 SUNS = {"Can you see the sunset from ": M, "Can you see the sunrise from ": R}
 JELLYFISH, WAVES = "Are there box jellyfish at ", "When are the waves smallest and biggest at "
-ORDER = (JELLYFISH, WAVES, *SUNS, "Is there a live map for ")
+ACCESS = "Can you get on the sand with a wheelchair at "
+ORDER = (ACCESS, JELLYFISH, WAVES, *SUNS, "Is there a live map for ")
 
 
 def pages():
