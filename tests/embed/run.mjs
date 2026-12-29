@@ -3,7 +3,7 @@
  *
  *   node tests/embed/run.mjs
  *
- * 1. With a name in the link the field holds it, the code for that island and beach stands in the box with the tag made of the name,
+ * 1. (island=any: the map asks for the island first.) With a name in the link the field holds it, the code for that island and beach stands in the box with the tag made of the name,
  *    Copy works and copies just that, the line on top says so, and the page opens at the builder. The preview keeps its own tag.
  * 2. Without a name, or with one that has no letter or number to make a tag of, the page is as it was: no code, Copy off, the reason below it.
  * 3. What stands in a link never becomes markup, on the page or in the code.
@@ -60,6 +60,8 @@ await Promise.all([
   ready(`?island=oahu&for=${'Very+Long+Company+Name+'.repeat(6)}`, 'Very Long Company Name Very Long Company Name Very Long Comp', 'very-long-company-name-very-', 'oahu', ''),
   ready('?island=nowhere&for=Kihei+Surfside#add', 'Kihei Surfside', 'kihei-surfside', 'kauai', ''),
   ready(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`, '"><img src=x onerror=alert(1)><b>x</b>', 'img-src-x-onerror-alert-1-b-', 'kauai', '').then(async () => { const { at, ctx } = await open(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`); same(at.odd, 0, 'markup from a link stands on the page'); ok(!/<img|onerror=/.test(at.code), 'markup from a link stands in the code'); await ctx.close(); }),
+  (async () => { const { at, ctx } = await open('?island=any&for=Hawaii+Weather+Today'); same([at.name, at.tag, at.off, at.sub], ['Hawaii Weather Today', 'hawaii-weather-today', null, NEW], 'a link for all four islands');
+    ok(at.code.includes('src="https://oceansafety.app/?ref=w-hawaii-weather-today"') && !/island=/.test(at.frame), `a link for all four islands: ${at.code.slice(0, 160)}, preview ${at.frame}`); await ctx.close(); })(),
   plain('', 'kauai'), plain('?island=oahu&beach=waikiki', 'oahu'), plain('?island=maui&for=', 'maui'), plain(`?for=${encodeURIComponent('海の家')}`, 'kauai'), plain('?for=+++', 'kauai'),
   (async () => { const { at, ctx } = await open('?kind=card&island=oahu&beach=waikiki'); same([at.panel, at.island, at.off], ['card', 'oahu', null], 'one beach card from a link'); ok(at.card.includes('data-beach="waikiki"') && at.card.includes('href="https://oceansafety.app/"'), `one beach card: ${at.card}`); await ctx.close(); })(),
   (async () => { const { at, ctx } = await open('?kind=multi&island=maui&beaches=kaanapali,napili_bay'); same([at.panel, at.island, at.off], ['multi', 'maui', null], 'several beaches card from a link'); ok(at.multi.includes('data-beaches="kaanapali,napili_bay"') && at.multi.includes('href="https://oceansafety.app/"'), `several beaches card: ${at.multi}`); await ctx.close(); })(),
