@@ -84,6 +84,8 @@ jobs:
         run: python3 scripts/build_things_to_do.py --check
       - name: A page gets the day its text changed in the sitemap, and only then
         run: python3 scripts/test_sitemap_lastmod.py
+      - name: Bing hears of the pages that say something new, and of no others
+        run: python3 scripts/test_indexnow.py
       - name: Google reads our pages and not the copies of the app, and a shared link stays open to everybody else
         run: python3 scripts/test_robots.py
       - name: The feed of the pages that changed last can be read, and names pages of the sitemap only

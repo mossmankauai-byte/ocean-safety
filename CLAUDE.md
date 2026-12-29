@@ -50,6 +50,11 @@ read at an offset around the hit.
   the eight of Dec 26 2026 did, and one gave Kaʻū the lower surf of Kona. `scripts/surf_forecast.py` ends a part where the next
   zone code starts and takes a part it cannot read from the bulletin before. After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
+- 31 beach pages say what lifeguards or observers saw that morning, from the Weather Service's Surf Observations (`scripts/surf_seen.py`, once a day at
+  3:15 PM, so the evening run writes it and the line goes 24 hours after it was seen). It stands in the glance box on a day without an alert only, and the browser
+  hides it when one comes up. Our own number on a beach page is the height of the open sea, and is called that: from Dec 22 to 28 2026 the page of Waikīkī gave
+  some 4 ft on seven mornings on which 0 to 2 were seen. The app has a height of its own for each beach (`effShore`), which these pages do not use. A beach whose
+  park is closed comes out of `PLACES`. After a change run `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them, and
   `scripts/link_sister_islands.py`, which links a guide to its copies on the other islands (the four snorkel conditions pages among them).
@@ -505,6 +510,11 @@ read at an offset around the hit.
   `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
   the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is
   `python3 scripts/test_sitemap_lastmod.py`. The daily job runs it too, for the pages that it has just written.
+- Bing hears of our pages through IndexNow (`scripts/indexnow_new_urls.py`), and every address we send counts against the ones it reads, some 60 a day in
+  December 2026. A push sends the pages that are new or whose day in the sitemap moved. The daily job sends the ones that say something else in a search result
+  than before (a surf alert that starts or ends), and the four island pages once a day. Until Dec 29 2026 it was every page whose file had changed: some 12,000
+  notices in four days, about 10,000 of them for a text that was the same, while Bing held 353 of our 1,700 pages. After a change there or to one of the two
+  workflows run `python3 scripts/test_indexnow.py`. The count is in Bing Webmaster Tools, IndexNow, Indexing Insights: compare it on Jan 5 and Jan 15 2027.
 - A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
   stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
   to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test
@@ -641,6 +651,16 @@ read at an offset around the hit.
   does the line about the winter swell on the beach pages of Maui and Oʻahu (`winter` in `scripts/build_today_pages.py`). The word for a shore, north, east,
   south or west facing, comes from `facing` in every list. After a change run `python3 scripts/test_facing.py` (with an id it prints how the coast runs
   there), `node .github/checks/scoring-check.js "$PWD" --update` and `node tests/nws/run.mjs --update`, and read what changed in both before you keep it.
+- A beach with `reef:true` loses 60 percent of short waves, and nothing of a long swell that comes straight in (`reefFactor` in `index.html`), because such a
+  swell breaks on the reef. Until Dec 29 2026 the flat cut stood for every swell but a south one on a south facing reef: Pipeline read 3.5 feet with 10 to 14 in the
+  forecast, and ʻAnini could be green under 8 feet of long swell. The rule was chosen against 49 reports by the County lifeguards (`api.weather.gov`, product OMR,
+  which keeps seven days) and 181 days of the University of Hawaiʻi's wave model at all 81 reef beaches. The numbers, the scripts and what is still open are in the
+  project's files, `seo-research/ideas/lifeguard-surf-observations.md`. The seconds in `REEF` are those of our feed, an average period, some 1.4 times shorter than
+  the peak period of a surf report. A later day is read from its largest height and its longest period, so it stands some 0.4 feet above its own worst hour.
+  `reef_barrier` on a record keeps the cut: at Kualoa a barrier reef lies far out in front, at Pokaʻi Bay a breakwater. A south swell on a south facing reef still has its older, slower ramp
+  (`T0` to `T1`) and reads about a foot low: check it against a summer of lifeguard reports before April 2027. After a change to `REEF`, to `reefFactor` or to a `reef`
+  run `python3 scripts/sync_nws_copies.py`, `node scripts/build_embed_data.mjs` and `node scripts/tour_day.mjs --asset`, change `dashboard.html` by hand, then run
+  the test of the next paragraph, `node tests/tours/run.mjs` and `node tests/dashboard/run.mjs`.
 - The wave height is worked out the same way in five places, and `node tests/plan-shore/run.mjs` holds the other four to the map: the partner cards
   (`scripts/embed_surf.inc.js`, the directions in `scripts/build_embed_data.mjs`), the two older copies of the app (`WAVE HEIGHT COPY` and `BEACH SCORE COPY`,
   written by `scripts/sync_nws_copies.py`) and the Dashboard (`effShore(R,b)` there, `sf` and `sh` in its table). The Dashboard reads the sea off each shore of

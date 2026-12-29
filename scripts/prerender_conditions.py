@@ -49,6 +49,7 @@ import urllib.parse
 import urllib.request
 
 import surf_forecast as SF
+import surf_seen as SEEN
 from no_road import apart
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -531,6 +532,7 @@ def with_desc(h, lead):
 # page's own one thing to know. Never a verdict; a sentence about deaths or rescues is left out of the summary.
 TLDR_RE = re.compile(r'<div class="tldr" id="tldr"[^>]*>.*?</div><!--/tldr-->', re.S)
 H1_END = "</h1>"
+SEEN_CSS = "<style>html:is([data-surf=on],[data-surf=soon]) .seen{display:none}</style>"      # an alert that came up since
 LG_RE = re.compile(r'<b>Lifeguard</b><span>([^<]*)</span>')
 ONE_RE = re.compile(r'The one thing to know</h2>\s*<p[^>]*>(.*?)</p>', re.S)
 TOLL = re.compile(r"\b(drown\w*|die[sd]?|death\w*|deaths|fatal\w*|killed|rescue\w*|injur\w*|paraly\w*)\b|\bsafe", re.I)
@@ -601,15 +603,17 @@ def water_line(h, words, path, read):
     return ('<p id="water-line" style="margin:0 0 4px;font-weight:600">' + " ".join(f"{e(x)} (official: {link(DOH)})." for x in b["line"]) + "</p>") if b else ""
 
 
-def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water=""):
+def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water="", seen=""):
     """The summary box, the official word first. c None means the feed gave nothing: say so, with the time it was asked.
     fc: the Weather Service surf forecast line for this beach, with its source, already written for a page.
     shut: the record's park_closed. It stands above the alert and is open to previews: it carries its own date.
-    water: the paragraph of water_line(), under the alert and open to previews for the same reason."""
+    water: the paragraph of water_line(), under the alert and open to previews for the same reason.
+    seen: what lifeguards saw (scripts/surf_seen.py). It stands on a day without an alert only: yesterday's low number beside one
+    reads as leave to go in. SEEN_CSS takes it away when an alert comes up in the browser."""
     lg = LG_RE.search(h)
     # rows: dated lines, kept out of Google's previews. stays: lines that do not go stale. top: a surf alert with its end
     # time. It is open to previews and assistants, because it still reads true after the alert is over.
-    rows, stays, ob, top = [], [], "", ""
+    rows, stays, ob, top, told = [], [], "", "", None
     if c is None:
         head = f"No reading this time (asked {when})."
     else:
@@ -623,10 +627,14 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water=""):
     if fc: rows.append(fc)
     if surf == {}:
         rows.append(f"No NWS surf alert in effect for this beach at that time (official: {link(NWS_HFO)}).")
+    if seen and surf == {}:
+        rows.append(f"{e(seen)} (official: {link(SEEN.PAGE)}). It can have changed since.")
+        told = len(rows) - 1
     if c is not None:
         w = f"waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
         rows.append(e(f"Our reading off this beach: {w} ({OPEN_METEO[0]}).")
-                    + (" The forecast is the full face of the wave along the whole shore and our reading is open water height, so the two differ." if fc else ""))
+                    + (" The forecast is the full face of the wave along the whole shore and our reading is open water height, so the two differ." if fc else
+                       " It is the height of the open sea, not of the waves that break at the beach."))
     if ob:
         os_ = OPEN_SOURCE.get(name)
         rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
@@ -649,7 +657,7 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water=""):
             + (f'<p style="margin:0 0 4px;font-weight:600">Park closed until further notice (official: {link((shut["by"], shut["url"]))}, notice of {datetime.date.fromisoformat(shut["on"]):%B %-d, %Y}).</p>' if shut else "")
             + (f'<p style="margin:0 0 4px;font-weight:600">{top}</p>' if top else "") + water +
             f'<div data-nosnippet><p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
-            + "".join(f"<p {p}>{r}</p>" for r in rows) + "</div>"
+            + "".join((SEEN_CSS + f'<p class="seen" {p}>{r}</p>') if i == told else f"<p {p}>{r}</p>" for i, r in enumerate(rows)) + "</div>"
             + "".join(f"<p {p}>{r}</p>" for r in stays)
             + f'<p style="margin:4px 0 0;font-size:12.5px;color:#5b6b6a">Official sources: {"; ".join(srcs)}. Waves and wind: {link(OPEN_METEO)}, a forecast model.</p>'
             + '<p style="margin:0;font-size:12.5px;color:#5b6b6a">Readings, not a verdict. Check the lifeguard and posted signs.</p>'
@@ -967,12 +975,14 @@ def main():
         tides = {k: [tuple(r) for r in v] for k, v in (fx.get("tides") or {}).items()}
         srf = SF.parse(fx["srf"]) if fx.get("srf") else None
         water = fx.get("water") or {}
+        seen = SEEN.parse(fx.get("omr") or "")
     else:
         readings = fetch_readings([(x[3]["nws"]["isl"], x[1].stem) for x in pages])
         alerts, feats = fetch_alerts()
         tides = fetch_tides(today)
         srf = SF.read(get)
         water = fetch_water()
+        seen = SEEN.read(get)
 
     words = water_words(now, water)
     read = {t for t, k in ISLES.items() if k in words["pages"]}         # the trees whose list of water advisories was read
@@ -1003,17 +1013,18 @@ def main():
         surf = None if cover is None else cover[f"{tree}/{p.stem}"]
         fc = forecast_line(srf, B["nws"], now)
         fc = f"{e(fc)} (official: {link(NWS_HFO)}, {issued(srf)})." if fc else ""
+        saw = SEEN.said(seen.get(f"{tree}/{p.stem}"), now)
         st = tide_station(tree, B)
         tide = tide_line(st, tides.get(st[0]) if st else None, today)
         if c is None:
             new = with_desc(COND_RE.sub(lambda _: missing_block(name, asked), h, count=1), "")
-            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree, fc, shut.get(path), wl)), tree, name)
+            new = with_sources_ld(with_tldr(new, tldr(name, h, None, surf, asked, tree, fc, shut.get(path), wl, saw)), tree, name)
             new = with_snorkel(new, snorkel_now(tree, p.stem, None, surf, fc, tide, foul))
             reset += 1
         else:
             new = COND_RE.sub(lambda _: block(name, c, alert_line(alerts, island, zones), near, tide), h, count=1)
             new = with_desc(new, dated_lead(name, c, surf, shut.get(path), foul))
-            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree, fc=fc, shut=shut.get(path), water=wl)), tree, name)
+            new = with_sources_ld(with_tldr(new, tldr(name, h, c, surf, tree=tree, fc=fc, shut=shut.get(path), water=wl, seen=saw)), tree, name)
             new = with_snorkel(new, snorkel_now(tree, p.stem, c, surf, fc, tide, foul))
             if new != h:                         # dateModified moves only when the text moved
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)

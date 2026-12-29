@@ -40,9 +40,10 @@ for (const src of [
   "  let v=surf*proj(sd,b,pt?pt.period:null);",
   "function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}",
   "function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}",
-  "  if(!(cosOn>0)||!Number.isFinite(T)||dir<REEF.swLo||dir>REEF.swHi||b.facing<REEF.faceLo||b.facing>REEF.faceHi)return REEF.base;",
-  "  const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));",
-  "      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));",
+  "  if(!(cosOn>0)||!Number.isFinite(T))return REEF.base;",
+  "  const u=x=>Math.max(0,Math.min(1,x)),south=dir>=REEF.swLo&&dir<=REEF.swHi&&b.facing>=REEF.faceLo&&b.facing<=REEF.faceHi;",
+  "  const r=south?u((T-REEF.T0)/(REEF.T1-REEF.T0)):b.reef_barrier?0:u((T-REEF.long0)/(REEF.long1-REEF.long0))*u(((h||0)*cosOn-REEF.big0)/(REEF.big1-REEF.big0));",
+  "      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b,hCal(pt.sw_h)));",
   "      v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));",
   "  const sh=D.shores&&D.shores[b.swell_side||b.r];",
   "  const v=(sh&&Number.isFinite(sh.surf))?Math.max(base,eff(sh.surf,sh.swell_dir,b,sh)):base;",
@@ -81,7 +82,7 @@ for (const [k, dir] of Object.entries(DIRS)) {
     // Some source names carry review notes in brackets; keep the plain name.
     const name = /[;\u2013\u2014]/.test(b.name) ? b.name.split(' (')[0] : b.name;
     out[b.id] = { name, lat: +(+b.lat).toFixed(4), lon: +(+b.lon).toFixed(4), sheltered: sh,
-      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, morph: b.morph, swell_facing: b.swell_facing, swell_side: b.swell_side, stream: !!b.stream, shut: shutWords(b.park_closed) };
+      category: b.warning_only ? ((b.intents || []).includes('swim') ? 'hazard' : 'noswim') : (sh && b.kid ? 'swim' : 'conditional'), r: b.r, facing: b.facing, reef: !!b.reef, reef_barrier: !!b.reef_barrier, morph: b.morph, swell_facing: b.swell_facing, swell_side: b.swell_side, stream: !!b.stream, shut: shutWords(b.park_closed) };
   }
   all[k] = out;
 }
@@ -97,7 +98,7 @@ for (const [k, beaches] of Object.entries(all)) {
     if (!ZONES[id]) throw new Error('build_embed_data: no NWS zone for ' + k + '/' + id + ' in BEACH_NWS_ZONE in index.html');
     if (!Number.isFinite(b.facing) || !b.r) throw new Error('build_embed_data: ' + k + '/' + id + ' has no facing or shore');
     // The side stands here for its sea reading alone, so it is the one whose offshore point the app reads for the beach.
-    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? 1 : 0, b.swell_side || b.r, ZONES[id]];
+    compact[k][id] = [b.name, b.lat, b.lon, b.sheltered ? 1 : 0, code[b.category], b.facing, b.reef ? (b.reef_barrier ? 2 : 1) : 0, b.swell_side || b.r, ZONES[id]];
     if (bends(b) || b.swell_facing || b.stream) compact[k][id].push(bends(b) ? 1 : 0);
     if (b.swell_facing || b.stream) compact[k][id].push(b.swell_facing || 0);
     if (b.stream) compact[k][id].push(1);

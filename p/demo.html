@@ -3922,17 +3922,22 @@ function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Mat
 // hCal(h): calibrate a partition height the SAME monotonic-up way as the legacy total (T1 surf
 // factor) — max(h, h×factor) can only hold or raise.
 function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}
-// REEF RELAXATION (Bug 2). A head-on, long-period SOUTH swell wraps onto a south-facing reef far
-// more than the blunt static 0.4 damp allows (Poʻipū read ~0.7 ft on a real 3–5 ft day). Relax
-// 0.4 → up to 1.0, period-ramped, ONLY when BOTH a south-sector swell SOURCE (swLo–swHi) AND a
-// south FACING (faceLo–faceHi) apply — so winter NW reef breaks (wrong facing AND wrong source)
-// are excluded and stay at 0.4. reefFactor ∈ [0.4,1.0] ALWAYS ⇒ never below static 0.4 ⇒
-// monotonic-up by construction. Constants are STAGED [assumption] pending the NWS-SRF backtest.
-const REEF={base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225};
-function reefFactor(dir,T,cosOn,b){
+// HOW MUCH OF A SWELL A REEF KEEPS OUT. Short waves lose 60 percent of their height on it (factor 0.4). A long swell
+// that comes straight in does not: it stands up and breaks ON the reef. Until Dec 29 2026 only a south swell on a south
+// facing reef was read that way (swLo to swHi, faceLo to faceHi, ramped from T0 to T1 seconds). Every other reef kept the
+// flat cut, so Pipeline read 3.5 ft with 10 to 14 ft in the forecast, and ʻAnini could be green under 8 ft of long swell.
+// Now any swell from long0 to long1 seconds ramps the cut away, for the part of it that comes straight in, h feet times
+// cosOn, from big0 to big1 feet: a small long swell stays small. The seconds are those of our feed, an average period,
+// some 1.4 times shorter than the peak period that a surf report gives. Never under 0.4, so it can only raise a reading.
+// Checked against 49 reports by the County lifeguards at 12 reef beaches (Dec 22 to 28 2026): 4.0 ft off before, 2.2 ft
+// now. And against 181 days of the University of Hawaiʻi's wave model at all 81 reef beaches.
+// reef_barrier on a record: a barrier reef far out (Kualoa) or a breakwater (Pokaʻi Bay) stops long swell too.
+const REEF={base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225,long0:7,long1:10,big0:1,big1:3};
+function reefFactor(dir,T,cosOn,b,h){
   if(!b.reef)return 1;
-  if(!(cosOn>0)||!Number.isFinite(T)||dir<REEF.swLo||dir>REEF.swHi||b.facing<REEF.faceLo||b.facing>REEF.faceHi)return REEF.base;
-  const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));
+  if(!(cosOn>0)||!Number.isFinite(T))return REEF.base;
+  const u=x=>Math.max(0,Math.min(1,x)),south=dir>=REEF.swLo&&dir<=REEF.swHi&&b.facing>=REEF.faceLo&&b.facing<=REEF.faceHi;
+  const r=south?u((T-REEF.T0)/(REEF.T1-REEF.T0)):b.reef_barrier?0:u((T-REEF.long0)/(REEF.long1-REEF.long0))*u(((h||0)*cosOn-REEF.big0)/(REEF.big1-REEF.big0));
   return REEF.base+r*(REEF.max-REEF.base);
 }
 // eff(surf,sd,b,pt): effective on-beach surf. STARTS at the legacy value surf×proj(dominant)
@@ -3948,7 +3953,7 @@ function eff(surf,sd,b,pt){
   if(pt){
     if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
       const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
-      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+      v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b,hCal(pt.sw_h)));
     }
     if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
       v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));

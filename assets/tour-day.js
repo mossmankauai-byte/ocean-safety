@@ -174,7 +174,7 @@ Q: { 'North Shore': { sites: ['16103000','16108000'], site: '16103000', cfs: 100
 const SURF_UNAVAILABLE = 99;
 const EXPOSURE_FLOOR = FEED_CAL.swellDir.exposureFloor;
 const BEND={shores:{'West Side':true,'Leeward':true},peak:.6,T0:9,T1:12,offFull:120,offNone:160,swLo:285,swHi:45,faceLo:210,faceHi:300};
-const REEF={base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225};
+const REEF={base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225,long0:7,long1:10,big0:1,big1:3};
 const NWS_MAX_AGE=45*60*1000, NWS_EVERY=5*60*1000, NWS_AHEAD=24*60*60*1000, NWS_KEY='os_nws_v1';
 function hCal(h){return Math.max(h,h*FEED_CAL.surf.factor)}
 function proj(dir,b,T){const a=(dir-b.facing+360)%360,n=a>180?a-360:a;return Math.max(swellFloor(dir,T,b),Math.cos(n*Math.PI/180))*(b.reef?.4:1)}
@@ -184,10 +184,11 @@ if(!Number.isFinite(T)||(dir<BEND.swLo&&dir>BEND.swHi))return EXPOSURE_FLOOR;
 const n=Math.abs((dir-b.facing+540)%360-180),u=x=>Math.max(0,Math.min(1,x));
 return EXPOSURE_FLOOR+(BEND.peak-EXPOSURE_FLOOR)*u((T-BEND.T0)/(BEND.T1-BEND.T0))*u((BEND.offNone-n)/(BEND.offNone-BEND.offFull));
 }
-function reefFactor(dir,T,cosOn,b){
+function reefFactor(dir,T,cosOn,b,h){
 if(!b.reef)return 1;
-if(!(cosOn>0)||!Number.isFinite(T)||dir<REEF.swLo||dir>REEF.swHi||b.facing<REEF.faceLo||b.facing>REEF.faceHi)return REEF.base;
-const r=Math.max(0,Math.min(1,(T-REEF.T0)/(REEF.T1-REEF.T0)));
+if(!(cosOn>0)||!Number.isFinite(T))return REEF.base;
+const u=x=>Math.max(0,Math.min(1,x)),south=dir>=REEF.swLo&&dir<=REEF.swHi&&b.facing>=REEF.faceLo&&b.facing<=REEF.faceHi;
+const r=south?u((T-REEF.T0)/(REEF.T1-REEF.T0)):b.reef_barrier?0:u((T-REEF.long0)/(REEF.long1-REEF.long0))*u(((h||0)*cosOn-REEF.big0)/(REEF.big1-REEF.big0));
 return REEF.base+r*(REEF.max-REEF.base);
 }
 function eff(surf,sd,b,pt){
@@ -195,7 +196,7 @@ let v=surf*proj(sd,b,pt?pt.period:null);
 if(pt){
 if(Number.isFinite(pt.sw_h)&&Number.isFinite(pt.sw_d)){
 const a=(pt.sw_d-b.facing+360)%360,n=a>180?a-360:a,cosS=Math.cos(n*Math.PI/180);
-v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b));
+v=Math.max(v,hCal(pt.sw_h)*Math.max(swellFloor(pt.sw_d,pt.sw_t,b),cosS)*reefFactor(pt.sw_d,pt.sw_t,cosS,b,hCal(pt.sw_h)));
 }
 if(Number.isFinite(pt.ww_h)&&Number.isFinite(pt.ww_d))
 v=Math.max(v,hCal(pt.ww_h)*proj(pt.ww_d,b));

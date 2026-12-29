@@ -14,10 +14,12 @@
     return SC.fl+(N.peak-SC.fl)*u((T-N.T0)/(N.T1-N.T0))*u((N.offNone-Math.abs((d-b.fc+540)%360-180))/(N.offNone-N.offFull));
   }
   function proj(d,b,T){return Math.max(flr(d,T,b),cosTo(d,b))*(b.rf?.4:1);}
-  function reefF(d,T,c,b){
+  // b.rf is 1 on a reef and 2 behind a barrier reef or a breakwater (reef_barrier in the app).
+  function reefF(d,T,c,b,h){
     var R=SC.r;if(!b.rf)return 1;
-    if(!(c>0)||!fin(T)||d<R.swLo||d>R.swHi||b.fc<R.faceLo||b.fc>R.faceHi)return R.base;
-    var k=Math.max(0,Math.min(1,(T-R.T0)/(R.T1-R.T0)));
+    if(!(c>0)||!fin(T))return R.base;
+    function u(x){return Math.max(0,Math.min(1,x));}
+    var k=d>=R.swLo&&d<=R.swHi&&b.fc>=R.faceLo&&b.fc<=R.faceHi?u((T-R.T0)/(R.T1-R.T0)):b.rf>1?0:u((T-R.long0)/(R.long1-R.long0))*u((h*c-R.big0)/(R.big1-R.big0));
     return R.base+k*(R.max-R.base);
   }
   function seaPt(m){
@@ -29,7 +31,7 @@
   }
   function effPt(p,b){
     var v=p.surf*proj(p.dir,b,p.per);
-    if(fin(p.sw_h)&&fin(p.sw_d)){var c=cosTo(p.sw_d,b);v=Math.max(v,hCal(p.sw_h)*Math.max(flr(p.sw_d,p.sw_t,b),c)*reefF(p.sw_d,p.sw_t,c,b));}
+    if(fin(p.sw_h)&&fin(p.sw_d)){var c=cosTo(p.sw_d,b);v=Math.max(v,hCal(p.sw_h)*Math.max(flr(p.sw_d,p.sw_t,b),c)*reefF(p.sw_d,p.sw_t,c,b,hCal(p.sw_h)));}
     if(fin(p.ww_h)&&fin(p.ww_d))v=Math.max(v,hCal(p.ww_h)*proj(p.ww_d,b));
     return v;
   }
