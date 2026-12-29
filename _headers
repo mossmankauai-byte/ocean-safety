@@ -222,3 +222,13 @@
 /hawaii/box-jellyfish-signs.csv
   Content-Type: text/csv; charset=utf-8
   Link: <https://oceansafety.app/hawaii/box-jellyfish-calendar>; rel="canonical"
+
+# The beach maps to print (scripts/draw_island_maps.mjs). In search the page stands for its sheet.
+/kauai/beach-map.pdf
+  Link: <https://oceansafety.app/kauai/beach-map>; rel="canonical"
+/maui/beach-map.pdf
+  Link: <https://oceansafety.app/maui/beach-map>; rel="canonical"
+/oahu/beach-map.pdf
+  Link: <https://oceansafety.app/oahu/beach-map>; rel="canonical"
+/big-island/beach-map.pdf
+  Link: <https://oceansafety.app/big-island/beach-map>; rel="canonical"

@@ -109,6 +109,7 @@ KIND = [
     (r"rip-currents|dangerous-beaches|get-in-trouble", "show=hazards", "Mapped hazards", "Tap a pin for the hazard and how it hurts people."),
     (r"tide-pools", "show=tidepools", "Tide pools", BEACHES),
     (r"sunset-beaches|beach-for-sunset", "show=photography", "Sunset beaches", BEACHES),
+    (r"sunrise-beaches", "show=photography", "Sunrise beaches", BEACHES),
     (r"swimming-beaches|boogie|safest-beach|beaches-for-kids", "show=swim", "Swimming beaches", BEACHES),
     (r"farmers-markets", "tab=food&sub=farmers", FOOD["farmers"], PLACES),
     (r"souvenirs|bring-home", "tab=food&sub=crafts", FOOD["crafts"], PLACES),
@@ -146,6 +147,8 @@ def view(rel, h):
     if rel == "hawaii-map/index.html":
         return ("oahu", "", "The live map", BEACHES, "map")
     folder = top if top in FOLDER else None
+    if folder and stem == "beach-map":        # the sheet to print: the live map under it is what the sheet cannot say
+        return (FOLDER[folder], "", "The same beaches", BEACHES, "map")
     inner = parts[1] if folder and len(parts) > 2 else top
     if inner == "today" or (folder and len(parts) > 2 and parts[1] == "today"):
         isl = FOLDER.get(folder, "kauai")
@@ -278,7 +281,7 @@ def seat(h, rel):
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
     for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/closures-now-->", "<!--/alerts-now-->", "<!--/water-now-->",
-                 "<!--/jelly-dates-->"):
+                 "<!--/jelly-dates-->", "<!--/beach-map-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")

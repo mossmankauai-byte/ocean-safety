@@ -9,7 +9,7 @@
  *    or place of that island, with pins on the screen. A page about one place shows that place's pin with its name, and
  *    no other pin over it. A page that is a list shows the places of the list and no others. A closed trail says so above the map.
  * 2. Half of the browsers see it. The letter is drawn once and kept, ?lm= picks one, and with storage off the page is as
- *    it was. /hawaii-map/ and the trail, activity and market pages show the map to everyone.
+ *    it was. /hawaii-map/, the beach maps to print and the trail, activity and market pages show the map to everyone.
  * 3. The map comes after the page: not before the page has loaded, not while it is far below the screen, and on a line
  *    that saves data only when asked for. Nothing on the page moves when it arrives.
  * 4. Reading is not using. A swipe or the wheel over the map scrolls the page and nothing is counted. The first tap,
@@ -73,7 +73,7 @@ try { execFileSync('python3', ['-B', 'scripts/live_map.py', '--check'], { cwd: r
 const pages = [...read('sitemap.xml').matchAll(/<loc>https:\/\/oceansafety\.app\/([^<]+)<\/loc>/g)].map((m) => ['.html', '/index.html', ''].map((x) => m[1].replace(/\/$/, '') + x).find((f) => fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile())).filter(Boolean)
   .map((f) => ({ f, h: read(f) })).filter((p) => p.h.includes('id="live-map"')).map((p) => ({ f: p.f, shut: p.h.search(/<h2>(Closed|Partly closed|Check before you go)<\/h2>/) > p.h.indexOf('id="live-map"'), url: '/' + p.f.replace(/(index)?\.html$/, ''), q: new URLSearchParams(/data-view="([^"]+)"/.exec(p.h)[1].replace(/&amp;/g, '&')), all: / data-all/.test(p.h), n: p.h.split('id="live-map"').length - 1, css: p.h.split('id="lm-css"').length - 1 }));
 ok(pages.length >= 830 && pages.every((p) => p.n === 1 && p.css === 1), `${pages.length} pages with the map, ${pages.filter((p) => p.n !== 1 || p.css !== 1).length} with the block twice or no style`);
-const EVERYONE = /^(hawaii-map\/index|[\w-]+\/(trails|activities|markets)\/[\w-]+)\.html$/, wrong = pages.filter((p) => p.all !== EVERYONE.test(p.f));
+const EVERYONE = /^(hawaii-map\/index|[\w-]+\/(beach-map|(trails|activities|markets)\/[\w-]+))\.html$/, wrong = pages.filter((p) => p.all !== EVERYONE.test(p.f));
 ok(!wrong.length, `half of browsers or everyone, the wrong one on ${wrong.length} pages: ${wrong.slice(0, 5).map((p) => p.f)}`);
 ok(!pages.some((p) => p.shut), `closed, and the page says so only under its map: ${pages.filter((p) => p.shut).map((p) => p.f).slice(0, 5)}`);
 const KNOWS = {};

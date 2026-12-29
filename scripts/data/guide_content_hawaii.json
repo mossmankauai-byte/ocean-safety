@@ -633,6 +633,10 @@
     "label": "Vog and air quality"
    },
    {
+    "href": "/big-island/best/big-island-sunrise-beaches",
+    "label": "Big Island sunrise beaches by month"
+   },
+   {
     "href": "/big-island/today/",
     "label": "Today's beach conditions"
    },
@@ -915,7 +919,7 @@
   "targetQuery": "big island whale watching season",
   "slug": "whale-watching-big-island",
   "set": "wildlife",
-  "intro": "Humpbacks come to Hawaiʻi in winter to breed and calve, then return to Alaska. NOAA's sanctuary gives the viewing window as November through April. Hawaiʻi's tourism authority lists December to May for Hawaiʻi Island. On the Big Island you do not need a boat. The Kohala Coast has enough elevated shoreline to watch from land for free, and Puʻukoholā Heiau above Kawaihae Harbor is the site the state names first.",
+  "intro": "Humpbacks come to Hawaiʻi in winter to breed and calve, then return to Alaska. NOAA's sanctuary gives the viewing window as November through April. Hawaiʻi's tourism authority lists December to May for Hawaiʻi Island. On the Big Island you do not need a boat. The Kohala Coast has enough elevated shoreline to watch from land for free. The site the state names first, Puʻukoholā Heiau above Kawaihae Harbor, is closed for now (December 2026).",
   "sections": [
    {
     "h2": "When they are actually here",
@@ -923,7 +927,7 @@
    },
    {
     "h2": "Watching from shore",
-    "body": "<p>Shore watching costs nothing and works well here. You want height and an open western horizon. Puʻukoholā Heiau National Historic Site above Kawaihae Harbor is the site Go Hawaiʻi calls out first, and the Kohala beaches give you long open water. Bring binoculars. Look for the puff of a spout first, then keep your eyes on that patch of water for several minutes rather than scanning.</p><p>Reasonable places to stand and look:</p><ul><li>Puʻukoholā Heiau National Historic Site, on the bluff above Kawaihae.</li><li><a href=\"/big-island/today/hapuna\">Hāpuna Beach</a>, for a wide open western view.</li><li><a href=\"/big-island/today/kaunaoa\">Kaunaʻoa Beach</a>, at the north end of the same stretch.</li><li>Hilo Bay on the east side, which Go Hawaiʻi also names.</li></ul><p>Wind generally builds through the day, so morning is usually the easiest time to read the water surface.</p>"
+    "body": "<p>Shore watching costs nothing and works well here. You want height and an open western horizon. The Kohala beaches give you long open water. Go Hawaiʻi names Puʻukoholā Heiau National Historic Site above Kawaihae Harbor first, but the National Park Service lists it as closed until further notice for a power outage (December 14, 2026). Bring binoculars. Look for the puff of a spout first, then keep your eyes on that patch of water for several minutes rather than scanning.</p><p>Reasonable places to stand and look:</p><ul><li><a href=\"/big-island/today/hapuna\">Hāpuna Beach</a>, for a wide open western view.</li><li><a href=\"/big-island/today/kaunaoa\">Kaunaʻoa Beach</a>, at the north end of the same stretch.</li><li>Hilo Bay on the east side, which Go Hawaiʻi also names.</li><li>Puʻukoholā Heiau National Historic Site, on the bluff above Kawaihae, once it is open again.</li></ul><p>Wind generally builds through the day, so morning is usually the easiest time to read the water surface.</p>"
    },
    {
     "h2": "Taking a boat",
@@ -1119,7 +1123,7 @@
    },
    {
     "h2": "The rules that actually lower your odds",
-    "body": "<p>Ocean Safety on Hawaiʻi Island is administered by the Hawaiʻi Fire Department, with two Ocean Safety Captains overseeing Hilo and Kona. The 2025 state plan is candid that a small tax base funds ocean safety patrols for a large area of mostly remote coastlines, saturated by the same visitor loads as other counties. Of the 37 Hawaiʻi Island beaches OceanSafe tracks, 10 have a lifeguard tower. Most of the coast has none.</p><p>The Snorkel Safety Study's own ten safety tips:</p><ul><li>Swim at a lifeguarded beach.</li><li>If you can't swim, don't snorkel.</li><li>Familiarize yourself with your equipment in shallow water.</li><li>Swim with a buddy and keep an eye on your buddy.</li><li>Stay where you can touch the bottom and be confident before moving to deeper water.</li><li>If you have a heart condition, consider not snorkeling.</li><li>Check your location frequently, every 30 seconds.</li><li>If you unexpectedly become short of breath, remove your mask, get on your back, signal for help, and get out.</li><li>Do not exercise or increase exertion while breathing through a snorkel.</li><li>Consider waiting 2 to 3 days after extended air travel before snorkeling.</li></ul><p>Check <a href=\"/big-island/today/\">live conditions</a> for the specific beach on the specific morning, and if you are going out mainly to see honu, read <a href=\"/big-island/guide/see-sea-turtles-big-island\">the sea turtle guide</a> first so you know the distance rule before you are in the water with one.</p>"
+    "body": "<p>Ocean Safety on Hawaiʻi Island is administered by the Hawaiʻi Fire Department, with two Ocean Safety Captains overseeing Hilo and Kona. The 2025 state plan is candid that a small tax base funds ocean safety patrols for a large area of mostly remote coastlines, saturated by the same visitor loads as other counties. Of the 37 Hawaiʻi Island beaches OceanSafe tracks, 9 have a daily lifeguard. The station at Punaluʻu is closed for now (December 2026). Most of the coast has none.</p><p>The Snorkel Safety Study's own ten safety tips:</p><ul><li>Swim at a lifeguarded beach.</li><li>If you can't swim, don't snorkel.</li><li>Familiarize yourself with your equipment in shallow water.</li><li>Swim with a buddy and keep an eye on your buddy.</li><li>Stay where you can touch the bottom and be confident before moving to deeper water.</li><li>If you have a heart condition, consider not snorkeling.</li><li>Check your location frequently, every 30 seconds.</li><li>If you unexpectedly become short of breath, remove your mask, get on your back, signal for help, and get out.</li><li>Do not exercise or increase exertion while breathing through a snorkel.</li><li>Consider waiting 2 to 3 days after extended air travel before snorkeling.</li></ul><p>Check <a href=\"/big-island/today/\">live conditions</a> for the specific beach on the specific morning, and if you are going out mainly to see honu, read <a href=\"/big-island/guide/see-sea-turtles-big-island\">the sea turtle guide</a> first so you know the distance rule before you are in the water with one.</p>"
    }
   ],
   "keyFacts": [
@@ -1130,7 +1134,7 @@
    "The study tested 49 snorkels including four full-face masks at three airflow levels, and found that a visual assessment of the narrowest opening does not identify which snorkels have the least resistance.",
    "The study recommends considering a 2 to 3 day wait after extended air travel before snorkeling, because cabins pressurized to an 8,500 to 9,500 foot equivalent for five to nine hours can weaken lung walls and cause edema.",
    "Hawaiʻi's 2025 Water Safety Plan maps Kealakekua Bay, 69 Beach, Mahaiʻula, Hoʻokena, Kehena, Green Sands, the South Point Lookout, Pololū and Waipiʻo among Hawaiʻi Island's drowning black spots.",
-   "Of the 37 Hawaiʻi Island beaches OceanSafe tracks, 10 have lifeguards; Hōnaunau Bay (Two Step) is not one of them."
+   "Of the 37 Hawaiʻi Island beaches OceanSafe tracks, 9 have a daily lifeguard; Hōnaunau Bay (Two Step) is not one of them, and the station at Punaluʻu is closed for now (December 2026)."
   ],
   "internalLinks": [
    {
@@ -1244,7 +1248,7 @@
   "cautions": [
    "Saddle Road crosses high country that is frequently in cloud. Slow down in fog, use low beams, and do not pass on the climbs.",
    "The Mauna Kea summit road above the Visitor Information Station is unpaved, rough and steep. Four-wheel drive in low range is required, there is no fuel on the mountain, and the station advises that children under 13, pregnant women, people who are intoxicated, people with high blood pressure or a heart or respiratory condition, and anyone who has scuba dived in the prior 24 hours should not go above it.",
-   "Nothing about a short drive makes the water safe. Only ten beaches on this island have lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily. Check live conditions before you get in and choose a lifeguarded beach when you can.",
+   "Nothing about a short drive makes the water safe. Only nine beaches on this island have lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily; a tenth, Punaluʻu, has its station closed for now (December 2026). Check live conditions before you get in and choose a lifeguarded beach when you can.",
    "Phone coverage is unreliable across Saddle Road, the Mauna Kea summit road, Chain of Craters Road and the remoter stretches of the Hāmākua and Puna coasts. Download offline maps and tell someone your plan before you leave town."
   ],
   "sources": [
@@ -1303,7 +1307,7 @@
    "Hilo airport averaged about 127 inches of rain a year from 1981 to 2010; Kailua-Kona averaged about 19.",
    "Kīlauea has been erupting episodically from Halemaʻumaʻu since December 23, 2024, with eruptions as short as a few hours and pauses of several days or weeks.",
    "Hawaiʻi Volcanoes National Park charges $30 per private vehicle, does not accept cash, and is open 24 hours a day, seven days a week.",
-   "Only ten Big Island beaches have county lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily.",
+   "Only nine Big Island beaches have county lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily; a tenth, Punaluʻu, has its station closed for now (December 2026).",
    "Non-residents were 53 percent of Hawaiʻi drowning victims in 2013 to 2017, with a fatal ocean drowning rate about eight times the resident rate.",
    "The Mauna Kea summit requires four-wheel drive in low range above the 9,200-foot Visitor Information Station, and around a third of visitors have experienced acute altitude sickness symptoms.",
    "Waipiʻo Valley Road access is limited to residents, county-permitted operators and Native Hawaiian traditional and customary practice; the lookout at the top is open to all."
@@ -1328,6 +1332,10 @@
    {
     "href": "/big-island-travel-guide",
     "label": "Big Island travel guide"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "cautions": [
@@ -1415,6 +1423,10 @@
    {
     "href": "/big-island/guide/mauna-kea-summit-and-stargazing",
     "label": "Mauna Kea summit"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "sources": [
@@ -1514,7 +1526,7 @@
    },
    {
     "h2": "What to do, by region",
-    "body": "<p>Kona is snorkelling, coffee farms and history: Kahaluʻu, Hōnaunau Bay, and Puʻuhonua o Hōnaunau National Historical Park, $20 per private vehicle with gates open daily 8:15 a.m. until sunset. Kealakekua Bay State Historical Park is free and open 7 a.m. to 8 p.m., but all vessels, including kayaks, canoes, stand-up paddleboards and inflatables, need a State Parks permit to transit the bay, launching from Nāpōʻopoʻo wharf is prohibited, and permitted vessels are prohibited from landing at Kaʻawaloa flat below the Captain Cook Monument.</p><p>Kohala is the sand: Hāpuna, Kaunaʻoa, Spencer and Waialea, plus Puʻukoholā Heiau and the towns of Hāwī and Kapaʻau. The Hāmākua coast gives you ʻAkaka Falls, which plunges 442 feet into a stream-eroded gorge on a 0.4-mile paved loop, and the Waipiʻo lookout. Hilo is gardens, museums and the farmers market. Kaʻū is black sand, green sand and Ka Lae, the southernmost point of the United States. The <a href=\"/things-to-do-big-island\">things to do list</a> breaks it down region by region.</p>"
+    "body": "<p>Kona is snorkelling, coffee farms and history: Kahaluʻu, Hōnaunau Bay, and Puʻuhonua o Hōnaunau National Historical Park, $20 per private vehicle with gates open daily 8:15 a.m. until sunset. Kealakekua Bay State Historical Park is free and open 7 a.m. to 8 p.m., but all vessels, including kayaks, canoes, stand-up paddleboards and inflatables, need a State Parks permit to transit the bay, launching from Nāpōʻopoʻo wharf is prohibited, and permitted vessels are prohibited from landing at Kaʻawaloa flat below the Captain Cook Monument.</p><p>Kohala is the sand: Hāpuna, Kaunaʻoa, Spencer and Waialea, plus the towns of Hāwī and Kapaʻau and Puʻukoholā Heiau, which is closed for now (December 2026). The Hāmākua coast gives you ʻAkaka Falls, which plunges 442 feet into a stream-eroded gorge on a 0.4-mile paved loop, and the Waipiʻo lookout. Hilo is gardens, museums and the farmers market. Kaʻū is black sand, green sand and Ka Lae, the southernmost point of the United States. The <a href=\"/things-to-do-big-island\">things to do list</a> breaks it down region by region.</p>"
    },
    {
     "h2": "Practical things",
@@ -1525,7 +1537,7 @@
    "The Big Island covers 4,028 square miles, 63 percent of the Hawaiian archipelago's combined landmass.",
    "Kailua-Kona averaged about 19 inches of rain a year from 1981 to 2010; Hilo airport averaged about 127.",
    "Hawaiian sea surface temperature runs from 73 or 74 degrees in late February and March to near 80 in late September or early October.",
-   "Ten Big Island beaches have county lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily.",
+   "Nine Big Island beaches have county lifeguards, on duty 9:30 a.m. to 4:45 p.m. daily; a tenth, Punaluʻu, has its station closed for now (December 2026).",
    "Hawaiʻi Volcanoes National Park is $30 per private vehicle for seven days, card only, and open 24 hours a day.",
    "Kīlauea has been erupting episodically from Halemaʻumaʻu since December 23, 2024, with pauses of several days or weeks between episodes.",
    "Mauna Kea's summit is 13,803 feet; the access road is paved only to the 9,200-foot Visitor Information Station.",
@@ -1558,7 +1570,7 @@
    }
   ],
   "cautions": [
-   "We never call any beach safe. Non-residents drown in Hawaiʻi at about eight times the resident rate, most often while snorkelling, and only ten beaches on this island have lifeguards. Check live conditions, obey posted signs, and never swim where nobody else is in the water.",
+   "We never call any beach safe. Non-residents drown in Hawaiʻi at about eight times the resident rate, most often while snorkelling, and only nine beaches on this island have lifeguards. Check live conditions, obey posted signs, and never swim where nobody else is in the water.",
    "State Parks warns of dangerous rip currents and pounding shore breaks during periods of high surf at Hāpuna and across Kekaha Kai, and states that waves over three feet are for experts and all others should stay out of the water and away from the shoreline.",
    "The Kīlauea eruption area is closed. Volcanic gas, unstable cliffs, ground cracks and falling tephra are the stated hazards, and closures are marked for a reason.",
    "Around a third of visitors to Mauna Kea have experienced acute altitude sickness symptoms. Do not drive above the Visitor Information Station within 24 hours of scuba diving, and keep children under 13 below it.",
@@ -1603,7 +1615,7 @@
    },
    {
     "h2": "Kohala: the sand, and the north end",
-    "body": "<p>This is where the white sand is. <a href=\"/big-island/today/hapuna\">Hāpuna</a> is the largest white sand beach on the island, has lifeguard services, runs 7:00 a.m. to 7:30 p.m. with gates closing at 8:00 p.m., and charges non-residents $5 per person plus $10 per vehicle. <a href=\"/big-island/today/spencer\">Spencer Beach Park</a> is reef-protected with a county lifeguard. <a href=\"/big-island/today/kaunaoa\">Kaunaʻoa</a> is a crescent of sand and a cove that is usually calm, and <a href=\"/big-island/today/waialea\">Waialea</a> has sand and reef. Neither has a lifeguard.</p><p>Puʻukoholā Heiau National Historic Site sits next to Spencer: the lava-rock temple built by Kamehameha I, on an easy paved trail. At the far north, Hāwī and Kapaʻau are walkable former plantation towns with galleries, and the road ends at the Pololū Valley lookout. The view from the top costs nothing; the trail down is steep and the beach at the bottom is not a swimming beach.</p>"
+    "body": "<p>This is where the white sand is. <a href=\"/big-island/today/hapuna\">Hāpuna</a> is the largest white sand beach on the island, has lifeguard services, runs 7:00 a.m. to 7:30 p.m. with gates closing at 8:00 p.m., and charges non-residents $5 per person plus $10 per vehicle. <a href=\"/big-island/today/spencer\">Spencer Beach Park</a> is reef-protected with a county lifeguard. <a href=\"/big-island/today/kaunaoa\">Kaunaʻoa</a> is a crescent of sand and a cove that is usually calm, and <a href=\"/big-island/today/waialea\">Waialea</a> has sand and reef. Neither has a lifeguard.</p><p>Puʻukoholā Heiau National Historic Site sits next to Spencer: the lava-rock temple built by Kamehameha I, on an easy paved trail. It is closed for now: the National Park Service lists it as closed until further notice for a power outage (December 14, 2026). At the far north, Hāwī and Kapaʻau are walkable former plantation towns with galleries, and the road ends at the Pololū Valley lookout. The view from the top costs nothing; the trail down is steep and the beach at the bottom is not a swimming beach.</p>"
    },
    {
     "h2": "Waimea and the Hāmākua coast",
@@ -1742,7 +1754,7 @@
    }
   ],
   "keyFacts": [
-   "Ten Big Island beaches have county lifeguards, on duty Monday to Sunday, 9:30 a.m. to 4:45 p.m.",
+   "Nine Big Island beaches have county lifeguards, on duty Monday to Sunday, 9:30 a.m. to 4:45 p.m.; a tenth, Punaluʻu, has its station closed for now (December 2026).",
    "Hāpuna is the largest white sand beach on the island; it opens 7:00 a.m. to 7:30 p.m. with gates closing at 8:00 p.m., and non-residents pay $5 per person plus $10 per vehicle.",
    "Kekaha Kai State Park opens 8:00 a.m. to 6:30 p.m. with gates closing at 7:00 p.m., has no lifeguard services and no drinking water, and State Parks warns of dangerous rip currents and pounding shore breaks.",
    "Non-resident fees began applying to the Maniniʻōwali (Kua Bay) section of Kekaha Kai as of January 2026.",
@@ -1775,6 +1787,10 @@
    {
     "href": "/things-to-do-big-island",
     "label": "Things to do on the Big Island"
+   },
+   {
+    "href": "/big-island/beach-map",
+    "label": "Big Island beach map to print"
    }
   ],
   "cautions": [

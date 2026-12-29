@@ -61,6 +61,8 @@ jobs:
         run: python3 scripts/test_closures.py
       - name: The box jellyfish calendars name the next days, and no page tells anyone to scrape a sting
         run: python3 scripts/test_jelly_pages.py
+      - name: The page of a park, a garden or a museum says what its card says on every day of the next year, holidays included
+        run: python3 scripts/test_opening_hours.py
       - name: The guide on the best time to visit has the State's visitor numbers and NOAA's weather
         run: python3 scripts/build_best_time.py --check
       - name: No page gives a lifeguard to a beach that has none
@@ -77,6 +79,10 @@ jobs:
         run: python3 scripts/build_feed.py --check
       - name: No card or page calls a beach safe
         run: python3 scripts/test_safe_words.py
+      - name: The maps we draw say what the records say, and their files are made from the drawing as it stands
+        run: python3 scripts/test_island_maps.py
+      - name: The pages of the beach maps follow the records
+        run: python3 scripts/build_beach_map_pages.py --check
       - name: No text that people read holds a long dash
         run: python3 scripts/test_long_dashes.py
       - name: A closed trail says so on its page and on every list

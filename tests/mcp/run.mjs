@@ -577,6 +577,26 @@ const late = (await rpc('tools/call', { name: 'find_farmers_markets', arguments:
 Date.now = () => NOW;
 check(late.today === 'Wednesday' && late.markets.length > 0 && late.markets.every((m) => m.today_status === 'closed for today'), 'markets late', 'a market that has shut is not marked closed for today');
 check(/already closed for today/.test(late.note), 'markets late', 'the note does not say the markets have closed');
+// On Thanksgiving, Christmas Day and New Year's Day no market is called open: some skip a holiday, and no record says which. A market of
+// another day in the same answer has no holiday, and the day after is a day like any other.
+for (const [day, name, regular] of [['2026-11-26', 'Thanksgiving', 'Thursday'], ['2026-12-25', 'Christmas Day', 'Friday'], ['2027-01-01', "New Year's Day", 'Friday']]) {
+  let rows = 0;
+  for (const [h, island] of [[6, 'hawaii'], [10, 'hawaii'], [10, 'kauai'], [10, 'maui'], [10, 'oahu'], [20, 'hawaii']]) {
+    Date.now = () => Date.parse(`${day}T${String(h).padStart(2, '0')}:00:00-10:00`);
+    const ask = async (args) => (await rpc('tools/call', { name: 'find_farmers_markets', arguments: { island, ...args } })).structuredContent, r = await ask({ day: 'today' }), week = await ask({});
+    for (const m of [...r.markets, ...week.markets.filter((m) => m.day === regular)]) {
+      rows++; const past = m.today_status === 'closed for today';
+      check(m.holiday === name && m.open_today === undefined && (past ? h > 9 : m.today_status === 'may skip the holiday'), `markets ${name}`, `${m.id} at ${h}: ${JSON.stringify([m.holiday, m.open_today, m.today_status])}`);
+    }
+    check(week.markets.filter((m) => m.day !== regular).every((m) => !m.holiday && m.today_status === undefined), `markets ${name}`, 'a market of another day has the holiday');
+    check(r.markets.length === 0 || new RegExp(`${regular} is ${name}\\. Some markets skip a holiday`).test(r.note), `markets ${name}`, `the note does not name the holiday: ${r.note}`);
+    Date.now = () => Date.parse(`${day}T10:00:00-10:00`) - 864e5;
+    const ahead = await ask({ day: 'tomorrow' }); check(ahead.markets.length === r.markets.length && ahead.markets.every((m) => m.holiday === name), `markets ${name}`, 'asked the day before for tomorrow, a market does not name the holiday');
+    Date.now = () => Date.parse(`${day}T10:00:00-10:00`) + 864e5;
+    const next = await ask({ day: 'today' }); check(next.markets.every((m) => !m.holiday && m.open_today && m.today_status !== 'may skip the holiday') && !/skip a holiday/.test(next.note), `markets ${name}`, 'the day after it is still a holiday');
+  }
+  Date.now = () => NOW; check(rows > 4, `markets ${name}`, `only ${rows} rows were read`);
+}
 // A market that runs on several days is there on each of them, with that day's own hours: Hilo is open every day, Anaina Hou
 // opens later on Sunday than on Saturday. And an island with markets that have stopped says which.
 {

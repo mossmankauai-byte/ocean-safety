@@ -1,0 +1,73 @@
+{
+ "danger-kauai": {
+  "stamp": "3c76c50eb03824ed",
+  "files": [
+   "assets/infographics/kauai-dangerous-beaches.png",
+   "assets/infographics/kauai-dangerous-beaches.webp"
+  ]
+ },
+ "map-kauai": {
+  "stamp": "44952c93407ba74a",
+  "made": "December 28, 2026",
+  "files": [
+   "kauai/beach-map.png",
+   "kauai/beach-map.webp",
+   "kauai/beach-map.pdf"
+  ]
+ },
+ "map-maui": {
+  "stamp": "18c0d554c03d4005",
+  "made": "December 28, 2026",
+  "files": [
+   "maui/beach-map.png",
+   "maui/beach-map.webp",
+   "maui/beach-map.pdf"
+  ]
+ },
+ "map-oahu": {
+  "stamp": "55d42ff6bb7e516a",
+  "made": "December 28, 2026",
+  "files": [
+   "oahu/beach-map.png",
+   "oahu/beach-map.webp",
+   "oahu/beach-map.pdf"
+  ]
+ },
+ "map-hawaii": {
+  "stamp": "1947a1e8fcead3b2",
+  "made": "December 28, 2026",
+  "files": [
+   "big-island/beach-map.png",
+   "big-island/beach-map.webp",
+   "big-island/beach-map.pdf"
+  ]
+ },
+ "share-kauai": {
+  "stamp": "759032c12f578120",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/kauai/beach-map.png"
+  ]
+ },
+ "share-maui": {
+  "stamp": "5c5dca4849002b85",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/maui/beach-map.png"
+  ]
+ },
+ "share-oahu": {
+  "stamp": "c84be94c8d3e15b2",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/oahu/beach-map.png"
+  ]
+ },
+ "share-hawaii": {
+  "stamp": "caeb0bfb32c9ebc3",
+  "made": "December 28, 2026",
+  "files": [
+   "og/pages/big-island/beach-map.png"
+  ]
+ }
+}

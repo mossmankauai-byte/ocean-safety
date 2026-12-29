@@ -1,0 +1,23 @@
+{
+ "_why": "The codes on the printable maps (scripts/island_maps.py): the address and the squares of its QR code, a row of them as a number in hexadecimal. Made with segno.make(address, error='m'). The end of the address, qr=map, is how a scan is counted (netlify/functions/os-traffic.mjs).",
+ "kauai": {
+  "address": "https://oceansafety.app/?island=kauai&qr=map",
+  "size": 33,
+  "rows": ["1fc113e7f", "104a35941", "175560a5d", "175b24b5d", "1759f195d", "105cc6141", "1fd55557f", "1617d00", "17c2ca57c", "18869b26d", "fe9e8416", "1c29bf19f", "1c4653c99", "182024ac7", "2e1b58fe", "17be64dcc", "1f672c5b9", "23996a6d", "18d6b5836", "10840c7e", "87de693b", "1e8739eed", "16ff8a4ce", "1537538fc", "14521f7f3", "13db117", "1fc6b8754", "105a2d31c", "1756d1dfa", "17572ca95", "1758f9d6c", "104760cdc", "1fd9a97a2"]
+ },
+ "maui": {
+  "address": "https://oceansafety.app/?island=maui&qr=map",
+  "size": 33,
+  "rows": ["1fdd78e7f", "104c1ad41", "1746b055d", "17506d85d", "175a4715d", "105516941", "1fd55557f", "1938a00", "117b0bdf9", "a3cf028e", "1b4038f0a", "1b056fa42", "7f8e51f8", "20c12524", "54b9aed2", "19ac4baf0", "64bedd5a", "1c2abda8e", "5e9253ea", "b39907a2", "1ade10478", "18068f2ae", "1ec253e2", "196bced3", "195e1edf2", "1a70114", "1fd028d58", "104e7d910", "1759e71f9", "17439a672", "174bd6a70", "10468fbc8", "1fd568f41"]
+ },
+ "oahu": {
+  "address": "https://oceansafety.app/?island=oahu&qr=map",
+  "size": 33,
+  "rows": ["1fd578e7f", "10481ad41", "1742b055d", "17586d85d", "175d4715d", "105616941", "1fd55557f", "1a38a00", "11790bdf9", "1b34f028e", "12c038f0a", "13856fa43", "1f69e51f8", "88912524", "5699aed2", "1daf4baf0", "669edd52", "c223da8e", "561e53ea", "1bbd507a2", "bc2d0478", "1c36cf2a2", "7fd253ea", "384bced3", "1d7c1edfa", "1270114", "1fd028d58", "10423d910", "1750e71f9", "1743da67e", "1748d6a70", "10478fbc8", "1fd568f41"]
+ },
+ "hawaii": {
+  "address": "https://oceansafety.app/?island=hawaii&qr=map",
+  "size": 33,
+  "rows": ["1fc14087f", "105ed9141", "175daca5d", "17560065d", "1742a4a5d", "1049d5841", "1fd55557f", "1f04500", "105ce85ce", "b086261c", "135b24896", "14bc5317c", "351ddf62", "1d37d12c7", "15e5468ce", "b322608d", "cf4e7b9", "293fea4d", "1a5f222ed", "14be6c89e", "1ced33dbb", "1c3c5d6bc", "1068b94ca", "163dc00de", "1edfe61f8", "1633117", "1fc5b4b54", "10465031d", "1748049fa", "1747d96b5", "174051bb7", "10433363c", "1fdb4b562"]
+ }
+}

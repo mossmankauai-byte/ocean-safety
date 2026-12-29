@@ -26,7 +26,7 @@ TREES = {"today": ("Kauaʻi", "kauai", "guide", "kauai"),
          "big-island/today": ("Hawaiʻi Island", "big-island", "big-island/guide", "big-island")}
 SKIP = {"how-we-score"}                       # one page shared by all four islands
 LISTS = (("lifeguards", "Beaches with lifeguards"), ("swimming", "Swimming beaches"), ("snorkeling", "Snorkeling beaches"),
-         ("kids", "Beaches for kids"), ("sunset", "Sunset beaches"))
+         ("kids", "Beaches for kids"), ("sunset", "Sunset beaches"), ("sunrise", "Sunrise beaches"))
 # The guide on what a storm left closed, on the pages of its island while the page is there. Take the page away and the link goes too.
 STORM = {"today": ("/guide/kauai-after-hurricane-lowell", "What is open after Hurricane Lowell")}
 START, END = "<!-- today-links -->", "<!-- /today-links -->"
@@ -62,6 +62,7 @@ def island_links(tree):
     label, land, guide, name = TREES[tree]
     out = [(f"/{land}/", f"{label} beaches"), (f"/{tree}/", f"{label} beach conditions today"),
            (f"/hawaii/beach-closures-{land}", f"{label} beach closures today"),
+           (f"/{land}/beach-map", f"{'Big Island' if land == 'big-island' else label} beach map to print"),
            ("/hawaii/high-surf-warning-today", "High surf warning today"),
            (f"/hawaii/brown-water-advisory-{land}", f"{label} brown water advisories today")]
     if tree in STORM:

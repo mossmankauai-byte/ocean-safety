@@ -24,6 +24,11 @@ const EXP = table('EXP'), INFO = table('INFO'), DATA = table('DATA');
 const HAZARD = new Set(DATA.beaches.filter(b => b.h).map(b => b.id)), RANKED = DATA.beaches.filter(b => !b.h).map(b => b.id);
 const SHORE = { 'North Shore': 'North', 'East Side': 'East', 'South Shore': 'South', 'West Side': 'West' };
 const NAME = Object.fromEntries(Object.values(DATA).flat().map(x => [x.id, x.n]));
+// is a place shut all day by the hours on its card? Asked of the rule in the guide. day: '2026-12-27'
+const GUIDE = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), HOURS = vm.createContext({ _nwsDay: () => [0], _planDay: 0 });
+vm.runInContext(GUIDE.slice(GUIDE.indexOf('function _shutNow(x)'), GUIDE.indexOf('// Shave ice, sweets, juice and coffee are a stop')), HOURS);
+const shutAllDay = (h, day) => { const d = new Date(day + 'T00:00:00Z'), w = HOURS._DOW[d.getUTCDay()], r = HOURS._readHours(h || '');
+  return HOURS._holidayShut(h, d) || HOURS._firstShut(h, d) || r.shut.includes(w) || (r.said.length > 0 && !r.said.some(c => c.every || c.days.includes(w))); };
 const on = zone => RANKED.filter(id => EXP[id].z === zone);
 // the shores that have a beach in a zone, in the words of the line at the top: Polihale, on the west side, lies in the zone of the north
 const shores = zone => { const s = ['North', 'East', 'South', 'West'].filter(k => DATA.beaches.some(b => EXP[b.id] && EXP[b.id].z === zone && SHORE[b.r] === k)); return s.length > 1 ? `${s.slice(0, -1).join(', ')} and ${s.at(-1)} shores.` : `${s[0]} shore.`; };
@@ -489,10 +494,12 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
         const key = `${kind}:${id}`, a = there(key, at, kind === 'beach' ? at : midnight), next = there(key, at, at + 864e5), n = await D.note(key), row = D.row(list, id), off = D.list(list).off;
         const shut = rank(a) > 1 && kind !== 'beach' || rank(a) > 0 && wet(key), roof = kind === 'act' && (INFO.P[id].tags || []).some(t => t === 'indoor' || t === 'rain_ok');
         const say = `${day}: ${key} (${a ? a.ev : 'nothing'}${wet(key) ? ', by a stream' : ''})`;
-        ok(off.includes(NAME[id]) === shut, `${say}: the line under the list says "${off}"`);
+        const rests = kind === 'act' && shutAllDay(INFO.P[id].hours, '2026-12-27');   // a Sunday: such a note has no band of the day
+        ok(off.includes(NAME[id]) === (shut || rests), `${say}: the line under the list says "${off}"`);
         // off for the day: a beach and a trail for the rest of it, a sight until the alert is over
         const later = D.band().slice(1).includes('good');
-        if (shut) ok(!row && !(kind !== 'act' && later) && (later ? /^(Best time|Indoor)/ : /^Not/).test(D.best()), `${say}: ${JSON.stringify(row)} [${D.band()}] "${D.best()}"`);
+        if (rests) ok(!row && n.includes('Closed on Sundays, by the hours on its card.') && !D.band().length, `${say}: shut on Sundays, and the note says "${n.slice(0, 300)}"`);
+        else if (shut) ok(!row && !(kind !== 'act' && later) && (later ? /^(Best time|Indoor)/ : /^Not/).test(D.best()), `${say}: ${JSON.stringify(row)} [${D.band()}] "${D.best()}"`);
         else if (rank(a) && !(kind === 'beach' && rank(a) < 0) && !roof) ok(!row || (row.level === 'fair' && row.sub.includes(`${a.ev} in effect`)), `${say}: ${JSON.stringify(row)}`);
         else if (!next) ok(!FLOOD.test(n) && (!row || !FLOOD.test(row.sub)), `${say}: the note or the row names a flood alert: ${(n.match(/.{60}Flood.{60}/) || [''])[0]}`);
         const named = a || next;
@@ -571,6 +578,40 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   const N = await open({ at: hst(10), wx: none }); for (const id of ['napali', 'sail']) { const n = await N.note('tour:' + id); ok(!/ Good\b/.test(n.slice(0, 60)) && !N.band().includes('good'), `no surf reading: the boat ${id} reads [${N.band()}] ${n.slice(0, 200)}`); }
   const F = await open({ wx: now(sides(1, 6)) }); ok(F.wheel().South.level === 'skip' && F.wheel().North.level === 'good', `6 feet off the south shore: ${JSON.stringify(F.wheel())}`);
   const G = await open({ slug: 'x', island: 'maui', wx: now(big) }); ok(!G.asked.some(u => /k=hours/.test(u)) && /off Kahului/.test(G.top()), `Maui: asked ${G.asked}, ${G.top().slice(0, 200)}`);
+}
+
+// ---- 22. opening hours. Until Dec 28 2026 the tab read the Kauaʻi Museum as good for a rainy Sunday, when it is shut, and called a market open on a
+// holiday. A place that its card calls shut on this weekday or holiday, or for the rest of the day, is in no list and in the line under it
+{
+  const ACTS = TABS[3], at = (day, hour) => Date.parse(`${day}T00:00:00-10:00`) + hour * 36e5, off = (D, id, why) => D.list(ACTS).off.includes(NAME[id]) && new RegExp(`${NAME[id]}[^()]*\\(${why}\\)`).test(D.list(ACTS).off);
+  const mus = 'kauai_museum', all = DATA.activities.map(a => a.id), count = { shut: 0, open: 0 };
+  // every place on every day of two weeks and on the holidays of a year, by the guide's own rule
+  for (const day of ['2026-11-26', ...[...Array(14).keys()].map(i => new Date(Date.UTC(2026, 11, 21 + i)).toISOString().slice(0, 10)), '2027-01-18', '2027-07-04', '2027-07-05', '2027-11-25', '2027-12-24']) {
+    const D = await open({ at: at(day, 10) }), line = D.list(ACTS).off;
+    for (const id of all) { const shut = shutAllDay(INFO.P[id].hours, day); count[shut ? 'shut' : 'open']++; ok(line.includes(NAME[id]) === shut && !(shut && D.row(ACTS, id)), `${day}: ${id} (${INFO.P[id].hours}) ${JSON.stringify(D.row(ACTS, id))} "${line}"`); }
+  }
+  ok(count.shut > 45 && count.open > 300, `the days hold ${JSON.stringify(count)}`);
+  const sun = await open({ at: at('2026-12-27', 10), wx: weather({ rain: 12, chance: 90 }), feature: [mus] }); ok(off(sun, mus, 'closed on Sundays'), `a rainy Sunday: ${sun.list(ACTS).text}`);
+  const say = await sun.note('act:' + mus); ok(/ Closed\b/.test(say.slice(0, 120)) && say.includes('Closed on Sundays, by the hours on its card.') && !/good call in the rain/.test(say), `a rainy Sunday, the note on the museum: "${say.slice(0, 300)}"`);
+  const mon = await open({ at: at('2026-12-28', 10), wx: weather({ rain: 12, chance: 90 }), feature: [mus] }); ok(mon.row(ACTS, mus)?.level === 'good', `a rainy Monday: ${mon.list(ACTS).text}`);
+  // it shuts at 4 on a weekday and at 2 on a Saturday
+  const late = await open({ at: at('2026-12-28', 16.5), feature: [mus] }); ok(off(late, mus, 'closed for the day'), `Monday at 4:30: ${late.list(ACTS).off}`);
+  const sat = await open({ at: at('2026-12-26', 13.5), feature: [mus] }); ok(sat.row(ACTS, mus), `Saturday at 1:30: ${sat.list(ACTS).off}`);
+  await sat.when('evening'); ok(off(sat, mus, 'closed by then') && !sat.list(ACTS).off.includes(NAME.anaina_hou), `Saturday, this evening: ${sat.list(ACTS).off}`);
+  // a holiday that the card names, and one that it does not
+  const xmas = await open({ at: at('2026-12-25', 10), feature: [mus, 'kilauea_lighthouse', 'spouting_horn'] });
+  ok(off(xmas, 'kilauea_lighthouse', 'closed for the holiday') && xmas.row(ACTS, 'spouting_horn')?.level === 'good', `Christmas Day: ${xmas.list(ACTS).text}`);
+  const museum = await xmas.note('act:' + mus); ok(xmas.row(ACTS, mus)?.level !== 'good' && !xmas.list(ACTS).off.includes(NAME[mus]) && museum.includes('Today: It is Christmas Day: check its hours before you send anyone.'), `Christmas Day at the museum: ${JSON.stringify(xmas.row(ACTS, mus))} ${museum.slice(0, 400)}`);
+  ok(!(await xmas.note('act:spouting_horn')).includes('Christmas'), 'Christmas Day at Spouting Horn, which is always open: the note speaks of the hours');
+  // the markets: Keālia runs on Mondays and Fridays from 3 to 6, and New Year's Day 2027 is a Friday
+  const fm = 'market:fm_kealia_farm', row = async (day, hour) => { const D = await open({ at: at(day, hour), feature: ['fm_kealia_farm'] }); return { ...D.row('Farmers&rsquo; markets', 'fm_kealia_farm'), note: await D.note(fm), off: D.list('Farmers&rsquo; markets').off }; };
+  for (const hour of [9, 16]) { const m = await row('2027-01-01', hour); ok(m.level === 'fair' && m.label === 'Ask first' && m.note.includes('Monday and Friday, 3 pm to 6 pm. That is today. It is New Year’s Day, and some markets skip a holiday. Ask the market before you send anyone.') && !/Open now/.test(m.note), `New Year's Day at ${hour}: ${JSON.stringify(m).slice(0, 700)}`); }
+  const eve = await row('2026-12-31', 9), week = await row('2027-01-08', 16), over = await row('2027-01-01', 19);
+  ok(eve.label === 'Fri' && eve.note.includes('Next on Friday. That is New Year’s Day, when some markets stay shut.'), `the day before: ${JSON.stringify(eve).slice(0, 500)}`);
+  ok(week.level === 'good' && week.label === 'Open now' && !/holiday|New Year/.test(week.note), `a week later: ${JSON.stringify(week).slice(0, 500)}`);
+  ok(!over.level, `New Year's Day at 7 PM: ${JSON.stringify(over).slice(0, 400)}`);
+  // "That is today" goes by the day in Hawaiʻi, whatever zone the browser is in: run.mjs in New York reads the same
+  ok(week.note.includes('That is today.') && !eve.note.includes('That is today.'), `the note says on which day it is: ${week.note.slice(0, 500)}`);
 }
 
 if (fails.length) { console.log(`${fails.length} of ${ran} checks failed`); for (const f of fails) console.log('  ' + f); process.exit(1); }

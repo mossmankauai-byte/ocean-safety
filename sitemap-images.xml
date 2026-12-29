@@ -4470,4 +4470,52 @@
       <image:loc>https://oceansafety.app/og/pages/guide/kauai-after-hurricane-lowell.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/kauai/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/maui/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/oahu/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/beach-map</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/big-island/beach-map.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/best/kauai-sunrise-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/kauai/best/kauai-sunrise-beaches.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/best/maui-sunrise-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/maui/best/maui-sunrise-beaches.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/best/oahu-sunrise-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/oahu/best/oahu-sunrise-beaches.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/best/big-island-sunrise-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/big-island/best/big-island-sunrise-beaches.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

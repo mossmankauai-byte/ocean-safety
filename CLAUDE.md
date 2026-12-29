@@ -74,7 +74,9 @@ read at an offset around the hit.
   written by hand, in the page and in `scripts/data/guide_content_<island>.json` alike (Kauaʻi's in the page alone), and the script stops at a sentence there that
   calls a month quiet, busy, cheap or expensive against the numbers. Until Dec 28 2026 the Kauaʻi guide sent people to the south shore for calm water in summer, when
   swells come from the south, and the one for Hawaiʻi Island held the hurricane outlook, the Ironman and the free park days of 2026. For a new year change the
-  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too.
+  lists, `first_counts`, `year` and `read` together, run the script and read the four guides again, dates of festivals and races too. The same numbers for all
+  four islands side by side stand on `/hawaii/best-time-to-visit-hawaii` (`best_time` in `scripts/build_hawaii_pages.py`). Its build stops when a sentence about
+  all islands or all months no longer holds, and the script's `--check` compares its two tables with the file.
 - The 48 month pages (`guide/kauai-in-<month>.html` and the same on the other three islands) get their
   title, the weather table by area, the sea temperature line and five question sections from
   `scripts/build_month_weather.py`. It reads `scripts/data/month_weather.json`: NOAA 1991 to 2020 normals
@@ -177,18 +179,23 @@ read at an offset around the hit.
 - A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
   `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
   Japanese and Hindi for price, hours and tip.
-- On which days the sun goes down into the ocean at a beach, behind a neighbor island or behind land is worked out by
-  `scripts/sunset_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter. It takes the outline
-  of the island and, for Lānaʻi, Molokaʻi, Kahoʻolawe, Molokini and Niʻihau, their heights (`scripts/data/neighbor_heights.json`, from the
-  US Geological Survey model that PacIOOS serves). A day counts when at least half of the beach sees it. Trees, buildings and clouds are
-  not in it, and the pages say so. The result is in `scripts/data/sunset_dates.json`, and these read it: the sunset page of each island
-  (`sunset_list` in `scripts/build_best_pages.py`), the question "Can you see the sunset from ...?" on 92 beach pages (`sunset_qa` in
-  `scripts/build_today_pages.py`, placed on all four islands by `scripts/add_sunset_faq.py`), the question on the 48 month pages (`sunset` in
-  `scripts/build_month_weather.py`) and, by hand, the sunset list in `scripts/data/kauai_lists.json`. `GATES` in the script holds the hour a
-  State or county park closes: where that is before sunset, a page says so and does not send anyone there. `NOT_AT_DUSK` holds the ledges
-  that are never offered as a place to watch from (Queen's Bath, China Walls). A lifeguard's hours are never given as if they lasted until
-  sunset. After a pin moves, a park changes its hours or a beach is added, run `python3 scripts/sunset_months.py --write`, the three builders,
-  `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`.
+- On which days the sun goes down into the ocean at a beach, or comes up out of it, behind another island or behind land is worked out by
+  `scripts/sunset_months.py` and `scripts/sunrise_months.py`, never read from `facing`: Waikīkī faces south and has the sun in the ocean all winter.
+  They take the outline of the island and the heights of the islands and islets in front of it (`scripts/data/neighbor_heights.json`, from the US
+  Geological Survey model and, for the islets, the 50 m grid of the Hawaiʻi Mapping Research Group, both served by PacIOOS). A sunrise is a sunset
+  on a map turned around, so the second script asks the first, and a rule or a word is changed there. A day counts when at least half of the beach
+  sees it. Trees, buildings and clouds are not in it, and the pages say so. The results are in `scripts/data/sunset_dates.json` and
+  `sunrise_dates.json`, and these read them: the two lists of each island (`sun_list` in `scripts/build_best_pages.py`, where each function takes the
+  script it asks as `m`), "Can you see the sunset from ...?" and "Can you see the sunrise from ...?" on 152 beach pages (`sun_qa` in
+  `scripts/build_today_pages.py`, placed on all four islands by `scripts/add_sunset_faq.py`, whose `ORDER` is the order of every question that a
+  script places), the question on the 48 month pages (`sunset` in `scripts/build_month_weather.py`; the sunrise waits there until the title test is
+  read) and, by hand, the sunset list in `scripts/data/kauai_lists.json`. `GATES` in each script holds the hour a park closes or opens, by the agency
+  that runs it. A beach whose park is shut at that hour on most days with the view stands last on its list, under a heading that says so: the County
+  parks on Hawaiʻi Island open at 7am, after sunrise all year. `NEVER` holds the places that are not offered at that hour (Queen's Bath, China Walls,
+  Kehena). No lifeguard is on duty at sunrise, and a lifeguard's hours are never given as if they lasted until sunset. `GAPS` gives the days on which
+  the sun comes up between the two Mokulua islands, seen from Lanikai. After a pin moves, a park changes its hours or a beach is added, run both scripts
+  with `--write`, the three builders, `python3 scripts/add_sunset_faq.py`, `python3 scripts/live_map.py`, then `python3 scripts/test_sunset.py`, which
+  reads both.
 - In which months the waves are smallest and biggest at a beach, and how high, is in `scripts/data/wave_months.json`, worked out by
   `scripts/fetch_wave_months.py` from the University of Hawaiʻi's wave model (PacIOOS): the sea half a mile off each beach, from August 2019 on, because the
   model was changed in July 2019 and gave the trade wind shores a third of the waves before. `scripts/wave_months.py` holds every word that is said of it, once.
@@ -299,7 +306,9 @@ read at an offset around the hit.
   short of staff (Spencer, Onekahakaha, Carlsmith and the north tower at Hāpuna, County Fire Commission, August 2026): the line is
   in the page's lifeguard answer and in the `tip` or `danger` of the record. The State list of guarded beaches does not show either
   case, so read the county's news too. `python3 scripts/test_tower_lines.py` fails when a list, a beach page or an island page gives
-  a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record. The day the Punaluʻu station reopens, take back from git history (the change is
+  a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record, and every
+  count ("Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard") in guides, start pages, search descriptions and the tables that compare two islands: a
+  beach counts while its record has a lifeguard and its park is open. Until Dec 28 2026 some fifteen pages still said ten for Maui and for Hawaiʻi Island. The day the Punaluʻu station reopens, take back from git history (the change is
   the commit that added this paragraph): `lg`, `lg_hours`, `danger`, `caution`, `tip` and `parking` of `punaluu`, the last words of
   the `desc` and `rule` of `punaluu_bay_mouth_rip`, the price, tip and tags of `hi_punaluu_black_sand`, the two tables above, the
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
@@ -311,6 +320,17 @@ read at an offset around the hit.
   is read on a phone at the water's edge: `desc` and `rule` stay under 520 characters each, and the sources they were written from go in
   `source_notes`, which nobody is shown. A count of deaths needs a source that says that number, so give the dates that a county, the police or
   the press reported, or none. `python3 scripts/test_safe_words.py` reads every card and page.
+- The picture on `today/dangerous-beaches` (its share picture too) is drawn from the records: `scripts/island_maps.py` says what stands on it and where, and
+  `node scripts/draw_island_maps.mjs` makes the files, with Playwright. The first one was drawn by hand and sent people to Salt Pond until Dec 28 2026, three months
+  after the park closed. After a change to a beach that stands on it, or to the rows of that page, run the second and `python3 scripts/test_island_maps.py`, which
+  fails while a file is older than its drawing. `test_safe_words.py` reads the words that stand for a picture as well.
+- The beach map of each island to print (`/kauai/beach-map` and the same on the other three: a page, a PDF, a PNG and a WebP of one sheet, and a picture for link
+  previews) is drawn by the same two scripts. `scripts/build_beach_map_pages.py` writes the page around it. The sheet marks the lifeguard towers, the hazard beaches
+  and the parks that are closed, and says on which day it was made. In the PDF each name opens the page of its beach. The live map under the sheet is shown to everyone. After a change to a
+  beach's name, pin, lifeguard, closure or hazard mark run `node scripts/draw_island_maps.mjs`, `python3 scripts/build_beach_map_pages.py` and `python3 scripts/test_island_maps.py`. The
+  drawing stops when a beach is missing, two lines cross or two names touch: move a column (`columns()`) or shorten a name (`SHORT`). The code on the sheet opens
+  the live map with `qr=map`, which the count of scans on /sales knows (`scripts/data/map_codes.json`). A tap on one of our own PDF, PNG or CSV files is
+  counted as `file_open` (`ph.js`), under "What they did" on /sales.
 - A rip current card puts the current where it is, and its arrow (`dir_deg`) points the way the water runs. Until Dec 26 2026 the ʻAnini card had the
   channel at the east end and told people to stay west of it. The channel is at the west end. Before changing `lat`, `lon` or `dir_deg`, draw the point on
   a map with the shore, and write where each fact was read in `source_notes`. Every `type` needs a label in `typeLabel` (`openChannelSheet` in
@@ -369,6 +389,18 @@ read at an offset around the hit.
   `node tests/plan-shore/land.mjs` reads the days. After a change run `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_near_pages.py`,
   `build_trail_pages.py`, `build_things_to_do.py`, `build_hawaii_pages.py` for a waterfall or a price in the file above, `python3 scripts/live_map.py` and
   `node scripts/page_alert.mjs --asset`. The four rainy day pages follow with the daily job (`build_map_pages.py`).
+- "Is ... open today?" on 82 activity pages is answered by `scripts/opening_hours.py` from two places. The hours are the card's own, read into days and
+  times by the app's `_readHours`. `scripts/data/hours_read.json` holds what a card has no room for: the holidays, where and on which day the hours were
+  read, and a reason for each page that does not ask. Nothing rebuilds these pages daily, so `assets/open-today.js` adds the sentence for today by the
+  clock in Hawaiʻi, in `data-nosnippet`. A page says "by its regular hours", never "open now": a storm or work can close a place, and nobody tells us.
+  A card names its holidays in a sentence of its own, ". Closed Thanksgiving and Christmas Day", and never gives other hours for one there, because
+  a clause with times and no weekday counts for every day. Until Dec 28 2026 twelve cards left theirs out, so the plan for New Year's Day offered places that are shut.
+- On Thanksgiving, Christmas Day and New Year's Day a place is called open only where we have read that it is, and no farmers market is: few say what
+  they do. `_holidayShut`, `_publicHoliday` and `_bigHoliday` in `index.html` hold the rule for the day plan, the bar that says open or closed and the
+  markets, `holiday` in `scripts/build_map_pages.py` for the market and rainy day pages, `bigHoliday` in `netlify/functions/mcp.mjs` for the connector.
+  After a change to the `hours` of an activity or to `hours_read.json` run `python3 scripts/build_place_pages.py`, `python3 scripts/live_map.py` and
+  `python3 scripts/test_opening_hours.py`, which holds every page to its card on every day through the end of next year. A page knows the holidays until the
+  end of the year after it was built: the check fails 60 days before they run out, so run the first two once each fall.
 - `things-to-do-maui.html` and `things-to-do-oahu.html`, and the same two guides in `scripts/data/guide_content_*.json`, are written from the cards by
   `scripts/build_things_to_do.py`: every place by area with the start of its tip, each sentence that names a danger, its price and its hours, then the
   trails, what is free and what is fine in the rain. Both had been written once in December 2026 and stood still: they promised a monk seal at an aquarium
@@ -402,8 +434,10 @@ read at an offset around the hit.
   (Kauaʻi's are in `closed` of `scripts/data/kauai_lists.json`). Its records are out of `data/*.js`, and its `line` stands under the intro of every
   food or gift list that would hold it, because guidebooks still send people there. A place that expects to open again may keep one card, in `acts`,
   with hours that open "Closed for now": the app reads those words (`_shutNow` in `index.html`), so no day plan and no row of places nearby offers it,
-  `scripts/export_places.mjs` takes its tags off, so no list for kids or rain holds it, and its page asks "Is it open?" first. Punaluʻu Bake Shop is the
-  one, since Hurricane Lala flooded it in August 2026. The restaurants, trucks, bars and shops of the three islands were looked up on Dec 26 2026, the
+  `scripts/export_places.mjs` takes its tags off, so no list for kids or rain holds it, and its page asks "Is it open?" first. Punaluʻu Bake Shop is
+  one, since Hurricane Lala flooded it in August 2026. Puʻukoholā Heiau is the other: the National Park Service closed the site in December 2026 for a power
+  outage, and `pages` in its entry names the three pages kept by hand that say so. The day it opens its hours are "8:30am to 4:30pm daily, holidays included",
+  its price "Free", and it gets an entry in `hours_read.json`. The restaurants, trucks, bars and shops of the three islands were looked up on Dec 26 2026, the
   supermarkets only in part. The search that finds a closure: the name with yelp.com as the only site, because Yelp puts CLOSED or TEMP. CLOSED and the
   month in the title. A listing lags, so say who says it. The day a place opens: put its records back from git history, the old hours, price and tip on the card, take it out of the file, then run
   `node scripts/build_assistant_data.mjs`, `build_gift_pages.py`, `build_food_pages.py`, `build_place_pages.py`, `build_near_pages.py`,
@@ -613,7 +647,9 @@ read at an offset around the hit.
   there. `OS_NOTICES` in `dashboard.html` holds the surf alerts, the State's water advisories and the river gauges: under an alert no wave height is
   shown, an answer older than 45 minutes never reads as "no alert", and a boat or a beach names an alert that starts within 24 hours and is not green
   until then, as in the guide. A closed park or trail (`park_closed` and `status`, copied from the records by the script above) is in no list and stands in the
-  line "Not today". The rule for which beach an alert covers is a copy that `python3 scripts/sync_nws_copies.py` writes. The picks are for Kauaʻi only,
+  line "Not today". So is a sight that its card calls shut on this weekday or holiday, or for the rest of the day (`hoursShut`): until Dec 28 2026 the tab called
+  the Kauaʻi Museum good for a rainy Sunday, when it is shut. The rule for which beach an alert covers and the functions that read the hours are copies
+  that `python3 scripts/sync_nws_copies.py` writes, the second ones into the two older copies of the app too. The picks are for Kauaʻi only,
   as the tables are. After a change to the tab, to the alert rule or to a closure, run `node tests/dashboard/run.mjs`: it opens the tab on made up days,
   without a browser.
 - A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards

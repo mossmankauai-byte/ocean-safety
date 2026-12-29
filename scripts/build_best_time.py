@@ -19,6 +19,9 @@ What it writes, between <!-- bt:... --> marks, and nothing else on the page:
 The rest of a guide is written by hand. A sentence there that calls a month quiet, busy, cheap or expensive has to agree with
 the table: both runs read those sentences and stop at one that does not.
 
+The same numbers for all four islands side by side stand on /hawaii/best-time-to-visit-hawaii, which build_hawaii_pages.py writes
+(best_time). Both runs compare its two tables with the data.
+
     python3 scripts/build_best_time.py            # write
     python3 scripts/build_best_time.py --check    # report only, exit 1 when a page is behind the data
 """
@@ -46,6 +49,7 @@ GUIDES = {
                    where="Rain is NOAA's average for Kona Airport, on the dry shoreline north of Kailua-Kona, and for Hilo Airport, 1991 to 2020.",
                    highs=[(0, "at Kona Airport"), (4, "in Hilo")]),
 }
+STATEWIDE = "hawaii/best-time-to-visit-hawaii.html"      # the same numbers for all four islands, by best_time() in build_hawaii_pages.py
 FACTS_RE = r'(<div class="facts"><h2>Quick facts</h2><ul>)(.*?)(</ul></div>)'
 SOURCES_RE = r'<details class="src"><summary>Sources</summary><ul>.*?(</ul>)'
 # What a sentence written by hand may say of a month: the words, the numbers it goes by, and how many of the months at that end count
@@ -57,6 +61,11 @@ SAYS = [(r"fewer people|fewest visitors|quieter|least crowded", "per_day", False
 
 def thousand(n):
     return f"{round(n, -3):,}"
+
+
+def number(shown):
+    """the number behind "90,000" or "$384", so that the lowest and the highest of a table are found by what it shows"""
+    return int(shown.strip("$").replace(",", ""))
 
 
 def join(names):
@@ -118,7 +127,7 @@ def small_print(isl, I):
     first = [W.MONTHS[m - 1] for m in DATA["first_counts"]]
     if first:
         out += f" For {join(first)} the visitor number is its first count, which it corrects later."
-    return out
+    return out + f' All four islands side by side: <a href="/{STATEWIDE[:-5]}">best time to visit Hawaiʻi</a>.'
 
 
 def table(isl, I):
@@ -197,6 +206,19 @@ def by_hand(h, isl):
     return wrong
 
 
+def statewide_behind():
+    """the months whose numbers in the two tables of the statewide page are not those of the data"""
+    isl = [DATA["islands"][k] for k in ("kauai", "maui", "oahu", "hawaii")]
+    rows = [[html.unescape(re.sub(r"<[^>]+>", "", c)) for c in re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)]
+            for r in re.findall(r"<tr>(.*?)</tr>", (ROOT / STATEWIDE).read_text(encoding="utf-8"), re.S)]
+    old = []
+    for m, month in enumerate(W.MONTHS):
+        want = [[thousand(i["per_day"][m]) for i in isl] + [thousand(DATA["state"]["per_day"][m])], [f"${i['hotel_usd'][m]}" for i in isl]]
+        if [r[1:] for r in rows if r and r[0] == month][:2] != want:
+            old.append(month)
+    return old
+
+
 def main():
     check = "--check" in sys.argv
     weather = json.loads(W.DATA.read_text(encoding="utf-8"))["islands"]
@@ -216,6 +238,9 @@ def main():
         sys.exit("a sentence written by hand disagrees with the State's numbers:\n  " + "\n  ".join(wrong))
     if check and behind:
         sys.exit("run python3 scripts/build_best_time.py: " + ", ".join(behind))
+    old = statewide_behind()
+    if old:
+        (sys.exit if check else print)(f"{STATEWIDE} is behind the data ({', '.join(old)}): run python3 scripts/build_hawaii_pages.py --only=best-time")
 
 
 if __name__ == "__main__":

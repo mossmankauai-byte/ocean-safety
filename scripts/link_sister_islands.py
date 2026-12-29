@@ -59,6 +59,7 @@ TOPICS = {
     "Where to stay": {"kauai": "guide/where-to-stay-on-kauai", "maui": "maui/guide/where-to-stay-on-maui",
                       "oahu": "oahu/guide/where-to-stay-on-oahu", "big-island": "big-island/guide/kona-vs-hilo"},
     "Sunset by month": {k: f"{k}/best/{k}-sunset-beaches" for k in ("kauai", "maui", "oahu", "big-island")},
+    "Sunrise by month": {k: f"{k}/best/{k}-sunrise-beaches" for k in ("kauai", "maui", "oahu", "big-island")},
     "Tide pools": {k: f"{k}/best/{k}-tide-pools" for k in ("kauai", "oahu", "big-island")},
     "Boogie boarding beaches": {k: f"{k}/best/{k}-boogie-boarding-beaches" for k in ("kauai", "maui", "oahu")},
     "Beginner surf beaches": {k: f"{k}/best/{k}-beginner-surf-beaches" for k in ("maui", "oahu")},

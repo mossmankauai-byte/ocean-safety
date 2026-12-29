@@ -97,7 +97,12 @@
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a) return;
     var url; try { url = new URL(a.href, location.href); } catch (_) { return; }
-    if (!/^https?:$/.test(url.protocol) || url.host === location.host) return;
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (url.host === location.host) {
+      // A sheet to print or a table of ours. Opening one is no page view, so it would go uncounted.
+      if (/\.(pdf|png|csv)$/.test(url.pathname)) posthog.capture('file_open', { label: url.pathname, context: section });
+      return;
+    }
     var host = url.hostname.replace(/^www\./, '');
     var partner = /booking\./.test(host) ? 'booking'
       : /(vrbo|expedia)/.test(host) ? 'vrbo'

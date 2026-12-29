@@ -16,6 +16,9 @@
 # The pretty-URL twin served the old paid-only form at 200 while /join offered free
 # (caught 2026-08-18). Retiring the .html spelling alone left two doors disagreeing.
 /hotel-signup        /join   301!
+# The first picture of the dangerous beaches page sent people to Salt Pond, which has been closed since
+# September 2026. Whoever still holds its address gets the one that is drawn from the records.
+/assets/infographics/kauai-dangerous-beaches.svg   /assets/infographics/kauai-dangerous-beaches.png   301
 # Species pages fixed 2026-12-15 (Andy's list): three now name the endemic subspecies, six were not
 # found only in Hawaiʻi and were dropped from the native species list.
 /native-species/argiope-trifasciata   /native-species/argiope-trifasciata-kauaiensis   301

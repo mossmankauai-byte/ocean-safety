@@ -24,6 +24,9 @@ How a page is made
   * Waves by month: how high the sea stands off every beach, and in which months it is smallest and biggest, from
     scripts/data/wave_months.json (scripts/fetch_wave_months.py), in the words of scripts/wave_months.py. The same numbers
     for all twelve months go into the table file hawaii/waves-by-month.csv, written with the page.
+  * Best time to visit: visitors on an average day and the price of a hotel night, every month on every island, from
+    scripts/data/visitor_months.json. scripts/build_best_time.py writes the same numbers into the guide of each island. The page
+    makes some statements about all four islands at once, and the build stops when one of them no longer holds.
   * Box jellyfish calendar for the four islands: the windows after each full moon, on which day after it the warnings of the last
     years went up, first aid for a sting, and each island's own calendar. The words, the dates and the list of warnings are those of
     scripts/jellyfish.py. The whole list goes into the table file hawaii/box-jellyfish-signs.csv, written with the page. The daily job
@@ -56,6 +59,7 @@ import build_month_weather as M  # noqa: E402
 import wave_months as WM  # noqa: E402
 import closures as C  # noqa: E402
 import build_trail_pages as TR  # noqa: E402
+import build_best_time as BT  # noqa: E402
 from title_fit import fit  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
@@ -147,7 +151,8 @@ def lifeguards(data):
         body += (f'<div class="grp"><h2>{e(isl["label"])}: {len(rows)} beaches with a lifeguard tower</h2>'
                  f'<p class="note">{e(B.hours_summary(rows))} Towers are run by {src}. '
                  f'<a href="/?island={isl["app"]}">Open {e(isl["label"])} on the live map</a> &middot; '
-                 f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a></p>'
+                 f'<a href="/{key}/best/{key}-beaches-with-lifeguards">{e(isl["label"])} list on its own</a> &middot; '
+                 f'<a href="/{key}/beach-map">{e(isl["label"])} beach map to print</a></p>'
                  + "".join(row(isl, b) for b in rows)
                  + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")])
                  + (f'<p class="note">{e(T.tower_shut(data[key]))}</p>' if T.tower_shut(data[key]) else "") + "</div>")
@@ -163,7 +168,8 @@ def lifeguards(data):
            "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
            "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
-           "Each beach page above has a link that opens that beach on the map.")]
+           "Each beach page above has a link that opens that beach on the map. "
+           "To print, there is one sheet for each island with the lifeguard towers marked, such as oceansafety.app/oahu/beach-map .")]
     lede = (f"{n} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island have a county lifeguard tower in OceanSafe's records "
             f"({e(', '.join(counts))}). Each row has the tower hours and links to that beach's page with today's waves, wind and NWS alerts.")
     body = ('<p class="note">The State of Hawaiʻi keeps the official <a href="' + T.STATE_LIST + '" rel="noopener">list of lifeguarded beaches</a>. '
@@ -375,6 +381,118 @@ def wave_file(data):
     return out.getvalue()
 
 
+# ── best time to visit ──────────────────────────────────────────────────────
+WHALES = "https://hawaiihumpbackwhale.noaa.gov/about/about.html"
+STORMS = "https://www.nhc.noaa.gov/cphc/"
+DATA_BOOK = "https://files.hawaii.gov/dbedt/economic/databook/db2022/section05.pdf"
+LAND = {"kauai": 552, "maui": 727, "oahu": 597, "big-island": 4028}      # square miles, State of Hawaiʻi Data Book, "Land area by island"
+
+
+def wetter_in_winter():
+    """(how many of our weather stations get more rain from November to March than from May to September, how many there are, the others by name)"""
+    islands = json.loads(M.DATA.read_text(encoding="utf-8"))["islands"]
+    read = [a for k in ORDER for a in islands[ISL[k]["app"]]["areas"] if a["prcp"]]
+    other = [a["label"] for a in read if sum(a["prcp"][m] for m in (10, 11, 0, 1, 2)) <= sum(a["prcp"][4:9])]
+    return len(read) - len(other), len(read), other
+
+
+def best_time():
+    """Visitors on an average day and the price of a hotel night, every month on every island (scripts/data/visitor_months.json)."""
+    D, y = BT.DATA, BT.DATA["year"]
+    app, name = {k: ISL[k]["app"] for k in ORDER}, {k: ISL[k]["label"] for k in ORDER}
+    isl = {k: D["islands"][app[k]] for k in ORDER}
+    crowd, price = {k: BT.crowds(app[k])[0] for k in ORDER}, {k: BT.prices(app[k])[0] for k in ORDER}      # from the lowest up
+    state = BT.ranked(D["state"]["per_day"], lambda v: round(v, -3))
+    quiet = state[0][1][0]
+    fewest = min(ORDER, key=lambda k: sum(isl[k]["per_day"]))
+    low, top = (f(ORDER, key=lambda k: sum(isl[k]["hotel_usd"])) for f in (min, max))
+    # What the page says of all four islands at once has to be true of each of them, and what it says of every month of each month.
+    first_in = lambda k, field, f: all(f(ORDER, key=lambda i: isl[i][field][m]) == k for m in range(12))                # noqa: E731
+    if not (all(quiet in price[k][0][1] and price[k][-1][1] == ["December"] and crowd[k][0][1][0] in ("September", "October") for k in ORDER)
+            and first_in(fewest, "per_day", min) and first_in(low, "hotel_usd", min) and first_in(top, "hotel_usd", max)):
+        raise ValueError("best time to visit Hawaiʻi: a sentence about all islands or all months no longer holds, read best_time() again")
+    guide = lambda k: "/" + BT.GUIDES[app[k]]["file"][:-5]                                                               # noqa: E731
+    th = lambda t: f"<th {M.YTH}>{t}</th>"                                                                               # noqa: E731
+    td = lambda t: f"<td {M.YTD}>{t}</td>"                                                                               # noqa: E731
+    heads = "".join(th(f'<a href="{guide(k)}">{e(name[k])}</a>') for k in ORDER)
+
+    def year(show, columns):
+        """twelve rows, with the lowest and the highest of each column in bold"""
+        ends = [(min(map(show, c), key=BT.number), max(map(show, c), key=BT.number)) for c in columns]
+        cell = lambda t, x: td(f"<strong>{t}</strong>" if t in x else t)                                                 # noqa: E731
+        return "".join(f"<tr>{td(month)}{''.join(cell(show(c[m]), x) for c, x in zip(columns, ends))}</tr>" for m, month in enumerate(M.MONTHS))
+    people = [isl[k]["per_day"] for k in ORDER] + [D["state"]["per_day"]]
+    six = M.YTABLE.replace("font-size:13.5px", "font-size:clamp(12px,3.4vw,13.5px)")                                       # six columns on a phone 360 pixels wide
+    body = (f'<div class="grp"><h2>Visitors in Hawaiʻi on an average day, by month</h2>{six}<caption {M.CAP}>{y}, to the nearest thousand. Bold: '
+            f'the lowest and the highest of the year</caption><tr>{th("Month")}{heads}{th("All islands")}</tr>{year(BT.thousand, people)}</table></div>'
+            '<p class="note">These are the people who were on the island on an average day of the month, by the State of Hawaiʻi\'s count. That says more about a crowd '
+            "than how many arrived: February is short, and winter visitors stay longer.</p></div>"
+            f'<div class="grp"><h2>What a hotel night costs, by month</h2>{M.YTABLE}<caption {M.CAP}>{y}, average price of a room for one night. Bold: the lowest '
+            f'and the highest of the year</caption><tr>{th("Month")}{heads}</tr>{year(lambda v: f"${v}", [isl[k]["hotel_usd"] for k in ORDER])}</table></div>'
+            '<p class="note">Maui stands for Maui County, with Molokaʻi and Lānaʻi. An average for a whole month hides the weeks inside it, and it leaves out what a hotel '
+            "adds in fees and tax. Ask for the price of your own dates.</p></div>")
+    wet, stations, other = wetter_in_winter()
+    pick = [("Fewer people and lower prices", f"{BT.join(state[0][1] + state[1][1])}. {BT.join(state[2][1])} comes next, with about {state[2][0]:,} visitors in the State on an average day."),
+            ("Small waves on the north shores", 'May to September. From November to March the same beaches have their biggest waves: '
+             f'<a href="{WM.PAGE}">waves by month, beach by beach</a>.'),
+            ("Big winter waves, watched from the dry sand", 'November to February on the North Shore of Oʻahu. Stay well back from the water, and look for a '
+             '<a href="/hawaii/high-surf-warning-today">High Surf Warning</a> on the day.'),
+            ("Humpback whales", f'January to March is the peak of the season (<a href="{WHALES}" rel="noopener">NOAA, Humpback Whale National Marine Sanctuary</a>).'),
+            ("Less rain", f"May to September. {wet} of the {stations} weather stations we compare get more rain from November to March. The other one is {BT.join(other)}, where "
+             "summer is the wet season."),
+            ("Months to book early", f"December, the most expensive month on all four islands, and {BT.join(state[-1][1])}, the busiest one in the State."),
+            ("Hurricane season", f'June 1 to November 30 (<a href="{STORMS}" rel="noopener">Central Pacific Hurricane Center</a>), so {BT.join(state[0][1] + state[1][1])}, the '
+             "quiet months, fall in it.")]
+    body += ('<div class="grp"><h2>Which month fits your trip?</h2><ul class="list" style="margin:0 0 0 18px">'
+             + "".join(f'<li style="margin-bottom:8px"><strong>{e(a)}:</strong> {b}</li>' for a, b in pick) + "</ul></div>")
+    lines = ""
+    for k in ORDER:
+        c, p, months = crowd[k], price[k], M.ISL[app[k]]
+        surf = f"/{months['dir']}/{months['stem'].removesuffix('-in-')}-surf-season-when-each-shore-is-calm"
+        lines += (f'<h3 style="margin:14px 0 4px">{e(name[k])}{" (the Big Island)" if k == "big-island" else ""}</h3><p class="note">Quietest in {BT.join(c[0][1])} with about '
+                  f"{c[0][0]:,} visitors on an average day, busiest in {BT.join(c[-1][1])} with about {c[-1][0]:,}. A hotel night runs from ${p[0][0]} in {BT.join(p[0][1])} to "
+                  f'${p[-1][0]} in {BT.join(p[-1][1])}. More: <a href="{guide(k)}">best time to visit {e(name[k])}</a> &middot; '
+                  f'<a href="/{M.YEAR[app[k]]["file"][:-5]}">weather by month</a> &middot; <a href="{surf}">surf season by shore</a></p>')
+    body += f'<div class="grp"><h2>Island by island</h2>{lines}</div>'
+    links_to = lambda month: "".join(td(f'<a href="/{M.ISL[app[k]]["dir"]}/{M.ISL[app[k]]["stem"]}{month.lower()}">{e(name[k])}</a>') for k in ORDER)      # noqa: E731
+    body += ('<div class="grp"><h2>Each month on each island</h2><p class="note">The weather by area, the temperature of the sea, the waves and what goes on in that month.</p>'
+             + M.YTABLE + "".join(f"<tr>{td(month)}{links_to(month)}</tr>" for month in M.MONTHS) + "</table></div></div>")
+    body += ('<div class="grp"><h2>Where the numbers come from</h2><p class="note">Visitors a day and hotel prices are the State of Hawaiʻi\'s for '
+             f'{y} (<a href="{D["sources"]["per_day"]}" rel="noopener">monthly visitor report</a>, <a href="{D["sources"]["hotel"]}" rel="noopener">hotel performance</a>), '
+             f"with its corrected counts where it has published them. We read them through web search on {B.human(D['read'])}. "
+             + (f"For {BT.join([M.MONTHS[m - 1] for m in D['first_counts']])} the visitor number is the first count, which the State corrects later. " if D["first_counts"] else "")
+             + "Visitors on an island are the people who flew to Hawaiʻi. The number for all islands also holds those on Molokaʻi, on "
+             "Lānaʻi and on cruise ships. Rain is NOAA's average for 1991 to 2020. The size of each island is from the "
+             f'<a href="{DATA_BOOK}" rel="noopener">State of Hawaiʻi Data Book</a>.</p></div>')
+    room = {k: sum(isl[k]["per_day"]) / 12 / LAND[k] for k in ORDER}
+    each = lambda k: f"{room[k]:.0f}" if room[k] < 20 else f"{round(room[k], -1):.0f}"                                   # noqa: E731
+    span = lambda k: f"${price[k][0][0]} to ${price[k][-1][0]}"                                                          # noqa: E731
+    say = lambda x: f"{BT.join(x[1])} with about {x[0]:,}"                                                               # noqa: E731
+    where = lambda k: "in Maui County" if k == "maui" else f"on {name[k]}"                                               # noqa: E731
+    others = [k for k in ORDER if k not in (low, top)]
+    qa = [("What is the least crowded month to visit Hawaiʻi?",
+           f"{quiet}. On an average day of {quiet} {y} about {state[0][0]:,} visitors were in the State, the fewest of the year. Next came {say(state[1])}, then {say(state[2])}. "
+           "On each island September or October had the fewest."),
+          ("What is the cheapest month to visit Hawaiʻi?",
+           f"{quiet}, by the price of a hotel room. In {y} the average night cost the least then on every island: "
+           + ", ".join(f"${price[k][0][0]} {where(k)}" for k in ORDER) + ". December cost the most on all four: " + ", ".join(f"${price[k][-1][0]} {where(k)}" for k in ORDER) + "."),
+          ("When is Hawaiʻi most crowded?",
+           f"In {say(state[-1])} visitors on an average day of {y}, then {say(state[-2])} and {say(state[-3])}. It differs by island: "
+           + ", ".join(f"{name[k]} was busiest in {BT.join(crowd[k][-1][1])}" for k in ORDER) + "."),
+          ("Which Hawaiian island is the least crowded?",
+           f"{name[fewest]} had the fewest visitors in every month of {y}, {crowd[fewest][0][0]:,} to {crowd[fewest][-1][0]:,} on an average day. By its size it is Hawaiʻi Island, "
+           f"the Big Island, which is larger than all the others together: about {each('big-island')} visitors for each square mile, against about {each('kauai')} on Kauaʻi, {each('maui')} on Maui "
+           f"and {each('oahu')} on Oʻahu."),
+          ("Which Hawaiian island has the cheapest hotels?",
+           f"{name[low]}, in every month of {y}: {span(low)} a night on average. {'Maui County' if top == 'maui' else name[top]} costs the most in every month, {span(top)}. "
+           + " and ".join(f"{name[k]}, {span(k)}," for k in others) + " lie in between.")]
+    lede = (f"{BT.join(state[0][1] + state[1][1])} are the quietest months in Hawaiʻi, and {quiet} is the cheapest. In {y} the average hotel night cost the least then on every island. "
+            f"{state[-1][1][0]} had the most visitors, December the highest prices. Below are both numbers for each month on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.")
+    return shell(BT.STATEWIDE[7:-5], "Best Time to Visit Hawaiʻi: Crowds and Prices by Month",
+                 f"{BT.join(state[0][1] + state[1][1])} have the fewest visitors, {quiet} the lowest hotel prices. Both numbers for each month on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
+                 "Best time to visit Hawaiʻi: crowds and prices by month", "Best time to visit", lede, body, qa, [])
+
+
 # ── check a beach before you go ─────────────────────────────────────────────
 # ── videos ──────────────────────────────────────────────────────────────────
 # Our own YouTube videos, one per matching page. Nothing loads from YouTube until the
@@ -535,7 +653,8 @@ def versus(data, a, b):
     num = {}
     for k in (a, b):
         d = data[k]
-        num[k] = dict(n=len(d), lg=sum(1 for x in d if T.guarded(x)), sn=sum(1 for x in d if B.does(x, "snorkel")), hz=sum(1 for x in d if B.warn(x)))
+        there = [x for x in d if not x.get("park_closed")]      # no tower and no snorkeling at a park that its agency has closed
+        num[k] = dict(n=len(d), lg=sum(1 for x in there if T.guarded(x)), sn=sum(1 for x in there if B.does(x, "snorkel")), hz=sum(1 for x in d if B.warn(x)))
     st = STATION[a] + STATION[b]
     th = "".join(f"<th>{e(n)}</th>" for n, _ in st)
     trs = "".join(f"<tr><td>{m}</td>" + "".join(f"<td>{NORMALS[s][i][0]:.0f}°F, {NORMALS[s][i][2]:.1f} in</td>" for _, s in st) + "</tr>" for i, m in enumerate(MONTHS))
@@ -554,7 +673,9 @@ def versus(data, a, b):
     body = ('<div class="grp"><h2>Pick by what the trip is for</h2><ul class="list">' + "".join(f"<li><strong>{e(q)}:</strong> {e(t)}</li>" for q, t in rows) + "</ul></div>"
             + side(a) + side(b)
             + f'<div class="grp"><h2>The beaches, by the numbers</h2><table class="rd"><tr><th></th><th>{e(ca)}</th><th>{e(cb)}</th></tr>{cnt}</table>'
-            f'<p class="note">Counted from the beaches on the OceanSafe map, which does not hold every beach. Lifeguard lists: '
+            f'<p class="note">Counted from the beaches on the OceanSafe map, which does not hold every beach.'
+            + "".join(e(f" {S.nm(x)} is not counted for lifeguards or snorkeling while its park is closed ({P.shut_words(x)}).") for k in (a, b) for x in data[k] if x.get("park_closed"))
+            + f' Lifeguard lists: '
             f'<a href="/{a}/best/{a}-beaches-with-lifeguards">{e(ISL[a]["label"])}</a>, <a href="/{b}/best/{b}-beaches-with-lifeguards">{e(ISL[b]["label"])}</a>.</p></div>'
             + f'<div class="grp"><h2>Weather by month: average high and rain</h2><table class="rd"><tr><th>Month</th>{th}</tr>{trs}</table>'
             f'<p class="note">NOAA 1991 to 2020 averages for each airport: {e(year)}. One airport does not stand for a whole island. Windward sides and mountains are wetter.</p></div>'
@@ -1150,6 +1271,7 @@ VS = [(pair_slug(a, b), " vs ".join("Big Island" if k == "big-island" else SHORT
 PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("calm-beaches-in-winter", "Calm side in winter"),
          ("waves-by-month", "Waves by month, beach by beach"),
+         (BT.STATEWIDE[7:-5], "Best time to visit: crowds and prices by month"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
          ("state-park-fees", "What the parks charge visitors"),
@@ -1181,6 +1303,7 @@ def build(only=()):
     make = {"hawaii/lifeguarded-beaches.html": lambda: lifeguards(data)[0],
             "hawaii/calm-beaches-in-winter.html": lambda: calm_side(data),
             "hawaii/waves-by-month.html": lambda: waves_by_month(data),
+            BT.STATEWIDE: best_time,
             "hawaii/check-a-beach-before-you-go.html": check_page,
             "hawaii/waterfalls.html": lambda: waterfalls(data),
             "hawaii/state-park-fees.html": park_fees,
