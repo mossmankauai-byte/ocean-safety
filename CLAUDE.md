@@ -382,6 +382,18 @@ read at an offset around the hit.
   `node tests/plan-shore/land.mjs` reads the days. After a change run `node scripts/build_assistant_data.mjs`, `build_place_pages.py`, `build_near_pages.py`,
   `build_trail_pages.py`, `build_things_to_do.py`, `build_hawaii_pages.py` for a waterfall or a price in the file above, `python3 scripts/live_map.py` and
   `node scripts/page_alert.mjs --asset`. The four rainy day pages follow with the daily job (`build_map_pages.py`).
+- "Is ... open today?" on 82 activity pages is answered by `scripts/opening_hours.py` from two places. The hours are the card's own, read into days and
+  times by the app's `_readHours`. `scripts/data/hours_read.json` holds what a card has no room for: the holidays, where and on which day the hours were
+  read, and a reason for each page that does not ask. Nothing rebuilds these pages daily, so `assets/open-today.js` adds the sentence for today by the
+  clock in Hawaiʻi, in `data-nosnippet`. A page says "by its regular hours", never "open now": a storm or work can close a place, and nobody tells us.
+  A card names its holidays in a sentence of its own, ". Closed Thanksgiving and Christmas Day", and never gives other hours for one there, because
+  a clause with times and no weekday counts for every day. Until Dec 28 2026 twelve cards left theirs out, so the plan for New Year's Day offered places that are shut.
+- On Thanksgiving, Christmas Day and New Year's Day a place is called open only where we have read that it is, and no farmers market is: few say what
+  they do. `_holidayShut`, `_publicHoliday` and `_bigHoliday` in `index.html` hold the rule for the day plan, the bar that says open or closed and the
+  markets, `holiday` in `scripts/build_map_pages.py` for the market and rainy day pages, `bigHoliday` in `netlify/functions/mcp.mjs` for the connector.
+  After a change to the `hours` of an activity or to `hours_read.json` run `python3 scripts/build_place_pages.py`, `python3 scripts/live_map.py` and
+  `python3 scripts/test_opening_hours.py`, which holds every page to its card on every day through the end of next year. A page knows the holidays until the
+  end of the year after it was built: the check fails 60 days before they run out, so run the first two once each fall.
 - `things-to-do-maui.html` and `things-to-do-oahu.html`, and the same two guides in `scripts/data/guide_content_*.json`, are written from the cards by
   `scripts/build_things_to_do.py`: every place by area with the start of its tip, each sentence that names a danger, its price and its hours, then the
   trails, what is free and what is fine in the rain. Both had been written once in December 2026 and stood still: they promised a monk seal at an aquarium
@@ -415,8 +427,10 @@ read at an offset around the hit.
   (Kauaʻi's are in `closed` of `scripts/data/kauai_lists.json`). Its records are out of `data/*.js`, and its `line` stands under the intro of every
   food or gift list that would hold it, because guidebooks still send people there. A place that expects to open again may keep one card, in `acts`,
   with hours that open "Closed for now": the app reads those words (`_shutNow` in `index.html`), so no day plan and no row of places nearby offers it,
-  `scripts/export_places.mjs` takes its tags off, so no list for kids or rain holds it, and its page asks "Is it open?" first. Punaluʻu Bake Shop is the
-  one, since Hurricane Lala flooded it in August 2026. The restaurants, trucks, bars and shops of the three islands were looked up on Dec 26 2026, the
+  `scripts/export_places.mjs` takes its tags off, so no list for kids or rain holds it, and its page asks "Is it open?" first. Punaluʻu Bake Shop is
+  one, since Hurricane Lala flooded it in August 2026. Puʻukoholā Heiau is the other: the National Park Service closed the site in December 2026 for a power
+  outage, and `pages` in its entry names the three pages kept by hand that say so. The day it opens its hours are "8:30am to 4:30pm daily, holidays included",
+  its price "Free", and it gets an entry in `hours_read.json`. The restaurants, trucks, bars and shops of the three islands were looked up on Dec 26 2026, the
   supermarkets only in part. The search that finds a closure: the name with yelp.com as the only site, because Yelp puts CLOSED or TEMP. CLOSED and the
   month in the title. A listing lags, so say who says it. The day a place opens: put its records back from git history, the old hours, price and tip on the card, take it out of the file, then run
   `node scripts/build_assistant_data.mjs`, `build_gift_pages.py`, `build_food_pages.py`, `build_place_pages.py`, `build_near_pages.py`,
@@ -626,7 +640,9 @@ read at an offset around the hit.
   there. `OS_NOTICES` in `dashboard.html` holds the surf alerts, the State's water advisories and the river gauges: under an alert no wave height is
   shown, an answer older than 45 minutes never reads as "no alert", and a boat or a beach names an alert that starts within 24 hours and is not green
   until then, as in the guide. A closed park or trail (`park_closed` and `status`, copied from the records by the script above) is in no list and stands in the
-  line "Not today". The rule for which beach an alert covers is a copy that `python3 scripts/sync_nws_copies.py` writes. The picks are for Kauaʻi only,
+  line "Not today". So is a sight that its card calls shut on this weekday or holiday, or for the rest of the day (`hoursShut`): until Dec 28 2026 the tab called
+  the Kauaʻi Museum good for a rainy Sunday, when it is shut. The rule for which beach an alert covers and the functions that read the hours are copies
+  that `python3 scripts/sync_nws_copies.py` writes, the second ones into the two older copies of the app too. The picks are for Kauaʻi only,
   as the tables are. After a change to the tab, to the alert rule or to a closure, run `node tests/dashboard/run.mjs`: it opens the tab on made up days,
   without a browser.
 - A card prints no review score (Yelp, AllTrails, Google) and no note to ourselves ("verify", "coordinates"): the score is old the next day, and 140 cards

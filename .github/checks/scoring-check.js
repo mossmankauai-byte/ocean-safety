@@ -13,6 +13,9 @@
  *   h. a place whose hours open with "Closed for now" is in no day plan
  *   i. a place that its own hours call closed on a weekday is in no plan for that day, and the
  *      app's reader of those hours (_openAt) gets a set of real examples right
+ *   j. the holidays that a card names are read by their date (_holidayShut), public holidays are the
+ *      federal and the State ones of 2027, and on Thanksgiving, Christmas Day and New Year's Day no
+ *      card draws an "Open now" bar and no market counts as open
  * Part 3, paid offers: on every beach sheet, each affiliate link or tour widget sits after the
  *   conditions block (never on the safety card) and the sheet carries a disclosure line.
  * Part 2, golden file: the verdict for every beach under five fixed conditions is compared to
@@ -63,7 +66,7 @@ function serve() {
   const br = await pw.chromium.launch();
   const fails = [];
   const verdicts = {};
-  let closingDays = 0;
+  let closingDays = 0, markets = 0;
   // One load: one island under one fixed condition, in its own browser context. It shares nothing
   // with the other loads, so several run side by side. It returns its own failures and verdicts.
   const load = async (island, name, g) => {
@@ -89,7 +92,7 @@ function serve() {
           for (const b of B) { const c = await getCond(b); r[b.id] = { s: score(b, c, ints), w: !!b.warning_only }; }
           return r;
         };
-        const res = { island: (typeof ACTIVE !== 'undefined' && ACTIVE.slug) || null, fails: [], golden: {}, closingDays: 0 };
+        const res = { island: (typeof ACTIVE !== 'undefined' && ACTIVE.slug) || null, fails: [], golden: {}, closingDays: 0, markets: 0 };
         const now = await run(live);
         for (const [id, x] of Object.entries(now)) {
           const s = x.s, best = Object.values(s.sc || {});
@@ -153,6 +156,45 @@ function serve() {
             for (const [d, t] of shutAt) if (_openAt(hours, d, t)) res.fails.push(`"${hours}" reads as open on ${WD[d]} at ${t}`);
           }
           _planDayOutlook = outlook;
+          // Rule j. [hours, dates it is shut, dates it is not]. In 2027 July 4 is a Sunday and Christmas Day a Saturday, so the day off is July 5
+          // and December 24.
+          const utc = (d) => new Date(d + 'T12:00:00Z'), year = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i, 12)).toISOString().slice(0, 10));
+          const holidays = ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-11', '2027-06-18', '2027-06-19', '2027-07-04', '2027-07-05', '2027-08-20', '2027-09-06', '2027-10-11', '2027-11-11', '2027-11-25', '2027-12-24', '2027-12-25', '2027-12-31'];
+          const read = year.filter((d) => _publicHoliday(utc(d))); if (read.join() !== holidays.join()) res.fails.push(`the public holidays of 2027 read as ${read.join(', ')}`);
+          const three = "9am to 4pm daily. Closed Thanksgiving, Christmas and New Year's Day", workdays = year.filter((d) => !holidays.includes(d));
+          for (const [hours, shutOn, openOn] of [
+            [three, ['2026-11-26', '2026-12-25', '2027-01-01', '2027-11-25'], ['2026-11-19', '2026-11-27', '2026-12-24', '2026-12-31', '2027-07-04', '2027-12-24']],
+            ["9am to 5pm daily, last entry 4pm. Closed Thanksgiving, December 24, Christmas Day and New Year\u2019s Day", ['2026-12-24', '2026-12-25', '2027-01-01'], ['2026-12-23', '2026-12-31']],
+            ['9am to 4pm Tue to Fri. Closed on major holidays', holidays, workdays],
+            ['Wed to Sat 10am to 4pm. Closed most major federal holidays', holidays, workdays],
+            ["8am to 5pm daily, closed New Year's Eve", ['2026-12-31'], ['2027-01-01', '2026-12-24']],
+            ['8am to 5pm daily. Closed Christmas Eve', ['2026-12-24'], ['2026-12-25']],
+            ['8am to 5pm daily except July 4', ['2027-07-04'], ['2027-07-05', '2027-01-01']],
+            ['10am to 5pm Mon to Sat, closed Sun, open holidays', [], holidays],
+            ['Closed Sun but open on holidays', [], holidays],
+            ['Noon to 9pm Thu to Tue. Closed Wed. Open some Wednesdays around the holidays', [], holidays],
+            ['Closed until January 1, 2027', [], ['2027-01-01']],
+            ['9am to 4pm Mon to Fri, holidays included', [], holidays], ['', [], holidays]
+          ]) {
+            for (const d of shutOn) if (!_holidayShut(hours, utc(d))) res.fails.push(`"${hours}" reads as open on ${d}`);
+            for (const d of openOn) if (_holidayShut(hours, utc(d))) res.fails.push(`"${hours}" reads as shut on ${d}`);
+          }
+          const clock = Date.now, hourNow = pcHnow, on = (d, h, f) => { Date.now = () => Date.parse(`${d}T10:00:00-10:00`); pcHnow = () => h; try { return f(); } finally { Date.now = clock; pcHnow = hourNow; } };
+          const bar = (d, h, hours, who = 'Open') => on(d, h, () => (/<b>(.*?)<\/b>/.exec(pcHoursBar(pcDailyRange(hours), who)) || [, ''])[1]), xmas = '9:30am to 5:30pm daily. Closed Christmas Day';
+          for (const [d, h, hours, says, who] of [
+            ['2026-12-28', 10, xmas, 'Open now'], ['2026-12-28', 20, xmas, 'Closed for today'], ['2026-12-28', 10, three, 'Open now'],      // the sentence about a holiday does not take the bar away
+            ['2026-12-25', 10, xmas, ''], ['2026-12-24', 10, xmas, ''], ['2026-12-31', 10, xmas, 'Open now'], ['2026-12-31', 10, three, ''],     // shut today, or tomorrow
+            ['2026-12-25', 10, '7am to 7pm daily', ''], ['2027-01-01', 10, '7am to 7pm daily', ''], ['2027-11-25', 10, '7am to 7pm daily', ''],   // a card that names no holiday
+            ['2026-12-31', 10, '7am to 7pm daily', 'Open now'], ['2026-12-31', 20, '7am to 7pm daily', ''], ['2027-01-02', 20, '7am to 7pm daily', 'Closed for today'],
+            ['2026-12-25', 10, 'Open 24 hours', 'Open 24 hours'], ['2026-12-25', 10, '8am to 4:45pm daily', 'Lifeguard on duty now', 'Lifeguard'],
+            ['2026-12-28', 10, '9am to 4pm Tue to Sat. Closed Christmas Day', '']                                                                  // weekdays: never a bar
+          ]) if (bar(d, h, hours, who) !== says) res.fails.push(`"${hours}" on ${d} at ${h}: the bar says "${bar(d, h, hours, who)}", not "${says}"`);
+          for (const m of FMARKETS) for (const [d, week] of [['2026-11-26', '2026-12-03'], ['2026-12-25', '2027-01-08'], ['2027-01-01', '2027-01-08']]) {
+            const wd = utc(d).getUTCDay(), s = mktSlots(m).find((x) => x.days.includes(wd)); if (!s) continue;
+            const at = { day: wd, min: s.start_min + 1 }; res.markets++;
+            if (on(d, 10, () => mktIsOpen(m, at))) res.fails.push(`${m.id} counts as open on ${d}, a holiday`);
+            if (!on(week, 10, () => mktIsOpen(m, at))) res.fails.push(`${m.id} does not count as open on ${week}, a regular day of its own`);
+          }
           const shoreBig = await run(Object.assign({}, live, { shores: shoreSet(3) }));
           const big = await run(Object.assign({}, live, { surf: (live.surf || base.surf) * 2 + 1 }));
           const wet = await run(Object.assign({}, live, { rain: 600, rain72: 200 }));
@@ -191,7 +233,7 @@ function serve() {
       if (out.island && out.island !== island) fails.push(`${island}: page loaded ${out.island} instead`);
       out.fails.forEach(f => fails.push(`${island} ${name}: ${f}`));
       await ctx.close();
-      return { key: `${island}/${name}`, fails, golden: out.golden, closingDays: out.closingDays };
+      return { key: `${island}/${name}`, fails, golden: out.golden, closingDays: out.closingDays, markets: out.markets };
   };
   // Every wait inside a load is the same as before. Only the order in time changes: as many loads
   // at once as the machine has cores (4 on a GitHub runner), never more, so a load is not slowed by
@@ -204,9 +246,10 @@ function serve() {
   let next = 0;
   const worker = async () => { for (let i = next++; i < jobs.length; i = next++) done[i] = await load(...jobs[i]); };
   await Promise.all(Array.from({ length: Math.max(1, Math.min(4, os.cpus().length, jobs.length)) }, worker));
-  for (const r of done) { fails.push(...r.fails); verdicts[r.key] = r.golden; closingDays += r.closingDays; }
+  for (const r of done) { fails.push(...r.fails); verdicts[r.key] = r.golden; closingDays += r.closingDays; markets += r.markets; }
   await br.close(); srv.close();
   if (!closingDays) fails.push('no plan holds a place with a closing day, so rule i was not tested');
+  if (!markets) fails.push('no market has a regular day on a holiday, so rule j was not tested');
 
   if (update) {
     fs.writeFileSync(goldenPath, JSON.stringify(verdicts, null, 1) + '\n');

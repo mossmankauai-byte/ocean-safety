@@ -28,6 +28,7 @@ import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 import build_place_pages as PP  # noqa: E402
 import market_times as MT  # noqa: E402
+import opening_hours as OH  # noqa: E402
 
 ROOT, SITE, e = T.ROOT, T.SITE, T.e
 DATA_KEY = SH.DATA_KEY
@@ -36,6 +37,16 @@ DAYS = MT.DAYS
 NOW = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=10)
 DAY = NOW.date()
 STAMP = DAY.isoformat()
+
+
+def holiday(day):
+    """(Thanksgiving, Christmas Day or New Year's Day when the day is one of them, a sentence when the day after it is one).
+    No market is called open on those three: some skip a holiday, and no record says which."""
+    nxt = OH.big_day(day + datetime.timedelta(1))
+    return OH.big_day(day), f" That is {nxt}, when some markets stay shut." if nxt else ""
+
+
+BIG, EVE = holiday(DAY)
 
 
 def long_day(d):
@@ -101,9 +112,14 @@ def said(items, d):
 def markets_desc(lab, today, answer):
     """The search description of a markets today page: the answer, with as much of each market as 160 characters hold."""
     head = f"{lab} farmers markets open today, {long_day(DAY)}"
+    rest = f"{len(today)} {head}, with hours and address, tomorrow's and the rest of the week, each on the live map."
+    if not today: rest = f"No {lab} farmers market in OceanSafe's records is open today, {long_day(DAY)}. The next ones, with hours and address, each on the live map."
+    if BIG and today:
+        head = f"Today is {BIG}, when some farmers markets stay shut. A regular day on {lab}"
+        rest = f"Today is {BIG}, when some {lab} farmers markets stay shut. Which ones have a regular day, with hours, and the rest of the week."
     opens = [f"{T.clean(p['name'])} {hours(p, dow(DAY)).replace(':00 ', ' ')}" for p in today]
     tries = [answer] + ([f"{head}: {'; '.join(opens)}.", f"{head}: {', '.join(T.clean(p['name']) for p in today)}."] if today else [])
-    return next((t for t in tries if len(t) <= 160), f"{len(today)} {head}, with hours and address, tomorrow's and the rest of the week, each on the live map.")
+    return next((t for t in tries if len(t) <= 160), rest)
 
 
 def markets_today(key, markets, style):
@@ -115,29 +131,32 @@ def markets_today(key, markets, style):
     today, tomorrow = by[now], by[then]
     nxt = next((d for d in ((now + k) % 7 for k in range(1, 8)) if by[d]), None)
     n = len(today)
-    if n:
+    if n and BIG:
+        answer = (f"Today, {long_day(DAY)}, is {BIG}, and some farmers markets skip a holiday. OceanSafe's records do not say which do. "
+                  f"{'These have' if n > 1 else 'This one has'} a regular day on {lab} today: {said(today, now)}. Ask the market before you drive.")
+    elif n:
         answer = (f"{n} {lab} farmers market{'s are' if n > 1 else ' is'} open today, {long_day(DAY)}, in OceanSafe's records: {said(today, now)}.")
     else:
         answer = f"No {lab} farmers market in OceanSafe's records is open today, {long_day(DAY)}."
         if nxt is not None: answer += f" The next ones are on {DAYS[nxt]}: {said(by[nxt], nxt)}."
-    h1 = f"{lab} farmers markets open today: {long_day(DAY)}"
+    h1 = f"{lab} farmers markets {f'on {BIG}' if BIG else 'open today'}: {long_day(DAY)}"
     body = f'<h1>{e(h1)}</h1>\n<p class="lede">{e(answer)} Tap a market to open it on the live map.</p>\n{updated()}\n'
     if today:
-        body += f'<div class="grp"><h2>Open today, {DAYS[now]}</h2>{"".join(market_row(key, p, isl, now) for p in today)}</div>\n'
+        body += f'<div class="grp"><h2>{"A regular day" if BIG else "Open today"}, {DAYS[now]}</h2>{"".join(market_row(key, p, isl, now) for p in today)}</div>\n'
     if tomorrow:
         body += f'<div class="grp"><h2>Tomorrow, {DAYS[then]}</h2>{"".join(market_row(key, p, isl, then) for p in tomorrow)}</div>\n'
     for d in ((now + k) % 7 for k in range(2, 7)):
         if by[d]: body += f'<div class="grp"><h2>{DAYS[d]}</h2>{"".join(market_row(key, p, isl, d) for p in by[d])}</div>\n'
     qa = [(f"What farmers markets are open on {lab} today?", answer),
           (f"What farmers markets are open on {lab} tomorrow?",
-           (f"Tomorrow, {DAYS[then]}: {said(tomorrow, then)}." if tomorrow else f"None in OceanSafe's records tomorrow, {DAYS[then]}.")),
+           (f"Tomorrow, {DAYS[then]}: {said(tomorrow, then)}.{EVE}" if tomorrow else f"None in OceanSafe's records tomorrow, {DAYS[then]}.")),
           (f"Is there a map of {lab} farmers markets?",
            f"Yes. The free OceanSafe map shows every market next to the beaches and trails: {SITE}/?island={isl['app']} . "
            "Each market on this page links to the map opened on that market.")]
     qa += PP.gone_qa(key)
     body += '<p class="note">Days and hours are from OceanSafe\'s records. Markets close on some holidays and in bad weather, so check with the market before you drive.</p>\n'
     body += SH.faq_block(qa)
-    title = f"{lab} farmers markets open today, {long_day(DAY)} | OceanSafe"
+    title = f"{lab} farmers markets {f'on {BIG}, {DAY:%B} {DAY.day}' if BIG else f'open today, {long_day(DAY)}'} | OceanSafe"
     desc = markets_desc(lab, today, answer)
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/{key}/markets/">{e(lab)} farmers markets</a> &rsaquo; Open today'
     cta = (f'<a class="cta" href="/?island={isl["app"]}">Open the {e(lab)} map in OceanSafe →'
@@ -240,8 +259,8 @@ def rainy_day(key, acts, markets, style):
                  f'that is rising or brown: flash floods can rise in minutes. <a href="{NWS_FLOOD}" rel="noopener">National Weather Service flood tips</a>.</p></div>\n')
     today = on_day(markets, dow(DAY))
     if today:
-        body += (f'<div class="grp"><h2>Farmers markets open today, {e(DAYS[dow(DAY)])}</h2>{"".join(market_row(key, p, isl, dow(DAY)) for p in today)}'
-                 '<p class="note">Some markets close in bad weather. Check with the market before you drive.</p></div>\n')
+        body += (f'<div class="grp"><h2>Farmers markets {"with a regular day" if BIG else "open"} today, {e(DAYS[dow(DAY)])}</h2>{"".join(market_row(key, p, isl, dow(DAY)) for p in today)}'
+                 f'<p class="note">{f"Today is {BIG}, and some markets skip a holiday. " if BIG else ""}Some markets close in bad weather. Check with the market before you drive.</p></div>\n')
     body += (f'<div class="grp"><h2>Before you swim after rain</h2><p class="note">Heavy rain can push brown water out of stream mouths. '
              'Lifeguards and park staff post warning signs, or close the water, for brown water. '
              f'<a href="{isl["hub"]}">See today\'s readings for each {e(lab)} beach</a>, which include the day\'s rain.</p></div>\n')
@@ -257,7 +276,7 @@ def rainy_day(key, acts, markets, style):
           (f"Is there a map of rainy day places on {lab}?",
            f"Yes. Each place on this page opens on the free OceanSafe map, next to the beaches and trails: {SITE}/?island={app} .")]
     if today:
-        qa.append((f"Are any {lab} farmers markets open today?", f"Today, {long_day(DAY)}: {said(today, dow(DAY))}. Some markets close in bad weather."))
+        qa.append((f"Are any {lab} farmers markets open today?", f"Today, {long_day(DAY)}{f', is {BIG}, and some markets skip a holiday. A regular day for' if BIG else ''}: {said(today, dow(DAY))}. Some markets close in bad weather."))
     body += SH.faq_block(qa)
     body += (f'<div class="grp"><h2>Where this comes from</h2><ul class="list"><li>Which side is wetter: the '
              f'<a href="{RAIN_ATLAS}" rel="noopener">Rainfall Atlas of Hawaiʻi</a>, University of Hawaiʻi at Mānoa.</li>'

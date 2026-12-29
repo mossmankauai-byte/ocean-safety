@@ -12,6 +12,8 @@ Rules:
   * Review counts and star ratings are dropped, and so is any field still marked
     [verify]. Activities tagged as a beach are left out: the beach pages cover them.
   * T.check runs on every page: no verdict, no death or rescue count, no dashes.
+  * "Is it open today?" on an activity page is answered by scripts/opening_hours.py, from the hours on the card and
+    what the place says of holidays. assets/open-today.js adds the sentence for the day the page is read on.
   * The page stays a page. It does not send the visitor on to the app as it loads.
     These pages did that until Dec 26 2026, and Google filed them under "Page with
     redirect" and left them out of search. The button is the way to the map.
@@ -35,6 +37,7 @@ from no_road import apart  # noqa: E402
 from market_times import DAYS, days, runs, say_days, slots, week, when  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
+import opening_hours as OH  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 DATA_KEY = SH.DATA_KEY                      # url folder -> record island
@@ -170,12 +173,13 @@ def map_answer(name, full, what):
             "The link opens the map on this place. It opens in any browser with no sign in and no download.")
 
 
-def ld(name, url, key, kind, crumb_name, qa, full, p, typ):
+def ld(name, url, key, kind, crumb_name, qa, full, p, typ, more=()):
     lab = S.ISLANDS[key]["label"]
     place = {"@type": typ, "name": name, "hasMap": full,
              "geo": {"@type": "GeoCoordinates", "latitude": float(p["lat"]), "longitude": float(p["lon"])}}
     if field(p, "address"): place["address"] = field(p, "address")
     if p.get("website") and not VERIFY.search(p["website"]): place["url"] = p["website"]
+    place.update(more)
     g = [{"@type": "WebPage", "name": name, "url": url, "dateModified": TODAY,
           "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"}, "about": place},
          {"@type": "BreadcrumbList", "itemListElement": [
@@ -260,9 +264,10 @@ CLOSED = {x["card"]: x for v in json.loads((ROOT / "scripts/data/places_closed.j
           for x in v if x.get("card")}
 
 
-def act_desc(name, lab, price, hours):
-    """The search description of one activity: the price first, then the hours, in 160 characters or fewer."""
-    say = [x.rstrip(".") + "." for x in (price, hours) if x]
+def act_desc(name, lab, price, hours, asks=False):
+    """The search description of one activity, in 160 characters or fewer: the price first, then the hours. The other way
+    round on a page that asks whether the place is open today."""
+    say = [x.rstrip(".") + "." for x in ((hours, price) if asks else (price, hours)) if x]
     head = f"{name} on {lab}: " + (" ".join(say) or "hours and price.")
     while len(head) > 160 and ". " in head: head = head[:head.rindex(". ") + 1]
     for tail in (" Who it suits, and a link that opens the live map on it.", " Open it on the live map."):
@@ -278,6 +283,7 @@ def act_page(key, p, style, ctx):
     full = SITE + link
     price, hours, tip = field(p, "price"), field(p, "hours"), field(p, "tip")
     shut = CLOSED[p["id"]] if p.get("shut") else None      # no entry stops the build: a closure needs its source
+    x, today = None if shut else OH.entry(DATA_KEY[key], p["id"]), datetime.date.fromisoformat(TODAY)
     mins = p.get("duration_min") if not shut else None
     tags = set(p.get("tags") or [])
     good = [t for k, t in [("toddler", "toddlers"), ("little_kid", "little kids"), ("school_age", "school age kids"), ("teen", "teens")] if k in tags]
@@ -289,6 +295,9 @@ def act_page(key, p, style, ctx):
                     ("Good for", ", ".join(good)), ("Has", ", ".join(has))] if v)
     qa = []
     if shut: qa.append((f"Is {name} open?", f"No, by what we read on {SH.human(datetime.date.fromisoformat(shut['checked']))}. {shut['line']}"))
+    elif x:
+        qa.append((OH.question(name, x), OH.answer(DATA_KEY[key], p, x, name, hours)))
+        qa += [q for q in (OH.holidays(p, x, name, today), OH.cost(name, price) if price else None) if q]
     elif hours or price: qa.append((f"What are the hours and price for {name}?",
                                   " ".join(x for x in [f"Hours: {hours}." if hours else "", f"Price: {price}." if price else ""] if x)
                                   + " These change, so check with them before you go."))
@@ -296,8 +305,14 @@ def act_page(key, p, style, ctx):
     near_html, near_qa = close_by(key, p, ctx)
     if near_qa: qa.append(near_qa)
     qa.append(map_answer(name, full, "the closure" if shut else "its hours and price"))
-    body = f"""<h1>{e(name)}: {"closed for now" if shut else "hours, price and what to know with kids"}</h1>
-<p class="lede">{e(name)} is on {e(lab)}. {e(tip)}</p>
+    asks, live = OH.title(name, lab, x, price), OH.live(p, x, today)
+    know = "hours, price and what to know with kids" if price else "hours and what to know with kids"
+    h1 = (f"{name}: closed for now" if shut else f"{name}: {know}" if not asks else f"{name}: which {OH.when(x)}, {know}" if x.get("show")
+          else f"Is {name} open today? {know[0].upper()}{know[1:]}")
+    opening = e(OH.lede(p, x, name, lab))
+    if live: opening = f'<span id="open-today" data-week="{e(json.dumps(live[0]))}" data-days="{e(json.dumps(live[1], ensure_ascii=False))}">{opening}</span>'
+    body = f"""<h1>{e(h1)}</h1>
+<p class="lede">{opening} {e(tip)}</p>
 {updated()}
 <table class="rd">{rows}</table>
 {near_html}
@@ -305,12 +320,13 @@ def act_page(key, p, style, ctx):
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Hours, price and what it has: OceanSafe's own record, the same one the app shows.</li>
 {"".join(f'<li>The closure: <a href="{e(u)}" rel="noopener">{e(w)}</a></li>' for w, u in shut["sources"]) if shut else ""}{site_li(p)}
-</ul></div>"""
+</ul></div>{chr(10) + '<script src="/assets/open-today.js" defer></script>' if live else ''}"""
     cta = (f'<a class="cta" href="{e(link)}">Open {e(name)} on the live map →'
            f'<small>The map opens on this place, with the beaches nearby. Free, no signup</small></a>')
-    title = f"Is {name} open? Closed for now, {lab} | OceanSafe" if shut else f"{name}, {lab}: hours, price and map | OceanSafe"
-    desc = shut["desc"] if shut else act_desc(name, lab, price, hours)
-    return url, shell(key, "activities", title, desc, url, name, ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction"),
+    title = f"Is {shut.get('called') or name} open? Closed for now, {lab} | OceanSafe" if shut else asks or f"{name}, {lab}: hours, price and map | OceanSafe"
+    desc = shut["desc"] if shut else act_desc(name, lab, price, hours, bool(asks))
+    return url, shell(key, "activities", title, desc, url, name,
+                      ld(name, url, key, "activities", "family activities", qa, full, p, "TouristAttraction", {} if shut else OH.facts(p, x, price, today)),
                       style, name, body, cta)
 
 

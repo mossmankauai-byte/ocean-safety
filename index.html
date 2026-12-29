@@ -3441,11 +3441,11 @@ let HIKES=[
 
 // FAMILY ACTIVITIES — free or low-cost
 let ACTS=[
-  {id:'anaina_hou',name:'Anaina Hou Playground',n:'Anaina Hou',r:'North Shore',lat:22.2110,lon:-159.4161,
+  {id:'anaina_hou',website:'https://anainahou.org/playground/',name:'Anaina Hou Playground',n:'Anaina Hou',r:'North Shore',lat:22.2110,lon:-159.4161,
    type:'playground',price:'Free',hours:'9am to 7pm daily',duration_min:60,
    tip:'17,000 sqft of play space partly built from recycled milk jugs. Hawaiian-themed structures, skateboard ramp, restrooms.',
    tags:['playground','free','ada','stroller','restrooms','shaded','toddler','little_kid']},
-  {id:'kilauea_lighthouse',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/KilaueaLighthouse,_Kauai,_Hawaii.jpg?width=1600',photo_credit:'Cofgrindr8 / CC BY-SA 4.0',name:'Kīlauea Point Lighthouse',n:'Kilauea Lighthouse',r:'North Shore',lat:22.2317,lon:-159.4019,
+  {id:'kilauea_lighthouse',website:'https://www.fws.gov/refuge/kilauea-point/visit-us',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/KilaueaLighthouse,_Kauai,_Hawaii.jpg?width=1600',photo_credit:'Cofgrindr8 / CC BY-SA 4.0',name:'Kīlauea Point Lighthouse',n:'Kilauea Lighthouse',r:'North Shore',lat:22.2317,lon:-159.4019,
    type:'wildlife',price:'$11 adults / under 16 free',hours:"Wed to Sat 10am to 4pm, last entry 3:30pm. Reservation required, from recreation.gov. Closed most major federal holidays",duration_min:60,
    tip:'Wildlife refuge with seabirds, dolphins, whales (winter). Stroller path to viewing platforms.',
    tags:['wildlife','ada','stroller','restrooms','little_kid','school_age']},
@@ -3461,12 +3461,12 @@ let ACTS=[
    type:'town',price:'Free',hours:'Always open',duration_min:30,
    tip:'Bouncy footbridge across Hanapēpē River, great for kid thrills. Combine with Friday Night Art Walk.',
    tags:['town','free','little_kid','school_age']},
-  {id:'limahuli',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Limahuli_Garden_and_Preserve,_Kauai,_Hawaii_-_general_view.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Limahuli Garden',n:'Limahuli Garden',r:'North Shore',lat:22.220039,lon:-159.575684,stream:1,
-   type:'cultural',price:'$30 ages 13 and up',hours:'Enter 8:15am to 2:15pm Tue to Thu, 8:45am to 2:15pm Fri. The garden closes at 4pm. Closed Sat to Mon',duration_min:90,
+  {id:'limahuli',phone:'(808) 826-1053',website:'https://ntbg.org/gardens/limahuli/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Limahuli_Garden_and_Preserve,_Kauai,_Hawaii_-_general_view.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Limahuli Garden',n:'Limahuli Garden',r:'North Shore',lat:22.220039,lon:-159.575684,stream:1,
+   type:'cultural',price:'$30 ages 13 and up',hours:'Enter 8:15am to 2:15pm Tue to Thu, 8:45am to 2:15pm Fri. The garden closes at 4pm. Closed Sat to Mon, December 24 and Christmas Day',duration_min:90,
    tip:'Garden of native and Polynesian plants in a valley below the cliffs near Hāʻena. A self guided trail with some steep steps, free for ages 12 and under. Reserve first: parking spots open 30 days ahead, and the North Shore Shuttle stops here. Allow extra time: the highway past Hanalei is one lane near Lumahaʻi until June 2027.',
    source_notes:'ntbg.org/gardens/limahuli, read through web search on Dec 26, 2026: open Tuesday to Friday, closed Saturdays until further notice, gate closes 2:15 pm.',
    tags:['cultural','wildlife','school_age','teen']},
-  {id:'kauai_museum',name:'Kauai Museum',n:'Kauai Museum',r:'East Side',lat:21.974966,lon:-159.368286,
+  {id:'kauai_museum',website:'https://www.kauaimuseum.org/',name:'Kauai Museum',n:'Kauai Museum',r:'East Side',lat:21.974966,lon:-159.368286,
    type:'cultural',price:'$15 adults, $10 ages 8 to 17',hours:'9am to 4pm Mon to Fri, 9am to 2pm Sat, closed Sun',duration_min:60,
    tip:'The history of Kauaʻi and Niʻihau in one stone building in downtown Līhuʻe: Hawaiian artifacts, exhibits and a shop with local crafts. Indoors, so it suits a wet day.',
    source_notes:'kauaimuseum.org and gohawaii.com, read through web search on Dec 26, 2026.',
@@ -3498,7 +3498,7 @@ let ACTS=[
    type:'wildlife',price:'Free',hours:'Sunrise to sunset',duration_min:90,
    tip:'Coastal cliff walk from Shipwreck Beach, about 2 miles each way. Hawaiian monk seals haul out on the beaches below. Sea cliffs, blowholes, and ancient sand dunes.',
    tags:['wildlife','scenic','free','school_age','teen','little_kid']},
-  {id:'smiths_garden',name:"Smith's Tropical Paradise",n:"Smith's Garden",r:'East Side',lat:22.0470,lon:-159.3445,stream:1,
+  {id:'smiths_garden',phone:'(808) 821-6895',website:'https://www.smithskauai.com/tropical-paradise-garden/',name:"Smith's Tropical Paradise",n:"Smith's Garden",r:'East Side',lat:22.0470,lon:-159.3445,stream:1,
    type:'wildlife',price:'$10 adults, $5 ages 3 to 12',hours:'8:30am to 4pm, last entry 3pm',duration_min:90,
    tip:'30-acre garden beside the Wailua River with peacocks roaming free, ponds and tropical birds. One listing has it closed on weekends, so call (808) 821-6895 first. The State park fee is extra. The family runs a lūʻau here in the evening.',
    source_notes:'smithskauai.com/tropical-paradise-garden, read through web search on Dec 26, 2026. Yelp lists Saturday and Sunday as closed. The card said $15 and $7.',
@@ -3509,25 +3509,25 @@ let ACTS=[
    tags:['cultural','wildlife','free','school_age','teen']},
 
   // SCENIC
-  {id:'wailua_falls',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Wailua_Falls,_Kauai.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Wailua Falls',n:'Wailua Falls',r:'East Side',lat:22.034014,lon:-159.378838,
+  {id:'wailua_falls',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/wailua-river-state-park/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Wailua_Falls,_Kauai.JPG?width=1600',photo_credit:'Caracas1830 / CC BY-SA 2.5',name:'Wailua Falls',n:'Wailua Falls',r:'East Side',lat:22.034014,lon:-159.378838,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:"Daily 7:00am to 7:45pm. Credit card only",duration_min:20,
    tip:'80-ft twin waterfall featured in the Fantasy Island opening. Roadside viewpoint, no hiking needed. Best light in the morning.',
    tags:['scenic','ada','stroller','parking_easy','toddler','little_kid','school_age','teen']},
-  {id:'opaekaa_falls',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Opaekaa_Falls,_Kauai,_Hawaii.jpeg?width=1600',photo_credit:'Grace808 / CC BY-SA 3.0',name:'ʻOpaekaʻa Falls Lookout',n:'ʻOpaekaʻa Falls',r:'East Side',lat:22.04639,lon:-159.35849,
+  {id:'opaekaa_falls',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/wailua-river-state-park/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Opaekaa_Falls,_Kauai,_Hawaii.jpeg?width=1600',photo_credit:'Grace808 / CC BY-SA 3.0',name:'ʻOpaekaʻa Falls Lookout',n:'ʻOpaekaʻa Falls',r:'East Side',lat:22.04639,lon:-159.35849,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:"Daily 7:00am to 7:45pm. Credit card only. The same ticket covers Wailua Falls",duration_min:15,
    tip:'151-ft waterfall viewable from a roadside lookout above the Wailua River. Cross the road for the river-valley view. Quick stop on the Kuamoʻo Road tour.',
    tags:['scenic','ada','stroller','parking_easy','toddler','little_kid']},
-  {id:'waimea_canyon_lookout',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',lat:22.07176,lon:-159.66168,
+  {id:'waimea_canyon_lookout',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/',name:'Waimea Canyon Lookout',n:'Canyon Lookout',r:'West Side',lat:22.07176,lon:-159.66168,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:30,
    tip:'The widest view of the canyon, with Waipoʻo Falls on the far wall. Near mile marker 10, about 3,400 feet up. The largest lot on the road, with restrooms and a ramp to the lower view. Stairs lead to the upper decks. One payment covers Kōkeʻe and Waimea Canyon.',
    source_notes:'dlnr.hawaii.gov: open since November 7, 2026. The ramp and the stairs from two travel guides, read through web search on Dec 26, 2026.',
    tags:['scenic','ada','stroller','restrooms','parking_easy','little_kid','school_age','teen']},
-  {id:'puu_hinahina',name:'Puʻu Hinahina Lookout',n:'Puʻu Hinahina',r:'West Side',lat:22.10898,lon:-159.66943,
+  {id:'puu_hinahina',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/waimea-canyon-state-park/',name:'Puʻu Hinahina Lookout',n:'Puʻu Hinahina',r:'West Side',lat:22.10898,lon:-159.66943,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:20,
    tip:'The canyon from its upper end, looking down it toward the ocean, between mile markers 13 and 14. A second viewpoint from the same lot faces the island of Niʻihau. One payment covers Kōkeʻe and Waimea Canyon.',
    source_notes:'dlnr.hawaii.gov: open since November 7, 2026.',
    tags:['scenic','restrooms','parking_easy','little_kid','school_age','teen']},
-  {id:'kalalau_lookout',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/NaPali_overlook_Kalalau_Valley.jpg?width=1600',photo_credit:'Dcrjsr / CC BY 3.0',name:'Kalalau Lookout',n:'Kalalau Lookout',r:'West Side',lat:22.151121,lon:-159.645844,
+  {id:'kalalau_lookout',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/kokee-state-park/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/NaPali_overlook_Kalalau_Valley.jpg?width=1600',photo_credit:'Dcrjsr / CC BY 3.0',name:'Kalalau Lookout',n:'Kalalau Lookout',r:'West Side',lat:22.151121,lon:-159.645844,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:30,
    tip:'4,000-ft view down into Kalalau Valley on the Nā Pali Coast. The most photographed view on the island. Often clouded by mid-afternoon, so go early. One payment covers Kōkeʻe and Waimea Canyon.',
    tags:['scenic','restrooms','parking_easy','school_age','teen','little_kid']},
@@ -3535,7 +3535,7 @@ let ACTS=[
    type:'scenic',price:'Free',hours:'Always open',duration_min:15,
    tip:'Roadside pull-off above Hanalei revealing the patchwork of taro fields and the river winding to the bay. Best at golden hour.',
    tags:['scenic','free','ada','parking_easy','toddler','little_kid','school_age','teen']},
-  {id:'puu_o_kila',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/2021-10-07_13_05_05_Panoramic_view_north-northwest_from_the_Pu%E2%80%99u_O_Kila_Lookout_within_N%C4%81_Pali_Coast_State_Park_in_Kauai%2C_Hawaii.jpg?width=1600',photo_credit:'Famartin / CC BY-SA 4.0',name:'Puʻu o Kila Lookout',n:'Puʻu o Kila',r:'West Side',lat:22.14782,lon:-159.630882,
+  {id:'puu_o_kila',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/kokee-state-park/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/2021-10-07_13_05_05_Panoramic_view_north-northwest_from_the_Pu%E2%80%99u_O_Kila_Lookout_within_N%C4%81_Pali_Coast_State_Park_in_Kauai%2C_Hawaii.jpg?width=1600',photo_credit:'Famartin / CC BY-SA 4.0',name:'Puʻu o Kila Lookout',n:'Puʻu o Kila',r:'West Side',lat:22.14782,lon:-159.630882,
    type:'scenic',price:'$5/person + $10 parking (nonresidents)',hours:'Daylight hours',duration_min:30,
    tip:'End-of-the-road lookout in Kōkeʻe State Park. Different angle on Kalalau Valley, with fewer crowds than the main lookout. One payment covers Kōkeʻe and Waimea Canyon.',
    tags:['scenic','parking_easy','school_age','teen']},
@@ -3555,16 +3555,16 @@ let ACTS=[
    tags:['town','free','restrooms','little_kid','school_age','teen','parking_easy']},
 
   // CULTURAL
-  {id:'allerton_garden',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Allerton_Garden,_Kauai,_Hawaii_-_view_into_valley.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Allerton Garden',n:'Allerton Garden',r:'South Shore',lat:21.886705,lon:-159.493454,stream:1,
+  {id:'allerton_garden',phone:'(808) 742-2623',website:'https://ntbg.org/gardens/allerton/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Allerton_Garden,_Kauai,_Hawaii_-_view_into_valley.JPG?width=1600',photo_credit:'Daderot / CC BY-SA 3.0',name:'Allerton Garden',n:'Allerton Garden',r:'South Shore',lat:21.886705,lon:-159.493454,stream:1,
    type:'cultural',price:'$65 adults',hours:'Guided tours Tue, Thu and Sat on select dates, by reservation',duration_min:150,
    tip:'Guided walk of about 2.5 hours through the valley and the old estate gardens, with the giant fig trees seen in Jurassic Park. Tours sell out, so reserve first. A shuttle leaves from the visitor center on Lāwaʻi Road.',
    source_notes:'ntbg.org, read through web search on Dec 26, 2026: $65, select Tuesdays, Thursdays and Saturdays, prices up in January 2027.',
    tags:['cultural','garden','reservations','school_age','teen']},
-  {id:'wailua_heiau',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Holoholok%C5%AB_Heiau_(14730222126).jpg?width=1600',photo_credit:'Teemu008 / CC BY-SA 2.0',name:'Wailua Heiau Complex',n:'Wailua Heiau',r:'East Side',lat:22.0424,lon:-159.3354,
+  {id:'wailua_heiau',website:'https://dlnr.hawaii.gov/dsp/parks/kauai/wailua-river-state-park/',photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Holoholok%C5%AB_Heiau_(14730222126).jpg?width=1600',photo_credit:'Teemu008 / CC BY-SA 2.0',name:'Wailua Heiau Complex',n:'Wailua Heiau',r:'East Side',lat:22.0424,lon:-159.3354,
    type:'cultural',price:'$5/person + $10 parking (nonresidents)',hours:"Daily during daylight hours. Credit card only, at the kiosks",duration_min:30,
    tip:'String of seven sacred sites along the Wailua River, Hawaiian royalty\'s spiritual capital. Hikinaakalā Heiau and Holoholokū Heiau are roadside-accessible.',
    tags:['cultural','school_age','teen','parking_easy']},
-  {id:'grove_farm',name:'Grove Farm Homestead Museum',n:'Grove Farm',r:'East Side',lat:21.965469,lon:-159.369171,
+  {id:'grove_farm',phone:'(808) 245-3202',website:'https://grovefarm.org/grove-farm-museum/',name:'Grove Farm Homestead Museum',n:'Grove Farm',r:'East Side',lat:21.965469,lon:-159.369171,
    type:'cultural',price:'$20 adults, $10 ages 5 to 12',hours:'10am to 3pm Mon, Wed and Thu, tours at 10am and 1pm by reservation',duration_min:120,
    tip:'A sugar plantation home from 1864 with its own furniture, kitchens and outbuildings. The guided tour takes two hours and needs a reservation: (808) 245-3202. Mostly indoors, so it suits a wet day.',
    source_notes:'grovefarm.org, read through web search on Dec 26, 2026.',
@@ -3620,7 +3620,7 @@ let ACTS=[
    source_notes:'ntbg.org/gardens/mcbryde: about 2.5 hours, 15 minute shuttle each way.',
    tags:['cultural','garden','reservations','school_age','teen']},
   {id:'na_aina_kai',phone:'(808) 828-0525',website:'https://naainakai.org/tours/',name:'Nā ʻĀina Kai Botanical Gardens',n:'Nā ʻĀina Kai',r:'North Shore',lat:22.21123,lon:-159.38139,
-   type:'cultural',price:'Guided $45 to $65, self guided $25',hours:'Guided tours on Tue, Wed and Fri, by reservation. Self guided walks on other days, so ask',duration_min:120,
+   type:'cultural',price:'Guided $45 to $65, self guided $25',hours:"Guided tours on Tue, Wed and Fri, by reservation. Self guided walks on Thu mornings. Closed Sat to Mon, Christmas and New Year's Day",duration_min:120,
    tip:'Gardens, bronze sculptures and a forest above the sea near Kīlauea, on foot or by open tram. Guided tours are for ages 13 and up. Call to reserve, because most fill up.',
    source_notes:'naainakai.org/tours (2026): The Ride $65, about 3 hours. The Stroll $45. Self guided $25. Closed on January 1.',
    tags:['cultural','garden','reservations','teen']},
@@ -6430,9 +6430,8 @@ function outWhy(b,c){
   return c.es>C.ceil.swim||c.wind>22?'Rough conditions':'';
 }
 function parkShutSay(b){ const p = b.park_closed, d = new Date(p.on + 'T12:00:00'); return `Closed until further notice (${p.by}, ${d.toLocaleDateString('en-US', {month:'long', day:'numeric'})}). Check with them before you go.`; }
-// North-facing beaches (within 45° of due north) take Kauaʻi's winter swell. Nov–Mar
-// (c.mo 10,11,0,1,2) is the accepted North Shore high-surf season — Hanalei's own caption
-// reads "closes to swimming roughly November through March". c.mo is today's month.
+// North-facing beaches (within 45° of due north) take Kauaʻi's winter swell. November to March
+// (c.mo 10,11,0,1,2) is the high surf season of the north shore. c.mo is today's month.
 function northWinter(b,c){const f=b.facing;return (f<=45||f>=315)&&(c.mo>=10||c.mo<=2)}
 // Off-model hazard floor for child-safety. MONOTONIC: only ever REMOVES the kid-safe tag,
 // never grants it. Closes two hazards the nearshore wave model cannot see on a calm reading:
@@ -7802,7 +7801,8 @@ function _tourLocRow(t){
 const MKT_DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const mktSlots=m=>[{days:m.days||[m.day],start_min:m.start_min,end_min:m.end_min}].concat(m.also||[]);
 function mktNow(){ const h=new Date(Date.now()-36e6); return {day:h.getUTCDay(),min:h.getUTCHours()*60+h.getUTCMinutes()}; }
-const mktIsOpen=(m,now)=>mktSlots(m).some(s=>s.days.includes(now.day) && now.min>=s.start_min && now.min<s.end_min);
+// On Thanksgiving, Christmas Day and New Year's Day no market counts as open: some skip a holiday, and no record says which.
+const mktIsOpen=(m,now)=>!_bigHoliday(_hstDay()) && mktSlots(m).some(s=>s.days.includes(now.day) && now.min>=s.start_min && now.min<s.end_min);
 // The hours to show: today's until they end, then those of the next day the market runs.
 function mktNext(m,now){
   for(let k=0;k<8;k++){ const s=mktSlots(m).find(x=>x.days.includes((now.day+k)%7)); if(s && (k || now.min<s.end_min)) return s; }
@@ -8150,8 +8150,11 @@ function pcHnow(){
 function pcFmtH(h){ const hh=Math.floor(h)%24, mm=Math.round((h-Math.floor(h))*60), ap=hh>=12?'pm':'am', h12=hh%12||12; return mm?`${h12}:${String(mm).padStart(2,'0')} ${ap}`:`${h12} ${ap}`; }
 function pcDailyRange(txt){
   if(!txt) return null;
-  const t=String(txt).toLowerCase();
-  if(/24\s*\/\s*7|24 hours/.test(t)) return {open:0, close:24};
+  if(/24\s*\/\s*7|24 hours/i.test(txt)) return {open:0, close:24};
+  // Shut for a holiday today or tomorrow: the text says it, and a bar would say "Open now" or "opens 9 am tomorrow". On other days
+  // the words "Closed Christmas Day" say nothing about the hours.
+  if(_holidayShut(txt,_hstDay()) || _holidayShut(txt,_hstDay(1))) return null;
+  const t=String(txt).toLowerCase().replace(/[\s.,;(]*\bclosed (?:(?:thanksgiving|christmas|new year['\u2019]?s?|december \d+|july 4|day|eve|and|&|,)\s*)+(?=[.;)]|$)\)?/,'');
   if(/\b(mon|tue|wed|thu|fri|sat|sun|closed|weekend|weekday|seasonal|summer|winter|except|varies|call)/.test(t)) return null;
   const re=/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/g; let m; const v=[];
   while((m=re.exec(t))){ let h=parseInt(m[1],10)%12; if(m[3]==='p') h+=12; v.push(h+(m[2]?parseInt(m[2],10)/60:0)); }
@@ -8166,6 +8169,9 @@ function pcHoursBar(range, who, note){
   const pct=h=>((h-lo)/(hi-lo)*100).toFixed(1);
   const isOpen = now>=range.open && now<range.close;
   const guard = who==='Lifeguard';
+  // On Thanksgiving, Christmas Day and New Year's Day the text stands alone, and on the evening before, when the bar would say "opens 9 am
+  // tomorrow". A lifeguard tower and a place that is open 24 hours keep theirs.
+  if(!guard && range.close-range.open<24 && (_bigHoliday(_hstDay()) || (now>=range.close && _bigHoliday(_hstDay(1))))) return '';
   let head, right, tone;
   if(range.open===0 && range.close===24){ head = guard?'Lifeguard on duty':'Open 24 hours'; right=''; tone='ok'; }
   else if(isOpen){ head = guard?'Lifeguard on duty now':'Open now'; right=`until ${pcFmtH(range.close)}`; tone='ok'; }
@@ -8963,13 +8969,33 @@ function _openAt(h,wd,t){
 var _PLAN_AT={morning:9,late:10,lunch:12.5,afternoon:15,dinner:18};
 function _planOpenFor(item,part){
   var h=item && item.hours, day=new Date(_nwsDay(_planDay)[0]-36e6);
-  return !_shutNow(item) && !_firstShut(h,day) && _openAt(h, day.getUTCDay(), _PLAN_AT[part]);
+  return !_shutNow(item) && !_firstShut(h,day) && !_holidayShut(h,day) && _openAt(h, day.getUTCDay(), _PLAN_AT[part]);
 }
 // "Closed on the first Thursday of each month" (the Hilo zoo, Twin Falls on a Saturday). _readHours goes by the weekday alone and leaves it out.
 function _firstShut(h,day){
   var m=/\bclosed\b(?! until)[^.;]*?\bfirst (sun|mon|tue|wed|thu|fri|sat)/i.exec(h||'');
   return !!m && day.getUTCDate()<8 && _DOW[day.getUTCDay()]===m[1].toLowerCase();
 }
+// "Closed Thanksgiving, Christmas and New Year's Day": the holidays on which a card says its place is shut, by the date. _readHours goes by
+// the weekday alone and leaves these out too. `day` is a Date whose UTC fields are Hawaiʻi's: _hstDay() is today, _hstDay(1) tomorrow.
+var _HOLIDAYS={'12-24':/christmas eve|december 24/i,'12-25':/christmas(?! eve)|december 25/i,'12-31':/new year['\u2019]?s eve|december 31/i,'1-1':/new year(?!['\u2019]?s eve)|january 1\b/i,'7-4':/july 4|independence day/i};
+function _hstDay(k){ return new Date(Date.now()-36e6+(k||0)*864e5); }
+function _dateKey(day){ return (day.getUTCMonth()+1)+'-'+day.getUTCDate(); }
+function _thanksgiving(day){ return day.getUTCMonth()===10 && day.getUTCDay()===4 && Math.ceil(day.getUTCDate()/7)===4; }
+function _holidayShut(h,day){
+  var k=_HOLIDAYS[_dateKey(day)];
+  return (String(h||'').match(/\b(?:closed|except)\b(?! until)(?:(?!\bopen\b)[^.;)])*/gi)||[]).some(function(c){
+    return !!(k&&k.test(c)) || (/thanksgiving/i.test(c)&&_thanksgiving(day)) || (/\bholidays\b/i.test(c)&&_publicHoliday(day));
+  });
+}
+// For a card that says "Closed on major holidays": the federal and the State ones. A fixed date moves to the Friday before a Saturday and to
+// the Monday after a Sunday. Good Friday and election day are not in it.
+function _publicHoliday(day){
+  var m=day.getUTCMonth()+1, d=day.getUTCDate(), w=day.getUTCDay(), n=Math.ceil(d/7), on=function(k){ return /^(?:1-1|3-26|6-11|6-19|7-4|11-11|12-25)$/.test(_dateKey(new Date(day.getTime()+k*864e5))); };
+  return on(0) || (w===5&&on(1)) || (w===1&&on(-1)) || _thanksgiving(day) || (w===5&&m===8&&n===3) || (w===1&&((m<3&&n===3)||(m===5&&d>24)||(m===9&&n===1)||(m===10&&n===2)));
+}
+// Thanksgiving, Christmas Day and New Year's Day. Many places are shut or open late then, and few cards say so.
+function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _thanksgiving(day); }
 // Shave ice, sweets, juice and coffee are a stop on the way, not a lunch or a dinner.
 var _PLAN_SNACK=/^(?:shave ice|ice cream|desserts?|donuts|juice|a[cç]a[ií]|coffee|old-school bakery|bakery \/ (?:malasadas|donuts|coffee))/i;
 // Is a place in the area of the plan? A record can name a town or a district instead of a side: `also` in ISLANDS says which side has it.
