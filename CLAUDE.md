@@ -644,6 +644,16 @@ read at an offset around the hit.
   does the line about the winter swell on the beach pages of Maui and Oʻahu (`winter` in `scripts/build_today_pages.py`). The word for a shore, north, east,
   south or west facing, comes from `facing` in every list. After a change run `python3 scripts/test_facing.py` (with an id it prints how the coast runs
   there), `node .github/checks/scoring-check.js "$PWD" --update` and `node tests/nws/run.mjs --update`, and read what changed in both before you keep it.
+- A beach with `reef:true` loses 60 percent of short waves, and nothing of a long swell that comes straight in (`reefFactor` in `index.html`), because such a
+  swell breaks on the reef. Until Dec 29 2026 the flat cut stood for every swell but a south one on a south facing reef: Pipeline read 3.5 feet with 10 to 14 in the
+  forecast, and ʻAnini could be green under 8 feet of long swell. The rule was chosen against 49 reports by the County lifeguards (`api.weather.gov`, product OMR,
+  which keeps seven days) and 181 days of the University of Hawaiʻi's wave model at all 81 reef beaches. The numbers, the scripts and what is still open are in the
+  project's files, `seo-research/ideas/lifeguard-surf-observations.md`. The seconds in `REEF` are those of our feed, an average period, some 1.4 times shorter than
+  the peak period of a surf report. A later day is read from its largest height and its longest period, so it stands some 0.4 feet above its own worst hour.
+  `reef_barrier` on a record keeps the cut: at Kualoa a barrier reef lies far out in front, at Pokaʻi Bay a breakwater. A south swell on a south facing reef still has its older, slower ramp
+  (`T0` to `T1`) and reads about a foot low: check it against a summer of lifeguard reports before April 2027. After a change to `REEF`, to `reefFactor` or to a `reef`
+  run `python3 scripts/sync_nws_copies.py`, `node scripts/build_embed_data.mjs` and `node scripts/tour_day.mjs --asset`, change `dashboard.html` by hand, then run
+  the test of the next paragraph, `node tests/tours/run.mjs` and `node tests/dashboard/run.mjs`.
 - The wave height is worked out the same way in five places, and `node tests/plan-shore/run.mjs` holds the other four to the map: the partner cards
   (`scripts/embed_surf.inc.js`, the directions in `scripts/build_embed_data.mjs`), the two older copies of the app (`WAVE HEIGHT COPY` and `BEACH SCORE COPY`,
   written by `scripts/sync_nws_copies.py`) and the Dashboard (`effShore(R,b)` there, `sf` and `sh` in its table). The Dashboard reads the sea off each shore of

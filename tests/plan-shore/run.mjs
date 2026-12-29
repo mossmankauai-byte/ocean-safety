@@ -137,6 +137,13 @@ for (const page of ['index.html', 'steward.html']) {
   const hilo = { id: 'h', r: 'Hilo/Puna', facing: 75, reef: true };
   near(at({ ...hilo, swell_facing: 10 }, 10, 14), 4, 'Hilo reads a north swell head on, reef damped');
   near(at({ ...hilo, swell_facing: 10 }, 75, 14), at(hilo, 75, 14), 'and keeps its east swell reading');
+  // A reef keeps short waves out, and lets a long swell through that comes straight in (seo-research/ideas/lifeguard-surf in the project's files).
+  const reef = { id: 'rf', r: 'North Shore', facing: 325, reef: true }, swell = (b, h, d, T) => ctx.effShore({ surf: 0, swell_dir: d, period: T, sw_h: h / 1.12, sw_d: d, sw_t: T }, b);
+  for (const [want, b, h, d, T, m] of [[8, {}, 8, 325, 10, 'a long swell straight in reads in full'], [8, {}, 8, 325, 16, 'and never more than that'], [3.2, {}, 8, 325, 7, 'short waves lose 60 percent'], [5.6, {}, 8, 325, 8.5, 'half way at 8.5 seconds'],
+    [1.4, {}, 2, 325, 12, 'half way at 2 feet'], [0.4, {}, 1, 325, 16, 'a small long swell stays small'], [3.2, {}, 8, 325, null, 'no period keeps the cut'], [4, {}, 8, 25, 12, 'from 60 degrees off the height that comes in counts'],
+    [8 * 0.3 * 0.4, {}, 8, 145, 16, 'a swell from behind keeps the cut'], [3.2, { reef_barrier: true }, 8, 325, 16, 'behind a barrier reef the cut stays'], [8, { reef: false }, 8, 325, 6, 'no reef, no cut'],
+    [5.6, { r: 'South Shore', facing: 180 }, 8, 180, 11, 'a south swell on a south facing reef keeps its own ramp'], [3.2, { r: 'South Shore', facing: 180, reef_barrier: true }, 8, 180, 8, 'from 8 seconds on']])
+    near(swell({ ...reef, ...b }, h, d, T), want, m);
   // The shore shows its most exposed beach, a hazard listing included, on later days and today.
   B.push(kek, pol);
   const west = marine(10, 340).daily; set({ 'West Side': west });
@@ -213,13 +220,17 @@ for (const page of ['index.html', 'steward.html']) {
   const all = Object.entries(beaches).flatMap(([isl, list]) => list.map((b) => [isl, b])), more = all.filter(([, b]) => b.swell_facing != null || b.swell_side);
   for (const [isl, b] of more) assert.ok(feeds[isl].some(({ D }) => A.effShore(D, b) > A.effShore(D, { ...b, swell_facing: null }) + 0.1 || (b.swell_side && Math.abs(A.effShore(D, b) - A.effShore(D, { ...b, swell_side: null })) > 0.1)), `${b.id}: no made up sea reaches its other ways in`);
   assert.ok(more.length > 40, 'the records name the other ways the water is open to swell');
+  // The rule for long swell on a reef reaches every reef beach but the two behind a barrier reef or a breakwater, and only ever raises its reading.
+  const cut = (b) => ({ ...b, reef_barrier: true }), reefs = all.filter(([, b]) => b.reef), raised = reefs.filter(([isl, b]) => feeds[isl].some(({ D }) => A.effShore(D, b) > A.effShore(D, cut(b)) + 0.1));
+  for (const [isl, b] of reefs) for (const { D } of feeds[isl]) assert.ok(A.effShore(D, b) >= A.effShore(D, cut(b)), `${b.id}: under the cut`);
+  assert.ok(reefs.length > 70, 'reef beaches'); assert.deepEqual(reefs.filter((x) => !raised.includes(x)).map(([, b]) => b.id).sort(), ['kualoa', 'pokai_bay']);
   let same = 0;
   for (const f of ['embed/badge.js', 'embed/multi.js']) {
     const e = read(f), C = vm.createContext({}), from = e.indexOf('var SC={'), end = e.indexOf('\n  }\n', e.indexOf('function surfFor(')) + 5;
     vm.runInContext(e.slice(from, end), C);
     const recs = Object.fromEntries([...e.matchAll(/"(\w+)":\[("[^\n]*?)\](?=[,}])/g)].filter((m) => !m[2].includes('],"')).map((m) => { try { return [m[1], JSON.parse(`[${m[2]}]`)]; } catch { return [m[1], null]; } }).filter((r) => r[1]));
     // Kōloa Landing has a card and no record in the app. Eleven beaches of Kauaʻi have a record and no card.
-    const held = Object.values(JSON.parse(read('embed/beaches.json'))).flat().map((b) => b.id), row = (id) => { const r = recs[id]; return { fc: r[5], rf: !!r[6], r: r[7], bn: r[9], sf: r[10] }; };
+    const held = Object.values(JSON.parse(read('embed/beaches.json'))).flat().map((b) => b.id), row = (id) => { const r = recs[id]; return { fc: r[5], rf: r[6], r: r[7], bn: r[9], sf: r[10] }; };
     assert.deepEqual(held.filter((id) => !recs[id] || !all.some(([, b]) => b.id === id)), ['koloa_landing'], `${f}: beaches without a row or a record`);
     for (const [isl, b] of all.filter(([, b]) => recs[b.id])) {
       const card = row(b.id);
