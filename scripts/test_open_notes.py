@@ -16,6 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ctr_beach_meta as M  # noqa: E402
 import add_open_today_faq as A  # noqa: E402
 import build_today_pages as T  # noqa: E402
 import closures as C  # noqa: E402
@@ -133,6 +134,16 @@ def the_short_line():
     ok("do not go around it" in C.short("queens_bath", "X", DAY(2026, 12, 29)), "the box of Queen's Bath lost its warning")
 
 
+def the_titles():
+    """A page that is marked as no swimming beach offers no swimming in a title that names closures."""
+    for (tree, stem), kind in M.ASKED.items():
+        page = (T.ROOT / tree / f"{stem}.html").read_text(encoding="utf-8")
+        ok(not re.search(r'"category": ?"noswim"|⚠ Not a swimming beach', page) or kind == "hazard", f"{tree}/{stem}: its title offers swimming")
+        title = html.unescape(re.search(r"<title>(.*?)</title>", page)[1])
+        ok("Closures" in title and ("Swim" in title) == (kind != "hazard"), f"{tree}/{stem}: {title}")
+
+
+the_titles()
 last_day_rule()
 the_lines()
 the_short_line()

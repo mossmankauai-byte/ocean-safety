@@ -37,8 +37,8 @@ SKIP = {"index", "dangerous-beaches", "how-we-score"}
 HAZARD = {
     "today": {"brennecke", "kalihiwai", "lumahai", "pakala", "polihale", "queens_bath", "secret", "wainiha", "hanamaulu"},
     "maui/today": {"tavares", "kahului_harbor", "koki", "kihei_cove_park"},
-    "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach"},
-    "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo"},
+    "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach", "sunset_beach"},
+    "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo", "punaluu", "kua_bay"},
 }
 # Places visitors ask "is it open today" about. ChatGPT read our pages for these on 19 Dec 2026 but
 # cited the County and City pages, whose titles answer the question. These titles ask it, and the
@@ -63,9 +63,9 @@ ASKED = {
     ("today", "poipu"): "", ("today", "hanalei"): "", ("today", "tunnels"): "", ("today", "anini"): "",
     ("today", "salt_pond"): "", ("today", "shipwreck"): "",
     ("maui/today", "kaihalulu_red_sand"): "hazard",
-    ("oahu/today", "bellows"): "", ("oahu/today", "yokohama_bay"): "hazard", ("oahu/today", "sunset_beach"): "",
-    ("big-island/today", "waialea"): "", ("big-island/today", "spencer"): "", ("big-island/today", "punaluu"): "",
-    ("big-island/today", "pololu"): "hazard", ("big-island/today", "kua_bay"): "",
+    ("oahu/today", "bellows"): "", ("oahu/today", "yokohama_bay"): "hazard", ("oahu/today", "sunset_beach"): "hazard",
+    ("big-island/today", "waialea"): "", ("big-island/today", "spencer"): "", ("big-island/today", "punaluu"): "hazard",
+    ("big-island/today", "pololu"): "hazard", ("big-island/today", "kua_bay"): "hazard",
 }
 ASKED_NAME = {("big-island/today", "spencer"): "Spencer Beach Park", ("big-island/today", "punaluu"): "Punaluʻu Beach"}      # the full name is too long
 LISTED = '<div id="near-now">'          # a landing page of data/convert-pages.json: scripts/prerender_conditions.py writes its title
@@ -151,6 +151,8 @@ def fix(path, tree, isl):
     tail = cur[len(lead):]
     if oq:
         tail = oq[1]
+    elif hazard and tail.startswith("Swimming conditions today:"):
+        tail = tail_for(name, isl, shore, hazard, "Today")
     elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
         tail = tail_for(name, isl, shore, hazard, tail)
     if (tree, path.stem) in ASKED:
