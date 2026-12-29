@@ -22,6 +22,7 @@ import CARD from './data/card.json' with { type: 'json' };
 import { NWS_WORDS, NWS_FLOOD, nwsRank, nwsRead, nwsDirs, nwsCovers, nwsFloods, nwsFlood, nwsFloodAt, nwsFloodRank, nwsFloodSays } from './data/nws_surf.mjs';
 import { list as inWords, mark, line, floodLine, till } from './data/nws_lines.mjs';
 import { DOH_WORDS, DOH_URL, dohRead, dohFor, dohStop, dohSays, dohLine } from './data/state_water.mjs';
+import { meteo } from './data/open_meteo.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 import WAVES from './data/wave_months.json' with { type: 'json' };
 import SURF from './data/surf_lessons.json' with { type: 'json' };
@@ -58,7 +59,7 @@ const CARD_HASH = [...CARD.html].reduce((h, c) => (Math.imul(h, 31) + c.charCode
 const CARD_URI = `ui://oceansafe/beach-card-${CARD_HASH}.html`;
 const CARD_MIME = 'text/html;profile=mcp-app';
 // Map tile images, the drawn icons and logo from our own site, and credited beach photos. Nothing else.
-const CARD_LOADS = ['https://server.arcgisonline.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
+const CARD_LOADS = ['https://basemaps.cartocdn.com', SITE, 'https://commons.wikimedia.org', 'https://thumb.wikimedia.org', 'https://upload.wikimedia.org'];
 const CARD_META = {
   ui: { csp: { connectDomains: [], resourceDomains: CARD_LOADS }, prefersBorder: true },
   // ChatGPT still reads its own keys for these.
@@ -670,8 +671,8 @@ function bookOf({ checked, features }, water) {
 async function conditions(b, statewide = stateAlerts(), advisories = stateWater(8000)) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
   const [marine, wx, point, state, water] = await Promise.allSettled([
-    getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`),
-    getJson(`https://api.open-meteo.com/v1/forecast?${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`),
+    getJson(meteo('marine', `${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`)),
+    getJson(meteo('forecast', `${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`)),
     getJson(`https://api.weather.gov/alerts/active?point=${b.lat},${b.lon}`, { accept: 'application/geo+json' }),
     statewide, advisories,
   ]);

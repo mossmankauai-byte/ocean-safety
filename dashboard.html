@@ -7042,7 +7042,7 @@ window.OS_NOTICES = (function(){
     /* relative on the site itself; a downloaded copy or a local checkout has no /api, so it
        asks the Netlify mirror, which serves the same function with CORS open */
     var WX = /(^|\.)oceansafety\.app$|\.netlify\.app$/.test(location.hostname) ? '' : 'https://ocean-safety.netlify.app';
-    fetch(WX+'/api/wx?k=live&island='+island+'&lat='+I.lat.toFixed(2)+'&lon='+I.lon.toFixed(2))
+    fetch(WX+'/api/wx?k=live&lat='+I.lat.toFixed(2)+'&lon='+I.lon.toFixed(2)+'&island='+island)
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
       .then(function(d){ wx = d; renderWx(); })
       .catch(function(){ wxErr = true; renderWx(); });
@@ -8292,7 +8292,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
     if(!c || (!c.busy && Date.now()-c.at > 10*60*1000)){
       spots[k] = c = { at:Date.now(), busy:true, d: c ? c.d : null };
       var WX = /(^|\.)oceansafety\.app$|\.netlify\.app$/.test(location.hostname) ? '' : 'https://ocean-safety.netlify.app';
-      fetch(WX+'/api/wx?k=live&island='+isl+'&lat='+la+'&lon='+lo)
+      fetch(WX+'/api/wx?k=live&lat='+la+'&lon='+lo+'&island='+isl)
         .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
         .then(function(d){ spots[k] = { at:Date.now(), d:d }; refreshDesk(); })
         .catch(function(){ spots[k] = { at:Date.now(), d:spots[k].d, err:true }; refreshDesk(); });
@@ -8649,7 +8649,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
     if(!elsewhere()) N.loadWater();
     var I = ISL[island]; wxErr = false;
     var WX = /(^|\.)oceansafety\.app$|\.netlify\.app$/.test(location.hostname) ? '' : 'https://ocean-safety.netlify.app';
-    fetch(WX+'/api/wx?k=live&island='+island+'&lat='+I.lat.toFixed(2)+'&lon='+I.lon.toFixed(2))
+    fetch(WX+'/api/wx?k=live&lat='+I.lat.toFixed(2)+'&lon='+I.lon.toFixed(2)+'&island='+island)
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
       .then(function(d){ wx = d; wxAt = Date.now(); render(); })
       .catch(function(){ wxErr = true; render(); });

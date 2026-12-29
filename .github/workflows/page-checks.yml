@@ -42,12 +42,16 @@ jobs:
         run: python3 scripts/one_name.py --check
       - name: The live map is on every page that should have it
         run: python3 scripts/live_map.py --check
+      - name: A guide links to its copies on the other islands
+        run: python3 scripts/link_sister_islands.py --check
       - name: The alert scripts of the pages follow the matcher, the records and the words of the app
         run: node scripts/page_alert.mjs --check
       - name: The script of the brown water pages follows the words and the rule of the State's advisories
         run: node scripts/water_now.mjs --check
       - name: Every sitemap page stays on its own address
         run: python3 scripts/check_no_jump.py
+      - name: Every weather reading comes through our own server
+        run: node tests/nws/pages_feed.mjs
       - name: Kaua'i lists name no closed place and match the day they were read
         run: python3 scripts/test_kauai_lists.py
       - name: Every Kaua'i list and guide is named in llms.txt

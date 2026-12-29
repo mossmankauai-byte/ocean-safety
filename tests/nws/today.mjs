@@ -9,13 +9,14 @@
  * 2. Under an alert: no calmer line, no elevated line, no wave number, no suggested beach.
  * 3. A failed, malformed or old check says so, never reads calm, and suggests nothing.
  * 4. An alert that starts, ends or arrives while the page is open changes the page on time.
- * 5. Alerts come from our own server. The sentences are the app's own words.
+ * 5. Alerts and readings come from our own server, nothing else is asked. The sentences are the app's own words.
  * 6. On the seven made up days of big.json every page of an island under a tsunami or a storm alert says it and what to do,
  *    in the rule's words, and nothing calmer. Under a storm watch it still names the surf alert of its beach. The pages of
  *    the other islands do not hear of it.
  * 7. On the six made up days of flood.json a page names the flood alert the rule (scripts/nws_flood.inc.js) finds at its beach,
  *    now or within 24 hours, and a Flash Flood Warning elsewhere on its island. Under a warning or an advisory nothing reads
  *    calm, and where a stream reaches the sea the water is brown. The line on surf stays true.
+ * 8. A reading that is missing says n/a, never 0, and no answer at all says conditions are unavailable.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,8 +36,9 @@ const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: proce
 const outside = new Set();
 const body = (c, features = c.features, age = 0) => ({ status: 200, body: JSON.stringify({ at: new Date(Date.parse(c.now) - age).toISOString(), features }) });
 // One tab per worker, pages loaded one after another in it.
-async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
-  const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { feed, sea }; page.errs = [];
+const AIR = { air: 79, rain: 0, wind: 6, uv: 3 };
+async function tab(now, feed, { sea = 0.8, air = AIR, tick = false } = {}) {
+  const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { feed, sea, air }; page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
@@ -45,12 +47,12 @@ async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
     if (u.startsWith('https://os.test/api/wx?k=alerts')) { const f = typeof s.feed === 'function' ? s.feed() : s.feed; return f ? r.fulfill({ ...json, ...f }) : r.abort(); }
     const q = u.startsWith('https://os.test/') && pages.find((x) => `/${x.t}/${x.id}` === p);
     if (q) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: q.html });
-    if (u.includes('marine-api')) return s.sea === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify({ current: { wave_height: s.sea } }) });
-    if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
+    const of = /^https:\/\/os\.test\/api\/wx\?k=beaches&island=(\w+)$/.exec(u);
+    if (of) return s.air ? r.fulfill({ ...json, body: JSON.stringify({ at: now, time: '2026-12-16T08:00', b: Object.fromEntries(pages.filter((x) => x.isl === of[1]).map((x) => [x.id, { ...s.air, wave: s.sea }])) }) }) : r.abort();
     if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
     return r.abort();
   });
-  page.on('request', (r) => { if (!r.url().startsWith('https://os.test/') && !/open-meteo\.com|fonts\.g|posthog/.test(r.url())) outside.add(r.url()); });
+  page.on('request', (r) => { if (!r.url().startsWith('https://os.test/') && !/fonts\.g|posthog/.test(r.url())) outside.add(r.url()); });
   return { page, s, close: () => ctx.close() };
 }
 const LOOK = () => {
@@ -164,6 +166,14 @@ console.log(`failed check     ${Object.keys(bad).join(', ')}: every page says so
 }
 // Rough sea and no alert, and no sea reading: the page's own warnings still show, checked or not.
 for (const [sea, re] of [[9, /running high/], [null, /unavailable/]]) for (const f of [body(by.all_clear), null]) await each(pages.filter((p, i) => i % 9 === 0 && !p.html.includes('"category": "noswim"')), by.all_clear.now, f, { sea }, (p, r) => ok(re.test(r.body), `sea ${sea} ${p.id}: "${r.body}"`));
+// A value the feed did not give reads n/a, never 0. Without wind, or with no answer at all, the page says so.
+for (const [name, air, want] of [['no air, rain or UV', { ...AIR, air: null, rain: null, uv: null }, '0.8 ftOpen sea 6 mphWind n/aAir n/aUV'], ['no wind', { ...AIR, wind: null }, 'Conditions are unavailable right now.'], ['no answer', null, 'Conditions are unavailable right now.']]) {
+  const t = await tab(by.all_clear.now, body(by.all_clear), { air }), p = pages.find((x) => x.id === 'poipu');
+  await t.page.goto(`https://os.test/${p.t}/${p.id}`, { waitUntil: 'domcontentloaded' });
+  await t.page.waitForSelector('.cond .metrics, .cond .cond-fail', { timeout: 15000 });
+  const got = await t.page.evaluate(() => { const m = [...document.querySelectorAll('#cond-body .metric')].map((x) => x.textContent).join(' '); return m || document.querySelector('.cond-fail').textContent; });
+  ok(got.startsWith(want), `${name}: "${got}"`); await t.close();
+}
 await br.close();
 ok(!outside.size, `asked an outside service: ${[...outside].slice(0, 3)}`);
 if (fails.length) { console.log([...new Set(fails)].slice(0, 25).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }

@@ -99,14 +99,16 @@ const JS = Object.fromEntries(['/live-map.js', '/assets/page-alert.js', '/assets
 const feedOf = (d, age = 0) => JSON.stringify({ at: new Date(Date.parse(d.now) - age).toISOString(), features: d.features });
 // The answer on an island's landing page is written by the daily job, here with an alert that is long over.
 const old = (h) => h.replace(/(<div id="island-summary">(?:<h2>.*?<\/h2>)?)/, '$1<div class="cn-alert"><b>High Surf Warning until 6 PM HST Friday, December 18.</b></div>');
-async function tab(d, { keep = false, tick = false, free = false } = {}) {
+async function tab(d, { keep = false, tick = false, readings = false } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { day: d, feed: feedOf(d) }; page.errs = [];
   if (tick) await page.clock.install({ time: new Date(d.now) }); else await page.clock.setFixedTime(new Date(d.now));
   if (!keep) await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
     const q = r.request(), u = new URL(q.url());
-    if (u.host !== 'os.test') { if (!free && !/fonts\.g|posthog/.test(u.host)) outside.add(u.href); return r.abort(); }
+    if (u.host !== 'os.test') { if (!/fonts\.g|posthog/.test(u.host)) outside.add(u.href); return r.abort(); }
+    // A beach page and a page with the calm list ask us for their readings too. Here they get none.
+    if (readings && u.pathname === '/api/wx' && /^\?k=beaches&island=\w+$/.test(u.search)) return r.abort();
     // None of the State's water advisories is open: those are tests/water/pages.mjs.
     if (u.pathname === '/api/water') {
       const isl = u.searchParams.get('island'); ok(isl ? /brown-water-advisory|beach-closures|\/today\//.test(page.url()) : u.search === '?k=adv', `${page.url()} asked for ${u.href}`);
@@ -298,7 +300,7 @@ ok(/<h3>Kauaʻi<\/h3><div class="cn-alert"><b>High Surf Advisory until Sun Dec 2
 
 // ── The pages with an alert line of their own ───────────────────────────────
 {
-  const t = await tab(by.follows, { free: true }); let asked = '';
+  const t = await tab(by.follows, { readings: true }); let asked = '';
   for (const u of ['/today/hanalei', '/maui/today/honolua_bay', '/today/', '/kauai/beaches/kauai-snorkel-conditions-today']) {
     const p = all.find((x) => x.u === u); at[u] = p; t.page.on('request', (r) => { if (/page-alert/.test(r.url())) asked = r.url(); });
     ok(/live-map\.js/.test(p.html) || /calm-now/.test(p.html), `${u}: not the page it was`); await t.page.goto('https://os.test' + u, { waitUntil: 'load' }); ok(!asked && !(await t.page.evaluate(LOOK)).n, `${u} has its own alert line and loads ${asked}`);

@@ -338,18 +338,11 @@
     fetch('/api/water?island='+D.k).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(j&&j.island===D.k){wa=j;draw();}});
   }
   function getWaves(){
-    var q=function(k){return D.b.map(function(b){return b[k];}).join(',');},base='latitude='+q('la')+'&longitude='+q('lo')+'&timezone=Pacific%2FHonolulu&forecast_days=1';
-    var ask=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;});};
-    Promise.all([ask('https://api.open-meteo.com/v1/forecast?'+base+'&current=wind_speed_10m&wind_speed_unit=mph'),
-      ask('https://marine-api.open-meteo.com/v1/marine?'+base+'&current=wave_height&length_unit=imperial')]).then(function(d){
-      var w=[].concat(d[0]||[]),m=[].concat(d[1]||[]),got=0;
-      if(w.length!==D.b.length||m.length!==D.b.length)return;
-      D.b.forEach(function(b,i){
-        var v=m[i].current&&m[i].current.wave_height,s=w[i].current&&w[i].current.wind_speed_10m;
-        b.v=v==null?null:v;b.d=s==null?null:s;if(v!=null)got++;
-      });
-      if(!got)return;
-      D.at=Date.parse(m[0].current.time+':00-10:00')||Date.now();
+    fetch('/api/wx?k=beaches&island='+D.k).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var R=j&&j.time&&j.b,got=function(f){return D.b.some(function(b){return R[b.i]&&R[b.i][f]!=null;});};
+      if(!R||!got('wave')||!got('wind'))return;
+      D.b.forEach(function(b){var r=R[b.i]||{};b.v=r.wave==null?null:r.wave;b.d=r.wind==null?null:r.wind;});
+      D.at=Date.parse(j.time+':00-10:00')||Date.now();
       draw();
     }).catch(function(){});
   }

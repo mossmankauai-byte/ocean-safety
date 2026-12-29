@@ -4,9 +4,9 @@
 Why: the conditions card on every beach page is filled in by the visitor's
 browser. Search and assistant crawlers (OAI-SearchBot, PerplexityBot, ClaudeBot)
 do not run scripts, so the only text they get from the card is "Reading today's
-ocean conditions". This script asks the same two Open-Meteo services the page
-asks, and writes the answer into the page as plain sentences. In a browser the
-page's own script still replaces it with live values.
+ocean conditions". This script asks our own server for the same answer the page
+asks for (/api/wx?k=beaches, Open-Meteo's models), and writes it into the page as plain
+sentences. In a browser the page's own script still replaces it with live values.
 
 Rules this script keeps
   * Readings and a time stamp only. Never a verdict. A reading stays true as a
@@ -68,13 +68,7 @@ TREES = {
 ALERT_WORDS = ("surf", "rip current", "flood", "tsunami", "hurricane", "tropical storm", "storm surge", "wind", "gale",
                "small craft", "marine", "seas", "swell")
 
-FORECAST = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-            "&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index"
-            "&daily=wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,precipitation_sum"
-            "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=Pacific%2FHonolulu&forecast_days=1")
-MARINE = ("https://marine-api.open-meteo.com/v1/marine?latitude={lat}&longitude={lon}"
-          "&current=wave_height,wave_period&daily=wave_height_max"
-          "&length_unit=imperial&timezone=Pacific%2FHonolulu&forecast_days=1")
+READINGS = "https://oceansafety.app/api/wx?k=beaches&island="
 ALERTS = "https://api.weather.gov/alerts/active?area=HI"
 # The State's water advisories, as our own server reads them for the app (netlify/functions/water.mjs). tree -> its name for the island.
 WATER = SITE + "/api/water?island="
@@ -132,37 +126,30 @@ def get(url, timeout=25):
         return json.loads(r.read().decode())
 
 
-RETRY_AFTER = (10, 40)       # seconds to wait before the second and the third try
+RETRY_AFTER = (20, 320)      # seconds to wait before the second and the third try. A poor answer is kept 5 minutes.
 
 
-def fetch_readings(points):
-    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call.
-    A group that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last group,
-    with no reading until the next run."""
-    out = [None] * len(points)
-    for start in range(0, len(points), 40):
-        chunk = points[start:start + 40]
-        lat = ",".join(f"{p[0]}" for p in chunk)
-        lon = ",".join(f"{p[1]}" for p in chunk)
+def fetch_readings(places):
+    """places: list of (island, beach id). Returns one dict (or None) per place, from one answer for each island.
+    An island that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last one,
+    with no reading until the next run. So is one that comes back with no waves or no wind anywhere."""
+    got = {}
+    for isl in dict.fromkeys(i for i, _ in places):
         for wait in (0,) + RETRY_AFTER:
             time.sleep(wait)
             try:
-                fc = get(FORECAST.format(lat=lat, lon=lon))
-                mar = get(MARINE.format(lat=lat, lon=lon))
+                d = get(READINGS + isl)
+                here = {k: reading(r, d.get("time")) for k, r in (d.get("b") or {}).items()}
+                if not any(here.values()):
+                    raise ValueError("no readings in the answer")
                 break
             except Exception as ex:
-                print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
+                print(f"  readings failed for {isl}: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
         else:                              # three failed tries leave those beaches on the loading line
             continue
-        fc = fc if isinstance(fc, list) else [fc]
-        mar = mar if isinstance(mar, list) else [mar]
-        if len(fc) != len(chunk) or len(mar) != len(chunk):
-            print(f"  feed returned the wrong number of places for beaches {start} to {start + len(chunk) - 1}")
-            continue
-        for i, (f, m) in enumerate(zip(fc, mar)):
-            out[start + i] = reading(f, m)
+        got.update({(isl, k): c for k, c in here.items()})
         time.sleep(1)
-    return out
+    return [got.get(p) for p in places]
 
 
 def tide_station(tree, B):
@@ -201,25 +188,11 @@ def tide_line(station, preds, day):
             + ", ".join(bits) + ". Predicted for the station, not measured at the beach.")
 
 
-def first(d, k):
-    v = (d or {}).get(k)
-    return v[0] if isinstance(v, list) and v else None
-
-
-def reading(f, m):
+def reading(r, at):
     """One beach's numbers, or None when the two numbers that matter most are missing."""
-    cur, mcur = (f or {}).get("current") or {}, (m or {}).get("current") or {}
-    wave, wind = mcur.get("wave_height"), cur.get("wind_speed_10m")
-    if wave is None or wind is None:
+    if not r or r.get("wave") is None or r.get("wind") is None:
         return None
-    return {"wave": wave, "period": mcur.get("wave_period"), "wind": wind, "gust": cur.get("wind_gusts_10m"),
-            "dir": cur.get("wind_direction_10m"), "air": cur.get("temperature_2m"), "uv": cur.get("uv_index"),
-            "rain": cur.get("precipitation"), "at": cur.get("time"),
-            "wave_max": first((m or {}).get("daily"), "wave_height_max"),
-            "wind_max": first((f or {}).get("daily"), "wind_speed_10m_max"),
-            "gust_max": first((f or {}).get("daily"), "wind_gusts_10m_max"),
-            "uv_max": first((f or {}).get("daily"), "uv_index_max"),
-            "rain_sum": first((f or {}).get("daily"), "precipitation_sum")}
+    return {**r, "at": at}
 
 
 def stamp(iso):
@@ -997,14 +970,14 @@ def main():
 
     if args.fixture:
         fx = json.loads(pathlib.Path(args.fixture).read_text(encoding="utf-8"))
-        readings = [reading(fx["forecast"], fx["marine"]) for _ in pages]
+        readings = [reading(fx["reading"], fx["time"]) for _ in pages]
         alerts, feats = fx.get("alerts"), fx.get("features", [] if fx.get("alerts") == [] else None)
         tides = {k: [tuple(r) for r in v] for k, v in (fx.get("tides") or {}).items()}
         srf = SF.parse(fx["srf"]) if fx.get("srf") else None
         water = fx.get("water") or {}
         seen = SEEN.parse(fx.get("omr") or "")
     else:
-        readings = fetch_readings([(x[3]["lat"], x[3]["lon"]) for x in pages])
+        readings = fetch_readings([(x[3]["nws"]["isl"], x[1].stem) for x in pages])
         alerts, feats = fetch_alerts()
         tides = fetch_tides(today)
         srf = SF.read(get)
@@ -1143,7 +1116,7 @@ def main():
     print(f"readings written on {done} pages | marked as no reading: {reset} | pages changed: {len(changed_urls)}"
           f" | NWS alerts read: {'no' if alerts is None else len(alerts)} | tide stations read: {len(tides)} of 5 | water advisories read: {len(read)} of 4 islands")
     if done == 0:
-        sys.exit("no page got a reading. Check the Open-Meteo calls.")
+        sys.exit("no page got a reading. Check /api/wx?k=beaches on the site.")
 
 
 if __name__ == "__main__":

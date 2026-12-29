@@ -16,9 +16,11 @@
  * that borrows only from a close one cannot go that wrong. The overview point stands at a town on
  * the coast and comes last, so no beach borrows from it: the old one of Kauaʻi, in the mountains,
  * lost its waves and took those of Kekaha and Pakalā with it.
+ * With OPEN_METEO_KEY in the environment it asks the paid hosts, as our server does.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { meteo } from '../netlify/functions/data/open_meteo.mjs';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const file = path.join(root, 'netlify/functions/data/card_points.mjs');
 const src = fs.readFileSync(path.join(root, 'embed/multi.js'), 'utf8'), tpl = fs.readFileSync(path.join(root, 'scripts/embed_multi.tpl.js'), 'utf8');
@@ -30,8 +32,8 @@ const out = {};
 for (const [isl, beaches] of Object.entries(DATA)) {
   const places = [...Object.entries(beaches).map(([id, v]) => [id, v[1], v[2]]), ['_island', ISL[isl][2], ISL[isl][3]]];
   const q = `latitude=${places.map((p) => p[1]).join(',')}&longitude=${places.map((p) => p[2]).join(',')}&timezone=Pacific%2FHonolulu&past_days=2&forecast_days=3`;
-  const w = await get(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,uv_index&wind_speed_unit=mph`);
-  const m = await get(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height&length_unit=imperial`);
+  const w = await get(meteo('forecast', `${q}&hourly=wind_speed_10m,uv_index&wind_speed_unit=mph`));
+  const m = await get(meteo('marine', `${q}&hourly=wave_height&length_unit=imperial`));
   if (w.length !== places.length || m.length !== places.length) throw new Error('build_card_points: short answer for ' + isl);
   const o = out[isl] = { w: [], m: [], b: {} }, seen = { w: [], m: [] };
   const slot = (kind, key, p) => {

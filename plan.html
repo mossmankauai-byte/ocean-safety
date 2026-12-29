@@ -51,7 +51,7 @@
   .dchip .dn{font-size:18px;font-weight:700;margin:3px 0 6px;line-height:1}
   .dchip .ddot{width:7px;height:7px;border-radius:50%;margin:0 auto;display:block}
   .dchip[aria-pressed="true"] .ddot{box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
-  .dd-good{background:var(--green)} .dd-mixed{background:var(--amber)} .dd-rough{background:var(--rough)}
+  .dd-good{background:var(--green)} .dd-mixed{background:var(--amber)} .dd-rough{background:var(--rough)} .dd-none{background:var(--line)}
   .field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px 2px}
   .seg{display:flex;flex-wrap:wrap;gap:6px}
   .chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.15s ease;line-height:1}
@@ -73,6 +73,7 @@
   .b-good{background:rgba(46,139,111,.12);color:var(--green-d)}
   .b-mixed{background:rgba(225,163,58,.16);color:var(--amber-d)}
   .b-rough{background:rgba(181,85,47,.13);color:var(--rough)}
+  .b-none{background:var(--sand2);color:var(--ink2)}
   .badge svg{width:15px;height:15px}
   .why{padding:11px 18px;background:var(--sand);color:var(--ink2);font-size:13px;border-bottom:1px solid var(--line)}
   .why b{color:var(--ink);font-weight:600}
@@ -207,7 +208,7 @@
   <div class="legend">
     <span><i class="sw" style="background:var(--green)"></i> Great ocean day</span>
     <span><i class="sw" style="background:var(--amber)"></i> Mixed — pick your spot</span>
-    <span><i class="sw" style="background:var(--rough)"></i> Rough — stay close</span>
+    <span><i class="sw" style="background:var(--rough)"></i> Rough, stay close</span>
   </div>
 
   <div id="out"><div class="empty">Tap a date above to see that day’s plan.</div></div>
@@ -348,23 +349,16 @@
     east:{east:10,south:30,north:45,west:55}
   };
 
-  /* 7-day conditions per region (demo feed; live build swaps for /api/wx by date) */
+  /* 7-day conditions per region, filled by loadLiveConditions(). Until it answers, or when it cannot, a day has no
+     colour and says so. It never shows made up surf. */
   var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var FC=[
-    {south:{o:'good', s:'2–3 ft, light trades'},          east:{o:'good', s:'calm, clean'},          north:{o:'mixed',s:'small NW, breezy'}},
-    {south:{o:'good', s:'flat & glassy AM'},              east:{o:'mixed',s:'onshore wind picks up'}, north:{o:'good', s:'summer-flat, clear'}},
-    {south:{o:'mixed',s:'building S swell PM'},           east:{o:'good', s:'light, swimmable'},      north:{o:'rough',s:'large NW swell + rain runoff'}},
-    {south:{o:'rough',s:'S swell + brown-water advisory'},east:{o:'mixed',s:'choppy, murky inlets'},  north:{o:'rough',s:'high surf holding'}},
-    {south:{o:'good', s:'cleaning up, 1–2 ft'},           east:{o:'good', s:'calm, clean'},           north:{o:'mixed',s:'easing, still wrapping'}},
-    {south:{o:'mixed',s:'short-period windswell'},        east:{o:'good', s:'light & swimmable'},      north:{o:'good', s:'flat, clear'}},
-    {south:{o:'good', s:'glassy, 1–2 ft'},                east:{o:'mixed',s:'trades up, choppy'},      north:{o:'mixed',s:'small NW returns'}}
-  ];
-  var BASE=new Date(2026,5,27);
+  var BLANK={o:'none',s:'no ocean forecast loaded, check conditions before you go'};
+  var FC=[0,1,2,3,4,5,6].map(function(){return {south:BLANK,east:BLANK,north:BLANK};});
+  var BASE=new Date(); BASE.setHours(0,0,0,0);
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-  /* ───────── live forecast (Open-Meteo, no key, CORS-open) ─────────
-     Replaces the demo FC with a real per-region 7-day ocean outlook; falls
-     back silently to the demo feed if the network is unavailable. */
+  /* ───────── live forecast ─────────
+     Our own server's answer for the three shores below (PLAN_PTS in netlify/functions/wx.mjs, same order). */
   var REGION_PTS=[
     {key:'south', lat:21.875, lon:-159.455},
     {key:'east',  lat:22.05,  lon:-159.32},
@@ -375,7 +369,7 @@
     // surf face at a given beach), so thresholds are conservative here. Production should
     // use the app's calibrated per-beach /api/wx model, not this island-wide proxy.
     if((surf!=null && surf>=10) || rain>=20) return 'rough';     // big swell OR brown-water rain
-    if((surf!=null && surf>=6) || wind>=24 || pp>=70 || rain>=8) return 'mixed';
+    if(surf==null || surf>=6 || wind>=24 || pp>=70 || rain>=8) return 'mixed';   // a missing surf reading is never good
     return 'good';
   }
   function descFor(surf, wind, rain, pp){
@@ -384,23 +378,18 @@
     return p.join(' · ');
   }
   function loadLiveConditions(){
-    var lats=REGION_PTS.map(function(p){return p.lat}).join(',');
-    var lons=REGION_PTS.map(function(p){return p.lon}).join(',');
-    var tz='Pacific%2FHonolulu';
-    var mUrl='https://marine-api.open-meteo.com/v1/marine?latitude='+lats+'&longitude='+lons+'&daily=wave_height_max&length_unit=imperial&timezone='+tz+'&forecast_days=7';
-    var fUrl='https://api.open-meteo.com/v1/forecast?latitude='+lats+'&longitude='+lons+'&daily=wind_speed_10m_max,precipitation_sum,precipitation_probability_max&wind_speed_unit=mph&timezone='+tz+'&forecast_days=7';
-    Promise.all([fetch(mUrl).then(function(r){return r.json()}), fetch(fUrl).then(function(r){return r.json()})]).then(function(res){
-      var marArr=Array.isArray(res[0])?res[0]:[res[0]];
-      var fcArr =Array.isArray(res[1])?res[1]:[res[1]];
-      var days=(fcArr[0]&&fcArr[0].daily&&fcArr[0].daily.time)?fcArr[0].daily.time.length:0;
-      if(days<7) throw new Error('short feed');
+    fetch('/api/wx?k=plan').then(function(r){if(!r.ok) throw new Error('feed '+r.status); return r.json()}).then(function(res){
+      var marArr=res.m, fcArr=res.f;
+      // The answer may be up to an hour old, so find today in it, Hawaiʻi time.
+      var at=fcArr[0].time.indexOf(new Date(Date.now()-36e5*10).toISOString().slice(0,10));
+      if(at<0||fcArr[0].time.length-at<7) throw new Error('short feed');
       var newFC=[];
-      for(var d=0; d<7; d++){
+      for(var d=at; d<at+7; d++){
         var day={};
         REGION_PTS.forEach(function(p,ri){
-          var m=marArr[ri]&&marArr[ri].daily?marArr[ri].daily.wave_height_max:null;
+          var m=marArr[ri]?marArr[ri].wave_height_max:null;
           var surf=m?m[d]:null;
-          var dd=fcArr[ri].daily;
+          var dd=fcArr[ri];
           var wind=dd.wind_speed_10m_max[d], rain=dd.precipitation_sum[d]||0;
           var pp=dd.precipitation_probability_max?(dd.precipitation_probability_max[d]||0):0;
           day[p.key]={o:calcOutlook(surf,wind,rain,pp), s:descFor(surf,wind,rain,pp)};
@@ -408,11 +397,14 @@
         newFC.push(day);
       }
       FC=newFC;
-      var t=new Date(); t.setHours(0,0,0,0); BASE=t;
+      BASE=new Date(fcArr[0].time[at]+'T00:00:00');
       var hint=document.querySelector('.daterow .hint'); if(hint) hint.textContent='tap a date — live Kauaʻi ocean forecast';
       renderDates();
       if(built) build();
-    }).catch(function(e){ if(window.console) console.warn('Live forecast unavailable, using demo feed:', e); });
+    }).catch(function(e){
+      if(window.console) console.warn('Live forecast unavailable:', e);
+      var hint=document.querySelector('.daterow .hint'); if(hint) hint.textContent='the ocean forecast did not load, check conditions before you go';
+    });
   }
 
   /* ───────── state ───────── */
@@ -432,7 +424,7 @@
     });
   });
 
-  function outClass(o){return o==='good'?'dd-good':o==='mixed'?'dd-mixed':'dd-rough';}
+  function outClass(o){return 'dd-'+o;}
   function renderDates(){
     var h='';
     for(var i=0;i<7;i++){
@@ -468,6 +460,7 @@
   function beachRegion(dayFc){
     var home=sel.base, order=[home];
     Object.keys(DRIVE[home]).sort(function(a,b){return DRIVE[home][a]-DRIVE[home][b]}).forEach(function(r){if(order.indexOf(r)<0 && REGION[r] && r!=='west')order.push(r)});
+    if(dayFc[home].o==='none') return home;
     var good=order.filter(function(r){return dayFc[r] && dayFc[r].o==='good'});
     if(good.length) return good[0];
     var mixed=order.filter(function(r){return dayFc[r] && dayFc[r].o==='mixed' && DRIVE[home][r] < 30;});
@@ -524,7 +517,8 @@
     var eve=hostFor('eve',dow,used); if(eve){used.push(eve.id); slots.push({when:'Evening', kind:'host', ref:eve});}
 
     var why;
-    if(!bR) why='<b>'+REGION[home]+' and every nearby shore are rough today</b> ('+fc[home].s+'). Perfect day to stay close — we’ve filled it with what’s here at '+HOST+'.';
+    if(homeO==='none') why='<b>No ocean forecast loaded.</b> Look at the surf and any warning on the map before you go in. Resort morning and evening, lunch out, beach in between.';
+    else if(!bR) why='<b>'+REGION[home]+' and every nearby shore are rough today</b> ('+fc[home].s+'). Perfect day to stay close. We’ve filled it with what’s here at '+HOST+'.';
     else if(bR!==home) why='<b>'+REGION[home].split(' ')[0]+' is '+fc[home].o+' today</b> ('+fc[home].s+'), so we’re routing you to '+REGION[bR].split(' ')[0]+' where it’s '+fc[bR].o+' — '+DRIVE[home][bR]+' min away.';
     else why='<b>'+REGION[home]+' is calling</b> — '+fc[home].s+'. Resort morning and evening, lunch out, beach in between.';
 
@@ -566,9 +560,9 @@
   }
   function renderDay(){
     var m=_model;
-    var cls=m.homeO==='good'?'b-good':m.homeO==='mixed'?'b-mixed':'b-rough';
-    var bi=m.homeO==='good'?'sun':m.homeO==='mixed'?'wave':'rain';
-    var label=m.homeO==='good'?'Great ocean day':m.homeO==='mixed'?'Mixed conditions':'Rough — stay close';
+    var cls='b-'+m.homeO;
+    var bi=m.homeO==='good'?'sun':m.homeO==='rough'?'rain':'wave';
+    var label=m.homeO==='good'?'Great ocean day':m.homeO==='mixed'?'Mixed conditions':m.homeO==='none'?'No forecast':'Rough, stay close';
     var rows=m.slots.map(function(slot,i){
       return '<div class="slot"><div class="when">'+slot.when+'</div>'+
         '<div class="slotwrap" onclick="openSwap('+i+')" role="button" aria-label="Change '+slot.when+'">'+

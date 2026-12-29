@@ -3,7 +3,6 @@
 //
 // Strategy summary:
 //   - OpenStreetMap tiles      → CacheFirst (30 days)       : tiles never change
-//   - Open-Meteo weather       → StaleWhileRevalidate (1 hr): keep fresh, fall back to cached when offline
 //   - NOAA tides               → StaleWhileRevalidate (6 hr): same idea, slower-changing data
 //   - GetYourGuide & affiliate widgets → NetworkFirst (3s)  : get fresh listings, cache if offline
 //   - HTML / JS / CSS / icons  → StaleWhileRevalidate        : fast loads, deploys land within minutes
@@ -18,7 +17,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v587-2026-12-29-reef-long-swell';   // A long swell that comes straight in counts in full at a reef beach, where 60 percent of it was cut away, on top of v585. v586 is held by PR 244. v585: Share sends the place card itself, as a picture that the phone draws (share-card.js), on top of v584 (PR 303). v584: While the Weather Service's feed is down the app names the surf alerts of the last list our server has read, and says when that was, on top of v583 (PR 302). v582 is taken by PR 244. v583: Hanalei, Poʻipū, Kalapakī, Kahaluʻu, White Plains and Cove Park carry the mark for surfing, because surf schools teach there, and the card of White Plains says not to count on a lifeguard, on top of v581 (PR 301). v581: The lifeguard days and hours on Hawaiʻi Island go by the County's own pages: four towers are not staffed every day, three beaches the map called unguarded have one, and a tower that can be empty is no place to send somebody with a question, on top of v579 (PR 299). v580 is held by PR 244.
+const CACHE_VERSION = 'v588-2026-12-29-own-weather-feed';   // Every reading in the app asks our own server, the rain layer too, on top of v587 (PR 314).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 
@@ -190,29 +189,9 @@ if (workbox) {
     })
   );
 
-  // ---- Open-Meteo weather/forecast ----
-  // NetworkFirst, NOT StaleWhileRevalidate. SWR answers from cache first, so a cold launch
-  // was served the PREVIOUS payload: days old if the app hadn't been opened: while the app
-  // stamped it as a fresh fetch. That is how every pin turned night-grey in daylight (the
-  // sunrise/sunset in that payload was 3 days stale) and how old surf could read as current.
-  // NetworkFirst with a short timeout keeps the offline story intact (cache is still the
-  // fallback, and fetchLive already has its own 8s abort + SNAP path) while guaranteeing that
-  // any usable connection yields today's conditions. Conditions are safety data: a slow
-  // correct answer beats an instant stale one.
-  workbox.routing.registerRoute(
-    /^https:\/\/api\.open-meteo\.com\//,
-    new workbox.strategies.NetworkFirst({
-      networkTimeoutSeconds: 5,
-      cacheName: 'open-meteo',
-      plugins: [
-        new workbox.cacheableResponse.CacheableResponsePlugin({ statuses: [0, 200] }),
-        new workbox.expiration.ExpirationPlugin({
-          maxEntries: 50,
-          maxAgeSeconds: 60 * 60
-        })
-      ]
-    })
-  );
+  // ---- Weather readings ----
+  // They come from our own server (/api/wx) and have no route here on purpose: a stored reading must never be
+  // shown as a current one. The app keeps its own dated copy for when there is no signal.
 
   // ---- NOAA tides & currents ----
   workbox.routing.registerRoute(

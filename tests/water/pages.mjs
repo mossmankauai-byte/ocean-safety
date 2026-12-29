@@ -125,10 +125,9 @@ async function tab(water, { nws = { at: new Date(NOW - 6e4).toISOString(), featu
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
     const q = r.request(), u = new URL(q.url());
-    if (u.hostname === 'marine-api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { wave_height: 0.8 } }) });
-    if (u.hostname === 'api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
     if (u.origin !== OS) { if (/doh\.hawaii|usgs|weather\.gov/.test(u.host)) outside.add(u.href); return r.abort(); }
     if (u.pathname === '/api/water') { s.asked.push(u.search); const j = s.water(u.searchParams); return j ? r.fulfill({ ...JSONS, body: JSON.stringify(j) }) : r.fulfill({ status: 503, body: '' }); }
+    if (u.pathname === '/api/wx' && u.searchParams.get('k') === 'beaches') return r.fulfill({ ...JSONS, body: JSON.stringify({ at: now, time: '2026-12-27T10:00', b: Object.fromEntries(on(u.searchParams.get('island')).map((b) => [b.id, { wave: 0.8, air: 79, rain: 0, wind: 6, uv: 3 }])) }) });
     if (u.pathname === '/api/wx') return r.fulfill({ ...JSONS, body: JSON.stringify(s.nws) });
     if (SCRIPTS[u.pathname]) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: SCRIPTS[u.pathname] });
     const p = s.swap[u.pathname] || (all.find((x) => x.u === u.pathname) || {}).html;

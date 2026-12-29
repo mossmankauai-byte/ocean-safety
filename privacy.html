@@ -64,7 +64,7 @@ footer a{color:var(--mute)}
 <nav class="crumb"><a href="/">Home</a> &rsaquo; Privacy</nav>
 
 <h1>Privacy Policy</h1>
-<p class="eff">Effective 26 December 2026 · Version 2.4</p>
+<p class="eff">Effective 28 December 2026 · Version 2.5</p>
 
 <p class="intro">OceanSafe is a free beach-safety guide for Hawaiʻi, run by Tropical Agronomics LLC dba OceanSafe. There are no accounts, no signup, and no login. Nobody types a name into this app.</p>
 <p>But "no accounts" is not the same as "no data." This page explains exactly what happens when you open the app: what stays on your phone, what leaves it, and who else sees your visit. We went through the code line by line to write it. Where an earlier version of this policy was wrong, we say so at the bottom.</p>
@@ -165,7 +165,6 @@ footer a{color:var(--mute)}
 <tr><td><b>Cloudflare</b> (our worker)</td><td>IP, plus the partner counter data above</td><td>Only on <code>?ref=</code> partner links; off under DNT</td></tr>
 <tr><td><b>CartoDB / OpenStreetMap</b></td><td>IP and which map tiles you're viewing, which is roughly where you're looking</td><td>Whenever the map is open</td></tr>
 <tr><td><b>Esri</b></td><td>Same, for satellite view</td><td>Whenever satellite view is on</td></tr>
-<tr><td><b>Open-Meteo</b></td><td>Your IP, and a fixed grid over the island, not your position</td><td>Only when the rain radar overlay loads, which calls them directly</td></tr>
 <tr><td><b>Unsplash, Wikimedia, Flickr</b></td><td>IP and that you came from oceansafety.app</td><td>Whenever a beach photo loads</td></tr>
 <tr><td><b>Clearbit</b></td><td>IP and which business logo we asked for</td><td>When a business logo loads</td></tr>
 <tr><td><b>Supabase</b></td><td>IP and which partner you arrived through</td><td>Only on partner pages</td></tr>
@@ -175,6 +174,18 @@ footer a{color:var(--mute)}
 </div>
 <p>NOAA (tides) and USGS (stream flow) are fetched by our server, not your browser. They never see you.</p>
 <p><b>About those two tour widgets.</b> GetYourGuide and Viator are commercial travel platforms, and their booking widgets are their code running in our page. We do not control what they collect, and we would be lying if we claimed otherwise. They are the least private thing in this app. We are looking at replacing them with plain links.</p>
+</section>
+
+<section>
+<h2>How long we keep it</h2>
+<ul>
+<li><b>On your phone:</b> until you clear it.</li>
+<li><b>Visit records in PostHog:</b> for the time that comes with our plan there, one year on their free plan and up to seven years on a paid one.</li>
+<li><b>Error reports in Sentry:</b> 30 to 90 days, also set by our plan.</li>
+<li><b>Questions from AI assistants:</b> one to seven days in our host's log. We keep no copy.</li>
+<li><b>Partner visit counts:</b> for as long as that partner carries OceanSafe, because their dashboard compares one month with another. They have no automatic end date.</li>
+</ul>
+<p>Want yours gone sooner? Send us your random id and we delete what is tied to it. How to find it is under "Your data, your call" below.</p>
 </section>
 
 <section>
@@ -202,7 +213,8 @@ footer a{color:var(--mute)}
 
 <section>
 <h2>AI assistants (the OceanSafe connector)</h2>
-<p>If you add OceanSafe to ChatGPT, Claude or another assistant through <a href="/assistant">oceansafety.app/mcp</a>, your assistant sends us the beach or island you asked about. We answer with beach records and public weather readings. We keep a count of which tool was used and which beach was asked about, with no account, name or chat text. What your assistant company keeps is covered by its own policy.</p>
+<p>If you add OceanSafe to ChatGPT, Claude or another assistant through <a href="/assistant">oceansafety.app/mcp</a>, your assistant sends us the beach, island or place you asked about. We answer with our own records and public weather readings. Our server writes one line per question: which tool ran, which beach or place was named, and whether it worked. No account, name or chat text is in it. Netlify, our host, keeps those lines for one to seven days, depending on our plan with them, and we keep no copy.</p>
+<p>When an answer comes with our card, your device loads its pictures from us, from CARTO (the map) and from Wikimedia (beach photos). They see your IP address, as with any picture on the web. The card runs no counting of its own. What your assistant company keeps is covered by its own policy.</p>
 </section>
 
 <section>
@@ -230,6 +242,7 @@ footer a{color:var(--mute)}
 <section>
 <h2>Changes</h2>
 <p>When this policy changes materially, we bump the version, date it, and note what changed here.</p>
+<p><b>Version 2.5, 28 December 2026.</b> Added how long each kind of record is kept, and what our card loads inside an AI assistant. Corrected the assistant section: we do not keep a running count of questions. Our host keeps a log line for a few days. Open-Meteo is off the list of who sees your visit, because every weather reading now comes through our own server. Before this version the rain layer, the beach pages, the island pages and the day planner asked Open-Meteo directly, and this page named only the rain layer.</p>
 <p><b>Version 2.4, 26 December 2026.</b> Added what we record about the live map on our own pages, and the letter that decides which browsers see it.</p>
 <p><b>Version 2.3, 25 December 2026.</b> Added what we record when you use Text your group on a beach page.</p>
 <p><b>Version 2.2, 24 December 2026.</b> Added what we record when you use a Share button, and the tag a shared link carries.</p>

@@ -56,7 +56,8 @@ read at an offset around the hit.
   some 4 ft on seven mornings on which 0 to 2 were seen. The app has a height of its own for each beach (`effShore`), which these pages do not use. A beach whose
   park is closed comes out of `PLACES`. After a change run `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
-  loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
+  loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them, and
+  `scripts/link_sister_islands.py`, which links a guide to its copies on the other islands (the four snorkel conditions pages among them).
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
   `near=lat,lon` a hotel or town, `side=` a shore, `show=` a filter, `tab=` and `sub=` a tab, `ll=` a point, `pins=` a list:
   the food, trail and things to do lists show exactly the places they name, food trucks, bars, coffee and shops included. `pins=` without a
@@ -98,6 +99,12 @@ read at an offset around the hit.
   read in Search Console on Jan 15 2027, explained above `title_of`. After a change to any of these, or after
   `scripts/generate_island_guides.mjs` rewrites a month page, run `python3 scripts/build_month_weather.py`,
   then `python3 scripts/test_month_weather.py`.
+- Every weather reading comes through our own server, `/api/wx` (`netlify/functions/wx.mjs`), and the assistant connector.
+  No page and no script a browser runs asks Open-Meteo itself, and the daily job reads the same answer the pages read
+  (`k=beaches`). `netlify/functions/data/open_meteo.mjs` is the only place that builds an Open-Meteo address: with
+  `OPEN_METEO_KEY` in the Netlify settings it asks the paid hosts, and the key never leaves the server. The header
+  `x-weather-plan` on those answers says `paid` or `free`. A new beach page needs its spot in `PAGE_ONLY` or in the card
+  points. After a change to any of these, run `node tests/nws/pages_feed.mjs`.
 - A page in `sitemap.xml` never sends the visitor on to the app as it loads. Google files such a page
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
@@ -515,7 +522,7 @@ read at an offset around the hit.
   (`scripts/build_water_stations.py` knows where they are), at the agency, or from the street address, and draw it on a map before you trust it: two
   of our sources had the same wrong point. After moving one run `node scripts/build_assistant_data.mjs`, `python3 scripts/build_water_stations.py`,
   `node scripts/build_embed_data.mjs`, `node scripts/build_card_points.mjs` and `build_embed_data.mjs` again, `node scripts/build_dashboard_places.mjs`,
-  `python3 scripts/sync_nws_copies.py` (a beach page asks for its reading at its own copy of the pin, and tells search engines the same spot),
+  `python3 scripts/sync_nws_copies.py` (a beach page measures what is close by from its own copy of the pin, and tells search engines that spot),
   `python3 scripts/build_today_links.py` (the two nearest beaches at the foot of that page), the page builders, `python3 scripts/live_map.py`, then `python3 scripts/test_pins.py`.
 - A partner card reads its wind and its waves at a point it may share with other beaches (`netlify/functions/data/card_points.mjs`), and that point is
   never more than 4 km from the beach. Until Dec 27 2026 two beaches shared one whenever the models gave them the same numbers. Then Open-Meteo changed

@@ -8,7 +8,7 @@
 // a dash character, the word "safe" as a verdict, a count of drownings or rescues,
 // a place with no map link, utm_source, paid links, an island outside the four,
 // a reading left in an answer whose feed was down, card data that is stale, or a
-// surf, storm or tsunami alert, or a State water advisory, that an answer does not open with and name at each place.
+// surf, flood, storm or tsunami alert, or a State water advisory, that an answer does not open with and name at each place.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

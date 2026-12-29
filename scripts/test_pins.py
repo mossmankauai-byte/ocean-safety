@@ -152,7 +152,7 @@ def main():
     pages = [p for t in ("today", "maui/today", "oahu/today", "big-island/today") for p in sorted((ROOT / t).glob("*.html")) if p.stem in pins]
     ok(len(pages) == 154, f"{len(pages)} beach pages, expected 154")
     for p in pages:
-        # Three times its own: for search engines, for the reading and for the flood alerts. Once that of the beach it suggests instead.
+        # Three times its own: for search engines, for what is close by and for the flood alerts. Once that of the beach it suggests instead.
         t = p.read_text(encoding="utf-8")
         near, link = re.search(r'"alt": \{[^}]*\}', t), re.search(r'<a class="alt"[^>]* href="[^"]*/([\w-]+)"', t)
         held = [(p.stem, *x) for x in re.findall(SPOT, t.replace(near[0], "") if near else t)]
@@ -160,7 +160,7 @@ def main():
         ok(not near or link, f"{p.relative_to(ROOT)} holds the position of another beach and has no link to one")
         held += [(link[1].replace("-", "_"), *x) for x in re.findall(SPOT, near[0])] if near and link else []
         ok(all([float(a), float(o)] == pins.get(b) for b, a, o in held),
-           f"{p.relative_to(ROOT)} asks for its reading or tells search engines its position at an old pin. Run python3 scripts/sync_nws_copies.py")
+           f"{p.relative_to(ROOT)} stands on an old pin, or tells search engines one. Run python3 scripts/sync_nws_copies.py")
     desk = node("scripts/build_dashboard_places.mjs", "--check")
     ok(desk.returncode == 0, (desk.stdout + desk.stderr).strip()[:300])
 

@@ -54,9 +54,10 @@ def beaches():
 
 @functools.lru_cache(None)
 def pins():
-    """(island, id) -> latitude and longitude of the beach's pin on the map. The reading is asked for there and what is
-    close by is measured from there, so a page never keeps a position of its own: on Dec 27 2026, a day after the pins were
-    corrected, 23 Kauaʻi pages still stood on the old ones, ʻAnini's 5 km away off Hanalei."""
+    """(island, id) -> latitude and longitude of the beach's pin on the map. What is close by is measured from there and
+    search engines are told that spot, so a page never keeps a position of its own: on Dec 27 2026, a day after the pins were
+    corrected, 23 Kauaʻi pages still stood on the old ones, ʻAnini's 5 km away off Hanalei. The reading itself comes from our
+    server by the beach's id, at the points in netlify/functions/data/card_points.mjs and PAGE_ONLY in wx.mjs."""
     recs = json.loads((ROOT / "netlify/functions/data/beaches.json").read_text(encoding="utf-8"))["beaches"]
     return {(r["island"], r["id"]): (r["lat"], r["lon"]) for r in recs}
 
@@ -71,7 +72,8 @@ def shut():
 def script(B, isl, beach, alt=None):
     """B: the page's values. alt: (island, id) of the beach the page suggests, when it has one. Without it the script
     keeps the link hidden, which is what a closed park gets."""
-    B = {k: v for k, v in B.items() if k not in ("nws", "alt")}
+    B = {k: v for k, v in B.items() if k not in ("id", "nws", "alt")}
+    B["id"] = beach                 # its name in the readings our server sends
     B["lat"], B["lon"] = pins()[isl, beach]
     B["nws"] = beaches()[isl, beach]
     if alt and alt not in shut():

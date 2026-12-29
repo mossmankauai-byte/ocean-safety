@@ -13,7 +13,7 @@
   box jellyfish days, rip currents, trails, tides, a list of beaches (find_beaches, or several beaches
   read today), farmers markets, things to do, an ahupuaʻa and native species.
   It loads no script and calls no network. Everything it shows comes from the tool result the host
-  posts to it. Outside loads are images only, all declared in the resource CSP: map tiles (Esri),
+  posts to it. Outside loads are images only, all declared in the resource CSP: map tiles (CARTO, the app's own map),
   the drawn icons from oceansafety.app, and credited beach photos from Wikimedia Commons.
   The beach map pans and zooms, and opens full screen in hosts that allow it.
   Readings and records only, never a verdict on a beach. No paid content.
@@ -159,7 +159,7 @@ h1:focus{outline:none}
     </div>
     <div class="swell" id="swell" hidden></div>
     <div class="key" id="key" hidden></div>
-    <span class="mcredit">Map tiles: Esri</span>
+    <span class="mcredit">© CARTO, © OpenStreetMap contributors</span>
   </div>
   <div class="body">
     <div id="nexttop"></div>
@@ -180,7 +180,9 @@ h1:focus{outline:none}
   'use strict';
   var SITE = 'https://oceansafety.app/';
   var ART = SITE + 'icons/drawn/';
-  var TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/';
+  // The app's own map, on the app's own CARTO key. Their free terms cover a business up to a million tiles a month,
+  // as long as CARTO and OpenStreetMap are named on the map (carto.com/legal/basemap-terms).
+  var TILE = 'https://basemaps.cartocdn.com/rastertiles/voyager/', KEY = '@2x.png?key=cb1_2xoh_1_1c9ee40a2d7054fa0a5c8896';
   var PARK = 'M6 21V4h7a5 5 0 0 1 0 10H6';
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -238,7 +240,7 @@ h1:focus{outline:none}
         var im = new Image(); im.className = 't'; im.alt = ''; im.decoding = 'async';
         im.style.left = (tx * 256 - x0) + 'px'; im.style.top = (ty * 256 - y0) + 'px';
         im.onerror = function () { this.style.visibility = 'hidden'; };
-        im.src = TILE + M.z + '/' + ty + '/' + (((tx % n) + n) % n);
+        im.src = TILE + M.z + '/' + (((tx % n) + n) % n) + '/' + ty + KEY;
         L.appendChild(im);
       }
     }
