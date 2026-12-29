@@ -237,6 +237,27 @@ def open_today(bid, beach, agency, day):
                                  f"Every closure we found: {label} beach closures today.") if s))
 
 
+def short(bid, beach, day):
+    """The same answer in a few words, for the box under the title of a beach page: what an agency says of the place (all of it where a closing
+    or a call to stay away is on, because the warning often stands last; three sentences elsewhere), or that the notices held none for it on the day we
+    went through them. Then what that does not say, and the page with every closure. No day of a schedule is
+    named: Google shows its copy of a page for a week. '' for a park whose record says it is closed, because the box opens with that already."""
+    k = ISLAND[bid]
+    parks, days = now_on(k, day)
+    x = next((x for x in parks + days if bid in ids(x)), {})
+    if x.get("k") == "closed":
+        return ""
+    lines = [text for text, last in T.note_lines(T.OPEN_NOTES.get(bid) or []) if day.isoformat() <= (last or "9999")]
+    says = " ".join([s for s in lines if s not in ON_THE_WAY] or ([x["text"]] if "text" in x else []))
+    if says:
+        what = says if x.get("k") in ("unsure", "away") else " ".join(T.SENT.split(says)[:3])
+    else:
+        what = (f"On {human(READ)} we went through the closure notices of the {'City' if k == 'oahu' else 'County'} and the State and found none in force for {beach}."
+                + "".join(f" {s}" for s in [DATA["islands"][k].get("own", {}).get(bid)] if s))
+    water = "" if x.get("k") in ("unsure", "away") else "That says nothing about the water today, and a lifeguard can close a beach at any hour. "
+    return f"Closures: {what} {water}Every closure we found: {RECS[k, bid]['island_name']} beach closures today."
+
+
 def link(text_html):
     """that answer as HTML, with the page of all closures as a link"""
     return re.sub(rf"(?<=Every closure we found: )(({'|'.join(LABEL)}) beach closures today)(?=\.)",
