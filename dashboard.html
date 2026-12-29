@@ -7228,7 +7228,7 @@ window.OS_NOTICES = (function(){
 
   /* ---- the guide's calibration constants (index.html FEED_CAL, REEF, EXPOSURE_FLOOR) ---- */
   var SURF_FACTOR = 1.12, WIND_ADD = 4, FLOOR = 0.30, RAIN72_MM = 10;
-  var REEF = {base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225};
+  var REEF = {base:.4,max:1,T0:8,T1:14,swLo:140,swHi:235,faceLo:135,faceHi:225,long0:7,long1:10,big0:1,big1:3};
   var STREAM_Q = { 'North Shore':{key:'north',cfs:1000}, 'East Side':{key:'east',cfs:800} };
   function cosOn(dir, facing){ var a = (dir-facing+360)%360, n = a>180 ? a-360 : a; return Math.cos(n*Math.PI/180); }
   /* north swell bending onto a west beach (index.html BEND, swellFloor); bend:1 marks the beaches it covers, for each way they are open between faceLo and faceHi */
@@ -7241,15 +7241,16 @@ window.OS_NOTICES = (function(){
   }
   function proj(dir, b, T){ return Math.max(swellFloor(dir, T, b), cosOn(dir, b.f)) * (b.reef ? .4 : 1); }
   function hCal(h){ return Math.max(h, h*SURF_FACTOR); }
-  function reefFactor(dir, T, cos, b){
+  function reefFactor(dir, T, cos, b, h){
     if(!b.reef) return 1;
-    if(!(cos>0) || T==null || dir<REEF.swLo || dir>REEF.swHi || b.f<REEF.faceLo || b.f>REEF.faceHi) return REEF.base;
-    var r = Math.max(0, Math.min(1, (T-REEF.T0)/(REEF.T1-REEF.T0)));
+    if(!(cos>0) || T==null) return REEF.base;
+    var south = dir>=REEF.swLo && dir<=REEF.swHi && b.f>=REEF.faceLo && b.f<=REEF.faceHi;
+    var r = south ? u01((T-REEF.T0)/(REEF.T1-REEF.T0)) : u01((T-REEF.long0)/(REEF.long1-REEF.long0))*u01((h*cos-REEF.big0)/(REEF.big1-REEF.big0));
     return REEF.base + r*(REEF.max-REEF.base);
   }
   function eff(R, b){
     var v = R.surf*proj(R.sd, b, R.per==null ? null : Math.round(R.per));
-    if(R.sw_h!=null && R.sw_d!=null){ var c = cosOn(R.sw_d, b.f); v = Math.max(v, hCal(R.sw_h)*Math.max(swellFloor(R.sw_d, R.sw_t, b),c)*reefFactor(R.sw_d, R.sw_t, c, b)); }
+    if(R.sw_h!=null && R.sw_d!=null){ var c = cosOn(R.sw_d, b.f); v = Math.max(v, hCal(R.sw_h)*Math.max(swellFloor(R.sw_d, R.sw_t, b),c)*reefFactor(R.sw_d, R.sw_t, c, b, hCal(R.sw_h))); }
     if(R.ww_h!=null && R.ww_d!=null) v = Math.max(v, hCal(R.ww_h)*proj(R.ww_d, b));
     return v;
   }
