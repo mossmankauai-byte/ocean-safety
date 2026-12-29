@@ -61,6 +61,7 @@ import prerender_conditions as P  # noqa: E402
 import build_month_weather as M  # noqa: E402
 import wave_months as WM  # noqa: E402
 import surf_schools as SS  # noqa: E402
+import beach_access as BA  # noqa: E402
 import closures as C  # noqa: E402
 import build_trail_pages as TR  # noqa: E402
 import build_best_time as BT  # noqa: E402
@@ -900,6 +901,51 @@ def learn(data):
                  body, qa, items)
 
 
+def access(data):
+    """Beach wheelchairs and mats on all four islands. Every fact comes from scripts/data/beach_access.json."""
+    d, app = BA.data(), {k: ISL[k]["app"] for k in ORDER}
+    rec = {k: {b["id"]: b for b in data[k]} for k in ORDER}
+    of = {k: [(rec[k][r["id"]], r) for r in BA.of(app[k]) if not rec[k][r["id"]].get("park_closed")] for k in ORDER}
+    lent = {k: [b["id"] for b, r in of[k] if r.get("chair") == "lent"] for k in ORDER}
+    # The answers below name the beaches, so they stop the build when the file no longer bears them out.
+    if lent != {"kauai": ["lydgate", "poipu"], "maui": [], "oahu": ["ala_moana", "hanauma_bay", "kualoa"], "big-island": []}:
+        raise ValueError(f"access: the answers name other beaches than the file: {lent}")
+    read = B.human(d["read"])
+    intro = {"kauai": "The County lists a beach wheelchair at two parks that are open. It lists one at Salt Pond Park as well, which is closed until further notice.",
+             "maui": "The County names one park with a chair, and its page asks people to call first.",
+             "oahu": "The City lends the chairs free, for two hours, first come, first served, to a person of up to 300 pounds who brings a second person along. "
+                     "At Kualoa you reserve. The mats lie on the sand, most of them to a viewing point and not into the water.",
+             "big-island": "We found no beach where the County or the State lends a beach wheelchair, outside of the yearly surf days for people with disabilities. "
+                           "Mobility shops rent them. These two have accessible parking, showers and restrooms or paths."}
+    body, items = "", []
+    for k in ORDER:
+        items += [(f"{S.nm(b)}, {ISL[k]['label']}", f"{SITE}{ISL[k]['page'](b['id'])}") for b, _ in of[k]]
+        out = "".join(row(ISL[k], b, "".join(f'<span class="rd" style="display:block;margin-top:3px">{e(x)}</span>' for x in (r["say"], r.get("how")) if x), none=True)
+                      for b, r in of[k])
+        keys = list(dict.fromkeys(s for _, r in of[k] for s in r["src"])) + (["state"] if k == "big-island" else [])
+        body += (f'<div class="grp"><h2>{e(ISL[k]["label"])}</h2><p class="note">{e(intro[k])}</p>{out}<p class="note">Read {read}, through web search: {BA.sources(keys)}</p></div>')
+    body += ('<div class="grp"><h2>Free beach days with help in the water</h2><p class="note">AccesSurf runs a free Day at the Beach for people with any disability, visitors included, on most first '
+             'Saturdays of the month on Oʻahu, with help to swim, float and surf. You register ahead: its calendar has the days and the place. '
+             f'{BA.sources(["accessurf"])}</p></div>')
+    qa = [("Which beaches in Hawaiʻi lend a free beach wheelchair?",
+           "On Oʻahu the City lends them at Ala Moana, Hanauma Bay and, by reservation, Kualoa. On Kauaʻi the County lists one at Lydgate Beach Park and one at Poʻipū Beach Park. On Maui "
+           "ask about Kamaʻole Beach Park I at (808) 270-6136. On the Big Island we found none. Call before you go, because a chair can be out of order."),
+          ("Do you have to reserve a beach wheelchair on Oʻahu?",
+           "At Kualoa yes, at least one day ahead at (808) 768-8980. At Ala Moana and Hanauma Bay it is first come, first served, for two hours."),
+          ("Can you go into the water with a beach wheelchair?",
+           "Ask the people who lend it. The chairs have wide tires for soft sand. Most of the mats end at a viewing point on the sand. On Oʻahu the City asks that a second person "
+           "come along. Look at the surf and ask the lifeguard first."),
+          ("Is there a beach wheelchair in Waikīkī?",
+           "The City lists beach mats there, by the Duke Kahanamoku statue at Kūhiō Beach and by the Natatorium at Kaimana Beach, and no chair. The nearest chairs are at Ala Moana, "
+           "at the two L&L food concessions: (808) 941-8882.")]
+    return shell("wheelchair-accessible-beaches", "Wheelchair Accessible Beaches in Hawaiʻi: Free Chairs and Mats",
+                 "Where Oʻahu, Kauaʻi and Maui lend a beach wheelchair or lay a mat on the sand, with hours and phone numbers, and what we found on the Big Island.",
+                 "Wheelchair accessible beaches in Hawaiʻi: who lends a chair, and where there is a mat", "Wheelchair accessible beaches",
+                 "Five beach parks in Hawaiʻi lend a beach wheelchair by their agency's own word: Ala Moana, Hanauma Bay and Kualoa on Oʻahu, Lydgate and Poʻipū on Kauaʻi. "
+                 "Call before you go: we have not seen the chairs ourselves, and two more parks have one that may be out of order.",
+                 body, qa, items)
+
+
 # ── checked today: high surf, box jellyfish, brown water, tides ─────────────
 # Each page says where the agency posts today's answer and never states that answer itself.
 import datetime  # noqa: E402
@@ -1333,7 +1379,8 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("state-park-fees", "What the parks charge visitors"),
          (HP.SLUG, "Open on holidays: sights, shops and buses"),
          ("black-sand-beaches", "Black sand beaches"),
-         ("beginner-surf-beaches", "Beginner surf beaches")] + VS
+         ("beginner-surf-beaches", "Beginner surf beaches"),
+         (BA.PAGE[8:], "Wheelchair accessible beaches")] + VS
 
 
 def hub():
@@ -1367,6 +1414,7 @@ def build(only=()):
             f"hawaii/{HP.SLUG}.html": lambda: HP.page(datetime.date.fromisoformat(TODAY), shell),
             "hawaii/black-sand-beaches.html": lambda: sand(data),
             "hawaii/beginner-surf-beaches.html": lambda: learn(data),
+            f"{BA.PAGE[1:]}.html": lambda: access(data),
             **{f"hawaii/{pair_slug(a, b)}.html": lambda a=a, b=b: versus(data, a, b) for a, b in PAIRS},
             **daily_pages(data),
             "hawaii/index.html": hub}

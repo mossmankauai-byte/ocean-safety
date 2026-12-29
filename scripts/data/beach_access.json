@@ -1,0 +1,32 @@
+{
+ "_why": "Beaches where a county lends a beach wheelchair or lays a mat for wheelchairs, and what each agency says of it. scripts/beach_access.py makes every word on our pages from this file. chair: lent, asked (the agency says to call on its status) or out (the agency said it is not available). mat: true where the agency lists one. Read through web search, because these websites are closed to the session that wrote it.",
+ "read": "2026-12-28",
+ "sources": {
+  "city": {"name": "City and County of Honolulu, beach wheelchairs and mats", "url": "https://www.honolulu.gov/dpr/therapeutic-recreation-beach-wheelchairs/"},
+  "hanauma": {"name": "City, Hanauma Bay accessibility", "url": "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/hanauma-bay-safety-accessibility/"},
+  "kualoa": {"name": "City, Kualoa Regional Park", "url": "https://www.honolulu.gov/dpr/kualoa-regional-park/"},
+  "kauai": {"name": "County of Kauaʻi, park facilities", "url": "https://www.kauai.gov/Government/Departments-Agencies/Parks/Facilities"},
+  "gohawaii": {"name": "Go Hawaiʻi, accessibility", "url": "https://www.gohawaii.com/trip-planning/accessibility"},
+  "maui": {"name": "Maui County, Kamaʻole Beach Park I", "url": "https://www.mauicounty.gov/facilities/facility/details/Kamaole-I-202"},
+  "richardson": {"name": "Big Island Now, Richardson Ocean Park, March 2024", "url": "https://bigislandnow.com/2024/03/13/blessing-ceremony-celebrates-completion-of-accessibility-project-at-richardson-ocean-park-in-hilo/"},
+  "hapuna": {"name": "State report on beach access, 2016", "url": "https://dlnr.hawaii.gov/wp-content/uploads/2016/12/CO17-Improve-Public-Beach-Access-Rpt-FY16.pdf"},
+  "state": {"name": "State tips for travelers with disabilities, Hawaiʻi Island, June 2025", "url": "https://health.hawaii.gov/dcab/files/2023/04/2025-06-Traveler-Tips-Hawaii.pdf"},
+  "accessurf": {"name": "AccesSurf", "url": "https://www.accessurf.org/day-at-the-beach/"}
+ },
+ "beaches": [
+  {"island": "kauai", "id": "lydgate", "chair": "lent", "phone": "(808) 241-4460", "say": "The County of Kauaʻi lists an all-terrain beach wheelchair at this park.", "how": "Call County Parks at (808) 241-4460 before you go, because the list gives no hours.", "src": ["kauai", "gohawaii"]},
+  {"island": "kauai", "id": "poipu", "chair": "lent", "phone": "(808) 241-4460", "say": "The County of Kauaʻi lists an all-terrain beach wheelchair at this park.", "how": "Call County Parks at (808) 241-4460 before you go, because the list gives no hours.", "src": ["kauai", "gohawaii"]},
+  {"island": "maui", "id": "kamaole_i", "chair": "asked", "phone": "(808) 270-6136", "say": "Ask first. Maui County says to call Ocean Safety at (808) 270-6136 on the status of the beach wheelchair, and that the beach ramp is closed until repairs are complete.", "how": "The County's page has no date, so ask about the ramp too.", "src": ["maui"]},
+  {"island": "oahu", "id": "ala_moana", "chair": "lent", "mat": true, "phone": "(808) 941-8882", "say": "The City lends all-terrain beach wheelchairs free at the two L&L food concessions, at the Diamond Head end and the ʻEwa end of the park, and lists a beach mat in front of each.", "how": "The hours are 8am to 5pm and can change: call (808) 941-8882.", "src": ["city"]},
+  {"island": "oahu", "id": "hanauma_bay", "chair": "lent", "phone": "", "say": "The City lends beach wheelchairs free at the Beach Information Kiosk by the sand, and the tram down the hill has a ramp.", "how": "One of its pages gives 8am to 3pm and another 8am to 4pm. The bay is closed on Mondays and Tuesdays.", "src": ["city", "hanauma"]},
+  {"island": "oahu", "id": "kualoa", "chair": "lent", "phone": "(808) 768-8980", "say": "The City lends a beach wheelchair free, by reservation at least one day ahead at (808) 768-8980.", "how": "Pick it up at the staff office near Campground A, Monday to Thursday 9am to 3pm, Friday 9am to noon.", "src": ["city", "kualoa"]},
+  {"island": "oahu", "id": "kailua_beach_park", "chair": "out", "mat": true, "phone": "(808) 768-8980", "say": "Ask first. The City said that the beach wheelchair here and the mat near the bathhouse were unavailable as of August 20, 2025, and we found no later word.", "how": "It lists another mat, to a viewing point, by the canoe hālau. Call (808) 768-8980.", "src": ["city"]},
+  {"island": "oahu", "id": "kaimana", "mat": true, "say": "The City lists a beach mat by the Natatorium.", "src": ["city"]},
+  {"island": "oahu", "id": "kuhio_beach", "mat": true, "say": "The City lists a beach mat by the Duke Kahanamoku statue.", "src": ["city"]},
+  {"island": "oahu", "id": "haleiwa_alii", "mat": true, "say": "The City lists a beach mat that leads to a viewing point.", "src": ["city"]},
+  {"island": "oahu", "id": "ehukai_pipeline", "mat": true, "say": "The City lists a beach mat that leads to a viewing point.", "src": ["city"]},
+  {"island": "oahu", "id": "waimea_bay", "mat": true, "say": "The City lists a beach mat that leads to a viewing point.", "src": ["city"]},
+  {"island": "hawaii", "id": "richardson", "say": "Accessible parking, paths and showers since March 2024. The sand and the water have no ramp or rail that we know of.", "src": ["richardson"]},
+  {"island": "hawaii", "id": "hapuna", "say": "A State report of 2016 lists accessible routes that join the parking, the showers and the restrooms. Travel guides disagree on a chair to borrow, so ask at the park.", "src": ["hapuna"]}
+ ]
+}
