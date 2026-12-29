@@ -55,11 +55,13 @@ const plain = async (qs, island) => {
 await Promise.all([
   ready('?island=maui&beach=baldwin&for=Blue+Reef+Dive+Shop', 'Blue Reef Dive Shop', 'blue-reef-dive-shop', 'maui', 'baldwin'),
   ready('?island=maui&beach=baldwin&for=Blue+Reef+Dive+Shop', 'Blue Reef Dive Shop', 'blue-reef-dive-shop', 'maui', 'baldwin', true),
-  ready('?for=Catch%27a+Wave', "Catch'a Wave", 'catch-a-wave', 'kauai', ''),
+  ready('?for=Catch%27a+Wave', "Catch'a Wave", 'catcha-wave', 'kauai', ''),
   ready('?island=hawaii&for=Hale%20%CA%BBOhu%20%26%20Sons', 'Hale ʻOhu & Sons', 'hale-ohu-sons', 'hawaii', ''),
-  ready(`?island=oahu&for=${'Very+Long+Company+Name+'.repeat(6)}`, 'Very Long Company Name Very Long Company Name Very Long Comp', 'very-long-company-name-very-', 'oahu', ''),
+  ready(`?island=oahu&for=${'Very+Long+Company+Name+'.repeat(6)}`, 'Very Long Company Name Very Long Company Name Very Long Comp', 'very-long-company-name-very', 'oahu', ''),
+  ready(`?island=oahu&for=${encodeURIComponent('Waikīkī Business Improvement District')}`, 'Waikīkī Business Improvement District', 'waikiki-business-improvement', 'oahu', ''),
+  ready(`?island=kauai&for=${encodeURIComponent('Kauaʻi Chamber of Commerce')}`, 'Kauaʻi Chamber of Commerce', 'kauai-chamber-of-commerce', 'kauai', ''),
   ready('?island=nowhere&for=Kihei+Surfside#add', 'Kihei Surfside', 'kihei-surfside', 'kauai', ''),
-  ready(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`, '"><img src=x onerror=alert(1)><b>x</b>', 'img-src-x-onerror-alert-1-b-', 'kauai', '').then(async () => { const { at, ctx } = await open(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`); same(at.odd, 0, 'markup from a link stands on the page'); ok(!/<img|onerror=/.test(at.code), 'markup from a link stands in the code'); await ctx.close(); }),
+  ready(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`, '"><img src=x onerror=alert(1)><b>x</b>', 'img-src-x-onerror-alert-1-b', 'kauai', '').then(async () => { const { at, ctx } = await open(`?for=${encodeURIComponent('"><img src=x onerror=alert(1)><b>x</b>')}`); same(at.odd, 0, 'markup from a link stands on the page'); ok(!/<img|onerror=/.test(at.code), 'markup from a link stands in the code'); await ctx.close(); }),
   (async () => { const { at, ctx } = await open('?island=any&for=Hawaii+Weather+Today'); same([at.name, at.tag, at.off, at.sub], ['Hawaii Weather Today', 'hawaii-weather-today', null, NEW], 'a link for all four islands');
     ok(at.code.includes('src="https://oceansafety.app/?ref=w-hawaii-weather-today"') && !/island=/.test(at.frame), `a link for all four islands: ${at.code.slice(0, 160)}, preview ${at.frame}`); await ctx.close(); })(),
   plain('', 'kauai'), plain('?island=oahu&beach=waikiki', 'oahu'), plain('?island=maui&for=', 'maui'), plain(`?for=${encodeURIComponent('海の家')}`, 'kauai'), plain('?for=+++', 'kauai'),

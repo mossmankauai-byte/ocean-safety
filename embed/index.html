@@ -446,8 +446,9 @@ function upd(){
   updApp();
 }
 // The full map. The tag is made from the business name and rides in ?ref=w-<tag>; the w- prefix is what tells the guide it is a widget.
+// Waikīkī becomes waikiki and Kauaʻi becomes kauai: until December 29, 2026 they were waik-k and kaua-i on our own count.
 function tag(){
-  var t=String(tsel.value||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,28);
+  var t=String(tsel.value||'').normalize('NFD').replace(/[\u0300-\u036f'`\u2018\u2019\u02bb\u02bc]/g,'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-/,'').slice(0,28).replace(/-$/,'');
   return t.length>=2?t:'';
 }
 function trk(n,p){try{if(window.posthog&&posthog.capture)posthog.capture(n,p);}catch(e){}}
