@@ -135,7 +135,7 @@
   try {
     var u = new URL(location.href), v = u.searchParams.get('via');
     if(v === null) return;
-    if(/^(msg|wa|line|copy)$/.test(v) && window.parent === window) window.OS_VIA = v;
+    if(/^(card|msg|wa|line|copy)$/.test(v) && window.parent === window) window.OS_VIA = v;
     u.searchParams.delete('via');
     history.replaceState(history.state, '', u.pathname + u.search + u.hash);
   } catch(e){}
@@ -2022,11 +2022,15 @@ button.pc-tile{cursor:pointer;width:100%}
 .sh-grip{width:38px;height:4px;border-radius:2px;background:#d9cfb4;margin:2px auto 12px}
 .sh-h{font:600 19px Fraunces,Georgia,serif;color:var(--ocean);margin:0 44px 10px 0}
 #shSheet .sh-msg{flex:0 1 auto;min-height:66px;overflow-y:auto}   /* short screens and frames: the message scrolls, the buttons stay */
+#shSheet .sh-pic{flex:0 1 min(54vh,470px);min-height:150px}
+.sh-pic{display:flex;justify-content:center;margin:0 0 12px}
+.sh-pic img{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:12px;filter:drop-shadow(0 2px 9px rgba(11,72,91,.3));-webkit-touch-callout:default}
 .sh-msg{background:#fff;border:1px solid #eadfc4;border-radius:14px;padding:12px 14px;font:400 14px/1.5 Inter,'DM Sans',sans-serif;color:var(--ink);margin-bottom:12px;overflow-wrap:anywhere}
 .sh-msg u{color:var(--ocean);text-decoration:none;font-weight:600}
 .sh-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sh-btns button{flex:1 1 auto;min-width:0;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px Inter,'DM Sans',sans-serif;cursor:pointer;background:#fff;color:var(--ocean);border:1.5px solid #d7e3e2;padding:0 10px;white-space:nowrap}
 .sh-btns button.pri{flex:1 1 100%;background:var(--ocean);color:#fff;border-color:var(--ocean)}
+.sh-btns button:disabled{opacity:.55}
 .sh-btns svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .sh-note{font:400 12px/1.45 Inter,'DM Sans',sans-serif;color:var(--mute);margin-top:10px}
 .sh-ol{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -6385,7 +6389,7 @@ function nwsRedraw(){
   }
   else if(at){
     const [kind,x]=at.dataset.nwsPlace.split(':'), rec=(kind==='hike'?HIKES:ACTS).find(y=>y.id===x), go=sc.querySelector('.pc-bar [data-go]');
-    at.innerHTML=nwsPlaceNote(kind,rec); if(go) go.style.display=nwsNoWay(rec)?'none':'';
+    at.innerHTML=nwsPlaceNote(kind,rec); if(go) go.style.display=nwsNoWay(rec)?'none':''; if(shIsOpen()) shDraw();
   }
   else if(any){
     any.outerHTML=nwsBigHere(); if(sc.querySelector('#savedBody')) renderSavedSheetBody();   // the saved list goes by the beaches' calls
@@ -7883,6 +7887,10 @@ function pcPriceSub(p){ return p==='$' ? 'budget' : p==='$$' ? 'mid range' : (p=
 // ON ANOTHER SITE. In a page that frames the guide (/embed/), the phone's share menu and the
 // clipboard are off unless that page allows them, so the button copies the message instead
 // (shMenu, shCopy). A share there is counted for that site by before_send, as every event is.
+// THE PICTURE (Nick, December 28, 2026: "more the actual poi attribute card minus whats shouldnt be shared like sun screen
+// scanner"). Where the phone's share menu takes a picture, the sheet shows the place card itself and sends it with a short
+// text and the link. share-card.js draws it from the open card and says what is left out. The words under it still say to stay
+// out, and name an alert, because an app can drop the picture or the text. Under a tsunami or a storm alert only the message goes.
 function shT(s){ var t = window._i18nText ? _i18nText(s) : null; return t != null ? t : s; }
 function shEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
 function shOrigin(){ return /(^localhost$|^127\.|netlify\.app$)/.test(location.hostname) ? location.origin : 'https://oceansafety.app'; }
@@ -7899,8 +7907,8 @@ function shLink(kind, id, via){
 }
 // "Hawaiʻi" on its own reads as the whole state to a friend who is not looking at the app.
 function shIsle(){ return window.ACTIVE ? (ACTIVE.slug === 'hawaii' ? 'Hawaiʻi Island' : ACTIVE.name) : ''; }
-function shNow(d){
-  try { return (d || new Date()).toLocaleTimeString(window.ACTIVE_LANG === 'ja' ? 'ja-JP' : window.ACTIVE_LANG === 'hi' ? 'hi-IN' : 'en-US', { hour:'numeric', minute:'2-digit', timeZone:'Pacific/Honolulu' }) + ' ' + shT('Hawaiʻi time'); }
+function shNow(d, day){
+  try { return (d || new Date()).toLocaleString(window.ACTIVE_LANG === 'ja' ? 'ja-JP' : window.ACTIVE_LANG === 'hi' ? 'hi-IN' : 'en-US', Object.assign(day ? { weekday:'short', month:'short', day:'numeric' } : {}, { hour:'numeric', minute:'2-digit', timeZone:'Pacific/Honolulu' })) + ' ' + shT('Hawaiʻi time'); }
   catch(e){ return ''; }
 }
 // The stop after a phrase, the comma, and the gap after a sentence that has its own stop.
@@ -7941,6 +7949,9 @@ function shBeachMessage(id){
   var shut = b.park_closed && !a, n = b.warning_only || shut ? null : nwsAhead(b, a), f = shut ? null : nwsFloodOn(b);
   // The State's water advisories, by name and day. One that closes the beach goes out without a surf reading too.
   var w = {water: shut ? null : waterFor(b)}, stop = waterStop(b, w), adv = _advSays(w.water && w.water.adv).map(function(x){ return shSay(x.name) + (x.all ? shSay(x.say) : '') + (x.since ? shSay(x.since) : ''); }).join('');
+  // The same for the picture (shCardOf): the call, when it was read, whether there is a reading, and whether the words have to carry it too.
+  var due = !live || bc.k === 'green' && (n || f || nwsUn()), at = live ? bc.at : new Date(a || n || f ? NWS.at : stop ? WATER.d.at : 0), say = a || stop ? 'Stay out of the water today' : due ? 'Use caution today' : bc.call;
+  window._shSays = {id:id, live:live, shut:!!shut, at:at, call:say, loud:!!(a || n || f || adv) || say === 'Stay out of the water today'};
   if(!live && !a && !n && !f && !stop) return '';
   var bits = [], P = shStops(), en = !window.ACTIVE_LANG || ACTIVE_LANG === 'en';
   if(live){
@@ -7950,10 +7961,9 @@ function shBeachMessage(id){
   }
   if(en) bits = bits.map(function(x, i){ return i ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1); });
   if(a && NWS_WORDS[a.ev]) return b.name + ', ' + shBig(a);
-  var call = (a ? shT('Stay out of the water today') + P[0] + shSpans(nwsSay(a, b))
-    : shT(stop ? 'Stay out of the water today' : !live || bc.k === 'green' && (n || f || nwsUn()) ? 'Use caution today' : bc.call) + P[0]) + (n ? shSpans(nwsSayAhead(n)) : '') + (f ? shSpans(nwsSay(f)) : '') + adv
+  var call = shT(say) + P[0] + (a ? shSpans(nwsSay(a, b)) : '') + (n ? shSpans(nwsSayAhead(n)) : '') + (f ? shSpans(nwsSay(f)) : '') + adv
     + (!a && nwsDown() ? shSay('Surf advisories could not be checked.') : '');
-  return b.name + ', ' + shIsle() + ' (' + shNow(live ? bc.at : new Date(a || n || f ? NWS.at : WATER.d.at)) + '): ' + call + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
+  return b.name + ', ' + shIsle() + ' (' + shNow(at) + '): ' + call + (bits.length ? bits.join(P[1]) + P[0] : '') + shT('Conditions change, so open the live reading before you go:');
 }
 // One side's average as Today's Outlook and the map's shore bar read it (getRegionConditions),
 // or null when it is not a live reading: no beach on that side was read, or the surf is unknown.
@@ -8010,6 +8020,7 @@ function shOutlookMessage(region){
     + shT('Conditions change, so open the live reading before you go:');
 }
 var SH_ICO = {
+  card:'<svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 11h16M8 15h8"/></svg>',
   msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/></svg>',
   wa:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/><path d="M9.5 9.5c0 2.5 2.5 5 5 5"/></svg>',
   line:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="4"/><path d="M9 17.5V21l4-3.5"/></svg>',
@@ -8024,9 +8035,43 @@ function shMenu(){
   if(window.parent === window) return true;
   try { return document.featurePolicy.allowsFeature('web-share'); } catch(e){ return false; }
 }
-// o: {kind, id, name, make, as, from}. kind and id make the link, make() returns the message with
+// Whether the card that is open goes along as a picture: this phone's share menu takes one, and there is something to show of the place today.
+function shPicOk(o){
+  if(!o.card || !shMenu() || !navigator.canShare || nwsHalt()) return false;
+  try { return navigator.canShare({ files: [new File([new Uint8Array(1)], 'a.jpg', { type:'image/jpeg' })] }); } catch(e){ return false; }
+}
+// What the picture says: the open card as share-card.js reads it, with the call, the day and the hour of the message beside it. With no
+// current reading nothing goes in that goes by one. A closed park says that it is closed.
+function shCardOf(o){
+  var m = scRead(o), s = window._shSays; if(!m) return null;
+  m.foot = shT('Live at oceansafety.app'); m.gap = shStops()[2];
+  if(o.kind === 'beach' && s && s.id === o.id){
+    if(o.said){ m.call = shT(s.call.replace(/ today$/, '')); m.k = /^Stay/.test(s.call) ? 'red' : /^Calm/.test(s.call) ? 'green' : 'amber'; m.stamp = shNow(s.at, true); }
+    else if(!s.shut) m.call = '';
+    if(!s.live) m.does = m.tiles = m.chips = [];
+  } else if(m.now) m.stamp = shNow(new Date(NWS.at || Date.now()), true);
+  return m;
+}
+// Draws it into the open sheet. The first version is there at once, the one with the photo when the photo has arrived.
+// Bump OS_SHARECARD_V when share-card.js changes.
+window.OS_SHARECARD_V = '1';
+var _shPicN = 0;
+function shPic(){
+  var o = _shCur, n = ++_shPicN, el = document.getElementById('shSheet'), mine = function(){ return n === _shPicN && _shCur === o && o.pic; };
+  var text = function(){ if(mine()){ o.pic = false; shBuild(); } };   // no picture, for whatever reason: the message, as on a phone that takes none
+  var show = function(cv){ if(mine()) cv.toBlob(function(b){
+    if(!b) return text(); if(!mine()) return;
+    var img = el.querySelector('.sh-pic img'), go = el.querySelector('[data-ch="card"]'), was = img.src;
+    o.file = new File([b], 'oceansafe-' + String(o.id).replace(/_/g, '-') + '.jpg', { type:'image/jpeg' });
+    img.src = URL.createObjectURL(b); img.alt = o.text; go.disabled = false; if(was) URL.revokeObjectURL(was);
+  }, 'image/jpeg', .92); };
+  var draw = function(){ if(!mine()) return; try { var m = shCardOf(o); m ? scDraw(m, show).then(show).catch(text) : text(); } catch(e){ text(); } };
+  if(window.scDraw) return draw();
+  var js = document.createElement('script'); js.src = '/share-card.js?v=' + OS_SHARECARD_V; js.onload = draw; js.onerror = text; document.head.appendChild(js);
+}
+// o: {kind, id, name, make, as, from, card}. kind and id make the link, make() returns the message with
 // a reading in it or '', plain is what goes without one, as names the share when it is not a place
-// card, from is the button that gets focus back. Opens over whatever is showing.
+// card, from is the button that gets focus back, card says that a place card is open. Opens over whatever is showing.
 function shOpen(o){
   _shCur = o; _shFrom = o.from || document.activeElement;
   var el = document.getElementById('shSheet');
@@ -8036,27 +8081,36 @@ function shOpen(o){
     document.body.appendChild(el);
   }
   el.setAttribute('aria-label', shT('Share'));
-  var order = window.ACTIVE_LANG === 'ja' ? ['line','msg','wa','copy'] : window.ACTIVE_LANG === 'hi' ? ['wa','msg','copy'] : ['msg','wa','copy'];
-  var LBL = { msg: shMenu() ? 'Text your group' : 'Copy message', wa:'WhatsApp', line:'LINE', copy:'Copy link' };
-  el.innerHTML = '<button type="button" class="sh-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'
-    + '<div class="sh-grip"></div><div class="sh-h">Send this to your group</div>'
-    + '<div class="sh-msg"></div>'
-    + '<div class="sh-btns">' + order.map(function(ch, i){ return '<button type="button" class="' + (i === 0 ? 'pri' : '') + '" data-ch="' + ch + '">' + SH_ICO[ch] + '<span>' + LBL[ch] + '</span></button>'; }).join('') + '</div>'
-    + '<div class="sh-note">The message shows the time it was read. The link always opens the live reading.</div>';
-  Array.prototype.forEach.call(el.querySelectorAll('button[data-ch]'), function(b){ b.addEventListener('click', function(){ shSend(b.getAttribute('data-ch'), b); }); });
-  el.querySelector('.sh-x').addEventListener('click', shClose);
-  shDraw();
+  o.pic = shPicOk(o); shBuild();
   document.getElementById('shBack').classList.add('on'); el.classList.add('on');
   try { el.querySelector('button[data-ch]').focus({ preventScroll: true }); } catch(e){}
   shTrack('share_menu', { kind: o.as || o.kind || '', id: o.id || '' });
+}
+// The inside of the sheet, with the picture or without. With it the phone's share menu names WhatsApp and LINE itself.
+function shBuild(){
+  var o = _shCur, el = document.getElementById('shSheet');
+  var order = o.pic ? ['card','msg','copy'] : window.ACTIVE_LANG === 'ja' ? ['line','msg','wa','copy'] : window.ACTIVE_LANG === 'hi' ? ['wa','msg','copy'] : ['msg','wa','copy'];
+  var LBL = { card:'Send the card', msg: o.pic ? 'Only the text' : shMenu() ? 'Text your group' : 'Copy message', wa:'WhatsApp', line:'LINE', copy:'Copy link' };
+  el.innerHTML = '<button type="button" class="sh-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'
+    + '<div class="sh-grip"></div><div class="sh-h">Send this to your group</div>'
+    + (o.pic ? '<div class="sh-pic"><img alt=""></div>' : '') + '<div class="sh-msg"></div>'
+    + '<div class="sh-btns">' + order.map(function(ch, i){ return '<button type="button" class="' + (i === 0 ? 'pri' : '') + '" data-ch="' + ch + '"' + (ch === 'card' ? ' disabled' : '') + '>' + SH_ICO[ch] + '<span>' + LBL[ch] + '</span></button>'; }).join('') + '</div>'
+    + '<div class="sh-note">' + (o.pic ? 'The card shows the time it was read.' : 'The message shows the time it was read.') + ' The link always opens the live reading.</div>';
+  Array.prototype.forEach.call(el.querySelectorAll('button[data-ch]'), function(b){ b.addEventListener('click', function(){ shSend(b.getAttribute('data-ch'), b); }); });
+  el.querySelector('.sh-x').addEventListener('click', shClose);
+  shDraw();
 }
 // Writes the message into the open sheet. Runs again when the card or the Outlook sheet is
 // repainted under it, for a surf alert or a new reading, so what goes out is what they say now.
 function shDraw(){
   var o = _shCur, el = document.getElementById('shSheet'); if(!o || !el) return;
-  var m = o.make(); o.text = m || o.plain;
-  el.querySelector('.sh-msg').innerHTML = '<span>' + shEsc(o.text) + '</span> <u>' + shEsc(shLink(o.kind, o.id, 'msg').replace(/^https?:\/\//, '').replace(/[?&]via=msg/, '')) + '</u>';
+  if(o.pic && !shPicOk(o)){ o.pic = false; return shBuild(); }
+  var m = o.make(); o.said = !!m; o.text = m || o.plain;
+  // Under the picture the text names the place. It says the call too when that is to stay out, and with any alert or advisory.
+  o.cap = o.pic && m && !_shSays.loud ? o.name + ', ' + shIsle() + shStops()[0] + shT('Conditions change, so open the live reading before you go:') : o.text;
+  el.querySelector('.sh-msg').innerHTML = '<span>' + shEsc(o.cap) + '</span> <u>' + shEsc(shLink(o.kind, o.id, 'msg').replace(/^https?:\/\//, '').replace(/[?&]via=msg/, '')) + '</u>';
   el.querySelector('.sh-note').hidden = !m;
+  if(o.pic) setTimeout(shPic, 60);   // a card that is painted again is there by then, in its language too
 }
 function shIsOpen(){ var el = document.getElementById('shSheet'); return !!(el && el.classList.contains('on')); }
 function shClose(){
@@ -8082,6 +8136,7 @@ function shSend(ch, btn){
   if(ch === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'line'){ window.open('https://line.me/R/share?text=' + encodeURIComponent(full), '_blank', 'noopener'); return; }
   if(ch === 'copy'){ shCopy(link, btn); return; }
+  if(ch === 'card'){ navigator.share({ title: o.name, text: o.cap + ' ' + link, files: [o.file] }).catch(function(e){ if(!e || e.name !== 'AbortError'){ o.pic = false; if(_shCur === o) shBuild(); } }); return; }
   // The link rides inside the text. Passed as its own url, iPhone share targets can swap it
   // for the page's canonical address, which has no place in it, and Copy drops it.
   if(shMenu()){ navigator.share({ title: o.name, text: full }).catch(function(){}); return; }
@@ -8091,7 +8146,7 @@ function shSend(ch, btn){
 function pcShare(btn){
   var name = btn.getAttribute('data-name') || document.title, kind = '', id = '';
   try { var q = new URLSearchParams(location.search); Object.keys(_routeKinds).some(function(k){ if(q.get(k)){ kind = k; id = q.get(k); return true; } return false; }); } catch(e){}
-  shOpen({ kind:kind, id:id, name:name, from:btn, make:function(){ return kind === 'beach' ? shBeachMessage(id) : ''; },
+  shOpen({ kind:kind, id:id, name:name, from:btn, card:true, make:function(){ return kind === 'beach' ? shBeachMessage(id) : ''; },
     plain:name + ', ' + shIsle() + '. ' + shT('On the free OceanSafe map:') });
 }
 // Share from Today's Outlook: the side that is showing ("all" is the whole island).
@@ -8250,6 +8305,7 @@ function placeCard(o){
       ${o.share ? `<button type="button" class="sec" aria-label="Share" data-name="${String(it.name).replace(/"/g,'&quot;')}" onclick="pcShare(this)">${PC_SVG.share}</button>` : ''}
     </div>`;
   const _sc=document.getElementById('sc');_sc.style.display='';
+  _sc._hours = o.hoursBar && o.status ? o.status.html : ''; _sc._icon = pcIcon(o.icon);   // for the picture that Share sends: hours as text, because "Open now" is wrong an hour later
   const nearHTML = pcNearby(it);
   const tabs = [{id:'pcsTop', label:'Info'}];
   if(o.before) tabs.push({id:'pcsGo', label:'Before you go'});
@@ -11258,14 +11314,14 @@ function openSheet(id){
     </div>
     <div style="font-size:10px;color:var(--mute);margin-top:6px;text-align:center;line-height:1.4"><strong>Tours via Viator.</strong> Bookings may earn a small commission at no extra cost to you.</div>
     ${_tourDeskCard()}`;
-  const caut=b.caution?`<div class="tip" style="background:#fef3c7;border-left:3px solid #d97706;color:#78530a;font-weight:600;align-items:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/><circle cx="12" cy="17" r=".7" fill="#b45309" stroke="none"/></svg><span>${b.caution}</span></div>`:'';
+  const caut=b.caution?`<div class="tip" data-sc="caution" style="background:#fef3c7;border-left:3px solid #d97706;color:#78530a;font-weight:600;align-items:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/><circle cx="12" cy="17" r=".7" fill="#b45309" stroke="none"/></svg><span>${b.caution}</span></div>`:'';
   // SAFETY — documented-hazard advisory. score() only surfaces b.danger when warning_only is
   // true (see ~3635), so a "calm but fatal" beach's documented hazard (snorkel/medical
   // drownings, a seasonal swell that wraps in, a rip mechanism) reached NOBODY — the data was
   // there and invisible. Render it for NON-warning beaches in the same amber advisory as
   // b.caution. These beaches deliberately KEEP their family/kid status: over-warning a calm
   // guarded beach erodes trust, so this adds the documented caveat, it does not reclassify.
-  const dgr=(b.danger && !b.warning_only)?`<div class="tip" style="background:#fef3c7;border-left:3px solid #d97706;color:#78530a;font-weight:600;align-items:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/><circle cx="12" cy="17" r=".7" fill="#b45309" stroke="none"/></svg><span>${b.danger}</span></div>`:'';
+  const dgr=(b.danger && !b.warning_only)?`<div class="tip" data-sc="danger" style="background:#fef3c7;border-left:3px solid #d97706;color:#78530a;font-weight:600;align-items:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/><circle cx="12" cy="17" r=".7" fill="#b45309" stroke="none"/></svg><span>${b.danger}</span></div>`:'';
   const tp=b.tip?`<div class="tip"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5a4217" stroke-width="1.3" stroke-linecap="round" flex-shrink="0"><circle cx="7" cy="7" r="5.5"/><line x1="7" y1="6" x2="7" y2="10"/><circle cx="7" cy="4.5" r=".6" fill="#5a4217"/></svg><span>${b.tip}</span></div>`:'';
   const rope=r.top.includes('snorkel')?`<div class="tip"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#5a4217" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><polyline points="5,7 7,9 10,5.5"/></svg><span>Snorkel close to shore where you can stand. Rest often: ocean exertion is more tiring than it feels.</span></div>`:'';
   const parkRow=b.parking?`<div class="parking-row"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-linecap="round" flex-shrink="0"><rect x="1.5" y="2" width="11" height="10" rx="2"/><path d="M5 5 H7.5 Q9 5 9 6.5 Q9 8 7.5 8 H5 V10"/></svg><span>${b.parking}</span></div>`:'';
