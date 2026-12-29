@@ -50,6 +50,11 @@ read at an offset around the hit.
   the eight of Dec 26 2026 did, and one gave Kaʻū the lower surf of Kona. `scripts/surf_forecast.py` ends a part where the next
   zone code starts and takes a part it cannot read from the bulletin before. After a change to any of these, run
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
+- 31 beach pages say what lifeguards or observers saw that morning, from the Weather Service's Surf Observations (`scripts/surf_seen.py`, once a day at
+  3:15 PM, so the evening run writes it and the line goes 24 hours after it was seen). It stands in the glance box on a day without an alert only, and the browser
+  hides it when one comes up. Our own number on a beach page is the height of the open sea, and is called that: from Dec 22 to 28 2026 the page of Waikīkī gave
+  some 4 ft on seven mornings on which 0 to 2 were seen. The app has a height of its own for each beach (`effShore`), which these pages do not use. A beach whose
+  park is closed comes out of `PLACES`. After a change run `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,

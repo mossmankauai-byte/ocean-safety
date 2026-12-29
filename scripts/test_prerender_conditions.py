@@ -9,6 +9,7 @@ reading, dateModified moves only when the text moved, the Weather Service surf
 forecast is read right, and the island pages open with the answer it gives.
 The wording of that answer has its own test: node tests/calm/run.mjs
 """
+import datetime
 import json
 import pathlib
 import re
@@ -777,6 +778,59 @@ def test_tldr_box():
     quiet = text(P.tldr("X", h, c, {}, fc=line))
     assert quiet.index("NWS surf forecast for") < quiet.index("No NWS surf alert in effect") < quiet.index("Our reading off this beach")
     assert "so the two differ" not in P.tldr("X", h, c, {})             # nothing to compare without a forecast
+    assert "It is the height of the open sea" in P.tldr("X", h, c, {}) and "It is the height of the open sea" not in P.tldr("X", h, c, {}, fc=line)
+
+
+OMR = """SXHW80 PHFO 290115
+OMRHFO
+
+SURF OBSERVATIONS
+NATIONAL WEATHER SERVICE HONOLULU HI
+315 PM HST MON DEC 28 2026
+
+LOCATION        TIME   SURF HEIGHT DIR   PER                  REMARKS
+KEE          1055 AM        25-35+  NW    14
+POIPU       
+SALT POND    1045 AM           1-2   S    10
+WANINI       1255 PM         20-25  NW    14
+$$
+WAIKIKI      0945 AM           0-1             NE 10-15       CANOES
+SANDY BEACH  0940 AM             0            ENE 15-20  SHORE BREAK
+MAKAPUU      0945 AM           4-2            ENE 15-20
+EHUKAI       0945 AM          HIGH            ENE 15-20
+NEW BEACH    0945 AM           2-3            ENE 15-20
+"""
+
+
+def test_what_lifeguards_saw():
+    S = P.SEEN
+    seen = S.parse(OMR)
+    assert sorted(seen) == ["oahu/today/sandy_beach", "oahu/today/waikiki", "today/anini", "today/kee"], sorted(seen)
+    assert S.parse("") == {} and S.parse(OMR.replace("DEC 28", "DEC 41")) == {} and S.parse(OMR.replace("315 PM HST MON", "NOON")) == {}
+    at = lambda d, hh, m=0: datetime.datetime(2026, 12, d, hh, m, tzinfo=S.HST)
+    w = seen["oahu/today/waikiki"]
+    assert S.said(w, at(28, 18)) == "Seen at the beach by lifeguards or observers: 0 to 1 ft at 9:45 AM HST on Monday, December 28"
+    assert S.said(w, at(29, 9, 45)) and not S.said(w, at(29, 9, 46)) and not S.said(w, at(28, 9)) and S.said(None, at(28, 18)) == ""
+    assert "25 to 35 ft with higher sets, at 10:55 AM" in S.said(seen["today/kee"], at(28, 18))
+    assert "flat (0 ft) at 9:40 AM" in S.said(seen["oahu/today/sandy_beach"], at(28, 18)) and "at 12:55 PM" in S.said(seen["today/anini"], at(28, 18))
+    assert all((ROOT / f"{x}.html").exists() for x in S.PLACES.values()) and len(set(S.PLACES.values())) == len(S.PLACES)
+    assert not [x for x in S.PLACES.values() if P.beach_records().get("/" + x, {}).get("park_closed")], "a closed park has a line on what was seen there"
+    assert S.read(lambda url: {"@graph": [{"id": "x"}]} if url == S.LIST else {"productText": OMR}) == seen and S.read(lambda url: {}) == {}
+
+    h = (ROOT / "oahu/today/waikiki.html").read_text()
+    c, said = dict(FULL, at="2026-12-28T17:00"), S.said(w, at(28, 18))
+    box = P.tldr("X", h, c, {}, fc="NWS surf forecast for south facing shores: 1 to 3 ft.", seen=said)
+    shown = text(box)
+    assert shown.index("NWS surf forecast") < shown.index("Seen at the beach") < shown.index("It can have changed since.") < shown.index("Our reading off this beach")
+    assert "Seen at" not in box.replace(re.search(r"<div data-nosnippet>(.*?)</div>", box, re.S)[1], ""), "a dated line is open to previews"
+    assert '<p class="seen"' in box and "[data-surf=soon]) .seen{display:none}" in box
+    assert "Seen at the beach" in P.tldr("X", h, None, {}, "5:00 AM HST", seen=said)           # it does not hang on the wave model
+    h1 = P.with_tldr(h, box)
+    assert P.with_tldr(h1, box) == h1 and "Seen at" not in P.with_tldr(h1, P.tldr("X", h, c, {}))
+    # Never beside an alert, one that starts soon included, nor when the alerts could not be read.
+    for surf in (None, dict(ev="High Surf Advisory", now=True, end=True, **{"from": 0, "to": MS("2026-12-29T06:00")})):
+        assert "Seen at" not in P.tldr("X", h, c, surf, seen=said) and "SEEN" not in P.tldr("X", h, c, surf, seen=said)
+    house_rules(box, "what was seen")
     for b in (P.block("X", c, ""), P.missing_block("X", "5:00 AM HST")):
         assert b.startswith('<div id="cond-body" data-nosnippet>') and P.COND_RE.fullmatch(b)
     l1 = P.with_sources_ld(h1, "oahu/today", "Waikīkī Beach (Beach Center)")
