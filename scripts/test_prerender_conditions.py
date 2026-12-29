@@ -720,7 +720,7 @@ def test_the_alerts_are_kept_for_an_outage():
         for f in (page, "netlify/functions/data/beaches.json", "assets/calm-now.js"):
             (tmp / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / f, tmp / f)
-        P.fetch_readings, P.fetch_alerts = lambda pts: [P.reading(FIXTURE["forecast"], FIXTURE["marine"]) for _ in pts], lambda: (None if list_ is None else [], list_)
+        P.fetch_readings, P.fetch_alerts = lambda pts: [P.reading(FIXTURE["reading"], FIXTURE["time"]) for _ in pts], lambda: (None if list_ is None else [], list_)
         P.fetch_tides, P.fetch_water, SF.read = lambda day: {}, lambda: {}, lambda get: None
         P.ROOT, P.TREES, sys.argv = tmp, {"today": tree["today"]}, ["x", *flags]
         try:
