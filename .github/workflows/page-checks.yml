@@ -64,6 +64,8 @@ jobs:
         run: python3 scripts/test_closures.py
       - name: The box jellyfish calendars name the next days, and no page tells anyone to scrape a sting
         run: python3 scripts/test_jelly_pages.py
+      - name: Beach wheelchairs and mats say what the counties list, on the page and on each beach page
+        run: python3 scripts/test_beach_access.py
       - name: The page of a park, a garden or a museum says what its card says on every day of the next year, holidays included
         run: python3 scripts/test_opening_hours.py
       - name: The page on the holidays says what the data says on each day it turns, and its shops were read this winter
@@ -124,6 +126,8 @@ jobs:
         run: node tests/lang/run.mjs
       - name: A tour card names the tour that is sold, where it meets, and the days and hours it runs
         run: node tests/tours/run.mjs
+      - name: The boat and helicopter pages say what the app says
+        run: node scripts/tour_day.mjs --check && python3 scripts/build_tour_day_pages.py --check && node tests/tours/day.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
       - name: While the Weather Service's feed is down our server hands on the last alerts it has read, for a day, as an error

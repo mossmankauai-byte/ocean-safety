@@ -122,6 +122,14 @@ KIND = [
     (r"waterfalls", "tab=family&sub=scenic", "Waterfalls and lookouts", PLACES),
     (r"things-to-do", "tab=family", "Things to do", PLACES),
 ]
+# How today looks for a boat trip or a flight (build_tour_day_pages.py): the beaches along the way the boats go, or what is to see from the ground.
+TOURS = {
+    "na-pali-boat-conditions-today": ("pins=polihale,kee,haena,hanalei,kekaha", "Beaches along the way", BEACHES, "shore"),
+    "maui-boat-conditions-today": ("pins=kaanapali,kahekili_airport,makena_landing,maluaka,big_beach_makena", "Beaches along the way", BEACHES, "shore"),
+    "oahu-boat-conditions-today": ("pins=waikiki,ala_moana,ko_olina_lagoon,kualoa,haleiwa_alii", "Beaches along the way", BEACHES, "shore"),
+    "kona-boat-conditions-today": ("pins=kamakahonu,old_kona_airport,kahaluu,kealakekua_manini,honaunau_two_step", "Beaches along the way", BEACHES, "shore"),
+    "helicopter-weather-today": ("tab=family&sub=scenic", "Waterfalls and lookouts", PLACES, "list"),
+}
 # What a list of beaches is called over its map, where the nearest filter of the app has another name.
 CALLED = {"beaches-with-lifeguards": "Beaches with lifeguards", "beaches-for-kids-and-toddlers": "Beaches for kids and toddlers",
           "boogie-boarding-beaches": "Boogie boarding beaches", "beginner-surf-beaches": "Beginner surf beaches", "black-sand-beaches": "Black sand beaches"}
@@ -171,6 +179,9 @@ def view(rel, h):
             return (isl, f"side={SHORE[stem][0]}", SHORE[stem][1], BEACHES, "shore")
         v = with_kind(isl, stem, "shore")
         return only_listed(v, stem, h) if "snorkel" in stem else v
+    if inner == "tours":
+        q, name, line, kind = next(v for words, v in TOURS.items() if stem.endswith(words))
+        return (FOLDER[folder], q, name, line, kind)
     if inner in PIN:
         isl, (q, many, line), m = FOLDER[folder], PIN[inner], CTA_PLACE.search(h)
         if not m and inner == "trails" and stem != "index":
@@ -284,7 +295,7 @@ def seat(h, rel):
     if i >= 0:
         return h.index("</section>", i) + len("</section>")
     for mark in ("<!-- /mw:year -->", "<!--/tldr-->", "<!--/calm-now-->", "<!--/island-summary-->", "<!--/closures-now-->", "<!--/alerts-now-->", "<!--/water-now-->",
-                 "<!--/jelly-dates-->", "<!--/beach-map-->"):
+                 "<!--/jelly-dates-->", "<!--/beach-map-->", "<!--/tour-book-->"):
         if mark in h:
             return h.index(mark) + len(mark)
     i = h.find("</h1>")

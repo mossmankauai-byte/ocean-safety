@@ -38,6 +38,7 @@
 - Best time to visit Hawaiʻi: visitors on an average day and the average price of a hotel night in each month of 2025 on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, from the State's own reports: https://oceansafety.app/hawaii/best-time-to-visit-hawaii
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
+- Wheelchair accessible beaches in Hawaiʻi: where the counties lend a beach wheelchair or lay a mat on the sand, with hours and phone numbers: https://oceansafety.app/hawaii/wheelchair-accessible-beaches
 - What is open on New Year's Day, Thanksgiving and Christmas Day in Hawaiʻi: parks, gardens and museums, supermarkets, shops and malls, and the buses on all four islands, each with where it was read, and the dates of the State and federal holidays: https://oceansafety.app/hawaii/open-on-holidays
 - Box jellyfish calendar for Hawaiʻi: the windows after each full moon for the next 12 months, what to do about a sting, and on which day after the full moon warnings went up: https://oceansafety.app/hawaii/box-jellyfish-calendar
 - Table file (CSV) of the warnings for box jellyfish we found since 2018, with the day, the beaches, the full moon and the report of each: https://oceansafety.app/hawaii/box-jellyfish-signs.csv
@@ -221,6 +222,14 @@
 - Maui snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/maui/beaches/maui-snorkel-conditions-today
 - Oʻahu snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/oahu/beaches/oahu-snorkel-conditions-today
 - Hawaiʻi Island snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/big-island/beaches/big-island-snorkel-conditions-today
+- Nā Pali Coast boat conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/kauai/tours/na-pali-boat-conditions-today
+- Maui boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/maui/tours/maui-boat-conditions-today
+- Oʻahu boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/oahu/tours/oahu-boat-conditions-today
+- Kona boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/big-island/tours/kona-boat-conditions-today
+- Kauaʻi helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/kauai/tours/kauai-helicopter-weather-today
+- Maui helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/maui/tours/maui-helicopter-weather-today
+- Oʻahu helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/oahu/tours/oahu-helicopter-weather-today
+- Hawaiʻi Island helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/big-island/tours/big-island-helicopter-weather-today
 - Kauaʻi by place, closest lifeguarded beaches, food and things to do near each town and resort: https://oceansafety.app/kauai/near/
 - Kauaʻi month by month, one page per month: https://oceansafety.app/guide/kauai-in-january (and -in-february through -in-december)
 - Where to Stay on Kauaʻi: Each Side, Honestly: https://oceansafety.app/guide/where-to-stay-on-kauai

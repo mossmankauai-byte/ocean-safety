@@ -4508,6 +4508,7 @@ function nwsRedraw(){
   else if(at){
     const [kind,x]=at.dataset.nwsPlace.split(':'), rec=(kind==='hike'?HIKES:ACTS).find(y=>y.id===x), go=sc.querySelector('.pc-bar [data-go]');
     at.innerHTML=nwsPlaceNote(kind,rec); if(go) go.style.display=nwsNoWay(rec)?'none':'';
+    if(typeof shIsOpen==='function'&&shIsOpen()) shDraw();   // the picture in an open share sheet names the alert too. The older copies of the app have no such sheet
   }
   else if(any){
     any.outerHTML=nwsBigHere(); if(sc.querySelector('#savedBody')) renderSavedSheetBody();   // the saved list goes by the beaches' calls

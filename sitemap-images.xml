@@ -4530,4 +4530,52 @@
       <image:loc>https://oceansafety.app/og/pages/big-island/best/big-island-beginner-surf-beaches.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/tours/kauai-helicopter-weather-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/kauai/tours/kauai-helicopter-weather-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/tours/na-pali-boat-conditions-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/kauai/tours/na-pali-boat-conditions-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/tours/maui-boat-conditions-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/maui/tours/maui-boat-conditions-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/tours/maui-helicopter-weather-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/maui/tours/maui-helicopter-weather-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/tours/oahu-boat-conditions-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/oahu/tours/oahu-boat-conditions-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/tours/oahu-helicopter-weather-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/oahu/tours/oahu-helicopter-weather-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/tours/big-island-helicopter-weather-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/big-island/tours/big-island-helicopter-weather-today.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/tours/kona-boat-conditions-today</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/big-island/tours/kona-boat-conditions-today.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

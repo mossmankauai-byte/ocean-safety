@@ -67,6 +67,7 @@ import unicodedata
 import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import beach_access as BA  # noqa: E402
 import ctr_page_meta as meta  # noqa: E402
 import market_times as times  # noqa: E402
 
@@ -82,6 +83,15 @@ H1_RE = re.compile(r"<h1>.*?</h1>", re.S)
 TWO_WORDS = re.compile(r"Ocean[\s\u00a0]+Safe(?!ty)")   # the name is one word; scripts/one_name.py reads this file too
 CRUMB_RE = re.compile(r'(<nav class="crumb">[^\n]*&rsaquo; )[^<]*(</nav>)')
 INTRO_RE = re.compile(r'<p class="intro">.*?</p>', re.S)
+# How today looks for the trips on a list (scripts/build_tour_day_pages.py)
+TODAY_PAGE = {"na-pali-coast-boat": ("na-pali-boat-conditions-today", "How the sea looks today for a Nā Pali boat trip"), "na-pali-boat-tours": ("na-pali-boat-conditions-today", "How the sea looks today for a Nā Pali boat trip"),
+              "best-helicopter-tour": ("kauai-helicopter-weather-today", "How the weather looks today for a flight")}
+
+
+def today_link(path):
+    return next((f' <a href="/kauai/tours/{u}">{e(say)}</a>.' for words, (u, say) in TODAY_PAGE.items() if words in str(path)), "")
+
+
 NOTE_STYLE = 'font-size:12px;color:var(--mute);margin:-6px 0 16px'
 NOTE_RE = re.compile(r'<p style="' + re.escape(NOTE_STYLE) + r'">.*?</p>', re.S)
 ROW_START = '<div class="pick"'
@@ -414,7 +424,7 @@ def build(h, page, path, checked, over):
             sys.exit(f"{path}: expected one path line")
         h = h[:m.end(1)] + e(page["crumb"]) + h[m.start(2):]
     h = one(INTRO_RE, h, f'<p class="intro">{e(page["intro"])}</p>', path, "opening paragraph")
-    h = one(NOTE_RE, h, f'<p style="{NOTE_STYLE}">{e(page["note"])}</p>', path, "line under the opening paragraph")
+    h = one(NOTE_RE, h, f'<p style="{NOTE_STYLE}">{BA.list_link(e(page["note"]))}{today_link(path)}</p>', path, "line under the opening paragraph")
     lines = h.split("\n")
     rows = [i for i, line in enumerate(lines) if line.startswith(ROW_START)]
     if not rows or rows != list(range(rows[0], rows[-1] + 1)):
