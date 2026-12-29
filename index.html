@@ -2023,7 +2023,7 @@ button.pc-tile{cursor:pointer;width:100%}
 .sh-grip{width:38px;height:4px;border-radius:2px;background:#d9cfb4;margin:2px auto 12px}
 .sh-h{font:600 19px Fraunces,Georgia,serif;color:var(--ocean);margin:0 44px 10px 0}
 #shSheet .sh-msg{flex:0 1 auto;min-height:66px;overflow-y:auto}   /* short screens and frames: the message scrolls, the buttons stay */
-#shSheet .sh-pic{flex:0 1 min(54vh,470px);min-height:150px}
+#shSheet .sh-pic{flex:0 3 min(54vh,470px);min-height:150px}
 .sh-pic{display:flex;justify-content:center;margin:0 0 12px}
 .sh-pic img{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:12px;filter:drop-shadow(0 2px 9px rgba(11,72,91,.3));-webkit-touch-callout:default}
 .sh-msg{background:#fff;border:1px solid #eadfc4;border-radius:14px;padding:12px 14px;font:400 14px/1.5 Inter,'DM Sans',sans-serif;color:var(--ink);margin-bottom:12px;overflow-wrap:anywhere}
@@ -6393,7 +6393,8 @@ function nwsRedraw(){
   }
   else if(at){
     const [kind,x]=at.dataset.nwsPlace.split(':'), rec=(kind==='hike'?HIKES:ACTS).find(y=>y.id===x), go=sc.querySelector('.pc-bar [data-go]');
-    at.innerHTML=nwsPlaceNote(kind,rec); if(go) go.style.display=nwsNoWay(rec)?'none':''; if(shIsOpen()) shDraw();
+    at.innerHTML=nwsPlaceNote(kind,rec); if(go) go.style.display=nwsNoWay(rec)?'none':'';
+    if(typeof shIsOpen==='function'&&shIsOpen()) shDraw();   // the picture in an open share sheet names the alert too. The older copies of the app have no such sheet
   }
   else if(any){
     any.outerHTML=nwsBigHere(); if(sc.querySelector('#savedBody')) renderSavedSheetBody();   // the saved list goes by the beaches' calls
@@ -8099,7 +8100,7 @@ function shBuild(){
     + '<div class="sh-grip"></div><div class="sh-h">Send this to your group</div>'
     + (o.pic ? '<div class="sh-pic"><img alt=""></div>' : '') + '<div class="sh-msg"></div>'
     + '<div class="sh-btns">' + order.map(function(ch, i){ return '<button type="button" class="' + (i === 0 ? 'pri' : '') + '" data-ch="' + ch + '"' + (ch === 'card' ? ' disabled' : '') + '>' + SH_ICO[ch] + '<span>' + LBL[ch] + '</span></button>'; }).join('') + '</div>'
-    + '<div class="sh-note">' + (o.pic ? 'The card shows the time it was read.' : 'The message shows the time it was read.') + ' The link always opens the live reading.</div>';
+    + '<div class="sh-note">' + (o.pic ? 'The card shows the time it was read. The link always opens the live reading.' : 'The message shows the time it was read. The link always opens the live reading.') + '</div>';
   Array.prototype.forEach.call(el.querySelectorAll('button[data-ch]'), function(b){ b.addEventListener('click', function(){ shSend(b.getAttribute('data-ch'), b); }); });
   el.querySelector('.sh-x').addEventListener('click', shClose);
   shDraw();

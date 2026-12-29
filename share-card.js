@@ -39,7 +39,9 @@ function scRead(o){
   var cr = tx(q('.poi-photo-credit'));
   // No credit, no photo: the same rule as on the card.
   if(cr){ m.credit = cr; m.photo = img && img.getAttribute('src') || (ph && (/url\("(.*)"\)\s*$/.exec(ph.style.backgroundImage) || [])[1]) || ''; }
-  m.icon = sc._icon || '/icons/drawn/tab-beaches.webp';     // stands in the head when there is no photo, or it does not arrive
+  // placeCard leaves its icon and its hours on #sc. A beach card is not made by it, so what is there then is from the card before.
+  var pc = o.kind === 'beach' ? {} : sc;
+  m.icon = pc._icon || '/icons/drawn/tab-beaches.webp';     // stands in the head when there is no photo, or it does not arrive
   if(lg) m.badge = { t: tx(lg), k: ['green','amber','red','grey'].filter(function(k){ return lg.classList.contains(k); })[0] || 'grey' };
   if(bc){
     m.k = ['green','amber','red','grey'].filter(function(k){ return bc.classList.contains(k); })[0];
@@ -70,7 +72,7 @@ function scRead(o){
   };
   Array.prototype.forEach.call(sc.querySelectorAll('[data-nws-big] .nws-note,[data-nws-place] .nws-note,[data-nws-place] .w-adv,.tr-status,#bcsSafe .w-adv'), function(e){ note(e, /fee2e2|254, 226, 226/.test(e.getAttribute('style') || '') ? 'red' : 'amber', '', !e.matches('.tr-status')); });
   Array.prototype.forEach.call(sc.querySelectorAll('[data-sc="caution"],[data-sc="danger"],.tr-go-r.warn'), function(e){ note(e, 'amber', e.getAttribute('data-sc') === 'caution' ? 'low' : 'yes'); });
-  m.tip = tx(q('.pc-tip')); m.park = tx(q('.parking-row')); m.hours = tx(q('.pc-status')) || (sc._hours ? shT(sc._hours.replace(/<[^>]*>/g, '')) : ''); m.dot = q('.pc-status .od') ? q('.pc-status .od').style.background : '';
+  m.tip = tx(q('.pc-tip')); m.park = tx(q('.parking-row')); m.hours = tx(q('.pc-status')) || (pc._hours ? shT(pc._hours.replace(/<[^>]*>/g, '')) : ''); m.dot = q('.pc-status .od') ? q('.pc-status .od').style.background : '';
   return m;
 }
 
