@@ -49,6 +49,7 @@ import urllib.parse
 import urllib.request
 
 import surf_forecast as SF
+from ctr_beach_meta import asked_title, name_of
 from no_road import apart
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -120,6 +121,7 @@ NEAR_EMPTY = '<div id="near-now"></div><!--/near-now-->'
 CONVERT = ROOT / "data" / "convert-pages.json"
 TITLE_RE = re.compile(r"<title>[^<]*</title>")
 OGT_RE = re.compile(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")')
+CLOSURES_RE = re.compile(r'<span id="closures-line">.*?</span>', re.S)
 HUB_TITLE_RE = re.compile(r"Conditions Today(?:, [A-Z][a-z]{2} \d{1,2})?:")
 MOD_RE = re.compile(r'("dateModified"\s*:\s*")[0-9-]{10}(")')
 COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
@@ -418,7 +420,8 @@ def with_title(h, title):
 
 def beach_title(label, noswim=False):
     """Phase 3b search title for a listed page. No date: Google's copy is often a week old, and last week's date beside
-    "today" reads as a page nobody keeps. Never "open" or "closed": the page has no official status to report.
+    "today" reads as a page nobody keeps. Never "open" or "closed": we have no live status. A beach that people ask that
+    of has a title of its own (asked_title in scripts/ctr_beach_meta.py), and it goes before this one.
     A page marked not a swimming beach never says swimming."""
     return f"{label} today: live waves and wind reading" if noswim else f"{label} swimming conditions today: live waves and wind"
 
@@ -657,6 +660,9 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water=""):
     if ob:
         os_ = OPEN_SOURCE.get(name)
         rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
+    shut_say = CLOSURES_RE.search(h)                 # written by scripts/add_open_today_faq.py, which runs after this in the daily job
+    if shut_say:
+        stays.append(shut_say.group(0))
     if lg:
         txt = html.unescape(lg.group(1)).rstrip(".")
         ag = AGENCY.get(tree)
@@ -1050,7 +1056,7 @@ def main():
         if listed:
             new = NEAR_RE.sub(lambda _: near_now(me, spots[tree]), new, count=1)
             label = labels.get((tree, p.stem)) or re.sub(r"\s*\([^)]*\)", "", name)
-            new = with_title(new, beach_title(label, B.get("category") == "noswim"))
+            new = with_title(new, asked_title(tree, p.stem, name_of(h) or name, island) or beach_title(label, B.get("category") == "noswim"))
             if c is not None and new != h:
                 new = MOD_RE.sub(rf"\g<1>{today}\g<2>", new)
         if new != h and not args.hubs_only:

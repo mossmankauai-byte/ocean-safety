@@ -10,11 +10,13 @@ and the description answers the question the searcher typed, with the plain
 spelling (Poipu, Kaanapali) next to the Hawaiian one so both searches match.
 
 Rules
-  * Neither says a beach is "open" or "closed": the page has no official status to
-    report. The two pages in OPEN_Q are the exception, because they quote the
-    agency's own gate and hours.
+  * Neither says a beach is "open" or "closed": we have no live status to report.
+    The two pages in OPEN_Q are the exception, because they quote the agency's own
+    gate and hours. The pages in ASKED say "Closures", which is what they report: what
+    the notices of the County and the State held on the day we read them.
   * The title never says a beach is safe. Spots that are not swimming beaches
-    get "Hazard Check", never "Swim Conditions".
+    get "Hazard Check", never "Swim Conditions". Which ones is read from each page's own
+    record (marked); HAZARD adds to it. scripts/test_no_swim_titles.py checks every page.
   * The dated sentence the daily job writes (prerender_conditions.dated_lead) stays
     in front of the description; this script only rewrites what follows it.
   * Idempotent: running it twice changes nothing the second time.
@@ -32,12 +34,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TREES = {"today": "Kauaʻi", "maui/today": "Maui", "oahu/today": "Oʻahu", "big-island/today": "Hawaiʻi Island"}
 PLAIN_ISLAND = {"Hawaiʻi Island": "Big Island"}
 SKIP = {"index", "dangerous-beaches", "how-we-score"}
-# Spots whose own record says they are not a swimming beach.
+# The mark in a page that the place is not for swimming: its own record, or the banner under the title.
+MARK_RE = re.compile(r'"category":\s*"noswim"|<div class="noswim">')
+# Spots treated the same way, picked by hand. Some have no mark on the page. A page with the mark needs no line here.
 HAZARD = {
     "today": {"brennecke", "kalihiwai", "lumahai", "pakala", "polihale", "queens_bath", "secret", "wainiha", "hanamaulu"},
     "maui/today": {"tavares", "kahului_harbor", "koki", "kihei_cove_park"},
-    "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach"},
-    "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo"},
+    "oahu/today": {"china_walls", "yokohama_bay", "grays_beach", "diamond_head_beach", "sunset_beach"},
+    "big-island/today": {"pololu", "honolii", "pohoiki", "papakolea", "south_point", "whittington", "honuapo", "punaluu", "kua_bay"},
 }
 # Places visitors ask "is it open today" about. ChatGPT read our pages for these on 19 Dec 2026 but
 # cited the County and City pages, whose titles answer the question. These titles ask it, and the
@@ -54,6 +58,20 @@ OPEN_Q = {
         "Christmas and New Year's Day (City and County of Honolulu). Live waves, wind and lifeguard hours, South Shore, "
         "Oʻahu. Readings, not a safety verdict."),
 }
+# Beaches people ask "is it open" about. In Search Console, 30 Nov to 27 Dec 2026, that was the largest group of searches our
+# beach pages were shown for (354 of about 1,540 impressions, 58 searches, 5 clicks). These are the beaches with two impressions
+# or more. Each page answers it from the closure notices, in the box under its title (scripts/add_open_today_faq.py). The other
+# pages keep their title, to compare with. "hazard" is a page whose title offers no swimming.
+ASKED = {
+    ("today", "poipu"): "", ("today", "hanalei"): "", ("today", "tunnels"): "", ("today", "anini"): "",
+    ("today", "salt_pond"): "", ("today", "shipwreck"): "",
+    ("maui/today", "kaihalulu_red_sand"): "hazard",
+    ("oahu/today", "bellows"): "", ("oahu/today", "yokohama_bay"): "hazard", ("oahu/today", "sunset_beach"): "hazard",
+    ("big-island/today", "waialea"): "", ("big-island/today", "spencer"): "", ("big-island/today", "punaluu"): "hazard",
+    ("big-island/today", "pololu"): "hazard", ("big-island/today", "kua_bay"): "hazard",
+}
+ASKED_NAME = {("big-island/today", "spencer"): "Spencer Beach Park", ("big-island/today", "punaluu"): "Punaluʻu Beach"}      # the full name is too long
+LISTED = '<div id="near-now">'          # a landing page of data/convert-pages.json: scripts/prerender_conditions.py writes its title
 LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
 TITLE_RE = re.compile(r"<title>[^<]*</title>")
@@ -83,15 +101,34 @@ def name_of(h):
     return None
 
 
+def marked(h):
+    """True when the page's own record or its banner says that this is not a swimming beach."""
+    return bool(MARK_RE.search(h))
+
+
 def title_for(name, isl, hazard):
     kind = "Live Surf and Hazard Check" if hazard else "Live Surf and Swim Conditions"
     t = f"{name} Today: {kind}, {isl}"
     return t if len(t) <= 66 else f"{name} Today: {kind}"
 
 
+def asked_title(tree, stem, name, isl):
+    """The title of a page people ask "is it open" of, or None. The daily job takes it before its own (prerender_conditions.py)."""
+    if (tree, stem) in OPEN_Q:
+        return OPEN_Q[tree, stem][0]
+    if (tree, stem) not in ASKED:
+        return None
+    name = ASKED_NAME.get((tree, stem), name)
+    kind = "Closures, Surf and Hazard Check" if ASKED[tree, stem] else "Closures, Surf and Swim Conditions"
+    for t in (f"{name} Today: {kind}, {isl}", f"{name} Today: {kind}"):
+        if len(t) <= 66:
+            return t
+    return f"{re.sub(r' *[(][^)]*[)]', '', name)} Today: {kind}"
+
+
 def tail_for(name, isl, shore, hazard, old_tail):
-    p = plain(name)
-    alias = "" if p == name else (f" or {plain(name.split(' (')[0])}" if "(" in name else f" ({p})")
+    p, base = plain(name), name.split(" (")[0]
+    alias = "" if p == name else f" ({p})" if "(" not in name else "" if plain(base) == base else f" or {plain(base)}"
     pi = PLAIN_ISLAND.get(isl)
     where = f"{shore}, {isl}" + (f" ({pi})" if pi else "")
     if hazard:
@@ -104,17 +141,21 @@ def tail_for(name, isl, shore, hazard, old_tail):
 
 
 def fix(path, tree, isl):
-    h = path.read_text(encoding="utf-8")
+    return fixed(path.read_text(encoding="utf-8"), tree, path.stem, isl)
+
+
+def fixed(h, tree, stem, isl):
+    """The page with its title and description written again: "" when nothing changes, None for a page with no beach name or shore."""
     name = name_of(h)
     tag = TAG_RE.search(h)
     if not name or not tag:
         return None
     name, shore = html.unescape(name), html.unescape(tag.group(1)).strip()
-    hazard = path.stem in HAZARD[tree]
-    title = title_for(name, isl, hazard)
-    oq = OPEN_Q.get((tree, path.stem))
-    if oq:
-        title = oq[0]
+    hazard = stem in HAZARD[tree] or marked(h)
+    title = asked_title(tree, stem, name, isl)
+    if not title:
+        title = html.unescape(TITLE_RE.search(h).group(0)[7:-8]) if LISTED in h else title_for(name, isl, hazard)
+    oq = OPEN_Q.get((tree, stem))
     m = DESC_RE.search(h)
     cur = html.unescape(m.group(2))
     lm = LEAD_RE.match(cur)
@@ -122,8 +163,12 @@ def fix(path, tree, isl):
     tail = cur[len(lead):]
     if oq:
         tail = oq[1]
-    elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
+    elif tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail:
+        tail = tail_for(name, isl, shore, hazard, "Today")       # our own stock line: written again, so a changed record or rule reaches it
+    else:
         tail = tail_for(name, isl, shore, hazard, tail)
+    if (tree, stem) in ASKED:
+        tail = tail.replace("Swimming conditions today: live waves,", "Swimming conditions today: closure notices, live waves,", 1)
     def kept(mm):
         lm = LEAD_RE.match(html.unescape(mm.group(2)))
         return mm.group(1) + e((lm.group(0) if lm else "") + tail) + mm.group(3)

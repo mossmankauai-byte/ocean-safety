@@ -304,11 +304,19 @@ read at an offset around the hit.
   every word that is made of it. A beach of ours takes its text from its line in `OPEN_NOTES`, so that its own page and this one say the same. We found no agency
   with a live feed, so the lists are read by hand, and the local news with them: Miloliʻi stood as closed on the County's list ten days after it had opened
   again. "Is <beach> open today?" on all 154 beach pages is answered from the same file (`open_today`): what an agency says of the place, its own schedule (Hanauma
-  Bay, day by day), or that we found no closure for it on the day of `read`. Until Dec 28 2026 it said that we have no feed of closures. The daily job writes the parts that go by the day (a bay that shuts on Tuesdays, a line with a last day) with the surf alerts of the island and the State's
+  Bay, day by day), or that we found no closure for it on the day of `read`. The same in a few words (`short`) stands in the box under the title of each of these pages,
+  under the readings: a warning is given whole there, and "none found" says in the same line that this is no word on the water. `scripts/add_open_today_faq.py` writes both,
+  and `scripts/prerender_conditions.py` keeps the line when it writes the box afresh. The beaches people ask this of in Search Console (`ASKED` in
+  `scripts/ctr_beach_meta.py`) have "Closures" in their title, never "open"; the others kept theirs, to compare 28 days after the publish. Until Dec 28 2026 it said that we have no feed of closures. The daily job writes the parts that go by the day (a bay that shuts on Tuesdays, a line with a last day) with the surf alerts of the island and the State's
   water advisories (`closures_now` in `scripts/prerender_conditions.py`), and the browser reads those two again when the page is opened. "Open" is never said of a
   beach on no list: only that we found it on none, and on which day. After a change to the list, to a `park_closed`, to `OPEN_NOTES` or to the `status` of a trail run
   `python3 scripts/build_hawaii_pages.py --only=beach-closures`, `python3 scripts/live_map.py`, `python3 scripts/add_open_today_faq.py`, then `python3 scripts/test_closures.py`
   and `python3 scripts/test_open_notes.py`. The first check also fails 60 days after `read`: go through every list again, then change the day.
+- A beach page whose own record is marked as not for swimming (`"category": "noswim"` in its `var B`, or the "Not a swimming beach" banner) offers
+  no swimming in its search title or description. `scripts/ctr_beach_meta.py` reads the mark from the page (`marked`), so a beach that gets it later needs no
+  line in `HAZARD`, which only adds to it. Until Dec 28 2026 the script went by that list alone, and 18 pages offered it, Sandy Beach and Pipeline among them.
+  After a change to a record run `python3 scripts/ctr_beach_meta.py`, then `python3 scripts/build_convert.py` (the "Text your group" message takes the words from the
+  description) and `python3 scripts/build_feed.py` (`feed.xml` copies both), then `python3 scripts/test_no_swim_titles.py`. The Japanese and Hindi titles come from `scripts/build_lang_pages.py` and are not checked there yet.
 - `guide/kauai-after-hurricane-lowell.html` names each beach park, trail, hotel and harbor on Kauaʻi that Hurricane Lowell (September 7, 2026) left closed,
   with the agency and the day. Its text is in `scripts/data/guide_content_kauai.json`, its search title and description, which name the month and what
   is still closed, in `scripts/data/ctr_meta_overrides.json`. When one opens again, its card, its line in `OPEN_NOTES` or its row in `closed`

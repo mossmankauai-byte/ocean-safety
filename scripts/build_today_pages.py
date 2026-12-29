@@ -679,7 +679,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     app_key = isl.get("app", key)
     qa = faqs(b, kw, chans, isl) + [x for x in (beach_access.answer(b, name, app_key), jellyfish.answer(b, name, app_key, datetime.date.fromisoformat(TODAY)), wave_months.answer(b, name, app_key),
                                       sun_qa(b, name, app_key, M), sun_qa(b, name, app_key, R)) if x] + [map_qa(name, app)]
-    hazard = b["id"] in HAZARD.get(f"{path}/today", ())
+    hazard = b["id"] in HAZARD.get(f"{path}/today", ()) or category(b) == "noswim" or bool(isl.get("noswim_banner") and b.get("warning_only"))
     title = title_for(name, isl["label"], hazard)          # same wording scripts/ctr_beach_meta.py keeps on every beach page
     desc = tail_for(name, isl["label"], region, hazard, "Today")
     og = f"{name}, {isl['label']}: conditions today"
