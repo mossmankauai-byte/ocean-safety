@@ -87,7 +87,8 @@
       "snorkel",
       "swim",
       "tidepools",
-      "photography"
+      "photography",
+      "surf"
     ],
     "tip": "Shallow snorkeling right off the beach, with green sea turtles on the reef. But this is the busiest rescue beach in Kona: stay inside the bay, avoid the north-end rip channel ('the chute') that pulls swimmers out to sea, and never turn your back on the surf. Watch the lifeguard's flags.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kahaluu%20Bay.jpg?width=1600",

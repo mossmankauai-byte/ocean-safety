@@ -87,7 +87,8 @@ def test_counts_match_records():
         for L in lists:
             rows = BP.members(key, bs, L)
             page = (ROOT / key / "best" / f"{L['slug']}.html").read_text()
-            assert f"{len(rows)} " in visible(page), L["slug"]
+            # A list of one beach (beginner surf on Hawaiʻi Island) names it and gives no number.
+            assert (f"{len(rows)} " if len(rows) > 1 else html.escape(BP.S.nm(rows[0]), quote=False)) in visible(page), L["slug"]
             linked = re.findall(rf'<a class="row" href="/{today_dir(key)}/([a-z0-9_]+)"', page)
             assert sorted(linked) == sorted(b["id"] for b in rows), L["slug"]
 

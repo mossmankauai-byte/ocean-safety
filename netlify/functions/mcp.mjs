@@ -25,6 +25,7 @@ import { DOH_WORDS, DOH_URL, dohRead, dohFor, dohStop, dohSays, dohLine } from '
 import { meteo } from './data/open_meteo.mjs';
 import CULTURE from './data/culture.json' with { type: 'json' };
 import WAVES from './data/wave_months.json' with { type: 'json' };
+import SURF from './data/surf_lessons.json' with { type: 'json' };
 
 const SITE = 'https://oceansafety.app';
 const PROTOCOL = '2025-06-18';
@@ -410,6 +411,9 @@ function around(b, book) {
   };
 }
 
+// Where people learn to surf and at which breaks they do not, in the words of our pages (scripts/surf_schools.py).
+const lessons = (b) => ({ surf_lessons: SURF.lessons[b.id], not_for_a_first_surf_lesson: SURF.not_first[b.id] });
+
 function facts(b) {
   return {
     ...card(b),
@@ -418,6 +422,7 @@ function facts(b) {
     rip_channels: channelsAt(b).map((c) => ({ name: c.name, rule: c.rule, map: placeLink('channel', c) })),
     reef: b.reef, sandy_entry: b.sandy_entry, stream_mouth: b.stream_mouth,
     good_for: b.good_for, kid_friendly: kidPick(b), local_tip: b.tip || undefined,
+    ...lessons(b), surf_schools: SURF.lessons[b.id] && SURF.schools[b.island],
     faces_deg: b.facing_deg,
     // In which months the waves are smallest and biggest there, as the beach's own page says it.
     waves_by_month: WAVES.beaches[b.id] && { text: WAVES.beaches[b.id], source: WAVES.source, note: 'Past days, no forecast: big swells can come in any month.', every_beach: SITE + '/hawaii/waves-by-month' },
@@ -999,12 +1004,18 @@ async function callTool(name, args = {}) {
     if (args.island) list = list.filter((b) => b.island === args.island);
     if (args.side) { const s = fold(args.side); list = list.filter((b) => fold(b.side).includes(s)); }
     if (!args.include_hazard_only) list = list.filter((b) => !b.hazard_only);
-    if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity));
+    if (args.activity) list = list.filter((b) => b.good_for.includes(args.activity) || (args.activity === 'surf' && SURF.lessons[b.id]));
     if (args.kid_friendly) list = list.filter(kidPick);
     if (args.lifeguard_only) list = list.filter((b) => b.lifeguard !== 'none' && !b.park_closed);
     list = book.order(list, (b) => b.park_closed);
-    const shown = list.slice(0, 40), out = { count: list.length, beaches: shown.map((b) => ({ ...card(b), alert: book.at(b), water_advisory: book.water(b), good_for: b.good_for, kid_friendly: kidPick(b) || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
+    const shown = list.slice(0, 40), out = { count: list.length, beaches: shown.map((b) => ({ ...card(b), alert: book.at(b), water_advisory: book.water(b), good_for: b.good_for, ...(args.activity === 'surf' && lessons(b)), kid_friendly: kidPick(b) || undefined, hazard: b.hazard || undefined, caution: b.caution || undefined, parking: b.parking || undefined })), asked: { island: args.island ? ISLANDS[args.island] : undefined, side: args.side, activity: args.activity, kid_friendly: args.kid_friendly || undefined, lifeguard_only: args.lifeguard_only || undefined }, note: NOTE };
     if (args.island) out.island_map = islandMap(args.island);
+    if (args.activity === 'surf') {
+      // The schools with their prices and ages are on one page for each island. Lessons are also given at two beaches marked as hazard beaches.
+      out.surf_schools = args.island ? SURF.schools[args.island] : SURF.schools;
+      const marked = args.include_hazard_only ? [] : DATA.beaches.filter((b) => b.hazard_only && SURF.lessons[b.id] && (!args.island || b.island === args.island));
+      if (marked.length) out.surf_lessons_at_a_hazard_beach = marked.map((b) => ({ ...card(b), alert: book.at(b), water_advisory: book.water(b), hazard: b.hazard || undefined, caution: b.caution || undefined, ...lessons(b) }));
+    }
     return book.onList(out, args.island, shown, 'beaches', OUT);
   }
   if (name === 'find_trails') {

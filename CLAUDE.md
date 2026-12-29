@@ -223,6 +223,16 @@ read at an offset around the hit.
   `python3 scripts/build_shore_pages.py`, `python3 scripts/build_hawaii_pages.py --only=box-jellyfish-calendar`, `python3 scripts/add_jelly_faq.py`,
   `python3 scripts/live_map.py`, `python3 scripts/build_page_cards.py --no-draw` and `python3 scripts/test_jelly_pages.py`, which also reads every page and card of the
   site for other advice on a sting.
+- Where people learn to surf, and what a lesson costs, is on `/<island>/best/<island>-beginner-surf-beaches` for all four islands, and side by side on
+  `/hawaii/beginner-surf-beaches`. The 46 surf schools are in `scripts/data/surf_schools.json`, each read at its own website through web search on the day in `read`.
+  `scripts/surf_schools.py` holds every word made of them and writes what the connector says of a beach (`netlify/functions/data/surf_lessons.json`). A price or an
+  age is what the school itself lists, "Not listed" where it gives none. Where a school contradicts itself the page has the stricter age, and `note` has the rest.
+  The schools stand in alphabetical order, none is called the best, none is said to hold a permit, and we earn nothing from the links. The beaches are `LEARN` in
+  `scripts/build_best_pages.py`: a school teaches there, or the record itself names a beginner break. A break for experts stands under `not_first` and in no row. The
+  height of the waves comes with its place (open water, half a mile out). Until Dec 28 2026 the statewide page said that our records name no beginner break on
+  Kauaʻi or Hawaiʻi Island, and the connector answered a question on surfing on Kauaʻi with Pakala, a break for experts. To change a school: read its website again,
+  change its line, run what the head of `scripts/surf_schools.py` names, then `python3 scripts/test_surf_schools.py`. It reads each price and age back from the pages
+  and fails 400 days after `read`: go through every school again then, and look for closed ones.
 - No list of snorkel beaches or turtle spots names Kōloa Landing. It is a boat ramp for divers: slippery, deep within a few steps, no lifeguard and
   open to south swell. Until Dec 26 2026 three lists called it calm all year.
 - A park that the agency running it has closed carries `park_closed:{by,on,url}` on its beach record and its activity
@@ -359,6 +369,9 @@ read at an offset around the hit.
   `lg_hours` run the page builders, `node scripts/draw_island_maps.mjs`, `python3 scripts/build_beach_map_pages.py` and
   `node .github/checks/scoring-check.js "$PWD" --update`, then `python3 scripts/test_tower_lines.py`, which reads the beach pages, the lists, the towns, the
   neighbors on the pages of trails, activities and markets, and the guides.
+- A tower whose days nobody has confirmed at all is `lg:"none"` with an `lg_hours` that opens "Do not count on a lifeguard" (Chun's Reef, and White Plains, where the
+  Navy has guards of its own). Its lines on the lists, on the pages and in Japanese and Hindi give those words (`tower` in `scripts/build_lang_pages.py`), and a short
+  label says "No lifeguard", which is the cautious side.
 - A trail the State or a county has closed says so wherever a visitor meets its name. It is set in one place, `status:{k,t,u}` on the trail's record:
   `k` is `closed`, `partial` or `check`, `t` is the notice with its day, `u` is where it was read. `scripts/build_trail_pages.py` puts it in the page's own title and search description, and the
   town, place and list builders put open trails first and the notice on the row. After a change to a `status`, run
@@ -704,6 +717,14 @@ read at an offset around the hit.
   `waterFetch`. `_early` stands inside the surf alert block because `scripts/sync_nws_copies.py` copies that block into
   `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time. `node tests/speed/run.mjs`
   counts the requests of a start: a kind asked twice means the two places no longer name the same address.
+- While the Weather Service's feed is down, `/api/wx?k=alerts` is an error (502) that holds the newest list our server has read, as `last` with its
+  own time, for a day at most (`alerts()` in `netlify/functions/wx.mjs`). A copy of that function that has just started hands on
+  `netlify/functions/data/last_alerts.json`, which the daily job writes (`scripts/last_alerts.mjs`). The app, its two older copies, the Dashboard and the
+  partner cards name the alerts on it, say that the check failed and when that list was read, and nothing turns green or calm. Until Dec 28 2026
+  they had only the first half of that: the feed was down for half an hour that morning, in the middle of a High Surf Warning, and a phone that
+  opened the app for the first time was not told of it. A list that a phone has read later than that one counts for more, and an alert without an end of
+  its own runs from the hour of the list. Pages, link previews and the connector do not read `last`: a page keeps the alert that the daily job wrote into
+  it. After a change run `node tests/nws/last_alerts.mjs` (5 seconds), then `run.mjs`, `picker.mjs` and `cards.mjs` beside it and `tests/dashboard/run.mjs`.
 - `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
   `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
   with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.

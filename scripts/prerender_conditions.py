@@ -250,6 +250,15 @@ def fetch_alerts():
     return out, feats
 
 
+def keep_alerts(feats, now):
+    """Hands the alerts just read to /api/wx?k=alerts, which names them while the Weather Service's feed is down (scripts/last_alerts.mjs)."""
+    try:
+        subprocess.run(["node", str(pathlib.Path(__file__).resolve().parent / "last_alerts.mjs")], check=True, capture_output=True, text=True,
+                       timeout=60, input=json.dumps({"at": now.isoformat(), "features": feats}))
+    except Exception as ex:
+        print(f"  the last alerts not kept: {ex.__class__.__name__} {getattr(ex, 'stderr', '') or ''}"[:300])
+
+
 def fetch_water():
     """island key -> the answer of /api/water, None when it did not come or the State's list could not be read."""
     out = {}
@@ -1076,6 +1085,8 @@ def main():
 
     if not args.dry_run and not args.hubs_only:
         write_rain_by_side(pages, readings, today)
+    if feats is not None and not args.fixture and not args.dry_run:
+        keep_alerts(feats, now)
 
     sm = ROOT / "sitemap.xml"
     if changed_urls and sm.exists() and not args.dry_run:

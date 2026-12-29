@@ -224,6 +224,17 @@ def shell(lang, title, desc, url, alts, ld, body):
 """
 
 
+def tower(b, lang, d):
+    """(the short label, the whole line) for the lifeguard of a beach. A record that says not to count on a lifeguard is given in its own
+    words: "No lifeguard" in front of them would claim more than we know (Chun's Reef, White Plains)."""
+    t, hours = L[lang], d.get(b.get("lifeguard_hours") or "")
+    if hours and b["lifeguard_hours"].startswith("Do not count on a lifeguard"):
+        stop = "。" if lang == "ja" else "।"
+        return hours.split(stop)[0], hours.rstrip(stop)
+    label = t["lg"].get(b["lifeguard"], t["lg"]["none"])
+    return label, label + (f"（{hours}）" if lang == "ja" and hours else f" ({hours})" if hours else "")
+
+
 def beach_page(b, lang, D, others):
     t, d = L[lang], D[lang]
     tr = lambda s: d.get(s) if s else None  # noqa: E731
@@ -231,8 +242,7 @@ def beach_page(b, lang, D, others):
     island = t["islands"][b["island"]]
     side = tr(b["side"]) or b["side"]
     shut = shut_line(b, lang)
-    lg = shut or t["lg"].get(b["lifeguard"], t["lg"]["none"])
-    hours = None if shut else tr(b.get("lifeguard_hours"))
+    lg, lg_line = (shut, shut) if shut else tower(b, lang, d)
     hz = [x for x in (tr(b.get("hazard")), tr(b.get("caution"))) if x]      # a hazard and a closure notice can both stand
     parking, tip = tr(b.get("parking")), tr(b.get("tip"))
     acts = [] if shut else [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
@@ -241,7 +251,6 @@ def beach_page(b, lang, D, others):
     title = t["title"].format(name=name, island=island)
     desc = t["desc"].format(name=name, island=island, side=side, lg=lg)
     mp = map_link(b, lang)
-    lg_line = lg + (f"（{hours}）" if lang == "ja" and hours else f" ({hours})" if hours else "")
 
     qa = [(t["q_today"].format(name=name), t["a_today"].format(lg=lg_line))]
     qa.append((t["q_lg"].format(name=name), lg_line + ("。" if lang == "ja" else "।")))
@@ -302,7 +311,7 @@ def hub_page(lang, beaches, D):
             for b in [x for x in rows if x["side"] == s]:
                 nm = d.get(b["name"]) or b["name"]
                 label = d.get("Park closed") if b.get("park_closed") else None
-                block.append(f'<li><a href="{page_url(b, lang)}">{esc(nm)}</a> <small>{esc(label or t["lg"].get(b["lifeguard"], t["lg"]["none"]))}</small></li>')
+                block.append(f'<li><a href="{page_url(b, lang)}">{esc(nm)}</a> <small>{esc(label or tower(b, lang, d)[0])}</small></li>')
                 items.append((nm, page_url(b, lang)))
             block.append("</ul>")
         block.append("</section>")

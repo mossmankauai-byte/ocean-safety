@@ -698,6 +698,53 @@ def test_a_dropped_connection_is_asked_again():
     assert P.reading({"wave": 0, "wind": 0}, "t") and not P.reading({"wave": 1, "wind": None}, "t") and not P.reading(None, "t")
 
 
+def test_the_alerts_are_kept_for_an_outage():
+    """The list the job has read goes to scripts/last_alerts.mjs with its time, as it came (tests/nws/last_alerts.mjs has the rest).
+    A run on made up data keeps nothing, and a script that fails does not stop the job."""
+    feats, now, kept, asked = [{"properties": {"event": "High Surf Warning"}}], P.datetime.datetime(2026, 12, 28, 20, 5, tzinfo=P.HST), P.subprocess.run, []
+
+    def run(cmd, **kw):
+        if not str(cmd[-1]).endswith("last_alerts.mjs"):
+            return kept(cmd, **kw)
+        asked.append((pathlib.Path(cmd[-1]), json.loads(kw["input"])))
+        raise P.subprocess.CalledProcessError(1, cmd, stderr="no")
+    page = "today/hanalei.html"
+    one = {page: (ROOT / page).read_text()}
+    # The job as it runs each morning, with these answers of the network in place of the real ones.
+    names = ("fetch_readings", "fetch_alerts", "fetch_tides", "fetch_water")
+    real, read, argv, tree, root = [getattr(P, n) for n in names], SF.read, sys.argv, P.TREES, P.ROOT
+
+    def job(list_, *flags):
+        del asked[:]
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        for f in (page, "netlify/functions/data/beaches.json", "assets/calm-now.js"):
+            (tmp / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / f, tmp / f)
+        P.fetch_readings, P.fetch_alerts = lambda pts: [P.reading(FIXTURE["forecast"], FIXTURE["marine"]) for _ in pts], lambda: (None if list_ is None else [], list_)
+        P.fetch_tides, P.fetch_water, SF.read = lambda day: {}, lambda: {}, lambda get: None
+        P.ROOT, P.TREES, sys.argv = tmp, {"today": tree["today"]}, ["x", *flags]
+        try:
+            P.main()
+        finally:
+            shutil.rmtree(tmp)
+            P.ROOT, P.TREES, sys.argv, SF.read = root, tree, argv, read
+            for n, f in zip(names, real):
+                setattr(P, n, f)
+        return [x[1]["features"] for x in asked]
+    P.subprocess.run = run
+    try:
+        P.keep_alerts(feats, now)
+        assert len(asked) == 1 and asked[0][0].is_file()
+        assert asked[0][1] == {"at": "2026-12-28T20:05:00-10:00", "features": feats}
+        _run("today", one, dict(FIXTURE, features=feats))
+        assert len(asked) == 1, "a run on made up data kept its alerts"
+        assert job(feats) == [feats] and job([]) == [[]], "the job does not keep the list it has read"
+        assert job(None) == [], "a list that could not be read was kept"
+        assert job(feats, "--dry-run") == [], "a dry run kept the list"
+    finally:
+        P.subprocess.run = kept
+
+
 def test_tldr_box():
     h = (ROOT / "oahu/today/waikiki.html").read_text()
     c = dict(FULL, at="2026-12-20T05:00")
