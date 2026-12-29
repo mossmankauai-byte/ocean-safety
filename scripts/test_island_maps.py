@@ -88,8 +88,13 @@ def the_beach_maps():
             shut = bool(b and b.get("park_closed"))
             ok(b and ("(park closed)" in said) == shut and (" !</tspan>" in said) == (M.rough(b) and not shut),
                f"{folder}: the sheet marks this beach otherwise than its record: {re.sub('<[^>]+>', '', said)}")
-        kinds = {url: "shut" if b.get("park_closed") else "tower" if b["lifeguard"] != "none" else "none" for url, b in mine.items()}
-        towers = list(kinds.values()).count("tower")
+        kinds = {url: "shut" if b.get("park_closed") else "some" if b["lifeguard"] == "seasonal_active" else "tower" if b["lifeguard"] != "none" else "none"
+                 for url, b in mine.items()}
+        some = list(kinds.values()).count("some")
+        towers = list(kinds.values()).count("tower") + some
+        # Each beach has two marks, one on the coast and one beside its name. The legend has one.
+        halves = len(re.findall(r'<path d="M[\d.]+ [\d.]+a[^"]*z" fill="' + M.TEAL, svg))
+        ok(halves == 2 * some + bool(some) and ("Not always staffed" in svg) == bool(some), f"{folder}: {halves} half filled marks on the sheet, {some} towers that are not always staffed")
         ok(f"{len(mine)} beaches by shore. {towers} have a lifeguard tower." in svg, f"{folder}: the line under the title counts otherwise than the records ({len(mine)}, {towers})")
 
         page = (ROOT / folder / "beach-map.html").read_text(encoding="utf-8")

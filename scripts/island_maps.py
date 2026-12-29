@@ -233,13 +233,19 @@ def rough(b):
     return b["hazard_only"] or "no swimming" in (b["caution"] or "")
 
 
+def some_days(b):
+    """a lifeguard tower that is not always staffed: weekends, holidays or part of the year, or the sources differ"""
+    return b["lifeguard"] == "seasonal_active" and not b.get("park_closed")
+
+
 def mark(b, x, y, r=4.4):
-    """filled: a lifeguard tower. A ring: none. Grey: the park is closed."""
+    """filled: a lifeguard tower. Half filled: one that is not always staffed. A ring: none. Grey: the park is closed."""
     if b.get("park_closed"):
         return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - .4:g}" fill="#fff" stroke="{MUTE}" stroke-width="1.5"/>'
-    if b["lifeguard"] != "none":
+    if b["lifeguard"] == "full_time":
         return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:g}" fill="{TEAL}" stroke="#fff" stroke-width="1"/>'
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - .4:g}" fill="#fff" stroke="{TEAL}" stroke-width="1.5"/>'
+    half = f'<path d="M{x:.1f} {y - r + .4:.1f}a{r - .4:g} {r - .4:g} 0 0 0 0 {2 * r - .8:g}z" fill="{TEAL}"/>' if some_days(b) else ""
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - .4:g}" fill="#fff" stroke="{TEAL}" stroke-width="1.5"/>{half}'
 
 
 def column(at, side, x, top, bottom, pitch, shores, seen, lines, marks, names):
@@ -350,9 +356,13 @@ def beach_map(island, made):
     out.append(text(922, 46, 15.5, "Scan for today", TEAL, 700, "end") + text(922, 66, 13, "Surf, alerts, closures and lifeguard hours", INK, 500, "end")
                + text(922, 84, 13, "change. This sheet does not.", INK, 500, "end"))
     y = 772
-    out.append(mark(guarded[0], 41, y - 4.5, 5) + text(52, y, 13, "Lifeguard tower"))
-    out.append(f'<circle cx="167" cy="{y - 4.5}" r="4.6" fill="#fff" stroke="{TEAL}" stroke-width="1.5"/>' + text(178, y, 13, "No lifeguard"))
-    out.append(text(272, y, 15, "!", RED, 700) + text(282, y, 13, "Strong currents, hard shorebreak or a rough way in. Any beach can turn rough."))
+    out.append(mark(next(b for b in guarded if not some_days(b)), 41, y - 4.5, 5) + text(52, y, 13, "Lifeguard tower"))
+    some = [b for b in guarded if some_days(b)]
+    if some:
+        out.append(mark(some[0], 163, y - 4.5, 5) + text(174, y, 13, "Not always staffed"))
+    dx = 136 if some else 0
+    out.append(f'<circle cx="{167 + dx}" cy="{y - 4.5}" r="4.6" fill="#fff" stroke="{TEAL}" stroke-width="1.5"/>' + text(178 + dx, y, 13, "No lifeguard"))
+    out.append(text(272 + dx, y, 15, "!", RED, 700) + text(282 + dx, y, 13, "Strong currents, hard shorebreak or a rough way in. Any beach can turn rough."))
     out.append(scale_bar(at, island, y))
     out.append(text(36, 796, 11.5, f"Made {made}. The newest one is at oceansafety.app/{FOLDER[island]}/beach-map, free to print and share.", MUTE))
     out.append(text(1020, 796, 11.5, "Coastline: Hawaiʻi Statewide GIS Program", MUTE, anchor="end"))
@@ -367,9 +377,9 @@ def share(island):
     out = [f'<rect width="1200" height="630" fill="{SEA}"/>', land(island, at, 2.5)]
     for b in sorted(mine, key=lambda b: b in guarded):
         x, y = at(b["lat"], b["lon"])
-        out.append(mark(b, x, y, 9))
+        out.append(mark({**b, "lifeguard": "full_time"} if b in guarded else b, x, y, 9))        # no legend here for a half filled mark
     out += [text(60, 178, 84, NAME[island], TEAL, 600, family=HEAD), text(60, 268, 84, "beach map", TEAL, 600, family=HEAD),
-            text(62, 342, 34, f"{len(mine)} beaches by shore"), mark(guarded[0], 73, 383, 11), text(94, 394, 34, f"{len(guarded)} with a lifeguard tower"),
+            text(62, 342, 34, f"{len(mine)} beaches by shore"), mark({**guarded[0], "lifeguard": "full_time"}, 73, 383, 11), text(94, 394, 34, f"{len(guarded)} with a lifeguard tower"),
             text(62, 446, 34, "Free to print", BROWN, 700), text(62, 570, 30, "oceansafety.app", TEAL, 700)]
     return svg(1200, 630, out)
 

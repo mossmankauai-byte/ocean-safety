@@ -4,7 +4,8 @@
 Run: python3 scripts/test_best_pages.py   (or pytest scripts/test_best_pages.py)
 
 Checks the house rules on the built files, not on the builder's intentions:
-no "best", "safe" or "safer" judgment in visible copy, no kid flag, no dashes,
+no "best", "safe" or "safer" judgment in visible copy, no beach on a list for kids
+that the app does not mark for kids, no dashes,
 counts that match the records, every row linked to a today page that exists,
 link backs on the today pages, and sitemap and llms.txt entries.
 """
@@ -66,9 +67,18 @@ def test_no_dashes_or_counts():
         assert not BP.DEATHS.search(visible(page)), f.name
 
 
-def test_kid_flag_unused():
+def test_kids_lists_agree_with_the_app():
+    """The mark for kids only leaves a beach out. Until Dec 28 2026 the lists did not ask for it, and Keʻe Beach and Queen's Surf stood on
+    a list for kids while their own cards say that they are not among our family beaches."""
     src = (ROOT / "scripts" / "build_best_pages.py").read_text()
-    assert not re.search(r"""\[["']kid["']\]|get\(["']kid["']""", src)
+    assert len(re.findall(r"""\[["']kid["']\]|get\(["']kid["']""", src)) == 1, "the mark for kids is read in more than one place"
+    for key in BP.LISTS:
+        slug, rows = f"{key}-beaches-for-kids-and-toddlers", {b["id"]: b for b in beaches(key)}
+        linked = re.findall(rf'<a class="row" href="/{today_dir(key)}/([a-z0-9_]+)"', (ROOT / key / "best" / f"{slug}.html").read_text())
+        assert linked, slug
+        for i in linked:
+            b = rows[i]
+            assert b.get("kid") and T.guarded(b) and T.sheltered(b) and not b.get("warning_only") and not b.get("park_closed"), f"{slug}: {i}"
 
 
 def test_counts_match_records():

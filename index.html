@@ -10639,7 +10639,7 @@ function bestTime(b,r,c,out){
   } else if(nwsUn() && !dry){
     when=nwsDown()?'surf advisories could not be checked. Look at weather.gov/hfo first':'checking for surf advisories';
   } else if(c && c.surf_unknown && !dry){
-    when='conditions unavailable. '+(noLifeguard(b)?'When in doubt, do not go in':'Ask a lifeguard before you go in');
+    when='conditions unavailable. '+(b.lg==='full_time'?'Ask a lifeguard before you go in':'When in doubt, do not go in');
   } else if(out && !dry){
     when='no good time in the water today';
   } else if(c && c.nws_soon && !dry){
@@ -10872,6 +10872,7 @@ function waveYear(id){
 }
 let _QA_ANS = [];
 function _qaShore(f){ f = ((+f || 0) % 360 + 360) % 360; return (f >= 315 || f < 45) ? 'north' : f <= 135 ? 'east' : f < 225 ? 'south' : 'west'; }
+// full_time: a lifeguard every day. seasonal_active: a tower that has one on some days only.
 function _qaGuarded(x){ return x && (x.lg === 'full_time' || x.lg === 'seasonal_active'); }
 function _qaNearest(b, test){
   let best = null, bd = 1e9;
@@ -10891,26 +10892,26 @@ function _qaGreen(x, key){
 }
 function beachQA(b, c, r, intentV){
   // Each sentence is its own element, so that its Japanese and Hindi are found.
-  const qa = [], say = x => `<span>${x}</span>`, away = n => say(`, about ${n.mi} mi away.`);
+  const qa = [], say = x => `<span>${x}</span>`, away = n => say(`, about ${n.mi} mi away.`), daily = b.lg === 'full_time';
   // Lifeguard
   if(b.park_closed){
     const n = _qaNearest(b, _qaGuarded);
     qa.push(['Lifeguard?', `${say('The park is closed until further notice, and we have not seen it confirmed that the tower here is staffed.')}${n ? ` ${say('The nearest open beach with a tower is')} ${_qaLink(n.b)}${away(n)}` : ''}`]);
   } else if(_qaGuarded(b)){
     const h = b.lg_hours ? shT(b.lg_hours) : '';
-    qa.push(['Lifeguard?', `${say('Yes. There is a lifeguard tower here.')} ${h ? say((h === b.lg_hours ? h.replace(/\s*[\u2013\u2014]\s*/g, ' to ') : h).replace(/[.\u3002\u0964]?$/, x => x || shStops()[0].trim())) + ' ' : ''}${c && c.nws ? '' : say("Swim near the tower and ask the guards about today's currents.") + ' '}${say('Hours can change.')}`]);
+    qa.push(['Lifeguard?', `${say(daily ? 'Yes. There is a lifeguard tower here.' : 'There is a lifeguard tower here, but it is not always staffed.')} ${h ? say((h === b.lg_hours ? h.replace(/\s*[\u2013\u2014]\s*/g, ' to ') : h).replace(/[.\u3002\u0964]?$/, x => x || shStops()[0].trim())) + ' ' : ''}${c && c.nws ? '' : say(!daily ? 'Look for a lifeguard in it before you go near the water.' : b.warning_only || !(b.intents || []).some(x => x === 'swim' || x === 'snorkel') ? "Ask the guards about today's currents before you go near the water." : "Swim near the tower and ask the guards about today's currents.") + ' '}${say('Hours can change.')}`]);
   } else {
     const n = _qaNearest(b, _qaGuarded);
     qa.push(['Lifeguard?', `${say('No lifeguard on duty here.')}${n ? ` ${say('The nearest beach with a tower is')} ${_qaLink(n.b)}${away(n)}` : ''}`]);
   }
   // Swim and snorkel today, from the same reading as the hero chips and the call at the top of the card
   const ahead = c && c.nws_soon ? ' ' + nwsSayAhead(c.nws_soon) : '', out = c ? outWhy(b, c) : '', guard = _qaGuarded(b);
-  const watch = guard ? 'Watch a few sets from shore first and ask the lifeguard.' : 'Watch a few sets from shore first.';
+  const watch = daily ? 'Watch a few sets from shore first and ask the lifeguard.' : 'Watch a few sets from shore first.';
   const today = (key, label) => {
     if(b.warning_only) return say("OceanSafe flags this as a hazard beach, so we don't suggest getting in here.");
     if(c && c.nws) return `${say('Not today.')} ${nwsSay(c.nws,b)} ${nwsWhy(b,c.nws)}`;
     if(b.park_closed) return say(`Not here. The park is closed until further notice (${b.park_closed.by}).`);
-    if(!c || c.surf_unknown) return say(guard ? 'Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.' : 'Surf data is unavailable right now, and there is no lifeguard here to ask. When in doubt, do not go in.') + ahead;
+    if(!c || c.surf_unknown) return say(daily ? 'Surf data is unavailable right now, so treat conditions as unknown and ask a lifeguard before you get in.' : guard ? 'Surf data is unavailable right now, and the tower here is not always staffed. When in doubt, do not go in.' : 'Surf data is unavailable right now, and there is no lifeguard here to ask. When in doubt, do not go in.') + ahead;
     const nums = say(`Surf about ${(+c.es).toFixed(1)} ft, wind ${Math.round(c.wind)} mph.`) + ahead + (c.flood ? ' ' + nwsSay(c.flood) : '');
     if(waterStop(b, c)) return `${say('Not today.')} ${say('A State water quality advisory covers this beach, so stay out of the water here.')} ${nums}`;
     if(c.brown) return `${say('Not today.')} ${say('Brown water after rain, so stay out of the water here.')} ${nums}`;
@@ -10929,8 +10930,8 @@ function beachQA(b, c, r, intentV){
   if(ints.includes('snorkel')) qa.push(['Snorkel today?', today('snorkel', 'snorkeling')]);
   // Kids
   if(b.kid && !b.warning_only){
-    const why = [_qaGuarded(b) && !b.park_closed && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
-    const st = (c && c.nws) ? `<span>Not today.</span> <span>A ${c.nws.ev} is in effect, so keep children ${NWS_WORDS[c.nws.ev] ? 'away from the shore' : 'out of the water here'}.</span>` : b.park_closed ? say('The park is closed until further notice.') : (!c || c.surf_unknown) ? say(guard ? "Today's conditions are unavailable, so check with the lifeguard." : "Today's conditions are unavailable.") + ahead : out ? `${say('Not today.')} ${say(out + '.')}` : !nwsUn() && shWater(b, c) > 0 ? say('Conditions are calm today.') : say('Use caution today.') + ahead;
+    const why = [daily && !b.park_closed && 'a lifeguard tower', (b.reef || /lagoon|reef/.test(b.morph || '')) && 'a reef in front', b.sandy && 'a sandy bottom'].filter(Boolean);
+    const st = (c && c.nws) ? `<span>Not today.</span> <span>A ${c.nws.ev} is in effect, so keep children ${NWS_WORDS[c.nws.ev] ? 'away from the shore' : 'out of the water here'}.</span>` : b.park_closed ? say('The park is closed until further notice.') : (!c || c.surf_unknown) ? say(daily ? "Today's conditions are unavailable, so check with the lifeguard." : "Today's conditions are unavailable.") + ahead : out ? `${say('Not today.')} ${say(out + '.')}` : !nwsUn() && shWater(b, c) > 0 ? say('Conditions are calm today.') : say('Use caution today.') + ahead;
     qa.push(['Good for kids?', `${say(`OceanSafe tags this as a family beach${why.length ? ' because it has ' + why.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}.`)} ${st}${c && c.nws && NWS_WORDS[c.nws.ev] ? '' : ' ' + say("The tag describes the beach, not the day, so keep children within arm's reach.")}`]);
   } else {
     const n = _qaNearest(b, x => x.kid);
@@ -11023,7 +11024,7 @@ function openSheet(id){
   const stlbl={green:'Calm conditions today',yellow:'Use caution'}[r.status]||'';
   const kid=r.kid?`<div class="kidbadge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="5" cy="2.5" r="1.5"/><path d="M2 9 Q5 6.5 8 9"/></svg>Family Friendly</div>`:'';
   // A closed park says so here: nobody has confirmed that its tower is staffed.
-  const _lgCfg=b.park_closed?{c:'grey',t:PARK_SHUT}:b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Seasonal guard'}:{c:'red',t:'No lifeguard'};
+  const _lgCfg=b.park_closed?{c:'grey',t:PARK_SHUT}:b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Not always guarded'}:{c:'red',t:'No lifeguard'};
   const _lgHrs=(b.lg!=='none'&&b.lg_hours&&!b.park_closed)?' · '+b.lg_hours.replace(/\s*(daily|seasonal)\s*$/i,'').trim():'';
   const _lgIcon=b.lg==='none'?`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none"/></svg>`:`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><line x1="12" y1="3.5" x2="12" y2="8.6"/><line x1="12" y1="15.4" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="8.6" y2="12"/><line x1="15.4" y1="12" x2="20.5" y2="12"/></svg>`;
   const lgBadge=`<div class="lg-badge ${_lgCfg.c}">${_lgIcon}${_lgCfg.t}${_lgHrs}</div>`;
@@ -11229,7 +11230,7 @@ function openSheet(id){
     const rv = (typeof rip === 'function') ? rip(b,c) : 0;  // 0..1
     let word, sub, accent;
     if(c.nws){ word='Treat as high'; sub=NWS_WORDS[c.nws.ev] ? 'Strong currents can come with it' : 'Strong currents come with this surf'; accent='#b91c1c'; }
-    else if(unknown){ word='Treat as elevated'; sub=noLifeguard(b) ? 'Conditions unavailable, and there is no lifeguard here to ask' : 'Conditions unavailable, so ask a lifeguard'; accent='#d97706'; }
+    else if(unknown){ word='Treat as elevated'; sub=noLifeguard(b) ? 'Conditions unavailable, and there is no lifeguard here to ask' : b.lg === 'full_time' ? 'Conditions unavailable, so ask a lifeguard' : 'Conditions unavailable, and the tower here is not always staffed'; accent='#d97706'; }
     else if(rv >= 0.55){ word='High'; sub='Strong seaward pull likely, more so on a falling tide'; accent='#b91c1c'; }
     else if(rv >= 0.30){ word='Elevated'; sub=noLifeguard(b) ? 'Use caution. There is no lifeguard here' : 'Use caution and stay near a lifeguard'; accent='#d97706'; }
     else { word='Lower'; sub='Still use caution: conditions can change quickly'; accent='#5b8a9a'; }
@@ -11296,7 +11297,7 @@ function openSheet(id){
   else if(b.park_closed)
     _bcV = {k:'grey', t:PARK_SHUT, s:parkShutSay(b)};
   else if(c && c.surf_unknown || _bcStale || (r.status === 'hidden' && r.reason === 'Conditions Unavailable'))
-    _bcV = {k:'grey', t:'Conditions unavailable', s:noLifeguard(b) ? 'We do not have current surf data, and there is no lifeguard here to ask. When in doubt, do not go in.' : 'We do not have current surf data. Ask a lifeguard before you go in.'};
+    _bcV = {k:'grey', t:'Conditions unavailable', s:noLifeguard(b) ? 'We do not have current surf data, and there is no lifeguard here to ask. When in doubt, do not go in.' : b.lg === 'full_time' ? 'We do not have current surf data. Ask a lifeguard before you go in.' : 'We do not have current surf data, and the tower here is not always staffed. When in doubt, do not go in.'};
   else if(_bcOut)
     _bcV = {k:'red', t:'Stay out of the water today', s:_bcSay(_bcOut + '.') + ' ' + _bcNum};
   else if(!_bcWet || _surfFt2 >= 4 && noLifeguard(b))
@@ -11326,7 +11327,7 @@ function openSheet(id){
   if(_bcAdv) _bcChips.push(['info', WATER_REASON[_bcAdv.type]]);
   else if(c && c.brown) _bcChips.push(['info', 'Brown water likely']);
   if(c && c.jelly && c.jelly.active) _bcChips.push(['info', 'Box jellyfish likely']);
-  if(b.park_closed) _bcChips.push(['info', PARK_SHUT]); else if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else if(!_bcBig) _bcChips.push(['ok', _lgCfg.t]);   // towers are left too
+  if(b.park_closed) _bcChips.push(['info', PARK_SHUT]); else if(noLifeguard(b)) _bcChips.push(['info', 'No lifeguard']); else if(!_bcBig) _bcChips.push([b.lg === 'full_time' ? 'ok' : 'info', _lgCfg.t]);   // towers are left too
   if(r.kid) _bcChips.push(['ok', 'Family friendly']);
   // What the Share button sends for this beach: the same call, readings and hazard chips as above.
   window._shBeach = {id:b.id, name:b.name, k:_bcV.k, at:(window._liveFetchedAt instanceof Date) ? window._liveFetchedAt : null, call:_bcV.t, surf:_bcSurf, wind:(c && !c.wx_snap && typeof c.wind === 'number') ? c.wind : null, flags:_bcChips.filter(x=>x[0]==='info').map(x=>x[1])};

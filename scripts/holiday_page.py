@@ -222,7 +222,7 @@ def beach_block(days, on):
            f'<li>{link("/oahu/today/bellows", "Bellows")} on Oʻahu is open to the public on weekends and holidays only '
            f'({link("https://www.honolulu.gov/dpr/dpr-news/bellows-closure-in-july/", "City Parks")}).</li>'
            f'<li>Honolulu says that its lifeguard towers are staffed 365 days a year ({link("https://emergencyservices.honolulu.gov/kahe-point-tower-saves-lives-in-first-month-of-service/", "City release of 2023")}). '
-           f'Hawaiʻi County puts lifeguards at Onekahakaha, Leleiwi and Carlsmith on weekends and holidays ({link("https://www.parks.hawaiicounty.gov/administration/frequently-asked-questions-faqs", "County Parks")}). '
+           f'Hawaiʻi County puts lifeguards at Spencer, Onekahakaha, Leleiwi and Carlsmith on weekends and holidays ({link("https://www.parks.hawaiicounty.gov/administration/frequently-asked-questions-faqs", "County Parks")}). '
            f'Kauaʻi and Maui name no other hours for a holiday. The hours at each beach: {link("/hawaii/lifeguarded-beaches", "lifeguarded beaches")}.</li>')
     if on and (w := jelly_window(d)):
         out += (f'<li>{e(name)} falls into the days after a full moon on which box jellyfish most often come in, {J.stretch(*w)}, above all on south facing shores of Oʻahu. '

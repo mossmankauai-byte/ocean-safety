@@ -395,10 +395,6 @@
 "ja": "ホノアピイラニ・ハイウェイ沿いの無料郡営駐車場。トイレとシャワーあり、たいてい空いています。",
 "hi": "होनोआपीʻइलानी हाईवे के पास मुफ़्त काउंटी पार्किंग, शौचालय और शॉवर के साथ, आमतौर पर जगह मिल जाती है।"
 },
-"No lifeguard confirmed on the official list. Any tower coverage is seasonal and unverified": {
-"ja": "公式リストにライフガードの記載なし。監視塔があっても季節限定か未確認",
-"hi": "आधिकारिक सूची में लाइफ़गार्ड की पुष्टि नहीं, कोई भी टावर मौसमी या अपुष्ट है"
-},
 "Lava ledge, not a beach. Waves sweep the shelf year-round. Summer flat conditions only.": {
 "ja": "ここは溶岩の岩棚で、ビーチではありません。一年中、波が岩棚を洗います。波のない夏の日だけにしてください。",
 "hi": "यह लावा की चट्टान है, समुद्र तट नहीं। साल भर लहरें इस चट्टान के ऊपर से बहती हैं। केवल गर्मियों के शांत दिनों में।"
@@ -607,17 +603,9 @@
 "ja": "木陰と夏の良いシュノーケルがある、静かなごま塩色の砂浜。ライフガードはいません。波が高いときはショアブレイクと流れに注意し、岸の近くにいてください。",
 "hi": "छायादार पेड़ों और गर्मियों की अच्छी स्नॉर्कलिंग वाला शांत, नमक-मिर्च रंग की रेत का बीच। लाइफ़गार्ड नहीं; लहरें ऊँची हों तो शोरब्रेक और धाराओं का ध्यान रखें, और किनारे के पास रहें।"
 },
-"Gated military beach: public access only Fri noon to Sun midnight and on holidays. Paved lots inside the gate; bring ID. Can close for military training with no notice.": {
-"ja": "ゲートのある軍のビーチで、一般に開放されるのは金曜正午〜日曜深夜と祝日のみ。ゲート内に舗装駐車場あり。身分証を持参してください。軍の訓練で予告なく閉鎖されることがあります。",
-"hi": "गेट वाला सैन्य बीच, आम लोगों के लिए केवल शुक्रवार दोपहर से रविवार आधी रात तक और छुट्टियों पर खुला। गेट के अंदर पक्की पार्किंग; पहचान पत्र साथ लाएँ। सैन्य प्रशिक्षण के लिए बिना सूचना बंद हो सकता है।"
-},
 "A wide, quiet stretch fronting the Hale Koa and Fort DeRussy park, usually the least crowded sand in Waikīkī. Open to the public despite the military-run park behind it.": {
 "ja": "ハレ・コアとフォート・デルッシー公園の前に広がる静かで広い砂浜で、ワイキキで最も空いていることが多い場所です。背後は軍が運営する公園ですが、一般に開放されています。",
 "hi": "हाले कोआ और फ़ोर्ट डेरूसी पार्क के सामने चौड़ा, शांत किनारा, आमतौर पर वाइकीकी की सबसे कम भीड़ वाली रेत। पीछे सेना का पार्क होने के बावजूद आम लोगों के लिए खुला।"
-},
-"Guarded ONLY during weekend public access: roughly Fri noon to Sun midnight + holidays, lifeguard on duty in daylight only (≈10am to 5pm). NO overnight or weekday lifeguard.": {
-"ja": "ライフガードがいるのは週末の一般開放時のみ（おおむね金曜正午〜日曜深夜と祝日）、しかも日中だけ（約午前10時〜午後5時）。夜間と平日はライフガードがいません。",
-"hi": "लाइफ़गार्ड केवल सप्ताहांत में आम लोगों के लिए खुले रहने के समय: लगभग शुक्रवार दोपहर से रविवार आधी रात और छुट्टियाँ, और केवल दिन में (लगभग सुबह 10 से शाम 5 बजे)। रात में या सप्ताह के दिनों में लाइफ़गार्ड नहीं।"
 },
 "Spectacular for sunset photos from well back on the cliff; never stand near the water's edge or enter the ocean. A single set can sweep you in, and no lifeguard is watching.": {
 "ja": "崖の上から十分に離れて撮る夕日の写真は見事です。波打ち際に近づいたり海に入ったりしないでください。一度のセットでさらわれることがあり、見ているライフガードはいません。",
@@ -727,10 +715,6 @@
 "ja": "ライフガードはおらず、携帯の電波も弱く、急な崖の小道のため救助に時間がかかります。居合わせた人が溺れた人にたどり着けなかったこともあります。本当に穏やかなときだけ、決して一人で入らないでください。見るだけにするのが一番です。",
 "hi": "लाइफ़गार्ड नहीं, मोबाइल नेटवर्क कमज़ोर, और खड़ी चट्टानी पगडंडी के कारण बचाव धीमा; आसपास के लोग पीड़ितों तक नहीं पहुँच पाए हैं। केवल सच में शांत हालात में, कभी अकेले नहीं; इसे सिर्फ़ देखने की जगह मानना सबसे अच्छा।"
 },
-"Postcard white sand and turquoise water in summer. In winter the shorebreak turns punishing and the sand strips away. Do not assume a lifeguard is on duty. Check conditions before entering and stay out when surf is up.": {
-"ja": "夏は絵はがきのような白い砂とターコイズの海。冬はショアブレイクが激しくなり、砂が削られます。ライフガードがいると思い込まず、入る前に状況を確認し、波が高いときは入らないでください。",
-"hi": "गर्मियों में पोस्टकार्ड जैसी सफ़ेद रेत और फ़िरोज़ी पानी। सर्दियों में शोरब्रेक बेरहम हो जाता है और रेत बह जाती है। यह न मानें कि लाइफ़गार्ड ड्यूटी पर है; उतरने से पहले हालात जाँचें और लहरें ऊँची हों तो पानी से दूर रहें।"
-},
 "A convenient in-town shoreline by the commercial/cruise harbor, handy for a leg-stretch, not for swimming or snorkeling. Runoff, vessel traffic and murky water make this a non-swim stop; better beaches are minutes east.": {
 "ja": "商業港・クルーズ港のそばにある町なかの便利な海岸で、足を伸ばすにはよいですが、泳いだりシュノーケルしたりする場所ではありません。排水、船の往来、濁った水のため遊泳には向きません。もっと良いビーチが東へ数分の所にあります。",
 "hi": "व्यावसायिक / क्रूज़ बंदरगाह के पास शहर का सुविधाजनक किनारा, पैर सीधे करने के लिए ठीक, तैरने या स्नॉर्कल के लिए नहीं। बहाव, जहाज़ों की आवाजाही और गंदले पानी के कारण यहाँ तैरना नहीं; बेहतर बीच कुछ मिनट पूर्व में हैं।"
@@ -746,10 +730,6 @@
 "A gentler, mellow reef break popular with longboarders and learning surfers, and an OK summer snorkel at low surf, but treat it as having no lifeguard and the reef is shallow, so it still demands respect when waves are up.": {
 "ja": "ロングボーダーや初心者サーファーに人気の穏やかなリーフブレイクで、波の小さい夏はシュノーケルもまずまずです。ただしライフガードはいないものと考え、リーフが浅いので、波があるときは注意が必要です。",
 "hi": "लॉन्गबोर्डर्स और सीखने वाले सर्फ़र्स में लोकप्रिय हल्की रीफ़ ब्रेक, और कम लहरों में गर्मियों की ठीक-ठाक स्नॉर्कल जगह; पर इसे बिना लाइफ़गार्ड वाला मानें, रीफ़ उथली है, इसलिए लहरें हों तो सावधानी ज़रूरी।"
-},
-"Rocky tidepool coastline with sheltered inlets: good snorkeling when the surf is down, but entry is over lava with no sand beach, so it suits confident swimmers over young kids. Closed during high surf; check the lifeguard.": {
-"ja": "風を避けられる入り江のある岩の多い潮だまりの海岸。波が小さいときはシュノーケルに適していますが、砂浜がなく溶岩からの入水なので、小さな子どもより泳ぎに自信のある人向けです。高波のときは閉鎖されます。ライフガードに確認してください。",
-"hi": "संरक्षित खाड़ियों वाला चट्टानी टाइडपूल तट; लहरें कम हों तो अच्छी स्नॉर्कलिंग, पर प्रवेश लावा पर है और रेतीला किनारा नहीं, इसलिए यह छोटे बच्चों के बजाय आत्मविश्वासी तैराकों के लिए है। ऊँची लहरों में बंद; लाइफ़गार्ड से पूछें।"
 },
 "A grassy county park with old sugar-landing ruins and rich tidepools rather than a swim beach: turtles and fish gather in the protected inlet, but the rocky shore and surge make it a look-and-explore spot, not a swimming one.": {
 "ja": "古い砂糖積み出し場の遺跡と豊かな潮だまりがある芝生の郡立公園で、泳ぐビーチではありません。守られた入り江にはウミガメや魚が集まりますが、岩の多い海岸とうねりがあるので、見て探検する場所です。",
@@ -775,10 +755,6 @@
 "ja": "桟橋の横にある小さくとても穏やかな砂浜で、カイルア・コナの町で最も守られた遊泳場所、小さな子どもに最適です。ライフガードはおらず、カヌーの漕ぎ手や桟橋・船の往来で混み合うので、子どもから目を離さず水路には近づかないでください。",
 "hi": "पियर के बगल में रेत का छोटा, बहुत शांत हिस्सा, कैलुआ-कोना शहर में सबसे संरक्षित तैराकी और छोटे बच्चों के लिए बढ़िया। लाइफ़गार्ड नहीं, और डोंगी चलाने वालों व पियर और नावों की आवाजाही से भीड़ रहती है, इसलिए बच्चों को पास रखें और चैनल से दूर रहें।"
 },
-"Lava-rock breakwater forms a calm lagoon. Turtles graze the inner pools and it's gentle enough for kids on normal days. Entry is over rock, not sand, so wear reef shoes. Closed during high surf, when currents pick up; check the lifeguard.": {
-"ja": "溶岩の防波堤が穏やかなラグーンをつくり、内側のプールではウミガメが草を食べ、普段の日は子どもにも穏やかです。入水は砂ではなく岩なのでリーフシューズを履いてください。流れが強まる高波のときは閉鎖されます。ライフガードに確認を。",
-"hi": "लावा पत्थरों का ब्रेकवॉटर शांत लैगून बनाता है, अंदरूनी तालों में कछुए चरते हैं और सामान्य दिनों में बच्चों के लिए हल्का। प्रवेश रेत नहीं, चट्टान पर है, इसलिए रीफ़ जूते पहनें। ऊँची लहरों में, जब धाराएँ बढ़ती हैं, बंद रहता है; लाइफ़गार्ड से पूछें।"
-},
 "Lifeguarded, but the open beach has a hard dumping shorebreak, Maui leads the state in spinal injuries and Baldwin is a hotspot. Keep keiki in the calm reef-protected 'Baby Beach' cove at the far west end and ask the guard about conditions.": {
 "ja": "ライフガードはいますが、開けた浜には激しく崩れるショアブレイクがあります。マウイは州内で脊椎損傷が最も多く、ボールドウィンはその多発地点です。小さな子は西端の穏やかなリーフに守られた「ベビー・ビーチ」の入り江で遊ばせ、状況をライフガードに尋ねてください。",
 "hi": "लाइफ़गार्ड मौजूद, पर खुले बीच पर ज़ोर से गिरता शोरब्रेक है; रीढ़ की चोटों के मामले में माउई पूरे राज्य में सबसे आगे है और बॉल्डविन इसका हॉटस्पॉट है। बच्चों को सबसे पश्चिमी सिरे पर शांत, रीफ़ से संरक्षित ‘बेबी बीच’ कोव में रखें और गार्ड से हालात पूछें।"
@@ -791,17 +767,9 @@
 "ja": "海洋生物保護区で、夏は湾の右側で素晴らしいシュノーケルができますが、冬は世界有数の大波のサーフポイントになり、非常に危険で遊泳はできません。ライフガードはおらず、入水は岩や大きな石の上からです。",
 "hi": "समुद्री जीव संरक्षण क्षेत्र, गर्मियों में खाड़ी के दाहिनी ओर बेहतरीन स्नॉर्कलिंग, पर सर्दियों में यह विश्व-स्तरीय बड़ी लहरों का सर्फ़ ब्रेक बन जाता है जो बेहद ख़तरनाक है और तैराकों के लिए बंद है। लाइफ़गार्ड नहीं; चट्टानी / पत्थरों वाला प्रवेश।"
 },
-"Famous for its deep-red cinder sand, but the access trail is the real hazard. It has been closed after recent storms/landslides and has caused airlift rescues and deaths. Do not attempt it, and never in wet conditions, with kids, or in flip-flops.": {
-"ja": "深紅の火山砂で有名ですが、本当の危険はアクセスの小道です。最近の嵐や地滑りで閉鎖され、ヘリによる救助や死亡事故も起きています。行かないでください。特に濡れているとき、子ども連れ、ビーチサンダルでは絶対にやめてください。",
-"hi": "गहरी लाल ज्वालामुखी रेत के लिए मशहूर, पर असली ख़तरा पहुँच का रास्ता है; हाल के तूफ़ानों और भूस्खलन के बाद यह बंद रहा है और यहाँ हेलीकॉप्टर से बचाव करने पड़े हैं और मौतें भी हुई हैं। कोशिश न करें, और गीले मौसम में, बच्चों के साथ या चप्पलों में तो कभी नहीं।"
-},
 "Shallow, calm water inside Kāneʻohe Bay's barrier reef with Mokoliʻi (Chinaman's Hat) islet offshore: gentle for small kids at higher tide, but it goes very shallow and rocky at low tide, and the tide comes in fast if you wade out toward the islet.": {
 "ja": "カネオヘ湾のバリアリーフ内側の浅く穏やかな海で、沖にはモコリイ島（チャイナマンズ・ハット）。満ち潮のときは小さな子にも穏やかですが、干潮時はとても浅く岩が多くなり、島の方へ歩いて行くと潮が速く満ちてきます。",
 "hi": "कानेʻओहे खाड़ी की बैरियर रीफ़ के अंदर उथला, शांत पानी, सामने मोकोलिʻई (चाइनामैन्स हैट) द्वीप; ऊँचे ज्वार में छोटे बच्चों के लिए हल्का, पर कम ज्वार में बहुत उथला और चट्टानी हो जाता है, और द्वीप की ओर चलकर जाएँ तो ज्वार तेज़ी से चढ़ता है।"
-},
-"One of the most spectacular viewpoints on the island. The black-sand beach is for walking and photos only. The water has strong currents and shorebreak in every season, no lifeguard, and a long emergency response, so stay out of the ocean entirely.": {
-"ja": "島で最も壮観な展望地のひとつ。黒砂のビーチは散歩と写真のためだけの場所で、海はどの季節も流れとショアブレイクが強く、ライフガードもおらず救助にも時間がかかるので、海には一切入らないでください。",
-"hi": "द्वीप के सबसे शानदार व्यूपॉइंट में से एक। काली रेत का बीच केवल टहलने और फ़ोटो के लिए है; हर मौसम में पानी में तेज़ धाराएँ और शोरब्रेक हैं, लाइफ़गार्ड नहीं, और आपात मदद देर से पहुँचती है, इसलिए समुद्र से पूरी तरह दूर रहें।"
 },
 "The island's premier shore-dive and snorkel, but there is no sand and no lifeguard, and the lava-ledge entry ('Two Step') turns dangerous with any surge. Go only on calm mornings, enter/exit between swell sets, and skip it entirely if the bay is moving.": {
 "ja": "島随一のショアダイブとシュノーケルの名所ですが、砂浜もライフガードもなく、溶岩の段差からの入水（「ツーステップ」）はうねりがあると危険になります。穏やかな朝だけ行き、波のセットの合間に出入りし、湾にうねりが入っているならやめてください。",
@@ -842,10 +810,6 @@
 "Famous ‘Turtle Beach’ where green sea turtles (honu) bask on the sand; keep at least 10 feet back and never touch them. Treat it as having no lifeguard, the reef has sharp rocks, and winter brings strong currents, so this is mainly a turtle-viewing and photo stop.": {
 "ja": "アオウミガメ（ホヌ）が砂浜で日光浴する有名な「タートル・ビーチ」。少なくとも10フィート離れ、絶対に触らないでください。ライフガードはいないものと考えてください。リーフには鋭い岩があり、冬は流れが強くなるので、主にウミガメの観察と写真の場所です。",
 "hi": "मशहूर ‘टर्टल बीच’ जहाँ हरे समुद्री कछुए (होनू) रेत पर धूप सेंकते हैं; कम से कम 10 फ़ुट दूर रहें और उन्हें कभी न छुएँ। इसे बिना लाइफ़गार्ड वाला मानें; रीफ़ में धारदार चट्टानें हैं और सर्दियों में तेज़ धाराएँ आती हैं, इसलिए यह मुख्य रूप से कछुए देखने और फ़ोटो की जगह है।"
-},
-"The Big Island's youngest black-sand beach, born from the 2018 Kīlauea eruption. Lava boulders line the waterline and a hard shorebreak with strong currents runs the sand. Go for the geology and the warm volcanic ponds, not for swimming. Do not count on a lifeguard.": {
-"ja": "2018年のキラウエア噴火で生まれた、ハワイ島で最も新しい黒砂のビーチ。波打ち際には溶岩の岩が並び、強い流れを伴う激しいショアブレイクがあります。泳ぐためではなく、地質と温かい火山の池を見に行ってください。ライフガードを当てにしないでください。",
-"hi": "2018 के किलाउएआ विस्फोट से बना बिग आइलैंड का सबसे नया काली रेत का बीच। पानी की रेखा पर लावा के पत्थर हैं और रेत पर तेज़ धाराओं वाला कड़ा शोरब्रेक; भूविज्ञान और गर्म ज्वालामुखी तालों के लिए जाएँ, तैरने के लिए नहीं। लाइफ़गार्ड पर भरोसा न करें।"
 },
 "A man-made lagoon and a wide beach behind the reef at the ʻEwa (west) end of the strip. The Dukes tower is staffed daily. The lagoon is enclosed and shallow; the open beach beside it is not, and the channel out to the harbor carries current.": {
 "ja": "ワイキキの西端（エヴァ側）にある人工ラグーンと、リーフの内側の広いビーチです。デュークス監視塔には毎日ライフガードがいます。ラグーンは囲まれていて浅いですが、隣の開けたビーチはそうではなく、港へ出る水路には流れがあります。",
@@ -1075,10 +1039,6 @@
 "ja": "ハナ地域で最も守られた家族向けの海で、防波堤とカウイキ・ヘッドが湾を守っています。桟橋の近くは穏やかですが、開けた（北東・東の）端に向かうほど流れと荒い水が強まるので、子どもは桟橋の近くにいさせ、開けた端に近づけないでください。強い東や北東のうねりでは湾全体が荒れて流れが強くなることがあります。ライフガードに確認し、水が押してくるように見えたら入らないでください。",
 "hi": "हाना क्षेत्र का सबसे संरक्षित, परिवारों के अनुकूल पानी; ब्रेकवॉटर और काʻउइकी हेड खाड़ी को बचाते हैं। घाट के पास शांत; खुले (उत्तर-पूर्व / पूर्वी) सिरे की ओर धारा और अशांत पानी बढ़ता है, इसलिए बच्चों को घाट के पास और खुले सिरे से दूर रखें। तेज़ पूर्वी या उत्तर-पूर्वी स्वेल में पूरी खाड़ी उग्र और तेज़ धारा वाली हो सकती है; लाइफ़गार्ड से पूछें और पानी धक्का देता लगे तो न उतरें।"
 },
-"Soft sand and a popular beginner bodyboard shorebreak, but the lifeguard is only there during daytime weekend public-access hours; there is NO guard overnight or on weekdays even though the gate may be open until midnight. The same shorebreak that is fun on a small day turns punishing on a bigger swell, and rip currents form along this open beach. Only swim when the tower is staffed and stay near it.": {
-"ja": "柔らかな砂と初心者に人気のボディボードのショアブレイクがありますが、ライフガードがいるのは週末の一般開放の日中だけです。ゲートが深夜まで開いていても、夜間と平日はライフガードがいません。波の小さな日には楽しいショアブレイクも、うねりが大きいと激しくなり、この開けた浜には離岸流ができます。監視塔に人がいるときだけ、その近くで泳いでください。",
-"hi": "मुलायम रेत और शुरुआती बॉडीबोर्ड वालों में लोकप्रिय शोरब्रेक, पर लाइफ़गार्ड केवल सप्ताहांत में आम लोगों के लिए खुले रहने के समय, दिन के घंटों में; रात में या सप्ताह के दिनों में गार्ड नहीं, भले गेट आधी रात तक खुला हो। छोटी लहरों वाले दिन का मज़ेदार शोरब्रेक बड़े स्वेल में बेरहम हो जाता है, और इस खुले बीच पर रिप करंट बनते हैं। केवल तभी तैरें जब टावर में स्टाफ़ हो, और उसके पास रहें।"
-},
 "Lifeguarded, and the buoyed swim zone in front of the tower is where to swim. The hazard is outside it: strong currents run along this reef, the water past the buoys gets deep and choppy fast, and busy kite/windsurf traffic adds risk, a windsurfer drowned offshore here in 2019. Keep keiki and weaker swimmers inside the buoys and in front of the guard, and stay out of the open water beyond the swim zone.": {
 "ja": "ライフガードがいて、監視塔の前のブイで区切られた遊泳区域が泳ぐ場所です。危険はその外側にあります。このリーフ沿いには強い流れがあり、ブイの外はすぐに深く波立ち、カイトやウィンドサーフィンの往来も危険を増します（2019年には沖でウィンドサーファーが溺れました）。子どもや泳ぎの苦手な人はブイの内側、ライフガードの前にいさせ、遊泳区域の外の開けた海には出ないでください。",
 "hi": "लाइफ़गार्ड मौजूद, और टावर के सामने बोया से घिरा तैराकी क्षेत्र ही तैरने की जगह है। ख़तरा उसके बाहर है: इस रीफ़ के साथ तेज़ धाराएँ बहती हैं, बोया के पार पानी जल्दी गहरा और उथल-पुथल वाला हो जाता है, और काइट / विंडसर्फ़ की भीड़ जोखिम बढ़ाती है; 2019 में यहाँ एक विंडसर्फ़र डूबा। बच्चों और कमज़ोर तैराकों को बोया के अंदर और गार्ड के सामने रखें, और तैराकी क्षेत्र के बाहर खुले पानी से दूर रहें।"
@@ -1098,10 +1058,6 @@
 "Powerful surf beach. Calm and swimmable only on flat summer days; west and northwest swells (mainly fall to winter, waves to 25ft off Makaha Point) build a strong dumping shorebreak, heavy backwash, rip currents, and a shallow reef. Documented rescues and drownings on the Makaha to Pokai stretch. Lifeguarded (Towers 47A/47B). Never enter without checking with the guards, and only swim directly in front of a staffed tower.": {
 "ja": "波の強いサーフビーチ。穏やかで泳げるのは波のない夏の日だけです。西や北西のうねり（主に秋から冬、マカハ・ポイント沖で最大25フィート）は、強く崩れるショアブレイク、激しい引き波、離岸流を生み、リーフは浅くなっています。マカハ〜ポカイ一帯では救助や水死事故が記録されています。ライフガードあり（監視塔47A／47B）。必ずライフガードに確認してから入り、人のいる監視塔の真正面でだけ泳いでください。",
 "hi": "ताक़तवर लहरों वाला सर्फ़ बीच। केवल शांत गर्मियों के दिनों में शांत और तैरने लायक; पश्चिमी और उत्तर-पश्चिमी स्वेल (ज़्यादातर पतझड़ से सर्दी, माकाहा पॉइंट के पास 25 फ़ुट तक लहरें) तेज़ गिरता शोरब्रेक, भारी लौटती लहर, रिप करंट और उथली रीफ़ बनाते हैं। माकाहा से पोकाई हिस्से में बचाव और डूबने की घटनाएँ दर्ज हैं। लाइफ़गार्ड मौजूद (टावर 47A / 47B); गार्ड से पूछे बिना कभी न उतरें, और केवल स्टाफ़ वाले टावर के ठीक सामने तैरें।"
-},
-"Brand-new (2018 lava) black-sand beach with a dangerous shorebreak and strong currents along the sand. Lava boulders make ocean entry hard even on calm days. This is NOT a swimming beach. Lifeguard coverage is not on the official State list and any tower is staffed only seasonally. Do not rely on a guard being present. The DOH also warns against entering the warm geothermal ponds with any open wound (bacterial-infection risk).": {
-"ja": "できたばかり（2018年の溶岩）の黒砂のビーチで、危険なショアブレイクと砂浜沿いの強い流れがあります。溶岩の大きな石のため、穏やかな日でも海に入るのは困難です。遊泳ビーチではありません。ライフガードは州の公式リストになく、監視塔があっても季節限定なので、ライフガードがいると当てにしないでください。保健局は、傷口がある状態で温かい地熱の池に入らないよう警告しています（細菌感染の危険）。",
-"hi": "बिल्कुल नया (2018 का लावा) काली रेत का बीच, ख़तरनाक शोरब्रेक और रेत के साथ तेज़ धाराओं के साथ। लावा के पत्थर शांत दिनों में भी पानी में उतरना मुश्किल बनाते हैं। यह तैराकी बीच नहीं है। लाइफ़गार्ड राज्य की आधिकारिक सूची में नहीं, और कोई टावर केवल मौसमी रूप से स्टाफ़ वाला है, गार्ड के मौजूद होने पर भरोसा न करें। स्वास्थ्य विभाग खुले घाव के साथ गर्म भू-तापीय तालों में जाने के ख़िलाफ़ भी चेताता है (बैक्टीरिया संक्रमण का जोखिम)।"
 },
 "No lifeguard and no vehicle access: reached only by a short, steep, slippery scramble over the lava bluff from the north end of Big Beach. Shorebreak and a strong offshore current can pound and pull swimmers; entry/exit is over rocks. Bodysurfers ride it, but it is not a casual swim beach. Note: the cove is an unofficial clothing-optional spot and public nudity is illegal on Maui. Signage now prohibits nudity, alcohol and fires.": {
 "ja": "ライフガードも車でのアクセスもなく、ビッグ・ビーチの北端から溶岩の崖を越える短く急で滑りやすい道を登り下りしてだけ行けます。ショアブレイクと強い沖向きの流れが泳ぐ人を打ちつけ、引くことがあり、出入りは岩の上です。ボディサーファーは乗りますが、気軽に泳ぐビーチではありません。注意：この入り江は非公式のヌーディスト場所ですが、マウイでは公然の裸は違法で、標識で裸、飲酒、火の使用が禁止されています。",
@@ -1146,10 +1102,6 @@
 "Snorkel-only site with NO easy swim entry: a rocky lava-bench shore and an unavoidable ~200-yard open-water swim out to the power-plant outflow pipes, with real currents. A snorkeler drowned here in 2023 (before the tower existed) and it is a recognized rescue hot spot; tour groups concentrate inexperienced snorkelers here. A lifeguard tower now exists but the outflow swim is well offshore. Go ONLY on flat, calm days, with a buddy and a dive flag, and check in with the lifeguard first.": {
 "ja": "シュノーケル専用の場所で、泳いで入りやすい場所はありません。岩の多い溶岩の段の岸から、発電所の排水管まで本物の流れがある外海を約200ヤード泳ぐ必要があります。2023年（監視塔ができる前）にはシュノーケル中の水死事故があり、救助の多発地点として知られ、ツアーで経験の浅い人が集まります。今はライフガード監視塔がありますが排水管は沖合なので、波のない穏やかな日だけ、仲間とダイブフラッグを持ち、先にライフガードに声をかけてください。",
 "hi": "केवल स्नॉर्कल की जगह, तैरने के लिए आसान प्रवेश नहीं: चट्टानी लावा सतह वाला किनारा और बिजलीघर के बहाव पाइपों तक असली धाराओं वाले खुले पानी में लगभग 200 गज की अनिवार्य तैराकी। 2023 में (टावर बनने से पहले) यहाँ एक स्नॉर्कल करने वाला डूबा और यह जाना-माना बचाव हॉटस्पॉट है; टूर समूह अनुभवहीन लोगों को यहीं लाते हैं। अब लाइफ़गार्ड टावर है, पर पाइपों तक की तैराकी काफ़ी दूर है; केवल शांत दिनों में, साथी और डाइव फ़्लैग के साथ जाएँ, और पहले लाइफ़गार्ड से बात करें।"
-},
-"Heavy seasonal shorebreak that turns punishing in winter, plus high surf and strong currents. Official condition data flags heavy shore break, high surf and strong currents ('swim at your own risk'). In winter the sand strips away and the cove can be cut off; nearest fire/medical backup historically 15 to 20 min away. Lifeguard staffing is NOT confirmed on the current state list (see notes). Do not assume a guard is in the tower. Check flags/conditions and enter only on calm summer days.": {
-"ja": "冬には激しくなる季節的な強いショアブレイクに加え、高波と強い流れがあり、公式の状況データでも強いショアブレイク、高波、強い流れ（「遊泳は自己責任」）とされています。冬は砂が流され、入り江が孤立することもあり、消防や救急の到着には従来15〜20分かかっています。現在の州のリストではライフガードの配置は確認されていないので、監視塔に人がいると思い込まないでください。旗と状況を確認し、穏やかな夏の日だけ入ってください。",
-"hi": "भारी मौसमी शोरब्रेक जो सर्दियों में बेरहम हो जाता है, साथ में ऊँची लहरें और तेज़ धाराएँ; आधिकारिक हालात डेटा भारी शोरब्रेक, ऊँची लहरें और तेज़ धाराएँ बताता है (‘अपने जोखिम पर तैरें’)। सर्दियों में रेत बह जाती है और कोव कट सकता है; दमकल और चिकित्सा मदद पहले 15 से 20 मिनट दूर रही है। मौजूदा राज्य सूची में लाइफ़गार्ड की पुष्टि नहीं, यह न मानें कि टावर में गार्ड है। झंडे और हालात जाँचें और केवल शांत गर्मियों के दिनों में उतरें।"
 },
 "A reef-protected keiki lagoon that is calm and shallow most days, but it has NO lifeguard and is fully open to north-shore swell. On a north or NE swell: most common October through April, waves can break over the outer reef and surge into the pool with little warning, and the 4-year record shows frequent rough winter days. Skip it on any north/NE-swell or big-surf day, check the surf before letting keiki in, watch children at all times, and beware sharp exposed reef and rock at low tide.": {
 "ja": "リーフに守られた子ども向けのラグーンで、たいていの日は穏やかで浅いですが、ライフガードはおらず、ノースショアのうねりをまともに受けます。北や北東のうねり（10月から4月に多い）では、波が外側のリーフを越えて崩れ、ほとんど予告なくプールに押し寄せることがあり、4年間の記録では冬に荒れる日が多くあります。北・北東のうねりや大波の日はやめ、子どもを入れる前に波を確認し、常に子どもから目を離さず、干潮時の鋭いリーフと岩に注意してください。",

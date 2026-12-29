@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v579-2026-12-28-holiday-hours';   // A day plan, the open bar of a card and the markets mind the holidays a place names, thirteen activity cards have their hours corrected and Puʻukoholā Heiau is closed for now, on top of v578 (PR 291).
+const CACHE_VERSION = 'v581-2026-12-28-lifeguard-days';   // The lifeguard days and hours on Hawaiʻi Island go by the County's own pages: four towers are not staffed every day, three beaches the map called unguarded have one, and a tower that can be empty is no place to send somebody with a question, on top of v579 (PR 299). v580 is held by PR 244.
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

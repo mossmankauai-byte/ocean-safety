@@ -90,7 +90,11 @@ PLACES = {
 # Resorts people name in a search ("snorkeling near Westin Kāʻanapali"). Points from OpenStreetMap (see the note in the file).
 # (name, area it is in, lat, lon). One per stretch of coast, so no two pages carry the same list.
 RESORTS = json.loads((ROOT / "scripts/data/resort_points.json").read_text(encoding="utf-8"))
-LG = {"full_time": "county lifeguard tower", "seasonal_active": "lifeguard for part of the year"}
+
+
+def tower(b):
+    """'county lifeguard tower', with the word for one that has no lifeguard on some days; '' without a tower"""
+    return {"full_time": "county lifeguard tower", "seasonal_active": f"county lifeguard tower that is {T.some_days(b)}"}.get(b["lifeguard"], "")
 
 
 def miles(a, b, c, d):
@@ -200,7 +204,7 @@ def page(k, place, data, all_places):
     swim = [b for b in data["beaches"] if not b.get("hazard_only")]
     # Towers count wherever they are: Kahaluʻu and Magic Sands in Kona have one and carry a hazard warning too.
     # Not at a park its agency has closed (park_closed on the record): nobody has confirmed that tower is staffed.
-    towers = [b for b in data["beaches"] if b["lifeguard"] in LG and not b.get("park_closed")]
+    towers = [b for b in data["beaches"] if tower(b) and not b.get("park_closed")]
     guarded = near(towers, lat, lon, 4)
     close = near(data["beaches"] if kind == "hotel" else swim, lat, lon, 10, cap=10)
     watch = near([b for b in data["beaches"] if b.get("hazard_only")], lat, lon, 5, cap=8)
@@ -213,11 +217,19 @@ def page(k, place, data, all_places):
     # The Hawaiʻi Island port pages are the first built under the no ranking rule. Older pages follow in their own pass.
     strict = (k, kind) == ("hawaii", "port")
 
+    def before(b):
+        """what to know of the beach with the closest tower before going there"""
+        some = f" The tower there is {T.some_days(b)}" if b["lifeguard"] != "full_time" else ""
+        if b.get("hazard_only"):
+            return (f"{some} and the beach carries a hazard warning in the app" if some else " It also carries a hazard warning in the app") + ", so read its page first."
+        return ((f"{some}, so read its page first." if some else "")
+                + (" It is not listed for swimming or snorkeling on our map." if not {"swim", "snorkel"} & set(b.get("good_for", [])) else ""))
+
     def beach_li(d, b):
         href = f"/{beach_dir(k)}/{b['id']}" if exists(f"{beach_dir(k)}/{b['id']}") else f"/?island={k}&amp;beach={b['id']}"
         if b.get("park_closed"):          # the closure is the whole row: no tower, no tip about the swimming
             return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away. Park closed until further notice ({e(P.shut_words(b))}).")
-        return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {LG.get(b['lifeguard'], 'no lifeguard')}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'), ranked=not strict)))}".rstrip())
+        return li(href, b["name"], f"{(fine if kind == 'hotel' else dist)(d)} away, {tower(b) or 'no lifeguard'}{', hazard warning' if b.get('hazard_only') else ''}. {e(cap1(first(b.get('tip'), ranked=not strict)))}".rstrip())
 
     head = {"airport": f"Beaches near {name}", "port": f"Beaches near {name}",
             "hotel": f"Beaches and snorkeling near {name}",
@@ -228,16 +240,15 @@ def page(k, place, data, all_places):
         d0, b0 = guarded[0]
         same = b0["id"] == b1["id"]
         lead = (f"The closest beach to {name} on the OceanSafe map is {b1['name']}, {fine(d1)} away. "
-                + (f"Its park is closed until further notice ({P.shut_words(b1)}). The closest beach with a county lifeguard is {b0['name']}, {fine(d0)} away."
+                + (f"Its park is closed until further notice ({P.shut_words(b1)}). The closest beach with a county lifeguard is {b0['name']}, {fine(d0)} away." + before(b0)
                    if b1.get("park_closed") else
-                   f"It has a {LG[b1['lifeguard']]}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away.")
+                   f"It has a {tower(b1)}." if same else f"It has no county lifeguard. The closest one that does is {b0['name']}, {fine(d0)} away." + before(b0))
                 + (f" {b1['name']} carries a hazard warning in the app, so read its page first." if b1.get("hazard_only") else ""))
         secs.append(f'<section class="sec"><h2>The closest beaches</h2><ul>{"".join(beach_li(d, b) for d, b in close[:4])}</ul></section>')
         secs.append(f'<section class="sec"><h2>Closest lifeguard towers</h2><ul>{"".join(beach_li(d, b) for d, b in guarded[:3])}</ul></section>')
     elif guarded:
         d0, b0 = guarded[0]
-        lead = f"The closest beach to {name} with a lifeguard on the OceanSafe map is {b0['name']}, {dist(d0)} away in a straight line."
-        if b0.get("hazard_only"): lead += " It also carries a hazard warning in the app, so read its page first."
+        lead = f"The closest beach to {name} with a lifeguard on the OceanSafe map is {b0['name']}, {dist(d0)} away in a straight line." + before(b0)
         secs.append(f'<section class="sec"><h2>Closest beaches with a lifeguard</h2><ul>{"".join(beach_li(d, b) for d, b in guarded)}</ul></section>')
     else:
         lead = f"No beach near {name} on the OceanSafe map has a lifeguard tower."
