@@ -149,15 +149,15 @@
     "lat": 19.8102,
     "lon": -156.0068,
     "warning_only": true,
-    "danger": "Heavy seasonal shorebreak that turns punishing in winter, plus high surf and strong currents. Official condition data flags heavy shore break, high surf and strong currents ('swim at your own risk'). In winter the sand strips away and the cove can be cut off; nearest fire/medical backup historically 15 to 20 min away. Lifeguard staffing is NOT confirmed on the current state list (see notes). Do not assume a guard is in the tower. Check flags/conditions and enter only on calm summer days.",
+    "danger": "Heavy seasonal shorebreak that turns punishing in winter, plus high surf and strong currents. Official condition data flags heavy shore break, high surf and strong currents ('swim at your own risk'). In winter the sand strips away and the cove can be cut off; nearest fire/medical backup historically 15 to 20 min away. Hawaiʻi County runs a lifeguard tower here and lists it for every day, but the State's list does not name it and the State park's own page says there is no lifeguard. Do not assume a guard is in the tower. Check flags/conditions and enter only on calm summer days.",
     "access_level": "moderate",
     "facing": 297,
     "reef": false,
     "morph": "pocket",
     "sb": 7,
     "sandy": true,
-    "lg": "none",
-    "lg_hours": "No lifeguard on the State list of guarded beaches (checked Dec 2026). A County tower was funded here in 2019, but staffing is not confirmed, so treat it as unguarded.",
+    "lg": "seasonal_active",
+    "lg_hours": "8:30am to 4:45pm daily by the County's list, not named on the State's",
     "sq": 4,
     "scenic": 9,
     "len": 250,
@@ -176,10 +176,10 @@
       "sunset",
       "photography"
     ],
-    "tip": "Postcard white sand and turquoise water in summer. In winter the shorebreak turns punishing and the sand strips away. Do not assume a lifeguard is on duty. Check conditions before entering and stay out when surf is up.",
+    "tip": "Postcard white sand and turquoise water in summer. In winter the shorebreak turns punishing and the sand strips away. Look for a lifeguard in the tower before you get in, and stay out when surf is up.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Kua%20Bay%20Manini%27owali%20white%20sand%20beach%20Big%20island%20Hawaii%20%2846226483942%29.jpg?width=1600",
     "pois": [],
-    "source_notes": "Lifeguard: CONFLICT. Hawaiʻi County approved/installed a lifeguard tower in July 2019 (West Hawaii Today; bigislandguide) and multiple guides say it is now staffed daytimes, BUT Kua Bay does NOT appear on the current oceansafety.hawaii.gov official guarded list (which lists only Spencer, Hapuna, Kahaluu, White Sands on the West Shore). Downgraded from 'full' confidence to seasonal_active with hours [verify] and warning_only set, a false 'guaranteed lifeguard' would be lethal given documented deadly shorebreak. Coordinates plausible (~19.810/-156.007 independently). Faces W toward open leeward ocean. NEEDS-HUMAN-VERIFY",
+    "source_notes": "Lifeguard: the sources differ, so the record does not call the tower staffed every day and the hours name both. Hawaiʻi County's FAQ (parks.hawaiicounty.gov) lists 8:30am to 4:45pm, seven days a week; the County has staffed the tower since July 1, 2019 (West Hawaii Today, July 2, 2019), and in September 2026 the Star-Advertiser named Kua Bay as a place guards are moved to. The State list of June 2026 does not name the beach, and the State Parks page of Kekaha Kai says there are no lifeguard services. Read through web search Dec 28, 2026. Coordinates plausible (~19.810/-156.007 independently). Faces W toward open leeward ocean. NEEDS-HUMAN-VERIFY",
     "photo_credit": "dronepicr / CC BY 2.0",
     "channels": [
       "kua_bay_maniniowali_shorebreak"
@@ -486,8 +486,8 @@
     "morph": "reef_shielded",
     "sb": 1,
     "sandy": true,
-    "lg": "full_time",
-    "lg_hours": "9:30am to 4:45pm daily",
+    "lg": "seasonal_active",
+    "lg_hours": "Weekends and holidays only, 9:30am to 4pm",
     "sq": 6,
     "scenic": 7,
     "len": 250,
@@ -505,10 +505,10 @@
       "snorkel",
       "walk"
     ],
-    "tip": "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers. The County said in August 2026 that it is short of lifeguards and that this tower is among the least staffed, so look for a lifeguard in it before you get in.",
+    "tip": "Protected swimming on the Kohala coast: an offshore reef knocks the swell down, which draws young kids and first-time snorkelers. The County's own page lists lifeguards here on weekends and holidays only, and the County said in August 2026 that this tower is among its least staffed, so look for a lifeguard in it before you get in.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Spencer%20Beach%2C%20Samuel%20M.%20Spencer%20Beach%20Park%2C%20Waimea%20%28504685%29%20%2824178609306%29.jpg?width=1600",
     "pois": [],
-    "source_notes": "Lifeguard status + hours from oceansafety.hawaii.gov list-of-lifeguarded-beaches (Spencer Beach Park, Mon-Sun 9:30am-4:45pm), used official state source. CONFLICT FLAGGED: web search results and some travel sites state lifeguards are weekends/holidays only; kept lg full_time per official source but added a hedge to the tip so guests don't assume daily coverage. Reef-shielded calm water per hawaii-guide.com. Facing ~250 (SW-opening toward Kawaihae) plausible. Lat/lon from map knowledge. NEEDS-HUMAN-VERIFY",
+    "source_notes": "Lifeguard days: Hawaiʻi County's own pages (parks.hawaiicounty.gov, the FAQ and the page of Spencer Park at ʻŌhaiʻula Beach) list weekends and holidays, 9:30am to 4pm, while the State list (oceansafety.hawaii.gov, June 2026) gives every day, 9:30am to 4:45pm. The record follows the County, which runs the tower. Read through web search Dec 28, 2026. Reef-shielded calm water per hawaii-guide.com. Facing ~250 (SW-opening toward Kawaihae) plausible. Lat/lon from map knowledge. NEEDS-HUMAN-VERIFY",
     "photo_credit": "Robert Linsdell / CC BY 2.0"
   },
   {
@@ -663,7 +663,7 @@
       "walk",
       "photography"
     ],
-    "tip": "One of the most spectacular viewpoints on the island. The black-sand beach is for walking and photos only. The water has strong currents and shorebreak in every season, no lifeguard, and a long emergency response, so stay out of the ocean entirely.",
+    "tip": "One of the most spectacular viewpoints on the island. The black-sand beach is for walking and photos only, the water has strong currents and shorebreak in every season, no lifeguard, and a long emergency response, so stay out of the ocean entirely.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Pololu%20Beach%2C%20Hawaii%20Big%20Island.jpg?width=1600",
     "pois": [],
     "source_notes": "Notorious-danger windward Kohala beach: strong rip currents/shorebreak even on calm days, no lifeguard, 30+ min emergency response, multiple documented drownings, locals/rescue divers avoid the water, per safetoswimhawaii.com, bigislandguide.com, lovebigisland.com, hawaii-aloha.com. Kept warning_only:true; strengthened danger string and raised sb 8→9. Which way it faces and from where its waves come: measured from the outline of the island and a year of the PacIOOS nearshore wave model, Dec 27, 2026. Coordinates CONFIRMED correct: Wikipedia gives Pololū Valley Overlook/valley mouth ≈20.20361,-155.73361, matching draft 20.205,-155.734 (the 20.1508 figure is the inland southern valley head, not the beach). NEEDS-HUMAN-VERIFY",
@@ -727,8 +727,8 @@
     "morph": "lagoon",
     "sb": 2,
     "sandy": false,
-    "lg": "full_time",
-    "lg_hours": "9:30am to 4:45pm daily",
+    "lg": "seasonal_active",
+    "lg_hours": "Weekends, holidays and summer break only, 9:30am to 4:45pm",
     "sq": 6,
     "scenic": 7,
     "len": 300,
@@ -747,13 +747,13 @@
       "tidepools",
       "walk"
     ],
-    "tip": "Lava-rock breakwater forms a calm lagoon. Turtles graze the inner pools and it's gentle enough for kids on normal days. Entry is over rock, not sand, so wear reef shoes. Closed during high surf, when currents pick up; check the lifeguard.",
+    "tip": "Lava-rock breakwater forms a calm lagoon. Turtles graze the inner pools and it's gentle enough for kids on normal days. Entry is over rock, not sand, so wear reef shoes. Closed during high surf, when currents pick up; the lifeguard is here on weekends, holidays and in the summer break only.",
     "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Carlsmith%20Beach%20Hilo%20Park%20Big%20island%2C%20Hawaii%20%2845553375534%29.jpg?width=1600",
     "pois": [],
     "warning_only": false,
     "access_level": "easy",
-    "danger": "Calm most days, but the County closes Carlsmith during high-surf events when strong currents run the shoreline. Rocky entry; mind footing and check conditions with the lifeguard before entering. The County said in August 2026 that it is short of lifeguards and that this tower is among the least staffed, so look for a lifeguard in it first.",
-    "source_notes": "Lifeguard: oceansafety.hawaii.gov List of Lifeguarded Beaches confirms Carlsmith Beach Park, Mon to Sun 9:30a to 4:45p. 'Four Mile' nickname + protected lagoon entry over rock per lovebigisland/bigislandguide; coords adjacent W of Richardson on the windward (ENE-facing) coast. High-surf closures documented Nov-2025/Feb-2026 (safetoswimhawaii, bigislandvideonews), added danger note; sb 1→2. NEEDS-HUMAN-VERIFY",
+    "danger": "Calm most days, but the County closes Carlsmith during high-surf events when strong currents run the shoreline. Rocky entry; mind your footing. The County's own page lists lifeguards here on weekends, holidays and in the summer break only, and the County said in August 2026 that this tower is among its least staffed, so look for a lifeguard in it before you get in.",
+    "source_notes": "Lifeguard days: Hawaiʻi County's own pages (parks.hawaiicounty.gov, the FAQ and the page of the park) list weekends, holidays and the summer break, 9:30am to 4:45pm, while the State list (oceansafety.hawaii.gov, June 2026) gives every day. The record follows the County, which runs the tower. Read through web search Dec 28, 2026. 'Four Mile' nickname + protected lagoon entry over rock per lovebigisland/bigislandguide; coords adjacent W of Richardson on the windward (ENE-facing) coast. High-surf closures documented Nov-2025/Feb-2026 (safetoswimhawaii, bigislandvideonews), added danger note; sb 1→2. NEEDS-HUMAN-VERIFY",
     "photo_credit": "dronepicr / CC BY 2.0"
   },
   {
@@ -769,8 +769,8 @@
     "morph": "reef_shielded",
     "sb": 3,
     "sandy": false,
-    "lg": "full_time",
-    "lg_hours": "9:30am to 4:45pm daily",
+    "lg": "seasonal_active",
+    "lg_hours": "Weekends, holidays and summer break only, 9:30am to 4:45pm",
     "sq": 6,
     "scenic": 7,
     "len": 200,
@@ -788,13 +788,13 @@
       "tidepools",
       "walk"
     ],
-    "tip": "Rocky tidepool coastline with sheltered inlets: good snorkeling when the surf is down, but entry is over lava with no sand beach, so it suits confident swimmers over young kids. Closed during high surf; check the lifeguard.",
+    "tip": "Rocky tidepool coastline with sheltered inlets: good snorkeling when the surf is down, but entry is over lava with no sand beach, so it suits confident swimmers over young kids. Closed during high surf; the lifeguard is here on weekends, holidays and in the summer break only.",
     "photo": "",
     "pois": [],
     "warning_only": false,
     "access_level": "moderate",
-    "danger": "Lava-rock entry with no sand beach; protective rock wall breaks most current but the County closes Leleiwi during high-surf events when currents run hard. Confident swimmers only; not for young children. Verify conditions with the lifeguard.",
-    "source_notes": "Lifeguard: oceansafety.hawaii.gov List of Lifeguarded Beaches confirms Leleiwi Beach Park, Mon to Sun 9:30a to 4:45p. Hawaiian name Waiʻuli + rocky-inlet/lava-entry character per lovebigisland/bigislandguide/gohawaii; ENE-facing windward coast near end of Kalanianaʻole Ave, Keaukaha. High-surf closures documented (safetoswimhawaii), added danger note; sb 2→3. NEEDS-HUMAN-VERIFY"
+    "danger": "Lava-rock entry with no sand beach; protective rock wall breaks most current but the County closes Leleiwi during high-surf events when currents run hard. Confident swimmers only; not for young children. The County's own page lists lifeguards here on weekends, holidays and in the summer break only, so look for one in the tower before you get in.",
+    "source_notes": "Lifeguard days: Hawaiʻi County's own pages (parks.hawaiicounty.gov, the FAQ and the page of the park) list weekends, holidays and the summer break, 9:30am to 4:45pm, while the State list (oceansafety.hawaii.gov, June 2026) gives every day. The record follows the County, which runs the tower. Read through web search Dec 28, 2026. Hawaiian name Waiʻuli + rocky-inlet/lava-entry character per lovebigisland/bigislandguide/gohawaii; ENE-facing windward coast near end of Kalanianaʻole Ave, Keaukaha. High-surf closures documented (safetoswimhawaii), added danger note; sb 2→3. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "onekahakaha",
@@ -809,8 +809,8 @@
     "morph": "lagoon",
     "sb": 2,
     "sandy": true,
-    "lg": "full_time",
-    "lg_hours": "9:30am to 4:45pm daily",
+    "lg": "seasonal_active",
+    "lg_hours": "Weekends, holidays and summer break only, 9:30am to 4:45pm",
     "sq": 5,
     "scenic": 6,
     "len": 200,
@@ -833,8 +833,8 @@
     "warning_only": false,
     "access_level": "easy",
     "caution": "The County closed this park after high surf in Thanksgiving week 2026, and on November 30 it was still closed for debris cleanup. We found no later notice that it opened again (read Dec 26, 2026). Check the closures page at parks.hawaiicounty.gov before you go.",
-    "danger": "The walled keiki pool is the most sheltered Hilo spot for small children, but the open-ocean side past the rocks has strong current where drownings/near-drownings occurred before lifeguards were posted. Stay inside the pool; park closes during high surf. The County said in August 2026 that it is short of lifeguards and that this tower is among the least staffed, so look for a lifeguard in it before children get in.",
-    "source_notes": "Lifeguard: oceansafety.hawaii.gov List of Lifeguarded Beaches confirms Onekahakaha Beach Park, Mon to Sun 9:30a to 4:45p. Sand-bottomed walled keiki pool well documented (bigislandguide); historical drownings on the open side before lifeguards (to-hawaii/hawaii-guide); high-surf closures documented (safetoswimhawaii). Coords off Onekahakaha Rd, Keaukaha. sb 1→2. NEEDS-HUMAN-VERIFY Closure: Big Island Now and Big Island Video News of Nov 30, 2026, quoting the County, read through web search Dec 26 2026."
+    "danger": "The walled keiki pool is the most sheltered Hilo spot for small children, but the open-ocean side past the rocks has strong current where drownings/near-drownings occurred before lifeguards were posted. Stay inside the pool; park closes during high surf. The County's own page lists lifeguards here on weekends, holidays and in the summer break only, and the County said in August 2026 that this tower is among its least staffed, so look for a lifeguard in it before children get in.",
+    "source_notes": "Lifeguard days: Hawaiʻi County's own pages (parks.hawaiicounty.gov, the FAQ) list weekends, holidays and the summer break, 9:30am to 4:45pm, while the State list (oceansafety.hawaii.gov, June 2026) gives every day. The record follows the County, which runs the tower. Read through web search Dec 28, 2026. Sand-bottomed walled keiki pool well documented (bigislandguide); historical drownings on the open side before lifeguards (to-hawaii/hawaii-guide); high-surf closures documented (safetoswimhawaii). Coords off Onekahakaha Rd, Keaukaha. sb 1→2. NEEDS-HUMAN-VERIFY Closure: Big Island Now and Big Island Video News of Nov 30, 2026, quoting the County, read through web search Dec 26 2026."
   },
   {
     "id": "honolii",
@@ -888,8 +888,8 @@
     "morph": "open_beach",
     "sb": 8,
     "sandy": true,
-    "lg": "none",
-    "lg_hours": "No lifeguard confirmed on the official list. Any tower coverage is seasonal and unverified",
+    "lg": "full_time",
+    "lg_hours": "8:30am to 5pm daily",
     "sq": 2,
     "scenic": 9,
     "len": 250,
@@ -906,13 +906,13 @@
       "photography",
       "walk"
     ],
-    "tip": "The Big Island's youngest black-sand beach, born from the 2018 Kīlauea eruption. Lava boulders line the waterline and a hard shorebreak with strong currents runs the sand. Go for the geology and the warm volcanic ponds, not for swimming. Do not count on a lifeguard.",
+    "tip": "The Big Island's youngest black-sand beach, born from the 2018 Kīlauea eruption. Lava boulders line the waterline and a hard shorebreak with strong currents runs the sand. Go for the geology and the warm volcanic ponds, not for swimming.",
     "photo": "",
     "pois": [],
     "warning_only": true,
     "access_level": "moderate",
-    "danger": "Brand-new (2018 lava) black-sand beach with a dangerous shorebreak and strong currents along the sand. Lava boulders make ocean entry hard even on calm days. This is NOT a swimming beach. Lifeguard coverage is not on the official State list and any tower is staffed only seasonally. Do not rely on a guard being present. The DOH also warns against entering the warm geothermal ponds with any open wound (bacterial-infection risk).",
-    "source_notes": "Lifeguard: DOWNGRADED to 'none'. Isaac Hale/Pohoiki is NOT on the oceansafety.hawaii.gov List of Lifeguarded Beaches; secondary sources (lovebigisland, thishawaiilife) describe tower(s) staffed during busy seasons only, coverage cannot be confirmed, so per safety rules treated as unguarded. Danger (shorebreak, currents, lava-rock entry, DOH pond advisory) per lovebigisland/gohawaii. Park was dredged/closed Sep to Nov 2025, reopened Nov 12 2025. Coords end of Hwy 137, lower Puna [verify]. Warning_only retained. NEEDS-HUMAN-VERIFY Monthly closing: County calendar 'Closure Dates for Park Maintenance' at parks.hawaiicounty.gov, read through web search Dec 26 2026."
+    "danger": "Brand-new (2018 lava) black-sand beach with a dangerous shorebreak and strong currents along the sand. Lava boulders make ocean entry hard even on calm days. This is NOT a swimming beach, lifeguard or not. The DOH also warns against entering the warm geothermal ponds with any open wound (bacterial-infection risk).",
+    "source_notes": "Lifeguard: Hawaiʻi County's own pages (parks.hawaiicounty.gov, Isaac Hale Beach Park) list 8:30am to 5pm, seven days a week, and lifeguards on duty there brought two swimmers ashore in June 2025 (Big Island Now and Big Island Video News, June 8, 2025). The State list of June 2026 does not name the beach. Read through web search Dec 28, 2026. Danger (shorebreak, currents, lava-rock entry, DOH pond advisory) per lovebigisland/gohawaii. Park was dredged/closed Sep to Nov 2025, reopened Nov 12 2025. Coords end of Hwy 137, lower Puna [verify]. Warning_only retained. NEEDS-HUMAN-VERIFY Monthly closing: County calendar 'Closure Dates for Park Maintenance' at parks.hawaiicounty.gov, read through web search Dec 26 2026."
   },
   {
     "id": "kehena",
@@ -1479,8 +1479,8 @@
     "morph": "reef_shielded",
     "sb": 4,
     "sandy": false,
-    "lg": "none",
-    "lg_hours": "No lifeguard",
+    "lg": "full_time",
+    "lg_hours": "8:30am to 4pm daily",
     "sq": 6,
     "scenic": 8,
     "len": 800,
@@ -1503,8 +1503,8 @@
     "tip": "Kona's main surf beach, known as Pine Trees, with anchialine ponds and tide pools along the shore path.",
     "pois": [],
     "warning_only": false,
-    "danger": "No lifeguard. Mostly lava and reef at the waterline with surf breaking close in. Better for walking and tide pools than swimming.",
-    "source_notes": "Lifeguard status from the State list of guarded beaches, oceansafety.hawaii.gov/list-of-lifeguarded-beaches (page dated 2026-06-15, read 2026-12-02). Coordinates set by hand west of the Kohanaiki development; geocoders returned the golf course. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY"
+    "danger": "Mostly lava and reef at the waterline with surf breaking close in. Better for walking and tide pools than swimming. The tower has been staffed since June 2025; ask the lifeguard before you get in.",
+    "source_notes": "Lifeguard: Hawaiʻi County's own pages (parks.hawaiicounty.gov) list 8:30am to 4pm, seven days a week. The service began in June 2025 (County release, Big Island Now and Hawaiʻi Public Radio of June 13, 2025). The State list of June 2026 does not name the beach. Read through web search Dec 28, 2026. Coordinates set by hand west of the Kohanaiki development; geocoders returned the golf course. Added 2026-12-02 from the gap list. NEEDS-HUMAN-VERIFY"
   },
   {
     "id": "hookena",

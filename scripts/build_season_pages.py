@@ -222,7 +222,7 @@ def season_page(key, isl, season, beaches, style):
         items = "".join(
             f'<a class="row" href="{href(isl, b)}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(nm(b))}</span><span class="rd">{e(T.clean(b["r"]))} · '
-            f'{"Park closed (" + P.shut_words(b) + ")" if b.get("park_closed") else "Lifeguard tower" if T.guarded(b) else "No lifeguard"}'
+            f'{"Park closed (" + P.shut_words(b) + ")" if b.get("park_closed") else T.tower(b)}'
             f'{" · Reef or breakwater in front" if T.sheltered(b) else ""}{" · Hazard warning" if b.get("warning_only") else ""}{waves(isl, b, season)}'
             '</span></span><span class="rarrow">→</span></a>' for b in rows)
         sections += (f'<div class="grp"><h2>{e(SHORE_LABEL[s])} in {S["label"].lower()}</h2>'

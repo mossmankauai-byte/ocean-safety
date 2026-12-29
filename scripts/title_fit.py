@@ -47,6 +47,7 @@ LADDER = [(re.compile(p), alts) for p, alts in [
     (r", lifeguards and the hazard at each$", [" and lifeguards"]),
     (r": the shorebreak, lifeguards and hazards at each$", [": shorebreak, lifeguards and hazards", ": shorebreak and lifeguards"]),
     (r" with a full time lifeguard and no hazard warning$", [": full time lifeguard, no hazard warning"]),
+    (r" with a lifeguard tower and no hazard warning$", [": lifeguard tower, no hazard warning"]),
     (r", हवाई द्वीप \(बिग आइलैंड\):", [", बिग आइलैंड:"]),
     (r"(: Beaches and Things to Do Near Each Town) and Airport$", [r"\1"]),
     (r": playgrounds, gardens, wildlife and towns$", [": playgrounds, gardens and wildlife"]),

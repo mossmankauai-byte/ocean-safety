@@ -17,6 +17,9 @@
  *    ledge, surf break or beach for walking on any day.
  * 6. In Japanese and Hindi no English is left in the call, the alert notes, the marks, the best window and the quick answers.
  *    A sentence is translated only when it stands in an element of its own.
+ * 7. A tower that has no lifeguard on some days is no promise. Its card says so and marks it with no tick, and where the surf is not known
+ *    the card sends nobody to a tower that can be empty. Until Dec 28 2026 four beaches on Hawaiʻi Island whose towers the County staffs on
+ *    weekends and holidays only read as guarded daily.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -134,13 +137,37 @@ const winds = async () => {
   const card = [...document.querySelectorAll('#sc .wx-bar,#sc .vis-section,#sc .outlook-conds')].map((e) => e.textContent).join(' '), head = document.querySelector('#hdrWind').textContent, r = { trades: /Trade winds/.test(card), words: [...new Set((card + ' ' + head).match(/\b(Light|Breezy|Brisk|Windy|Strong)\b(?! (?:current|sun))/g) || [])] };
   closeSheet(); return r;
 };
+// 7. What a card says of its lifeguard tower.
+const towers = (known) => {
+  const out = [], n = { full_time: 0, seasonal_active: 0, none: 0 }, sc = document.querySelector('#sc'), plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  for (const b of B) {
+    if (b.park_closed) continue;
+    openSheet(b.id); const answers = [...sc.querySelectorAll('.qa-chip')].map((e, i) => [e.textContent.trim(), plain(_QA_ANS[i])]), said = (answers.find((x) => x[0] === 'Lifeguard?') || [])[1] || '';
+    const chip = [...sc.querySelectorAll('.pc-chip')].find((e) => /^i?(Lifeguarded|Not always guarded|No lifeguard)$/.test(e.textContent.trim())), badge = sc.querySelector('.lg-badge'), some = b.lg === 'seasonal_active', at = `${b.id} (${b.lg})`;
+    n[b.lg]++;
+    if (!(some ? /^There is a lifeguard tower here, but it is not always staffed\./ : b.lg === 'none' ? /^No lifeguard on duty here\./ : /^Yes\. There is a lifeguard tower here\./).test(said)) out.push(`${at}: "Lifeguard?" is answered with "${said.slice(0, 90)}"`);
+    if (chip && (/tick|polyline|path/i.test(chip.innerHTML) && !chip.querySelector('.pc-i')) !== (b.lg === 'full_time')) out.push(`${at}: the mark in front of "${chip.textContent.trim()}" is ${chip.querySelector('.pc-i') ? 'no tick' : 'a tick'}`);
+    if (badge && !badge.textContent.trim().startsWith(some ? 'Not always guarded' : b.lg === 'none' ? 'No lifeguard' : 'Lifeguarded')) out.push(`${at}: the badge reads "${badge.textContent.trim().slice(0, 60)}"`);
+    if (!b.warning_only && !(chip && badge)) out.push(`${at}: the card has no ${chip ? 'badge' : 'chip'} for its lifeguard`);
+    if (b.lg !== 'full_time') {
+      const kids = (answers.find((x) => x[0] === 'Good for kids?') || [])[1] || '', all = [...sc.querySelectorAll('.bc-verdict,.best-time,.vis-section')].map((e) => e.textContent).concat(answers.filter((x) => x[0] !== 'Box jellyfish?').map((x) => x[1])).join(' ');
+      if (/a lifeguard tower\b/.test(kids.replace(/^There is .*?\./, ''))) out.push(`${at}: good for kids because of a tower that is ${some ? 'not always staffed' : 'not there'}`);
+      const m = /[^.]*\bask (?:a|the) lifeguard\b[^.]*/i.exec(all); if (m) out.push(`${at}: ${known ? '' : 'the surf is not known and '}the card says "${m[0].trim().slice(0, 120)}"`);
+    }
+  }
+  closeSheet(); return { out, n };
+};
 const SURF = [0.8, 1.5, 2.5, 4, 6, 9, 14];
-const ISLANDS = ['kauai', 'maui', 'oahu', 'hawaii'];
+const ISLANDS = ['kauai', 'maui', 'oahu', 'hawaii'], guard = { full_time: 0, seasonal_active: 0, none: 0 };
 await pool(ISLANDS.map((isl) => async () => {
   const page = await open(isl, cases.all_clear); let last = null;
   for (const surf of SURF) {
     await weather(page, surf); const r = await page.evaluate(cards); for (const k in r.n) { seen[k] += r.n[k]; checks += r.n[k]; } r.out.forEach((x) => fails.push(`${isl} ${surf} ft ${x}`));
     const s = await page.evaluate(sides, last); last = s.side; for (const k in s.n) { also[k] = (also[k] || 0) + s.n[k]; checks += s.n[k]; } s.out.forEach((x) => fails.push(`${isl} ${surf} ft ${x}`));
+  }
+  for (const known of [true, false]) {
+    await weather(page, known ? 1 : 99, { surf_unknown: !known }); const g = await page.evaluate(towers, known); for (const k in g.n) { guard[k] += g.n[k]; checks += g.n[k]; }
+    g.out.forEach((x) => fails.push(`${isl} surf ${known ? '1 ft' : 'unknown'} ${x}`));
   }
   if (isl === 'oahu') for (const wind of [6, 12, 18, 24, 32]) for (const wd of [0, 45, 90, 135, 180, 315]) {
     await weather(page, 1, { wind, wd }); const w = await page.evaluate(winds), trade = wind >= 10 && wind < 22 && (wd === 45 || wd === 90);
@@ -150,6 +177,8 @@ await pool(ISLANDS.map((isl) => async () => {
 }));
 ok(seen.green > 20 && seen.amber > 20 && seen.red > 20 && seen.calmer > 5 && seen.years > 1000, `not every kind of card was seen, so the checks above prove little: ${JSON.stringify(seen)}`);
 ok(also.family > 100 && also.plan > 200 && also.calm > 10 && also.good > 10 && also.later > 200 && also.currents > 100, `too little of the plan, the sides and the currents was seen: ${JSON.stringify(also)}`);
+ok(guard.full_time > 60 && guard.seasonal_active > 15 && guard.none > 150, `too few towers were seen: ${JSON.stringify(guard)}`);
+console.log(`towers           ${guard.full_time} cards with a lifeguard every day, ${guard.seasonal_active} not always, ${guard.none} without, each with the surf known and not known`);
 console.log(`sides and plan   ${also.family} Family pins, ${also.good} green sides, ${also.plan} beaches in plans for today (${also.calm} call the water calm), ${also.later} in plans for later days, ${also.currents} currents`);
 console.log(`cards            ${seen.green} green, ${seen.amber} amber, ${seen.red} red, ${seen.grey} grey at ${SURF.join(', ')} ft, ${seen.calmer} rows that say calmer, ${seen.years} answers on the months of small waves`);
 

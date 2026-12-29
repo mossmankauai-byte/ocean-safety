@@ -177,7 +177,7 @@ def write_ics(key, text):
 # ── page parts ──────────────────────────────────────────────────────────────
 def row(key, b, extra=""):
     isl = S.ISLANDS[key]
-    bits = [T.clean(b["r"]), lg(b)]
+    bits = [T.clean(b["r"]), T.row_hours(lg(b))]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
     line = f'<span class="rd">{e(" · ".join(bits))}</span>'
     if extra: line += f'<span class="rd hz">{e(extra)}</span>'
@@ -426,7 +426,7 @@ def side_page(key, side, beaches, chans, style):
            f"height and wind. An advisory for {main} facing shores starts at {adv} foot wave faces. "
            "The NWS Honolulu surf forecast is at weather.gov/hfo."),
           (f"Which {short} beaches have lifeguards?",
-           ((f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in guarded) + ".")
+           ((f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {T.inside(lg(b))}" for b in guarded) + ".")
             if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records.")
            + "".join(f" The park at {S.nm(b)} is closed until further notice ({P.shut_words(b)})." for b in rows if b.get("park_closed"))),
           (f"When is {the(short)} calm?",

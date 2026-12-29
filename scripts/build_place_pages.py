@@ -102,7 +102,8 @@ STRAIGHT = "These distances are straight lines, so the drive is longer."
 
 def about(b):
     """A beach on somebody else's page: its lifeguard line, then the note a list gives it (LIST_NOTES in build_today_pages.py)."""
-    return f"{SH.lg(b).rstrip('.')}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else SH.lg(b)
+    line = T.row_hours(SH.lg(b))
+    return f"{line.rstrip('.')}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else line
 
 
 def close_by(key, p, ctx):

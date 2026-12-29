@@ -6,7 +6,8 @@ that run by hand and by the daily job. On Dec 26 2026 the record for Punaluʻu w
 County station is closed for now), and until every copy was found and rebuilt, about 30 pages
 went on giving visitors hours for a tower with nobody in it. This reads the copies:
 
-- a row in a list ("Kona, 9:30am to 4:45pm daily") that links to a beach with no lifeguard,
+- a row in a list ("Kona, Lifeguard 9:30am to 4:45pm daily") that links to a beach with no lifeguard,
+- the beaches close by on the page of a trail, an activity or a market,
 - the glance box, the fact line, the question and the "Text your group" line on the beach's own page,
 - the data behind the "lowest surf first" list on the four island pages.
 
@@ -17,6 +18,11 @@ Bay, which is staffed for a children's program only), and until Dec 28 some fift
 A beach counts when its record has a lifeguard and its park is not closed.
 And hours printed in any of those places are the hours in the record. Until Dec 26 2026 nine Maui
 beaches had three different sets of hours on the site, all older than the County's own page.
+A tower that is not staffed every day (seasonal_active) says so wherever it stands: hours without the days read as every day.
+Until Dec 28 2026 four parks on Hawaiʻi Island where the County has lifeguards on weekends and holidays stood as "9:30am to
+4:45pm daily" in the record and on some 90 pages, two of them on the list of beaches for kids with "a full time lifeguard".
+And hours in a row say that they are the lifeguard's: until that day "Hāpuna Beach, 9:30am to 4:45pm daily" stood on 270 pages
+and read as the hours the beach is open.
 The records are read from netlify/functions/data/beaches.json (node scripts/build_assistant_data.mjs).
 
 When only the glance box or the island page fails, the daily job has not run since the record
@@ -38,6 +44,7 @@ HOURS = re.compile(r"\d{1,2}(:\d\d)?\s?[ap]\.?m\.?\s*to\s*\d{1,2}(:\d\d)?\s?[ap]
 SPAN = re.compile(r"(\d{1,2})(?::(\d\d))?\s?([ap])\.?m\.?\s*to\s*(\d{1,2})(?::(\d\d))?\s?([ap])\.?m", re.I)
 TOWER = re.compile(r"(^|· )Lifeguard tower( ·|$)")
 ROW = re.compile(r'<a class="row[^"]*" href="(?:' + re.escape(SITE) + r')?(/[^"#?]+)"[^>]*>(.*?)</a>', re.S)
+SOME = re.compile(r"weekend|holiday|summer|not (?:always|staffed every day)|unstaffed|confirm|rely|by the county", re.I)      # what tells that a tower is not always staffed
 SKIP = {"node_modules", "tests", "tools", "docs"}
 
 WORDS = dict(zip("one two three four five six seven eight nine ten eleven twelve".split(), range(1, 13)))
@@ -86,6 +93,20 @@ def same_hours(where, b, line):
     if said:
         READ += 1
         ok(said <= spans(b.get("lifeguard_hours") or ""), f"{where}: other lifeguard hours than the record of {b['name']} ({b.get('lifeguard_hours')}): {line[:120]}")
+        ok(b["lifeguard"] != "seasonal_active" or SOME.search(line), f"{where}: gives the hours at {b['name']} without its days ({b.get('lifeguard_hours')}): {line[:120]}")
+
+
+def days(where, b, line):
+    """'not staffed every day' is a fact about the days, so it needs a record that gives them. Without them: not always staffed."""
+    m = re.search(r"\b(not staffed every day|not always staffed)\b", line)
+    if m:
+        ok(b["lifeguard"] == "seasonal_active" and (m[1] == "not staffed every day") == bool(re.search("weekend", b.get("lifeguard_hours") or "", re.I)),
+           f"{where}: {m[1]}, the record of {b['name']} says: {b.get('lifeguard_hours')}")
+
+
+def whose(where, b, line):
+    """hours beside a beach read as the hours it is open, so a row says that they are the lifeguard's"""
+    ok(not HOURS.search(line) or re.search(r"guard|tower", line, re.I), f"{where}: hours at {b['name']} without the word lifeguard: {line[:120]}")
 
 
 def records():
@@ -108,12 +129,33 @@ def the_lists(recs):
             if b["lifeguard"] != "none":
                 for line in facts + [text(x) for x in re.findall(r'<div class="d">(Lifeguard tower.*?)</div>', inner, re.S)]:
                     same_hours(rel, b, line)
+                    ok(b["lifeguard"] != "seasonal_active" or not TOWER.search(line), f"{rel}: does not say that the tower at {b['name']} is not staffed every day: {line[:120]}")
+                    whose(rel, b, line)
+                    days(rel, b, line)
                 continue
             seen += 1
             for line in facts:
                 ok(not (TOWER.search(line) or (HOURS.search(line) and not re.search(r"\bno lifeguard|not count on", line, re.I))),
                    f"{rel}: gives a lifeguard to {b['name']}, whose record says none: {line[:120]}")
     ok(seen > 300, f"only {seen} list rows to beaches without a lifeguard were found: the row markup changed, so this check reads nothing")
+
+
+def the_promises(recs):
+    """what a list says of the towers of all its beaches: a full time lifeguard, a lifeguard tower, a mark for kids, how many are staffed every day"""
+    for key in ("kauai", "maui", "oahu", "big-island"):
+        for what in ("beaches-with-lifeguards", "beaches-for-kids-and-toddlers", "swimming-beaches"):
+            rel = f"{key}/best/{key}-{what}.html"
+            s = (ROOT / rel).read_text(encoding="utf-8")
+            rows = [recs[href] for href, _ in ROW.findall(s) if href in recs]
+            every = [b for b in rows if b["lifeguard"] == "full_time"]
+            ok(len(rows) > 2 and all(b["lifeguard"] != "none" for b in rows), f"{rel}: {len(rows)} rows, without a lifeguard: {[b['name'] for b in rows if b['lifeguard'] == 'none']}")
+            if re.search("full[ -]time", text(re.sub(r'<a (?!class="row)[^>]*>.*?</a>', " ", s, flags=re.S)), re.I):      # the names of other lists, at the foot, are theirs
+                ok(every == rows, f"{rel}: promises a full time lifeguard, not so at {[b['name'] for b in rows if b not in every]}")
+            if what == "beaches-for-kids-and-toddlers":
+                ok(all(b["kid_friendly"] for b in rows), f"{rel}: not for kids by the record: {[b['name'] for b in rows if not b['kid_friendly']]}")
+            for m in re.finditer(r"(\d+) of (?:them as|these \d+ towers (?:is|are) not) staffed every day", text(s)):
+                ok(int(m[1]) == (len(rows) - len(every) if " not " in m[0] else len(every)), f"{rel}: {m[0]}, the records have {len(every)} of {len(rows)} for every day")
+            ok(every == rows or re.search(r"\d+ of (them as|these \d+ towers (is|are) not) staffed every day", text(s)), f"{rel}: does not say that some towers are not staffed every day")
 
 
 def the_beach_pages(recs):
@@ -139,6 +181,44 @@ def the_beach_pages(recs):
                 ok(not re.match(r"no (county )?lifeguard", line, re.I) and not re.search(r"\bNo lifeguard\.$", line), f"{href}: {where} says there is no lifeguard, the record has a tower: {line[:120]}")
                 same_hours(f"{href}: {where}", b, line)
     ok(boxes > 100, f"only {boxes} beach pages with a lifeguard line in the glance box were found: its markup changed, so this check reads nothing")
+
+
+def the_neighbors(recs):
+    """the beaches close by on the page of a trail, an activity or a market"""
+    seen = 0
+    for path in sorted(ROOT.glob("*/*/*.html")):
+        if path.parent.name not in ("activities", "markets", "trails"):
+            continue
+        for part in re.findall(r'<h2>Beaches close by</h2><ul class="list">(.*?)</ul>', path.read_text(encoding="utf-8"), re.S):
+            for href, rest in re.findall(r'<li><a href="([^"]+)">[^<]*</a>(.*?)</li>', part, re.S):
+                b, line = recs.get(href), text(rest)
+                if not b:
+                    continue
+                seen += 1
+                rel = path.relative_to(ROOT)
+                if b["lifeguard"] == "none":
+                    ok(not HOURS.search(line) or re.search(r"\bno lifeguard|not count on", line, re.I), f"{rel}: gives a lifeguard to {b['name']}, whose record says none: {line[:120]}")
+                    continue
+                same_hours(rel, b, line)
+                whose(rel, b, line)
+    ok(seen > 500, f"only {seen} beaches close by were found on the pages of trails, activities and markets: the markup changed, so this check reads nothing")
+
+
+def the_towns(recs):
+    """the beaches on the page of a town, a hotel or a harbor"""
+    seen = 0
+    for path in sorted(ROOT.glob("*/near/*.html")):
+        rel = path.relative_to(ROOT)
+        for href, line in re.findall(r'<li><a href="([^"]+)">[^<]*</a>: ([^<]*? away, (?:county lifeguard tower|no lifeguard)[^<]*)', path.read_text(encoding="utf-8")):
+            b = recs.get(href.split("#")[0].replace(SITE, ""))
+            ok(b, f"{rel}: {href} is on the list and has no record")
+            if b:
+                seen += 1
+                ok(("county lifeguard tower" in line) == (b["lifeguard"] != "none"), f"{rel}: the record of {b['name']} says {b['lifeguard']}: {line[:120]}")
+                ok((b["lifeguard"] == "seasonal_active") == bool(re.search(r"tower that is not (always staffed|staffed every day)", line)),
+                   f"{rel}: the tower at {b['name']} is {b['lifeguard']} by the record: {line[:120]}")
+                days(rel, b, line)
+    ok(seen > 500, f"only {seen} beaches were found on the town pages: the markup changed, so this check reads nothing")
 
 
 def the_island_pages(recs):
@@ -177,6 +257,9 @@ def the_counts(recs):
                     continue
                 seen += 1
                 said = WORDS.get(g["n"].lower()) or int(g["n"])
+                if re.match(r"\W*(?:\w+ ){0,2}daily lifeguard", words[m.end():m.end() + 40]) or "daily lifeguard" in m[0]:
+                    daily = sum(b["lifeguard"] == "full_time" and not b.get("park_closed") for b in have[key])
+                    ok(said == daily, f"{rel}: the records have {daily} beaches there with a lifeguard every day: {words[m.start():m.end() + 40]}")
                 ok(said == guarded(have[key]) and int(g.get("all") or len(have[key])) == len(have[key]),
                    f"{rel}: the records have {len(have[key])} beaches there and {guarded(have[key])} with a lifeguard: {m[0][:120]}")
 
@@ -214,7 +297,10 @@ def the_counts(recs):
 def main():
     recs = records()
     the_lists(recs)
+    the_promises(recs)
     the_beach_pages(recs)
+    the_neighbors(recs)
+    the_towns(recs)
     the_island_pages(recs)
     the_counts(recs)
     ok(READ > 500, f"only {READ} lines with lifeguard hours were found: the markup changed, so this check reads nothing")
