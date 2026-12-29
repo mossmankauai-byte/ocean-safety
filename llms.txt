@@ -222,6 +222,14 @@
 - Maui snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/maui/beaches/maui-snorkel-conditions-today
 - Oʻahu snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/oahu/beaches/oahu-snorkel-conditions-today
 - Hawaiʻi Island snorkel conditions today, waves, wind and rain at each snorkel beach (not water clarity): https://oceansafety.app/big-island/beaches/big-island-snorkel-conditions-today
+- Nā Pali Coast boat conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/kauai/tours/na-pali-boat-conditions-today
+- Maui boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/maui/tours/maui-boat-conditions-today
+- Oʻahu boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/oahu/tours/oahu-boat-conditions-today
+- Kona boat tour conditions today and the days ahead, sea and wind for each trip, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/big-island/tours/kona-boat-conditions-today
+- Kauaʻi helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/kauai/tours/kauai-helicopter-weather-today
+- Maui helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/maui/tours/maui-helicopter-weather-today
+- Oʻahu helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/oahu/tours/oahu-helicopter-weather-today
+- Hawaiʻi Island helicopter tour weather today and the days ahead, wind, cloud and rain, by our own limits (a forecast, not whether a tour is running): https://oceansafety.app/big-island/tours/big-island-helicopter-weather-today
 - Kauaʻi by place, closest lifeguarded beaches, food and things to do near each town and resort: https://oceansafety.app/kauai/near/
 - Kauaʻi month by month, one page per month: https://oceansafety.app/guide/kauai-in-january (and -in-february through -in-december)
 - Where to Stay on Kauaʻi: Each Side, Honestly: https://oceansafety.app/guide/where-to-stay-on-kauai

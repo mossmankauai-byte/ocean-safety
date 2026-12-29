@@ -122,6 +122,8 @@ jobs:
         run: node tests/lang/run.mjs
       - name: A tour card names the tour that is sold, where it meets, and the days and hours it runs
         run: node tests/tours/run.mjs
+      - name: The boat and helicopter pages say what the app says
+        run: node scripts/tour_day.mjs --check && python3 scripts/build_tour_day_pages.py --check && node tests/tours/day.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
       - name: While the Weather Service's feed is down our server hands on the last alerts it has read, for a day, as an error
