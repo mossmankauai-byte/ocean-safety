@@ -255,10 +255,11 @@ function load(urls, ms){
 }
 var fonts = null;
 function letters(){
-  return fonts || (fonts = Promise.all([['latin-700', ''], ['latin-ext-600', 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+1E00-1E9F']].map(function(f){
-    var d = { weight: '700' }; if(f[1]) d.unicodeRange = f[1];
-    return new FontFace('OSCard', 'url(/assets/fonts/fraunces-' + f[0] + '-normal.woff2)', d).load().then(function(x){ document.fonts.add(x); });
-  })).catch(function(){}));
+  // Each file has its own letters, and they are added in this order. Without that the one that arrives last is asked for a u with a
+  // macron, and the plain one draws the macron beside the u.
+  return fonts || (fonts = Promise.all([['latin-700', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F'], ['latin-ext-600', 'U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+0304,U+1E00-1E9F']].map(function(f){
+    return new FontFace('OSCard', 'url(/assets/fonts/fraunces-' + f[0] + '-normal.woff2)', { weight: '700', unicodeRange: f[1] }).load();
+  })).then(function(all){ all.forEach(function(x){ document.fonts.add(x); }); }).catch(function(){}));
 }
 
 // Draws m. later(canvas) runs once more when the photo is in. Resolves to the canvas, with what it says in canvas._said.
