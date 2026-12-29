@@ -238,9 +238,9 @@ def open_today(bid, beach, agency, day):
 
 
 def short(bid, beach, day):
-    """The same answer in a few words, for the box under the title of a beach page: what an agency says of the place (all of it where a closing
-    or a call to stay away is on, because the warning often stands last; three sentences elsewhere), or that the notices held none for it on the day we
-    went through them. Then what that does not say, and the page with every closure. No day of a schedule is
+    """The same answer in a few words, for the box under the title of a beach page: what an agency says of the place, whole, because a
+    warning often stands last (or the entry's own `short`), or that we found no notice for it on the day we looked. An entry that has run out since that day is
+    named as one for earlier days: it was on the lists then. Then what that does not say, and the page with every closure. No day of a schedule is
     named: Google shows its copy of a page for a week. '' for a park whose record says it is closed, because the box opens with that already."""
     k = ISLAND[bid]
     parks, days = now_on(k, day)
@@ -249,10 +249,13 @@ def short(bid, beach, day):
         return ""
     lines = [text for text, last in T.note_lines(T.OPEN_NOTES.get(bid) or []) if day.isoformat() <= (last or "9999")]
     says = " ".join([s for s in lines if s not in ON_THE_WAY] or ([x["text"]] if "text" in x else []))
+    ran_out = lambda last: bool(last) and DATA["read"] <= last < day.isoformat()                                                 # noqa: E731
+    before = (any(bid in ids(x) and ran_out(x.get("until")) for l in ("parks", "days") for x in DATA["islands"][k][l])
+              or any(ran_out(last) and text not in ON_THE_WAY for text, last in T.note_lines(T.OPEN_NOTES.get(bid) or [])))
     if says:
-        what = says if x.get("k") in ("unsure", "away") else " ".join(T.SENT.split(says)[:3])
+        what = x.get("short") or says
     else:
-        what = (f"No {'City' if k == 'oahu' else 'County'} or State closure notice was in force for {beach} when we read them on {human(READ)}."
+        what = (f"We found no {'City' if k == 'oahu' else 'County'} or State closure notice in force for {beach} when we looked on {human(READ)}{', apart from one for earlier days' if before else ''}."
                 + "".join(f" {s}" for s in [DATA["islands"][k].get("own", {}).get(bid)] if s))
     water = "" if x.get("k") in ("unsure", "away") else "That says nothing about the water today, and a lifeguard can close a beach at any hour. "
     return f"Closures: {what} {water}Every closure we found: {RECS[k, bid]['island_name']} beach closures today."

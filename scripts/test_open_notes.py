@@ -125,6 +125,10 @@ def the_short_line():
         ok(bool(s) != (x.get("k") == "closed"), f"{bid}: a line in the box of a closed park, or none elsewhere")
         ok(not s or x.get("k") in ("unsure", "away") or "says nothing about the water" in s, f"{bid}: {s}")
         ok(not re.search(r"\bsafe\b", s, re.I), f"{bid}: {s}")
+    if C.DATA["read"] == "2026-12-28":        # a notice that has run out since the lists were read is not denied
+        for bid, d in (("hapuna", DAY(2027, 1, 1)), ("spencer", DAY(2027, 2, 1))):
+            ok("apart from one for earlier days" in C.short(bid, "X", d), f"{bid} on {d}: {C.short(bid, 'X', d)}")
+        ok("apart from" not in C.short("hanalei", "X", DAY(2027, 2, 1)), "hanalei had no notice that ran out")
     ok("Do not attempt it." in C.short("kaihalulu_red_sand", "X", DAY(2026, 12, 29)), "the box of Kaihalulu lost its warning")
     ok("do not go around it" in C.short("queens_bath", "X", DAY(2026, 12, 29)), "the box of Queen's Bath lost its warning")
 
