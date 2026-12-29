@@ -8,7 +8,42 @@
 <id>https://oceansafety.app/feed.xml</id>
 <author><name>OceanSafe</name><uri>https://oceansafety.app/about</uri></author>
 <icon>https://oceansafety.app/icons/favicon-32.png</icon>
-<updated>2026-12-28T18:00:33-10:00</updated>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<entry>
+<title>Pearlridge Farmers' Market, Oʻahu: Saturdays, 8:00 AM to 12:00 PM</title>
+<link href="https://oceansafety.app/oahu/markets/fm-pearlridge-sat"/>
+<id>https://oceansafety.app/oahu/markets/fm-pearlridge-sat</id>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<summary>Pearlridge Farmers' Market on Oʻahu: Saturdays, 8:00 AM to 12:00 PM. Where it is, parking, what to look for, and a link that opens the live map on it.</summary>
+</entry>
+<entry>
+<title>Mililani Farmers' Market, Oʻahu: Sundays, 8:00 AM to 11:00 AM</title>
+<link href="https://oceansafety.app/oahu/markets/fm-mililani-sun"/>
+<id>https://oceansafety.app/oahu/markets/fm-mililani-sun</id>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<summary>Mililani Farmers' Market on Oʻahu: Sundays, 8:00 AM to 11:00 AM. Where it is, parking, what to look for, and a link that opens the live map on it.</summary>
+</entry>
+<entry>
+<title>Nā Pali (Na Pali) Coast Boat Tours: 5 Kauaʻi Companies Compared</title>
+<link href="https://oceansafety.app/best/best-na-pali-coast-boat-tour-kauai"/>
+<id>https://oceansafety.app/best/best-na-pali-coast-boat-tour-kauai</id>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<summary>Catamaran or raft along the Nā Pali coast: five Kauaʻi companies with trip lengths, prices, youngest ages and the harbor each one leaves from.</summary>
+</entry>
+<entry>
+<title>Wheelchair Accessible Things to Do on Kauaʻi (Kauai): 10 Places</title>
+<link href="https://oceansafety.app/best/stroller-and-wheelchair-accessible-things-to-do-kauai"/>
+<id>https://oceansafety.app/best/stroller-and-wheelchair-accessible-things-to-do-kauai</id>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<summary>Ten places on Kauaʻi for a wheelchair or a stroller: paved lookouts, the coastal path, mini golf, and where the County lends beach wheelchairs.</summary>
+</entry>
+<entry>
+<title>Nā Pali (Na Pali) Boat Tours: Port Allen, Kīkīaola or Hanalei?</title>
+<link href="https://oceansafety.app/best/best-na-pali-boat-tours-on-the-west-side"/>
+<id>https://oceansafety.app/best/best-na-pali-boat-tours-on-the-west-side</id>
+<updated>2026-12-28T23:41:00-10:00</updated>
+<summary>Which harbor for a Nā Pali boat tour: Port Allen all year, Kīkīaola near Waimea, or Hanalei in the calmer months. Ride times and status after the hurricane.</summary>
+</entry>
 <entry>
 <title>Things to Do on the Big Island: The Honest Local List</title>
 <link href="https://oceansafety.app/things-to-do-big-island"/>
@@ -220,41 +255,6 @@
 <summary>Kalalau Lookout on Kauaʻi: $5/person + $10 parking (nonresidents). Daylight hours. Who it suits, and a link that opens the live map on it.</summary>
 </entry>
 <entry>
-<title>Puʻu o Kila Lookout, Kauaʻi: hours, price and map | OceanSafe</title>
-<link href="https://oceansafety.app/kauai/activities/puu-o-kila"/>
-<id>https://oceansafety.app/kauai/activities/puu-o-kila</id>
-<updated>2026-12-28T18:00:33-10:00</updated>
-<summary>Puʻu o Kila Lookout on Kauaʻi: $5/person + $10 parking (nonresidents). Daylight hours. Who it suits, and a link that opens the live map on it.</summary>
-</entry>
-<entry>
-<title>Is Allerton Garden Open Today? Kauaʻi Hours, Price and Map</title>
-<link href="https://oceansafety.app/kauai/activities/allerton-garden"/>
-<id>https://oceansafety.app/kauai/activities/allerton-garden</id>
-<updated>2026-12-28T18:00:33-10:00</updated>
-<summary>Allerton Garden on Kauaʻi: Guided tours Tue, Thu and Sat on select dates, by reservation. $65 adults. Who it suits, and a link that opens the live map on it.</summary>
-</entry>
-<entry>
-<title>Wailua Heiau Complex, Kauaʻi: hours, price and map | OceanSafe</title>
-<link href="https://oceansafety.app/kauai/activities/wailua-heiau"/>
-<id>https://oceansafety.app/kauai/activities/wailua-heiau</id>
-<updated>2026-12-28T18:00:33-10:00</updated>
-<summary>Wailua Heiau Complex on Kauaʻi: $5/person + $10 parking (nonresidents). Daily during daylight hours. Credit card only, at the kiosks. Open it on the live map.</summary>
-</entry>
-<entry>
-<title>Is Grove Farm Homestead Museum Open Today? Hours, Price and Map</title>
-<link href="https://oceansafety.app/kauai/activities/grove-farm"/>
-<id>https://oceansafety.app/kauai/activities/grove-farm</id>
-<updated>2026-12-28T18:00:33-10:00</updated>
-<summary>Grove Farm Homestead Museum on Kauaʻi: 10am to 3pm Mon, Wed and Thu, tours at 10am and 1pm by reservation. $20 adults, $10 ages 5 to 12.</summary>
-</entry>
-<entry>
-<title>Is Maui Ocean Center Open Today? Hours, Price and Map</title>
-<link href="https://oceansafety.app/maui/activities/maui-ocean-center"/>
-<id>https://oceansafety.app/maui/activities/maui-ocean-center</id>
-<updated>2026-12-28T18:00:33-10:00</updated>
-<summary>Maui Ocean Center on Maui: 9am to 5pm daily, last entry 4pm. Closes earlier on Thanksgiving, December 24 and December 25. $54.95 adults, $44.95 ages 4 to 12.</summary>
-</entry>
-<entry>
 <title>Big Island Travel Guide: Everything for a First Trip | OceanSafe</title>
 <link href="https://oceansafety.app/big-island-travel-guide"/>
 <id>https://oceansafety.app/big-island-travel-guide</id>
@@ -441,7 +441,7 @@
 <link href="https://oceansafety.app/big-island/guide/big-island-driving-times-between-towns"/>
 <id>https://oceansafety.app/big-island/guide/big-island-driving-times-between-towns</id>
 <updated>2026-12-28T13:50:36-10:00</updated>
-<summary>Kona to Hilo is 1.5 to 2 hours over Saddle Road. Hilo to Volcanoes National Park is 45 minutes, Kona to the park 2 to 2.5 hours. Real drive times between towns, and the roads that run slow.</summary>
+<summary>Kona to Hilo takes 1.5 to 2 hours over Saddle Road, Hilo to Volcanoes National Park 45 minutes. A table of drive times and miles between Big Island towns.</summary>
 </entry>
 <entry>
 <title>Snorkel Safety on the Big Island: Where People Get in Trouble</title>
@@ -577,25 +577,25 @@
 <summary>Which Kauaʻi (Kauai) beaches are calm today? Live wave height, wind and lifeguard towers for 32 spots around the island, with NWS surf alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Poʻipū swimming conditions today: live waves and wind</title>
+<title>Poʻipū Beach Park Today: Closures, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/today/poipu"/>
 <id>https://oceansafety.app/today/poipu</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Poʻipū Beach Park (Poipu Beach Park), South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Poʻipū Beach Park (Poipu Beach Park), South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>ʻAnini Beach Today: Live Surf and Swim Conditions, Kauaʻi</title>
+<title>ʻAnini Beach Today: Closures, Surf and Swim Conditions, Kauaʻi</title>
 <link href="https://oceansafety.app/today/anini"/>
 <id>https://oceansafety.app/today/anini</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for ʻAnini Beach (Anini Beach), North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for ʻAnini Beach (Anini Beach), North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Salt Pond Beach Today: Live Surf and Swim Conditions, Kauaʻi</title>
+<title>Salt Pond Beach Today: Closures, Surf and Swim Conditions, Kauaʻi</title>
 <link href="https://oceansafety.app/today/salt_pond"/>
 <id>https://oceansafety.app/today/salt_pond</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: Mon, closed today and until further notice by the County of Kauaʻi; NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Salt Pond Beach, West Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: Mon, closed today and until further notice by the County of Kauaʻi; NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Salt Pond Beach, West Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Kalapakī Beach Today: Live Surf and Swim Conditions, Kauaʻi</title>
@@ -605,11 +605,11 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kalapakī Beach (Kalapaki Beach), East Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Hanalei Bay swimming conditions today: live waves and wind</title>
+<title>Hanalei Bay Today: Closures, Surf and Swim Conditions, Kauaʻi</title>
 <link href="https://oceansafety.app/today/hanalei"/>
 <id>https://oceansafety.app/today/hanalei</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Hanalei Bay, North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Hanalei Bay, North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Māhāʻulepū Beach Today: Live Surf and Swim Conditions, Kauaʻi</title>
@@ -626,11 +626,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kekaha Beach Park, West Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Shipwreck Beach (Keoneloa) Today: Live Surf and Swim Conditions</title>
+<title>Shipwreck Beach Today: Closures, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/today/shipwreck"/>
 <id>https://oceansafety.app/today/shipwreck</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Shipwreck Beach (Keoneloa), South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Shipwreck Beach (Keoneloa), South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Is Queen's Bath Open Today? Gate, Surf and Hazard Check</title>
@@ -675,25 +675,25 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM; State brown water advisory since Oct 26 (read 6:00 PM HST). Pakalā (Infinities) is not a swimming beach. This is a surf spot, not a swim beach, rocky bottom, current, and no lifeguard. See today's live conditions, our score, and a calmer beach nearby.</summary>
 </entry>
 <entry>
-<title>Laʻaloa Beach (Magic Sands / White Sands) Today: Live Surf and Swim Conditions</title>
+<title>Laʻaloa Beach (Magic Sands / White Sands) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/magic_sands"/>
 <id>https://oceansafety.app/big-island/today/magic_sands</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Laʻaloa Beach (Magic Sands / White Sands) or Laaloa Beach, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Laʻaloa Beach (Magic Sands / White Sands) or Laaloa Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Makalawena Beach Today: Live Surf and Swim Conditions</title>
+<title>Makalawena Beach Today: Live Surf and Hazard Check, Hawaiʻi Island</title>
 <link href="https://oceansafety.app/big-island/today/makalawena"/>
 <id>https://oceansafety.app/big-island/today/makalawena</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Makalawena Beach, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Makalawena Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Mahaiʻula Beach (Kekaha Kai State Park) Today: Live Surf and Swim Conditions</title>
+<title>Mahaiʻula Beach (Kekaha Kai State Park) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/mahaiula"/>
 <id>https://oceansafety.app/big-island/today/mahaiula</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Mahaiʻula Beach (Kekaha Kai State Park) or Mahaiula Beach, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Mahaiʻula Beach (Kekaha Kai State Park) or Mahaiula Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Kamakahonu Beach (Kailua Pier / King Kam) Today: Live Surf and Swim Conditions</title>
@@ -717,32 +717,32 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kaunaʻoa Beach (Mauna Kea) or Kaunaoa Beach, Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Samuel M. Spencer Beach Park Today: Live Surf and Swim Conditions</title>
+<title>Spencer Beach Park Today: Closures, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/big-island/today/spencer"/>
 <id>https://oceansafety.app/big-island/today/spencer</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Samuel M. Spencer Beach Park, Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Samuel M. Spencer Beach Park, Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Waialea Bay (Beach 69) Today: Live Surf and Swim Conditions</title>
+<title>Waialea Bay (Beach 69) Today: Closures, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/big-island/today/waialea"/>
 <id>https://oceansafety.app/big-island/today/waialea</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Waialea Bay (Beach 69), Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Waialea Bay (Beach 69), Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kīholo Bay Today: Live Surf and Swim Conditions, Hawaiʻi Island</title>
+<title>Kīholo Bay Today: Live Surf and Hazard Check, Hawaiʻi Island</title>
 <link href="https://oceansafety.app/big-island/today/kiholo"/>
 <id>https://oceansafety.app/big-island/today/kiholo</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kīholo Bay (Kiholo Bay), Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kīholo Bay (Kiholo Bay) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kohala, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Leleiwi Beach Park (Waiʻuli) Today: Live Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/big-island/today/leleiwi"/>
 <id>https://oceansafety.app/big-island/today/leleiwi</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Advisory until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Leleiwi Beach Park (Waiʻuli) or Leleiwi Beach Park, Hilo/Puna, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Advisory until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Leleiwi Beach Park (Waiʻuli), Hilo/Puna, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Onekahakaha Beach Park Today: Live Surf and Swim Conditions</title>
@@ -759,32 +759,32 @@
 <summary>Dec 28: NWS High Surf Advisory until Tue 6:00 AM (read 6:00 PM HST). Honoliʻi Beach Park (Honolii Beach Park) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Hilo/Puna, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kehena Beach Today: Live Surf and Swim Conditions, Hawaiʻi Island</title>
+<title>Kehena Beach Today: Live Surf and Hazard Check, Hawaiʻi Island</title>
 <link href="https://oceansafety.app/big-island/today/kehena"/>
 <id>https://oceansafety.app/big-island/today/kehena</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kehena Beach, Hilo/Puna, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kehena Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, Hilo/Puna, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Punaluʻu Black Sand Beach Today: Live Surf and Swim Conditions</title>
+<title>Punaluʻu Beach Today: Closures, Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/punaluu"/>
 <id>https://oceansafety.app/big-island/today/punaluu</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Punaluʻu Black Sand Beach (Punaluu Black Sand Beach), Kaʻū, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Punaluʻu Black Sand Beach (Punaluu Black Sand Beach) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kaʻū, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kaʻalualu Bay Today: Live Surf and Swim Conditions, Hawaiʻi Island</title>
+<title>Kaʻalualu Bay Today: Live Surf and Hazard Check, Hawaiʻi Island</title>
 <link href="https://oceansafety.app/big-island/today/kaalualu"/>
 <id>https://oceansafety.app/big-island/today/kaalualu</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kaʻalualu Bay (Kaalualu Bay), Kaʻū, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kaʻalualu Bay (Kaalualu Bay) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kaʻū, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Whittington Beach Park (Honuʻapo) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/whittington"/>
 <id>https://oceansafety.app/big-island/today/whittington</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Whittington Beach Park (Honuʻapo) or Whittington Beach Park is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kaʻū, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
+<summary>Whittington Beach Park (Honuʻapo) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kaʻū, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Honuʻapo Bay (Honuʻapo Estuary) Today: Live Surf and Hazard Check</title>
@@ -857,11 +857,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Honolua Bay, West Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Mokuleʻia Beach (Slaughterhouse) Today: Live Surf and Swim Conditions</title>
+<title>Mokuleʻia Beach (Slaughterhouse) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/maui/today/slaughterhouse_mokuleia"/>
 <id>https://oceansafety.app/maui/today/slaughterhouse_mokuleia</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Mokuleʻia Beach (Slaughterhouse) or Mokuleia Beach, West Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Mokuleʻia Beach (Slaughterhouse) or Mokuleia Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, West Maui, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Kamaʻole Beach Park I Today: Live Surf and Swim Conditions, Maui</title>
@@ -906,11 +906,11 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Maluaka Beach, South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Big Beach (Oneloa, Mākena State Park) Today: Live Surf and Swim Conditions</title>
+<title>Big Beach (Oneloa, Mākena State Park) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/maui/today/big_beach_makena"/>
 <id>https://oceansafety.app/maui/today/big_beach_makena</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Big Beach (Oneloa, Mākena State Park) or Big Beach, South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Big Beach (Oneloa, Mākena State Park) is not a swimming beach. Live waves, wind and NWS alerts for this spot, South Maui, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Kanahā Beach Park Today: Live Surf and Swim Conditions, Maui</title>
@@ -931,7 +931,7 @@
 <link href="https://oceansafety.app/maui/today/baby_beach_paia"/>
 <id>https://oceansafety.app/maui/today/baby_beach_paia</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Pāʻia) or Baby Beach, North Shore, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Pāʻia), North Shore, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Spreckelsville Beach Today: Live Surf and Swim Conditions, Maui</title>
@@ -955,18 +955,18 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Hāna Bay (Hana Bay), East/Hāna, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Waiʻānapanapa Black Sand Beach (Paʻiloa) Today: Live Surf and Swim Conditions</title>
+<title>Waiʻānapanapa Black Sand Beach (Paʻiloa) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/maui/today/waianapanapa"/>
 <id>https://oceansafety.app/maui/today/waianapanapa</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Waiʻānapanapa Black Sand Beach (Paʻiloa) or Waianapanapa Black Sand Beach, East/Hāna, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Waiʻānapanapa Black Sand Beach (Paʻiloa) or Waianapanapa Black Sand Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, East/Hāna, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kaihalulu (Red Sand Beach) Today: Live Surf and Swim Conditions</title>
+<title>Kaihalulu (Red Sand Beach) Today: Closures, Surf and Hazard Check</title>
 <link href="https://oceansafety.app/maui/today/kaihalulu_red_sand"/>
 <id>https://oceansafety.app/maui/today/kaihalulu_red_sand</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kaihalulu (Red Sand Beach), East/Hāna, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Kaihalulu (Red Sand Beach), East/Hāna, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Waimea Bay swimming conditions today: live waves and wind</title>
@@ -976,11 +976,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Waimea Bay, North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Sunset Beach Today: Live Surf and Swim Conditions, Oʻahu</title>
+<title>Sunset Beach Today: Closures, Surf and Hazard Check, Oʻahu</title>
 <link href="https://oceansafety.app/oahu/today/sunset_beach"/>
 <id>https://oceansafety.app/oahu/today/sunset_beach</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sunset Beach, North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Sunset Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, North Shore, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Chun's Reef Today: Live Surf and Swim Conditions, Oʻahu</title>
@@ -1018,11 +1018,11 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Waimānalo Bay Beach Park (Waimanalo Bay Beach Park), Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Bellows Field Beach Park Today: Live Surf and Swim Conditions</title>
+<title>Bellows Field Beach Park Today: Closures, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/oahu/today/bellows"/>
 <id>https://oceansafety.app/oahu/today/bellows</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Bellows Field Beach Park, Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Bellows Field Beach Park, Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Kualoa Regional Park Today: Live Surf and Swim Conditions, Oʻahu</title>
@@ -1032,11 +1032,11 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kualoa Regional Park, Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Makapuʻu Beach Park Today: Live Surf and Swim Conditions, Oʻahu</title>
+<title>Makapuʻu Beach Park Today: Live Surf and Hazard Check, Oʻahu</title>
 <link href="https://oceansafety.app/oahu/today/makapuu"/>
 <id>https://oceansafety.app/oahu/today/makapuu</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Makapuʻu Beach Park (Makapuu Beach Park), Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Makapuʻu Beach Park (Makapuu Beach Park) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Windward, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Waikīkī Beach swimming conditions today: live waves and wind</title>
@@ -1053,18 +1053,18 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kaimana Beach (Sans Souci), South Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Hanauma Bay swimming conditions today: live waves and wind</title>
+<title>Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions</title>
 <link href="https://oceansafety.app/oahu/today/hanauma_bay"/>
 <id>https://oceansafety.app/oahu/today/hanauma_bay</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
 <summary>Dec 28: Mon, closed today (read 6:00 PM HST). Is Hanauma Bay open today? Open Wednesday to Sunday, entry 6:45 a.m. to 1:30 p.m.; closed Mondays, Tuesdays, Christmas and New Year's Day (City and County of Honolulu). Live waves, wind and lifeguard hours, South Shore, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Sandy Beach Today: Live Surf and Swim Conditions, Oʻahu</title>
+<title>Sandy Beach Today: Live Surf and Hazard Check, Oʻahu</title>
 <link href="https://oceansafety.app/oahu/today/sandy_beach"/>
 <id>https://oceansafety.app/oahu/today/sandy_beach</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sandy Beach, South Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Sandy Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, South Shore, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Fort DeRussy Beach Today: Live Surf and Swim Conditions, Oʻahu</title>
@@ -1116,11 +1116,11 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Pōhaku Beach Park (S-Turns) or Pohaku Beach Park, West Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Oneloa Bay (Ironwoods) Today: Live Surf and Swim Conditions, Maui</title>
+<title>Oneloa Bay (Ironwoods) Today: Live Surf and Hazard Check, Maui</title>
 <link href="https://oceansafety.app/maui/today/oneloa_ironwoods"/>
 <id>https://oceansafety.app/maui/today/oneloa_ironwoods</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Oneloa Bay (Ironwoods), West Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Oneloa Bay (Ironwoods) is not a swimming beach. Live waves, wind and NWS alerts for this spot, West Maui, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Cove Park and Kalama Park Today: Live Surf and Hazard Check, Maui</title>
@@ -1134,7 +1134,7 @@
 <link href="https://oceansafety.app/maui/today/sugar_beach_kihei"/>
 <id>https://oceansafety.app/maui/today/sugar_beach_kihei</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sugar Beach (Kīhei) or Sugar Beach, South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sugar Beach (Kīhei), South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Palauea Beach (White Rock) Today: Live Surf and Swim Conditions</title>
@@ -1179,11 +1179,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Haleʻiwa Beach Park (Haleiwa Beach Park), North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Pounders (Lāʻie) Today: Live Surf and Swim Conditions, Oʻahu</title>
+<title>Pounders (Lāʻie) Today: Live Surf and Hazard Check, Oʻahu</title>
 <link href="https://oceansafety.app/oahu/today/pounders"/>
 <id>https://oceansafety.app/oahu/today/pounders</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Pounders (Lāʻie) or Pounders, Windward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Pounders (Lāʻie) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Windward, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>White Plains Beach Today: Live Surf and Swim Conditions, Oʻahu</title>
@@ -1197,7 +1197,7 @@
 <link href="https://oceansafety.app/today/baby_beach_poipu"/>
 <id>https://oceansafety.app/today/baby_beach_poipu</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Dec 28: State brown water advisory since Oct 14 (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Poʻipū) or Baby Beach, South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: State brown water advisory since Oct 14 (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Poʻipū), South Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Lāwaʻi Beach (Beach House) Today: Live Surf and Swim Conditions</title>
@@ -1232,7 +1232,7 @@
 <link href="https://oceansafety.app/today/baby_beach_kapaa"/>
 <id>https://oceansafety.app/today/baby_beach_kapaa</id>
 <updated>2026-12-28T03:04:00-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Kapaʻa) or Baby Beach, East Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Baby Beach (Kapaʻa), East Side, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Moloaʻa Bay Today: Live Surf and Swim Conditions, Kauaʻi</title>
@@ -1417,11 +1417,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Hāʻena Beach Park (Haena Beach Park), North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Tunnels (Mākua) Today: Live Surf and Swim Conditions, Kauaʻi</title>
+<title>Tunnels (Mākua) Today: Closures, Surf and Swim Conditions, Kauaʻi</title>
 <link href="https://oceansafety.app/today/tunnels"/>
 <id>https://oceansafety.app/today/tunnels</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Tunnels (Mākua) or Tunnels, North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: closure notices, live waves, wind, known hazards and lifeguard hours for Tunnels (Mākua), North Shore, Kauaʻi, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Keālia Beach Today: Live Surf and Swim Conditions, Kauaʻi</title>
@@ -1470,28 +1470,28 @@
 <link href="https://oceansafety.app/big-island/today/kahaluu"/>
 <id>https://oceansafety.app/big-island/today/kahaluu</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kahaluʻu Beach Park (Kahaluu Beach Park), Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kahaluʻu Beach Park (Kahaluu Beach Park) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kua Bay (Maniniʻōwali) Today: Live Surf and Swim Conditions</title>
+<title>Kua Bay (Maniniʻōwali) Today: Closures, Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/kua_bay"/>
 <id>https://oceansafety.app/big-island/today/kua_bay</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kua Bay (Maniniʻōwali) or Kua Bay, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kua Bay (Maniniʻōwali) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Two Step today: live waves and wind reading</title>
 <link href="https://oceansafety.app/big-island/today/honaunau_two_step"/>
 <id>https://oceansafety.app/big-island/today/honaunau_two_step</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Hōnaunau Bay (Two Step) or Honaunau Bay, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Hōnaunau Bay (Two Step) or Honaunau Bay is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Kekaha Kai State Park (Mahaiʻula to Makalawena) Today: Live Surf and Swim Conditions</title>
+<title>Kekaha Kai State Park (Mahaiʻula to Makalawena) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/kekaha_kai"/>
 <id>https://oceansafety.app/big-island/today/kekaha_kai</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Kekaha Kai State Park (Mahaiʻula to Makalawena) or Kekaha Kai State Park, Kona, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Kekaha Kai State Park (Mahaiʻula to Makalawena) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Kona, Hawaiʻi Island (Big Island). Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Mauʻumae Beach Today: Live Surf and Swim Conditions</title>
@@ -1501,7 +1501,7 @@
 <summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Mauʻumae Beach (Mauumae Beach), Kohala, Hawaiʻi Island (Big Island), checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Pololū Valley Beach Today: Live Surf and Hazard Check</title>
+<title>Pololū Valley Beach Today: Closures, Surf and Hazard Check</title>
 <link href="https://oceansafety.app/big-island/today/pololu"/>
 <id>https://oceansafety.app/big-island/today/pololu</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
@@ -1589,7 +1589,7 @@
 <link href="https://oceansafety.app/maui/today/little_beach_puu_olai"/>
 <id>https://oceansafety.app/maui/today/little_beach_puu_olai</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Little Beach (Puʻu ʻŌlaʻi) or Little Beach, South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Little Beach (Puʻu ʻŌlaʻi), South Maui, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Tavares Beach Today: Live Surf and Hazard Check, Maui</title>
@@ -1603,14 +1603,14 @@
 <link href="https://oceansafety.app/maui/today/kahului_harbor"/>
 <id>https://oceansafety.app/maui/today/kahului_harbor</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Kahului Harbor Beaches (Hoʻaloha / Kanahā Pond) or Kahului Harbor Beaches is not a swimming beach. Live waves, wind and NWS alerts for this spot, North Shore, Maui. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Kahului Harbor Beaches (Hoʻaloha / Kanahā Pond) is not a swimming beach. Live waves, wind and NWS alerts for this spot, North Shore, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Hoʻokipa Beach Park Today: Live Surf and Swim Conditions, Maui</title>
+<title>Hoʻokipa Beach Park Today: Live Surf and Hazard Check, Maui</title>
 <link href="https://oceansafety.app/maui/today/hookipa"/>
 <id>https://oceansafety.app/maui/today/hookipa</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Hoʻokipa Beach Park (Hookipa Beach Park), North Shore, Maui, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Hoʻokipa Beach Park (Hookipa Beach Park) is not a swimming beach. Live waves, wind and NWS alerts for this spot, North Shore, Maui. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Hāmoa Beach Today: Live Surf and Swim Conditions, Maui</title>
@@ -1634,11 +1634,11 @@
 <summary>Which Maui beaches are calm today? Live wave height, wind and lifeguard towers for 45 spots around the island, with NWS surf alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>ʻEhukai Beach (Banzai Pipeline) Today: Live Surf and Swim Conditions</title>
+<title>ʻEhukai Beach (Banzai Pipeline) Today: Live Surf and Hazard Check</title>
 <link href="https://oceansafety.app/oahu/today/ehukai_pipeline"/>
 <id>https://oceansafety.app/oahu/today/ehukai_pipeline</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for ʻEhukai Beach (Banzai Pipeline) or Ehukai Beach, North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). ʻEhukai Beach (Banzai Pipeline) or Ehukai Beach is not a swimming beach. Live waves, wind and NWS alerts for this spot, North Shore, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Haleʻiwa Aliʻi Beach Park Today: Live Surf and Swim Conditions</title>
@@ -1652,7 +1652,7 @@
 <link href="https://oceansafety.app/oahu/today/sharks_cove"/>
 <id>https://oceansafety.app/oahu/today/sharks_cove</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sharks Cove (Pūpūkea) or Sharks Cove, North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Sharks Cove (Pūpūkea), North Shore, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Laniākea Beach Today: Live Surf and Swim Conditions, Oʻahu</title>
@@ -1725,11 +1725,11 @@
 <summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Swimming conditions today: live waves, wind, known hazards and lifeguard hours for Electric Beach (Kahe Point), Leeward, Oʻahu, checked against NWS alerts. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
-<title>Yokohama Bay (Keawaʻula) Today: Live Surf and Hazard Check, Oʻahu</title>
+<title>Yokohama Bay (Keawaʻula) Today: Closures, Surf and Hazard Check</title>
 <link href="https://oceansafety.app/oahu/today/yokohama_bay"/>
 <id>https://oceansafety.app/oahu/today/yokohama_bay</id>
 <updated>2026-12-28T02:37:06-10:00</updated>
-<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Yokohama Bay (Keawaʻula) or Yokohama Bay is not a swimming beach. Live waves, wind and NWS alerts for this spot, Leeward, Oʻahu. Readings, not a safety verdict.</summary>
+<summary>Dec 28: NWS High Surf Warning until Tue 6:00 AM (read 6:00 PM HST). Yokohama Bay (Keawaʻula) is not a swimming beach. Live waves, wind and NWS alerts for this spot, Leeward, Oʻahu. Readings, not a safety verdict.</summary>
 </entry>
 <entry>
 <title>Duke Kahanamoku Beach Today: Live Surf and Swim Conditions, Oʻahu</title>

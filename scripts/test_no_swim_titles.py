@@ -4,7 +4,7 @@
 Why: until Dec 28 2026 the search result for Sandy Beach and for Pipeline said "Swim Conditions" while the page behind it
 warned people off. The mark is in the page itself: "category": "noswim" in its var B, or the "Not a swimming beach" banner.
 scripts/ctr_beach_meta.py reads it there (marked), so a beach that gets the mark later needs no line in a list.
-This reads the title and the description, and their copies for link previews, on every English beach page.
+This reads the title and the description, and their copies for link previews, on every English beach page, and in feed.xml.
 The Japanese and Hindi pages (scripts/build_lang_pages.py) are not read here yet.
 
 Run: python3 scripts/test_no_swim_titles.py
@@ -63,6 +63,17 @@ def every_marked_page():
     ok(seen >= 38, f"only {seen} pages with the mark were found: has the page changed its shape?")
 
 
+def the_feed():
+    """feed.xml copies the titles and descriptions (scripts/build_feed.py), so an old copy would go on offering swimming to a feed reader."""
+    feed = (M.ROOT / "feed.xml").read_text(encoding="utf-8")
+    marks, seen = {f"/{tree}/{p.stem}" for tree, _, p, h in pages() if MARK.search(h)}, 0
+    for item in re.findall(r"<(?:item|entry)\b.*?</(?:item|entry)>", feed, re.S):
+        at = {u for u in re.findall(r"https://[^/<\"]+(/[^<\"?#]+)", item)} & marks
+        seen += bool(at)
+        ok(not at or not OFFER.search(html.unescape(html.unescape(item))), f"feed.xml offers swimming at {sorted(at)}: run python3 scripts/build_feed.py")
+    ok(seen, "feed.xml names no marked beach: has it changed its shape?")
+
+
 def a_new_mark():
     """A swimming beach whose record changes gets the other title and description without a line in a list, and one without the mark keeps its own."""
     p = M.ROOT / "today" / "lydgate.html"
@@ -85,6 +96,7 @@ def the_alias():
 
 
 every_marked_page()
+the_feed()
 a_new_mark() if hasattr(M, "fixed") else ok(False, "ctr_beach_meta.py does not read the mark from the page")
 the_alias()
 if FAILS:
