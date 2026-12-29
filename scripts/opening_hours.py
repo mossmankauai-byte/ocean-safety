@@ -74,11 +74,12 @@ HOLIDAYS = {
     "statehood": ("Statehood Day", "", lambda y: nth(y, 8, 4, 3)),
     "labor": ("Labor Day", "", lambda y: nth(y, 9, 0, 1)),
     "columbus": ("Columbus Day", "", lambda y: nth(y, 10, 0, 2)),
+    "election": ("General Election Day", "", lambda y: None if y % 2 else nth(y, 11, 0, 1) + datetime.timedelta(1)),     # in even years only
     "veterans": ("Veterans Day", "", fixed(11, 11)),
 }
 # Read on Dec 28 2026: opm.gov (federal holidays) and dhrd.hawaii.gov (State holidays 2027 and 2028).
 GROUPS = {"federal": "new_year mlk presidents memorial juneteenth july4 labor columbus veterans thanksgiving christmas".split(),
-          "state": "new_year mlk presidents kuhio good_friday memorial kamehameha july4 statehood labor veterans thanksgiving christmas".split()}
+          "state": "new_year mlk presidents kuhio good_friday memorial kamehameha july4 statehood labor election veterans thanksgiving christmas".split()}
 BIG = ("thanksgiving", "christmas", "new_year")
 ISO = re.compile(r"\d{4}-\d\d-\d\d")
 
@@ -164,17 +165,20 @@ def special(p, x, first, last):
 
     def put(d, name, v):
         if first <= d <= last: out[d] = (name, "closed" if w[d.weekday()] == [] and v in ("open", "ask") else v)
-    for y in range(first.year, last.year + 1):
+    for y in range(first.year, last.year + 2):       # the year after too: New Year's Day on a Saturday has its day off on December 31
         for k in BIG: put(HOLIDAYS[k][2](y), called(k), "open" if x.get("all_year") else "ask")
         for group, keys in GROUPS.items():
             for k in keys if group in on else ():
                 d = HOLIDAYS[k][2](y)
-                for day, name in ((observed(d), f"the holiday for {called(k)}"), (d, called(k))): put(day, name, on[group])
+                for day, name in ((observed(d), f"the holiday for {called(k)}"), (d, called(k))) if d else (): put(day, name, on[group])
         if "nth" in x:
             wd, n = (x["nth"][0] + 6) % 7, x["nth"][1]
             for m in range(1, 13): put(nth(y, m, wd, n), f"the {['first', 'second', 'third', 'fourth'][n - 1]} {DAYS[wd]} of the month", "closed")
         for k, v in on.items():
-            if k in HOLIDAYS: put(HOLIDAYS[k][2](y), called(k), v)
+            if k not in HOLIDAYS: continue
+            d = HOLIDAYS[k][2](y)
+            # December 24 or 31 as the day off for the holiday after it: "closed on State holidays" and "until noon on Christmas Eve" cannot both hold.
+            put(d, *((out[d][0], "ask") if k.endswith("_eve") and out.get(d, ("", ""))[1] == "closed" else (called(k), v)))
     for k, v in on.items():
         if ISO.fullmatch(k): put(datetime.date.fromisoformat(k), day_name(datetime.date.fromisoformat(k)), v)
     return dict(sorted(out.items()))
@@ -245,9 +249,19 @@ def big_days(x, on):
     return out
 
 
+# The last sentence of an answer on the holidays: on the page its end is a link to the page for all four islands (scripts/holiday_page.py).
+PAGE, PAGE_NAME = "/hawaii/open-on-holidays", "what is open on holidays in Hawaiʻi"
+OTHERS = f"Other sights, shops and buses: {PAGE_NAME}."
+
+
+def link(text_html):
+    """an answer as HTML, with the name of that page as a link"""
+    return text_html.replace(OTHERS, OTHERS.replace(PAGE_NAME, f'<a href="{PAGE}">{PAGE_NAME}</a>'))
+
+
 def holidays(p, x, name, today):
     """(question, answer) on the holidays, or None when a place says nothing of them."""
-    if x.get("off"): return f"Is {name} open on holidays?", x["off"]
+    if x.get("off"): return f"Is {name} open on holidays?", f"{x['off']} {OTHERS}"
     on = {k: v for k, v in x.get("on", {}).items() if not ISO.fullmatch(k) or k >= today.isoformat()}
     known = big_days(x, on)
     if not known: return None
@@ -275,7 +289,7 @@ def holidays(p, x, name, today):
         rest.append(f"On {names([j for j in order if on[j] == v])} it {how}.")
     if rest and not head: rest[0] = f"By its website, {rest[0][0].lower()}{rest[0][1:]}"
     if "christmas" in known and "new_year" not in known: rest.append("We found nothing there on New Year's Day.")
-    return f"Is {name} open on {names(ask)}?", word + " ".join([head] * bool(head) + rest)
+    return f"Is {name} open on {names(ask)}?", word + " ".join([head] * bool(head) + rest + [OTHERS])
 
 
 def cost(name, price):

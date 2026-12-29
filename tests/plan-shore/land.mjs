@@ -116,6 +116,7 @@ await Promise.all(['kauai', 'maui', 'oahu', 'hawaii'].map(async (isl) => {
 }));
 await br.close(); srv.close();
 console.log(`${seen.plans} plans: ${seen.beaches} beaches, ${seen.land} stops on land (${seen.coast} by the sea), ${seen.rough} of them on days of big surf or brown water, ${seen.wet} after heavy rain, ${seen.alert} plans under a surf alert, ${seen.unknown} stops with no surf reading, ${seen.none} plans without a stop at ten, ${seen.town} stops and places in a town of the side, ${seen.first} stops in the week of a first Saturday or Thursday off, ${seen.swaps} swaps, ${seen.calls} calls on a beach in them`);
-for (const [k, least] of Object.entries({ plans: 8000, beaches: 3000, land: 8000, coast: 500, rough: 2000, wet: 800, alert: 300, unknown: 300, none: 5, swaps: 1500, calls: 200, town: 200, first: 20, holiday: 300, newyear: 2000 })) if (!(seen[k] >= least)) fails.push(`only ${seen[k]} of "${k}" were seen, too few to prove much`);
+// The plans are drawn at random: "first" came to between 18 and 29 in runs of the same code, so its least is far below that.
+for (const [k, least] of Object.entries({ plans: 8000, beaches: 3000, land: 8000, coast: 500, rough: 2000, wet: 800, alert: 300, unknown: 300, none: 5, swaps: 1500, calls: 200, town: 200, first: 8, holiday: 300, newyear: 2000 })) if (!(seen[k] >= least)) fails.push(`only ${seen[k]} of "${k}" were seen, too few to prove much`);
 if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`FAIL: ${fails.length}, ${checks} checks`); process.exit(1); }
 console.log(`PASS, ${checks} checks`);

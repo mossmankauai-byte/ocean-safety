@@ -316,7 +316,7 @@ def act_page(key, p, style, ctx):
 {updated()}
 <table class="rd">{rows}</table>
 {near_html}
-{SH.faq_block(qa)}
+{OH.link(SH.faq_block(qa))}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Hours, price and what it has: OceanSafe's own record, the same one the app shows.</li>
 {"".join(f'<li>The closure: <a href="{e(u)}" rel="noopener">{e(w)}</a></li>' for w, u in shut["sources"]) if shut else ""}{site_li(p)}

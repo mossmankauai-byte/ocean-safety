@@ -832,12 +832,23 @@ def check(path, page):
 
 # ── writing ─────────────────────────────────────────────────────────────────
 DATE_RE = re.compile(r'"dateModified": "\d{4}-\d\d-\d\d"|Updated [A-Z][a-z]+ \d{1,2}, \d{4}')
+MAP_RE = re.compile(r'\n?<!-- live-map -->.*?<!-- /live-map -->|<style id="lm-css">.*?</style>\n?', re.S)
+PICTURE_RE = re.compile(r'(?<=<meta property="og:image" content=")[^"]*|(?<=<meta name="twitter:image" content=")[^"]*')
+
+
+def same_text(old, new):
+    """Whether the page on disk is the new one but for its date, and but for what later scripts put on it: the live map (live_map.py) and
+    a share picture of its own in place of the site's (build_page_cards.py). Until Dec 28 2026 those two made every page look new, and 33
+    pages said "Updated" with a new day each morning while their text stood still."""
+    drawn = "/og/pages/" in old and "/icons/og-image.png" in new
+    for r in (DATE_RE, MAP_RE) + ((PICTURE_RE,) if drawn else ()): old, new = r.sub("", old), r.sub("", new)
+    return old == new
 
 
 def write_page(path, page):
     """Write only when something besides the date changed, so dateModified moves with the text."""
     path = pathlib.Path(path)
-    if path.exists() and DATE_RE.sub("", path.read_text(encoding="utf-8")) == DATE_RE.sub("", page):
+    if path.exists() and same_text(path.read_text(encoding="utf-8"), page):
         return False
     path.write_text(page, encoding="utf-8")
     return True

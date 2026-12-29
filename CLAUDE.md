@@ -394,6 +394,13 @@ read at an offset around the hit.
   After a change to the `hours` of an activity or to `hours_read.json` run `python3 scripts/build_place_pages.py`, `python3 scripts/live_map.py` and
   `python3 scripts/test_opening_hours.py`, which holds every page to its card on every day through the end of next year. A page knows the holidays until the
   end of the year after it was built: the check fails 60 days before they run out, so run the first two once each fall.
+- `/hawaii/open-on-holidays` says what is open on New Year's Day, Thanksgiving and Christmas Day on all four islands. For the rest of the year it opens with the State holidays.
+  `scripts/holiday_page.py` writes it, and the daily job builds it every day, because it turns by itself 45 days before each of the three. A place with a card comes from its card and from
+  `hours_read.json`, so that this page and the page of the place say the same. `scripts/data/holiday_facts.json` holds the rest, each with where it was read: places without a card, the big
+  shops, the buses, and the days off as the State and the federal government print them. A day we have read nothing about says "Ask", and no market is called open. A few answers are written
+  once (Costco, Diamond Head, Pearl Harbor, the national parks), and the check says when the data no longer bears them out. After a change to one of these files run
+  `python3 scripts/build_hawaii_pages.py --only=open-on-holidays`, `python3 scripts/live_map.py` and `python3 scripts/test_holiday_page.py`, which builds the page for fourteen days of 2026
+  to 2028. From October 15 of each year it fails until the shops and places have been read again for the winter and `read` says so.
 - `things-to-do-maui.html` and `things-to-do-oahu.html`, and the same two guides in `scripts/data/guide_content_*.json`, are written from the cards by
   `scripts/build_things_to_do.py`: every place by area with the start of its tip, each sentence that names a danger, its price and its hours, then the
   trails, what is free and what is fine in the rain. Both had been written once in December 2026 and stood still: they promised a monk seal at an aquarium
@@ -440,7 +447,9 @@ read at an offset around the hit.
   `scripts/build_best_pages.py` or `scripts/build_season_pages.py` run `python3 scripts/add_list_map_question.py` first.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
-  rewrite every page they own, so keep only the pages your change is on.
+  rewrite every page they own, so keep only the pages your change is on. The other builders leave a page alone when nothing but its date,
+  its live map and its share picture would change (`write_page` in `scripts/build_today_pages.py`). Until Dec 28 2026 they did not, and 33
+  pages the daily job builds said "Updated" with a new day each morning.
 - Last of all, before the commit, run `python3 scripts/sitemap_lastmod_from_git.py`. It gives each page whose text changed the day of that change, in
   `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
   the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is

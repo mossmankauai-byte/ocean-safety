@@ -27,6 +27,9 @@ How a page is made
   * Best time to visit: visitors on an average day and the price of a hotel night, every month on every island, from
     scripts/data/visitor_months.json. scripts/build_best_time.py writes the same numbers into the guide of each island. The page
     makes some statements about all four islands at once, and the build stops when one of them no longer holds.
+  * Open on holidays: what sights, shops, buses and offices do on New Year's Day, Thanksgiving and Christmas Day, and the State and
+    federal holidays of the year. The data and the words are in scripts/holiday_page.py. The daily job runs this one page too
+    (--only=open-on-holidays), because it turns to the next of the three days by itself.
   * Box jellyfish calendar for the four islands: the windows after each full moon, on which day after it the warnings of the last
     years went up, first aid for a sting, and each island's own calendar. The words, the dates and the list of warnings are those of
     scripts/jellyfish.py. The whole list goes into the table file hawaii/box-jellyfish-signs.csv, written with the page. The daily job
@@ -86,7 +89,7 @@ def row(isl, b, extra="", hz=True):
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}{extra}</span><span class="rarrow">→</span></a>')
 
 
-def shell(slug, title, desc, h1, short, lede, body, qa, items, more=()):
+def shell(slug, title, desc, h1, short, lede, body, qa, items, more=(), style=""):
     url = f"{SITE}/hawaii/{slug}" if slug else f"{SITE}/hawaii/"
     graph = [{"@type": "CollectionPage" if items else "WebPage", "name": h1, "url": url, "dateModified": TODAY,
               "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
@@ -109,7 +112,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items, more=()):
              if slug else '<nav class="crumb"><a href="/">Home</a> &rsaquo; All four islands</nav>')
     others = " &middot; ".join(f'<a href="/hawaii/{s}">{e(t)}</a>' for s, t in PAGES if s != slug)
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
-                         style=STYLE, robots="") + f"""<body>
+                         style=STYLE + style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>All four islands</small></span></a></header>
 {crumb}
@@ -849,6 +852,7 @@ def learn(data):
 # Each page says where the agency posts today's answer and never states that answer itself.
 import datetime  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
+import holiday_page as HP  # noqa: E402
 import jellyfish as J  # noqa: E402
 
 SURF_INFO = "https://www.weather.gov/hfo/highsurfinfo"
@@ -1275,6 +1279,7 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
          ("state-park-fees", "What the parks charge visitors"),
+         (HP.SLUG, "Open on holidays: sights, shops and buses"),
          ("black-sand-beaches", "Black sand beaches"),
          ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
@@ -1307,6 +1312,7 @@ def build(only=()):
             "hawaii/check-a-beach-before-you-go.html": check_page,
             "hawaii/waterfalls.html": lambda: waterfalls(data),
             "hawaii/state-park-fees.html": park_fees,
+            f"hawaii/{HP.SLUG}.html": lambda: HP.page(datetime.date.fromisoformat(TODAY), shell),
             "hawaii/black-sand-beaches.html": lambda: sand(data),
             "hawaii/beginner-surf-beaches.html": lambda: learn(data),
             **{f"hawaii/{pair_slug(a, b)}.html": lambda a=a, b=b: versus(data, a, b) for a, b in PAIRS},

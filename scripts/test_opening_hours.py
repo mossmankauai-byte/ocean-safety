@@ -60,7 +60,7 @@ def the_calendar():
     """2027 as the federal and the State government give it, typed from their lists: opm.gov, and dhrd.hawaii.gov for the State."""
     for group, days in (("federal", "01-01 01-18 02-15 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24"),
                         ("state", "01-01 01-18 02-15 03-26 05-31 06-11 07-05 08-20 09-06 11-11 11-25 12-24")):
-        got = sorted({OH.observed(OH.HOLIDAYS[k][2](2027)).isoformat()[5:] for k in OH.GROUPS[group]})
+        got = sorted({OH.observed(d).isoformat()[5:] for k in OH.GROUPS[group] if (d := OH.HOLIDAYS[k][2](2027))})      # an election is every other year
         ok(got == days.split(), f"the {group} holidays of 2027 are {' '.join(got)}, and the official list has {days}")
     for d, name in (("2026-11-26", "Thanksgiving"), ("2026-12-25", "Christmas Day"), ("2027-01-01", "New Year's Day"), ("2027-11-25", "Thanksgiving"), ("2028-11-23", "Thanksgiving"),
                     ("2027-11-18", ""), ("2026-12-24", ""), ("2026-12-31", ""), ("2027-07-04", "")):
@@ -287,11 +287,11 @@ def closed_for_now():
 
 def markets(places):
     """The two pages of each island that name today's farmers markets, as the daily job writes them on a holiday, on the day before and on a regular day."""
-    keep = MP.DAY, MP.BIG, MP.EVE, MP.STAMP
+    keep = MP.DAY, MP.BIG, MP.EVE, MP.ELSE, MP.STAMP
     n = 0
     for d in map(D.fromisoformat, ("2026-11-26", "2026-12-25", "2027-01-01", "2026-12-31", "2026-12-29", "2027-01-08")):
         big, eve = OH.big_day(d), OH.big_day(d + datetime.timedelta(1))
-        MP.DAY, MP.STAMP, (MP.BIG, MP.EVE) = d, d.isoformat(), MP.holiday(d)
+        MP.DAY, MP.STAMP, (MP.BIG, MP.EVE, MP.ELSE) = d, d.isoformat(), MP.holiday(d)
         for key in PP.DATA_KEY:
             it = places[PP.DATA_KEY[key]]
             for fn, a in ((MP.markets_today, (key, it["markets"], "")), (MP.rainy_day, (key, it["acts"], it["markets"], ""))):
@@ -301,8 +301,9 @@ def markets(places):
                 if big and on: ok(big in t and not re.search(r"markets? (?:is|are) open today|Open today,|markets open today,", t), f"{who}: a market is called open on {big}")
                 if big: ok("open today" not in (title + desc if fn is MP.markets_today else "").lower() or not on, f"{who}: title or description call a market open on {big}: {title} / {desc}")
                 else: ok("regular day" not in t and " is " + "New Year's Day, when some" not in desc, f"{who}: a day like others is treated as a holiday")
+                ok((f'<a href="{OH.PAGE}">' in h) == bool(big or eve), f"{who}: the way to the page on the holidays {'is missing' if big or eve else 'stands there on a day like others'}")
                 if eve and fn is MP.markets_today and MP.on_day(it["markets"], (MP.dow(d) + 1) % 7): ok(f"That is {eve}, when some markets stay shut." in t, f"{who}: tomorrow is {eve}, and the page does not say so")
-    MP.DAY, MP.BIG, MP.EVE, MP.STAMP = keep
+    MP.DAY, MP.BIG, MP.EVE, MP.ELSE, MP.STAMP = keep
     ok(n > 20, f"only {n} markets on the days read")
 
 

@@ -202,6 +202,9 @@ def view(rel, h):
         kind = "season" if top == "seasons" else "statewide"
         if len(named) == 1:
             return with_kind(FOLDER[named[0]], stem, kind)
+        if stem == "open-on-holidays":            # the sights on Oʻahu that the page names: it has the most, and the other islands are one tap away
+            ids = {CTA_PLACE.search((ROOT / f"{p}.html").read_text(encoding="utf-8"))[2] for p in re.findall(r'<a href="/(oahu/activities/[\w-]+)"', h)}
+            return ("oahu", f"tab=family&pins={','.join(sorted(ids))}", "These sights on Oʻahu", PLACES, kind)
         return (FIRST.get(stem, "oahu"), "", "The live map", BEACHES, kind)
     if folder and rel == f"{folder}/index.html":
         return (FOLDER[folder], "", NAME[FOLDER[folder]], BEACHES, "hub")
