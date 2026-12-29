@@ -5,6 +5,7 @@ feed and the assistant connector and into dashboard.html for the Home card and t
 (scripts/state_water.inc.js) go into netlify/functions/data/state_water.mjs for the connector and the link previews.
 It also puts scripts/data/today_cond_script.js, with those matchers, on every beach today page (today_script.py).
 Both older copies read the height of the waves at a beach and score it with the app's own functions, which stand in them between marks too.
+So do the functions that read the opening hours on a card and know the holidays, there and in the Dashboard.
 
 index.html and the two matcher files are the sources. --check changes nothing and exits 1 when a copy is out of date."""
 import pathlib, re, sys
@@ -21,7 +22,10 @@ part = lambda a, z: src[src.index(a):src.index(z, src.index(a))]
 number = lambda rx: re.search(rx, part('const FEED_CAL = {', '\n};'))[1]
 OWN = 'const FEED_CAL={surf:{factor:%s},wind:{addMph:%s}},EXPOSURE_FLOOR=%s;   // the numbers of FEED_CAL in index.html that this copy asks for\n' % (
     number(r'surf: \{ factor: ([\d.]+)'), number(r'addMph: ([\d.]+)'), number(r'exposureFloor: ([\d.]+)'))
-COPIED = {'WAVE HEIGHT': part('// T2 EXPOSURE FLOOR applied', 'function oc(wind,wd,b){'),
+# When a place is open by the hours on its card, and the holidays, without the two parts that belong to the day plan.
+HOURS = part('// A place that is shut for a while and expected back keeps its card', '// Is `item` open at this part of the day the plan is for?') \
+    + part('// "Closed on the first Thursday of each month"', '// Shave ice, sweets, juice and coffee are a stop')
+COPIED = {'OPENING HOURS': HOURS, 'WAVE HEIGHT': part('// T2 EXPOSURE FLOOR applied', 'function oc(wind,wd,b){'),
           'BEACH SCORE': part('// North-facing beaches (within 45', 'function kidOK(b,c){') + part('function score(b,c,ints){', '\n}\n') + '\n}\n'}
 stale = []
 for name in ('steward.html', 'p/demo.html'):
@@ -62,6 +66,8 @@ old = s = f.read_text()
 for kind in ('surf', 'flood'):
     a, z = f'NWS {kind.upper()} MATCH start: copy of scripts/nws_{kind}.inc.js */\n', f'/* NWS {kind.upper()} MATCH end */'
     s = s[:s.index(a) + len(a)] + (ROOT / f'scripts/nws_{kind}.inc.js').read_text() + s[s.index(z):]
+a, z = '/* OPENING HOURS COPY start */\n', '/* OPENING HOURS COPY end */\n'
+s = s[:s.index(a) + len(a)] + HOURS + s[s.index(z):]
 if s != old:
     stale.append('dashboard.html')
     if '--check' not in sys.argv:

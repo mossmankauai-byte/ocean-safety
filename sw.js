@@ -18,7 +18,7 @@
 // Both the price scrub and the dashboard merge claimed v285 on the same day.
 // Resolved forward, never backward: a backward bump is the stale-build trap.
 // v289 was claimed twice on the same day. Forward, never backward.
-const CACHE_VERSION = 'v578-2026-12-28-wave-months';   // "Best time of year?" on a beach card names the months with the smallest and the biggest waves at that beach, on top of v577 (PR 288).
+const CACHE_VERSION = 'v579-2026-12-28-holiday-hours';   // A day plan, the open bar of a card and the markets mind the holidays a place names, thirteen activity cards have their hours corrected and Puʻukoholā Heiau is closed for now, on top of v578 (PR 291).
 
 importScripts('https://storage.googleapis.com/workbox-cdn/releases/7.4.1/workbox-sw.js');
 

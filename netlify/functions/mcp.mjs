@@ -829,13 +829,17 @@ const placeAt = (list, args) => {
 
 // "3:00 PM" as minutes after midnight, or null.
 const clockMin = (t) => { const m = /^(\d{1,2}):(\d{2}) (AM|PM)$/.exec(t || ''); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
+// Thanksgiving, Christmas Day and New Year's Day: some markets skip a holiday, and no record of ours says which. So none is called open then.
+const bigHoliday = (d) => ({ '1-1': "New Year's Day", '12-25': 'Christmas Day' })[`${d.getUTCMonth() + 1}-${d.getUTCDate()}`]
+  || (d.getUTCMonth() === 10 && d.getUTCDay() === 4 && Math.ceil(d.getUTCDate() / 7) === 4 ? 'Thanksgiving' : undefined);
 function markets(args, book, nowMs = Date.now()) {
   const hst = new Date(nowMs - 36e5 * 10), todayIdx = hst.getUTCDay(), nowMin = hst.getUTCHours() * 60 + hst.getUTCMinutes();
   // Where a market stands today by the Hawaiʻi clock, so a market that has shut is never called open.
   const status = (t) => {
     const o = clockMin(t.opens), c = clockMin(t.closes);
-    if (o != null && nowMin < o) return 'opens later today';
     if (c != null && nowMin >= c) return 'closed for today';
+    if (bigHoliday(hst)) return 'may skip the holiday';
+    if (o != null && nowMin < o) return 'opens later today';
     return c != null ? 'open now' : 'on today';
   };
   let want = null;
@@ -854,7 +858,7 @@ function markets(args, book, nowMs = Date.now()) {
     today: WEEK[todayIdx], time_in_hawaii: `${(hst.getUTCHours() % 12) || 12}:${String(hst.getUTCMinutes()).padStart(2, '0')} ${hst.getUTCHours() < 12 ? 'AM' : 'PM'}`, count: list.length,
     markets: list.slice(0, 20).map(({ m, ahead, t }) => ({
       name: m.name, id: m.id, alert: book.at(m), island: m.island_name, side: m.side, lat: m.lat, lon: m.lon,
-      day: WEEK[(todayIdx + ahead) % 7], opens: t.opens, closes: t.closes || undefined, open_today: !!on(m, todayIdx), today_status: ahead ? undefined : status(t),
+      day: WEEK[(todayIdx + ahead) % 7], holiday: bigHoliday(new Date(+hst + ahead * 864e5)), opens: t.opens, closes: t.closes || undefined, open_today: on(m, todayIdx) ? bigHoliday(hst) ? undefined : true : false, today_status: ahead ? undefined : status(t),
       schedule: m.times.map((x) => `${x.days.length === 7 ? 'Every day' : x.days.join(', ')}: ${x.opens}${x.closes ? ' to ' + x.closes : ''}`),
       address: m.address || undefined, parking: m.parking || undefined, look_for: m.look_for.length ? m.look_for : undefined,
       local_tip: m.tip || undefined, website: m.website || undefined, map: placeLink('market', m),
@@ -865,6 +869,8 @@ function markets(args, book, nowMs = Date.now()) {
     note: 'Days and hours are from OceanSafe records. Markets close on some holidays and in bad weather, so check with the market before you drive.',
   };
   const shut = out.markets.filter((m) => m.today_status === 'closed for today').length;
+  const big = out.markets.find((m) => m.holiday);
+  if (big) out.note = `${big.day} is ${big.holiday}. Some markets skip a holiday, and our records do not say which do. The hours here are those of a regular ${big.day}, so ask the market before you go. ` + out.note;
   if (shut) out.note = `${shut === 1 ? 'One market on this list has' : shut + ' markets on this list have'} already closed for today (see today_status). Say so, and do not call a closed market open. ` + out.note;
   out.island_map = args.island ? islandMap(args.island) : SITE;
   return book.onList(out, args.island, [], 'markets');
