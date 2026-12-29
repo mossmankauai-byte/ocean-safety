@@ -29,7 +29,7 @@ DEFAULT = f"{SITE}/icons/og-image.png"
 ISL = {"kauai": ("kauai", "Kauaʻi"), "maui": ("maui", "Maui"), "oahu": ("oahu", "Oʻahu"), "big-island": ("hawaii", "Hawaiʻi Island")}
 DRAWN = [("best", "kauai", "LOCAL LIST"), ("guide", "kauai", "TRAVEL GUIDE")]
 for _i in ISL:
-    DRAWN += [(f"{_i}/best", _i, "BEACH LIST"), (f"{_i}/beaches", _i, "BEACH GUIDE"), (f"{_i}/guide", _i, "TRAVEL GUIDE")]
+    DRAWN += [(f"{_i}/best", _i, "BEACH LIST"), (f"{_i}/beaches", _i, "BEACH GUIDE"), (f"{_i}/guide", _i, "TRAVEL GUIDE"), (f"{_i}/tours", _i, "TOURS AND WEATHER")]
 TAGLINE = "Hawaiʻi beach conditions and local guides"
 OG = re.compile(r'(<meta property="og:image" content=")[^"]*(">)')
 TW = re.compile(r'(<meta name="twitter:image" content=")[^"]*(">)')

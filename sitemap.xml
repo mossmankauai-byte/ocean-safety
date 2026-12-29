@@ -58,7 +58,7 @@
   <url><loc>https://oceansafety.app/best/safest-beach-kauai-for-kids-and-toddlers</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-beach-for-sunset-kauai</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-snorkeling-near-poipu-south-shore</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/best/best-na-pali-coast-boat-tour-kauai</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oceansafety.app/best/best-na-pali-coast-boat-tour-kauai</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-helicopter-tour-kauai</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-luau-kauai-smith-s-vs-kalamaku</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/things-to-do-kauai-when-it-rains</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -85,7 +85,7 @@
   <url><loc>https://oceansafety.app/best/best-poke-plate-lunch-on-the-east-side</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-luau-kauai</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-luau-cultural-shows-on-the-east-side</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/best/best-na-pali-boat-tours-on-the-west-side</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oceansafety.app/best/best-na-pali-boat-tours-on-the-west-side</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-shave-ice-sweets-on-the-east-side</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-ziplines-adventure-on-the-east-side</loc><lastmod>2026-12-26</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/best-burgers-kauai</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -5435,6 +5435,38 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hawaii/wheelchair-accessible-beaches</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/tours/na-pali-boat-conditions-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/tours/maui-boat-conditions-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/tours/oahu-boat-conditions-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/tours/kona-boat-conditions-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/tours/kauai-helicopter-weather-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/maui/tours/maui-helicopter-weather-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/oahu/tours/oahu-helicopter-weather-today</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/tours/big-island-helicopter-weather-today</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

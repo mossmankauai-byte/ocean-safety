@@ -267,6 +267,9 @@ def links(key):
            (f"{lab} rip currents", f"/{key}/beaches/{key}-rip-currents"),
            (f"Box jellyfish calendar, {lab}", f"/{key}/beaches/box-jellyfish-calendar-{key}")]
     out += [(f"{name} beaches", f"/{key}/beaches/{slug}") for _, (name, slug) in SIDES[key].items()]
+    boat = {"kauai": "na-pali", "big-island": "kona"}.get(key, key)          # the two pages of scripts/build_tour_day_pages.py
+    out += [({"na-pali": "Nā Pali Coast", "kona": "Kona"}.get(boat, lab) + " boat tour conditions today", f"/{key}/tours/{boat}-boat-conditions-today"),
+            (f"{lab} helicopter tour weather today", f"/{key}/tours/{key}-helicopter-weather-today")]
     out.append((f"{lab} beach lists: lifeguards, kids, snorkeling", f"/{key}/best/"))
     out.append((f"{'Big Island' if key == 'big-island' else lab} beach map to print", f"/{key}/beach-map"))
     return out

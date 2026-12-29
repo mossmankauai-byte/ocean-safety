@@ -174,6 +174,13 @@ read at an offset around the hit.
   works. The Dashboard has the same (`tourSea`, `tourAlert`), with the shores in `TOUR_AT`. In the two older copies the day strip shows no number beside a surf
   alert, so the add-on keeps it for the boats in `f.held`. After a change run `node scripts/build_dashboard_places.mjs`, `python3 scripts/sync_nws_copies.py`,
   then `tests/tours/run.mjs`, `tests/dashboard/run.mjs`, `tests/plan-shore/run.mjs` and `tests/nws/copies.mjs`.
+- Eight pages say how today and the days ahead look for a boat trip or a helicopter flight, two for each island (`/kauai/tours/na-pali-boat-conditions-today`,
+  `/maui/tours/maui-helicopter-weather-today` and so on). The call is the app's own: `scripts/tour_day.mjs` takes the functions out of `index.html` and the rules off
+  the tour cards, `scripts/tour_day.inc.js` holds every word of the answer, and `scripts/build_tour_day_pages.py` writes the page around it, once with the daily job and
+  again in the browser (`assets/tour-day.js`). A page never says that a boat or a flight is running, calls none safe and counts no crashes. From 5 PM it speaks of
+  tomorrow. A tour stands under the forecast, only with a good day in it, and none does under an alert for the whole island. The Hilo flights go by the weather at
+  Hilo there, and by that of Kona in the app. After a change to a tour rule, to the alert code or to `_tourSea` run `node scripts/tour_day.mjs --asset`,
+  `python3 scripts/build_tour_day_pages.py`, `python3 scripts/build_page_cards.py --no-draw`, `python3 scripts/live_map.py`, then `node tests/tours/day.mjs`.
 - A company card (the six in `P`) and the tour desk of the Dashboard say where guests check in, read at the company's own page. A new activity goes into
   `ACTS` with `hours` that are the times one can start (a dinner show at 5pm is then never the 3pm stop of a day plan), a price that fits its small tile, and
   Japanese and Hindi for price, hours and tip.
