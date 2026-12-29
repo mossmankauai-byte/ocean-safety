@@ -2771,10 +2771,11 @@ function _gateLive(){
       // sent (see EARLY CONDITIONS). pre is that request when its address is this island's, and this
       // line then reads its answer instead of asking a second time. For the other islands, and if
       // that request failed, own() asks as before.
+      // The address is the app's own, letter for letter: the host then keeps one answer for the card and the app.
+      var u = '/api/wx?k=live&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2) + '&island=' + slug;
       var pre = window._osEarly && window._osEarly.live;
-      if(pre && pre.url !== '/api/wx?k=live&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2) + '&island=' + slug) pre = null;
-      var own = function(){ return fetch('/api/wx?k=live&island=' + slug + '&lat=' + isl.seaLevel.lat.toFixed(2) + '&lon=' + isl.seaLevel.lon.toFixed(2),
-            ctl ? { signal: ctl.signal } : undefined)
+      if(pre && pre.url !== u) pre = null;
+      var own = function(){ return fetch(u, ctl ? { signal: ctl.signal } : undefined)
         .then(function(r){ return r.json(); }); };
       (pre ? pre.p.then(function(d){ return d || own(); }) : own())
         .catch(function(){ return null; })
