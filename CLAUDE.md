@@ -178,7 +178,7 @@ read at an offset around the hit.
   `/maui/tours/maui-helicopter-weather-today` and so on). The call is the app's own: `scripts/tour_day.mjs` takes the functions out of `index.html` and the rules off
   the tour cards, `scripts/tour_day.inc.js` holds every word of the answer, and `scripts/build_tour_day_pages.py` writes the page around it, once with the daily job and
   again in the browser (`assets/tour-day.js`). The answer is
-  drawn: one word with a sign, a scale with our limits on it, a wave beside a person, a bar for each day. No color stands without its word, and the table of all numbers is folded
+  drawn: one word with a sign, a scale with our limits on it, our own wave drawing beside a person, and one for each day that grows with the sea (the sky for a flight; Nick on Dec 29 2026: no bar graphs for waves, and our own artwork first). No color stands without its word, and the table of all numbers is folded
   under the pictures (Nick on Dec 28 2026: tables were hard to digest). A page never says that a boat or a flight is running, calls none safe and counts no crashes. From 5 PM it speaks of
   tomorrow. A tour stands under the forecast, only with a good day in it, and none does under an alert for the whole island. The Hilo flights go by the weather at
   Hilo there, and by that of Kona in the app. After a change to a tour rule, to the alert code or to `_tourSea` run `node scripts/tour_day.mjs --asset`,

@@ -39,11 +39,11 @@ for (const u of urls) {
   ok(!!r.book === sells && (!sells || /We earn a commission/.test(r.book)), `${u}: the tours of a good day, or the line on what we earn`);
   ok((r.book.match(/tour=\d+"/g) || []).length === (r.book.match(/<li>/g) || []).length, `${u}: a row without a tour`);
   ok(r.lead.startsWith('Feb 10: '), `${u}: the search description has no day: ${r.lead}`);
-  // The pictures say what the table says: a bar for each day with its word, its height by the number under it, and a sign beside the answer
+  // The pictures say what the table says: a wave or a sky for each day with its word, the wave as wide as its number says, and a sign beside the answer
   for (const day of [{}, { surf: 5 }, { surf: 25 }, { wind: 21 }, { wind: 40, rain: 30 }]) {
     const d = run(u, day), bars = (d.html.match(/<li class="td-l-(yes|maybe|no)">/g) || []).map(s => s.slice(16, 17)).map(c => ({ y: 'y', m: 'm', n: 'n' })[c]), tab = badges(d), n = P.rows.length;
-    ok(bars.length === tab.length && P.rows.every((_, k) => tab.filter((_, i) => i % n === k).join('') === bars.slice(k * bars.length / n, (k + 1) * bars.length / n).join('')), `${u} ${JSON.stringify(day)}: the bars and the table differ`);
-    ok(/class="td-i"/.test(d.html) && (d.html.match(/style="height:([\d.]+)%/g) || []).every(s => +s.slice(14, -1) <= 100), `${u} ${JSON.stringify(day)}: a bar out of its frame, or no sign`);
+    ok(bars.length === tab.length && P.rows.every((_, k) => tab.filter((_, i) => i % n === k).join('') === bars.slice(k * bars.length / n, (k + 1) * bars.length / n).join('')), `${u} ${JSON.stringify(day)}: the days and the table differ`);
+    ok(/class="td-i"/.test(d.html) && [...d.html.matchAll(/td-v7" style="width:calc\(var\(--w\)\*([\d.]+)\)/g)].every(s => +s[1] > 0 && +s[1] <= 1) && (P.kind === 'air' || /td-v7|No data/.test(d.html)), `${u} ${JSON.stringify(day)}: a wave out of its frame, or no sign`);
     ok((d.html.match(/width:([\d.]+)%/g) || []).every(s => +s.slice(6, -1) >= 0 && +s.slice(6, -1) <= 100), `${u} ${JSON.stringify(day)}: a scale out of its frame`);
     for (const m of d.html.matchAll(/<strong>(Mixed|Rough|Poor)<\/strong><small>([^<]*)/g)) ok(m[2] !== '&nbsp;' && m[2], `${u} ${JSON.stringify(day)}: a ${m[1]} day without its reason`);
   }

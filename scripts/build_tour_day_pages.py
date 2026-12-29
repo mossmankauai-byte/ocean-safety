@@ -47,12 +47,11 @@ CSS = (".td-c{background:#fff;border:1.5px solid #d9d2bd;border-radius:16px;padd
        ".td-zy{background:#7cc896}.td-zm{background:#f2c14e}.td-zn{background:#dc7a72}.td-z u{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#1c2b2a;border:1.5px solid #fff}"
        ".td-e{position:relative;height:18px;font-size:11.5px;color:#5b6b6a}.td-e span,.td-e b{position:absolute;top:3px;white-space:nowrap;transform:translateX(-50%)}.td-e b{color:#1c2b2a}"
        ".td-q{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 8px 10px;margin:0 0 10px}.td-q h3{font-size:16px;margin:0 6px 3px;color:#1c2b2a}.td-q>.td-s{margin:0 6px 8px}"
-       ".td-w7{display:flex;list-style:none;margin:0;padding:0}.td-w7 li{flex:1;min-width:0;text-align:center;margin:0;padding:0;font-size:13px;line-height:1.35;color:#1c2b2a}.td-w7 b,.td-w7 small,.td-w7 em,.td-w7 strong{display:block;font-style:normal}.td-w7 small{font-size:11.5px;color:#5b6b6a}"
-       ".td-w7 strong{font-size:12.5px;border-radius:7px;margin:2px 2px 1px;padding:2px 0}.td-w7 img{margin:3px auto 0;display:block}.td-u{position:relative;display:flex;align-items:flex-end;justify-content:center;height:74px;margin:7px 0 4px;border-bottom:1.5px solid #9aa8a6}.td-u .td-i{margin-bottom:26px;color:#78350f}"
-       ".td-v7{width:58%;max-width:44px;border-radius:5px 5px 0 0}.td-o{position:absolute;left:0;right:0;border-top:1.5px dashed #8b9896}"
-       ".td-l-yes .td-v7{background:#3f9d62}.td-l-maybe .td-v7{background:#e0a21b}.td-l-no .td-v7{background:#c0483f}.td-l-yes strong{background:#dcfce7;color:#14532d}.td-l-maybe strong{background:#fef3c7;color:#78350f}.td-l-no strong{background:#fee2e2;color:#7f1d1d}"
+       ".td-w7{--w:43px;display:flex;list-style:none;margin:0;padding:0}.td-w7 li{flex:1;min-width:0;text-align:center;margin:0;padding:0;font-size:13px;line-height:1.35;color:#1c2b2a}.td-w7 b,.td-w7 small,.td-w7 em,.td-w7 strong{display:block;font-style:normal}.td-w7 small{font-size:11.5px;color:#5b6b6a}"
+       ".td-w7 strong{font-size:12.5px;border-radius:7px;margin:2px 2px 1px;padding:2px 0}.td-w7 img{margin:3px auto 0;display:block}.td-u{position:relative;display:flex;align-items:flex-end;justify-content:center;height:calc(var(--w)*.75 + 3px);margin:7px 0 4px;border-bottom:1.5px solid #3a2415}.td-u svg{display:block;flex:none}.td-w7 .td-me{flex:none;width:17px}.td-u .td-i{margin-bottom:6px;color:#78350f}"
+       ".td-l-yes strong{background:#dcfce7;color:#14532d}.td-l-maybe strong{background:#fef3c7;color:#78350f}.td-l-no strong{background:#fee2e2;color:#7f1d1d}"
        ".td-h{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;list-style:none;margin:0 0 10px;padding:0}.td-h li{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin:0;padding:9px 6px;text-align:center;font-size:14px;line-height:1.35}.td-h b,.td-h span,.td-h small{display:block}.td-h b{font-size:13.5px}.td-h small{font-size:12.5px;color:#5b6b6a}.td-h img{display:block;margin:3px auto}"
-       "@media(max-width:480px){.td-h{grid-template-columns:repeat(2,1fr)}}"
+       "@media(min-width:600px){.td-w7{--w:84px}.td-w7 .td-me{width:32px}}@media(max-width:480px){.td-w7 strong{font-size:11.5px;margin:2px 1px 1px}.td-h{grid-template-columns:repeat(2,1fr)}}"
        ".td-f{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin:0 0 10px;padding:0 12px}.td-f summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:15px;color:#0b485b}.td-f .note{margin:0 0 12px}"
        ".td-t{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}"
        ".td-t th,.td-t td{text-align:left;vertical-align:top;padding:8px 5px;border-bottom:1px solid #e5e7eb}.td-t th{font-size:12.5px;color:#5b6b6a}"
@@ -166,7 +165,7 @@ def questions(P, page, boat):
     air = "flight" if not boat else "trip"
     lim = [limits(r["tour"]) for r in rows]
     qa = [(f"What are {P['name']} like today?" if boat else f"Is the weather good for a helicopter tour {'from ' + P['base']} today?",
-           f"The top of this page says it for today, or for tomorrow once it is 5 PM in Hawaiʻi, and the bars under it for the days ahead. It is a forecast. Whether a {'boat goes out' if boat else 'flight goes'} is up to the company, so call it on the morning of the {air}.")]
+           f"The top of this page says it for today, or for tomorrow once it is 5 PM in Hawaiʻi, and the pictures under it for the days ahead. It is a forecast. Whether a {'boat goes out' if boat else 'flight goes'} is up to the company, so call it on the morning of the {air}.")]
     if boat:
         t, (mixed, rough) = rows[0], lim[0]
         qa.append((f"How big can the waves be for {P['trip']}?",
