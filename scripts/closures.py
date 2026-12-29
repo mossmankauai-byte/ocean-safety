@@ -252,7 +252,7 @@ def short(bid, beach, day):
     if says:
         what = says if x.get("k") in ("unsure", "away") else " ".join(T.SENT.split(says)[:3])
     else:
-        what = (f"On {human(READ)} we went through the closure notices of the {'City' if k == 'oahu' else 'County'} and the State and found none in force for {beach}."
+        what = (f"No {'City' if k == 'oahu' else 'County'} or State closure notice was in force for {beach} when we read them on {human(READ)}."
                 + "".join(f" {s}" for s in [DATA["islands"][k].get("own", {}).get(bid)] if s))
     water = "" if x.get("k") in ("unsure", "away") else "That says nothing about the water today, and a lifeguard can close a beach at any hour. "
     return f"Closures: {what} {water}Every closure we found: {RECS[k, bid]['island_name']} beach closures today."
