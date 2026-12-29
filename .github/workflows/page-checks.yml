@@ -19,6 +19,7 @@ name: Page checks
 # And a species page keeps room for its photo, so the text below does not jump when the picture arrives.
 # And the page on what is open on holidays has the right days off, and calls no place open that we know nothing of.
 # And a surf school's prices and ages are on the pages for beginners as its own website lists them.
+# And while the Weather Service's feed is down, our server hands on the last alerts and says that it is an error.
 # And the daily job writes what its feeds say, with the day, and nothing it could not read.
 
 on:
@@ -121,6 +122,8 @@ jobs:
         run: node tests/tours/run.mjs
       - name: The Dashboard puts surf alerts, water advisories and closures before the weather
         run: node tests/dashboard/run.mjs
+      - name: While the Weather Service's feed is down our server hands on the last alerts it has read, for a day, as an error
+        run: node tests/nws/last_alerts.mjs
       - name: The daily job writes dated readings, alerts and advisories, and says so when a feed could not be read
         run: python3 scripts/test_prerender_conditions.py
       - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules

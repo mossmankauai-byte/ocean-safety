@@ -207,6 +207,27 @@ await pool(Object.entries(bad).flatMap(([k, nws]) => Object.keys(beaches).map((i
   }
 })));
 console.log('failed lookup    ' + Object.keys(bad).join(', ') + ': rendered on every beach');
+// The feed is down and the error of our server holds its last list, of two hours and ten minutes ago (last_alerts.mjs): the cards name the
+// alerts on it, those to come as well, give the hour of that list, and no box is in its calm color.
+const lastDays = ['dec16_warning', 'dec23_advisory', 'not_started', 'all_clear'], tally = [0, 0, 0, 0];
+await pool([...lastDays.map((n) => cases.find((c) => c.name === n)), big[0]].flatMap((c) => Object.keys(beaches).flatMap((isl) => [[0.3, met0, { live: 0.3 }], [null, null, {}]].map(([sea, met, o]) => async () => {
+  const t = Date.parse(c.now) - 130 * 60e3, app = want[c.name] && want[c.name][isl], storm = c.big && c.big[isl];
+  const r = await cards(isl, c.now, { status: 502, body: { error: 'upstream', last: { at: new Date(t).toISOString(), features: c.features } } }, sea, met, o);
+  const hour = `Last checked ${new Date(t).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(':00', '').replace(/\s/g, ' ')}.`;
+  for (const [w, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], at = `last list, ${c.name} ${w} ${isl}/${id}${sea === null ? ', no reading' : ''}: surf box "${x.chip}", "${x.note}"`;
+    ok(x.note.split(hour).length === 2, `the hour of the list is not on the card: ${at}`);
+    ok(sea === null || x.chip === 'b' || x.chip === 'w', `a calm box: ${at}`);
+    if (storm) { ok(x.note.includes(`A ${storm} is in effect`) && !/could not check/i.test(x.note), at); tally[0]++; continue; }
+    ok(!!x.ev !== /could not check for a surf advisory/i.test(x.note), `an alert and no check, or neither: ${at}`);
+    if (x.row != null && !x.ev && !x.due) { ok(/advisory not checked/i.test(x.row), `the row says "${x.row}" and not that the check failed: ${at}`); tally[3]++; }
+    if (!app || id === 'over' || noApp.has(`${isl}/${id}`)) continue;
+    ok(x.ev === (app[id] || '') && x.due === (app[id] ? '' : app._due[id] || ''), `the app says "${app[id] || app._due[id] || ''}": ${at}`);
+    tally[x.ev ? 0 : x.due ? 1 : 2]++;
+  }
+}))));
+ok(tally.every((n) => n > 50), `last list: ${tally} cards with an alert, with one to come, with none, rows that say so`);
+console.log(`last list        ${tally[0]} cards with an alert, ${tally[1]} with one to come, ${tally[2]} with none: each gives the hour of the list`);
 await pool(Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, { status: 200, body: { features: [] } }, 4);
   for (const [w, set] of Object.entries(r)) for (const id in set) ok(set[id].chip === 'b' && /surf is high today/i.test(set[id].note), `open ocean 4 ft ${w} ${isl}/${id}: surf box "${set[id].chip}", "${set[id].note}"`);

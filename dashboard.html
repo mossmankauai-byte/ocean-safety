@@ -6766,18 +6766,25 @@ window.OS_NOTICES = (function(){
   var MAX_AGE = 45*60*1000, WATER_MAX_AGE = 3*60*60*1000, EVERY = 5*60*1000;
   var list = null, floods = [], at = 0, asked = 0, failed = false, busy = null, retry = 0, wet = null, heard = [];
   function tell(){ heard.forEach(function(f){ f(); }); }
-  function get(path){
+  /* said: hand on what an error says as well */
+  function get(path, said){
     var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
-    return fetch(SITE+path, { signal:c.signal, cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(j){ clearTimeout(t); return j; });
+    return fetch(SITE+path, { signal:c.signal, cache:'no-store' }).then(function(r){ return r.ok || said ? r.json() : null; }).catch(function(){ return null; }).then(function(j){ clearTimeout(t); return j; });
   }
   function load(force){
     if(busy || (!force && !failed && Date.now()-asked < EVERY)) return;
     asked = Date.now(); clearTimeout(retry);
-    busy = get('/api/wx?k=alerts').then(function(j){
-      var l = nwsRead(j), a = j ? Math.min(Date.now(), Date.parse(j.at)||0) : 0;
-      busy = null; failed = !(l && a && Date.now()-a <= MAX_AGE);
+    busy = get('/api/wx?k=alerts', true).then(function(j){
+      /* while the Weather Service does not answer, the error of our server holds the newest list it has read as last: the alerts on
+         it are named, and the check still counts as failed */
+      var d = j && j.last || j, l = nwsRead(d), a = d ? Math.min(Date.now(), Date.parse(d.at)||0) : 0, age = Date.now()-a;
+      busy = null; failed = !(l && a && d === j && age <= MAX_AGE);
+      if(failed) retry = setTimeout(load, 60*1000);
       /* alerts already known stay up until their own end, and an answer older than the one we hold tells us nothing new */
-      if(failed) retry = setTimeout(load, 60*1000); else if(a >= at){ list = l; floods = nwsFloods(j) || []; at = a; }
+      if(l && a && a >= at && (!failed || d !== j)){
+        list = l; floods = nwsFloods(d) || []; at = a;
+        if(failed) list.concat(floods).forEach(function(x){ if(!x.end) x.to -= age; });   /* one without an end of its own counts from that reading */
+      }
       tell();
     });
   }
