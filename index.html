@@ -168,11 +168,12 @@ document.addEventListener('error', function(e){
     // ask(kind, address, options): send one request and keep it under its kind. p never fails,
     // it gives the answer or null. sent: when it left. at: when the server took the reading. The
     // host may hand out one it has kept for up to 70 minutes, and says for how long (Age, seconds).
-    // status: the server's answer code, so absent when the request never reached it.
+    // status: the server's answer code, so absent when the request never reached it. An error gives null,
+    // but for the alerts what it says, because it can hold the last list the server read (nwsFetch).
     var ask = window._osAsk = function(kind, url, opts){
       var c = new AbortController(), e = { url: url, ctrl: c, sent: Date.now(), at: null }, age = 0;
       opts.signal = c.signal;
-      e.p = fetch(url, opts).then(function(r){ e.status = r.status; age = +r.headers.get('age') || 0; return r.ok ? r.json() : null; }).then(function(j){ e.at = new Date(Date.now() - age * 1000); return j; }).catch(function(){ return null; });
+      e.p = fetch(url, opts).then(function(r){ e.status = r.status; age = +r.headers.get('age') || 0; return r.ok || kind === 'alerts' ? r.json() : null; }).then(function(j){ e.at = new Date(Date.now() - age * 1000); return j; }).catch(function(){ return null; });
       return E[kind] = e;
     };
     // Each island's sea level point: ISLANDS[...].seaLevel to two places, as fetchLiveFeed sends it.
@@ -6140,16 +6141,19 @@ function _early(kind, url, ctrl, ask, got){
 function nwsFetch(){
   if(NWS.busy) return NWS.busy;
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),6000);
-  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{
-    const list=nwsRead(j), floods=nwsFloods(j)||[], at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
+  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.json()).catch(()=>null)).then(j=>{
+    // While the Weather Service does not answer, the error of our server holds the newest list it has read as last. The alerts on it
+    // are named too, for a phone that knows none yet, and the check still counts as failed.
+    const d=j&&j.last||j, list=nwsRead(d), floods=nwsFloods(d)||[], at=d?Math.min(Date.now(),Date.parse(d.at)||0):0, age=Date.now()-at;
     // An answer older than the one we hold tells us nothing new, so it does not replace it.
-    if(list && at && Date.now()-at<=NWS_MAX_AGE && at>=NWS.at){
-      NWS.list=list; NWS.floods=floods; NWS.at=at; NWS.failed=false;
+    const ok=d===j && age<=NWS_MAX_AGE, take=list && at && at>=NWS.at && (ok || d!==j);
+    if(take){
+      if(!ok) list.concat(floods).forEach(a=>{ if(!a.end) a.to-=age; });   // one without an end of its own counts from that reading
+      NWS.list=list; NWS.floods=floods; NWS.at=at;
       try{ localStorage.setItem(NWS_KEY,JSON.stringify({at,list,floods})); }catch(e){}
-    } else {
-      NWS.failed=true;
-      clearTimeout(NWS.retry); NWS.retry=setTimeout(nwsRefresh,60e3);
     }
+    NWS.failed=!(take && ok);
+    if(NWS.failed){ clearTimeout(NWS.retry); NWS.retry=setTimeout(nwsRefresh,60e3); }
   }).finally(()=>{ clearTimeout(t); NWS.busy=null; });
   return NWS.busy;
 }

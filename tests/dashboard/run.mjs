@@ -70,7 +70,8 @@ class Element {
   closest() { return null; } querySelector() { return null; } getAttribute() { return null; } setAttribute() {} focus() {}
 }
 
-// d: { at, wx, hours, alerts, alertsAge, water, slug, island, closed, trails, home, events, house, feature: the ids a hotel put first }. null for wx, alerts or water is a feed that does not answer
+// d: { at, wx, hours, alerts, alertsAge, water, slug, island, closed, trails, home, events, house, feature: the ids a hotel put first }. null for wx, alerts or water is a feed that does not answer.
+// last: { at, features }, the list our server hands on with its error while alerts is null (tests/nws/last_alerts.mjs)
 async function open(d = {}) {
   const day = { at: hst(8), wx: weather(), alerts: [], alertsAge: 0, water: water(), closed: {}, trails: {}, ...d };
   let now = day.at, n = 0;
@@ -79,7 +80,7 @@ async function open(d = {}) {
   el('view-today').hidden = true;
   const answer = u => {
     if (u.searchParams.get('k') === 'hours') return day.hours;
-    if (u.pathname === '/api/wx') return u.searchParams.get('k') === 'alerts' ? day.alerts && { at: new Date(now - day.alertsAge).toISOString(), features: day.alerts } : day.wx;
+    if (u.pathname === '/api/wx') return u.searchParams.get('k') === 'alerts' ? day.alerts ? { at: new Date(now - day.alertsAge).toISOString(), features: day.alerts } : day.last && { error: 'upstream', last: day.last } : day.wx;
     if (u.pathname === '/api/water') return day.water && { at: new Date(now - (day.waterAge || 0)).toISOString(), ...day.water };
     if (u.pathname === '/api/events') return day.events && { events: day.events };
     if (u.pathname.startsWith('/partner-config/')) return { island: day.island };
@@ -90,7 +91,7 @@ async function open(d = {}) {
     location: { hostname: 'oceansafety.app', search: '', origin: 'https://oceansafety.app' }, localStorage: { getItem: () => null, setItem() {} },
     document: { getElementById: el, querySelector: q => q === '.viewtabs button[data-view="today"]' ? tab : null, querySelectorAll: () => [], addEventListener() {}, body: new Element() },
     addEventListener: (k, f) => { (listen[k] ||= []).push(f); },
-    fetch: async url => { const u = new URL(url, 'https://oceansafety.app/'), body = answer(u); asked.push(u.pathname + u.search); if (!body) throw new Error('no answer'); return { ok: true, status: 200, json: async () => structuredClone(body) }; },
+    fetch: async url => { const u = new URL(url, 'https://oceansafety.app/'), body = answer(u); asked.push(u.pathname + u.search); if (!body) throw new Error('no answer'); return { ok: !body.error, status: body.error ? 502 : 200, json: async () => structuredClone(body) }; },
     setTimeout: (f, ms = 0) => { timers.set(++n, { f, at: now + ms }); return n; }, clearTimeout: id => { timers.delete(id); },
     setInterval: (f, ms) => { every.push({ f, ms, at: now + ms }); return 0; },
     open: () => ({ document: { open() {}, write: h => printed.push(h), close() {} }, focus() {}, print() {} }),
@@ -248,6 +249,26 @@ for (const [day, d] of [['alerts do not answer', { alerts: null }], ['alerts are
   ok(D.list('Beaches').off.includes(NAME.hanalei) && D.list('Beaches').rows.every(r => r.label === 'Check alerts'), `${day}: ${D.list('Beaches').text}`);
   await D.pass(3.1 * 36e5);
   ok(!D.list('Beaches').off && D.list('Beaches').rows.every(r => r.label === 'Check alerts'), `${day}: past its end ${D.list('Beaches').text}`);
+}
+// ... and when it fails from the start, the alerts of the last list our server has read, two hours old, are named all the same
+{
+  const held = features => ({ at: new Date(hst(6)).toISOString(), features }), north = alert(WARNING, hst(5), hst(12), [NORTH], 'North facing shores of Kauai.');
+  const D = await open({ alerts: null, last: held([north]) }), day = 'last list of our server';
+  await always(D, day);
+  ok(D.strip().length === 2 && D.strip()[0].text.startsWith(WARNING) && D.strip()[1].text.startsWith('Surf alerts could not be checked. Last checked Sun Dec 27, 6 AM.'), `${day}: the top says ${JSON.stringify(D.strip())}`);
+  ok(D.list('Beaches').off.includes(NAME.hanalei) && D.list('Beaches').rows.every(r => r.label === 'Check alerts'), `${day}: ${D.list('Beaches').text}`);
+  D.day.alerts = []; await D.pass(61e3);
+  ok(!D.strip().length && D.list('Beaches').rows.every(r => r.label === 'Flat surf'), `${day}: the feed is back without an alert and the top says ${JSON.stringify(D.strip())}`);
+  // a fresh list counts as a failed check too
+  const G = await open({ alerts: null, last: { ...held([north]), at: new Date(hst(8) - 6e5).toISOString() } });
+  ok(G.strip().length === 2 && G.strip()[1].text.startsWith('Surf alerts could not be checked. Last checked Sun Dec 27, 7:50 AM.'), `${day}, ten minutes old: ${JSON.stringify(G.strip())}`);
+  // a list this tab read later than that one counts for more
+  const E = await open(); E.day.alerts = null; E.day.last = held([north]); await E.pass(60 * 6e4);
+  ok(E.strip().length === 1 && E.strip()[0].text.startsWith('Surf alerts could not be checked. Last checked Sun Dec 27, 8 AM.') && !E.list('Beaches').off, `${day}, older than the tab's own: ${JSON.stringify(E.strip())}`);
+  // an alert without an end of its own runs a day from the hour of the list
+  const F = await open({ alerts: null, last: held([{ properties: { event: 'Tsunami Warning', status: 'Actual', messageType: 'Alert', geocode: { UGC: ['HIC007'] }, description: '' } }]) });
+  await F.pass(21.9 * 36e5); ok(F.strip().length === 2 && F.strip()[0].text.startsWith('Tsunami Warning for'), `${day}, just under a day: ${JSON.stringify(F.strip())}`);
+  await F.pass(.2 * 36e5); ok(F.strip().length === 1 && F.strip()[0].text.startsWith('Surf alerts could not be checked.'), `${day}, over a day: ${JSON.stringify(F.strip())}`);
 }
 
 // ---- 6. an alert that starts this afternoon
