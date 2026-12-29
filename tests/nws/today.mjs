@@ -167,7 +167,7 @@ console.log(`failed check     ${Object.keys(bad).join(', ')}: every page says so
 // Rough sea and no alert, and no sea reading: the page's own warnings still show, checked or not.
 for (const [sea, re] of [[9, /running high/], [null, /unavailable/]]) for (const f of [body(by.all_clear), null]) await each(pages.filter((p, i) => i % 9 === 0 && !p.html.includes('"category": "noswim"')), by.all_clear.now, f, { sea }, (p, r) => ok(re.test(r.body), `sea ${sea} ${p.id}: "${r.body}"`));
 // A value the feed did not give reads n/a, never 0. Without wind, or with no answer at all, the page says so.
-for (const [name, air, want] of [['no air, rain or UV', { ...AIR, air: null, rain: null, uv: null }, '0.8 ftSurf 6 mphWind n/aAir n/aUV'], ['no wind', { ...AIR, wind: null }, 'Conditions are unavailable right now.'], ['no answer', null, 'Conditions are unavailable right now.']]) {
+for (const [name, air, want] of [['no air, rain or UV', { ...AIR, air: null, rain: null, uv: null }, '0.8 ftOpen sea 6 mphWind n/aAir n/aUV'], ['no wind', { ...AIR, wind: null }, 'Conditions are unavailable right now.'], ['no answer', null, 'Conditions are unavailable right now.']]) {
   const t = await tab(by.all_clear.now, body(by.all_clear), { air }), p = pages.find((x) => x.id === 'poipu');
   await t.page.goto(`https://os.test/${p.t}/${p.id}`, { waitUntil: 'domcontentloaded' });
   await t.page.waitForSelector('.cond .metrics, .cond .cond-fail', { timeout: 15000 });
