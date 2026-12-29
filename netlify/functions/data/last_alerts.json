@@ -1,24 +1,6 @@
 {
- "at": "2026-12-29T06:31:34.000Z",
+ "at": "2026-12-29T12:29:57.186Z",
  "features": [
-  {
-   "properties": {
-    "geocode": {
-     "UGC": [
-      "HIZ053",
-      "HIZ054"
-     ]
-    },
-    "event": "High Surf Advisory",
-    "status": "Actual",
-    "messageType": "Update",
-    "onset": "2026-12-28T15:09:00-10:00",
-    "effective": "2026-12-28T15:09:00-10:00",
-    "ends": "2026-12-29T06:00:00-10:00",
-    "expires": "2026-12-29T04:15:00-10:00",
-    "description": "...HIGH SURF WARNING FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND NORTH FACING SHORES OF MAUI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF BIG ISLAND...\n\nA large to extra large, long to medium period northwest swell will\nhold through the evening, producing extra-large surf along north and\nwest facing shores of most islands through tonight. The swell will\nslowly lower over the next few days.\n\n* WHAT...Large surf of 12 to 16 feet.\n\n* WHERE...North facing shores of Big Island.\n\n* WHEN...Until 6 AM HST Tuesday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
-   }
-  },
   {
    "properties": {
     "geocode": {
@@ -44,6 +26,24 @@
     "ends": "2026-12-29T06:00:00-10:00",
     "expires": "2026-12-29T04:15:00-10:00",
     "description": "...HIGH SURF WARNING FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND NORTH FACING SHORES OF MAUI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF BIG ISLAND...\n\nA large to extra large, long to medium period northwest swell will\nhold through the evening, producing extra-large surf along north and\nwest facing shores of most islands through tonight. The swell will\nslowly lower over the next few days.\n\n* WHAT...Extra large surf of 25 to 35 feet along north facing\nshores. Large surf between 18 to 24 feet along west facing\nshores.\n\n* WHERE...North and west facing shores of Niihau, Kauai, Oahu, and\nMolokai and north facing shores of Maui.\n\n* WHEN...Until 6 AM HST Tuesday.\n\n* IMPACTS...Very High...Expect ocean water surging and sweeping\nacross beaches, coastal benches, and lava flows creating the\npotential for impacts to coastal properties and infrastructure,\nincluding roadways. Powerful longshore and rip currents will be\npresent at most beaches. Large breaking waves and strong\ncurrents may impact harbor entrances and channels causing\nchallenging boat handling."
+   }
+  },
+  {
+   "properties": {
+    "geocode": {
+     "UGC": [
+      "HIZ053",
+      "HIZ054"
+     ]
+    },
+    "event": "High Surf Advisory",
+    "status": "Actual",
+    "messageType": "Update",
+    "onset": "2026-12-28T15:09:00-10:00",
+    "effective": "2026-12-28T15:09:00-10:00",
+    "ends": "2026-12-29T06:00:00-10:00",
+    "expires": "2026-12-29T04:15:00-10:00",
+    "description": "...HIGH SURF WARNING FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI AND NORTH FACING SHORES OF MAUI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF BIG ISLAND...\n\nA large to extra large, long to medium period northwest swell will\nhold through the evening, producing extra-large surf along north and\nwest facing shores of most islands through tonight. The swell will\nslowly lower over the next few days.\n\n* WHAT...Large surf of 12 to 16 feet.\n\n* WHERE...North facing shores of Big Island.\n\n* WHEN...Until 6 AM HST Tuesday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
    }
   }
  ]
