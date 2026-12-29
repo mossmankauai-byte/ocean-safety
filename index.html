@@ -8053,6 +8053,7 @@ function shCardOf(o){
   if(o.kind === 'beach' && s && s.id === o.id){
     if(o.said){ m.call = shT(s.call.replace(/ today$/, '')); m.k = /^Stay/.test(s.call) ? 'red' : /^Calm/.test(s.call) ? 'green' : 'amber'; m.stamp = shNow(s.at, true); }
     else if(!s.shut) m.call = '';
+    if(s.shut) m.tip = '';   // what is good about the place can wait until the park is open
     if(!s.live) m.does = m.tiles = m.chips = [];
   } else if(m.now) m.stamp = shNow(new Date(NWS.at || Date.now()), true);
   return m;
@@ -8110,7 +8111,8 @@ function shBuild(){
 function shDraw(){
   var o = _shCur, el = document.getElementById('shSheet'); if(!o || !el) return;
   if(o.pic && !shPicOk(o)){ o.pic = false; return shBuild(); }
-  var m = o.make(); o.said = !!m; o.text = m || o.plain;
+  var m = o.make(); o.said = !!m;
+  o.text = m || (o.kind === 'beach' && window._shSays && _shSays.id === o.id && _shSays.shut ? o.plain.replace('. ', '. ' + shT(PARK_SHUT) + shStops()[0]) : o.plain);
   // Under the picture the text names the place. It says the call too when that is to stay out, and with any alert or advisory.
   o.cap = o.pic && m && !_shSays.loud ? o.name + ', ' + shIsle() + shStops()[0] + shT('Conditions change, so open the live reading before you go:') : o.text;
   el.querySelector('.sh-msg').innerHTML = '<span>' + shEsc(o.cap) + '</span> <u>' + shEsc(shLink(o.kind, o.id, 'msg').replace(/^https?:\/\//, '').replace(/[?&]via=msg/, '')) + '</u>';

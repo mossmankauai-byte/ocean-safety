@@ -35,6 +35,11 @@ read at an offset around the hit.
   name and day in the words of the card (`_advSays`). After a change there, to a verdict, or to the alert
   code, run `node tests/share/run.mjs`: it reads every message in three languages under past alerts and
   made up advisories, and clicks Share inside another site's page.
+- Share on a place card sends the card itself, as a picture with a short text and the link, where the phone's share menu takes one. `share-card.js` reads the open
+  card (`#sc`) and draws it on the phone; its head says what is left out and why (the sunscreen check, anything paid, buttons, what is wrong an hour later). The
+  call, its day and its hour come from the message (`shCardOf` in `index.html`), so the two never differ. A photo without a credit stays out. After a change to
+  that file bump `OS_SHARECARD_V`. After a change to it, or to the markup of a card (tiles, chips, notices, `data-sc`), run `node tests/share/card.mjs`: it
+  shares every card of four islands (four to eight minutes, `--only=kauai` for one).
 - Text your group on the beach pages is `convert.js`. The words on each button come from the page
   itself: `data/convert-pages.json` picks the line and `scripts/build_convert.py` writes it, and stops
   when the page no longer says it. After a change to any of these, run `node tests/share/pages.mjs`.

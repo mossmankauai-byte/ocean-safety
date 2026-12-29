@@ -51,7 +51,8 @@ function scRead(o){
   }
   // What people do here, as marked on the photo. Never beside a call to stay out.
   if(m.k !== 'red') Array.prototype.forEach.call(sc.querySelectorAll('.ibs-hero .ib-hero'), function(t){
-    var i = t.querySelector('img'); if(i) m.does.push({ img: i.getAttribute('src'), t: tx(t), k: /amber|red|green/.exec(t.className)[0] });
+    var i = t.querySelector('img'), k = /amber|red|green/.exec(t.className);
+    if(i && k) m.does.push({ img: i.getAttribute('src'), t: tx(t), k: k[0] });     // grey ones, at a closed park, say nothing of the day
   });
   var tiles = own('.pc-tiles'), chips = own('.pc-chips');
   if(tiles) Array.prototype.forEach.call(tiles.querySelectorAll('.pc-tile'), function(t){
