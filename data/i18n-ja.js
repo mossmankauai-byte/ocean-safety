@@ -316,7 +316,7 @@ window.I18N.ja=Object.assign(window.I18N.ja||{},{
 "Powerful shorebreak that drives bodies into shallow sand; neck and back injuries happen here. No lifeguard. Watch from the sand unless you are an experienced bodysurfer.": "強い岸近くの波が体を浅い砂地に叩きつけ、首や背中のけがが起きています。ライフガードなし。経験豊富なボディサーファーでない限り、砂浜から見てください。",
 "A wide Lāʻie beach named for its shorebreak, close to the Polynesian Cultural Center.": "岸近くの波にちなんで名付けられた、ポリネシア・カルチャー・センター近くのラーイエの広いビーチ。",
 "Roadside and small lot off Kamehameha Hwy in Lāʻie, near the Polynesian Cultural Center.": "ポリネシア・カルチャー・センター近く、ラーイエのカメハメハ・ハイウェイ沿いに路肩と小さな駐車場。",
-"No lifeguard on the State list. Crowded surf lineup and currents when south swell arrives in summer.": "州のリストではライフガードなし。夏に南うねりが来るとサーファーで混み合い、流れも生じます。",
+"Crowded surf lineup and currents when south swell arrives in summer.": "夏に南うねりが来るとサーファーで混み合い、流れも生じます。","Do not count on a lifeguard. The Navy runs this beach and has lifeguards of its own, but we have not confirmed their days and hours. Look for one on duty before you get in.": "ライフガードを当てにしないでください。このビーチは海軍が管理し、独自のライフガードを置いていますが、監視の日と時間は確認できていません。海に入る前に、監視中のライフガードがいるか確かめてください。",
 "A long Kalaeloa beach with gentle longboard waves, popular with beginner surfers.": "穏やかなロングボードの波がある、カラエロアの長いビーチ。初心者サーファーに人気。",
 "Free lot at the beach in Kalaeloa, past the old Barbers Point gate, with restrooms and showers.": "カラエロアの旧バーバーズ・ポイントのゲートを過ぎたビーチに無料駐車場。トイレとシャワーあり。",
 "Iconic crater hike with 360° Waikīkī and South Shore views from an old military bunker at the summit. Switchbacks, tunnels and stairs. Out-and-back.": "山頂の旧軍用掩体からワイキキとサウスショアを360度見渡せる、象徴的なクレーターハイク。つづら折り、トンネル、階段があり、往復コースです。",

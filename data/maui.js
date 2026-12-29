@@ -1661,7 +1661,8 @@
     "parking": "Cove Park has a small lot that fills fast; Kalama Park next door has a large free lot with restrooms. Check for new South Maui paid parking zones.",
     "intents": [
       "walk",
-      "sunset"
+      "sunset",
+      "surf"
     ],
     "tip": "Kīhei's surf school cove. Small, slow waves make it the busiest learn to surf spot on Maui, with Kalama Park's lawns and playground beside it.",
     "pois": [],

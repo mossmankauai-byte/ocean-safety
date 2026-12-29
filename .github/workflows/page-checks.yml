@@ -18,6 +18,7 @@ name: Page checks
 # And the Dashboard names a surf alert, a closed park and a closed trail to hotel staff, and never offers one of them.
 # And a species page keeps room for its photo, so the text below does not jump when the picture arrives.
 # And the page on what is open on holidays has the right days off, and calls no place open that we know nothing of.
+# And a surf school's prices and ages are on the pages for beginners as its own website lists them.
 # And the daily job writes what its feeds say, with the day, and nothing it could not read.
 
 on:
@@ -64,6 +65,10 @@ jobs:
         run: python3 scripts/test_holiday_page.py
       - name: The guide on the best time to visit has the State's visitor numbers and NOAA's weather
         run: python3 scripts/build_best_time.py --check
+      - name: The lists of beaches hold the beaches whose records fit, and call none the best or safe
+        run: python3 scripts/test_best_pages.py
+      - name: The pages on where to learn to surf give each school's prices and ages as they were read
+        run: python3 scripts/test_surf_schools.py
       - name: No page gives a lifeguard to a beach that has none
         run: python3 scripts/test_tower_lines.py
       - name: No card or list calls a park free that charges visitors

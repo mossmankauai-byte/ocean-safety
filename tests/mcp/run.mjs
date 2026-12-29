@@ -642,6 +642,42 @@ check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, 
   check(!ALL.some((b) => b.park_closed && !(b.park_closed.by && /^\d{4}-\d\d-\d\d$/.test(b.park_closed.on))), 'closed park', 'a closure without its agency or date');
 }
 
+// ── what is said of the lifeguard at each beach, by its record. A tower that has no lifeguard on some days is never called staffed daily ──
+{
+  const LABEL = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, not always staffed', none: 'No lifeguard' }, seen = {};
+  for (const b of ALL.filter((x) => !x.park_closed)) {
+    const x = (await rpc('tools/call', { name: 'get_beach', arguments: { beach: b.id } })).structuredContent;
+    seen[b.lifeguard] = (seen[b.lifeguard] || 0) + 1;
+    check(x.id === b.id && x.lifeguard === LABEL[b.lifeguard] && x.lifeguard_hours === b.lifeguard_hours, `lifeguard at ${b.id}`, `${b.lifeguard} reads "${x.lifeguard}", ${x.lifeguard_hours}`);
+  }
+  check(Object.keys(seen).length === 3 && Math.min(...Object.values(seen)) >= 5, 'lifeguards', `not every kind of tower was seen: ${JSON.stringify(seen)}`);
+}
+
+// ── where people learn to surf: each beach with its line, the breaks that are not for a first lesson named as such, and the page of the schools ──
+{
+  const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/surf_schools.json'), 'utf8')), PAGE = { kauai: 'kauai', oahu: 'oahu', maui: 'maui', hawaii: 'big-island' };
+  const call = async (args) => (await rpc('tools/call', { name: 'find_beaches', arguments: { activity: 'surf', ...args } })).structuredContent;
+  for (const [i, k] of Object.entries(PAGE)) {
+    const where = `surf lessons, ${i}`, s = await call({ island: i }), all = await call({ island: i, include_hazard_only: true }), rows = [...s.beaches, ...(s.surf_lessons_at_a_hazard_beach || [])];
+    check(s.surf_schools.page === `${SITE}/${k}/best/${k}-beginner-surf-beaches` && s.surf_schools.schools === S[i].schools.length + S[i].also.length, where, `the page of the schools is ${JSON.stringify(s.surf_schools)}`);
+    for (const id of Object.keys(S[i].spots)) {
+      const x = rows.filter((r) => r.id === id), b = ALL.find((r) => r.id === id);
+      check(x.length === 1 && all.beaches.filter((r) => r.id === id && r.surf_lessons).length === 1, where, `${id} is there ${x.length} times`);
+      check(x[0]?.surf_lessons && !/[{}]/.test(x[0].surf_lessons) && !x[0].not_for_a_first_surf_lesson, where, `${id} has no line on its lessons: ${x[0]?.surf_lessons}`);
+      check(!b.hazard_only || (s.surf_lessons_at_a_hazard_beach.includes(x[0]) && x[0].hazard === b.hazard), where, `${id} is a hazard beach and is not named as one`);
+    }
+    for (const id of Object.keys(S[i].not_first)) {
+      const x = all.beaches.find((r) => r.id === id) || (await rpc('tools/call', { name: 'get_beach', arguments: { beach: id } })).structuredContent;
+      check(x.id === id && x.not_for_a_first_surf_lesson && !x.surf_lessons, where, `${id} is not marked as no place for a first lesson`);
+    }
+    check(!('surf_lessons_at_a_hazard_beach' in all), where, 'names a hazard beach twice');
+    houseRules(JSON.stringify([s, all]), where);
+  }
+  const one = (await rpc('tools/call', { name: 'get_beach', arguments: { beach: 'hanalei' } })).structuredContent, dry = (await rpc('tools/call', { name: 'get_beach', arguments: { beach: 'kee' } })).structuredContent;
+  check(one.surf_lessons && one.surf_schools.schools === 10 && !dry.surf_lessons && !dry.surf_schools, 'surf lessons', 'the facts of one beach leave them out, or a beach without lessons has them');
+  check(!(await rpc('tools/call', { name: 'find_beaches', arguments: { activity: 'swim', island: 'kauai' } })).structuredContent.surf_schools, 'surf lessons', 'stand in an answer on swimming');
+}
+
 // ── a beach with a standing hazard and a caution as well (Polihale, Yokohama Bay): the caution can be a closure notice ──
 {
   const both = ALL.filter((b) => b.hazard && b.caution);

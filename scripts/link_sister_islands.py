@@ -61,7 +61,7 @@ TOPICS = {
     "Sunrise by month": {k: f"{k}/best/{k}-sunrise-beaches" for k in ("kauai", "maui", "oahu", "big-island")},
     "Tide pools": {k: f"{k}/best/{k}-tide-pools" for k in ("kauai", "oahu", "big-island")},
     "Boogie boarding beaches": {k: f"{k}/best/{k}-boogie-boarding-beaches" for k in ("kauai", "maui", "oahu")},
-    "Beginner surf beaches": {k: f"{k}/best/{k}-beginner-surf-beaches" for k in ("maui", "oahu")},
+    "Beginner surf beaches": {k: f"{k}/best/{k}-beginner-surf-beaches" for k in ("kauai", "maui", "oahu", "big-island")},
     **{m: {"kauai": f"guide/kauai-in-{m.lower()}", "maui": f"maui/guide/maui-in-{m.lower()}", "oahu": f"oahu/guide/oahu-in-{m.lower()}",
            "big-island": f"big-island/guide/big-island-in-{m.lower()}"}
        for m in "January February March April May June July August September October November December".split()},

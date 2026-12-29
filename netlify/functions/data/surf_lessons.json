@@ -1,0 +1,53 @@
+{
+ "_why": "Written by scripts/surf_schools.py from scripts/data/surf_schools.json, never by hand.",
+ "read": "2026-12-28",
+ "lessons": {
+  "hanalei": "Aloha Surfing School, Hanalei Surf Co., Hanalei Surf School and Hawaiian Surfing Adventures teach here. In this bay the State allows an instructor no more than four students at a time. Winter north swell brings big surf.",
+  "poipu": "Alekona Kauai, Hoku Water Sports, Kauai Surf School, Poipu Beach Surf School and Poipu Surf Lessons teach about a third of a mile west of the beach park, in front of Kiahuna Plantation and the Sheraton. The lifeguard towers are at the beach park.",
+  "kalapaki": "Kauai Beach Boys teaches here, in a protected bay.",
+  "waikiki": "12 of the 17 surf schools we found on Oʻahu teach here. The beginner breaks, Canoes and Queens, are outside the swim zone, and many boards share the water.",
+  "chuns_reef": "North Shore Oahu Surf School teaches here or at Puaʻena Point, by the waves of the day. The break is popular with longboarders and learning surfers, over a shallow reef.",
+  "haleiwa_beach_park": "North Shore Oahu Surf School and Uncle Bryan's Sunset Suratt Surf Academy teach at Puaʻena Point, about 0.3 miles north of this park.",
+  "white_plains": "Gentle longboard waves, popular with beginner surfers. We found no surf school that teaches visitors here.",
+  "kihei_cove_park": "The busiest place to learn on Maui, with small, slow waves. Big Kahuna Adventures, Learn to Surf Maui, Maui Beach Boys, Maui Waveriders, Surf Club Maui and Surf Shack Maui teach here or in front of Kalama Park next door.",
+  "launiupoko": "A gentle outside break draws beginner surfers. Goofy Foot Surf School teaches 0.7 miles north, at Guardrails by mile marker 19.",
+  "ukumehame": "Maui Beach Boys, Maui Surf Clinics, Maui Surf Lessons, Maui Surfer Girls, Rivers to the Sea and Zack Howard Surf teach here, at the break called Thousand Peaks. Tiger sharks are seen more often along this stretch: stay out of murky water, and out of the water at dawn and dusk.",
+  "kahaluu": "Go Surf Hawaiʻi, Hawaii Lifeguard Surf Instructors, Kahaluʻu Bay Surf & Sea, Kona Mike's Surf Adventures and Kona Town Surf Adventures teach here or start beside the bay. By the State's rule of 2022 lessons keep to one zone of the bay, with at most four schools and four students each in the water."
+ },
+ "not_first": {
+  "pakala": "A point break for experienced surfers. Rocky, with currents and no lifeguard.",
+  "ehukai_pipeline": "Pipeline breaks over a shallow, jagged reef a few feet from shore. For experts only.",
+  "sunset_beach": "Strong, fast rip currents, and large surf in winter.",
+  "makaha": "Powerful waves and a dumping shorebreak on west and northwest swells, mainly from fall to winter.",
+  "sandy_beach": "Waves pitch onto hard sand here. For experienced bodysurfers and bodyboarders only.",
+  "hookipa": "Expert only water, with a rock and reef ledge, strong rip currents and heavy shorebreak.",
+  "honolua_bay": "A powerful big wave break from October to April, with strong currents, a boulder entry and no lifeguard.",
+  "honolii": "The surf break of the Hilo side, with a rocky bottom, rip currents and a river mouth. For surfers who know it."
+ },
+ "schools": {
+  "kauai": {
+   "page": "https://oceansafety.app/kauai/best/kauai-beginner-surf-beaches",
+   "schools": 10,
+   "group_lesson": "$90 to $175",
+   "private_lesson_from": "$125 to $300"
+  },
+  "oahu": {
+   "page": "https://oceansafety.app/oahu/best/oahu-beginner-surf-beaches",
+   "schools": 17,
+   "group_lesson": "$90 to $149",
+   "private_lesson_from": "$135 to $300"
+  },
+  "maui": {
+   "page": "https://oceansafety.app/maui/best/maui-beginner-surf-beaches",
+   "schools": 13,
+   "group_lesson": "$85 to $125",
+   "private_lesson_from": "$150 to $289"
+  },
+  "hawaii": {
+   "page": "https://oceansafety.app/big-island/best/big-island-beginner-surf-beaches",
+   "schools": 6,
+   "group_lesson": "$124 to $139",
+   "private_lesson_from": "$199 to $229"
+  }
+ }
+}
