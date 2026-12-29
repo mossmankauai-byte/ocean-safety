@@ -15,7 +15,8 @@ Rules
     gate and hours. The pages in ASKED say "Closures", which is what they report: what
     the notices of the County and the State held on the day we read them.
   * The title never says a beach is safe. Spots that are not swimming beaches
-    get "Hazard Check", never "Swim Conditions".
+    get "Hazard Check", never "Swim Conditions". Which ones is read from each page's own
+    record (marked); HAZARD adds to it. scripts/test_no_swim_titles.py checks every page.
   * The dated sentence the daily job writes (prerender_conditions.dated_lead) stays
     in front of the description; this script only rewrites what follows it.
   * Idempotent: running it twice changes nothing the second time.
@@ -33,7 +34,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TREES = {"today": "Kauaʻi", "maui/today": "Maui", "oahu/today": "Oʻahu", "big-island/today": "Hawaiʻi Island"}
 PLAIN_ISLAND = {"Hawaiʻi Island": "Big Island"}
 SKIP = {"index", "dangerous-beaches", "how-we-score"}
-# Spots whose own record says they are not a swimming beach.
+# The mark in a page that the place is not for swimming: its own record, or the banner under the title.
+MARK_RE = re.compile(r'"category":\s*"noswim"|<div class="noswim">')
+# Spots treated the same way, picked by hand. Some have no mark on the page. A page with the mark needs no line here.
 HAZARD = {
     "today": {"brennecke", "kalihiwai", "lumahai", "pakala", "polihale", "queens_bath", "secret", "wainiha", "hanamaulu"},
     "maui/today": {"tavares", "kahului_harbor", "koki", "kihei_cove_park"},
@@ -98,6 +101,11 @@ def name_of(h):
     return None
 
 
+def marked(h):
+    """True when the page's own record or its banner says that this is not a swimming beach."""
+    return bool(MARK_RE.search(h))
+
+
 def title_for(name, isl, hazard):
     kind = "Live Surf and Hazard Check" if hazard else "Live Surf and Swim Conditions"
     t = f"{name} Today: {kind}, {isl}"
@@ -119,8 +127,8 @@ def asked_title(tree, stem, name, isl):
 
 
 def tail_for(name, isl, shore, hazard, old_tail):
-    p = plain(name)
-    alias = "" if p == name else (f" or {plain(name.split(' (')[0])}" if "(" in name else f" ({p})")
+    p, base = plain(name), name.split(" (")[0]
+    alias = "" if p == name else f" ({p})" if "(" not in name else "" if plain(base) == base else f" or {plain(base)}"
     pi = PLAIN_ISLAND.get(isl)
     where = f"{shore}, {isl}" + (f" ({pi})" if pi else "")
     if hazard:
@@ -133,17 +141,21 @@ def tail_for(name, isl, shore, hazard, old_tail):
 
 
 def fix(path, tree, isl):
-    h = path.read_text(encoding="utf-8")
+    return fixed(path.read_text(encoding="utf-8"), tree, path.stem, isl)
+
+
+def fixed(h, tree, stem, isl):
+    """The page with its title and description written again: "" when nothing changes, None for a page with no beach name or shore."""
     name = name_of(h)
     tag = TAG_RE.search(h)
     if not name or not tag:
         return None
     name, shore = html.unescape(name), html.unescape(tag.group(1)).strip()
-    hazard = path.stem in HAZARD[tree]
-    title = asked_title(tree, path.stem, name, isl)
+    hazard = stem in HAZARD[tree] or marked(h)
+    title = asked_title(tree, stem, name, isl)
     if not title:
         title = html.unescape(TITLE_RE.search(h).group(0)[7:-8]) if LISTED in h else title_for(name, isl, hazard)
-    oq = OPEN_Q.get((tree, path.stem))
+    oq = OPEN_Q.get((tree, stem))
     m = DESC_RE.search(h)
     cur = html.unescape(m.group(2))
     lm = LEAD_RE.match(cur)
@@ -151,11 +163,11 @@ def fix(path, tree, isl):
     tail = cur[len(lead):]
     if oq:
         tail = oq[1]
-    elif hazard and tail.startswith("Swimming conditions today:"):
-        tail = tail_for(name, isl, shore, hazard, "Today")
-    elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
+    elif tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail:
+        tail = tail_for(name, isl, shore, hazard, "Today")       # our own stock line: written again, so a changed record or rule reaches it
+    else:
         tail = tail_for(name, isl, shore, hazard, tail)
-    if (tree, path.stem) in ASKED:
+    if (tree, stem) in ASKED:
         tail = tail.replace("Swimming conditions today: live waves,", "Swimming conditions today: closure notices, live waves,", 1)
     def kept(mm):
         lm = LEAD_RE.match(html.unescape(mm.group(2)))

@@ -310,6 +310,11 @@ read at an offset around the hit.
   beach on no list: only that we found it on none, and on which day. After a change to the list, to a `park_closed`, to `OPEN_NOTES` or to the `status` of a trail run
   `python3 scripts/build_hawaii_pages.py --only=beach-closures`, `python3 scripts/live_map.py`, `python3 scripts/add_open_today_faq.py`, then `python3 scripts/test_closures.py`
   and `python3 scripts/test_open_notes.py`. The first check also fails 60 days after `read`: go through every list again, then change the day.
+- A beach page whose own record is marked as not for swimming (`"category": "noswim"` in its `var B`, or the "Not a swimming beach" banner) offers
+  no swimming in its search title or description. `scripts/ctr_beach_meta.py` reads the mark from the page (`marked`), so a beach that gets it later needs no
+  line in `HAZARD`, which only adds to it. Until Dec 28 2026 the script went by that list alone, and 18 pages offered it, Sandy Beach and Pipeline among them.
+  After a change to a record run `python3 scripts/ctr_beach_meta.py`, then `python3 scripts/build_convert.py` (the "Text your group" message takes the words from the
+  description), then `python3 scripts/test_no_swim_titles.py`. The Japanese and Hindi titles come from `scripts/build_lang_pages.py` and are not checked there yet.
 - `guide/kauai-after-hurricane-lowell.html` names each beach park, trail, hotel and harbor on Kauaʻi that Hurricane Lowell (September 7, 2026) left closed,
   with the agency and the day. Its text is in `scripts/data/guide_content_kauai.json`, its search title and description, which name the month and what
   is still closed, in `scripts/data/ctr_meta_overrides.json`. When one opens again, its card, its line in `OPEN_NOTES` or its row in `closed`
