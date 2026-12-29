@@ -13,7 +13,9 @@ fulfillment: >
   island, fills one input, and the code updates as they choose. Choices are kept when they switch tabs.
   The full map asks for the business name and makes the site tag from it; the tag is shown under the field. The
   map code stays empty and its Copy button stays off, with the reason in visible text, until the name gives a
-  valid tag. The map code lets the framed guide open a phone's own share menu and copy text
+  valid tag. A link in a mail can bring the name with it (/embed/?island=maui&beach=baldwin&for=Blue+Reef+Dive+Shop):
+  the page then opens at the builder with the code ready, and a line there says that the link set it up. island=any ticks
+  "Ask visitors which island first", for a site about all four islands. The map code lets the framed guide open a phone's own share menu and copy text
   (allow="web-share; clipboard-write") and grants nothing else. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
   The live preview of the map loads the real app with ref=w-preview, so preview loads are counted under that tag
   and never under a site's own tag. The card previews count nothing.

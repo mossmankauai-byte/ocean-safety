@@ -528,6 +528,8 @@ read at an offset around the hit.
   never more than 4 km from the beach. Until Dec 27 2026 two beaches shared one whenever the models gave them the same numbers. Then Open-Meteo changed
   its cells, Sugar Beach in Kīhei showed the 8 feet of Kahului on a day with 2 of its own, and two Kauaʻi beaches showed nothing. `node tests/nws/cards_feed.mjs`
   measures every distance. The file is written by `node scripts/build_card_points.mjs`, which needs a network that lets it reach Open-Meteo's wave model.
+- A link in a mail opens the page of the free widget ready to copy: `/embed/?island=maui&beach=baldwin&for=Blue+Reef+Dive+Shop` fills in the island, the beach and
+  the name of the business, which makes the site's tag (`island=any` for a site about all four). The name of a person never goes into such a link. After a change to `embed/index.html` run `node tests/embed/run.mjs` (3 seconds).
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
