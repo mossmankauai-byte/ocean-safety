@@ -440,13 +440,22 @@
   // carries, so a card and the app flag the same beaches. One request for all of Hawaii, to the same
   // copy on our server the app reads, so the weather service never sees the visitor. The request
   // names no beach. null means the lookup did not work, or the copy is over 45 minutes old (the
-  // app's limit). The card then says so and shows nothing in its calm color.
-  function askSite(q){
+  // app's limit). While the weather service is down, the error of our server holds the newest list it
+  // has read as last: old is then when that was, and the card names the alerts on it too. In both cases
+  // it says that it could not check and shows nothing in its calm color (nwsUn).
+  function askSite(q,said){
     var o={},t=0;try{var ac=new AbortController();o.signal=ac.signal;t=setTimeout(function(){ac.abort();},7000);}catch(e){}
-    return fetch(SITE+q,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null;}).then(function(j){clearTimeout(t);return j;});
+    return fetch(SITE+q,o).then(function(r){return r.ok||said?r.json():null}).catch(function(){return null;}).then(function(j){clearTimeout(t);return j;});
   }
   function nwsGet(){
-    return askSite('/api/wx?k=alerts').then(function(j){var at=j?Date.parse(j.at):0,l=at&&Date.now()-at<=27e5?nwsRead(j):null;if(l)l.floods=nwsFloods(j);return l;}).catch(function(){return null;});
+    return askSite('/api/wx?k=alerts',1).then(function(j){var d=j&&j.last||j,at=d?Date.parse(d.at):0,l=at&&(d!==j||Date.now()-at<=27e5)?nwsRead(d):null;if(l)l.floods=nwsFloods(d);if(l&&d!==j)l.old=at;return l;}).catch(function(){return null;});
+  }
+  // The sentences of a card that could not check, or ''. On an alert of an old list only the second one stands (nwsSay).
+  function nwsUn(al){return al&&!al.old?'':'Could not check for a surf advisory. '+nwsLast(al);}
+  function nwsLast(al){return al&&al.old?'Last checked '+nwsDay(al.old)+'. ':'';}
+  function nwsDay(t){
+    var d=new Date(t),o={timeZone:'Pacific/Honolulu',weekday:'short',month:'short',day:'numeric'};
+    return d.toLocaleDateString('en-US',o).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:o.timeZone,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ');
   }
   // The State's open water advisories of this island (brown water, bacteria, sewage), from the copy on our server. The rule and the
   // words above are scripts/state_water.inc.js. null means it could not be read: the card then says nothing of them, as the app does.
@@ -470,8 +479,7 @@
       if(a&&(!hit||a.from<hit.from||(a.from===hit.from&&nwsRank(a)>nwsRank(hit))))hit=a;
     });
     if(!hit)return '';
-    var d=new Date(hit.from+(hit.from%864e5===36e6?6e4:0)),o={timeZone:'Pacific/Honolulu',weekday:'short',month:'short',day:'numeric'};
-    return 'A '+hit.ev+' starts '+d.toLocaleDateString('en-US',o).replace(/,/g,'')+', '+d.toLocaleTimeString('en-US',{timeZone:o.timeZone,hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,' ')+' (National Weather Service). ';
+    return 'A '+hit.ev+' starts '+nwsDay(hit.from+(hit.from%864e5===36e6?6e4:0))+' (National Weather Service). ';
   }
   // What a card says of the alerts. ev: the one in effect, or ''. big: its words when it is a tsunami or a storm alert, which the
   // card then gives in place of everything else. tell: the sentences for what is in effect. due: for a storm watch on its own and
@@ -480,7 +488,7 @@
     var ev=nwsFor(al,zone,fc),big=NWS_WORDS[ev],w=al?nwsWatch(al,{isl:ik},Date.now()):null,is=function(x){return 'A '+x+' is in effect (National Weather Service). ';},due=ev?'':nwsDue(al,zone,fc);
     if(big&&w&&(w.ev!=='Hurricane Watch'||!/^Tropical/.test(ev)))w=null;
     var ww=w&&NWS_WORDS[w.ev];
-    return {ev:ev,big:big,tell:ev?is(ev)+(big?big.call+'. '+big.act+' ':'')+(w?is(w.ev):''):'',due:(w&&!ev?is(w.ev)+ww.call+'. '+ww.act+' ':'')+due,
+    return {ev:ev,big:big,tell:ev?is(ev)+(big?big.call+'. '+big.act+' ':'')+(w?is(w.ev):'')+nwsLast(al):'',due:(w&&!ev?is(w.ev)+ww.call+'. '+ww.act+' ':'')+due,
       flag:big?ev:ev?'High surf':w?w.ev:due?'High surf expected':''};
   }
   // The flood alert in effect at this beach, or on the island for the overview (b null), or null. say: its sentences. out: a stream brings
@@ -541,18 +549,18 @@
       var t=[],add=function(s){t.push(t.length?s.toLowerCase():s);};
       if(b.shut)add('Park closed');
       if(b.cat==='n')add('Not a swimming beach');else if(b.cat==='h')add('Known hazards');
-      if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)add('Advisory not checked');
+      if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(nwsUn(al))add('Advisory not checked');
       F.flags.forEach(function(s){if(/^State/.test(s))t.push(s);else add(s);});
       flag.textContent=t.join(', ');
     }
     var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(ev?'':nwsUn(al))+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((!al||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((nwsUn(al)||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+nwsUn(al)+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';

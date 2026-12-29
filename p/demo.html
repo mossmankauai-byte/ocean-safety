@@ -4259,16 +4259,19 @@ function _early(kind, url, ctrl, ask, got){
 function nwsFetch(){
   if(NWS.busy) return NWS.busy;
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),6000);
-  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(j=>{
-    const list=nwsRead(j), floods=nwsFloods(j)||[], at=j?Math.min(Date.now(),Date.parse(j.at)||0):0;
+  NWS.busy=_early('alerts','/api/wx?k=alerts',ctrl,()=>fetch('/api/wx?k=alerts',{signal:ctrl.signal,cache:'no-store'}).then(r=>r.json()).catch(()=>null)).then(j=>{
+    // While the Weather Service does not answer, the error of our server holds the newest list it has read as last. The alerts on it
+    // are named too, for a phone that knows none yet, and the check still counts as failed.
+    const d=j&&j.last||j, list=nwsRead(d), floods=nwsFloods(d)||[], at=d?Math.min(Date.now(),Date.parse(d.at)||0):0, age=Date.now()-at;
     // An answer older than the one we hold tells us nothing new, so it does not replace it.
-    if(list && at && Date.now()-at<=NWS_MAX_AGE && at>=NWS.at){
-      NWS.list=list; NWS.floods=floods; NWS.at=at; NWS.failed=false;
+    const ok=d===j && age<=NWS_MAX_AGE, take=list && at && at>=NWS.at && (ok || d!==j);
+    if(take){
+      if(!ok) list.concat(floods).forEach(a=>{ if(!a.end) a.to-=age; });   // one without an end of its own counts from that reading
+      NWS.list=list; NWS.floods=floods; NWS.at=at;
       try{ localStorage.setItem(NWS_KEY,JSON.stringify({at,list,floods})); }catch(e){}
-    } else {
-      NWS.failed=true;
-      clearTimeout(NWS.retry); NWS.retry=setTimeout(nwsRefresh,60e3);
     }
+    NWS.failed=!(take && ok);
+    if(NWS.failed){ clearTimeout(NWS.retry); NWS.retry=setTimeout(nwsRefresh,60e3); }
   }).finally(()=>{ clearTimeout(t); NWS.busy=null; });
   return NWS.busy;
 }

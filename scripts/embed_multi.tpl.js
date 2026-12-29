@@ -147,18 +147,18 @@ __FEED_FN__
       var t=[],add=function(s){t.push(t.length?s.toLowerCase():s);};
       if(b.shut)add('Park closed');
       if(b.cat==='n')add('Not a swimming beach');else if(b.cat==='h')add('Known hazards');
-      if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(!al)add('Advisory not checked');
+      if(hi)add('High surf');else if(due)t.push(/^High/.test(A.flag)&&t.length?'high surf expected':A.flag);else if(nwsUn(al))add('Advisory not checked');
       F.flags.forEach(function(s){if(/^State/.test(s))t.push(s);else add(s);});
       flag.textContent=t.join(', ');
     }
     var wave=R.wave,lv=R.lv,wd=R.wind,ux=R.uv;
     if(wd==null&&ux==null&&lv<0){
-      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(al?'':'Could not check for a surf advisory. ')+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
+      m.innerHTML='';m.style.minHeight='0';note.textContent=A.big?A.tell:shutSay+(b.cat==='n'?'Not a swimming beach. ':'')+A.tell+wet+due+(b.cat==='h'?'Known hazards here. ':'')+(ev?'':nwsUn(al))+'Check live conditions on the full map before you go'+(b.cat==='n'||b.shut||F.out?'.':' in.');
       if(x){cell(x[0],'n/a');cell(x[1],'n/a');cell(x[2],'n/a');}
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((!al||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+(al?'':'Could not check for a surf advisory. ')+(wave==null?'Could not read the surf. ':'');
+    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((nwsUn(al)||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+nwsUn(al)+(wave==null?'Could not read the surf. ':'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';

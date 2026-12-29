@@ -710,6 +710,14 @@ read at an offset around the hit.
   `waterFetch`. `_early` stands inside the surf alert block because `scripts/sync_nws_copies.py` copies that block into
   `steward.html` and `p/demo.html`. An early request the server refused is not sent a second time. `node tests/speed/run.mjs`
   counts the requests of a start: a kind asked twice means the two places no longer name the same address.
+- While the Weather Service's feed is down, `/api/wx?k=alerts` is an error (502) that holds the newest list our server has read, as `last` with its
+  own time, for a day at most (`alerts()` in `netlify/functions/wx.mjs`). A copy of that function that has just started hands on
+  `netlify/functions/data/last_alerts.json`, which the daily job writes (`scripts/last_alerts.mjs`). The app, its two older copies, the Dashboard and the
+  partner cards name the alerts on it, say that the check failed and when that list was read, and nothing turns green or calm. Until Dec 28 2026
+  they had only the first half of that: the feed was down for half an hour that morning, in the middle of a High Surf Warning, and a phone that
+  opened the app for the first time was not told of it. A list that a phone has read later than that one counts for more, and an alert without an end of
+  its own runs from the hour of the list. Pages, link previews and the connector do not read `last`: a page keeps the alert that the daily job wrote into
+  it. After a change run `node tests/nws/last_alerts.mjs` (5 seconds), then `run.mjs`, `picker.mjs` and `cards.mjs` beside it and `tests/dashboard/run.mjs`.
 - `sw.js` keeps the app document once and opens it with no signal at every address of the app (`isAppPage`). When
   `CACHE_VERSION` changes it asks the host for each file's headers alone and downloads only a file whose ETag changed. It asks
   with HEAD because a 304 does not carry what `_headers` sets, and the stored page would keep yesterday's security headers.

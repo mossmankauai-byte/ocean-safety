@@ -7,7 +7,8 @@
 // Endpoints (via /api/wx redirect):
 //   /api/wx?k=live&lat=21.98&lon=-159.37&island=kauai  -> { w, s, td, q, sm, smd }  (forecast, marine, tides, USGS discharge, marine per shore now, marine per shore by day)
 //   /api/wx?k=side&lats=a,b,c&lons=d,e,f                -> open-meteo multi-point forecast
-//   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane, tropical storm and flood alerts for Hawaii)
+//   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane, tropical storm and flood alerts for Hawaii;
+//                                                          while they cannot be read a 502 with { error, last }, the newest list we have)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
 //   /api/wx?k=hours&island=kauai                        -> { at, h: { <region name>: hourly marine block } } (today by the hour per shore, for the day bands of the Dashboard)
 //
@@ -17,6 +18,7 @@
 // Netlify durable CDN cache: 10 min fresh, serve-stale up to 1h while revalidating.
 
 import CARD_POINTS from './data/card_points.mjs';
+import LAST_ALERTS from './data/last_alerts.json' with { type: 'json' };
 import { nwsRank, NWS_FLOOD } from './data/nws_surf.mjs';
 
 const TZ = 'Pacific%2FHonolulu';
@@ -108,9 +110,17 @@ export function trimAlerts(d, at = new Date().toISOString()) {
   });
   return { at, features };
 }
+// The newest list we have. The feed of the Weather Service was down for half an hour on Dec 28 2026, in the middle of a High
+// Surf Warning, and a phone that opened the app for the first time was told only that the alerts could not be checked. So the
+// error now carries that list as `last`, for a day at most, with its own `at`. It stays an error: the app, the Dashboard and
+// the partner cards name an alert that is on it, say that the check failed and when the last good one was, and call nothing
+// calm. A copy of this function that has just started takes the list the daily job wrote (scripts/last_alerts.mjs).
+let last = LAST_ALERTS;
 async function alerts() {
   const out = trimAlerts(await getJSON(NWS_URL, 5000, { accept: 'application/geo+json', 'user-agent': 'beach conditions proxy' }));
-  return new Response(JSON.stringify(out || { error: 'upstream' }), {
+  if (out) last = out;
+  const known = Date.now() - Date.parse(last.at) < 864e5;
+  return new Response(JSON.stringify(out || { error: 'upstream', ...(known && { last }) }), {
     status: out ? 200 : 502,
     headers: { ...HEADERS, 'cache-control': 'no-store',
       'netlify-cdn-cache-control': out ? 'public, durable, s-maxage=60, stale-while-revalidate=60' : 'no-store' },

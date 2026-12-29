@@ -62,7 +62,8 @@ const setFeed = (surf) => {
   else if (typeof nwsFetch === 'function') fetchLive = async () => { await Promise.all([load(), nwsFetch()]); };
   else fetchLive = load;   // an older page has no alerts
 };
-async function open(island, now, { file = 'index.html', surf = 0.8, qs = '', store = {}, tick = false, feed } = {}) {
+// start: hand the page over as soon as it has the answer to the requests of its own start, without asking a second time.
+async function open(island, now, { file = 'index.html', surf = 0.8, qs = '', store = {}, tick = false, start = false, feed } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage(); page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
@@ -72,6 +73,7 @@ async function open(island, now, { file = 'index.html', surf = 0.8, qs = '', sto
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.goto(`${host}/${file}?island=${island}${qs}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof getCond === 'function' && typeof B !== 'undefined' && B.length > 0 && typeof scored === 'object' && Object.keys(scored).length > 0, null, { timeout: 30000, polling: 100 });
+  if (start) { await page.waitForFunction(() => !NWS.busy && (NWS.at || NWS.failed), null, { timeout: 30000, polling: 50 }); return page; }
   await page.evaluate(setFeed, surf);
   await page.evaluate(async () => { if (typeof nwsFetch === 'function') { while (NWS.busy) await NWS.busy; } await fetchLive(); await rescore(); updateFreshnessIndicator(); });
   return page;
@@ -241,6 +243,52 @@ await pool(Object.entries(bad).map(([k, feed]) => async () => {
   ok(!(await verdicts(p)).anini.flag && /could not be checked/.test(await barOf(p)), `${k}: an ended alert stayed up`); await p.context().close();
   console.log(`failed check     ${k}: line shown, known alert kept, ended alert dropped`);
 }));
+// The same failure with the newest list of our server in the error (alerts() in netlify/functions/wx.mjs, last_alerts.mjs beside this file).
+// The alerts on it are named, a phone that has never seen one included, with the hour of that list. The check still counts as failed.
+const hst = (t) => new Date(t).toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(',', '').replace(/:00/, '').replace(/\s/g, ' ');
+const held = (now, minutes, features = adv.features) => () => [502, JSON.stringify({ error: 'upstream', last: { at: new Date(Date.parse(now) - minutes * 6e4).toISOString(), features } })];
+const kept = (now, minutes, features) => ({ os_nws_v1: JSON.stringify({ at: Date.parse(now) - minutes * 6e4, list: features.map((f) => ({ ev: f.properties.event, warn: false, zones: f.properties.geocode.UGC, from: Date.parse(f.properties.onset), to: Date.parse(f.properties.ends), end: true, tx: 'NORTH FACING SHORES OF KAUAI' })), floods: [] }) });
+await pool(['index.html', 'steward.html', 'p/demo.html'].flatMap((file) => [
+  async () => {                                             // a first visit, two hours and ten minutes after the last good answer
+    const p = await open('kauai', adv.now, { file, feed: held(adv.now, 130) }), v = await verdicts(p), want = got.dec23_advisory.kauai, bar = await barOf(p);
+    const miss = Object.keys(v).filter((id) => (v[id].nws || '') !== (want[id] && want[id].split('|')[0] || ''));
+    ok(v.anini.reason === 'Surf Too High' && !miss.length, `${file}, last list: the alert is not named at ${miss}`);
+    ok(bar.includes(`could not be checked. Last checked ${hst(Date.parse(adv.now) - 130 * 6e4)}.`), `${file}, last list: the bar says "${bar}"`);
+    const r = await p.evaluate(() => { const txt = (id) => { openSheet(id); return document.getElementById('sc').textContent; }; return { on: txt('anini'), off: txt('poipu'), green: typeof OS_PIN_COL === 'undefined' ? [] : B.filter((b) => mkIcon(b, scored[b.id]).options.html.toLowerCase().includes(OS_PIN_COL.good.toLowerCase())).map((b) => b.id), sides: OUTLOOK_REGIONS.filter((g) => g.r && regionStatus(g.r) === 'good').map((g) => g.key) }; });
+    ok(/National Weather Service High Surf Advisory is in effect/.test(r.on) && /could not be checked/.test(r.on) && /could not be checked/.test(r.off) && !/High Surf Advisory/.test(r.off), `${file}, last list: a card does not say both, or names an alert that is not for its shore`);
+    const s = file === 'index.html' ? [] : Object.keys(v).filter((id) => v[id].s === 'green');   // the app keeps the call of the water in scored and holds the color back
+    ok(!r.green.length && !r.sides.length && !s.length, `${file}, last list: still green: ${r.green} ${r.sides} ${s}`);
+    ok(!p.errs.length, `${file}, last list: page error ${p.errs[0]}`); await p.context().close();
+  },
+  async () => {                                             // both requests hand it on: the early one of the app's head script and the page's own. A fresh list counts as a failed check too
+    let n = 0; const f = held(adv.now, 10), p = await open('kauai', adv.now, { file, start: true, feed: () => { n++; return f(); } });
+    const has = () => p.evaluate(() => [NWS.list.map((a) => a.ev).join(), NWS.failed].join(' ')), want = 'High Surf Advisory true';
+    const [a, first] = [await has(), n]; await p.evaluate(async () => { NWS.list = []; NWS.at = 0; await nwsFetch(); });
+    ok(a === want && first === 1, `${file}, last list: the start of the page has "${a}" after ${first} requests`);
+    ok(await has() === want && n === 2, `${file}, last list: a second request has "${await has()}", ${n} requests in all`); await p.context().close();
+  },
+  async () => {                                             // the phone knows better, or the server does
+    let p = await open('kauai', adv.now, { file, feed: held(adv.now, 130), store: kept(adv.now, 100, []) });
+    ok(!(await verdicts(p)).anini.nws && /could not be checked/.test(await barOf(p)), `${file}, last list: an older list took the place of the phone's own`); await p.context().close();
+    p = await open('kauai', adv.now, { file, feed: held(adv.now, 60, []), store: kept(adv.now, 100, adv.features) });
+    ok(!(await verdicts(p)).anini.nws, `${file}, last list: an alert that a newer list no longer has stayed up`); await p.context().close();
+    const late = '2026-12-25T06:00:00-10:00'; p = await open('kauai', late, { file, feed: held(late, 600) });
+    ok(!(await verdicts(p)).anini.flag && /could not be checked/.test(await barOf(p)), `${file}, last list: an ended alert is named`); await p.context().close();
+    p = await open('kauai', adv.now, { file, feed: held(adv.now, 60, [{ x: 1 }]) });
+    ok(!(await verdicts(p)).anini.nws && /could not be checked/.test(await barOf(p)) && !p.errs.length, `${file}, last list: a list that cannot be read`); await p.context().close();
+  },
+  async () => {                                             // one without an end of its own runs a day from that list, and the feed comes back
+    const tsu = [{ properties: { event: 'Tsunami Warning', status: 'Actual', messageType: 'Alert', geocode: { UGC: ['HIZ029'] } } }];
+    let f = held(adv.now, 180, tsu); const p = await open('kauai', adv.now, { file, feed: () => f() });
+    const to = () => p.evaluate(() => [NWS.list.map((a) => a.to), JSON.parse(localStorage.getItem('os_nws_v1')).list.map((a) => a.to), NWS.at, NWS.failed]);
+    const [a, b, at0, failed] = await to(), end = Date.parse(adv.now) - 180 * 6e4 + 864e5;
+    ok(failed && at0 === end - 864e5 && a.join() === String(end) && b.join() === String(end), `${file}, last list: a Tsunami Warning runs until ${a}, not ${end}`);
+    ok(/Tsunami Warning/.test(await barOf(p)) && /could not be checked/.test(await barOf(p)), `${file}, last list: the bar does not name the Tsunami Warning`);
+    f = () => [200, at(adv)]; await p.evaluate(async () => { await nwsFetch(); await rescore(); });
+    ok(!(await barOf(p)) && (await verdicts(p)).anini.nws === 'High Surf Advisory' && !(await to())[3], `${file}: the feed is back, the bar says "${await barOf(p)}"`); await p.context().close();
+  },
+]));
+console.log('failed check     last list of our server: its alerts named with the hour, nothing green, a newer list counts for more');
 lap('failures');
 // Time. The page is left open while the alert ends, then while one starts.
 for (const [k, now, before, after, wait] of [['ends', '2026-12-25T04:50:00-10:00', true, false, 11], ['starts', '2026-12-23T05:50:00-10:00', false, true, 11]]) {
