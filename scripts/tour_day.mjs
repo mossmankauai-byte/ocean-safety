@@ -85,7 +85,8 @@ export const PAGES = {
 for (const [u, p] of Object.entries(PAGES)) for (const r of p.rows.concat(p.more || [])) for (const x of r.tour.rules) if (!/^(windAbove|bigSurf|rainActive|rainLikely|cloudAbove|brown)$/.test(x[0])) throw new Error(`tour_day: ${u} has the rule ${x[0]}`);
 
 const whole = CODE + `var POINTS=${JSON.stringify(POINTS)};\nvar PAGES=${JSON.stringify(PAGES)};
-Object.keys(PAGES).forEach(function(u){PAGES[u].rows.concat(PAGES[u].more||[]).forEach(function(r){r.tour.rules=r.tour.rules.map(function(x){return {if:RULES[x[0]].apply(null,x[1]),level:x[2],reason:x[3]};});});});\n` + read('scripts/tour_day.inc.js');
+` + read('scripts/tour_day.inc.js') + `
+Object.keys(PAGES).forEach(function(u){PAGES[u].rows.concat(PAGES[u].more||[]).forEach(function(r){var L=r.lim={},W=r.tour.why={};r.tour.rules.forEach(function(x){W[x[3]]=CAUSE[x[0]];if(typeof x[1][0]==='number'){var l=L[x[0]]=L[x[0]]||[0,0],k=x[2]==='no'?1:0;l[k]=l[k]?Math.min(l[k],x[1][0]):x[1][0];}});r.tour.rules=r.tour.rules.map(function(x){return {if:RULES[x[0]].apply(null,x[1]),level:x[2],reason:x[3]};});});});\n`;
 const ASSET = at('assets/tour-day.js');
 const asset = '// Written by scripts/tour_day.mjs from index.html, the tour cards, scripts/tour_day.inc.js and tour_day_live.inc.js. Do not edit here.\n(function(){\n'
   + (whole + read('scripts/tour_day_live.inc.js')).replace(/^\s*\/\/.*\n/gm, '').replace(/[ \t]+\/\/ .*$/gm, '').replace(/^\s+/gm, '') + '})();\n';

@@ -37,13 +37,28 @@ BOOK_RE = re.compile(r'<section class="grp" id="tour-book">.*?</section><!--/tou
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
 MONTHS = W.MONTHS
 V = hashlib.sha256((ROOT / "assets/tour-day.js").read_bytes()).hexdigest()[:8]
-CSS = (".td-a{font-size:19px;line-height:1.4;margin:0 0 8px;color:#1c2b2a}.td-p{font-size:15.5px;line-height:1.55;margin:0 0 8px;color:#33403f}"
-       ".td-w{background:#fffbeb;border-left:4px solid #d97706;border-radius:8px;padding:10px 13px;color:#713f12}.td-s{font-size:13px;line-height:1.5;color:#5b6b6a;margin:8px 0 0}"
-       ".td-t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid #e5e7eb;margin:0 0 6px}"
-       ".td-t th,.td-t td{text-align:left;vertical-align:top;padding:8px 7px;border-bottom:1px solid #e5e7eb}.td-t th{font-size:12.5px;color:#5b6b6a}"
+CSS = (".td-c{background:#fff;border:1.5px solid #d9d2bd;border-radius:16px;padding:15px 16px 13px;margin:4px 0 8px}.td-c-yes{background:#eefbf2;border-color:#86c79d}.td-c-maybe{background:#fff8e1;border-color:#e3b85a}.td-c-no{background:#fff1f0;border-color:#e2a09b}"
+       ".td-v{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:34px;line-height:1.1}.td-v img{margin-left:auto}.td-v .td-i{width:36px;height:36px}.td-i{width:22px;height:22px;flex:none}"
+       ".td-c-yes .td-v,.td-r-yes{color:#14532d}.td-c-maybe .td-v,.td-r-maybe{color:#78350f}.td-c-no .td-v,.td-r-no{color:#7f1d1d}.td-r{display:flex;gap:9px;align-items:flex-start;font-size:17px;line-height:1.35;margin:9px 0}"
+       ".td-a{font-size:17px;line-height:1.4;margin:0 0 6px;color:#1c2b2a}.td-p{font-size:15.5px;line-height:1.5;margin:0 0 8px;color:#33403f}.td-d{font-weight:600;margin:10px 0 0}.td-s{font-size:13px;line-height:1.5;color:#5b6b6a;margin:0 0 8px}"
+       ".td-w{background:#fffbeb;border-left:4px solid #d97706;border-radius:8px;padding:10px 13px;color:#713f12}"
+       ".td-k{display:flex;align-items:center;gap:12px;margin:8px 0 2px}.td-k svg{width:46%;max-width:190px;height:auto;flex:none}.td-k p{margin:0;font-size:14px;line-height:1.4;color:#33403f}.td-k b{display:block;font-size:19px;color:#1c2b2a}"
+       ".td-g{margin:11px 0 0;max-width:520px}.td-g p{display:flex;justify-content:space-between;margin:0 0 3px;font-size:14.5px;color:#1c2b2a}.td-z{position:relative;display:flex;height:12px}.td-z i{height:12px}.td-z i:first-child{border-radius:6px 0 0 6px}.td-z i:nth-last-child(2){border-radius:0 6px 6px 0}"
+       ".td-zy{background:#7cc896}.td-zm{background:#f2c14e}.td-zn{background:#dc7a72}.td-z u{position:absolute;top:-4px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:#1c2b2a;border:1.5px solid #fff}"
+       ".td-e{position:relative;height:18px;font-size:11.5px;color:#5b6b6a}.td-e span,.td-e b{position:absolute;top:3px;white-space:nowrap;transform:translateX(-50%)}.td-e b{color:#1c2b2a}"
+       ".td-q{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 8px 10px;margin:0 0 10px}.td-q h3{font-size:16px;margin:0 6px 3px;color:#1c2b2a}.td-q>.td-s{margin:0 6px 8px}"
+       ".td-w7{display:flex;list-style:none;margin:0;padding:0}.td-w7 li{flex:1;min-width:0;text-align:center;margin:0;padding:0;font-size:13px;line-height:1.35;color:#1c2b2a}.td-w7 b,.td-w7 small,.td-w7 em,.td-w7 strong{display:block;font-style:normal}.td-w7 small{font-size:11.5px;color:#5b6b6a}"
+       ".td-w7 strong{font-size:12.5px;border-radius:7px;margin:2px 2px 1px;padding:2px 0}.td-w7 img{margin:3px auto 0;display:block}.td-u{position:relative;display:flex;align-items:flex-end;justify-content:center;height:74px;margin:7px 0 4px;border-bottom:1.5px solid #9aa8a6}.td-u .td-i{margin-bottom:26px;color:#78350f}"
+       ".td-v7{width:58%;max-width:44px;border-radius:5px 5px 0 0}.td-o{position:absolute;left:0;right:0;border-top:1.5px dashed #8b9896}"
+       ".td-l-yes .td-v7{background:#3f9d62}.td-l-maybe .td-v7{background:#e0a21b}.td-l-no .td-v7{background:#c0483f}.td-l-yes strong{background:#dcfce7;color:#14532d}.td-l-maybe strong{background:#fef3c7;color:#78350f}.td-l-no strong{background:#fee2e2;color:#7f1d1d}"
+       ".td-h{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;list-style:none;margin:0 0 10px;padding:0}.td-h li{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin:0;padding:9px 6px;text-align:center;font-size:14px;line-height:1.35}.td-h b,.td-h span,.td-h small{display:block}.td-h b{font-size:13.5px}.td-h small{font-size:12.5px;color:#5b6b6a}.td-h img{display:block;margin:3px auto}"
+       "@media(max-width:480px){.td-h{grid-template-columns:repeat(2,1fr)}}"
+       ".td-f{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin:0 0 10px;padding:0 12px}.td-f summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:15px;color:#0b485b}.td-f .note{margin:0 0 12px}"
+       ".td-t{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 10px}"
+       ".td-t th,.td-t td{text-align:left;vertical-align:top;padding:8px 5px;border-bottom:1px solid #e5e7eb}.td-t th{font-size:12.5px;color:#5b6b6a}"
        ".td-t small,.td-l small{display:block;font-size:12.5px;line-height:1.45;color:#5b6b6a;margin-top:3px}.td-7 td{font-variant-numeric:tabular-nums}"
        ".td-b{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12.5px;line-height:1.5}.td-y{background:#dcfce7;color:#14532d}.td-m{background:#fef3c7;color:#78350f}.td-n{background:#fee2e2;color:#7f1d1d}"
-       "#tour-now h2{font-size:18px;margin:20px 0 7px}#tour-now h2:first-child{margin-top:12px}\n")
+       "#tour-now h2{font-size:18px;margin:20px 0 7px}\n")
 
 # What each page says besides the forecast. sea: beaches of ours by the route, for the months with small and big waves (wave_months.json).
 # rain: the station by the airport (NOAA normals, month_weather.json). links: pages of ours on the same coast or for a day on land.
@@ -151,7 +166,7 @@ def questions(P, page, boat):
     air = "flight" if not boat else "trip"
     lim = [limits(r["tour"]) for r in rows]
     qa = [(f"What are {P['name']} like today?" if boat else f"Is the weather good for a helicopter tour {'from ' + P['base']} today?",
-           f"The top of this page says it for today, or for tomorrow once it is 5 PM in Hawaiʻi, and the table under it for the days ahead. It is a forecast. Whether a {'boat goes out' if boat else 'flight goes'} is up to the company, so call it on the morning of the {air}.")]
+           f"The top of this page says it for today, or for tomorrow once it is 5 PM in Hawaiʻi, and the bars under it for the days ahead. It is a forecast. Whether a {'boat goes out' if boat else 'flight goes'} is up to the company, so call it on the morning of the {air}.")]
     if boat:
         t, (mixed, rough) = rows[0], lim[0]
         qa.append((f"How big can the waves be for {P['trip']}?",
@@ -165,7 +180,7 @@ def questions(P, page, boat):
                    f"Wind, rain and low cloud do, and the pilot decides. We call a day mixed at {mixed.replace(', ', ' or ')}, and poor at {rough.replace(', ', ' or ')}. Those are OceanSafe's own limits, not the rules of any company."))
         qa.append((f"Which months are the driest for a helicopter tour from {P['base']}?", rain_normals(P["key"], P["rain"])))
     qa.append((f"Is the morning or the afternoon better for a {'boat trip' if boat else 'flight'}?",
-               "It differs from day to day. The table by the hour gives the wind, the rain and the cloud of the day in four parts, so you can compare them before you pick a time."))
+               "It differs from day to day. The part by the hour gives the wind, the rain and the cloud of the day in four parts, so you can compare them before you pick a time."))
     qa.append((f"What happens if the company cancels my {air}?",
                f"Each company has its own rule. Ask before you pay whether you get your money back, another day or another route. Book early in your stay, so that there is a day left to move it to."))
     return qa
@@ -183,8 +198,8 @@ def body(P, page, now, book):
     return f"""<h1>{e(P['h1'])}</h1>
 {now}
 {book}
-<div class="grp"><h2>How we call a day</h2><table class="td-t"><tr><th>{'Trip' if boat else 'Flights'}</th><th>Mixed</th><th>{'Rough' if boat else 'Poor'}</th></tr>{rows}</table>
-<p class="note">Below those limits a day is called good, unless the National Weather Service has an alert out {'for that coast' if boat else 'that covers the place the flight starts'}. The limits are ours. {'The sea is the highest wave height of the day in the forecast, off the coast the boat runs along.' if boat else 'Wind, rain and cloud are those of the whole day.'} Our free map uses the same limits for the tours on it.</p>
+<div class="grp"><details class="td-f"><summary>How we call a day: our limits</summary><table class="td-t"><tr><th>{'Trip' if boat else 'Flights'}</th><th>Mixed</th><th>{'Rough' if boat else 'Poor'}</th></tr>{rows}</table>
+<p class="note">Below those limits a day is called good, unless the National Weather Service has an alert out {'for that coast' if boat else 'that covers the place the flight starts'}. The limits are ours. {'The sea is the highest wave height of the day in the forecast, off the coast the boat runs along.' if boat else 'Wind, rain and cloud are those of the whole day.'} Our free map uses the same limits for the tours on it.</p></details>
 {notes}</div>
 <div class="grp"><h2>More for this trip</h2><ul class="list">{links}</ul></div>
 {SH.faq_block(qa)}""", qa
