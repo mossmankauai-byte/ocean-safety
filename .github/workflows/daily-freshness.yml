@@ -2,7 +2,7 @@ name: Daily freshness
 
 # A few times a day: write today's readings into the beach pages (so search and assistant
 # crawlers, which do not run scripts, can read them), move lastmod and dateModified on the
-# pages that changed, then tell IndexNow (Bing and others) which URLs changed.
+# pages that changed, then tell IndexNow (Bing and others) which of them say something new.
 # Netlify deploys on the push.
 
 on:
@@ -44,7 +44,7 @@ jobs:
           fi
       - name: Write today's readings into the beach pages
         if: steps.fresh.outputs.skip != '1'
-        run: python3 scripts/prerender_conditions.py --urls-out "$RUNNER_TEMP/changed-urls.txt"
+        run: python3 scripts/prerender_conditions.py
       - name: Roll the shore pages forward (box jellyfish dates)
         if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_shore_pages.py
@@ -72,7 +72,7 @@ jobs:
       - name: Give every page whose text changed its day in the sitemap (the feed goes by it)
         if: steps.fresh.outputs.skip != '1'
         continue-on-error: true
-        run: python3 scripts/sitemap_lastmod_from_git.py --urls-out "$RUNNER_TEMP/changed-urls.txt"
+        run: python3 scripts/sitemap_lastmod_from_git.py
       - name: Write the feed of the pages that changed last
         if: steps.fresh.outputs.skip != '1'
         continue-on-error: true   # the day's readings go out with or without it
@@ -92,21 +92,12 @@ jobs:
             git push
             echo "pushed=1" >> "$GITHUB_OUTPUT"
           fi
-      - name: Tell IndexNow which pages changed
+      - name: Tell IndexNow which pages say something new (not every new reading)
         if: steps.push.outputs.pushed == '1' && github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           sleep 180   # let Netlify finish the deploy first
-          python3 - <<'PY'
-          import json, os, pathlib, urllib.request
-          urls = pathlib.Path(os.environ["RUNNER_TEMP"], "changed-urls.txt").read_text().split()
-          key = "4d379035ee0207d11a5c7b2f56d3377c"
-          body = json.dumps({"host": "oceansafety.app", "key": key,
-                             "keyLocation": f"https://oceansafety.app/{key}.txt", "urlList": urls}).encode()
-          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
-                                       headers={"Content-Type": "application/json; charset=utf-8"})
-          print(len(urls), "urls sent, status", urllib.request.urlopen(req, timeout=30).status)
-          PY
+          python3 scripts/indexnow_new_urls.py --base HEAD~1 --daily --sample 10 --send
       - name: Tell the hub that the feed changed (WebSub, Google follows it)
         if: steps.push.outputs.pushed == '1' && github.ref == 'refs/heads/main'
         continue-on-error: true
