@@ -50,11 +50,16 @@
   function tdSky(mm,cloud){return mm>=.25?['cond-rain',mm<2.54?'Light rain':'Rain']:cloud>60?['cond-cloudy','Cloudy']:cloud>25?['cond-cloudy','Some cloud']:['cond-clear','Clear'];}
   // A height beside a person of 5 feet 6. A forecast is off by more than an inch, so the words are round.
   function tdBody(ft){return ft<=1.7?'About knee high or less':ft<=3.3?'About waist high':ft<=4.7?'About shoulder high':ft<=6.5?'About as tall as a person':ft<=8.7?'Taller than a person':ft<=12.5?'About twice as tall as a person':'More than twice as tall as a person';}
+  var TDINK='stroke="#3a2415" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"',TDWAVE='viewBox="6 20 116 87"><image href="/icons/drawn/cond-big-surf.webp" width="128" height="128"/></svg>';
+  var TDME='<path d="M-6-25L-6.5-1.5H-1.5L0-19L1.5-1.5H6.5L6-25Z" fill="#fdf2d6"/><path d="M-6.5-29H6.5L7-15.5H1L0-20L-1-15.5H-7Z" fill="#0b485b"/>'
+      +'<path d="M-6-41C-10-39-10.5-33-10-25.5L-7.2-25.5L-6-34ZM6-41C10-39 10.5-33 10-25.5L7.2-25.5L6-34Z" fill="#fdf2d6"/><path d="M-6-41.5C-3-43.5 3-43.5 6-41.5L6.5-28H-6.5Z" fill="#e2a332"/>'
+      +'<circle cy="-49" r="5" fill="#fdf2d6"/><path d="M-5-49.5C-5.5-57 5.5-57 5-49.5C2-52.5-2-52.5-5-49.5Z" fill="#3a2415"/>';
+  // The wave is our own drawing of big surf (icons/drawn), cut to its ink and set to the height beside a person of 5.5 feet, in the same pen.
   function tdTall(ft){
-    var s=84/Math.max(ft,7),w=ft*s,p=5.5*s,y=96,c=y-w,k=p/5.5;
-    return '<div class="td-k"><svg viewBox="0 0 190 104" role="img" aria-label="'+tdBody(ft)+'"><path d="M4 '+y+'C40 '+y+' 52 '+(c+w*.25)+' 88 '+c+'C104 '+(c+w*.12)+' 108 '+(c+w*.38)+' 98 '+(c+w*.48)+'C96 '+(c+w*.3)+' 86 '+(c+w*.3)+' 84 '+(c+w*.5)+'C84 '+(c+w*.8)+' 98 '+y+' 120 '+y+'Z" fill="#0b485b"/>'
-      +'<g fill="none" stroke="#7a4a1e" stroke-linecap="round" stroke-width="'+(k*.75).toFixed(1)+'"><circle cx="152" cy="'+(y-p+k*.5)+'" r="'+(k*.42).toFixed(1)+'" fill="#7a4a1e" stroke-width="0.5"/><path d="M152 '+(y-p+k*1.5)+'V'+(y-k*2.5)+'"/><path d="M152 '+(y-k*2.6)+'L'+(152-k*.6)+' '+(y-k*.4)+'M152 '+(y-k*2.6)+'L'+(152+k*.6)+' '+(y-k*.4)+'M152 '+(y-p+k*1.5)+'L'+(152-k)+' '+(y-k*2.4)+'M152 '+(y-p+k*1.5)+'L'+(152+k)+' '+(y-k*2.4)+'" stroke-width="'+(k*.45).toFixed(1)+'"/></g>'
-      +'<path d="M2 '+y+'H188" stroke="#0b485b" stroke-width="1.5"/></svg><p><b>'+tdSea({es:ft})+' waves</b>'+tdBody(ft)+', at the highest of the day</p></div>';
+    var s=84/Math.max(ft,7),h=ft*s,w=h*116/87,y=96;
+    return '<div class="td-k"><svg viewBox="0 0 190 104" role="img" aria-label="'+tdBody(ft)+'"><svg x="'+(66-w/2).toFixed(1)+'" y="'+(y-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" '+TDWAVE
+      +'<path d="M4 '+y+'H186" stroke="#3a2415" stroke-width="1.5" stroke-linecap="round"/><g transform="translate(158 '+y+') scale('+(s/10).toFixed(3)+')" '+TDINK+'>'
+      +TDME+'</g></svg><p><b>'+tdSea({es:ft})+' waves</b>'+tdBody(ft)+', at the highest of the day</p></div>';
   }
   // lim: [mixed over, rough over], either can be missing
   function tdMeter(what,v,lim,unit,air){
@@ -71,13 +76,12 @@
     return 'No good day in this forecast yet. '+(mix<0?'Every day in it is '+(air?'poor':'rough')+'.':mix===d0?'':'The first mixed day is '+day(mix)+'.');
   }
   function tdWeek(r,l,F,d0,top,air,named,told){
-    var lim=(air?r.lim.windAbove:r.lim.bigSurf)||[],rule=function(v){return v&&v<top?'<i class="td-o" style="bottom:'+(100*v/top).toFixed(1)+'%"></i>':'';};
-    return '<div class="td-q">'+(named?'<h3>'+tdEsc(r.name)+'</h3>'+(l[d0].level==='yes'||told?'':'<p class="td-s">'+(/Alert|No data|No check/.test(tdCause(l[d0],r))?tdEsc(l[d0].reason)+'. ':'')+tdEsc(tdNext(l,F,d0,air))+'</p>'):'')+'<ol class="td-w7">'
+    return '<div class="td-q">'+(named?'<h3>'+tdEsc(r.name)+'</h3>'+(l[d0].level==='yes'||told?'':'<p class="td-s">'+(/Alert|No data|No check/.test(tdCause(l[d0],r))?tdEsc(l[d0].reason)+'. ':'')+tdEsc(tdNext(l,F,d0,air))+'</p>'):'')+'<ol class="td-w7">'+(air?'':'<li class="td-me" aria-hidden="true"><b>&nbsp;</b><small>&nbsp;</small><span class="td-u"><svg style="height:calc(var(--w)*'+(.75*5.7/top).toFixed(3)+')" viewBox="-12 -57 24 57" '+TDINK+'>'+TDME+'</svg></span></li>')
       +l.map(function(m,j){
         if(j<d0)return '';
         var v=air?F[j].wind:m.es,w=tdWord(m,air),c=tdCause(m,r),s=air?tdSky(F[j].precip,F[j].cloud):null;
-        return '<li class="td-l-'+m.level+'"><b>'+(j?tdDay(F[j].date,{weekday:'short'}):'Today')+'</b><small>'+tdDay(F[j].date,{month:'short',day:'numeric'})+'</small>'+(s?'<img src="/icons/drawn/'+s[0]+'.webp" alt="'+s[1]+'" width="34" height="34">':'')
-          +'<span class="td-u">'+(v==null?tdSign('maybe'):'<i class="td-v7" style="height:'+Math.max(3,Math.min(100,100*v/top)).toFixed(1)+'%"></i>')+rule(lim[0])+rule(lim[1])+'</span><em>'+(v==null?'&nbsp;':air?v+' mph':v.toFixed(1)+' ft')+'</em><strong>'+w+'</strong><small>'+(c||'&nbsp;')+'</small></li>';
+        return '<li class="td-l-'+m.level+'"><b>'+(j?tdDay(F[j].date,{weekday:'short'}):'Today')+'</b><small>'+tdDay(F[j].date,{month:'short',day:'numeric'})+'</small>'+(s?'<img src="/icons/drawn/'+s[0]+'.webp" alt="'+s[1]+'" width="44" height="44">':'')
+          +(air?'<em>':'<span class="td-u">'+(v==null?tdSign('maybe'):'<svg class="td-v7" style="width:calc(var(--w)*'+Math.max(.08,Math.min(1,v/top)).toFixed(3)+')" aria-hidden="true" '+TDWAVE)+'</span><em>')+(v==null?'&nbsp;':air?v+' mph':v.toFixed(1)+' ft')+'</em><strong>'+w+'</strong><small>'+(c||'&nbsp;')+'</small></li>';
       }).join('')+'</ol></div>';
   }
 
@@ -115,11 +119,11 @@
     if(!NWS.ok)h+='<p class="td-p td-w">'+(NWS.list.length?'The National Weather Service alerts could not be read again just now. The ones named here are from the last good check.':'The National Weather Service alerts could not be checked just now. Look at <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a> before you go.')+'</p>';
     h+='</div><p class="td-s">A forecast, not a schedule: only the company knows whether '+(air?'a flight goes':'a boat goes out')+'.</p>';
     h+='<div data-nosnippet>';
-    // The days ahead: a row of bars for each trip, all on one scale
+    // The days ahead: a row for each trip, a wave drawn to the height of the sea for a boat, all on one scale, and the sky for a flight
     var top=air?34:Math.max.apply(null,[9].concat(calls.map(function(l){return Math.max.apply(null,l.slice(d0).map(function(m){return m.es||0;}));})));
     // Under an alert for the whole island nobody is shown a better day. The numbers stay in the table.
     if(!halt){
-    h+='<h2>'+(P.rows.length>1?'Which day for which trip':'Which day')+'</h2><p class="td-s">Taller bars mean '+(air?'more wind':'bigger waves')+'. The dashed lines are our limits: over the first a day is mixed, over the second '+(air?'poor':'rough')+'.</p>'
+    h+='<h2>'+(P.rows.length>1?'Which day for which trip':'Which day')+'</h2><p class="td-s">'+(air?'The sky and the strongest wind of each day.':'The waves grow with the sea, drawn to scale beside a person.')+'</p>'
       +P.rows.map(function(r,n){return tdWeek(r,calls[n],at[r.at],d0,top,air,P.rows.length>1,one&&!n);}).join('');
     // The hours: wind lifted by the same amount as the day's, so that the two agree.
     P.rows.filter(function(r,n){return pts.indexOf(r.at)===n;}).forEach(function(r){
