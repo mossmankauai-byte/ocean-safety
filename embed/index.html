@@ -573,6 +573,8 @@ function hashKind(){var h=location.hash.replace('#','');return h==='add'?'map':(
 // And ready to copy, for a link in a mail: /embed/?island=maui&for=Blue+Reef+Dive+Shop fills in the business name and opens the map.
 var FOR=String(ask.get('for')||'').replace(/\s+/g,' ').trim().slice(0,60);
 if(FOR){tsel.value=FOR;if(tag())$('pickSub').textContent='This link has set it up for you. Check the preview, then press Copy the code.';else FOR=tsel.value='';}
+// A site about all four islands: island=any ticks "Ask visitors which island first".
+if(ask.get('island')==='any')anyIsl.checked=true;
 function jump(){var kd=hashKind()||ask.get('kind')||(FOR?'map':'');if(PANEL[kd]){show(kd);$('pick').scrollIntoView();}}
 window.addEventListener('hashchange',jump);
 fetch('/embed/beaches.json').then(function(r){return r.json();}).then(function(d){
