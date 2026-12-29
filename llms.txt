@@ -38,6 +38,7 @@
 - Best time to visit Hawaiʻi: visitors on an average day and the average price of a hotel night in each month of 2025 on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island, from the State's own reports: https://oceansafety.app/hawaii/best-time-to-visit-hawaii
 - How to check a Hawaiʻi beach before you go, seven checks with official sources: https://oceansafety.app/hawaii/check-a-beach-before-you-go
 - What each Hawaiʻi park charges visitors: the 14 state parks with a fee, the county beaches and the national parks, and which need a reservation: https://oceansafety.app/hawaii/state-park-fees
+- What is open on New Year's Day, Thanksgiving and Christmas Day in Hawaiʻi: parks, gardens and museums, supermarkets, shops and malls, and the buses on all four islands, each with where it was read, and the dates of the State and federal holidays: https://oceansafety.app/hawaii/open-on-holidays
 - Box jellyfish calendar for Hawaiʻi: the windows after each full moon for the next 12 months, what to do about a sting, and on which day after the full moon warnings went up: https://oceansafety.app/hawaii/box-jellyfish-calendar
 - Table file (CSV) of the warnings for box jellyfish we found since 2018, with the day, the beaches, the full moon and the report of each: https://oceansafety.app/hawaii/box-jellyfish-signs.csv
 - Hawaiʻi tide times by station, eight NOAA stations on four islands: https://oceansafety.app/hawaii/tide-times
@@ -135,7 +136,7 @@
 - ʻEhukai Beach (Banzai Pipeline) (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/ehukai_pipeline
 - Sunset Beach (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/sunset_beach
 - Haleʻiwa Aliʻi Beach Park (North Shore; lifeguard tower): https://oceansafety.app/oahu/today/haleiwa_alii
-- Sharks Cove (Pūpūkea) (North Shore; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/sharks_cove
+- Sharks Cove (Pūpūkea) (North Shore; lifeguard tower, not always staffed, hazard warning): https://oceansafety.app/oahu/today/sharks_cove
 - Laniākea Beach (North Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/laniakea
 - Three Tables (North Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/three_tables
 - Chun's Reef (North Shore; no lifeguard, hazard warning): https://oceansafety.app/oahu/today/chuns_reef
@@ -143,8 +144,8 @@
 - Kailua Beach Park (Windward; lifeguard tower): https://oceansafety.app/oahu/today/kailua_beach_park
 - Kalama Beach (Windward; lifeguard tower): https://oceansafety.app/oahu/today/kalama_beach
 - Waimānalo Bay Beach Park (Windward; lifeguard tower): https://oceansafety.app/oahu/today/waimanalo_bay
-- Bellows Field Beach Park (Windward; lifeguard tower): https://oceansafety.app/oahu/today/bellows
-- Kualoa Regional Park (Windward; lifeguard tower): https://oceansafety.app/oahu/today/kualoa
+- Bellows Field Beach Park (Windward; lifeguard tower, not staffed every day): https://oceansafety.app/oahu/today/bellows
+- Kualoa Regional Park (Windward; lifeguard tower, not staffed every day): https://oceansafety.app/oahu/today/kualoa
 - Makapuʻu Beach Park (Windward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/makapuu
 - Waikīkī Beach (Beach Center) (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/waikiki
 - Ala Moana Beach Park (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/ala_moana
@@ -157,8 +158,8 @@
 - Mākaha Beach (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/makaha
 - Māʻili Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/maili
 - Nānākuli Beach Park (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/nanakuli
-- Electric Beach (Kahe Point) (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/electric_beach
-- Yokohama Bay (Keawaʻula) (Leeward; lifeguard tower, hazard warning): https://oceansafety.app/oahu/today/yokohama_bay
+- Electric Beach (Kahe Point) (Leeward; lifeguard tower, not always staffed, hazard warning): https://oceansafety.app/oahu/today/electric_beach
+- Yokohama Bay (Keawaʻula) (Leeward; lifeguard tower, not always staffed, hazard warning): https://oceansafety.app/oahu/today/yokohama_bay
 - Duke Kahanamoku Beach (South Shore; lifeguard tower): https://oceansafety.app/oahu/today/duke_kahanamoku
 - Fort DeRussy Beach (South Shore; no lifeguard): https://oceansafety.app/oahu/today/fort_derussy
 - Gray's Beach (South Shore; no lifeguard): https://oceansafety.app/oahu/today/grays_beach
@@ -368,7 +369,7 @@
   - Hawaiʻi Island beaches with lifeguards: https://oceansafety.app/big-island/best/big-island-beaches-with-lifeguards
   - Hawaiʻi Island beaches for kids and toddlers: lifeguard tower and a reef in front: https://oceansafety.app/big-island/best/big-island-beaches-for-kids-and-toddlers
   - Hawaiʻi Island snorkeling beaches: https://oceansafety.app/big-island/best/big-island-snorkeling-beaches
-  - Hawaiʻi Island swimming beaches with a full time lifeguard: https://oceansafety.app/big-island/best/big-island-swimming-beaches
+  - Hawaiʻi Island swimming beaches with a lifeguard tower: https://oceansafety.app/big-island/best/big-island-swimming-beaches
   - Big Island sunset beaches by month: where the sun sets into the ocean: https://oceansafety.app/big-island/best/big-island-sunset-beaches
   - Big Island sunrise beaches by month: where the sun comes up out of the ocean: https://oceansafety.app/big-island/best/big-island-sunrise-beaches
 - Kauaʻi beaches by shore, rip currents and the box jellyfish calendar: https://oceansafety.app/kauai/beaches/

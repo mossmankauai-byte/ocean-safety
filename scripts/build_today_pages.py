@@ -57,7 +57,8 @@ MORE = {
     "hawaii": dict(label="Hawaiʻi Island", grid="Hawaiʻi Island", path="big-island", existing_only=True, plain_channels=True, noswim_banner=True, keep_history=True,
                    elsewhere=("a_bay", "mauna_lani_makaiwa", "kukio_kikaua", "puako", "mahukona", "kealakekua_manini", "old_kona_airport",
                               "kohanaiki", "hookena"),
-                   regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety", agency_url=""),
+                   regions=["Kona", "Kohala", "Hilo/Puna", "Kaʻū"], agency="Hawaiʻi County Ocean Safety",
+                   agency_url="https://www.parks.hawaiicounty.gov/administration/frequently-asked-questions-faqs"),      # the days and hours of each tower
 }
 
 
@@ -191,14 +192,41 @@ def end(s):
 
 # ── facts derived from one record ───────────────────────────────────────────
 def guarded(b):
+    """a tower stands here: with a lifeguard every day (full_time) or on some days only (seasonal_active)"""
     return b.get("lg") in ("full_time", "seasonal_active")
+
+
+def some_days(b):
+    """of a tower that has no lifeguard on some days (seasonal_active). Where the record gives the days it is not staffed every day. Where the
+    sources differ or nobody has confirmed the days (Kua Bay, Electric Beach, Sharks Cove, Yokohama Bay) it is not always staffed."""
+    return "not staffed every day" if re.search("weekend", b.get("lg_hours") or b.get("lifeguard_hours") or "", re.I) else "not always staffed"
+
+
+def tower(b):
+    """what a row says of the lifeguard in a few words"""
+    return {"full_time": "Lifeguard tower", "seasonal_active": f"Lifeguard tower, {some_days(b)}"}.get(b.get("lg"), "No lifeguard")
+
+
+def in_water(b):
+    """True where a page may speak of getting in: no hazard warning, and swimming or snorkeling on the record"""
+    return not b.get("warning_only") and bool({"swim", "snorkel"} & set(b.get("intents", [])))
+
+
+def inside(hours):
+    """lifeguard hours in the middle of a sentence: a small letter in front, no full stop behind"""
+    return re.sub(r"^(Weekends|Daily|Guarded|New)\b", lambda m: m[0].lower(), hours).rstrip(".")
+
+
+def row_hours(text):
+    """lifeguard hours in a row: 'Lifeguard 8am to 6pm daily'. The bare hours beside a beach read as the hours it is open."""
+    return "Lifeguard " + text[0].lower() + text[1:] if re.match(r"\d|(?:Daily|Weekends)\b", text) else text
 
 
 def lg_text(b):
     t = clean(b.get("lg_hours") or "")
     if t:
         return t
-    return {"full_time": "Lifeguarded daily", "seasonal_active": "Lifeguarded in season"}.get(b.get("lg"), "No lifeguard")
+    return {"full_time": "Lifeguarded daily", "seasonal_active": "Lifeguard tower, not always staffed"}.get(b.get("lg"), "No lifeguard")
 
 
 def category(b):
@@ -406,14 +434,23 @@ def tower_shut(beaches):
     return " ".join(f"Left out for now: {clean(b['name'])}. {TOWER_SHUT[b['id']]}" for b in beaches if b["id"] in TOWER_SHUT)
 
 
-# Towers the County itself named as the ones it leaves without a guard most often: Fire Commission meeting of Aug 27, 2026, in
-# the Hawaii Tribune-Herald and West Hawaii Today of Sept 10, 2026 (72 officers for 17 towers, nine posts vacant, guards moved
-# from quiet beaches to busy ones). Goes in the lifeguard answer, after the hours. The same fact is in the danger line or the
-# tip of these four records in data/hawaii.js. Read again when the County says the posts are filled.
+# What stands in the lifeguard answer of a beach page after the hours.
+# Hawaiʻi County's own pages (parks.hawaiicounty.gov: the FAQ and the page of each park, read Dec 28, 2026 through web search) put
+# lifeguards at Spencer on weekends and holidays, and at Carlsmith, Leleiwi and Onekahakaha in the summer break too. The State list
+# (June 2026) gives all four every day, and does not name Kohanaiki, Pohoiki and Kua Bay, where the County has a tower. The records go
+# by the County, which runs the towers. Until Dec 28, 2026 they went by the State list.
+# The County itself named the towers it leaves without a guard most often: Fire Commission meeting of Aug 27, 2026, in the Hawaii
+# Tribune-Herald and West Hawaii Today of Sept 10, 2026 (72 officers for 17 towers, nine posts vacant, guards moved from quiet
+# beaches to busy ones). The same fact is in the danger line or the tip of these four records in data/hawaii.js. Read again when the
+# County says the posts are filled.
 SHORT_STAFFED = "Hawaiʻi County said in August 2026 that it is short of lifeguards and that "
+COUNTY_DAYS = "Those are the days on the County's own page (read through web search December 28, 2026). The State's list says every day, 9:30am to 4:45pm."
+COUNTY_HOURS = "Those are the County's own hours (read through web search December 28, 2026). The State's list does not name this tower."
+SOME_DAYS = ("spencer", "onekahakaha", "carlsmith", "leleiwi")          # the State's list gives these four every day
 TOWER_NOTES = {
-    **{k: SHORT_STAFFED + "this tower is among the least staffed, so look for a lifeguard in it before you get in."
-       for k in ("spencer", "onekahakaha", "carlsmith")},
+    **{k: f"{COUNTY_DAYS} {SHORT_STAFFED}this tower is among the least staffed." for k in ("spencer", "onekahakaha", "carlsmith")},
+    "leleiwi": COUNTY_DAYS, "kohanaiki": COUNTY_HOURS, "pohoiki": COUNTY_HOURS,
+    "kua_bay": "The State park's own page says that there is no lifeguard here. All three were read through web search December 28, 2026.",
     "hapuna": SHORT_STAFFED + "the north tower here is among the least staffed, so get in only in front of a tower with a lifeguard in it.",
     # Maui County changes its hours with the season, and has since April 6, 2025: its Ocean Safety page (mauicounty.gov/463),
     # Maui Now of April 16, 2025 and the notice on mauirecovers.com agree, read 26 Dec 2026. The State list still shows 8am to
@@ -449,7 +486,7 @@ def sun_qa(b, name, island, m):
         says = (f"The view is there, but on most days {m.SHUT}." if m.shut_out(island, b["id"]) else
                 "Yes." if len(set(m.into(r))) == 1 else "Yes, all year." if whole == 365 else "For part of the year.",
                 m.about(island, b["id"]), LIST_NOTES.get(b["id"], ""), f"{m.WORD.capitalize()} here is {times}.",
-                m.gate(island, b["id"]), m.guards(island, b["id"], lg_text(b) if guarded(b) else ""),
+                m.gate(island, b["id"]), m.guards(island, b["id"], lg_text(b) if b.get("lg") == "full_time" else ""),
                 "" if b.get("sandy") else "The shore here is mostly rock, so stand well back from the water.",
                 "The dates are worked out from maps, without trees, buildings or clouds.")
     return f"Can you see the {m.WORD} from {name}?", " ".join(x for x in (*says, m.all_dates(island)) if x)
@@ -469,7 +506,7 @@ def faqs(b, kw, chans, isl):
     name, short, out = b["name"], b["n"], []
     tip, danger = clean(b.get("tip")), clean(b.get("danger"))
     lg = lg_text(b)
-    lg_line = (f"{name} has a county lifeguard tower ({lg})." if guarded(b)
+    lg_line = (f"{name} has a county lifeguard tower ({inside(lg)})." if guarded(b)
                else f"Do not count on a lifeguard at {name}." if lg.startswith("Do not count on a lifeguard")   # a tower stands there, hours not confirmed
                else f"{name} has no county lifeguard on duty.")
     # A hazard beach with the "Not a swimming beach" banner: nothing on the page may read as an invitation into the water.
@@ -488,7 +525,10 @@ def faqs(b, kw, chans, isl):
     if has(kw, "lifeguard hours") or has(kw, "is there a lifeguard"):
         q = f"What are the lifeguard hours at {name}?" if guarded(b) else f"Is there a lifeguard at {name}?"
         watch = TOWER_NOTES.get(b["id"], "")
-        a = (f"{end(lg)} {watch + ' ' if watch else ''}Swim near the tower and ask the guards about the day's currents. Hours come from {isl['agency']} and can change."
+        advice = ("Look for a lifeguard in the tower before you go near the water." if b["lg"] != "full_time" else
+                  "Swim near the tower and ask the guards about the day's currents." if in_water(b) else
+                  "Ask the guards about the day's currents before you go near the water.") if guarded(b) else ""
+        a = (f"{end(lg)} {watch + ' ' if watch else ''}{advice} Hours come from {isl['agency']} and can change."
              if guarded(b) else
              f"{end(lg)} The State of Hawaiʻi keeps the list of lifeguarded beaches, and {isl['agency']} runs the towers on {isl['label']}.")
         out.append((q, a))
@@ -508,13 +548,14 @@ def faqs(b, kw, chans, isl):
                     f"Water temperature runs about {b.get('water_temp')}°F."
                     + (f" {end(sentences(about, 260))}" if about else "")))
     if has(kw, "good for kids") and b.get("kid") and not shore_only:
-        why = [w for w, ok in (("a county lifeguard tower", guarded(b)),
+        why = [w for w, ok in (("a county lifeguard tower", b.get("lg") == "full_time"),
                                ("reef or breakwater protection", b.get("morph") in ("lagoon", "reef_shielded")),
                                ("a sandy bottom", b.get("sandy"))) if ok]
         shows = (", ".join(why[:-1]) + " and " + why[-1] if len(why) > 1 else why[0]) if why else ""
         first = (f"{name} is a hazard beach on OceanSafe, so read its warning on this page before children go near the water." + (f" The record does show {shows}." if shows else "")
                  if b.get("warning_only") else
-                 f"OceanSafe tags {name} for families" + (f" because the record shows {shows}" if shows else "") + ". That tag describes the beach, not the day.")
+                 f"OceanSafe tags {name} for families" + (f" because the record shows {shows}" if shows else "") + ". That tag describes the beach, not the day."
+                 + (f" The lifeguard tower is {some_days(b)}." if b.get("lg") == "seasonal_active" else ""))
         out.append((f"Is {name} good for kids?",
                     f"{first} Conditions change, so read today's numbers above and keep children within arm's reach."))
     if has(kw, "brown water") and b.get("stream"):
@@ -771,7 +812,7 @@ def hub_page(key, isl, beaches, style):
         groups += f'<div class="grp"><h2>{e(r)}</h2>' + "".join(
             f'<a class="row" href="/{path}/today/{b["id"]}"><span class="rdot {"ra" if b.get("warning_only") else "rn"}"></span>'
             f'<span class="rmain"><span class="rnm">{e(b["name"])}</span><span class="rd">'
-            f'{"Lifeguard tower" if guarded(b) else "No lifeguard"}{" · Hazard warning" if b.get("warning_only") else ""}</span></span>'
+            f'{tower(b)}{" · Hazard warning" if b.get("warning_only") else ""}</span></span>'
             '<span class="rarrow">→</span></a>' for b in rows) + "</div>"
     lg_list = "".join(f'<li><a href="/{path}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): {e(lg_text(b))}</li>' for b in guarded_b)
     hz_list = "".join(f'<li><a href="/{path}/today/{b["id"]}">{e(b["name"])}</a> ({e(b["r"])}): '
@@ -832,12 +873,23 @@ def check(path, page):
 
 # ── writing ─────────────────────────────────────────────────────────────────
 DATE_RE = re.compile(r'"dateModified": "\d{4}-\d\d-\d\d"|Updated [A-Z][a-z]+ \d{1,2}, \d{4}')
+MAP_RE = re.compile(r'\n?<!-- live-map -->.*?<!-- /live-map -->|<style id="lm-css">.*?</style>\n?', re.S)
+PICTURE_RE = re.compile(r'(?<=<meta property="og:image" content=")[^"]*|(?<=<meta name="twitter:image" content=")[^"]*')
+
+
+def same_text(old, new):
+    """Whether the page on disk is the new one but for its date, and but for what later scripts put on it: the live map (live_map.py) and
+    a share picture of its own in place of the site's (build_page_cards.py). Until Dec 28 2026 those two made every page look new, and 33
+    pages said "Updated" with a new day each morning while their text stood still."""
+    drawn = "/og/pages/" in old and "/icons/og-image.png" in new
+    for r in (DATE_RE, MAP_RE) + ((PICTURE_RE,) if drawn else ()): old, new = r.sub("", old), r.sub("", new)
+    return old == new
 
 
 def write_page(path, page):
     """Write only when something besides the date changed, so dateModified moves with the text."""
     path = pathlib.Path(path)
-    if path.exists() and DATE_RE.sub("", path.read_text(encoding="utf-8")) == DATE_RE.sub("", page):
+    if path.exists() and same_text(path.read_text(encoding="utf-8"), page):
         return False
     path.write_text(page, encoding="utf-8")
     return True
@@ -914,7 +966,7 @@ def llms_txt(built):
     for key, isl in ISLANDS.items():
         L.append(f"## {isl['label']} beaches")
         for b in built[key]:
-            tag = ("lifeguard tower" if guarded(b) else "no lifeguard") + (", hazard warning" if b.get("warning_only") else "")
+            tag = tower(b)[0].lower() + tower(b)[1:] + (", hazard warning" if b.get("warning_only") else "")
             L.append(f"- {b['name']} ({b['r']}; {tag}): {SITE}/{key}/today/{b['id']}")
         L.append("")
     L += ["## Hawaiʻi Island beaches"] + [f"- {n}: {u}" for n, u in existing_pages("big-island/today")] + [""]

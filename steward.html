@@ -8824,7 +8824,7 @@ function openSheet(id){
   const bg=b.photo?`url("${b.photo}"),${generativeBg(b)}`:generativeBg(b);
   const stlbl={green:'Calm conditions today',yellow:'Use caution'}[r.status]||'';
   const kid=r.kid?`<div class="kidbadge"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="5" cy="2.5" r="1.5"/><path d="M2 9 Q5 6.5 8 9"/></svg>Family Friendly</div>`:'';
-  const _lgCfg=b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Seasonal guard'}:{c:'red',t:'No lifeguard'};
+  const _lgCfg=b.lg==='full_time'?{c:'green',t:'Lifeguarded'}:b.lg==='seasonal_active'?{c:'amber',t:'Not always guarded'}:{c:'red',t:'No lifeguard'};
   const _lgHrs=(b.lg!=='none'&&b.lg_hours)?' · '+b.lg_hours.replace(/\s*(daily|seasonal)\s*$/i,'').trim():'';
   const _lgIcon=b.lg==='none'?`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17.4" r=".7" fill="currentColor" stroke="none"/></svg>`:`<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><line x1="12" y1="3.5" x2="12" y2="8.6"/><line x1="12" y1="15.4" x2="12" y2="20.5"/><line x1="3.5" y1="12" x2="8.6" y2="12"/><line x1="15.4" y1="12" x2="20.5" y2="12"/></svg>`;
   const lgBadge=`<div class="lg-badge ${_lgCfg.c}">${_lgIcon}${_lgCfg.t}${_lgHrs}</div>`;

@@ -102,7 +102,8 @@ STRAIGHT = "These distances are straight lines, so the drive is longer."
 
 def about(b):
     """A beach on somebody else's page: its lifeguard line, then the note a list gives it (LIST_NOTES in build_today_pages.py)."""
-    return f"{SH.lg(b).rstrip('.')}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else SH.lg(b)
+    line = T.row_hours(SH.lg(b))
+    return f"{line.rstrip('.')}. {T.LIST_NOTES[b['id']]}" if b["id"] in T.LIST_NOTES else line
 
 
 def close_by(key, p, ctx):
@@ -316,7 +317,7 @@ def act_page(key, p, style, ctx):
 {updated()}
 <table class="rd">{rows}</table>
 {near_html}
-{SH.faq_block(qa)}
+{OH.link(SH.faq_block(qa))}
 <div class="grp"><h2>Where this comes from</h2><ul class="list">
 <li>Hours, price and what it has: OceanSafe's own record, the same one the app shows.</li>
 {"".join(f'<li>The closure: <a href="{e(u)}" rel="noopener">{e(w)}</a></li>' for w, u in shut["sources"]) if shut else ""}{site_li(p)}

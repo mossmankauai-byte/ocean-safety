@@ -40,13 +40,15 @@ STAMP = DAY.isoformat()
 
 
 def holiday(day):
-    """(Thanksgiving, Christmas Day or New Year's Day when the day is one of them, a sentence when the day after it is one).
+    """(Thanksgiving, Christmas Day or New Year's Day when the day is one of them, a sentence when the day after it is one, and on both
+    days the way to the page on sights, shops and buses, which scripts/holiday_page.py writes).
     No market is called open on those three: some skip a holiday, and no record says which."""
-    nxt = OH.big_day(day + datetime.timedelta(1))
-    return OH.big_day(day), f" That is {nxt}, when some markets stay shut." if nxt else ""
+    big, nxt = OH.big_day(day), OH.big_day(day + datetime.timedelta(1))
+    link = f' On the holiday: <a href="{OH.PAGE}">which sights, shops and buses are open</a>.'
+    return big, f" That is {nxt}, when some markets stay shut." if nxt else "", link if big or nxt else ""
 
 
-BIG, EVE = holiday(DAY)
+BIG, EVE, ELSE = holiday(DAY)
 
 
 def long_day(d):
@@ -154,7 +156,7 @@ def markets_today(key, markets, style):
            f"Yes. The free OceanSafe map shows every market next to the beaches and trails: {SITE}/?island={isl['app']} . "
            "Each market on this page links to the map opened on that market.")]
     qa += PP.gone_qa(key)
-    body += '<p class="note">Days and hours are from OceanSafe\'s records. Markets close on some holidays and in bad weather, so check with the market before you drive.</p>\n'
+    body += f'<p class="note">Days and hours are from OceanSafe\'s records. Markets close on some holidays and in bad weather, so check with the market before you drive.{ELSE}</p>\n'
     body += SH.faq_block(qa)
     title = f"{lab} farmers markets {f'on {BIG}, {DAY:%B} {DAY.day}' if BIG else f'open today, {long_day(DAY)}'} | OceanSafe"
     desc = markets_desc(lab, today, answer)
@@ -248,6 +250,9 @@ def rainy_day(key, acts, markets, style):
             sub = " · ".join(x for x in [PP.KIND.get(p.get("type"), ""), T.clean(p.get("r") or ""), PP.field(p, "price"), PP.field(p, "hours")] if x)
             rows += (f'<a class="row" href="/?island={app}&amp;act={p["id"]}"><span class="rdot rn"></span><span class="rmain">'
                      f'<span class="rnm">{e(T.clean(p["name"]))}</span><span class="rd">{e(sub)}</span></span><span class="rarrow">→</span></a>')
+        if ELSE:
+            day = f"Today is {BIG}" if BIG else f"Tomorrow is {OH.big_day(DAY + datetime.timedelta(1))}"
+            rows += f'<p class="note">{day}, and some places are closed or keep other hours.{ELSE}</p>'
         body += f'<div class="grp"><h2>Things to do indoors or in the rain</h2>{rows}</div>\n'
     if falls:
         rows = "".join(

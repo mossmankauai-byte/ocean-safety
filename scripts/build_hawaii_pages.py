@@ -27,6 +27,9 @@ How a page is made
   * Best time to visit: visitors on an average day and the price of a hotel night, every month on every island, from
     scripts/data/visitor_months.json. scripts/build_best_time.py writes the same numbers into the guide of each island. The page
     makes some statements about all four islands at once, and the build stops when one of them no longer holds.
+  * Open on holidays: what sights, shops, buses and offices do on New Year's Day, Thanksgiving and Christmas Day, and the State and
+    federal holidays of the year. The data and the words are in scripts/holiday_page.py. The daily job runs this one page too
+    (--only=open-on-holidays), because it turns to the next of the three days by itself.
   * Box jellyfish calendar for the four islands: the windows after each full moon, on which day after it the warnings of the last
     years went up, first aid for a sting, and each island's own calendar. The words, the dates and the list of warnings are those of
     scripts/jellyfish.py. The whole list goes into the table file hawaii/box-jellyfish-signs.csv, written with the page. The daily job
@@ -76,7 +79,7 @@ def beaches(key):
 
 
 def row(isl, b, extra="", hz=True):
-    bits = [T.clean(b["r"]), B.lg(b)] if T.guarded(b) else [T.clean(b["r"])]
+    bits = [T.clean(b["r"]), T.row_hours(B.lg(b))] if T.guarded(b) else [T.clean(b["r"])]
     if b.get("park_closed"):          # the agency that runs the park has closed it: say so, and claim no tower
         bits = [T.clean(b["r"]), f"Park closed until further notice ({P.shut_words(b)})"]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
@@ -86,7 +89,7 @@ def row(isl, b, extra="", hz=True):
             f'<span class="rmain"><span class="rnm">{e(S.nm(b))}</span>{line}{extra}</span><span class="rarrow">→</span></a>')
 
 
-def shell(slug, title, desc, h1, short, lede, body, qa, items, more=()):
+def shell(slug, title, desc, h1, short, lede, body, qa, items, more=(), style=""):
     url = f"{SITE}/hawaii/{slug}" if slug else f"{SITE}/hawaii/"
     graph = [{"@type": "CollectionPage" if items else "WebPage", "name": h1, "url": url, "dateModified": TODAY,
               "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
@@ -109,7 +112,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items, more=()):
              if slug else '<nav class="crumb"><a href="/">Home</a> &rsaquo; All four islands</nav>')
     others = " &middot; ".join(f'<a href="/hawaii/{s}">{e(t)}</a>' for s, t in PAGES if s != slug)
     return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
-                         style=STYLE, robots="") + f"""<body>
+                         style=STYLE + style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>All four islands</small></span></a></header>
 {crumb}
@@ -157,6 +160,7 @@ def lifeguards(data):
                  + left_out([b for b in data[key] if T.guarded(b) and b.get("park_closed")])
                  + (f'<p class="note">{e(T.tower_shut(data[key]))}</p>' if T.tower_shut(data[key]) else "") + "</div>")
     n = len(items)
+    some = {k: B.names([b for b in data[k] if b.get("lg") == "seasonal_active" and re.search(r"\bonly\b", T.lg_text(b), re.I)]) for k in ("big-island", "oahu")}
     qa = [("Where are the lifeguarded beaches in Hawaiʻi?",
            f"OceanSafe's records list {n} beaches with a county lifeguard tower across the four islands: {', '.join(counts)}. "
            "Every one is on this page, grouped by island, with the hours from the record and a link to today's conditions."),
@@ -164,8 +168,9 @@ def lifeguards(data):
            "Each county runs its own: the Kauaʻi Ocean Safety Bureau, Maui County Ocean Safety, the City and County of Honolulu "
            "Ocean Safety on Oʻahu, and Hawaiʻi County Ocean Safety. The State of Hawaiʻi keeps one list of lifeguarded beaches for all of them."),
           ("What are the usual lifeguard hours?",
-           "Most towers on Kauaʻi, Maui and Oʻahu list hours close to 8am to 6pm or 6:30pm, every day. On Hawaiʻi Island most list 9:30am to 4:45pm. Some open only part of the year. "
-           "The hours for each beach are on its row above. They can change, so check the tower when you arrive."),
+           "Most towers on Kauaʻi, Maui and Oʻahu list hours close to 8am to 6pm or 6:30pm, every day. On Hawaiʻi Island most list 9:30am to 4:45pm. "
+           f"Some have days without a lifeguard: {some['big-island']} on Hawaiʻi Island, and {some['oahu']} on Oʻahu. "
+           "The days and hours of each beach are on its row above. They can change, so check the tower when you arrive."),
           ("Is there a map of lifeguarded beaches in Hawaiʻi?",
            "Yes. The free OceanSafe map at oceansafety.app shows each beach with its lifeguard hours and today's waves and wind. "
            "Each beach page above has a link that opens that beach on the map. "
@@ -173,7 +178,7 @@ def lifeguards(data):
     lede = (f"{n} beaches on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island have a county lifeguard tower in OceanSafe's records "
             f"({e(', '.join(counts))}). Each row has the tower hours and links to that beach's page with today's waves, wind and NWS alerts.")
     body = ('<p class="note">The State of Hawaiʻi keeps the official <a href="' + T.STATE_LIST + '" rel="noopener">list of lifeguarded beaches</a>. '
-            'This page follows OceanSafe\'s beach records, which carry the same towers plus today\'s readings.</p>'
+            'This page follows OceanSafe\'s beach records. Where that list and a county\'s own pages differ, as they do on Hawaiʻi Island, the records go by the county.</p>'
             '<div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>'
             '<span><span class="sw a"></span> Carries a hazard warning in the app</span></div>' + body)
     return shell("lifeguarded-beaches", "Lifeguarded beaches in Hawaiʻi: every tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island | OceanSafe",
@@ -197,11 +202,11 @@ def calm_side(data):
     body, items, per = "", [], []
     for key in ORDER:
         isl = ISL[key]
-        rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
+        rows = sorted([b for b in data[key] if S.shore(b) == "south" and T.guarded(b) and T.in_water(b) and not b.get("park_closed")],
                       key=lambda b: (not B.full(b), not T.sheltered(b), S.nm(b)))
         if not rows:
             # Hawaiʻi Island: the south facing Kaʻū coast has no tower, and its waves are not the smaller ones. Those of the west facing Kohala Coast are.
-            rows = sorted([b for b in data[key] if S.shore(b) == "west" and T.guarded(b) and not B.warn(b) and not b.get("park_closed")],
+            rows = sorted([b for b in data[key] if b["r"] == "Kohala" and S.shore(b) == "west" and T.guarded(b) and T.in_water(b) and not b.get("park_closed")],
                           key=lambda b: (not T.sheltered(b), S.nm(b)))
             if not rows: continue
             items += [(f"{S.nm(b)}, {isl['label']}", f"{SITE}{isl['page'](b['id'])}") for b in rows]
@@ -849,6 +854,7 @@ def learn(data):
 # Each page says where the agency posts today's answer and never states that answer itself.
 import datetime  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
+import holiday_page as HP  # noqa: E402
 import jellyfish as J  # noqa: E402
 
 SURF_INFO = "https://www.weather.gov/hfo/highsurfinfo"
@@ -1275,6 +1281,7 @@ PAGES = [("lifeguarded-beaches", "Lifeguarded beaches, four islands"),
          ("check-a-beach-before-you-go", "Check a beach before you go"),
          ("waterfalls", "Waterfalls, four islands"),
          ("state-park-fees", "What the parks charge visitors"),
+         (HP.SLUG, "Open on holidays: sights, shops and buses"),
          ("black-sand-beaches", "Black sand beaches"),
          ("beginner-surf-beaches", "Beginner surf beaches")] + VS
 
@@ -1307,6 +1314,7 @@ def build(only=()):
             "hawaii/check-a-beach-before-you-go.html": check_page,
             "hawaii/waterfalls.html": lambda: waterfalls(data),
             "hawaii/state-park-fees.html": park_fees,
+            f"hawaii/{HP.SLUG}.html": lambda: HP.page(datetime.date.fromisoformat(TODAY), shell),
             "hawaii/black-sand-beaches.html": lambda: sand(data),
             "hawaii/beginner-surf-beaches.html": lambda: learn(data),
             **{f"hawaii/{pair_slug(a, b)}.html": lambda a=a, b=b: versus(data, a, b) for a, b in PAIRS},

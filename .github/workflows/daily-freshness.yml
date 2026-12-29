@@ -48,12 +48,12 @@ jobs:
       - name: Roll the shore pages forward (box jellyfish dates)
         if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_shore_pages.py
-      - name: Bring the box jellyfish days in step on the beach pages and on the page for all four islands
+      - name: Bring the box jellyfish days in step, and the page on the holidays (it turns to the next one by itself)
         if: steps.fresh.outputs.skip != '1'
         continue-on-error: true
         run: |
           python3 scripts/add_jelly_faq.py
-          python3 scripts/build_hawaii_pages.py --only=box-jellyfish-calendar
+          python3 scripts/build_hawaii_pages.py --only=box-jellyfish-calendar --only=open-on-holidays
       - name: Rewrite the day pages (markets open today, rainy day, everything on the map)
         if: steps.fresh.outputs.skip != '1'
         run: python3 scripts/build_map_pages.py
@@ -81,7 +81,7 @@ jobs:
         run: |
           git config user.name "ocean-safety-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai-beaches.html maui-beaches.html oahu-beaches.html big-island-beaches.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ hawaii/high-surf-warning-today.html hawaii/brown-water-advisory-kauai.html hawaii/brown-water-advisory-maui.html hawaii/brown-water-advisory-oahu.html hawaii/brown-water-advisory-big-island.html hawaii/beach-closures-kauai.html hawaii/beach-closures-maui.html hawaii/beach-closures-oahu.html hawaii/beach-closures-big-island.html hawaii/box-jellyfish-calendar.html hawaii/box-jellyfish-signs.csv kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
+          git add sitemap.xml today/ big-island/today/ maui/today/ oahu/today/ kauai/index.html maui/index.html oahu/index.html big-island/index.html kauai-beaches.html maui-beaches.html oahu-beaches.html big-island-beaches.html kauai/beaches/ maui/beaches/ oahu/beaches/ big-island/beaches/ hawaii-map/ hawaii/high-surf-warning-today.html hawaii/brown-water-advisory-kauai.html hawaii/brown-water-advisory-maui.html hawaii/brown-water-advisory-oahu.html hawaii/brown-water-advisory-big-island.html hawaii/beach-closures-kauai.html hawaii/beach-closures-maui.html hawaii/beach-closures-oahu.html hawaii/beach-closures-big-island.html hawaii/box-jellyfish-calendar.html hawaii/box-jellyfish-signs.csv hawaii/open-on-holidays.html kauai/markets/today.html maui/markets/today.html oahu/markets/today.html big-island/markets/today.html kauai/activities/rainy-day.html maui/activities/rainy-day.html oahu/activities/rainy-day.html big-island/activities/rainy-day.html
           git diff --staged --quiet || git add feed.xml   # never a commit for the feed alone
           if git diff --staged --quiet; then
             echo "Nothing to refresh."

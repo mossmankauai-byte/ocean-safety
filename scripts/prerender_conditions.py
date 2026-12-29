@@ -536,7 +536,7 @@ DOH = ("Hawaiʻi Department of Health", "https://eha-cloud.doh.hawaii.gov/cwb/#!
 AGENCY = {"today": ("Kauaʻi Ocean Safety Bureau", "https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"),
           "oahu/today": ("City and County of Honolulu Ocean Safety", "https://emergencyservices.honolulu.gov/staying-safe-on-oahu/"),
           "maui/today": ("Maui County Ocean Safety", "https://www.mauicounty.gov/463/Ocean-Safety"),
-          "big-island/today": ("Hawaiʻi County Ocean Safety", "")}
+          "big-island/today": ("Hawaiʻi County Ocean Safety", "https://www.parks.hawaiicounty.gov/administration/frequently-asked-questions-faqs")}
 OPEN_SOURCE = {"Hanauma Bay": ("City and County of Honolulu Parks and Recreation", "https://www.honolulu.gov/dpr/hanauma-bay-nature-preserve/")}
 
 
@@ -734,14 +734,14 @@ def beach_records():
 
 
 def tower(rec):
-    """(hours of a tower staffed all year, the days it is closed, words for a tower staffed only some days)."""
+    """(hours of a tower staffed all year, the days it is closed, words for a tower that is not staffed every day)."""
     text, kind = rec.get("lifeguard_hours") or "", rec.get("lifeguard")
     m = HOURS_RE.search(text)
     if kind == "full_time" and m:
         h = lambda a, b, half: f"{a}{':' + b if b and b != '00' else ''} {half}"
         off = [i for i, d in enumerate(WEEK) if re.search(r"closed[^;.]*\b" + d, text)]
         return h(m[1], m[2], "AM") + " to " + h(m[3], m[4], "PM") + (f", closed {' and '.join(WEEK[i] for i in off)}" if off else ""), off, ""
-    return "", [], "lifeguard some days only" if kind == "seasonal_active" else "lifeguard tower" if kind == "full_time" else ""
+    return "", [], "lifeguard not always there" if kind == "seasonal_active" else "lifeguard tower" if kind == "full_time" else ""
 
 
 def shut_words(rec):

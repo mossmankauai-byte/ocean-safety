@@ -167,10 +167,17 @@ def ics_path(key):
     return ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.ics"
 
 
+def write_ics(key, text):
+    """The calendar file, left alone when nothing but its stamp, the day it was made, would change."""
+    path, new, stamp = ics_path(key), text.encode("utf-8"), re.compile(rb"DTSTAMP:\w+")
+    if not path.exists() or stamp.sub(b"", path.read_bytes()) != stamp.sub(b"", new):
+        path.write_bytes(new)
+
+
 # ── page parts ──────────────────────────────────────────────────────────────
 def row(key, b, extra=""):
     isl = S.ISLANDS[key]
-    bits = [T.clean(b["r"]), lg(b)]
+    bits = [T.clean(b["r"]), T.row_hours(lg(b))]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
     line = f'<span class="rd">{e(" · ".join(bits))}</span>'
     if extra: line += f'<span class="rd hz">{e(extra)}</span>'
@@ -419,7 +426,7 @@ def side_page(key, side, beaches, chans, style):
            f"height and wind. An advisory for {main} facing shores starts at {adv} foot wave faces. "
            "The NWS Honolulu surf forecast is at weather.gov/hfo."),
           (f"Which {short} beaches have lifeguards?",
-           ((f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in guarded) + ".")
+           ((f"{len(guarded)} of the {len(rows)}: " + "; ".join(f"{S.nm(b)}, {T.inside(lg(b))}" for b in guarded) + ".")
             if guarded else f"None of the {len(rows)} beaches here has a lifeguard tower in OceanSafe's records.")
            + "".join(f" The park at {S.nm(b)} is closed until further notice ({P.shut_words(b)})." for b in rows if b.get("park_closed"))),
           (f"When is {the(short)} calm?",
@@ -617,7 +624,7 @@ def ics_only():
     without rebuilding every shore page."""
     build()
     for key, text in ICS.items():
-        ics_path(key).write_bytes(text.encode("utf-8"))
+        write_ics(key, text)
         page = ROOT / key / "beaches" / f"box-jellyfish-calendar-{key}.html"
         h = page.read_text(encoding="utf-8")
         link = ICS_LINK.format(href=f"/{key}/beaches/box-jellyfish-calendar-{key}.ics")
@@ -641,7 +648,7 @@ def main():
             (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
             T.write_page(ROOT / p, h)
         for key, text in ICS.items():
-            ics_path(key).write_bytes(text.encode("utf-8"))
+            write_ics(key, text)
         for p, h in hubs.values():
             p.write_text(h, encoding="utf-8")
         added = T.update_sitemap(urls)

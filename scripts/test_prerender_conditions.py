@@ -176,7 +176,7 @@ def test_lifeguard_words():
     assert f("full_time", "8am to 6:30pm daily") == ("8 AM to 6:30 PM", [], "")
     g, off, some = f("full_time", "6:45am to 4pm, closed Mondays and Tuesdays")
     assert g == "6:45 AM to 4 PM, closed Mon and Tue" and off == [1, 2] and not some
-    assert f("seasonal_active", "Weekends 8am to 4pm")[2] == "lifeguard some days only" and f("none", "No lifeguard")[0] == "" == f("none", "")[2]
+    assert f("seasonal_active", "Weekends 8am to 4pm")[2] == "lifeguard not always there" and f("none", "No lifeguard")[0] == "" == f("none", "")[2]
 
 
 def _run(tree, files, fixture, *flags):

@@ -172,9 +172,9 @@
   <url><loc>https://oceansafety.app/big-island/today/whittington</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/big-island/today/honuapo</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/big-island/guide/1-day-on-the-big-island-cruise-port</loc><lastmod>2026-07-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://oceansafety.app/big-island/guide/1-day-on-the-big-island-cruise-port</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/3-days-on-the-big-island</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://oceansafety.app/big-island/guide/5-days-on-the-big-island</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://oceansafety.app/big-island/guide/5-days-on-the-big-island</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/best-time-to-visit-the-big-island</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/big-island-driving-times-between-towns</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/big-island-snorkel-safety-where-people-get-in-trouble</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -183,7 +183,7 @@
   <url><loc>https://oceansafety.app/big-island/guide/first-time-on-the-big-island-what-to-know</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/manta-ray-night-snorkel-big-island</loc><lastmod>2026-07-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/mauna-kea-summit-and-stargazing</loc><lastmod>2026-07-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://oceansafety.app/big-island/guide/see-sea-turtles-big-island</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://oceansafety.app/big-island/guide/see-sea-turtles-big-island</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/vog-and-air-quality-on-the-big-island</loc><lastmod>2026-07-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/whale-watching-big-island</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/what-to-pack-for-the-big-island</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -580,7 +580,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/oahu/best/oahu-beaches-for-kids-and-toddlers</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/oahu/best/oahu-snorkeling-beaches</loc>
@@ -588,7 +588,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/oahu/best/oahu-swimming-beaches</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/oahu/best/oahu-sunset-beaches</loc>
@@ -608,7 +608,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/maui/best/maui-beaches-for-kids-and-toddlers</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/maui/best/maui-snorkeling-beaches</loc>
@@ -2408,7 +2408,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/kauai/best/kauai-beaches-for-kids-and-toddlers</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/kauai/best/kauai-snorkeling-beaches</loc>
@@ -2432,7 +2432,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-beaches-for-kids-and-toddlers</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-snorkeling-beaches</loc>
@@ -2440,7 +2440,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-swimming-beaches</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-sunset-beaches</loc>
@@ -2592,7 +2592,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/akaka-falls-loop</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/place-of-refuge</loc>
@@ -3060,7 +3060,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-hilo-wed-sat</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-makuu-sun</loc>
@@ -3068,7 +3068,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-volcano-sun</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-kau-naalehu-wed</loc>
@@ -3096,7 +3096,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/activities/hi-pololu-lookout</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/activities/hi-puukohola-heiau</loc>
@@ -3120,7 +3120,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/activities/hi-hawi-town</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/activities/hi-holualoa-village</loc>
@@ -3496,7 +3496,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/ja/oahu/bellows</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/ja/oahu/kailua_beach_park</loc>
@@ -3728,7 +3728,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/pohoiki</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/richardson</loc>
@@ -3792,7 +3792,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/spencer</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/waialea</loc>
@@ -3832,7 +3832,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/kua_bay</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/ja/big-island/kukio_kikaua</loc>
@@ -3856,7 +3856,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/ja/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/kauai/anahola</loc>
@@ -3988,7 +3988,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/electric_beach</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/ko_olina_lagoon</loc>
@@ -4016,7 +4016,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/yokohama_bay</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/chuns_reef</loc>
@@ -4040,7 +4040,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/sharks_cove</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/sunset_beach</loc>
@@ -4116,7 +4116,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/bellows</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/kailua_beach_park</loc>
@@ -4128,7 +4128,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/kualoa</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/oahu/lanikai</loc>
@@ -4156,7 +4156,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/maui/kaihalulu_red_sand</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/maui/koki</loc>
@@ -4348,7 +4348,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/big-island/pohoiki</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/big-island/richardson</loc>
@@ -4448,11 +4448,11 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/big-island/kohanaiki</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/big-island/kua_bay</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hi/big-island/kukio_kikaua</loc>
@@ -4476,7 +4476,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hi/beaches</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hawaii/lifeguarded-beaches</loc>
@@ -4629,8 +4629,8 @@
 <url><loc>https://oceansafety.app/maui/near/kahului-harbor-cruise-port</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/waikiki</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/oahu/near/haleiwa</loc><lastmod>2026-12-27</lastmod></url>
-<url><loc>https://oceansafety.app/oahu/near/kailua</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://oceansafety.app/oahu/near/haleiwa</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/oahu/near/kailua</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/ko-olina</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/laie</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/honolulu-airport-hnl</loc><lastmod>2026-12-28</lastmod></url>
@@ -4850,14 +4850,14 @@
 <url><loc>https://oceansafety.app/oahu/near/downtown-honolulu</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/kapolei</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/kaneohe</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/oahu/near/waimanalo</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://oceansafety.app/oahu/near/waimanalo</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/near/kahuku</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/near/waimea-kamuela</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/near/hawi</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/near/honokaa</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/near/honokaa</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/near/captain-cook</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/near/pahoa</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/near/volcano-village</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/near/volcano-village</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/near/pahala-and-punaluu</loc><lastmod>2026-12-28</lastmod></url>
   <url>
     <loc>https://oceansafety.app/hawaii/waterfalls</loc>
@@ -4885,7 +4885,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/hawaii/maui-vs-big-island</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/hawaii/oahu-vs-big-island</loc>
@@ -5109,19 +5109,19 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/kaulana-manu</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/puu-huluhulu-saddle</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/puu-oo-trail</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/kaumana-trail</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/puu-waawaa</loc>
@@ -5133,7 +5133,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/makaula-ooma</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/palila-forest</loc>
@@ -5145,11 +5145,11 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/onomea-donkey</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/puna-trail</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/trails/ala-kahakai</loc>
@@ -5269,7 +5269,7 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/markets/fm-hamakua-sun</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 <url><loc>https://oceansafety.app/guide/is-secret-falls-open-today</loc><lastmod>2026-12-28</lastmod></url>
   <url>
@@ -5419,6 +5419,10 @@
   </url>
   <url>
     <loc>https://oceansafety.app/big-island/best/big-island-sunrise-beaches</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/hawaii/open-on-holidays</loc>
     <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>

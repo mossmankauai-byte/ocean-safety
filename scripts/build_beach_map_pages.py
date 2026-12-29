@@ -18,7 +18,6 @@ Usage: python3 scripts/build_beach_map_pages.py [--check]
 """
 import datetime
 import json
-import re
 import sys
 
 import build_season_pages as S
@@ -33,7 +32,7 @@ GIS = "https://files.hawaii.gov/dbedt/op/gis/data/ahupuaa.pdf"
 STYLE = (".sheet{display:block;margin:16px 0 8px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}"
          ".sheet img{display:block;width:100%;height:auto}"
          # the marks of the sheet, in the list
-         f".rdot{{box-sizing:border-box}}.rdot.tower{{background:{M.TEAL}}}.rdot.none{{border:2px solid {M.TEAL}}}.rdot.shut{{border:2px solid {M.MUTE}}}"
+         f".rdot{{box-sizing:border-box}}.rdot.tower{{background:{M.TEAL}}}.rdot.some{{border:2px solid {M.TEAL};background:linear-gradient(90deg,{M.TEAL} 50%,#fff 50%)}}.rdot.none{{border:2px solid {M.TEAL}}}.rdot.shut{{border:2px solid {M.MUTE}}}"
          f".rnm i{{font-style:normal;color:{M.RED};margin-left:6px}}"
          ".copy{display:block;background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-top:8px;"
          "font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}"
@@ -51,12 +50,10 @@ def size(path):
 
 def row(key, b):
     """a beach in the list, with the mark it has on the sheet"""
-    guard, say = SH.lg(b), SH.hazard(b)
-    if T.guarded(b) and re.match(r"\d|Daily", guard):
-        guard = "Lifeguard " + guard[0].lower() + guard[1:]
+    guard, say = T.row_hours(SH.lg(b)), SH.hazard(b)
     bad = M.rough(M.BEACHES[b["id"]])
     more = " ".join(x for x in (f"Hazard warning: {say}" if bad and say else "", T.LIST_NOTES.get(b["id"])) if x)
-    kind = "shut" if b.get("park_closed") else "tower" if T.guarded(b) else "none"
+    kind = "shut" if b.get("park_closed") else "some" if M.some_days(M.BEACHES[b["id"]]) else "tower" if T.guarded(b) else "none"
     return (f'<a class="row" href="{S.ISLANDS[key]["page"](b["id"])}"><span class="rdot {kind}"></span><span class="rmain">'
             f'<span class="rnm">{e(S.nm(b))}{"<i>!</i>" if bad else ""}</span>'
             f'<span class="rd">{e(guard + (" · Reef or breakwater in front" if T.sheltered(b) else ""))}</span>'
@@ -75,6 +72,7 @@ def page(key):
     beaches = sorted((b for b in S.beaches_for(key) if b["id"] in M.BEACHES),
                      key=lambda b: (list(sides).index(b["r"]), bool(b.get("warning_only")), bool(b.get("park_closed")), not T.guarded(b), S.nm(b)))
     guarded = [b for b in beaches if T.guarded(b) and not b.get("park_closed")]
+    some = [b for b in guarded if M.some_days(M.BEACHES[b["id"]])]
     shut = [b for b in beaches if b.get("park_closed")]
     rough = [b for b in beaches if M.rough(M.BEACHES[b["id"]])]
     n, g = len(beaches), len(guarded)
@@ -85,12 +83,14 @@ def page(key):
         lists += f'<div class="grp"><h2>{e(name.split(",")[0])}: {len(rows)} beaches</h2>{"".join(rows)}</div>\n'
 
     alt = (f"Map of {of} with {n} beaches by shore. {g} are marked as having a lifeguard tower: {SH.names(guarded)}. "
+           + (f"{len(some)} of the towers are marked as not always staffed. " if some else "") +
            "A code on the sheet opens the live map with today's surf.")
     qa = [(f"Is there a map of {lab} beaches to print?",
            f"Yes, this one. The PDF is one page in letter size. It shows {n} beaches by shore and marks the {g} that have a lifeguard tower: "
            f"{SITE}{pdf} . It is free and needs no sign up."),
           (f"Which {lab} beaches have a lifeguard?",
-           f"{g} of the {n} on this map have a lifeguard tower: {SH.names(guarded)}. The hours are in the list on this page."
+           f"{g} of the {n} on this map have a lifeguard tower: {SH.names(guarded)}. "
+           + (f"{len(some)} of the towers are not always staffed: {SH.names(some)}. " if some else "") + "The hours are in the list on this page."
            + "".join(f" The park at {S.nm(b)} is closed until further notice ({SH.P.shut_words(b)})." for b in shut)
            + "".join(f" {S.nm(b)}: {T.TOWER_SHUT[b['id']]}" for b in beaches if b["id"] in T.TOWER_SHUT)),
           ("What does the red ! on the map mean?",
@@ -116,7 +116,7 @@ def page(key):
 <p class="lede">This map of {e(of)} fits on one sheet: {n} beaches by shore, {g} of them with a lifeguard tower. It marks where currents, shorebreak or the way in are rough, and the code on it opens the live map with today's surf.</p>
 <p class="upd">Updated {SH.human(datetime.date.fromisoformat(T.TODAY))}</p>
 <a class="sheet" href="{png}"><img src="{webp}" width="1584" height="1224" alt="{e(alt)}"></a>
-<p class="note">Tap the map to open it large. A filled dot is a lifeguard tower, an open one is a beach without. A red ! means strong currents, hard shorebreak or a rough way in.{" A gray ring is a park that is closed." if shut else ""} The list below has the same marks.</p>
+<p class="note">Tap the map to open it large. A filled dot is a lifeguard tower, {"a half filled one is a tower that is not always staffed, " if some else ""}an open one is a beach without. A red ! means strong currents, hard shorebreak or a rough way in.{" A gray ring is a park that is closed." if shut else ""} The list below has the same marks.</p>
 <a class="cta" href="{pdf}?v={DRAWN[f"map-{app}"]["stamp"][:8]}">Print the {e(lab)} beach map (PDF)<small>One page, letter size, landscape. On A4 paper choose fit to page</small></a>
 <p class="note">Or <a href="{png}" download="{key}-beach-map.png">save it as a picture</a> (PNG, {size(png[1:])}) to have it on your phone. Made {made}.</p><!--/beach-map-->
 {lists}<div class="grp" id="use"><h2>Print it, hand it out, put it on your site</h2>

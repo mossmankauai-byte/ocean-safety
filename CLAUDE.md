@@ -308,7 +308,8 @@ read at an offset around the hit.
   case, so read the county's news too. `python3 scripts/test_tower_lines.py` fails when a list, a beach page or an island page gives
   a lifeguard to a beach whose record says none. It also holds every set of hours those places print against the record, and every
   count ("Of the 45 Maui beaches OceanSafe tracks, 9 have a daily lifeguard") in guides, start pages, search descriptions and the tables that compare two islands: a
-  beach counts while its record has a lifeguard and its park is open. Until Dec 28 2026 some fifteen pages still said ten for Maui and for Hawaiʻi Island. The day the Punaluʻu station reopens, take back from git history (the change is
+  beach counts while its record has a lifeguard and its park is open, and as "daily" only while its tower is staffed every day. Until Dec 28 2026 some fifteen
+  pages still said ten for Maui and for Hawaiʻi Island. The day the Punaluʻu station reopens, take back from git history (the change is
   the commit that added this paragraph): `lg`, `lg_hours`, `danger`, `caution`, `tip` and `parking` of `punaluu`, the last words of
   the `desc` and `rule` of `punaluu_bay_mouth_rip`, the price, tip and tags of `hi_punaluu_black_sand`, the two tables above, the
   black sand answers in `scripts/build_best_pages.py` and `scripts/build_hawaii_pages.py`, the Punaluʻu line in
@@ -347,6 +348,17 @@ read at an offset around the hit.
   `TOWER_NOTES` in `scripts/build_today_pages.py` gives the two seasons. Big Beach (Mākena) is a State park tower and keeps 8am to 4:45pm. The tower at
   Hāna Bay is staffed only on Fridays of the County's summer and winter program for children, so its record is `lg:"none"` and the beach is in
   `TOWER_SHUT`. The guides that count Maui's guarded beaches are in `scripts/data/guide_content_maui.json`, each with its page.
+- A tower that has no lifeguard on some days is `lg:"seasonal_active"`, and whatever speaks of it says so: "not staffed every day" where `lg_hours` gives the
+  days, "not always staffed" where the sources differ (`some_days` in `scripts/build_today_pages.py`). On Hawaiʻi Island the County staffs Spencer on weekends
+  and holidays only, and Carlsmith, Leleiwi and Onekahakaha on those days and in the summer break. It staffs Kohanaiki, Pohoiki and, by its own list, Kua Bay
+  every day. The State's list gives the first four every day and leaves out the last three, so on this island the County is the source (the questions and answers
+  of its Parks department, `parks.hawaiicounty.gov`, by web search on Dec 28 2026). Until then the map promised a lifeguard on every day at the first four and
+  none at the last three. `COUNTY_DAYS` and `COUNTY_HOURS` in the same script hold what the pages say of them. Hours in a row beside a beach open with the word
+  lifeguard (`row_hours`), because bare hours read as the hours it is open. The maps to print mark such a tower with a half filled dot. Nine beach pages of
+  Hawaiʻi Island and nine of Kauaʻi come from `scripts/build_new_beach_pages.py --rebuild` and not from `build_today_pages.py`. After a change to `lg` or
+  `lg_hours` run the page builders, `node scripts/draw_island_maps.mjs`, `python3 scripts/build_beach_map_pages.py` and
+  `node .github/checks/scoring-check.js "$PWD" --update`, then `python3 scripts/test_tower_lines.py`, which reads the beach pages, the lists, the towns, the
+  neighbors on the pages of trails, activities and markets, and the guides.
 - A trail the State or a county has closed says so wherever a visitor meets its name. It is set in one place, `status:{k,t,u}` on the trail's record:
   `k` is `closed`, `partial` or `check`, `t` is the notice with its day, `u` is where it was read. `scripts/build_trail_pages.py` puts it in the page's own title and search description, and the
   town, place and list builders put open trails first and the notice on the row. After a change to a `status`, run
@@ -401,6 +413,13 @@ read at an offset around the hit.
   After a change to the `hours` of an activity or to `hours_read.json` run `python3 scripts/build_place_pages.py`, `python3 scripts/live_map.py` and
   `python3 scripts/test_opening_hours.py`, which holds every page to its card on every day through the end of next year. A page knows the holidays until the
   end of the year after it was built: the check fails 60 days before they run out, so run the first two once each fall.
+- `/hawaii/open-on-holidays` says what is open on New Year's Day, Thanksgiving and Christmas Day on all four islands. For the rest of the year it opens with the State holidays.
+  `scripts/holiday_page.py` writes it, and the daily job builds it every day, because it turns by itself 45 days before each of the three. A place with a card comes from its card and from
+  `hours_read.json`, so that this page and the page of the place say the same. `scripts/data/holiday_facts.json` holds the rest, each with where it was read: places without a card, the big
+  shops, the buses, and the days off as the State and the federal government print them. A day we have read nothing about says "Ask", and no market is called open. A few answers are written
+  once (Costco, Diamond Head, Pearl Harbor, the national parks), and the check says when the data no longer bears them out. After a change to one of these files run
+  `python3 scripts/build_hawaii_pages.py --only=open-on-holidays`, `python3 scripts/live_map.py` and `python3 scripts/test_holiday_page.py`, which builds the page for fourteen days of 2026
+  to 2028. From October 15 of each year it fails until the shops and places have been read again for the winter and `read` says so.
 - `things-to-do-maui.html` and `things-to-do-oahu.html`, and the same two guides in `scripts/data/guide_content_*.json`, are written from the cards by
   `scripts/build_things_to_do.py`: every place by area with the start of its tip, each sentence that names a danger, its price and its hours, then the
   trails, what is free and what is fine in the rain. Both had been written once in December 2026 and stood still: they promised a monk seal at an aquarium
@@ -447,7 +466,9 @@ read at an offset around the hit.
   `scripts/build_best_pages.py` or `scripts/build_season_pages.py` run `python3 scripts/add_list_map_question.py` first.
   Then read the diff: put back a page that changed only in its date, and put back a title where the builder's differs
   from the one on the page (later scripts shortened those). `scripts/build_lang_pages.py` and the fact list builders
-  rewrite every page they own, so keep only the pages your change is on.
+  rewrite every page they own, so keep only the pages your change is on. The other builders leave a page alone when nothing but its date,
+  its live map and its share picture would change (`write_page` in `scripts/build_today_pages.py`). Until Dec 28 2026 they did not, and 33
+  pages the daily job builds said "Updated" with a new day each morning.
 - Last of all, before the commit, run `python3 scripts/sitemap_lastmod_from_git.py`. It gives each page whose text changed the day of that change, in
   `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
   the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is

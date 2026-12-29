@@ -142,7 +142,7 @@ const look = async ({ ev, call, watch, shut }) => {
     if (!b.warning_only && (r.status !== 'hidden' || r.reason !== ev || r.top.length)) bad.push(`${at}: ${r.status}, ${r.reason}, ${r.top}`);
     if (pin.includes(amber) || (!b.warning_only && (!v || !v.classList.contains('red') || !txt(v).includes(call)))) bad.push(`${at}: an amber pin, or another call at the top: "${txt(v)}"`);
     if (sc.querySelector(WAY)) bad.push(`${at}: gives the way there`);
-    if ($('#sc .lg-badge') || /Lifeguarded|Seasonal guard/.test(txt($('#sc .pc-chips'))) || [...sc.querySelectorAll('.pc-hours')].some((e) => /Lifeguard/.test(txt(e)))) bad.push(`${at}: counts on a lifeguard`);
+    if ($('#sc .lg-badge') || /Lifeguarded|Not always guarded/.test(txt($('#sc .pc-chips'))) || [...sc.querySelectorAll('.pc-hours')].some((e) => /Lifeguard/.test(txt(e)))) bad.push(`${at}: counts on a lifeguard`);
     if (/^Tsunami/.test(ev) && !b.warning_only && !/No datatide/.test(txt($('#sc .bc-tiles')))) bad.push(`${at}: shows a tide, "${txt($('#sc .bc-tiles'))}"`);
   }
   for (const [kind, list, fn] of [['trail', HIKES, openHikeSheet], ['activity', ACTS, openActSheet]]) for (const p of list) {

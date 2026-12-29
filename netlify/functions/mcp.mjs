@@ -35,7 +35,7 @@ const ACTIVITIES = ['swim', 'snorkel', 'surf', 'walk', 'photography', 'tidepools
 const ACT_KINDS = ['playground', 'wildlife', 'scenic', 'town', 'cultural', 'museum', 'garden', 'farm', 'hike'];
 const SPECIES_GROUPS = { plant: 'P', bird: 'B', fish: 'F', 'shell or snail': 'S', 'insect or spider': 'I', 'sea life': 'O' };
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, seasonal', none: 'No lifeguard' };
+const LG = { full_time: 'Lifeguard tower, staffed daily', seasonal_active: 'Lifeguard tower, not always staffed', none: 'No lifeguard' };
 const SWIM = 'Swim near a lifeguard, and if in doubt, stay out. ';
 const NOTE = `Readings and records only, not a safety verdict. Conditions change by the hour. ${SWIM}OceanSafe rates each beach on its page.`;
 

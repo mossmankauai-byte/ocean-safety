@@ -10,7 +10,9 @@ How a page is made
     field, a reef or breakwater in front, a listed activity, the direction the
     beach faces, or the place. The page says what the fact is in its first lines.
   * Oahu and Maui records have not had a local human review, so these pages state
-    facts and never a judgment: no "best", no kid flag, never "safe".
+    facts and never a judgment: no "best", never "safe". The app's mark for kids
+    only leaves a beach out: a list for kids holds none whose card says that it is
+    not one of our family beaches.
   * Lifeguard hours and hazard lines go through the today builder's helpers
     (T.lg_text, T.clean), which reword verdicts and drop incident counts.
   * The winter line for north and west facing beaches is quoted from the State
@@ -52,23 +54,39 @@ def does(b, intent):
     return intent in b.get("intents", [])
 
 
+def some_days(L, rows):
+    """for a list that asks for a lifeguard tower: how many of its towers are not staffed every day ('' when all are)"""
+    n = len(rows) - sum(map(full, rows))
+    return f"{n} of these {len(rows)} towers {'is' if n == 1 else 'are'} not staffed every day: the row of each beach gives its days. " if L.get("tower") and n else ""
+
+
+def daily(k):
+    """', 7 of them as staffed every day', counted from the records"""
+    rows = [b for b in S.beaches_for(k) if T.guarded(b) and not b.get("park_closed")]
+    n = sum(map(full, rows))
+    return " as staffed every day" if n == len(rows) else f", {n} of them as staffed every day"
+
+
 def island_lists(k, lab):
-    """The five lists every island gets. Each is defined by one fact from the beach records."""
+    """The lists every island gets. Each is defined by one fact from the beach records."""
+    # The lists for kids and for swimming hold beaches with a lifeguard every day. On Hawaiʻi Island the County staffs most of those towers
+    # on weekends, holidays and in the summer break only (TOWER_NOTES in build_today_pages.py): there both take every tower and say so.
+    some = k == "big-island"
+    guard, tower = (T.guarded, "a county lifeguard tower") if some else (full, "a full time county lifeguard tower")
     return [
         dict(slug=f"{k}-beaches-with-lifeguards",
              h1=f"{lab} beaches with lifeguards",
              title=f"{lab} beaches with lifeguards: every tower and its hours",
              short="With a lifeguard tower",
-             fact="have a county lifeguard tower listed in their record, full time or part of the year",
+             fact="have a county lifeguard tower listed in their record" + daily(k),
              pick=lambda b: T.guarded(b),
              order=lambda b: (not full(b), b["r"], S.nm(b))),
         dict(slug=f"{k}-beaches-for-kids-and-toddlers",
              h1=f"{lab} beaches for kids and toddlers: lifeguard tower and a reef in front",
-             title=f"{lab} beaches for kids and toddlers: a full time lifeguard and a reef in front",
+             title=f"{lab} beaches for kids and toddlers" + (", with a lifeguard tower" if some else ": a full time lifeguard and a reef in front"),
              short="Lifeguard tower and a reef in front",
-             fact=("have a full time county lifeguard tower, a reef, breakwater or bay in front of the sand, "
-                   "and no hazard warning in the app"),
-             pick=lambda b: full(b) and T.sheltered(b) and not warn(b),
+             fact=f"have {tower}, a reef, breakwater or bay in front, the mark for kids in the app and no hazard warning there", tower=True,
+             pick=lambda b: guard(b) and T.sheltered(b) and not warn(b) and bool(b.get("kid")),
              order=lambda b: (b["r"], S.nm(b))),
         dict(slug=f"{k}-snorkeling-beaches",
              h1=f"{lab} snorkeling beaches",
@@ -78,11 +96,11 @@ def island_lists(k, lab):
              pick=lambda b: does(b, "snorkel"),
              order=lambda b: (not T.guarded(b), warn(b), S.nm(b))),
         dict(slug=f"{k}-swimming-beaches",
-             h1=f"{lab} swimming beaches with a full time lifeguard",
-             title=f"{lab} swimming beaches with a full time lifeguard and no hazard warning",
-             short="Swimming, full time lifeguard",
-             fact="list swimming as an activity, have a full time county lifeguard tower and carry no hazard warning in the app",
-             pick=lambda b: does(b, "swim") and full(b) and not warn(b),
+             h1=f"{lab} swimming beaches with a {'lifeguard tower' if some else 'full time lifeguard'}",
+             title=f"{lab} swimming beaches with a {'lifeguard tower' if some else 'full time lifeguard'} and no hazard warning",
+             short=f"Swimming, {'lifeguard tower' if some else 'full time lifeguard'}",
+             fact=f"list swimming as an activity, have {tower} and carry no hazard warning in the app", tower=True,
+             pick=lambda b: does(b, "swim") and guard(b) and not warn(b),
              order=lambda b: (b["r"], S.nm(b))),
         sun_list(k, M),
         sun_list(k, R),
@@ -328,7 +346,9 @@ def said(b, kind):
     lines = [x for x in T.SENT.split(T.clean(b.get("tip") or "") + " " + T.clean(b.get("danger") or ""))
              if SAY[kind].search(x) and not DEATHS.search(x) and not re.search(r"\bsafe|\bbest\b|injur|spin(?:e|al)|necks?\b", x, re.I)]
     if not lines and kind == "pools":       # listed for tide pools, but no sentence says more: use the record's first line
-        lines = [x for x in T.SENT.split(T.clean(b.get("tip") or "")) if not DEATHS.search(x) and not re.search(r"\b(safe|best\b)", x, re.I)][:1]
+        lines = [x for x in T.SENT.split(T.clean(b.get("tip") or "")) if not DEATHS.search(x) and not re.search(r"\b(safe|best\b)", x, re.I)]
+        # a row without the line "Hazard warning" says what the surf does there, when the tip tells it
+        lines = (([x for x in lines if re.search(r"\bsurf\b", x)] if not warn(b) else []) or lines)[:1]
     return T.end(T.sentences(" ".join(lines), 230)) if lines else ""
 
 
@@ -351,7 +371,7 @@ LISTS = {
 ISLANDS = {k: S.ISLANDS[k] for k in LISTS}
 AGENCY = {**{k: (v["agency"], v["agency_url"]) for k, v in T.ISLANDS.items()},
           "kauai": ("Kauaʻi Ocean Safety Bureau", "https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"),
-          "big-island": ("Hawaiʻi County Ocean Safety", "")}
+          "big-island": (T.MORE["hawaii"]["agency"], T.MORE["hawaii"]["agency_url"])}
 # Kauaʻi records are kept by hand on island. The others carry the note until someone local has gone through them.
 REVIEWED = {"kauai"}
 NOTE = re.compile(r"\s*\([^()]*\b(?:draft|WRONG|verify)\b[^()]*\)", re.I)
@@ -418,13 +438,15 @@ def hours_summary(rows):
     common = max(n, key=lambda t: (n[t], t == "8am to 6:30pm daily"))   # a tie keeps the City's standard hours first
     same = [b for b in rows if lg(b) == common]
     other = [b for b in rows if lg(b) != common]
-    s = (f"{every} {common}." if not other
-         else f"{len(same)} of the {len(rows)} with a lifeguard tower list {common}.")
+    s = (f"{every} {T.inside(common)}." if not other
+         else f"{len(same)} of the {len(rows)} with a lifeguard tower list {T.inside(common)}.")
     plain = {re.sub(r"\s*\([^()]*\)", "", lg(b)).rstrip(".") for b in rows}      # hours without the source or tower note
     if other and len(plain) == 1:                  # same hours at every tower: one plain sentence, not a split list
         return f"{every} {plain.pop()}."
+    if other and len(same) == 1:                   # no two alike
+        return f"{len(rows)} of these beaches have a lifeguard tower: " + "; ".join(f"{S.nm(b)}, {T.inside(lg(b))}" for b in rows) + "."
     if other:
-        s += " The others: " + "; ".join(f"{S.nm(b)}, {lg(b).rstrip('.')}" for b in other) + "."
+        s += f" The other{'s' if len(other) > 1 else ''}: " + "; ".join(f"{S.nm(b)}, {T.inside(lg(b))}" for b in other) + "."
     return s
 
 
@@ -437,9 +459,10 @@ def faqs(key, isl, L, rows, all_b):
          "That is a fact from the beach records, not a recommendation.")]
     guarded = [b for b in rows if T.guarded(b)]
     if guarded:
+        differ = [b for b in guarded if key == "big-island" and b["id"] in T.SOME_DAYS]
         out.append((f"What are the lifeguard hours at these beaches?",
-                    hours_summary(guarded) + f" Hours come from {AGENCY[key][0]} and the State list, and can change. "
-                    "Check the tower when you arrive."))
+                    hours_summary(guarded) + f" Hours come from {AGENCY[key][0]}{' and' if key == 'big-island' else ' and the State list, and'} can change. "
+                    + (f"The State's list differs: it gives {names(differ)} for every day. " if differ else "") + "Check the tower when you arrive."))
     north = [b for b in rows if S.shore(b) == "north"]
     west = [b for b in rows if S.shore(b) == "west"]
     if north:
@@ -455,9 +478,8 @@ def faqs(key, isl, L, rows, all_b):
                     "Read the National Weather Service Honolulu surf forecast before you go."))
     if L["slug"] == f"{key}-beaches-for-kids-and-toddlers":
         out.append(("Does OceanSafe rank beaches for children?",
-                    "No. This list only shows beaches whose record has a full time lifeguard tower, a reef, breakwater or bay in "
-                    "front, and no hazard warning. Conditions change by the hour, so read today's numbers on the beach pages, "
-                    "swim near the tower and keep small children within arm's reach."))
+                    f"No. This list only shows beaches that {L['fact']}. {some_days(L, rows)}Conditions change by the hour, so read "
+                    "today's numbers on the beach pages, swim near a tower with a lifeguard in it and keep small children within arm's reach."))
     if L["slug"] == f"{key}-snorkeling-beaches":
         hb = [b for b in rows if b["id"] == "hanauma_bay"]
         sc = [b for b in rows if b["id"] == "sharks_cove"]
@@ -480,8 +502,9 @@ def faqs(key, isl, L, rows, all_b):
                     "rocks without warning, so keep facing the ocean and stay off wet, dark rock. Look, and leave the animals where they are."))
     if L.get("say") == "sand":
         out.append(("Can you swim at the Big Island's black sand beaches?",
-                    "All five here carry a hazard warning in the app for strong currents, shorebreak or both. None has a lifeguard on duty for now: "
-                    "the County station at Punaluʻu is closed (December 2026). Read each one's hazard line and go for the sand and the view."))
+                    "All five here carry a hazard warning in the app for strong currents, shorebreak or both. "
+                    f"{names(guarded)} has a county lifeguard tower ({lg(guarded[0])}). The County station at Punaluʻu is closed for now (December 2026), and "
+                    "the other three have none. Read each one's hazard line and go for the sand and the view."))
         out.append(("Can you take black sand home?",
                     "No. Hawaiʻi law (HRS 171-58.5 and 205A-44) prohibits taking sand from the shoreline, apart from narrow exceptions."))
     if L["slug"] == "waikiki-beaches":
@@ -542,8 +565,8 @@ def page(key, isl, L, rows, all_b, style):
     title = f"{L['title']} | OceanSafe"
     desc = (f"{len(rows)} {lab} beaches {L['fact'].split('. ')[0]}. Lifeguard hours and the known hazard for each, "
             "with today's conditions one tap away. Facts from the beach records, not a ranking.")
-    lede = (f"{len(rows)} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. Each one links to its page with today's "
-            "wave height, wind and lifeguard hours.")
+    lede = (f"{len(rows)} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. {some_days(L, rows)}Each one links to its "
+            "page with today's wave height, wind and lifeguard hours.")
     times, day_you_go, from_what = "", DAY_YOU_GO, "These are facts from the beach records, not a recommendation or a ranking."
     m = L.get("sun")
     if m:
@@ -576,7 +599,7 @@ def page(key, isl, L, rows, all_b, style):
     for b in rows:
         last = bool(m) and m.shut_out(isl["app"], b["id"])
         sh = S.shore(b)
-        bits = [T.clean(b["r"]), lg(b)]
+        bits = [T.clean(b["r"]), T.row_hours(lg(b))]
         if T.sheltered(b) and not m: bits.append("Reef or breakwater in front")
         if sh in ("north", "west"): bits.append(f"{sh.capitalize()} facing: big surf is common in winter")
         line = f'<span class="rd">{e(" · ".join(bits))}</span>'

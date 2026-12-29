@@ -69,7 +69,7 @@
   "hoomaluhia_botanical_garden": {"at": "honolulu.gov", "park": true, "on": {"christmas": "closed", "new_year": "closed"}},
   "dole_plantation": {"at": "doleplantation.com", "on": {"thanksgiving": [9.5, 16], "christmas_eve": [9.5, 16], "christmas": "closed", "new_years_eve": [9.5, 16], "new_year": [10, 17.5]}},
   "puu_ualakaa_lookout": {"at": "dlnr.hawaii.gov", "park": true, "called": "Tantalus Lookout", "on": {"2026-12-31": [7, 17]}},
-  "ala_moana_center": {"at": "alamoanacenter.com", "off": "On Christmas Day 2026 it was open from 10am to 8pm by its website, while some of its shops were closed. Look at its page of holiday hours before you go."},
+  "ala_moana_center": {"at": "alamoanacenter.com", "on": {"thanksgiving": "ask", "christmas": "ask", "2027-01-01": [10, 20]}, "off": "The center itself was closed on Thanksgiving and Christmas Day 2026, while some of its shops and restaurants were open, KHON2 and Hawaii News Now reported. On New Year's Day 2027 it is open from 10am to 8pm, and some shops from 8am. Look at its page of holiday hours before you go."},
   "laie_point_state_wayside": {"park": true, "set": false}
  },
  "hawaii": {
