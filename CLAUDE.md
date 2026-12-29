@@ -302,7 +302,10 @@ read at an offset around the hit.
   every word that is made of it. A beach of ours takes its text from its line in `OPEN_NOTES`, so that its own page and this one say the same. We found no agency
   with a live feed, so the lists are read by hand, and the local news with them: Miloliʻi stood as closed on the County's list ten days after it had opened
   again. "Is <beach> open today?" on all 154 beach pages is answered from the same file (`open_today`): what an agency says of the place, its own schedule (Hanauma
-  Bay, day by day), or that we found no closure for it on the day of `read`. Until Dec 28 2026 it said that we have no feed of closures. The daily job writes the parts that go by the day (a bay that shuts on Tuesdays, a line with a last day) with the surf alerts of the island and the State's
+  Bay, day by day), or that we found no closure for it on the day of `read`. The same in a few words (`short`) stands in the box under the title of each of these pages,
+  under the readings: a warning is given whole there, and "none found" says in the same line that this is no word on the water. `scripts/add_open_today_faq.py` writes both,
+  and `scripts/prerender_conditions.py` keeps the line when it writes the box afresh. The beaches people ask this of in Search Console (`ASKED` in
+  `scripts/ctr_beach_meta.py`) have "Closures" in their title, never "open"; the others kept theirs, to compare 28 days after the publish. Until Dec 28 2026 it said that we have no feed of closures. The daily job writes the parts that go by the day (a bay that shuts on Tuesdays, a line with a last day) with the surf alerts of the island and the State's
   water advisories (`closures_now` in `scripts/prerender_conditions.py`), and the browser reads those two again when the page is opened. "Open" is never said of a
   beach on no list: only that we found it on none, and on which day. After a change to the list, to a `park_closed`, to `OPEN_NOTES` or to the `status` of a trail run
   `python3 scripts/build_hawaii_pages.py --only=beach-closures`, `python3 scripts/live_map.py`, `python3 scripts/add_open_today_faq.py`, then `python3 scripts/test_closures.py`

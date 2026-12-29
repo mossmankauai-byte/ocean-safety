@@ -16,6 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ctr_beach_meta as M  # noqa: E402
 import add_open_today_faq as A  # noqa: E402
 import build_today_pages as T  # noqa: E402
 import closures as C  # noqa: E402
@@ -103,14 +104,49 @@ def the_pages():
         ok(data == [html.unescape(re.sub(r"<[^>]+>", "", shown))], f"{where}: the open today answer on the page and in its data differ")
         want = [A.shown(C.open_today(path.stem, html.unescape(name), agency, today - datetime.timedelta(n))[1]) for n in range(3)]
         ok(shown in want, f"{where}: the open today answer is not the one the lists give. Run python3 scripts/add_open_today_faq.py")
+        box, days = A.BOX.search(page), [today - datetime.timedelta(n) for n in range(3)]
+        ok(box, f"{where}: no box under the title")
+        inside = A.BOX_LINE.findall(box[0]) if box else []
+        shorts = [C.short(path.stem, html.unescape(name), d) for d in days]
+        ok(any(inside == ([f'<p style="margin:0 0 4px"><span id="closures-line">{A.shown(s)}</span></p>'] if s else []) for s in shorts),
+           f"{where}: the closures line in the box is not the one the lists give. Run python3 scripts/add_open_today_faq.py")
+        ok(inside or "Park closed until further notice" in (box[0] if box else ""), f"{where}: the box says nothing of closures")
+        ok(not inside or box[0].index("closures-line") > box[0].index("Today at a glance"), f"{where}: the closures line stands above the alerts")
         to = re.search(r'<a href="(/hawaii/beach-closures-[\w-]+)">', shown)
         ok(to and (T.ROOT / (to[1].strip("/") + ".html")).is_file(), f"{where}: no link to the page of all closures")
     ok(seen == set(C.ISLAND), f"beaches without a page, or pages without a beach: {sorted(seen ^ set(C.ISLAND))}")
     ok(set(T.OPEN_NOTES) <= seen, f"a line for a beach with no page: {sorted(set(T.OPEN_NOTES) - seen)}")
 
 
+def the_short_line():
+    """The few words in the box: a warning is never cut off, and a page that found no closure says at once that this is no word on the water."""
+    for bid, k in C.ISLAND.items():
+        s = C.short(bid, "X Beach", DAY.fromisoformat(T.TODAY))
+        x = next((x for l in C.now_on(k, DAY.fromisoformat(T.TODAY)) for x in l if bid in C.ids(x)), {})
+        ok(bool(s) != (x.get("k") == "closed"), f"{bid}: a line in the box of a closed park, or none elsewhere")
+        ok(not s or x.get("k") in ("unsure", "away") or "says nothing about the water" in s, f"{bid}: {s}")
+        ok(not re.search(r"\bsafe\b", s, re.I), f"{bid}: {s}")
+    if C.DATA["read"] == "2026-12-28":        # a notice that has run out since the lists were read is not denied
+        for bid, d in (("hapuna", DAY(2027, 1, 1)), ("spencer", DAY(2027, 2, 1))):
+            ok("apart from one for earlier days" in C.short(bid, "X", d), f"{bid} on {d}: {C.short(bid, 'X', d)}")
+        ok("apart from" not in C.short("hanalei", "X", DAY(2027, 2, 1)), "hanalei had no notice that ran out")
+    ok("Do not attempt it." in C.short("kaihalulu_red_sand", "X", DAY(2026, 12, 29)), "the box of Kaihalulu lost its warning")
+    ok("do not go around it" in C.short("queens_bath", "X", DAY(2026, 12, 29)), "the box of Queen's Bath lost its warning")
+
+
+def the_titles():
+    """A page that is marked as no swimming beach offers no swimming in a title that names closures."""
+    for (tree, stem), kind in M.ASKED.items():
+        page = (T.ROOT / tree / f"{stem}.html").read_text(encoding="utf-8")
+        ok(not re.search(r'"category": ?"noswim"|⚠ Not a swimming beach', page) or kind == "hazard", f"{tree}/{stem}: its title offers swimming")
+        title = html.unescape(re.search(r"<title>(.*?)</title>", page)[1])
+        ok("Closures" in title and ("Swim" in title) == (kind != "hazard"), f"{tree}/{stem}: {title}")
+
+
+the_titles()
 last_day_rule()
 the_lines()
+the_short_line()
 the_answer()
 the_pages()
 if FAILS:

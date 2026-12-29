@@ -6,6 +6,10 @@ schedule, or that the closure notices held none for it on the day we went throug
 the island. It changes when the lists are read again, when a line in OPEN_NOTES (build_today_pages.py) comes, goes or
 reaches its last day, and from one day to the next at a place with set days (Hanauma Bay). So the daily job runs this too.
 
+The same answer in a few words stands in the box under the title (short in scripts/closures.py, between the marks of BOX_LINE), because
+that is where people look first and the question is what they came with. scripts/prerender_conditions.py writes that box afresh a few
+times a day and keeps the line it finds there.
+
 build_today_pages.py writes the same answer when it builds a page. The pages of Kauaʻi and Hawaiʻi Island are kept by hand
 and by sync_today_pages.mjs, so the question is placed here, after the first one. Safe to run again: only an answer that
 is not the one of today is written, on the page and in its FAQ data.
@@ -32,6 +36,10 @@ LD = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 FIRST_Q = re.compile(r"<dt>Is it safe to swim at (.+?) today\?</dt>")
 OPEN_Q = re.compile(r"<dt>(Is ([^<]+) open today\?)</dt><dd>(.*?)</dd>", re.S)
 
+BOX = re.compile(r'<div class="tldr" id="tldr".*?<!--/tldr-->', re.S)
+BOX_LINE = re.compile(r'<p style="margin:0 0 4px"><span id="closures-line">.*?</span></p>', re.S)
+GLANCE_END = re.compile(r"<div data-nosnippet>.*?</div>", re.S)          # the readings of the day; the lines after it are open to previews
+
 
 def pages():
     """every beach page, with the agency its answer sends people to"""
@@ -46,8 +54,26 @@ def shown(a):
     return C.link(html.escape(a))
 
 
+def in_box(page, bid, beach, day):
+    """The page with the short answer in the box under the title, under the readings and above the lifeguard line. A page the daily job
+    has not been over yet has no box, and gets the line on the next run."""
+    box = BOX.search(page)
+    if not box:
+        return page
+    said = C.short(bid, beach, day)
+    line = f'<p style="margin:0 0 4px"><span id="closures-line">{shown(said)}</span></p>' if said else ""
+    new = BOX_LINE.sub("", box[0])
+    if line:
+        at = GLANCE_END.search(new).end()
+        new = new[:at] + line + new[at:]
+    return page[:box.start()] + new + page[box.end():]
+
+
 def step(page, bid, agency, day):
-    """The page with the answer of that day. The question goes in where it is missing."""
+    """The page with the answer of that day, in the questions and in the box. The question goes in where it is missing."""
+    asked = OPEN_Q.search(page) or FIRST_Q.search(page)
+    if asked:
+        page = in_box(page, bid, html.unescape(asked[2] if asked.re is OPEN_Q else asked[1]), day)
     here = OPEN_Q.search(page)
     if here:
         # The name as the question on the page spells it.

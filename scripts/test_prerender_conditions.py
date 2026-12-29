@@ -625,6 +625,16 @@ def test_near_now_box_and_titles():
     # A title never carries a date: Google's copy is often a week old.
     assert P.beach_title("Hanalei Bay") == "Hanalei Bay swimming conditions today: live waves and wind"
     assert P.beach_title("Two Step", noswim=True) == "Two Step today: live waves and wind reading"
+    # A beach people ask "is it open" of has a title of its own, and the daily job leaves it alone.
+    assert P.asked_title("oahu/today", "hanauma_bay", "Hanauma Bay", "Oʻahu").startswith("Is Hanauma Bay Open Today?")
+    assert P.asked_title("today", "hanalei", "Hanalei Bay", "Kauaʻi") == "Hanalei Bay Today: Closures, Surf and Swim Conditions, Kauaʻi"
+    assert "Swim" not in P.asked_title("oahu/today", "yokohama_bay", "Yokohama Bay (Keawaʻula)", "Oʻahu")
+    assert P.asked_title("maui/today", "wailea", "Wailea Beach", "Maui") is None
+    # The closures line of scripts/add_open_today_faq.py is still there after the box is written again, once and under the readings.
+    line = '<span id="closures-line">Closures: none found. <a href="/hawaii/beach-closures-oahu">Oʻahu beach closures today</a>.</span>'
+    b = P.tldr("X", f"<p>{line}</p>", FULL, {}, tree="oahu/today")
+    assert b.count(line) == 1 and b.index("closures-line") > b.index("Our reading off this beach"), b
+    assert P.tldr("X", b, FULL, {}, tree="oahu/today") == b
     hub = "<title>Maui Beach Conditions Today: Live Surf at 45 Beaches</title>"
     assert P.hub_title(hub.replace("Today:", "Today, Dec 1:")) == hub == P.hub_title(hub)
 
