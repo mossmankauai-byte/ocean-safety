@@ -498,6 +498,11 @@ read at an offset around the hit.
   `sitemap.xml` and on the page, because Google goes by those days when it decides what to read again. Until Dec 27 2026 442 of 1,683 were older than
   the last change of their page, some by five months. A change of a dozen words counts, a new header or script does not. Its check is
   `python3 scripts/test_sitemap_lastmod.py`. The daily job runs it too, for the pages that it has just written.
+- Bing hears of our pages through IndexNow (`scripts/indexnow_new_urls.py`), and every address we send counts against the ones it reads, some 60 a day in
+  December 2026. A push sends the pages that are new or whose day in the sitemap moved. The daily job sends the ones that say something else in a search result
+  than before (a surf alert that starts or ends), and the four island pages once a day. Until Dec 29 2026 it was every page whose file had changed: some 12,000
+  notices in four days, about 10,000 of them for a text that was the same, while Bing held 353 of our 1,700 pages. After a change there or to one of the two
+  workflows run `python3 scripts/test_indexnow.py`. The count is in Bing Webmaster Tools, IndexNow, Indexing Insights: compare it on Jan 5 and Jan 15 2027.
 - A pin is read by more than the map. A beach gets the State's water advisories within 500 m of its pin and the bacteria tests of the State's
   stations within 600 m of it, a partner's widget asks for wind and waves at it, the pages measure "close by" from it, and the Dashboard gives directions
   to it. Until Dec 26 2026 some 320 of 750 pins stood too far from the place they name, 68 of them beaches: ʻAnini, Kekaha and 16 more had no State test
