@@ -27,6 +27,7 @@ function run(url, { now = NOON, alerts = none(now), px, ...day } = {}) {
   return E.tourDay(P, x, now);
 }
 const badges = r => (r.html.match(/<b class="td-b td-[ymn]">/g) || []).map(s => s.slice(-3, -2)), count = (r, k) => badges(r).filter(x => x === k).length;
+const text = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
 const urls = Object.keys(PAGES), boats = urls.filter(u => PAGES[u].kind === 'boat'), air = urls.filter(u => PAGES[u].kind === 'air');
 ok(boats.length === 4 && air.length === 4, 'eight pages, two for each island');
 
@@ -34,10 +35,18 @@ for (const u of urls) {
   const P = PAGES[u], boat = P.kind === 'boat', sells = P.rows.some(r => r.tour.id);
   let r = run(u);
   ok(count(r, 'm') + count(r, 'n') === 0, `${u}: a light day is not good everywhere`);
-  ok(/Wednesday, February 10: a good day|February 10: good for/.test(r.html), `${u}: the answer does not open with its day`);
+  ok(/Wednesday, February 10: a good day|February 10: Good for/.test(text(r.html)), `${u}: the answer does not open with its day`);
   ok(!!r.book === sells && (!sells || /We earn a commission/.test(r.book)), `${u}: the tours of a good day, or the line on what we earn`);
   ok((r.book.match(/tour=\d+"/g) || []).length === (r.book.match(/<li>/g) || []).length, `${u}: a row without a tour`);
   ok(r.lead.startsWith('Feb 10: '), `${u}: the search description has no day: ${r.lead}`);
+  // The pictures say what the table says: a bar for each day with its word, its height by the number under it, and a sign beside the answer
+  for (const day of [{}, { surf: 5 }, { surf: 25 }, { wind: 21 }, { wind: 40, rain: 30 }]) {
+    const d = run(u, day), bars = (d.html.match(/<li class="td-l-(yes|maybe|no)">/g) || []).map(s => s.slice(16, 17)).map(c => ({ y: 'y', m: 'm', n: 'n' })[c]), tab = badges(d), n = P.rows.length;
+    ok(bars.length === tab.length && P.rows.every((_, k) => tab.filter((_, i) => i % n === k).join('') === bars.slice(k * bars.length / n, (k + 1) * bars.length / n).join('')), `${u} ${JSON.stringify(day)}: the bars and the table differ`);
+    ok(/class="td-i"/.test(d.html) && (d.html.match(/style="height:([\d.]+)%/g) || []).every(s => +s.slice(14, -1) <= 100), `${u} ${JSON.stringify(day)}: a bar out of its frame, or no sign`);
+    ok((d.html.match(/width:([\d.]+)%/g) || []).every(s => +s.slice(6, -1) >= 0 && +s.slice(6, -1) <= 100), `${u} ${JSON.stringify(day)}: a scale out of its frame`);
+    for (const m of d.html.matchAll(/<strong>(Mixed|Rough|Poor)<\/strong><small>([^<]*)/g)) ok(m[2] !== '&nbsp;' && m[2], `${u} ${JSON.stringify(day)}: a ${m[1]} day without its reason`);
+  }
   if (boat) {
     r = run(u, { surf: 25 });
     ok(count(r, 'y') === 0 && count(r, 'n') > 0, `${u}: 25 feet of sea is not rough`);
@@ -53,7 +62,7 @@ for (const u of urls) {
   // What was not read, or is of another day, gives no answer. A failed alert check is said, and no boat is good on it.
   ok(run(u, { px: null }) === null && run(u, { px: wx(P.isl, NOON, { at: NOON - 864e5 }) }) === null, `${u}: an answer without a reading of today`);
   r = run(u, { alerts: null });
-  ok(/could not be checked/.test(r.html) && !r.lead && (!boat || (count(r, 'y') === 0 && !r.book)), `${u}: a failed alert check`);
+  ok(/could not be checked/.test(r.html) && !/<small>Alert</.test(r.html) && !r.lead && (!boat || (count(r, 'y') === 0 && !r.book)), `${u}: a failed alert check`);
   // From 5 PM on it speaks of tomorrow, and offers nothing for today
   r = run(u, { now: NOON + 7 * 36e5 });
   ok(/Tomorrow, Thursday, February 11/.test(r.html) && !/February 10:|>Today</.test(r.html) && !/forecast for today/.test(r.book), `${u}: the evening`);
@@ -70,8 +79,9 @@ for (const f of ['big', 'cases', 'flood']) for (const c of JSON.parse(read(`test
     E.tdAlerts(alerts);
     const r = E.tourDay(P, x, now), halt = E.halt(0), big = E.big();
     ok(r && !/undefined|NaN/.test(r.html), `${c.name} ${u}: no answer`);
+    if (halt) ok(!/td-w7|Next good day/.test(r.html), `${c.name} ${u}: a better day is shown under ${halt.ev}`);
     if (big) ok(!r.book && !r.lead, `${c.name} ${u}: a tour or a dated description under ${big.ev}`);
-    if (halt && iso(now).slice(11, 13) < '17') ok(r.html.includes(halt.ev) && /td-a"><b>[^<]*(rough|poor)/.test(r.html), `${c.name} ${u}: ${halt.ev} is not said`);
+    if (halt && iso(now).slice(11, 13) < '17') ok(r.html.includes(halt.ev) && /a (rough|poor) day for|^ ?[^:]*: ?(Rough|Poor) for/.test(text(r.html)), `${c.name} ${u}: ${halt.ev} is not said`);
     // Each boat with an alert out on one of its shores now is no plain yes
     if (P.kind === 'boat') for (const t of P.rows) { E.tdLoad(x[t.at]); const s = E.surf(t.tour); if (s) ok(E.tdCall(t.tour, 0).level !== 'yes', `${c.name} ${u}: ${t.name} is good under ${s}`); }
   }
