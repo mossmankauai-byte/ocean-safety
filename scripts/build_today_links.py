@@ -26,7 +26,7 @@ TREES = {"today": ("Kauaʻi", "kauai", "guide", "kauai"),
          "big-island/today": ("Hawaiʻi Island", "big-island", "big-island/guide", "big-island")}
 SKIP = {"how-we-score"}                       # one page shared by all four islands
 LISTS = (("lifeguards", "Beaches with lifeguards"), ("swimming", "Swimming beaches"), ("snorkeling", "Snorkeling beaches"),
-         ("kids", "Beaches for kids"), ("sunset", "Sunset beaches"), ("sunrise", "Sunrise beaches"))
+         ("kids", "Beaches for kids"), ("beginner-surf", "Where to learn to surf"), ("sunset", "Sunset beaches"), ("sunrise", "Sunrise beaches"))
 # The guide on what a storm left closed, on the pages of its island while the page is there. Take the page away and the link goes too.
 STORM = {"today": ("/guide/kauai-after-hurricane-lowell", "What is open after Hurricane Lowell")}
 START, END = "<!-- today-links -->", "<!-- /today-links -->"

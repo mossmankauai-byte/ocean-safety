@@ -4518,4 +4518,16 @@
       <image:loc>https://oceansafety.app/og/pages/big-island/best/big-island-sunrise-beaches.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://oceansafety.app/kauai/best/kauai-beginner-surf-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/kauai/best/kauai-beginner-surf-beaches.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://oceansafety.app/big-island/best/big-island-beginner-surf-beaches</loc>
+    <image:image>
+      <image:loc>https://oceansafety.app/og/pages/big-island/best/big-island-beginner-surf-beaches.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

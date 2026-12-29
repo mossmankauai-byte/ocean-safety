@@ -60,6 +60,7 @@ import build_best_pages as B  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import build_month_weather as M  # noqa: E402
 import wave_months as WM  # noqa: E402
+import surf_schools as SS  # noqa: E402
 import closures as C  # noqa: E402
 import build_trail_pages as TR  # noqa: E402
 import build_best_time as BT  # noqa: E402
@@ -78,8 +79,10 @@ def beaches(key):
     return [b for b in S.beaches_for(key) if isinstance(b.get("lat"), (int, float)) and B.has_page(key, b)]
 
 
-def row(isl, b, extra="", hz=True):
+def row(isl, b, extra="", hz=True, none=False):
+    """one beach. none: name a beach without a lifeguard as one, for a page about getting in the water there"""
     bits = [T.clean(b["r"]), T.row_hours(B.lg(b))] if T.guarded(b) else [T.clean(b["r"])]
+    if none and not T.guarded(b): bits.append(T.sentences(B.lg(b), 0).rstrip("."))
     if b.get("park_closed"):          # the agency that runs the park has closed it: say so, and claim no tower
         bits = [T.clean(b["r"]), f"Park closed until further notice ({P.shut_words(b)})"]
     if T.sheltered(b): bits.append("Reef or breakwater in front")
@@ -840,14 +843,61 @@ def sand(data):
 
 
 def learn(data):
-    return by_activity(data, "beginner-surf-beaches", "Beginner Surf Beaches in Hawaiʻi: Where People Learn on Oʻahu and Maui",
-        "Where beginners learn to surf in Hawaiʻi: the breaks our beach records name on Oʻahu and Maui, with lifeguard hours, the hazard at each and today's waves.",
-        "Beginner surf beaches in Hawaiʻi", "Beginner surf",
-        "Six beaches on Oʻahu and Maui have a record that names a beginner break. Each row says what the record says, whether there is a lifeguard, and links to today's wave height.",
-        lambda k, b: b["id"] in B.LEARN.get(k, ()), "surf",
-        [("Where is the easiest place to learn to surf in Hawaiʻi?", "Waikīkī on Oʻahu is where most visitors take a first lesson. Offshore reefs keep it gentle on most days and there are lifeguard towers. On Maui the busiest learning spot is Cove Park in Kīhei."),
-         ("What about Kauaʻi and the Big Island?", "Our beach records do not name a beginner break there yet, so they are not on this list. Surf schools on both islands pick the spot each morning by the waves."),
-         ("What waves are right for a first lesson?", "Small ones. Ask the instructor and the lifeguard, stay off the reef at low tide, and skip any day with a High Surf Advisory for that shore.")])
+    """Where people learn to surf on all four islands: the prices side by side, then each beach. The schools one by one are on the page of each
+    island (scripts/build_best_pages.py), and what is said of them comes from scripts/surf_schools.py."""
+    app = {k: ISL[k]["app"] for k in ORDER}
+    of = {k: SS.PLACE[app[k]] for k in ORDER}
+    spots = {k: sorted((b for b in data[k] if b["id"] in B.LEARN[k]), key=lambda b: (B.warn(b), not T.guarded(b), S.nm(b))) for k in ORDER}
+    group, alone = ({k: SS.prices(app[k], kind) for k in ORDER} for kind in ("group", "alone"))
+    height = {k: [v for b in spots[k] for v in WM.at(app[k], b["id"])["typical"]] for k in ORDER}
+    tower = {k: [b["id"] for b in spots[k] if B.full(b)] for k in ORDER}
+    listed, every = [s for k in ORDER for s in SS.schools(app[k])], sum(len(SS.found(app[k])) for k in ORDER)
+    young = {k: [s for s in SS.schools(app[k]) if SS.takes_groups(s) and s["age"] == SS.youngest(app[k])] for k in ORDER}
+    read, link = SS.human(SS.data()["read"]), {k: f"/{k}/best/{k}-beginner-surf-beaches" for k in ORDER}
+    # The answer on the four islands says who has the most schools, the lowest price and the lowest waves, and where there are lifeguards.
+    if (max(ORDER, key=lambda k: len(SS.found(app[k]))), min(ORDER, key=lambda k: min(group[k])), min(ORDER, key=lambda k: max(height[k]))) != ("oahu", "maui", "maui") \
+            or tower != {"kauai": ["hanalei", "poipu"], "maui": [], "oahu": ["waikiki"], "big-island": ["kahaluu"]} or [k for k in ORDER if not SS.youngest(app[k])] != ["oahu"]:
+        raise ValueError("learn: a sentence that compares the four islands no longer fits the schools or the records")
+    rows = "".join(f'<tr><td><a href="{link[k]}">{e(ISL[k]["label"] if k != "big-island" else "Big Island")}</a><br>{len(SS.found(app[k]))} schools</td><td>{SS.spread(group[k])}</td>'
+                   f'<td>{SS.spread(alone[k])}</td><td>{SS.youngest(app[k]) or "All ages"}</td></tr>' for k in ORDER)
+    # Four columns and no more: with a fifth the table was wider than a phone.
+    body = ('<div class="grp"><h2>What a surf lesson costs on each island</h2><table class="rd"><tbody><tr><th>Island</th><th>Group, each</th><th>Private, alone</th>'
+            f'<th>Group, from age</th></tr>{rows}</tbody></table>'
+            f'<p class="note">From the websites of the {len(listed)} schools that list a price, read {read}, through web search. For a private lesson: the lowest price at each school. '
+            "Tax or a fee can come on top. Each island links to its schools one by one, with prices, ages and where they meet.</p></div>")
+    items = []
+    for k in ORDER:
+        items += [(f"{S.nm(b)}, {ISL[k]['label']}", f"{SITE}{ISL[k]['page'](b['id'])}") for b in spots[k]]
+        out = "".join(row(ISL[k], b, "".join(f'<span class="rd" style="display:block;margin-top:3px">{e(x)}</span>'
+                                             for x in (SS.spot(app[k], b["id"]), SS.wave_line(app[k], b["id"]))), none=True) for b in spots[k])
+        body += (f'<div class="grp"><h2>{e(ISL[k]["label"])}</h2>{out}<p class="note"><a href="{link[k]}">The surf schools on {e(of[k])}: prices, ages and the breaks to stay away from</a></p></div>')
+    swim = sum(s["swim"] is True for s in listed)
+    qa = [("Which Hawaiian island should you learn to surf on?",
+           f"Each has a place where people learn. Oʻahu has the most surf schools ({len(SS.found('oahu'))} that we found), and Waikīkī has lifeguards every day. Maui has the lowest price for a "
+           f"place in a group ({SS.money(min(group['maui']))}) and the lowest waves off its beginner beaches, {WM.spread(height['maui'])} on a typical day in the open water half a mile out, but no "
+           "lifeguard at any of them. On Kauaʻi the lessons are in Hanalei Bay and at Poʻipū, which both have lifeguards every day, and at Kalapakī, which has none; the surf at Hanalei "
+           "is bigger in winter. On the Big Island most are in one bay, Kahaluʻu, with lifeguards every day."),
+          ("Where is the easiest place to learn to surf in Hawaiʻi?",
+           f"That goes by the waves of the day. Most of Oʻahu's surf schools, {len(SS.teach_at('oahu', 'waikiki'))} of the {len(SS.found('oahu'))} we found, teach in Waikīkī, behind offshore reefs. On Maui the "
+           "busiest place to learn is Cove Park in Kīhei. On Kauaʻi it is Hanalei Bay, Poʻipū or Kalapakī, and on the Big Island Kahaluʻu Bay."),
+          ("How much is a surf lesson in Hawaiʻi?",
+           f"A place in a group lesson costs {SS.spread([v for k in ORDER for v in group[k]])}: " + SS.listed(f"{SS.spread(group[k])} on {of[k]}" for k in ORDER)
+           + f". A private lesson for one person starts at {SS.spread([v for k in ORDER for v in alone[k]])}, depending on the school. That is what the websites of {len(listed)} schools listed on {read}, "
+           "and tax or a fee can come on top."),
+          ("From what age can children take a surf lesson in Hawaiʻi?",
+           "It goes by the school. The youngest age in a group is " + SS.listed(f"{SS.youngest(app[k])} on {of[k]} ({SS.names(young[k])})" for k in ORDER if SS.youngest(app[k]))
+           + f". On Oʻahu {SS.names(young['oahu'])} take all ages. Many schools teach a younger child in a private lesson."),
+          ("Do you have to know how to swim for a surf lesson?",
+           f"At {swim} of the {len(listed)} schools, yes, by their websites. Most of the others do not say, so ask before you book."),
+          ("What waves are right for a first lesson?",
+           "Small ones. Ask the instructor, and the lifeguard where there is one, stay off the reef at low tide, and skip any day with a High Surf Advisory for that shore.")]
+    return shell("beginner-surf-beaches", "Beginner Surf Beaches in Hawaiʻi: Schools and Lesson Prices",
+                 f"Where people learn to surf on Kauaʻi, Maui, Oʻahu and the Big Island, and what {len(listed)} schools charge: from {SS.money(min(v for k in ORDER for v in group[k]))} in a group. "
+                 "Lifeguards and waves at each beach.",
+                 "Beginner surf beaches in Hawaiʻi: where people learn, and what a lesson costs", "Beginner surf",
+                 f"These are the {len(items)} beaches on four islands where people learn to surf, from our own records and the websites of {every} surf schools. A place in a group lesson starts at "
+                 + SS.listed(f"{SS.money(min(group[k]))} on {of[k]}" for k in ORDER) + ". Each row gives the lifeguard, the waves through the year and the hazard.",
+                 body, qa, items)
 
 
 # ── checked today: high surf, box jellyfish, brown water, tides ─────────────

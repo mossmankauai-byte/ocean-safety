@@ -9,6 +9,9 @@ How a page is made
   * Every list is defined by one fact read from data/<island>.js: the lifeguard
     field, a reef or breakwater in front, a listed activity, the direction the
     beach faces, or the place. The page says what the fact is in its first lines.
+  * The lists for beginner surfers hold the beaches where a surf school teaches, or
+    whose record names a beginner break (LEARN). What a lesson costs, from what age,
+    and every other word on the schools is in scripts/surf_schools.py.
   * Oahu and Maui records have not had a local human review, so these pages state
     facts and never a judgment: no "best", never "safe". The app's mark for kids
     only leaves a beach out: a list for kids holds none whose card says that it is
@@ -37,6 +40,7 @@ import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import sunrise_months as R  # noqa: E402
 import sunset_months as M  # noqa: E402
+import surf_schools as SS  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 WAIKIKI = ("waikiki", "kuhio_beach", "duke_kahanamoku", "fort_derussy", "grays_beach", "queens_surf", "kaimana")
@@ -295,17 +299,18 @@ def text(b):
 
 
 def activity_lists(k, lab):
-    """Lists by what people want to do. A list is built only on an island with three or more beaches that meet the fact."""
-    ids = LEARN.get(k, ())
-    out = []
-    if len(ids) >= 3:
-        out.append(dict(slug=f"{k}-beginner-surf-beaches",
-                        h1=f"{lab} beginner surf beaches",
-                        title=f"{lab} beginner surf beaches: where people learn, lifeguard hours and the hazard at each",
-                        short="Beginner surf",
-                        fact="have a record that names a beginner or learn to surf break",
-                        pick=lambda b: b["id"] in ids,
-                        order=lambda b: (warn(b), not T.guarded(b), S.nm(b)), say="surf"))
+    """Lists by what people want to do. A list is built only on an island with three or more beaches that meet the fact, but for the one for
+    beginner surfers: on Hawaiʻi Island every school that we found teaches in one bay, and that is the answer."""
+    ids, big = LEARN[k], k == "big-island"
+    out = [dict(slug=f"{k}-beginner-surf-beaches",
+                h1="Big Island beginner surf: Kahaluʻu Bay, the schools and what a lesson costs" if big
+                else f"{lab} beginner surf beaches: where the schools teach, and what a lesson costs",
+                title="Big Island beginner surf: Kahaluʻu Bay, schools and lesson prices" if big
+                else f"{lab} beginner surf beaches: where people learn, lesson prices",
+                short="Beginner surf",
+                fact="are where people learn to surf",
+                pick=lambda b: b["id"] in ids,
+                order=lambda b: (warn(b), not T.guarded(b), S.nm(b)), surf=S.ISLANDS[k]["app"])]
     if k != "big-island":
         out.append(dict(slug=f"{k}-boogie-boarding-beaches",
                         h1=f"{lab} boogie boarding beaches, and what the shorebreak does at each",
@@ -333,11 +338,13 @@ def activity_lists(k, lab):
     return out
 
 
-# Beaches whose own record names a beginner or learn to surf break (read Dec 21 2026).
-LEARN = {"maui": ("launiupoko", "ukumehame", "kihei_cove_park"), "oahu": ("waikiki", "white_plains", "chuns_reef")}
+# Where people learn to surf: a surf school teaches at the beach (scripts/data/surf_schools.json, read Dec 28 2026), or its own record
+# names a beginner break (White Plains, Launiupoko).
+LEARN = {"kauai": ("hanalei", "poipu", "kalapaki"), "maui": ("launiupoko", "ukumehame", "kihei_cove_park"),
+         "oahu": ("waikiki", "white_plains", "chuns_reef", "haleiwa_beach_park"), "big-island": ("kahaluu",)}
 SAND = ("punaluu", "pohoiki", "kehena", "pololu", "papakolea")
 BOARD = re.compile(r"body ?board|boogie|body ?surf", re.I)
-SAY = {"surf": re.compile(r"beginner|learn|lesson|longboard", re.I), "board": BOARD,
+SAY = {"board": BOARD,
        "pools": re.compile(r"tide ?pool|\bpools?\b|ponds?", re.I), "sand": re.compile(r"black.sand|green.sand|youngest", re.I)}
 
 
@@ -450,9 +457,41 @@ def hours_summary(rows):
     return s
 
 
+# What else of ours somebody who learns to surf wants: (address, name).
+SURF_MORE = {k: ((f"/{g}/{k}-surf-season-when-each-shore-is-calm", f"{lab} surf season by shore"),
+                 ("/hawaii/waves-by-month", "Waves by month at every beach"),
+                 (f"/{k}/beaches/box-jellyfish-calendar-{k}", f"{lab} box jellyfish days"))
+             for k, g, lab in (("kauai", "guide", "Kauaʻi"), ("maui", "maui/guide", "Maui"), ("oahu", "oahu/guide", "Oʻahu"),
+                               ("big-island", "big-island/guide", "Big Island"))}
+
+
+def surf_guards(rows, full_answer=False):
+    """where people learn: which beach has lifeguards every day, and at which not to count on one, by the records. One sentence for the first
+    lines of the page, or the answer to the question with the hours and, from the record, where the nearest tower is"""
+    daily = [b for b in rows if full(b)]
+    unsure = [b for b in rows if not full(b) and lg(b).startswith("Do not count on a lifeguard")]
+    none = [b for b in rows if b not in daily and b not in unsure]
+    has = lambda some, verb: f"{names(some)} {verb if len(some) > 1 else 'has'}"  # noqa: E731
+    if not daily and not unsure:
+        out = "None of these beaches has a lifeguard."
+    else:
+        out = ". ".join(x for x in (f"{has(daily, 'have')} lifeguards every day" if daily else "", f"{has(none, 'have')} none" if none else "",
+                                    f"Do not count on one at {names(unsure)}" if unsure else "") if x) + "."
+    if not full_answer:
+        return out
+    hours = {}
+    for b in daily:
+        hours.setdefault(re.sub(r"\s*\([^()]*\)", "", T.inside(lg(b))).rstrip("."), []).append(b)
+    near = [(b, m[0]) for b in rows for m in [re.search(r"Nearest towers? (?:is|are) [^.]*\.", lg(b))] if m]
+    return " ".join((out, *(f"The hours at {names(some)}: {h}." for h, some in hours.items()),
+                     *(f"{S.nm(b)}: {s[0].lower()}{s[1:]}" for b, s in near), "Hours can change, so check the tower when you arrive."))
+
+
 def faqs(key, isl, L, rows, all_b):
     lab = isl["label"]
     n = len(rows)
+    if L.get("surf"):
+        return SS.questions(L["surf"], rows, S.nm, surf_guards(rows, True))
     out = sun_faqs(key, lab, rows, all_b, L["sun"]) if L.get("sun") else [
         (f"Which {lab} beaches does this list include?" if L["slug"] != "waikiki-beaches" else "Which beaches are on Waikīkī?",
          f"{n} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. "
@@ -488,10 +527,6 @@ def faqs(key, isl, L, rows, all_b):
                         f"The records differ on three facts. Hanauma Bay: {lg(hb[0]).rstrip('.')}; it faces south. "
                         f"Sharks Cove: {lg(sc[0]).rstrip('.')}; it faces north, so the State's winter surf line applies. "
                         "Both carry a hazard warning in the app. Read today's wave height for each before you choose."))
-    if L.get("say") == "surf":
-        out.append((f"Where do beginners surf on {lab}?",
-                    " ".join(f"{S.nm(b)}: {said(b, 'surf')}" for b in rows if said(b, "surf"))
-                    + " Take a lesson, stay clear of swimmers and other boards, and check the wave height first."))
     if L.get("say") == "board":
         out.append((f"Is shorebreak a problem for boogie boarding on {lab}?",
                     "Yes. Shorebreak is a wave that breaks right on the sand, and it can throw a rider onto the bottom even when it looks small. "
@@ -580,6 +615,12 @@ def page(key, isl, L, rows, all_b, style):
                 f"{M.hour(late)} through the year.")
         times, day_you_go = sun_table(key, m) + sun_more(key, m), SUN_DAY[m]
         from_what = f"The {m.WORD} dates are worked out from maps, and the rest is from the beach records. This is not a recommendation or a ranking."
+    app = L.get("surf")
+    if app:
+        by, at = {b["id"]: b for b in all_b}, isl["page"]
+        desc, lede = SS.desc(app), SS.lede(app, surf_guards(rows))
+        times, day_you_go, style = SS.section(app, SURF_MORE[key]) + SS.not_first(app, lambda i: S.nm(by[i]), at), SS.DAY, style + SS.STYLE
+        from_what = "The beaches are from our own records, the schools from their websites. This is not a recommendation or a ranking."
     og = L["h1"]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "name": og, "url": url, "dateModified": TODAY,
@@ -603,8 +644,8 @@ def page(key, isl, L, rows, all_b, style):
         if T.sheltered(b) and not m: bits.append("Reef or breakwater in front")
         if sh in ("north", "west"): bits.append(f"{sh.capitalize()} facing: big surf is common in winter")
         line = f'<span class="rd">{e(" · ".join(bits))}</span>'
-        about = L["line"](b) if L.get("line") else said(b, L["say"]) if L.get("say") else ""
-        if about: line += f'<span class="rd" style="display:block;margin-top:3px">{e(about)}</span>'
+        about = [L["line"](b)] if L.get("line") else [said(b, L["say"])] if L.get("say") else [SS.spot(app, b["id"]), SS.wave_line(app, b["id"])] if app else []
+        line += "".join(f'<span class="rd" style="display:block;margin-top:3px">{e(x)}</span>' for x in about if x)
         if warn(b): line += f'<span class="rd hz">Hazard warning: {e(hazard(b))}</span>'
         if b["id"] in T.LIST_NOTES: line += f'<span class="rd hz">{e(T.LIST_NOTES[b["id"]])}</span>'
         items[last] += (f'<a class="row" href="{isl["page"](b["id"])}"><span class="rdot {"ra" if warn(b) else "rn"}"></span>'
@@ -656,7 +697,7 @@ def page(key, isl, L, rows, all_b, style):
 <li>Lifeguard towers and hours: {agency_html} and the State of Hawaiʻi <a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>
 <li>Winter surf lines: <a href="{S.STATE_SEASONS}" rel="noopener">Hawaiʻi's Surf Seasons</a>, Hawaiʻi Ocean Safety, State of Hawaiʻi.</li>
 <li>Activities, the direction a beach faces, reefs in front and hazard warnings: OceanSafe's own beach records.</li>
-{SUN_FROM[m] if m else ""}{f"<li>{SUNRISE_FROM[key]} All read December 28, 2026, through web search.</li>" + chr(10) if m is R else ""}</ul></div>
+{SS.sources(app) if app else ""}{SUN_FROM[m] if m else ""}{f"<li>{SUNRISE_FROM[key]} All read December 28, 2026, through web search.</li>" + chr(10) if m is R else ""}</ul></div>
 <footer>
 <p><strong>OceanSafe</strong> is a free, no-login ocean guide for Hawaiʻi visitors. We describe conditions and patterns and don't certify any beach as safe. Always follow posted signs, county lifeguards, and <a href="https://www.weather.gov/hfo/" rel="noopener">weather.gov</a>.</p>
 <p style="margin-top:8px">More {e(lab)} lists: {others} &middot; <a href="{isl['hub']}">{e(lab)} beaches today</a> &middot; <a href="/seasons/{key}-beaches-in-winter">{e(lab)} in winter</a></p>
@@ -681,7 +722,7 @@ def hub(key, isl, made, style):
             {"@type": "ListItem", "position": n + 1, "name": L["h1"], "url": f"{SITE}/{key}/best/{L['slug']}"}
             for n, (L, _) in enumerate(made)]}]}
     rows = "".join(f'<a class="row" href="/{key}/best/{L["slug"]}"><span class="rdot rn"></span><span class="rmain">'
-                   f'<span class="rnm">{e(L["h1"])}</span><span class="rd">{len(r)} {e(lab)} records that {e(L["fact"].split(". ")[0])}</span></span>'
+                   f'<span class="rnm">{e(L["h1"])}</span><span class="rd">{e(SS.hub_line(L["surf"], r)) if L.get("surf") else f"""{len(r)} {e(lab)} records that {e(L["fact"].split(". ")[0])}"""}</span></span>'
                    '<span class="rarrow">→</span></a>' for L, r in made)
     return T.HEAD.format(title=e(HUB_TITLE[key]),
                          desc=e(f"{lab} beaches grouped by one fact from the beach records: lifeguard towers, a reef in front, "

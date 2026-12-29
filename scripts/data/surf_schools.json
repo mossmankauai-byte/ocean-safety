@@ -1,0 +1,109 @@
+{
+ "_why": "Surf schools on four islands: where each teaches and what its own website asks for a lesson. scripts/surf_schools.py holds every word made of it, scripts/test_surf_schools.py checks it. Read on the day in `read`, through web search at each school's own site, because the cloud session cannot open most of them. Fields of a school: name, url (the page the prices are on), area (a heading of the table), at (our beaches it teaches at), place (where, when the area does not say it), min (minutes of a lesson, one or two lengths), group (what one place in a lesson with other guests costs, for each length, or \"own\": it takes one party at a time, or \"ask\": it has them and gives no price), alone (one person with an instructor), from (which of the two is a price that starts there), together (what a party of its own pays), age (the youngest in a group, or in a party when there is no group, 0 for all ages, null when the site does not say), alone_age (the youngest in a private lesson, when that is another one), swim (true: you have to know how to swim, a text: what it asks instead, null: we found nothing), per (students for one instructor), days, say (one more fact for the table), note (for us, printed nowhere). `also` holds schools whose site gives no price, or more than one. Left out: names that only resellers list, and a school whose own website we could not rely on.",
+ "read": "2026-12-28",
+ "kauai": {
+  "spots": {
+   "hanalei": "{schools} {teach} here. In this bay the State allows an instructor no more than four students at a time. Winter north swell brings big surf.",
+   "poipu": "{schools} {teach} about a third of a mile west of the beach park, in front of Kiahuna Plantation and the Sheraton. The lifeguard towers are at the beach park.",
+   "kalapaki": "{schools} {teach} here, in a protected bay."
+  },
+  "not_first": {
+   "pakala": "A point break for experienced surfers. Rocky, with currents and no lifeguard."
+  },
+  "schools": [
+   {"name": "Aloha Surfing School", "url": "https://hanaleisurflesson.com/surf-lessons/", "area": "Hanalei", "at": ["hanalei"], "min": [60, 90], "group": [140, 175], "alone": [240, 275], "age": 6, "swim": true, "say": "Two who book a group lesson together pay $215 or $245 for both."},
+   {"name": "Hanalei Surf School", "url": "https://hanaleisurfschool.com/rentals-rates/", "area": "Hanalei", "at": ["hanalei"], "min": [90], "group": "own", "together": "$250 for two, $345 for three, $400 for four", "alone": [200], "age": 0, "swim": null, "days": "daily", "note": "The rates page was about two years old on the day we read it."},
+   {"name": "Hawaiian Surfing Adventures", "url": "https://www.hawaiiansurfingadventures.com/lessons", "area": "Hanalei", "at": ["hanalei"], "min": [90], "group": "own", "together": "$250 for two, $345 for three, $400 for four", "alone": [200], "age": null, "swim": null, "days": "daily", "note": "Five $600, six $650, seven $745, eight $800. Its blog says a party is never combined with other guests."},
+   {"name": "Kauai Beach Boys", "url": "https://kauaibeachboys.com/tours-lessons/surf-lessons/", "area": "Kalapakī Beach, Līhuʻe", "at": ["kalapaki"], "min": [90], "group": [99], "together": "$300 for two, $330 for three", "alone": [300], "age": 10, "swim": true, "note": "Another page of its site says ages 6 and up."},
+   {"name": "Hoku Water Sports", "url": "https://hokuwatersports.com/surfing-lessons-in-poipu-beach-kauai-hi/", "area": "Poʻipū", "at": ["poipu"], "min": [90], "group": "ask", "together": "$300 for two or three", "alone": [250], "age": 8, "alone_age": 5, "swim": null, "days": "daily", "say": "With a child under 8 an adult stands in the water by the shore. Tax comes on top."},
+   {"name": "Kauai Surf School", "url": "https://kauaisurfschool.com/surf-lessons/group-lessons/", "area": "Poʻipū", "at": ["poipu"], "min": [90], "group": [90], "together": "$360 for two or three", "alone": [275], "age": 12, "alone_age": 4, "swim": true, "per": 4, "say": "A younger child can join a group with a parent."},
+   {"name": "Poipu Beach Surf School", "url": "https://poipubeachsurfschool.com/surf-lessons/", "area": "Poʻipū", "at": ["poipu"], "min": [90], "group": [90], "together": "$150 each for two or three", "alone": [225], "age": 10, "alone_age": 6, "swim": true, "per": 4},
+   {"name": "Poipu Surf Lessons", "url": "https://poipusurflessons.com/surf-lessons", "area": "Poʻipū", "at": ["poipu"], "min": null, "group": "own", "together": "$125 each for up to four", "alone": [125], "age": null, "swim": null}
+  ],
+  "also": [
+   {"name": "Hanalei Surf Co.", "url": "https://www.hanaleisurf.com/", "at": ["hanalei"], "say": "in Hanalei"},
+   {"name": "Alekona Kauai", "url": "https://alekonakauai.com/surf-lessons-in-poipu/", "at": ["poipu"], "say": "at Poʻipū, one hour"}
+  ]
+ },
+ "oahu": {
+  "spots": {
+   "waikiki": "{n} of the {all} surf schools we found on Oʻahu teach here. The beginner breaks, Canoes and Queens, are outside the swim zone, and many boards share the water.",
+   "chuns_reef": "{schools} {teach} here or at Puaʻena Point, by the waves of the day. The break is popular with longboarders and learning surfers, over a shallow reef.",
+   "haleiwa_beach_park": "{schools} {teach} at Puaʻena Point, about 0.3 miles north of this park.",
+   "white_plains": "Gentle longboard waves, popular with beginner surfers. We found no surf school that teaches visitors here."
+  },
+  "not_first": {
+   "ehukai_pipeline": "Pipeline breaks over a shallow, jagged reef a few feet from shore. For experts only.",
+   "sunset_beach": "Strong, fast rip currents, and large surf in winter.",
+   "makaha": "Powerful waves and a dumping shorebreak on west and northwest swells, mainly from fall to winter.",
+   "sandy_beach": "Waves pitch onto hard sand here. For experienced bodysurfers and bodyboarders only."
+  },
+  "schools": [
+   {"name": "Faith Surf School", "url": "https://faithsurfschool.com/surf-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [80], "group": "own", "together": "$140 each for two, $125 for three, $95 for four or five", "alone": [190], "age": 13, "swim": null, "per": 5, "say": "Call first with a child under 13.", "note": "Its activities page says ages 11 and up."},
+   {"name": "Gone Surfing Hawaii", "url": "https://www.gonesurfinghawaii.com/private-surfing-lessons-waikiki-hawaii", "area": "Waikīkī", "at": ["waikiki"], "min": [90], "group": "ask", "together": "$120 or $150 each for two or three", "alone": [205, 225], "age": 13, "alone_age": 5, "swim": true, "per": 3, "say": "The higher prices are for peak season."},
+   {"name": "Hans Hedemann Surf School", "url": "https://hhsurf.com/surf-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [120], "group": [100], "together": "$150 each for two", "alone": [180], "age": 14, "alone_age": 0, "swim": "prefers that you can swim and does not require it", "note": "Another page of its site says 13 and up."},
+   {"name": "Moniz Family Surf", "url": "https://www.monizfamilysurf.com/surfing/surf-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [90], "group": [125], "together": "$150 each for two, $130 for three", "alone": [200], "age": 13, "alone_age": 4, "swim": true, "per": 4},
+   {"name": "Ohana Surf Project", "url": "https://ohanasurfproject.com/lessons/surfing-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [60, 120], "group": [99, 120], "alone": [145, 205], "age": 13, "swim": "asks that you can swim for a group lesson, and takes others in a private lesson with a life jacket", "per": 4, "note": "Older pages: private $135 and $199, group of two hours $109."},
+   {"name": "Shaka Surfing Academy", "url": "https://www.shakasurfingacademy.com/", "area": "Waikīkī", "at": ["waikiki"], "min": [90], "group": "own", "together": "$280 for two, $375 for three, $480 for four", "alone": [180], "age": null, "swim": null, "note": "Two older pages give lower prices."},
+   {"name": "Ty Gurney Surf School", "url": "https://tygurneysurfschool.com/surf-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [60, 120], "group": "own", "together": "$110 or $155 each for two", "alone": [135, 190], "age": 13, "swim": null, "per": 2, "say": "Younger children have an instructor to themselves.", "note": "One page draws that line at 14 and under."},
+   {"name": "Waikīkī Beach Services", "url": "https://www.waikikibeachservices.com/royal-hawaiian/private-surf-lessons/", "area": "Waikīkī", "at": ["waikiki"], "min": [75], "group": "own", "together": "$130 each for two, $115 for three, $95 for four", "alone": [150], "age": 12, "swim": "asks that you can swim 25 yards", "say": "Younger children have an instructor to themselves."},
+   {"name": "Jamie O'Brien Surf Experience", "url": "https://www.jobsurfexperience.com/north-shore/surfing/", "area": "North Shore", "at": ["waikiki"], "place": "Turtle Bay", "min": [90], "group": [149], "together": "$179 each", "alone": [299], "age": 12, "swim": null, "per": 4, "say": "In Waikīkī too.", "note": "Another page says from $169."},
+   {"name": "North Shore Oahu Surf School", "url": "https://northshoreoahusurf.com/lessons/", "area": "North Shore", "at": ["chuns_reef", "haleiwa_beach_park"], "place": "Chun's Reef or Puaʻena Point", "min": [120], "group": "own", "together": "$150 each for two, $115 for three to five, $100 for six or more", "alone": [225], "age": 13, "alone_age": 4, "swim": null, "per": 3, "say": "From 7 to 12, two at most with one instructor."},
+   {"name": "Sea & Board Sports Hawaii", "url": "https://sbshawaiitours.com/surf-lessons/", "area": "North Shore", "at": [], "place": "Haleʻiwa", "min": [120], "group": [95], "together": "$150 each for two, $120 for more", "alone": [225], "age": 0, "swim": null},
+   {"name": "Surf N Sea", "url": "https://surfnsea.com/pages/surf-lessons", "area": "North Shore", "at": [], "place": "Haleʻiwa", "min": [120, 180], "group": [90], "alone": [180], "age": 13, "swim": true, "days": "Friday to Sunday", "say": "Younger children take a private lesson.", "note": "Its home page says that lessons are available on weekdays."},
+   {"name": "Uncle Bryan's Sunset Suratt Surf Academy", "url": "https://surfnorthshore.com/surf-lessons/", "area": "North Shore", "at": ["haleiwa_beach_park"], "place": "Puaʻena Point", "min": [120], "group": [100], "together": "$175 each for two, $125 for three or more", "alone": [300], "age": 0, "swim": null}
+  ],
+  "also": [
+   {"name": "Kahu Surf School", "url": "https://kahusurfschool.com/waikiki-surf-lesson-prices/", "at": ["waikiki"], "say": "in Waikīkī, prices differ between its pages"},
+   {"name": "Oahu Surf School", "url": "https://oahusurfschool.com/lessons", "at": ["waikiki"], "say": "in Waikīkī"},
+   {"name": "Big Wave Dave Surf & Coffee", "url": "http://www.bigwavedavesurfco.com/", "at": ["waikiki"], "say": "in Waikīkī"},
+   {"name": "Surf HNL", "url": "https://www.surfhnl.com/", "at": [], "say": "in Kapolei"}
+  ]
+ },
+ "maui": {
+  "spots": {
+   "kihei_cove_park": "The busiest place to learn on Maui, with small, slow waves. {schools} {teach} here or in front of Kalama Park next door.",
+   "launiupoko": "A gentle outside break draws beginner surfers. Goofy Foot Surf School teaches 0.7 miles north, at Guardrails by mile marker 19.",
+   "ukumehame": "{schools} {teach} here, at the break called Thousand Peaks. Tiger sharks are seen more often along this stretch: stay out of murky water, and out of the water at dawn and dusk."
+  },
+  "not_first": {
+   "hookipa": "Expert only water, with a rock and reef ledge, strong rip currents and heavy shorebreak.",
+   "honolua_bay": "A powerful big wave break from October to April, with strong currents, a boulder entry and no lifeguard."
+  },
+  "schools": [
+   {"name": "Learn to Surf Maui", "url": "https://learntosurfmaui.com/maui-surf-lessons-kihei-hawaii/", "area": "Kīhei", "at": ["kihei_cove_park"], "min": [120], "group": [99], "alone": [159], "from": ["group", "alone"], "age": 11, "alone_age": 5, "swim": true, "days": "Monday to Saturday", "note": "Another page says ages 9 and up in a group. At most six in a lesson."},
+   {"name": "Maui Beach Boys", "url": "https://mauibeachboys.com/rates/", "area": "Kīhei", "at": ["kihei_cove_park", "ukumehame"], "min": [120], "group": [85], "together": "$119 each for two or three", "alone": [199], "age": null, "swim": null, "days": "Monday to Saturday", "say": "A fee of 3 percent and tax come on top. At Ukumehame too.", "note": "A group is four or more. Its 2026 rates."},
+   {"name": "Maui Waveriders", "url": "https://www.mauiwaveriders.com/lessons/surf-lessons-kihei/", "area": "Kīhei", "at": ["kihei_cove_park"], "min": [90, 120], "group": "ask", "together": "$105 each", "alone": [150], "age": 4, "swim": null, "say": "Also near Lahaina, at other prices and from age 8.", "note": "One page gives 90 minutes, the other two hours. Lahaina side: $209 alone, $109, $99 and $89 each for two, three and four."},
+   {"name": "Surf Shack Maui", "url": "https://surfshackmaui.com/surf-lessons/", "area": "Kīhei", "at": ["kihei_cove_park"], "min": [120], "group": [88], "alone": [200], "from": ["group"], "age": 9, "alone_age": 5, "swim": null, "days": "Monday to Saturday", "say": "With a child of 5 to 8 an adult goes into the water too.", "note": "Two together: $169 each on the lesson page, $250 for both on the rental page. At most six in a group."},
+   {"name": "Goofy Foot Surf School", "url": "https://goofyfootsurfschool.com/lessons/", "area": "West Maui", "at": [], "place": "Guardrails, south of Puamana Beach Park", "min": [90, 120], "group": [125], "alone": [250], "from": ["alone"], "age": 9, "swim": null, "per": 5, "days": "Monday to Saturday", "say": "Younger children take a private lesson.", "note": "Private lessons $250 to $600, with no word on what makes the difference. The FAQ says 4 to 6 for one instructor."},
+   {"name": "Maui Surf Lessons", "url": "https://mauisurflessons.com/", "area": "West Maui", "at": ["ukumehame"], "place": "Ukumehame", "min": [90], "group": "own", "together": "$149 each for two to four", "alone": [289], "age": 8, "swim": true, "days": "daily", "say": "Younger children have an instructor to themselves."},
+   {"name": "Maui Surfer Girls", "url": "https://mauisurfergirls.com/surf-lessons/co-ed-group-surf-lesson/", "area": "West Maui", "at": ["ukumehame"], "place": "Ukumehame", "min": [120], "group": [115], "together": "from $165 each for two or three", "alone": [225], "from": ["group", "alone"], "age": 13, "alone_age": 5, "swim": "asks that you can tread water", "per": 4, "days": "Monday to Saturday", "say": "Two or three together from age 11. Tax and a booking fee come on top.", "note": "Group lessons are for everybody, men too."},
+   {"name": "Rivers to the Sea", "url": "https://www.riverstothesea.com/", "area": "West Maui", "at": ["ukumehame"], "place": "Ukumehame", "min": [90], "group": "own", "together": "$149 each for two to six, $139 for seven or more", "alone": [239], "age": 7, "swim": null, "per": 4, "days": "daily", "say": "Tax comes on top.", "note": "Its FAQ says ages 11 and up for a group. Older pages give lower prices."},
+   {"name": "Royal Hawaiian Surf Academy", "url": "https://royalhawaiiansurfacademy.com/surf-lessons/", "area": "West Maui", "at": [], "place": "Lahaina, at the Breakwall", "min": [120], "group": [115], "together": "$150 each for two to four", "alone": [250], "from": ["group"], "age": 10, "swim": null, "days": "daily", "say": "Younger children take a private lesson.", "note": "Back in Lahaina since August 2026: https://www.hawaiimagazine.com/royal-hawaiian-surf-academy-returns-to-lahaina/"},
+   {"name": "Zack Howard Surf", "url": "https://zackhowardsurf.com/private-surf-lessons-maui", "area": "West Maui", "at": ["ukumehame"], "place": "Ukumehame", "min": [90], "group": "own", "together": "$299 for two, $120 each for three or more", "alone": [250], "age": 5, "swim": true, "days": "six days a week"}
+  ],
+  "also": [
+   {"name": "Surf Club Maui", "url": "https://surfclubmaui.com/surfing-lessons-kihei-maui/", "at": ["kihei_cove_park"], "say": "in Kīhei"},
+   {"name": "Big Kahuna Adventures", "url": "https://bigkahunaadventures.com/maui-group-surfing-lessons/", "at": ["kihei_cove_park"], "say": "in Kīhei"},
+   {"name": "Maui Surf Clinics", "url": "https://www.mauisurfclinics.com/services", "at": ["ukumehame"], "say": "at Ukumehame and Guardrails"}
+  ]
+ },
+ "hawaii": {
+  "spots": {
+   "kahaluu": "{schools} {teach} here or start beside the bay. By the State's rule of 2022 lessons keep to one zone of the bay, with at most four schools and four students each in the water."
+  },
+  "not_first": {
+   "honolii": "The surf break of the Hilo side, with a rocky bottom, rip currents and a river mouth. For surfers who know it."
+  },
+  "schools": [
+   {"name": "Go Surf Hawaiʻi", "url": "https://www.gosurfhi.com/", "area": "Kahaluʻu Bay, Kailua-Kona", "at": ["kahaluu"], "min": [120], "group": [129], "together": "$179 each for two", "alone": [229], "age": 10, "alone_age": 5, "swim": null, "per": 4},
+   {"name": "Hawaii Lifeguard Surf Instructors", "url": "https://www.surflessonshawaii.com/", "area": "Kahaluʻu Bay, Kailua-Kona", "at": ["kahaluu"], "min": [120], "group": "own", "together": "$315 for two, $135 each for three or four", "alone": [215], "age": 10, "alone_age": 5, "swim": true, "days": "Monday to Saturday", "say": "Three or four together from age 12. An online special takes $20 off, or $10 each for three or four.", "note": "The page on groups says Monday to Friday. The home page says that the special runs until the end of the year."},
+   {"name": "Kahaluʻu Bay Surf & Sea", "url": "https://learntosurfkona.com/surf-lessons-rentals-kona-hawaii/", "area": "Kahaluʻu Bay, Kailua-Kona", "at": ["kahaluu"], "min": [120], "group": [139], "together": "$169 each for two or three", "alone": [225], "age": null, "swim": true, "note": "The page is about two years old. https://www.lovebigisland.com/tours/surf-lessons-in-kona gives the same prices, and ages 11 and up."},
+   {"name": "Kona Town Surf Adventures", "url": "https://konatownsurfadventures.com/packages/", "area": "Kahaluʻu Bay, Kailua-Kona", "at": ["kahaluu"], "min": [90], "group": [124], "together": "$169 each for two or three", "alone": [199], "age": 10, "alone_age": 5, "swim": true, "per": 4}
+  ],
+  "also": [
+   {"name": "Kona Mike's Surf Adventures", "url": "https://www.konamikes.com/surfing-lessons-kona", "at": ["kahaluu"], "say": "at Kahaluʻu Bay"},
+   {"name": "Happy Surf Land", "url": "https://www.happysurfland.com/", "at": [], "say": "in Kailua-Kona, prices differ between its pages"}
+  ]
+ }
+}

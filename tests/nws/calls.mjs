@@ -18,7 +18,7 @@
  * 6. In Japanese and Hindi no English is left in the call, the alert notes, the marks, the best window and the quick answers.
  *    A sentence is translated only when it stands in an element of its own.
  * 7. A tower that has no lifeguard on some days is no promise. Its card says so and marks it with no tick, and where the surf is not known
- *    the card sends nobody to a tower that can be empty. Until Dec 28 2026 four beaches on Hawaiʻi Island whose towers the County staffs on
+ *    the card, its rip gauge included, sends nobody to a tower that can be empty. Until Dec 28 2026 four beaches on Hawaiʻi Island whose towers the County staffs on
  *    weekends and holidays only read as guarded daily.
  */
 import fs from 'node:fs';
@@ -139,7 +139,7 @@ const winds = async () => {
 };
 // 7. What a card says of its lifeguard tower.
 const towers = (known) => {
-  const out = [], n = { full_time: 0, seasonal_active: 0, none: 0 }, sc = document.querySelector('#sc'), plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [], n = { full_time: 0, seasonal_active: 0, none: 0, gauge: 0 }, sc = document.querySelector('#sc'), plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   for (const b of B) {
     if (b.park_closed) continue;
     openSheet(b.id); const answers = [...sc.querySelectorAll('.qa-chip')].map((e, i) => [e.textContent.trim(), plain(_QA_ANS[i])]), said = (answers.find((x) => x[0] === 'Lifeguard?') || [])[1] || '';
@@ -150,7 +150,8 @@ const towers = (known) => {
     if (badge && !badge.textContent.trim().startsWith(some ? 'Not always guarded' : b.lg === 'none' ? 'No lifeguard' : 'Lifeguarded')) out.push(`${at}: the badge reads "${badge.textContent.trim().slice(0, 60)}"`);
     if (!b.warning_only && !(chip && badge)) out.push(`${at}: the card has no ${chip ? 'badge' : 'chip'} for its lifeguard`);
     if (b.lg !== 'full_time') {
-      const kids = (answers.find((x) => x[0] === 'Good for kids?') || [])[1] || '', all = [...sc.querySelectorAll('.bc-verdict,.best-time,.vis-section')].map((e) => e.textContent).concat(answers.filter((x) => x[0] !== 'Box jellyfish?').map((x) => x[1])).join(' ');
+      const gauge = [...sc.querySelectorAll('div>span>b')].filter((e) => /^Rip risk:/.test(e.textContent)).map((e) => e.parentElement.textContent); n.gauge += gauge.length;
+      const kids = (answers.find((x) => x[0] === 'Good for kids?') || [])[1] || '', all = [...sc.querySelectorAll('.bc-verdict,.best-time,.vis-section')].map((e) => e.textContent).concat(gauge, answers.filter((x) => x[0] !== 'Box jellyfish?').map((x) => x[1])).join(' ');
       if (/a lifeguard tower\b/.test(kids.replace(/^There is .*?\./, ''))) out.push(`${at}: good for kids because of a tower that is ${some ? 'not always staffed' : 'not there'}`);
       const m = /[^.]*\bask (?:a|the) lifeguard\b[^.]*/i.exec(all); if (m) out.push(`${at}: ${known ? '' : 'the surf is not known and '}the card says "${m[0].trim().slice(0, 120)}"`);
     }
@@ -158,7 +159,7 @@ const towers = (known) => {
   closeSheet(); return { out, n };
 };
 const SURF = [0.8, 1.5, 2.5, 4, 6, 9, 14];
-const ISLANDS = ['kauai', 'maui', 'oahu', 'hawaii'], guard = { full_time: 0, seasonal_active: 0, none: 0 };
+const ISLANDS = ['kauai', 'maui', 'oahu', 'hawaii'], guard = { full_time: 0, seasonal_active: 0, none: 0, gauge: 0 };
 await pool(ISLANDS.map((isl) => async () => {
   const page = await open(isl, cases.all_clear); let last = null;
   for (const surf of SURF) {
@@ -177,8 +178,8 @@ await pool(ISLANDS.map((isl) => async () => {
 }));
 ok(seen.green > 20 && seen.amber > 20 && seen.red > 20 && seen.calmer > 5 && seen.years > 1000, `not every kind of card was seen, so the checks above prove little: ${JSON.stringify(seen)}`);
 ok(also.family > 100 && also.plan > 200 && also.calm > 10 && also.good > 10 && also.later > 200 && also.currents > 100, `too little of the plan, the sides and the currents was seen: ${JSON.stringify(also)}`);
-ok(guard.full_time > 60 && guard.seasonal_active > 15 && guard.none > 150, `too few towers were seen: ${JSON.stringify(guard)}`);
-console.log(`towers           ${guard.full_time} cards with a lifeguard every day, ${guard.seasonal_active} not always, ${guard.none} without, each with the surf known and not known`);
+ok(guard.full_time > 60 && guard.seasonal_active > 15 && guard.none > 150 && guard.gauge > 80, `too few towers or rip gauges were seen: ${JSON.stringify(guard)}`);
+console.log(`towers           ${guard.full_time} cards with a lifeguard every day, ${guard.seasonal_active} not always, ${guard.none} without, ${guard.gauge} rip gauges, each with the surf known and not known`);
 console.log(`sides and plan   ${also.family} Family pins, ${also.good} green sides, ${also.plan} beaches in plans for today (${also.calm} call the water calm), ${also.later} in plans for later days, ${also.currents} currents`);
 console.log(`cards            ${seen.green} green, ${seen.amber} amber, ${seen.red} red, ${seen.grey} grey at ${SURF.join(', ')} ft, ${seen.calmer} rows that say calmer, ${seen.years} answers on the months of small waves`);
 
