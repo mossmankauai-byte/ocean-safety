@@ -4,7 +4,7 @@
   title         1 to 60 characters, and no other page has the same
   description   1 to 160 characters, and no other page has the same. A dated alert or closure that the daily job puts in
                 front ("Dec 29: Tue, closed today (read 4:00 PM HST). ") does not count: it comes and goes, and it has to stand first
-  FAQ data      a page that asks a question in a heading and answers it below has the pair in its structured data
+  FAQ data      counted, never a failure: Google stopped showing FAQ results on May 7 2026 (docs/organic-onpage-basics-2026-12-29.md)
   image text    every <img> has an alt attribute. alt="" is right for a picture that adds nothing to the words beside it (the
                 logo by the name, a drawing by its species name); a link or a button that holds only a picture needs a name
 
@@ -58,7 +58,6 @@ def look(rel, page):
     miss = []
     if not 0 < len(title) <= MAX: miss.append(f"title of {len(title)} characters: {title}")
     if not 0 < len(standing) <= DESC_MAX: miss.append(f"description of {len(standing)} characters: {standing}")
-    if asks and not has: miss.append("asks and answers a question in a heading, with no FAQ data: run python3 scripts/page_faq.py")
     if None in alts: miss.append(f"{alts.count(None)} images without an alt attribute")
     miss += [f"a link or button with a picture and no name: {b}" for b in bare]
     return dict(title=title, desc=standing, miss=miss, n=1, t=0 < len(title) <= MAX, d=0 < len(standing) <= DESC_MAX, dated=desc != standing,
@@ -86,7 +85,7 @@ def main():
                   f"{c['img']:8}{c['none']:8}{c['empty']:10}{c['img'] - c['none'] - c['empty']:10}")
     for f in fails[:40]:
         print("FAIL", f)
-    print(f"{'FAIL' if fails else 'PASS'} · {len(rows)} pages, {len(fails)} missing a title of {MAX}, a description of {DESC_MAX}, FAQ data or an image text")
+    print(f"{'FAIL' if fails else 'PASS'} · {len(rows)} pages, {len(fails)} missing a title of {MAX}, a description of {DESC_MAX} or an image text")
     return 1 if fails else 0
 
 

@@ -102,13 +102,13 @@ read at an offset around the hit.
   under "Page with redirect" and leaves it out of search, which is what happened to the trail, market
   and activity pages until Dec 26 2026. The way to the map is a link, a button or the live map block.
   `python3 scripts/check_no_jump.py` fails the build if one does, and names the two kinds of page that may.
-- Every page in `sitemap.xml` has a title of 60 characters at most, a description of 160, FAQ data when it asks and answers a question in a
-  heading, and an `alt` on every image (`alt=""` where the words beside it say the same). `python3 scripts/check_onpage.py` holds that, `--report`
+- Every page in `sitemap.xml` has a title of 60 characters at most, a description of 160 that holds facts of that page, and an
+  `alt` on every image (`alt=""` where the words beside it say the same). `python3 scripts/check_onpage.py` holds that, `--report`
   gives the numbers by kind of page. On Dec 29 2026 978 of 1,710 titles and 712 descriptions fitted. A builder passes its title through
   `fit` and offers a long and a short description to `pick` (`scripts/title_fit.py`): never cut one off, and never drop the caution that belongs to a
   place that the line names. Pages kept by hand get theirs from `scripts/data/ctr_meta_overrides.json` (`scripts/ctr_page_meta.py`, last). The dated
-  alert or closure that the daily job puts in front of a description is not counted: it stands first and goes again. Guides that ask in a heading get
-  their FAQ data from `scripts/page_faq.py`, which copies the text on the page: run it after a change to one, or after a builder rewrote one.
+  alert or closure that the daily job puts in front of a description is not counted: it stands first and goes again. FAQ data
+  is not held: Google stopped showing it in May 2026 (`docs/organic-onpage-basics-2026-12-29.md`). Guides that have it get it from `scripts/page_faq.py`, which copies the text on the page: run it after a change to one, or after a builder rewrote one.
 - `robots.txt` has a group for Google alone. Our pages link into the app at some 1,900 addresses (`/?island=kauai&beach=hanalei`), each the same
   document of 1.6 MB with the home page as its canonical. From Dec 23 to 26 2026 they were 42 of the 78 pages in Google's own list of its visits, and it had never
   read those of Sharks Cove or Kūhiō Beach. So Google may not open them. A partner's address (`ref=`) it may, so that the link counts, and every other

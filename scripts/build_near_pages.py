@@ -120,6 +120,27 @@ def fine(d):
     return "a few steps" if d < 0.12 else f"about {d:.1f} miles" if d < 1.95 and f"{d:.1f}" != "1.0" else dist(d)
 
 
+def brief(name, kind, guarded, close):
+    """The lead of a near page in the fewest words, with every caution it carries, longest first."""
+    def warn(b):
+        some = f"Its tower is {T.some_days(b)}" if b["lifeguard"] != "full_time" else ""
+        if b.get("hazard_only"):
+            return (f" {some} and it carries a hazard warning" if some else " It carries a hazard warning") + ", so read its page first."
+        return ((f" {some}, so read its page first." if some else "")
+                + (" It is not listed for swimming or snorkeling." if not {"swim", "snorkel"} & set(b.get("good_for", [])) else ""))
+    if not guarded:
+        return []
+    d0, b0 = guarded[0]
+    if kind != "hotel" or not close:
+        return [f"Closest beach to {name} with a lifeguard: {b0['name']}, {dist(d0)}{x}.{warn(b0)}" for x in (" in a straight line", "")]
+    d1, b1 = close[0]
+    if b1.get("park_closed") or b1.get("hazard_only"):
+        return []
+    if b1["id"] == b0["id"]:
+        return [f"Closest beach to {name}: {b1['name']}, {fine(d1)}. It has a {tower(b1)}."]
+    return [f"Closest beach to {name}: {b1['name']}, {fine(d1)}, no lifeguard. Closest with one: {b0['name']}, {fine(d0)}.{warn(b0)}"]
+
+
 def cap1(t):
     return t[:1].upper() + t[1:]
 
@@ -300,9 +321,11 @@ def page(k, place, data, all_places):
     if kind == "town" and not n_s:          # an inland town: say what is there, beaches last
         head = f"{name}: food, trails, things to do and the closest beaches"
         title = f"{name}, {isl.get('short', lab)}: Food, Trails, Things to Do and the Closest Beaches"
-    # A beach is never named here without the caution that belongs to it (before): when that does not fit, the line names no beach.
+    # The same facts in fewer words. A beach is never named here without the caution that belongs to it (before): when that does
+    # not fit, the line names no beach. A generic line on many pages is what Google calls boilerplate, so it stays the last resort.
     said = lead.replace(" on the OceanSafe map", "")
-    desc = pick(*(said + x for x in (" Plus places to eat, things to do and trails close by.", " Plus food, things to do and trails.", "")),
+    desc = pick(*(x + y for x in (said, *brief(name, kind, guarded, close))
+                  for y in (" Plus places to eat, things to do and trails close by.", " Plus food, things to do and trails.", "")),
                 f"Beaches near {name} with lifeguard hours, hazards and straight line distances, plus places to eat, things to do and trails close by.",
                 f"Beaches near {name} with lifeguard hours, hazards and distances, plus places to eat and trails.")
     if kind == "hotel":
