@@ -8,6 +8,7 @@
  * 3. Tapping a star, a line and a name opens its card, and every card can be built.
  * 4. The camera view: made up motion of a phone, Android and iPhone, points at the star it is held up to. Lining up by the
  *    moon, by the shadow and by a star takes a wrong compass out.
+ *    The big play button waits for the phone's place, and is there without it after 8 seconds.
  * 5. The sun: near it the picture and the names go away, no arrow and no line up lead toward it, and no text sends anyone there.
  */
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 }).listen(0, () => res(s)); });
 const host = `http://localhost:${srv.address().port}`, br = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
-const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1, hasTouch: true, isMobile: true, timezoneId: 'Pacific/Honolulu', permissions: ['camera', 'geolocation', 'accelerometer', 'gyroscope', 'magnetometer'], geolocation: { latitude: 22.05, longitude: -159.5 } }), page = await ctx.newPage();
+const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1, hasTouch: true, isMobile: true, timezoneId: 'Pacific/Honolulu', permissions: ['camera', 'geolocation', 'accelerometer', 'gyroscope', 'magnetometer'], geolocation: { latitude: 22.0541, longitude: -159.5 } }), page = await ctx.newPage();
 page.on('pageerror', (e) => ok(false, `page error ${e.message}`));
 await page.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort());
 await page.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date().toISOString(), features: [] }) }));
@@ -48,6 +49,23 @@ const rib = await page.evaluate(() => { const b = [...document.querySelectorAll(
 ok(rib.n === 3 && rib.last === 'Night sky' && rib.right < rib.w - 60, `the tiles: ${JSON.stringify(rib)}`);
 await page.waitForTimeout(1500); await shot('0-tile');
 await page.evaluate(() => window._cultureSky()); await page.waitForSelector('#skyView canvas');
+// The place is asked for on opening, kept coarse, and the play button opens with it
+await page.waitForSelector('.sk-play [data-act="cam"]:not([disabled])', { timeout: 5000 }); await page.waitForTimeout(400);
+const pl = await page.evaluate(() => [window._skyTest.st.place, JSON.parse(localStorage.getItem('os_sky_place'))]);
+ok(pl[0] && Math.abs(pl[0].lat - 22.0541) < 1e-6, `the place of the phone: ${JSON.stringify(pl)}`); ok(pl[1] && pl[1].lat === 22.1 && pl[1].lon === -159.5, `what is kept is a tenth of a degree: ${JSON.stringify(pl[1])}`);
+ok(/Your place is set/.test(await page.textContent('.sk-play')) && /Never look at the sun/.test(await page.textContent('.sk-play')) && /cliff edges/.test(await page.textContent('.sk-play')), 'the play panel says that the place is set, and the safety words');
+const art = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /culture\/sky\/.*webp/.test(n)).map((n) => n.replace(/.*\/|\?.*/g, ''))); ok(['milky.webp', 'ridge-night.webp'].every((a) => art.includes(a)) && !art.includes('ridge-day.webp'), `the paintings of the night: ${art}`);
+await shot('1-play');
+// A refusal, and no answer at all: the middle of the island, and play still opens
+for (const [kind, wait] of [['refused', 3000], ['silent', 11000]]) {
+  await page.evaluate((k) => { window._skyClose(); localStorage.removeItem('os_sky_place'); window._geo = navigator.geolocation.getCurrentPosition; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', { configurable: true, value: (y, n) => { if (k === 'refused') setTimeout(() => n({ code: 1 }), 50); } }); return window._cultureSky(); }, kind);
+  ok(await page.locator('.sk-play [data-act="cam"][disabled]').count() === 1 && /Finding your place/.test(await page.textContent('.sk-play')), `${kind}: play waits for the place`); if (kind === 'silent') await shot('1-finding');
+  await page.waitForSelector('.sk-play [data-act="cam"]:not([disabled])', { timeout: wait }); ok(/middle of Kaua/.test(await page.textContent('.sk-play')), `${kind}: it says the middle of the island`);
+}
+// A place of an hour ago is used without asking again
+ok(await page.evaluate(async () => { window._skyClose(); let asked = 0; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', { configurable: true, value: () => { asked++; } }); localStorage.setItem('os_sky_place', JSON.stringify({ lat: 22.1, lon: -159.5, t: Date.now() - 36e5 })); await window._cultureSky(); return !asked && !window._skyTest.st.finding && window._skyTest.st.place.lat === 22.1; }), 'a place of an hour ago is used');
+for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: w === 320 ? 568 : 844 }); await page.waitForTimeout(150); const o = await page.evaluate(() => { const b = document.querySelector('.sk-play').getBoundingClientRect(), t = document.querySelector('.sk-say').getBoundingClientRect(); return [b.left, b.right, b.top - t.bottom, b.bottom, innerHeight]; }); ok(o[0] >= 0 && o[1] <= w && o[2] >= 0 && o[3] <= o[4], `the play panel fits ${w} wide: ${o}`); if (w === 320) await shot('1-play-small'); }
+await page.click('[data-act="look"]'); ok(!(await page.locator('.sk-play').count()) && await page.isVisible('[data-act="tonight"], [data-act="now"]'), 'Look around the map takes the panel away');
 await shot('1-night');
 
 // 2. Where things are
@@ -74,8 +92,9 @@ await page.keyboard.press('Escape'); ok(!(await page.isVisible('.sk-sheet')), 'E
 const over = await page.evaluate(() => [...document.querySelectorAll('#skyView button, #skyView input, #skyView output')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).length); ok(!over, `${over} buttons run off the screen`);
 
 // 4. The camera. Angles for a phone held upright, its camera at a bearing and a height, as the Device Orientation spec has them.
-await page.click('[data-act="intro"]'); await shot('5-intro'); await page.click('[data-act="cam"]');
+await page.click('[data-act="cam"]');
 await page.waitForFunction(() => window._skyTest.st.mode === 'camera', null, { timeout: 5000 }); await page.waitForTimeout(700);
+for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(100); const o = await page.evaluate(() => [...document.querySelectorAll('.sk-foot-bar button')].map((b) => [b.textContent, b.getBoundingClientRect().right, b.scrollWidth - b.clientWidth])); ok(o.map((b) => b[0]).join() === 'Looks off?,Moon,Names,Map' && o.every((b) => b[1] <= w - 8 && b[2] <= 1), `the buttons under the camera, ${w} wide: ${JSON.stringify(o)}`); }
 /** hold: points the camera at az, alt. drift: how far off the steady sensor's own zero is. compass: how wrong the compass is. */
 const hold = (az, alt, o = {}) => page.evaluate(([az, alt, o]) => {
   const beta = 90 + alt, al = (360 - az) % 360, rel = ((al + (o.drift || 0)) % 360 + 360) % 360, mag = ((al + 9.25 + (o.compass || 0)) % 360 + 360) % 360;
@@ -109,6 +128,10 @@ for (const [t, k, id] of [[NIGHT, 'star', 's:32349'], [DAY, 'moon', 'moon'], [DA
   await page.click('[data-act="lineup"]'); await page.click(`[data-target="${k}"]`); await hold(v[0] + 60, v[1] + 30 > 70 ? v[1] - 30 : v[1] + 30, { drift: 40 }); await page.click('[data-act="lined"]'); ok(await page.isVisible('[data-act="lined"]'), `${k}: a miss by 30 degrees is refused`); await page.click('[data-act="noaim"]');
 }
 await at(DAY); await hold(246, 40, { drift: 40 }); await shot('9-camera-day');
+// The Moon button: the way to it when it is up, the hour when it is not, and never close to the sun
+await page.click('[data-act="moon"]'); ok(await page.evaluate(() => window._skyTest.cam.find === 'moon') && /the moon\./.test(await page.textContent('.sk-say')), 'Moon leads to the moon'); await page.click('[data-act="moon"]'); ok(await page.evaluate(() => !window._skyTest.cam.find), 'and a second tap stops that');
+await at(Date.parse('2027-01-06T20:00:00Z')); await page.click('[data-act="moon"]'); ok(await page.evaluate(() => !window._skyTest.cam.find) && /too close to the sun/.test(await page.textContent('.sk-note')), 'Moon leads nowhere near the sun');
+await at(Date.parse('2026-12-30T05:00:00Z')); await page.click('[data-act="moon"]'); ok(await page.evaluate(() => !window._skyTest.cam.find) && /comes up at \d/.test(await page.textContent('.sk-note')), `Moon says when it comes up: ${await page.textContent('.sk-note')}`); await at(DAY);
 
 // 5. The sun
 const sun = await page.evaluate(() => { const s = window._skyTest.compute().sun; return [s.az, s.alt]; });
@@ -126,6 +149,6 @@ await at(NIGHT); g = await page.evaluate(() => { const X = window._skyTest, c = 
   go(200, 90 + 45, 999); const b = X.axes(); return [X.azOf(b.f), X.altOf(b.f)]; });
 near(g[0], 80, .5, 'iPhone, bearing'); near(g[1], 45, .5, 'iPhone, height');
 await page.click('[data-act="map"]'); ok(await page.evaluate(() => !window._skyTest.cam.stream && !document.querySelector('#skyView video').srcObject), 'leaving the camera view turns the camera off');
-await page.evaluate(() => { window.nwsHalt = () => true; window._skyClose(); }); await page.evaluate(() => window._cultureSky()); ok(!(await page.locator('[data-act="intro"]').count()), 'under a tsunami or hurricane alert nobody is sent outside');
+await page.evaluate(() => { window.nwsHalt = () => true; window._skyClose(); }); await page.evaluate(() => window._cultureSky()); ok(!(await page.locator('[data-act="cam"]').count()), 'under a tsunami or hurricane alert nobody is sent outside');
 await br.close(); srv.close();
 console.log(fails.length ? fails.map((f) => 'FAIL ' + f).join('\n') : 'All good.', `\n${checks} checks, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);

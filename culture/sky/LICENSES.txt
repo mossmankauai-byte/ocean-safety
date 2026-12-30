@@ -1,3 +1,6 @@
+Paintings: milky.webp, moon.webp, ridge-night.webp and ridge-day.webp are illustrations made for OceanSafe with
+Google Nano Banana Pro on fal.ai in December 2026. They are pictures, not photographs and not data.
+
 The night sky layer uses two open source projects.
 
 1. Star places and brightness, and the lines of three constellations: d3-celestial, https://github.com/ofrohn/d3-celestial

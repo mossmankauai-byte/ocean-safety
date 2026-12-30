@@ -3,6 +3,9 @@
 //   the map    drag to look around, pinch to zoom, tap a star, a star line or a name.
 //   the camera hold the phone up, and the names sit over the live picture. Works by day too: the stars are drawn
 //              where they stand behind the daylight.
+// It opens on the map with one play button. The phone's place is asked for right then, so that play has nothing to wait for.
+// The Milky Way, the ridges and the face of the moon are paintings (made with fal, Dec 2026), laid where the real ones
+// stand. Every star, line and body is drawn from data, never from a picture.
 // Names and texts: culture/sky/names.json, each with its sources. Star places: culture/sky/stars.json
 // (scripts/build_sky_data.mjs). Sun, moon and planets: vendor/astronomy.browser.min.js. Tests: tests/sky/run.mjs.
 //
@@ -20,7 +23,7 @@
   var GOLD = '#e2a332', CREAM = '#fdf2d6', TEAL = '#0b485b';
 
   var A, N, S, stars = [], byHip = {}, figs = [], root, cv, cx, W = 0, H = 0, dpr = 1, raf = 0, timer = 0, opener = null;
-  var st = {open: false, mode: 'map', az: 180, alt: 45, fov: 80, shift: 0, sel: null, line: null, obs: null, here: false, hits: []};
+  var st = {open: false, mode: 'map', az: 180, alt: 45, fov: 80, shift: 0, sel: null, line: null, obs: null, hits: [], play: false, place: null, finding: false};
   var cam = {on: false, stream: null, rel: null, abs: null, off: null, frozen: false, dAz: 0, dAlt: 0, fov: CAM_LONG, got: false, ios: false, target: null, moved: false};
 
   // ── small tools ──────────────────────────────────────────────────────────────────────────────────────────
@@ -60,9 +63,26 @@
   // ── where everything is ──────────────────────────────────────────────────────────────────────────────────
   function observer(){
     var slug = (window.ACTIVE && window.ACTIVE.slug) || 'kauai', c = CENTER[slug] || CENTER.kauai, u = window._userLocation;
-    if (st.mode === 'camera' && cam.place) return cam.place;
+    if (st.place && (st.mode === 'camera' || inHawaii(st.place))) return st.place;
     if (u && inHawaii(u)) return {lat: u.lat, lon: u.lon};
     return {lat: c[0], lon: c[1]};
+  }
+  // Where the phone is, asked for on every opening unless we had it within 12 hours. It stays on the phone: a tenth of a
+  // degree (some 7 miles) is kept for the next opening, which moves no star by more than that tenth.
+  var PLACE = 'os_sky_place', placeT = 0;
+  function locate(){
+    var p = null; st.place = null; st.finding = false; clearTimeout(placeT);
+    try { p = JSON.parse(localStorage.getItem(PLACE)); } catch(e){}
+    if (p && isFinite(p.lat) && isFinite(p.lon) && Math.abs(Date.now() - p.t) < 432e5){ st.place = {lat: p.lat, lon: p.lon}; return; }
+    if (!navigator.geolocation) return;
+    var done = function(q){
+      clearTimeout(placeT); st.finding = false;
+      if (q){ st.place = {lat: q.coords.latitude, lon: q.coords.longitude}; try { localStorage.setItem(PLACE, JSON.stringify({lat: +st.place.lat.toFixed(1), lon: +st.place.lon.toFixed(1), t: Date.now()})); } catch(e){} }
+      if (st.open){ compute(true); if (st.play) chips(); draw(); }
+    };
+    // No answer in 8 seconds: go on from the middle of the island. An answer that comes later still counts.
+    st.finding = true; placeT = setTimeout(function(){ done(null); }, 8000);
+    navigator.geolocation.getCurrentPosition(done, function(){ done(null); }, {maximumAge: 6e5, timeout: 9000});
   }
   var sky = null;
   function compute(force){
@@ -79,17 +99,17 @@
     var il = A.Illumination(A.Body.Moon, at); sky.moon.lit = il.phase_fraction; sky.moon.phase = A.MoonPhase(at);
     for (var i = 0; i < stars.length; i++) stars[i].v = turn(stars[i].j);
     figs.forEach(function(f){ f.arcs = f.segs.map(function(s){ return s.map(turn); }); });
-    sky.milky = MILKY.map(function(p){ return {v: turn(p.j), w: p.w}; });
+    sky.milky = MILKY.map(function(p){ return {v: turn(p.j)}; }); sky.band = BAND.map(function(c){ return c.map(turn); }); sky.pole = turn([0, 0, 1]);
     // 0 at night, 1 in full daylight
     sky.day = Math.max(0, Math.min(1, (sky.sun.alt + 12) / 14));
     return sky;
   }
-  // The Milky Way as soft light along the plane of the galaxy, wider and brighter toward its center.
-  var MILKY = (function(){
-    var pole = eq(192.859, 27.128), mid = eq(266.405, -28.936), side = cross(pole, mid), out = [];
-    for (var l = 0; l < 360; l += 4){ var c = Math.cos(l*D2R), s = Math.sin(l*D2R); out.push({j: [0,1,2].map(function(i){ return mid[i]*c + side[i]*s; }), w: .5 + .5*Math.pow((1 + c)/2, 1.5)}); }
-    return out;
-  })();
+  // The plane of the galaxy, for the name of the Milky Way, and the net its painting is laid on: 90 steps along the plane,
+  // counted from the center, and 5 across it, 26 degrees to either side.
+  var BAND_H = 26, GAL = (function(){ var pole = eq(192.859, 27.128), mid = eq(266.405, -28.936); return {p: pole, m: mid, s: cross(pole, mid)}; })();
+  function gal(l, b){ var c = Math.cos(b*D2R), x = c*Math.cos(l*D2R), y = c*Math.sin(l*D2R), z = Math.sin(b*D2R); return [0,1,2].map(function(i){ return GAL.m[i]*x + GAL.s[i]*y + GAL.p[i]*z; }); }
+  var MILKY = [], BAND = [];
+  for (var gl = 0; gl <= 360; gl += 4){ if (gl < 360) MILKY.push({j: gal(gl, 0)}); BAND.push([1, .5, 0, -.5, -1].map(function(f){ return gal(180 - gl, f*BAND_H); })); }
   function eq(ra, dec){ var c = Math.cos(dec*D2R); return [c*Math.cos(ra*D2R), c*Math.sin(ra*D2R), Math.sin(dec*D2R)]; }
   // Great circles between two stars, in short steps, so a long line bends as the sky does.
   function arc(a, b){ var d = apart(a, b), n = Math.max(1, Math.ceil(d/4)), o = [], s = Math.sin(d*D2R); for (var i = 0; i <= n; i++){ var f = i/n, p = s < 1e-6 ? 1 - f : Math.sin((1-f)*d*D2R)/s, q = s < 1e-6 ? f : Math.sin(f*d*D2R)/s; o.push([0,1,2].map(function(k){ return a[k]*p + b[k]*q; })); } return o; }
@@ -193,21 +213,64 @@
     }
     return false;
   }
+  // The paintings. Each is drawn when it has arrived, and the sky works without them.
+  var ART = {};
+  function art(k){
+    if (!ART[k]){ var i = new Image(); ART[k] = i; i.onload = function(){ i.ok = true; if (st.open) draw(); }; i.src = '/culture/sky/' + k + '.webp?v=' + V; }
+    return ART[k].ok ? ART[k] : null;
+  }
+  // One cell of a painting on its place on the screen, whose corners are a, b (top) and d, e (bottom). It is laid as the
+  // parallelogram closest to them, with a rim of its neighbors around it, so that no gap shows between two cells.
+  function patch(c, im, x, y, w, h, a, b, d, e, s){
+    var f = function(i){ return [(b[i] - a[i] + e[i] - d[i])/2/w, (d[i] - a[i] + e[i] - b[i])/2/h, (a[i] + b[i] + d[i] + e[i])/4]; }, p = f(0), q = f(1), ox = w*.07 + 1, oy = h*.03 + 1;
+    var x0 = Math.max(0, x - ox), y0 = Math.max(0, y - oy), x1 = Math.min(im.width, x + w + ox), y1 = Math.min(im.height, y + h + oy);
+    c.setTransform(s*p[0], s*q[0], s*p[1], s*q[1], s*p[2], s*q[2]); c.drawImage(im, x0, y0, x1 - x0, y1 - y0, x0 - x - w/2, y0 - y - h/2, x1 - x0, y1 - y0);
+  }
+  var layer = null, soft = null;
   function milky(w){
-    sky.milky.forEach(function(p){
-      var q = put(w, p.v); if (!q) return;
-      var r = w.k*.2*(.7 + .6*p.w); if (!seen(q, r)) return;
-      var g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g.addColorStop(0, 'rgba(253,242,214,' + (.075*p.w*(1 - .6*sky.day)) + ')'); g.addColorStop(1, 'rgba(253,242,214,0)');
-      cx.fillStyle = g; cx.beginPath(); cx.arc(q[0], q[1], r, 0, 7); cx.fill();
+    var im = art('milky'), k = .92*(1 - sky.day); if (!im || k < .03) return;
+    // On a layer of its own, half size, then added to the sky as light.
+    if (!layer) layer = document.createElement('canvas');
+    var s = .5*dpr, lw = Math.ceil(W*s), lh = Math.ceil(H*s); if (layer.width !== lw || layer.height !== lh){ layer.width = lw; layer.height = lh; }
+    var c = layer.getContext('2d'), cw = im.width/90, ch = im.height/4, last = null;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, lw, lh);
+    sky.band.forEach(function(col, i){
+      var q = col.map(function(v){ return v[2] < -.35 ? null : put(w, v); });
+      if (last) for (var j = 0; j < 4; j++){ var a = last[j], b = q[j], d = last[j+1], e = q[j+1]; if (a && b && d && e && (seen(a, 60) || seen(b, 60) || seen(d, 60))) patch(c, im, (i-1)*cw, j*ch, cw, ch, a, b, d, e, s); }
+      last = q;
     });
+    cx.save(); cx.globalCompositeOperation = 'screen'; cx.globalAlpha = k; cx.drawImage(layer, 0, 0, W, H); cx.restore();
+  }
+  // Island ridges around the horizon, six paintings of 60 degrees, every other one mirrored so that the ends meet. They
+  // reach 6 degrees up. The horizon itself is row 180 of 422.
+  function ridges(w){
+    var day = sky.day > .45, im = art(day ? 'ridge-day' : 'ridge-night'); if (!im) return;
+    var deg = function(row){ return (180 - row)*6/170; }, rows = [0, .12, .25, .43, .7, 1].map(function(f){ return f*im.height; }), n = 20, cw = im.width/n, last = null;
+    for (var i = 0; i <= 120; i++){
+      var q = rows.map(function(y){ return put(w, vec(i*3, deg(y))); }); if (w.flat) q.push(put(w, vec(i*3, -60)));
+      if (last) for (var j = 0; j < q.length - 1; j++){
+        var a = last[j], b = q[j], d = last[j+1], e = q[j+1]; if (!a || !b || !d || !e || (w.flat && j < 5 && !seen(a, 200) && !seen(b, 200) && !seen(d, 200))) continue;
+        if (j === 5){ cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = day ? '#093a42' : '#010e14'; cx.beginPath(); cx.moveTo(a[0] - 1, a[1]); cx.lineTo(b[0] + 1, b[1]); cx.lineTo(e[0] + 1, e[1]); cx.lineTo(d[0] - 1, d[1]); cx.fill(); continue; }
+        if (!seen(a, 90) && !seen(b, 90) && !seen(d, 90)) continue;
+        var k = (i-1) % 40, m = k >= n, h = rows[j+1] - rows[j]; patch(cx, im, (m ? 39 - k : k)*cw, rows[j], cw, h, m ? b : a, m ? a : b, m ? e : d, m ? d : e, dpr);
+      }
+      last = q;
+    }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  // Soft light around the brightest stars and the planets.
+  function glow(p, r, a){
+    if (!soft){ soft = document.createElement('canvas'); soft.width = soft.height = 64; var c = soft.getContext('2d'), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,248,226,.9)'); g.addColorStop(.25, 'rgba(233,240,255,.28)'); g.addColorStop(1, 'rgba(233,240,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }
+    cx.save(); cx.globalAlpha *= a; cx.drawImage(soft, p[0] - r, p[1] - r, 2*r, 2*r); cx.restore();
   }
   function ground(w, video){
     // The horizon. On the map it is a true circle in this projection, so the land is everything outside it.
     if (!w.flat){
       var h = Math.max(.6, st.alt)*D2R, c = 2*w.k/Math.tan(h), r = 2*w.k/Math.sin(h);
-      cx.beginPath(); cx.rect(-2, -2, W+4, H+4); cx.arc(midX(), mid() - c, r, 0, 2*Math.PI, true); cx.fillStyle = sky.day > .5 ? '#0a3b4a' : '#02131b'; cx.fill('evenodd');
-      cx.beginPath(); cx.arc(midX(), mid() - c, r, 0, 2*Math.PI); cx.strokeStyle = 'rgba(253,242,214,.4)'; cx.lineWidth = 1.2; cx.stroke();
+      cx.beginPath(); cx.rect(-2, -2, W+4, H+4); cx.arc(midX(), mid() - c, r, 0, 2*Math.PI, true); cx.fillStyle = sky.day > .45 ? '#093a42' : '#010e14'; cx.fill('evenodd'); ridges(w);
+      cx.beginPath(); cx.arc(midX(), mid() - c, r, 0, 2*Math.PI); cx.strokeStyle = 'rgba(253,242,214,.28)'; cx.lineWidth = 1; cx.stroke();
     } else {
+      if (!video) ridges(w);
       cx.beginPath(); var pen = false; for (var a = 0; a <= 360; a += 3){ var p = put(w, vec(a, 0)); if (!p){ pen = false; continue; } cx[pen ? 'lineTo' : 'moveTo'](p[0], p[1]); pen = true; }
       cx.strokeStyle = 'rgba(253,242,214,.6)'; cx.lineWidth = 1.4; cx.stroke();
     }
@@ -233,6 +296,7 @@
       var r = Math.max(.7, 3.7 - .62*s.m), dim = st.line && !s.lines[st.line];
       cx.globalAlpha = dim ? .35 : Math.min(1, 1.15 - .13*s.m); if (info && !dim) cx.globalAlpha = 1;
       if (info) r = Math.max(2.1, r);
+      if (!video && !hollow && !dim && s.m < 1.8) glow(p, r*5.5, .75*(1 - .6*sky.day));
       cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7);
       if (hollow && r > 1.4){ cx.strokeStyle = 'rgba(3,18,26,.7)'; cx.lineWidth = 4; cx.stroke(); cx.strokeStyle = '#fff'; cx.lineWidth = 1.7; cx.stroke(); }
       else { if (video){ cx.fillStyle = 'rgba(3,18,26,.6)'; cx.arc(p[0], p[1], r + 1.5, 0, 7); cx.fill(); cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); } cx.fillStyle = s.c; cx.fill(); }
@@ -250,20 +314,23 @@
   function skyBodies(w, video){
     Object.keys(sky.planets).forEach(function(k){
       var b = sky.planets[k]; if (b.alt < 0) return; var p = put(w, b.v); if (!seen(p, 6)) return;
+      if (!video) glow(p, 24, .8);
       cx.beginPath(); cx.arc(p[0], p[1], 4.6, 0, 7); cx.fillStyle = {Mars: '#f3b08a', Saturn: '#f0dfae'}[k] || '#fffaf0'; cx.fill(); cx.strokeStyle = 'rgba(3,18,26,.6)'; cx.lineWidth = 1; cx.stroke();
       if (st.sel === 'p:' + k) ring(p, 14);
       st.hits.push({p: p, id: 'p:' + k, m: -4}); label(N.planets[k].hw, p[0], p[1], {s: 14, hit: 'p:' + k});
     });
-    if (sky.moon.alt > -1){ var q = put(w, sky.moon.v); if (seen(q, 30)){ moonAt(w, q, Math.max(11, w.k*.0046)); st.hits.push({p: q, id: 'moon', m: -12}); if (st.sel === 'moon') ring(q, 20); label(N.moon.hw, q[0] + 5, q[1], {s: 14, hit: 'moon'}); } }
+    if (sky.moon.alt > -1){ var q = put(w, sky.moon.v); if (seen(q, 30)){ if (!video) glow(q, 70, .25 + .45*sky.moon.lit*(1 - sky.day)); moonAt(w, q, Math.max(16, w.k*.0046)); st.hits.push({p: q, id: 'moon', m: -12}); if (st.sel === 'moon') ring(q, 25); label(N.moon.hw, q[0] + 10, q[1], {s: 14, hit: 'moon'}); } }
     // The sun is on the map only. The camera view never marks it.
     if (sky.sun.alt > -1 && !w.flat){ var u = put(w, sky.sun.v); if (seen(u, 30)){ var g = cx.createRadialGradient(u[0], u[1], 4, u[0], u[1], 34); g.addColorStop(0, 'rgba(255,240,196,1)'); g.addColorStop(.35, 'rgba(255,226,150,.8)'); g.addColorStop(1, 'rgba(255,226,150,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(u[0], u[1], 34, 0, 7); cx.fill(); st.hits.push({p: u, id: 'sun', m: -20}); label(N.sun.hw, u[0] + 10, u[1], {s: 14, hit: 'sun'}); } }
   }
   function moonAt(w, q, r){
     // The lit side faces the sun: step a little from the moon toward it, and see which way that goes on the screen.
     var m = sky.moon.v, d = dot(m, sky.sun.v), to = unit([0,1,2].map(function(i){ return sky.sun.v[i] - d*m[i]; })), a = Math.atan2(-dot(to, w.u), dot(to, w.r)), k = 1 - 2*sky.moon.lit;
+    var im = art('moon'), po = sky.pole, dp = dot(m, po), no = unit([0,1,2].map(function(i){ return po[i] - dp*m[i]; })), up = Math.atan2(dot(no, w.r), dot(no, w.u));
+    var disc = function(al){ if (!im) return; cx.save(); cx.globalAlpha = al; cx.rotate(up - a); cx.drawImage(im, -r, -r, 2*r, 2*r); cx.restore(); };
     cx.save(); cx.translate(q[0], q[1]); cx.rotate(a);
-    cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fillStyle = '#47606a'; cx.fill();
-    cx.beginPath(); cx.arc(0, 0, r, -Math.PI/2, Math.PI/2); cx.ellipse(0, 0, Math.abs(k)*r, r, 0, Math.PI/2, -Math.PI/2, k > 0); cx.fillStyle = '#fff6de'; cx.fill();
+    cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.fillStyle = '#22404c'; cx.fill(); disc(.16);
+    cx.save(); cx.beginPath(); cx.arc(0, 0, r, -Math.PI/2, Math.PI/2); cx.ellipse(0, 0, Math.abs(k)*r, r, 0, Math.PI/2, -Math.PI/2, k > 0); cx.fillStyle = '#fff6de'; cx.fill(); cx.clip(); disc(.9); cx.restore();
     cx.beginPath(); cx.arc(0, 0, r, 0, 7); cx.strokeStyle = 'rgba(3,18,26,.55)'; cx.lineWidth = 1; cx.stroke(); cx.restore();
   }
   function figNames(w, video){
@@ -354,15 +421,16 @@
     var t = now(), txt, sub = '';
     if (guard){ txt = 'The sun is this way. Turn away from it.'; sub = 'Never look at the sun or point the camera at it.'; }
     else if (st.mode === 'camera' && !cam.got) txt = cam.wait ? 'This device has no motion sensors that we can read.' : 'Waiting for the phone\'s motion sensors.';
-    else if (blind() && !cam.target){ txt = 'Hold the phone flat for a moment, screen up. Then lift it to the sky.'; sub = 'If no names come up, tap Line up.'; }
+    else if (blind() && !cam.target){ txt = 'Hold the phone flat for a moment, screen up. Then lift it to the sky.'; sub = 'If no names come up, tap Looks off?'; }
     else if (cam.target){ txt = aimText(); }
-    else if (cam.find && st.mode === 'camera') txt = sunNear(cam.find) ? 'That one is too close to the sun to look for now.' : 'Follow the arrow to ' + nameOf(cam.find) + '.';
-    else if (sky.day > .45){ var d = nextSun(-9, -1); txt = st.mode === 'camera' && !cam.frozen ? 'Daylight hides these stars. Line up by the moon or by your phone\'s shadow.' : 'Daylight hides these stars. They are there all the same.'; if (d) sub = 'They start to show about ' + clock(d) + '.'; }
-    else if (st.mode === 'camera' && !cam.frozen) { txt = 'Names a little off? Line up your phone.'; }
+    else if (cam.find && st.mode === 'camera') txt = sunNear(cam.find) ? 'That one is too close to the sun to look for now.' : (inView(cam.find) ? 'There is ' : 'Follow the arrow to ') + nameOf(cam.find) + '.';
+    else if (sky.day > .45){ var d = nextSun(-9, -1); txt = st.mode === 'camera' && !cam.frozen ? 'Daylight hides these stars. The rings show where they are.' : 'Daylight hides these stars. They are there all the same.'; if (d) sub = 'They start to show about ' + clock(d) + '.'; }
+    else if (st.mode === 'camera' && !cam.frozen) { txt = 'Tap a name. If the names sit beside the stars, tap Looks off?'; }
     else txt = (st.mode === 'map' && st.shift ? 'The sky at ' : 'The sky now, ') + clock(t) + (st.mode === 'map' ? '. Tap a star or a line.' : '. Tap a name.');
     var key = txt + '|' + sub; if (key !== barKey){ barKey = key; $('.sk-say').innerHTML = '<b>' + esc(txt) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : ''); $('.sk-say').classList.toggle('warn', !!guard); }
   }
   function nameOf(id){ return id === 'moon' ? 'the moon' : id[0] === 's' ? (N.stars[id.slice(2)] || {}).hw || S.west[id.slice(2)] || N.stars[id.slice(2)].west : id[0] === 'p' ? N.planets[id.slice(2)].hw : id[0] === 'f' ? figs.find(function(f){ return f.k === id.slice(2); }).hw : N.lines.find(function(l){ return l.k === id.slice(2); }).hw; }
+  function inView(id){ var w = view(), p = w && put(w, dirOf(id)); return p && Math.hypot(p[0]-W/2, p[1]-H/2) < Math.min(W, H)*.36; }
   function sunNear(id){ var v = dirOf(id); return sky.sun.alt > -3 && v && apart(v, sky.sun.v) < SUN_KEEP + 10; }
 
   // ── the camera ───────────────────────────────────────────────────────────────────────────────────────────
@@ -468,26 +536,35 @@
       + (sky.sun.alt > -3 ? '<p class="sk-warn"><b>Never look at the sun, and never point the camera at it.</b> The shadow does the work: it always falls exactly opposite the sun.</p>' : '')
       + '<p>If a name is right in the middle of the picture and off at the edge, pinch the picture until both fit.</p>');
   }
-  function intro(){
-    var big = halted(); if (big) return;
-    sheet('<h2 tabindex="-1">Hold your phone up to the sky</h2><div class="sk-sub">By night or by day</div><p>The names and star lines move with your phone. By day you see where the stars stand behind the daylight.</p><p><b>Stand still in a clear spot.</b> After dark, watch your footing and stay well back from the water and from cliff edges.</p><p class="sk-warn"><b>Never look at the sun, and never point the camera at it.</b></p><div class="sk-go"><button type="button" class="pri" data-act="cam">Use the camera</button><button type="button" data-act="nocam">Without the camera</button></div><p class="sk-foot">Your phone will ask for the camera, for motion and for your location. The picture and your location stay on your phone.</p>');
+  // The one button. It works as soon as the place is known, or once we have stopped waiting for it.
+  function playHTML(){
+    var A0 = window.ACTIVE, isl = !A0 ? 'the island' : A0.slug === 'hawaii' ? 'Hawaiʻi Island' : A0.name, on = !st.finding;
+    return '<div class="sk-play"><button type="button" class="sk-go" data-act="cam"' + (on ? '' : ' disabled') + ' aria-label="Hold up your phone to the sky"><svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/></svg></button>'
+      + '<h2>Hold up your phone</h2><p role="status">' + (on ? st.place ? 'Your place is set. See the stars and the moon where you stand.' : 'Set to the middle of ' + esc(isl) + '. See the stars and the moon.' : 'Finding your place. Tap Allow if your phone asks.') + '</p>'
+      + '<p class="sk-care"><b>Never look at the sun, and never point the camera at it.</b> Stand still. After dark, stay well back from the water and from cliff edges.</p>'
+      + '<button type="button" class="sk-later" data-act="look">Look around the map</button><p class="sk-priv">The picture and your place stay on your phone.</p></div>';
   }
-  function startCam(video){
-    count('culture_sky_camera', video ? 'camera' : 'no camera');
+  function toMoon(){
+    compute(true); var m = sky.moon, r;
+    if (m.alt <= 0){ r = nextMoon(1); note('The moon is not up.' + (r ? ' It comes up at ' + clock(r) + '.' : '')); }
+    else if (sunNear('moon')) note('The moon is too close to the sun to look for now.');
+    else { st.sel = null; cam.find = cam.find === 'moon' ? null : 'moon'; $('.sk-note').hidden = true; }
+    chips(); draw();
+  }
+  function startCam(){
+    count('culture_sky_camera', 'camera');
     var D = window.DeviceOrientationEvent, ask = D && typeof D.requestPermission === 'function' ? D.requestPermission() : Promise.resolve('granted');   // iPhone: has to be the first thing after the tap
     return ask.catch(function(){ return 'denied'; }).then(function(r){
       if (!st.open) return;
-      if (r !== 'granted'){ sheet('<h2 tabindex="-1">Motion is off</h2><p>Without it the names cannot follow your phone. On iPhone, close this page in Safari, open it again, and tap Allow when it asks. The map of the sky works without it.</p>'); return; }
-      unpick(); st.mode = 'camera'; st.shift = 0; st.line = null; root.classList.add('is-cam');
+      if (r !== 'granted'){ sheet('<h2 tabindex="-1">Motion is off</h2><p>Without it the names cannot follow your phone. On iPhone, close this page, open it again, and tap Allow when it asks. The map of the sky works without it.</p>'); return; }
+      st.play = false; unpick(); st.mode = 'camera'; st.shift = 0; st.line = null; root.classList.add('is-cam');
       cam.rel = null; cam.off = null; cam.frozen = false; cam.dAz = cam.dAlt = 0; cam.got = cam.alone = cam.steady = cam.wait = false; cam.on = true;
       try { var f = +localStorage.getItem('os_sky_fov'); if (f > 35 && f < 110) cam.fov = f; } catch(e){}
       addEventListener('deviceorientation', onRel); addEventListener('deviceorientationabsolute', onAbs);
       clearTimeout(cam.waitT); cam.waitT = setTimeout(function(){ if (!cam.got && cam.on){ cam.wait = true; stopCam(); note('This device has no motion sensors that we can read. The map works without them.'); } }, 4000);
-      cam.place = null; compute(true);
-      // Where the phone is. It goes nowhere: only this page uses it. Without it, the middle of the island on the map.
-      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function(p){ cam.place = {lat: p.coords.latitude, lon: p.coords.longitude}; compute(true); }, function(){}, {maximumAge: 6e5, timeout: 9000});
+      compute(true);
       chips(); loop();
-      if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       return navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}}).then(function(s){
         if (!cam.on || !st.open){ s.getTracks().forEach(function(t){ t.stop(); }); return; }
         cam.stream = s; var v = $('video'); v.srcObject = s; return v.play();
@@ -509,18 +586,19 @@
     var t = window._skyClock || Date.now(), h = ((t - 36e6)/36e5 % 24 + 24) % 24; return h >= 21 || h < 4 ? 0 : 21 - h; }
   function chips(){
     var el = $('.sk-foot-bar'), b = function(act, t, on, cls){ return '<button type="button" class="' + (cls || '') + (on ? ' on' : '') + '" data-act="' + act + '"' + (on == null ? '' : ' aria-pressed="' + !!on + '"') + '>' + t + '</button>'; };
-    if (st.mode === 'camera') el.innerHTML = '<div class="sk-row">' + (cam.target ? b('lined', 'It is in the ring', null, 'pri') + b('noaim', 'Cancel') : b('lineup', cam.frozen ? 'Line up again' : 'Line up', null, 'pri') + b('names', 'All names') + b('map', 'Back to the map')) + '</div>';
+    if (st.mode === 'camera') el.innerHTML = '<div class="sk-row">' + (cam.target ? b('lined', 'It is in the ring', null, 'pri') + b('noaim', 'Cancel') : b('lineup', 'Looks off?', null, 'pri') + b('moon', 'Moon', cam.find === 'moon') + b('names', 'Names') + b('map', 'Map')) + '</div>';
+    else if (st.play) el.innerHTML = playHTML();
     else {
       var tn = tonight(), d = now();
       el.innerHTML = '<div class="sk-row sk-lines" role="group" aria-label="Star lines">' + N.lines.map(function(L){ return '<button type="button" class="ln' + (st.line === L.k ? ' on' : '') + '" aria-pressed="' + (st.line === L.k) + '" data-line="' + L.k + '">' + esc(L.hw) + '</button>'; }).join('') + '</div>'
         + '<div class="sk-row">' + b('now', 'Now', !st.shift) + (tn > .1 ? b('tonight', '9 PM', Math.abs(st.shift - tn) < .02) : '') + '<input type="range" min="0" max="24" step="0.25" value="' + st.shift + '" aria-label="Hours from now" aria-valuetext="' + clock(d) + '"><output>' + clock(d) + '</output></div>'
-        + '<div class="sk-row">' + (halted() ? '' : b('intro', PHONE + 'Hold up your phone', null, 'pri')) + b('names', 'All names') + '</div>';
+        + '<div class="sk-row">' + (halted() ? '' : b('cam', PLAY + 'Hold up your phone', null, 'pri')) + b('names', 'All names') + '</div>';
     }
   }
-  var PHONE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="14" rx="2"/><path d="M12 1.5l.9 2 2.1.3-1.5 1.5.3 2.1L12 6.4l-1.8 1 .3-2.1L9 3.8l2.1-.3z"/></svg>';
+  var PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   function act(a){
     if (a === 'close') close(); else if (a === 'unpick'){ if (st.sel && st.sel[0] === 'l') st.line = null; unpick(); chips(); draw(); }
-    else if (a === 'names') allNames(); else if (a === 'intro') intro(); else if (a === 'cam') startCam(true); else if (a === 'nocam') startCam(false);
+    else if (a === 'names') allNames(); else if (a === 'cam') startCam(); else if (a === 'moon') toMoon(); else if (a === 'look'){ st.play = false; chips(); draw(); cv.focus({preventScroll: true}); }
     else if (a === 'map') stopCam(); else if (a === 'lineup') lineUp(); else if (a === 'lined') lined(); else if (a === 'noaim'){ cam.target = null; root.classList.remove('aiming'); chips(); }
     else if (a === 'now' || a === 'tonight'){ st.shift = a === 'now' ? 0 : tonight(); compute(true); chips(); draw(); }
   }
@@ -587,7 +665,7 @@
       st.mode = 'map'; st.sel = st.line = null; st.shift = 0; compute(true);
       // By day it opens on this evening, when there is something to see. Now is one tap away.
       if (sky.day > .45){ st.shift = tonight(); compute(true); }
-      best(); $('.sk-big').innerHTML = halted() && typeof nwsBigHere === 'function' ? nwsBigHere() : ''; unpick(); chips(); size(); $('.sk-top .sk-x').focus({preventScroll: true});
+      best(); $('.sk-big').innerHTML = halted() && typeof nwsBigHere === 'function' ? nwsBigHere() : ''; unpick(); st.play = !halted(); st.place = null; st.finding = false; if (st.play) locate(); compute(true); chips(); size(); (($('.sk-play .sk-go:not([disabled])')) || $('.sk-top .sk-x')).focus({preventScroll: true});
       clearInterval(timer); timer = setInterval(function(){ if (st.mode === 'map') draw(); }, 20000); count('culture_sky', 'open');
     });
   }
@@ -596,7 +674,7 @@
     var b = null, top = -1; N.lines.forEach(function(L){ var n = 0; stars.forEach(function(s){ if (s.lines[L.k] && s.v[2] > .25) n += Math.max(.2, 2.5 - s.m); }); if (n > top){ top = n; b = dirOf('l:' + L.k); } });
     st.fov = 95; st.az = azOf(b); st.alt = Math.max(28, Math.min(62, altOf(b)));
   }
-  function close(){ if (!st.open) return; stopCam(); st.open = false; clearInterval(timer); cancelAnimationFrame(raf); root.hidden = true; document.documentElement.classList.remove('sky-open'); if (opener && opener.focus) try { opener.focus({preventScroll: true}); } catch(e){} }
+  function close(){ if (!st.open) return; stopCam(); st.open = st.finding = false; clearTimeout(placeT); clearInterval(timer); cancelAnimationFrame(raf); root.hidden = true; document.documentElement.classList.remove('sky-open'); if (opener && opener.focus) try { opener.focus({preventScroll: true}); } catch(e){} }
 
   window._skyOpen = open; window._skyClose = close;
   // For tests/sky/run.mjs only.

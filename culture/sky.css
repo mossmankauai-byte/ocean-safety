@@ -24,7 +24,7 @@ html.sky-open,html.sky-open body{overflow:hidden}
 #skyView .sk-row{display:flex;gap:8px;align-items:center;width:100%;max-width:560px}
 #skyView .sk-row button{min-height:44px;padding:0 14px;border:1px solid rgba(253,242,214,.35);border-radius:12px;background:rgba(11,72,91,.85);color:#fdf2d6;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #skyView .sk-row button.on{background:#fdf2d6;color:#0b485b;border-color:#fdf2d6}
-#skyView .sk-row button.pri,#skyView .sk-go .pri{flex:1;background:#e2a332;color:#06222d;border-color:#e2a332}
+#skyView .sk-row button.pri{flex:1;background:#e2a332;color:#06222d;border-color:#e2a332}
 #skyView .sk-lines{display:grid;grid-template-columns:1fr 1fr}
 #skyView .sk-lines button{padding:0 6px;font-size:13.5px}
 #skyView input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:#e2a332;pointer-events:auto}
@@ -56,8 +56,18 @@ html.sky-open,html.sky-open body{overflow:hidden}
 #skyView .sk-targets button[disabled]{background:transparent;color:#48646d;cursor:default}
 #skyView .sk-targets b,#skyView .sk-targets span{display:block}
 #skyView .sk-targets span{margin-top:2px;font-weight:400;font-size:13.5px}
-#skyView .sk-go{display:flex;gap:8px;margin-top:14px}
-#skyView .sk-go button{flex:1;min-height:48px;padding:0 10px;border-radius:12px;border:1px solid rgba(11,72,91,.3);background:#fff;color:#0b485b}
+#skyView .sk-play{pointer-events:auto;width:100%;max-width:420px;text-align:center;text-shadow:0 1px 4px #03121a}
+#skyView .sk-play .sk-go{width:92px;height:92px;padding:0;border:0;border-radius:50%;background:#e2a332;color:#06222d;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 9px rgba(226,163,50,.24),0 8px 30px rgba(0,0,0,.45)}
+#skyView .sk-play .sk-go[disabled]{background:#0b485b;color:#fdf2d6;cursor:default;animation:sk-find 1.4s ease-in-out infinite}
+@keyframes sk-find{50%{box-shadow:0 0 0 16px rgba(226,163,50,.1),0 8px 30px rgba(0,0,0,.45)}}
+#skyView .sk-play h2{margin:16px 0 0;font:600 25px/1.15 Fraunces,Georgia,serif;color:#fdf2d6}
+#skyView .sk-play p{margin:5px 0 0;font-size:14.5px;line-height:1.4}
+#skyView .sk-play .sk-care{margin-top:11px;padding:10px 12px;border:1px solid rgba(226,163,50,.75);border-radius:12px;background:rgba(3,18,26,.72);font-size:13.5px}
+#skyView .sk-play .sk-later{min-height:44px;margin-top:4px;padding:0 14px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}
+#skyView .sk-play .sk-priv{margin:0;font-size:12.5px;opacity:.85}
 #skyView button:focus-visible,#skyView a:focus-visible,#skyView canvas:focus-visible{outline:3px solid #e2a332;outline-offset:2px}
 @media (min-width:900px) and (min-height:560px){#skyView .sk-bottom{left:auto;right:16px;bottom:16px;width:420px}#skyView .sk-sheet{border-radius:20px;max-height:calc(100vh - 150px)}#skyView .sk-foot-bar{background:none}}
 @media (max-height:520px){#skyView .sk-foot-bar .sk-lines{display:none}#skyView .sk-sheet{max-height:74vh;margin-right:0;width:56%}}
+@media (max-width:359px){#skyView .sk-row{gap:6px}#skyView .sk-row button{padding:0 9px;font-size:13px}}
+@media (max-height:520px){#skyView .sk-play .sk-go{width:60px;height:60px}#skyView .sk-play h2{margin-top:10px;font-size:20px}}
+@media (prefers-reduced-motion:reduce){#skyView .sk-play .sk-go[disabled]{animation:none}}
