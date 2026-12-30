@@ -1002,6 +1002,15 @@
     try { if (!window._userLocation && typeof locateMe === 'function') locateMe(); } catch(e){}
     window._cultureRibbon(true);
   };
+  // The Hawaiian night sky (culture/sky.js), fetched on the first tap.
+  window._cultureSky = function(){
+    var go = window._skyOpen ? Promise.resolve() : new Promise(function(ok, no){
+      var s = document.createElement('script'); s.src = '/culture/sky.js?v=' + (window.OS_CULTURE_V || ''); s.onload = ok; s.onerror = function(){ s.remove(); no(new Error('sky')); }; document.head.appendChild(s);
+    });
+    return go.then(function(){ return window._skyOpen(); }).catch(function(){
+      var b = document.querySelector('#cultureRibbon .cr-tile:last-child b'); if (b) b.textContent = 'No signal. Try again';
+    });
+  };
   // Top of the map, right of the list button. The bottom of the map belongs to the shore strip.
   window._cultureRibbonPlace = function(){
     var el = document.getElementById('cultureRibbon'), ln = document.getElementById('liveNow'); if (!el) return;
@@ -1025,7 +1034,8 @@
       var tile = function(act, img, label){ return '<button type="button" class="cr-tile" onclick="' + act + '"><img src="/culture/path/' + img + '" alt="" width="62" height="40"><span>' + label + '</span></button>'; };
       el.innerHTML = tile('_culturePathOpen(1)', 'tile-start.webp', '<b>Start here</b>')
         + (here ? tile('_culturePathHere()', 'tile-where.webp', '<i>You are in</i><b>' + esc(here.name) + '</b>')
-          : tile('_cultureWhereTap()', 'tile-where.webp', '<b>Where am I standing?</b>'));
+          : tile('_cultureWhereTap()', 'tile-where.webp', '<b>Where am I standing?</b>'))
+        + tile('_cultureSky()', 'tile-sky.webp', '<b>Night sky</b>');
     }
     window._cultureRibbonPlace();
     // Asked by the tile above: once the phone has a fix inside an ahupuaʻa, open its card.

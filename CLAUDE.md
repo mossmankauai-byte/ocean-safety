@@ -769,6 +769,22 @@ read at an offset around the hit.
 - On a pull request a browser gate of "Dashboard gates" runs only when a file it reads has changed. The lists are `INPUTS` in
   `.github/checks/gate-plan.py`. A gate that reads a file not on its list fails at its `--verify` step, which names the file:
   add it to `INPUTS`.
+- The Hawaiian night sky is the third tile of the Culture layer (`culture/sky.js`, fetched on the tap, or by `/?theme=culture&sky=1`). Names, texts and sources
+  are in `culture/sky/names.json`, star places in `culture/sky/stars.json` (`node scripts/build_sky_data.mjs <d3-celestial data folder>`). A name needs a source that
+  has it, and `kind` says whether it is an old name or one given in modern times. The words are ours: Stellarium's Hawaiian star lines are CC BY-SA and Bishop
+  Museum's sky maps may not be adapted, so neither is copied. Nobody from a Hawaiian organization has reviewed the texts yet (December 2026). A star's house on the
+  star compass goes by its declination, as in the tables of the Polynesian Voyaging Society. **Nothing there asks anyone to look at the sun or to point the camera at it.** By day a phone is
+  lined up by the moon or by its own shadow, which falls exactly opposite the sun, and within 30 degrees of the sun the picture and the names go away. It
+  opens with one play button and asks for the phone's place at once (`locate`), so that play has nothing to wait for: after a refusal or 8 seconds it goes on from the
+  middle of the island, and a place of the last 12 hours is used again. That place is kept on the phone alone, to a tenth of a degree. "Looks off?" is the line up. A computer, or a phone that
+  keeps its sensors to itself, gets the night from dusk to dawn in 20 seconds instead (`night`), and a computer a code to open the sky on a phone. A card has `find`, `story`, `nav`,
+  `star`, `near` and `ly` in the names file, each fact from a source in `src`; the best time to see a star is worked out (`season`), never written. The card wears the clothes
+  of the ahupuaʻa card (`card` in `sky.js`): a framed chart of its patch of sky with names to tap, and the tabs Culture, Science, See it, Wayfinding and Sources. Its numbers are in
+  `culture/sky/science.json` (`scripts/build_sky_science.py`, from the Hipparcos catalogue): light in suns, heat and rank are worked out from them. The distance stands under each name on
+  the map and in the camera view (`farOf`), and a name keeps its side of the star while the sky moves. The
+  Milky Way, the ridges and the face of the moon (`culture/sky/*.webp`) are paintings made with fal and laid where the real ones stand. Stars, lines and planets are always
+  drawn from the data, never from a picture, and no picture there shows a canoe or a person. The layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (25 seconds; `--shots=DIR` saves pictures). A real compass and camera
+  can only be tried on a phone.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
