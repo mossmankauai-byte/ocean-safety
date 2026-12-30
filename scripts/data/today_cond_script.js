@@ -9,7 +9,7 @@
   // SURF AND FLOOD ALERTS. The matchers above are scripts/nws_surf.inc.js and nws_flood.inc.js, the text the
   // app carries, and the sentences are the app's own. Alerts come from the copy on our server, never from the
   // weather service directly. A failed check, or a copy over 45 minutes old, never reads as "no alert".
-  // B.nws is this beach and B.alt the beach the page suggests: {id, zone, facing, isl, lat, lon, km, wet}. wet: a stream reaches the sea there.
+  // B.nws is this beach and B.alt the beach the page suggests: {id, zone, facing, isl, lat, lon, km, wet, hz}. wet: a stream reaches the sea there. hz: the app names dangers here on any day.
   var MAX=27e5,EVERY=3e5,DAY=864e5,KEY='os_nws_v1',N={list:null,floods:[],at:0,failed:false,busy:false},timer=0,retry=0,W=null;
   var LINK='<a href="https://www.weather.gov/hfo/" rel="noopener" style="color:inherit;font-weight:700">weather.gov/hfo</a>';
   // Alerts the app or another page already read on this phone. An alert with time left stays up.
@@ -124,16 +124,18 @@
 
   // n: nothing here reads calm. runoff: the water counts as brown. foul: a State advisory closes the beach. told: the box above says why.
   function weather(st,a,n,runoff,foul,told){
-    var f=W.f,wave=W.wave;
+    var f=W.f,wave=W.wave,out=W.out>=3;
     if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
-    var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
     // Under an alert the alert stands where the model's wave height would be. Nothing is green without a good check.
     var big=a&&NWS_WORDS[a.ev];
     if(a){html+=metric(big?a.ev.replace(/ \w+$/,''):'Surf','<span style="font-size:14px">'+a.ev.split(' ').pop()+'</span>','bad');}
-    else if(wave==null){html+=metric('Open sea','n/a');}
-    else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Open sea',wave.toFixed(1)+' ft',sc);}
+    // The surf at this beach, the number on its card in the app, with the app's limits for every beach: 2 feet for snorkeling and 3 for
+    // swimming. The reef in front is in the number already. Never green where the app names dangers on any day, nor behind a reef with 3 feet
+    // or more outside it (out): the currents at its edge and in the channels go by that sea, however small the surf inside.
+    else if(wave==null){html+=W.none?'':metric('Surf','n/a');}
+    else{var sc=wave<2?(st==='ok'&&!n&&!out&&!B.nws.hz&&B.category!=='noswim'?'good':'warn'):(wave<3?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
     html+=metric('Wind',wind+' mph',wind>22?'warn':'');
     html+=metric('Air',air+'°','');
     html+=metric('UV',uv,uv>=8?'bad':(uv>=6?'warn':''));
@@ -147,15 +149,21 @@
       return;
     }
     if(a){}
-    else if(wave==null){
+    else if(W.none){
+      html+=lean('We give no surf for a harbor: its breakwaters stand between it and the open sea.','warn');
+    }else if(wave==null){
       html+=lean('Surf data is unavailable right now, check with a lifeguard before going in.','warn');
-    }else if(wave>=th[1]){
-      html+=lean('Surf is running high on the '+B.shoreLow+' today. Even protected spots can be unsafe, stay out unless lifeguards say otherwise.','bad');
+    }else if(wave>=3){
+      html+=lean('The surf is too high for swimming here right now. Stay out of the water unless lifeguards say otherwise.','bad');
     }else if(foul){
-    }else if(wave>=th[0]){
+    }else if(wave>=2){
       html+=lean('Surf is elevated today. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
+    }else if(B.nws.hz){
+      html+=lean('The dangers named on this page are there on any day, even when the surf is small.','warn');
+    }else if(out){
+      html+=lean('The surf is small near shore, but the sea outside the reef or breakwater is about '+W.out.toFixed(1)+' ft. Currents can run strong at its edge and in the channels. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
     }else if(st==='ok'&&!n){
-      html+=lean('Surf looks calmer today. Conditions still change fast, check the full beach score in the app and watch the water before you get in.','good');
+      html+=lean('The surf is small right now. It can change fast, so check the full beach score in the app and watch the water before you get in.','good');
     }
     var mo=parseInt(new Date().toLocaleString('en-US',{timeZone:tz,month:'numeric'}),10);
     var winter=(mo>=11||mo<=3);
@@ -164,16 +172,18 @@
     body.innerHTML=html;
   }
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
   getAlerts();getWater();draw();
   setInterval(getAlerts,EVERY);setInterval(getWater,9e5);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(N.failed||Date.now()-N.at>EVERY)getAlerts();}});
   addEventListener('online',getAlerts);
   Promise.all([
     fetch(fc).then(function(r){return r.ok?r.json():null}),
-    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+    // The surf comes from our own server, for the whole island in one answer. One read more than two hours ago is no reading.
+    fetch('/api/wx?k=surf&island='+B.nws.isl).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
   ]).then(function(res){
-    var m=res[1]&&res[1].current;
-    W={f:res[0]&&res[0].current,wave:(m&&m.wave_height!=null&&!isNaN(m.wave_height))?Number(m.wave_height):null};
+    var s=res[1],v=s&&s.b&&s.b[B.nws.id];
+    // none: the server leaves this place out, because it is a harbor.
+    // out: the sea outside the reef, where the beach has one.
+    W={f:res[0]&&res[0].current,wave:v&&v[0]!=null&&Date.now()-Date.parse(s.time+':00-10:00')<=72e5?v[0]:null,out:v&&v[4]||0,none:!!(s&&s.b&&!v)};
   }).catch(function(){W={f:null};}).then(draw);
 })();

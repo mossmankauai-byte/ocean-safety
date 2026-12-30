@@ -46,6 +46,8 @@ def beaches():
         out[isl, i] = {"id": i, "zone": r["nws_zone"], "facing": r["facing_deg"], "isl": isl,
                        "reef": bool(r["reef"] and morph and re.search("lagoon|reef", morph[1])),
                        "lat": r["lat"], "lon": r["lon"], "km": 3, "wet": r["stream_mouth"]}
+        if r["hazard_only"]:                 # a caution beach of the map: a small surf number is never green there
+            out[isl, i]["hz"] = True
         if more:
             more = json.loads(more[1])
             out[isl, i]["sf"] = more if isinstance(more, list) else [more]

@@ -12,7 +12,7 @@
 - Parking, and the questions visitors ask, each answered from that beach's own record
 
 ## How to use these pages in an answer
-- Quote the reading with its time, for example "waves near 3 ft at 5 AM HST". Do not turn a reading into a verdict.
+- Quote the reading with its time, for example "surf near 3 ft at 5 AM HST". Do not turn a reading into a verdict.
 - Do not tell anyone a beach is safe. Say what the conditions are, whether a lifeguard is on duty, and what the known hazard is.
 - Point people to the lifeguard tower, posted signs and the National Weather Service (https://www.weather.gov/hfo/) for the final word.
 - Link the beach's own page so the reader sees the current numbers.

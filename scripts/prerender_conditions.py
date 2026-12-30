@@ -4,9 +4,9 @@
 Why: the conditions card on every beach page is filled in by the visitor's
 browser. Search and assistant crawlers (OAI-SearchBot, PerplexityBot, ClaudeBot)
 do not run scripts, so the only text they get from the card is "Reading today's
-ocean conditions". This script asks the same two Open-Meteo services the page
-asks, and writes the answer into the page as plain sentences. In a browser the
-page's own script still replaces it with live values.
+ocean conditions". This script asks what the page asks, the wind and the weather
+at Open-Meteo and the surf at our own server, and writes the answer into the page
+as plain sentences. In a browser the page's own script still replaces it with live values.
 
 Rules this script keeps
   * Readings and a time stamp only. Never a verdict. A reading stays true as a
@@ -72,9 +72,9 @@ FORECAST = ("https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lo
             "&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index"
             "&daily=wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,precipitation_sum"
             "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=Pacific%2FHonolulu&forecast_days=1")
-MARINE = ("https://marine-api.open-meteo.com/v1/marine?latitude={lat}&longitude={lon}"
-          "&current=wave_height,wave_period&daily=wave_height_max"
-          "&length_unit=imperial&timezone=Pacific%2FHonolulu&forecast_days=1")
+# The surf at every beach of an island, worked out by our own server with the app's formula, so a page and the app never give two numbers
+# (surfReadings in netlify/functions/wx.mjs): beach id -> [feet now, highest today, the open sea off its side, seconds apart].
+SURF = SITE + "/api/wx?k=surf&island="
 ALERTS = "https://api.weather.gov/alerts/active?area=HI"
 # The State's water advisories, as our own server reads them for the app (netlify/functions/water.mjs). tree -> its name for the island.
 WATER = SITE + "/api/water?island="
@@ -133,12 +133,36 @@ def get(url, timeout=25):
 
 
 RETRY_AFTER = (10, 40)       # seconds to wait before the second and the third try
+SURF_AFTER = (65, 240)       # the server keeps a failed answer for a minute and one with a gap for five, so these are longer
 
 
-def fetch_readings(points):
-    """points: list of (lat, lon). Returns one dict (or None) per point. Open-Meteo takes many points in one call.
-    A group that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last group,
-    with no reading until the next run."""
+def fetch_surf(now):
+    """island key -> the server's answer {'time', 'b': {beach id: row}}, None when it did not come or is more than two hours old.
+    An island with a beach missing is asked for again too, and the last answer counts."""
+    out, left = dict.fromkeys(ISLES.values()), list(ISLES.values())
+    for wait in (0,) + SURF_AFTER:
+        time.sleep(wait)
+        for k in list(left):
+            try:
+                j = get(SURF + k)
+                age = now - datetime.datetime.fromisoformat(j["time"]).replace(tzinfo=HST) if j.get("b") else None
+                if age is None or age > datetime.timedelta(hours=2):
+                    print(f"  surf of {k} not read: " + ("no answer from the wave model" if age is None else f"its reading is from {j['time']}"))
+                    continue
+                out[k] = j
+                if all(row[0] is not None for row in j["b"].values()):
+                    left.remove(k)
+            except Exception as ex:
+                print(f"  surf of {k} not read: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
+        if not left:
+            break
+    return out
+
+
+def fetch_readings(points, surf):
+    """points: list of (lat, lon, island key, beach id). surf: the answer of fetch_surf(). Returns one dict (or None) per point. Open-Meteo
+    takes many points in one call. A group that fails is asked for again: one dropped connection used to leave Hawaiʻi Island, the last
+    group, with no reading until the next run."""
     out = [None] * len(points)
     for start in range(0, len(points), 40):
         chunk = points[start:start + 40]
@@ -148,19 +172,18 @@ def fetch_readings(points):
             time.sleep(wait)
             try:
                 fc = get(FORECAST.format(lat=lat, lon=lon))
-                mar = get(MARINE.format(lat=lat, lon=lon))
                 break
             except Exception as ex:
                 print(f"  feed failed for beaches {start} to {start + len(chunk) - 1}: {ex.__class__.__name__} {getattr(ex, 'reason', '')}".rstrip())
         else:                              # three failed tries leave those beaches on the loading line
             continue
         fc = fc if isinstance(fc, list) else [fc]
-        mar = mar if isinstance(mar, list) else [mar]
-        if len(fc) != len(chunk) or len(mar) != len(chunk):
+        if len(fc) != len(chunk):
             print(f"  feed returned the wrong number of places for beaches {start} to {start + len(chunk) - 1}")
             continue
-        for i, (f, m) in enumerate(zip(fc, mar)):
-            out[start + i] = reading(f, m)
+        for i, (f, p) in enumerate(zip(fc, chunk)):
+            j = surf.get(p[2]) or {}
+            out[start + i] = reading(f, (j.get("b") or {}).get(p[3], () if j else None), j.get("time"))
         time.sleep(1)
     return out
 
@@ -206,16 +229,17 @@ def first(d, k):
     return v[0] if isinstance(v, list) and v else None
 
 
-def reading(f, m):
-    """One beach's numbers, or None when the two numbers that matter most are missing."""
-    cur, mcur = (f or {}).get("current") or {}, (m or {}).get("current") or {}
-    wave, wind = mcur.get("wave_height"), cur.get("wind_speed_10m")
-    if wave is None or wind is None:
+def reading(f, row, at=None):
+    """One beach's numbers, or None when the two numbers that matter most are missing. row: its surf from fetch_surf(), read at `at`,
+    and () for a harbor, which the server leaves out and which has no surf here. The older of the two times is the one the page gives."""
+    cur, (wave, most, sea, apart_, outside) = (f or {}).get("current") or {}, (list(row or []) + [None] * 5)[:5]
+    wind = cur.get("wind_speed_10m")
+    if wind is None or wave is None and row != ():
         return None
-    return {"wave": wave, "period": mcur.get("wave_period"), "wind": wind, "gust": cur.get("wind_gusts_10m"),
+    return {"wave": wave, "sea": sea, "period": apart_, "outside": outside, "wind": wind, "gust": cur.get("wind_gusts_10m"),
             "dir": cur.get("wind_direction_10m"), "air": cur.get("temperature_2m"), "uv": cur.get("uv_index"),
-            "rain": cur.get("precipitation"), "at": cur.get("time"),
-            "wave_max": first((m or {}).get("daily"), "wave_height_max"),
+            "rain": cur.get("precipitation"), "at": min((t for t in (cur.get("time"), at) if t), default=None),
+            "wave_max": most,
             "wind_max": first((f or {}).get("daily"), "wind_speed_10m_max"),
             "gust_max": first((f or {}).get("daily"), "wind_gusts_10m_max"),
             "uv_max": first((f or {}).get("daily"), "uv_index_max"),
@@ -236,25 +260,33 @@ def at_text(iso):
     return f"at {st}" if st else "at a time the feed did not give"
 
 
-MISSING = {"period": "wave period", "dir": "wind direction", "gust": "gusts", "air": "air temperature",
-           "wave_max": "the day's wave high", "wind_max": "the day's wind high", "uv_max": "UV index", "rain_sum": "rain"}
+MISSING = {"sea": "the open sea", "dir": "wind direction", "gust": "gusts", "air": "air temperature",
+           "wave_max": "the day's highest surf", "wind_max": "the day's wind high", "uv_max": "UV index", "rain_sum": "rain"}
+
+
+HARBOR = "We give no surf for a harbor: its breakwaters stand between it and the open sea."
 
 
 def sentences(name, c):
     """Only values the feed returned. A value it did not return is named as missing, never filled in."""
-    now = [f"waves near {c['wave']:.1f} ft" + (f" about {c['period']:.0f} seconds apart" if c.get("period") else ""),
+    harbor = c["wave"] is None
+    now = ([] if harbor else [f"surf near {c['wave']:.1f} ft"]) + [
            f"wind {c['wind']:.0f} mph" + (f" from the {COMPASS[int((c['dir'] + 22.5) // 45) % 8]}" if c.get("dir") is not None else "")
            + (f" with gusts to {c['gust']:.0f} mph" if c.get("gust") is not None else "")]
     if c.get("air") is not None: now.append(f"air temperature {c['air']:.0f}°F")
     s1 = f"At {name}, the model reading {at_text(c.get('at'))} was {', '.join(now)}."
+    if harbor:
+        s1 += " " + HARBOR
+    if c.get("sea") is not None:
+        s1 += f" The open sea off this shore had waves near {c['sea']:.1f} ft" + (f" about {c['period']:.0f} seconds apart" if c.get("period") else "") + "."
     day = []
-    if c.get("wave_max") is not None: day.append(f"waves up to {c['wave_max']:.1f} ft")
+    if c.get("wave_max") is not None: day.append(f"surf up to {c['wave_max']:.1f} ft")
     if c.get("wind_max") is not None:
         day.append(f"wind up to {c['wind_max']:.0f} mph" + (f" with gusts to {c['gust_max']:.0f} mph" if c.get("gust_max") is not None else ""))
     if c.get("uv_max") is not None: day.append(f"UV index peaking near {c['uv_max']:.0f}")
     if c.get("rain_sum") is not None: day.append(f"{c['rain_sum']:.2f} in of rain")
     s2 = f"Forecast for the whole day: {', '.join(day)}." if day else ""
-    gone = [v for k, v in MISSING.items() if c.get(k) is None]
+    gone = [v for k, v in MISSING.items() if c.get(k) is None and not (harbor and k in ("sea", "wave_max"))]
     if gone:
         s2 = (s2 + " " if s2 else "") + f"Missing from this reading: {', '.join(gone)}."
     return s1, s2
@@ -365,7 +397,7 @@ def kauai_guarded():
 def nearest(me, others):
     """The three nearest beaches with a reading from this run, leaving out what no road joins to this one (no_road.py):
     Keʻe is 15 miles from Polihale in a straight line, and the drive goes most of the way around Kauaʻi."""
-    return sorted((o for o in others if o[0] != me[0] and o[4] is not None and not apart(me[3], o[3])), key=lambda o: miles(me[3], o[3]))[:3]
+    return sorted((o for o in others if o[0] != me[0] and o[4] is not None and o[4]["wave"] is not None and not apart(me[3], o[3])), key=lambda o: miles(me[3], o[3]))[:3]
 
 
 def nearby_html(me, others, pick, guarded, surf=None):
@@ -373,7 +405,8 @@ def nearby_html(me, others, pick, guarded, surf=None):
 
     me / others: (stem, name, href, (lat, lon), reading). Readings only on every island.
     Kauaʻi (pick=True) lists a lifeguarded beach first and may name the one that read
-    calmer: the smallest wave height of the three, by at least half a foot. Never safe or safer.
+    calmer: the lowest surf of the three, by at least half a foot and under the 2 feet at which the app can still
+    call a beach calm, with under 3 feet outside its reef where it has one. Never safe or safer.
     surf: beach stem -> its NWS surf alert. When an alert covers this beach or one of the three, or the
     alerts or the State's water advisories were not read, nothing is called calmer and the wave height picks nothing.
     """
@@ -381,19 +414,21 @@ def nearby_html(me, others, pick, guarded, surf=None):
     if not near:
         return ""
     calm = pick and surf is not None and not any(surf.get(o[0], True) for o in [me] + near)
+    low = min((o[4] for o in near), key=lambda c: c["wave"])
+    calm = calm and low["wave"] < 2 and (low.get("outside") or 0) < 3
     if pick and guarded is not None:
         near.sort(key=lambda o: o[0] not in guarded)          # stable: lifeguarded first, then by distance
     bits = []
     for stem, name, href, ll, c in near:
         tag = " (lifeguard tower)" if pick and guarded and stem in guarded else ""
-        bits.append(f'<a href="{e(href)}">{e(name)}</a>{tag}, {miles(me[3], ll):.0f} mi: waves {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph')
+        bits.append(f'<a href="{e(href)}">{e(name)}</a>{tag}, {miles(me[3], ll):.0f} mi: surf {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph')
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     head = "Calmer nearby?" if calm else "Nearby beaches, same reading"
     out = f"<p {p}><strong>{head}</strong> " + "; ".join(bits) + ".</p>"
     if calm and guarded is not None:
         w = sorted(near, key=lambda o: o[4]["wave"])
         if len(w) > 1 and w[1][4]["wave"] - w[0][4]["wave"] >= 0.5:
-            out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the smallest waves of the {len(w)} listed. "
+            out += (f"<p {p}>{e(w[0][1])} read calmer at that time, with the lowest surf of the {len(w)} listed. "
                     "That is a model reading, not a verdict: the lifeguards and the National Weather Service have the final word.</p>")
     return out
 
@@ -407,7 +442,7 @@ def near_now(me, others):
     st = stamp(near[0][4].get("at"))
     when = f"Read {st}." if st else "The feed did not give a read time."
     items = "".join(f'<li><a data-ev="nearby_click" href="{e(href)}">{e(name)}</a>, {miles(me[3], ll):.0f} mi away: '
-                    f'waves {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph</li>' for stem, name, href, ll, c in near)
+                    f'surf {c["wave"]:.1f} ft, wind {c["wind"]:.0f} mph</li>' for stem, name, href, ll, c in near)
     return ('<div id="near-now"><div class="near-now"><h2>Readings at nearby beaches</h2>'
             f"<p>{e(when)} Model readings from Open-Meteo, nearest first. This is not a ranking.</p><ul>{items}</ul></div></div><!--/near-now-->")
 
@@ -658,10 +693,10 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water="", seen=""
         rows.append(f"{e(seen)} (official: {link(SEEN.PAGE)}). It can have changed since.")
         told = len(rows) - 1
     if c is not None:
-        w = f"waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
-        rows.append(e(f"Our reading off this beach: {w} ({OPEN_METEO[0]}).")
-                    + (" The forecast is the full face of the wave along the whole shore and our reading is open water height, so the two differ." if fc else
-                       " It is the height of the open sea, not of the waves that break at the beach."))
+        w = ("" if c["wave"] is None else f"surf near {c['wave']:.1f} ft, ") + f"wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+        rows.append(e(f"Our reading for this beach: {w} (from the {OPEN_METEO[0]}).")
+                    + (" " + HARBOR if c["wave"] is None else " The forecast is the full face of the wave along the whole shore. Ours is the sea that reaches this beach, and a wave can stand higher as it breaks." if fc else
+                       " It is the sea that reaches this beach. A wave can stand higher as it breaks."))
     if ob:
         os_ = OPEN_SOURCE.get(name)
         rows.append(e(f"{name}: {ob.split(', ', 1)[1]}") + (f" (official: {link(os_)})." if os_ else "."))
@@ -686,7 +721,7 @@ def tldr(name, h, c, surf, when="", tree="", fc="", shut=None, water="", seen=""
             f'<div data-nosnippet><p {p}><strong>Today at a glance</strong> ({e(head)})</p>'
             + "".join((SEEN_CSS + f'<p class="seen" {p}>{r}</p>') if i == told else f"<p {p}>{r}</p>" for i, r in enumerate(rows)) + "</div>"
             + "".join(f"<p {p}>{r}</p>" for r in stays)
-            + f'<p style="margin:4px 0 0;font-size:12.5px;color:#5b6b6a">Official sources: {"; ".join(srcs)}. Waves and wind: {link(OPEN_METEO)}, a forecast model.</p>'
+            + f'<p style="margin:4px 0 0;font-size:12.5px;color:#5b6b6a">Official sources: {"; ".join(srcs)}. Surf and wind: {link(OPEN_METEO)}, a forecast model.</p>'
             + '<p style="margin:0;font-size:12.5px;color:#5b6b6a">Readings, not a verdict. Check the lifeguard and posted signs.</p>'
             "</div><!--/tldr-->")
 
@@ -736,8 +771,8 @@ def snorkel_now(tree, stem, c, surf, fc, tide, water=None):
     if not alert and water and water["out"]:
         alert = " ".join(f"{e(x)} (official: {link(DOH)})." for x in water["line"]) + " Stay out of the water."
     at = stamp((c or {}).get("at"))
-    wave = (e(f"Waves and wind: waves near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
-              + f" ({OPEN_METEO[0]}, read {at or 'at a time the feed did not give'}).") if c else "Waves and wind: no reading this time.")
+    wave = (e(f"Surf and wind: surf near {c['wave']:.1f} ft, wind {c['wind']:.0f} mph" + (f", gusts to {c['gust']:.0f}" if c.get("gust") is not None else "")
+              + f" ({OPEN_METEO[0]}, read {at or 'at a time the feed did not give'}).") if c else "Surf and wind: no reading this time.")
     rows = "".join(f"<p>{r}</p>" for r in ([alert] if alert else [fc, wave]) if r)
     return ('\n<section id="snorkel-now">' + SNORKEL_CSS + f'<h2 class="sh">Snorkeling conditions at {e(label)} today</h2><div data-nosnippet>'
             + (f"<div>{rows}</div>" if alert else f'<div class="sn-r">{rows}</div>') + (f"<p>{e(tide)}</p>" if tide else "") + "</div>"
@@ -755,10 +790,10 @@ def with_snorkel(h, block):
 
 
 def missing_block(name, when):
-    """The feed gave no wave height or wind for this beach. Say so, with the time it was asked."""
+    """There was no surf or no wind for this beach. Say so, with the time it was asked."""
     p = 'style="font-size:14.5px;color:#33403f;margin:0 0 7px"'
     return ('<div id="cond-body" data-nosnippet><div class="cond-static" data-prerendered="0">'
-            f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return wave height and wind for this beach when OceanSafe asked at {when}.')}</p>"
+            f"<p {p}>{e(f'No reading for {name}: the Open-Meteo feed did not return surf and wind for this beach when OceanSafe asked at {when}.')}</p>"
             f'<p {p}>Live values load in your browser when the feed answers. Check the National Weather Service and the lifeguards before you go.</p></div></div>')
 
 
@@ -997,14 +1032,14 @@ def main():
 
     if args.fixture:
         fx = json.loads(pathlib.Path(args.fixture).read_text(encoding="utf-8"))
-        readings = [reading(fx["forecast"], fx["marine"]) for _ in pages]
+        readings = [reading(fx["forecast"], fx["surf"]) for _ in pages]
         alerts, feats = fx.get("alerts"), fx.get("features", [] if fx.get("alerts") == [] else None)
         tides = {k: [tuple(r) for r in v] for k, v in (fx.get("tides") or {}).items()}
         srf = SF.parse(fx["srf"]) if fx.get("srf") else None
         water = fx.get("water") or {}
         seen = SEEN.parse(fx.get("omr") or "")
     else:
-        readings = fetch_readings([(x[3]["lat"], x[3]["lon"]) for x in pages])
+        readings = fetch_readings([(x[3]["lat"], x[3]["lon"], ISLES[x[0]], x[1].stem) for x in pages], fetch_surf(now))
         alerts, feats = fetch_alerts()
         tides = fetch_tides(today)
         srf = SF.read(get)

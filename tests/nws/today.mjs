@@ -6,7 +6,8 @@
  *
  * 1. For every case, every beach page names the alert expected.json says the app names, with its end time, the one that
  *    follows it there, and one that starts within 24 hours. No time reads "12 AM", which is taken for either night.
- * 2. Under an alert: no calmer line, no elevated line, no wave number, no suggested beach.
+ * 2. Under an alert: no line on small surf, no elevated line, no surf number, no suggested beach. Without one a page says small
+ *    under 2 feet, elevated under 3 and too high from there, and nothing is green where the app names dangers on any day.
  * 3. A failed, malformed or old check says so, never reads calm, and suggests nothing.
  * 4. An alert that starts, ends or arrives while the page is open changes the page on time.
  * 5. Alerts come from our own server. The sentences are the app's own words.
@@ -26,6 +27,11 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const cases = JSON.parse(read('tests/nws/cases.json')), want = JSON.parse(read('tests/nws/expected.json')), by = Object.fromEntries(cases.map((c) => [c.name, c]));
 const TREES = { kauai: 'today', maui: 'maui/today', oahu: 'oahu/today', hawaii: 'big-island/today' };
 const pages = Object.entries(TREES).flatMap(([isl, t]) => fs.readdirSync(path.join(root, t)).filter((f) => f.endsWith('.html')).map((f) => ({ isl, id: f.slice(0, -5), t, html: read(`${t}/${f}`) })).filter((p) => p.html.includes('id="cond-body"')));
+// The surf as our server gives it (/api/wx?k=surf): so many feet at every beach of the island, read some minutes ago, and out feet outside the reef
+// at the beaches that have one.
+const { default: SPOTS } = await import(path.join(root, 'netlify/functions/data/beach_surf.mjs'));
+const reef = (p) => !!(SPOTS[p.isl][p.id] || {}).rf;
+const surfAt = (isl, sea, now, old, out) => JSON.stringify({ time: new Date(new Date(now) - 36e6 - old * 6e4).toISOString().slice(0, 16), b: Object.fromEntries(Object.entries(SPOTS[isl]).map(([id, b]) => [id, [sea, sea, sea + 3, 8, ...(b.rf ? [out] : [])]])) });
 const fails = []; let checks = 0; const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 ok(pages.length === 154, `${pages.length} beach pages, expected 154`);
 const src = read('scripts/data/today_cond_script.js'), app = read('index.html');
@@ -35,7 +41,7 @@ const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: proce
 const outside = new Set();
 const body = (c, features = c.features, age = 0) => ({ status: 200, body: JSON.stringify({ at: new Date(Date.parse(c.now) - age).toISOString(), features }) });
 // One tab per worker, pages loaded one after another in it.
-async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
+async function tab(now, feed, { sea = 0.8, old = 10, out = sea, tick = false } = {}) {
   const ctx = await br.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), s = { feed, sea }; page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (e) => page.errs.push(e.message));
@@ -45,7 +51,7 @@ async function tab(now, feed, { sea = 0.8, tick = false } = {}) {
     if (u.startsWith('https://os.test/api/wx?k=alerts')) { const f = typeof s.feed === 'function' ? s.feed() : s.feed; return f ? r.fulfill({ ...json, ...f }) : r.abort(); }
     const q = u.startsWith('https://os.test/') && pages.find((x) => `/${x.t}/${x.id}` === p);
     if (q) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: q.html });
-    if (u.includes('marine-api')) return s.sea === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify({ current: { wave_height: s.sea } }) });
+    if (u.startsWith('https://os.test/api/wx?k=surf&island=')) return s.sea === null ? r.abort() : r.fulfill({ ...json, body: surfAt(u.split('=')[2], s.sea, now, old, out) });
     if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
     if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
     return r.abort();
@@ -65,7 +71,11 @@ async function open(t, p) {
   return look(t.page);
 }
 const evs = (s) => [...new Set(s.match(/High Surf (?:Warning|Advisory)/g) || [])].join();
-const CALM = /calmer today|elevated today/i;
+const SMALL = /surf is small right now/i, CALM = /surf is small right now|elevated today/i;
+// What a page says of small surf with nothing in force. hz: the app names dangers there on any day.
+const hz = (p) => /"nws": \{[^}]*"hz": true/.test(p.html), noswim = (p) => p.html.includes('"category": "noswim"');
+const plain = (p, r) => p.id === 'kahului_harbor' ? /We give no surf for a harbor/.test(r.body) && !/Surf|unavailable/.test(r.body.replace(/We give no surf[^]*/, '')) && !r.good : (noswim(p) ? /not a swimming beach/ : hz(p) ? /The dangers named on this page are there on any day/ : SMALL).test(r.body) && r.good === !(noswim(p) || hz(p)) && SMALL.test(r.body) === r.good;
+ok(pages.filter(hz).length === 67, `${pages.filter(hz).length} pages carry the mark of a caution beach, expected 67`);
 // All the pages of one check load as frames of one document. Pictures, styles and other scripts are left out of
 // the frames (nothing here reads them), and the saved copy of the alerts is off so each page does its own check.
 const lite = (h) => '<!doctype html><meta charset="utf-8"><style>.alt{display:block}</style>' + ['<div class="tldr" id="tldr"[^]*?<!--/tldr-->', '<div class="cond">[^]*?<p class="cond-disclaimer">', '<a class="alt"[^]*?</a>', '<script>\\s*\\(function\\(\\)\\{\\s*var B=[^]*?</script>'].map((r) => (new RegExp(r).exec(h) || [''])[0]).join('\n');
@@ -93,8 +103,8 @@ for (const c of cases) {
       ok(evs(r.glance) === (then ? `${ev},${evs(then)}` : ev) && /in effect until/.test(r.glance), `${x}: glance box "${r.glance}"`);
     } else {
       ok(!/in effect/.test(r.slot), `${x}: names an alert the app does not, "${r.slot}"`);
-      if (late) { m++; ok(r.slot.includes(`A National Weather Service ${late}. Surf can build before then.`) && r.glance.includes(late) && !/calmer today/i.test(r.body) && !r.good, `${x}: before the ${late}: "${r.slot}" "${r.glance}" "${r.body}"`); }
-      else ok(r.slot === '' && /^No NWS surf alert in effect for this beach, checked/.test(r.glance) && (/not a swimming beach/.test(r.body) || /calmer today/i.test(r.body)), `${x}: no alert, but "${r.slot}" "${r.glance}" "${r.body}"`);
+      if (late) { m++; ok(r.slot.includes(`A National Weather Service ${late}. Surf can build before then.`) && r.glance.includes(late) && !SMALL.test(r.body) && !r.good, `${x}: before the ${late}: "${r.slot}" "${r.glance}" "${r.body}"`); }
+      else ok(r.slot === '' && /^No NWS surf alert in effect for this beach, checked/.test(r.glance) && plain(p, r), `${x}: no alert, but "${r.slot}" "${r.glance}" "${r.body}"`);
     }
     if (altId) ok(r.alt === !(ev || late || w('kauai', altId) || to('kauai', altId)), `${x}: suggested beach ${altId} shown ${r.alt}`);
   });
@@ -134,7 +144,7 @@ for (const c of JSON.parse(read('tests/nws/flood.json'))) {
     ok(r.slot.includes(w.act) === w.rank > 0 && r.slot.includes(at.near) === a.area.length > 0 && r.slot.includes(at.wet) === wet, `what to do, or why it counts here: ${x}`);
     ok(r.glance.includes(`NWS alert: ${a.ev} ${on ? 'in effect' : 'starts '}`) && (big && !/Watch$/.test(big) || r.glance.startsWith(`NWS alert: ${a.ev}`)), `the box at the top: ${x}`);
     if (up) ok(!r.good && !CALM.test(r.body) && (wet && !big && !surf ? /Runoff/.test(r.body) : true), `reads calm, or clear water, under it: ${x}`);
-    else if (!surf && !big) ok(/calmer today|not a swimming beach/.test(r.body), `an alert that only says a flood is possible, or has not started, takes the reading away: ${x}`);
+    else if (!surf && !big) ok(plain(p, r), `an alert that only says a flood is possible, or has not started, takes the reading away: ${x}`);
     if (altId) { const o = here(recs.find((y) => y.island === 'kauai' && y.id === altId)); if (w.rank > 0 || (o.w && o.w.rank > 0)) ok(!r.alt, `sends people to another beach: ${x}`); }
   });
 }
@@ -155,15 +165,23 @@ console.log(`failed check     ${Object.keys(bad).join(', ')}: every page says so
   let r = await open(t, p); ok(evs(r.slot) === 'High Surf Warning', `open page: "${r.slot}"`);
   r = await go(11 * 6e4); ok(r.slot === '' && /^No NWS/.test(r.glance), `alert ended with the page open: "${r.slot}" "${r.glance}"`);
   const late = JSON.parse(JSON.stringify(c.features)); late.forEach((f) => { f.properties.onset = new Date(clock + 20 * 6e4).toISOString(); f.properties.ends = new Date(clock + 9e7).toISOString(); }); list = late;
-  r = await go(6 * 6e4); ok(/ starts /.test(r.slot) && !/calmer today/.test(r.body) && !r.alt, `new alert, not started: "${r.slot}"`);
+  r = await go(6 * 6e4); ok(/ starts /.test(r.slot) && !SMALL.test(r.body) && !r.alt, `new alert, not started: "${r.slot}"`);
   r = await go(16 * 6e4); ok(/ is in effect/.test(r.slot) && !CALM.test(r.body), `alert started with the page open: "${r.slot}"`);
   down = true; r = await go(6 * 6e4); ok(/ is in effect/.test(r.slot) && /could not be checked/.test(r.slot), `server down keeps the alert: "${r.slot}"`);
   r = await open(t, p); ok(/ is in effect/.test(r.slot) && /could not be checked/.test(r.slot) && !CALM.test(r.body), `opened again with the server down: "${r.slot}"`);
   list = []; down = false; r = await go(3 * 6e4); ok(r.slot === '', `server back, alert withdrawn: "${r.slot}"`);
   ok(!t.page.errs.length, `open page error: ${t.page.errs[0]}`); await t.close();
 }
-// Rough sea and no alert, and no sea reading: the page's own warnings still show, checked or not.
-for (const [sea, re] of [[9, /running high/], [null, /unavailable/]]) for (const f of [body(by.all_clear), null]) await each(pages.filter((p, i) => i % 9 === 0 && !p.html.includes('"category": "noswim"')), by.all_clear.now, f, { sea }, (p, r) => ok(re.test(r.body), `sea ${sea} ${p.id}: "${r.body}"`));
+// Rough sea and no alert, and no sea reading or one of two hours ago: the page's own warnings still show, checked or not.
+for (const [sea, re, old] of [[9, /too high for swimming/], [3, /too high for swimming/], [2.9, /elevated today/], [2, /elevated today/], [null, /unavailable/], [0.8, /unavailable/, 121]]) for (const f of [body(by.all_clear), null]) await each(pages.filter((p, i) => i % 9 === 0 && !noswim(p)), by.all_clear.now, f, { sea, old }, (p, r) => ok(re.test(r.body) && !r.good && !SMALL.test(r.body), `sea ${sea} ${p.id}: "${r.body}"`));
+await each(pages.filter((p, i) => i % 9 === 0), by.all_clear.now, body(by.all_clear), { sea: 1.9, old: 119 }, (p, r) => ok(plain(p, r), `1.9 feet at ${p.id}: "${r.body}"`));
+// Small surf behind a reef with 3 feet or more outside it: no page reads calm, and one for swimming says why. Under 3 feet it reads as any other.
+const REEF = /small near shore, but the sea outside the reef or breakwater is about (3\.0|7\.4) ft/; let behind = 0;
+for (const out of [2.9, 3, 7.4]) await each(pages, by.all_clear.now, body(by.all_clear), { sea: 1.2, out }, (p, r) => {
+  const on = reef(p) && out >= 3; behind += on && !noswim(p) && !hz(p);
+  ok(on ? !r.good && !SMALL.test(r.body) && REEF.test(r.body) === !(noswim(p) || hz(p)) : plain(p, r) && !REEF.test(r.body), `1.2 feet at ${p.id}, ${reef(p) ? out + ' outside the reef' : 'no reef'}: "${r.body}"`);
+});
+ok(behind >= 80, `the sea outside the reef was read on ${behind} pages only`);
 await br.close();
 ok(!outside.size, `asked an outside service: ${[...outside].slice(0, 3)}`);
 if (fails.length) { console.log([...new Set(fails)].slice(0, 25).join('\n')); console.log(`FAIL: ${fails.length} failed of ${checks} checks`); process.exit(1); }

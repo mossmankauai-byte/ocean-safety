@@ -1209,6 +1209,7 @@
     "access_level": "easy",
     "name": "Kahului Harbor Beaches (Hoʻaloha / Kanahā Pond)",
     "n": "Kahului Harbor",
+    "harbor": true,
     "r": "North Shore",
     "lat": 20.8926,
     "lon": -156.4690,

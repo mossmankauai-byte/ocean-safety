@@ -114,7 +114,7 @@ const pv = (link, now = NOW) => { asked = []; alertsAsked = 0; stateAsked = 0; c
 // What the function says of a beach whose page has no words of its own.
 const GENERIC = 'Live waves, wind, known hazards and lifeguard hours. Readings, not a safety verdict. Free, no signup.';
 // A wave or wind reading, in the shapes the beach pages write one.
-const READING = /waves near|\d ?(?:ft|mph)\b|\(read /;
+const READING = /waves near|surf near|\d ?(?:ft|mph)\b|\(read /;
 const noReading = (p) => !!p && !READING.test(p.title + ' ' + p.desc);
 
 // ── the date in Hawaii ──
@@ -178,7 +178,7 @@ say.push(odd);
 check(odd && odd.title === 'Odd Beach, Kauaʻi: live surf and wind reading' && !/\d/.test(odd.desc), 'own words', `a reading in an unknown shape got through: "${odd && odd.title}" / "${odd && odd.desc}"`);
 check(ownWords('Dec 21: Mon, closed today (read 5:02 AM HST).', parseLead('Dec 21: Mon, closed today (read 5:02 AM HST).')) === '', 'own words', 'nothing after the dated sentence means no words of its own');
 check(ownWords(POLIHALE_SAYS, null) === POLIHALE_SAYS && ownWords(TAIL, null) === '' && ownWords('', null) === '', 'own words', 'with no dated sentence the text is all the page\'s own, and the stock line is none');
-for (const bad of ['Dec 21: calm and lovely (read 5 AM HST). Stay out.', 'Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). Odd Beach is not a swimming beach.', 'December 21, calm. Stay out.', '21 Dec, calm. Stay out.', 'Odd Beach is not a swimming beach. Waves run 7.7 ft today.', 'Odd Beach is not a swimming beach. Wind 9 mph.', 'Odd Beach: waves near seven feet.'])
+for (const bad of ['Dec 21: calm and lovely (read 5 AM HST). Stay out.', 'Dec 21: waves near 7.7 ft, wind 9 mph, no NWS surf alert (read 12:15 PM HST). Odd Beach is not a swimming beach.', 'December 21, calm. Stay out.', '21 Dec, calm. Stay out.', 'Odd Beach is not a swimming beach. Waves run 7.7 ft today.', 'Odd Beach is not a swimming beach. Wind 9 mph.', 'Odd Beach: waves near seven feet.', 'Odd Beach: surf near seven feet.'])
   check(ownWords(bad, null) === '', 'own words', `"${bad}" must be left out whole`);
 
 const amp = await pv('/?island=maui&beach=mokapu_ulua&via=msg');
@@ -455,7 +455,7 @@ const okText = ok ? await ok.text() : '';
 check(ok && ok.status === 200 && nexts === 1, 'handler', 'a shared beach link must answer 200 from one read of the app page');
 check(nextArgs.length === 0, 'handler', 'with no byte range the app page must be asked for exactly as Netlify documents it, with no arguments');
 check(okText.includes(`<meta property="og:title" content="${TODAY_TITLE}">`), 'handler', 'og:title not rewritten');
-check(okText.includes(`<meta property="og:description" content="${GENERIC}">`) && !/waves near/.test(okText.slice(0, 16384)), 'handler', 'og:description not rewritten, or the reading came through');
+check(okText.includes(`<meta property="og:description" content="${GENERIC}">`) && !/(?:waves|surf) near/.test(okText.slice(0, 16384)), 'handler', 'og:description not rewritten, or the reading came through');
 check(okText.includes(`<meta property="og:image" content="${SITE}/og/beaches/kauai/hanalei.jpg">`), 'handler', 'og:image not rewritten');
 check(okText.includes(`<meta property="og:url" content="${SITE}/?island=kauai&amp;beach=hanalei">`), 'handler', 'og:url must be the place link with nothing else from the address');
 const sentWith = await call('/?island=kauai&beach=hanalei&via=wa');
@@ -592,7 +592,7 @@ for (const [isl, todayDir, dir, islandName] of ISLANDS) {
     const noSwim = says.split('. ')[0].endsWith(' is not a swimming beach');
     if (!says) stockLine++;
     if (noSwim) notSwimming++;
-    check(!/waves near|\d ?(?:ft|mph)\b|\(read |\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/.test(says), where, `the text after the dated sentence holds a reading or a date: "${says}"`);
+    check(!/waves near|surf near|\d ?(?:ft|mph)\b|\(read |\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d/.test(says), where, `the text after the dated sentence holds a reading or a date: "${says}"`);
     const plain = `${own.name}, ${islandName}: ${noSwim ? 'not a swimming beach' : 'live surf and wind reading'}`;
     const thatDay = noonOn(lead.date), nextDay = new Date(thatDay.getTime() + 36 * 3600e3);
     check(hawaiiToday(thatDay) === lead.date && hawaiiToday(nextDay) !== lead.date, where, `could not build the day "${lead.date}"`);

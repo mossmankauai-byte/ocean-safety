@@ -114,6 +114,7 @@ await pool(['ja', 'hi'].map((lang) => async () => {
 lap('the app read');
 
 // ── 2. The beach pages ──────────────────────────────────────────────────────
+const { default: SPOTS } = await import(path.join(root, 'netlify/functions/data/beach_surf.mjs')); // every beach with a surf number
 const outside = new Set(), JSONS = { contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }, OS = 'https://os.test';
 const SCRIPTS = Object.fromEntries(['/live-map.js', '/convert.js', '/assets/page-alert.js', '/assets/page-alert-ja.js', '/assets/page-alert-hi.js', '/assets/water-now.js'].map((f) => [f, read(f.slice(1))]));
 const beachPages = ISLES.flatMap((isl) => on(isl).map((b) => { const u = HUB[isl] + b.id; return { isl, id: b.id, stream: b.stream_mouth, u, k: `${isl} b:${slug(b.id)}`, html: quiet(read(u.slice(1) + '.html')) }; }));
@@ -125,7 +126,7 @@ async function tab(water, { nws = { at: new Date(NOW - 6e4).toISOString(), featu
   page.on('pageerror', (e) => page.errs.push(e.message));
   await page.route('**/*', (r) => {
     const q = r.request(), u = new URL(q.url());
-    if (u.hostname === 'marine-api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { wave_height: 0.8 } }) });
+    if (u.pathname === '/api/wx' && u.searchParams.get('k') === 'surf') return r.fulfill({ ...JSONS, body: JSON.stringify({ time: new Date(now - 36e6).toISOString().slice(0, 16), b: Object.fromEntries(Object.keys(SPOTS[u.searchParams.get('island')]).map((id) => [id, [0.8, 0.9, 2.4, 8]])) }) });
     if (u.hostname === 'api.open-meteo.com') return r.fulfill({ ...JSONS, body: JSON.stringify({ current: { temperature_2m: 79, precipitation: 0, wind_speed_10m: 6, uv_index: 3 } }) });
     if (u.origin !== OS) { if (/doh\.hawaii|usgs|weather\.gov/.test(u.host)) outside.add(u.href); return r.abort(); }
     if (u.pathname === '/api/water') { s.asked.push(u.search); const j = s.water(u.searchParams); return j ? r.fulfill({ ...JSONS, body: JSON.stringify(j) }) : r.fulfill({ status: 503, body: '' }); }
@@ -164,6 +165,8 @@ async function frames(water, line, fn, dress = (h) => h) {
   ok(!p.errs.length, `page error: ${p.errs[0]}`); await t.close();
 }
 const altOf = (x) => { const m = /<a class="alt"[^>]*href="\/today\/(\w+)"/.exec(x.html); return m && `kauai b:${slug(m[1])}`; }, noswim = (x) => /"category": ?"noswim"/.test(x.html);
+// What a page says of small surf when nothing closes the beach: green only where the app names no dangers for any day.
+const SMALL = /surf is small right now/, plain = (x, r) => x.id === 'kahului_harbor' ? /We give no surf for a harbor/.test(r.body) && !r.good : (/"nws": ?\{[^}]*"hz": ?true/.test(x.html) ? /dangers named on this page are there on any day/.test(r.body) && !r.good : SMALL.test(r.body) && r.good);
 const seen = { box: 0, red: 0, amber: 0, river: 0, alt: 0, own: 0, lang: 0, names: 0, count: 0, wide: 0, quiet: 0, silent: 0 };
 await pool([
   ...['mixed', 'wide'].map((day) => () => frames(feed(day), 'there', (x, r, w) => {
@@ -174,16 +177,16 @@ await pool([
     ok(run.length === (river ? 1 : 0) && (!river || run[0].t === v.river.join(' ')), `${w}: the app says "${v.river.join(' ')}" of the river, the page "${run.map((b) => b.t)}"`); if (river) seen.river++;
     ok(r.line === l.map((a) => `${dohLine(a, SEEN)} (official: Hawaiʻi Department of Health).`).join(' ') && !r.marks, `${w}: the line in the box reads "${r.line}"`);
     ok(r.out === (v.stop ? '1' : ''), `${w}: closed "${r.out}", in the app "${v.stop}"`); ok((r.surf === 'on') === !!v.stop, `${w}: data-surf ${r.surf}`);
-    if (v.stop || river) ok(!/calmer today/.test(r.body) && !r.good, `${w}: reads calm: ${r.body}`);
+    if (v.stop || river) ok(!SMALL.test(r.body) && !r.good, `${w}: reads calm: ${r.body}`);
     if ((v.stop === 'brown' || river) && !noswim(x)) ok(/Brown\s*Runoff/.test(r.body), `${w}: does not call the water brown: ${r.body}`);
-    if (!v.stop && !river && !noswim(x)) ok(/calmer today/.test(r.body), `${w}: ${r.body}`);
+    if (!v.stop && !river && !noswim(x)) ok(plain(x, r), `${w}: ${r.body}`);
     const a = altOf(x); if (a) { seen.alt++; ok(r.alt === !APP[day][a].stop, `${w}: ${a} suggested ${r.alt}, in the app "${APP[day][a].stop}"`); }
   })),
   // None open: an old line goes. Not read, or too old: it stays, and nothing beside it reads calm.
-  () => frames(feed('none'), 'gone', (x, r, w) => ok(!r.box.length && !r.line && r.out === '' && r.alt !== false && (noswim(x) || /calmer today/.test(r.body)), `${w} none open: ${JSON.stringify(r)}`), (h) => h.replace('</p>', '</p>' + KEPT)),
+  () => frames(feed('none'), 'gone', (x, r, w) => ok(!r.box.length && !r.line && r.out === '' && r.alt !== false && (noswim(x) || plain(x, r)), `${w} none open: ${JSON.stringify(r)}`), (h) => h.replace('</p>', '</p>' + KEPT)),
   ...[['no answer', () => null], ['three hours old', feed('mixed', NOW - 181 * 6e4)], ['another island', () => ({ ...answer('mixed', 'nowhere') })], ['a list that was not read', (q) => ({ ...answer('none', q.get('island')), adv: null })]].map(([name, f]) => () => frames(f, '', (x, r, w) => {
     ok(!r.box.length && r.out === '1' && !r.alt, `${w} ${name}: ${JSON.stringify(r)}`);
-    ok(/still open on December 26, 2026/.test(r.line) && !/calmer today/.test(r.body) && !r.good, `${w} ${name}: "${r.line}" "${r.body}"`);
+    ok(/still open on December 26, 2026/.test(r.line) && !SMALL.test(r.body) && !r.good, `${w} ${name}: "${r.line}" "${r.body}"`);
   }, (h) => h.replace('</p>', '</p>' + KEPT))),
 ], 3);
 lap('the beach pages');

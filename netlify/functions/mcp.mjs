@@ -138,8 +138,8 @@ const TOOLS = [
   {
     name: 'get_beach_conditions',
     title: 'Live conditions at a beach',
-    description: 'Ocean conditions right now at one Hawaiʻi beach, by name or id: wave height, swell height, '
-      + 'direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, '
+    description: 'Ocean conditions right now at one Hawaiʻi beach, by name or id: the surf at the beach now and its highest '
+      + 'today, the open sea and swell beyond it with direction and period, which way the beach faces, wind and gusts, rain in the last day (brown water), UV, '
       + 'active National Weather Service alerts such as high surf advisories, and open State water advisories (brown '
       + 'water, bacteria, a sewage spill), each with its source and time. Also the '
       + 'beach\'s known hazards and a link that opens the beach on the live OceanSafe map with its rating for today. '
@@ -667,25 +667,42 @@ function bookOf({ checked, features }, water) {
   };
 }
 
-async function conditions(b, statewide = stateAlerts(), advisories = stateWater(8000)) {
+// The surf at every beach of an island, from our own /api/wx: [surf now, highest today, open sea off its shore, seconds apart, and behind a
+// reef the sea outside it], all in feet but the seconds. It is the number the app and our beach pages show. A reading older than two hours is none.
+async function islandSurf(island) {
+  const j = await getJson(`${SITE}/api/wx?k=surf&island=${island}`);
+  if (!j?.b || !(Date.now() - Date.parse(`${j.time}:00-10:00`) <= 72e5)) throw new Error('no surf reading');
+  return j;
+}
+
+async function conditions(b, statewide = stateAlerts(), advisories = stateWater(8000), island = islandSurf(b.island)) {
   const ll = `latitude=${b.lat}&longitude=${b.lon}`;
-  const [marine, wx, point, state, water] = await Promise.allSettled([
+  const [surf, marine, wx, point, state, water] = await Promise.allSettled([
+    island,
     getJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.open-meteo.com/v1/forecast?${ll}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,uv_index&daily=precipitation_sum&past_days=1&forecast_days=1&wind_speed_unit=mph&timezone=Pacific%2FHonolulu`),
     getJson(`https://api.weather.gov/alerts/active?point=${b.lat},${b.lon}`, { accept: 'application/geo+json' }),
     statewide, advisories,
   ]);
   const out = { beach: card(b), readings: {}, alerts: [], unavailable: [] };
+  const [now, most, , , outside] = (surf.status === 'fulfilled' && surf.value.b[b.id]) || [];
+  if (now != null) {
+    out.readings.surf = {
+      surf_height_ft: now, highest_today_ft: most ?? undefined, sea_outside_reef_ft: outside ?? undefined, beach_faces: dir(b.facing_deg),
+      note: 'The surf at this beach, the number the OceanSafe app and its page show: the sea off this shore, worked out for the way the beach faces and any reef in front. A wave can stand higher as it breaks.' + (outside >= 3 && now < 3 ? ' The sea outside the reef or breakwater is higher, and currents can run strong at its edge and in the channels, so do not call this beach calm.' : ''),
+      time: surf.value.time, source: 'Open-Meteo Marine, worked out by OceanSafe',
+    };
+  } else if (surf.status === 'fulfilled' && !surf.value.b[b.id]) out.readings.no_surf = 'OceanSafe gives no surf for a harbor: its breakwaters stand between it and the open sea.';
+  else out.unavailable.push('surf');
   if (marine.status === 'fulfilled' && marine.value.current) {
     const c = marine.value.current;
-    out.readings.surf = {
+    out.readings.open_sea = {
       wave_height_ft: ft(c.wave_height), wave_from: dir(c.wave_direction), wave_period_s: c.wave_period,
       swell_height_ft: ft(c.swell_wave_height), swell_from: dir(c.swell_wave_direction), swell_from_deg: c.swell_wave_direction, swell_period_s: c.swell_wave_period,
-      beach_faces: dir(b.facing_deg),
-      note: 'Open ocean model readings near the beach. Swell from the direction the beach faces hits it hardest.',
+      note: 'The open sea beyond the beach. It can stand much higher than the surf on a shore that faces away from it, so never give it as the surf at the beach.',
       time: c.time, source: 'Open-Meteo Marine',
     };
-  } else out.unavailable.push('surf');
+  } else out.unavailable.push('open sea');
   if (wx.status === 'fulfilled' && wx.value.current) {
     const c = wx.value.current, d = wx.value.daily || {};
     out.readings.weather = {
@@ -790,7 +807,7 @@ function jellyDays(island, b, nowMs = Date.now()) {
 // One short line of readings for a list row. Only what was read; nothing is guessed.
 function nowLine(c) {
   const s = c.readings.surf, w = c.readings.weather, out = [];
-  if (s && s.wave_height_ft != null) out.push(`Waves ${s.wave_height_ft} ft${s.wave_from ? ' from the ' + s.wave_from : ''}`);
+  if (s) out.push(`Surf ${s.surf_height_ft} ft`);
   if (w && w.wind_mph != null) out.push(`wind ${Math.round(w.wind_mph)} mph`);
   if (w && w.rain_yesterday_mm != null && w.rain_yesterday_mm >= 10) out.push(`${Math.round(w.rain_yesterday_mm)} mm of rain yesterday`);
   // Every tsunami alert, warning and watch is named; the rest up to three, and what is left out is counted.
@@ -807,8 +824,8 @@ async function conditionsFor(names) {
     if (b && !found.includes(b)) found.push(b); else if (!b) missing.push(String(n));
   }
   if (!found.length) return { error: `No OceanSafe beach matches ${missing.map((m) => `"${m}"`).join(', ')}. Try full names, or list beaches by island.`, map: SITE };
-  const statewide = stateAlerts(), water = stateWater(8000); // one read of each for the whole list
-  const got = await Promise.all(found.map((b) => conditions(b, statewide, water))), book = bookOf(await statewide, await water);
+  const statewide = stateAlerts(), water = stateWater(8000), surf = {}; // one read of each for the whole list, and one of the surf for each island
+  const got = await Promise.all(found.map((b) => conditions(b, statewide, water, surf[b.island] ||= islandSurf(b.island)))), book = bookOf(await statewide, await water);
   const unavailable = [...new Set(got.flatMap((c) => c.unavailable))];
   const islands = [...new Set(found.map((b) => b.island))], alerts = got.map((c, i) => [found[i].island, c.alerts]);
   const out = {

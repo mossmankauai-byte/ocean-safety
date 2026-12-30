@@ -44,13 +44,11 @@
 // link being shared, and the name comes from there. Index pages, list pages and anything
 // else in the same folders say nothing of the kind and keep the generic preview.
 //
-// No wave or wind numbers: the beach page's dated sentence gives the open water wave height
-// at the beach's coordinates, read once a day (scripts/prerender_conditions.py). The app
-// gives surf at the beach itself, worked out live from the swell, the way the beach faces it
-// and its reef (eff in index.html). For a sheltered beach the two can be several feet apart
-// on the same afternoon, so the page's number under a link reads as a second, different
-// call on the beach. The numbers stay in the app and in its ready message, where they are
-// one measure, and the preview is the same however the link was sent (?via=).
+// No surf or wind numbers: the beach page's dated sentence is written a few times a day
+// (scripts/prerender_conditions.py) and an app keeps a preview for days, while the surf can
+// change by several feet in an afternoon. The numbers stay on the page and in the app, where
+// each one is read when it is opened, and the preview is the same however the link was sent
+// (?via=).
 //
 // Cost: only the first few KB of the app page are read and changed. The rest of the page
 // streams through untouched. The lookup never holds the page longer than FETCHER_MS for an
@@ -219,7 +217,7 @@ function placeFor(places, isl, kind, id) {
 // whole, so a number can never ride along.
 const STOCK_LINE = /^Swimming conditions today: /;
 const NO_SWIM = /^[^.?!]{1,120} is not a swimming beach\./;
-const UNREAD = /^(?:[A-Z][a-z]{2,8} )?\d{1,2}\b|waves near|\d ?(?:ft|mph)\b|\(read /;
+const UNREAD = /^(?:[A-Z][a-z]{2,8} )?\d{1,2}\b|waves near|surf near|\d ?(?:ft|mph)\b|\(read /;
 export function ownWords(desc, lead) {
   const rest = String(desc || '').slice(lead ? lead.sentence.length : 0).replace(/^\.\s*/, '').trim();
   return STOCK_LINE.test(rest) || (!lead && UNREAD.test(rest)) ? '' : rest;

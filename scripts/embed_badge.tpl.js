@@ -20,7 +20,7 @@
   var I=ISL[ik];
   var key=(((S&&S.getAttribute('data-beach'))||qp('beach')||'')+'').toLowerCase();
   var r=(DATA[ik]||{})[key]||null;
-  var b=r?{name:r[0],lat:r[1],lon:r[2],sheltered:!!r[3],category:r[4],fc:r[5],rf:r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11]}:null;
+  var b=r?{name:r[0],lat:r[1],lon:r[2],category:r[4],fc:r[5],rf:r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11]}:null;
   var shut=(b&&(SHUT[ik]||{})[key])||'',shutSay=shut?'Park closed until further notice ('+shut+'). ':'';
   if(!document.getElementById('osb-style')){
     var st=document.createElement('style');st.id='osb-style';
@@ -56,8 +56,9 @@ __SURF_FN__
 __NWS_FN__
 __FEED_FN__
   function chip(l,v,c){return '<div class="osb-chip '+(c||'')+'"><span class="osb-v">'+v+'</span><span class="osb-l">'+l+'</span></div>';}
-  // The number shown is the app's. The warning level takes the higher of the app's number and
-  // the open ocean reading at the beach, so a warning the card gave before is never lost.
+  // The number shown is the app's, and the color and the words go by that number too, with the app's limits
+  // for every beach: 2 feet for snorkeling, 3 for swimming. Until Dec 29 2026 they went by the open ocean when
+  // that was higher, so a card could say "0.6ft" in red and "Surf is high today" on one line.
   // When either did not load or is old, the surf is never in the calm color.
   // With no wind and UV reading the card shows no numbers, but an advisory still shows.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
@@ -70,10 +71,10 @@ __FEED_FN__
     var al=res[2][0],doh=res[2][1],A=nwsSay(al,b?b.z:null,b?b.fc:null),ev=A.ev,due=A.due,F=wetSay(al,doh,b,key),wet=F.say;
     var R=reading(res[0],res[1],b?key:'_island',b),wd=R.wind,uv=R.uv,wave=R.wave,lv=R.lv;
     if(wd==null&&uv==null&&lv<0){return fail(al,doh);}
-    var th=(b&&b.sheltered)?[2,4]:[1.5,3];var html='';
+    var th=[2,3],html='';
     var high=!!ev||lv>=th[1];var hs=(ev?A.tell:'Surf is high today. '+due)+wet;
     var c=high||F.out?'b':((nwsUn(al)||due||F.warn||!R.calm||lv>=th[0])?'w':'');
-    var gap=wet+due+nwsUn(al)+(wave==null?'Could not read the surf. ':'');
+    var gap=wet+due+nwsUn(al)+(wave==null?noSurf(b):'');
     html+=A.big?chip(ev.replace(/ \w+$/,''),ev.split(' ').pop(),'b'):chip('Surf',wave==null?'n/a':wave.toFixed(1)+'ft',c);
     html+=chip('Wind',wd==null?'n/a':Math.round(wd)+'mph',wd>22?'w':'');
     html+=chip('UV',uv==null?'n/a':Math.round(uv),uv>=8?'b':(uv>=6?'w':''));

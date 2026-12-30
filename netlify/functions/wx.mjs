@@ -10,6 +10,8 @@
 //   /api/wx?k=alerts                                    -> { at, features } (NWS high surf, tsunami, hurricane, tropical storm and flood alerts for Hawaii;
 //                                                          while they cannot be read a 502 with { error, last }, the newest list we have)
 //   /api/wx?k=cards&island=maui                         -> { at, b: { <beach id>: [wind mph, UV, open ocean wave ft] } } (the embed cards)
+//   /api/wx?k=surf&island=oahu                          -> { at, time, b: { <beach id>: [surf now ft, highest today ft, open sea off its side ft, seconds apart, and behind a reef the sea outside it ft] } }
+//                                                          (the app's surf number at every beach: the beach pages, the lists and the daily job)
 //   /api/wx?k=hours&island=kauai                        -> { at, h: { <region name>: hourly marine block } } (today by the hour per shore, for the day bands of the Dashboard)
 //
 // Hosts are hardcoded; only validated numeric coords are injected (no SSRF). The ?island=
@@ -17,6 +19,7 @@
 // ids come from that map too — never from user input.
 // Netlify durable CDN cache: 10 min fresh, serve-stale up to 1h while revalidating.
 
+import BEACH_SURF, { surfFor } from './data/beach_surf.mjs';
 import CARD_POINTS from './data/card_points.mjs';
 import LAST_ALERTS from './data/last_alerts.json' with { type: 'json' };
 import { nwsRank, NWS_FLOOD } from './data/nws_surf.mjs';
@@ -194,6 +197,41 @@ async function hours(url) {
   return Object.keys(h).length === Object.keys(shores).length ? json(body) : new Response(JSON.stringify(body), { status: 200, headers: BRIEF });
 }
 
+// The surf at every beach of an island, now and at its highest today: the app's number, by the app's math (scripts/embed_surf.inc.js) from the
+// app's points, which are the island's own and one off each side. Until Dec 29 2026 the beach pages, the lists and the connector gave the height
+// of the open sea at the pin instead: 4.1 feet and "stay out" at Waikīkī with 0.6 in the app and 0 to 1 seen by the lifeguards all that week. On 90
+// of their reports the open sea was 2.95 feet off on average and this number 2.1. That open sea stands behind it, as what lies outside. A beach
+// whose side did not answer has null, never the number of another shore. A beach behind a reef or a breakwater has a fifth number, the same reading
+// without what the reef takes: from 3 feet on no page and no partner card calls that beach calm, however small the surf inside, because of the
+// currents at the reef. Only the exact request is answered, so there are four copies.
+const sidePts = (island) => [...new Set(Object.values(SHORE_PTS[island]).map(String))];
+export function surfReadings(island, rows, at = new Date().toISOString()) {
+  const shores = SHORE_PTS[island], pts = sidePts(island), list = [].concat(rows || []);
+  if (list.length !== pts.length + 1 || !hasSea(list[0])) return null;
+  const mine = (r) => list[1 + pts.indexOf(String(shores[r]))], whole = (r, i) => (i < 0 ? r && r.current : r && r.hourly && Object.fromEntries(Object.entries(r.hourly).map(([k, v]) => [k, v && v[i]])));
+  // The sea as the app's feed gives it, at the hour i of today, or now with -1.
+  const sea = (i) => ({ s: { current: whole(list[0], i) }, sm: Object.fromEntries(Object.keys(shores).map((r) => [r, whole(mine(r), i)])) });
+  const now = sea(-1), day = String(list[0].current.time || '').slice(0, 10), hours = ((list[0].hourly || {}).time || []).flatMap((t, i) => (day && String(t).startsWith(day) ? [sea(i)] : []));
+  const ft = (px, b) => { const m = px.sm[b.r], v = m && Number.isFinite(m.wave_height) ? surfFor(px, b) : null; return v == null ? null : +v.toFixed(1); };
+  const b = {};
+  for (const [id, x] of Object.entries(BEACH_SURF[island])) {
+    const v = ft(now, x), all = hours.map((px) => ft(px, x)).filter((n) => n !== null);
+    const off = v === null ? {} : now.sm[x.r];
+    b[id] = [v, v === null || !all.length ? null : Math.max(v, ...all), v === null ? null : +off.wave_height.toFixed(1), num(off.wave_period), ...(x.rf ? [ft(now, { ...x, rf: 0 })] : [])];
+  }
+  return { at, time: list[0].current.time || null, b, whole: Object.values(b).every((v) => v[0] !== null && v[1] !== null) };
+}
+async function surf(url) {
+  const island = url.searchParams.get('island') || '';
+  if (!Object.hasOwn(BEACH_SURF, island) || url.search !== '?k=surf&island=' + island) return json({ error: 'bad request' }, 400);
+  const isl = ISLAND_WX[island], pts = [[isl.dLat.toFixed(2), isl.dLon.toFixed(2)], ...sidePts(island).map((p) => p.split(','))];
+  const out = surfReadings(island, await getSea(`${MARINE}?${q(pts)}&current=${MAR_CUR}&hourly=${MAR_HRLY}&forecast_days=1&models=best_match&length_unit=imperial`));
+  // Kept as long as the cards' copy. With a reading missing five minutes, without any one minute, and then by no phone at all.
+  const answer = (body, edge, kept) => new Response(JSON.stringify(body), { status: 200, headers: { ...HEADERS, 'cache-control': kept ? HEADERS['cache-control'] : 'no-store', 'netlify-cdn-cache-control': 'public, durable, ' + edge } });
+  if (!out) return answer({ at: new Date().toISOString(), b: null }, 's-maxage=60');
+  return answer({ at: out.at, time: out.time, b: out.b }, out.whole ? 's-maxage=1800, stale-while-revalidate=1800' : 's-maxage=300', out.whole);
+}
+
 async function getJSON(url, timeoutMs = 8000, headers) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -227,6 +265,7 @@ export default async (req) => {
   if (k === 'alerts') return alerts();
   if (k === 'cards') return cards(url);
   if (k === 'hours') return hours(url);
+  if (k === 'surf') return surf(url);
 
   if (k === 'side') {
     const lats = url.searchParams.get('lats'), lons = url.searchParams.get('lons');

@@ -234,9 +234,34 @@ for (const page of ['index.html', 'steward.html']) {
     assert.deepEqual(held.filter((id) => !recs[id] || !all.some(([, b]) => b.id === id)), ['koloa_landing'], `${f}: beaches without a row or a record`);
     for (const [isl, b] of all.filter(([, b]) => recs[b.id])) {
       const card = row(b.id);
+      if (b.harbor) { for (const { px } of feeds[isl]) assert.equal(C.surfFor(px, card), null, `${f} ${b.id}: surf for a harbor`); continue; }
       for (const { px, D } of feeds[isl]) { const x = C.surfFor(px, card), y = A.effShore(D, b); same++; assert.ok(Math.abs(x - y) < 1e-9, `${f} ${b.id}: the card reads ${x}, the app ${y}`); }
     }
-    assert.deepEqual(Object.keys(recs).filter((id) => recs[id][9]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], `${f}: the beaches north swell bends on to`);
+    assert.deepEqual(Object.keys(recs).filter((id) => recs[id][9] && !recs[id][6]).sort(), ['kekaha', 'maili', 'makaha', 'nanakuli', 'polihale', 'yokohama_bay'], `${f}: the beaches north swell bends on to`);
+  }
+  // What our server gives the beach pages, the lists and the connector (/api/wx?k=surf): the app's number now and at its highest hour of today,
+  // the open sea off the beach's own side and, at a beach behind a reef, the app's number for that beach without its reef. A side that did not
+  // answer takes the number away, and a harbor has none.
+  {
+    const w = read('netlify/functions/wx.mjs'), PTS = vm.runInNewContext(/\nconst NORTH_MAUI = [^\n]*/.exec(w)[0] + /\nconst SHORE_PTS = \{[\s\S]*?\n\};/.exec(w)[0] + 'SHORE_PTS'), { surfReadings } = await import(new URL('netlify/functions/wx.mjs', ROOT)); let harbors = 0, hits = 0, reefs = 0;
+    for (const [isl, list] of Object.entries(beaches)) for (let i = 0; i < 12; i++) {
+      const pts = [...new Set(Object.values(PTS[isl]).map(String))], at = (k, h) => sea(i * 5 + h, k), hours = Array.from({ length: 24 }, (_, h) => h);
+      // The first hour of the next day has a sea of 60 feet. It is not today.
+      const row = (k) => { const seas = [...hours.map((h) => at(k, h)), { wave_height: 60, wave_direction: 0, wave_period: 20 }], keys = Object.keys(sea(1, 0));
+        return { current: { time: '2026-12-29T09:15', ...at(k, 9) }, hourly: { time: seas.map((_, h) => (h < 24 ? `2026-12-29T${String(h).padStart(2, '0')}:00` : '2026-12-30T00:00')), ...Object.fromEntries(keys.map((q) => [q, seas.map((m) => m[q] ?? null)])) } }; };
+      const out = surfReadings(isl, [row(0), ...pts.map((_, k) => row(k + 1))], '2026-12-29T19:20:00Z'), none = i % pts.length, gap = surfReadings(isl, [row(0), ...pts.map((_, k) => (k === none ? null : row(k + 1)))]);
+      const app = (b, h) => +A.effShore({ ...live(at(0, h)), shores: Object.fromEntries(Object.entries(PTS[isl]).map(([r, p]) => [r, live(at(pts.indexOf(String(p)) + 1, h))])) }, b).toFixed(1);
+      const reads = (b) => pts.indexOf(String(PTS[isl][b.swell_side || b.r])), hit = list.some((b) => !b.harbor && reads(b) === none); hits += hit;
+      assert.deepEqual([out.time, out.whole, gap.whole], ['2026-12-29T09:15', true, !hit]); assert.equal(Object.keys(out.b).sort().join(), list.filter((b) => !b.harbor).map((b) => b.id).sort().join(), `${isl}: the server knows other beaches than the app`); harbors += list.filter((b) => b.harbor).length;
+      for (const b of list.filter((b) => !b.harbor)) {
+        const k = reads(b), [now, most, off, per, front] = out.b[b.id], top = Math.max(...hours.map((h) => app(b, h))); same++;
+        assert.ok(Math.abs(now - app(b, 9)) < 0.11 && Math.abs(most - top) < 0.11, `server ${b.id}: ${now} now and ${most} at its highest, the app ${app(b, 9)} and ${top}`);
+        assert.deepEqual([off, per], [+at(k + 1, 9).wave_height.toFixed(1), at(k + 1, 9).wave_period], `server ${b.id}: the open sea off its side`);
+        assert.equal(out.b[b.id].length, b.reef ? 5 : 4, `server ${b.id}: the sea outside a reef`); if (b.reef) { const open = app({ ...b, reef: false, reef_barrier: false }, 9); reefs += front > now; assert.ok(Math.abs(front - open) < 0.11, `server ${b.id}: ${front} outside the reef, the app without it ${open}`); }
+        assert.deepEqual(gap.b[b.id], k === none ? out.b[b.id].map(() => null) : out.b[b.id], `server ${b.id}: a side that did not answer`);
+      }
+    }
+    assert.equal(harbors, 12, 'one harbor on twelve seas'); assert.ok(reefs > 300, `a reef that takes something: ${reefs} times`); assert.ok(hits > 40, `a side without an answer: ${hits} of 48 times a beach reads it`);
   }
   const d = read('dashboard.html'), fn = (name) => grab(d, new RegExp(`\\n  function ${name}\\((?:[^\\n]*\\}(?=\\n)|[\\s\\S]*?\\n  \\})`));
   const c = vm.createContext({ pad: (v) => String(v).padStart(2, '0'), WIND_ADD: 4, seaH: null });

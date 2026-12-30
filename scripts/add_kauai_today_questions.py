@@ -23,7 +23,7 @@ AGENCY = "Kauaʻi Ocean Safety Bureau"
 AGENCY_URL = "https://www.kauai.gov/Government/Departments-Agencies/Fire-Department/Ocean-Safety-Bureau"
 SRC_CSS = ".src{font-size:13px;color:#33403f;padding-left:18px}.src li{margin-top:6px}"
 SRC = ('<section>\n  <h2 class="sh">Where this comes from</h2>\n  <ul class="src">'
-       '<li>Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.</li>'
+       f'<li>{T.SURF_SRC}</li>'
        f'<li>Lifeguard towers and hours: <a href="{AGENCY_URL}" rel="noopener">{AGENCY}</a> and the State of Hawaiʻi '
        f'<a href="{T.STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.</li>'
        f'<li>Official surf, wind and flood warnings: <a href="{T.NWS}" rel="noopener">National Weather Service Honolulu</a>.</li>'

@@ -291,8 +291,8 @@
       }
       h+='<p class="cn-p">Other shores: '+rest.map(function(s){return esc(s.o)+' facing'+(s.a?' '+esc(s.a):'')+', '+ft(s.r[pi],1)+(lower(s)?why(s):'');}).join('; ')+'. This is the '+HFO+' surf forecast of '+clock(F.at)+' '+day(F.at)+', the full face of the wave.</p>';
     }else{
-      h+='<p class="cn-a"><b>'+esc(when)+': the Weather Service surf forecast for '+esc(D.n)+' could not be read.</b> The list below is in order of our own model reading only.</p>';
-      if(fresh&&use.length&&use[0].b.v!=null)h+='<p class="cn-p">Lowest model waves at a swimming beach with a lifeguard tower: '+towers(use)+'.</p>';
+      h+='<p class="cn-a"><b>'+esc(when)+': the Weather Service surf forecast for '+esc(D.n)+' could not be read.</b> The list below is in order of our own reading only.</p>';
+      if(fresh&&use.length&&use[0].b.v!=null)h+='<p class="cn-p">Lowest surf by our reading, at a swimming beach with a lifeguard tower: '+towers(use)+'.</p>';
     }
     if(!big&&!adv&&use.length)h+='<p class="cn-p">The State\'s water advisories could not be read. Look at the <a href="'+DOH_URL+'" rel="noopener">Hawaiʻi Department of Health list</a> before you go in.</p>';
     if(!big)h+='<p class="cn-s">The lowest number is not a verdict. Currents, shorebreak and rocks differ from beach to beach, so open the beach\'s page and ask the lifeguard before you go in.</p>';
@@ -301,15 +301,15 @@
     h='';
     function row(o){
       var b=o.b;
-      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+o.wt.filter(function(x){return !x.wide;}).map(function(x){return '. '+DOH_WORDS[x.type][0]+(x.posted?' since '+dohDay(x.posted,now):'');}).join('')+'</small></td><td>'+(o.r&&!big?ft(o.r):'n/a')+'</td><td>'
+      return '<tr><td>'+a(b)+'<small>'+esc(b.s)+(b.shut?', park closed ('+esc(b.shut)+')':b.g?', lifeguard '+esc(b.g):b.t?', '+esc(b.t):', no lifeguard')+o.wt.filter(function(x){return !x.wide;}).map(function(x){return '. '+DOH_WORDS[x.type][0]+(x.posted?' since '+dohDay(x.posted,now):'');}).join('')+(b.hz&&b.c!=='noswim'?'. Known hazards there on any day':'')+'</small></td><td>'+(o.r&&!big?ft(o.r):'n/a')+'</td><td>'
         +(o.al?o.al.ev.split(' ').pop():b.v==null?'n/a':b.v.toFixed(1)+' ft')+'</td><td>'+(b.d==null?'n/a':Math.round(b.d)+' mph')+'</td></tr>';
     }
     function group(t,l){return l.length?(t?'<tr class="cn-g"><th colspan="4">'+t+'</th></tr>':'')+l.map(row).join(''):'';}
     var p0=pi<0?'':' '+(part(now)==='overnight'?'overnight':part(now)==='evening'?'tonight':'this '+part(now));
-    h+='<h2>Every '+esc(D.n)+' '+kind+'beach'+(big?'':', lowest surf first')+'</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Model reading</th><th>Wind</th></tr>'
+    h+='<h2>Every '+esc(D.n)+' '+kind+'beach'+(big?'':', lowest surf first')+'</h2><div data-nosnippet><table class="cn-t"><tr><th>Beach</th><th>Surf forecast'+p0+'</th><th>Our reading</th><th>Wind</th></tr>'
       +group('',open)+group(big?'Under the '+big.ev+': '+NWS_WORDS[big.ev].call.replace(/^./,function(c){return c.toLowerCase();}):'Under a surf alert: stay out of the water',under)+(big?'':group('Under a flood alert or close to one: stay away from streams and brown water',wet)+group('Under a State water advisory: stay out of the water',foul)+group('A river beside it is running high: brown water is likely',runs))+group('Park closed until further notice',shut)+group('Not swimming beaches, whatever the numbers say',never)+'</table></div>';
-    h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. Model reading and wind: Open-Meteo, off that one beach, '
-      +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. The model gives open water wave height, not the breaking face, so the two differ. Readings, not a verdict.</p>';
+    h+='<p class="cn-s">Surf forecast: the Weather Service\'s, for the whole shore a beach faces, and the higher one when it faces between two. It is the full face of the wave. Our reading: the sea that reaches that one beach, from the Open-Meteo wave model, '
+      +(D.at?'read at '+clock(D.at)+' '+day(D.at):'at a time the feed did not give')+'. A wave can stand higher as it breaks, so the two differ. Readings, not a verdict.</p>';
     return {top:top,list:h,alert:alert,box:box,ev:(big||watch||{}).ev||''};
   }
   var box=document.getElementById('calm-now'),list=document.getElementById('calm-list'),rec=document.getElementById('calm-data');
@@ -341,15 +341,14 @@
     var q=function(k){return D.b.map(function(b){return b[k];}).join(',');},base='latitude='+q('la')+'&longitude='+q('lo')+'&timezone=Pacific%2FHonolulu&forecast_days=1';
     var ask=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;});};
     Promise.all([ask('https://api.open-meteo.com/v1/forecast?'+base+'&current=wind_speed_10m&wind_speed_unit=mph'),
-      ask('https://marine-api.open-meteo.com/v1/marine?'+base+'&current=wave_height&length_unit=imperial')]).then(function(d){
-      var w=[].concat(d[0]||[]),m=[].concat(d[1]||[]),got=0;
-      if(w.length!==D.b.length||m.length!==D.b.length)return;
+      ask('/api/wx?k=surf&island='+D.k)]).then(function(d){
+      var w=[].concat(d[0]||[]),m=d[1]&&d[1].b,at=m?Date.parse(d[1].time+':00-10:00'):0;
+      if(w.length!==D.b.length||!(Date.now()-at<=72e5)||!D.b.some(function(b){return m[b.i]&&m[b.i][0]!=null;}))return;
       D.b.forEach(function(b,i){
-        var v=m[i].current&&m[i].current.wave_height,s=w[i].current&&w[i].current.wind_speed_10m;
-        b.v=v==null?null:v;b.d=s==null?null:s;if(v!=null)got++;
+        var v=m[b.i]&&m[b.i][0],s=w[i].current&&w[i].current.wind_speed_10m;
+        b.v=v==null?null:v;b.d=s==null?null:s;
       });
-      if(!got)return;
-      D.at=Date.parse(m[0].current.time+':00-10:00')||Date.now();
+      D.at=at;
       draw();
     }).catch(function(){});
   }

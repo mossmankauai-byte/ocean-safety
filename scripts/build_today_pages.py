@@ -667,6 +667,13 @@ def park_html(key, b):
             f'  <p style="font-size:15px"><a href="{e(P["book"])}" rel="noopener">Official reservation page</a></p>\n</section>\n')
 
 
+# Where our own reading comes from. The surf is the app's number for the beach (/api/wx?k=surf), and a harbor has none.
+SURF_SRC = ('Surf, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models. '
+            "The surf is worked out from the sea off this shore, for the way the beach faces and any reef in front of it.")
+HARBOR_SRC = ('Wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> forecast models, read for this place. '
+              "We give no surf for a harbor.")
+
+
 def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
     name, short, region = b["name"], b["n"], b["r"]
     path = isl.get("path", key)        # the URL directory; the app key differs for Hawaiʻi Island
@@ -723,7 +730,7 @@ def beach_page(key, isl, b, kw, chans, peers, style, lists=()):
                 if one else "")
     faq_html = ('<section class="faq">\n  <h2 class="sh">Questions visitors ask</h2>\n  <dl>'
                 + answers(qa) + "</dl>\n</section>\n") if qa else ""
-    src = [f'Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach\'s location.',
+    src = [HARBOR_SRC if b.get("harbor") else SURF_SRC,
            f'Lifeguard towers and hours: {agency_link(isl)} and the State of Hawaiʻi '
            f'<a href="{STATE_LIST}" rel="noopener">list of lifeguarded beaches</a>.',
            f'Official surf, wind and flood warnings: <a href="{NWS}" rel="noopener">National Weather Service Honolulu</a>.',
@@ -953,7 +960,7 @@ def llms_txt(built):
          "- The National Weather Service surf alert that covers that beach, with when it ends, and a tsunami, hurricane or tropical storm alert for its island, when the page was last refreshed",
          "- Parking, and the questions visitors ask, each answered from that beach's own record", "",
          "## How to use these pages in an answer",
-         "- Quote the reading with its time, for example \"waves near 3 ft at 5 AM HST\". Do not turn a reading into a verdict.",
+         "- Quote the reading with its time, for example \"surf near 3 ft at 5 AM HST\". Do not turn a reading into a verdict.",
          "- Do not tell anyone a beach is safe. Say what the conditions are, whether a lifeguard is on duty, and what the known hazard is.",
          "- Point people to the lifeguard tower, posted signs and the National Weather Service (https://www.weather.gov/hfo/) for the final word.",
          "- Link the beach's own page so the reader sees the current numbers.", "",

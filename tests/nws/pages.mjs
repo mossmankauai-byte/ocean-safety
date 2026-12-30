@@ -112,7 +112,7 @@ async function tab(d, { keep = false, tick = false, free = false } = {}) {
       const isl = u.searchParams.get('island'); ok(isl ? /brown-water-advisory|beach-closures|\/today\//.test(page.url()) : u.search === '?k=adv', `${page.url()} asked for ${u.href}`);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date(d.now).toISOString(), ...(isl ? { island: isl, rivers: {}, adv: [], more: [], tests: {} } : { adv: { kauai: [], maui: [], oahu: [], hawaii: [] } }) }) });
     }
-    if (u.pathname === '/api/wx') { ok(u.search === '?k=alerts', `asked for ${u.href}`); return s.feed ? r.fulfill({ contentType: 'application/json', body: s.feed }) : r.abort(); }
+    if (u.pathname === '/api/wx') { if (/^\?k=surf&island=(kauai|maui|oahu|hawaii)$/.test(u.search)) return r.abort(); ok(u.search === '?k=alerts', `asked for ${u.href}`); return s.feed ? r.fulfill({ contentType: 'application/json', body: s.feed }) : r.abort(); }
     if (JS[u.pathname]) return r.fulfill({ contentType: 'text/javascript; charset=utf-8', body: JS[u.pathname] });
     if (q.resourceType() === 'document' && q.frame() === page.mainFrame() && at[u.pathname]) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: old(at[u.pathname].html) });
     return r.abort();

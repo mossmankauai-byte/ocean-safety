@@ -166,7 +166,7 @@ footer a{color:var(--mute)}
 </section>
 <section>
   <h2 class="sh">Where this comes from</h2>
-  <ul class="src"><li>Wave height, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models, read for this beach's location.</li><li>Lifeguard towers and hours: <a href="https://emergencyservices.honolulu.gov/staying-safe-on-oahu/" rel="noopener">Honolulu Ocean Safety</a> and the State of Hawaiʻi <a href="https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/" rel="noopener">list of lifeguarded beaches</a>.</li><li>Official surf, wind and flood warnings: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>.</li><li>Hazard notes and parking: OceanSafe's own beach record, written from county and State ocean safety pages.</li></ul>
+  <ul class="src"><li>Surf, wind, UV and rain: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> marine and forecast models. The surf is worked out from the sea off this shore, for the way the beach faces and any reef in front of it.</li><li>Lifeguard towers and hours: <a href="https://emergencyservices.honolulu.gov/staying-safe-on-oahu/" rel="noopener">Honolulu Ocean Safety</a> and the State of Hawaiʻi <a href="https://oceansafety.hawaii.gov/list-of-lifeguarded-beaches/" rel="noopener">list of lifeguarded beaches</a>.</li><li>Official surf, wind and flood warnings: <a href="https://www.weather.gov/hfo/" rel="noopener">National Weather Service Honolulu</a>.</li><li>Hazard notes and parking: OceanSafe's own beach record, written from county and State ocean safety pages.</li></ul>
 </section>
 
 <!-- today-links -->
@@ -188,7 +188,7 @@ footer a{color:var(--mute)}
 </div>
 <script>
 (function(){
-  var B={"short": "Pipeline", "lat": 21.665, "lon": -158.0533, "facing": 325, "category": "noswim", "sheltered": true, "brown": false, "winter": true, "waterTemp": 77, "shoreLow": "North Shore of Oʻahu", "nws": {"id": "ehukai_pipeline", "zone": "HIZ007", "facing": 325, "isl": "oahu", "reef": false, "lat": 21.665, "lon": -158.0533, "km": 3, "wet": false}};
+  var B={"short": "Pipeline", "lat": 21.665, "lon": -158.0533, "facing": 325, "category": "noswim", "sheltered": true, "brown": false, "winter": true, "waterTemp": 77, "shoreLow": "North Shore of Oʻahu", "nws": {"id": "ehukai_pipeline", "zone": "HIZ007", "facing": 325, "isl": "oahu", "reef": false, "lat": 21.665, "lon": -158.0533, "km": 3, "wet": false, "hz": true}};
   var NWS_RANK={'Tsunami Warning':7,'Hurricane Warning':6,'Tsunami Advisory':5,'Tropical Storm Warning':4,'Tsunami Watch':3,'High Surf Warning':2,'High Surf Advisory':1,'Hurricane Watch':-1,'Tropical Storm Watch':-2};
   function nwsRank(a){return NWS_RANK[a.ev]||0;}
   var NWS_WORDS={
@@ -464,15 +464,14 @@ footer a{color:var(--mute)}
     clearTimeout(timer);timer=setTimeout(draw,next-now+250);
   }
   function weather(st,a,n,runoff,foul,told){
-    var f=W.f,wave=W.wave;
+    var f=W.f,wave=W.wave,out=W.out>=3;
     if(!f){body.innerHTML='<div class="cond-fail">Conditions are unavailable right now. Treat the ocean as hazardous until you can confirm with a lifeguard or weather.gov.</div>';return;}
     var wind=Math.round(f.wind_speed_10m), air=Math.round(f.temperature_2m), uv=Math.round(f.uv_index), precip=Number(f.precipitation);
-    var th=B.sheltered?[2,4]:[1.5,3];
     var html='';
     var big=a&&NWS_WORDS[a.ev];
     if(a){html+=metric(big?a.ev.replace(/ \w+$/,''):'Surf','<span style="font-size:14px">'+a.ev.split(' ').pop()+'</span>','bad');}
-    else if(wave==null){html+=metric('Open sea','n/a');}
-    else{var sc=wave<th[0]?(st==='ok'&&!n?'good':'warn'):(wave<th[1]?'warn':'bad');html+=metric('Open sea',wave.toFixed(1)+' ft',sc);}
+    else if(wave==null){html+=W.none?'':metric('Surf','n/a');}
+    else{var sc=wave<2?(st==='ok'&&!n&&!out&&!B.nws.hz&&B.category!=='noswim'?'good':'warn'):(wave<3?'warn':'bad');html+=metric('Surf',wave.toFixed(1)+' ft',sc);}
     html+=metric('Wind',wind+' mph',wind>22?'warn':'');
     html+=metric('Air',air+'°','');
     html+=metric('UV',uv,uv>=8?'bad':(uv>=6?'warn':''));
@@ -486,15 +485,21 @@ footer a{color:var(--mute)}
       return;
     }
     if(a){}
-    else if(wave==null){
+    else if(W.none){
+      html+=lean('We give no surf for a harbor: its breakwaters stand between it and the open sea.','warn');
+    }else if(wave==null){
       html+=lean('Surf data is unavailable right now, check with a lifeguard before going in.','warn');
-    }else if(wave>=th[1]){
-      html+=lean('Surf is running high on the '+B.shoreLow+' today. Even protected spots can be unsafe, stay out unless lifeguards say otherwise.','bad');
+    }else if(wave>=3){
+      html+=lean('The surf is too high for swimming here right now. Stay out of the water unless lifeguards say otherwise.','bad');
     }else if(foul){
-    }else if(wave>=th[0]){
+    }else if(wave>=2){
       html+=lean('Surf is elevated today. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
+    }else if(B.nws.hz){
+      html+=lean('The dangers named on this page are there on any day, even when the surf is small.','warn');
+    }else if(out){
+      html+=lean('The surf is small near shore, but the sea outside the reef or breakwater is about '+W.out.toFixed(1)+' ft. Currents can run strong at its edge and in the channels. Watch the water for ten minutes, keep kids close, and ask a lifeguard if one is on duty.','warn');
     }else if(st==='ok'&&!n){
-      html+=lean('Surf looks calmer today. Conditions still change fast, check the full beach score in the app and watch the water before you get in.','good');
+      html+=lean('The surf is small right now. It can change fast, so check the full beach score in the app and watch the water before you get in.','good');
     }
     var mo=parseInt(new Date().toLocaleString('en-US',{timeZone:tz,month:'numeric'}),10);
     var winter=(mo>=11||mo<=3);
@@ -503,17 +508,16 @@ footer a{color:var(--mute)}
     body.innerHTML=html;
   }
   var fc='https://api.open-meteo.com/v1/forecast?latitude='+B.lat+'&longitude='+B.lon+'&current=temperature_2m,precipitation,wind_speed_10m,uv_index&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone='+tz;
-  var mar='https://marine-api.open-meteo.com/v1/marine?latitude='+B.lat+'&longitude='+B.lon+'&current=wave_height&length_unit=imperial&timezone='+tz;
   getAlerts();getWater();draw();
   setInterval(getAlerts,EVERY);setInterval(getWater,9e5);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){draw();if(N.failed||Date.now()-N.at>EVERY)getAlerts();}});
   addEventListener('online',getAlerts);
   Promise.all([
     fetch(fc).then(function(r){return r.ok?r.json():null}),
-    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+    fetch('/api/wx?k=surf&island='+B.nws.isl).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
   ]).then(function(res){
-    var m=res[1]&&res[1].current;
-    W={f:res[0]&&res[0].current,wave:(m&&m.wave_height!=null&&!isNaN(m.wave_height))?Number(m.wave_height):null};
+    var s=res[1],v=s&&s.b&&s.b[B.nws.id];
+    W={f:res[0]&&res[0].current,wave:v&&v[0]!=null&&Date.now()-Date.parse(s.time+':00-10:00')<=72e5?v[0]:null,out:v&&v[4]||0,none:!!(s&&s.b&&!v)};
   }).catch(function(){W={f:null};}).then(draw);
 })();
 </script>

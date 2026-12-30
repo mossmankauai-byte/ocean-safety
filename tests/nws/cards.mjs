@@ -10,7 +10,8 @@
  * 2. The island overview names an alert when any beach on the island has one, now or within 24 hours.
  * 3. When the lookup fails, no card reads calm: no calm color, no "modeled estimate" line, and
  *    every card and every list row says the advisory was not checked.
- * 4. High open ocean surf still warns on every beach when no alert is in effect.
+ * 4. The color and the words go by the number on the card, which is the app's: from 2 feet amber, from 3 red, whatever the open ocean has.
+ *    Where that number is missing, old or without the point off the beach's own side, high open ocean surf still warns, on every beach.
  *    The same holds for a copy older than the app's 45 minute limit, or with no time on it.
  *    No card ever asks anyone but our server.
  * 5. A feed that is down or empty never hides high surf, never prints a zero, never reads calm.
@@ -31,6 +32,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
@@ -42,6 +44,8 @@ const ok = (c, m) => { checks++; if (!c) fails.push(m); };
 const SHUT_RE = /var SHUT=(\{.*?\});/, shutIn = (s) => { const m = SHUT_RE.exec(s); return m ? JSON.parse(m[1]) : null; };
 const SHUT = shutIn(js.badge);
 ok(SHUT && JSON.stringify(SHUT) === JSON.stringify(shutIn(js.multi)), 'the two cards carry different closed parks, or no list of them');
+// The one place without surf: its box is amber, or gone when the wind and the UV index are missing too, and no word of high surf stands there.
+const HARBOR = 'kahului_harbor', noSurf = (x, at) => ok(/^(w|none)$/.test(x.chip) && !/surf is high|modeled estimate|could not read/i.test(x.note), `the harbor gives surf: ${at}`);
 const lead = (isl, id, S = SHUT) => ((S || {})[isl] || {})[id] ? `Park closed until further notice (${S[isl][id]}). ` : '';
 // Both cards and the list row for one beach: the closure comes first, or is not there at all.
 function closure(r, isl, id, where, S = SHUT) {
@@ -54,8 +58,10 @@ function closure(r, isl, id, where, S = SHUT) {
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 // Calm sea and light wind, so the only thing that can raise a warning is the alert.
-// live is the app's feed: null when it is down, else the wave height at the island point.
-async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, liveAge = 0, readAge = 0, shut = null, doh = {}, dohAge = 0 } = {}) {
+// live is the app's feed: null when it is down, else the wave height at the island point and at the point off each side, from dir degrees.
+// sides: false is the feed without the points off the sides.
+const SIDES = Object.fromEntries(Object.entries((await import(pathToFileURL(path.join(root, 'netlify/functions/data/beach_surf.mjs')).href)).default).map(([isl, m]) => [isl, [...new Set(Object.values(m).map((b) => b.r))]]));
+async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_index: 3 }, { live = null, dir = 0, sides = true, liveAge = 0, readAge = 0, shut = null, doh = {}, dohAge = 0 } = {}) {
   const src = (f) => shut ? js[f].replace(SHUT_RE, () => 'var SHUT=' + JSON.stringify(shut) + ';') : js[f];
   const ids = beaches[isl].map((b) => b.id), groups = [];
   for (let i = 0; i < ids.length; i += 12) groups.push(ids.slice(i, i + 12));
@@ -78,8 +84,8 @@ async function cards(isl, now, nws, sea = 0.8, met = { wind_speed_10m: 6, uv_ind
     }
     if (u.endsWith('/api/water?k=adv')) return doh === null ? r.abort() : send({ at: new Date(Date.parse(now) - dohAge).toISOString(), adv: { kauai: [], maui: [], oahu: [], hawaii: [], ...doh } });
     if (u.includes('/api/wx?k=live') && live !== null) {
-      const time = new Date(Date.parse(now) - liveAge - 10 * 36e5).toISOString().slice(0, 16), current = { time, wave_height: live, wave_direction: 0 };
-      return send({ s: { current }, sm: null });
+      const time = new Date(Date.parse(now) - liveAge - 10 * 36e5).toISOString().slice(0, 16), current = { time, wave_height: live, wave_direction: dir };
+      return send({ s: { current }, sm: sides ? Object.fromEntries(SIDES[isl].map((r) => [r, current])) : null });
     }
     return r.abort();
   });
@@ -185,8 +191,8 @@ await pool(Object.entries(waterDays).flatMap(([day, [which, nws, sea, met, o]]) 
     ok(!x.tags, `a name of the State's list became markup: ${at}`); on.forEach((a) => { state[a.type] = (state[a.type] || 0) + 1; });
     if (over) { ok(n ? x.note.includes(n > 1 ? `State water advisories are open at ${n} beaches on the full map. ` : 'A State water advisory is open at one beach on the full map. ') : !/on the full map/.test(x.note.replace(/live conditions on the full map/, '')), `counts ${n} beaches otherwise: ${at}`); if (n) state.over = (state.over || 0) + 1; }
     if (out) ok((met ? x.chip === 'b' : x.chip === 'none') && !/before you go in\.|before entering|modeled estimate/i.test(x.note), `an advisory closes the beach and the card sends people in: ${at}`);
-    else if (day === 'some' || day === 'wide' || which === null || which === '' || o.dohAge) ok(noApp.has(`${isl}/${id}`) || x.chip === (on.length ? 'w' : ''), `the surf box does not fit the advisories: ${at}`);
-    if (day === 'high surf') ok(x.chip === 'b' && /surf is high today/i.test(x.note), `the high surf is lost beside an advisory: ${at}`);
+    else if (day === 'some' || day === 'wide' || which === null || which === '' || o.dohAge) ok(noApp.has(`${isl}/${id}`) || x.chip === (on.length || id === HARBOR ? 'w' : ''), `the surf box does not fit the advisories: ${at}`);
+    if (day === 'high surf' && id !== HARBOR) ok(x.chip === 'b' && /surf is high today/i.test(x.note), `the high surf is lost beside an advisory: ${at}`);
     ok(!x.row || on.every((a) => x.row.includes(DOH.DOH_WORDS[a.type][0])) && (on.length > 0 || !/State/.test(x.row)), `the list row says something else: ${at}`); ok(!on.length || x.row !== '', `the list row is empty: ${at}`);
   }
 })));
@@ -230,15 +236,15 @@ ok(tally.every((n) => n > 50), `last list: ${tally} cards with an alert, with on
 console.log(`last list        ${tally[0]} cards with an alert, ${tally[1]} with one to come, ${tally[2]} with none: each gives the hour of the list`);
 await pool(Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, { status: 200, body: { features: [] } }, 4);
-  for (const [w, set] of Object.entries(r)) for (const id in set) ok(set[id].chip === 'b' && /surf is high today/i.test(set[id].note), `open ocean 4 ft ${w} ${isl}/${id}: surf box "${set[id].chip}", "${set[id].note}"`);
+  for (const [w, set] of Object.entries(r)) for (const id in set) if (id === HARBOR) noSurf(set[id], `open ocean 4 ft ${w}: "${set[id].chip}", "${set[id].note}"`); else ok(set[id].chip === 'b' && /surf is high today/i.test(set[id].note), `open ocean 4 ft ${w} ${isl}/${id}: surf box "${set[id].chip}", "${set[id].note}"`);
 }));
-console.log('open ocean 4 ft  no alert in effect: high surf warning on every beach');
+console.log('open ocean 4 ft  no alert in effect: high surf warning on every beach, and no surf at the harbor');
 const none = none0, empty = { wind_speed_10m: null, uv_index: null };
 const down = { 'wind down, 9 ft': [9, null, 'b', /surf is high today/i], 'wind empty, 9 ft': [9, empty, 'b', /surf is high today/i], 'surf down': [null, undefined, 'w', /could not read the surf/i], 'all down': [null, null, 'none', /check live conditions/i] };
 await pool(Object.entries(down).flatMap(([k, [sea, met, chip, note]]) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, none, sea, met);
   for (const [w, set] of Object.entries(r)) for (const id in set) {
-    const x = set[id];
+    const x = set[id]; if (id === HARBOR) { noSurf(x, `${k} ${w}: "${x.chip}", "${x.note}"`); continue; }
     ok(x.chip === chip && note.test(x.note) && !/modeled estimate|calmer/i.test(x.note) && !(met !== undefined && /(^|[^0-9.])0(mph|UV)/.test(x.all)), `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}", "${x.all}"`);
   }
 })));
@@ -247,18 +253,26 @@ console.log('feeds down       ' + Object.keys(down).join('; ') + ': no hidden wa
 const MIN = 60e3;
 const parts = {
   'all fresh': [0.3, met0, { live: 0.3 }, 'calm'],
-  'open ocean wave down': [null, met0, { live: 0.3 }, 'w'],
+  // The number of the app is whole: the open ocean does not count beside it, missing or high.
+  'open ocean wave down': [null, met0, { live: 0.3 }, 'calm'],
+  'open ocean 9 ft, 0.3 at the beach': [9, met0, { live: 0.3 }, 'calm'],
+  // Without the point off a beach's own side the number is the island point's alone. The overview shows that point itself.
+  'no point off the sides': [0.3, met0, { live: 0.3, sides: false }, 'w', 'calm'],
+  'no point off the sides, 9 ft': [9, met0, { live: 0.3, sides: false }, 'b', 'calm'],
   'readings 91 minutes old': [0.3, met0, { live: 0.3, readAge: 91 * MIN }, 'w'],
   'readings 60 minutes old': [0.3, met0, { live: 0.3, readAge: 60 * MIN }, 'calm'],
   'app feed 121 minutes old': [0.3, met0, { live: 0.3, liveAge: 121 * MIN }, 'w'],
   // A device clock three hours fast makes every reading look old. High surf still warns.
   'clock 3 hours fast, calm': [0.3, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'w'],
   'clock 3 hours fast, 9 ft': [9, met0, { live: 0.3, liveAge: 180 * MIN, readAge: 180 * MIN }, 'b'],
-  'clock 3 hours slow, 9 ft': [9, met0, { live: 0.3, liveAge: -180 * MIN, readAge: -180 * MIN }, 'b'],
+  // One three hours slow makes them look brand new, so the number of the app counts.
+  'clock 3 hours slow, 0.3 at the beach': [9, met0, { live: 0.3, liveAge: -180 * MIN, readAge: -180 * MIN }, 'calm'],
 };
-await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.keys(beaches).map((isl) => async () => {
+await pool(Object.entries(parts).flatMap(([k, [sea, met, o, each, over = each]]) => Object.keys(beaches).map((isl) => async () => {
   const r = await cards(isl, cases[0].now, none, sea, met, o);
   for (const [w, set] of Object.entries(r)) for (const id in set) {
+    if (id === HARBOR) { noSurf(set[id], `${k} ${w}: "${set[id].chip}", "${set[id].note}"`); continue; }
+    const chip = id === 'over' ? over : each;
     const x = set[id], est = /modeled estimate/i.test(x.note), noRec = noApp.has(`${isl}/${id}`);
     if (chip === 'calm') ok(noRec || (x.chip === '' || x.chip === 'osb-chip'), `${k} ${w} ${isl}/${id}: surf box "${x.chip}", "${x.note}"`);
     // No app record and no other reading: the card shows no numbers at all, which is right.
@@ -269,6 +283,23 @@ await pool(Object.entries(parts).flatMap(([k, [sea, met, o, chip]]) => Object.ke
     if (o.liveAge > 0) ok(/n\/a\s*Surf/i.test(x.all), `${k} ${w} ${isl}/${id}: old surf shown, "${x.all}"`);
   }
 })));
+// The color and the words go by the number on the card: from 2 feet amber, from 3 red. The open ocean is at 12 feet all the while. Behind a reef
+// the color is amber as well with 3 feet or more outside it: the same number without what the reef takes.
+const { default: SPOTS, surfFor } = await import(path.join(root, 'netlify/functions/data/beach_surf.mjs')), seen = { b: 0, w: 0, '': 0, reef: 0 }; let harbor = 0;
+await pool([[1.4, 0], [2.4, 90], [3.3, 200], [8, 315, -180 * MIN]].flatMap(([live, dir, liveAge = 0]) => Object.keys(beaches).map((isl) => async () => {
+  const r = await cards(isl, cases[0].now, none, 12, met0, { live, dir, liveAge });
+  for (const [w, set] of Object.entries(r)) for (const id in set) {
+    const x = set[id], n = parseFloat((/^([\d.]+)ft/.exec(x.all) || [])[1]), sea = { wave_height: live, wave_direction: dir }, spot = SPOTS[isl][id], out = spot && spot.rf ? +surfFor({ s: { current: sea }, sm: { [spot.r]: sea } }, { ...spot, rf: 0 }).toFixed(1) : 0;
+    if (id === HARBOR) { harbor++; noSurf(x, `${w}: "${x.chip}", "${x.note}"`); ok(/n\/a\s*Surf/i.test(x.all) && /No surf is given for a harbor\./.test(x.note), `the harbor does not say why: ${w}, "${x.all}", "${x.note}"`); continue; }
+    if (id !== 'over' && !spot) { ok(noApp.has(`${isl}/${id}`), `no record of ${isl}/${id}`); continue; }
+    const want = n >= 3 ? 'b' : n >= 2 || out >= 3 ? 'w' : '', at = `${live} ft from ${dir}, ${w} ${isl}/${id}, ${out} ft outside the reef: surf box "${x.chip}", "${x.all}", "${x.note}"`;
+    ok(x.chip === want, `the color does not go by the number: ${at}`); ok(/surf is high today/i.test(x.note) === (want === 'b'), `the words do not go by the number: ${at}`);
+    ok(!out || n <= out, `the reef adds to the sea: ${at}`); ok(out < 3 || !/modeled estimate/i.test(x.note), `reads as a plain estimate: ${at}`);
+    ok(n >= 0, `no number: ${at}`); seen[want]++; seen.reef += n < 2 && out >= 3;
+  }
+})));
+ok(harbor === 8 && Object.values(seen).every((n) => n > 60), `the numbers give ${JSON.stringify(seen)} cards, too few of one color`);
+console.log(`the number       ${seen['']} cards calm, ${seen.w} amber (${seen.reef} for the sea outside the reef), ${seen.b} high: the color and the words go by it, with 12 ft on the open ocean`);
 console.log('one part missing ' + Object.keys(parts).join('; ') + ': no calm reading unless everything is fresh, no high surf warning lost');
 // Made up closures on the first and last beach of each island, under calm water, high surf and a failed lookup.
 // Every warning the open card gives is still there, and the closure is in front of it.

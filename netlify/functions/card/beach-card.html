@@ -410,19 +410,19 @@ h1:focus{outline:none}
     }
     var R = data.readings && typeof data.readings === 'object' ? data.readings : null, grid = $('grid'), stamp = [];
     if (R) {
-      var s = R.surf, w = R.weather;
-      if (s && num(s.wave_height_ft) != null) grid.appendChild(cell('cond-big-surf', 'Waves', String(s.wave_height_ft), 'ft', str(s.wave_from) ? 'from the ' + str(s.wave_from) : ''));
-      if (s && num(s.swell_height_ft) != null) grid.appendChild(cell('lyr-swell', 'Swell', String(s.swell_height_ft), 'ft',
-        [str(s.swell_from) ? 'from the ' + str(s.swell_from) : '', num(s.swell_period_s) != null ? Math.round(s.swell_period_s) + ' s apart' : ''].filter(Boolean).join(', ')));
+      var s = R.surf, o = R.open_sea, w = R.weather;
+      if (s && num(s.surf_height_ft) != null) grid.appendChild(cell('cond-big-surf', 'Surf', String(s.surf_height_ft), 'ft', num(s.highest_today_ft) != null ? 'up to ' + s.highest_today_ft + ' ft today' : ''));
+      if (o && num(o.swell_height_ft) != null) grid.appendChild(cell('lyr-swell', 'Swell offshore', String(o.swell_height_ft), 'ft',
+        [str(o.swell_from) ? 'from the ' + str(o.swell_from) : '', num(o.swell_period_s) != null ? Math.round(o.swell_period_s) + ' s apart' : ''].filter(Boolean).join(', ')));
       if (w && num(w.wind_mph) != null) grid.appendChild(cell('wx-wind', 'Wind', String(Math.round(w.wind_mph)), 'mph',
         [str(w.wind_from) ? 'from the ' + str(w.wind_from) : '', num(w.gusts_mph) != null ? 'gusts ' + Math.round(w.gusts_mph) : ''].filter(Boolean).join(', ')));
       if (w && num(w.rain_yesterday_mm) != null) grid.appendChild(cell('wx-rain', 'Rain yesterday', String(w.rain_yesterday_mm), 'mm', num(w.uv_index) != null ? 'UV now ' + Math.round(w.uv_index) : ''));
       if (s && when(s.time)) stamp.push('Surf read ' + when(s.time) + ' (' + str(s.source) + ')');
       if (w && when(w.time)) stamp.push('weather read ' + when(w.time) + ' (' + str(w.source) + ')');
-      if (s && num(s.swell_from_deg) != null && num(s.swell_height_ft) != null) {
+      if (o && num(o.swell_from_deg) != null && num(o.swell_height_ft) != null) {
         var sw = $('swell'), ic = svg(ARROW); sw.textContent = '';
-        ic.style.transform = 'rotate(' + Math.round(s.swell_from_deg) + 'deg)'; // the arrow points where the swell is heading
-        sw.appendChild(ic); sw.appendChild(document.createTextNode(s.swell_height_ft + ' ft swell from the ' + str(s.swell_from)));
+        ic.style.transform = 'rotate(' + Math.round(o.swell_from_deg) + 'deg)'; // the arrow points where the swell is heading
+        sw.appendChild(ic); sw.appendChild(document.createTextNode(o.swell_height_ft + ' ft swell offshore, from the ' + str(o.swell_from)));
         sw.hidden = $('map').hidden;
       }
     }

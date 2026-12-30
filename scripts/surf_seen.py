@@ -3,8 +3,8 @@
 
 Honolulu's Surf Observations (product OMR, office HFO, https://www.weather.gov/hfo/surfreports) come out once a day at
 3:15 PM HST and hold what was seen that morning on some 14 to 18 of 33 beaches: the full face of the wave, in feet. Our own
-reading is the height of the open sea off a beach, and a reader takes it for the surf. From Dec 22 to 28 2026 the pages gave
-Waikīkī some 4 ft on seven mornings on which 0 to 2 were seen.
+reading is the app's surf at the beach, worked out from a model. Until Dec 29 2026 the pages gave the open sea off the beach in
+its place: some 4 ft at Waikīkī on seven mornings on which 0 to 2 were seen.
 
     read(get)        {"oahu/today/waikiki": {"lo": 0, "hi": 1, "more": False, "at": time}, ...}. get(url) returns parsed JSON.
                      {} when the bulletin could not be read

@@ -23,10 +23,10 @@
   var I=ISL[ik],D=DATA[ik]||{},seen={},B=[];
   (((S&&S.getAttribute('data-beaches'))||qp('beaches')||'')+'').toLowerCase().split(/[\s,]+/).forEach(function(k){
     var r=D[k];if(!r||seen[k]||B.length>=MAX)return;seen[k]=1;
-    B.push({id:k,name:r[0],lat:r[1],lon:r[2],sh:!!r[3],cat:r[4],fc:r[5],rf:r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11],shut:(SHUT[ik]||{})[k]||''});
+    B.push({id:k,name:r[0],lat:r[1],lon:r[2],cat:r[4],fc:r[5],rf:r[6],r:r[7],z:r[8],bn:r[9],sf:r[10],wet:!!r[11],shut:(SHUT[ik]||{})[k]||''});
   });
   // No beach picked, or none we know: one slide for the island, like the one beach card.
-  if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],sh:false,cat:''});
+  if(!B.length)B.push({id:'',name:I[0]+' today',lat:I[2],lon:I[3],cat:''});
   var N=B.length,many=N>1;
   var css=":host{display:block;all:initial}"+
   ".osm{font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box;width:100%;max-width:380px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(11,72,91,.08);overflow:hidden;color:#1c1c1c;line-height:1.4;text-align:left;font-size:14px}"+
@@ -132,8 +132,8 @@ __NWS_FN__
 __FEED_FN__
   function chip(l,v,c){return '<div class="osm-chip '+(c||'')+'"><span class="osm-v">'+v+'</span><span class="osm-l">'+l+'</span></div>';}
   function cell(el,v,c){el.textContent=v;el.className='osm-x'+(c?' '+c:'');}
-  // The number shown is the app's. The warning level takes the higher of the app's number and
-  // the open ocean reading at the beach, so a warning the card gave before is never lost.
+  // The number shown is the app's, and the color and the words go by that number too, with the app's limits
+  // for every beach: 2 feet for snorkeling, 3 for swimming.
   // When either did not load or is old, the surf is never in the calm color.
   // A missing reading stays missing. It is shown as n/a, never as zero and never in the calm color.
   function num(v){return v==null||v===''||isNaN(v)?null:Number(v);}
@@ -158,7 +158,7 @@ __FEED_FN__
       say(!!ev);
       return;
     }
-    var th=b.sh?[2,4]:[1.5,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((nwsUn(al)||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+nwsUn(al)+(wave==null?'Could not read the surf. ':'');
+    var th=[2,3],high=!!ev||lv>=th[1],wc=high||F.out?'b':((nwsUn(al)||due||F.warn||!R.calm||lv>=th[0])?'w':''),gap=wet+due+nwsUn(al)+(wave==null?noSurf(b):'');
     var wv=wave==null?'n/a':wave.toFixed(1)+'ft',wn=wd==null?'n/a':Math.round(wd)+'mph',wnc=wd>22?'w':'';
     var uv=ux==null?'n/a':Math.round(ux),uc=ux>=8?'b':(ux>=6?'w':'');
     if(A.big)wv='n/a';

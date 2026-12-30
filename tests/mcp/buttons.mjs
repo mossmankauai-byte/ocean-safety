@@ -21,8 +21,11 @@ const FEEDS = {
 // Our own list of the State's open water advisories (/api/water?k=adv), none unless a check below sets one.
 const DRY = { kauai: [], maui: [], oahu: [], hawaii: [] };
 let state = DRY;
+// The surf at each beach (/api/wx?k=surf&island=): half a foot, up to 1.6 today, under an open sea of 4.6.
+const { default: SPOTS } = await import(path.join(ROOT, 'netlify/functions/data/beach_surf.mjs'));
+const surfFeed = (island) => ({ time: new Date(Date.now() - 36e6).toISOString().slice(0, 16), b: Object.fromEntries(Object.keys(SPOTS[island]).map((id) => [id, [0.5, 1.6, 4.6, 11.5]])) });
 globalThis.fetch = async (url) => {
-  const u = new URL(url), feed = u.pathname === '/api/water' ? state && { at: new Date(Date.now()).toISOString(), adv: state } : u.searchParams.has('point') ? { features: [] } : FEEDS[u.host]; // the lookup by point finds nothing of its own
+  const u = new URL(url), feed = u.searchParams.get('k') === 'surf' ? surfFeed(u.searchParams.get('island')) : u.pathname === '/api/water' ? state && { at: new Date(Date.now()).toISOString(), adv: state } : u.searchParams.has('point') ? { features: [] } : FEEDS[u.host]; // the lookup by point finds nothing of its own
   if (!feed) throw new Error('feed down');
   return new Response(JSON.stringify(feed), { status: 200 });
 };
@@ -135,6 +138,14 @@ for (const [name, args] of [['find_beaches', { island: 'maui', kid_friendly: tru
   const marked = d.beaches.slice(0, 12).filter((b) => /marks this place as no swimming/.test(b.caution || b.known_hazards || '')).length;
   f = await open(d);
   check(await f.locator('.ls.warn', { hasText: 'no swimming' }).count() === marked, `${name}: a no swimming place does not say so on its row`);
+}
+
+// The surf on the card is the one at the beach, never the open sea, and the swell is said to be offshore.
+{
+  f = await open((await rpc('tools/call', { name: 'get_beach_conditions', arguments: { beach: 'waikiki' } })).structuredContent);
+  const cells = (await f.locator('#grid .cell').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  check(cells[0] === 'Surf 0.5ft up to 1.6 ft today' && /^Swell offshore 3\.6ft from the /.test(cells[1]) && !cells.some((c) => /4\.6|Waves/.test(c)), `the card reads ${JSON.stringify(cells)}`);
+  check(/^3\.6 ft swell offshore, from the /.test((await f.locator('#swell').textContent()).trim()), `the arrow on the map reads "${await f.locator('#swell').textContent()}"`);
 }
 
 // A closed park says so on its row and on its own card, and is never marked as a lifeguarded beach.

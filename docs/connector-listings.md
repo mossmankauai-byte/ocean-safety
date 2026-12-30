@@ -16,7 +16,7 @@ Wait until the pull request that adds the card and the new tools is merged and l
 |---|---|---|
 | find_beaches | Find Hawaiʻi beaches | Beaches by island, side, activity, kid friendly, lifeguard |
 | get_beach | Beach facts | Lifeguard hours, hazards, parking, entry, mapped rip currents, local tip, with a map card |
-| get_beach_conditions | Live conditions at a beach | Waves, swell, wind, rain, UV, National Weather Service alerts and the State's water advisories, each with its time, with a map card |
+| get_beach_conditions | Live conditions at a beach | Surf at the beach, swell offshore, wind, rain, UV, National Weather Service alerts and the State's water advisories, each with its time, with a map card |
 | get_tides | Tide times today | NOAA high and low tides for today and tomorrow |
 | get_rip_channels | Mapped rip currents | Where the mapped currents are and the rule locals follow |
 | get_box_jellyfish_days | Box jellyfish days | The days after each full moon when box jellyfish usually arrive |

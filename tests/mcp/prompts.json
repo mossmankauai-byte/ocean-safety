@@ -20,7 +20,7 @@
     "beach": "Hanalei Bay"
    },
    "expect": [
-    "wave_height_ft"
+    "surf_height_ft"
    ]
   },
   {
@@ -213,6 +213,7 @@
     "beach": "Waimea Bay"
    },
    "expect": [
+    "surf_height_ft",
     "swell_height_ft"
    ]
   },
@@ -487,7 +488,7 @@
    },
    "expect": [
     "read_today",
-    "wave_height_ft"
+    "surf_height_ft"
    ]
   },
   {

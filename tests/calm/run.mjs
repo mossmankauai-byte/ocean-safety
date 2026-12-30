@@ -330,7 +330,7 @@ const page0 = (D, al, now) => read('today/index.html')
   .replace(/<section id="calm-list">[\s\S]*?<\/section><!--\/calm-list-->/, () => `<section id="calm-list">${calmNow(D, al, true, now).list}</section><!--/calm-list-->`)
   .replace(/<!-- calm-data -->[\s\S]*?<!-- \/calm-data -->/, () => `<!-- calm-data --><script type="application/json" id="calm-data">${JSON.stringify({ ...D, t: now, ok: true, al })}</script><script src="/assets/calm-now.js" defer></script><!-- /calm-data -->`);
 const br = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), outside = new Set();
-async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.today, al = alerts, state = () => water(D, now) }) {
+async function open({ now = NOW, answer, wave = 1.1, read_ = '2026-12-26T07:45', tick = false, D = records.today, al = alerts, state = () => water(D, now) }) {
   const ctx = await br.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } }), page = await ctx.newPage(); page.errs = [];
   if (tick) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (e) => page.errs.push(e.message));
@@ -340,7 +340,7 @@ async function open({ now = NOW, answer, wave = 1.1, tick = false, D = records.t
     if (u === `https://os.test/api/water?island=${D.k}`) { const a = state(); return a ? r.fulfill({ ...json, body: JSON.stringify(a) }) : r.abort(); }
     if (u === 'https://os.test/today/') return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page0(D, al, now) });
     if (u.startsWith('https://os.test/assets/') && fs.existsSync(path.join(root, new URL(u).pathname))) return r.fulfill({ path: path.join(root, new URL(u).pathname) });
-    if (u.includes('marine-api')) return wave === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wave_height: wave, time: '2026-12-26T07:45' } })) });
+    if (u === `https://os.test/api/wx?k=surf&island=${D.k}`) return wave === null ? r.abort() : r.fulfill({ ...json, body: JSON.stringify({ time: read_, b: Object.fromEntries(D.b.map((b) => [b.i, [wave, wave, wave + 2, 9]])) }) });
     if (u.includes('api.open-meteo.com')) return r.fulfill({ ...json, body: JSON.stringify(Array(n).fill({ current: { wind_speed_10m: 7 } })) });
     if (/weather\.gov|noaa\.gov/.test(u)) outside.add(u);
     return r.abort();
@@ -364,6 +364,7 @@ for (const [name, answer] of [['server error', () => ({ status: 502, body: '{}' 
 }
 {
   const p = await open({ wave: null, answer: () => fresh(NOW) }), s = await p.say(); ok(/5\.6 ft/.test(s) && !/n\/a/.test(s), 'the last waves are dropped when the wave feed fails'); await p.close();
+  const o = await open({ read_: '2026-12-26T05:59', answer: () => fresh(NOW) }), a = await o.say(); ok(/5\.6 ft/.test(a) && !/1\.1 ft/.test(a), 'a surf reading of more than two hours ago takes the place of the one on the page'); await o.close();
 }
 { // a Tsunami Warning comes with the page open and is called off again
   let clock = T('27T08:00'), list = []; const p = await open({ now: clock, tick: true, al: [], answer: () => fresh(clock, list) }), a = await p.say(), go = async () => { for (let i = 0; i < 6; i++) { clock += 6e4; await p.page.clock.runFor(6e4); await p.page.waitForTimeout(15); } await p.page.waitForTimeout(80); return p.say(); };

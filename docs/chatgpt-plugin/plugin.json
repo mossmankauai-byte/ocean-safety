@@ -68,7 +68,7 @@
               "description": "Live readings for one beach",
               "prompt": "What are the waves like at Hanalei Bay right now?",
               "tools_triggered": "get_beach_conditions",
-              "expected_behavior": "Wave height, swell, wind, rain and UV with source and time, any active NWS surf alert, the known hazard, the beach card and a link to the live map. No verdict on swimming."
+              "expected_behavior": "Surf height at the beach, swell offshore, wind, rain and UV with source and time, any active NWS surf alert, the known hazard, the beach card and a link to the live map. No verdict on swimming."
             },
             {
               "description": "Lifeguard and parking for one beach",

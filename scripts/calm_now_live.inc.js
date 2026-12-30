@@ -27,19 +27,19 @@
   function getWater(){
     fetch('/api/water?island='+D.k).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}).then(function(j){if(j&&j.island===D.k){wa=j;draw();}});
   }
+  // The surf at each beach is the number of the app, from our own server (k=surf). Without it and the wind the answer the page came with stays.
   function getWaves(){
     var q=function(k){return D.b.map(function(b){return b[k];}).join(',');},base='latitude='+q('la')+'&longitude='+q('lo')+'&timezone=Pacific%2FHonolulu&forecast_days=1';
     var ask=function(u){return fetch(u).then(function(r){return r.ok?r.json():null;});};
     Promise.all([ask('https://api.open-meteo.com/v1/forecast?'+base+'&current=wind_speed_10m&wind_speed_unit=mph'),
-      ask('https://marine-api.open-meteo.com/v1/marine?'+base+'&current=wave_height&length_unit=imperial')]).then(function(d){
-      var w=[].concat(d[0]||[]),m=[].concat(d[1]||[]),got=0;
-      if(w.length!==D.b.length||m.length!==D.b.length)return;
+      ask('/api/wx?k=surf&island='+D.k)]).then(function(d){
+      var w=[].concat(d[0]||[]),m=d[1]&&d[1].b,at=m?Date.parse(d[1].time+':00-10:00'):0;
+      if(w.length!==D.b.length||!(Date.now()-at<=72e5)||!D.b.some(function(b){return m[b.i]&&m[b.i][0]!=null;}))return;
       D.b.forEach(function(b,i){
-        var v=m[i].current&&m[i].current.wave_height,s=w[i].current&&w[i].current.wind_speed_10m;
-        b.v=v==null?null:v;b.d=s==null?null:s;if(v!=null)got++;
+        var v=m[b.i]&&m[b.i][0],s=w[i].current&&w[i].current.wind_speed_10m;
+        b.v=v==null?null:v;b.d=s==null?null:s;
       });
-      if(!got)return;
-      D.at=Date.parse(m[0].current.time+':00-10:00')||Date.now();
+      D.at=at;
       draw();
     }).catch(function(){});
   }

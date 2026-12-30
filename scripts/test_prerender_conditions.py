@@ -25,13 +25,13 @@ import surf_forecast as SF  # noqa: E402
 import build_today_pages as T  # noqa: E402
 import today_script as S  # noqa: E402
 
-FULL = {"wave": 2.3, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79, "uv": 0, "rain": 0,
+FULL = {"wave": 2.3, "sea": 4.1, "period": 11, "wind": 12, "gust": 18, "dir": 70, "air": 79, "uv": 0, "rain": 0,
         "at": "2026-12-01T05:00", "wave_max": 2.9, "wind_max": 16, "gust_max": 22, "uv_max": 8, "rain_sum": 0.02}
 FIXTURE = {"forecast": {"current": {"time": "2026-12-01T05:00", "temperature_2m": 79, "precipitation": 0,
                                     "wind_speed_10m": 12, "wind_gusts_10m": 18, "wind_direction_10m": 70, "uv_index": 0},
                         "daily": {"wind_speed_10m_max": [16], "wind_gusts_10m_max": [22], "uv_index_max": [8],
                                   "precipitation_sum": [0.02]}},
-           "marine": {"current": {"wave_height": 2.3, "wave_period": 11}, "daily": {"wave_height_max": [2.9]}},
+           "surf": [2.3, 2.9, 4.1, 11],
            "alerts": []}
 DEC26 = (ROOT / "tests/calm/srf-dec26.txt").read_text()          # issued 4:07 AM, with a header that lost its spacing
 JOINED = (ROOT / "tests/calm/srf-dec26-joined.txt").read_text()       # 9:25 PM, no $$ between the two sides of Hawaiʻi Island
@@ -54,7 +54,8 @@ def test_full_reading():
     b = P.block("Waikīkī Beach", FULL, "")
     t = text(b)
     assert "5:00 AM HST on Tuesday, December 1, 2026" in t
-    assert "waves near 2.3 ft" in t and "wind 12 mph from the east" in t
+    assert "surf near 2.3 ft" in t and "wind 12 mph from the east" in t and "surf up to 2.9 ft" in t
+    assert "The open sea off this shore had waves near 4.1 ft about 11 seconds apart." in t      # never as the surf at the beach
     assert "Missing from this reading" not in t
     assert "rewritten a few times a day, not live" in t
     assert not re.search(r"\bright now\b|\bnow\b", t, re.I)
@@ -62,11 +63,27 @@ def test_full_reading():
 
 
 def test_missing_values_are_named():
-    c = dict(FULL, period=None, air=None, uv_max=None)
+    c = dict(FULL, sea=None, air=None, uv_max=None)
     t = text(P.block("Waikīkī Beach", c, ""))
-    assert "Missing from this reading: wave period, air temperature, UV index." in t
-    assert "°F" not in t
+    assert "Missing from this reading: the open sea, air temperature, UV index." in t
+    assert "°F" not in t and "seconds apart" not in t
 
+
+def test_a_harbor_has_no_surf():
+    """The server leaves out a harbor, because breakwaters stand between it and the open sea. A beach whose sea was not read is another thing."""
+    c = P.reading(FIXTURE["forecast"], ())
+    t, box = text(P.block("Kahului Harbor", c, "")), text(P.tldr("Kahului Harbor", (ROOT / "maui/today/kahului_harbor.html").read_text(), c, {}))
+    for x in (t, box):
+        assert P.HARBOR in x and "wind 12 mph" in x and not re.search(r"surf (near|up to)|Missing from|None", x), x
+    assert P.reading(FIXTURE["forecast"], None) is None and P.reading(FIXTURE["forecast"], [None] * 4) is None
+    me, near = ("a", "A", "/a", (20.8, -156.4), dict(FULL)), ("b", "B", "/b", (20.81, -156.4), c)
+    assert P.nearest(me, [me, near]) == [], "a harbor stands among the readings nearby"
+    served = json.loads(P.subprocess.run(["node", "--input-type=module", "-e", f"import B from '{ROOT}/netlify/functions/data/beach_surf.mjs';console.log(JSON.stringify(B))"], capture_output=True, text=True, check=True).stdout)
+    pages = {k: {p.stem for t, k2 in P.ISLES.items() if k2 == k for p in (ROOT / t).glob("*.html")} for k in served}
+    recs = [b["id"] for b in json.loads((ROOT / "netlify/functions/data/beaches.json").read_text())["beaches"]]
+    out = [i for i in recs if not any(i in s for s in served.values())]
+    assert out == ["kahului_harbor"], f"the server gives no surf for {out}"
+    assert all(set(served[k]) <= pages[k] for k in served), "the server names a beach that has no page"
 
 def test_no_made_up_time():
     t = text(P.block("Waikīkī Beach", dict(FULL, at=None), ""))
@@ -165,12 +182,12 @@ def test_snorkel_section():
         h = (ROOT / tree / f"{stem}.html").read_text()
         b = P.snorkel_now(tree, stem, FULL, {}, fc, tide)
         t = text(re.sub(r"<style>.*?</style>", "", b))
-        assert f"Snorkeling conditions at {label} today" in t and "2 to 4 ft Saturday morning" in t and "waves near 2.3 ft, wind 12 mph" in t and "high 1.9 ft" in t
+        assert f"Snorkeling conditions at {label} today" in t and "2 to 4 ft Saturday morning" in t and "surf near 2.3 ft, wind 12 mph" in t and "high 1.9 ft" in t
         assert "we have no reading for it" in t and "alert" not in t.lower(), "a day without an alert must not mention one"
         shown = re.sub(r"<div data-nosnippet>.*?</div></div>", "", b) if "</div></div>" in b else re.sub(r"<div data-nosnippet>.*?</div>.*?</div>", "", b)
         assert not re.search(r"\d (?:ft|mph)|[AP]M", text(shown)), "a dated line is open to previews"
         under = text(re.sub(r"<style>.*?</style>", "", P.snorkel_now(tree, stem, FULL, surf, fc, tide)))
-        assert "High Surf Warning in effect until 12:00 PM HST Sunday, December 27" in under and "Stay out of the water" in under and " ft Saturday" not in under and "waves near" not in under
+        assert "High Surf Warning in effect until 12:00 PM HST Sunday, December 27" in under and "Stay out of the water" in under and " ft Saturday" not in under and "surf near" not in under
         once = P.with_snorkel(h, b)
         assert once.count('id="snorkel-now"') == 1 and P.with_snorkel(once, b) == once and once.index("<!-- /convert -->") < once.index('id="snorkel-now"')
         house_rules(b, "snorkel section")
@@ -363,6 +380,10 @@ def test_nearby_kauai_pick_and_guarded_first():
     assert "Poʻipū" not in t, "only the three nearest"
     assert "ʻAnini read calmer at that time" in t
     house_rules(h, "nearby kauai")
+    for out, calm in ((2.9, True), (3.0, False)):                             # the sea outside the reef of the lowest one
+        near = [o if o[0] != "anini" else o[:4] + (dict(o[4], outside=out),) for o in sp]
+        assert ("calmer" in text(P.nearby_html(sp[0], near, True, {"kee"}, NONE)).lower()) is calm, out
+    assert P.reading({"current": {"wind_speed_10m": 5}}, [1.2, 2, 6, 9, 3.4])["outside"] == 3.4 and P.reading({"current": {"wind_speed_10m": 5}}, [1.2, 2, 6, 9])["outside"] is None
 
 
 def test_nothing_is_calmer_under_an_alert():
@@ -442,7 +463,7 @@ def test_tsunami_and_storm_alerts_go_by_island():
             assert not re.search("Tsunami|Hurricane|Tropical", lead) and ("High Surf" in lead) == ("High Surf" in a.get("ev", "")), lead
             assert "calmer" not in text(P.nearby_html(_spots()[0], _spots(), True, {"kee"}, dict(NONE, hanalei=a))).lower()
             sn = text(P.snorkel_now("today", "tunnels", FULL, a, "NWS surf forecast: 1 to 2 ft.", ""))
-            assert ("waves near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
+            assert ("surf near" in sn) == (not a.get("ev")) and (not a.get("call") or f"{want} in effect" in sn and a["call"] in sn), sn
             seen.add(want)
         ans = P.calm_answers(now, {"today": _hub(now)}, c["features"])["today"]
         land, want = text(P.landing_block("Kauaʻi", "today", ans, now)), c["big"]["kauai"]
@@ -567,8 +588,8 @@ def test_state_water_advisories():
     fc = "NWS surf forecast for north facing shores: 2 to 4 ft Saturday morning (official: X)."
     foul = {"line": ["State brown water advisory, posted December 1 for Tunnels and still open on December 2, 2026"], "said": [], "out": True}
     shut, some_ = (text(P.snorkel_now("today", "tunnels", FULL, {}, fc, "", w)) for w in (foul, {**foul, "out": False}))
-    assert "State brown water advisory, posted December 1" in shut and "Stay out of the water." in shut and " ft Saturday" not in shut and "waves near" not in shut, shut
-    assert "2 to 4 ft Saturday" in some_ and "waves near" in some_
+    assert "State brown water advisory, posted December 1" in shut and "Stay out of the water." in shut and " ft Saturday" not in shut and "surf near" not in shut, shut
+    assert "2 to 4 ft Saturday" in some_ and "surf near" in some_
 
     # What this script writes, the daily job also commits.
     job = (ROOT / ".github/workflows/daily-freshness.yml").read_text()
@@ -671,8 +692,8 @@ def test_new_beach_builder_leaves_built_pages_alone():
 
 
 def test_a_dropped_connection_is_asked_again():
-    f, m = {"current": {"wind_speed_10m": 9, "time": "2026-12-20T05:00"}, "daily": {}}, {"current": {"wave_height": 3.1}, "daily": {}}
-    points = [(20.0 + i / 100, -156.0) for i in range(45)]      # two groups: 40 and 5
+    f, surf = {"current": {"wind_speed_10m": 9, "time": "2026-12-20T05:00"}, "daily": {}}, {"maui": {"time": "2026-12-20T04:45", "b": {f"b{i}": [3.1, 3.4, 5, 9] for i in range(45)}}, "oahu": None}
+    points = [(20.0 + i / 100, -156.0, "maui", f"b{i}") for i in range(45)]      # two groups: 40 and 5
     kept, calls, naps = (P.get, P.time.sleep), [], []
 
     def run(drops):
@@ -683,19 +704,52 @@ def test_a_dropped_connection_is_asked_again():
             if len(calls) in drops:
                 raise OSError("dropped")
             n = url.split("latitude=")[1].split("&")[0].count(",") + 1
-            return [dict(m if "marine" in url else f) for _ in range(n)]
+            return [dict(f) for _ in range(n)]
         P.get, P.time.sleep = fake, naps.append
         try:
-            return P.fetch_readings(points)
+            return P.fetch_readings(points, surf)
         finally:
             P.get, P.time.sleep = kept
 
     good = run(())
-    assert all(r and r["wave"] == 3.1 for r in good) and len(calls) == 4 and sum(naps) == 2     # nothing waits on a good run
-    assert run((4,)) == good and naps.count(P.RETRY_AFTER[0]) == 1                               # the last call drops once
-    assert run((3, 5)) == good and [n for n in naps if n > 1] == list(P.RETRY_AFTER)             # and twice
-    out = run((3, 4, 5))
+    assert all(r and r["wave"] == 3.1 and r["at"] == "2026-12-20T04:45" for r in good) and len(calls) == 2 and sum(naps) == 2     # nothing waits on a good run
+    assert run((2,)) == good and naps.count(P.RETRY_AFTER[0]) == 1                               # the last call drops once
+    assert run((2, 3)) == good and [n for n in naps if n > 1] == list(P.RETRY_AFTER)             # and twice
+    out = run((2, 3, 4))
     assert out[:40] == good[:40] and out[40:] == [None] * 5                                      # three times: those beaches have none
+    points[0] = points[0][:2] + ("oahu", "b0")                                                   # no surf for that island: no reading, wind or not
+    out = run(())
+    assert out[0] is None and out[1:] == good[1:]
+
+
+def test_the_surf_is_asked_for_by_island():
+    """One answer of our server for each island. An old one is no answer, one with a gap is asked for again, and what came in the end counts."""
+    now, kept, calls, naps = P.datetime.datetime(2026, 12, 20, 6, 0, tzinfo=P.HST), (P.get, P.time.sleep), [], []
+    full, gap, dead = {"a": [1.2, 1.4, 4, 8]}, {"a": [1.2, 1.4, 4, 8], "b": [None] * 4}, None
+
+    def run(plan):
+        calls.clear(); naps.clear()
+
+        def fake(url, timeout=25):
+            k = url.split("island=")[1]
+            calls.append(k)
+            assert url == P.SITE + "/api/wx?k=surf&island=" + k
+            at, b = (plan.get(k) or [("05:45", full)])[min(calls.count(k), len(plan.get(k) or [0])) - 1]
+            if b == "drop":
+                raise OSError("dropped")
+            return {"at": "x", "time": f"2026-12-20T{at}", "b": b} if b else {"at": "x", "b": None}
+        P.get, P.time.sleep = fake, naps.append
+        try:
+            return {k: v and v["b"] for k, v in P.fetch_surf(now).items()}
+        finally:
+            P.get, P.time.sleep = kept
+    every = dict.fromkeys(P.ISLES.values(), full)
+    assert run({}) == every and sorted(calls) == sorted(every) and naps == [0]                    # nothing waits on a good run
+    assert run({"maui": [("05:45", "drop"), ("05:45", full)]}) == every and calls.count("maui") == 2 and len(calls) == 5
+    assert run({"maui": [("05:45", dead), ("03:45", full), ("05:45", full)]}) == every and naps == [0, *P.SURF_AFTER]
+    assert run({"maui": [("03:45", full)]}) == dict(every, maui=None) and calls.count("maui") == 3       # older than two hours, three times
+    assert run({"oahu": [("05:45", gap)]}) == dict(every, oahu=gap) and calls.count("oahu") == 3          # the gap stays, the rest is used
+    assert run({"oahu": [("05:45", gap), ("05:45", "drop")]}) == dict(every, oahu=gap)
 
 
 def test_the_alerts_are_kept_for_an_outage():
@@ -711,7 +765,7 @@ def test_the_alerts_are_kept_for_an_outage():
     page = "today/hanalei.html"
     one = {page: (ROOT / page).read_text()}
     # The job as it runs each morning, with these answers of the network in place of the real ones.
-    names = ("fetch_readings", "fetch_alerts", "fetch_tides", "fetch_water")
+    names = ("fetch_surf", "fetch_readings", "fetch_alerts", "fetch_tides", "fetch_water")
     real, read, argv, tree, root = [getattr(P, n) for n in names], SF.read, sys.argv, P.TREES, P.ROOT
 
     def job(list_, *flags):
@@ -720,7 +774,7 @@ def test_the_alerts_are_kept_for_an_outage():
         for f in (page, "netlify/functions/data/beaches.json", "assets/calm-now.js"):
             (tmp / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / f, tmp / f)
-        P.fetch_readings, P.fetch_alerts = lambda pts: [P.reading(FIXTURE["forecast"], FIXTURE["marine"]) for _ in pts], lambda: (None if list_ is None else [], list_)
+        P.fetch_surf, P.fetch_readings, P.fetch_alerts = lambda now: {}, lambda pts, surf: [P.reading(FIXTURE["forecast"], FIXTURE["surf"]) for _ in pts], lambda: (None if list_ is None else [], list_)
         P.fetch_tides, P.fetch_water, SF.read = lambda day: {}, lambda: {}, lambda get: None
         P.ROOT, P.TREES, sys.argv = tmp, {"today": tree["today"]}, ["x", *flags]
         try:
@@ -768,17 +822,17 @@ def test_tldr_box():
     open_end = P.tldr("X", h, c, dict(ev="High Surf Warning", now=True, end=False, **{"from": 0, "to": 0}))
     for b in (box, hb, open_end, P.tldr("X", h, c, {}, fc=line), P.tldr("X", h, None, {}, "5:00 AM HST")):
         shown = b.replace(hide(b), "")
-        assert not re.search(r"at a glance|waves near|surf forecast for|closed today|No reading|No NWS", shown), shown
+        assert not re.search(r"at a glance|surf near|surf forecast for|closed today|No reading|No NWS", shown), shown
         assert "Lifeguard: " in shown and "Know: " in shown and "Lifeguard: " not in hide(b)
     assert "No NWS surf alert in effect" in hide(P.tldr("X", h, c, {})) and "High Surf Warning in effect (official" in hide(open_end)
     # The official word first: the alert, then the forecast, then our own reading.
     full = text(P.tldr("X", h, c, dict(ev="High Surf Advisory", now=True, end=True, **{"from": 0, "to": MS("2026-12-21T06:00")}), fc=line))
-    order = [full.index(x) for x in ("NWS surf alert: High Surf Advisory", "Today at a glance", "NWS surf forecast for", "Our reading off this beach: waves near 2.3 ft", "so the two differ", "Lifeguard: ")]
+    order = [full.index(x) for x in ("NWS surf alert: High Surf Advisory", "Today at a glance", "NWS surf forecast for", "Our reading for this beach: surf near 2.3 ft", "Ours is the sea that reaches this beach", "Lifeguard: ")]
     assert order == sorted(order) and full.strip().startswith("NWS surf alert"), full
     quiet = text(P.tldr("X", h, c, {}, fc=line))
-    assert quiet.index("NWS surf forecast for") < quiet.index("No NWS surf alert in effect") < quiet.index("Our reading off this beach")
-    assert "so the two differ" not in P.tldr("X", h, c, {})             # nothing to compare without a forecast
-    assert "It is the height of the open sea" in P.tldr("X", h, c, {}) and "It is the height of the open sea" not in P.tldr("X", h, c, {}, fc=line)
+    assert quiet.index("NWS surf forecast for") < quiet.index("No NWS surf alert in effect") < quiet.index("Our reading for this beach")
+    assert "The forecast is the full face" not in P.tldr("X", h, c, {})             # nothing to compare without a forecast
+    assert "It is the sea that reaches this beach" in P.tldr("X", h, c, {}) and "It is the sea that reaches this beach" not in P.tldr("X", h, c, {}, fc=line)
 
 
 OMR = """SXHW80 PHFO 290115
@@ -821,7 +875,7 @@ def test_what_lifeguards_saw():
     c, said = dict(FULL, at="2026-12-28T17:00"), S.said(w, at(28, 18))
     box = P.tldr("X", h, c, {}, fc="NWS surf forecast for south facing shores: 1 to 3 ft.", seen=said)
     shown = text(box)
-    assert shown.index("NWS surf forecast") < shown.index("Seen at the beach") < shown.index("It can have changed since.") < shown.index("Our reading off this beach")
+    assert shown.index("NWS surf forecast") < shown.index("Seen at the beach") < shown.index("It can have changed since.") < shown.index("Our reading for this beach")
     assert "Seen at" not in box.replace(re.search(r"<div data-nosnippet>(.*?)</div>", box, re.S)[1], ""), "a dated line is open to previews"
     assert '<p class="seen"' in box and "[data-surf=soon]) .seen{display:none}" in box
     assert "Seen at the beach" in P.tldr("X", h, None, {}, "5:00 AM HST", seen=said)           # it does not hang on the wave model

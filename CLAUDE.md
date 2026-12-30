@@ -52,9 +52,20 @@ read at an offset around the hit.
   `node scripts/calm_now.mjs --asset`, then `node tests/calm/run.mjs` and `python3 scripts/test_prerender_conditions.py`.
 - 31 beach pages say what lifeguards or observers saw that morning, from the Weather Service's Surf Observations (`scripts/surf_seen.py`, once a day at
   3:15 PM, so the evening run writes it and the line goes 24 hours after it was seen). It stands in the glance box on a day without an alert only, and the browser
-  hides it when one comes up. Our own number on a beach page is the height of the open sea, and is called that: from Dec 22 to 28 2026 the page of Waikīkī gave
-  some 4 ft on seven mornings on which 0 to 2 were seen. The app has a height of its own for each beach (`effShore`), which these pages do not use. A beach whose
-  park is closed comes out of `PLACES`. After a change run `python3 scripts/test_prerender_conditions.py`.
+  hides it when one comes up. A beach whose park is closed comes out of `PLACES`. After a change run `python3 scripts/test_prerender_conditions.py`.
+- Our own number on the beach pages, on the calm lists and in what ChatGPT and Claude get is the app's surf at that beach. `/api/wx?k=surf&island=kauai`
+  (`surfReadings` in `netlify/functions/wx.mjs`) gives four numbers for each: the surf now, its highest today, the open sea off the beach's side and the seconds
+  between two waves, and behind a reef or a breakwater a fifth, the same reading without what the reef takes: the sea outside it. It has the app's points, the app's math (`scripts/embed_surf.inc.js`) and the beaches of `netlify/functions/data/beach_surf.mjs`, which
+  `node scripts/build_embed_data.mjs` writes from the records. Until Dec 29 2026 all of these gave the open sea at the pin as our reading: 4.1 feet and "stay
+  out" at Waikīkī, with 0.6 in the app and 0 to 1 seen by the lifeguards all week. On 90 of their reports that number was 2.95 feet off on average and the app's
+  2.1. The open sea is still told, in words that say where it stands. From 2 feet a page calls the surf elevated and from 3 high, sheltered beach or not, and so
+  does a partner card. Neither reads calm with 3 feet or more outside the reef, because the currents at its edge and in the channels go by that sea. On 181 days
+  of the University of Hawaiʻi's wave model 3 feet or more stood at the beach on 5.5 of 100 days on which a page would be green with that rule, and on 12.4
+  without it. The app itself has no such rule, so on those days a page is the more careful of the two. A card goes by the app's number when it is fresh and has the point off the beach's own side in it, and else by the higher of that
+  number and the open sea. A harbor (`harbor` on its record: Kahului) has no surf anywhere, because the breakwaters stand between it and the sea. After a
+  change to the math or to a `facing`, `reef`, `swell_facing` or `swell_side` run `node scripts/build_embed_data.mjs`, `python3 scripts/sync_nws_copies.py`,
+  `node scripts/calm_now.mjs --asset` and `--pages`, then `node tests/plan-shore/run.mjs`, which holds the list to the map, `node tests/mcp/run.mjs`,
+  `node tests/calm/run.mjs`, `cards.mjs` and `today.mjs` in `tests/nws/` and `python3 scripts/test_prerender_conditions.py`.
 - The live map near the top of the pages people land on from search is written by `scripts/live_map.py` between `<!-- live-map -->` marks and
   loaded by `live-map.js`. The daily builders write their pages afresh, so the daily job runs the script after them.
   The frame is the app itself: `/?ref=w-page` plus a view (`at=` a beach, or with `tab=` a trail, activity or market,
@@ -656,8 +667,8 @@ read at an offset around the hit.
   (`T0` to `T1`) and reads about a foot low: check it against a summer of lifeguard reports before April 2027. After a change to `REEF`, to `reefFactor` or to a `reef`
   run `python3 scripts/sync_nws_copies.py`, `node scripts/build_embed_data.mjs` and `node scripts/tour_day.mjs --asset`, change `dashboard.html` by hand, then run
   the test of the next paragraph, `node tests/tours/run.mjs` and `node tests/dashboard/run.mjs`.
-- The wave height is worked out the same way in five places, and `node tests/plan-shore/run.mjs` holds the other four to the map: the partner cards
-  (`scripts/embed_surf.inc.js`, the directions in `scripts/build_embed_data.mjs`), the two older copies of the app (`WAVE HEIGHT COPY` and `BEACH SCORE COPY`,
+- The wave height is worked out the same way in six places, and `node tests/plan-shore/run.mjs` holds the other five to the map: the partner cards
+  (`scripts/embed_surf.inc.js`, the directions in `scripts/build_embed_data.mjs`), our server's list for the pages and the connector (`k=surf`), the two older copies of the app (`WAVE HEIGHT COPY` and `BEACH SCORE COPY`,
   written by `scripts/sync_nws_copies.py`) and the Dashboard (`effShore(R,b)` there, `sf` and `sh` in its table). The Dashboard reads the sea off each shore of
   Kauaʻi, now and by the hour, from `/api/wx?k=hours&island=kauai` (`hours` in `netlify/functions/wx.mjs`). Until Dec 27 2026 it read one point off Līhuʻe for
   the whole island and gave Hanalei under 1.5 feet on days when the map gave 4 or more.

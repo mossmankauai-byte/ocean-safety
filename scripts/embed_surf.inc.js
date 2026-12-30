@@ -7,9 +7,9 @@
   function fin(v){return typeof v==='number'&&isFinite(v);}
   function hCal(h){return Math.max(h,h*SC.f);}
   function cosTo(d,b){var a=(d-b.fc+360)%360;return Math.cos((a>180?a-360:a)*Math.PI/180);}
-  // b.bn marks a beach on a west side: long north swell bends on for each way it is open between N.faceLo and N.faceHi (the app's BEND rule).
+  // b.bn marks a beach on a west side: long north swell bends on for each way it is open between N.faceLo and N.faceHi (the app's BEND rule), not to the inside of a reef.
   function flr(d,T,b){
-    var N=SC.n;if(!b.bn||b.fc<N.faceLo||b.fc>N.faceHi||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
+    var N=SC.n;if(!b.bn||b.rf||b.fc<N.faceLo||b.fc>N.faceHi||!fin(T)||(d<N.swLo&&d>N.swHi))return SC.fl;
     function u(x){return Math.max(0,Math.min(1,x));}
     return SC.fl+(N.peak-SC.fl)*u((T-N.T0)/(N.T1-N.T0))*u((N.offNone-Math.abs((d-b.fc+540)%360-180))/(N.offNone-N.offFull));
   }

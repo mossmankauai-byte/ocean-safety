@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local test for the OceanSafe assistant connector (netlify/functions/mcp.mjs).
-// No network: Open-Meteo, the National Weather Service, NOAA and our own list of the State's water advisories are mocked.
+// No network: Open-Meteo, the National Weather Service, NOAA, our own list of the State's water advisories and our own surf at each beach are mocked.
 // Run from the repo root:  node tests/mcp/run.mjs
 // Add --card-sample <file> to also write one tool result, for a look at the card.
 //
@@ -34,8 +34,13 @@ const WANT = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/nws/expected.json
 const marineAlert = (now) => ({ features: [{ properties: { id: 'sca', event: 'Small Craft Advisory', headline: 'Small Craft Advisory', status: 'Actual', messageType: 'Alert', ends: new Date(now + 864e5).toISOString(), geocode: { UGC: ['PHZ116'] } } }] });
 const nws = { state: { features: CASES.find((c) => c.name === 'dec16_warning').features }, point: marineAlert(NOW) };
 // Our own list of the State's open water advisories (/api/water?k=adv): by island, or 'down', 'hangs' or an answer to give as it is.
-const DRY = { kauai: [], maui: [], oahu: [], hawaii: [] }, state = { water: DRY };
-const asked = [], nwsAsked = [], waterAsked = [];
+const DRY = { kauai: [], maui: [], oahu: [], hawaii: [] }, state = { water: DRY, surf: 'ok' };
+// The surf at every beach of an island (/api/wx?k=surf&island=): now, highest today, open sea, seconds apart. Each beach has a number of its
+// own, so that one given for another shows. state.surf: 'ok', 'down', 'old' for a reading of two hours and a minute ago, 'none' when the sea
+// did not answer, 'gap' for an island whose beaches were not read.
+const { default: SPOTS } = await import(path.join(ROOT, 'netlify/functions/data/beach_surf.mjs'));
+const surfFeet = (island, id) => { const n = Object.keys(SPOTS[island]).indexOf(id) / 10; return [+(0.5 + n).toFixed(1), +(1.6 + n).toFixed(1), 4.6, 11.5, ...(SPOTS[island][id].rf ? [+(2.6 + n).toFixed(1)] : [])]; };
+const asked = [], nwsAsked = [], waterAsked = [], surfAsked = [];
 const hang = (opts) => new Promise((_, no) => { // the timer keeps Node running until the connector gives up
   const up = setTimeout(() => {}, 2e4);
   opts.signal.addEventListener('abort', () => { clearTimeout(up); no(new Error('timed out')); });
@@ -49,6 +54,13 @@ globalThis.fetch = async (url, opts) => {
     if (state.water === 'down') return new Response('{}', { status: 503 });
     if (state.water === 'hangs') return hang(opts);
     return new Response(JSON.stringify(state.water.raw || { at: new Date(Date.now()).toISOString(), adv: state.water }), { status: 200 });
+  }
+  const isle = /^https:\/\/oceansafety\.app\/api\/wx\?k=surf&island=(\w+)$/.exec(String(url));
+  if (isle) {
+    surfAsked.push(isle[1]);
+    if (state.surf === 'down') return new Response('{}', { status: 502 });
+    const time = new Date(Date.now() - 36e6 - (state.surf === 'old' ? 121 : 20) * 6e4).toISOString().slice(0, 16);
+    return new Response(JSON.stringify({ at: new Date(Date.now()).toISOString(), time, b: state.surf === 'none' ? null : Object.fromEntries(Object.keys(SPOTS[isle[1]]).map((id) => [id, state.surf === 'gap' ? [null, null, null, null] : surfFeet(isle[1], id)])) }), { status: 200 });
   }
   if (host === 'api.weather.gov') {
     const kind = String(url).includes('point=') ? 'point' : 'state';
@@ -686,6 +698,35 @@ check(sp.species && /Past records/.test(sp.note), 'species', 'nēnē not found, 
     const r = await rpc('tools/call', { name: tool, arguments: { beach: b.id, island: b.island } }), said = get(r.structuredContent) || '';
     check(said.includes(b.hazard) && said.includes(b.caution), `${tool} ${b.id}`, 'leaves out the hazard or the caution');
   }
+}
+
+// ── the surf: the number of the app at that beach, and the open sea only under its own name ──
+{
+  const ask = async (args) => (await rpc('tools/call', { name: 'get_beach_conditions', arguments: args })).structuredContent, isle = (id) => Object.keys(SPOTS).find((k) => id in SPOTS[k]);
+  const OPEN = /never give it as the surf at the beach/;
+  let told = 0; const sea = (r, where) => check(r.readings.open_sea?.wave_height_ft === 4.6 && r.readings.open_sea.swell_height_ft === 3.6 && OPEN.test(r.readings.open_sea.note), where, `the open sea reads ${JSON.stringify(r.readings.open_sea)}`);
+  const none = (r, where) => check(!r.readings.surf && r.unavailable.includes('surf') && /could not be read \([^)]*surf/.test(r.note) && !/surf_height_ft|highest_today_ft/.test(JSON.stringify(r)), where, `the surf reads ${JSON.stringify(r.readings.surf)}, not read: ${r.unavailable}`);
+  for (const id of Object.values(SPOTS).flatMap((x) => Object.keys(x)).filter((x, i) => i % 5 === 0)) {
+    surfAsked.length = 0;
+    const r = await ask({ beach: id }), [now, most, , , out] = surfFeet(isle(id), id), where = `surf at ${id}`;
+    check(r.readings.surf.surf_height_ft === now && r.readings.surf.highest_today_ft === most && !r.unavailable.length && surfAsked.join() === isle(id), where, `reads ${JSON.stringify(r.readings.surf)}, asked for ${surfAsked}`);
+    // Behind a reef the sea outside it stands beside the surf, and from 3 feet on the answer says not to call the beach calm.
+    check(r.readings.surf.sea_outside_reef_ft === out && /do not call this beach calm/.test(r.readings.surf.note) === (out >= 3 && now < 3), where, `the sea outside the reef: ${JSON.stringify(r.readings.surf)}`); told += out >= 3 && now < 3;
+    sea(r, where);
+  }
+  check(told >= 5, 'the sea outside the reef', `told at ${told} beaches only`);
+  surfAsked.length = 0;
+  const ids = ['hanalei', 'poipu', 'wailea', 'waikiki', 'baldwin', 'anini'], l = await ask({ beaches: ids });
+  check(l.beaches.length === 6 && l.beaches.every((b, i) => b.now.startsWith(`Surf ${surfFeet(isle(ids[i]), ids[i])[0]} ft, wind 12 mph`) && !/Waves|4\.6/.test(b.now)), 'six beaches', `rows read ${l.beaches.map((b) => b.now).join(' | ')}`);
+  check(surfAsked.sort().join() === 'kauai,maui,oahu', 'six beaches', `the surf was asked for ${surfAsked.join()}, once for each island is enough`);
+  for (const how of ['down', 'old', 'none', 'gap']) { state.surf = how; const r = await ask({ beach: 'hanalei' }); none(r, `surf ${how}`); sea(r, `surf ${how}`); }
+  state.surf = 'ok';
+  const harbor = await ask({ beach: 'kahului_harbor' });
+  check(!harbor.readings.surf && /no surf for a harbor/.test(harbor.readings.no_surf) && !harbor.unavailable.length, 'the harbor', `reads ${JSON.stringify(harbor.readings)}, not read: ${harbor.unavailable}`);
+  const kept = FEEDS['marine-api.open-meteo.com']; FEEDS['marine-api.open-meteo.com'] = null;
+  const dry = await ask({ beach: 'hanalei' });
+  check(dry.readings.surf.surf_height_ft === surfFeet('kauai', 'hanalei')[0] && !dry.readings.open_sea && dry.unavailable.join() === 'open sea', 'the open sea not read', `reads ${JSON.stringify(dry.readings.surf)}, not read: ${dry.unavailable}`);
+  FEEDS['marine-api.open-meteo.com'] = kept;
 }
 
 // ── fail closed: with every feed down, no reading may be left in the answer ──
