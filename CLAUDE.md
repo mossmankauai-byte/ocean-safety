@@ -769,6 +769,14 @@ read at an offset around the hit.
 - On a pull request a browser gate of "Dashboard gates" runs only when a file it reads has changed. The lists are `INPUTS` in
   `.github/checks/gate-plan.py`. A gate that reads a file not on its list fails at its `--verify` step, which names the file:
   add it to `INPUTS`.
+- The Hawaiian night sky is the third tile of the Culture layer (`culture/sky.js`, fetched on the tap, or by `/?theme=culture&sky=1`). Names, texts and sources
+  are in `culture/sky/names.json`, star places in `culture/sky/stars.json` (`node scripts/build_sky_data.mjs <d3-celestial data folder>`). A name needs a source that
+  has it, and `kind` says whether it is an old name or one given in modern times. The words are ours: Stellarium's Hawaiian star lines are CC BY-SA and Bishop
+  Museum's sky maps may not be adapted, so neither is copied. Nobody from a Hawaiian organization has reviewed the texts yet (December 2026). A star's house on the
+  star compass goes by its declination, as in the tables of the Polynesian Voyaging Society. **Nothing there asks anyone to look at the sun or to point the camera at it.** By day a phone is
+  lined up by the moon or by its own shadow, which falls exactly opposite the sun, and within 30 degrees of the sun the picture and the names go away. The
+  layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (15 seconds; `--shots=DIR` saves pictures). A real compass and camera
+  can only be tried on a phone.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
