@@ -5,6 +5,7 @@ name: Page checks
 # in the numbers, so nobody can tell whether a search visitor ever landed there. And the
 # name is OceanSafe, one word, everywhere: a page that says it another way fails here.
 # And no page sends the visitor somewhere else as it loads: Google leaves such a page out.
+# And a search result shows the whole title and the whole description, a page that answers a question has it in its data, and no image lacks an alt.
 # And the alert on the pages people land on goes by the shores, the names and the words the app has today.
 # And no Kaua'i list names a place we have found closed, or drifts from the day its rows were read.
 # And a park notice reaches its page, comes off after its last day, and reads in Japanese and Hindi too.
@@ -46,6 +47,8 @@ jobs:
         run: node scripts/page_alert.mjs --check
       - name: The script of the brown water pages follows the words and the rule of the State's advisories
         run: node scripts/water_now.mjs --check
+      - name: Every page has a title of 60 characters, a description of 160, its questions in the data and a text for each image
+        run: python3 scripts/check_onpage.py && python3 scripts/page_faq.py --check
       - name: Every sitemap page stays on its own address
         run: python3 scripts/check_no_jump.py
       - name: Kaua'i lists name no closed place and match the day they were read

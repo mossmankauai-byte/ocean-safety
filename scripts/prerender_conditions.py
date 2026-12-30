@@ -51,6 +51,7 @@ import urllib.request
 import surf_forecast as SF
 import surf_seen as SEEN
 from no_road import apart
+from title_fit import MAX, pick
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
@@ -421,7 +422,9 @@ def beach_title(label, noswim=False):
     """Phase 3b search title for a listed page. No date: Google's copy is often a week old, and last week's date beside
     "today" reads as a page nobody keeps. Never "open" or "closed": the page has no official status to report.
     A page marked not a swimming beach never says swimming."""
-    return f"{label} today: live waves and wind reading" if noswim else f"{label} swimming conditions today: live waves and wind"
+    if noswim:
+        return f"{label} today: live waves and wind reading"
+    return pick(f"{label} swimming conditions today: live waves and wind", f"{label} swimming conditions today: live waves", limit=MAX)
 
 
 def hub_title(h):

@@ -22,6 +22,8 @@ import re
 import subprocess
 import sys
 
+from title_fit import fit, pick
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
 # Today in Hawaiʻi. The machines that build these pages keep UTC, where it is already tomorrow after 2 PM Hawaiʻi time.
@@ -71,6 +73,9 @@ L = {
         "islands": {"kauai": "काउआʻई", "maui": "माउई", "oahu": "ओʻआहू", "hawaii": "हवाई द्वीप (बिग आइलैंड)"},
         "title": "{name}, {island}: तैराकी, लाइफ़गार्ड, ख़तरे और पार्किंग | OceanSafe",
         "desc": "{island} के {side} में {name}। लाइफ़गार्ड: {lg}। किन ख़तरों का ध्यान रखें, पार्किंग, किसके लिए अच्छा है और स्थानीय सुझाव। आज की लहरें, हवा और ज्वार OceanSafe मानचित्र पर हिंदी में देखें। मुफ़्त, बिना लॉगिन।",
+        "desc_short": ["{island} के {side} में {name}। लाइफ़गार्ड: {lg}। ख़तरे, पार्किंग और स्थानीय सुझाव। आज की लहरें, हवा और ज्वार OceanSafe मानचित्र पर।",
+                       "{island} के {side} में {name}। लाइफ़गार्ड: {lg}। ख़तरे, पार्किंग और स्थानीय सुझाव। मानचित्र पर आज की लहरें।",
+                       "{island} के {side} में {name}। लाइफ़गार्ड: {lg}। ख़तरे, पार्किंग और स्थानीय सुझाव।", "{name}, {island}। लाइफ़गार्ड: {lg}। ख़तरे, पार्किंग और स्थानीय सुझाव।"],
         "lg": {"full_time": "रोज़ लाइफ़गार्ड", "seasonal_active": "लाइफ़गार्ड हमेशा नहीं", "none": "लाइफ़गार्ड नहीं"},
         "shut": "अगली सूचना तक पार्क बंद है ({by} की {on} की सूचना)", "by": {"County of Kauaʻi": "काउआʻई काउंटी"},
         "acts": {"swim": "तैराकी", "snorkel": "स्नॉर्कल", "surf": "सर्फ़िंग", "walk": "सैर", "photography": "फ़ोटो", "tidepools": "टाइडपूल",
@@ -92,8 +97,8 @@ L = {
         "a_rip": "OceanSafe मानचित्र पर इस जगह के पास के रिप करंट और रीफ़ चैनल दिखाए गए हैं। धारा में फँसें तो उसके ख़िलाफ़ न तैरें, पानी पर टिके रहें, हाथ हिलाएँ और मदद के लिए पुकारें।",
         "note": "OceanSafe रिकॉर्ड और रीडिंग बताता है, सुरक्षा का फ़ैसला नहीं। हालात हर घंटे बदलते हैं। लाइफ़गार्ड के पास तैरें, और संदेह हो तो पानी से दूर रहें।",
         "en_link": "English",
-        "hub_title": "हवाई के बीच: लाइफ़गार्ड, ख़तरे और पार्किंग (काउआʻई, ओʻआहू, माउई, बिग आइलैंड) | OceanSafe",
-        "hub_desc": "हवाई के चार द्वीपों के {n} बीच हिंदी में: लाइफ़गार्ड और उनका समय, किन ख़तरों का ध्यान रखें, पार्किंग और किसके लिए अच्छा। आज की लहरें OceanSafe मानचित्र पर। मुफ़्त, बिना लॉगिन।",
+        "hub_title": "हवाई के बीच: चार द्वीपों के लाइफ़गार्ड, ख़तरे और पार्किंग",
+        "hub_desc": "हवाई के चार द्वीपों के {n} बीच हिंदी में: लाइफ़गार्ड और उनका समय, किन ख़तरों का ध्यान रखें, पार्किंग। आज की लहरें OceanSafe मानचित्र पर। मुफ़्त, बिना लॉगिन।",
         "hub_h1": "हवाई के बीच",
         "hub_lead": "काउआʻई, ओʻआहू, माउई और हवाई द्वीप के {n} बीचों के लिए लाइफ़गार्ड, ख़तरे और पार्किंग की जानकारी। आज के हालात मानचित्र पर देखें।",
         "hub_cta": "OceanSafe मानचित्र हिंदी में खोलें",
@@ -248,8 +253,11 @@ def beach_page(b, lang, D, others):
     acts = [] if shut else [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
     url, en = page_url(b, lang), english_url(b)
     alts = [("ja", page_url(b, "ja")), ("hi", page_url(b, "hi"))] + ([("en", en), ("x-default", en)] if en else [("x-default", page_url(b, "ja"))])
-    title = t["title"].format(name=name, island=island)
-    desc = t["desc"].format(name=name, island=island, side=side, lg=lg)
+    line = t["title"]
+    if b.get("hazard_only") or "swim" not in b.get("good_for", []):   # no "swimming" in the title of a place that is not for it
+        line = line.replace("तैराकी, ", "")
+    title = fit(line.format(name=name, island=island))
+    desc = pick(*(x.format(name=name, island=island, side=side, lg=lg) for x in [t["desc"], *t.get("desc_short", [])]))
     mp = map_link(b, lang)
 
     qa = [(t["q_today"].format(name=name), t["a_today"].format(lg=lg_line))]

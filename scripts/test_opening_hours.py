@@ -179,7 +179,7 @@ def the_pages(places, every):
         graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)[1])["@graph"]
         qa = [(q["name"], q["acceptedAnswer"]["text"]) for g in graph if g["@type"] == "FAQPage" for q in g["mainEntity"]]
         about = next(g["about"] for g in graph if g["@type"] == "WebPage")
-        ok(len(title) <= 65, f"{who}: its title has {len(title)} characters")
+        ok(len(title) <= 60, f"{who}: its title has {len(title)} characters")
         if p.get("shut"):
             ok(qa[0][1].startswith("No, by what we read"), f"{who}: closed for now, and its first answer is {qa[0][1][:80]}"); continue
         if not x:
@@ -297,7 +297,7 @@ def markets(places):
             for fn, a in ((MP.markets_today, (key, it["markets"], "")), (MP.rainy_day, (key, it["acts"], it["markets"], ""))):
                 url, h = fn(*a); t = text(re.sub(r"<script.*?</script>|<style.*?</style>", " ", h, flags=re.S)); who = f"{url} on {d}"; title, desc = (html.unescape(re.search(r, h)[1]) for r in (r"<title>(.*?)</title>", r'name="description" content="(.*?)"'))
                 on = MP.on_day(it["markets"], MP.dow(d)); n += len(on)
-                ok(len(desc) <= 160 or fn is MP.rainy_day, f"{who}: its description has {len(desc)} characters")
+                ok(len(title) <= 60 and len(desc) <= 160, f"{who}: its title has {len(title)} characters, its description {len(desc)}")
                 if big and on: ok(big in t and not re.search(r"markets? (?:is|are) open today|Open today,|markets open today,", t), f"{who}: a market is called open on {big}")
                 if big: ok("open today" not in (title + desc if fn is MP.markets_today else "").lower() or not on, f"{who}: title or description call a market open on {big}: {title} / {desc}")
                 else: ok("regular day" not in t and " is " + "New Year's Day, when some" not in desc, f"{who}: a day like others is treated as a holiday")

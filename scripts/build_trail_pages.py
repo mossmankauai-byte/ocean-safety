@@ -42,7 +42,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import MAX, fit, pick  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 import build_place_pages as P  # noqa: E402
@@ -197,7 +197,7 @@ def search_text(t, lab, short):
     title = f"{name}, {lab}: length, climb, parking and trail map | OceanSafe"
     if shut:
         ends = [f"{who}: {shut}{end}" for who in (f"{name}, {lab}", name) for end in (", latest notice and trail map", ", trail map", "")]
-        title = next(x for x in ends if len(x) <= 65)
+        title = pick(*ends, limit=MAX)
     if note:
         # A notice to check something is told whole or not at all: its first sentence alone can say the opposite.
         told = [note] + ([note.split(". ")[0].rstrip(".") + "."] if shut else [])
@@ -208,7 +208,9 @@ def search_text(t, lab, short):
                 desc = f"{name} on {lab}. {x}{end}"
                 if len(desc) <= 160:
                     return title, desc
-    return title, f"{name} on {lab}: {short or 'what the trail is like'}. Parking, what to watch for, and a link that opens the live map on this trail."
+    is_ = f"{name} on {lab}: {short or 'what the trail is like'}."
+    return title, pick(*(is_ + x for x in (" Parking, what to watch for, and a link that opens the live map on this trail.",
+                                           " Parking, what to watch for and a live map of this trail.", " Parking, what to watch for and a map.", " Parking and a map.", "")))
 
 
 def row(key, t, first=""):
@@ -410,7 +412,7 @@ def list_page(key, lst, others, style, total):
     for show in (3, 2, 1):
         desc = (f"{h1}: {', '.join(T.clean(t['name']) for t in first[:show])} and {n - show} more. "
                 "Length, climb, time and parking for each, from OceanSafe's records.")
-        if len(desc) <= 200:
+        if len(desc) <= 160:
             break
     cta = (f'<a class="cta" href="/?island={isl["app"]}">See {e(lab)} live in OceanSafe →'
            f'<small>Trails, beaches and today\'s conditions on one map. Free, no signup</small></a>')

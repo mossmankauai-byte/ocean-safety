@@ -133,7 +133,7 @@ def test_pages(recs):
                 h = page.read_text(encoding="utf-8")
                 ok(f"It runs {MT.runs(m)}." in words(h), f"{page.relative_to(ROOT)}: does not say it runs {MT.runs(m)}")
                 t = html.unescape(re.search(r"<title>([^<]*)</title>", h).group(1))
-                ok(len(t) <= 65, f"{page.relative_to(ROOT)}: the title is {len(t)} characters")
+                ok(len(t) <= 60, f"{page.relative_to(ROOT)}: the title is {len(t)} characters")
             ok(f"{name} {MT.when(m)}" in hub, f"{f}/markets: the list does not say {name} runs {MT.when(m)}")
             for d in range(7):
                 slot, group = MT.on(m, d), groups.get(MT.DAYS[d], "")

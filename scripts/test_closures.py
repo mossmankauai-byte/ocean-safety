@@ -111,7 +111,7 @@ def the_pages():
             f = a.strip("/")
             ok(not f or any((ROOT / x).is_file() for x in (f, f + ".html", f + "/index.html")), f"{rel}: links to {a}, which is no page")
         desc = P.LEAD_RE.sub("", html.unescape(re.search(r'<meta name="description" content="([^"]*)"', h)[1]), count=1)
-        ok(len(desc) <= 160 and desc.startswith(f"As of {C.human(C.READ)}: ") and len(html.unescape(re.search(r"<title>(.*?)</title>", h)[1])) <= 65, f"{rel}: its title or its search description: {desc}")
+        ok(len(desc) <= 160 and desc.startswith(f"As of {C.human(C.READ)}: ") and len(html.unescape(re.search(r"<title>(.*?)</title>", h)[1])) <= 60, f"{rel}: its title or its search description: {desc}")
         for x in C.DATA["islands"][k]["parks"]:
             ok(f'href="{T.e(x["url"])}"' in parts["parks"][1], f"{rel}: {C.name(k, x)} without its source")
 

@@ -131,7 +131,9 @@ def names_areas(isl, m):
 
 
 def title_of(isl, m):
-    return f"{ISL[isl]['head']} Weather in {MONTHS[m]}: {TAIL_AREAS[isl] if names_areas(isl, m) else TAIL_PLAIN}"
+    # A long month drops the "and" and keeps every area, so the test above still compares the same two endings.
+    t = f"{ISL[isl]['head']} Weather in {MONTHS[m]}: {TAIL_AREAS[isl] if names_areas(isl, m) else TAIL_PLAIN}"
+    return t if len(t) <= 60 else ", ".join(t.rsplit(" and ", 1))
 
 
 def deg(v):

@@ -26,9 +26,11 @@ import re
 import subprocess
 import sys
 import urllib.request
+from html import unescape
 
 import build_shore_pages as SH
 import wave_months as W
+from title_fit import pick
 
 T, S, e = SH.T, SH.S, SH.e
 ROOT, SITE, TODAY = SH.ROOT, SH.SITE, SH.TODAY
@@ -66,7 +68,7 @@ PAGE = {
     "/kauai/tours/na-pali-boat-conditions-today": dict(
         key="kauai", name="Nā Pali Coast boat conditions", h1="Nā Pali Coast boat tour conditions today",
         title="Nā Pali Coast Conditions Today for Boat Tours: Sea and Wind",
-        desc="How the sea looks off the Nā Pali Coast for a boat tour, today and the days ahead: wave height, wind, surf alerts and the limits we use.",
+        desc="How the sea looks off the Nā Pali Coast for a boat tour, today and the days ahead: waves, wind and alerts.", tail="Waves, wind and surf alerts, today and the days ahead.",
         sea=[("polihale", "off Polihale, where the cliffs begin on the west side"), ("kee", "off Keʻe, at the north end")], trip="a Nā Pali Coast boat trip", coast="the Nā Pali Coast",
         more=["Boats go out along this coast from the west side all year. From Hanalei they go in the calmer months, about March to October, because winter swell comes from the north.",
               "Most of the coast has no road. When the sea is too big, the cliffs can still be seen from the lookouts at Kōkeʻe and from the air."],
@@ -75,8 +77,8 @@ PAGE = {
                ("/kauai/tours/kauai-helicopter-weather-today", "Kauaʻi helicopter weather today")]),
     "/maui/tours/maui-boat-conditions-today": dict(
         key="maui", name="Maui boat tour conditions", h1="Maui boat tour conditions today: Molokini, Lānaʻi and West Maui",
-        title="Maui Boat Tour Conditions Today: Molokini, Lānaʻi, Kāʻanapali",
-        desc="How the sea looks for a boat trip on Maui, today and the days ahead: Molokini, Lānaʻi, the Kāʻanapali sunset sail and kayaks at Mākena.",
+        title="Maui Boat Tour Conditions Today: Molokini and Lānaʻi",
+        desc="How the sea looks for a boat trip on Maui, today and the days ahead: Molokini, Lānaʻi, the Kāʻanapali sunset sail and kayaks at Mākena.", tail="Today and the days ahead.",
         sea=[("big_beach_makena", "off Mākena, across from Molokini"), ("kaanapali", "off Kāʻanapali")], trip="a boat trip to Molokini", coast="South and West Maui",
         more=["The wind here is read at Kahului, on the side the trade winds blow through. A boat in the lee of the West Maui mountains or Haleakalā can have less of it.",
               "This page does not say how clear the water is. Nobody measures that daily."],
@@ -84,8 +86,8 @@ PAGE = {
                ("/hawaii/waves-by-month", "Waves by month at every beach"), ("/maui/tours/maui-helicopter-weather-today", "Maui helicopter weather today")]),
     "/oahu/tours/oahu-boat-conditions-today": dict(
         key="oahu", name="Oʻahu boat tour conditions", h1="Oʻahu boat tour conditions today: Waikīkī, Ko Olina, Kāneʻohe Bay and Haleʻiwa",
-        title="Oʻahu Boat Tour Conditions Today: Waikīkī, Ko Olina, Haleʻiwa",
-        desc="How the sea looks for a boat trip on Oʻahu, today and the days ahead, on four coasts: Waikīkī, Ko Olina, Kāneʻohe Bay and Haleʻiwa.",
+        title="Oʻahu Boat Tour Conditions Today: Waikīkī and Ko Olina",
+        desc="How the sea looks for a boat trip on Oʻahu, today and the days ahead, on four coasts: Waikīkī, Ko Olina, Kāneʻohe Bay and Haleʻiwa.", tail="Today and the days ahead.",
         sea=[("waikiki", "off Waikīkī"), ("ko_olina_lagoon", "off Ko Olina"), ("haleiwa_alii", "off Haleʻiwa")], trip="a boat trip off Waikīkī", coast="Oʻahu",
         more=["Each coast has its own sea. A north swell that closes the North Shore to boats can leave Waikīkī with small waves on the same day.",
               "The snorkel boat from Haleʻiwa that our map lists runs from May 1 to October 31. Its column stays here in winter, because other boats use that harbor."],
@@ -94,7 +96,7 @@ PAGE = {
     "/big-island/tours/kona-boat-conditions-today": dict(
         key="big-island", name="Kona boat tour conditions", h1="Kona boat tour conditions today: snorkel cruises, manta rays, sunset sails",
         title="Kona Boat Tour Conditions Today: Manta Rays, Snorkel, Sails",
-        desc="How the sea looks off Kona for a boat trip, today and the days ahead: Kealakekua snorkel cruises, manta ray nights, sunset sails and whales.",
+        desc="How the sea looks off Kona for a boat trip, today and the days ahead: Kealakekua snorkel cruises, manta ray nights, sunset sails and whales.", tail="Snorkel cruises, manta ray nights and sunset sails, today and the days ahead.",
         sea=[("kealakekua_manini", "off Kealakekua Bay"), ("old_kona_airport", "off Kailua-Kona")], trip="a snorkel cruise off Kona", coast="the Kona coast",
         more=["All four trips go out on the same water, so their days are often alike. They differ in how much wind we think each one takes.",
               "The numbers for the manta ray trip are the highest of the whole day, and that boat goes out after dark. Ask the company about the evening."],
@@ -103,7 +105,7 @@ PAGE = {
     "/kauai/tours/kauai-helicopter-weather-today": dict(
         key="kauai", name="Kauaʻi helicopter tour weather", h1="Kauaʻi helicopter tour weather today",
         title="Kauaʻi Helicopter Tour Weather Today: Wind, Cloud, Rain",
-        desc="How the weather at Līhuʻe looks for a helicopter tour of Kauaʻi, today and the days ahead: wind, cloud and rain, by the hour and by the day.",
+        desc="How the weather at Līhuʻe looks for a helicopter tour of Kauaʻi, today and the days ahead: wind, cloud and rain, by the hour and by the day.", tail="Wind, cloud and rain, by the hour and by the day.",
         rain=[("USW00022536", "Līhuʻe Airport")], base="Līhuʻe",
         more=["The forecast is read at Līhuʻe, where the flights start. The middle of the island has its own weather: the mountains are often in cloud while the coast is clear."],
         links=[("/best/best-helicopter-tour-kauai", "Kauaʻi helicopter tours: five companies compared"), ("/best/best-helicopter-tours-on-the-east-side", "Check in, weight and age rules"),
@@ -111,7 +113,7 @@ PAGE = {
     "/maui/tours/maui-helicopter-weather-today": dict(
         key="maui", name="Maui helicopter tour weather", h1="Maui helicopter tour weather today",
         title="Maui Helicopter Tour Weather Today: Wind, Cloud and Rain",
-        desc="How the weather at Kahului looks for a helicopter tour of Maui, today and the days ahead: wind, cloud and rain, by the hour and by the day.",
+        desc="How the weather at Kahului looks for a helicopter tour of Maui, today and the days ahead: wind, cloud and rain, by the hour and by the day.", tail="Wind, cloud and rain, by the hour and by the day.",
         rain=[("USW00022516", "Kahului Airport")], base="Kahului",
         more=["The forecast is read at Kahului, by the airport. The Hāna side and the West Maui mountains get more rain and cloud than it does.",
               "Our map lists no helicopter tour on Maui, so there is none to book here."],
@@ -119,14 +121,14 @@ PAGE = {
     "/oahu/tours/oahu-helicopter-weather-today": dict(
         key="oahu", name="Oʻahu helicopter tour weather", h1="Oʻahu helicopter tour weather today",
         title="Oʻahu Helicopter Tour Weather Today: Wind, Cloud and Rain",
-        desc="How the weather at Honolulu looks for a helicopter tour of Oʻahu, today and the days ahead: wind, cloud and rain, by the hour and by the day.",
+        desc="How the weather at Honolulu looks for a helicopter tour of Oʻahu, today and the days ahead: wind, cloud and rain, by the hour and by the day.", tail="Wind, cloud and rain, by the hour and by the day.",
         rain=[("USW00022521", "Honolulu Airport")], base="Honolulu",
         more=["The forecast is read at Honolulu, where the flights start. The windward side, across the mountains, gets more rain and cloud."],
         links=[("/oahu/tours/oahu-boat-conditions-today", "Oʻahu boat tour conditions today"), ("/oahu/guide/is-diamond-head-open-today", "Diamond Head today"), ("/things-to-do-oahu", "Things to do on Oʻahu")]),
     "/big-island/tours/big-island-helicopter-weather-today": dict(
         key="big-island", name="Hawaiʻi Island helicopter tour weather", h1="Big Island helicopter tour weather today: Hilo and Kona",
         title="Big Island Helicopter Tour Weather Today: Hilo and Kona",
-        desc="How the weather looks for a helicopter tour of the Big Island, today and the days ahead: wind, cloud and rain at Hilo and on the Kona side.",
+        desc="How the weather looks for a helicopter tour of the Big Island, today and the days ahead: wind, cloud and rain at Hilo and on the Kona side.", tail="Wind, cloud and rain at Hilo and on the Kona side.",
         rain=[("USW00021504", "Hilo Airport"), ("USW00021510", "Kona Airport")], base="Hilo or Kona",
         more=["Hilo and Kona are read apart, because one can have rain while the other is dry. Flights over the volcano also pass through the weather at 4,000 feet, which neither of the two shows."],
         links=[("/big-island/tours/kona-boat-conditions-today", "Kona boat tour conditions today"), ("/big-island/guide/is-hawaii-volcanoes-national-park-open-today", "Hawaiʻi Volcanoes National Park today"), ("/things-to-do-big-island", "Things to do on the Big Island")]),
@@ -235,7 +237,8 @@ def render(url, page, got, old, day):
         a, b, d = NOW_RE.search(old), BOOK_RE.search(old), DESC_RE.search(old)
         now = a[0] if a else '<section class="grp" id="tour-now" data-day=""><p class="td-p">Reading the forecast.</p></section><!--/tour-now-->'
         book = b[0] if b else '<section class="grp" id="tour-book"></section><!--/tour-book-->'
-        lead = d[2][:-len(e(P["desc"]))] if d and d[2].endswith(e(P["desc"])) else ""
+        # what stands before the fixed text; a page with a long day in front holds the day alone (see the end of this function)
+        lead = next((d[2][:len(d[2]) - len(e(x))] for x in (P["desc"], P["tail"]) if d[2].endswith(e(x))), d[2] + " ") if d else ""
     html, qa = body(P, page, now, book)
     key, full = P["key"], SITE + url
     lab = S.ISLANDS[key]["label"]
@@ -243,7 +246,9 @@ def render(url, page, got, old, day):
     out = SH.shell(key, P["title"], P["desc"], full, P["h1"], ld, T.hub_style() + SH.EXTRA_STYLE + CSS, P["name"], html + f'\n<script src="/assets/tour-day.js?v={V}" defer></script>')
     out = out.replace(f"{e(lab)} Beaches by Shore</small>", f"{e(lab)} tours and weather</small>")
     # A dated start of the search description. None under an alert for the whole island (tour_day.inc.js).
-    return DESC_RE.sub(lambda m: m[1] + (lead if m[1].startswith('<meta name="description"') else "") + m[2] + m[3], out) if lead else out
+    # In 160 characters: the day, then as much of the fixed text as fits beside it.
+    said = e(pick(*(unescape(lead) + x for x in (P["desc"], P["tail"])), unescape(lead).strip()))
+    return DESC_RE.sub(lambda m: m[1] + (said if m[1].startswith('<meta name="description"') else m[2]) + m[3], out) if lead else out
 
 
 def main():

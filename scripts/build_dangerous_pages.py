@@ -52,7 +52,7 @@ def build(island, beaches, css):
     url = f"{SITE}/{island}/today/dangerous-beaches"
     title = f"Most Dangerous Beaches {meta['on']}: {n} to Watch From Shore"
     desc = (f"{n} {label} beaches where the app's record shows strong shorebreak, rip currents or a hard entry. "
-            f"{unguarded} have no lifeguard. Each one links to today's conditions, with guarded beaches to pick instead.")
+            f"{unguarded} have no lifeguard. Guarded beaches to pick instead.")
     rows = []
     faq = []
     for b in warn:

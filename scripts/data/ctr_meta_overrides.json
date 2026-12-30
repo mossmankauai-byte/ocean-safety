@@ -1,8 +1,8 @@
 {
-  "_why": "Hand written search titles and descriptions for the pages Search Console showed with many impressions and few clicks (Sep to Dec 2026). Applied by scripts/ctr_page_meta.py. Every fact here comes from the page it describes.",
+  "_why": "Hand written search titles and descriptions for the pages Search Console showed with many impressions and few clicks (Sep to Dec 2026). Applied by scripts/ctr_page_meta.py. Every fact here comes from the page it describes. Titles hold 60 characters at most and descriptions 160 (scripts/check_onpage.py).",
   "guide/cell-service-connectivity-kauai": {
-    "title": "Kauaʻi Cell Service: Where You Lose Signal (Kauai Dead Zones)",
-    "desc": "Signal is good in Līhuʻe, Kapaʻa, Poʻipū, Princeville and Hanalei. It drops out in Waimea Canyon, Kōkeʻe, the Kalalau Trail and at Keʻe Beach. Best carrier and what to download first."
+    "title": "Kauaʻi (Kauai) Cell Service: Where You Lose Signal",
+    "desc": "Signal is good in Līhuʻe, Kapaʻa, Poʻipū, Princeville and Hanalei. It drops out in Waimea Canyon, Kōkeʻe, the Kalalau Trail and at Keʻe Beach."
   },
   "big-island/guide/big-island-driving-times-between-towns": {
     "title": "Big Island Driving Times: Kona to Hilo, Volcano and More",
@@ -14,7 +14,7 @@
   },
   "big-island/guide/mauna-kea-summit-and-stargazing": {
     "title": "Mauna Kea Summit and Stargazing: Can You Drive to the Top?",
-    "desc": "Paved road ends at the Visitor Station (9,200 ft, open 9 am to 9 pm, free). Above it 4WD only, and the summit closes 30 minutes after sunset. Altitude rules, where to stargaze, what to bring."
+    "desc": "Paved road ends at the Visitor Station (9,200 ft, open 9 am to 9 pm, free). Above it 4WD only, and the summit closes 30 minutes after sunset. What to bring."
   },
   "best/kauai-waterfalls-you-can-drive-to": {
     "title": "Kauaʻi Waterfalls You Can Drive To: 3 With No Hike (Kauai)",
@@ -22,7 +22,7 @@
   },
   "guide/kauai-weather-month-by-month": {
     "title": "Kauaʻi Weather by Month: Rainiest and Driest Months (Kauai)",
-    "desc": "November through March is wettest, April through September driest. Air 66 to 84 F, water 75 to 80 F all year. The North Shore gets more than twice the rain of Poʻipū, so a rainy day often has a dry side."
+    "desc": "November through March is wettest, April through September driest. Air 66 to 84 F, water 75 to 80 F. The North Shore gets over twice the rain of Poʻipū."
   },
   "best/best-souvenirs-and-hawaiian-made-gifts-kauai": {
     "title": "Gifts From Kauaʻi (Kauai): 10 Shops for Local Souvenirs",
@@ -30,10 +30,10 @@
   },
   "guide/reef-safe-sunscreen-kauai-act-104": {
     "title": "Kauaʻi Sunscreen Law (Act 104): What Is Banned, What to Pack",
-    "desc": "Hawaiʻi Act 104, in force since Jan 1, 2021, bans selling sunscreen with oxybenzone or octinoxate. It applies on Kauaʻi. How to read the label and which mineral sunscreen to pack instead."
+    "desc": "Hawaiʻi Act 104, in force since Jan 1, 2021, bans selling sunscreen with oxybenzone or octinoxate. It applies on Kauaʻi. How to read the label."
   },
   "best/best-snorkeling-kauai-for-beginners": {
-    "title": "Best Snorkeling on Kauaʻi for Beginners: 4 Lifeguarded Beaches",
+    "title": "Best Snorkeling on Kauaʻi for Beginners: 4 With Lifeguards",
     "desc": "Yes, snorkeling on Kauaʻi is good all year if you switch shores. Lydgate, Poʻipū, ʻAnini and Keʻe: when to go to each, all with lifeguards 8 am to 6 pm."
   },
   "best/best-fish-tacos-kauai": {
@@ -42,19 +42,19 @@
   },
   "guide/kauai-surf-season-when-each-shore-is-calm": {
     "title": "Kauaʻi Surf Season: Which Shore Is Calm, and When",
-    "desc": "Winter (about Oct to Apr): North and West shores get 6 to 15 ft surf while the South Shore is calmer. Summer flips it. Shore by shore for Hanalei, Tunnels, Keʻe and Poʻipū, plus today's waves."
+    "desc": "Winter (about Oct to Apr): North and West shores get 6 to 15 ft surf while the South Shore is calmer. Summer flips it. Shore by shore, plus today's waves."
   },
   "big-island/guide/big-island-surf-season-when-each-shore-is-calm": {
     "title": "Big Island Surf Season: Which Coast Is Calm, Month by Month",
-    "desc": "Nov to Apr: big north swell at Pololū. May to Oct: south swell at Punaluʻu and Ka Lae. Kohala and Kona take wrapped swell in both. Kona mornings are clearest 8 to 10 am. Each coast, plus today's waves."
+    "desc": "Nov to Apr: big north swell at Pololū. May to Oct: south swell at Punaluʻu and Ka Lae. Kohala and Kona take wrapped swell in both. Shore by shore."
   },
   "big-island/guide/manta-ray-night-snorkel-big-island": {
     "title": "Kona Manta Ray Night Snorkel: How It Works, Is It Safe?",
-    "desc": "Boats leave near sunset from Keauhou Bay and Honokōhau Harbor; you float on a lit board while mantas feed. The two sites, the no touch rule, the honest open water risks, and how to book well."
+    "desc": "Boats leave near sunset from Keauhou Bay and Honokōhau Harbor; you float on a lit board while mantas feed. The two sites, the no touch rule and the risks."
   },
   "big-island/guide/see-sea-turtles-big-island": {
     "title": "Where to See Sea Turtles on the Big Island: 3 Reliable Spots",
-    "desc": "Punaluʻu black sand beach, Kahaluʻu in Kona, and the Hilo side coves at Richardson and Carlsmith. Green turtles (honu) bask on the sand; stay 10 feet away on land and in the water."
+    "desc": "Punaluʻu black sand beach, Kahaluʻu in Kona, and Richardson and Carlsmith in Hilo. Green turtles (honu) bask on the sand; stay 10 feet away, land and water."
   },
   "best/best-hawaiian-bbq-kauai": {
     "title": "Hawaiian BBQ and Mixed Plates on Kauaʻi: 9 Places (Kauai)",
@@ -70,7 +70,7 @@
   },
   "guide/kauai-driving-times-between-towns": {
     "title": "Kauaʻi Driving Times: Līhuʻe to Poʻipū, Princeville, Canyon",
-    "desc": "Līhuʻe to Poʻipū 25 to 30 min, to Princeville 50 to 60 min, to Waimea Canyon about 75 min. North to South Shore is about 1 hr 15 min, because no road goes around the island."
+    "desc": "Līhuʻe to Poʻipū 25 to 30 min, to Princeville 50 to 60 min, to Waimea Canyon about 75 min. North to South Shore about 1 hr 15 min: no road circles the island."
   },
   "best/best-juice-bar-kauai": {
     "title": "Kauaʻi Juice Bars: Cold Pressed Juice in 8 Towns (Kauai)",
@@ -85,16 +85,16 @@
     "desc": "Kona, Kohala, Hilo, Puna and Kaʻū beaches by region, each linked to today's surf and wind. Twelve Big Island beaches have lifeguards, not all of them every day."
   },
   "guide/see-sea-turtles-kauai": {
-    "title": "Where to See Sea Turtles on Kauaʻi (Honu) and the 10 Foot Rule",
-    "desc": "Poʻipū Beach Park is the most dependable place to see honu bask on the sand, usually later in the day. Snorkel spots for turtles, and the 10 foot rule on land and in the water."
+    "title": "Where to See Sea Turtles on Kauaʻi (Honu): the 10 Foot Rule",
+    "desc": "Poʻipū Beach Park is the most dependable place to see honu bask on the sand, usually later in the day. Snorkel spots for turtles, and the 10 foot rule."
   },
   "guide/hawaiian-monk-seals-kauai": {
     "title": "Monk Seals on Kauaʻi: Where to See Them, How Close Is Legal",
-    "desc": "NOAA asks for 50 feet from a Hawaiian monk seal on land and in water, 150 feet from a mom and pup. Where seals haul out on Kauaʻi, the thumb trick for distance, and who to call."
+    "desc": "NOAA asks for 50 feet from a Hawaiian monk seal on land and in water, 150 feet from a mom and pup. Where seals haul out on Kauaʻi, and who to call."
   },
   "big-island/today/dangerous-beaches": {
-    "title": "Most Dangerous Beaches on the Big Island: 18 Where Not to Swim",
-    "desc": "18 Hawaiʻi Island (Big Island) beaches with the strongest shorebreak, currents or drowning history, most with no lifeguard. When in doubt, choose a guarded beach."
+    "title": "Most Dangerous Beaches, Big Island: 18 Where Not to Swim",
+    "desc": "18 Hawaiʻi Island (Big Island) beaches with the strongest shorebreak, currents or drowning history, most with no lifeguard. Choose a guarded beach."
   },
   "today/dangerous-beaches": {
     "title": "Most Dangerous Beaches on Kauaʻi, and Where to Swim Instead",
@@ -102,91 +102,91 @@
   },
   "today/index": {
     "title": "Kauaʻi Beach Conditions Today: Live Surf at 32 Spots",
-    "desc": "Which Kauaʻi (Kauai) beaches are calm today? Live wave height, wind and lifeguard towers for 32 spots around the island, with NWS surf alerts. Readings, not a safety verdict."
+    "desc": "Which Kauaʻi (Kauai) beaches are calm today? Live waves, wind and lifeguard towers for 32 spots, with NWS surf alerts. Readings, not a safety verdict."
   },
   "big-island/today/index": {
     "title": "Big Island Beach Conditions Today: Live Surf at 37 Beaches",
-    "desc": "Which Hawaiʻi Island (Big Island) beaches are calm today? Live wave height, wind and lifeguard towers for 37 beaches on every coast, with NWS surf alerts. Readings, not a safety verdict."
+    "desc": "Which Hawaiʻi Island (Big Island) beaches are calm today? Live waves, wind and lifeguard towers for 37 beaches, with NWS alerts. Readings, not a verdict."
   },
   "maui/today/index": {
     "title": "Maui Beach Conditions Today: Live Surf at 45 Spots",
-    "desc": "Which Maui beaches are calm today? Live wave height, wind and lifeguard towers for 45 spots around the island, with NWS surf alerts. Readings, not a safety verdict."
+    "desc": "Which Maui beaches are calm today? Live waves, wind and lifeguard towers for 45 spots, with NWS surf alerts. Readings, not a safety verdict."
   },
   "oahu/today/index": {
     "title": "Oʻahu Beach Conditions Today: Live Surf at 40 Spots",
-    "desc": "Which Oʻahu (Oahu) beaches are calm today? Live wave height, wind and lifeguard towers for 40 spots around the island, with NWS surf alerts. Readings, not a safety verdict."
+    "desc": "Which Oʻahu (Oahu) beaches are calm today? Live waves, wind and lifeguard towers for 40 spots, with NWS surf alerts. Readings, not a safety verdict."
   },
   "maui/guide/maui-driving-times-between-towns": {
-    "title": "Maui Driving Times: Airport to Lahaina, Wailea, Hāna, Haleakalā",
-    "desc": "Kahului Airport to Wailea is about 30 minutes, to Lahaina 45, to Kapalua an hour. Hāna is 2.5 to 3 hours each way. The Park Service gives 2.5 hours to the Haleakalā summit."
+    "title": "Maui Driving Times: Airport to Lahaina, Wailea and Hāna",
+    "desc": "Kahului Airport to Wailea is about 30 minutes, to Lahaina 45, to Kapalua an hour. Hāna is 2.5 to 3 hours each way, the Haleakalā summit 2.5 by the Park Service."
   },
   "maui/guide/maui-weather-month-by-month": {
-    "title": "Maui Weather by Month: Rain and Temperatures, Dry Side vs Hāna",
-    "desc": "Kahului averages about 16 inches of rain a year and Hāna about 72. Highs run 82°F in January to 90°F in September. Month by month from NOAA's 1991 to 2020 normals."
+    "title": "Maui Weather by Month: Rain, Temperatures, Dry Side vs Hāna",
+    "desc": "Kahului averages about 16 inches of rain a year and Hāna about 72. Highs run 82°F in January to 90°F in September. NOAA's 1991 to 2020 normals by month."
   },
   "maui/guide/maui-surf-season-when-each-shore-is-calm": {
     "title": "Maui Surf Season: Which Shore Is Calm, and When",
-    "desc": "North shore and northwest Maui get big surf November through April. South Maui gets swell May through October. West Maui can get wrapped swell in both. Shore by shore."
+    "desc": "North shore and northwest Maui get big surf November through April. South Maui gets swell May through October. West Maui can get wrapped swell in both."
   },
   "maui/guide/best-time-to-visit-maui": {
     "title": "Best Time to Visit Maui: Weather, Crowds and Prices by Month",
     "desc": "September had the fewest visitors and the lowest hotel prices on Maui in 2025, December the most and the highest. Rain, whales, surf and prices by month."
   },
   "maui/guide/cell-service-connectivity-maui": {
-    "title": "Maui Cell Service: Where You Lose Signal (Road to Hāna Dead Zones)",
-    "desc": "Signal is good in Kahului, Kīhei, Wailea, Lahaina and Kāʻanapali. It drops out on most of the Road to Hāna, in Kīpahulu, in the Haleakalā crater and north of Kapalua."
+    "title": "Maui Cell Service: Where You Lose Signal, Road to Hāna",
+    "desc": "Signal is good in Kahului, Kīhei, Wailea, Lahaina and Kāʻanapali. It drops out on most of the Road to Hāna, in Kīpahulu and in the Haleakalā crater."
   },
   "maui/guide/reef-safe-sunscreen-maui-mineral-only-law": {
-    "title": "Maui Sunscreen Law: Mineral Only (What Is Banned, What to Pack)",
-    "desc": "Since October 1, 2022, Maui County bans the sale, distribution and use of non mineral sunscreen. Only zinc oxide or titanium dioxide actives comply. How to read the label."
+    "title": "Maui Sunscreen Law: Mineral Only, What Is Banned",
+    "desc": "Since October 1, 2022, Maui County bans the sale, distribution and use of non mineral sunscreen. Only zinc oxide or titanium dioxide actives comply."
   },
   "maui/guide/maui-snorkel-safety-where-people-get-in-trouble": {
     "title": "Maui Snorkeling Safety: Where and Why People Get in Trouble",
-    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. What the state study found, the Maui spots to know, and what to do."
+    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. The state study, the Maui spots to know, and what to do."
   },
   "maui/guide/haleakala-sunrise-reservations": {
-    "title": "Haleakalā Sunrise Reservation: $1, 60 Days Ahead, How to Book",
-    "desc": "Entry from 3 to 7 a.m. needs a $1 per vehicle reservation on recreation.gov, released 60 days ahead and again 2 days ahead at 7 a.m. Hawaiʻi time. Park entry is $30 more."
+    "title": "Haleakalā Sunrise Reservation: $1, 60 Days Ahead, Booking",
+    "desc": "Entry from 3 to 7 a.m. needs a $1 per vehicle reservation on recreation.gov, released 60 days ahead and again 2 days ahead at 7 a.m. Park entry is $30 more."
   },
   "maui/guide/road-to-hana-and-waianapanapa-reservations": {
     "title": "Waiʻānapanapa Reservations and Road to Hāna: What to Book",
-    "desc": "Waiʻānapanapa State Park needs a reservation: $5 per person, $10 parking, released 30 days ahead. No walk ins. ʻĪao Valley has the same fees. Timing, gas and the water."
+    "desc": "Waiʻānapanapa State Park needs a reservation: $5 per person, $10 parking, released 30 days ahead. No walk ins. ʻĪao Valley has the same fees."
   },
   "maui/guide/first-time-on-maui-what-to-know": {
     "title": "First Time on Maui: 6 Things to Know Before You Go",
-    "desc": "Where to stay, real drive times, the three reservations to book, the mineral only sunscreen law, and why most resort beaches have no lifeguard. The short version."
+    "desc": "Where to stay, real drive times, the three reservations to book, the mineral only sunscreen law, and why most resort beaches have no lifeguard."
   },
   "oahu/guide/oahu-driving-times-between-towns": {
     "title": "Oʻahu Driving Times: Waikīkī to North Shore, Kailua, Hanauma",
-    "desc": "Waikīkī to Haleʻiwa is about 33 miles and 50 to 60 minutes in light traffic. Airport to Waikīkī is 20 to 30. Hanauma Bay 25 to 30. Rush hours, and why there is no full loop."
+    "desc": "Waikīkī to Haleʻiwa is about 33 miles and 50 to 60 minutes in light traffic. Airport to Waikīkī is 20 to 30. Hanauma Bay 25 to 30. Rush hours too."
   },
   "oahu/guide/oahu-weather-month-by-month": {
-    "title": "Oʻahu Weather by Month: Rain and Temperatures, Waikīkī vs Windward",
-    "desc": "Honolulu averages about 16 inches of rain a year, Waikīkī about 21, Kāneʻohe Bay about 28. Highs run 80°F in January to 89°F in August. From NOAA's 1991 to 2020 normals."
+    "title": "Oʻahu Weather by Month: Rain, Waikīkī vs Windward",
+    "desc": "Honolulu averages about 16 inches of rain a year, Waikīkī about 21, Kāneʻohe Bay about 28. Highs run 80°F in January to 89°F in August. NOAA normals."
   },
   "oahu/guide/oahu-surf-season-when-each-shore-is-calm": {
     "title": "Oʻahu Surf Season: Which Shore Is Calm, and When",
-    "desc": "The North Shore gets huge surf November through April and is flat to small in summer. The south shore is the reverse. Windward depends on the trade winds. Shore by shore."
+    "desc": "The North Shore gets huge surf November through April and is flat to small in summer. The south shore is the reverse. Windward depends on the trade winds."
   },
   "oahu/guide/best-time-to-visit-oahu": {
-    "title": "Best Time to Visit Oʻahu: Weather, Crowds and Prices by Month",
+    "title": "Best Time to Visit Oʻahu: Crowds, Weather, Prices by Month",
     "desc": "September and October had the fewest visitors and the lowest hotel prices on Oʻahu in 2025, June the biggest crowds. Rain, surf and prices for each month."
   },
   "oahu/guide/hanauma-bay-reservations": {
-    "title": "Hanauma Bay Reservations: Open Days, Hours, $25 Fee, How to Book",
-    "desc": "Open Wednesday to Sunday, closed Monday and Tuesday. Entry 6:45 a.m. to 1:30 p.m. Visitors pay $25. Reservations open 2 days ahead at 7 a.m. Hawaiʻi time. Walk in tickets too."
+    "title": "Hanauma Bay Reservations: Open Days, Hours and $25 Fee",
+    "desc": "Open Wednesday to Sunday, closed Monday and Tuesday. Entry 6:45 a.m. to 1:30 p.m. Visitors pay $25. Reservations open 2 days ahead at 7 a.m. Hawaiʻi time."
   },
   "oahu/guide/diamond-head-reservations": {
-    "title": "Diamond Head Reservations: $5 Entry, $10 Parking, Hours, the Hike",
-    "desc": "Visitors need a reservation: $5 per person, $10 to park. Open 6 a.m. to 6 p.m., last entry 4:30. The trail is 0.8 miles with 560 feet of climb. Allow 1.5 to 2 hours."
+    "title": "Diamond Head Reservations: $5 Entry, $10 Parking and Hours",
+    "desc": "Visitors need a reservation: $5 per person, $10 to park. Open 6 a.m. to 6 p.m., last entry 4:30. The trail is 0.8 miles with 560 feet of climb."
   },
   "oahu/guide/reef-safe-sunscreen-oahu-hawaii-law": {
     "title": "Oʻahu Sunscreen Law (Act 104): What Is Banned, What to Pack",
-    "desc": "Hawaiʻi bans the sale of sunscreens with oxybenzone or octinoxate. That is the law on Oʻahu. Maui and Hawaiʻi counties go further. Mineral sunscreen complies on every island."
+    "desc": "Hawaiʻi bans the sale of sunscreens with oxybenzone or octinoxate. That is the law on Oʻahu. Mineral sunscreen complies on every island."
   },
   "oahu/guide/oahu-snorkel-safety-where-people-get-in-trouble": {
     "title": "Oʻahu Snorkeling Safety: Hanauma Bay, Sharks Cove and More",
-    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. What the state study found, the Oʻahu spots to know, and what to do."
+    "desc": "Snorkeling is behind more visitor drownings in Hawaiʻi than any other activity, often in calm water. The state study, Oʻahu spots to know, and what to do."
   },
   "oahu/guide/first-time-on-oahu-what-to-know": {
     "title": "First Time on Oʻahu: 5 Things to Know Before You Go",
@@ -194,11 +194,11 @@
   },
   "big-island/guide/cell-service-connectivity-big-island": {
     "title": "Big Island Cell Service: Where You Lose Signal (Dead Zones)",
-    "desc": "Signal is good in Kona, the Kohala resorts, Waimea and Hilo. It is patchy on Saddle Road, in Kaʻū, in parts of the national park and at remote beaches like Kīholo."
+    "desc": "Signal is good in Kona, the Kohala resorts, Waimea and Hilo. It is patchy on Saddle Road, in Kaʻū and at remote beaches like Kīholo."
   },
   "big-island/guide/reef-safe-sunscreen-big-island-law": {
     "title": "Big Island Sunscreen Law: What Is Banned, What to Pack",
-    "desc": "Hawaiʻi County has banned the sale of non mineral sunscreen since December 1, 2022. The state bans oxybenzone and octinoxate. Mineral sunscreen complies with both."
+    "desc": "Hawaiʻi County has banned the sale of non mineral sunscreen since December 1, 2022. The state bans oxybenzone and octinoxate. Mineral complies with both."
   },
   "maui/guide/3-days-on-maui": {
     "title": "3 Days on Maui Itinerary: What Fits and What to Book",
@@ -209,7 +209,7 @@
     "desc": "Five days fits both big drives on separate days. Day by day plan with Park Service drive times, the three reservations to book and beaches with lifeguards."
   },
   "oahu/guide/3-days-on-oahu": {
-    "title": "3 Days on Oʻahu Itinerary: Waikīkī, Pearl Harbor, One Day Out",
+    "title": "3 Days on Oʻahu Itinerary: Waikīkī, Pearl Harbor and More",
     "desc": "A three day plan from Waikīkī: Diamond Head, Pearl Harbor and one day on the North Shore or windward side, with what to reserve and where lifeguards are."
   },
   "oahu/guide/5-days-on-oahu": {
@@ -222,7 +222,7 @@
   },
   "oahu-travel-guide": {
     "title": "Oʻahu Travel Guide: When to Go, Where to Stay, What to Book",
-    "desc": "A first Oʻahu trip in one page: seasons, Waikīkī or Ko Olina, real drive times, Pearl Harbor, Diamond Head and Hanauma Bay booking rules, and lifeguarded beaches."
+    "desc": "A first Oʻahu trip in one page: seasons, Waikīkī or Ko Olina, drive times, Pearl Harbor, Diamond Head and Hanauma Bay booking, and lifeguarded beaches."
   },
   "maui-beaches": {
     "title": "Maui Beaches: Every Shore, Lifeguards and Live Conditions",
@@ -233,24 +233,24 @@
     "desc": "40 Oʻahu beaches and shoreline spots by side of the island, which have a county lifeguard tower, and a link to today's conditions for each one."
   },
   "things-to-do-maui": {
-    "title": "Things to Do on Maui: Places by Area, Trails, Free and Rainy Day",
+    "title": "Things to Do on Maui: Places by Area, Trails, Rainy Day",
     "desc": "Every place and trail on the OceanSafe map for Maui, grouped by area, with what is free and what works when it rains. Each one opens on the live map."
   },
   "things-to-do-oahu": {
-    "title": "Things to Do on Oʻahu: Places by Area, Trails, Free and Rainy Day",
+    "title": "Things to Do on Oʻahu: Places by Area, Trails, Rainy Day",
     "desc": "Every place and trail on the OceanSafe map for Oʻahu, grouped by area, with what is free and what works when it rains. Each one opens on the live map."
   },
   "maui/guide/what-to-pack-for-maui": {
     "title": "What to Pack for Maui: Sunscreen Law, Summit Layers, Hāna",
-    "desc": "Maui allows only mineral sunscreen, the Haleakalā summit is below freezing before dawn, and the Road to Hāna has no signal. Pack for those three and the rest is easy."
+    "desc": "Maui allows only mineral sunscreen, the Haleakalā summit is below freezing before dawn, and the Road to Hāna has no signal. Pack for those three."
   },
   "oahu/guide/what-to-pack-for-oahu": {
-    "title": "What to Pack for Oʻahu: Sunscreen, Pearl Harbor Bag Rule, Hikes",
+    "title": "What to Pack for Oʻahu: Sunscreen, Pearl Harbor Bag Rule",
     "desc": "What Hawaiʻi's sunscreen law allows, what you can carry into Pearl Harbor (no bags), and what to bring for Diamond Head and Hanauma Bay."
   },
   "maui/guide/kaanapali-vs-wailea": {
     "title": "Kāʻanapali vs Wailea: Drive Times, Calm Season, Lifeguards",
-    "desc": "Wailea is 30 to 35 minutes from the airport and usually calmer in winter. Kāʻanapali is about 50 and has the calmer snorkeling in summer. Neither has a lifeguard tower."
+    "desc": "Wailea is 30 to 35 minutes from the airport, usually calmer in winter. Kāʻanapali is about 50, with calmer snorkeling in summer. Neither has a lifeguard tower."
   },
   "oahu/guide/waikiki-vs-ko-olina": {
     "title": "Waikīkī vs Ko Olina: Where to Stay on Oʻahu",
@@ -262,19 +262,19 @@
   },
   "maui/guide/where-to-stay-on-maui": {
     "title": "Where to Stay on Maui: West, South, North Shore or Hāna",
-    "desc": "Each side of Maui by drive time from the airport, which season the water is calmer, and which beaches have lifeguards. Resort beaches at Kāʻanapali and Wailea have none."
+    "desc": "Each side of Maui by drive time, season and which beaches have lifeguards. Resort beaches at Kāʻanapali and Wailea have none."
   },
   "oahu/guide/where-to-stay-on-oahu": {
-    "title": "Where to Stay on Oʻahu: Waikīkī, Ko Olina, North Shore, Kailua",
-    "desc": "Each side of Oʻahu by drive time, the water in each season, and where the lifeguard towers are. Waikīkī suits a first trip. Ko Olina lagoons have no county lifeguard."
+    "title": "Where to Stay on Oʻahu: Waikīkī, Ko Olina or North Shore",
+    "desc": "Each side of Oʻahu by drive time, season and lifeguard towers. Waikīkī suits a first trip. Ko Olina lagoons have no county lifeguard."
   },
   "maui/guide/is-iao-valley-open-today": {
     "title": "Is ʻĪao Valley Open Today? Hours, Reservations, Closures",
-    "desc": "ʻĪao Valley State Monument is open 7 a.m. to 6 p.m. daily. Visitors need a reservation: $5 per person, $10 parking. How to check for a flood or repair closure today."
+    "desc": "ʻĪao Valley State Monument is open 7 a.m. to 6 p.m. daily. Visitors need a reservation: $5 per person, $10 parking. How to check for a closure today."
   },
   "maui/guide/is-waianapanapa-state-park-open-today": {
     "title": "Is Waiʻānapanapa Open Today? Hours and Reservations",
-    "desc": "Waiʻānapanapa State Park is open 7 a.m. to 6 p.m. daily. Every visitor needs a timed reservation, released 30 days ahead: $5 per person and $10 parking. No walk ins."
+    "desc": "Waiʻānapanapa State Park is open 7 a.m. to 6 p.m. daily. Every visitor needs a timed reservation: $5 per person and $10 parking. No walk ins."
   },
   "oahu/guide/is-diamond-head-open-today": {
     "title": "Is Diamond Head Open Today? Hours, Reservations, Closures",
@@ -285,16 +285,16 @@
     "desc": "Ships dock at Kahului Harbor. With 4 hours, stay near Kanahā and ʻĪao Valley. With 6 to 8, South Maui beaches with lifeguards. Haleakalā and Hāna do not fit."
   },
   "oahu/guide/1-day-on-oahu-cruise-port": {
-    "title": "Honolulu Cruise Port Day: Pearl Harbor, Diamond Head or the Beach",
+    "title": "Honolulu Cruise Port Day: Pearl Harbor, Diamond Head, Beach",
     "desc": "Ships dock at Honolulu Harbor in town. Three one day plans, the two reservations to make before you arrive, and the closest lifeguarded beaches to the pier."
   },
   "maui/guide/maui-luaus-compared": {
-    "title": "Best Luau on Maui? Old Lāhainā, Myths of Maui, Mōkapu Compared",
-    "desc": "Four Maui luaus side by side from their own sites: where each is, table service or buffet, which have a fire knife dance, seating and rain policy. Feast at Lele is still closed."
+    "title": "Best Luau on Maui? Old Lāhainā, Myths of Maui and Mōkapu",
+    "desc": "Four Maui luaus side by side from their own sites: where each is, table service or buffet, fire knife dance, seating and rain policy. Feast at Lele is closed."
   },
   "oahu/guide/oahu-luaus-compared": {
     "title": "Best Luau on Oʻahu? 8 Compared by Place, Days and Show",
-    "desc": "Eight Oʻahu luaus side by side from their own sites: Waikīkī, Kapolei, North Shore and Lāʻie, the days each runs, buffet or served, and the show. Paradise Cove has closed."
+    "desc": "Eight Oʻahu luaus side by side from their own sites: Waikīkī, Kapolei, North Shore and Lāʻie, the days each runs, buffet or served. Paradise Cove has closed."
   },
   "best/best-bars-breweries-on-the-south-shore": {
     "title": "Poʻipū and Kōloa Bars and Breweries: 8 Places (Kauai)",
@@ -305,7 +305,7 @@
     "desc": "Tahiti Nui in Hanalei, our pick, and Brennecke's in Poʻipū, where a mai tai is $13 at happy hour (3 to 5 pm). RumFire at the Sheraton is closed."
   },
   "best/best-fine-dining-sunset-restaurant-kauai": {
-    "title": "Kauaʻi Fine Dining and Sunset Tables: 9 Places to Book (Kauai)",
+    "title": "Kauaʻi (Kauai) Fine Dining and Sunset Tables: 9 Places",
     "desc": "Merriman's, Tidepools, Red Salt, Eating House 1849, 1 Kitchen and four more dinners to book. The Beach House is closed until later in 2027 at the earliest."
   },
   "best/best-fine-dining-sunset-dining-on-the-south-shore": {
@@ -321,7 +321,7 @@
     "desc": "Nuʻalolo, the Pihea overlook and Hanakāpīʻai are open after Hurricane Lowell. ʻAwaʻawapuhi is open for its first mile only. Length, climb and fees."
   },
   "best/best-farmers-markets-kauai-and-what-days": {
-    "title": "Best Farmers Markets on Kauaʻi: One to Pick for Each Day (Kauai)",
+    "title": "Best Farmers Markets on Kauaʻi (Kauai): One for Each Day",
     "desc": "Which Kauaʻi farmers market to pick on each day of the week, with hours and addresses checked December 2026, and the Sunshine Markets that no longer run."
   },
   "best/best-snorkeling-near-poipu-south-shore": {
@@ -333,7 +333,7 @@
     "desc": "Keʻe and ʻAnini have lifeguards. Tunnels (Mākua) has the best known reef and none. All three are for May to September, when north swells are rare."
   },
   "best/where-to-see-sea-turtles-kauai": {
-    "title": "Where to See Sea Turtles on Kauaʻi, and How Close to Get (Kauai)",
+    "title": "Where to See Sea Turtles on Kauaʻi (Kauai), and How Close",
     "desc": "Poʻipū Beach Park around sunset, when green sea turtles crawl ashore to rest. Stay 10 feet back, on sand and in water. Touching or chasing one is illegal."
   },
   "best/best-beach-for-sunset-kauai": {
@@ -421,7 +421,7 @@
     "desc": "Five helicopter companies at Līhuʻe side by side: how long they fly, doors on or off, what it costs and who can go. Read at each company in December 2026."
   },
   "best/best-helicopter-tours-on-the-east-side": {
-    "title": "Helicopter Tours From Līhuʻe (Lihue): Check In and Weight Rules",
+    "title": "Helicopter Tours From Līhuʻe (Lihue): Check In and Weight",
     "desc": "Where the five helicopter companies in Līhuʻe check you in, how early to be there, when you have to buy a second seat, and the youngest age for each."
   },
   "best/best-luau-kauai": {
@@ -433,23 +433,23 @@
     "desc": "Five lūʻau and one free hula show between Kapaʻa and Līhuʻe on Kauaʻi, with nights, start times and prices. There is one every night but Saturday."
   },
   "best/best-na-pali-coast-boat-tour-kauai": {
-    "title": "Nā Pali (Na Pali) Coast Boat Tours: 5 Kauaʻi Companies Compared",
+    "title": "Nā Pali (Na Pali) Coast Boat Tours: 5 Companies Compared",
     "desc": "Catamaran or raft along the Nā Pali coast: five Kauaʻi companies with trip lengths, prices, youngest ages and the harbor each one leaves from."
   },
   "best/best-na-pali-boat-tours-on-the-west-side": {
-    "title": "Nā Pali (Na Pali) Boat Tours: Port Allen, Kīkīaola or Hanalei?",
+    "title": "Nā Pali (Na Pali) Boat Tours: Port Allen or Hanalei?",
     "desc": "Which harbor for a Nā Pali boat tour: Port Allen all year, Kīkīaola near Waimea, or Hanalei in the calmer months. Ride times and status after the hurricane."
   },
   "best/best-zipline-kauai": {
-    "title": "Kauaʻi (Kauai) Ziplines: 3 Courses With Ages, Weights, Prices",
+    "title": "Kauaʻi (Kauai) Ziplines: 3 Courses, Ages, Weights, Prices",
     "desc": "Three zipline courses take guests on Kauaʻi in December 2026, with ages, weight limits, prices and what is still paused. Shaka Zipline in Poʻipū has closed."
   },
   "best/best-ziplines-adventure-on-the-east-side": {
-    "title": "Tubing, Kayak, UTV and Zipline Tours Near Līhuʻe, Kauaʻi (Kauai)",
+    "title": "Tubing, Kayak, UTV and Zipline Tours Near Līhuʻe, Kauaʻi",
     "desc": "Four adventure tours on Kauaʻi's east side: mountain tubing, a kayak to Secret Falls, a ranch by UTV and ziplines, with ages, weight limits and prices."
   },
   "best/best-things-to-do-kauai-with-kids": {
-    "title": "Things to Do on Kauaʻi (Kauai) With Kids: 10 Ideas, With Prices",
+    "title": "Things to Do on Kauaʻi (Kauai) With Kids: 10 Ideas, Prices",
     "desc": "Ten things to do on Kauaʻi with children: Lydgate and its playground, a farm train, mini golf, a river boat, free hula and more, with ages, prices and hours."
   },
   "best/things-to-do-kauai-when-it-rains": {
@@ -457,7 +457,7 @@
     "desc": "What to do on Kauaʻi on a rainy day: a museum, a plantation home, bowling, a covered river boat and two dinner shows that run in rain, with hours and prices."
   },
   "best/stroller-and-wheelchair-accessible-things-to-do-kauai": {
-    "title": "Wheelchair Accessible Things to Do on Kauaʻi (Kauai): 10 Places",
+    "title": "Wheelchair Accessible Things to Do on Kauaʻi (Kauai)",
     "desc": "Ten places on Kauaʻi for a wheelchair or a stroller: paved lookouts, the coastal path, mini golf, and where the County lends beach wheelchairs."
   },
   "best/best-burgers-kauai": {
@@ -473,11 +473,11 @@
     "desc": "Garlic shrimp plates from Hanalei to Waimea: which come from a truck, which are sold only at lunch, and what else the kitchen makes. With hours and phones."
   },
   "best/best-hawaiian-food-kauai": {
-    "title": "Hawaiian Food on Kauaʻi (Kauai): 12 Places for Laulau and Poi",
+    "title": "Hawaiian Food on Kauaʻi (Kauai): 12 Places for Laulau, Poi",
     "desc": "Where to eat laulau, kālua pork and poi on Kauaʻi without a lūʻau ticket: Kōloa Fish Market, Hanalei Taro, Pono Market and nine more, with hours."
   },
   "best/best-sushi-kauai": {
-    "title": "Best Sushi on Kauaʻi (Kauai): 17 Places, From Truck to Hotel Bar",
+    "title": "Best Sushi on Kauaʻi (Kauai): 17 Places, Truck to Hotel Bar",
     "desc": "Kauaʻi Sushi Station, Kintaro, Mura, Japanese Grandma's and 13 more: which are sushi bars, which are takeout, and the days each one is closed."
   },
   "best/best-seafood-restaurants-kauai": {
@@ -497,7 +497,7 @@
     "desc": "Four kitchens on Kauaʻi cook only vegan food. Ten more have vegan or vegetarian dishes on a mixed menu. Where they are, and the days they are closed."
   },
   "best/oceanfront-restaurants-kauai": {
-    "title": "Oceanfront Restaurants on Kauaʻi (Kauai): 18 Places That Are Open",
+    "title": "Oceanfront Restaurants on Kauaʻi (Kauai): 18 Places Open",
     "desc": "The Beach House and RumFire are closed since Hurricane Lowell. 18 places by the ocean that are open, and what lies between your table and the water."
   },
   "best/late-night-food-kauai": {
@@ -517,11 +517,11 @@
     "desc": "16 places in Līhuʻe for breakfast or coffee before a flight or after an early landing, the earliest first, with the days each one is closed."
   },
   "best/kauai-restaurants-closed": {
-    "title": "Kauaʻi (Kauai) Restaurants That Have Closed: 44, December 2026",
+    "title": "Kauaʻi (Kauai) Restaurants That Have Closed: 44, Dec 2026",
     "desc": "The Beach House, RumFire, Kalypso, Oasis on the Beach, Olympic Cafe and 39 more Kauaʻi restaurants that are closed, who says so, and what is open close by."
   },
   "best/where-to-eat-in-hanalei": {
-    "title": "Hanalei Restaurants (Kauai): 22 Places to Eat and Their Hours",
+    "title": "Hanalei Restaurants (Kauai): 22 Places to Eat and Hours",
     "desc": "Where to eat in Hanalei by opening time: breakfast, food trucks, dinner, and which places are open on Sunday and Monday, with phones and a map."
   },
   "best/where-to-eat-in-princeville": {
@@ -565,15 +565,119 @@
     "desc": "Where to eat before or after Waimea Canyon: early coffee, plate lunch, shrimp and tacos in Waimea, and the one kitchen up in the parks, with hours."
   },
   "guide/kauai-after-hurricane-lowell": {
-    "title": "What Is Open on Kauaʻi After Hurricane Lowell (December 2026)",
+    "title": "What Is Open on Kauaʻi After Hurricane Lowell (Dec 2026)",
     "desc": "Kauaʻi is open. Still closed on December 28: Salt Pond Park, Polihale, two trails and one Poʻipū hotel. Past Hanalei the road is one lane until June 2027."
   },
   "guide/best-time-to-visit-kauai": {
-    "title": "Best Time to Visit Kauaʻi: Weather, Crowds and Prices by Month",
+    "title": "Best Time to Visit Kauaʻi: Crowds, Weather, Prices by Month",
     "desc": "September had the fewest visitors and the lowest hotel prices on Kauaʻi in 2025, June and July the biggest crowds. Rain, surf and prices for each month."
   },
   "big-island/guide/best-time-to-visit-the-big-island": {
     "title": "Best Time to Visit the Big Island: Weather, Crowds, Prices",
     "desc": "September had the fewest visitors and the lowest hotel prices on the Big Island in 2025. Kona and Hilo rain, whales, surf and prices for each month."
+  },
+  "today/how-we-score": {
+    "title": "How OceanSafe Scores Kauaʻi Beaches (Our Data & Method)",
+    "desc": "How OceanSafe turns public NOAA and Open-Meteo ocean data into a cautious beach conditions score for Kauaʻi: what it means, and what it is not."
+  },
+  "assistant": {
+    "title": "Add OceanSafe to ChatGPT or Claude: Hawaiʻi beach conditions",
+    "desc": "Connect OceanSafe to ChatGPT, Claude or any assistant that takes an MCP connector, and ask about lifeguards, hazards and live surf at Hawaiʻi beaches."
+  },
+  "press": {
+    "title": "OceanSafe Press Kit: Facts, Logo and Screenshots",
+    "desc": "Press kit for OceanSafe, the free beach conditions guide for Hawaiʻi: a short description, fact sheet, logo, screenshots and what it will not claim."
+  },
+  "embed": {
+    "title": "Free Hawaiʻi beach conditions widget for your site",
+    "desc": "Put live OceanSafe beach conditions on your own site, free: the full map, a one beach card or a several beaches card. Copy and paste. No account needed."
+  },
+  "best": {
+    "title": "Best of Kauaʻi: Food, Drinks, Tours & More (Locals' Picks)",
+    "desc": "Independently verified best-of guides for Kauaʻi: juice bar, poke, shave ice, coffee, Nā Pali tour, helicopter, luau, beaches and more. No ads."
+  },
+  "best/best-luau-kauai-smith-s-vs-kalamaku": {
+    "title": "Smith's Luau vs Luau Kalamaku, Kauaʻi: Price, Days and Show",
+    "desc": "Smith's vs Luau Kalamaku in one look: Smith's is $150 an adult ($170 in 2027) in Wailua gardens, Mon, Wed and Fri in winter. Kalamaku is from $189, Tue and Fri."
+  },
+  "guide": {
+    "title": "Kauaʻi Travel Guides: Itineraries, Seasons and Wildlife",
+    "desc": "Honest Kauaʻi guides: 3 and 5 day itineraries, best time to visit, whales and turtles, the sunscreen law, driving times and what to pack. Free, no signup."
+  },
+  "guide/where-to-stay-on-kauai": {
+    "title": "Where to Stay on Kauaʻi: Each Side, Honestly | OceanSafe",
+    "desc": "Kauaʻi's south, east, north and west sides compared: drive times, which season the water is calmer, and where the lifeguards are."
+  },
+  "guide/is-haena-state-park-open-today": {
+    "title": "Is Hāʻena State Park Open Today? Hours and Reservations",
+    "desc": "State Parks lists Hāʻena State Park (Keʻe Beach) as open daily from 7:00 a.m., read December 21, 2026. Visitors from out of state need a reservation."
+  },
+  "guide/is-the-kalalau-trail-open-today": {
+    "title": "Is the Kalalau Trail Open Today? Permits and Closures",
+    "desc": "The Kalalau Trail starts inside Hāʻena State Park and runs 11 miles one way along the Nā Pali Coast."
+  },
+  "guide/is-waimea-canyon-open-today": {
+    "title": "Are Waimea Canyon and Kōkeʻe Open Today? Hours and Fees",
+    "desc": "State Parks lists Waimea Canyon and Kōkeʻe State Parks as open daily during daylight hours, read December 21, 2026. Day visits need no reservation."
+  },
+  "hi": {
+    "title": "Kauaʻi यात्रा गाइड: समुद्र की स्थिति, सुरक्षा और जानकारी",
+    "desc": "Kauaʻi (हवाई) घूमने की पूरी जानकारी हिंदी में: कब जाएँ, कैसे घूमें, हर बीच की आज की समुद्री स्थिति, कछुए और व्हेल कहाँ देखें। मुफ़्त, बिना लॉगिन।"
+  },
+  "kauai-beaches": {
+    "title": "Kauaʻi Beaches: A Guide to Every Shore, Live Conditions",
+    "desc": "Kauaʻi's beaches are some of the best on Earth and some of the most dangerous, and which is which changes with the season and the day."
+  },
+  "kauai-travel-guide": {
+    "title": "Kauaʻi Travel Guide: Everything for a First Trip | OceanSafe",
+    "desc": "The honest, free guide to planning a Kauaʻi trip: when to go, how to get around, ocean safety, what to do, ready-made itineraries and what to pack."
+  },
+  "rentals": {
+    "title": "Beach Gear Rentals & Concierge Services on Kauaʻi",
+    "desc": "Who to call on Kauaʻi for beach gear, snorkel sets, activity bookings or a local concierge: a free directory of rental managers and activity desks, by shore."
+  },
+  "privacy": {
+    "title": "Privacy Policy · OceanSafe",
+    "desc": "What OceanSafe collects when you open the app: what stays on your phone, what leaves it, and who else sees your visit. No accounts, no ads, no data sold."
+  },
+  "accessibility": {
+    "title": "Accessibility · OceanSafe",
+    "desc": "What works today in the OceanSafe beach app, where it falls short, and how to tell us. WCAG 2.1 AA is the target, not a conformance claim."
+  },
+  "how-to-use": {
+    "title": "How to use OceanSafe: a short video tour",
+    "desc": "A short video tour of OceanSafe, the free ocean guide for Hawaiʻi visitors. Pick your island, read the beach pins, plan a day and see the hazards map."
+  },
+  "big-island/guide": {
+    "title": "Hawaiʻi Island Travel Guides: Itineraries and Seasons",
+    "desc": "Plain, honest guides to planning a Hawaiʻi Island trip: itineraries, when to come, wildlife rules and the practical things. Free, no ads, no signup."
+  },
+  "big-island/guide/big-island-snorkel-safety-where-people-get-in-trouble": {
+    "title": "Snorkel Safety, Big Island: Where People Get in Trouble",
+    "desc": "Snorkeling causes more ocean drowning deaths among visitors in Hawaiʻi than any other activity, many in calm water. The state's numbers and the spots to know."
+  },
+  "big-island/guide/what-to-pack-for-the-big-island": {
+    "title": "What to Pack for the Big Island (Including the Cold Parts)",
+    "desc": "Hawaiʻi Island runs from hot and dry in Kona to wet in Hilo, cool and rainy at Kīlauea and below freezing on Mauna Kea in any month. Pack layers for all four."
+  },
+  "things-to-do-big-island": {
+    "title": "Things to Do on the Big Island: The Honest Local List",
+    "desc": "The Big Island's attractions are spread across 4,028 square miles, so pick two regions and do them properly. Places by area, trails, free and rainy day."
+  },
+  "maui/guide/is-haleakala-summit-open-today": {
+    "title": "Is Haleakalā Summit Open Today? Hours and Reservations",
+    "desc": "The Park Service lists the Haleakalā summit as open 24 hours a day, read December 21, 2026. Vehicles entering between 3:00 and 7:00 a.m. need a reservation."
+  },
+  "big-island/guide/is-hawaii-volcanoes-national-park-open-today": {
+    "title": "Is Hawaiʻi Volcanoes National Park Open Today? Hours, Fees",
+    "desc": "The National Park Service lists Hawaiʻi Volcanoes National Park as open 24 hours a day, every day, as read on December 21, 2026, and entry needs no reservation."
+  },
+  "big-island/guide/is-waipio-valley-road-open-today": {
+    "title": "Is Waipiʻo Valley Road Open Today? Who Can Go Down",
+    "desc": "Hawaiʻi County's emergency rule, continued on October 30, 2026, closes Waipiʻo Valley Road to most visitors."
+  },
+  "ahupuaa": {
+    "title": "Ahupuaʻa of Hawaiʻi: what they are and which one you are in",
+    "desc": "What an ahupuaʻa is, and every ahupuaʻa on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island by moku, with size, streams, the 1848 Māhele and native species."
   }
 }

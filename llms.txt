@@ -287,9 +287,9 @@
   - Maui Weather in June: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-june
   - Maui Weather in July: Kāʻanapali, Kīhei and Hāna Averages: https://oceansafety.app/maui/guide/maui-in-july
   - Maui Weather in August: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-august
-  - Maui Weather in September: Kāʻanapali, Kīhei and Hāna Averages: https://oceansafety.app/maui/guide/maui-in-september
+  - Maui Weather in September: Kāʻanapali, Kīhei, Hāna Averages: https://oceansafety.app/maui/guide/maui-in-september
   - Maui Weather in October: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-october
-  - Maui Weather in November: Kāʻanapali, Kīhei and Hāna Averages: https://oceansafety.app/maui/guide/maui-in-november
+  - Maui Weather in November: Kāʻanapali, Kīhei, Hāna Averages: https://oceansafety.app/maui/guide/maui-in-november
   - Maui Weather in December: Temperatures, Rain and Ocean: https://oceansafety.app/maui/guide/maui-in-december
   - Where to Stay on Maui: Each Side, Honestly: https://oceansafety.app/maui/guide/where-to-stay-on-maui
   - Maui Luaus Compared: Lāhainā, Kāʻanapali and Wailea: https://oceansafety.app/maui/guide/maui-luaus-compared
@@ -541,9 +541,9 @@
   - Kauaʻi Weather in June: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-june
   - Kauaʻi Weather in July: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-july
   - Kauaʻi Weather in August: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-august
-  - Kauaʻi Weather in September: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-september
+  - Kauaʻi Weather in September: Princeville, Līhuʻe, West Side: https://oceansafety.app/guide/kauai-in-september
   - Kauaʻi Weather in October: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-october
-  - Kauaʻi Weather in November: Princeville, Līhuʻe and West Side: https://oceansafety.app/guide/kauai-in-november
+  - Kauaʻi Weather in November: Princeville, Līhuʻe, West Side: https://oceansafety.app/guide/kauai-in-november
   - Kauaʻi Weather in December: Temperatures, Rain and Ocean: https://oceansafety.app/guide/kauai-in-december
 - Kauaʻi: Wildlife & nature
   - Sea Turtles on Kauaʻi: Where to See Honu and the 10-Foot Rule: https://oceansafety.app/guide/see-sea-turtles-kauai
@@ -569,17 +569,17 @@
   - Big Island Surf Season: When Each Shore Is Calm (and When It Is Not): https://oceansafety.app/big-island/guide/big-island-surf-season-when-each-shore-is-calm
   - Mauna Kea: Summit Access, Stargazing, and What to Bring: https://oceansafety.app/big-island/guide/mauna-kea-summit-and-stargazing
   - Big Island Weather in January: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-january
-  - Big Island Weather in February: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-february
+  - Big Island Weather in February: Kona, Hilo, Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-february
   - Big Island Weather in March: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-march
   - Big Island Weather in April: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-april
   - Big Island Weather in May: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-may
   - Big Island Weather in June: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-june
   - Big Island Weather in July: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-july
   - Big Island Weather in August: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-august
-  - Big Island Weather in September: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-september
-  - Big Island Weather in October: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-october
+  - Big Island Weather in September: Temperatures, Rain, Ocean: https://oceansafety.app/big-island/guide/big-island-in-september
+  - Big Island Weather in October: Kona, Hilo, Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-october
   - Big Island Weather in November: Temperatures, Rain and Ocean: https://oceansafety.app/big-island/guide/big-island-in-november
-  - Big Island Weather in December: Kona, Hilo and Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-december
+  - Big Island Weather in December: Kona, Hilo, Kohala Averages: https://oceansafety.app/big-island/guide/big-island-in-december
 - Hawaiʻi Island: Wildlife & nature
   - The Kona Manta Ray Night Snorkel: How It Works and How to Do It Safely: https://oceansafety.app/big-island/guide/manta-ray-night-snorkel-big-island
   - Whale Watching on the Big Island: Season, Where, and How: https://oceansafety.app/big-island/guide/whale-watching-big-island

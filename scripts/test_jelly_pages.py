@@ -208,7 +208,7 @@ def two_years():
             made[f"statewide, {day}"] = H.jellyfish()
             for who, h in made.items():
                 title, desc = head(h)
-                ok(len(title) <= 65, f"{who}: a title of {len(title)}: {title}")
+                ok(len(title) <= 60, f"{who}: a title of {len(title)}: {title}")
                 ok(len(desc) <= 160 and desc.endswith("."), f"{who}: a description of {len(desc)}: {desc}")
                 ok(f"Calendar {J.span(moons)}" in title, f"{who}: no year in the title: {title}")
                 try:

@@ -84,7 +84,7 @@ def test_pages(d, ids, over):
         title, desc = TITLE.search(h), DESC.search(h)
         ok(title and html.unescape(title.group(1)) == over[path]["title"], f"{path}: the title is not the one in ctr_meta_overrides.json")
         ok(desc and html.unescape(desc.group(1)) == over[path]["desc"], f"{path}: the description is not the one in ctr_meta_overrides.json")
-        ok(len(over[path]["title"]) <= 65, f"{path}: title is {len(over[path]['title'])} characters")
+        ok(len(over[path]["title"]) <= 60, f"{path}: title is {len(over[path]['title'])} characters")
         ok(len(over[path]["desc"]) <= 160, f"{path}: the description is {len(over[path]['desc'])} characters, and a search result cuts it at about 160")
         for n in COUNT.findall(over[path]["title"]) + COUNT.findall(page["h1"]):
             ok(int(n) == len(page["rows"]), f"{path}: the title says {n} places and the list has {len(page['rows'])}")

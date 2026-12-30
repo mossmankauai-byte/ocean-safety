@@ -159,7 +159,8 @@ const pillarRows = pillars.map(p =>
     .replace('<div class="d"></div>', '')).join('');
 
 const desc = `Today's surf, wind and lifeguard information on ${pageCount} ${LABEL} beach pages: readings by coast, the beaches to watch from shore, beach lists and trip guides.`;
-const TITLE = `${LABEL} Beaches Today: Conditions, Lifeguards & Guides`;
+const FULL = `${LABEL} Beaches Today: Conditions, Lifeguards & Guides`;
+const TITLE = FULL.length > 60 ? FULL.replace(' & ', ', ') : FULL;   // 60 characters at most (scripts/check_onpage.py)
 
 const MODIFIED = ((existsSync(OUT) ? readFileSync(OUT, 'utf8') : '').match(/"dateModified":"([0-9-]{10})"/) || [])[1] || new Date(Date.now() - 36e6).toISOString().slice(0, 10); // today in Hawaiʻi, 10 hours behind UTC
 
@@ -186,7 +187,7 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>${escA(TITLE)} | OceanSafe</title>
+<title>${escA(TITLE)}</title>
 <meta name="description" content="${escA(desc)}">
 <link rel="canonical" href="${SITE}/${PATH}/">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">

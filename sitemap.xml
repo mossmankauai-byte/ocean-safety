@@ -114,7 +114,7 @@
   <url><loc>https://oceansafety.app/best/where-to-eat-in-kalaheo</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/where-to-eat-in-hanapepe</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/best/where-to-eat-near-waimea-canyon</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/guide/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oceansafety.app/guide/</loc><lastmod>2026-12-29</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/guide/3-days-on-kauai</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/guide/5-days-on-kauai</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/guide/1-day-on-kauai-cruise-port</loc><lastmod>2026-07-18</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -171,7 +171,7 @@
   <url><loc>https://oceansafety.app/big-island/today/kaalualu</loc><lastmod>2026-12-29</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/big-island/today/whittington</loc><lastmod>2026-12-29</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/big-island/today/honuapo</loc><lastmod>2026-12-29</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://oceansafety.app/big-island/guide/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://oceansafety.app/big-island/guide/</loc><lastmod>2026-12-29</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/1-day-on-the-big-island-cruise-port</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/3-days-on-the-big-island</loc><lastmod>2026-12-21</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://oceansafety.app/big-island/guide/5-days-on-the-big-island</loc><lastmod>2026-12-28</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -2285,7 +2285,7 @@
 <url><loc>https://oceansafety.app/maui/guide/see-sea-turtles-maui</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/whale-watching-maui</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/hawaiian-monk-seals-maui</loc><lastmod>2026-12-21</lastmod></url>
-<url><loc>https://oceansafety.app/maui/guide/</loc><lastmod>2026-12-26</lastmod></url>
+<url><loc>https://oceansafety.app/maui/guide/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/see-sea-turtles-oahu</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/whale-watching-oahu</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/hawaiian-monk-seals-oahu</loc><lastmod>2026-12-21</lastmod></url>
@@ -4589,9 +4589,9 @@
 <url><loc>https://oceansafety.app/maui/guide/maui-in-june</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/maui-in-july</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/maui-in-august</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/maui/guide/maui-in-september</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/maui/guide/maui-in-september</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/maui-in-october</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/maui/guide/maui-in-november</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/maui/guide/maui-in-november</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/maui/guide/maui-in-december</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/oahu-in-january</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/oahu-in-february</loc><lastmod>2026-12-28</lastmod></url>
@@ -4606,17 +4606,17 @@
 <url><loc>https://oceansafety.app/oahu/guide/oahu-in-november</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/oahu/guide/oahu-in-december</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-january</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/guide/big-island-in-february</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/guide/big-island-in-february</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-march</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-april</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-may</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-june</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-july</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-august</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/guide/big-island-in-september</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/guide/big-island-in-october</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/guide/big-island-in-september</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/guide/big-island-in-october</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/big-island/guide/big-island-in-november</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/big-island/guide/big-island-in-december</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/big-island/guide/big-island-in-december</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/maui/near/</loc><lastmod>2026-12-21</lastmod></url>
 <url><loc>https://oceansafety.app/maui/near/kihei</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/maui/near/wailea</loc><lastmod>2026-12-28</lastmod></url>
@@ -4789,9 +4789,9 @@
 <url><loc>https://oceansafety.app/guide/kauai-in-june</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/guide/kauai-in-july</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/guide/kauai-in-august</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/guide/kauai-in-september</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/guide/kauai-in-september</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/guide/kauai-in-october</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://oceansafety.app/guide/kauai-in-november</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://oceansafety.app/guide/kauai-in-november</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://oceansafety.app/guide/kauai-in-december</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://oceansafety.app/guide/poipu-vs-princeville</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://oceansafety.app/guide/where-to-stay-on-kauai</loc><lastmod>2026-12-26</lastmod></url>

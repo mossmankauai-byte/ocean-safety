@@ -32,6 +32,7 @@ import build_food_pages as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 from no_road import apart  # noqa: E402
 from market_times import when  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
@@ -117,6 +118,34 @@ def dist(d):
 def fine(d):
     """A closer reading for resorts, where the beach is often at the door."""
     return "a few steps" if d < 0.12 else f"about {d:.1f} miles" if d < 1.95 and f"{d:.1f}" != "1.0" else dist(d)
+
+
+def brief(name, kind, guarded, close):
+    """The lead of a near page in fewer words, longest first. Every wording holds every caution of the beaches it names."""
+    if not guarded:
+        return []
+    names = lambda b: dict.fromkeys((b["name"], one := re.sub(r"\s*\([^)]*\)", "", b["name"]), one.replace(" Beach Park", ""), one.removesuffix(" Beach")))  # noqa: E731
+    d0, b0 = guarded[0]
+    some = T.some_days(b0) if b0["lifeguard"] != "full_time" else ""
+    haz = b0.get("hazard_only")
+    dry = "" if haz or {"swim", "snorkel"} & set(b0.get("good_for", [])) else " It is not listed for swimming or snorkeling."
+    if some and haz: warns = [f" Its tower is {some} and it carries a hazard warning, so read its page first.", f" Its tower is {some}. It has a hazard warning, so read its page.",
+                               f", {some}. It has a hazard warning, so read its page."]
+    elif haz: warns = [" It carries a hazard warning, so read its page first.", " It has a hazard warning, so read its page first."]
+    elif some: warns = [f" Its tower is {some}, so read its page first.{dry}"]
+    else: warns = [dry]
+    if kind != "hotel" or not close:
+        return [f"{x}: {b}, {dist(d0)}{line}{'' if w[:1] == ',' else '.'}{w}" for line in (" in a straight line", "") for b in names(b0) for w in warns
+                for x in (f"Closest beach to {name} with a lifeguard", f"Closest lifeguarded beach to {name}", f"Closest lifeguard to {name}")]
+    d1, b1 = close[0]
+    if b1.get("park_closed"):
+        return []
+    if b1["id"] == b0["id"]:
+        own = f"It has a {tower(b1)}." if not (haz or some or dry) else f"It has a lifeguard tower.{warns[0]}"
+        return [f"Closest beach to {name}: {b}, {fine(d1)}. {own}" for b in names(b1)]
+    has = ", no lifeguard and a hazard warning, so read its page first" if b1.get("hazard_only") else ", no lifeguard"
+    return [f"Closest beach to {name}: {x}{far}{has}. Closest with {'a lifeguard' if b1.get('hazard_only') else 'one'}: {y}{off}{'' if w[:1] == ',' else '.'}{w}"
+            for far, off in ((f", {fine(d1)}", f", {fine(d0)}"), ("", f", {fine(d0)}"), ("", "")) for y in names(b0) for x in names(b1) for w in warns]
 
 
 def cap1(t):
@@ -299,7 +328,13 @@ def page(k, place, data, all_places):
     if kind == "town" and not n_s:          # an inland town: say what is there, beaches last
         head = f"{name}: food, trails, things to do and the closest beaches"
         title = f"{name}, {isl.get('short', lab)}: Food, Trails, Things to Do and the Closest Beaches"
-    desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the OceanSafe map."
+    # The same facts in fewer words. A beach is never named here without the caution that belongs to it (before): when that does
+    # not fit, the line names no beach. A generic line on many pages is what Google calls boilerplate, so it stays the last resort.
+    said = lead.replace(" on the OceanSafe map", "")
+    desc = pick(*(x + y for x in (said, *brief(name, kind, guarded, close))
+                  for y in (" Plus places to eat, things to do and trails close by.", " Plus food, things to do and trails.", "")),
+                f"Beaches near {name} with lifeguard hours, hazards and straight line distances, plus places to eat, things to do and trails close by.",
+                f"Beaches near {name} with lifeguard hours, hazards and distances, plus places to eat and trails.")
     if kind == "hotel":
         all_places = [p for p in all_places if p[1] in ("hotel", "resort")]
     else:
@@ -392,7 +427,8 @@ def topic_pages(k, acts):
         n = len(rows)
         title = f"{h1}: {n} Places"
         names = ", ".join(F.name_of(a["name"]) for a in rows[:3])
-        desc = f"{names} and more. {n} places on the OceanSafe map that {what}, with price and hours for each."
+        desc = pick(*(f"{', '.join(F.name_of(a['name']) for a in rows[:show])} and more. {n} places that {what}, with price and hours."
+                      for show in (3, 2, 1)))
         intro = f"These {n} places on the OceanSafe map {what}. It is a list, not a ranking, in no special order. Prices and hours come from our map and can change, so check before you go."
         more = "".join(f'<a class="chip" href="/{path}/things-to-do/{o[0]}">{e(o[1])}</a>' for o in made if o[0] != slug)
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"

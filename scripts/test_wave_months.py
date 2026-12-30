@@ -218,7 +218,7 @@ def the_statewide_page():
     ok(d["temporalCoverage"] == f"{D['from']}/{D['to']}" and "license" not in d and 50 <= len(d["description"]) <= 5000, "the data on the table file is not the file's")
     ok("PacIOOS" in d["creditText"] and "is funded through the National Oceanic and Atmospheric Administration" in text(page), "the University's own credit line is missing")
     title, desc = re.search(r"<title>(.*?)</title>", page)[1], re.search(r'name="description" content="([^"]*)"', page)[1]
-    ok(len(html.unescape(title)) <= 65 and len(html.unescape(desc)) <= 160, f"title {len(title)}, description {len(desc)} characters")
+    ok(len(html.unescape(title)) <= 60 and len(html.unescape(desc)) <= 160, f"title {len(title)}, description {len(desc)} characters")
     ok("<loc>https://oceansafety.app/hawaii/waves-by-month</loc>" in (ROOT / "sitemap.xml").read_text(encoding="utf-8"), "the page is not in the sitemap")
     ok(H.SITE + W.PAGE in (ROOT / "llms.txt").read_text(encoding="utf-8"), "the page is not in llms.txt")
 

@@ -34,7 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://oceansafety.app"
@@ -252,8 +252,10 @@ def page(k, lst, others):
     title = f"{lst['h1']}: {n} Places, Hours and Prices"
     lead = (", ".join(names[:4]) + (" and more" if n > 4 else "")).rstrip(".")   # "Aloha Beer Co." ends in its own period
     desc = f"{lead}. {n} places on the OceanSafe map that {lst['what']}, with hours, price band and a link for each."
-    if len(desc) > 200:
-        desc = f"{', '.join(names[:3])} and more. {n} places that {lst['what']}, with hours and price band for each."
+    if len(desc) > 160:
+        some = lambda k: (", ".join(names[:k]) + (" and more" if n > k else "")).rstrip(".")   # noqa: E731
+        desc = pick(*(f"{some(k)}. {n} places that {lst['what']}, with {x}." for k in (4, 3, 2, 1) for x in ("hours, price band and a link for each", "hours and price band for each")),
+                    *(f"{some(k)}. {n} places, with hours and price band for each." for k in (2, 1)))
     intro = (f"These {n} places on the OceanSafe map {lst['what']}. It is a list, not a ranking, in no special order. "
              f"Hours come from our map and can change, so call or check the website first."
              + (f" {lst['note']}" if lst.get("note") else ""))
@@ -283,7 +285,7 @@ def hub(k, lists, total):
     lab = isl["label"]
     url = f"{SITE}/{isl['path']}/food/"
     title = f"Where to Eat on {lab}: {len(lists)} Food Lists by Kind and by Side"
-    desc = f"{total} {lab} places to eat and drink from the OceanSafe map, sorted into {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
+    desc = f"{total} {lab} places to eat and drink from the OceanSafe map, in {len(lists)} lists: poke, plate lunch, breakfast, food trucks, coffee and each side of the island."
     rows = "".join(f'<a class="row" href="/{isl["path"]}/food/{l["slug"]}"><span class="nm">{e(l["h1"])} ({len(l["rows"])})</span><span class="ar">→</span></a>' for l in lists)
     # The other list families of this island, when they have been built (build_gift_pages.py runs first).
     short = "the Big Island" if k == "hawaii" else lab

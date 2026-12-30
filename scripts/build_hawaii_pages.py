@@ -65,7 +65,7 @@ import beach_access as BA  # noqa: E402
 import closures as C  # noqa: E402
 import build_trail_pages as TR  # noqa: E402
 import build_best_time as BT  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import MAX, fit, pick  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 ORDER = ("kauai", "maui", "oahu", "big-island")
@@ -115,7 +115,7 @@ def shell(slug, title, desc, h1, short, lede, body, qa, items, more=(), style=""
     crumb = (f'<nav class="crumb"><a href="/">Home</a> &rsaquo; <a href="/hawaii/">All four islands</a> &rsaquo; {e(short)}</nav>'
              if slug else '<nav class="crumb"><a href="/">Home</a> &rsaquo; All four islands</nav>')
     others = " &middot; ".join(f'<a href="/hawaii/{s}">{e(t)}</a>' for s, t in PAGES if s != slug)
-    return T.HEAD.format(title=e(title), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
+    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(h1), ld=json.dumps(ld, ensure_ascii=False),
                          style=STYLE + style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>All four islands</small></span></a></header>
@@ -185,7 +185,7 @@ def lifeguards(data):
             'This page follows OceanSafe\'s beach records. Where that list and a county\'s own pages differ, as they do on Hawaiʻi Island, the records go by the county.</p>'
             '<div class="legend"><span><span class="sw" style="background:#0f4c5c"></span> Beach page</span>'
             '<span><span class="sw a"></span> Carries a hazard warning in the app</span></div>' + body)
-    return shell("lifeguarded-beaches", "Lifeguarded beaches in Hawaiʻi: every tower on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island | OceanSafe",
+    return shell("lifeguarded-beaches", "Lifeguarded beaches in Hawaiʻi: every tower on four islands",
                  f"All {n} Hawaiʻi beaches with a county lifeguard tower, on all four islands, with the hours for each and today's conditions one tap away.",
                  "Lifeguarded beaches in Hawaiʻi, all four islands", "Lifeguarded beaches", lede, body, qa, items), n
 
@@ -579,9 +579,9 @@ def check_page():
     lede = ("Seven checks before you swim anywhere in Hawaiʻi, in the order to do them. Each points to the official source "
             "that answers it, and to today's numbers for the beach you picked.")
     body += video_block("check")
-    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks with official sources",
-                 "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves for that beach, warning signs, "
-                 "brown water and box jellyfish dates. For Kauaʻi, Maui, Oʻahu and Hawaiʻi Island.",
+    return shell("check-a-beach-before-you-go", "How to check a Hawaiʻi beach before you go: 7 checks",
+                 "How to check a Hawaiʻi beach before you swim: lifeguard tower, NWS surf advisory, today's waves, warning signs, "
+                 "brown water and box jellyfish dates.",
                  "How to check a Hawaiʻi beach before you go", "Check before you go", lede, body, qa, [])
 
 
@@ -752,7 +752,7 @@ def waterfalls(data):
            "Waimea Valley on Oʻahu is a paid garden where staff decide each day if swimming is open, and it hands out life vests. At wild pools nobody is watching, so read the flash flood notes on this page first."),
           ("Can you walk down to Waipiʻo Valley?",
            "No. Hawaiʻi County limits the valley road to residents, permitted operators and Native Hawaiian practice. Visitors can use the lookout at the top.")]
-    return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts, Short Walks and Hikes | OceanSafe",
+    return shell("waterfalls", "Hawaiʻi Waterfalls by Island: Roadside Lookouts and Hikes",
                  f"{len(items)} waterfalls and waterfall hikes on Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: which have a roadside lookout, what they cost, hours and hike length.",
                  "Hawaiʻi waterfalls, island by island", "Waterfalls",
                  f"{len(items)} places to see a waterfall on the OceanSafe map, on all four islands. Three have a lookout you can drive right up to. Visitors from out of state pay to enter the state and national parks on it: <a href=\"/hawaii/state-park-fees\">what the parks charge</a>. This is a list, not a ranking. Prices and hours can change, so check before you drive.",
@@ -832,7 +832,7 @@ def by_activity(data, slug, title, desc, h1, short, lede, pick, kind, qa, order=
 
 def sand(data):
     ids = {"big-island": B.SAND, "maui": ("waianapanapa",)}
-    return by_activity(data, "black-sand-beaches", "Black Sand Beaches in Hawaiʻi: Where They Are and What to Know First",
+    return by_activity(data, "black-sand-beaches", "Black Sand Beaches in Hawaiʻi: Where They Are, What to Know",
         "Hawaiʻi's black sand beaches on Hawaiʻi Island and Maui, plus the green sand beach: where each is, whether there is a lifeguard and the hazard at each.",
         "Black sand beaches in Hawaiʻi", "Black sand beaches",
         "Five of the six beaches here have black sand and one, Papakōlea, is green. Five are on Hawaiʻi Island and one, Waiʻānapanapa, is on Maui. Every one carries a hazard warning in the app, so they are places to see, not to swim.",
@@ -938,7 +938,7 @@ def access(data):
           ("Is there a beach wheelchair in Waikīkī?",
            "The City lists beach mats there, by the Duke Kahanamoku statue at Kūhiō Beach and by the Natatorium at Kaimana Beach, and no chair. The nearest chairs are at Ala Moana, "
            "at the two L&L food concessions: (808) 941-8882.")]
-    return shell("wheelchair-accessible-beaches", "Wheelchair Accessible Beaches in Hawaiʻi: Free Chairs and Mats",
+    return shell("wheelchair-accessible-beaches", "Wheelchair Accessible Beaches in Hawaiʻi: Chairs and Mats",
                  "Where Oʻahu, Kauaʻi and Maui lend a beach wheelchair or lay a mat on the sand, with hours and phone numbers, and what we found on the Big Island.",
                  "Wheelchair accessible beaches in Hawaiʻi: who lends a chair, and where there is a mat", "Wheelchair accessible beaches",
                  "Five beach parks in Hawaiʻi lend a beach wheelchair by their agency's own word: Ala Moana, Hanauma Bay and Kualoa on Oʻahu, Lydgate and Poʻipū on Kauaʻi. "
@@ -1246,7 +1246,7 @@ def closures(data, key):
           (f"Where do I check whether a beach park on {lab} is open?",
            " ".join(f"{x['what']}: {x['text']} ({x['label']})." for x in here["post"]))]
     lede = (f"Which beach parks on {e(lab)}{' (the Big Island)' if key == 'big-island' else ''} are closed, who says so and on which day, with the surf alerts and the State's water advisories in effect right now.")
-    title = next(x for x in (f"{name} Beach Closures Today: What Is Open{more} | OceanSafe" for more in (" and Closed", "")) if len(x) <= 65)
+    title = pick(*(f"{name} Beach Closures Today: What Is Open{more}" for more in (" and Closed | OceanSafe", " and Closed", "")), limit=MAX)
     return P.with_css(shell(closed_slug(key), title, closed_desc(k), f"{name} beach closures today: what is open and what is closed", f"Beach closures, {name}", lede, body, qa, []))
 
 
@@ -1345,7 +1345,7 @@ def tide_hub():
           ("Which tide station should I use?",
            "The one nearest your beach on the same side of the island. NOAA's predicted times and heights are not the same from one station to the next, even on one island.")]
     return shell("tide-times", "Hawaiʻi Tide Times: 8 NOAA Stations on Four Islands | OceanSafe",
-                 "Tide times for Hawaiʻi from eight NOAA stations: Nāwiliwili and Hanalei on Kauaʻi, Honolulu and Kāneʻohe Bay on Oʻahu, Kahului and Mākena on Maui, Hilo and Kawaihae on Hawaiʻi Island.",
+                 "Tide times for Hawaiʻi from eight NOAA stations: Nāwiliwili, Hanalei, Honolulu, Kāneʻohe Bay, Kahului, Mākena, Hilo and Kawaihae.",
                  "Hawaiʻi tide times by station", "Tide times",
                  "High and low tide times for eight NOAA tide stations on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island, each on its own page.", body, qa, [])
 
@@ -1390,8 +1390,8 @@ def hub():
                     '<span class="rarrow">→</span></a>' for s, t in DAILY)
     isl = "".join(f'<a class="row" href="{ISL[k]["hub"]}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(ISL[k]["label"])} beaches today</span></span>'
                   '<span class="rarrow">→</span></a>' for k in ORDER)
-    return shell("", "Hawaiʻi beaches on all four islands: lifeguards, winter, before you go | OceanSafe",
-                 "Pages that cover Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and each island compared with the others.",
+    return shell("", "Hawaiʻi beaches on all four islands: lifeguards and winter",
+                 "Kauaʻi, Maui, Oʻahu and Hawaiʻi Island together: every lifeguarded beach, the calm side in winter, waterfalls, black sand, and the islands compared.",
                  "Hawaiʻi beaches, all four islands", "", "Pages that answer the same question for Kauaʻi, Maui, Oʻahu and Hawaiʻi Island at once.",
                  f'<div class="grp">{rows}</div><div class="grp"><h2>Check today</h2>{daily}</div>'
                  f'<div class="grp"><h2>One island at a time</h2>{isl}</div>', [], [])
