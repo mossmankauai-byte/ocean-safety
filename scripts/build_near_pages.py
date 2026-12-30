@@ -132,7 +132,9 @@ def brief(name, kind, guarded, close):
         return []
     d0, b0 = guarded[0]
     if kind != "hotel" or not close:
-        return [f"Closest beach to {name} with a lifeguard: {b0['name']}, {dist(d0)}{x}.{warn(b0)}" for x in (" in a straight line", "")]
+        one = re.sub(r"\s*\([^)]*\)", "", b0["name"])         # the other name of the beach goes last, and the caution never does
+        return [f"{x}: {b}, {dist(d0)} in a straight line.{warn(b0)}" for b in (b0["name"], one)
+                for x in (f"Closest beach to {name} with a lifeguard", f"Closest lifeguarded beach to {name}", f"Closest lifeguard to {name}")]
     d1, b1 = close[0]
     if b1.get("park_closed") or b1.get("hazard_only"):
         return []

@@ -120,6 +120,8 @@ def warning(text):
     """The hand written warning of a place that is not for swimming, in 160 characters: whole sentences as they stand, none reworded. The
     pointer to the page goes first, then the sentences that tell where to stand, and what the water does stays."""
     says = [x for x in re.split(r"(?<=\.)\s+", text) if not x.startswith("See today's live conditions")]
+    if len(" ".join(says)) > 160:                      # the second name goes before any sentence does
+        says[0] = re.sub(r" \([^)]*\)", "", says[0], count=1)
     for drop in ("It's a place to photograph", "Sunset and stargazing", "Watch from shore", "Enter the water only"):
         if len(" ".join(says)) > 160:
             says = [x for x in says if not x.startswith(drop)]

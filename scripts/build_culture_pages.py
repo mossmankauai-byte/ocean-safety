@@ -516,7 +516,7 @@ def sp_page(s, kw, peers, fetched, style):
 
     shown = f"{both}, {s['sci']}" if both in SAME_NAME else both   # several species share a Hawaiian name
     title = f"{shown}: where it has been seen in Hawaiʻi and what it is | OceanSafe"
-    is_ = f"{both}, {s['sci']}: a {GROUP_ONE[s['grp']].lower()} found only in Hawaiʻi. "
+    is_ = f"{both}, {s['sci']}: { {'I': 'an insect or spider', 'O': 'sea life'}.get(s['grp'], 'a ' + GROUP_ONE[s['grp']].lower())} found only in Hawaiʻi. "
     more = " Hawaiian knowledge and natural history." if n else ""
     seen = sorted(((c, a["name"], ISLANDS[k]["label"]) for k, w in s["where"].items() for c, a in w), key=lambda x: (-x[0], x[1]))
     spots = [" and ".join(f"{x[1]} ({x[2]})" for x in seen[:m]) for m in (3, 2, 1) if len(seen) >= m]

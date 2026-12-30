@@ -83,6 +83,7 @@ def island_lists(k, lab):
              title=f"{lab} beaches with lifeguards: every tower and its hours",
              short="With a lifeguard tower",
              fact="have a county lifeguard tower listed in their record" + daily(k),
+             brief="have a county lifeguard tower listed in their record",
              pick=lambda b: T.guarded(b),
              order=lambda b: (not full(b), b["r"], S.nm(b))),
         dict(slug=f"{k}-beaches-for-kids-and-toddlers",
@@ -90,6 +91,7 @@ def island_lists(k, lab):
              title=f"{lab} beaches for kids and toddlers" + (", with a lifeguard tower" if some else ": a full time lifeguard and a reef in front"),
              short="Lifeguard tower and a reef in front",
              fact=f"have {tower}, a reef, breakwater or bay in front, the mark for kids in the app and no hazard warning there", tower=True,
+             brief=f"for kids with {tower.replace('county ', '')}, a reef, breakwater or bay in front and no hazard warning",
              pick=lambda b: guard(b) and T.sheltered(b) and not warn(b) and bool(b.get("kid")),
              order=lambda b: (b["r"], S.nm(b))),
         dict(slug=f"{k}-snorkeling-beaches",
@@ -104,6 +106,7 @@ def island_lists(k, lab):
              title=f"{lab} swimming beaches with a {'lifeguard tower' if some else 'full time lifeguard'} and no hazard warning",
              short=f"Swimming, {'lifeguard tower' if some else 'full time lifeguard'}",
              fact=f"list swimming as an activity, have {tower} and carry no hazard warning in the app", tower=True,
+             brief=f"listed for swimming with {tower.replace('county ', '')} and no hazard warning",
              pick=lambda b: does(b, "swim") and guard(b) and not warn(b),
              order=lambda b: (b["r"], S.nm(b))),
         sun_list(k, M),
@@ -600,8 +603,10 @@ def page(key, isl, L, rows, all_b, style):
     title = f"{L['title']} | OceanSafe"
     what = f"{len(rows)} {lab} beaches {L['fact'].split('. ')[0]}."
     ends = (" Lifeguard hours and the known hazard for each, with today's conditions one tap away. Not a ranking.",
-            " Lifeguard hours and the known hazard for each. Not a ranking.", " Lifeguard hours and hazards for each. Not a ranking.", " Not a ranking.", "")
-    desc = pick(*(what + x for x in ends), *(f"{len(rows)} {lab} beaches: {L['short'][0].lower() + L['short'][1:]}.{x}" for x in ends))
+            " Lifeguard hours and the known hazard for each. Not a ranking.", " Lifeguard hours and hazards for each. Not a ranking.",
+            " The known hazard for each. Not a ranking.", " Not a ranking.", "")
+    brief = [what, *([f"{len(rows)} {lab} beaches {L['brief']}."] if L.get("brief") else []), f"{len(rows)} {lab} beaches: {L['short'][0].lower() + L['short'][1:]}."]
+    desc = pick(*(w + x for w in brief for x in ends[:4]), *(w + x for w in brief for x in ends[4:]))   # the hazard stays before the detail does
     lede = (f"{len(rows)} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. {some_days(L, rows)}Each one links to its "
             "page with today's wave height, wind and lifeguard hours.")
     times, day_you_go, from_what = "", DAY_YOU_GO, "These are facts from the beach records, not a recommendation or a ranking."

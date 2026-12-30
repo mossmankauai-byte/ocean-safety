@@ -90,9 +90,9 @@ Items 1 to 4 are done, in the builders and on the pages.
 | ahupuaʻa | 293 | 293 | 4 |
 | native species | 46 | 34 | 5 |
 | near | 53 | 55 | 39 |
-| all pages | 944 | 900 | 566 |
+| all pages | 944 | 900 | 565 |
 
-12 near pages keep a line that names no beach, because the beach and its full caution do not fit in 160 characters.
+13 near pages keep a line that names no beach, because the beach and its full caution do not fit in 160 characters.
 Still alike: Hindi (152), today (110), Japanese (100). They wait for a language reader, or are hazard wording.
 
 ## Sources

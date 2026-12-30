@@ -253,7 +253,10 @@ def beach_page(b, lang, D, others):
     acts = [] if shut else [t["acts"][a] for a in b.get("good_for", []) if a in t["acts"]]
     url, en = page_url(b, lang), english_url(b)
     alts = [("ja", page_url(b, "ja")), ("hi", page_url(b, "hi"))] + ([("en", en), ("x-default", en)] if en else [("x-default", page_url(b, "ja"))])
-    title = fit(t["title"].format(name=name, island=island))
+    line = t["title"]
+    if b.get("hazard_only") or "swim" not in b.get("good_for", []):   # no "swimming" in the title of a place that is not for it
+        line = line.replace("तैराकी, ", "")
+    title = fit(line.format(name=name, island=island))
     desc = pick(*(x.format(name=name, island=island, side=side, lg=lg) for x in [t["desc"], *t.get("desc_short", [])]))
     mp = map_link(b, lang)
 
