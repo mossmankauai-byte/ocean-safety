@@ -18,7 +18,7 @@ for (const f of all) {
   stars.push([f.id, ra(a), r(d, 3), r(m, 1), r(f.properties.bv || 0, 1)]);
   want.delete(f.id);
   // A bright star with no Hawaiian name in our sources still answers a tap, with its western name.
-  const w = west[f.id] && west[f.id].name;
+  const w = (N.west[f.id] || {}).as || west[f.id] && west[f.id].name;
   if (m <= 2.6 && w && w !== 'Toliman' && !N.stars[f.id]) names[f.id] = w;
 }
 if (want.size) { console.error('not in the catalog: ' + [...want].join(' ')); process.exit(1); }
