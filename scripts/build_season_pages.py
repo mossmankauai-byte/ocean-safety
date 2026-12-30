@@ -32,7 +32,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import wave_months as W  # noqa: E402
 
@@ -200,8 +200,8 @@ def season_page(key, isl, season, beaches, style):
         by[s].sort(key=lambda b: (bool(b.get("warning_only")), not T.guarded(b), nm(b)))
     qa = faqs(key, isl, season, by)
     title = f"{L} beaches in {S['label'].lower()} ({S['months']}): which shores are rough and which are calmer | OceanSafe"
-    desc = (f"What each shore of {L} usually does from {S['months']}, from the State of Hawaiʻi surf seasons and the National "
-            f"Weather Service, with every {L} beach on its shore and today's conditions one tap away.")
+    desc = pick(f"What the surf on each shore of {L} usually does from {S['months']}, by the State and the National Weather Service, with every beach on its shore.",
+                f"What the surf on each shore of {L} usually does from {S['months']}, by the State and the National Weather Service.")
     og = f"{L} beaches in {S['label'].lower()}"
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": og, "url": url, "dateModified": TODAY,
@@ -235,7 +235,7 @@ def season_page(key, isl, season, beaches, style):
                 + "".join(f"<dt>{e(q)}</dt><dd>{e(a)}</dd>" for q, a in qa) + "</dl></section>")
     other = "summer" if season == "winter" else "winter"
     more = " &middot; ".join(f'<a href="/seasons/{slug(k, season)}">{e(i["label"])}</a>' for k, i in ISLANDS.items() if k != key)
-    page = T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
+    page = T.HEAD.format(title=e(fit(title.replace("Hawaiʻi Island", "Big Island"))), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(L)} Beaches by Season</small></span></a></header>
@@ -287,7 +287,7 @@ def hub(style):
             {"@type": "ListItem", "position": n + 1, "name": t, "url": SITE + u} for n, (t, u) in enumerate(items)]}]}
     rows = "".join(f'<a class="row" href="{u}"><span class="rdot rn"></span><span class="rmain"><span class="rnm">{e(t)}</span></span>'
                    '<span class="rarrow">→</span></a>' for t, u in items)
-    return T.HEAD.format(title="Hawaiʻi beaches by season: winter and summer surf on each shore | OceanSafe",
+    return T.HEAD.format(title="Hawaiʻi beaches by season: winter and summer surf by shore",
                          desc="Which shores of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island usually get big surf in winter and in summer, "
                               "from the State of Hawaiʻi surf seasons.",
                          url=url, og="Hawaiʻi beaches by season", ld=json.dumps(ld, ensure_ascii=False), style=style, robots="") + f"""<body>

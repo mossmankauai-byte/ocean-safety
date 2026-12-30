@@ -35,7 +35,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import sunrise_months as R  # noqa: E402
@@ -330,7 +330,7 @@ def activity_lists(k, lab):
     if k == "big-island":
         out.append(dict(slug="big-island-black-sand-beaches",
                         h1="Big Island black sand beaches, and the green one",
-                        title="Big Island black sand beaches: Punaluʻu, Pohoiki, Kehena, Pololū and the green sand beach",
+                        title="Big Island black sand beaches: Punaluʻu, Pohoiki and more",
                         short="Black and green sand",
                         fact="have a record that names black or green sand. All of them carry a hazard warning, so these are places to see, not to swim",
                         pick=lambda b: b["id"] in SAND,
@@ -364,7 +364,7 @@ LISTS = {
     "oahu": island_lists("oahu", "Oʻahu") + activity_lists("oahu", "Oʻahu") + [
         dict(slug="waikiki-beaches",
              h1="Waikīkī beaches: conditions today and lifeguard hours",
-             title="Waikīkī beach conditions today: each Waikīkī beach, its lifeguard hours and the hazard",
+             title="Waikīkī beach conditions today: lifeguard hours and hazards",
              short="Waikīkī",
              fact="are on the Waikīkī shore, from Fort DeRussy to Kaimana",
              pick=lambda b: b["id"] in WAIKIKI,
@@ -598,8 +598,10 @@ def page(key, isl, L, rows, all_b, style):
     url = f"{SITE}/{key}/best/{L['slug']}"
     qa = faqs(key, isl, L, rows, all_b)
     title = f"{L['title']} | OceanSafe"
-    desc = (f"{len(rows)} {lab} beaches {L['fact'].split('. ')[0]}. Lifeguard hours and the known hazard for each, "
-            "with today's conditions one tap away. Facts from the beach records, not a ranking.")
+    what = f"{len(rows)} {lab} beaches {L['fact'].split('. ')[0]}."
+    ends = (" Lifeguard hours and the known hazard for each, with today's conditions one tap away. Not a ranking.",
+            " Lifeguard hours and the known hazard for each. Not a ranking.", " Lifeguard hours and hazards for each. Not a ranking.", " Not a ranking.", "")
+    desc = pick(*(what + x for x in ends), *(f"{len(rows)} {lab} beaches: {L['short'][0].lower() + L['short'][1:]}.{x}" for x in ends))
     lede = (f"{len(rows)} {lab} beaches in OceanSafe's records {L['fact']}: {names(rows)}. {some_days(L, rows)}Each one links to its "
             "page with today's wave height, wind and lifeguard hours.")
     times, day_you_go, from_what = "", DAY_YOU_GO, "These are facts from the beach records, not a recommendation or a ranking."
@@ -671,7 +673,7 @@ def page(key, isl, L, rows, all_b, style):
     paper = "" if not L["slug"].endswith("-beaches-with-lifeguards") else (
         f'<p class="note">To print: <a href="/{key}/beach-map">a map of {len(all_b)} {e("Big Island" if key == "big-island" else lab)} beaches '
         'on one sheet, lifeguard towers marked</a>.</p>\n')
-    return T.HEAD.format(title=e(fit(title)), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
+    return T.HEAD.format(title=e(fit(title.replace("Hawaiʻi Island", "Big Island"))), desc=e(desc), url=url, og=e(og), ld=json.dumps(ld, ensure_ascii=False),
                          style=style, robots="") + f"""<body>
 <div class="wrap">
 <header class="top"><a href="/?island={isl['app']}"><img class="logo" src="/icons/logo-128.webp" width="42" height="42" alt=""><span class="brand">OceanSafe<small>{e(lab)} Beach Lists</small></span></a></header>
@@ -708,8 +710,8 @@ def page(key, isl, L, rows, all_b, style):
 """
 
 
-HUB_TITLE = {"kauai": "Kauaʻi beach lists: lifeguards, snorkeling, swimming, sunsets", "maui": "Maui beach lists: lifeguards, snorkeling, swimming, sunsets",
-             "oahu": "Oʻahu beach lists: lifeguards, snorkeling, swimming and Waikīkī", "big-island": "Big Island beach lists: lifeguards, snorkeling, swimming"}
+HUB_TITLE = {"kauai": "Kauaʻi beach lists: lifeguards, snorkeling, swimming", "maui": "Maui beach lists: lifeguards, snorkeling, swimming, sunsets",
+             "oahu": "Oʻahu beach lists: lifeguards, snorkeling and Waikīkī", "big-island": "Big Island beach lists: lifeguards, snorkeling, swimming"}
 
 
 def hub(key, isl, made, style):

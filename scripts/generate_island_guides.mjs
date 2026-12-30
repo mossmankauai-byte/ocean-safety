@@ -59,7 +59,7 @@ function chrome(title, desc, canonical, crumb, bodyInner, jsonld) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f4c5c">
-<title>${escAttr(title)} | OceanSafe</title>
+<title>${escAttr(title.length > 48 ? title : title + ' | OceanSafe')}</title>
 <meta name="description" content="${escAttr(desc)}">
 <link rel="canonical" href="${canonical}">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">

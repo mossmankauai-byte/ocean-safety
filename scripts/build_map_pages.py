@@ -23,7 +23,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import build_shore_pages as SH  # noqa: E402
 import build_place_pages as PP  # noqa: E402
@@ -289,7 +289,8 @@ def rainy_day(key, acts, markets, style):
              '<li>Places, hours and prices: OceanSafe\'s own records. Check with the place before you go.</li></ul></div>\n')
     title = f"What to do on {lab} when it rains, and the drier side today | OceanSafe"
     desc = " ".join(x for x in [today_line, side_line, indoor] if x)
-    desc = desc if len(desc) < 300 else desc[:297].rsplit(" ", 1)[0] + "..."
+    ideas = f"What to do on {lab} when it rains: indoor places and the side that usually gets less rain."
+    desc = pick(desc, f"{today_line} {ideas}".strip(), f"{today_line} Indoor places and the usual drier side.".strip(), today_line or ideas, ideas)
     crumb = f'<a href="/">Home</a> &rsaquo; <a href="/{key}/activities/">{e(lab)} family activities</a> &rsaquo; Rainy day'
     cta = (f'<a class="cta" href="/?island={app}">Open the {e(lab)} map in OceanSafe →'
            '<small>Things to do, markets, beaches and today\'s conditions on one map. Free, no signup</small></a>')
@@ -344,8 +345,8 @@ def one_map(data, style):
            "OceanSafe gives readings and records and does not call a beach safe."),
           ("Does it cost anything or need an account?", "No. The map is free and has no sign in.")]
     body += SH.faq_block(qa)
-    title = "One free map for a Hawaiʻi trip: beaches, trails, markets, culture | OceanSafe"
-    desc = answer if len(answer) < 300 else answer[:297].rsplit(" ", 1)[0] + "..."
+    title = "One free map for a Hawaiʻi trip: beaches, trails and markets"
+    desc = "One free map of Kauaʻi, Maui, Oʻahu and Hawaiʻi Island: beaches, rip currents, trails, farmers markets and family places, with today's surf, wind and tide."
     crumb = '<a href="/">Home</a> &rsaquo; Everything on the map'
     cta = ('<a class="cta" href="/">Open the OceanSafe map →<small>Pick an island. Free, no signup</small></a>')
     more = " &middot; ".join(f'<a href="{isl["hub"]}">{e(isl["label"])} beaches today</a>' for isl in S.ISLANDS.values())

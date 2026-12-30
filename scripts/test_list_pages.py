@@ -54,7 +54,7 @@ def head(page):
 def common(rel, url, page, sitemap):
     """What every list page must hold, whatever it lists."""
     title, desc, canon = head(page)
-    ok(len(title) <= 65, f"{rel}: title is {len(title)} characters: {title}")
+    ok(len(title) <= 60, f"{rel}: title is {len(title)} characters: {title}")
     ok(len(desc) <= 200, f"{rel}: description is {len(desc)} characters")
     ok(".." not in desc, f"{rel}: doubled period in the description: {desc}")
     ok(canon == url, f"{rel}: canonical is {canon}, not {url}")

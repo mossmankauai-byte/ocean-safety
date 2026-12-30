@@ -453,7 +453,7 @@ def words(today):
     if not on:
         y = d.year
         shut = famous("christmas", days)[0]
-        return (OH.first_fit([f"Hawaiʻi State Holidays {y}: Dates, and What Is Open or Closed"]),
+        return (OH.first_fit([f"Hawaiʻi State Holidays {y}: Dates, and What Is Open"]),
                 f"State and federal holidays in Hawaiʻi in {y}, and what is open on Thanksgiving, Christmas Day and New Year's Day: sights, supermarkets, buses and beaches.",
                 f"Hawaiʻi State holidays {y}: the dates, and what is open or closed",
                 f"State offices in Hawaiʻi have {len([1 for r in calendar(y) if 'state' in r[2] and r[0].year == y])} days off for holidays in {y}, and most sights and shops stay open on them. "

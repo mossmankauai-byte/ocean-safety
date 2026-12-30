@@ -43,7 +43,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 import build_season_pages as S  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 import jellyfish as J  # noqa: E402
@@ -334,7 +334,7 @@ def rip_page(key, beaches, chans, style):
 <li>What to do: <a href="{NOAA_RIP}" rel="noopener">NOAA</a>.</li>
 </ul></div>"""
     title = f"{lab} rip currents: where they run at each beach, and what to do | OceanSafe"
-    desc = (f"Rip currents on {lab}, beach by beach: {len(rows)} beaches whose record names a rip or current, "
+    desc = (f"Rip currents on {lab}: {len(rows)} beaches whose record names a rip or current, "
             f"{len(chans)} mapped channels, lifeguard hours and NOAA's steps if one pulls you out.")
     return url, rows, shell(key, title, desc, url, f"{lab} rip currents", ld_for(f"{lab} rip currents", url, lab, rows, qa, key, "Rip currents"),
                             style, "Rip currents", body)
@@ -462,8 +462,8 @@ def side_page(key, side, beaches, chans, style):
     title = f"{short} beaches today{'' if lab in short else ', ' + lab}: surf, lifeguards and hazards by beach | OceanSafe"
     if short in ("Kona", "Kohala Coast", "Hilo and Puna", "Kaʻū"):
         title = f"{short} beaches today, Big Island: surf, lifeguards and hazards by beach | OceanSafe"
-    desc = (f"{len(rows)} {short} beaches with today's surf one tap away, lifeguard hours, the hazard at each, the State's winter "
-            f"and summer lines and the NWS surf advisory size.")
+    desc = (f"{len(rows)} {short} beaches with today's surf one tap away, lifeguard hours, the hazard at each, and what the State says of "
+            "winter and summer surf.")
     return url, rows, shell(key, title, desc, url, f"{sname} beaches",
                             ld_for(f"{sname} beaches", url, lab, rows, qa, key, short), style, short, body)
 
@@ -535,7 +535,7 @@ def snorkel_page(key, beaches, style):
 {map_list(key, rows, top=(f"{island} map with the snorkel filter on", "show=snorkel"))}
 {faq_block(qa)}"""
     title = f"{lab} Snorkel Conditions Today: Waves and Wind at {len(rows)} Beaches"
-    desc = f"{ascii_name} snorkel conditions today for {spots}: live waves and wind, lifeguard hours and the hazard at each. Readings, not a verdict."
+    desc = f"{ascii_name} snorkel conditions today for {spots}: live waves and wind, lifeguard hours and hazards at each. Readings, not a verdict."
     ld = ld_for(f"{lab} snorkel conditions today", url, island, rows, qa, key, "Snorkel conditions today")
     return url, rows, with_answer(key, shell(key, title, desc, url, f"{lab} snorkel conditions today", ld, style, "Snorkel conditions today", body), rows)
 

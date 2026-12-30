@@ -87,10 +87,10 @@ def page(k, rows):
     h1 = f"Gifts and souvenirs from {short}"
     title = f"Gifts and Souvenirs From {short}: {n} Shops and Galleries"
     names = [p["name"] for p in rows]
-    for show in (4, 3, 2):
+    for show in (4, 3, 2, 1):
         lead = (", ".join(names[:show]) + (" and more" if n > show else "")).rstrip(".")
-        desc = f"{lead}. {n} shops and galleries on the OceanSafe map for {lab}, with what each one sells, hours and a phone number."
-        if len(desc) <= 200:
+        desc = f"{lead}. {n} shops and galleries on {lab}, with what each one sells, hours and a phone number."
+        if len(desc) <= 160:
             break
     sides = {}
     for p in rows:

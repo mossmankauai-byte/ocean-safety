@@ -203,11 +203,11 @@ def updated():
 
 
 def market_title(name, lab, p):
-    """The market's name, days and hours: as much as fits in the 65 characters Google shows."""
+    """The market's name, days and hours: as much as fits in 60 characters."""
     w, brief, ds = when(p), when(p, short=True), days(p)
     tries = ([f"{name}, {lab}: {x}" for x in (w + ", parking and map", w, w.replace(":00 ", " "), brief)] + [f"{name}: {brief}"]
              + [f"{x}: {say_days(ds, s)}" for s in (False, True) for x in (f"{name}, {lab}", name)])
-    return next((t for t in tries if len(t) <= 65), tries[-1])
+    return next((t for t in tries if len(t) <= 60), tries[-1])
 
 
 def market_desc(name, lab, p):

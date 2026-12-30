@@ -133,7 +133,7 @@ def page(key):
 
     title = f"{lab} Beach Map: {n} Beaches, Free Printable PDF | OceanSafe"
     plain = {"kauai": " (Kauai)", "oahu": " (Oahu)", "big-island": " (Hawaiʻi Island)"}.get(key, "")
-    desc = f"A free map of {n} {lab}{plain} beaches on one page to print: the {g} with a lifeguard tower, where currents are strong, and a code for today's surf."
+    desc = f"A free map of {n} {lab}{plain} beaches, one page to print: the {g} with a lifeguard tower, where currents are strong, and a code for today's surf."
     crumb = "Beach map to print"
     ld = json.loads(SH.ld_for(f"{lab} beach map", url, isl["label"], beaches, qa, key, crumb))
     ld["@graph"][0].update({"primaryImageOfPage": {"@id": f"{url}#sheet"}, "hasPart": {"@id": f"{url}#pdf"}})

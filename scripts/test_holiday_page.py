@@ -165,7 +165,7 @@ def the_words(h, day, lead, who, table):
     """Title, opening lines, the questions and the parts that belong to the day."""
     title, desc, h1 = (html.unescape(re.search(r, h, re.S)[1]) for r in (r"<title>(.*?)</title>", r'name="description" content="(.*?)"', r"<h1[^>]*>(.*?)</h1>"))
     lede = text(re.search(r'<p class="lede"[^>]*>(.*?)</p>', h, re.S)[1])
-    ok(len(title) <= 65 and len(desc) <= 160, f"{who}: title {len(title)}, description {len(desc)} characters")
+    ok(len(title) <= 60 and len(desc) <= 160, f"{who}: title {len(title)}, description {len(desc)} characters")
     graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)[1]); graph = graph.get("@graph", [graph])
     qa = [(q["name"], q["acceptedAnswer"]["text"]) for g in graph if g["@type"] == "FAQPage" for q in g["mainEntity"]]
     page = [(text(q), tight(a)) for q, a in re.findall(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", h, re.S)]

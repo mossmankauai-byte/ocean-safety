@@ -32,6 +32,7 @@ import build_food_pages as F  # noqa: E402
 import prerender_conditions as P  # noqa: E402
 from no_road import apart  # noqa: E402
 from market_times import when  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 
 ROOT, SITE, TODAY, e = T.ROOT, T.SITE, T.TODAY, T.e
 # Kauaʻi's beach pages are at /today/, its guides at /guide/ and its food lists at /best/.
@@ -299,7 +300,11 @@ def page(k, place, data, all_places):
     if kind == "town" and not n_s:          # an inland town: say what is there, beaches last
         head = f"{name}: food, trails, things to do and the closest beaches"
         title = f"{name}, {isl.get('short', lab)}: Food, Trails, Things to Do and the Closest Beaches"
-    desc = f"{lead} Plus the other beaches, places to eat, things to do and trails closest to {name}, from the OceanSafe map."
+    # A beach is never named here without the caution that belongs to it (before): when that does not fit, the line names no beach.
+    said = lead.replace(" on the OceanSafe map", "")
+    desc = pick(*(said + x for x in (" Plus places to eat, things to do and trails close by.", " Plus food, things to do and trails.", "")),
+                f"Beaches near {name} with lifeguard hours, hazards and straight line distances, plus places to eat, things to do and trails close by.",
+                f"Beaches near {name} with lifeguard hours, hazards and distances, plus places to eat and trails.")
     if kind == "hotel":
         all_places = [p for p in all_places if p[1] in ("hotel", "resort")]
     else:
@@ -392,7 +397,8 @@ def topic_pages(k, acts):
         n = len(rows)
         title = f"{h1}: {n} Places"
         names = ", ".join(F.name_of(a["name"]) for a in rows[:3])
-        desc = f"{names} and more. {n} places on the OceanSafe map that {what}, with price and hours for each."
+        desc = pick(*(f"{', '.join(F.name_of(a['name']) for a in rows[:show])} and more. {n} places that {what}, with price and hours."
+                      for show in (3, 2, 1)))
         intro = f"These {n} places on the OceanSafe map {what}. It is a list, not a ranking, in no special order. Prices and hours come from our map and can change, so check before you go."
         more = "".join(f'<a class="chip" href="/{path}/things-to-do/{o[0]}">{e(o[1])}</a>' for o in made if o[0] != slug)
         root = f"things-to-do-{F.slugify(isl.get('short', lab))}"

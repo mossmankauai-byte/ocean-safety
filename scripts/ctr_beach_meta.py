@@ -26,7 +26,11 @@ import html
 import json
 import pathlib
 import re
+import sys
 import unicodedata
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from title_fit import MAX, pick  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TREES = {"today": "Kauaʻi", "maui/today": "Maui", "oahu/today": "Oʻahu", "big-island/today": "Hawaiʻi Island"}
@@ -45,14 +49,12 @@ HAZARD = {
 OPEN_Q = {
     ("today", "queens_bath"): (
         "Is Queen's Bath Open Today? Gate, Surf and Hazard Check",
-        "Is Queen's Bath open today? The County of Kauaʻi locks the access gate through winter and on high surf days, "
-        "and a locked gate means stay out. Live waves, wind and NWS alerts for this lava ledge in Princeville, North Shore, "
-        "Kauaʻi. Readings, not a safety verdict."),
+        "The County of Kauaʻi locks the Queen's Bath gate through winter and on high surf days, and a locked gate means "
+        "stay out. Readings, not a safety verdict."),
     ("oahu/today", "hanauma_bay"): (
         "Is Hanauma Bay Open Today? Hours, Surf and Swim Conditions",
-        "Is Hanauma Bay open today? Open Wednesday to Sunday, entry 6:45 a.m. to 1:30 p.m.; closed Mondays, Tuesdays, "
-        "Christmas and New Year's Day (City and County of Honolulu). Live waves, wind and lifeguard hours, South Shore, "
-        "Oʻahu. Readings, not a safety verdict."),
+        "Hanauma Bay is open Wednesday to Sunday, entry 6:45 a.m. to 1:30 p.m.; closed Mondays, Tuesdays, Christmas and "
+        "New Year's Day. Readings, not a safety verdict."),
 }
 LEAD_RE = re.compile(r"^.*?\(read [^)]*\)\. ")
 DESC_RE = re.compile(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")')
@@ -83,10 +85,18 @@ def name_of(h):
     return None
 
 
+def shorter(name):
+    """'Laʻaloa Beach (Magic Sands / White Sands)' with one other name, and with none."""
+    return re.sub(r"\(([^)/,]*?)\s*[/,][^)]*\)", r"(\1)", name), re.sub(r"\s*\([^)]*\)", "", name)
+
+
 def title_for(name, isl, hazard):
     kind = "Live Surf and Hazard Check" if hazard else "Live Surf and Swim Conditions"
-    t = f"{name} Today: {kind}, {isl}"
-    return t if len(t) <= 66 else f"{name} Today: {kind}"
+    one, bare = shorter(name)                          # a second name goes only when nothing shorter keeps it
+    end = "Hazard Check" if hazard else "Swim Conditions"
+    return pick(f"{name} Today: {kind}, {isl}", f"{name} Today: {kind}", f"{name} Today: Surf and {end}", f"{name} Today: {end}",
+                f"{one} Today: {kind}", f"{one} Today: Surf and {end}", f"{one} Today: {end}",
+                f"{bare} Today: {kind}", f"{bare} Today: Surf and {end}", f"{bare} Today: {end}", limit=MAX)
 
 
 def tail_for(name, isl, shore, hazard, old_tail):
@@ -94,13 +104,26 @@ def tail_for(name, isl, shore, hazard, old_tail):
     alias = "" if p == name else (f" or {plain(name.split(' (')[0])}" if "(" in name else f" ({p})")
     pi = PLAIN_ISLAND.get(isl)
     where = f"{shore}, {isl}" + (f" ({pi})" if pi else "")
+    ends = [where, f"{shore}, {isl}", isl]
+    names = [(name, alias), *((n, "") for n in (name, *shorter(name)))]
     if hazard:
-        if not old_tail.startswith("Today"):           # Kauaʻi's hand written warning stays as written
-            return old_tail
-        return (f"{name}{alias} is not a swimming beach. Live waves, wind and NWS alerts for this spot, {where}. "
-                "Readings, not a safety verdict.")
-    return (f"Swimming conditions today: live waves, wind, known hazards and lifeguard hours for {name}{alias}, "
-            f"{where}, checked against NWS alerts. Readings, not a safety verdict.")
+        if not old_tail.startswith("Today"):           # Kauaʻi's hand written warning keeps its sentences: whole ones only, the warning first
+            return warning(old_tail)
+        return pick(*(f"{name}{a} is not a swimming beach. {x}, {w}. Readings, not a safety verdict."
+                      for name, a in names for x in ("Live waves, wind and NWS alerts for this spot", "Live waves, wind and NWS alerts") for w in ends))
+    stock = "Swimming conditions today: "              # share-preview.js knows the line by this start
+    return pick(*(f"{stock}{x} for {name}{a}, {w}. Readings, not a safety verdict." for name, a in names
+                  for x in ("live waves, wind, known hazards and lifeguard hours", "live waves, hazards and lifeguard hours") for w in ends))
+
+
+def warning(text):
+    """The hand written warning of a place that is not for swimming, in 160 characters: whole sentences as they stand, none reworded. The
+    pointer to the page goes first, then the sentences that tell where to stand, and what the water does stays."""
+    says = [x for x in re.split(r"(?<=\.)\s+", text) if not x.startswith("See today's live conditions")]
+    for drop in ("It's a place to photograph", "Sunset and stargazing", "Watch from shore", "Enter the water only"):
+        if len(" ".join(says)) > 160:
+            says = [x for x in says if not x.startswith(drop)]
+    return " ".join(says)
 
 
 def fix(path, tree, isl):
@@ -122,8 +145,9 @@ def fix(path, tree, isl):
     tail = cur[len(lead):]
     if oq:
         tail = oq[1]
-    elif not (tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail):
-        tail = tail_for(name, isl, shore, hazard, tail)
+    else:
+        stock = tail.startswith("Swimming conditions today:") or " is not a swimming beach. Live waves" in tail
+        tail = tail_for(name, isl, shore, hazard, "Today" if stock else tail)
     def kept(mm):
         lm = LEAD_RE.match(html.unescape(mm.group(2)))
         return mm.group(1) + e((lm.group(0) if lm else "") + tail) + mm.group(3)

@@ -312,7 +312,7 @@ def lede(p, x, name, lab):
 
 
 def title(name, lab, x, price):
-    """'Is ... Open Today? Maui Hours, Price and Map', as much of it as fits in the 65 characters Google shows.
+    """'Is ... Open Today? Maui Hours, Price and Map', as much of it as fits in 60 characters.
     None for a page that keeps its title: one without set hours, or one whose question a guide of ours answers."""
     if not x or x.get("guide") or x.get("set") is False: return None
     bare = x.get("called") or re.sub(r"\s*\([^)]*\)", "", name)
@@ -322,7 +322,7 @@ def title(name, lab, x, price):
 
 
 def first_fit(tries):
-    return next((t for t in tries if len(t) <= 65), tries[-1])
+    return next((t for t in tries if len(t) <= 60), tries[-1])
 
 
 # ── for machines ────────────────────────────────────────────────────────────

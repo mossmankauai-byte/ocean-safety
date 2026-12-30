@@ -183,7 +183,7 @@ def test_every_month_page():
         out = B.page(h, isl, DATA[isl], m, "2027-01-02")
         assert out == h, f"{p}: not the record any more, run scripts/build_month_weather.py"
         title = re.search(r"<title>(.*?)</title>", out)[1]
-        assert len(title) <= 65 and f"Weather in {B.MONTHS[m]}" in title, title
+        assert len(title) <= 60 and f"Weather in {B.MONTHS[m]}" in title, title
         assert re.search(r"<h1>(.*?)</h1>", out)[1] == title
         desc = re.search(r'name="description" content="([^"]*)"', out)[1]
         assert 90 <= len(desc) <= 160 and desc.endswith("."), (p, len(desc), desc)
@@ -222,8 +222,9 @@ def test_title_test_is_two_even_halves():
     assert all(sum(1 for _, k in named if k == m) == 2 for m in range(12))
     for isl, m, _ in B.targets():
         t = B.title_of(isl, m)
-        assert t.startswith(f"{B.ISL[isl]['head']} Weather in {B.MONTHS[m]}: ") and len(t) <= 65, t
-        assert t.endswith(B.TAIL_AREAS[isl] if B.names_areas(isl, m) else B.TAIL_PLAIN), t
+        assert t.startswith(f"{B.ISL[isl]['head']} Weather in {B.MONTHS[m]}: ") and len(t) <= 60, t
+        tail = B.TAIL_AREAS[isl] if B.names_areas(isl, m) else B.TAIL_PLAIN
+        assert t.endswith((tail, ", ".join(tail.rsplit(" and ", 1)))), t               # a long month writes the "and" as a comma
     for isl, tail in B.TAIL_AREAS.items():                                           # an area a title names has to be in the table
         labels = " ".join(B.area_name(a) for a in DATA[isl]["areas"])
         for word in ("Princeville", "Līhuʻe", "West side", "Waikīkī", "North Shore", "Kāʻanapali", "Kīhei", "Hāna", "Kona", "Hilo", "Kohala"):

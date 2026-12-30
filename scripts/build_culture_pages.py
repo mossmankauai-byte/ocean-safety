@@ -47,7 +47,7 @@ sys.dont_write_bytecode = True
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_today_pages as T  # noqa: E402  (shared head, style, house rule check, sitemap)
-from title_fit import fit  # noqa: E402
+from title_fit import fit, pick  # noqa: E402
 
 ROOT, SITE, TODAY = T.ROOT, T.SITE, T.TODAY
 # Pixel size of each species photo, by address. scripts/species_photo_sizes.py keeps the file.
@@ -397,8 +397,10 @@ def ahu_page(a, species, kw, peers, fetched, style):
 
     where = f"{a['moku']}, {isl['label']}" if (name, a["island"]) in SAME_NAME else isl["label"]   # two ʻĀpua on Hawaiʻi Island
     title = f"{name} ahupuaʻa, {where}: moku, size, streams and native species | OceanSafe"
-    desc = (f"{name} is an ahupuaʻa in the moku of {a['moku']} on {isl['label']}. Size, ridge to shore, rain, streams, the 1848 Māhele and the native "
-            "species recorded there, each from a named public source.")
+    is_ = f"{name} is an ahupuaʻa in the moku of {a['moku']} on {isl['label']}. "
+    desc = pick(*(is_ + x for x in ("Size, rain, streams, the 1848 Māhele and native species recorded there, each from a named source.",
+                                    "Size, streams, the 1848 Māhele and native species, each from a named source.",
+                                    "Size, streams, the 1848 Māhele and native species.")))
     crumbs = [("Home", "/"), ("Ahupuaʻa", "/ahupuaa/"), (isl["label"], f"/ahupuaa/{isl['dir']}/"), (name, None)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": f"{name} ahupuaʻa, {isl['label']}", "url": url, "dateModified": TODAY,
@@ -507,8 +509,12 @@ def sp_page(s, kw, peers, fetched, style):
 
     shown = f"{both}, {s['sci']}" if both in SAME_NAME else both   # several species share a Hawaiian name
     title = f"{shown}: where it has been seen in Hawaiʻi and what it is | OceanSafe"
-    desc = (f"{both}, {s['sci']}: a {GROUP_ONE[s['grp']].lower()} found only in Hawaiʻi. The ahupuaʻa where it has been recorded on each island"
-            + (", Hawaiian knowledge and natural history" if n else "") + ", each from a named source.")
+    is_ = f"{both}, {s['sci']}: a {GROUP_ONE[s['grp']].lower()} found only in Hawaiʻi. "
+    more = ", Hawaiian knowledge and natural history" if n else ""
+    desc = pick(*(is_ + x for x in (f"The ahupuaʻa where it has been recorded on each island{more}, each from a named source.",
+                                    f"Where it has been recorded on each island{more}, from named sources.",
+                                    f"Where it has been recorded{more}.", "Where it has been recorded on each island, from named sources.",
+                                    "Where it has been recorded on each island.")))
     crumbs = [("Home", "/"), ("Native species", "/native-species/"), (name, None)]
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "name": both, "url": url, "dateModified": TODAY, "isPartOf": {"@type": "WebSite", "name": "OceanSafe", "url": SITE + "/"},
@@ -561,7 +567,7 @@ def ahu_island_hub(key, ahus, style):
                  + "".join(f'<tr><td><a href="{ahu_url(a)}">{e(a["name"])}</a></td><td>{a["acres"]:,}</td><td>{len(a["wai"]) or ""}</td><td>{len(a["life"]) or ""}</td></tr>' for a in rows)
                  + "</table>\n</section>\n")
     title = f"Ahupuaʻa of {isl['label']}: all {len(mine)} by moku, with size, streams and native species | OceanSafe"
-    desc = f"Every ahupuaʻa on {isl['label']}, grouped by its moku, with acres, streams and the native species recorded in each. From State of Hawaiʻi and other named public sources."
+    desc = f"Every ahupuaʻa on {isl['label']}, grouped by its moku, with acres, streams and the native species recorded in each. From named public sources."
     body = f"""
 <h1>Ahupuaʻa of {e(isl['label'])}</h1>
 <p class="intro">{e(isl['label'])} has {len(mine)} ahupuaʻa in {len(moku)} moku in the State boundary layer. Pick one to see its size, ridge to shore, rain, streams, the 1848 Māhele and the native species recorded there.{cite("gis")}</p>
@@ -595,7 +601,7 @@ def ahu_root_hub(ahus, style):
 <div class="crosslinks"><div class="lbl">Also</div><div class="chips"><a class="chip" href="/native-species/">Native species of Hawaiʻi</a></div></div>
 """
     return shell("Ahupuaʻa of Hawaiʻi: what they are and which one you are in | OceanSafe",
-                 "What an ahupuaʻa is, and every ahupuaʻa on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island by moku, with size, streams, the 1848 Māhele and native species, each from a named public source.",
+                 "What an ahupuaʻa is, and every ahupuaʻa on Kauaʻi, Oʻahu, Maui and Hawaiʻi Island by moku, with size, streams, the 1848 Māhele and native species.",
                  SITE + "/ahupuaa/", "Ahupuaʻa of Hawaiʻi", ld, [("Home", "/"), ("Ahupuaʻa", None)], body, [], style)
 
 
@@ -614,8 +620,8 @@ def sp_hub(species, key, fetched, style):
     where = f"on {isl['label']}" if isl else "in Hawaiʻi"
     h1 = f"Native plants and animals to look for {where}"
     title = f"{h1}: {len(pool)} species found only in Hawaiʻi | OceanSafe"
-    desc = (f"{len(pool)} plants, birds, fish and other species found only in Hawaiʻi that have checked sightings {where}, "
-            "with Hawaiian and English names, drawings and the ahupuaʻa where each has been recorded.")
+    desc = pick(f"{len(pool)} plants, birds, fish and other species found only in Hawaiʻi, with checked sightings {where}: names, drawings and where each has been recorded.",
+                f"{len(pool)} species found only in Hawaiʻi, with checked sightings {where}: names, drawings and where each has been recorded.")
     other = "".join(f'<a class="chip" href="/native-species/{v["dir"]}/">{e(v["label"])}</a>' for k, v in ISLANDS.items() if k != key)
     body = f"""
 <h1>{e(h1)}</h1>
