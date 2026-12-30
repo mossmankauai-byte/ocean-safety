@@ -229,14 +229,15 @@
   var layer = null, soft = null;
   function milky(w){
     var im = art('milky'), k = .92*(1 - sky.day); if (!im || k < .03) return;
-    // On a layer of its own, half size, then added to the sky as light.
+    // On a layer of its own, half size, then added to the sky as light. The painting carries 32 pixels of its
+    // other end on each side, so that no gap shows where the ends meet.
     if (!layer) layer = document.createElement('canvas');
     var s = .5*dpr, lw = Math.ceil(W*s), lh = Math.ceil(H*s); if (layer.width !== lw || layer.height !== lh){ layer.width = lw; layer.height = lh; }
-    var c = layer.getContext('2d'), cw = im.width/90, ch = im.height/4, last = null;
+    var c = layer.getContext('2d'), cw = (im.width - 64)/90, ch = im.height/4, last = null;
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, lw, lh);
     sky.band.forEach(function(col, i){
       var q = col.map(function(v){ return v[2] < -.35 ? null : put(w, v); });
-      if (last) for (var j = 0; j < 4; j++){ var a = last[j], b = q[j], d = last[j+1], e = q[j+1]; if (a && b && d && e && (seen(a, 60) || seen(b, 60) || seen(d, 60))) patch(c, im, (i-1)*cw, j*ch, cw, ch, a, b, d, e, s); }
+      if (last) for (var j = 0; j < 4; j++){ var a = last[j], b = q[j], d = last[j+1], e = q[j+1]; if (a && b && d && e && (seen(a, 60) || seen(b, 60) || seen(d, 60))) patch(c, im, 32 + (i-1)*cw, j*ch, cw, ch, a, b, d, e, s); }
       last = q;
     });
     cx.save(); cx.globalCompositeOperation = 'screen'; cx.globalAlpha = k; cx.drawImage(layer, 0, 0, W, H); cx.restore();
