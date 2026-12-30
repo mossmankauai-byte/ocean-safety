@@ -691,7 +691,7 @@
    },
    {
     "h2": "Checking the air before you commit to a day",
-    "body": "<p>Sulfur dioxide and PM2.5 are measured inside Hawaiʻi Volcanoes National Park and across Hawaiʻi Island by the state Department of Health Clean Air Branch, the National Park Service, and the USGS Hawaiian Volcano Observatory, with a public network of low-cost PurpleAir sensors filling gaps. The Hawaiʻi Interagency Vog Information Dashboard collects those readings alongside vog forecast tools. It is a collaboration of the International Volcanic Health Hazard Network, the state Department of Health, USGS Hawaiian Volcano Observatory, Hawaiʻi County Civil Defense, the National Park Service, the County of Hawaiʻi, the Center for the Study of Active Volcanoes at the University of Hawaiʻi, NOAA's National Weather Service, and the USDA Farm Service Agency.</p><p>The practical version: check the dashboard or AirNow before you commit to a day, look at wind direction, and put the hard outdoor thing on a day the trades are running.</p>"
+    "body": "<p>Sulfur dioxide and PM2.5 are measured inside Hawaiʻi Volcanoes National Park and across Hawaiʻi Island by the state Department of Health Clean Air Branch, the National Park Service, and the USGS Hawaiian Volcano Observatory, with a public network of low-cost PurpleAir sensors filling gaps. The Hawaiʻi Interagency Vog Information Dashboard collects those readings alongside vog forecast tools. It is a collaboration of the International Volcanic Health Hazard Network, the state Department of Health, USGS Hawaiian Volcano Observatory, Hawaiʻi County Civil Defense, the National Park Service, the County of Hawaiʻi, the Center for the Study of Active Volcanoes at the University of Hawaiʻi, NOAA's National Weather Service, and the USDA Farm Service Agency.</p><p>The practical version: check the dashboard or AirNow before you commit to a day, look at wind direction, and put the hard outdoor thing on a day the trades are running.</p><p>In late December 2026 smoke in Kona can also come from a brush fire: <a href=\"/big-island/guide/kona-brush-fire-what-is-open\">what is open in Kona during the brush fire</a>.</p>"
    },
    {
     "h2": "What helps, and what does not",
@@ -2784,6 +2784,92 @@
   ],
   "sources": [
    "https://www.hawaiicounty.gov/Home/Components/News/News/4741/720"
+  ]
+ },
+ {
+  "title": "Big Island Brush Fire: Is Kona Open to Visitors?",
+  "targetQuery": "big island brush fire kona visitors airport beaches roads",
+  "slug": "kona-brush-fire-what-is-open",
+  "set": "logistics",
+  "intro": "Hawaiʻi County lifted all evacuation orders for the North Kona brush fire on Tuesday, December 29, 2026. The fire has burned about 1,200 acres and was more than 50 percent contained that afternoon. We found no closure of Kona airport and no beach closed because of the fire. Crews are still working on hot spots, so check with Civil Defense and your airline before you go.",
+  "sections": [
+   {
+    "h2": "When was this page last checked?",
+    "body": "<p>We read every source below on Tuesday, December 29, 2026, between 6:30 and 7 PM Hawaiʻi time. We are a visitor guide, not an emergency service. For orders and warnings, go by <a href=\"https://www.hawaiicounty.gov/our-county/county-news\" rel=\"noopener\">Hawaiʻi County's news page</a>, or text hawaiialerts to 888777 for Civil Defense alerts. In an emergency call 911.</p><p id=\"fire-old\" hidden><strong>That was more than a day ago. Things may have changed since, so read the County's page first.</strong></p><script>if(Date.now()>Date.parse('2026-12-31T05:00:00Z'))document.getElementById('fire-old').hidden=false</script>"
+   },
+   {
+    "h2": "Where is the fire on the Big Island?",
+    "body": "<p>It is in North Kona, on the west side, on vacant land between Hina Lani Street and Kaʻiminani Drive. That is uphill from the coast, between Kailua-Kona town and the airport. The County says it started at about 2 PM on Monday, December 28, at an industrial property on Hulikoa Drive. The cause is under investigation. No homes or other buildings were lost, the County says.</p><p>Hilo, Volcano and the Kohala resorts are not in that area. For a live map of fires, use the <a href=\"https://dod.hawaii.gov/hiema/live-fire-map/\" rel=\"noopener\">State's fire map</a>. Our own map shows beaches, not fires.</p>"
+   },
+   {
+    "h2": "Is Kona airport open during the fire?",
+    "body": "<p>We found no report of a closure on December 29. The State Department of Transportation warned that smoke and ash may disrupt flights in and out of Kona (KOA), and asks travelers to check their flight with the airline. Do that before you leave for the airport.</p><p>Drones are not allowed in the fire area, because helicopters are dropping water there.</p>"
+   },
+   {
+    "h2": "Which roads are closed?",
+    "body": "<p>Hulikoa Drive was closed on December 29. Hina Lani Street was closed between Ane Keohokālole Highway and Anini Street, and KITV reported it open again that day, while other news lists still had it as closed. We found no closure of Queen Kaʻahumanu Highway, the road between the airport, Kailua-Kona and the resorts.</p><p>Stay off the streets around the burn area. Fire trucks and crews are still working there.</p>"
+   },
+   {
+    "h2": "Are the beaches in Kona open?",
+    "body": "<p>We found no beach that the County or the State has closed because of the fire. State Parks listed none on its notices page on December 29. Old Kona Airport Beach Park held a shelter for people who had to leave home. That shelter closed at 4:30 PM on Tuesday.</p><p>One date to know that has nothing to do with the fire: Kekaha Kai, Kīholo and Hāpuna Beach close at 5 PM on Thursday, December 31. An open beach still has its own surf and currents, so look at the page of your beach first:</p><ul><li><a href=\"/big-island/today/kohanaiki\">Kohanaiki Beach Park</a>, on the coast below the burn area</li><li><a href=\"/big-island/today/old_kona_airport\">Old Kona Airport Park</a></li><li><a href=\"/big-island/today/kamakahonu\">Kamakahonu, by Kailua Pier</a></li><li><a href=\"/big-island/today/kahaluu\">Kahaluʻu Beach Park</a></li><li><a href=\"/big-island/today/kua_bay\">Kua Bay</a></li><li><a href=\"/big-island/today/hapuna\">Hāpuna Beach</a></li></ul><p>Closures for any other reason are on our list of <a href=\"/hawaii/beach-closures-big-island\">beach closures on the Big Island</a>.</p>"
+   },
+   {
+    "h2": "Is there smoke, and what should I do?",
+    "body": "<p>Smoke can change from one street to the next. The State Department of Health says to stay indoors when smoke is there, keep windows and doors closed, set the air conditioner to recirculate, and skip hard exercise outside. If you have to be out in it, a well fitted N95 mask helps. A cloth or surgical mask does not.</p><p>Children, older adults, pregnant people and anyone with asthma, a lung condition or a heart condition should take extra care. Get medical help right away for severe trouble breathing or chest pain. You can look up the air at <a href=\"https://fire.airnow.gov/\" rel=\"noopener\">fire.airnow.gov</a>.</p><p>Haze in Kona can also come from the volcano. That is <a href=\"/big-island/guide/vog-and-air-quality-on-the-big-island\">vog</a>, and an N95 does not stop its gas.</p>"
+   },
+   {
+    "h2": "Can I use water at my hotel or rental?",
+    "body": "<p>Yes, for what you need: drinking, cooking and washing yourself. On December 29 the Department of Water Supply asked customers in much of North Kona to use water for essentials only, until further notice, so that there is enough for the fire crews. The areas it names include Kailua-Kona, Keauhou, Kahaluʻu, Kaloko, Hōlualoa and Keāhole. Washing a car and watering plants are not allowed for now. Keep showers short, and do not wash the rental car.</p>"
+   },
+   {
+    "h2": "Should I cancel my trip to Kona?",
+    "body": "<p>We found no order or advice telling visitors to stay away. Evacuation orders covered about 950 homes and apartments in one part of North Kona, and all of them are lifted. If you are flying in the next few days, ask your airline about your flight and your hotel about smoke and water. If you are already here, keep clear of the burn area, and never stop on the road to watch or film.</p>"
+   }
+  ],
+  "keyFacts": [
+   "Evacuations: all orders lifted, December 29, 2026 (Hawaiʻi County).",
+   "Size: about 1,200 acres, more than 50 percent contained on the afternoon of December 29.",
+   "Kona airport: no closure found. Smoke and ash may disrupt flights, so check with your airline.",
+   "Beaches: none found closed because of the fire.",
+   "Water: essential use only in much of North Kona, Kailua-Kona and Keauhou included.",
+   "Alerts: text hawaiialerts to 888777."
+  ],
+  "internalLinks": [
+   {
+    "href": "/hawaii/beach-closures-big-island",
+    "label": "Big Island beach closures"
+   },
+   {
+    "href": "/big-island/today/",
+    "label": "Today's beach conditions"
+   },
+   {
+    "href": "/big-island/guide/vog-and-air-quality-on-the-big-island",
+    "label": "Vog and air quality"
+   },
+   {
+    "href": "/big-island/guide/big-island-driving-times-between-towns",
+    "label": "Driving times"
+   },
+   {
+    "href": "/big-island/guide/is-hawaii-volcanoes-national-park-open-today",
+    "label": "Is the volcano park open today?"
+   }
+  ],
+  "cautions": [
+   "If officials tell you to leave, leave at once. Do not wait for a second notice.",
+   "Do not drive toward the smoke for a look. It blocks the crews and the people who live there.",
+   "Wind can bring a fire back. Hot spots remained inside the burn area on December 29.",
+   "Dry grass lights easily. Do not park on it, and put cigarettes out in water."
+  ],
+  "sources": [
+   "https://www.hawaiicounty.gov/Home/Components/News/News/4811/720",
+   "https://www.hawaiicounty.gov/Home/Components/News/News/4809/720",
+   "https://www.hawaiidws.org/",
+   "https://dlnr.hawaii.gov/dsp/important-park-notices/",
+   "https://bigislandnow.com/2026/12/29/what-to-know-about-the-north-kona-fire/",
+   "https://www.hawaiinewsnow.com/2026/12/30/north-kona-evacuation-orders-lifted-crews-contain-over-50-brush-fire/",
+   "https://www.kitv.com/news/local/kona-brush-fire-updates-mandatory-evacuation-lifted-shelters-closing-as-fire-is-50-contained/article_0485ed96-4f95-4292-842c-80e73d9faa4f.html"
   ]
  }
 ]

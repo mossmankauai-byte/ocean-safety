@@ -93,6 +93,7 @@ PLACE = {
     "is-diamond-head-open-today": ("tab=trails&ll=21.265,-157.81,12.5", "Diamond Head", TRAILS),
     "hanauma-bay-reservations": ("at=hanauma_bay", "Hanauma Bay", BEACHES),
     "is-hawaii-volcanoes-national-park-open-today": ("tab=trails&ll=19.38,-155.22,10.5", "Hawaiʻi Volcanoes", TRAILS),
+    "kona-brush-fire-what-is-open": ("ll=19.71,-156.02,11.5", "The Kona coast", BEACHES),
     "is-waipio-valley-road-open-today": ("tab=trails&at=waipio_valley_lookout", "Waipiʻo Valley", TRAILS),
     "mauna-kea-summit-and-stargazing": ("tab=trails&ll=19.78,-155.5,10.5", "Mauna Kea", TRAILS),
     "tide-times-hanalei-bay-kauai": ("at=hanalei", "Hanalei Bay", BEACHES), "tide-times-nawiliwili-kauai": ("at=kalapaki", "Nāwiliwili and Kalapakī", BEACHES),
