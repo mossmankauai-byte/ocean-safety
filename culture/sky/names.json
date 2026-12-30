@@ -1,5 +1,5 @@
 {
- "about": "Hawaiian names for the night sky layer (culture/sky.js). Every text is our own wording of the sources below, read December 29 2026 HST. kind: old = a recorded Hawaiian name, new = a Hawaiian name given in modern times, other = a name from another Pacific language, map = on the Bishop Museum sky map, origin not stated there. Star numbers are Hipparcos numbers. ly = light years from the Hipparcos catalogue, rounded. find, story, nav (for navigators) and star (the star itself) are the sections of a card, near = the ids of cards beside it. What find and star say is common astronomy. Change a name or a text here, then run node tests/sky/run.mjs.",
+ "about": "Hawaiian names for the night sky layer (culture/sky.js). Every text is our own wording of the sources below, read December 29 2026 HST. kind: old = a recorded Hawaiian name, new = a Hawaiian name given in modern times, other = a name from another Pacific language, map = on the Bishop Museum sky map, origin not stated there. Star numbers are Hipparcos numbers. ly = light years from the Hipparcos catalogue, rounded. find, story, nav (for navigators) and star (the star itself) are the sections of a card, near = the ids of cards beside it. What find and star say is common astronomy. Change a name or a text here, then run node tests/sky/run.mjs. `chant` is a line of the Kumulipo in the spelling of Beckwith, with what it says of this name. `west` holds the bright stars without a Hawaiian name in our sources.",
  "sources": {
   "pvs": {
    "t": "Polynesian Voyaging Society, Hawaiian Star Lines and Names for Stars",
@@ -52,6 +52,22 @@
   "anahulu": {
    "t": "University of Hawaiʻi STEM Pre-Academy, Mahina Pahu Waiwai",
    "u": "https://stempreacademy.hawaii.edu/toolkit/mahina-pahu-waiwai-phases-of-the-moon/"
+  },
+  "kum": {
+   "t": "The Kumulipo, chant fourteen, translated by Martha Beckwith",
+   "u": "https://archive.sacred-texts.com/pac/ku/ku23.htm"
+  },
+  "arab": {
+   "t": "Wikipedia, List of Arabic star names",
+   "u": "https://en.wikipedia.org/wiki/List_of_Arabic_star_names"
+  },
+  "names": {
+   "t": "Wikipedia, List of proper names of stars",
+   "u": "https://en.wikipedia.org/wiki/List_of_proper_names_of_stars"
+  },
+  "tau": {
+   "t": "Wikipedia, Tau Scorpii",
+   "u": "https://en.wikipedia.org/wiki/Tau_Scorpii"
   }
  },
  "lines": [
@@ -68,7 +84,10 @@
     "pvs"
    ],
    "text": "Five bright stars curve from north to south like the scoop that empties a canoe. It rises in the east as a cup that holds Orion and Taurus, and pours them out as it sets in the west.",
-   "nav": "From November to April these stars are up most of the night. From May to October they cross the sky by day. Remembered as shapes, the four lines are a curve, a line, a triangle and a square."
+   "nav": "From November to April these stars are up most of the night. From May to October they cross the sky by day. Remembered as shapes, the four lines are a curve, a line, a triangle and a square.",
+   "story": "Makaliʻi was the navigator and steersman of Hawaiʻiloa, and kā is the scoop that bails water out of a canoe. Martha Beckwith wrote that the small cluster we call Makaliʻi was once Nā Kā o Makaliʻi, his bailers.",
+   "star": "Six of the ten brightest stars of the whole night sky are in this one line. That is why it is the easiest of the four to learn first.",
+   "find": "Start with the three stars in a row, Nā Kao. The bright ones around them make the curve of the scoop: Hōkūlei in the north, then the twins, Puana and ʻAʻā."
   },
   {
    "k": "iwikuamoo",
@@ -83,7 +102,10 @@
     "pvs"
    ],
    "text": "A line of stars from the North Star down to the Southern Cross. Each star is like a bone in a spine, and the word also stands for a family line, with one generation after another.",
-   "nav": "It is also called the North and South star line, because it runs from one pole of the sky toward the other. The parts point to each other: Nāhiku to the North Star and to Hōkūleʻa, Meʻe to Hikianalia and to the cross."
+   "nav": "It is also called the North and South star line, because it runs from one pole of the sky toward the other. The parts point to each other: Nāhiku to the North Star and to Hōkūleʻa, Meʻe to Hikianalia and to the cross.",
+   "story": "Iwi is bone and kuamoʻo is the backbone, and with it the lizard. A family line is a kuamoʻo as well: each generation rests on the one before it, as each star here leads to the next.",
+   "star": "From one end to the other it covers some 150 degrees, most of the way from pole to pole. No place far north or far south can see all of it. Hawaiʻi can.",
+   "find": "Start with Nāhiku, the seven. Its front two lead north to Hōkūpaʻa. The curve of its handle leads south to Hōkūleʻa, on to Hikianalia, and through Meʻe down to the cross."
   },
   {
    "k": "manaiakalani",
@@ -98,7 +120,10 @@
     "pvs"
    ],
    "text": "Named for the fishhook of the demigod Māui. The hook is in the south, and in the north are the three bright stars that crews know as the Navigator's Triangle.",
-   "nav": "It holds the hook in the south and the triangle in the north. The hook is exactly across the sky from Kaheiheionākeiki, so the two are hardly ever seen together."
+   "nav": "It holds the hook in the south and the triangle in the north. The hook is exactly across the sky from Kaheiheionākeiki, so the two are hardly ever seen together.",
+   "story": "With this hook Māui tried to draw the islands together. The fishing god Kūʻulakai and his son ʻAiʻai have a hook of the same name.",
+   "star": "The Milky Way runs through it from end to end. The center of our galaxy lies a little above the point of the hook, some 26,000 light years behind the stars.",
+   "find": "Start with the three bright stars high overhead, the Navigator's Triangle. Then follow the Milky Way down to the south, where the hook hangs in it."
   },
   {
    "k": "lupe",
@@ -113,7 +138,10 @@
     "pvs"
    ],
    "text": "Four stars make a great square, the kite of Kawelo, a chief of Kauaʻi and Oʻahu. As a boy he flew it against the kite of his cousin Kauahoa. The strings tangled and his cousin's broke, which people took as a sign of the power Kawelo would have.",
-   "nav": "Most names in this line were chosen in 1996 by the Center for Hawaiian Studies at the University of Hawaiʻi, so that chiefs, families and islands help a student to keep the stars in mind."
+   "nav": "Most names in this line were chosen in 1996 by the Center for Hawaiian Studies at the University of Hawaiʻi, so that chiefs, families and islands help a student to keep the stars in mind.",
+   "story": "The four corners are Manōkalanipō of Kauaʻi, Kākuhihewa of Oʻahu, Piʻilani of Maui and Keawe of Hawaiʻi Island. The poetic names of the islands hold the same chiefs, as in Kauaʻi a Manōkalanipō.",
+   "star": "Here we look out of the disk of the Milky Way into open space. On a dark night a faint smudge to the northeast of the square is the Andromeda Galaxy, 2.5 million light years away, the farthest thing that most eyes can see.",
+   "find": "Start with the large, nearly empty square. Each of its sides leads somewhere: up to ʻIwakeliʻi, and down to Kūkaniloko and Piʻikea."
   }
  ],
  "figures": [
@@ -177,7 +205,8 @@
     "s:24436",
     "s:27366",
     "f:nakao"
-   ]
+   ],
+   "star": "Most of these stars were born from the same great clouds of gas. New stars are still forming there, in the fuzzy patch just below the three in a row."
   },
   {
    "k": "nakao",
@@ -187,7 +216,8 @@
    "west": "Orion's Belt",
    "kind": "old",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "seg": [
     [
@@ -204,7 +234,12 @@
     "s:25930",
     "s:32349",
     "s:21421"
-   ]
+   ],
+   "chant": [
+    "Lewa Nā Kao",
+    "They are the last to be hung. After them the chant strews the small stars across the sky like seeds."
+   ],
+   "star": "Three groups of very hot blue stars, each giving tens of thousands of times the light of the sun or more. They will live only a few million years."
   },
   {
    "k": "hokulei",
@@ -235,7 +270,8 @@
    "near": [
     "s:24608",
     "s:36850"
-   ]
+   ],
+   "star": "The stars of the ring have nothing to do with each other. One of them, Elnath, also counts as the tip of the horn of the western bull."
   },
   {
    "k": "makalii",
@@ -246,7 +282,8 @@
    "kind": "old",
    "src": [
     "pvs",
-    "bm"
+    "bm",
+    "kum"
    ],
    "seg": [
     [
@@ -271,7 +308,12 @@
    "near": [
     "s:21421",
     "f:nakao"
-   ]
+   ],
+   "chant": [
+    "Lewa Makaliʻi, lewa Nāhuihui",
+    "Makaliʻi comes back when the hanging is done: its seeds are strewn, and they are the seeds of the heavens."
+   ],
+   "star": "A real family: more than a thousand stars, born together about 100 million years ago. Eyes alone see six or seven. The dinosaurs walked the earth when they lit up."
   },
   {
    "k": "nahiku",
@@ -283,7 +325,8 @@
    "src": [
     "pvs",
     "bm",
-    "north"
+    "north",
+    "kum"
    ],
    "seg": [
     [
@@ -309,7 +352,12 @@
     "s:53910",
     "s:69673",
     "s:11767"
-   ]
+   ],
+   "chant": [
+    "Lewa nā Hiku, lewa Hikukahi",
+    "All seven are named one by one, over four lines. Few other groups get as much room."
+   ],
+   "star": "Five of the seven were born together and still travel through space side by side. The first and the last go their own way, so in 50,000 years or so the shape will have bent."
   },
   {
    "k": "spine",
@@ -363,7 +411,8 @@
    "near": [
     "s:65474",
     "f:cross"
-   ]
+   ],
+   "star": "Four stars that only look like a set. The box has kept its shape since people first drew it, because stars this far off seem to stand still for thousands of years."
   },
   {
    "k": "cross",
@@ -376,7 +425,8 @@
     "pvs",
     "pe",
     "lat",
-    "south"
+    "south",
+    "kum"
    ],
    "seg": [
     [
@@ -389,7 +439,7 @@
     ]
    ],
    "text": "It stands low in the south, and its long line points down to the south pole of the sky. You can see it from Hawaiʻi, but not from most of the mainland. Another old name is Newe, a star that guided canoes to Tahiti.",
-   "find": "Low in the south in the evening in May and early June. Four stars, the top one red. A larger, tilted false cross comes by some two hours earlier.",
+   "find": "Low in the south in the evening in May and early June. Four stars, the top one red. A larger, tilted false cross comes by more than three hours earlier.",
    "story": "It has many names on record. Newa is a war club, Kapeʻa a cross or a bat, and Hōkūkea a white star.",
    "nav": "In the middle of Hawaiʻi the bottom star stands six degrees above the ocean when the cross is upright, and the top star six degrees above that. Crews coming home from Tahiti watch for those two equal gaps.",
    "near": [
@@ -397,7 +447,12 @@
     "s:60718",
     "f:pointers",
     "f:mee"
-   ]
+   ],
+   "chant": [
+    "Lewa Hoʻoleia, lewa Makeaupeʻa",
+    "Makeaupeʻa is possibly a name for the cross."
+   ],
+   "star": "Three of the four are hot blue stars that were born in the same large group. The red one on top, Kaulia, is an old giant much closer to us."
   },
   {
    "k": "pointers",
@@ -407,7 +462,8 @@
    "west": "Alpha and Beta Centauri",
    "kind": "new",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "seg": [
     [
@@ -423,7 +479,12 @@
     "s:68702",
     "s:71683",
     "f:cross"
-   ]
+   ],
+   "chant": [
+    "Lewa Kamalie, lewa Kamaliemua, lewa Kamaliehope",
+    "The chant has mālie, calm, where other lists have maile. Beckwith thought that the two may be the same stars."
+   ],
+   "star": "One of the two is our nearest neighbor, 4.4 light years away. The other is almost ninety times farther and only looks as bright because it gives so much more light."
   },
   {
    "k": "triangle",
@@ -452,7 +513,8 @@
     "s:91262",
     "s:102098",
     "s:97649"
-   ]
+   ],
+   "star": "Two near neighbors and one far giant. If Piraʻetea stood where Keoe is, it would be bright enough to cast shadows."
   },
   {
    "k": "hook",
@@ -496,7 +558,8 @@
     "s:85927",
     "milky",
     "l:manaiakalani"
-   ]
+   ],
+   "star": "Most of the hook is one family of hot young stars, the closest such group to the sun. Red Lehuakona is its giant and the first of them to grow old."
   },
   {
    "k": "naia",
@@ -524,7 +587,9 @@
    "near": [
     "s:97649",
     "f:triangle"
-   ]
+   ],
+   "nav": "It passes high over Hawaiʻi some fifty minutes after Humu. It comes up a little north of east and goes down a little north of west.",
+   "star": "Small and faint, but one of the few groups that look like what they are named for."
   },
   {
    "k": "kite",
@@ -556,7 +621,8 @@
     "s:113881",
     "s:1067",
     "s:113963"
-   ]
+   ],
+   "star": "We look out of the flat side of the Milky Way here, where stars are few. That is why the square seems so empty."
   },
   {
    "k": "south",
@@ -606,7 +672,8 @@
     "s:3179",
     "s:4427",
     "s:8886"
-   ]
+   ],
+   "star": "The Milky Way runs through it. In 1572 a new star blazed up here, as bright as Venus, and faded over a year and a half: a star that had blown up."
   },
   {
    "k": "pimoe",
@@ -626,7 +693,9 @@
    "near": [
     "f:hook",
     "milky"
-   ]
+   ],
+   "nav": "It crosses the south about an hour after the point of the hook. The Milky Way is at its widest and brightest here.",
+   "star": "Behind these stars, about 26,000 light years away, is the center of the Milky Way with a black hole four million times as heavy as the sun."
   },
   {
    "k": "hokuiwa",
@@ -635,7 +704,8 @@
    "west": "Boötes",
    "kind": "map",
    "src": [
-    "bm"
+    "bm",
+    "pvs"
    ],
    "lines": "Boo",
    "text": "The group of stars around Hōkūleʻa. ʻIwa is the frigatebird.",
@@ -644,7 +714,9 @@
    "near": [
     "s:69673",
     "f:kauamea"
-   ]
+   ],
+   "story": "ʻIwakeliʻi, the chief frigatebird, flies on the other side of Hōkūpaʻa. When one of the two birds is low, the other is high.",
+   "star": "Its one bright star, Hōkūleʻa, is a visitor. It races past the others at some 270,000 miles an hour."
   },
   {
    "k": "kauamea",
@@ -654,7 +726,8 @@
    "kind": "old",
    "src": [
     "bm",
-    "pe"
+    "pe",
+    "kum"
    ],
    "lines": "CrB",
    "text": "A small half circle of stars just east of Hōkūleʻa. The Hawaiian Dictionary gives the name for a constellation that is possibly this one.",
@@ -662,7 +735,14 @@
    "near": [
     "s:69673",
     "s:91262"
-   ]
+   ],
+   "chant": [
+    "Lewa Kanikaniaʻula, lewa Kauamea",
+    "It is hung right after Poloʻula of ʻIwakeliʻi."
+   ],
+   "nav": "It follows Hōkūleʻa across the top of the sky by about an hour and a quarter, and passes nearly overhead in Hawaiʻi.",
+   "star": "Its brightest star is really two, which pass in front of each other every seventeen days.",
+   "story": "The name is old enough to stand in the Kumulipo. Which stars it meant then nobody can say for certain, because the chant gives names and no places in the sky."
   }
  ],
  "stars": {
@@ -764,7 +844,8 @@
    "src": [
     "pvs",
     "bm",
-    "lat"
+    "lat",
+    "kum"
    ],
    "also": "Hōkūhoʻokelewaʻa, the star that guides canoes, and Kaulua",
    "text": "The brightest star in the night sky, at the south end of the canoe bailer. ʻAʻā may also be the booby, a seabird that goes home to land each evening and so shows a crew the way.",
@@ -778,6 +859,10 @@
     "s:37279",
     "f:nakao",
     "s:37826"
+   ],
+   "chant": [
+    "Lewa ʻAʻa, lewa ʻOlolu",
+    "Sirius comes up under four names here, as Beckwith reads it. Kaulua i haʻimohaʻi is the flower of the heavens, Hikikauelia is the star as the navigators knew it, and Hikikaulonomeha as those who read the sky for signs did."
    ]
   },
   "30438": {
@@ -812,7 +897,8 @@
    "src": [
     "pvs",
     "bm",
-    "lat"
+    "lat",
+    "kum"
    ],
    "also": "Hōkūʻula, red star",
    "text": "A giant red star that rises after Makaliʻi.",
@@ -825,6 +911,10 @@
     "f:makalii",
     "s:24436",
     "f:nakao"
+   ],
+   "chant": [
+    "Lewa Hōkūʻula, lewa Poloahilani",
+    "Hōkūʻula, red star, is a name for Kapuahi, but also for Lehuakona and for Mars. The chant does not say which it means."
    ]
   },
   "27989": {
@@ -836,7 +926,8 @@
    "src": [
     "pvs",
     "bm",
-    "lat"
+    "lat",
+    "kum"
    ],
    "text": "The red corner of Kaheiheionākeiki. Koko is blood, and also the colors of a rainbow.",
    "ly": "500 to 700",
@@ -848,6 +939,10 @@
     "s:24436",
     "s:27366",
     "f:nakao"
+   ],
+   "chant": [
+    "Lewa Hua, lewa ʻAuʻa",
+    "ʻAuʻa is another name of this star. Kaʻelo, one more of its names, is hung fourteen lines later."
    ]
   },
   "24436": {
@@ -860,7 +955,8 @@
     "pvs",
     "bm",
     "lat",
-    "teara"
+    "teara",
+    "kum"
    ],
    "text": "The blue white corner of Kaheiheionākeiki, across from red Kauluakoko.",
    "ly": 860,
@@ -872,6 +968,10 @@
     "s:27989",
     "s:21421",
     "s:37279"
+   ],
+   "chant": [
+    "Lewa Puanakau, lewa Leʻaleʻa",
+    "Beckwith reads Puanakau as Rigel. Leʻaleʻa beside it is a word for joy."
    ]
   },
   "27366": {
@@ -891,7 +991,8 @@
    "near": [
     "s:24436",
     "s:27989"
-   ]
+   ],
+   "nav": "It comes up last of the four corners of Kaheiheionākeiki, a little south of east, and goes down a little south of west."
   },
   "25930": {
    "hw": "",
@@ -966,7 +1067,8 @@
    "text": "The first of the seven. With Hikulua it points to Hōkūpaʻa, the North Star.",
    "src": [
     "pvs",
-    "north"
+    "north",
+    "kum"
    ],
    "ly": 120,
    "find": "The front top star of the Dipper's bowl, on the side away from the handle.",
@@ -977,6 +1079,10 @@
     "s:53910",
     "s:11767",
     "f:nahiku"
+   ],
+   "chant": [
+    "Lewa nā Hiku, lewa Hikukahi",
+    "First the group is hung, and then its seven stars, one after the other."
    ]
   },
   "53910": {
@@ -988,7 +1094,8 @@
    "text": "The second of the seven. A line from here through Hikukahi leads to the North Star.",
    "src": [
     "pvs",
-    "north"
+    "north",
+    "kum"
    ],
    "ly": 80,
    "find": "The front bottom star of the bowl, next to Hikukahi. Take the distance from here to Hikukahi, go on five times as far, and you are at Hōkūpaʻa.",
@@ -998,7 +1105,12 @@
     "s:54061",
     "s:11767",
     "s:58001"
-   ]
+   ],
+   "chant": [
+    "Lewa Hikualua, lewa Hikukolu",
+    "The name stands here in its longer form, Hikualua. The seven are counted off in pairs."
+   ],
+   "story": "Lua is two. Hikukahi and Hikulua are the front of the bowl, the two that lead the others across the sky and point the way to Hōkūpaʻa."
   },
   "58001": {
    "hw": "Hikukolu",
@@ -1008,7 +1120,8 @@
    "line": "iwikuamoo",
    "text": "The third of the seven stars of Nāhiku.",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "ly": 83,
    "find": "The bottom of the bowl on the side of the handle.",
@@ -1018,7 +1131,12 @@
     "s:53910",
     "s:59774",
     "s:49669"
-   ]
+   ],
+   "chant": [
+    "Lewa Hikualua, lewa Hikukolu",
+    "The second and the third are hung together, the way they stand together in the bottom of the bowl."
+   ],
+   "story": "Kolu is three. Beside the numbers there is a long name for all seven, Nāhiku ka Huihui a Makaliʻi, which ties them to the same Makaliʻi as the small cluster."
   },
   "59774": {
    "hw": "Hikuhā",
@@ -1028,7 +1146,8 @@
    "line": "iwikuamoo",
    "text": "The fourth of the seven, and the faintest.",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "ly": 81,
    "find": "Where the handle meets the bowl. If you can see it, the sky is dark enough for most names on this map.",
@@ -1037,7 +1156,12 @@
    "near": [
     "s:58001",
     "s:62956"
-   ]
+   ],
+   "chant": [
+    "Lewa Hikuaha, lewa Hikulima",
+    "Here the count passes from the bowl to the handle. The name stands in its longer form, Hikuaha."
+   ],
+   "story": "Hā is four, and also breath. This is the place where the bowl ends and the handle begins."
   },
   "62956": {
    "hw": "Hikulima",
@@ -1048,7 +1172,8 @@
    "text": "The fifth of the seven, where the curve toward Hōkūleʻa begins.",
    "src": [
     "pvs",
-    "north"
+    "north",
+    "kum"
    ],
    "ly": 83,
    "find": "The first star of the handle, next to the bowl.",
@@ -1057,7 +1182,12 @@
    "near": [
     "s:65378",
     "s:59774"
-   ]
+   ],
+   "chant": [
+    "Lewa Hikuaha, lewa Hikulima",
+    "The fourth and the fifth share a line, as they stand side by side where the handle joins the bowl."
+   ],
+   "story": "Lima is five, and also the hand. From here to the end the three stars of the handle curve toward Hōkūleʻa."
   },
   "65378": {
    "hw": "Hikuono",
@@ -1067,7 +1197,8 @@
    "line": "iwikuamoo",
    "text": "The sixth of the seven, in the middle of the handle.",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "ly": 83,
    "find": "The bend in the handle. Look closely: a faint companion called Alcor sits right beside it, and good eyes see both.",
@@ -1077,7 +1208,12 @@
     "s:62956",
     "s:67301",
     "s:69673"
-   ]
+   ],
+   "chant": [
+    "Lewa Hikuono, lewa Hikupau",
+    "The sixth and the last share a line. After them only the clusters and the darts of Orion are left to hang."
+   ],
+   "story": "Ono is six. Look closely: a faint star sits right beside it. Around the world, seeing the two apart has been a test of good eyes."
   },
   "67301": {
    "hw": "Hikupau",
@@ -1088,7 +1224,8 @@
    "text": "The last of the seven. Follow the curve past it and you come to Hōkūleʻa.",
    "src": [
     "pvs",
-    "north"
+    "north",
+    "kum"
    ],
    "ly": 104,
    "find": "The end of the handle, and the last of the seven to come up.",
@@ -1098,6 +1235,10 @@
    "near": [
     "s:65378",
     "s:69673"
+   ],
+   "chant": [
+    "Lewa Hikuono, lewa Hikupau",
+    "With Hikupau the count of the seven is finished in the chant, as it is in the sky."
    ]
   },
   "69673": {
@@ -1201,7 +1342,8 @@
    "src": [
     "pvs",
     "bm",
-    "south"
+    "south",
+    "kum"
    ],
    "text": "The first of the two pointers to the Southern Cross to rise. Maile is the scented vine that is made into lei.",
    "ly": 390,
@@ -1212,6 +1354,10 @@
    "near": [
     "s:71683",
     "f:cross"
+   ],
+   "chant": [
+    "Lewa Kamalie, lewa Kamaliemua",
+    "The chant has Kamaliemua. Beckwith thought that it may be the maile name of this star."
    ]
   },
   "71683": {
@@ -1223,7 +1369,8 @@
    "src": [
     "pvs",
     "bm",
-    "south"
+    "south",
+    "kum"
    ],
    "text": "The second of the two pointers. It is the closest bright star to our sun.",
    "ly": 4.4,
@@ -1234,6 +1381,10 @@
    "near": [
     "s:68702",
     "f:cross"
+   ],
+   "chant": [
+    "Lewa Kamaliehope",
+    "It has a line to itself. Beckwith thought that the name may be the maile name of this star."
    ]
   },
   "91262": {
@@ -1244,7 +1395,8 @@
    "line": "manaiakalani",
    "src": [
     "pvs",
-    "bm"
+    "bm",
+    "kum"
    ],
    "also": "Rapanui, given in modern times",
    "text": "The first corner of the Navigator's Triangle to rise. One Hawaiian writer used the name for four stars in a diamond, so it may once have meant the whole group around it.",
@@ -1257,6 +1409,10 @@
     "s:102098",
     "s:97649",
     "f:triangle"
+   ],
+   "chant": [
+    "Lewa Kihula, lewa Kehoʻoea",
+    "Kehoʻoea is an old form of Keoe. Keoea, yet another form, is hung five lines later."
    ]
   },
   "102098": {
@@ -1292,7 +1448,8 @@
    "line": "manaiakalani",
    "src": [
     "pvs",
-    "bm"
+    "bm",
+    "kum"
    ],
    "also": "Aotearoa, given in modern times",
    "text": "Named for a famous navigator. The two fainter stars beside it are his sons, who were thrown overboard on a voyage to Kauaʻi and swam behind these stars until their father picked them up.",
@@ -1305,6 +1462,10 @@
     "s:91262",
     "s:102098",
     "f:naia"
+   ],
+   "chant": [
+    "Lewa Kokoiki, lewa Humu",
+    "Its neighbor in the line, Kokoiki, is known as the star of Kamehameha."
    ]
   },
   "80763": {
@@ -1607,7 +1768,8 @@
    "text": "One of three stars of ʻIwakeliʻi whose old names are on record. The match with this star is likely, not certain.",
    "src": [
     "pvs",
-    "north"
+    "north",
+    "kum"
    ],
    "ly": 55,
    "find": "The end of the zigzag that comes up first.",
@@ -1618,6 +1780,10 @@
     "s:3179",
     "s:677",
     "f:iwa"
+   ],
+   "chant": [
+    "Lewa Kaʻakaʻa, lewa Poloʻula",
+    "Beckwith adds that Poloʻula is a star of Oʻahu."
    ]
   },
   "3179": {
@@ -1628,7 +1794,8 @@
    "line": "lupe",
    "text": "Named for a blind king of Hawaiʻi. The star on each side of it was a helper who held his hand. The match with this star is likely, not certain.",
    "src": [
-    "pvs"
+    "pvs",
+    "kum"
    ],
    "ly": 230,
    "find": "The second star of the zigzag, and one of its two brightest.",
@@ -1638,7 +1805,12 @@
     "s:746",
     "s:4427",
     "f:iwa"
-   ]
+   ],
+   "chant": [
+    "Lewa Hōkūʻula, lewa Poloahilani",
+    "The blind king's star hangs beside a red one."
+   ],
+   "nav": "It is one of the brightest two of the zigzag. It crosses above north about half an hour after Poloʻula."
   },
   "4427": {
    "hw": "Mulehu",
@@ -1688,7 +1860,8 @@
    "kind": "map",
    "line": null,
    "src": [
-    "bm"
+    "bm",
+    "kum"
    ],
    "text": "Ikiiki is also the name of a month in early summer.",
    "ly": 79,
@@ -1699,6 +1872,53 @@
    "near": [
     "s:58001",
     "s:69673"
+   ],
+   "chant": [
+    "Lewa Welo, lewa Ikiiki",
+    "Both are names of months as well."
+   ]
+  },
+  "81266": {
+   "hw": "Paikauhale",
+   "west": "Tau Scorpii",
+   "mean": "Wandering from House to House",
+   "kind": "old",
+   "line": "manaiakalani",
+   "src": [
+    "pe",
+    "tau"
+   ],
+   "ly": "470",
+   "text": "The star just below red Lehuakona, on the shank of the hook of Māui. A paikauhale is somebody who goes visiting from one house to the next.",
+   "story": "The Hawaiian Dictionary names three stars that keep company: Hōkūʻula in the middle, with Auhaele and Paikauhale beside it. In 2018 the International Astronomical Union took Paikauhale as the name of this star for the whole world.",
+   "find": "Find red Lehuakona on the hook. A fainter white star stands close on each side of it. This is the lower one.",
+   "star": "A very hot blue star, some 15 times as heavy as the sun and only about five million years old.",
+   "nav": "It crosses the south just after Lehuakona and leads the eye down the shank to the pairs that mark due south.",
+   "near": [
+    "s:80763",
+    "s:80112",
+    "f:hook"
+   ]
+  },
+  "80112": {
+   "hw": "Auhaele",
+   "west": "Alniyat, Sigma Scorpii",
+   "kind": "old",
+   "line": "manaiakalani",
+   "src": [
+    "pe",
+    "names"
+   ],
+   "ly": "697",
+   "text": "The star just above red Lehuakona. The Hawaiian Dictionary calls it a companion of Hōkūʻula and Paikauhale, and says that the three may be these.",
+   "story": "Hōkūʻula, the red star, is another name of Lehuakona. The three stand in a short line, with the red one in the middle.",
+   "find": "Find red Lehuakona on the hook. A fainter white star stands close on each side of it. This is the upper one.",
+   "star": "Four stars that look like one. The brightest swells and shrinks a little every six hours. Dust in front of it dims and reddens its light.",
+   "nav": "It crosses the south a few minutes before Lehuakona, high above the point where the hook marks due south.",
+   "near": [
+    "s:80763",
+    "s:81266",
+    "f:hook"
    ]
   }
  },
@@ -1708,12 +1928,17 @@
    "mean": "Long Star",
    "src": [
     "planets",
-    "bm"
+    "bm",
+    "kum"
    ],
    "text": "The brightest light in the sky after the sun and the moon. You see it in the west after sunset or in the east before sunrise, never in the middle of the night.",
    "find": "It is never far from the sun, so look for it only near where the sun goes down or comes up, and only once the sun is below the horizon.",
    "nav": "It stays in the evening or in the morning for months at a time.",
-   "star": "About the size of the earth, wrapped in white cloud that throws back most of the light it gets. Through binoculars on a steady stand it can show a crescent like the moon's."
+   "star": "About the size of the earth, wrapped in white cloud that throws back most of the light it gets. Through binoculars on a steady stand it can show a crescent like the moon's.",
+   "chant": [
+    "Lewa Kapakapaka, lewa Mananalo",
+    "Beckwith reads Mananalo as the morning star, which would be Venus or Jupiter."
+   ]
   },
   "Mars": {
    "hw": "Hōkūʻula",
@@ -1833,5 +2058,722 @@
   "story": "The thirty nights are in three parts of ten: anahulu hoʻonui, when the moon grows, poepoe, when it is round, and hōʻemi, when it shrinks.",
   "star": "It turns once for every trip around the earth, so we always see the same side. The dark parts are old lava.",
   "near": []
+ },
+ "west": {
+  "5447": {
+   "name": "Arabic, for a loincloth or girdle.",
+   "star": "A red giant, some 90 times as wide as the sun. A faint galaxy hides in its glare.",
+   "find": "The middle one of three bright stars that lead away from Manōkalanipō, the northeast corner of the kite.",
+   "near": [
+    "s:677",
+    "s:9640"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "9640": {
+   "name": "Arabic, for the caracal, a wild cat of the desert.",
+   "star": "A telescope splits it into an orange star and a blue one. The blue one is itself three stars.",
+   "find": "The last of the three bright stars that lead away from the kite, below ʻIwakeliʻi.",
+   "near": [
+    "s:5447",
+    "s:8886"
+   ],
+   "nav": "It stands above Haumea, the last star of ʻIwakeliʻi, as the two cross the north. The mark for north itself is Haumea with a fainter star close to this one.",
+   "src": [
+    "arab",
+    "north"
+   ]
+  },
+  "14135": {
+   "name": "Arabic, for the nostril, though it sits in the jaw of the whale.",
+   "star": "An old red giant that has used up the hydrogen in its core.",
+   "find": "A reddish star by itself, between Kapuahi and Piʻikea.",
+   "near": [
+    "s:10826",
+    "s:21421"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "14576": {
+   "name": "Arabic, for the head of the ogre.",
+   "star": "Two stars that pass in front of each other. Every 2.9 days the light drops to about a third for some hours, and you can watch it happen without a telescope.",
+   "find": "Between Makaliʻi and ʻIwakeliʻi, a little south of brighter Mirfak.",
+   "near": [
+    "s:15863",
+    "f:makalii"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "15863": {
+   "name": "Arabic, for the elbow of the Pleiades, which we call Makaliʻi.",
+   "star": "A yellow white supergiant in the middle of its own cluster. Binoculars show dozens of its stars.",
+   "find": "Between Hōkūlei and ʻIwakeliʻi, in the Milky Way.",
+   "near": [
+    "s:14576",
+    "s:24608"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "25336": {
+   "name": "Latin, for a woman warrior.",
+   "star": "A hot blue star, and the closest of the bright ones in this group.",
+   "find": "The corner of Kaheiheionākeiki to the west of red Kauluakoko.",
+   "near": [
+    "f:orion",
+    "s:27989"
+   ],
+   "src": [
+    "names",
+    "pvs"
+   ],
+   "text": "The Polynesian Voyaging Society writes that this star has no Hawaiian name. It is the fourth corner of Kaheiheionākeiki, and the other three have theirs."
+  },
+  "25428": {
+   "name": "Arabic, for the butting one: it is the tip of the horn of the western bull.",
+   "star": "A hot blue white giant with an unusual amount of manganese in it.",
+   "find": "The southern end of the ring Hōkūlei, on the way to Kaheiheionākeiki.",
+   "near": [
+    "f:hokulei",
+    "s:21421"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "25985": {
+   "name": "Arabic, for the hare.",
+   "star": "A rare yellow white supergiant, near the end of its life.",
+   "find": "Just south of Kaheiheionākeiki, below Puʻuhonua and Puanakau.",
+   "near": [
+    "s:27366",
+    "s:24436"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "26311": {
+   "name": "Arabic, for a string of pearls.",
+   "star": "A blue supergiant, one of the most powerful stars that eyes can see. How far it is has not been settled.",
+   "find": "The middle star of Nā Kao, the three in a row.",
+   "near": [
+    "f:nakao",
+    "s:25930"
+   ],
+   "src": [
+    "arab",
+    "pvs"
+   ],
+   "ly": "1,200 to 2,000",
+   "text": "It has no name of its own in our sources. With its two neighbors it is Nā Kao, the darts of Makaliʻi."
+  },
+  "26727": {
+   "name": "Arabic, for the girdle.",
+   "star": "Three stars, one of them a very hot blue supergiant. It lights up a cloud of gas right beside it.",
+   "find": "The last of Nā Kao to rise, at the end nearer to ʻAʻā.",
+   "near": [
+    "f:nakao",
+    "s:25930"
+   ],
+   "src": [
+    "arab",
+    "pvs"
+   ],
+   "text": "It has no name of its own in our sources. With its two neighbors it is Nā Kao, the darts of Makaliʻi."
+  },
+  "28360": {
+   "name": "Arabic, for the shoulder of the one who holds the reins.",
+   "star": "Two white stars, almost twins, that circle each other every four days. In about a million years it will be the brightest star of the night.",
+   "find": "In the ring Hōkūlei, right behind its brightest star.",
+   "near": [
+    "f:hokulei",
+    "s:24608"
+   ],
+   "nav": "It crosses the north together with a fainter star of the ring. The pair is the third of the nine marks for north.",
+   "src": [
+    "arab",
+    "north"
+   ]
+  },
+  "30324": {
+   "name": "Arabic, for the one who goes ahead, because it rises before Sirius.",
+   "star": "A hot blue giant that beats every six hours, too faintly for eyes to tell.",
+   "find": "Right beside ʻAʻā, on its western side.",
+   "near": [
+    "s:32349",
+    "s:30438"
+   ],
+   "nav": "When it stands straight above Kealiʻiokonaikalewa, the two point to due south. It is the first of the nine marks for south.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "31681": {
+   "name": "Arabic, for the brand on the neck of a camel.",
+   "star": "A white star that has begun to swell into a giant.",
+   "find": "At the feet of the twins, between them and Kauluakoko.",
+   "near": [
+    "s:27989",
+    "s:37826"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "33579": {
+   "name": "Arabic, for the maidens.",
+   "star": "A very hot blue star. Some 4.7 million years ago it was much closer and the brightest star of the night, brighter than Sirius is now.",
+   "find": "South of ʻAʻā, the western one of a small triangle.",
+   "near": [
+    "s:32349",
+    "s:27989"
+   ],
+   "nav": "In Hawaiʻi it goes down together with Kauluakoko. Two stars that set together do so at one latitude only.",
+   "src": [
+    "arab",
+    "pvs",
+    "lat"
+   ]
+  },
+  "34444": {
+   "name": "Arabic, for the weight.",
+   "star": "A yellow white supergiant, some 200 times as wide as the sun. It looks modest only because it is so far away.",
+   "find": "The top of the small triangle south of ʻAʻā.",
+   "near": [
+    "s:33579",
+    "s:32349"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "35904": {
+   "name": "Arabic, for the maidens, like its neighbor Adhara.",
+   "star": "A blue supergiant, one of the most distant bright stars that you can see with the bare eye.",
+   "find": "The eastern corner of the small triangle south of ʻAʻā.",
+   "near": [
+    "s:34444",
+    "s:32349"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "39429": {
+   "name": "Greek, for a ship.",
+   "star": "One of the hottest stars that eyes can see. It races through space, most likely thrown out when a companion blew up.",
+   "find": "Southeast of ʻAʻā, in a part of the Milky Way with few bright stars.",
+   "near": [
+    "s:32349",
+    "s:39953"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "39953": {
+   "name": "Roger spelled backward, for Roger Chaffee, one of the three astronauts who died in the fire of Apollo 1.",
+   "star": "Several stars together. One is a Wolf-Rayet star, a rare kind that has blown off its outer layers. It is the brightest of its kind in our sky.",
+   "find": "Low in the south on late winter evenings, to the east of Kealiʻiokonaikalewa.",
+   "near": [
+    "s:30438",
+    "s:39429"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "41037": {
+   "name": "Made up in the 1930s, when the Royal Air Force needed a name for every star that its navigators used.",
+   "star": "An orange giant with a hot blue companion.",
+   "find": "Very low in the south on late winter evenings. It is one corner of the False Cross.",
+   "near": [
+    "s:45556",
+    "s:42913"
+   ],
+   "nav": "The False Cross crosses the south more than three hours before the true one. It is larger, it leans, and no pointers follow it.",
+   "src": [
+    "names",
+    "south"
+   ]
+  },
+  "42913": {
+   "name": "Arabic, for the ship.",
+   "star": "A white star in a system of three. Two of them pass in front of each other every 45 days.",
+   "find": "Low in the south on late winter evenings. It is one corner of the False Cross.",
+   "near": [
+    "s:45941",
+    "s:41037"
+   ],
+   "nav": "The False Cross crosses the south more than three hours before the true one. It is larger, it leans, and no pointers follow it.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "44816": {
+   "name": "From Suhail, an Arabic name that several bright stars of the south have had.",
+   "star": "An orange supergiant, some 200 times as wide as the sun.",
+   "find": "Above the False Cross, low in the south on spring evenings.",
+   "near": [
+    "s:45556",
+    "s:39953"
+   ],
+   "nav": "When it stands straight above Aspidiske, the two point to due south. It is the second of the nine marks for south.",
+   "src": [
+    "names",
+    "south"
+   ]
+  },
+  "45238": {
+   "name": "Its origin is not certain. The second part is Latin for calm.",
+   "star": "A white giant, much closer than most of its neighbors.",
+   "find": "From most of Hawaiʻi it never comes up. At the south end of Hawaiʻi Island it just skims the ocean, below the False Cross.",
+   "near": [
+    "s:41037",
+    "s:45556"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "45556": {
+   "name": "Greek, for a small shield.",
+   "star": "A yellow white supergiant with several thousand times the light of the sun.",
+   "find": "The lower left corner of the False Cross, low in the south.",
+   "near": [
+    "s:44816",
+    "s:41037"
+   ],
+   "nav": "With Suhail above it, it marks due south, the second of the nine marks. It is also a corner of the False Cross, which a crew must not take for Hānaiakamalama.",
+   "src": [
+    "names",
+    "south"
+   ]
+  },
+  "45941": {
+   "name": "Arabic, for something to ride. It is the same word as Markab, the western name of Keawe.",
+   "star": "Two hot blue stars that circle each other every 117 days.",
+   "find": "Low in the south on late winter evenings. It is one corner of the False Cross.",
+   "near": [
+    "s:42913",
+    "s:45556"
+   ],
+   "nav": "The False Cross crosses the south more than three hours before the true one. It is larger, it leans, and no pointers follow it.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "46390": {
+   "name": "Arabic, for the solitary one.",
+   "star": "An orange giant, some 50 times as wide as the sun.",
+   "find": "A lone orange star in an empty part of the sky, south of Ikiiki.",
+   "near": [
+    "s:49669",
+    "s:32349"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "50583": {
+   "name": "Arabic, for the forehead of the lion.",
+   "star": "Two orange giants that take some 500 years to circle each other. The larger one has a planet.",
+   "find": "Right beside Ikiiki, to the north.",
+   "near": [
+    "s:49669",
+    "s:57632"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "54872": {
+   "name": "Greek, for a girdle.",
+   "star": "A white star that spins fast and is slowly turning into a giant.",
+   "find": "East of Ikiiki, in the hind part of the western lion.",
+   "near": [
+    "s:57632",
+    "s:49669"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "57632": {
+   "name": "Arabic, for the tail of the lion.",
+   "star": "A white star, close to us, with a ring of dust around it. It is younger than the sun.",
+   "find": "Halfway between Ikiiki and Hōkūleʻa.",
+   "near": [
+    "s:49669",
+    "s:69673"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "59803": {
+   "name": "Arabic, for the wing.",
+   "star": "A hot blue white giant, the brightest of the four in Meʻe.",
+   "find": "The upper right corner of the box Meʻe.",
+   "near": [
+    "f:mee",
+    "s:65474"
+   ],
+   "nav": "Meʻe stands above the Southern Cross as both cross the south. A line along its narrow end leads to Hikianalia.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "61932": {
+   "name": "From an Arabic word for two that are sworn by.",
+   "star": "Two white stars, almost the same, that circle each other every 84 years.",
+   "find": "Right above the Southern Cross.",
+   "near": [
+    "f:cross",
+    "s:61084"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "62434": {
+   "name": "Latin, perhaps for its color. It is also called Becrux.",
+   "star": "A very hot blue star that beats several times a day.",
+   "find": "The eastern arm of the Southern Cross, the one nearer to the pointers.",
+   "near": [
+    "f:cross",
+    "s:68702"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "68002": {
+   "name": "Old lists call it Alnair, the bright one. Leepwal is its official name now.",
+   "star": "Two hot blue stars that circle each other every eight days.",
+   "find": "Above the two pointers, Nā Kuhikuhi.",
+   "near": [
+    "s:68702",
+    "s:68933"
+   ],
+   "src": [
+    "names"
+   ],
+   "as": "Leepwal"
+  },
+  "68933": {
+   "name": "Arabic, for the shoulder, joined with the word centaur.",
+   "star": "An orange giant that is only passing through. It seems to come from the outer parts of the Milky Way.",
+   "find": "High above the two pointers, by itself.",
+   "near": [
+    "s:68702",
+    "s:65474"
+   ],
+   "nav": "It crosses the south together with Kamailemua, and the two mark due south. It is the fifth of the nine marks.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "71860": {
+   "name": "Sumerian, from a group of stars called the wild dog.",
+   "star": "A hot blue giant that may one day blow up as a supernova.",
+   "find": "East of the two pointers and higher up.",
+   "near": [
+    "s:71683",
+    "f:hook"
+   ],
+   "nav": "When it stands straight above Kamailehope, the two point to due south. It is the sixth of the nine marks.",
+   "src": [
+    "names",
+    "south"
+   ],
+   "as": "Uridim"
+  },
+  "72105": {
+   "name": "Arabic, for a veil or a waistcloth.",
+   "star": "A telescope shows a golden star with a blue white one beside it, one of the finest pairs in the sky.",
+   "find": "Above Hōkūleʻa, on the eastern side of the kite shape.",
+   "near": [
+    "s:69673",
+    "f:hokuiwa"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "76267": {
+   "name": "Arabic, for the broken ring, because the half circle has a gap.",
+   "star": "Two stars that pass in front of each other every seventeen days, one white and one much like the sun.",
+   "find": "The brightest star in the little bowl Kauamea.",
+   "near": [
+    "f:kauamea",
+    "s:69673"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "78401": {
+   "name": "Arabic, for the forehead of the scorpion.",
+   "star": "A hot blue star that flared up in the summer of 2000 and has thrown off a ring of gas since. It changes to this day.",
+   "find": "The middle one of three stars in a row at the top of the hook of Māui.",
+   "near": [
+    "f:hook",
+    "s:80763"
+   ],
+   "nav": "When it stands straight above the star below it, Pi Scorpii, the two point to due south. It is the seventh of the nine marks.",
+   "src": [
+    "arab",
+    "south"
+   ]
+  },
+  "78820": {
+   "name": "Arabic, for the scorpion.",
+   "star": "At least five stars, and perhaps six. A small telescope shows two of them.",
+   "find": "The upper one of three stars in a row at the top of the hook of Māui.",
+   "near": [
+    "f:hook",
+    "s:80763"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "81377": {
+   "name": "From old star lists. Its origin is not certain.",
+   "star": "A runaway: a hot blue star that rushes through space and pushes a wave of glowing gas ahead of it. A companion that blew up probably threw it out.",
+   "find": "North of Lehuakona, by itself.",
+   "near": [
+    "s:80763",
+    "s:84012"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "82273": {
+   "name": "Short for its catalogue name, Alpha Trianguli Australis.",
+   "star": "An orange giant, more than 100 times as wide as the sun.",
+   "find": "From Kauaʻi it never comes up. From Hawaiʻi Island it just clears the ocean, below the hook and the pointers.",
+   "near": [
+    "s:71683",
+    "f:hook"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "82396": {
+   "name": "From the Wardaman people of the Northern Territory of Australia.",
+   "star": "An orange giant, some 13 times as wide as the sun and quite close to us.",
+   "find": "On the shank of the hook of Māui, below Lehuakona, where it begins to bend.",
+   "near": [
+    "f:hook",
+    "s:80763"
+   ],
+   "nav": "With two stars below it in the shank it points to due south. The three are the eighth of the nine marks.",
+   "src": [
+    "names",
+    "south"
+   ]
+  },
+  "84012": {
+   "name": "Arabic, for the one who goes before.",
+   "star": "Two white stars that circle each other every 88 years.",
+   "find": "East of Lehuakona and higher, beside the Milky Way.",
+   "near": [
+    "s:80763",
+    "s:86032"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "86032": {
+   "name": "Arabic, for the head of the one who holds the snake.",
+   "star": "A white star that spins so fast that it is flattened.",
+   "find": "Between Keoe and Lehuakona, to the west of Humu.",
+   "near": [
+    "s:97649",
+    "s:91262"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "86228": {
+   "name": "Sumerian. What it meant is not certain.",
+   "star": "A yellow white giant that spins far faster than a star of its age should. It may be two stars that became one.",
+   "find": "In the curve of the hook of Māui, below the point.",
+   "near": [
+    "s:85927",
+    "f:hook"
+   ],
+   "nav": "When Ka Maka stands straight above it, the two point to due south. It is the last of the nine marks.",
+   "src": [
+    "names",
+    "south"
+   ]
+  },
+  "86670": {
+   "name": "From a Sanskrit name for this part of the sky.",
+   "star": "Two hot blue stars that circle each other every 196 days.",
+   "find": "In the barb of the hook of Māui, close to Ka Maka.",
+   "near": [
+    "s:85927",
+    "f:hook"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "87833": {
+   "name": "Arabic, for the great serpent.",
+   "star": "An orange giant. In 1728 James Bradley watched it so closely that he found proof that the earth moves. In 1.5 million years it will be one of the brightest stars of the night.",
+   "find": "North of Keoe, in a small box of four stars.",
+   "near": [
+    "s:91262",
+    "s:102098"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "90185": {
+   "name": "Arabic and Latin, for the southern end of the bow.",
+   "star": "A hot blue white giant, the brightest star in the western archer.",
+   "find": "The bottom right of the teapot shape, just east of the point of the hook.",
+   "near": [
+    "f:pimoe",
+    "s:85927"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "92855": {
+   "name": "One of the oldest star names in use, from the land of the Sumerians. It once belonged to another star.",
+   "star": "A hot blue star that spins so fast that it bulges in the middle.",
+   "find": "In the handle of the teapot shape.",
+   "near": [
+    "f:pimoe",
+    "s:93506"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "93506": {
+   "name": "Late Latin, for the armpit of the archer.",
+   "star": "Two white stars that circle each other every 21 years.",
+   "find": "At the bottom of the handle of the teapot shape.",
+   "near": [
+    "f:pimoe",
+    "s:92855"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "100453": {
+   "name": "Arabic, for the breast of the hen, as the Arabs saw a hen in the swan.",
+   "star": "A yellow white supergiant, more than 100 times as wide as the sun, in front of glowing clouds of gas.",
+   "find": "Just south of Piraʻetea, in the middle of the Milky Way.",
+   "near": [
+    "s:102098",
+    "f:triangle"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "100751": {
+   "name": "Plain English: the Royal Air Force named it in the 1930s after its group, the peacock.",
+   "star": "A hot blue star with a companion that circles it every twelve days.",
+   "find": "Low in the south on fall evenings, by itself.",
+   "near": [
+    "s:109268",
+    "f:pimoe"
+   ],
+   "src": [
+    "names"
+   ]
+  },
+  "102488": {
+   "name": "Arabic, for the wing.",
+   "star": "An orange giant, some eleven times as wide as the sun.",
+   "find": "South of Piraʻetea, on the wing of the swan.",
+   "near": [
+    "s:102098",
+    "f:triangle"
+   ],
+   "nav": "It crosses the sky together with Piraʻetea, and the two point to north. The sources call it by its older name, Gienah. It is the eighth of the nine marks.",
+   "src": [
+    "arab",
+    "north"
+   ]
+  },
+  "105199": {
+   "name": "Arabic, for the right arm.",
+   "star": "A white star that spins once in about twelve hours. In some 5,500 years it will be the star nearest to north.",
+   "find": "Between Piraʻetea and Hōkūpaʻa.",
+   "near": [
+    "s:102098",
+    "s:116727"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "107315": {
+   "name": "Arabic, for the nose of the horse.",
+   "star": "An orange supergiant. It was once seen to flare up for a few minutes, and nobody knows for certain why.",
+   "find": "West of the kite, on the way to Humu.",
+   "near": [
+    "s:113963",
+    "s:97649"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "109268": {
+   "name": "Arabic, for the bright one.",
+   "star": "A hot blue white star. It is one of the 57 that navigators at sea and in the air look up in their almanacs.",
+   "find": "South of Kūkaniloko, low in the south on fall evenings.",
+   "near": [
+    "s:113368",
+    "s:112122"
+   ],
+   "src": [
+    "arab"
+   ]
+  },
+  "112122": {
+   "name": "From the Tuamotu islands, which lie to the east of Tahiti. It is one of the few names from the Pacific in the world's official star list.",
+   "star": "A red giant whose light rises and falls a little without a fixed beat.",
+   "find": "South of Kūkaniloko, right behind Alnair.",
+   "near": [
+    "s:109268",
+    "s:113368"
+   ],
+   "src": [
+    "names"
+   ],
+   "text": "No Hawaiian name for it is in our sources, but its official name is Polynesian."
+  }
  }
 }

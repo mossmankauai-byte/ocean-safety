@@ -324,7 +324,7 @@
     var k = id.slice(2);
     if (id === 'moon') return Math.round(sky.moon.au*92955.807)*1000 >= 1e5 ? (Math.round(sky.moon.au*92955.807)*1000).toLocaleString('en-US') + ' miles' : '';
     if (id[0] === 'p'){ var m = Math.round(sky.planets[k].au*8.3167); return m < 90 ? m + ' light minutes' : (m/60).toFixed(1) + ' light hours'; }
-    var o = N.stars[k], ly = o && o.ly || SCI[k] && SCI[k][0]; return ly ? (+ly ? (+ly).toLocaleString('en-US') : ly) + ' light years' : '';
+    var o = N.stars[k] || N.west[k], ly = o && o.ly || SCI[k] && SCI[k][0]; return ly ? (+ly ? (+ly).toLocaleString('en-US') : ly) + ' light years' : '';
   }
   function ring(p, r){ cx.beginPath(); cx.arc(p[0], p[1], r, 0, 7); cx.strokeStyle = GOLD; cx.lineWidth = 2.2; cx.stroke(); }
   function skyBodies(w, video){
@@ -408,6 +408,8 @@
     var s = $('.sk-sheet'), t = $('.sk-tabs'); if (s && t && s.scrollTop > t.offsetTop) s.scrollTop = t.offsetTop; count('culture_sky_tab', k);
   }
   function meaning(o){ return (o.mean ? '<p class="sk-mean">' + esc(o.mean) + '</p>' : '') + (o.from || o.kind ? '<span class="sk-kind">' + esc(o.from || KIND[o.kind]) + '</span>' : ''); }
+  // A line of the Kumulipo in which the name is hung in the sky.
+  function chantOf(o){ return o.chant ? '<h3>In the Kumulipo</h3><p>In the fourteenth part of this chant of creation the stars are hung in the sky, name by name. <i>Lewa</i> means to hang or swing.</p><p class="sk-chant" lang="haw">' + esc(o.chant[0]) + '</p><p>' + esc(o.chant[1]) + '</p>' : ''; }
   function row(id, small){ return '<button type="button" class="sk-item" data-id="' + id + '"><b>' + esc(id === 'milky' ? N.milkyway.hw : nameOf(id)) + '</b><small>' + small + '</small></button>'; }
   // The groups that a star belongs to, each with what its name means.
   function groupsOf(h){
@@ -417,7 +419,7 @@
   function lineOf(l){ var L = l && N.lines.find(function(x){ return x.k === l; }); return L ? '<h3>Its star line</h3><div class="sk-list">' + row('l:' + l, esc(L.en) + '. Up in the evening: ' + esc(L.when) + '.') + '</div>' : ''; }
   // A name that stands beside another in the sky, with the way to it.
   function nearOf(o){
-    var n = (o.near || []).filter(function(id){ return id[0] !== 's' || N.stars[id.slice(2)].hw || N.stars[id.slice(2)].west; });
+    var n = (o.near || []).filter(function(id){ return id[0] !== 's' || N.stars[id.slice(2)] || WEST[id.slice(2)]; });
     return n.length ? '<h3>Look next to</h3><div class="sk-chips">' + n.map(function(id){ var up = id === 'milky' || dirOf(id)[2] > 0; return '<button type="button" class="sk-chip' + (id[0] === 's' ? '' : ' fig') + (up ? '' : ' down') + '" data-id="' + id + '">' + esc(id === 'milky' ? N.milkyway.hw : nameOf(id)) + (up ? '' : '<i>not up</i>') + '</button>'; }).join('') + '</div>' : '';
   }
 
@@ -439,7 +441,7 @@
   function science(o, h){
     var c = SCI[h]; if (!c) return ''; var ly = o.ly || c[0], n = +ly, k = c[2] == null ? null : heat(c[2]), rk = stars.filter(function(s){ return s.m < byHip[h].m; }).length + 1;
     // A star whose light changes has no one number for it, and one whose distance is not settled gets a range.
-    var two = String(ly).match(/^([\d,]+) to ([\d,]+)$/), L = o.varies || !ly ? '' : two ? num(suns(c[1], +two[1])) + ' to ' + num(suns(c[1], +two[2])) : num(suns(c[1], n || c[0]));
+    var two = String(ly).match(/^([\d,]+) to ([\d,]+)$/), L = o.varies || !ly ? '' : two ? num(suns(c[1], +two[1].replace(',', ''))) + ' to ' + num(suns(c[1], +two[2].replace(',', ''))) : num(suns(c[1], n || c[0]));
     var x = k && Math.max(0, Math.min(1, (Math.log(30000) - Math.log(k))/(Math.log(30000) - Math.log(3500))))*100, sx = (Math.log(30000) - Math.log(5770))/(Math.log(30000) - Math.log(3500))*100;
     return '<div class="sk-facts">' + (ly ? fact(esc(n ? n.toLocaleString('en-US') : ly), 'light years away') : '') + (L ? fact(L + (L === '1' ? ' sun' : ' suns'), 'of light') : '') + (k && !o.varies ? fact(tint(c[2]), 'about ' + round2(k*1.8 - 459.67).toLocaleString('en-US') + ' °F') : '') + '</div>'
       + '<h3>What it is</h3><p>' + esc(o.star) + '</p>' + (ly ? '<h3>Its light</h3><p>' + journey(ly) + '</p>' : '')
@@ -491,21 +493,22 @@
     var k = id.slice(2), o, r, d;
     if (id[0] === 's' && id !== 'sun'){
       var s = byHip[k]; o = N.stars[k]; r = rises(s.j); d = r.dec == null ? decOf(s.j) : r.dec; var facts = '<div class="sk-facts">' + placeFacts(altOf(s.v), azOf(s.v), r) + '</div>';
-      if (!o) return card(WEST[k], 'Star' + (SCI[k] && SCI[k][0] ? ' · ' + farOf(id) : ''), chart(id), {
-        culture: '<p>We found no Hawaiian name for this star in the sources we read. Names were lost, and names are still being given. If you know one, please tell us, with where it was learned.</p>' + groupsOf(k), see: facts + part('Best time to see it', season(raOf(s.j), d)), sail: sail({}, r, d, ''), sources: cite(['hip'], OWN)});
+      if (!o){ var w = Object.assign({west: WEST[k]}, N.west[k]); return card(WEST[k], 'Star · ' + farOf(id), chart(id), {
+        culture: '<span class="sk-kind">No Hawaiian name in our sources</span><p>' + esc(w.text || 'We found no Hawaiian name for this star in the sources we read.') + '</p><p>Names were lost, and names are still being given. If you know one, please tell us, with where it was learned.</p>' + part('Where the name ' + WEST[k] + ' comes from', w.name) + groupsOf(k),
+        science: science(w, k), see: facts + part('How to find it', w.find) + part('Best time to see it', season(raOf(s.j), d)) + nearOf(w), sail: sail(w, r, d, ''), sources: cite(w.src.concat('hip'), OWN)}); }
       return card(o.hw || o.west, (o.hw ? o.west : 'Star') + ' · ' + farOf(id), chart(id), {
-        culture: (o.hw ? meaning(o) : '<span class="sk-kind">No Hawaiian name of its own in our sources</span>') + '<p>' + esc(o.text) + '</p>' + part('The story', o.story) + (o.also ? '<h3>Other names</h3><p>' + esc(o.also) + '.</p>' : '') + groupsOf(k) + lineOf(o.line),
+        culture: (o.hw ? meaning(o) : '<span class="sk-kind">No Hawaiian name of its own in our sources</span>') + '<p>' + esc(o.text) + '</p>' + part('The story', o.story) + chantOf(o) + (o.also ? '<h3>Other names</h3><p>' + esc(o.also) + '.</p>' : '') + groupsOf(k) + lineOf(o.line),
         science: science(o, k), see: facts + part('How to find it', o.find) + part('Best time to see it', season(raOf(s.j), d)) + nearOf(o), sail: sail(o, r, d, lineOf(o.line)), sources: cite((o.src || ['pvs']).concat('hip'), OWN)});
     }
     if (id[0] === 'f'){
       var f = figs.find(function(x){ return x.k === k; }), c = midJ(f), v = dirOf(id); r = rises(c); d = r.dec == null ? decOf(c) : r.dec;
       return card(f.hw, 'Star group · ' + f.west, chart(id), {
-        culture: meaning(f) + '<p>' + esc(f.text) + '</p>' + part('The story', f.story) + (starsOf(f) ? '<h3>Its named stars</h3>' + starsOf(f) : '') + lineOf(f.line),
-        science: depth(f), see: '<div class="sk-facts">' + placeFacts(altOf(v), azOf(v), r) + '</div>' + part('How to find it', f.find) + part('Best time to see it', season(raOf(c), d)) + nearOf(f), sail: f.nav || f.line ? part('For navigators', f.nav) + lineOf(f.line) : '', sources: cite(f.src.concat(depth(f) ? 'hip' : []), depth(f) ? 'Distances come from the star catalogue in the list.' : '')});
+        culture: meaning(f) + '<p>' + esc(f.text) + '</p>' + part('The story', f.story) + chantOf(f) + (starsOf(f) ? '<h3>Its named stars</h3>' + starsOf(f) : '') + lineOf(f.line),
+        science: depth(f) + part('What it is', f.star), see: '<div class="sk-facts">' + placeFacts(altOf(v), azOf(v), r) + '</div>' + part('How to find it', f.find) + part('Best time to see it', season(raOf(c), d)) + nearOf(f), sail: f.nav || f.line ? part('For navigators', f.nav) + lineOf(f.line) : '', sources: cite(f.src.concat(depth(f) ? 'hip' : []), depth(f) ? 'Distances come from the star catalogue in the list.' : '')});
     }
-    if (id[0] === 'l'){ var L = N.lines.find(function(x){ return x.k === k; }); return card(L.hw, 'Star line · ' + L.en, '', {culture: '<p>' + esc(L.text) + '</p><h3>The four lines</h3><p>Nainoa Thompson, who relearned wayfinding with Mau Piailug of Satawal, put the sky into four star lines so that a navigator can hold all of it in mind.</p><h3>In this line</h3>' + namesOf(k), see: part('When to see it', L.when + '.'), sail: part('For navigators', L.nav), sources: cite(L.src)}); }
+    if (id[0] === 'l'){ var L = N.lines.find(function(x){ return x.k === k; }); return card(L.hw, 'Star line · ' + L.en, '', {culture: '<p>' + esc(L.text) + '</p>' + part('The story', L.story) + '<h3>The four lines</h3><p>Nainoa Thompson, who relearned wayfinding with Mau Piailug of Satawal, put the sky into four star lines so that a navigator can hold all of it in mind.</p><h3>In this line</h3>' + namesOf(k), science: part('What it is', L.star), see: part('How to find it', L.find) + part('When to see it', L.when + '.'), sail: part('For navigators', L.nav), sources: cite(L.src)}); }
     if (id[0] === 'p'){ o = N.planets[k]; var b = sky.planets[k]; return card(o.hw, k + ' · planet', '', {
-      culture: meaning(o) + '<p>' + esc(o.text) + '</p><h3>Stars that wander</h3><p>' + esc(N.hokuhele) + '</p>', science: '<div class="sk-facts">' + fact(farOf(id).split(' ')[0], esc(farOf(id).replace(/^\S+ /, '')) + ' away now') + fact(num(b.au*92.955807), 'million miles') + '</div><h3>What it is</h3><p>' + esc(o.star) + '</p><h3>Its light</h3><p>A planet gives no light of its own. What you see is sunlight that it throws back, and it left the planet that long ago.</p>' + part('How it moves', o.nav),
+      culture: meaning(o) + '<p>' + esc(o.text) + '</p>' + chantOf(o) + '<h3>Stars that wander</h3><p>' + esc(N.hokuhele) + '</p>', science: '<div class="sk-facts">' + fact(farOf(id).split(' ')[0], esc(farOf(id).replace(/^\S+ /, '')) + ' away now') + fact(num(b.au*92.955807), 'million miles') + '</div><h3>What it is</h3><p>' + esc(o.star) + '</p><h3>Its light</h3><p>A planet gives no light of its own. What you see is sunlight that it throws back, and it left the planet that long ago.</p>' + part('How it moves', o.nav),
       see: '<div class="sk-facts">' + placeFacts(b.alt, b.az, riseOf(b.ra, b.dec)) + '</div>' + part('How to find it', o.find), sources: cite(o.src, 'The distance is worked out on your phone for this hour.')}); }
     if (id === 'moon'){
       var n = moonNight(), w = N.moon.means[n], down = sky.moon.alt <= 0, t = nextMoon(down ? 1 : -1);
