@@ -772,7 +772,7 @@
    "find": "The brightest star of the whole night. The three stars of Nā Kao point down and to the left to it.",
    "story": "Few stars have so many names on record. Several tie it to the god Lono, such as Hikikauelono. As Hōkūkauʻōpae it was the star of shrimp fishing. Kaulua was also a month: February on Hawaiʻi Island, June on Molokaʻi and December on Oʻahu.",
    "nav": "It passes straight over Tahiti, so it is the zenith star of Tahiti as Hōkūleʻa is the one of Hawaiʻi. Seen from Tahiti, it goes down together with Nānāhope.",
-   "star": "It looks so bright because it is close, and because it gives about 23 times as much light as the sun. Low in the sky it flashes red, green and blue, which is only our air.",
+   "star": "It looks so bright because it is close, and because it gives more than 20 times as much light as the sun. Low in the sky it flashes red, green and blue, which is only our air.",
    "near": [
     "s:30438",
     "s:37279",
@@ -1576,7 +1576,8 @@
    "near": [
     "s:3419",
     "s:677"
-   ]
+   ],
+   "varies": 1
   },
   "116727": {
    "hw": "Māweke",

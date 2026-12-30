@@ -42,4 +42,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Distances of the stars: Hipparcos catalogue, read in the HYG database (github.com/astronexus/HYG-Database, CC BY-SA 4.0).
-Only the distance of each named star was taken, rounded, as a fact.
+Only the distance, brightness and color index of 129 stars were taken, rounded, as facts (science.json).

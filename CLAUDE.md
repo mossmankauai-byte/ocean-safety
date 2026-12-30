@@ -778,7 +778,10 @@ read at an offset around the hit.
   opens with one play button and asks for the phone's place at once (`locate`), so that play has nothing to wait for: after a refusal or 8 seconds it goes on from the
   middle of the island, and a place of the last 12 hours is used again. That place is kept on the phone alone, to a tenth of a degree. "Looks off?" is the line up. A computer, or a phone that
   keeps its sensors to itself, gets the night from dusk to dawn in 20 seconds instead (`night`), and a computer a code to open the sky on a phone. A card has `find`, `story`, `nav`,
-  `star`, `near` and `ly` in the names file, each fact from a source in `src`; the best time to see a star is worked out (`season`), never written. The
+  `star`, `near` and `ly` in the names file, each fact from a source in `src`; the best time to see a star is worked out (`season`), never written. The card wears the clothes
+  of the ahupuaʻa card (`card` in `sky.js`): a framed chart of its patch of sky with names to tap, and the tabs Culture, Science, See it, Wayfinding and Sources. Its numbers are in
+  `culture/sky/science.json` (`scripts/build_sky_science.py`, from the Hipparcos catalogue): light in suns, heat and rank are worked out from them. The distance stands under each name on
+  the map and in the camera view (`farOf`), and a name keeps its side of the star while the sky moves. The
   Milky Way, the ridges and the face of the moon (`culture/sky/*.webp`) are paintings made with fal and laid where the real ones stand. Stars, lines and planets are always
   drawn from the data, never from a picture, and no picture there shows a canoe or a person. The layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (25 seconds; `--shots=DIR` saves pictures). A real compass and camera
   can only be tried on a phone.
