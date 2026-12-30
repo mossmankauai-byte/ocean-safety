@@ -8,7 +8,8 @@
  * 3. Tapping a star, a line and a name opens its card, and every card can be built.
  * 4. The camera view: made up motion of a phone, Android and iPhone, points at the star it is held up to. Lining up by the
  *    moon, by the shadow and by a star takes a wrong compass out.
- *    The big play button waits for the phone's place, and is there without it after 8 seconds.
+ *    The big play button works from the first moment, and the place is given up on after 8 seconds. On a computer, and on a
+ *    phone that keeps its sensors to itself, play runs the night from dusk to dawn.
  * 5. The sun: near it the picture and the names go away, no arrow and no line up lead toward it, and no text sends anyone there.
  */
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ ok(rib.n === 3 && rib.last === 'Night sky' && rib.right < rib.w - 60, `the tiles
 await page.waitForTimeout(1500); await shot('0-tile');
 await page.evaluate(() => window._cultureSky()); await page.waitForSelector('#skyView canvas');
 // The place is asked for on opening, kept coarse, and the play button opens with it
-await page.waitForSelector('.sk-play [data-act="cam"]:not([disabled])', { timeout: 5000 }); await page.waitForTimeout(400);
+await page.waitForSelector('.sk-play [data-act="cam"]:not([data-finding])', { timeout: 5000 }); await page.waitForTimeout(400);
 const pl = await page.evaluate(() => [window._skyTest.st.place, JSON.parse(localStorage.getItem('os_sky_place'))]);
 ok(pl[0] && Math.abs(pl[0].lat - 22.0541) < 1e-6, `the place of the phone: ${JSON.stringify(pl)}`); ok(pl[1] && pl[1].lat === 22.1 && pl[1].lon === -159.5, `what is kept is a tenth of a degree: ${JSON.stringify(pl[1])}`);
 ok(/Your place is set/.test(await page.textContent('.sk-play')) && /Never look at the sun/.test(await page.textContent('.sk-play')) && /cliff edges/.test(await page.textContent('.sk-play')), 'the play panel says that the place is set, and the safety words');
@@ -59,12 +60,13 @@ await shot('1-play');
 // A refusal, and no answer at all: the middle of the island, and play still opens
 for (const [kind, wait] of [['refused', 3000], ['silent', 11000]]) {
   await page.evaluate((k) => { window._skyClose(); localStorage.removeItem('os_sky_place'); window._geo = navigator.geolocation.getCurrentPosition; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', { configurable: true, value: (y, n) => { if (k === 'refused') setTimeout(() => n({ code: 1 }), 50); } }); return window._cultureSky(); }, kind);
-  ok(await page.locator('.sk-play [data-act="cam"][disabled]').count() === 1 && /Finding your place/.test(await page.textContent('.sk-play')), `${kind}: play waits for the place`); if (kind === 'silent') await shot('1-finding');
-  await page.waitForSelector('.sk-play [data-act="cam"]:not([disabled])', { timeout: wait }); ok(/middle of Kaua/.test(await page.textContent('.sk-play')), `${kind}: it says the middle of the island`);
+  ok(await page.locator('.sk-play [data-act="cam"][data-finding]').count() === 1 && /Finding your place/.test(await page.textContent('.sk-play')), `${kind}: play says that it is looking for the place`); if (kind === 'silent') await shot('1-finding');
+  await page.waitForSelector('.sk-play [data-act="cam"]:not([data-finding])', { timeout: wait }); ok(/middle of Kaua/.test(await page.textContent('.sk-play')), `${kind}: it says the middle of the island`);
 }
 // A place of an hour ago is used without asking again
 ok(await page.evaluate(async () => { window._skyClose(); let asked = 0; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', { configurable: true, value: () => { asked++; } }); localStorage.setItem('os_sky_place', JSON.stringify({ lat: 22.1, lon: -159.5, t: Date.now() - 36e5 })); await window._cultureSky(); return !asked && !window._skyTest.st.finding && window._skyTest.st.place.lat === 22.1; }), 'a place of an hour ago is used');
 for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: w === 320 ? 568 : 844 }); await page.waitForTimeout(150); const o = await page.evaluate(() => { const b = document.querySelector('.sk-play').getBoundingClientRect(), t = document.querySelector('.sk-say').getBoundingClientRect(); return [b.left, b.right, b.top - t.bottom, b.bottom, innerHeight]; }); ok(o[0] >= 0 && o[1] <= w && o[2] >= 0 && o[3] <= o[4], `the play panel fits ${w} wide: ${o}`); if (w === 320) await shot('1-play-small'); }
+await page.setViewportSize({ width: 390, height: 844 });
 await page.click('[data-act="look"]'); ok(!(await page.locator('.sk-play').count()) && await page.isVisible('[data-act="tonight"], [data-act="now"]'), 'Look around the map takes the panel away');
 await shot('1-night');
 
@@ -82,7 +84,16 @@ await at(NIGHT);
 
 // 3. Tapping
 const cards = await page.evaluate(() => { const X = window._skyTest, n = X.names(), bad = [], all = [...Object.keys(n.stars).map((h) => 's:' + h), ...X.figs().filter((f) => !f.same).map((f) => 'f:' + f.k), ...n.lines.map((l) => 'l:' + l.k), ...Object.keys(n.planets).map((p) => 'p:' + p), 'moon', 'sun', 'milky', 's:46390'];
-  for (const id of all) { try { const h = X.card(id); if (/undefined|null|NaN|Invalid|\[object/.test(h)) bad.push(id + ' ' + h.match(/.{30}(undefined|null|NaN|Invalid|\[object).{20}/)); } catch (e) { bad.push(id + ' ' + e.message); } } return { n: all.length, bad }; });
+  for (const id of all) { try { const h = X.card(id); if (/undefined|null|NaN|Invalid|\[object/.test(h)) bad.push(id + ' ' + h.match(/.{30}(undefined|null|NaN|Invalid|\[object).{20}/)); } catch (e) { bad.push(id + ' ' + e.message); } } return { n: all.length, bad, all }; });
+// The sections behind the first lines, and what they promise
+const near2 = new Set(cards.all); for (const o of [...Object.values(N.stars), ...N.figures, N.milkyway]) for (const id of o.near || []) ok(near2.has(id), `a card points to ${id}, which has none`);
+for (const [h, o] of Object.entries(N.stars)) ok(o.find && o.star && o.ly && o.near.length, `star ${h} lacks a section`);
+for (const f of N.figures) if (!f.same) ok(f.find && f.near.length, `figure ${f.k} lacks a section`);
+const sir = await page.evaluate(() => window._skyTest.card('s:32349')); ok(/8.6 light years away/.test(sir) && /left it in 2018/.test(sir) && /highest around February 2\d, 5\d° up in the south/.test(sir) && /How to find it.*Best time to see it.*The story.*For navigators.*The star itself.*Look next to/s.test(sir), `the card of Sirius: ${sir.slice(0, 1800)}`);
+ok(/almost straight overhead/.test(await page.evaluate(() => window._skyTest.card('s:69673'))) && /same place in the north/.test(await page.evaluate(() => window._skyTest.card('s:11767'))), 'Arcturus overhead, Polaris every night');
+// Stars that our texts say go down together, at the latitude they give: within 6 minutes
+const S1 = Object.fromEntries(S.stars.map((q) => [q[0], q])), down = (h, lat) => { const d = S1[h][2] * Math.PI / 180, p = lat * Math.PI / 180; return S1[h][1] + Math.acos((Math.sin(-.57 * Math.PI / 180) - Math.sin(p) * Math.sin(d)) / Math.cos(p) / Math.cos(d)) * 180 / Math.PI; };
+for (const [a, b, lat] of [[32349, 37826, -17.5], [24436, 21421, 21], [27989, 33579, 21]]) ok(Math.abs(((down(a, lat) - down(b, lat) + 540) % 360) - 180) * 4 < 6, `${a} and ${b} go down together at ${lat}`);
 ok(!cards.bad.length, `cards: ${cards.bad.join('; ')}`); checks += cards.n;
 await page.evaluate(() => { const X = window._skyTest, v = X.star('32349').v; X.st.az = X.azOf(v); X.st.alt = 40; X.st.fov = 60; X.draw(); });
 const p = await page.evaluate(() => { const X = window._skyTest; return X.put(X.view(), X.star('32349').v); });
@@ -150,5 +161,12 @@ await at(NIGHT); g = await page.evaluate(() => { const X = window._skyTest, c = 
 near(g[0], 80, .5, 'iPhone, bearing'); near(g[1], 45, .5, 'iPhone, height');
 await page.click('[data-act="map"]'); ok(await page.evaluate(() => !window._skyTest.cam.stream && !document.querySelector('#skyView video').srcObject), 'leaving the camera view turns the camera off');
 await page.evaluate(() => { window.nwsHalt = () => true; window._skyClose(); }); await page.evaluate(() => window._cultureSky()); ok(!(await page.locator('[data-act="cam"]').count()), 'under a tsunami or hurricane alert nobody is sent outside');
+// No sensors: play still does something. A phone that says no, then a computer.
+await page.evaluate(() => { window.nwsHalt = () => false; window._skyClose(); DeviceOrientationEvent.requestPermission = () => Promise.resolve('denied'); }); await page.evaluate(() => window._cultureSky()); await page.click('.sk-go'); await page.waitForSelector('.sk-sheet [data-act="night"]'); await page.click('.sk-sheet [data-act="night"]'); await page.waitForTimeout(600); ok(await page.evaluate(() => window._skyTest.st.shift > .1 && window._skyTest.st.mode === 'map'), 'without motion play runs the night'); await page.click('.ic'); const h0 = await page.evaluate(() => window._skyTest.st.shift); await page.waitForTimeout(300); ok(h0 === await page.evaluate(() => window._skyTest.st.shift), 'and pauses');
+const c2 = await br.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 760 }, deviceScaleFactor: shots ? 2 : 1, timezoneId: 'Pacific/Honolulu', permissions: ['geolocation'], geolocation: { latitude: 22, longitude: -159.5 } }), pc = await c2.newPage(); pc.on('pageerror', (e) => ok(false, `computer: page error ${e.message}`));
+await pc.route('**/*', (r) => r.request().url().startsWith(host) ? r.continue() : r.abort()); await pc.route(/\/api\/wx\?k=alerts/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ at: new Date().toISOString(), features: [] }) }));
+await pc.addInitScript((t) => { window._skyClock = t; localStorage.setItem('os_island', 'kauai'); localStorage.setItem('kbg_welcomed', '1'); }, DAY); await pc.goto(`${host}/?island=kauai&theme=culture&sky=1`, { waitUntil: 'domcontentloaded' });
+await pc.waitForSelector('.sk-qr img[src^="data:"]', { timeout: 30000 }); if (shots) await pc.screenshot({ path: `${shots}/11-computer.png` }); await pc.click('.sk-go'); await pc.waitForTimeout(700); const n0 = await pc.evaluate(() => [window._skyTest.st.shift, window._skyTest.compute().sun.alt, window._skyTest.st.mode]);
+ok(n0[0] > 8 && n0[1] < -8 && n0[2] === 'map', `on a computer play runs the night, from dusk: ${n0}`); if (shots) { await pc.waitForTimeout(6000); await pc.screenshot({ path: `${shots}/12-computer-night.png` }); }
 await br.close(); srv.close();
 console.log(fails.length ? fails.map((f) => 'FAIL ' + f).join('\n') : 'All good.', `\n${checks} checks, ${fails.length} failed`); process.exit(fails.length ? 1 : 0);

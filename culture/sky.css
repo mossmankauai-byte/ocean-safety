@@ -58,7 +58,7 @@ html.sky-open,html.sky-open body{overflow:hidden}
 #skyView .sk-targets span{margin-top:2px;font-weight:400;font-size:13.5px}
 #skyView .sk-play{pointer-events:auto;width:100%;max-width:420px;text-align:center;text-shadow:0 1px 4px #03121a}
 #skyView .sk-play .sk-go{width:92px;height:92px;padding:0;border:0;border-radius:50%;background:#e2a332;color:#06222d;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 9px rgba(226,163,50,.24),0 8px 30px rgba(0,0,0,.45)}
-#skyView .sk-play .sk-go[disabled]{background:#0b485b;color:#fdf2d6;cursor:default;animation:sk-find 1.4s ease-in-out infinite}
+#skyView .sk-play .sk-go[data-finding]{animation:sk-find 1.4s ease-in-out infinite}
 @keyframes sk-find{50%{box-shadow:0 0 0 16px rgba(226,163,50,.1),0 8px 30px rgba(0,0,0,.45)}}
 #skyView .sk-play h2{margin:16px 0 0;font:600 25px/1.15 Fraunces,Georgia,serif;color:#fdf2d6}
 #skyView .sk-play p{margin:5px 0 0;font-size:14.5px;line-height:1.4}
@@ -70,4 +70,11 @@ html.sky-open,html.sky-open body{overflow:hidden}
 @media (max-height:520px){#skyView .sk-foot-bar .sk-lines{display:none}#skyView .sk-sheet{max-height:74vh;margin-right:0;width:56%}}
 @media (max-width:359px){#skyView .sk-row{gap:6px}#skyView .sk-row button{padding:0 9px;font-size:13px}}
 @media (max-height:520px){#skyView .sk-play .sk-go{width:60px;height:60px}#skyView .sk-play h2{margin-top:10px;font-size:20px}}
-@media (prefers-reduced-motion:reduce){#skyView .sk-play .sk-go[disabled]{animation:none}}
+@media (prefers-reduced-motion:reduce){#skyView .sk-play .sk-go[data-finding]{animation:none}}
+#skyView .sk-qr{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px;border:1px solid rgba(253,242,214,.3);border-radius:14px;background:rgba(3,18,26,.72);text-align:left}
+#skyView .sk-qr img{flex:none;border-radius:8px}
+#skyView .sk-qr p{margin:0;font-size:14px}
+#skyView .sk-row .ic{padding:0;width:44px;flex:none}
+#skyView .sk-away{padding:10px 12px;border-radius:11px;background:#fff;border:1px solid rgba(11,72,91,.14)}
+#skyView .sk-sheet h3+p{margin-top:0}
+@media (max-width:359px){#skyView [data-act=tonight]{display:none}}
