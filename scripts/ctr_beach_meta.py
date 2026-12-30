@@ -105,6 +105,8 @@ def tail_for(name, isl, shore, hazard, old_tail):
     pi = PLAIN_ISLAND.get(isl)
     where = f"{shore}, {isl}" + (f" ({pi})" if pi else "")
     ends = [where, f"{shore}, {isl}", isl]
+    if plain(alias[4:]) == plain(name.split(" (")[0]) == name.split(" (")[0]:      # "Yokohama Bay (Keawaʻula) or Yokohama Bay"
+        alias = ""
     names = [(name, alias), *((n, "") for n in (name, *shorter(name)))]
     if hazard:
         if not old_tail.startswith("Today"):           # Kauaʻi's hand written warning keeps its sentences: whole ones only, the warning first
@@ -135,7 +137,7 @@ def fix(path, tree, isl):
     if not name or not tag:
         return None
     name, shore = html.unescape(name), html.unescape(tag.group(1)).strip()
-    hazard = path.stem in HAZARD[tree]
+    hazard = path.stem in HAZARD[tree] or "⚠ Not a swimming beach" in h      # the banner on the page decides, the list adds to it
     title = title_for(name, isl, hazard)
     oq = OPEN_Q.get((tree, path.stem))
     if oq:

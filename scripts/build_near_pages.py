@@ -121,26 +121,31 @@ def fine(d):
 
 
 def brief(name, kind, guarded, close):
-    """The lead of a near page in the fewest words, with every caution it carries, longest first."""
-    def warn(b):
-        some = f"Its tower is {T.some_days(b)}" if b["lifeguard"] != "full_time" else ""
-        if b.get("hazard_only"):
-            return (f" {some} and it carries a hazard warning" if some else " It carries a hazard warning") + ", so read its page first."
-        return ((f" {some}, so read its page first." if some else "")
-                + (" It is not listed for swimming or snorkeling." if not {"swim", "snorkel"} & set(b.get("good_for", [])) else ""))
+    """The lead of a near page in fewer words, longest first. Every wording holds every caution of the beaches it names."""
     if not guarded:
         return []
+    names = lambda b: dict.fromkeys((b["name"], one := re.sub(r"\s*\([^)]*\)", "", b["name"]), one.replace(" Beach Park", ""), one.removesuffix(" Beach")))  # noqa: E731
     d0, b0 = guarded[0]
+    some = T.some_days(b0) if b0["lifeguard"] != "full_time" else ""
+    haz = b0.get("hazard_only")
+    dry = "" if haz or {"swim", "snorkel"} & set(b0.get("good_for", [])) else " It is not listed for swimming or snorkeling."
+    if some and haz: warns = [f" Its tower is {some} and it carries a hazard warning, so read its page first.", f" Its tower is {some}. It has a hazard warning, so read its page.",
+                               f", {some}. It has a hazard warning, so read its page."]
+    elif haz: warns = [" It carries a hazard warning, so read its page first.", " It has a hazard warning, so read its page first."]
+    elif some: warns = [f" Its tower is {some}, so read its page first.{dry}"]
+    else: warns = [dry]
     if kind != "hotel" or not close:
-        one = re.sub(r"\s*\([^)]*\)", "", b0["name"])         # the other name of the beach goes last, and the caution never does
-        return [f"{x}: {b}, {dist(d0)} in a straight line.{warn(b0)}" for b in (b0["name"], one)
+        return [f"{x}: {b}, {dist(d0)}{line}{'' if w[:1] == ',' else '.'}{w}" for line in (" in a straight line", "") for b in names(b0) for w in warns
                 for x in (f"Closest beach to {name} with a lifeguard", f"Closest lifeguarded beach to {name}", f"Closest lifeguard to {name}")]
     d1, b1 = close[0]
-    if b1.get("park_closed") or b1.get("hazard_only"):
+    if b1.get("park_closed"):
         return []
     if b1["id"] == b0["id"]:
-        return [f"Closest beach to {name}: {b1['name']}, {fine(d1)}. It has a {tower(b1)}."]
-    return [f"Closest beach to {name}: {b1['name']}, {fine(d1)}, no lifeguard. Closest with one: {b0['name']}, {fine(d0)}.{warn(b0)}"]
+        own = f"It has a {tower(b1)}." if not (haz or some or dry) else f"It has a lifeguard tower.{warns[0]}"
+        return [f"Closest beach to {name}: {b}, {fine(d1)}. {own}" for b in names(b1)]
+    has = ", no lifeguard and a hazard warning, so read its page first" if b1.get("hazard_only") else ", no lifeguard"
+    return [f"Closest beach to {name}: {x}{far}{has}. Closest with {'a lifeguard' if b1.get('hazard_only') else 'one'}: {y}{off}{'' if w[:1] == ',' else '.'}{w}"
+            for far, off in ((f", {fine(d1)}", f", {fine(d0)}"), ("", f", {fine(d0)}"), ("", "")) for y in names(b0) for x in names(b1) for w in warns]
 
 
 def cap1(t):

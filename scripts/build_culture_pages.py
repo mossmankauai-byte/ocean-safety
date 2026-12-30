@@ -402,7 +402,8 @@ def ahu_page(a, species, kw, peers, fetched, style):
     size = f"about {a['acres']:,} acres" if a["acres"] else ""
     high = (f"from the shore up to about {r10(a['ft'][1])} ft" if a["ft"][0] < 20 else f"from about {r10(a['ft'][0])} to {r10(a['ft'][1])} ft") if a["ft"] else ""
     first = is_ + "".join(f"{sep}{x}" for sep, x in zip((": ", ", "), [x for x in (size, high) if x])) + "."
-    wai = [f" Streams: {', '.join(w['n'] for w in a['wai'][:n])}{' and more' if len(a['wai']) > n else ''}." for n in (3, 2, 1)] if a["wai"] else [""]
+    whole = [w["n"] for w in a["wai"] or [] if not re.search(r" \w$", w["n"])]      # the State layer cuts one name: "Kawaiaholehole G"
+    wai = [f" Streams: {', '.join(whole[:n])}{' and more' if len(a['wai']) > min(n, len(whole)) else ''}." for n in (3, 2, 1)] if whole else [""]
     top = [species[x]["name"] for x, _ in a["life"][:2]] if a["life"] else []
     n = len(a["life"] or [])
     life = ([f" {n} species found only in Hawaiʻi recorded{', ' + ' and '.join(top) + ' the most' if n > 2 and len(top) == 2 else ''}.", f" {n} native species recorded."] if n > 1
