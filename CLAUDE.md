@@ -786,6 +786,10 @@ read at an offset around the hit.
   Milky Way, the ridges and the face of the moon (`culture/sky/*.webp`) are paintings made with fal and laid where the real ones stand. Stars, lines and planets are always
   drawn from the data, never from a picture, and no picture there shows a canoe or a person. The layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (25 seconds; `--shots=DIR` saves pictures). A real compass and camera
   can only be tried on a phone.
+- A visitor on /sales and in the widget report is everybody on our own address except our own browsers (`?team=1`) and the known robots, which stand once, in
+  `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
+  browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of
+  one of the counters run `node tests/usage/robots.mjs`: it reads every query they send.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
