@@ -47,7 +47,7 @@ const HEADERS = {
 };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
-const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
+export const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
   AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
   AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
 // The line above drops our own browsers: each one opened the app once with ?team=1, which sent
@@ -389,7 +389,7 @@ export function monthWindow(m, now = new Date()) {
   const pTo = to === last || sameDay > pLast ? pLast : sameDay;
   return { from, to, pFrom, pTo };
 }
-const BETWEEN = (a, b) => `${HDAY('timestamp')} >= toDate('${a}') AND ${HDAY('timestamp')} <= toDate('${b}')`;
+export const BETWEEN = (a, b) => `${HDAY('timestamp')} >= toDate('${a}') AND ${HDAY('timestamp')} <= toDate('${b}')`;
 const monthQueries = (w) => {
   const W = `${BETWEEN(w.from, w.to)} AND ${PROD}`;
   const total = (c) => `SELECT count(DISTINCT distinct_id) people, count(DISTINCT properties.$session_id) visits,
@@ -414,7 +414,7 @@ const monthQueries = (w) => {
   };
 };
 
-async function hog(query) {
+export async function hog(query) {
   const r = await fetch(`${HOST}/api/projects/${PID}/query/`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },

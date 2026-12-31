@@ -118,6 +118,15 @@ jobs:
           node -r ./.github/checks/read-log.js .github/checks/scoring-check.js "$PWD"
           python3 .github/checks/gate-plan.py --verify scoring "$GATE_READS"
 
+      - name: Review pop up of a tour company · guest page, Store dashboard, report
+        if: steps.plan.outputs.thanks != 'false'
+        env:
+          PLAYWRIGHT: ${{ github.workspace }}/.github/tools/node/node_modules/playwright
+          GATE_READS: ${{ runner.temp }}/reads-thanks.txt
+        run: |
+          node tests/thanks/run.mjs
+          python3 .github/checks/gate-plan.py --verify thanks "$GATE_READS"
+
       - name: Main guard · the HTA review branch never merges into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:

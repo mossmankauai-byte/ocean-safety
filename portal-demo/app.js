@@ -149,9 +149,20 @@ async function requireAuth() {
 async function signOut() { await sb.auth.signOut(); location.replace("index.html"); }
 
 // ── data ─────────────────────────────────────────────────────────────────────
+// A tour company (segment "tours") has one page of its own, tour.html: its review pop up, its link for bookings and
+// its report. Stock, orders and payouts are for shops, so every other page here sends it there.
+const ON_TOUR_PAGE = /\/tour(\.html)?$/.test(location.pathname);
+const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live",
+  review_google: "https://www.google.com/maps/?q=Maui" };
+function toTourPage(row) {
+  if (!row || row.segment !== "tours" || ON_TOUR_PAGE) return Promise.resolve(row);
+  location.replace("tour.html" + (EMBED ? "?embed=1" : ""));
+  return new Promise(() => {});   // the page is leaving, so nothing of the shop is drawn
+}
+
 // The logged-in owner's shop row (null until they finish get-started).
 async function getMyPartner(userId) {
-  if (DEMO) return { ...DEMO_PARTNER };
+  if (DEMO) return { ...(ON_TOUR_PAGE ? DEMO_TOURS : DEMO_PARTNER) };
   // Adopt any unowned partner row(s) matching the verified email before reading.
   try { await sb.rpc("claim_my_partner"); } catch (_) { /* swallow softly */ }
   // An owner can legitimately hold MORE THAN ONE partner row — claim_my_partner adopts
@@ -164,7 +175,7 @@ async function getMyPartner(userId) {
     .order("created_at", { ascending: false });
   if (error) throw error;
   const rows = data || [];
-  return rows.find((r) => r.status === "live") || rows[0] || null;
+  return toTourPage(rows.find((r) => r.status === "live") || rows[0] || null);
 }
 
 // Call an Edge Function with the user's JWT (so it can verify ownership).

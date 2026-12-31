@@ -786,6 +786,13 @@ read at an offset around the hit.
   Milky Way, the ridges and the face of the moon (`culture/sky/*.webp`) are paintings made with fal and laid where the real ones stand. Stars, lines and planets are always
   drawn from the data, never from a picture, and no picture there shows a canoe or a person. The layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (25 seconds; `--shots=DIR` saves pictures). A real compass and camera
   can only be tried on a phone.
+- A tour company (`segment` is `tours`) has one page on the Store dashboard, `tour.html`, in `portal-shop/`, `portal/` and `portal-demo/`. All of it is
+  `assets/store-tours.js`: the QR code to `/thanks/<slug>` with its review links, the link for booking confirmations, the monthly report. `app.js` sends such a
+  company there and leaves shops alone. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
+  gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
+  taken stands in three places, those two files and the migration: change all. We count taps on a review link and never say a review was written. The report
+  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. After a change run
+  `node tests/thanks/run.mjs` (10 seconds).
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

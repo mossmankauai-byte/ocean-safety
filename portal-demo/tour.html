@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="oceansafe-favicon.png">
+<link rel="stylesheet" href="portal.css">
+<title>OceanSafe Partners · Your tours</title>
+</head>
+<body>
+<!-- The Store dashboard of a tour company. Everything on it is in /assets/store-tours.js, shared by the three copies of this page. -->
+<div class="bar"><img src="oceansafe-favicon.png" alt=""><b>OceanSafe</b><span class="crumb" id="shopName">·</span>
+  <span class="sp"></span>
+  <nav class="nav">
+    <a href="#after" data-part="after">After the tour</a>
+    <a href="#before" data-part="before">Before the tour</a>
+    <a href="#report" data-part="report">Monthly report</a>
+    <a href="#" id="out">Sign out</a>
+  </nav></div>
+<div class="wrap" id="tour"><p class="muted small">Loading</p></div>
+<script src="/assets/vendor/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js" integrity="sha384-B2duOBIryCXbX4eDE4BdJwtNkQMRQde3o6IsjfPW28E6aH1CYE96hHeZRG3zY56O" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="/assets/store-tours.js"></script>
+<script>
+  (async () => {
+    if (window.osConsumeTokenLink) await osConsumeTokenLink();   // a welcome link carries ?t=
+    const session = await requireAuth(), partner = await getMyPartner(session.user.id);
+    if (!partner) return location.replace("get-started.html");
+    if (partner.segment !== "tours") return location.replace("dashboard.html");
+    el("shopName").textContent = "· " + partner.name;
+    el("out").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
+    osTourPage(partner);
+    if (window.osFirstVisit) osFirstVisit(session, partner);
+  })().catch((e) => { if (e.message !== "not authed") el("tour").innerHTML = '<div class="msg err">Your page could not be loaded. Please reload it.</div>'; });
+</script>
+</body>
+</html>

@@ -125,6 +125,10 @@
 # through, so /shopdemo?plan=paid still lands on the Paid view.
 /shopdemo    /portal-demo/dashboard.html   301
 /shop-demo   /portal-demo/dashboard.html   301
+# A tour company's side of the same store, and the thank you and review pop up its guests get from the QR code (/thanks/<slug>).
+/tourdemo    /portal-demo/tour.html        301
+/thanks/*    /thanks.html                  200
+/api/tour-report   /.netlify/functions/tour-report   200
 
 # ── Turo hosts / car fleets (2026-07-24) — $5 per vehicle per month ──
 /api/car-upgrade   /.netlify/functions/car-upgrade   200
