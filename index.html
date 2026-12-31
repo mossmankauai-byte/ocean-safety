@@ -15224,9 +15224,17 @@ window._partnerSeg = null;
   fetch('https://arndnljtmjfsnzcpcuen.supabase.co/rest/v1/rpc/get_partner_page',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_riEPrtz2STeoz0vq4HKIdA_3Tu8a3Um','Authorization':'Bearer sb_publishable_riEPrtz2STeoz0vq4HKIdA_3Tu8a3Um'},body:JSON.stringify({p_slug:slug})})
     .then(function(r){return r.ok?r.json():null})
     .then(function(d){ var row=Array.isArray(d)?d[0]:d;
-      if(row&&row.segment==='retail'){ window._partnerSeg='retail'; if(typeof applyPartnerMode==='function') applyPartnerMode(); } })
+      if(row&&row.segment==='retail'){ window._partnerSeg='retail'; if(typeof applyPartnerMode==='function') applyPartnerMode(); }
+      if(slug==='your-tours') row={slug:slug,name:'Your Tour Company',island:'maui',segment:'tours'};   // the demo on /tourdemo
+      if(row&&row.segment==='tours') _rentalsLoad(row); })
     .catch(function(){});
 }catch(e){} })();
+// Gear to rent from a tour company, for the guests of its own link only: assets/rentals.js.
+function _rentalsLoad(row){
+  var s=document.createElement('script'); s.src='/assets/rentals.js';
+  s.onload=function(){ window.osRentals.app(row); };
+  document.head.appendChild(s);
+}
 
 // ── Live promotions bridge ──────────────────────────────────────────────────
 // The missing half of the promotions feature. The portal wrote offers to the

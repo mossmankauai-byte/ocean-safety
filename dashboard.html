@@ -103,13 +103,14 @@ window.OS_SEGMENTS = {
     showMeta:false, previewNoun:'tour company', lobbyTitle:'check in board',
     guideHref:'https://oceansafety.app/?ref=your-tours&island=maui',
     dlPrefix:'OceanSafe-Tours-',
+    shopLabel:'Rentals',
     freeTier:false,
     planAria:'What the plan includes', planH2:'What your plan includes',
     freeHead:'', paidHead:'The paid plan',
     freePrice:'', paidPrice:'The paid plan',
     pcFoot:'One tier, everything above. Pricing on request.',
     portfolioNote:'Pricing on request.',
-    tabs:['home','promos','guests','places','prearrival','aftertour','qr']
+    tabs:['home','promos','guests','places','prearrival','aftertour','shop','qr']
   }
 };
 
@@ -6087,6 +6088,8 @@ window.osParseAff = function(v){
   // side; the ONLY difference between the two directories is config.js.
   var REAL  = !!(window.OS_SLUG || '').trim();
   var BASE  = REAL ? '/portal/' : '/portal-demo/';
+  /* A tour company rents gear and has no shelf of products: the frame holds the Rentals part of its own page (assets/store-rentals.js). */
+  var TOURS = window.OS_SEG === 'tours';
   var frame = document.getElementById('shopFrame');
   var load  = document.getElementById('shopLoad');
   var wrap  = document.getElementById('shopFrameWrap');
@@ -6111,7 +6114,13 @@ window.osParseAff = function(v){
   function src(page){
     // embed=1 drops the portal's own top bar; plan=paid is explicit so a stale
     // os_portal_plan in localStorage can't open the demo on the gated view.
+    if(TOURS) return BASE + 'tour.html?embed=1#rentals';
     return BASE + page + '.html?embed=1&plan=' + (isFree() ? 'free' : 'paid');
+  }
+  if(TOURS){
+    document.querySelectorAll('.shoptabs button[data-shop]').forEach(function(b){ b.hidden = true; });
+    var sh = document.querySelector('#view-shop .sec-h');
+    if(sh) sh.innerHTML = '<h2>Your rentals</h2><p>Gear your guests rent in the app. Money lands in your own Square account; OceanSafe never holds it.</p>';
   }
   function go(page){
     if(PAGES.indexOf(page) < 0) page = 'dashboard';
@@ -6123,7 +6132,7 @@ window.osParseAff = function(v){
     frame.classList.remove('ready');
     frame.style.height = '';        // back to the CSS fallback until the new page measures
     frame.src = src(page);
-    if(pop) pop.href = BASE + page + '.html?plan=' + (isFree() ? 'free' : 'paid');
+    if(pop) pop.href = TOURS ? BASE + 'tour.html#rentals' : BASE + page + '.html?plan=' + (isFree() ? 'free' : 'paid');
   }
 
   // Grow the frame to its content so the console has ONE scrollbar, not a
@@ -6541,6 +6550,7 @@ window.osParseAff = function(v){
     });
     if(C.segmentsLabel) setHTML('tab-segments', C.segmentsLabel);
     if(C.deskLabel)     setHTML('tab-desk',     C.deskLabel);
+    if(C.shopLabel)     setHTML('tab-shop',     C.shopLabel);
 
     /* Pricing. Free-form strings, because concierge is rev-share and does not fit a
        per-unit shape. */
@@ -9546,7 +9556,7 @@ button.pa-grow{cursor:pointer}
     var v = vals(), bad = Object.keys(v).filter(function(k){ return !OK[k].test(v[k]); });
     $('atWarn').textContent = bad.length ? 'That does not look like a ' + (bad[0] === 'google' ? 'Google' : 'Tripadvisor') + ' link. It should start with https://' : '';
     $('atSend').href = 'mailto:aloha@oceansafety.app?subject=' + encodeURIComponent('Review links for ' + slug()) + '&body=' + encodeURIComponent('Google: ' + (v.google || '') + '\nTripadvisor: ' + (v.tripadvisor || ''));
-    try{ frame.contentWindow.postMessage({ type:'os:thanks', cfg:Object.assign({}, cfg, { thanks:v }) }, location.origin); }catch(e){}
+    try{ frame.contentWindow.postMessage({ type:'os:thanks', cfg:Object.assign({}, cfg, { review_google:v.google, review_tripadvisor:v.tripadvisor }) }, location.origin); }catch(e){}
   }
   function start(){
     var L = Q.SITE + '/thanks/' + slug();
@@ -9555,7 +9565,7 @@ button.pa-grow{cursor:pointer}
       cfg = c || {};
       var d = null; try{ d = JSON.parse(localStorage.getItem(key())); }catch(e){}
       Object.keys(F).forEach(function(k){ $(F[k]).value = (d || cfg.thanks || {})[k] || ''; });
-      frame.onload = show; frame.src = '/thanks/' + slug();
+      frame.onload = show; frame.src = '/thanks/' + slug() + '?preview=1';
     });
     Q.render(L).then(function(p){ $('atPic').innerHTML = '<img alt="After the tour QR code" src="' + p + '">'; $('atDl').href = p; $('atDl').download = slug() + '-after-tour-qr.png'; })
       .catch(function(){ $('atPic').innerHTML = '<div class="qr-ph">The code could not be drawn here. Reload the page to try again.</div>'; });

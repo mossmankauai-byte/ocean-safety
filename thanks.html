@@ -7,17 +7,20 @@
 <meta name="theme-color" content="#0b485b">
 <title>Mahalo for coming out | OceanSafe</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
-<!-- What a guest sees after a tour: /thanks/<partner slug>, from the QR code on the boat or at check in. The name, the island and
-     the review links come from /partner-config/<slug>.json ("thanks": {"google": ..., "tripadvisor": ...}). Everybody gets the same
-     ask and a way past it: Google forbids asking only happy guests and forbids a reward. ?preview=1 is the frame in the Dashboard. -->
+<link rel="preconnect" href="https://arndnljtmjfsnzcpcuen.supabase.co" crossorigin>
+<!-- What a tour guest sees first: /thanks/<partner slug>, from the QR code on the boat or at check in. The company sets its review
+     links and its own words on the Store dashboard (portal-shop/tour.html). They come from get_thanks_page (oceansafe-store,
+     migration 0039). Everybody gets the same ask and a way past it: Google forbids a reward for a review and asking only happy
+     guests. ?preview=1 is the phone on the dashboard: nothing is fetched or counted there. Test: node tests/thanks/run.mjs -->
 <style>
 @font-face{font-family:Fraunces;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02FF,U+1E00-1EFF}
 @font-face{font-family:Fraunces;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;background:#0b485b;color:#16211f;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-main{width:100%;max-width:400px;padding:28px 24px 22px;background:#fdf2d6;border-top:5px solid #e2a332;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;visibility:hidden}
-.ready main{visibility:visible}
-img{width:60px;height:60px}
+main{width:100%;max-width:400px;padding:28px 24px 22px;background:#fdf2d6;border-top:5px solid #e2a332;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;overflow-wrap:anywhere}
+.wait main>*{visibility:hidden}
+.wait #logo{visibility:visible}
+#logo{height:60px;max-width:180px;object-fit:contain}
 h1{margin:10px 0 8px;font:600 28px/1.18 Fraunces,Georgia,serif;color:#0b485b;text-wrap:balance}
 p{text-wrap:pretty}
 a{display:block;border-radius:13px;padding:14px;font-weight:700;text-decoration:none}
@@ -29,48 +32,80 @@ a:focus-visible{outline:3px solid #0b485b;outline-offset:3px}
 .guide{margin-top:20px;padding-top:18px;border-top:1px solid #e3d5ae}
 .guide a{margin-top:12px;background:#0b485b;color:#fff}
 small{display:block;margin-top:14px;font-size:13px;color:#55615f}
+/* A short phone still shows the way past the review without a scroll. */
+@media (max-height:700px){body{padding:10px 12px;font-size:15px;line-height:1.4}main{padding:16px 18px 12px}#logo{height:44px}h1{margin:6px 0;font-size:23px}a{padding:11px}#reviews{margin-top:12px}#reviews a+a{margin-top:8px}.guide{margin-top:13px;padding-top:12px}.guide a{margin-top:9px}small{margin-top:8px}}
 </style>
-<script src="/ph.js" defer></script>
+<script>document.documentElement.className = 'wait';</script>
 </head>
 <body>
-<main role="dialog" aria-labelledby="t">
-  <img src="/icons/logo-128.webp" alt="OceanSafe" width="60" height="60">
+<main aria-labelledby="t">
+  <img id="logo" src="/icons/logo-128.webp" alt="OceanSafe" height="60">
   <h1 id="t">Mahalo for coming out with us</h1>
   <p id="ask">We hope you had a great day on the water.</p>
   <div id="reviews" hidden></div>
   <div class="guide">
-    <p>More beach days ahead? See live surf, alerts and lifeguard hours before you go.</p>
+    <p>More beach days ahead? See live surf, alerts and lifeguard hours before you go. It is free, review or not.</p>
     <a id="app" href="/">Open the free ocean guide</a>
   </div>
-  <small id="by">Ocean guide by OceanSafe</small>
+  <small>Ocean guide by OceanSafe</small>
 </main>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var slug = (/^\/thanks\/([a-z0-9-]{2,32})\/?$/.exec(location.pathname) || [])[1] || '', shown = false;
-  var NAMES = { google: 'Google', tripadvisor: 'Tripadvisor' }, HOST = { google: /(^|\.)(google\.com|g\.page|goo\.gl)$/, tripadvisor: /(^|\.)tripadvisor\.com$/ };
-  function good(k, u) { try { var x = new URL(u); return x.protocol === 'https:' && HOST[k].test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
+  var slug = (/^\/thanks\/([a-z0-9-]{2,64})\/?$/.exec(location.pathname.toLowerCase()) || [])[1] || '';
+  var preview = new URLSearchParams(location.search).get('preview') === '1' && window.parent !== window;
+  var NAMES = { google: 'Google', tripadvisor: 'Tripadvisor' };
+  // The same two rules stand in assets/store-tours.js and in migration 0039. A plain google.com address is not enough:
+  // google.com/url sends people on to any site.
+  var OK = {
+    google: /^https:\/\/(g\.page\/|maps\.app\.goo\.gl\/|search\.google\.com\/local\/|maps\.google\.com\/|(www\.)?google\.com\/maps[\/?])[^\s"'<>\\]+$/,
+    tripadvisor: /^https:\/\/(www\.)?tripadvisor\.com\/[^\s"'<>\\]+$/
+  };
+  function count(name, props) { try { if (!preview && window.posthog) posthog.capture(name, props); } catch (e) {} }
+
+  // c is the company's row, {} when it could not be loaded, null when there is no such company.
   function paint(c) {
-    var isl = /^(kauai|maui|oahu|hawaii)$/.test(c.island) ? c.island : '', links = c.thanks || {}, box = $('reviews'), n = 0;
-    if (c.name) { $('t').textContent = 'Mahalo for coming out with ' + c.name; document.title = 'Mahalo from ' + c.name; }
+    var known = c !== null, box = $('reviews'), n = 0;
+    c = c || {};
+    var isl = /^(kauai|maui|oahu|hawaii)$/.test(c.island) ? c.island : '';
+    $('t').textContent = 'Mahalo for coming out with ' + (c.name || 'us');
+    document.title = c.name ? 'Mahalo from ' + c.name : 'Mahalo for coming out | OceanSafe';
+    if (/^https:\/\//.test(c.logo_url || '')) {
+      $('logo').onerror = function () { this.onerror = null; this.src = '/icons/logo-128.webp'; this.alt = 'OceanSafe'; };
+      $('logo').alt = c.name || ''; $('logo').src = c.logo_url;
+    }
     box.textContent = '';
     Object.keys(NAMES).forEach(function (k) {
-      var u = good(k, links[k]); if (!u) return;
+      var u = c['review_' + k]; if (typeof u !== 'string' || !OK[k].test(u)) return;
       var a = document.createElement('a');
       a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (n++ ? 'Or on ' : 'Leave a review on ') + NAMES[k];
+      a.addEventListener('click', function () { count('review_tap', { site: k }); });
       box.appendChild(a);
     });
     box.hidden = !n;
-    $('ask').textContent = 'We hope you had a great day on the water.' + (n ? ' Would you tell others how it went? An honest review helps us a lot.' : '');
-    $('app').href = '/?' + (slug ? 'ref=' + slug + '&' : '') + (isl ? 'island=' + isl + '&' : '') + 'u=after-tour';
-    show();
+    $('ask').textContent = (c.thanks_note || 'We hope you had a great day on the water.') + (n ? ' Would you tell others how it went? An honest review helps us a lot.' : '');
+    $('app').href = '/?' + (slug && known ? 'ref=' + slug + '&' : '') + (isl ? 'island=' + isl + '&' : '') + 'u=after-tour';
+    if (preview) $('app').target = '_blank';
+    document.documentElement.className = '';
   }
-  function show() { shown = true; document.documentElement.className = 'ready'; }
-  setTimeout(function () { if (!shown) paint({}); }, 4000);   // a weak signal at the beach still gets the thanks and the guide
-  if (!slug) return paint({});
-  fetch('/partner-config/' + slug + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (c) { paint(c && typeof c === 'object' ? c : {}); });
-  // The Dashboard shows this page in a frame and sends the links as they are typed.
-  if (window.parent !== window) addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'os:thanks') paint(e.data.cfg || {}); });
+
+  if (preview) {
+    addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'os:thanks') paint(e.data.cfg || {}); });
+    return;
+  }
+  var s = document.createElement('script'); s.src = '/ph.js'; s.async = true; document.head.appendChild(s);
+
+  if (!slug) return paint(null);
+  if (slug === 'your-tours') return paint({ name: 'Your Tour Company', island: 'maui', review_google: 'https://www.google.com/maps/?q=Maui' });   // the demo on /tourdemo
+  // A weak signal at the beach still gets the thanks and the guide. Links that arrive late are added then.
+  setTimeout(function () { if (document.documentElement.className) paint({}); }, 4000);
+  fetch('https://arndnljtmjfsnzcpcuen.supabase.co/rest/v1/rpc/get_thanks_page', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_riEPrtz2STeoz0vq4HKIdA_3Tu8a3Um' },   // the public key, as in p.html
+    body: JSON.stringify({ p_slug: slug })
+  }).then(function (r) { return r.ok ? r.json() : [{}]; })
+    .then(function (d) { paint((Array.isArray(d) ? d[0] : d) || null); })
+    .catch(function () { paint({}); });
 })();
 </script>
 </body>
