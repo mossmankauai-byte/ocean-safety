@@ -177,6 +177,9 @@
 /rental     /dashboard.html?seg=pm          200
 /concierge  /dashboard.html?seg=concierge   200
 /fleet      /dashboard.html?seg=cars        200
+/tour-company  /dashboard.html?seg=tours    200
+# The thank you and review pop up a tour guest gets before the guide, by partner slug.
+/thanks/*   /thanks.html                    200
 # Old filenames keep working for any link already pasted somewhere.
 /operator-console.html              /hotel       301
 /stay-close-operator-dashboard.html /timeshare   301

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b485b">
+<title>Mahalo for coming out | OceanSafe</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<!-- What a guest sees after a tour: /thanks/<partner slug>, from the QR code on the boat or at check in. The name, the island and
+     the review links come from /partner-config/<slug>.json ("thanks": {"google": ..., "tripadvisor": ...}). Everybody gets the same
+     ask and a way past it: Google forbids asking only happy guests and forbids a reward. ?preview=1 is the frame in the Dashboard. -->
+<style>
+@font-face{font-family:Fraunces;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02FF,U+1E00-1EFF}
+@font-face{font-family:Fraunces;font-weight:500 700;font-display:swap;src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+02BB-02BC,U+2000-206F}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px;background:#0b485b;color:#16211f;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+main{width:100%;max-width:400px;padding:28px 24px 22px;background:#fdf2d6;border-top:5px solid #e2a332;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;visibility:hidden}
+.ready main{visibility:visible}
+img{width:60px;height:60px}
+h1{margin:10px 0 8px;font:600 28px/1.18 Fraunces,Georgia,serif;color:#0b485b;text-wrap:balance}
+p{text-wrap:pretty}
+a{display:block;border-radius:13px;padding:14px;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #0b485b;outline-offset:3px}
+#reviews{margin-top:20px}
+#reviews[hidden]{display:none}
+#reviews a{background:#e2a332;color:#16211f}
+#reviews a+a{margin-top:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #e2a332}
+.guide{margin-top:20px;padding-top:18px;border-top:1px solid #e3d5ae}
+.guide a{margin-top:12px;background:#0b485b;color:#fff}
+small{display:block;margin-top:14px;font-size:13px;color:#55615f}
+</style>
+<script src="/ph.js" defer></script>
+</head>
+<body>
+<main role="dialog" aria-labelledby="t">
+  <img src="/icons/logo-128.webp" alt="OceanSafe" width="60" height="60">
+  <h1 id="t">Mahalo for coming out with us</h1>
+  <p id="ask">We hope you had a great day on the water.</p>
+  <div id="reviews" hidden></div>
+  <div class="guide">
+    <p>More beach days ahead? See live surf, alerts and lifeguard hours before you go.</p>
+    <a id="app" href="/">Open the free ocean guide</a>
+  </div>
+  <small id="by">Ocean guide by OceanSafe</small>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var slug = (/^\/thanks\/([a-z0-9-]{2,32})\/?$/.exec(location.pathname) || [])[1] || '', shown = false;
+  var NAMES = { google: 'Google', tripadvisor: 'Tripadvisor' }, HOST = { google: /(^|\.)(google\.com|g\.page|goo\.gl)$/, tripadvisor: /(^|\.)tripadvisor\.com$/ };
+  function good(k, u) { try { var x = new URL(u); return x.protocol === 'https:' && HOST[k].test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
+  function paint(c) {
+    var isl = /^(kauai|maui|oahu|hawaii)$/.test(c.island) ? c.island : '', links = c.thanks || {}, box = $('reviews'), n = 0;
+    if (c.name) { $('t').textContent = 'Mahalo for coming out with ' + c.name; document.title = 'Mahalo from ' + c.name; }
+    box.textContent = '';
+    Object.keys(NAMES).forEach(function (k) {
+      var u = good(k, links[k]); if (!u) return;
+      var a = document.createElement('a');
+      a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (n++ ? 'Or on ' : 'Leave a review on ') + NAMES[k];
+      box.appendChild(a);
+    });
+    box.hidden = !n;
+    $('ask').textContent = 'We hope you had a great day on the water.' + (n ? ' Would you tell others how it went? An honest review helps us a lot.' : '');
+    $('app').href = '/?' + (slug ? 'ref=' + slug + '&' : '') + (isl ? 'island=' + isl + '&' : '') + 'u=after-tour';
+    show();
+  }
+  function show() { shown = true; document.documentElement.className = 'ready'; }
+  setTimeout(function () { if (!shown) paint({}); }, 4000);   // a weak signal at the beach still gets the thanks and the guide
+  if (!slug) return paint({});
+  fetch('/partner-config/' + slug + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (c) { paint(c && typeof c === 'object' ? c : {}); });
+  // The Dashboard shows this page in a frame and sends the links as they are typed.
+  if (window.parent !== window) addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.type === 'os:thanks') paint(e.data.cfg || {}); });
+})();
+</script>
+</body>
+</html>

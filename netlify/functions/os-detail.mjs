@@ -13,6 +13,8 @@
 //            sent, how, and the visits that came back)
 //   month -> { total, before, beaches, islands, regions, channels, hours, days, wants }  (one calendar month, for the
 //            monthly report partners get; needs &month=YYYY-MM and ignores days. Add &dev=Mobile for phones only.)
+//   partner -> { links, beaches, wants, days }  (one partner's guests in one calendar month, for its own report: how many opened
+//            the thank you page, tapped a review link and used the guide. Needs &ref=slug&month=YYYY-MM. A count under 10 people is null.)
 //   trip  -> { planners, island, months }  (before the trip and after landing; ignores the filters below)
 //
 // Optional filters narrow every number in a part to one slice of visits:
@@ -414,6 +416,30 @@ const monthQueries = (w) => {
   };
 };
 
+// One partner's guests: every visit that came in on its link (?ref=slug) or its thank you page (/thanks/slug, thanks.html).
+// People who tapped a review link are counted, never whether they wrote one: Google and Tripadvisor do not tell us.
+export const partnerRef = (r) => (/^(?!w-)[a-z0-9][a-z0-9-]{1,31}$/.test(r || '') ? r : null);
+export const partnerQueries = (w, ref) => {
+  const W = `${BETWEEN(w.from, w.to)} AND ${PROD}`, W0 = `${BETWEEN(w.pFrom, w.pTo)} AND ${PROD}`;
+  const LINK = `match(${CU}, '[?&]ref=${ref}(&|#|$)')`, THANKS = `properties.$pathname IN ('/thanks/${ref}', '/thanks/${ref}/')`;
+  const OURS = (c) => `properties.$session_id IN (SELECT DISTINCT properties.$session_id FROM events WHERE (${LINK} OR ${THANKS}) AND ${c})`;
+  const ppl = (c) => `count(DISTINCT if(${c}, distinct_id, NULL))`;
+  const links = (c) => `SELECT ${ppl(LINK)} guide, ${ppl(THANKS)} thanks,
+      ${ppl(`${THANKS} AND event = 'outbound_click' AND match(coalesce(properties.host, ''), 'google|g\\\\.page|goo\\\\.gl|tripadvisor')`)} review,
+      ${ppl(`${LINK} AND event = 'poi_dwell'`)} opened FROM events WHERE ${c}`;
+  return {
+    links: links(W),
+    before: links(W0),
+    beaches: `SELECT coalesce(nullIf(properties.name, ''), 'Unknown') k, count(DISTINCT distinct_id) people, count() opens
+      FROM events WHERE event = 'poi_dwell' AND properties.kind = 'beach' AND ${OURS(W)} AND ${W} GROUP BY k ORDER BY people DESC LIMIT 15`,
+    places: `SELECT coalesce(nullIf(properties.name, ''), 'Unknown') k, count(DISTINCT distinct_id) people, count() opens
+      FROM events WHERE event = 'poi_dwell' AND properties.kind != 'beach' AND ${OURS(W)} AND ${W} GROUP BY k ORDER BY people DESC LIMIT 15`,
+    days: `SELECT toString(${HDAY('timestamp')}) k, count(DISTINCT distinct_id) people
+      FROM events WHERE ${OURS(W)} AND ${W} GROUP BY k ORDER BY k LIMIT 31`,
+  };
+};
+const LINK_KEYS = ['guide', 'thanks', 'review', 'opened'];
+
 async function hog(query) {
   const r = await fetch(`${HOST}/api/projects/${PID}/query/`, {
     method: 'POST',
@@ -442,6 +468,11 @@ export function shape(part, rows) {
     const ser = (r) => Object.assign({ b: r[0] }, named(r.slice(1), SERIES_KEYS));
     return { totals: cur, prev, daily: rows.daily.map(ser), weekly: rows.weekly.map(ser) };
   }
+  if (part === 'partner') {
+    const few = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v >= 10 ? v : null]));
+    const rest = Object.fromEntries(['beaches', 'places', 'days'].map((k) => [k, rows[k].filter((x) => x[1] >= 10)]));
+    return { links: few(named(rows.links[0], LINK_KEYS)), before: few(named(rows.before[0], LINK_KEYS)), ...rest };
+  }
   const out = {};
   for (const k of Object.keys(rows)) out[k] = rows[k];
   return out;
@@ -455,14 +486,16 @@ export default async (req) => {
   const q = new URL(req.url).searchParams;
   const asked = Number(q.get('days'));
   const days = [1, 7, 30, 90].includes(asked) ? asked : 30;
-  const month = q.get('part') === 'month' ? monthWindow(q.get('month')) : null;
-  if (q.get('part') === 'month' && !month) return json({ ok: false, reason: 'month' }, 400);
-  const part = month ? 'month' : PARTS[q.get('part')] ? q.get('part') : 'core';
+  const byMonth = ['month', 'partner'].includes(q.get('part'));
+  const month = byMonth ? monthWindow(q.get('month')) : null, ref = partnerRef(q.get('ref'));
+  if (byMonth && !month) return json({ ok: false, reason: 'month' }, 400);
+  if (q.get('part') === 'partner' && !ref) return json({ ok: false, reason: 'ref' }, 400);
+  const part = month ? q.get('part') : PARTS[q.get('part')] ? q.get('part') : 'core';
 
   try {
     // Two months back is as far as the month part reads from its own start, so older months get a wider slice window.
     const F = filterSql(q, month ? Math.ceil((Date.now() - Date.parse(month.pFrom)) / 86400000) + 2 : days);
-    const Q = month ? monthQueries(month) : PARTS[part](days);
+    const Q = part === 'partner' ? partnerQueries(month, ref) : month ? monthQueries(month) : PARTS[part](days);
     // Every query in every part is scoped by "AND ${PROD}", so the slice rides along with it.
     // The trip part follows a browser across places and visits, so a slice would cut its story in half.
     if (part === 'trip') { F.sql = ''; F.used = {}; }
