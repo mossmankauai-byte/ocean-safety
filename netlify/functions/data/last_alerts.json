@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T20:47:28.547Z",
+ "at": "2026-12-31T01:56:29.242Z",
  "features": [
   {
    "properties": {
@@ -20,12 +20,12 @@
     },
     "event": "High Surf Advisory",
     "status": "Actual",
-    "messageType": "Alert",
-    "onset": "2026-12-30T03:26:00-10:00",
-    "effective": "2026-12-30T03:26:00-10:00",
+    "messageType": "Update",
+    "onset": "2026-12-30T15:02:00-10:00",
+    "effective": "2026-12-30T15:02:00-10:00",
     "ends": "2026-12-31T18:00:00-10:00",
-    "expires": "2026-12-30T16:30:00-10:00",
-    "description": "...HIGH SURF ADVISORY FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF MAUI...\n\n.A new long period swell will build today, bringing surf to\nadvisory levels by early afternoon. A larger long period swell is\nexpected by Thursday morning, which will boost surf to higher end\nadvisory levels.\n\n* WHAT...For north facing shores, surf building to 10 to 15 feet\ntoday, increasing to 15 to 20 feet on Thursday. For west facing\nshores, surf building to 9 to 12 feet today, increasing to 12 to\n16 feet on Thursday.\n\n* WHERE...North and west facing shores of Niihau, Kauai, Oahu, and\nMolokai and north facing shores of Maui.\n\n* WHEN...Until 6 PM HST Thursday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
+    "expires": "2026-12-31T04:15:00-10:00",
+    "description": "...HIGH SURF ADVISORY FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF MAUI...\n\n.A long-period swell north-northwest will build down the island\nchain through tonight. While this swell is building slower than\noriginally expected, it will likely produce high-end advisory surf\nduring the peak early Thursday, and the advisory could be\nexpanded to north-facing shores of Big Island.\n\n* WHAT...For north facing shores of Niihau, Kauai, Oahu, Molokai,\nand Maui, surf building to 15 to 22 feet early Thursday. For\nwest facing shores Niihau, Kauai, Oahu, and Molokai, surf\nbuilding to 9 to 14 feet on Thursday.\n\n* WHERE...North and west facing shores of Niihau, Kauai, Oahu,\nand Molokai and north facing shores of Maui.\n\n* WHEN...Until 6 PM HST Thursday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
    }
   }
  ]
