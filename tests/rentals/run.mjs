@@ -69,10 +69,10 @@ async function paid() {   // &pay=1: the demo the way it is on Kauaʻi
 }
 async function owner() {
   const me = (x) => ({ fn: (d) => { window.__db = d; }, arg: { partners: [{ id: 'p1', name: 'Blue Boat', slug: 'blue-boat', segment: 'tours', island: 'kauai', status: 'live', ...x }], products: GEAR.map((g) => ({ ...g, active: true })),
-    orders: [{ id: 'o1', status: 'paid', pickup_code: 'HONU', rental_return_due: '2026-12-31T19:00:00Z', order_items: [{ title: 'Snorkel <i>set', qty: 2 }] }] } });
+    orders: [{ id: 'o1', status: 'paid', pickup_code: 'HONU', rental_return_due: '2026-12-31T19:00:00Z', order_items: [{ title: 'Snorkel <i>set, 1 day', qty: 2 }] }] } });
   const { page, ctx } = await open('/portal-shop/tour.html#rentals', null, me({})); await page.waitForSelector('#rtGear .fl-row');
   same(await page.$$eval('#rtGear .fl-row span', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day', 'Kayak <b>3 days'], 'only gear with a length is a rental'); ok(await page.isVisible('#rtSq'), 'asks for Square');
-  ok(/HONU.*2 x Snorkel <i>set.*Thu, Dec 31, 9:00 AM/s.test(await page.textContent('#rtBook')), 'a booking, in Hawaiʻi time');
+  ok(/HONU.*2 x Snorkel <i>set.*Out Wed, Dec 30, 9:00 AMBack Thu, Dec 31, 9:00 AM/s.test(await page.textContent('#rtBook')), 'a booking, in Hawaiʻi time');
   const shut = () => page.waitForFunction(() => !document.querySelector('dialog'));
   await page.click('#rtBook [data-b]'); await page.waitForSelector('#rtBook [data-to=returned]'); await page.click('#rtAdd'); await page.fill('#rtName', 'Fins'); await page.fill('#rtPrice', '7.5'); await page.click('#rtSave'); await shut();
   await page.click('#rtGear .fl-row >> nth=0'); await page.fill('#gPrice', '18'); await page.click('#gSave'); await shut(); await page.click('#rtGear .fl-row >> nth=0'); await page.click('#gHide'); await shut();

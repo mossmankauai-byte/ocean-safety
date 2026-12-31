@@ -51,9 +51,10 @@ window.osRentalsPart = (function () {
     const STATE = { paid: 'Not picked up', ready: 'Not picked up', collected: 'Out', returned: 'Returned', refunded: 'Refunded', disputed: 'Disputed' };
     function drawBooks() {
       byId('rtBook').innerHTML = !books.length ? '<span class="muted small">No bookings yet.</span>'
-        : (DEMO ? '<p class="msg info">Sample bookings, made up to show the layout.</p>' : '') + '<table class="rt-t"><tr><th>Code</th><th>Gear</th><th>Due back</th><th>Status</th><th></th></tr>' + books.map((o, i) => {
+        : (DEMO ? '<p class="msg info">Sample bookings, made up to show the layout.</p>' : '') + '<table class="rt-t"><tr><th>Code</th><th>Gear</th><th>Pickup and return</th><th>Status</th><th></th></tr>' + books.map((o, i) => {
+          const g = R.parse(((o.order_items || [])[0] || {}).title);   // the pickup time is not stored: it is the return less the length
           const late = o.status === 'collected' && new Date(o.rental_return_due) < Date.now(), next = { paid: 'collected', ready: 'collected', collected: 'returned' }[o.status];
-          return `<tr><td><b>${esc(o.pickup_code || '')}</b></td><td>${(o.order_items || []).map((x) => esc((x.qty > 1 ? x.qty + ' x ' : '') + (x.title || 'Gear'))).join('<br>')}</td><td>${esc(R.say(o.rental_return_due))}</td>`
+          return `<tr><td><b>${esc(o.pickup_code || '')}</b></td><td>${(o.order_items || []).map((x) => esc((x.qty > 1 ? x.qty + ' x ' : '') + (x.title || 'Gear'))).join('<br>')}</td><td>${g ? 'Out ' + esc(R.say(new Date(o.rental_return_due) - g.hours * 36e5)) + '<br>' : ''}Back ${esc(R.say(o.rental_return_due))}</td>`
             + `<td><span class="badge ${late ? 'b-red' : { collected: 'b-amber', returned: 'b-green' }[o.status] || 'b-gray'}">${late ? 'Late' : STATE[o.status] || esc(o.status)}</span></td><td>${next ? `<button type="button" class="btn ghost" data-b="${i}" data-to="${next}">${next === 'returned' ? 'Returned' : 'Picked up'}</button>` : ''}</td></tr>`;
         }).join('') + '</table>';
       byId('rtBook').querySelectorAll('[data-b]').forEach((b) => { b.onclick = async () => {
