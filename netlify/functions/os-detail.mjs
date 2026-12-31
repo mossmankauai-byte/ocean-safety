@@ -27,10 +27,12 @@
 // estimated, and only ever aggregated: no person ids, no full URLs, no IPs.
 //
 // Filters match os-traffic and os-growth so every panel on /sales agrees:
-// production hosts only, and the Boardman, Oregon AWS crawlers removed.
+// production hosts only, and the known robots removed (data/robots.mjs).
 // Windows are Hawaii calendar days, never rolling 24h.
 //
 // Same key rule as os-users and os-traffic: POSTHOG_API_KEY is server-side only.
+
+import { NO_ROBOTS } from './data/robots.mjs';
 
 const env = (k, d = '') => globalThis.Netlify?.env?.get?.(k) || process.env[k] || d;
 const HOST = env('POSTHOG_HOST', 'https://us.posthog.com').replace(/\/+$/, '');
@@ -48,7 +50,7 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND ${NO_ROBOTS}
   AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
 // The line above drops our own browsers: each one opened the app once with ?team=1, which sent
 // team_device before it stopped counting, so its earlier visits leave every panel too.
