@@ -8,21 +8,15 @@ window.osRentalsPart = (function () {
   const R = window.osRentals, esc = R.esc, byId = (id) => document.getElementById(id);
   const HTML = `
 <style>.rt-t{width:100%;border-collapse:collapse;font-size:13.5px}.rt-t th{text-align:left;font-size:11px;color:var(--mute);padding:6px 8px 6px 0}.rt-t td{border-top:1px solid var(--line);padding:9px 8px 9px 0;vertical-align:middle}
-.rt-t .btn{padding:7px 11px;font-size:12.5px;min-height:38px}.rt-x{overflow-x:auto}.rt-off td:first-child{opacity:.5}.rt-add{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}@media (max-width:640px){.rt-add{grid-template-columns:1fr 1fr}.rt-add>:first-child{grid-column:1/-1}}</style>
+.rt-t .btn{padding:7px 11px;font-size:12.5px;min-height:38px}.rt-x{overflow-x:auto}.rt-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style>
 <h1>Rentals</h1>
-<p class="muted small" style="margin:2px 2px 14px">Gear your guests can rent in the app. They pay on your own Square, and show a code when they pick up.</p>
+<p class="muted small" id="rtIntro" style="margin:2px 2px 14px"></p>
 <div class="card" id="rtPay"></div>
-<div class="card"><h2>Bookings</h2><div id="rtBook" class="rt-x"><span class="muted small">Loading</span></div><div id="rtBMsg" class="msg hide" role="status"></div></div>
-<div class="card"><h2>Your gear</h2><div id="rtGear" class="rt-x"><span class="muted small">Loading</span></div>
-  <h2 style="margin:22px 0 0">Add gear</h2>
-  <div class="rt-add"><div><label class="f" for="rtName">Name</label><input id="rtName" maxlength="60" placeholder="Snorkel set"></div>
-    <div><label class="f" for="rtPrice">Price in dollars</label><input id="rtPrice" type="number" min="1" max="5000" step="0.01" inputmode="decimal" placeholder="15"></div>
-    <div><label class="f" for="rtLen">For how long</label><select id="rtLen"><option>2 hours</option><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>3 days</option><option>1 week</option></select></div></div>
-  <label class="f" for="rtPhoto">Photo (optional)</label><input id="rtPhoto" type="file" accept="image/*">
-  <p class="hint">For more than one length, add the same gear again. Deposits stay in your own Square.</p>
-  <div class="tr-acts"><button type="button" class="btn primary" id="rtAdd">Add</button></div><div id="rtMsg" class="msg hide" role="status"></div>
-</div>
-<div class="card"><h2>Send guests straight to your rentals</h2>
+<div class="card" id="rtBooks"><h2>Bookings</h2><div id="rtBook" class="rt-x"><span class="muted small">Loading</span></div><div id="rtBMsg" class="msg hide" role="status"></div></div>
+<h2 style="margin:18px 2px 8px">Your gear</h2>
+<div class="card fl-list" id="rtGear"></div>
+<div class="tr-acts" style="margin:0 0 18px"><button type="button" class="btn primary" id="rtAdd">Add gear</button></div>
+<div class="card" id="rtShare"><h2>Send guests straight to your rentals</h2>
   <div class="tr-qr"><img id="rtQr" alt="QR code of your rentals" width="150" height="150">
     <div><label class="f" for="rtLink" style="margin-top:0">Link</label><input id="rtLink" readonly>
       <div class="tr-acts"><button type="button" class="btn primary" data-copy="rtLink">Copy link</button><a class="btn ghost" id="rtDl">Download QR code</a><a class="btn ghost" id="rtOpen" target="_blank" rel="noopener">See it in the app</a></div>
@@ -30,15 +24,22 @@ window.osRentalsPart = (function () {
   <p class="hint">Guests who open the app from any of your links also see a Rent gear button on the map.</p></div>`;
 
   function run(p, tools) {
-    const DEMO = window.OCEANSAFE_DEMO, KAUAI = p.island === 'kauai';
-    const link = tools.SITE + '/?ref=' + p.slug + '&island=' + (tools.ISLAND[p.island] ? p.island : 'maui') + '&u=rentals&rentals=1';
+    const DEMO = window.OCEANSAFE_DEMO, PAY = DEMO && /[?&]pay=1/.test(location.search);
+    // Paying in the app is open on Kauaʻi alone (SELLABLE_ISLANDS in index.html). Elsewhere guests call, so nothing here speaks of Square, codes or
+    // bookings, and gear waits for a phone number. &pay=1 shows the demo the way it is on Kauaʻi.
+    const SELLS = p.island === 'kauai' || PAY;
+    byId('rtIntro').textContent = SELLS ? 'Gear your guests can rent in the app. They pay on your own Square, and show a code when they pick up.' : 'Gear your guests see in the app, with your prices. They call you to reserve, and pay you as you always do.';
+    if (!SELLS) byId('rtBooks').remove();
+    const link = tools.SITE + '/?ref=' + p.slug + '&island=' + (tools.ISLAND[p.island] ? p.island : 'maui') + '&u=rentals&rentals=1' + (PAY ? '&pay=1' : '');
     byId('rtLink').value = link; byId('rtOpen').href = link; tools.code(link, 'rtQr', 'rtDl', p.slug + '-rentals-qr.png');
 
     // ---- getting paid ----
     const paid = DEMO || (p.square_merchant_id && !p.square_revoked_at);
-    byId('rtPay').innerHTML = paid
-      ? `<h2>Square</h2><p class="small" style="margin:0">${DEMO ? 'On a real account this says if your Square is connected.' : KAUAI ? 'Connected. Rentals are paid straight into your account.' : 'Connected. Paying in the app is not open on your island yet, so guests are asked to call you.'}</p>`
-      : `<h2>Connect your Square</h2><p class="small" style="margin:0">Until then guests see your gear and are asked to call you.</p><div class="tr-acts"><button type="button" class="btn primary" id="rtSq">Connect Square</button></div><div id="rtSqMsg" class="msg hide" role="status"></div>`;
+    byId('rtPay').innerHTML = !SELLS
+      ? `<h2>${p.phone ? 'Guests call ' + esc(p.phone) : 'First, your phone number'}</h2><p class="small" style="margin:0">${p.phone ? 'The app tells them what to say: which gear, how many and when. Nothing is reserved until you say yes.' : 'Guests call it to reserve. Until it is here they do not see your gear.'}</p><div class="tr-acts"><button type="button" class="btn ${p.phone ? 'ghost' : 'primary'}" id="rtTel">${p.phone ? 'Change number' : 'Add phone number'}</button></div>`
+      : paid ? `<h2>Square</h2><p class="small" style="margin:0">${DEMO ? 'On a real account this says if your Square is connected.' : 'Connected. Rentals are paid straight into your account.'}</p>`
+        : `<h2>Connect your Square</h2><p class="small" style="margin:0">Until then guests ${p.phone ? 'see your gear and are asked to call you' : 'do not see your gear, because there is no way to reserve it'}.</p><div class="tr-acts"><button type="button" class="btn primary" id="rtSq">Connect Square</button></div><div id="rtSqMsg" class="msg hide" role="status"></div>`;
+    if (byId('rtTel')) byId('rtTel').onclick = () => tools.askPhone(p, () => { if (byId('rtPay')) tools.again(); });
     if (byId('rtSq')) byId('rtSq').onclick = async (e) => {
       e.target.disabled = true;
       try { const r = await fn('square-connect-start', { partner_id: p.id }); if (!r || !r.url) throw new Error(); location.href = r.url; }
@@ -64,7 +65,7 @@ window.osRentalsPart = (function () {
         o.status = b.dataset.to; drawBooks();
       }; });
     }
-    (async () => {
+    if (SELLS) (async () => {
       const h = (d) => new Date(new Date(Date.now() - 36e6 + d * 864e5).toISOString().slice(0, 10) + 'T09:00:00-10:00').toISOString(), one = (code, title, qty, due, status) => ({ id: code, pickup_code: code, rental_return_due: h(due), status, order_items: [{ title, qty }] });
       if (DEMO) books = [one('HONU', 'Snorkel set, 1 day', 2, 2, 'paid'), one('REEF', 'Stand up paddleboard, 1 day', 1, 1, 'collected'), one('PALM', 'Boogie board, 1 day', 1, -1, 'collected'), one('TIDE', 'Beach chairs and umbrella, 1 day', 1, -2, 'returned')];
       else {
@@ -78,50 +79,67 @@ window.osRentalsPart = (function () {
 
     // ---- gear ----
     let gear = [];
-    const msg = (k, t) => toast(byId('rtMsg'), k, t);
     async function load() {
       if (DEMO) gear = R.demo.get();
       else {
         const { data, error } = await sb.from('products').select('id,title,price_cents,active,image_url').eq('partner_id', p.id).eq('mode', 'storefront').order('created_at').then((r) => r, (e) => ({ error: e }));
         if (!byId('rtGear')) return;
-        if (error) { byId('rtGear').innerHTML = '<span class="msg err">Your gear could not be loaded. Please reload the page.</span>'; return; }
+        if (error) { byId('rtGear').innerHTML = '<div class="msg err" style="margin:12px">Your gear could not be loaded. Please reload the page.</div>'; return; }
         gear = (data || []).filter((x) => R.parse(x.title));
       }
-      byId('rtGear').innerHTML = !gear.length ? '<span class="muted small">Nothing yet. Add your first item below.</span>'
-        : '<table class="rt-t"><tr><th>Gear</th><th>For</th><th>Price</th><th></th></tr>' + gear.map((x, i) => { const g = R.parse(x.title); return `<tr class="${x.active ? '' : 'rt-off'}"><td><b>${esc(g.name)}</b></td><td>${esc(g.len)}</td><td>${R.money(x.price_cents)}</td><td style="text-align:right;white-space:nowrap"><button type="button" class="btn ghost" data-h="${i}">${x.active ? 'Hide' : 'Show'}</button> <button type="button" class="btn danger" data-d="${i}">Delete</button></td></tr>`; }).join('') + '</table>';
-      byId('rtGear').querySelectorAll('[data-h]').forEach((b) => { b.onclick = () => change(gear[b.dataset.h], { active: !gear[b.dataset.h].active }); });
-      byId('rtGear').querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { const x = gear[b.dataset.d]; if (confirm('Delete ' + x.title + '?')) change(x, null); }; });
+      byId('rtGear').innerHTML = !gear.length ? '<p class="muted small" style="margin:0;padding:16px">Nothing yet.</p>'
+        : gear.map((x, i) => { const g = R.parse(x.title); return `<button type="button" class="fl-row${x.active ? '' : ' dim'}" data-g="${i}"><span>${esc(g.name)}<small>${esc(g.len)}${x.active ? '' : ', hidden from guests'}</small></span><b>${R.money(x.price_cents)}</b></button>`; }).join('');
+      byId('rtGear').querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => edit(gear[b.dataset.g]); });
     }
-    // to is what changes, null deletes.
+    const PRICE = 'type="number" min="1" max="5000" step="0.01" inputmode="decimal"';
+    const cents = (v) => { const c = Math.round(parseFloat(v) * 100); return c >= 100 && c <= 500000 ? c : 0; }, BADP = 'Please give a price from 1 to 5000 dollars.';
+
+    // to is what changes, null deletes. Returns what went wrong, or nothing.
     async function change(x, to) {
       if (DEMO) R.demo.set(R.demo.get().filter((y) => to || y.id !== x.id).map((y) => (y.id === x.id ? { ...y, ...to } : y)));
       else {
         const q = sb.from('products'), { data, error } = await (to ? q.update(to) : q.delete()).eq('id', x.id).select('id').then((r) => r, (e) => ({ error: e }));
         // An item somebody has rented stays in the records of that order, so it cannot be deleted.
-        if (error || !data || !data.length) return msg('err', error && error.code === '23503' ? 'This item has bookings, so it cannot be deleted. Hide it instead.' : 'That did not save. Reload the page and try again.');
+        if (error || !data || !data.length) return error && error.code === '23503' ? 'This item has bookings, so it cannot be deleted. Hide it instead.' : 'That did not save. Reload the page and try again.';
       }
-      load();
+      load(); return '';
     }
-    byId('rtAdd').onclick = async () => {
-      const name = byId('rtName').value.trim().replace(/\s+/g, ' '), cents = Math.round(parseFloat(byId('rtPrice').value) * 100), file = byId('rtPhoto').files[0], btn = byId('rtAdd');
-      if (!name) return msg('err', 'Please give it a name.');
-      if (!(cents >= 100 && cents <= 500000)) return msg('err', 'Please give a price from 1 to 5000 dollars.');
-      const row = { title: name + ', ' + byId('rtLen').value, price_cents: cents, active: true };
-      if (gear.some((x) => x.title.toLowerCase() === row.title.toLowerCase())) return msg('err', 'You already have this gear for this long. Delete it first to change its price.');
-      btn.disabled = true;
-      try {
-        if (DEMO) R.demo.set([...R.demo.get(), { ...row, id: 'demo-' + Date.now() }]);
-        else {
-          if (file) row.image_url = await uploadToBucket('product-images', p.id, file);
-          const { data, error } = await sb.from('products').insert({ ...row, partner_id: p.id, mode: 'storefront', source: 'manual', category: 'rental' }).select('id');
-          if (error || !data || !data.length) throw error || new Error();
-        }
-        byId('rtName').value = byId('rtPrice').value = byId('rtPhoto').value = '';
-        msg('ok', DEMO ? 'Added in this browser only, because this is the demo. Open See it in the app below.' : 'Added. Guests see it from now on.');
-        load();
-      } catch (_) { msg('err', 'That did not save. Please try again.'); }
-      btn.disabled = false;
-    };
+    function edit(x) {
+      osFlow.sheet(x.title, `<label class="f" for="gPrice" style="margin-top:0">Price in dollars</label><input id="gPrice" ${PRICE} value="${x.price_cents / 100}"><div id="gMsg" class="msg hide" role="status"></div>
+        <div class="tr-acts"><button type="button" class="btn primary" id="gSave">Save price</button><button type="button" class="btn ghost" id="gHide">${x.active ? 'Hide from guests' : 'Show to guests'}</button><button type="button" class="btn danger" id="gDel">Delete</button></div>`, (box, close) => {
+        const $ = (id) => box.querySelector('#' + id), say = (t) => toast($('gMsg'), 'err', t);
+        const act = async (to) => { const all = box.querySelectorAll('.btn'); all.forEach((b) => { b.disabled = true; }); const err = await change(x, to); all.forEach((b) => { b.disabled = false; }); if (err) say(err); else close(); };
+        $('gSave').onclick = () => { const c = cents($('gPrice').value); return c ? act({ price_cents: c }) : say(BADP); };
+        $('gHide').onclick = () => act({ active: !x.active });
+        $('gDel').onclick = () => { if ($('gDel').dataset.sure) return act(null); $('gDel').dataset.sure = 1; $('gDel').textContent = 'Tap again to delete'; };
+      });
+    }
+    byId('rtAdd').onclick = () => osFlow.sheet('Add gear', `<label class="f" for="rtName" style="margin-top:0">Name</label><input id="rtName" maxlength="60" placeholder="Snorkel set">
+      <div class="rt-two"><div><label class="f" for="rtPrice">Price in dollars</label><input id="rtPrice" ${PRICE} placeholder="15"></div>
+      <div><label class="f" for="rtLen">For how long</label><select id="rtLen"><option>2 hours</option><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>3 days</option><option>1 week</option></select></div></div>
+      <label class="f" for="rtPhoto">Photo (optional)</label><input id="rtPhoto" type="file" accept="image/*">
+      <p class="hint">For more than one length, add the same gear again.</p><div id="rtMsg" class="msg hide" role="status"></div>
+      <div class="tr-acts"><button type="button" class="btn primary" id="rtSave">Add</button></div>`, (box, close) => {
+      const $ = (id) => box.querySelector('#' + id), say = (t) => toast($('rtMsg'), 'err', t);
+      $('rtSave').onclick = async () => {
+        const name = $('rtName').value.trim().replace(/\s+/g, ' '), c = cents($('rtPrice').value), file = $('rtPhoto').files[0], btn = $('rtSave');
+        if (!name) return say('Please give it a name.');
+        if (!c) return say(BADP);
+        const row = { title: name + ', ' + $('rtLen').value, price_cents: c, active: true };
+        if (gear.some((x) => x.title.toLowerCase() === row.title.toLowerCase())) return say('You already have this gear for this long. Tap it in the list to change its price.');
+        btn.disabled = true;
+        try {
+          if (DEMO) R.demo.set([...R.demo.get(), { ...row, id: 'demo-' + Date.now() }]);
+          else {
+            if (file) row.image_url = await uploadToBucket('product-images', p.id, file);
+            const { data, error } = await sb.from('products').insert({ ...row, partner_id: p.id, mode: 'storefront', source: 'manual', category: 'rental' }).select('id');
+            if (error || !data || !data.length) throw error || new Error();
+          }
+          close(); load();
+        } catch (_) { say('That did not save. Please try again.'); }
+        btn.disabled = false;
+      };
+    });
     load();
   }
   return [HTML, run];

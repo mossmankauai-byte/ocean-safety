@@ -152,8 +152,7 @@ async function signOut() { await sb.auth.signOut(); location.replace("index.html
 // A tour company (segment "tours") has one page of its own, tour.html: its review pop up, its link for bookings and
 // its report. Stock, orders and payouts are for shops, so every other page here sends it there.
 const ON_TOUR_PAGE = /\/tour(\.html)?$/.test(location.pathname);
-const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live",
-  review_google: "https://www.google.com/maps/?q=Maui" };
+const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live", phone: "(808) 555-0100" };
 function toTourPage(row) {
   if (!row || row.segment !== "tours" || ON_TOUR_PAGE) return Promise.resolve(row);
   location.replace("tour.html" + (EMBED ? "?embed=1" : ""));

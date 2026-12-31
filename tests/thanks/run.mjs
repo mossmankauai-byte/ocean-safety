@@ -113,7 +113,15 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
 { const { page, ctx } = await open('/portal-shop/tour.html', null, init({ ...mine, segment: 'retail' })); await page.waitForURL('**/dashboard.html').catch(() => ok(false, 'a shop stays on the tour page'));
   await page.waitForFunction(() => /Blue Boat/.test(document.getElementById('hi').textContent)); ok(await page.isVisible('#invCard'), 'a shop keeps its inventory');
   same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), ['Dashboard', 'Sales', 'Products', 'Inventory', 'Promotions', 'Assets', 'Tour', 'Sign out'], 'the tabs of a shop'); await ctx.close(); }
-{ const { page, ctx } = await open('/portal-shop/tour.html', null, init(mine)); await page.waitForSelector('#rSave');
+// Home: three things to set up, each ticked once it is there. The tour page asks for a password and nothing else.
+{ const { page, ctx } = await open('/portal-shop/tour.html', { width: 390, height: 844 }, init(mine)); await page.waitForSelector('#sPhone');
+  const on = () => page.$$eval('#hSetup .fl-row', (l) => l.map((x) => x.classList.contains('ok'))), had = await on(); ok(/map of Oʻahu/.test(await page.textContent('#hIsl')), 'the island of the guests is named');
+  same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), ['Home', 'After tour', 'Before tour', 'Rentals', 'Report'], 'the tabs of a tour company'); ok(await page.evaluate(() => Math.abs(document.querySelector('.nav').getBoundingClientRect().bottom - innerHeight) < 1), 'the tab bar at the bottom of a phone');
+  await page.click('#sPhone'); await page.fill('#askV', '(808) 555-0100'); await page.click('#askS'); await page.waitForFunction(() => document.querySelector('#sPhone.ok') && !document.querySelector('dialog'));
+  await page.click('#sGoogle'); await page.fill('#askV', 'https://evil.example/r'); await page.click('#askS'); ok(/not a Google review link/.test(await page.textContent('#askM')), 'a bad link on the sheet'); await page.fill('#askV', G); await page.click('#askS'); await page.waitForFunction(() => document.querySelector('#sGoogle.ok') && !document.querySelector('dialog'));
+  await page.click('#sSend'); await page.click('[data-copy=bMail]'); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#sPhone'); same([had, await on(), !!(await page.$('.fl-prog'))], [[false, false, false], [true, true, true], false], 'the setup ends');
+  await page.click('#gShow'); await page.waitForFunction(() => /^data:image/.test(document.getElementById('shQr').src)); await shot(page, 'home-code'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog')); await ctx.close(); }
+{ const { page, ctx } = await open('/portal-shop/tour.html#after', null, init(mine)); await page.waitForSelector('#rSave');
   const phone = page.frameLocator('#aFrame'), msg = () => page.textContent('#rMsg');
   same(await page.inputValue('#aLink'), 'https://oceansafety.app/thanks/blue-boat', 'the link'); await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('aQr').src) && document.getElementById('aDl').href === document.getElementById('aQr').src);
   if (shots) fs.writeFileSync(path.join(shots, 'qr.png'), Buffer.from((await page.getAttribute('#aQr', 'src')).split(',')[1], 'base64'));
@@ -128,7 +136,7 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
   await page.route('**/api/tour-report**', (r) => r.fulfill({ status: 403, json: { ok: false } })); await page.click('.nav a[data-part=report]'); await page.waitForSelector('text=could not be loaded'); await ctx.close(); }
 for (const [n, size] of [['desktop', null], ['phone', { width: 390, height: 844 }]]) {
   const { page, ctx } = await open('/portal-demo/tour.html', size);
-  await page.waitForFunction(() => window.OCEANSAFE_DEMO); await page.waitForSelector('#rSave'); await page.click('#rSave'); ok(/demo/.test(await page.textContent('#rMsg')), n + ': the demo saves nothing');
+  await page.waitForFunction(() => window.OCEANSAFE_DEMO); await page.waitForSelector('#sPhone'); await shot(page, 'home-' + n); await page.click('.nav a[data-part=after]'); await page.waitForSelector('#rSave'); await page.click('#rSave'); ok(/demo/.test(await page.textContent('#rMsg')), n + ': the demo saves nothing');
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), n + ': the page is too wide'); await shot(page, 'demo-' + n);
   await page.click('.nav a[data-part=report]'); await page.waitForSelector('text=Sample numbers'); await shot(page, 'report-' + n); await ctx.close();
 }

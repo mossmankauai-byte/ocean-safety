@@ -18,7 +18,7 @@ const FAKE = `window.supabase={createClient:()=>({rpc:async()=>({}),auth:{getSes
   let out={data:JSON.parse(JSON.stringify(window.__db[t]||[]))};const w=[t];
   const q=new Proxy({},{get:(_,k)=>k==='then'?(r)=>r(out):(...v)=>{if(/^(update|insert|delete)$/.test(k)){w.push(k,v[0]);(window.__w=window.__w||[]).push(w);out=window.__fail?{error:{code:window.__fail}}:{data:[{id:'x'}]}}return q}});return q}})};`;
 const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
-  let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p === '/tour-company') p = '/dashboard.html'; if (p.startsWith('/thanks/')) p = '/thanks.html';
+  let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p.startsWith('/thanks/')) p = '/thanks.html';
   const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(f); if (/^\/portal.*html$/.test(p)) b = b.toString().replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*>/, '<script src="/fake-store.js">');
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b);
@@ -45,30 +45,41 @@ async function open(url, device, init) {
 const shot = async (page, n) => { if (shots) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(shots, n + '.png') }); } };
 
 async function dashboard() {
-  const { page, ctx } = await open('/portal-demo/tour.html#rentals'); await page.waitForSelector('#rtGear table');
-  same(await page.$$eval('#rtGear tr', (l) => l.length), 6, 'the demo gear'); same(await page.$$eval('#rtBook tr', (l) => l.length), 5, 'the demo bookings'); await shot(page, 'rentals-dashboard');
-  await page.click('#rtAdd'); ok(/name/.test(await page.textContent('#rtMsg')), 'gear without a name');
-  await page.fill('#rtName', 'Kayak'); await page.fill('#rtPrice', '0'); await page.click('#rtAdd'); ok(/price/.test(await page.textContent('#rtMsg')), 'gear without a price');
-  await page.fill('#rtPrice', '65'); await page.selectOption('#rtLen', '4 hours'); await page.click('#rtAdd'); await page.waitForFunction(() => /Kayak/.test(document.getElementById('rtGear').textContent));
-  await page.click('#rtGear tr:nth-child(2) [data-h]'); await page.click('#rtBook [data-to=collected]'); same(await page.$$eval('#rtBook [data-to=returned]', (l) => l.length), 3, 'picked up turns to returned');
+  // As on Maui: guests call, so the tab speaks of no Square, no codes and no bookings.
+  const { page, ctx } = await open('/portal-demo/tour.html#rentals'); await page.waitForSelector('#rtGear .fl-row');
+  same(await page.$$eval('#rtGear .fl-row', (l) => l.length), 5, 'the demo gear'); ok(!(await page.$('#rtBooks')) && !/Square|code when|book/i.test(await page.textContent('#rtIntro') + await page.textContent('#rtPay')), 'no Square and no bookings where guests call'); await shot(page, 'rentals-dashboard');
+  await page.click('#rtAdd'); await page.click('#rtSave'); ok(/name/.test(await page.textContent('#rtMsg')), 'gear without a name');
+  await page.fill('#rtName', 'Kayak'); await page.fill('#rtPrice', '0'); await page.click('#rtSave'); ok(/price/.test(await page.textContent('#rtMsg')), 'gear without a price');
+  await page.fill('#rtPrice', '65'); await page.selectOption('#rtLen', '4 hours'); await shot(page, 'rentals-sheet'); await page.click('#rtSave'); await page.waitForFunction(() => /Kayak/.test(document.getElementById('rtGear').textContent) && !document.querySelector('dialog'));
+  await page.click('#rtGear .fl-row >> nth=0'); await page.click('#gHide'); await page.waitForFunction(() => document.querySelector('#rtGear .dim') && !document.querySelector('dialog'));
+  await page.click('#rtGear .fl-row >> nth=1'); await page.fill('#gPrice', '48'); await page.click('#gSave'); await page.waitForFunction(() => /\$48/.test(document.getElementById('rtGear').textContent) && !document.querySelector('dialog'));
   await page.waitForFunction(() => /^data:image/.test(document.getElementById('rtQr').src));
-  // The demo app in the same browser has the new gear, and not what was hidden.
-  const app = await ctx.newPage(); await app.setViewportSize({ width: 390, height: 844 }); await app.goto(host + '/?ref=your-tours&island=maui&rentals=1'); await app.waitForSelector('.rn-it');
-  const names = await app.$$eval('.rn-it', (l) => l.map((x) => x.textContent)); ok(names.some((n) => /Kayak4 hours\$65/.test(n)), 'new gear in the demo app: ' + names); ok(!names.some((n) => /Snorkel set1 day/.test(n)), 'hidden gear in the demo app');
-  await shot(app, 'app-list'); await app.click('.rn-it >> nth=0'); await app.selectOption('#rnQ', '2'); ok(/Pick up .*9:00 AM.*Bring back by/s.test(await app.textContent('#rnDue')), 'the hours'); same(await app.textContent('#rnGo'), 'Pay $90', 'the total');
-  await app.click('#rnGo'); ok(/demo/.test(await app.textContent('#rnMsg')), 'the demo charges nothing'); await shot(app, 'app-item'); await app.click('.rn-back'); await app.evaluate(() => closeSheet()); await app.waitForSelector('#rentChip'); await shot(app, 'app-map');
+  // The demo app in the same browser has the new gear and the new price, and not what was hidden.
+  const app = await ctx.newPage(); await app.setViewportSize({ width: 390, height: 844 }); await app.goto(host + '/?ref=your-tours&island=maui&u=rentals&rentals=1'); await app.waitForSelector('.rn-it');
+  const names = await app.$$eval('.rn-it', (l) => l.map((x) => x.textContent)); ok(names.some((n) => /Kayak4 hours\$65/.test(n)) && names.some((n) => /Snorkel set1 week\$48/.test(n)), 'new gear and price in the demo app: ' + names); ok(!names.some((n) => /Snorkel set1 day/.test(n)), 'hidden gear in the demo app');
+  await shot(app, 'app-list'); await app.click('.rn-it >> nth=0'); await app.selectOption('#rnQ', '2'); ok(/Pick up .*9:00 AM.*Bring back by/s.test(await app.textContent('#rnDue')), 'the hours');
+  ok(/Nothing is reserved until you call\. Say: 2 x Snorkel set for 1 week, picked up .*9:00 AM/.test(await app.textContent('#rn')), 'what to say on the phone'); await shot(app, 'app-item'); await app.click('.rn-back'); await app.evaluate(() => closeSheet()); await app.waitForSelector('#rentChip'); await shot(app, 'app-map');
   await app.click('#rentChip'); ok(await app.isVisible('.rn-it'), 'the button on the map opens the list'); await ctx.close();
 }
+async function paid() {   // &pay=1: the demo the way it is on Kauaʻi
+  const { page, ctx } = await open('/portal-demo/tour.html?pay=1#rentals'); await page.waitForSelector('#rtBook table'); same(await page.$$eval('#rtBook tr', (l) => l.length), 5, 'the demo bookings');
+  await page.click('#rtBook [data-to=collected]'); same(await page.$$eval('#rtBook [data-to=returned]', (l) => l.length), 3, 'picked up turns to returned'); await shot(page, 'rentals-paid');
+  await page.goto(host + (await page.inputValue('#rtLink')).replace('https://oceansafety.app', '')); await page.click('.rn-it >> nth=0'); await page.selectOption('#rnQ', '2'); same(await page.textContent('#rnGo'), 'Pay $30', 'the total');
+  await page.click('#rnGo'); ok(/demo/.test(await page.textContent('#rnMsg')), 'the demo charges nothing'); await ctx.close();
+}
 async function owner() {
-  const me = (x) => ({ fn: (d) => { window.__db = d; }, arg: { partners: [{ id: 'p1', name: 'Blue Boat', slug: 'blue-boat', segment: 'tours', island: 'maui', status: 'live', ...x }], products: GEAR.map((g) => ({ ...g, active: true })),
+  const me = (x) => ({ fn: (d) => { window.__db = d; }, arg: { partners: [{ id: 'p1', name: 'Blue Boat', slug: 'blue-boat', segment: 'tours', island: 'kauai', status: 'live', ...x }], products: GEAR.map((g) => ({ ...g, active: true })),
     orders: [{ id: 'o1', status: 'paid', pickup_code: 'HONU', rental_return_due: '2026-12-31T19:00:00Z', order_items: [{ title: 'Snorkel <i>set', qty: 2 }] }] } });
-  const { page, ctx } = await open('/portal-shop/tour.html#rentals', null, me({})); page.on('dialog', (d) => d.accept()); await page.waitForSelector('#rtGear table');
-  same(await page.$$eval('#rtGear td:first-child', (l) => l.map((x) => x.textContent)), ['Snorkel set', 'Kayak <b>'], 'only gear with a length is a rental'); ok(await page.isVisible('#rtSq'), 'asks for Square');
+  const { page, ctx } = await open('/portal-shop/tour.html#rentals', null, me({})); await page.waitForSelector('#rtGear .fl-row');
+  same(await page.$$eval('#rtGear .fl-row span', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day', 'Kayak <b>3 days'], 'only gear with a length is a rental'); ok(await page.isVisible('#rtSq'), 'asks for Square');
   ok(/HONU.*2 x Snorkel <i>set.*Thu, Dec 31, 9:00 AM/s.test(await page.textContent('#rtBook')), 'a booking, in Hawaiʻi time');
-  await page.click('#rtBook [data-b]'); await page.waitForSelector('#rtBook [data-to=returned]'); await page.fill('#rtName', 'Fins'); await page.fill('#rtPrice', '7.5'); await page.click('#rtAdd'); await page.waitForFunction(() => /Added/.test(document.getElementById('rtMsg').textContent));
-  await page.click('#rtGear [data-h]'); await page.waitForTimeout(200);
-  same(await page.evaluate(() => __w), [['orders', 'update', { status: 'collected' }], ['products', 'insert', { title: 'Fins, 1 day', price_cents: 750, active: true, partner_id: 'p1', mode: 'storefront', source: 'manual', category: 'rental' }], ['products', 'update', { active: false }]], 'what is written');
-  await page.evaluate(() => { window.__fail = '23503'; }); await page.click('#rtGear [data-d]'); await page.waitForFunction(() => /has bookings/.test(document.getElementById('rtMsg').textContent)).catch(() => ok(false, 'gear with bookings')); await ctx.close();
+  const shut = () => page.waitForFunction(() => !document.querySelector('dialog'));
+  await page.click('#rtBook [data-b]'); await page.waitForSelector('#rtBook [data-to=returned]'); await page.click('#rtAdd'); await page.fill('#rtName', 'Fins'); await page.fill('#rtPrice', '7.5'); await page.click('#rtSave'); await shut();
+  await page.click('#rtGear .fl-row >> nth=0'); await page.fill('#gPrice', '18'); await page.click('#gSave'); await shut(); await page.click('#rtGear .fl-row >> nth=0'); await page.click('#gHide'); await shut();
+  same(await page.evaluate(() => __w), [['orders', 'update', { status: 'collected' }], ['products', 'insert', { title: 'Fins, 1 day', price_cents: 750, active: true, partner_id: 'p1', mode: 'storefront', source: 'manual', category: 'rental' }], ['products', 'update', { price_cents: 1800 }], ['products', 'update', { active: false }]], 'what is written');
+  await page.evaluate(() => { window.__fail = '23503'; }); await page.click('#rtGear .fl-row >> nth=0'); await page.click('#gDel'); same(await page.evaluate(() => __w.length), 4, 'one tap deletes nothing'); await page.click('#gDel'); await page.waitForFunction(() => /has bookings/.test(document.getElementById('gMsg').textContent)).catch(() => ok(false, 'gear with bookings')); await ctx.close();
+  { const { page, ctx } = await open('/portal-shop/tour.html#rentals', null, me({ island: 'maui' })); await page.click('#rtTel'); await page.fill('#askV', '555'); await page.click('#askS'); ok(/area code/.test(await page.textContent('#askM')), 'half a phone number');
+    await page.fill('#askV', '(808) 555-0100'); await page.click('#askS'); await page.waitForFunction(() => /Guests call \(808\) 555-0100/.test(document.getElementById('rtPay').textContent)); same(await page.evaluate(() => __w), [['partners', 'update', { phone: '(808) 555-0100' }]], 'the phone number is saved'); await ctx.close(); }
 }
 async function guests() {
   const co = { slug: 'blue-boat', name: 'Blue Boat', segment: 'tours', island: 'kauai', can_buy: true, phone: '(808) 555-0100' };
@@ -82,16 +93,18 @@ async function guests() {
     ok(!(await page.$('.rn-go')) && /Tsunami Warning in force/.test(await page.textContent('#rn')), 'no gear under a tsunami warning'); await ctx.close(); }
   row = { ...co, island: 'maui' };
   { const { page, ctx } = await open('/?ref=blue-boat&island=maui&rentals=1', 'Pixel 7'); await page.waitForSelector('.rn-it'); await page.click('.rn-it'); same(await page.getAttribute('.rn-go', 'href'), 'tel:8085550100', 'on an island we do not sell on, a guest calls'); await ctx.close(); }
+  row = { ...co, island: 'maui', phone: null }; { const { page, ctx } = await open('/?ref=blue-boat&island=maui&rentals=1', 'Pixel 7'); await page.waitForTimeout(2500); ok(!(await page.$('#rentChip')) && !(await page.$('.rn-it')), 'no button without a way to reserve'); await ctx.close(); }
+  row = { ...co, island: 'maui' };
+  // No other company's tours, before the row lands (the link says so) and after it (any other link). A hotel keeps them.
+  for (const [url, r, none] of [['/?ref=blue-boat&island=maui&u=before-tour', null, true], ['/?ref=blue-boat&island=maui', row, true], ['/?ref=blue-boat&island=maui', { ...row, segment: 'hotel' }, false]]) {
+    row = r; const { page, ctx } = await open(url, 'Pixel 7'); await page.waitForTimeout(2500);
+    const got = await page.evaluate(() => { const b = ACTIVE.data.beaches ? ACTIVE.data.beaches.find((x) => !x.warning_only) : B.find((x) => !x.warning_only); openSheet(b.id); const vi = !!document.querySelector('[data-vi-partner-id]') || !!document.querySelector('script[data-vi-script]'); closeSheet(); openToursSheet(); const sheet = !!document.querySelector('#sc [id^="tourcard-"]'); return { tab: getComputedStyle(document.querySelector('#tabs .tab[data-tab=tours]')).display === 'none', vi, sheet }; });
+    same(got, none ? { tab: true, vi: false, sheet: false } : { tab: false, vi: true, sheet: true }, `other companies' tours at ${url} for ${r ? r.segment : 'a row that never lands'}`); await ctx.close(); }
+  row = { ...co, island: 'maui' };
   for (const [m, r, url] of [['a hotel', { ...co, segment: 'hotel' }, '/?ref=blue-boat&island=kauai'], ['another island', co, '/?ref=blue-boat&island=maui']]) {
     row = r; const { page, ctx } = await open(url, 'Pixel 7'); await page.waitForTimeout(2500); ok(!(await page.$('#rentChip')), m + ' has no Rent gear button'); await ctx.close(); }
 }
-async function operator() {   // the older draft at /tour-company frames the same tab
-  const { page, ctx } = await open('/tour-company'); await page.waitForTimeout(1200); for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
-  same(await page.textContent('[data-view=shop]'), 'Rentals', 'the tab on /tour-company'); await page.evaluate(() => document.querySelector('.viewtabs [data-view=shop]').click());
-  await page.frameLocator('#shopFrame').locator('#rtGear table').waitFor(); await page.waitForTimeout(600); await shot(page, 'tour-company');
-  await page.evaluate(() => document.querySelector('.viewtabs [data-view=aftertour]').click()); await page.frameLocator('#atFrame').locator('text=Leave a review on Google').waitFor({ timeout: 5000 }).catch(() => ok(false, 'the phone on After the tour')); await ctx.close();
-}
-await dashboard().catch((e) => ok(false, 'dashboard: ' + e.message)); await Promise.all([owner(), operator()].map((p) => p.catch((e) => ok(false, e.message)))); await guests().catch((e) => ok(false, 'guests: ' + e.message));
+await dashboard().catch((e) => ok(false, 'dashboard: ' + e.message)); await Promise.all([owner(), paid()].map((p) => p.catch((e) => ok(false, e.message)))); await guests().catch((e) => ok(false, 'guests: ' + e.message));
 await br.close(); srv.close();
 if (fails.length) { console.error(fails.map((f) => 'FAIL ' + f).join('\n')); console.error(`${fails.length} of ${checks} checks failed`); process.exit(1); }
 console.log(`rentals: ${checks} checks ok`);

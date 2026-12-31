@@ -38,9 +38,6 @@ INPUTS = {
     # Gate 1 reads _redirects for the segment routes and opens the store tab, which frames
     # portal-demo/ (portal/ for a named partner). Gate 4 reads partner-config/ from disk.
     "dashboard": [
-        "assets/store-tours.js",  # the Rentals tab of /tour-company frames portal-demo/tour.html
-        "assets/store-rentals.js",
-        "assets/rentals.js",
         "dashboard.html",
         "partner-config/*",
         "_redirects",
@@ -70,6 +67,7 @@ INPUTS = {
         "portal-shop/*",
         "assets/store-tours.js",
         "assets/store-rentals.js",
+        "assets/store-flow.js",
         "assets/rentals.js",
         "assets/fonts/*",
         "assets/vendor/*",

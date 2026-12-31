@@ -27,7 +27,7 @@ const at = (day, hour) => { now = Date.parse(`${day}T00:00:00-10:00`) + hour * 3
 const DAY = { es: 2, surf_unknown: false, nws: null, wind: 10, brown: false, cloud: 30, precip: 0, precip_chance: 40, uv: 6, day_idx: 0 };
 const ctx = vm.createContext({ console, DAY, Date: Clock, window: { ISLANDS: { maui: {}, oahu: {}, hawaii: {} } } });
 ctx.ISLANDS = ctx.window.ISLANDS;
-vm.runInContext(func('pcHnow') + 'function nwsUn(){ return null; }\nconst NWS = { list: [], floods: [] };\n' + read('scripts/nws_surf.inc.js') + '\n' + read('scripts/nws_flood.inc.js') + '\n'
+vm.runInContext(func('pcHnow') + 'function nwsUn(){ return null; }\nfunction _noTours(){ return false; }\nconst NWS = { list: [], floods: [] };\n' + read('scripts/nws_surf.inc.js') + '\n' + read('scripts/nws_flood.inc.js') + '\n'
   + func('_floodP') + line('nwsFloodFor') + func('nwsFloodArea')
   + func('nwsBig') + line('nwsHalt') + func('_nwsDay') + func('nwsWhen') + line('nwsStarts')
   + 'let B = [];\n' + fixed('BEACH_NWS_ZONE') + fixed('NWS_MAX_AGE') + line('_nwsB') + line('nwsFor') + func('nwsAhead') + func('nwsArea') + func('nwsAreaAhead') + line('_seaShores')

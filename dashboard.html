@@ -94,23 +94,6 @@ window.OS_SEGMENTS = {
     portfolioNote:'Pricing on request.',
     tabs:['home','stayclose','promos','guests','places','qr','desk','shop'],
     deskLabel:'Tours', deskKind:'affiliate'
-  },
-  /* Tour companies: the hotel's Pre-arrival tab read as "Before the tour", and After the tour, the thank you
-     and review pop up. No tour desk (they sell their own tours), no amenities, no room or store tabs. */
-  tours: {
-    h1:'Your Tour Company', slug:'your-tours', entity:'tour company', unit:'boats', count:1,
-    region:'West Maui', metaTail:'your guests only, no cross-operator comparison',
-    showMeta:false, previewNoun:'tour company', lobbyTitle:'check in board',
-    guideHref:'https://oceansafety.app/?ref=your-tours&island=maui',
-    dlPrefix:'OceanSafe-Tours-',
-    shopLabel:'Rentals',
-    freeTier:false,
-    planAria:'What the plan includes', planH2:'What your plan includes',
-    freeHead:'', paidHead:'The paid plan',
-    freePrice:'', paidPrice:'The paid plan',
-    pcFoot:'One tier, everything above. Pricing on request.',
-    portfolioNote:'Pricing on request.',
-    tabs:['home','promos','guests','places','prearrival','aftertour','shop','qr']
   }
 };
 
@@ -131,7 +114,7 @@ window.OS_SEGMENTS = {
    keep that check honest instead of loosening it. */
 window.OS_ROUTE_SEG = {
   hotel:'hotel', timeshare:'timeshare', rental:'pm',
-  concierge:'concierge', fleet:'cars', 'tour-company':'tours'
+  concierge:'concierge', fleet:'cars'
 };
 (function(){
   try{
@@ -1871,7 +1854,6 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
       <button role="tab" aria-selected="false" data-view="guests">Guest activity</button>
       <button role="tab" aria-selected="false" data-view="places">Places <span class="vb-badge" id="vbPlaces">—</span></button>
       <button role="tab" aria-selected="false" data-view="prearrival" hidden>Pre-arrival</button>
-      <button role="tab" aria-selected="false" data-view="aftertour" hidden>After the tour</button>
       <button role="tab" aria-selected="false" data-view="qr">QR codes</button>
       <button role="tab" aria-selected="false" data-view="segments" data-os="tab-segments">Units &amp; owners</button>
       <button role="tab" aria-selected="false" data-view="desk" data-os="tab-desk">Tours</button>
@@ -2516,36 +2498,6 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
         </div>
       </section>
     </div>
-    <div id="view-aftertour" hidden>
-      <section style="margin-top:18px" aria-label="After the tour">
-        <div class="sec-h">
-          <h2>After the tour</h2>
-          <p>One code for the boat, the check in table or the thank you email. Guests get a thank you and your review links first, then your ocean guide.</p>
-        </div>
-        <div class="at-grid">
-          <div class="card">
-            <div class="pa-row">
-              <div class="pa-pic" id="atPic"><div class="qr-ph">Drawing the code</div></div>
-              <div class="pa-side">
-                <label class="pa-lab" for="atLink">Link</label>
-                <div class="pa-linkrow"><input id="atLink" type="text" readonly value=""><button type="button" class="pl-btn primary" id="atCopy">Copy link</button></div>
-                <div class="qr-acts pa-acts"><a class="pl-btn" id="atDl" href="#">Download PNG</a><a class="pl-btn" id="atOpen" href="#" target="_blank" rel="noopener">See it live</a></div>
-                <p class="qr-note" id="atNote" aria-live="polite"></p>
-              </div>
-            </div>
-            <h3 class="at-h">Your review links</h3>
-            <p class="qr-lead">In your Google Business Profile choose <b>Ask for reviews</b> and copy the link. Tripadvisor is optional.</p>
-            <label class="at-f"><span>Google</span><input class="pa-oin" id="atGoogle" type="url" placeholder="https://g.page/r/..." autocomplete="off"></label>
-            <label class="at-f"><span>Tripadvisor</span><input class="pa-oin" id="atTrip" type="url" placeholder="https://www.tripadvisor.com/..." autocomplete="off"></label>
-            <p class="qr-note" id="atWarn" aria-live="polite"></p>
-            <a class="pl-btn primary" id="atSend" href="#">Email my links to OceanSafe</a>
-            <div class="cap" style="margin-top:12px">Links you type here show in the preview only. Guests see them once OceanSafe has added them. Every guest gets the same ask: Google does not allow a reward for a review, or asking only the happy ones.</div>
-          </div>
-          <div class="at-phone"><div class="ph-lab"><i></i>What guests see</div><iframe id="atFrame" title="The thank you a guest sees" loading="lazy"></iframe></div>
-        </div>
-      </section>
-    </div>
-
     <div id="view-prearrival" hidden>
       <section style="margin-top:18px" aria-label="Pre-arrival">
         <div class="sec-h">
@@ -6088,8 +6040,6 @@ window.osParseAff = function(v){
   // side; the ONLY difference between the two directories is config.js.
   var REAL  = !!(window.OS_SLUG || '').trim();
   var BASE  = REAL ? '/portal/' : '/portal-demo/';
-  /* A tour company rents gear and has no shelf of products: the frame holds the Rentals part of its own page (assets/store-rentals.js). */
-  var TOURS = window.OS_SEG === 'tours';
   var frame = document.getElementById('shopFrame');
   var load  = document.getElementById('shopLoad');
   var wrap  = document.getElementById('shopFrameWrap');
@@ -6114,13 +6064,7 @@ window.osParseAff = function(v){
   function src(page){
     // embed=1 drops the portal's own top bar; plan=paid is explicit so a stale
     // os_portal_plan in localStorage can't open the demo on the gated view.
-    if(TOURS) return BASE + 'tour.html?embed=1#rentals';
     return BASE + page + '.html?embed=1&plan=' + (isFree() ? 'free' : 'paid');
-  }
-  if(TOURS){
-    document.querySelectorAll('.shoptabs button[data-shop]').forEach(function(b){ b.hidden = true; });
-    var sh = document.querySelector('#view-shop .sec-h');
-    if(sh) sh.innerHTML = '<h2>Your rentals</h2><p>Gear your guests rent in the app. Money lands in your own Square account; OceanSafe never holds it.</p>';
   }
   function go(page){
     if(PAGES.indexOf(page) < 0) page = 'dashboard';
@@ -6132,7 +6076,7 @@ window.osParseAff = function(v){
     frame.classList.remove('ready');
     frame.style.height = '';        // back to the CSS fallback until the new page measures
     frame.src = src(page);
-    if(pop) pop.href = TOURS ? BASE + 'tour.html#rentals' : BASE + page + '.html?plan=' + (isFree() ? 'free' : 'paid');
+    if(pop) pop.href = BASE + page + '.html?plan=' + (isFree() ? 'free' : 'paid');
   }
 
   // Grow the frame to its content so the console has ONE scrollbar, not a
@@ -6550,7 +6494,6 @@ window.osParseAff = function(v){
     });
     if(C.segmentsLabel) setHTML('tab-segments', C.segmentsLabel);
     if(C.deskLabel)     setHTML('tab-desk',     C.deskLabel);
-    if(C.shopLabel)     setHTML('tab-shop',     C.shopLabel);
 
     /* Pricing. Free-form strings, because concierge is rev-share and does not fit a
        per-unit shape. */
@@ -8792,8 +8735,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
 (function(){
   var view = document.getElementById('view-qr');
   if(!view) return;
-  /* a code made on a pull request preview opens that preview, so it can be tried with a phone before it is live */
-  var SITE = /^deploy-preview-\d+--ocean-safety\.netlify\.app$/.test(location.hostname) ? location.origin : 'https://oceansafety.app';
+  var SITE = 'https://oceansafety.app';
   var ONSITE = /(^|\.)oceansafety\.app$|\.netlify\.app$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var ASSET = ONSITE ? '' : 'https://ocean-safety.netlify.app';
   /* off-site copies draw the plain code: the mirror sends no CORS header for images, so a mark
@@ -8815,8 +8757,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
     timeshare: ['Front desk', 'In-unit card', 'Owner newsletter', 'Welcome email'],
     pm:        ['In-unit card', 'Welcome email', 'Key box'],
     concierge: ['Desk card', 'Lobby sign', 'Welcome email'],
-    cars:      ['Dash card', 'Key tag', 'Booking email'],
-    tours:     ['Check in table', 'Booking email']
+    cars:      ['Dash card', 'Key tag', 'Booking email']
   };
   var SAMPLE = { 'lobby-sign':[412,.38], 'pool-deck':[188,.61], 'in-room-card':[655,.47], 'welcome-email':[97,.29], 'pre-arrival':[318,.44],
                  'front-desk':[301,.42], 'in-unit-card':[540,.51], 'owner-newsletter':[64,.22], 'key-box':[83,.33],
@@ -8842,7 +8783,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
   items = items.filter(function(i){ return i && i.tag !== PRE; });
 
   /* the island rides the link so the guide opens on the right island; omitted when the partner row has none */
-  var island = isLive() ? null : seg === 'tours' ? 'maui' : 'kauai', islandKnown = !isLive();
+  var island = isLive() ? null : 'kauai', islandKnown = !isLive();
   function ready(){
     if(islandKnown) return Promise.resolve();
     return fetch('partner-config/' + encodeURIComponent(slug()) + '.json', { cache:'no-store' })
@@ -9033,7 +8974,7 @@ function _bigHoliday(day){ return /^(?:12-25|1-1)$/.test(_dateKey(day)) || _than
     if(!isLive()){ var s = sampleFor(tag); return { open:s.open, eng:Math.round(s.open * s.conv), sample:true }; }
     var v = liveFor(tag); v.sample = false; v.loaded = !!live; return v;
   }
-  window.OS_QR = { SITE: SITE, items: function(){ return items.slice(); }, link: link, tagOf: tagOf, boot: boot,
+  window.OS_QR = { items: function(){ return items.slice(); }, link: link, tagOf: tagOf, boot: boot,
     ready: ready, render: render, fileName: fileName, statFor: statFor, isLive: isLive, PRE: PRE };
 })();
 </script>
@@ -9198,12 +9139,7 @@ button.pa-grow{cursor:pointer}
   var L = '', png = '';
 
   function islandName(){ var m = /[?&]island=([a-z]+)/.exec(L); return m && ISLN[m[1]] ? ISLN[m[1]] : 'Hawaiʻi'; }
-  var TOUR = window.OS_SEG === 'tours';
-  var DEF = TOUR ? {
-    subj: 'Things to do before your tour with {name}',
-    email: 'Aloha,\n\nYou are booked with {name}. While you wait for tour day, open our free guide to {island}: beaches with live ocean conditions, trails, food and family stops, all on one map.\n\nOpen it here: {link}\n\nWe decide about your tour ourselves, so please go by our messages on the day.\n\nSee you soon,\n{name}',
-    sms: 'Aloha from {name}! Things to do before your tour, with live ocean conditions: {link}'
-  } : {
+  var DEF = {
     subj: 'Before you arrive: your beach guide from {name}',
     email: 'Aloha,\n\nWe are looking forward to your stay. Before you fly, open our free beach guide for {island}. It shows live ocean conditions, which beaches suit the day, and lifeguard hours, so you can plan your beach days ahead.\n\nOpen it here: {link}\n\nOr scan the QR code with your phone camera.\n\nSee you soon,\n{name}',
     sms: 'Aloha from {name}! Plan your beach days with our free guide and live ocean conditions: {link}'
@@ -9270,9 +9206,9 @@ button.pa-grow{cursor:pointer}
     if(per) per.textContent = (isL ? 'Last ' + period + ' days.' : 'Sample figures, last 30 days.');
     if(isL && !live){ el.innerHTML = '<p class="pa-empty">Loading with your guest activity.</p>'; if(bars) bars.innerHTML = ''; if(bx) bx.innerHTML = ''; return; }
     var O = sum(opens), E = Math.min(sum(engs), O), S = sum(sess);
-    if(isL && !O){ el.innerHTML = '<p class="pa-empty">No opens from this link yet. Send it with your next confirmations and they show here.</p>'; if(bars) bars.innerHTML = ''; if(bx) bx.innerHTML = ''; return; }
+    if(isL && !O){ el.innerHTML = '<p class="pa-empty">No opens from your pre-arrival link yet. Send it with your next confirmations and they show here.</p>'; if(bars) bars.innerHTML = ''; if(bx) bx.innerHTML = ''; return; }
     var line = $('paLine');
-    if(line) line.innerHTML = '<b>' + esc(ct(O)) + '</b> guide opens before ' + (TOUR ? 'the tour' : 'arrival') + ', <b>' + esc(ct(E)) + '</b> went on to a tap' + (isL ? ', last ' + period + ' days.' : '. Sample figures, last 30 days.');
+    if(line) line.innerHTML = '<b>' + esc(ct(O)) + '</b> guide opens before arrival, <b>' + esc(ct(E)) + '</b> went on to a tap' + (isL ? ', last ' + period + ' days.' : '. Sample figures, last 30 days.');
     var conv = (O >= 5 && E >= 5) ? Math.round(E / O * 100) + '%' : '';
     var share = (O >= 5 && S >= 5) ? Math.round(O / S * 100) + '%' : '';
     el.innerHTML =
@@ -9405,7 +9341,7 @@ button.pa-grow{cursor:pointer}
   }
 
   function draw(){
-    L = Q.link(it) + (TOUR ? '&tab=family' : '');   // a tour guest is after things to do: the guide opens on that tab
+    L = Q.link(it);
     var inp = $('paLink'); if(inp) inp.value = L;
     var dl = $('paDl'); if(dl) dl.setAttribute('download', Q.fileName(it));
     paint(); stat(); offers();
@@ -9505,78 +9441,11 @@ button.pa-grow{cursor:pointer}
     [CODE, DAT, OFF, more].forEach(function(n){ box.appendChild(n); });
   }
   layout();
-  /* A tour company sends the same code between booking and tour day. The room offers do not fit it. */
-  if(TOUR){
-    var put = function(sel, t){ var n = view.querySelector(sel); if(n) n.textContent = t; };
-    put('.sec-h h2', 'Before the tour');
-    put('.sec-h p', 'The code and message your booking system sends once a guest has booked: things to do before tour day, on your guide.');
-    put('.pa-hero-t', 'Send this to every guest after they book');
-    put('#paDataCard .title .l', 'Before their tour');
-    put('.pa-datacap', 'Counted from guide opens through this link or code. Counts only, never an individual. Anything under 5 reads as fewer than 5.');
-    var st = view.querySelector('.pa-steps');
-    if(st) st.innerHTML = '<li><b>Open the confirmation or reminder template</b> in your booking system.</li><li><b>Paste the email text,</b> or put the link behind a button such as &ldquo;Things to do before your tour&rdquo;.</li><li><b>Set it to go out right after booking,</b> and once more a few days before the tour if you like.</li><li><b>Send yourself a test</b> and open the link on your phone.</li>';
-    put('#paAutoCard .qr-lead', 'Most booking systems send a confirmation by themselves. Add the link there once and every booking gets it.');
-    var sys = view.querySelector('.pa-sys'); if(sys) sys.hidden = true;
-    OFF.hidden = true;
-    var tb0 = document.querySelector('.viewtabs button[data-view="prearrival"]'); if(tb0) tb0.textContent = 'Before the tour';
-  }
 
   /* boot on first open, same as the QR codes tab: the library is never fetched for an operator who never looks */
   var started = false;
   function boot(){ if(started) return; started = true; Q.ready().then(draw); }
   var tab = document.querySelector('.viewtabs button[data-view="prearrival"]');
-  if(tab) tab.addEventListener('click', boot);
-  if(!view.hidden) boot();
-})();
-</script>
-<style>
-.at-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;margin-top:14px}
-.at-h{margin:22px 0 4px;font-size:15px;color:var(--ink)}
-.at-f{display:block;margin:10px 0}
-.at-f span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
-.at-phone .ph-lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
-.at-phone .ph-lab i{width:7px;height:7px;border-radius:50%;background:var(--good)}
-.at-phone iframe{display:block;width:100%;height:690px;margin-top:8px;border:8px solid #16211f;border-radius:30px;background:#0b485b}
-@media (max-width:900px){.at-grid{grid-template-columns:minmax(0,1fr)}}
-</style>
-<script>
-/* ============ AFTER THE TOUR TAB (2026-12-30) ============
-   One code to /thanks/<slug>: a thank you, the review links, then the guide (?u=after-tour, so its opens count like any
-   other code). thanks.html reads the links from partner-config/<slug>.json. Here they are a draft kept in this browser. */
-(function(){
-  var view = document.getElementById('view-aftertour'), Q = window.OS_QR, C = window.OS_SEGCFG || {};
-  if(!view || !Q || window.OS_SEG !== 'tours') return;
-  function $(id){ return document.getElementById(id); }
-  var OK = { google:/^https:\/\/([\w-]+\.)*(google\.com|g\.page|goo\.gl)\//, tripadvisor:/^https:\/\/([\w-]+\.)*tripadvisor\.com\// };
-  var F = { google:'atGoogle', tripadvisor:'atTrip' }, cfg = {}, frame = $('atFrame');
-  function slug(){ return Q.isLive() ? String(window.OS_SLUG).trim().toLowerCase() : C.slug; }
-  function key(){ return 'os_aftertour_v1_' + slug(); }
-  function vals(){ var o = {}; Object.keys(F).forEach(function(k){ var v = $(F[k]).value.trim(); if(v) o[k] = v; }); return o; }
-  function show(){
-    var v = vals(), bad = Object.keys(v).filter(function(k){ return !OK[k].test(v[k]); });
-    $('atWarn').textContent = bad.length ? 'That does not look like a ' + (bad[0] === 'google' ? 'Google' : 'Tripadvisor') + ' link. It should start with https://' : '';
-    $('atSend').href = 'mailto:aloha@oceansafety.app?subject=' + encodeURIComponent('Review links for ' + slug()) + '&body=' + encodeURIComponent('Google: ' + (v.google || '') + '\nTripadvisor: ' + (v.tripadvisor || ''));
-    try{ frame.contentWindow.postMessage({ type:'os:thanks', cfg:Object.assign({}, cfg, { review_google:v.google, review_tripadvisor:v.tripadvisor }) }, location.origin); }catch(e){}
-  }
-  function start(){
-    var L = Q.SITE + '/thanks/' + slug();
-    $('atLink').value = L; $('atOpen').href = L;
-    fetch('partner-config/' + encodeURIComponent(slug()) + '.json').then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }).then(function(c){
-      cfg = c || {};
-      var d = null; try{ d = JSON.parse(localStorage.getItem(key())); }catch(e){}
-      Object.keys(F).forEach(function(k){ $(F[k]).value = (d || cfg.thanks || {})[k] || ''; });
-      frame.onload = show; frame.src = '/thanks/' + slug() + '?preview=1';
-    });
-    Q.render(L).then(function(p){ $('atPic').innerHTML = '<img alt="After the tour QR code" src="' + p + '">'; $('atDl').href = p; $('atDl').download = slug() + '-after-tour-qr.png'; })
-      .catch(function(){ $('atPic').innerHTML = '<div class="qr-ph">The code could not be drawn here. Reload the page to try again.</div>'; });
-  }
-  view.addEventListener('input', function(){ try{ localStorage.setItem(key(), JSON.stringify(vals())); }catch(e){} show(); });
-  $('atCopy').addEventListener('click', function(){
-    var L = $('atLink').value;
-    (navigator.clipboard ? navigator.clipboard.writeText(L) : Promise.reject()).then(function(){ $('atNote').textContent = 'Link copied.'; }, function(){ window.prompt('Copy this', L); });
-  });
-  var on = false, tab = document.querySelector('.viewtabs button[data-view="aftertour"]');
-  function boot(){ if(!on){ on = true; start(); } }
   if(tab) tab.addEventListener('click', boot);
   if(!view.hidden) boot();
 })();

@@ -127,6 +127,7 @@
 /shop-demo   /portal-demo/dashboard.html   301
 # A tour company's side of the same store, and the thank you and review pop up its guests get from the QR code (/thanks/<slug>).
 /tourdemo    /portal-demo/tour.html        301
+/tour-company  /portal-demo/tour.html      301
 /thanks/*    /thanks.html                  200
 /api/tour-report   /.netlify/functions/tour-report   200
 
@@ -181,7 +182,6 @@
 /rental     /dashboard.html?seg=pm          200
 /concierge  /dashboard.html?seg=concierge   200
 /fleet      /dashboard.html?seg=cars        200
-/tour-company  /dashboard.html?seg=tours    200
 # Old filenames keep working for any link already pasted somewhere.
 /operator-console.html              /hotel       301
 /stay-close-operator-dashboard.html /timeshare   301

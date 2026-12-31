@@ -1,7 +1,8 @@
 /* store-tours.js: the Store dashboard of a tour company (partners.segment = 'tours').
  *
  * One page, tour.html, in portal-shop/ (what signed in partners use), portal/ and portal-demo/ (opened by /tourdemo).
- * All three load this file. Its parts (the fourth, Rentals, is assets/store-rentals.js):
+ * All three load this file. Its parts (Rentals is assets/store-rentals.js, how it looks and moves is assets/store-flow.js):
+ *   Home             three things to set up, each on a sheet, and the code to show a guest
  *   After the tour   one QR code to /thanks/<slug>, the review links and the thank you words, with the guest's phone beside them
  *   Before the tour  one link to the guide on things to do, with an email and a text for the company's own booking system
  *   Monthly report   /api/tour-report: totals only, no row under 10 people
@@ -39,7 +40,69 @@
 .tr-row b{text-align:right}
 textarea.tr-tall{min-height:270px}
 @media (max-width:820px){.tr-grid{grid-template-columns:minmax(0,1fr)}.tr-phone{position:static}}
-@media (max-width:640px){.bar{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}.nav{width:100%;flex-wrap:nowrap;overflow-x:auto}.nav a{white-space:nowrap;padding:7px 8px}}`;
+.tr-acts .btn[aria-disabled]{opacity:.5;cursor:default}`;
+
+  const HOME = `
+<h1 id="hName"></h1>
+<p class="muted small" id="hIsl" style="margin:2px 2px 14px"></p>
+<div id="hSetup"></div>
+<div class="card fl-list" id="hRows"></div>`;
+
+  const TICK = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+  const row = (id, title, sub, o) => `<button type="button" class="fl-row${o && o.done ? ' ok' : ''}" id="${id}">${o && 'done' in o ? TICK : ''}<span>${title}<small>${sub}</small></span></button>`;
+  const flag = { get(k) { try { return localStorage.getItem(k) === '1'; } catch (_) { return false; } }, set(k) { try { localStorage.setItem(k, '1'); } catch (_) {} } };
+
+  // Saves to the company's own row. Returns what went wrong, or nothing.
+  async function saveRow(p, v) {
+    if (window.OCEANSAFE_DEMO) { Object.assign(p, v); return ''; }
+    const { data, error } = await sb.from('partners').update(v).eq('id', p.id).select('id').then((r) => r, (e) => ({ error: e }));
+    // No row back means the update matched nothing. That is a failure, not a save.
+    if (error || !data || !data.length) return error && error.code === '23514' ? 'One of the links was not accepted. Nothing was saved.' : 'That did not save. Reload the page and try again.';
+    Object.assign(p, v); return '';
+  }
+  // One field on a sheet. check(value) returns what is wrong with it, or nothing.
+  function ask(p, o, done) {
+    osFlow.sheet(o.title, `<p class="muted small" style="margin:0">${o.text}</p><label class="f" for="askV">${o.label}</label><input id="askV" ${o.attr}><div id="askM" class="msg hide" role="status"></div><div class="tr-acts"><button type="button" class="btn primary" id="askS">Save</button></div>`, (box, close) => {
+      const inp = box.querySelector('#askV'), btn = box.querySelector('#askS'), msg = box.querySelector('#askM');
+      inp.value = p[o.col] || '';
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') btn.click(); });
+      btn.onclick = async () => {
+        const v = inp.value.trim(), bad = o.check(v); if (bad) return toast(msg, 'err', bad);
+        btn.disabled = true; const err = await saveRow(p, { [o.col]: v }); btn.disabled = false;
+        if (err) return toast(msg, 'err', err);
+        close(); done();
+      };
+    });
+  }
+  const askPhone = (p, done) => ask(p, { col: 'phone', title: 'Your phone number', text: 'Guests call it to reserve gear. It is shown on your guest pages.', label: 'Phone number', attr: 'type="tel" autocomplete="tel" maxlength="40" placeholder="(808) 555-0100"',
+    check: (v) => { const n = v.replace(/\D/g, '').length; return n < 10 || n > 15 ? 'Please give the whole number, with its area code.' : ''; } }, done);
+  const askGoogle = (p, done) => ask(p, { col: 'review_google', title: 'Google review link', text: 'In your Google Business Profile choose Read reviews, then Get more reviews, and copy the link.', label: 'Link', attr: 'type="url" autocomplete="off" maxlength="500" placeholder="https://g.page/r/..."',
+    check: (v) => (OK.google.test(v) ? '' : BAD.google) }, done);
+
+  function home(p) {
+    const isl = ISLAND[p.island], root = byId('tour'), here = () => byId('hSetup') && home(p), sent = 'os_tour_sent_' + p.id;
+    byId('hName').textContent = p.name;
+    byId('hIsl').textContent = isl ? 'Your guests see the map of ' + isl + '. If that is the wrong island, tell OceanSafe before you print a code.' : 'Your island is not set. Tell OceanSafe before you print a code.';
+    const steps = [
+      { id: 'sPhone', done: !!p.phone, title: 'Add your phone number', sub: p.phone ? esc(p.phone) : 'So guests can call you to reserve gear', go: () => askPhone(p, here) },
+      { id: 'sGoogle', done: !!p.review_google, title: 'Add your Google review link', sub: p.review_google ? 'Guests get it after the tour' : 'The button on your thank you page', go: () => askGoogle(p, here) },
+      { id: 'sSend', done: flag.get(sent), title: 'Put the message in your booking system', sub: 'Every new booking gets your guide', go: () => { location.hash = 'before'; } },
+    ];
+    const n = steps.filter((s) => s.done).length, all = n === steps.length;
+    byId('hSetup').innerHTML = (all ? '' : `<h2 style="margin:0 2px">Set up, ${n} of ${steps.length} done</h2><div class="fl-prog"><i style="width:${n / steps.length * 100}%"></i></div>`)
+      + '<div class="card fl-list">' + steps.map((s) => row(s.id, s.title, s.sub, s)).join('') + '</div>';
+    steps.forEach((s) => { byId(s.id).onclick = s.go; });
+    // An app on the home screen of an iPhone keeps a sign in of its own.
+    const prompt = typeof osDeferredInstall !== 'undefined' && osDeferredInstall, ios = typeof osIOS === 'function' && osIOS(), can = (prompt || ios) && !(typeof osStandalone === 'function' && osStandalone());
+    byId('hRows').innerHTML = row('gShow', 'Show your code to a guest', 'Large, for the boat or the check in table') + row('gGear', 'Rental gear', 'Optional: snorkel sets, boards, chairs')
+      + (can ? row('gApp', 'Put this page on your phone', 'It opens like an app') : '');
+    byId('gShow').onclick = () => osFlow.sheet('After the tour', '<img id="shQr" alt="QR code of your thank you page" style="display:block;width:min(100%,340px);margin:0 auto"><p class="muted small" style="text-align:center;margin:0">Guests scan it with their camera.</p>', () => code(SITE + '/thanks/' + p.slug, 'shQr'));
+    byId('gGear').onclick = () => { location.hash = 'rentals'; };
+    if (byId('gApp')) byId('gApp').onclick = async () => {
+      if (prompt) { try { await prompt.prompt(); } catch (_) {} osDeferredInstall = null; return here(); }
+      osFlow.sheet('Put this page on your phone', '<p style="margin:0;line-height:1.6">1. Tap the Share button in Safari.<br>2. Choose <b>Add to Home Screen</b>.<br>3. Open it there and sign in once more with your email and your password.</p><p class="muted small">No password yet? Choose the link by email on the sign in page.</p>', () => {});
+    };
+  }
 
   const AFTER = `
 <h1>After the tour</h1>
@@ -97,11 +160,13 @@ textarea.tr-tall{min-height:270px}
     }));
   }
   // Plain black on white with the full quiet zone: this one gets printed small and scanned on a moving boat.
+  // On a preview the code opens the preview, so it is no code to print: nothing to download there.
   function code(link, img, dl, file) {
-    byId(dl).download = file;
+    const d = dl && byId(dl), test = SITE !== 'https://oceansafety.app';
+    if (d && test) { d.textContent = 'Test code, not for print'; d.setAttribute('aria-disabled', 'true'); } else if (d) d.download = file;
     if (!window.QRCode) { byId(img).alt = 'The code could not be drawn. Reload the page to try again.'; return; }
     QRCode.toDataURL(link, { margin: 4, width: 1200, errorCorrectionLevel: 'M' }, (e, png) => {
-      if (e) return; byId(img).src = png; byId(dl).href = png;
+      if (e || !byId(img)) return; byId(img).src = png; if (d && !test) d.href = png;
     });
   }
 
@@ -127,12 +192,9 @@ textarea.tr-tall{min-height:270px}
       if (!check(true)) return toast(msg, 'err', 'Please fix the link above first. Nothing was saved.');
       if (window.OCEANSAFE_DEMO) return toast(msg, 'info', 'This is the demo, so nothing is saved. On a real account guests see the change right away.');
       btn.disabled = true; toast(msg, 'info', 'Saving');
-      const v = vals();
-      const { data, error } = await sb.from('partners').update(v).eq('id', p.id).select('id').then((r) => r, (e) => ({ error: e }));
+      const err = await saveRow(p, vals());
       btn.disabled = false;
-      // No row back means the update matched nothing. That is a failure, not a save.
-      if (error || !data || !data.length) return toast(msg, 'err', error && error.code === '23514' ? 'One of the links was not accepted. Nothing was saved.' : 'That did not save. Reload the page and try again.');
-      Object.assign(p, v);
+      if (err) return toast(msg, 'err', err);
       toast(msg, 'ok', 'Saved. Guests see it from now on.');
     });
   }
@@ -144,6 +206,7 @@ textarea.tr-tall{min-height:270px}
     code(link, 'bQr', 'bDl', p.slug + '-before-the-tour-qr.png');
     byId('bSubj').value = 'Things to do before your tour with ' + p.name;
     byId('bMail').value = 'Aloha,\n\nYou are booked with ' + p.name + '. While you wait for tour day, open our free guide to ' + where + ': beaches with live ocean conditions, trails, food and family stops, all on one map.\n\nOpen it here: ' + link + '\n\nWe decide about your tour ourselves, so please go by our messages on the day.\n\nSee you soon,\n' + p.name;
+    document.querySelectorAll('#tour [data-copy=bMail],#tour [data-copy=bText]').forEach((b) => b.addEventListener('click', () => flag.set('os_tour_sent_' + p.id)));
     byId('bText').value = 'Aloha from ' + p.name + '! Things to do before your tour, with live ocean conditions: ' + link;
   }
 
@@ -181,11 +244,14 @@ textarea.tr-tall{min-height:270px}
 
   window.osTourPage = function (p) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    const root = byId('tour'), PARTS = { after: [AFTER, after], before: [BEFORE, before], report: [REPORT, report], ...(window.osRentalsPart ? { rentals: osRentalsPart } : {}) };
+    const root = byId('tour'), PARTS = { home: [HOME, home], after: [AFTER, after], before: [BEFORE, before], report: [REPORT, report], ...(window.osRentalsPart ? { rentals: osRentalsPart } : {}) };
+    const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('a[data-part]')]; let was = -1;
+    osFlow.start(nav);
     const go = () => {
-      const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'after';
-      document.querySelectorAll('.nav a[data-part]').forEach((a) => a.classList.toggle('on', a.dataset.part === k));
-      root.innerHTML = PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code }); copyButtons(root); scrollTo(0, 0);
+      const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home', i = tabs.findIndex((a) => a.dataset.part === k);
+      tabs.forEach((a) => { const on = a.dataset.part === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      root.innerHTML = PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go }); copyButtons(root); scrollTo(0, 0);
+      osFlow.enter(root, was < 0 ? 0 : Math.sign(i - was)); was = i;
     };
     addEventListener('hashchange', go); go();
   };

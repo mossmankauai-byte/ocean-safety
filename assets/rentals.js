@@ -56,15 +56,17 @@ window.osRentals = (function () {
     try { list = isDemo ? demo.get().filter((x) => x.active) : await rpc('get_partner_products', p.slug); } catch (_) { return; }
     list = (list || []).map((x) => ({ ...x, ...parse(x.title) })).filter((x) => x.hours && x.price_cents > 0);
     if (!list.length) return;
+    // Paying in the app is for the islands we sell on (SELLABLE_ISLANDS in index.html). Elsewhere, and for a company without Square, a guest calls.
+    // With neither there is no way to reserve, so there is no button either. &pay=1 shows the demo the way it is on Kauaʻi.
+    const canPay = isDemo ? /[?&]pay=1/.test(location.search) : p.can_buy && typeof _islandSellable === 'function' && _islandSellable();
+    const tel = String(p.phone || '').replace(/[^+\d]/g, '');
+    if (!canPay && !tel) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const count = (name, x) => { try { window.posthog && posthog.capture(name, { item: x ? x.title : '' }); } catch (_) {} };
-    // Paying in the app is for the islands we sell on (SELLABLE_ISLANDS in index.html). Elsewhere, and for a company without Square, a guest calls.
-    const canPay = isDemo || (p.can_buy && typeof _islandSellable === 'function' && _islandSellable());
-    const tel = String(p.phone || '').replace(/[^+\d]/g, '');
     const paint = (html) => { $('sc').style.display = ''; $('sc').innerHTML = '<div class="rn" id="rn">' + html + '</div>'; $('sc').scrollTop = 0; $('sheet').classList.add('on'); $('overlay').classList.add('on'); };
 
     function shelf() {
-      paint(`<h2>Rent gear from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need and reserve it with ' + esc(p.name) + '.'}</p>`
+      paint(`<h2>Rent gear from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need, then call ' + esc(p.name) + ' to reserve it.'}</p>`
         + list.map((x, i) => `<button type="button" class="rn-it" data-i="${i}">${/^https:\/\//.test(x.image_url || '') ? `<img src="${esc(x.image_url)}" alt="">` : `<i aria-hidden="true">${esc(x.name[0])}</i>`}<span>${esc(x.name)}<small>${esc(x.len)}</small></span><b>${money(x.price_cents)}</b></button>`).join('')
         + `<p style="margin-top:14px">Rented by ${esc(p.name)}, not by OceanSafe.</p>`);
       $('rn').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => one(list[b.dataset.i]); });
@@ -81,7 +83,7 @@ window.osRentals = (function () {
         + `<div class="rn-due" id="rnDue" aria-live="polite"></div>`
         + (halt ? `<p style="margin-top:14px"><b>${esc(halt.ev || 'A weather alert')} in force.</b> Gear can be rented again once it is over.</p>`
           : canPay ? '<button type="button" class="rn-go" id="rnGo"></button>'
-            : tel ? `<a class="rn-go" href="tel:${tel}">Call ${esc(p.phone)} to reserve</a>` : `<p style="margin-top:14px"><b>Ask ${esc(p.name)} at check in to reserve.</b></p>`)
+            : `<div class="rn-due" style="margin-top:10px;background:#e8f1f3;color:#16211f"><b>Nothing is reserved until you call.</b> Say: <span id="rnSay"></span></div><a class="rn-go" id="rnTel" href="tel:${tel}">Call ${esc(p.phone)}</a>`)
         + `<div class="rn-msg" id="rnMsg" role="status"></div><p>Going in the water? Check your beach on the map first, on the day. Sizes, deposits and late returns are up to ${esc(p.name)}.</p>`);
       $('rn').querySelector('.rn-back').onclick = shelf;
       let due = null;
@@ -89,10 +91,12 @@ window.osRentals = (function () {
         const d = $('rnD').value, from = d ? at(d, $('rnT').value) : null, good = from && from > Date.now() && d <= today(30);
         due = good ? new Date(+from + x.hours * 36e5) : null;
         $('rnDue').innerHTML = good ? `Pick up <b>${say(from)}</b><br>Bring back by <b>${say(due)}</b>` : 'Pick a time later than now, within the next 30 days.';
+        if ($('rnSay')) $('rnSay').textContent = good ? `${$('rnQ').value} x ${x.name} for ${x.len}, picked up ${say(from)}` : 'which gear, how many and when';
         if ($('rnGo')) { $('rnGo').textContent = `Pay ${money(x.price_cents * $('rnQ').value)}`; $('rnGo').disabled = !good; }
       };
       ['rnQ', 'rnT', 'rnD'].forEach((id) => $(id).addEventListener('change', sum)); sum();
       count('rental_view', x);
+      if ($('rnTel')) $('rnTel').onclick = () => count('rental_call', x);
       if ($('rnGo')) $('rnGo').onclick = async () => {
         const go = $('rnGo'), msg = (t) => { if ($('rnMsg')) $('rnMsg').textContent = t; };
         sum(); if (!due) return;

@@ -7761,9 +7761,13 @@ function renderHikes(){
 // can see where every listed tour actually starts. A tour that picks guests up, or that leaves from
 // more than one place, has no coordinates and no pin. Nor has a tour out of its season.
 let tourMkrs={};
+// The guests of a tour company are never offered another company's tour: no Tours tab, pins, picks, plan slot, Viator block or
+// Sponsored pin. The three links on its Store dashboard say so in ?u=, before its row has landed. Beaches and alerts stay as they are.
+const _NT_LINK=(function(){ try{ const q=new URLSearchParams(location.search); return !!q.get('ref') && /^(before-tour|after-tour|rentals)$/.test(q.get('u')||''); }catch(e){ return false; } })();
+function _noTours(){ return _NT_LINK || window._partnerSeg==='tours'; }
 function renderTours(){
   Object.values(tourMkrs).forEach(m=>m.remove()); tourMkrs={};
-  if(window._activeTab !== 'tours') return;
+  if(window._activeTab !== 'tours' || _noTours()) return;
   (TOURS_LIBRARY||[]).forEach(t=>{
     if(typeof t.lat!=='number' || typeof t.lon!=='number' || (_tourRuns(t)||{}).level==='no') return;
     const mk=L.marker([t.lat,t.lon],{icon:mkTourIcon(t),zIndexOffset:200}).addTo(map);
@@ -8977,7 +8981,7 @@ function _tourFirstDay(){
   return TOURS_LIBRARY.some(t => { const m = matchTour(t, c); return m.level !== 'no' && !m.badge; }) ? 0 : 1;
 }
 function openToursSheet(day){
-  if(window.OS_WIDGET) return;   // nothing is sold inside the widget
+  if(window.OS_WIDGET || _noTours()) return;   // nothing is sold inside the widget
   selectTourDate(day == null ? _tourFirstDay() : day);
   document.getElementById('sheet').classList.add('on');
   document.getElementById('overlay').classList.add('on');
@@ -9224,7 +9228,7 @@ function buildPlanDay(){
     if(late) slots.push({when:'Late morning',kind:late.kind,ref:late.ref});
   }
   var lf=_planChoose(_planSavedFirst(_planPlaces(FOODS,'lunch'),'food')); if(lf) slots.push({when:'Lunch',kind:'food',ref:lf});
-  var t=_planTours && !window.OS_WIDGET && pickFeaturedTour(c), noon=t?{when:'Afternoon',kind:'tour',ref:t}:_planAfternoon(slots); if(noon) slots.push(noon);
+  var t=_planTours && !window.OS_WIDGET && !_noTours() && pickFeaturedTour(c), noon=t?{when:'Afternoon',kind:'tour',ref:t}:_planAfternoon(slots); if(noon) slots.push(noon);
   var usedFood=slots.filter(function(s){return s.kind==='food';}).map(function(s){return s.ref.id;});
   var dfAll=_planPlaces(FOODS,'dinner'), dfNew=dfAll.filter(function(x){return usedFood.indexOf(x.id)<0;});   // the lunch place again only when nothing else is open
   var df=_planChoose(_planSavedFirst(dfNew.length?dfNew:dfAll,'food')); if(df) slots.push({when:'Evening',kind:'food',ref:df});
@@ -9331,14 +9335,14 @@ function _planWhy(){
   if(!nw && c.nws_soon) sub+=' '+nwsSayAhead(c.nws_soon);
   if(nwsUn()) sub+=' '+nwsUn();
   if(anySaved) sub+=' <span>Your saved spots come first.</span>';
-  if(_planTours && !window.OS_WIDGET) sub+=' <span>Tours woven in where they fit.</span>';
+  if(_planTours && !window.OS_WIDGET && !_noTours()) sub+=' <span>Tours woven in where they fit.</span>';
   return '<div class="plan-why '+tone+'"><span class="plan-why-dot"></span><div><b>'+title+'</b><p>'+sub+'</p></div></div>';
 }
 // Optional guided pick, shown only after the plan and only when the tour itself rates a yes
 // for the day. Never on the water check card, always disclosed.
 function _planOffer(){
   if(window.OS_WIDGET) return '';   // no tour offer or price inside the widget
-  if(_planTours || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length || nwsHalt(_planDay)) return '';
+  if(_planTours || _noTours() || typeof TOURS_LIBRARY==='undefined' || !TOURS_LIBRARY.length || nwsHalt(_planDay)) return '';
   if(_planDayOutlook()==='unknown') return '';
   // Follow the water call: when the card is not a calm green, only land or air tours qualify.
   var c=getDayConditions(_planDay), calm=_planWhyTone()==='good', t=null, m=null;
@@ -11405,7 +11409,7 @@ function openSheet(id){
   const _bcDot = {green:'#16a34a', amber:'#d97706', red:'#b91c1c', grey:'#94a3b8'}[_bcV.k];
   const _bcName = (window._isCulture&&window._isCulture()&&window._cultureShortName)?_cultureEsc(_cultureShortName(b)):b.name;
   const _bcTip = b.tip ? `<div class="pc-near-h">Local tip</div><div class="pc-tip">${b.tip}</div>` : '';
-  const _bcTours = (!window.OS_WIDGET && !nwsHalt() && (pois || viatorBlock)) ? `<div class="pc-near-h">Tours and offers nearby</div>${pois?`<div class="prow">${pois}</div>`:''}${viatorBlock.replace('<div class="slbl">Nearby Tours</div>','')}` : '';
+  const _bcTours = _noTours() ? (window.OS_WIDGET || nwsHalt() ? '' : _tourDeskCard()) : (!window.OS_WIDGET && !nwsHalt() && (pois || viatorBlock)) ? `<div class="pc-near-h">Tours and offers nearby</div>${pois?`<div class="prow">${pois}</div>`:''}${viatorBlock.replace('<div class="slbl">Nearby Tours</div>','')}` : '';
   document.getElementById('sc').innerHTML=`
     <div class="hero">
       <img src="${_bphoto||''}" onerror="this.style.display='none'" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;display:${_bphoto?'block':'none'}"><div style="position:absolute;inset:0;background:${generativeBg(b)};z-index:-1"></div>
@@ -11477,7 +11481,7 @@ function openSheet(id){
   // Lazy-load Viator widget script. We re-append on every open so the widget rescans the freshly-injected divs.
   // Old tags are removed first to keep the document head tidy.
   document.querySelectorAll('script[data-vi-script]').forEach(s=>s.remove());
-  if(window.OS_WIDGET || !_bcTours) return;   // no tour block, so no tour script
+  if(window.OS_WIDGET || !_bcTours || _noTours()) return;   // no tour block, so no tour script
   const vs = document.createElement('script');
   vs.src = 'https://www.viator.com/orion/partner/widget.js';
   vs.async = true;
@@ -12232,7 +12236,7 @@ function applyPartnerMode(){
   // Every mode (organic, affiliate, creator, non-sellable islands) shows both tabs:
   // Beaches · Trails · Family · Tours · Plan · Town. `_cr` still gates the Shop tab below.
   if(plan) plan.style.display = '';
-  if(toursTab) toursTab.style.display = '';
+  if(toursTab) toursTab.style.display = _noTours() ? 'none' : '';
   var shopTab=document.querySelector('#tabs .tab[data-tab="shop"]');
   // Creator links drop the Shop tab entirely — creator traffic funnels to Tours (their commission),
   // not the Amazon shop. Organic loads DROP Shop too (2026-07-18): Tours owns the organic commerce
@@ -12663,7 +12667,7 @@ function renderOutlookSheet(){
 
   // Top tour pick for the selected region's conditions — uses the same scorer as the Activities tab,
   // and the card opens the full tours sheet (with the GetYourGuide booking widget) on tap.
-  const featured = (!window.OS_WIDGET && typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
+  const featured = (!window.OS_WIDGET && !_noTours() && typeof TOURS_LIBRARY !== 'undefined' && typeof pickFeaturedTour === 'function')
     ? pickFeaturedTour(c) : null;
   const featuredMatch = featured ? matchTour(featured, c) : null;
   const featuredColor = featured ? (featured.color || 'var(--ocean)') : 'var(--ocean)';
@@ -15225,10 +15229,16 @@ window._partnerSeg = null;
     .then(function(r){return r.ok?r.json():null})
     .then(function(d){ var row=Array.isArray(d)?d[0]:d;
       if(row&&row.segment==='retail'){ window._partnerSeg='retail'; if(typeof applyPartnerMode==='function') applyPartnerMode(); }
-      if(slug==='your-tours') row={slug:slug,name:'Your Tour Company',island:'maui',segment:'tours'};   // the demo on /tourdemo
-      if(row&&row.segment==='tours') _rentalsLoad(row); })
+      if(slug==='your-tours') row={slug:slug,name:'Your Tour Company',island:'maui',segment:'tours',phone:'(808) 555-0100'};   // the demo on /tourdemo
+      if(row&&row.segment==='tours'){ window._partnerSeg='tours'; _noToursNow(); _rentalsLoad(row); } })
     .catch(function(){});
 }catch(e){} })();
+// The row can land after the tabs, a tour link or the Town pins are drawn: take what is there away again.
+function _noToursNow(){
+  try{ applyPartnerMode(); }catch(e){}
+  try{ renderTours(); if(window._activeTab==='tours') document.querySelector('#tabs .tab[data-tab="beaches"]').click(); }catch(e){}
+  try{ if((window._townListings||[]).some(function(x){ return x && x.placement==='paid'; })) _townInject(window._townListings); }catch(e){}
+}
 // Gear to rent from a tour company, for the guests of its own link only: assets/rentals.js.
 function _rentalsLoad(row){
   var s=document.createElement('script'); s.src='/assets/rentals.js';
@@ -15534,6 +15544,7 @@ function _townInject(rows){
     if(!row || !row.slug || !row.name) return;
     var lat=+row.lat, lon=+row.lon;
     if(!isFinite(lat) || !isFinite(lon) || (lat===0 && lon===0)) return;
+    if(row.placement === 'paid' && _noTours()) return;
     var arr = _townTargetArray(row.category);
     if(!arr) return;
     arr.push(_townToPoi(row)); n++;
