@@ -60,6 +60,7 @@ INPUTS = {
         "ph.js",
         "favicon.ico",
         "tests/thanks/*",
+        "tests/rentals/*",
         "netlify/functions/tour-report.mjs",
         "netlify/functions/os-detail.mjs",
         "portal/*",

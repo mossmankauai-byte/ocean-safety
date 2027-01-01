@@ -127,6 +127,13 @@ jobs:
           node tests/thanks/run.mjs
           python3 .github/checks/gate-plan.py --verify thanks "$GATE_READS"
 
+      - name: Gear to rent from a tour company · Rentals tab, Rent gear sheet in the app
+        if: steps.plan.outputs.thanks != 'false'
+        # Runs with the tour company step: the same pages, plus the guest's rental sheet in index.html.
+        env:
+          PLAYWRIGHT: ${{ github.workspace }}/.github/tools/node/node_modules/playwright
+        run: node tests/rentals/run.mjs
+
       - name: Main guard · the HTA review branch never merges into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:
