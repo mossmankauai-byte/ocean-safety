@@ -15229,7 +15229,7 @@ window._partnerSeg = null;
     .then(function(r){return r.ok?r.json():null})
     .then(function(d){ var row=Array.isArray(d)?d[0]:d;
       if(row&&row.segment==='retail'){ window._partnerSeg='retail'; if(typeof applyPartnerMode==='function') applyPartnerMode(); }
-      if(slug==='your-tours'){ var q=new URLSearchParams(location.search), nm=(q.get('for')||'').replace(/[^\p{L}\p{M}\d ʻ'&]/gu,'').trim().slice(0,40);   // the demo on /tourdemo, with the name ?for= gives it
+      if(slug==='your-tours'){ var q=new URLSearchParams(location.search), nm=(q.get('for')||'').replace(/[^\p{L}\p{M}\d ʻ'&]/gu,'').trim().slice(0,40);   // the sample company, with the name ?for= gives it
         row={slug:slug,name:nm||'Your Tour Company',island:(window.ACTIVE&&ACTIVE.slug)||'maui',segment:'tours',phone:'(808) 555-0100'}; }
       if(row&&row.segment==='tours'){ window._partnerSeg='tours'; window._tourName=String(row.name||'').slice(0,48); var w=document.querySelector('#welcomeChip b'); if(w&&_tourName) w.textContent=_tourName; _noToursNow(); _rentalsLoad(row); } })
     .catch(function(){});
