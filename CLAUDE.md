@@ -137,7 +137,7 @@ read at an offset around the hit.
   `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. A tour company
   has no card on the map, so its row links to the company. A lūʻau, a show or a garden has one (`ACTS`), so the lists of lūʻau, for children, for
   rain and for wheelchairs hold activity rows (`kind` is `act`). The helicopter list gives the days of past crashes and no count, and praises
-  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 from January 1, 2027 and its nights are those
+  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 since January 1, 2027 and its nights are those
   of November to January, the lūʻau of the Grand Hyatt is paused, and Tahiti Nui's listings disagree.
 - Most food rows on those lists hold no facts of their own since Dec 27 2026: a row without `src` takes its hours, phone and website from the place's
   card in `index.html`, and its town, its address and where and when its hours were read from `places` in `scripts/data/kauai_lists.json`. So when a

@@ -17,9 +17,13 @@
    "road": ["lumahai", "wainiha", "tunnels", "haena", "kee"],
    "warning": "On December 22 and 27, 2024 the County closed every beach on the north shore under one. On December 26, 2026 it advised people not to swim along north facing shores.",
    "shark": "Hanalei Bay was closed on November 5, 2025 and was still closed on November 7.",
+   "own": {
+    "lydgate": "The County closed Morgan's Pond, the rock walled pond here, on November 2, 2026 to clear logs and wood from Hurricane Lowell, and opened it again on November 24."
+   },
    "past": [
     {"when": "December 22 and 27, 2024", "text": "Under a High Surf Warning the County closed every beach on the north shore, from Kaʻakaʻaniu (Larsen's) to Keʻe and along the Nā Pali Coast.", "url": "https://www.kauai.gov/County-Press-Releases/All-Kaua%E2%80%98i-north-shore-beaches-closed-due-to-High-Surf-Warning-and-dangerous-ocean-conditions-12.27.24", "label": "County of Kauaʻi"},
     {"when": "November 5, 2025", "text": "Hanalei Bay was closed to swimming after a shark bite. It was still closed on November 7, because sharks were seen again.", "url": "https://www.kauai.gov/County-Press-Releases/UPDATE-Hanalei-Bay-closed-to-swimming-due-to-shark-bite", "label": "County of Kauaʻi"},
+    {"when": "November 2 to 24, 2026", "text": "The County closed Morgan's Pond at Lydgate Beach Park to clear logs and wood from Hurricane Lowell.", "url": "https://www.kauai.gov/County-Press-Releases/Morgans-Pond-at-Lydgate-Beach-Park-reopened-2026", "label": "County of Kauaʻi"},
     {"when": "December 26, 2026", "text": "Under a High Surf Warning the County advised no swimming along all north facing shores. That release was advice, not a closure.", "url": "https://www.kauai.gov/County-Press-Releases/Officials-advise-no-swimming-recreational-ocean-activities-on-north-facing-shores-Dec.-26-2026", "label": "County of Kauaʻi"}
    ],
    "post": [
@@ -88,8 +92,7 @@
    "rest": "The County's list can lag. It still named Miloliʻi Beach Park, which opened again on December 18, 2026.",
    "days": [
     {"id": "pohoiki", "say": "closed for upkeep on the third Thursday of the month", "shut": {"nth": [3, 3]}, "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "County schedule"},
-    {"id": "kahaluu", "say": "closed until 10am on the first Thursday of the month", "shut": {"nth": [3, 1]}, "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "County schedule"},
-    {"name": "State parks in Kona and Kohala", "ids": ["hapuna", "waialea", "kekaha_kai", "mahaiula", "makalawena", "kua_bay", "kiholo"], "say": "gates lock at 5pm on December 31, 2026", "until": "2026-12-31", "text": "Hāpuna Beach with Waialea Bay, Kekaha Kai with Kua Bay and Mahaiʻula, and Kīholo close early on Thursday, December 31, 2026. State Parks locks the gates at 5:00 PM, before sunset.", "url": "https://dlnr.hawaii.gov/dsp/", "label": "State Parks"}
+    {"id": "kahaluu", "say": "closed until 10am on the first Thursday of the month", "shut": {"nth": [3, 1]}, "url": "https://www.parks.hawaiicounty.gov/office-of-the-director/closure-dates-for-park-maintenance", "label": "County schedule"}
    ],
    "own": {
     "richardson": "The County closes this park in high surf, so look at its closures page (parks.hawaiicounty.gov) before you go while a surf alert is up.",
