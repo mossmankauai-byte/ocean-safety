@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="oceansafe-favicon.png">
+<link rel="stylesheet" href="portal.css">
+<title>OceanSafe Partners · Sign in</title>
+</head>
+<body>
+<!-- oceansafety.app/login: one door for every operator. There are two sign ins behind it: partner-auth (the Dashboards on HOME below)
+     and Supabase (the store). It tries the first, then the second, and opens the Dashboard of that business. The emailed link is the way
+     back in without a password: the address proves who they are, and the Dashboard then offers to set a password.
+     ?out=1 signs out of both. tests/login/run.mjs opens this page. -->
+<div class="center">
+  <div class="card" style="max-width:400px;width:100%">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+      <img src="oceansafe-favicon.png" alt="" style="width:30px;height:30px;border-radius:8px">
+      <b style="font-size:16px">OceanSafe&nbsp;Partners</b>
+    </div>
+    <h2 id="head" style="margin-bottom:6px">One moment</h2>
+    <p class="muted small" id="lead" style="margin:0 0 14px">Checking your sign in.</p>
+    <form id="form" class="hide">
+      <label class="f" for="email">Email</label>
+      <input id="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="you@yourbusiness.com" style="font-size:16px">
+      <label class="f" for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" style="font-size:16px">
+      <button id="signin" class="btn primary block" style="margin-top:14px;min-height:44px">Sign in</button>
+      <button type="button" id="send" class="btn ghost block" style="margin-top:8px;min-height:44px">Email me a sign in link</button>
+      <p class="muted small" style="margin:10px 0 0">Forgot your password, or never set one? Use the link. You can set a new password once you are in.</p>
+    </form>
+    <div id="pick" class="grid hide"></div>
+    <div id="msg" class="msg hide" role="status"></div>
+    <p class="muted small" style="margin:14px 0 0">Not a partner yet? <a href="/start">Start here</a>. Need a hand? <a href="mailto:nick@oceansafety.app">nick@oceansafety.app</a></p>
+  </div>
+</div>
+
+<script>const BY_LINK = /access_token=|token_hash=|[?&]code=/.test(location.href);</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js" integrity="sha384-B2duOBIryCXbX4eDE4BdJwtNkQMRQde3o6IsjfPW28E6aH1CYE96hHeZRG3zY56O" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  // Which Dashboard a business has, by its segment. Everything else is a store. Keep in step with OS_ROUTE_SEG in dashboard.html.
+  const HOME = { hotel: "/hotel", timeshare: "/timeshare", pm: "/rental", rental: "/rental", concierge: "/concierge", cars: "/fleet" };
+  const KEY = "os_console_session", FIRST = "os_console_first_token";      // both read by the sign in of dashboard.html
+  const home = (p) => (Object.hasOwn(HOME, p.segment || "") ? HOME[p.segment] : null);
+  const say = (h, p) => { el("head").textContent = h; el("lead").textContent = p; };
+  const show = (which) => ["form", "pick"].forEach((x) => el(x).classList.toggle("hide", x !== which));
+  const hush = () => el("msg").classList.add("hide");
+  const store = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
+  const ask = async (body) => {
+    const r = await fetch(CFG.FUNCTIONS_BASE + "/partner-auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) };
+  };
+  function form(note, kind) {
+    say("Sign in", "Your email and your password. We open the dashboard of your business.");
+    show("form");
+    if (note) toast(el("msg"), kind || "err", note); else hush();
+  }
+  const go = (session, partner) => {
+    localStorage.setItem(KEY, JSON.stringify({ session, partner }));
+    location.replace(home(partner) + "?ref=" + encodeURIComponent(partner.slug));
+  };
+
+  // Somebody whose email is proven by Supabase: find their business and open it.
+  async function enter(session) {
+    say("One moment", "Opening your dashboard."); show(null); hush();
+    try { await sb.rpc("claim_my_partner"); } catch (_) { /* the list below says what there is */ }
+    const { data, error } = await sb.from("partners").select("name,slug,segment,status,dashboard_token").eq("owner", session.user.id).order("created_at", { ascending: false });
+    if (error) return form("We could not read your account. Try again in a minute.");
+    if (!data.length) {
+      const email = session.user.email;
+      await sb.auth.signOut({ scope: "local" });
+      return form(`${email} has no business on OceanSafe. Use the email that we set you up with.`);
+    }
+    if (data.length === 1) return open(data[0]);
+    say("Which one?", "You run more than one business with this email.");
+    el("pick").replaceChildren(...data.map((p) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn ghost block"; b.style.minHeight = "44px"; b.textContent = p.name || p.slug;
+      b.addEventListener("click", () => { say("One moment", "Opening your dashboard."); show(null); open(p); });
+      return b;
+    }));
+    show("pick");
+  }
+  async function open(p) {
+    if (p.segment === "town_ad" && p.dashboard_token) return location.replace("/d/" + encodeURIComponent(p.dashboard_token));
+    if (!home(p)) return location.replace("dashboard.html");
+    let r; try { r = await ask({ action: "token", token: p.dashboard_token }); } catch (_) { r = {}; }
+    if (!r.ok || !r.session) return form(r.error || "We could not open your dashboard. Try again in a minute.");
+    // The Dashboard offers a password when it finds this, and forgets it.
+    if (BY_LINK) try { sessionStorage.setItem(FIRST, p.dashboard_token); localStorage.removeItem("os_pw_asked_" + p.slug); } catch (_) { /* no offer then */ }
+    go(r.session, r.partner);
+  }
+
+  async function start() {
+    if (new URLSearchParams(location.search).has("out")) {
+      localStorage.removeItem(KEY);
+      await sb.auth.signOut({ scope: "local" });
+      history.replaceState(null, "", location.pathname);
+      return form("You are signed out.", "ok");
+    }
+    const have = store(KEY);
+    if (have && have.session && !BY_LINK) {
+      try { const r = await ask({ action: "session", session: have.session }); if (r.ok && home(r.partner)) return go(have.session, r.partner); } catch (_) { /* ask them */ }
+    }
+    const session = await currentSession();
+    if (session) return enter(session);
+    form(BY_LINK ? "That link has run out or was used already. Ask for a new one." : "");
+  }
+
+  el("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = el("email").value.trim().toLowerCase(), password = el("pw").value;
+    if (!email || !password) return toast(el("msg"), "err", "Enter your email and your password, or use the sign in link.");
+    const btn = el("signin"); btn.disabled = true; btn.textContent = "Signing in"; hush();
+    let r, shop;
+    try {
+      r = await ask({ action: "login", slug: email, password });
+      if (r.ok && r.session && home(r.partner)) return go(r.session, r.partner);
+      if (email.includes("@")) shop = await sb.auth.signInWithPassword({ email, password });
+      if (shop && !shop.error) return await enter(shop.data.session);
+      toast(el("msg"), "err", r.ok ? "Your password is right. To open your store, use the sign in link once." : r.status === 429 ? r.error : "That email or password is not right. You can use the sign in link instead.");
+    } catch (_) { toast(el("msg"), "err", "We could not reach the server. Check your connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = "Sign in"; el("pw").value = ""; }
+  });
+  el("send").addEventListener("click", async () => {
+    const email = el("email").value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { el("email").focus(); return toast(el("msg"), "err", "Enter your email first."); }
+    el("send").disabled = true;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    el("send").disabled = false;
+    if (error) return toast(el("msg"), "err", error.message);
+    toast(el("msg"), "ok", `Check ${email} and tap the link. It opens your dashboard.`);
+  });
+  start();
+</script>
+</body>
+</html>

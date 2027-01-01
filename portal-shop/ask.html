@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="icon" type="image/png" href="oceansafe-favicon.png">
+<link rel="stylesheet" href="portal.css">
+<title>OceanSafe Partners · Ask for your numbers</title>
+</head>
+<body>
+<!-- How an operator connects ChatGPT or Claude. For every kind of Dashboard, so it needs no sign in and names no segment. -->
+<div class="bar"><img src="oceansafe-favicon.png" alt=""><b>OceanSafe</b><span class="sp"></span>
+  <nav class="nav"><a href="index.html">Dashboard</a></nav></div>
+<div class="wrap" style="max-width:720px">
+  <h1>Ask ChatGPT or Claude for your numbers</h1>
+  <p class="muted" style="margin:6px 0 0">Connect once. After that you just ask, in your own words.</p>
+
+  <div class="card" style="margin-top:16px">
+    <h2>1. Copy this address</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <input id="addr" readonly value="https://oceansafety.app/mcp/business" aria-label="Address of the connector" style="flex:1;min-width:220px">
+      <button class="btn primary" id="copy" style="min-height:44px">Copy</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>2. Add it to your assistant</h2>
+    <p style="margin:8px 0 4px"><b>Claude</b></p>
+    <div class="small">Open Connectors in the settings, press Add, choose Add custom connector, and paste the address. A free account can hold one.</div>
+    <p style="margin:14px 0 4px"><b>ChatGPT</b></p>
+    <div class="small">On the web, open Settings, then Apps, then Advanced settings, and turn on Developer mode. Press Create app and paste the address. ChatGPT asks for a paid plan, and on a work account an admin has to allow it.</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>3. Sign in and allow it</h2>
+    <div class="small" style="margin-top:6px">Use the email of your OceanSafe Dashboard. The same steps work for hotels, rentals, shops, car rentals and tours.</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Then ask</h2>
+    <ul class="small" style="line-height:1.9;margin:6px 0 0;padding-left:18px">
+      <li>How did my shop do this week against last week?</li>
+      <li>What sold most this month, and what should I reorder?</li>
+      <li>Is anything waiting for pickup?</li>
+      <li>How many guests opened our guide, and which beaches did they look at?</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>What it can see</h2>
+    <div class="small" style="margin-top:6px;line-height:1.6">Totals of your own business, and nothing else. It never sees a customer, an email or another business, and it cannot change anything. A guest count under 10 people is not shown. Your assistant keeps what it reads in your chat, under its own privacy rules. To stop, remove OceanSafe from its connectors.</div>
+  </div>
+</div>
+<script>
+  document.getElementById("copy").addEventListener("click", async (e) => {
+    const i = document.getElementById("addr");
+    try { await navigator.clipboard.writeText(i.value); } catch (_) { i.select(); document.execCommand("copy"); }
+    e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy"; }, 2000);
+  });
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@
 
 # Assistant connector (MCP) for ChatGPT, Claude and others: read only beach facts and readings
 /mcp            /.netlify/functions/mcp  200
+/mcp/business   /.netlify/functions/operator-mcp  200
 /api/events     /.netlify/functions/events  200
 /api/creator-provision   /.netlify/functions/creator-provision   200
 
@@ -97,6 +98,7 @@
 /api/os-users    /.netlify/functions/os-users    200
 /api/os-traffic  /.netlify/functions/os-traffic  200
 /api/os-detail   /.netlify/functions/os-detail   200
+/api/store-import   /.netlify/functions/store-import   200
 /api/os-ai       /.netlify/functions/os-ai       200
 /api/os-growth   /.netlify/functions/os-growth   200
 /api/ts-upgrade  /.netlify/functions/ts-upgrade  200
@@ -172,6 +174,8 @@
 # The clean routes are what operators were given and what is printed on cards.
 # They do not change; only the file behind them did.
 /review     /review.html                    200
+# One login for every operator. It opens the Dashboard of the business that signs in.
+/login      /portal-shop/login.html         302
 /hotel      /dashboard.html?seg=hotel       200
 /timeshare  /dashboard.html?seg=timeshare   200
 /rental     /dashboard.html?seg=pm          200

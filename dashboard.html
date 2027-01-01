@@ -1518,8 +1518,8 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
     <input id="osGatePw" name="password" type="password" autocomplete="current-password" required>
     <div class="err" id="osGateErr" role="alert" aria-live="polite"></div>
     <button type="submit" id="osGateBtn">Sign in</button>
-    <div class="foot">Forgotten it, or never set one? Email
-      <a href="mailto:nick@oceansafety.app">nick@oceansafety.app</a> and we&rsquo;ll send you a set-up link.</div>
+    <div class="foot">Forgotten it, or never set one? <a href="/portal-shop/login.html">Get a sign in link by email</a>, or write to
+      <a href="mailto:nick@oceansafety.app">nick@oceansafety.app</a>.</div>
   </form>
 </div>
 <script>
@@ -1704,6 +1704,14 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
           <button class="on" aria-pressed="true"><span class="pv sample"></span>Preview</button>
           <button class="off" aria-pressed="false" title="Enable after this property's telemetry is connected" disabled>Live data · connect telemetry</button>
         </div>
+        <a class="texbtn" id="osAcct" href="/portal-shop/login.html" style="text-decoration:none">Sign in</a>
+        <script>
+        /* The sample offers a way in, a signed in operator a way out. The login page does the signing out, of the store too. */
+        (function(){
+          function out(){ var a=document.getElementById('osAcct'); a.textContent='Sign out'; a.href='/portal-shop/login.html?out=1'; }
+          if(window.OS_AUTH) out(); else document.addEventListener('os-authed', out, {once:true});
+        })();
+        </script>
       </div>
 
       <div class="property">
@@ -2015,6 +2023,7 @@ details.meth .body{font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
       <span class="li"><span class="pv sample"></span> <b style="color:var(--sample)">Sample</b>: illustrative, no real source</span>
     </div>
     <p class="note" style="margin:10px 0 0"><b>Live now</b> tiles become real the day telemetry switches on; <b>In build</b> tiles need a small Worker change first. Sample window: 30-day month, ~300 units.</p>
+    <p class="note" style="margin:10px 0 0"><b>Ask for your numbers.</b> Connect ChatGPT or Claude once, then ask how many guests opened your guide. <a href="/portal-shop/ask.html" target="_blank" rel="noopener">How to connect</a></p>
 
     <!-- A · GUEST SESSIONS PER DAY (flagship, measurable at launch) -->
     <section>
@@ -6415,7 +6424,9 @@ window.osParseAff = function(v){
    keeps working, which is exactly what the dialog says.                                   */
 (function(){
   var FN = "https://arndnljtmjfsnzcpcuen.supabase.co/functions/v1/partner-auth";
-  document.addEventListener('os-authed', function(ev){
+  // The server can answer before this far down the page has arrived.
+  if(window.OS_AUTH) offer({detail: window.OS_AUTH.partner}); else document.addEventListener('os-authed', offer);
+  function offer(ev){
     var token = window.OS_FIRST_TOKEN;
     if(!token) return;                       // not an email arrival — nothing to offer
     var p = (ev && ev.detail) || {};
@@ -6464,7 +6475,7 @@ window.osParseAff = function(v){
         })
         .catch(function(){ setB.disabled = false; say('That didn’t work. Try again.', 'err'); });
     });
-  });
+  }
 })();
 </script>
 <script>
