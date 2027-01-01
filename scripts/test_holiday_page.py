@@ -172,7 +172,8 @@ def the_words(h, day, lead, who, table):
     ok(len(qa) >= 9 and [(q, re.sub(r"\s+", " ", a)) for q, a in qa] == page, f"{who}: the answers in the data for Google are not those on the page")
     SEEN["answers"] += len(qa); qa = dict(qa)
     ok("lock their gates early" not in str(qa) or day < D(2027, 1, 1), f"{who}: the parks that closed early on December 31, 2026 are still in an answer")
-    ok(day < D(2027, 1, 5) or "December 31, 2026" not in re.sub(r"Updated [A-Z]\w+ \d+, \d{4}", "", text(h)), f"{who}: December 31, 2026 is over")   # the stamp is the day of the run
+    # The day behind "Updated" is the day this check runs, also on the page of a later day.
+    ok(day < D(2027, 1, 5) or "December 31, 2026" not in re.sub(r"Updated \w+ \d+, \d{4}", "", text(h)), f"{who}: December 31, 2026 is over")
     if not lead:
         year = day.year
         ok(all(str(year) in s for s in (title, desc, h1, lede)), f"{who}: the page does not name the year {year}: {title}")
