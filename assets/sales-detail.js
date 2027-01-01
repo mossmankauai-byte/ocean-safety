@@ -280,6 +280,7 @@
       + tile(fmt(f[4]), 'Map code copied', ppl(f[5]))
       + tile(fmt(f[8]), 'Map code emailed', ppl(f[9]))
       + tile(fmt(f[6]), 'Small card code copied', ppl(f[7]))
+      + tile(fmt(f[10]), 'Post text copied or emailed', ppl(f[11]))
       + tile(fmt(live), 'Site tags with the map live', fmt(sum(2)) + ' map loads')
       + tile(fmt(sum(5)), 'Clicks into the full map', 'from a map widget')
       + '</div><h4>Sites using the map</h4>'

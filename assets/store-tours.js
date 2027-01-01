@@ -171,7 +171,7 @@ textarea.tr-tall{min-height:270px}
   }
 
   function after(p) {
-    const link = SITE + '/thanks/' + p.slug, frame = byId('aFrame');
+    const link = SITE + '/thanks/' + p.slug + (p.demo_q ? '?island=' + p.island + p.demo_q : ''), frame = byId('aFrame');
     byId('aLink').value = link; byId('aOpen').href = link;
     code(link, 'aQr', 'aDl', p.slug + '-after-the-tour-qr.png');
     if (p.status !== 'live' || p.disabled_at) byId('trOff').innerHTML = '<div class="msg info">Your account is not live yet. Until it is, the code shows a thank you without your name or links.</div>';
@@ -201,7 +201,7 @@ textarea.tr-tall{min-height:270px}
 
   function before(p) {
     const isl = ISLAND[p.island] ? p.island : 'maui', where = ISLAND[isl];
-    const link = SITE + '/?ref=' + p.slug + '&island=' + isl + '&u=before-tour&tab=family';
+    const link = SITE + '/?ref=' + p.slug + '&island=' + isl + '&u=before-tour&tab=family' + (p.demo_q || '');
     byId('bLink').value = link; byId('bOpen').href = link;
     code(link, 'bQr', 'bDl', p.slug + '-before-the-tour-qr.png');
     byId('bSubj').value = 'Things to do before your tour with ' + p.name;

@@ -363,25 +363,6 @@ OPEN_NOTES = {
 }
 
 
-def gates_early(park, part=""):
-    """State Parks notice of 12/22/26, read 26 Dec 2026 in the red notice bar on dlnr.hawaii.gov/dsp: "Early park closures at
-    5:00pm on December 31, 2026, all visitors must exit by 5:00pm when gates are locked", naming Kekaha Kai (Mahaiʻula and
-    Manini Owali), Kīholo and Hāpuna (Hāpuna and Waialea). A note with a last day, see open_note."""
-    return (f"On Thursday, December 31, 2026, {park}{f', {part},' if part else ''} closes early: State Parks locks the gates at "
-            "5:00 PM, before sunset, and all visitors must be out by then (State Parks notice of December 22, 2026).", "2026-12-31")
-
-
-OPEN_NOTES.update({
-    "hapuna": gates_early("Hāpuna Beach State Recreation Area"),
-    "waialea": gates_early("Hāpuna Beach State Recreation Area", "which includes Waialea Bay"),
-    "kua_bay": gates_early("Kekaha Kai State Park", "which includes Kua Bay (Maniniʻōwali)"),
-    "mahaiula": gates_early("Kekaha Kai State Park", "which includes Mahaiʻula"),
-    "makalawena": gates_early("Kekaha Kai State Park", "where the walk to Makalawena starts"),
-    "kekaha_kai": gates_early("Kekaha Kai State Park"),
-    "kiholo": gates_early("Kīholo State Park Reserve"),
-})
-
-
 # Read 28 Dec 2026 through a web search: the State Department of Transportation's releases of Nov 13 and Dec 8, 2026. One lane
 # near milepost 5.4 of Kūhiō Highway, day and night, with a traffic signal, since the shoulder washed out in November: the
 # lower slope is due in March 2027 and the upper one in June 2027, weather permitting. It is on the only road to these five

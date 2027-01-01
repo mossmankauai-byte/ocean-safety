@@ -30,7 +30,7 @@ window.osRentalsPart = (function () {
     const SELLS = p.island === 'kauai' || PAY;
     byId('rtIntro').textContent = SELLS ? 'Gear your guests can rent in the app. They pay on your own Square, and show a code when they pick up.' : 'Gear your guests see in the app, with your prices. They call you to reserve, and pay you as you always do.';
     if (!SELLS) byId('rtBooks').remove();
-    const link = tools.SITE + '/?ref=' + p.slug + '&island=' + (tools.ISLAND[p.island] ? p.island : 'maui') + '&u=rentals&rentals=1' + (PAY ? '&pay=1' : '');
+    const link = tools.SITE + '/?ref=' + p.slug + '&island=' + (tools.ISLAND[p.island] ? p.island : 'maui') + '&u=rentals&rentals=1' + (PAY ? '&pay=1' : '') + (p.demo_q || '');
     byId('rtLink').value = link; byId('rtOpen').href = link; tools.code(link, 'rtQr', 'rtDl', p.slug + '-rentals-qr.png');
 
     // ---- getting paid ----

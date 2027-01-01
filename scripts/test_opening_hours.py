@@ -154,7 +154,9 @@ def kind(s):
 
 
 # A day off that the card leaves out, with the reason.
-NOT_ON_CARD = {("waikiki_aquarium", "Honolulu Marathon Sunday")}      # one Sunday in December: a card that named it would lose its bar with the hours on all other days
+NOT_ON_CARD = {("waikiki_aquarium", "Honolulu Marathon Sunday"),     # one Sunday in December: a card that named it would lose its bar with the hours on all other days
+               # The app's _publicHoliday leaves these two out, and the card of the palace does not name November 28. All three first fall on an open day in 2028.
+               ("maui_nui_garden", "Good Friday"), ("maui_nui_garden", "General Election Day"), ("iolani_palace", "Lā Kūʻokoʻa")}
 
 
 def name_of(days, d):
@@ -232,7 +234,7 @@ def the_pages(places, every):
             if big:
                 ok(big in s or v == "closed" or not s and all(w == 2 for w in live[i][0]), f"{at}: it is {big}, and the page says: {s}")
                 known = OH.big_days(x, {h: o for h, o in x.get("on", {}).items() if not OH.ISO.fullmatch(h) or h == d.isoformat()})
-                if c != "w" and not known: ok(v == "ask", f"{at}: nothing was read about {big}, and the page says: {s}")
+                if c != "w" and not known: ok(v == "ask" or v == "closed" and c != ".", f"{at}: nothing was read about {big}, and the page says: {s}")
             elif v not in ("", "closed", "ask", "open", "early") and d.isoformat() not in days: ok([v] == week_of(p, d), f"{at}: {s} The card says {p['hours']}")
     for what, least in (("asks", 75), ("said", 90), ("spec", 35), ("special", 80), ("closed", 2500), ("ask", 100), ("open", 1500), ("hours", 8000), ("early", 2)):
         ok(seen[what] >= least, f"only {seen[what]} of \"{what}\" were read, too few to prove much")

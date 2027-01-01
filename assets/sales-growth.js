@@ -217,7 +217,7 @@
     root.innerHTML = '<h3>Growth over time</h3><p class="sub when">Loading…</p>' +
       '<div class="bar"><span class="rl">View</span><button type="button" data-by="month" aria-pressed="true">By month</button><button type="button" data-by="week" aria-pressed="false">By week, last 26</button></div>' +
       '<div class="lead"></div><div class="body"></div>' +
-      '<p class="note">Counts real visits to the guest app on oceansafety.app. Known crawlers (the Amazon data centre in Boardman, Oregon) are left out. ' +
+      '<p class="note">Counts real visits to the guest app on oceansafety.app. Known robots (the Amazon data centre in Boardman, Oregon, and one that comes from Singapore) are left out. ' +
       'A person is one browser, so one visitor on a phone and a laptop counts twice, and clearing cookies starts over. ' +
       'Channels come from the first visit’s referrer and tags: taps inside the YouTube and Instagram apps often arrive with neither, so they land in Direct or untagged. ' +
       'Beach and guide pages are counted only once they carry the tracking tag.</p>';

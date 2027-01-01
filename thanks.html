@@ -96,7 +96,12 @@ small{display:block;margin-top:14px;font-size:13px;color:#55615f}
   var s = document.createElement('script'); s.src = '/ph.js'; s.async = true; document.head.appendChild(s);
 
   if (!slug) return paint(null);
-  if (slug === 'your-tours') return paint({ name: 'Your Tour Company', island: 'maui', review_google: 'https://www.google.com/maps/?q=Maui' });   // the demo on /tourdemo
+  if (slug === 'your-tours') {   // the demo on /tourdemo, with the name that ?for= gives it (portal-demo/app.js)
+    var q = new URLSearchParams(location.search), nm = (q.get('for') || '').replace(/[^\p{L}\p{M}\d ʻ'&]/gu, '').trim().slice(0, 40);
+    paint({ name: nm || 'Your Tour Company', island: q.get('island') || 'maui', review_google: 'https://www.google.com/maps/?q=Maui' });
+    if (nm) { $('app').href += '&for=' + encodeURIComponent(nm); $('ask').textContent += ' (This is a sample page.)'; }
+    return;
+  }
   // A weak signal at the beach still gets the thanks and the guide. Links that arrive late are added then.
   setTimeout(function () { if (document.documentElement.className) paint({}); }, 4000);
   fetch('https://arndnljtmjfsnzcpcuen.supabase.co/rest/v1/rpc/get_thanks_page', {

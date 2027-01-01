@@ -103,6 +103,10 @@ rpc = async () => [{ ...ROW, name: '<img src=x>', thanks_note: '<b>Thanks</b>', 
 { const { page, ctx } = await open('/thanks/x-co', 'Pixel 7'); await ready(page); const a = await read(page); same([a.img, a.links.length, a.h], [1, 1, 'Mahalo for coming out with <img src=x>'], 'markup in a name stays text'); await ctx.close(); }
 rpc = async () => { ok(false, 'the demo or a preview asked the database'); return []; };
 { const { page, ctx } = await open('/thanks/your-tours', 'Pixel 7'); await ready(page); same((await read(page)).links.length, 1, 'the demo pop up'); await ctx.close(); }
+// The sample with a company's own name: letters, digits and spaces alone, and the name goes along to the guide.
+{ const { page, ctx } = await open('/thanks/your-tours?island=maui&for=Blue%20Reef%3Cb%3E%20808-555', 'Pixel 7'); await ready(page);
+  same(await page.locator('#t').textContent(), 'Mahalo for coming out with Blue Reefb 808555', 'the sample with a name');
+  same(/[?&]for=Blue%20Reefb%20808555$/.test(await page.locator('#app').getAttribute('href')), true, 'the name goes on to the guide'); await ctx.close(); }
 
 // ---- 3 ----
 const mine = { id: 'p1', name: 'Blue Boat Tours', slug: 'blue-boat', segment: 'tours', island: 'oahu', status: 'live', free_until: null };

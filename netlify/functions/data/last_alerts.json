@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T01:56:29.242Z",
+ "at": "2027-01-01T12:47:14.716Z",
  "features": [
   {
    "properties": {
@@ -15,17 +15,19 @@
       "HIZ039",
       "HIZ040",
       "HIZ045",
-      "HIZ047"
+      "HIZ047",
+      "HIZ053",
+      "HIZ054"
      ]
     },
     "event": "High Surf Advisory",
     "status": "Actual",
     "messageType": "Update",
-    "onset": "2026-12-30T15:02:00-10:00",
-    "effective": "2026-12-30T15:02:00-10:00",
-    "ends": "2026-12-31T18:00:00-10:00",
-    "expires": "2026-12-31T04:15:00-10:00",
-    "description": "...HIGH SURF ADVISORY FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU MOLOKAI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF MAUI...\n\n.A long-period swell north-northwest will build down the island\nchain through tonight. While this swell is building slower than\noriginally expected, it will likely produce high-end advisory surf\nduring the peak early Thursday, and the advisory could be\nexpanded to north-facing shores of Big Island.\n\n* WHAT...For north facing shores of Niihau, Kauai, Oahu, Molokai,\nand Maui, surf building to 15 to 22 feet early Thursday. For\nwest facing shores Niihau, Kauai, Oahu, and Molokai, surf\nbuilding to 9 to 14 feet on Thursday.\n\n* WHERE...North and west facing shores of Niihau, Kauai, Oahu,\nand Molokai and north facing shores of Maui.\n\n* WHEN...Until 6 PM HST Thursday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
+    "onset": "2026-12-31T15:11:00-10:00",
+    "effective": "2026-12-31T15:11:00-10:00",
+    "ends": "2027-01-01T06:00:00-10:00",
+    "expires": "2027-01-01T04:15:00-10:00",
+    "description": "...HIGH SURF ADVISORY FOR NORTH AND WEST FACING SHORES OF NIIHAU\nKAUAI OAHU AND MOLOKAI...\n...HIGH SURF ADVISORY FOR NORTH FACING SHORES OF MAUI AND THE BIG\nISLAND...\n\n.A long-period north-northwest to north (340 to 350 degree) swell\npeaked earlier today and will gradually decline overnight into\nFriday.\n\n* WHAT...For north facing shores, surf of 15 to 20 feet declining\novernight. For west facing shores, surf of 10 to 14 feet\ndeclining overnight.\n\n* WHERE...North and west facing shores of Niihau, Kauai, Oahu,\nand Molokai and north facing shores of Maui and the Big Island.\n\n* WHEN...Until 6 AM HST Friday.\n\n* IMPACTS...Moderate. Strong breaking waves and strong currents\nwill make swimming dangerous."
    }
   }
  ]

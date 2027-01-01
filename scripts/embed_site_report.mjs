@@ -25,6 +25,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NO_ROBOTS } from '../netlify/functions/data/robots.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HOST = (process.env.POSTHOG_HOST || 'https://us.posthog.com').replace(/\/+$/, '');
@@ -95,7 +96,7 @@ async function collect(tag, month) {
   // Same production filter as os-traffic.mjs, narrowed to this site's framed widget.
   const BASE = `properties.embed_ref = 'w-${tag}' AND toString(properties.embedded) = 'true'
     AND properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-    AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+    AND ${NO_ROBOTS}
     AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')
     AND toDate(${HST}) >= toDate('${w.from}') AND toDate(${HST}) < toDate('${w.to}')`;
   const q = {

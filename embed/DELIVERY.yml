@@ -8,8 +8,8 @@ fulfillment: >
   beach and site tag picked on the page), the small conditions card for one beach, and the several beaches card
   (up to 12 beaches the site owner ticks, on one island, in the order ticked; visitors swipe between them or open
   the list of all of them). No OceanSafe price, pay link or signup.
-  The page has one builder, "Set up your widget", with three tabs (Full map, One beach, Several beaches). One
-  widget shows at a time, with a live preview beside the options (above them on a phone). The site owner picks an
+  The page has one builder, "Set up your widget", with four tabs (Full map, One beach, Several beaches, A post to
+  share). One shows at a time, with a live preview beside the options (above them on a phone). The site owner picks an
   island, fills one input, and the code updates as they choose. Choices are kept when they switch tabs.
   The full map asks for the business name and makes the site tag from it; the tag is shown under the field. The
   map code stays empty and its Copy button stays off, with the reason in visible text, until the name gives a
@@ -19,11 +19,16 @@ fulfillment: >
   (allow="web-share; clipboard-write") and grants nothing else. Several beaches starts with three beaches ticked, and its code is empty when none is ticked.
   The live preview of the map loads the real app with ref=w-preview, so preview loads are counted under that tag
   and never under a site's own tag. The card previews count nothing.
+  A post to share is for groups that cannot add code: a short text, the address of the full app on that island and a
+  picture (our beach map to print, or the OceanSafe picture for all four islands). The site owner picks where it goes
+  (website or newsletter, Facebook or Nextdoor, a note to guests), copies the text or mails it to someone, and may
+  change every word. It is not a widget: its address opens the full app, which has a Tours tab with links that can
+  earn a commission, and the tab says so under the picture. /embed/?kind=post&island=maui opens it.
   Example pictures further down are stills from the day they were taken and the page says so.
   A monthly summary is by request only: the site owner emails aloha@oceansafety.app with their business name or site tag, the owner
   of OceanSafe runs scripts/embed_site_report.mjs for that tag and month, reads the page and sends it by hand.
   Nothing is generated or sent automatically. embed/sample-report.html shows the layout with made-up numbers.
-  The page also carries two how-to videos, recorded on this layout: a 77 second narrated one for the full map
+  The page also carries two how-to videos, recorded on this layout before it had the fourth tab: a 77 second narrated one for the full map
   (assets/video/widget-how-to-map.mp4) and a silent 37 second one for the two cards (assets/video/widget-how-to-cards.mp4).
   Each plays only when pressed, never on its own, and its captions are burned into the picture.
 must_be_true_after: >
@@ -31,7 +36,7 @@ must_be_true_after: >
   frame, the app hides its tours, shop, offers, prices and sponsored pins. No beach is called safe. The only
   counting is the visit counting privacy.html describes (no cookie, no name, off under Do Not Track), with the
   site tag attached so totals can be grouped by site.
-  Copying or emailing the code is counted on our own page. The small card and the several beaches card count nothing on the site they sit on and set no identifier. They only ask for readings, as described below. Their View full map button opens the app at that card's beach (or the island, when no beach is picked) and carries ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
+  Copying or emailing the code or the post is counted on our own page. The small card and the several beaches card count nothing on the site they sit on and set no identifier. They only ask for readings, as described below. Their View full map button opens the app at that card's beach (or the island, when no beach is picked) and carries ref=w-card, the same as before. The several beaches card ranks nothing, never advances on its own, and flags not a swimming beach, known hazards and high surf in the list. A beach whose readings fail shows n/a, not a number. The summary shows totals only, leaves out any row under 10,
   and never describes one visitor. It is not promised as automatic or self-serve.
   The how-to video says visits that come through a site's page are counted as totals only. That is the same
   counting described above and it adds nothing new. The video shows no price, pay link or signup.

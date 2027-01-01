@@ -137,7 +137,7 @@ read at an offset around the hit.
   `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. A tour company
   has no card on the map, so its row links to the company. A lūʻau, a show or a garden has one (`ACTS`), so the lists of lūʻau, for children, for
   rain and for wheelchairs hold activity rows (`kind` is `act`). The helicopter list gives the days of past crashes and no count, and praises
-  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 from January 1, 2027 and its nights are those
+  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 since January 1, 2027 and its nights are those
   of November to January, the lūʻau of the Grand Hyatt is paused, and Tahiti Nui's listings disagree.
 - Most food rows on those lists hold no facts of their own since Dec 27 2026: a row without `src` takes its hours, phone and website from the place's
   card in `index.html`, and its town, its address and where and when its hours were read from `places` in `scripts/data/kauai_lists.json`. So when a
@@ -522,7 +522,10 @@ read at an offset around the hit.
   its cells, Sugar Beach in Kīhei showed the 8 feet of Kahului on a day with 2 of its own, and two Kauaʻi beaches showed nothing. `node tests/nws/cards_feed.mjs`
   measures every distance. The file is written by `node scripts/build_card_points.mjs`, which needs a network that lets it reach Open-Meteo's wave model.
 - A link in a mail opens the page of the free widget ready to copy: `/embed/?island=maui&beach=baldwin&for=Blue+Reef+Dive+Shop` fills in the island, the beach and
-  the name of the business, which makes the site's tag (`island=any` for a site about all four). The name of a person never goes into such a link. After a change to `embed/index.html` run `node tests/embed/run.mjs` (3 seconds).
+  the name of the business, which makes the site's tag (`island=any` for a site about all four). The name of a person never goes into such a link. `&kind=post` opens the fourth tab, a text to copy, the address
+  of the app on that island and a picture, for a group that cannot add code: the post of the Kihei Community Association with such a link sent 32 people in two days (December 2026), and nobody
+  had copied a code that week. Its words stand once, in `POST` in the script, are true on a card without a reading ("at many beaches"), and the tab says that some links in the app earn a
+  commission. After a change to `embed/index.html` run `node tests/embed/run.mjs` (6 seconds).
 - The Dashboard prints its own copies of the Kauaʻi records (`EXP`, `INFO` and `DATA` in `dashboard.html`), and `creator-dash.html` picks from
   `creator-pois.json`. Never edit those by hand: `node scripts/build_dashboard_places.mjs` writes every value again from the record with the same id and
   takes out a place the map no longer has. Ten beaches had old lifeguard hours there. Run it after any change to a Kauaʻi record.
@@ -792,13 +795,17 @@ read at an offset around the hit.
   copies as on /sales, and all of it works without them. Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
   gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
   taken stands in three places, `thanks.html`, `assets/store-tours.js` and the migration: change all. We count taps on a review link and never say a review was written. The report
-  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. After a change run
+  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. After a change run
   `node tests/thanks/run.mjs` (10 seconds).
 - The Rentals tab of that page (`assets/store-rentals.js`) and the Rent gear button on the map (`assets/rentals.js`, loaded only for guests of a tour company's own link)
   use what the store had: a rental is a product whose title ends in its length ("Snorkel set, 1 day"), a booking is an order with `rental_return_due`. No money, deposit
   or phone number passes through us. Paying in the app is for the islands in `SELLABLE_ISLANDS` of `index.html` alone: elsewhere the button calls the company. No gear can
   be booked while an alert keeps people off the shore (`nwsHalt`). Off Kauaʻi the tab speaks of no Square and no bookings, and without a phone number there is no button.
   `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. After a change run `node tests/rentals/run.mjs` (20 seconds).
+- A visitor on /sales and in the widget report is everybody on our own address except our own browsers (`?team=1`) and the known robots, which stand once, in
+  `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
+  browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of
+  one of the counters run `node tests/usage/robots.mjs`: it reads every query they send.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 

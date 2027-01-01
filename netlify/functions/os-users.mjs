@@ -7,6 +7,8 @@
 // Unset key = { ok:false, reason:'unconfigured' } so the dashboard tile can say
 // so plainly instead of showing a wrong number or breaking the page.
 
+import { NO_ROBOTS } from './data/robots.mjs';
+
 const HOST = (globalThis.Netlify?.env?.get?.('POSTHOG_HOST')
   || process.env.POSTHOG_HOST || 'https://us.posthog.com').replace(/\/+$/, '');
 const KEY = globalThis.Netlify?.env?.get?.('POSTHOG_API_KEY') || process.env.POSTHOG_API_KEY || '';
@@ -25,10 +27,9 @@ const HEADERS = {
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: HEADERS });
 
 // Only real production traffic. Localhost and preview deploys would inflate every number.
-// Boardman, Oregon is an AWS data centre whose crawlers were about one in seven
-// "visitors" in the 90 days to 2026-12-01. Same filter as os-growth, so the tab agrees.
+// The known robots are out too (data/robots.mjs). Same filter as os-growth, so the tab agrees.
 const PROD = `properties.$host IN ('oceansafety.app', 'ocean-safety.netlify.app')
-  AND coalesce(properties.$geoip_city_name, '') != 'Boardman'
+  AND ${NO_ROBOTS}
   AND distinct_id NOT IN (SELECT DISTINCT distinct_id FROM events WHERE event = 'team_device')`;
 // The line above drops our own browsers: each one opened the app once with ?team=1, which sent
 // team_device before it stopped counting, so its earlier visits leave every panel too.
