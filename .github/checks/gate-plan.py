@@ -54,6 +54,26 @@ INPUTS = {
         "assets/town-tab.jpg",
         ".netlify/*",         # Netlify's own script, asked for and not found on a local server
     ],
+    # The review pop up of a tour company and its Store dashboard: tests/thanks/run.mjs opens both.
+    "thanks": [
+        "thanks.html",
+        "ph.js",
+        "favicon.ico",
+        "tests/thanks/*",
+        "tests/rentals/*",
+        "netlify/functions/tour-report.mjs",
+        "netlify/functions/os-detail.mjs",
+        "portal/*",
+        "portal-demo/*",
+        "portal-shop/*",
+        "assets/store-tours.js",
+        "assets/store-rentals.js",
+        "assets/store-flow.js",
+        "assets/rentals.js",
+        "assets/fonts/*",
+        "assets/vendor/*",
+        "icons/*",
+    ],
 }
 # The checks themselves, the golden file, this file and the workflows: a change here runs everything.
 EVERYTHING = [".github/*"]

@@ -789,6 +789,22 @@ read at an offset around the hit.
   Milky Way, the ridges and the face of the moon (`culture/sky/*.webp`) are paintings made with fal and laid where the real ones stand. Stars, lines and planets are always
   drawn from the data, never from a picture, and no picture there shows a canoe or a person. The layer is in English only. After a change bump `OS_CULTURE_V` and run `node tests/sky/run.mjs` (25 seconds; `--shots=DIR` saves pictures). A real compass and camera
   can only be tried on a phone.
+- A tour company (`segment` is `tours`) has one page on the Store dashboard, `tour.html`, in `portal-shop/`, `portal/` and `portal-demo/`. All of it is
+  `assets/store-tours.js`: the QR code to `/thanks/<slug>` with its review links, the link for booking confirmations, the monthly report. `app.js` sends such a
+  company there and leaves shops alone. How it looks is `assets/store-flow.js`: the teal band, tabs and cards of the hotel Dashboard, with the values of
+  `dashboard.html` (Nick on Jan 1 2027: it has to match the other Dashboards). Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
+  gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
+  taken stands in three places, `thanks.html`, `assets/store-tours.js` and the migration: change all. We count taps on a review link and never say a review was written. The report
+  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. That sample says so on every tab and
+  shows no link to copy: pasted into a real booking system it would send guests to a page that counts nothing. After a change run
+  `node tests/thanks/run.mjs` (10 seconds).
+- The Rentals tab of that page (`assets/store-rentals.js`) and the Rent gear button on the map (`assets/rentals.js`, loaded only for guests of a tour company's own link)
+  use what the store had: a rental is a product whose title ends in its length ("Snorkel set, 1 day"), a booking is an order with `rental_return_due`. No money, deposit
+  or phone number passes through us. Paying in the app is switched off for real accounts (`PAY_OPEN` in both files, off until Nick opens it), so every guest calls the company. Once it is on, it is for the islands in `SELLABLE_ISLANDS` of `index.html` alone. The tests run with it on. No gear can
+  be booked while an alert keeps people off the shore (`nwsHalt`). Off Kauaʻi the tab speaks of no Square and no bookings, and without a phone number there is no button.
+  `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. Gear without a
+  photo shows one of our drawings, picked by its name (`DRAWN` in `assets/rentals.js`). "Write a text" makes a reminder, a late note or a thank you with the review link, and opens it in the company's own
+  texts: OceanSafe never sends a text and never keeps a guest's number. Home holds the app itself in a small frame, with `desk=1` so that it is not counted. After a change run `node tests/rentals/run.mjs` (20 seconds).
 - A visitor on /sales and in the widget report is everybody on our own address except our own browsers (`?team=1`) and the known robots, which stand once, in
   `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
   browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of

@@ -165,9 +165,26 @@ async function requireAuth() {
 async function signOut() { await sb.auth.signOut(); location.replace("index.html"); }
 
 // ── data ─────────────────────────────────────────────────────────────────────
+// A tour company (segment "tours") has one page of its own, tour.html: its review pop up, its link for bookings and
+// its report. Stock, orders and payouts are for shops, so every other page here sends it there.
+const ON_TOUR_PAGE = /\/tour(\.html)?$/.test(location.pathname);
+const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live", phone: "(808) 555-0100", review_google: "https://g.page/r/your-company/review" };
+// ?for=Blue+Reef+Tours&island=oahu shows the sample with a company's own name, to hand to somebody for a look. Letters, digits
+// and spaces only, so nobody can write a phone number or an address of theirs on a page of ours. Its links carry the name on (demo_q).
+if (DEMO) {
+  const q = new URLSearchParams(location.search), name = (q.get("for") || "").replace(/[^\p{L}\p{M}\d ʻ'&]/gu, "").trim().slice(0, 40);
+  if (/^(kauai|maui|oahu|hawaii)$/.test(q.get("island") || "")) DEMO_TOURS.island = q.get("island");
+  if (name) { DEMO_TOURS.name = name; DEMO_TOURS.demo_q = "&for=" + encodeURIComponent(name); }
+}
+function toTourPage(row) {
+  if (!row || row.segment !== "tours" || ON_TOUR_PAGE) return Promise.resolve(row);
+  location.replace("tour.html" + (EMBED ? "?embed=1" : ""));
+  return new Promise(() => {});   // the page is leaving, so nothing of the shop is drawn
+}
+
 // The logged-in owner's shop row (null until they finish get-started).
 async function getMyPartner(userId) {
-  if (DEMO) { const demo = { ...DEMO_PARTNER }; mountBrandBadge(demo); return demo; }
+  if (DEMO) { const demo = { ...(ON_TOUR_PAGE ? DEMO_TOURS : DEMO_PARTNER) }; mountBrandBadge(demo); return demo; }
   // Adopt any unowned partner row(s) matching the verified email before reading.
   try { await sb.rpc("claim_my_partner"); } catch (_) { /* swallow softly */ }
   // An owner can legitimately hold MORE THAN ONE partner row — claim_my_partner adopts
@@ -184,7 +201,7 @@ async function getMyPartner(userId) {
   // The header brand icon is mounted from here, not from six copies of the same
   // snippet: every portal page calls getMyPartner immediately after requireAuth.
   mountBrandBadge(row);
-  return row;
+  return toTourPage(row);
 }
 
 // ── brand icon in the header ─────────────────────────────────────────────────
