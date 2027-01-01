@@ -21,7 +21,7 @@
 // NETWORK FIRST, cache only as the fallback for a shop with flaky wifi.
 //
 // Bump CACHE_VERSION on any portal-shop change that must reach operators immediately.
-const CACHE_VERSION = "portal-shop-v2-2027-01-01";
+const CACHE_VERSION = "portal-shop-v3-2027-01-01";
 
 self.addEventListener("install", (e) => {
   // No precache list. The fetch handler fills the cache with whatever the operator

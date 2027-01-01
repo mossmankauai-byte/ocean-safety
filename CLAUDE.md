@@ -137,7 +137,7 @@ read at an offset around the hit.
   `python3 scripts/test_kauai_lists.py`. How to start a new list is at the top of the builder. A tour company
   has no card on the map, so its row links to the company. A lūʻau, a show or a garden has one (`ACTS`), so the lists of lūʻau, for children, for
   rain and for wheelchairs hold activity rows (`kind` is `act`). The helicopter list gives the days of past crashes and no count, and praises
-  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 from January 1, 2027 and its nights are those
+  nobody's safety. Nights and prices of lūʻau change with the season and with the year: Smith's is $170 since January 1, 2027 and its nights are those
   of November to January, the lūʻau of the Grand Hyatt is paused, and Tahiti Nui's listings disagree.
 - Most food rows on those lists hold no facts of their own since Dec 27 2026: a row without `src` takes its hours, phone and website from the place's
   card in `index.html`, and its town, its address and where and when its hours were read from `places` in `scripts/data/kauai_lists.json`. So when a
@@ -800,6 +800,10 @@ read at an offset around the hit.
   needs the policy `connected_apps_stay_out` of that migration. The consent page says yes only to an address at claude.ai, claude.com or chatgpt.com, because
   anybody can register an app under any name. After a change run `node tests/operator-mcp/run.mjs`, `node tests/operator-mcp/connect.mjs` (15 seconds) and, in
   oceansafe-store, `sh tests/connector.sh`.
+- `/login` (`portal-shop/login.html`) is the one login for every operator. Behind it stand two sign ins that stay apart: `partner-auth` (slug or email and a password)
+  for the five Dashboards, Supabase for the store. It tries the first, then the second, and `HOME` there says which Dashboard a segment opens: keep it in step with
+  `OS_ROUTE_SEG` in `dashboard.html`. The emailed link proves the address, and the Dashboard then offers to set a password. A sample Dashboard (no `?ref=`) never asks for
+  a login: it only shows "Sign in". After a change run `node tests/login/run.mjs` (20 seconds).
 - "Bring your store over" on the Products page (`assets/store-import.js`, the same file in `portal-shop/`, `portal/` and `portal-demo/`) reads the public product
   list of a Shopify or WooCommerce store through `netlify/functions/store-import.mjs`, or an export file from any shop, which stays in the browser. Items come in
   hidden. A second run refreshes prices and leaves the name, photo, stock and switch that the owner set. Items from Square are left alone. The function opens

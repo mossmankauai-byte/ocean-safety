@@ -178,6 +178,8 @@ def special(p, x, first, last):
             if k not in HOLIDAYS: continue
             d = HOLIDAYS[k][2](y)
             # December 24 or 31 as the day off for the holiday after it: "closed on State holidays" and "until noon on Christmas Eve" cannot both hold.
+            # An early end is one for an open day: on a Sunday a garden that is shut on Sundays does not close at noon.
+            if k.endswith("_eve") and w[d.weekday()] == []: v = "closed"
             put(d, *((out[d][0], "ask") if k.endswith("_eve") and out.get(d, ("", ""))[1] == "closed" else (called(k), v)))
     for k, v in on.items():
         if ISO.fullmatch(k): put(datetime.date.fromisoformat(k), day_name(datetime.date.fromisoformat(k)), v)
