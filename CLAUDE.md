@@ -791,8 +791,8 @@ read at an offset around the hit.
   can only be tried on a phone.
 - A tour company (`segment` is `tours`) has one page on the Store dashboard, `tour.html`, in `portal-shop/`, `portal/` and `portal-demo/`. All of it is
   `assets/store-tours.js`: the QR code to `/thanks/<slug>` with its review links, the link for booking confirmations, the monthly report. `app.js` sends such a
-  company there and leaves shops alone. How it looks and moves is `assets/store-flow.js`, in the style of an iPhone app: Motion and Lenis from `assets/vendor`, the same
-  copies as on /sales, and all of it works without them. Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
+  company there and leaves shops alone. How it looks is `assets/store-flow.js`: the teal band, tabs and cards of the hotel Dashboard, with the values of
+  `dashboard.html` (Nick on Jan 1 2027: it has to match the other Dashboards). Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
   gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
   taken stands in three places, `thanks.html`, `assets/store-tours.js` and the migration: change all. We count taps on a review link and never say a review was written. The report
   (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. After a change run

@@ -1,8 +1,8 @@
 /* store-tours.js: the Store dashboard of a tour company (partners.segment = 'tours').
  *
  * One page, tour.html, in portal-shop/ (what signed in partners use), portal/ and portal-demo/ (opened by /tourdemo).
- * All three load this file. Its parts (Rentals is assets/store-rentals.js, how it looks and moves is assets/store-flow.js):
- *   Home             three things to set up, each on a sheet, and the code to show a guest
+ * All three load this file. Its parts (Rentals is assets/store-rentals.js, how it looks is assets/store-flow.js):
+ *   Home             three things to set up, each in a window, and the code to show a guest
  *   After the tour   one QR code to /thanks/<slug>, the review links and the thank you words, with the guest's phone beside them
  *   Before the tour  one link to the guide on things to do, with an email and a text for the company's own booking system
  *   Monthly report   /api/tour-report: totals only, no row under 10 people
@@ -43,7 +43,7 @@ textarea.tr-tall{min-height:270px}
 .tr-acts .btn[aria-disabled]{opacity:.5;cursor:default}`;
 
   const HOME = `
-<h1 id="hName"></h1>
+<h1>Home</h1>
 <p class="muted small" id="hIsl" style="margin:2px 2px 14px"></p>
 <div id="hSetup"></div>
 <div class="card fl-list" id="hRows"></div>`;
@@ -81,7 +81,6 @@ textarea.tr-tall{min-height:270px}
 
   function home(p) {
     const isl = ISLAND[p.island], root = byId('tour'), here = () => byId('hSetup') && home(p), sent = 'os_tour_sent_' + p.id;
-    byId('hName').textContent = p.name;
     byId('hIsl').textContent = isl ? 'Your guests see the map of ' + isl + '. If that is the wrong island, tell OceanSafe before you print a code.' : 'Your island is not set. Tell OceanSafe before you print a code.';
     const steps = [
       { id: 'sPhone', done: !!p.phone, title: 'Add your phone number', sub: p.phone ? esc(p.phone) : 'So guests can call you to reserve gear', go: () => askPhone(p, here) },
@@ -245,13 +244,12 @@ textarea.tr-tall{min-height:270px}
   window.osTourPage = function (p) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const root = byId('tour'), PARTS = { home: [HOME, home], after: [AFTER, after], before: [BEFORE, before], report: [REPORT, report], ...(window.osRentalsPart ? { rentals: osRentalsPart } : {}) };
-    const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('a[data-part]')]; let was = -1;
-    osFlow.start(nav);
+    const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('a[data-part]')];
     const go = () => {
-      const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home', i = tabs.findIndex((a) => a.dataset.part === k);
+      const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
       tabs.forEach((a) => { const on = a.dataset.part === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       root.innerHTML = PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go }); copyButtons(root); scrollTo(0, 0);
-      osFlow.enter(root, was < 0 ? 0 : Math.sign(i - was)); was = i;
+      osFlow.enter();
     };
     addEventListener('hashchange', go); go();
   };
