@@ -795,7 +795,8 @@ read at an offset around the hit.
   `dashboard.html` (Nick on Jan 1 2027: it has to match the other Dashboards). Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
   gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
   taken stands in three places, `thanks.html`, `assets/store-tours.js` and the migration: change all. We count taps on a review link and never say a review was written. The report
-  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. After a change run
+  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. That sample says so on every tab and
+  shows no link to copy: pasted into a real booking system it would send guests to a page that counts nothing. After a change run
   `node tests/thanks/run.mjs` (10 seconds).
 - The Rentals tab of that page (`assets/store-rentals.js`) and the Rent gear button on the map (`assets/rentals.js`, loaded only for guests of a tour company's own link)
   use what the store had: a rental is a product whose title ends in its length ("Snorkel set, 1 day"), a booking is an order with `rental_return_due`. No money, deposit

@@ -22,6 +22,11 @@
     google: 'That is not a Google review link. It should start with https://g.page/ or https://www.google.com/maps/',
     tripadvisor: 'That is not a Tripadvisor link. It should start with https://www.tripadvisor.com/',
   };
+  // The sample (/tourdemo) goes to companies for a look, with their name on it. Every tab says so, and no working link of it stands in a
+  // field or a message: pasted into a booking system it would send real guests to a page that counts nothing.
+  const DEMO = !!window.OCEANSAFE_DEMO, SOON = 'Your link comes with your account';
+  const NOTE = '<p class="msg info" id="trSample" style="margin:0 0 14px"><b>This is a sample.</b> The phone number, gear, prices and report numbers are made up, and nothing you change reaches a real account. The codes are for a look only, so please do not print or send them.</p>';
+  const thanksLink = (p) => SITE + '/thanks/' + p.slug + (p.demo_q ? '?island=' + p.island + p.demo_q : '');
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = (id) => document.getElementById(id);
 
@@ -95,7 +100,7 @@ textarea.tr-tall{min-height:270px}
     const prompt = typeof osDeferredInstall !== 'undefined' && osDeferredInstall, ios = typeof osIOS === 'function' && osIOS(), can = (prompt || ios) && !(typeof osStandalone === 'function' && osStandalone());
     byId('hRows').innerHTML = row('gShow', 'Show your code to a guest', 'Large, for the boat or the check in table') + row('gGear', 'Rental gear', 'Optional: snorkel sets, boards, chairs')
       + (can ? row('gApp', 'Put this page on your phone', 'It opens like an app') : '');
-    byId('gShow').onclick = () => osFlow.sheet('After the tour', '<img id="shQr" alt="QR code of your thank you page" style="display:block;width:min(100%,340px);margin:0 auto"><p class="muted small" style="text-align:center;margin:0">Guests scan it with their camera.</p>', () => code(SITE + '/thanks/' + p.slug, 'shQr'));
+    byId('gShow').onclick = () => osFlow.sheet('After the tour', '<img id="shQr" alt="QR code of your thank you page" style="display:block;width:min(100%,340px);margin:0 auto"><p class="muted small" style="text-align:center;margin:0">Guests scan it with their camera.</p>', () => code(thanksLink(p), 'shQr'));
     byId('gGear').onclick = () => { location.hash = 'rentals'; };
     if (byId('gApp')) byId('gApp').onclick = async () => {
       if (prompt) { try { await prompt.prompt(); } catch (_) {} osDeferredInstall = null; return here(); }
@@ -159,10 +164,10 @@ textarea.tr-tall{min-height:270px}
     }));
   }
   // Plain black on white with the full quiet zone: this one gets printed small and scanned on a moving boat.
-  // On a preview the code opens the preview, so it is no code to print: nothing to download there.
+  // The code of the sample or of a preview is no code to print: nothing to download there.
   function code(link, img, dl, file) {
-    const d = dl && byId(dl), test = SITE !== 'https://oceansafety.app';
-    if (d && test) { d.textContent = 'Test code, not for print'; d.setAttribute('aria-disabled', 'true'); } else if (d) d.download = file;
+    const d = dl && byId(dl), test = DEMO || SITE !== 'https://oceansafety.app';
+    if (d && test) { d.textContent = DEMO ? 'Sample code, not for print' : 'Test code, not for print'; d.setAttribute('aria-disabled', 'true'); } else if (d) d.download = file;
     if (!window.QRCode) { byId(img).alt = 'The code could not be drawn. Reload the page to try again.'; return; }
     QRCode.toDataURL(link, { margin: 4, width: 1200, errorCorrectionLevel: 'M' }, (e, png) => {
       if (e || !byId(img)) return; byId(img).src = png; if (d && !test) d.href = png;
@@ -170,8 +175,8 @@ textarea.tr-tall{min-height:270px}
   }
 
   function after(p) {
-    const link = SITE + '/thanks/' + p.slug + (p.demo_q ? '?island=' + p.island + p.demo_q : ''), frame = byId('aFrame');
-    byId('aLink').value = link; byId('aOpen').href = link;
+    const link = thanksLink(p), frame = byId('aFrame');
+    byId('aLink').value = DEMO ? SOON : link; byId('aOpen').href = link;
     code(link, 'aQr', 'aDl', p.slug + '-after-the-tour-qr.png');
     if (p.status !== 'live' || p.disabled_at) byId('trOff').innerHTML = '<div class="msg info">Your account is not live yet. Until it is, the code shows a thank you without your name or links.</div>';
     byId('rGoogle').value = p.review_google || ''; byId('rTrip').value = p.review_tripadvisor || ''; byId('rNote').value = p.thanks_note || '';
@@ -201,16 +206,20 @@ textarea.tr-tall{min-height:270px}
   function before(p) {
     const isl = ISLAND[p.island] ? p.island : 'maui', where = ISLAND[isl];
     const link = SITE + '/?ref=' + p.slug + '&island=' + isl + '&u=before-tour&tab=family' + (p.demo_q || '');
-    byId('bLink').value = link; byId('bOpen').href = link;
+    byId('bLink').value = DEMO ? SOON : link; byId('bOpen').href = link;
     code(link, 'bQr', 'bDl', p.slug + '-before-the-tour-qr.png');
+    const put = DEMO ? '[your link]' : link;
     byId('bSubj').value = 'Things to do before your tour with ' + p.name;
-    byId('bMail').value = 'Aloha,\n\nYou are booked with ' + p.name + '. While you wait for tour day, open our free guide to ' + where + ': beaches with live ocean conditions, trails, food and family stops, all on one map.\n\nOpen it here: ' + link + '\n\nWe decide about your tour ourselves, so please go by our messages on the day.\n\nSee you soon,\n' + p.name;
+    byId('bMail').value = 'Aloha,\n\nYou are booked with ' + p.name + '. While you wait for tour day, open our free guide to ' + where + ': beaches with live ocean conditions, trails, food and family stops, all on one map.\n\nOpen it here: ' + put + '\n\nWe decide about your tour ourselves, so please go by our messages on the day.\n\nSee you soon,\n' + p.name;
     document.querySelectorAll('#tour [data-copy=bMail],#tour [data-copy=bText]').forEach((b) => b.addEventListener('click', () => flag.set('os_tour_sent_' + p.id)));
-    byId('bText').value = 'Aloha from ' + p.name + '! Things to do before your tour, with live ocean conditions: ' + link;
+    byId('bText').value = 'Aloha from ' + p.name + '! Things to do before your tour: ' + put;   // one text message: 160 characters
   }
 
   const SAMPLE = { links: { thanks: 96, review: 38, guide: 184, opened: 121, before: 140 }, prev: { thanks: 80, review: 29, guide: 150, opened: 98, before: 112 },
     beaches: [['Kāʻanapali Beach', 52], ['Nāpili Bay', 41], ['Kapalua Bay', 37]], places: [['Kapalua Coastal Trail', 28], ['Nāpili Farmers Market', 14]] };
+  const SEEN = { kauai: { beaches: [['Hanalei Bay', 52], ['Poʻipū Beach', 41], ['Tunnels Beach', 37]], places: [['Sleeping Giant', 28], ['Kauaʻi Museum', 14]] },
+    oahu: { beaches: [['Waikīkī Beach', 52], ['Lanikai Beach', 41], ['Hanauma Bay', 37]], places: [['Diamond Head', 28], ['Honolulu Zoo', 14]] },
+    hawaii: { beaches: [['Hāpuna Beach', 52], ['Kahaluʻu Beach', 41], ['Magic Sands', 37]], places: [['Pololū Valley', 28], ['Hilo Farmers Market', 14]] } };
   function report(p) {
     const now = new Date(Date.now() - 10 * 3600e3), pick = byId('mPick');   // Hawaiʻi is UTC-10 all year
     for (let i = 0; i < 6; i++) {
@@ -227,7 +236,7 @@ textarea.tr-tall{min-height:270px}
     };
     const load = async () => {
       const mine = ++asked;
-      if (window.OCEANSAFE_DEMO) return draw(SAMPLE, true);
+      if (DEMO) return draw({ ...SAMPLE, ...SEEN[p.island] }, true);
       byId('mBody').innerHTML = '<p class="muted small">Counting</p>';
       try {
         const session = await currentSession();
@@ -248,9 +257,11 @@ textarea.tr-tall{min-height:270px}
     const go = () => {
       const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
       tabs.forEach((a) => { const on = a.dataset.part === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-      root.innerHTML = PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go }); copyButtons(root); scrollTo(0, 0);
+      root.innerHTML = (DEMO ? NOTE : '') + PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go, SOON }); copyButtons(root);
+      if (DEMO) ['aLink', 'bLink', 'rtLink'].forEach((id) => { const b = root.querySelector('[data-copy=' + id + ']'); if (b) b.remove(); }); scrollTo(0, 0);
       osFlow.enter();
     };
+    if (DEMO && byId('out')) byId('out').hidden = true;   // nobody is signed in
     addEventListener('hashchange', go); go();
   };
 })();

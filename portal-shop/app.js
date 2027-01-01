@@ -168,7 +168,7 @@ async function signOut() { await sb.auth.signOut(); location.replace("index.html
 // A tour company (segment "tours") has one page of its own, tour.html: its review pop up, its link for bookings and
 // its report. Stock, orders and payouts are for shops, so every other page here sends it there.
 const ON_TOUR_PAGE = /\/tour(\.html)?$/.test(location.pathname);
-const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live", phone: "(808) 555-0100" };
+const DEMO_TOURS = { id: "demo", name: "Your Tour Company", slug: "your-tours", segment: "tours", island: "maui", status: "live", phone: "(808) 555-0100", review_google: "https://g.page/r/your-company/review" };
 // ?for=Blue+Reef+Tours&island=oahu shows the sample with a company's own name, to hand to somebody for a look. Letters, digits
 // and spaces only, so nobody can write a phone number or an address of theirs on a page of ours. Its links carry the name on (demo_q).
 if (DEMO) {

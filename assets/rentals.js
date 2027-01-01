@@ -68,7 +68,7 @@ window.osRentals = (function () {
     function shelf() {
       paint(`<h2>Rent gear from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need, then call ' + esc(p.name) + ' to reserve it.'}</p>`
         + list.map((x, i) => `<button type="button" class="rn-it" data-i="${i}">${/^https:\/\//.test(x.image_url || '') ? `<img src="${esc(x.image_url)}" alt="">` : `<i aria-hidden="true">${esc(x.name[0])}</i>`}<span>${esc(x.name)}<small>${esc(x.len)}</small></span><b>${money(x.price_cents)}</b></button>`).join('')
-        + `<p style="margin-top:14px">Rented by ${esc(p.name)}, not by OceanSafe.</p>`);
+        + `<p style="margin-top:14px">${isDemo ? 'This is a sample. The gear and the prices are made up.' : 'Rented by ' + esc(p.name) + ', not by OceanSafe.'}</p>`);
       $('rn').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => one(list[b.dataset.i]); });
       count('rentals_open');
     }
@@ -83,7 +83,7 @@ window.osRentals = (function () {
         + `<div class="rn-due" id="rnDue" aria-live="polite"></div>`
         + (halt ? `<p style="margin-top:14px"><b>${esc(halt.ev || 'A weather alert')} in force.</b> Gear can be rented again once it is over.</p>`
           : canPay ? '<button type="button" class="rn-go" id="rnGo"></button>'
-            : `<div class="rn-due" style="margin-top:10px;background:#e8f1f3;color:#16211f"><b>Nothing is reserved until you call.</b> Say: <span id="rnSay"></span></div><a class="rn-go" id="rnTel" href="tel:${tel}">Call ${esc(p.phone)}</a>`)
+            : `<div class="rn-due" style="margin-top:10px;background:#e8f1f3;color:#16211f"><b>Nothing is reserved until you call.</b> Say: <span id="rnSay"></span></div><a class="rn-go" id="rnTel" ${isDemo ? 'href="#"' : `href="tel:${tel}"`}>Call ${esc(p.phone)}</a>`)
         + `<div class="rn-msg" id="rnMsg" role="status"></div><p>Going in the water? Check your beach on the map first, on the day. Sizes, deposits and late returns are up to ${esc(p.name)}.</p>`);
       $('rn').querySelector('.rn-back').onclick = shelf;
       let due = null;
@@ -96,7 +96,10 @@ window.osRentals = (function () {
       };
       ['rnQ', 'rnT', 'rnD'].forEach((id) => $(id).addEventListener('change', sum)); sum();
       count('rental_view', x);
-      if ($('rnTel')) $('rnTel').onclick = () => count('rental_call', x);
+      if ($('rnTel')) $('rnTel').onclick = (e) => {
+        if (isDemo) { e.preventDefault(); $('rnMsg').textContent = 'This is a sample, so nobody is called. On a real account this dials the company.'; return; }
+        count('rental_call', x);
+      };
       if ($('rnGo')) $('rnGo').onclick = async () => {
         const go = $('rnGo'), msg = (t) => { if ($('rnMsg')) $('rnMsg').textContent = t; };
         sum(); if (!due) return;

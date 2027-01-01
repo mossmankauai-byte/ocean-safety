@@ -61,6 +61,7 @@ small{display:block;margin-top:14px;font-size:13px;color:#55615f}
     google: /^https:\/\/(g\.page\/|maps\.app\.goo\.gl\/|search\.google\.com\/local\/|maps\.google\.com\/|(www\.)?google\.com\/maps[\/?])[^\s"'<>\\]+$/,
     tripadvisor: /^https:\/\/(www\.)?tripadvisor\.com\/[^\s"'<>\\]+$/
   };
+  var SAMPLE = 'https://g.page/r/your-company/review';   // the made up link of the sample, also in portal-demo/app.js: a tap says what it would do
   function count(name, props) { try { if (!preview && window.posthog) posthog.capture(name, props); } catch (e) {} }
 
   // c is the company's row, {} when it could not be loaded, null when there is no such company.
@@ -79,7 +80,10 @@ small{display:block;margin-top:14px;font-size:13px;color:#55615f}
       var u = c['review_' + k]; if (typeof u !== 'string' || !OK[k].test(u)) return;
       var a = document.createElement('a');
       a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = (n++ ? 'Or on ' : 'Leave a review on ') + NAMES[k];
-      a.addEventListener('click', function () { count('review_tap', { site: k }); });
+      a.addEventListener('click', function (e) {
+        if (u === SAMPLE) { e.preventDefault(); a.textContent = 'Your Google reviews open here'; return; }
+        count('review_tap', { site: k });
+      });
       box.appendChild(a);
     });
     box.hidden = !n;
@@ -98,7 +102,7 @@ small{display:block;margin-top:14px;font-size:13px;color:#55615f}
   if (!slug) return paint(null);
   if (slug === 'your-tours') {   // the demo on /tourdemo, with the name that ?for= gives it (portal-demo/app.js)
     var q = new URLSearchParams(location.search), nm = (q.get('for') || '').replace(/[^\p{L}\p{M}\d ʻ'&]/gu, '').trim().slice(0, 40);
-    paint({ name: nm || 'Your Tour Company', island: q.get('island') || 'maui', review_google: 'https://www.google.com/maps/?q=Maui' });
+    paint({ name: nm || 'Your Tour Company', island: q.get('island') || 'maui', review_google: SAMPLE });
     if (nm) { $('app').href += '&for=' + encodeURIComponent(nm); $('ask').textContent += ' (This is a sample page.)'; }
     return;
   }

@@ -58,13 +58,13 @@ async function dashboard() {
   const app = await ctx.newPage(); await app.setViewportSize({ width: 390, height: 844 }); await app.goto(host + '/?ref=your-tours&island=maui&u=rentals&rentals=1'); await app.waitForSelector('.rn-it');
   const names = await app.$$eval('.rn-it', (l) => l.map((x) => x.textContent)); ok(names.some((n) => /Kayak4 hours\$65/.test(n)) && names.some((n) => /Snorkel set1 week\$48/.test(n)), 'new gear and price in the demo app: ' + names); ok(!names.some((n) => /Snorkel set1 day/.test(n)), 'hidden gear in the demo app');
   await shot(app, 'app-list'); await app.click('.rn-it >> nth=0'); await app.selectOption('#rnQ', '2'); ok(/Pick up .*9:00 AM.*Bring back by/s.test(await app.textContent('#rnDue')), 'the hours');
-  ok(/Nothing is reserved until you call\. Say: 2 x Snorkel set for 1 week, picked up .*9:00 AM/.test(await app.textContent('#rn')), 'what to say on the phone'); await shot(app, 'app-item'); await app.click('.rn-back'); await app.evaluate(() => closeSheet()); await app.waitForSelector('#rentChip'); await shot(app, 'app-map');
+  ok(/Nothing is reserved until you call\. Say: 2 x Snorkel set for 1 week, picked up .*9:00 AM/.test(await app.textContent('#rn')), 'what to say on the phone'); await app.click('#rnTel'); ok(/nobody is called/.test(await app.textContent('#rnMsg')) && !(await app.$('a[href^="tel:"]')), 'the sample dials nobody'); await shot(app, 'app-item'); await app.click('.rn-back'); await app.evaluate(() => closeSheet()); await app.waitForSelector('#rentChip'); await shot(app, 'app-map');
   await app.click('#rentChip'); ok(await app.isVisible('.rn-it'), 'the button on the map opens the list'); await ctx.close();
 }
 async function paid() {   // &pay=1: the demo the way it is on Kauaʻi
   const { page, ctx } = await open('/portal-demo/tour.html?pay=1#rentals'); await page.waitForSelector('#rtBook table'); same(await page.$$eval('#rtBook tr', (l) => l.length), 5, 'the demo bookings');
   await page.click('#rtBook [data-to=collected]'); same(await page.$$eval('#rtBook [data-to=returned]', (l) => l.length), 3, 'picked up turns to returned'); await shot(page, 'rentals-paid');
-  await page.goto(host + (await page.inputValue('#rtLink')).replace('https://oceansafety.app', '')); await page.click('.rn-it >> nth=0'); await page.selectOption('#rnQ', '2'); same(await page.textContent('#rnGo'), 'Pay $30', 'the total');
+  await page.goto(host + (await page.getAttribute('#rtOpen', 'href')).replace('https://oceansafety.app', '')); await page.click('.rn-it >> nth=0'); await page.selectOption('#rnQ', '2'); same(await page.textContent('#rnGo'), 'Pay $30', 'the total');
   await page.click('#rnGo'); ok(/demo/.test(await page.textContent('#rnMsg')), 'the demo charges nothing'); await ctx.close();
 }
 async function owner() {

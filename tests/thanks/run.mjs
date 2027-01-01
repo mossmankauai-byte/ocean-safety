@@ -139,7 +139,17 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
   ok((await page.inputValue('#bMail')).includes('guide to Oʻahu') && (await page.inputValue('#bText')).includes('u=before-tour'), 'the messages'); await shot(page, 'dashboard-before');
   await page.route('**/api/tour-report**', (r) => r.fulfill({ status: 403, json: { ok: false } })); await page.click('.nav a[data-part=report]'); await page.waitForSelector('text=could not be loaded'); await ctx.close(); }
 for (const [n, size] of [['desktop', null], ['phone', { width: 390, height: 844 }]]) {
-  const { page, ctx } = await open('/portal-demo/tour.html', size);
+  const { page, ctx } = await open('/portal-demo/tour.html?for=Blue+Reef&island=oahu', size);
+  // The sample goes to companies: it says so on every tab, holds no link that works once it is pasted, and its codes carry the name on.
+  await page.waitForSelector('#sPhone'); ok(await page.isHidden('#out'), 'nobody is signed in to the sample');
+  await page.evaluate(() => { const d = QRCode.toDataURL; window.__codes = []; QRCode.toDataURL = function (l) { __codes.push(l); return d.apply(this, arguments); }; });
+  await page.click('#gShow'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog'));
+  for (const k of ['home', 'after', 'before', 'rentals', 'report']) {
+    await page.click(`.nav a[data-part=${k}]`); await page.waitForFunction((x) => location.hash === '#' + x, k); ok(await page.isVisible('#trSample'), k + ': the sample says so');
+    same(await page.$$eval('#tour input,#tour textarea', (l) => l.map((x) => x.value).filter((v) => /your-tours|oceansafety\.app|localhost/.test(v))), [], k + ': a link of the sample to copy');
+  }
+  const codes = await page.evaluate(() => __codes); ok(codes.length === 4 && codes.every((l) => /island=oahu/.test(l) && /for=Blue%20Reef/.test(l)), 'every code of the sample has the name: ' + codes);
+  await page.click('.nav a[data-part=home]');
   await page.waitForFunction(() => window.OCEANSAFE_DEMO); await page.waitForSelector('#sPhone'); await shot(page, 'home-' + n); await page.click('.nav a[data-part=after]'); await page.waitForSelector('#rSave'); await page.click('#rSave'); ok(/demo/.test(await page.textContent('#rMsg')), n + ': the demo saves nothing');
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), n + ': the page is too wide'); await shot(page, 'demo-' + n);
   await page.click('.nav a[data-part=report]'); await page.waitForSelector('text=Sample numbers'); await shot(page, 'report-' + n); await ctx.close();
