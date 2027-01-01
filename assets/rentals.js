@@ -15,15 +15,22 @@ window.osRentals = (function () {
   const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
   // "Snorkel set, 3 days" is { name: 'Snorkel set', len: '3 days', hours: 72 }. Any other title is no rental.
   const parse = (title) => { const m = /^(.+), (\d{1,2}) (hour|day|week)s?$/.exec(title || ''); return m && +m[2] ? { name: m[1], len: m[2] + ' ' + m[3] + (m[2] === '1' ? '' : 's'), hours: m[2] * HOURS[m[3]] } : null; };
+  // A piece of gear without a photo of its own has our drawing of it, where there is one that fits its name.
+  const DRAWN = [[/scuba|dive tank/i, 'pin-scuba'], [/snorkel|mask|fins/i, 'int-snorkel'], [/kayak|canoe/i, 'pin-kayak'], [/boogie|body ?board/i, ''], [/surf|paddle ?board|\bsup\b/i, 'pin-surf'], [/umbrella|beach chair|shade/i, 'tab-beaches'], [/stroller/i, 'pin-stroller'], [/tent|camping/i, 'pin-camping']];
+  const pic = (x) => {
+    if (/^(https:\/\/|data:image\/)/.test(x.image_url || '')) return `<img src="${esc(x.image_url)}" alt="">`;
+    const d = DRAWN.find((r) => r[0].test(x.title));
+    return d && d[1] ? `<img class="dr" src="/icons/drawn/${d[1]}.webp" alt="">` : `<i aria-hidden="true">${esc((x.title || ' ')[0])}</i>`;
+  };
   // Hawaiʻi is UTC-10 all year.
   const at = (day, hour) => new Date(day + 'T' + String(hour).padStart(2, '0') + ':00:00-10:00');
   const say = (t) => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Pacific/Honolulu' });
   const today = (plus) => new Date(Date.now() - 36e6 + (plus || 0) * 864e5).toISOString().slice(0, 10);
 
-  const DEMO = [['Snorkel set, 1 day', 1500], ['Snorkel set, 1 week', 4500], ['Stand up paddleboard, 1 day', 5500], ['Boogie board, 1 day', 1000], ['Beach chairs and umbrella, 1 day', 3000]]
+  const DEMO = [['Snorkel set, 1 day', 1500], ['Snorkel set, 1 week', 4500], ['Stand up paddleboard, 1 day', 5500], ['Kayak, 1 day', 6500], ['Beach chairs and umbrella, 1 day', 3000]]
     .map(([title, price_cents], i) => ({ id: 'demo-' + i, title, price_cents, active: true }));
   // What is changed on the demo dashboard stays in this browser, so the demo app beside it shows it.
-  const demo = { get() { try { const d = JSON.parse(localStorage.getItem(DEMO_KEY)); return Array.isArray(d) ? d : DEMO; } catch (_) { return DEMO; } }, set(l) { try { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } catch (_) {} } };
+  const demo = { get() { try { const d = JSON.parse(localStorage.getItem(DEMO_KEY)); return Array.isArray(d) ? d : DEMO; } catch (_) { return DEMO; } }, set(l) { localStorage.setItem(DEMO_KEY, JSON.stringify(l)); } };
 
   const rpc = (name, slug) => fetch(API + '/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ p_slug: slug }) }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
@@ -34,6 +41,7 @@ window.osRentals = (function () {
 .rn p{font-size:13.5px;line-height:1.5;color:#4b5a5e;margin:0}
 .rn-it{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #e3dcc6;border-radius:13px;background:#fff;color:#16211f;font:inherit;text-align:left;cursor:pointer}
 .rn-it img,.rn-it i{flex:none;width:52px;height:52px;border-radius:10px;object-fit:cover;background:#e8f1f3;display:grid;place-items:center;color:#0b485b;font:600 21px Fraunces,Georgia,serif}
+/* a drawing */.rn-it img.dr{object-fit:contain;padding:5px;box-sizing:border-box;background:#fdf2d6}
 .rn-it span{flex:1;min-width:0;font-size:15px;font-weight:700}
 .rn-it small{display:block;font-size:12.5px;font-weight:500;color:#5b686b}
 .rn-it b{font-size:15.5px;color:#0b485b}
@@ -67,7 +75,7 @@ window.osRentals = (function () {
 
     function shelf() {
       paint(`<h2>Rent gear from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need, then call ' + esc(p.name) + ' to reserve it.'}</p>`
-        + list.map((x, i) => `<button type="button" class="rn-it" data-i="${i}">${/^https:\/\//.test(x.image_url || '') ? `<img src="${esc(x.image_url)}" alt="">` : `<i aria-hidden="true">${esc(x.name[0])}</i>`}<span>${esc(x.name)}<small>${esc(x.len)}</small></span><b>${money(x.price_cents)}</b></button>`).join('')
+        + list.map((x, i) => `<button type="button" class="rn-it" data-i="${i}">${pic(x)}<span>${esc(x.name)}<small>${esc(x.len)}</small></span><b>${money(x.price_cents)}</b></button>`).join('')
         + `<p style="margin-top:14px">${isDemo ? 'This is a sample. The gear and the prices are made up.' : 'Rented by ' + esc(p.name) + ', not by OceanSafe.'}</p>`);
       $('rn').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => one(list[b.dataset.i]); });
       count('rentals_open');
@@ -124,5 +132,5 @@ window.osRentals = (function () {
     if (new URLSearchParams(location.search).get('rentals') === '1') shelf();
   }
 
-  return { app, parse, money, say, esc, demo, DEMO_SLUG };
+  return { app, parse, pic, money, say, at, today, esc, demo, DEMO_SLUG };
 })();

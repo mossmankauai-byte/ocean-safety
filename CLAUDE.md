@@ -802,7 +802,9 @@ read at an offset around the hit.
   use what the store had: a rental is a product whose title ends in its length ("Snorkel set, 1 day"), a booking is an order with `rental_return_due`. No money, deposit
   or phone number passes through us. Paying in the app is for the islands in `SELLABLE_ISLANDS` of `index.html` alone: elsewhere the button calls the company. No gear can
   be booked while an alert keeps people off the shore (`nwsHalt`). Off Kauaʻi the tab speaks of no Square and no bookings, and without a phone number there is no button.
-  `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. After a change run `node tests/rentals/run.mjs` (20 seconds).
+  `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. Gear without a
+  photo shows one of our drawings, picked by its name (`DRAWN` in `assets/rentals.js`). "Write a text" makes a reminder, a late note or a thank you with the review link, and opens it in the company's own
+  texts: OceanSafe never sends a text and never keeps a guest's number. Home holds the app itself in a small frame, with `desk=1` so that it is not counted. After a change run `node tests/rentals/run.mjs` (20 seconds).
 - A visitor on /sales and in the widget report is everybody on our own address except our own browsers (`?team=1`) and the known robots, which stand once, in
   `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
   browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of

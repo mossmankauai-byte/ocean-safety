@@ -2,7 +2,7 @@
  *
  * One page, tour.html, in portal-shop/ (what signed in partners use), portal/ and portal-demo/ (opened by /tourdemo).
  * All three load this file. Its parts (Rentals is assets/store-rentals.js, how it looks is assets/store-flow.js):
- *   Home             three things to set up, each in a window, and the code to show a guest
+ *   Home             three things to set up, each in a window, the map with the company's name on it, and the code to show a guest
  *   After the tour   one QR code to /thanks/<slug>, the review links and the thank you words, with the guest's phone beside them
  *   Before the tour  one link to the guide on things to do, with an email and a text for the company's own booking system
  *   Monthly report   /api/tour-report: totals only, no row under 10 people
@@ -44,14 +44,24 @@
 .tr-row i{display:block;height:8px;border-radius:4px;background:var(--gold)}
 .tr-row b{text-align:right}
 textarea.tr-tall{min-height:270px}
-@media (max-width:820px){.tr-grid{grid-template-columns:minmax(0,1fr)}.tr-phone{position:static}}
+/* Home: the map stands beside the lists, and between them on a phone. */
+.tr-home{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;column-gap:24px}
+.tr-home>*{align-self:start}
+.tr-map{grid-column:2;grid-row:1/3}
+.tr-map h2{margin:0 2px 10px}
+/* The app is made for a phone, so it is drawn at a phone's size and shown smaller. */
+.tr-mapbox{--z:.8;height:560px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#dfeaee}
+.tr-mapbox iframe{display:block;width:calc(100% / var(--z));height:calc(100% / var(--z));border:0;transform:scale(var(--z));transform-origin:0 0}
+.tr-map .btn{width:100%;margin-top:10px}
+@media (max-width:820px){.tr-home{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.tr-map{grid-column:1;grid-row:auto;margin-bottom:16px}.tr-grid{grid-template-columns:minmax(0,1fr)}.tr-phone{position:static}}
 .tr-acts .btn[aria-disabled]{opacity:.5;cursor:default}`;
 
   const HOME = `
 <h1>Home</h1>
 <p class="muted small" id="hIsl" style="margin:2px 2px 14px"></p>
-<div id="hSetup"></div>
-<div class="card fl-list" id="hRows"></div>`;
+<div class="tr-home"><div id="hSetup"></div>
+<div class="tr-map"><h2 id="hMapT">Your map</h2><div class="tr-mapbox"><iframe id="hMap" title="The map your guests see, with your name on it" loading="lazy"></iframe></div><a class="btn ghost" id="hMapO" target="_blank" rel="noopener">Open it full size</a></div>
+<div class="card fl-list" id="hRows"></div></div>`;
 
   const TICK = '<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
   const row = (id, title, sub, o) => `<button type="button" class="fl-row${o && o.done ? ' ok' : ''}" id="${id}">${o && 'done' in o ? TICK : ''}<span>${title}<small>${sub}</small></span></button>`;
@@ -96,6 +106,9 @@ textarea.tr-tall{min-height:270px}
     byId('hSetup').innerHTML = (all ? '' : `<h2 style="margin:0 2px">Set up, ${n} of ${steps.length} done</h2><div class="fl-prog"><i style="width:${n / steps.length * 100}%"></i></div>`)
       + '<div class="card fl-list">' + steps.map((s) => row(s.id, s.title, s.sub, s)).join('') + '</div>';
     steps.forEach((s) => { byId(s.id).onclick = s.go; });
+    // The app itself, on the company's own link. desk=1: a look from in here is not counted as a guest (index.html).
+    const map = '/?ref=' + p.slug + '&island=' + (isl ? p.island : 'maui') + (p.demo_q || '');
+    byId('hMapO').href = map; if (!byId('hMap').getAttribute('src')) byId('hMap').src = map + '&desk=1';
     // An app on the home screen of an iPhone keeps a sign in of its own.
     const prompt = typeof osDeferredInstall !== 'undefined' && osDeferredInstall, ios = typeof osIOS === 'function' && osIOS(), can = (prompt || ios) && !(typeof osStandalone === 'function' && osStandalone());
     byId('hRows').innerHTML = row('gShow', 'Show your code to a guest', 'Large, for the boat or the check in table') + row('gGear', 'Rental gear', 'Optional: snorkel sets, boards, chairs')
@@ -257,7 +270,7 @@ textarea.tr-tall{min-height:270px}
     const go = () => {
       const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
       tabs.forEach((a) => { const on = a.dataset.part === k; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-      root.innerHTML = (DEMO ? NOTE : '') + PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go, SOON }); copyButtons(root);
+      root.innerHTML = (DEMO ? NOTE : '') + PARTS[k][0]; PARTS[k][1](p, { SITE, ISLAND, code, askPhone, again: go, SOON, thanksLink }); copyButtons(root);
       if (DEMO) ['aLink', 'bLink', 'rtLink'].forEach((id) => { const b = root.querySelector('[data-copy=' + id + ']'); if (b) b.remove(); }); scrollTo(0, 0);
       osFlow.enter();
     };
