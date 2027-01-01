@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="oceansafe-favicon.png">
+<link rel="stylesheet" href="portal.css">
+<title>OceanSafe Partners · Connect an assistant</title>
+</head>
+<body>
+<!-- Supabase sends an operator here from ChatGPT or Claude (Authentication > OAuth Server > authorization path), with
+     ?authorization_id=. They sign in with the account of their Dashboard, see who asks and for what, and say yes or no.
+     Anybody can register an app with the sign in server under any name, so the name is never trusted: what counts is the address the
+     answer goes back to, and only the three below can be said yes to. tests/operator-mcp/connect.mjs opens this page. -->
+<div class="center">
+  <div class="card" style="max-width:420px;width:100%">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+      <img src="oceansafe-favicon.png" alt="" style="width:30px;height:30px;border-radius:8px">
+      <b style="font-size:16px">OceanSafe&nbsp;Partners</b>
+    </div>
+    <h2 id="head" style="margin-bottom:6px">One moment</h2>
+    <p class="muted small" id="lead" style="margin:0 0 14px">Checking your sign in.</p>
+
+    <form id="form" class="hide">
+      <label class="f" for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@yourshop.com">
+      <label class="f" for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password">
+      <button id="signin" class="btn primary block" style="margin-top:12px;min-height:44px">Sign in</button>
+      <div class="muted small" style="text-align:center;margin-top:12px">No password? <a href="#" id="send">Email me a link instead</a></div>
+    </form>
+
+    <div id="ask" class="hide">
+      <ul class="small" style="margin:0 0 14px;padding-left:18px;line-height:1.7">
+        <li><b>It can read totals:</b> sales, orders waiting, stock, promotions, and how many guests opened your guide.</li>
+        <li><b>It cannot see</b> your customers, their emails, or anything about another business.</li>
+        <li><b>It cannot change</b> anything: no prices, no refunds, no settings.</li>
+      </ul>
+      <p class="muted small" id="who" style="margin:0 0 14px"></p>
+      <button class="btn primary block" id="yes" style="min-height:44px">Allow</button>
+      <button class="btn ghost block" id="no" style="margin-top:8px;min-height:44px">Do not allow</button>
+      <p class="muted small" style="margin:12px 0 0">You can take this back at any time by removing OceanSafe from your assistant's connectors.</p>
+    </div>
+    <div id="msg" class="msg hide" role="status"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js" integrity="sha384-B2duOBIryCXbX4eDE4BdJwtNkQMRQde3o6IsjfPW28E6aH1CYE96hHeZRG3zY56O" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  const APPS = { "claude.ai": "Claude", "claude.com": "Claude", "chatgpt.com": "ChatGPT" };
+  const appAt = (u) => { try { const x = new URL(u); return x.protocol === "https:" && !x.port && Object.hasOwn(APPS, x.hostname) ? APPS[x.hostname] : null; } catch (_) { return null; } };
+  const id = new URLSearchParams(location.search).get("authorization_id");
+  const say = (h, p) => { el("head").textContent = h; el("lead").textContent = p; };
+  const show = (which) => ["form", "ask"].forEach((x) => el(x).classList.toggle("hide", x !== which));
+  const stop = (h, p) => { show(null); el("msg").classList.add("hide"); say(h, p); };
+  const AGAIN = "Go back to your assistant and press Connect again. A request is good for a few minutes only.";
+
+  // An answer only ever goes back to an address on the list, also when it was allowed before.
+  function back(url) {
+    if (!appAt(url)) return stop("We stopped this", "The answer would have gone to an address we do not know. Nothing was shared.");
+    location.assign(url);
+  }
+
+  async function start() {
+    if (top !== self) return stop("Open this in its own window", "For your safety this page does not work inside another one.");
+    if (!/^[\w-]{8,200}$/.test(id || "")) return stop("Nothing to connect", "This page opens from ChatGPT or Claude when you connect OceanSafe there.");
+    const session = await currentSession();
+    if (!session) { say("Sign in to connect", "Use the email and password of your OceanSafe Dashboard."); return show("form"); }
+    const { data, error } = await sb.auth.oauth.getAuthorizationDetails(id);
+    if (error || !data) return stop("This request has run out", AGAIN);
+    if (data.redirect_url) return back(data.redirect_url);                        // they said yes before
+    const app = appAt(data.redirect_uri);
+    if (!app) return stop("We do not know this app", "It asks to send your numbers to an address other than ChatGPT or Claude, so we said no. Nothing was shared.");
+    try { await sb.rpc("claim_my_partner"); } catch (_) { /* the list below says what there is */ }
+    const { data: mine, error: e2 } = await sb.from("partners").select("name").eq("owner", session.user.id).order("name");
+    if (e2) return stop("We could not read your account", "Try again in a minute.");
+    if (!mine.length) {
+      stop("No business on this email", `${session.user.email} has no business on OceanSafe. Sign in with the email that your Dashboard uses.`);
+      el("lead").insertAdjacentHTML("beforeend", ' <a href="#" id="other">Use another email</a>');
+      return wireOther();
+    }
+    say(`Let ${app} read your numbers?`, `For ${mine.map((m) => m.name).join(", ")}.`);
+    el("who").textContent = `Signed in as ${session.user.email}. The answer goes to ${new URL(data.redirect_uri).hostname}. `;
+    el("who").insertAdjacentHTML("beforeend", '<a href="#" id="other">Not you?</a>');
+    wireOther();
+    show("ask");
+    el("no").focus();
+  }
+  const wireOther = () => el("other").addEventListener("click", async (e) => { e.preventDefault(); await sb.auth.signOut({ scope: "local" }); start(); });
+
+  async function decide(yes) {
+    el("yes").disabled = el("no").disabled = true;
+    const o = { skipBrowserRedirect: true };
+    const { data, error } = yes ? await sb.auth.oauth.approveAuthorization(id, o) : await sb.auth.oauth.denyAuthorization(id, o);
+    if (error || !data?.redirect_url) return stop("This request has run out", AGAIN);
+    back(data.redirect_url);
+  }
+  el("yes").addEventListener("click", () => decide(true));
+  el("no").addEventListener("click", () => decide(false));
+
+  el("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = el("email").value.trim(), password = el("pw").value;
+    if (!email || !password) return toast(el("msg"), "err", "Enter your email and your password, or use the email link below.");
+    el("signin").disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    el("signin").disabled = false;
+    if (error) return toast(el("msg"), "err", error.message);
+    el("msg").classList.add("hide"); show(null); start();
+  });
+  el("send").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = el("email").value.trim();
+    if (!email) return toast(el("msg"), "err", "Enter your email first.");
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.href.split("#")[0] } });
+    if (error) return toast(el("msg"), "err", error.message);
+    toast(el("msg"), "ok", `Check ${email} and tap the link in this same browser. It brings you back here.`);
+  });
+  start();
+</script>
+</body>
+</html>

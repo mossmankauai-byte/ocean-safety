@@ -39,6 +39,9 @@
     <div class="hint" style="margin-top:8px">Prices update when you re-import — checkout always charges the price shown here.</div>
   </div>
 
+  <!-- Bring your store over: an address or an export file from any other shop (assets/store-import.js). -->
+  <div class="card" id="siCard" style="margin-top:14px"></div>
+
   <!-- editor -->
   <div class="card hide" id="editor" style="margin-top:14px">
     <h2 id="edTitle">Add product</h2>
@@ -130,6 +133,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/dist/umd/supabase.min.js" integrity="sha384-B2duOBIryCXbX4eDE4BdJwtNkQMRQde3o6IsjfPW28E6aH1CYE96hHeZRG3zY56O" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
+<script src="/assets/store-import.js?v=1"></script>
 <script>
   const TAGS = [
     { k: "any", label: "Any day" },
@@ -170,6 +174,7 @@
           body: "One tap brings your Square items in — they start hidden until you switch them on. Add photos where they're missing, then turn on the ones to show." }],
       });
     }
+    OSStoreImport.mount({ card: el("siCard"), partner, demo: !!window.OCEANSAFE_DEMO, reload: (rows) => { if (rows) demoSynced = rows; load(); } });
     load();
   })();
 
@@ -241,9 +246,10 @@
     const { data, error } = await sb.from("products").select("*").eq("partner_id", partner.id).order("sort", { ascending: true }).order("created_at", { ascending: false });
     if (error) { el("list").innerHTML = `<span class="msg err">${error.message}</span>`; return; }
     products = data || [];
-    if (!products.length) { el("list").innerHTML = `<span class="muted small">No products yet. Add your first one${partner.square_merchant_id && !partner.square_revoked_at ? ", or import your items from Square above" : ""}.</span>`; return; }
+    if (!products.length) { el("list").innerHTML = `<span class="muted small">No products yet. Add your first one${partner.square_merchant_id && !partner.square_revoked_at ? ", or import your items from Square above" : ", or bring your store over above"}.</span>`; return; }
     el("list").innerHTML = rowsHtml(products, false);
     $$("[data-edit]").forEach((b) => b.addEventListener("click", () => openEditor(b.dataset.edit)));
+    OSStoreImport.hiddenBar(products, partner, () => load());
   }
 
   // One table for both real and demo rows. Rows imported from Square carry a
@@ -255,7 +261,7 @@
     return `<table><tr><th></th><th>Product</th><th>Type</th><th style="text-align:right">Price</th><th></th></tr>${
       rows.map((p) => `<tr>
         <td><img class="thumb" src="${esc(safeUrl(p.image_url))}" alt="" onerror="this.style.visibility='hidden'"></td>
-        <td><b>${esc(p.title)}</b>${p.square_variation_id ? ' <span class="badge b-grey" style="margin-left:4px">from Square</span>' : ""}<div class="muted small">${p.sku ? `<span style="font-family:ui-monospace,monospace">${esc(p.sku)}</span> · ` : ""}${esc(p.category || "")}${p.active ? "" : " · hidden"}${stockLabel(p)}${p.square_variation_id && !p.image_url ? ' · <b style="color:#92600a">no photo yet — tap Edit to add one</b>' : ""}${p.square_variation_id ? ' · name &amp; price come from Square (re-import refreshes them)' : ""}</div></td>
+        <td><b>${esc(p.title)}</b>${p.square_variation_id ? ' <span class="badge b-grey" style="margin-left:4px">from Square</span>' : p.import_key ? ' <span class="badge b-grey" style="margin-left:4px">from your old store</span>' : ""}<div class="muted small">${p.sku ? `<span style="font-family:ui-monospace,monospace">${esc(p.sku)}</span> · ` : ""}${esc(p.category || "")}${p.active ? "" : " · hidden"}${stockLabel(p)}${p.square_variation_id && !p.image_url ? ' · <b style="color:#92600a">no photo yet — tap Edit to add one</b>' : ""}${p.square_variation_id ? ' · name &amp; price come from Square (re-import refreshes them)' : ""}</div></td>
         <td><span class="badge ${p.mode === "storefront" ? "b-blue" : "b-grey"}">${p.mode}</span></td>
         <td style="text-align:right">${p.mode === "storefront" ? money(p.price_cents) : "—"}</td>
         <td style="text-align:right">${demo ? '<span class="muted small">demo</span>' : `<button class="btn ghost small" data-edit="${p.id}">Edit</button>`}</td>

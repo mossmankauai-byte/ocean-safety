@@ -134,3 +134,5 @@ jobs:
         run: python3 scripts/test_prerender_conditions.py
       - name: What ChatGPT and Claude get from us opens with the alert in force and keeps the house rules
         run: node tests/mcp/run.mjs
+      - name: An operator's own numbers, and bringing a store over
+        run: node tests/operator-mcp/run.mjs && node tests/store-import/run.mjs

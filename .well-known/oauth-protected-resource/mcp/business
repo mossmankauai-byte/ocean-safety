@@ -1,0 +1,8 @@
+{
+  "resource": "https://oceansafety.app/mcp/business",
+  "resource_name": "OceanSafe for business",
+  "authorization_servers": ["https://arndnljtmjfsnzcpcuen.supabase.co/auth/v1"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["email"],
+  "resource_documentation": "https://oceansafety.app/portal-shop/ask.html"
+}

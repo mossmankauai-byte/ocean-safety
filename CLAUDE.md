@@ -793,6 +793,18 @@ read at an offset around the hit.
   `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
   browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of
   one of the counters run `node tests/usage/robots.mjs`: it reads every query they send.
+- An operator asks ChatGPT or Claude for their own numbers at `/mcp/business` (`netlify/functions/operator-mcp.mjs`). It is a second connector on purpose: the
+  public one (`mcp.mjs`) never knows a partner. Supabase is the sign in server, `portal-shop/connect.html` is where they say yes, `portal-shop/ask.html` says how
+  to connect. The numbers come from the database function `operator_numbers` (migration 0040 in oceansafe-store), which picks the businesses by the token alone, and
+  the guest counts from PostHog, never under 10 people. A token given to an app carries a `client_id`: it opens that connector and nothing else, and a new table
+  needs the policy `connected_apps_stay_out` of that migration. The consent page says yes only to an address at claude.ai, claude.com or chatgpt.com, because
+  anybody can register an app under any name. After a change run `node tests/operator-mcp/run.mjs`, `node tests/operator-mcp/connect.mjs` (15 seconds) and, in
+  oceansafe-store, `sh tests/connector.sh`.
+- "Bring your store over" on the Products page (`assets/store-import.js`, the same file in `portal-shop/`, `portal/` and `portal-demo/`) reads the public product
+  list of a Shopify or WooCommerce store through `netlify/functions/store-import.mjs`, or an export file from any shop, which stays in the browser. Items come in
+  hidden. A second run refreshes prices and leaves the name, photo, stock and switch that the owner set. Items from Square are left alone. The function opens
+  addresses that somebody typed, so a change to `okUrl`, `publicIp` or `dial` needs a line in `tests/store-import/run.mjs`. After a change to the file raise `?v=`
+  in the three pages.
 - The operator surface is called the **Dashboard** in anything a person reads.
   "Console" is retired from user-facing copy.
 
