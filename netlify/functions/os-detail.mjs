@@ -292,8 +292,9 @@ const PARTS = {
     funnel: `SELECT countIf(${EMBED_PV}), count(DISTINCT if(${EMBED_PV}, distinct_id, NULL)),
         countIf(${PREV_OPEN}), count(DISTINCT if(${PREV_OPEN}, distinct_id, NULL)),
         countIf(event = 'embed_copy' AND properties.label = 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label = 'map', distinct_id, NULL)),
-        countIf(event = 'embed_copy' AND properties.label != 'map'), count(DISTINCT if(event = 'embed_copy' AND properties.label != 'map', distinct_id, NULL)),
-        countIf(event = 'embed_email'), count(DISTINCT if(event = 'embed_email', distinct_id, NULL))
+        countIf(event = 'embed_copy' AND properties.label NOT IN ('map', 'post')), count(DISTINCT if(event = 'embed_copy' AND properties.label NOT IN ('map', 'post'), distinct_id, NULL)),
+        countIf(event = 'embed_email' AND properties.label != 'post'), count(DISTINCT if(event = 'embed_email' AND properties.label != 'post', distinct_id, NULL)),
+        countIf(event IN ('embed_copy', 'embed_email') AND properties.label = 'post'), count(DISTINCT if(event IN ('embed_copy', 'embed_email') AND properties.label = 'post', distinct_id, NULL))
       FROM events WHERE ${CUR(n)} AND ${PROD}`,
     sites: `SELECT ${WTAG} tag, max(if(${FRAMED} AND ${RD} != '$direct', ${RD}, '')) site,
         countIf(event = 'embed_loaded') loads, count(DISTINCT if(${FRAMED}, distinct_id, NULL)) people,
