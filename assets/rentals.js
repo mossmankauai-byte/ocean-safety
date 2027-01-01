@@ -114,7 +114,7 @@ window.osRentals = (function () {
         const go = $('rnGo'), msg = (t) => { if ($('rnMsg')) $('rnMsg').textContent = t; };
         sum(); if (!due) return;
         count('rental_pay', x);
-        if (isDemo) return msg('This is the demo, so nothing is charged. On a real account the Square checkout of the company opens here.');
+        if (isDemo) return msg('This is the demo, so nothing is charged.');
         go.disabled = true; go.textContent = 'Opening checkout';
         try {
           const r = await fetch(API + '/functions/v1/create-square-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY },
