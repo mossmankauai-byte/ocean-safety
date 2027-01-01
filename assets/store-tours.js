@@ -164,7 +164,7 @@ textarea.tr-tall{min-height:270px}
 
   const REPORT = `
 <h1>Monthly report</h1>
-<p class="muted small" style="margin:2px 2px 14px">How your guests used your page and the guide.</p>
+<p class="muted small" style="margin:2px 2px 14px">People who opened your page or your link, and what they opened next.</p>
 <div class="card"><label class="f" for="mPick" style="margin-top:0">Month</label><select id="mPick" style="max-width:240px"></select>
   <div id="mBody" aria-live="polite" style="margin-top:14px"></div>
   <p class="hint">People are counted by browser, on phones only, in Hawaiʻi time. A number under 10 is never shown. A review tap means the link was opened. Google and Tripadvisor do not tell us whether a review was written.</p></div>`;
