@@ -1,0 +1,6 @@
+# Delivery spec for portal-demo/tour.html, the tour dashboard sample at /tourdemo. Required by oscheck.py.
+recipient: a tour company owner looking at a sample before they have an account
+segment: tours
+tier: free
+fulfillment: None. The sample needs no login and saves nothing. The name shown comes from the address alone.
+must_be_true_after: The sample opens with no login, every code reads Sample code and not for print, each link shows a placeholder, there is no Sign out, and nothing is written to the database.

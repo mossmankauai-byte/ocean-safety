@@ -20,7 +20,10 @@ const FAKE = `window.supabase={createClient:()=>({rpc:async()=>({}),auth:{getSes
 const srv = await new Promise((res) => { const s = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; if (p.startsWith('/thanks/')) p = '/thanks.html';
   const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  let b = fs.readFileSync(f); if (/^\/portal.*html$/.test(p)) b = b.toString().replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*>/, '<script src="/fake-store.js">');
+  let b = fs.readFileSync(f);
+  // Paying in the app is switched off in the shipped files (PAY_OPEN). The pay code is still tested here, on copies with the switch on.
+  if (/^\/assets\/(store-)?rentals\.js$/.test(p)) { const t = b.toString(); if (!t.includes('const PAY_OPEN = false;')) throw new Error(p + ' ships with paying switched on'); b = t.replace('const PAY_OPEN = false;', 'const PAY_OPEN = true;'); }
+  if (/^\/portal.*html$/.test(p)) b = b.toString().replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*>/, '<script src="/fake-store.js">');
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b);
 }).listen(0, () => res(s)); });
 const host = `http://127.0.0.1:${srv.address().port}`, br = await pw.chromium.launch();

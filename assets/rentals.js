@@ -66,7 +66,9 @@ window.osRentals = (function () {
     if (!list.length) return;
     // Paying in the app is for the islands we sell on (SELLABLE_ISLANDS in index.html). Elsewhere, and for a company without Square, a guest calls.
     // With neither there is no way to reserve, so there is no button either. &pay=1 shows the demo the way it is on Kauaʻi.
-    const canPay = isDemo ? /[?&]pay=1/.test(location.search) : p.can_buy && typeof _islandSellable === 'function' && _islandSellable();
+    // PAY_OPEN is the one switch for paying in the app on a real account. It is off: every guest calls the company. The sample keeps &pay=1, where nothing is charged.
+    const PAY_OPEN = false;
+    const canPay = isDemo ? /[?&]pay=1/.test(location.search) : PAY_OPEN && p.can_buy && typeof _islandSellable === 'function' && _islandSellable();
     const tel = String(p.phone || '').replace(/[^+\d]/g, '');
     if (!canPay && !tel) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);

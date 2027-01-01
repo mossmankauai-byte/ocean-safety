@@ -33,7 +33,9 @@ window.osRentalsPart = (function () {
     const DEMO = window.OCEANSAFE_DEMO, PAY = DEMO && /[?&]pay=1/.test(location.search);
     // Paying in the app is open on Kauaʻi alone (SELLABLE_ISLANDS in index.html). Elsewhere guests call, so nothing here speaks of Square, codes or
     // bookings, and gear waits for a phone number. &pay=1 shows the demo the way it is on Kauaʻi.
-    const SELLS = p.island === 'kauai' || PAY;
+    // PAY_OPEN is the same switch as in rentals.js. It is off, so a real account is never asked for Square and its guests call.
+    const PAY_OPEN = false;
+    const SELLS = (PAY_OPEN && p.island === 'kauai') || PAY;
     byId('rtIntro').textContent = SELLS ? 'Gear your guests can rent in the app. They pay on your own Square, and show a code when they pick up.' : 'Gear your guests see in the app, with your prices. They call you to reserve, and pay you as you always do.';
     if (!SELLS) byId('rtBooks').remove();
     const link = tools.SITE + '/?ref=' + p.slug + '&island=' + (tools.ISLAND[p.island] ? p.island : 'maui') + '&u=rentals&rentals=1' + (PAY ? '&pay=1' : '') + (p.demo_q || '');

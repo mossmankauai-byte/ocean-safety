@@ -1,0 +1,6 @@
+# Delivery spec for thanks.html, the page a tour guest opens at /thanks/<slug> from the company's code. Required by oscheck.py.
+recipient: guests of one tour company, from the code on the boat or at check in
+segment: guest
+tier: free
+fulfillment: None. No price, signup or payment. Review buttons open the company's own Google or Tripadvisor page, and rental gear is reserved by calling the company.
+must_be_true_after: The page shows the company's own name, note, review links and gear from get_thanks_page, and a slug with no live tour company shows the plain page with none of those. No guest phone number is collected and nothing is sent.

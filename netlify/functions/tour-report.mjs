@@ -6,7 +6,7 @@
 //   guide (opened the guide), opened (opened a place on the map).
 //
 // Only the owner of the slug gets an answer, and nothing is kept in a shared cache. Totals only: a count under 10 people
-// is null and a row under 10 is left out. A review tap is a link opened, never a review: Google and Tripadvisor do not tell us.
+// is null and a row under 10 is left out. People are counted on phones only. A review tap is a link opened, never a review: Google and Tripadvisor do not tell us.
 
 import { PROD, BETWEEN, monthWindow, hog } from './os-detail.mjs';
 
@@ -20,7 +20,8 @@ export const refOf = (r) => (/^(?!w-)[a-z0-9][a-z0-9-]{1,63}$/.test(r || '') ? r
 export function queries(w, ref) {
   const URL_ = `coalesce(properties.$current_url, '')`;
   const LINK = `match(${URL_}, '[?&]ref=${ref}(&|#|$)')`, THANKS = `properties.$pathname IN ('/thanks/${ref}', '/thanks/${ref}/')`;
-  const at = (a, b) => `${BETWEEN(a, b)} AND ${PROD}`;
+  // Phones only: the robots we do not know yet come as desktop browsers, and this number goes to a company outside.
+  const at = (a, b) => `${BETWEEN(a, b)} AND ${PROD} AND properties.$device_type = 'Mobile'`;
   // The address in the bar can change while somebody uses the guide, so a visit is theirs from its first page to its last.
   const ours = (c) => `properties.$session_id IN (SELECT DISTINCT properties.$session_id FROM events WHERE (${LINK} OR ${THANKS}) AND ${c})`;
   const people = (c) => `count(DISTINCT if(${c}, distinct_id, NULL))`;

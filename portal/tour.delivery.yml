@@ -1,0 +1,6 @@
+# Delivery spec for portal/tour.html, the tour company dashboard for a signed in owner. Required by oscheck.py.
+recipient: the owner of one tour company, signed in with their own private link or password
+segment: tours
+tier: free
+fulfillment: By hand. The account is made with the activate-free function at no charge, which returns the owner's private link. No price, no Square link and no self serve signup exist for this segment.
+must_be_true_after: The private link signs the owner in on this page and no other. A password saves. Their phone number, review links, note and rental gear save to their own row only, and their code opens /thanks/ followed by their own slug with their own name on it. Nothing is texted or emailed to a guest and no money is held.

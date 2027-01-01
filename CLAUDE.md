@@ -800,7 +800,7 @@ read at an offset around the hit.
   `node tests/thanks/run.mjs` (10 seconds).
 - The Rentals tab of that page (`assets/store-rentals.js`) and the Rent gear button on the map (`assets/rentals.js`, loaded only for guests of a tour company's own link)
   use what the store had: a rental is a product whose title ends in its length ("Snorkel set, 1 day"), a booking is an order with `rental_return_due`. No money, deposit
-  or phone number passes through us. Paying in the app is for the islands in `SELLABLE_ISLANDS` of `index.html` alone: elsewhere the button calls the company. No gear can
+  or phone number passes through us. Paying in the app is switched off for real accounts (`PAY_OPEN` in both files, off until Nick opens it), so every guest calls the company. Once it is on, it is for the islands in `SELLABLE_ISLANDS` of `index.html` alone. The tests run with it on. No gear can
   be booked while an alert keeps people off the shore (`nwsHalt`). Off Kauaʻi the tab speaks of no Square and no bookings, and without a phone number there is no button.
   `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. Gear without a
   photo shows one of our drawings, picked by its name (`DRAWN` in `assets/rentals.js`). "Write a text" makes a reminder, a late note or a thank you with the review link, and opens it in the company's own

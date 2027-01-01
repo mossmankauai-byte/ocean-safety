@@ -35,7 +35,7 @@ same(fs.readFileSync(path.join(root, 'portal/tour.html'), 'utf8'), fs.readFileSy
 
 same(['koa-maui', 'w-shop', "x' OR 1", 'A', '', null].map(refOf), ['koa-maui', null, null, null, null, null], 'slugs the report takes');
 const Q = queries(monthWindow('2026-12', new Date('2027-01-05T00:00:00Z')), 'koa-maui');
-for (const k in Q) ok(/ref=koa-maui\(&/.test(Q[k]) && /Boardman/.test(Q[k]) && !/undefined/.test(Q[k]), `report query ${k}`);
+for (const k in Q) ok(/ref=koa-maui\(&/.test(Q[k]) && /Boardman/.test(Q[k]) && /\$device_type = 'Mobile'/.test(Q[k]) && !/undefined/.test(Q[k]), `report query ${k}`);
 same(shape({ links: [[30, 9, 10, 42, 12]], prev: [], beaches: [['A', 10], ['B', 9]], places: [] }),
   { links: { thanks: 30, review: null, before: 10, guide: 42, opened: 12 }, prev: { thanks: null, review: null, before: null, guide: null, opened: null }, beaches: [['A', 10]], places: [] }, 'small numbers stay out');
 const UID = '0a0a0a0a-1111-2222-3333-444444444444', JWT = 'Bearer ' + 'a'.repeat(40);
