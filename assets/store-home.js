@@ -188,6 +188,7 @@ window.osHomeParts = function (p, t) {
     const todo = () => {
       const rows = [
         !live && ['sLive', I.clock, 'Your account is not live yet, so your code shows no name and no links', 'Ask us', () => { location.href = 'mailto:aloha@oceansafety.app?subject=Our%20tour%20dashboard'; }],
+        t.setup.todo() && ['sSetup', I.list, 'Finish setting up: business info, payments, and bringing over your items and rentals', 'Set up', () => t.setup.wizard(0)],
         !p.phone && ['sPhone', I.phone, 'No phone number yet. Guests call it to reserve gear', 'Add it', () => t.askPhone(p, here)],
         !p.review_google && ['sGoogle', I.link, 'No Google review link yet, so guests have nothing to tap after the tour', 'Add link', () => t.askGoogle(p, here)],
         !t.flag.get(sent) && ['sSend', I.mail, 'Put your guide into your booking message, and every new booking gets it', 'Get the words', () => { location.hash = 'before'; }],
@@ -311,6 +312,7 @@ window.osHomeParts = function (p, t) {
     ['after', '#aQr', 'After the tour', 'One code for the boat or the check in table. Guests get your thank you and your review links first, then the guide.'],
     ['before', '#bMail', 'Before the tour', 'An email and a text, ready to paste into your booking system. Every new booking then gets your guide.'],
     ['rentals', '#rtGear', 'Rental gear', 'Optional. Gear you list here shows in your guide, with your prices. Guests call you to reserve it.'],
+    ['settings', '#suPay', 'Settings', 'Your business info and logo, your Square or Stripe, and bringing over the items and rentals you have elsewhere.'],
     ['codes', '#qList', 'Your QR codes', 'Name a code for each spot, and see which one gets guests to open a place.'],
     ['', '', 'That is the tour', 'You can replay it any time with Take the tour. Questions? Write to aloha@oceansafety.app.'],
   ];
@@ -341,7 +343,8 @@ window.osHomeParts = function (p, t) {
   }
   byId('tourBtn').onclick = tour;
   const lg = byId('coLogo');
-  if (p.logo_url && /^https:\/\//.test(p.logo_url)) { const im = new Image(); im.alt = p.name; im.onload = () => { lg.replaceChildren(im); lg.hidden = false; }; im.src = p.logo_url; } else if (DEMO) { lg.textContent = 'Your logo here'; lg.hidden = false; }
+  const logo = () => { if (p.logo_url && /^(https:\/\/|data:image\/)/.test(p.logo_url)) { const im = new Image(); im.alt = p.name; im.onload = () => { lg.replaceChildren(im); lg.hidden = false; }; im.src = p.logo_url; } else if (DEMO) { lg.textContent = 'Your logo here'; lg.hidden = false; } };
+  logo();
 
-  return { home: [HOME, home], report: [REPORT, report], codes: [CODES, codes], after(part, go) { again = go; per.hidden = !USES[part]; marks(); } };
+  return { logo, home: [HOME, home], report: [REPORT, report], codes: [CODES, codes], after(part, go) { again = go; per.hidden = !USES[part]; marks(); } };
 };

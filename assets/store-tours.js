@@ -1,7 +1,7 @@
 /* store-tours.js: the Store dashboard of a tour company (partners.segment = 'tours').
  *
  * One page, tour.html, in portal-shop/ (what signed in partners use), portal/ and portal-demo/ (opened by /tourdemo).
- * All three load this file. Its parts (Rentals is assets/store-rentals.js, how it looks is assets/store-flow.js):
+ * All three load this file. Its parts (Rentals is assets/store-rentals.js, Settings and the first time setup are assets/store-setup.js, how it looks is assets/store-flow.js):
  *   Home, Guest activity, QR codes and Take the tour are assets/store-home.js, laid out as the Dashboard at /concierge
  *   After the tour   one QR code to /thanks/<slug>, the review links and the thank you words, with the guest's phone beside them
  *   Before the tour  one link to the guide on things to do, with an email and a text for the company's own booking system
@@ -176,8 +176,10 @@ textarea.tr-tall{min-height:270px}
 
   window.osTourPage = function (p) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    const parts = osHomeParts(p, { SITE, ISLAND, esc, flag, code, askPhone, askGoogle, thanksLink });
-    const root = byId('tour'), PARTS = { home: parts.home, report: parts.report, codes: parts.codes, after: [AFTER, after], before: [BEFORE, before], ...(window.osRentalsPart ? { rentals: osRentalsPart } : {}) };
+    const tools = { SITE, ISLAND, esc, flag, code, askPhone, askGoogle, thanksLink, saveRow, again: () => go() };
+    const setup = osSetupPart(p, tools); tools.setup = setup;
+    const parts = osHomeParts(p, tools); tools.logo = parts.logo;
+    const root = byId('tour'), PARTS = { home: parts.home, report: parts.report, codes: parts.codes, after: [AFTER, after], before: [BEFORE, before], settings: setup.settings, ...(window.osRentalsPart ? { rentals: osRentalsPart } : {}) };
     const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('a[data-part]')];
     const go = () => {
       const k = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
@@ -187,6 +189,6 @@ textarea.tr-tall{min-height:270px}
       osFlow.enter();
     };
     if (DEMO && byId('out')) byId('out').hidden = true;   // nobody is signed in
-    addEventListener('hashchange', go); go();
+    addEventListener('hashchange', go); go(); osTourPage.setup = setup.start;
   };
 })();

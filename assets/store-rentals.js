@@ -1,6 +1,6 @@
 /* store-rentals.js: the Rentals tab of a tour company's Store dashboard (tour.html, a part of assets/store-tours.js).
  *
- * Gear: rows of the products table whose title ends in the length ("Snorkel set, 1 day"), so it needs no new column.
+ * Gear: rows of the products table whose title ends in the length ("Snorkel set, 1 day"), so it needs no new column. Any other title is for sale.
  * Bookings: orders with rental_return_due (migration 0015), with the pickup code, and picked up and returned at one tap.
  * Return texts: textReturn writes the text, and the company's own phone sends it. OceanSafe sends no text and keeps no number (CONCIERGE-RENTAL-PLAY.md).
  * The guest's side and the rules both share are in assets/rentals.js.
@@ -19,9 +19,9 @@ window.osRentalsPart = (function () {
 <div class="card" id="rtBooks"><h2>Bookings</h2><div id="rtBook" class="rt-x"><span class="muted small">Loading</span></div><div id="rtBMsg" class="msg hide" role="status"></div></div>
 <div class="card" id="rtText"><h2>Text a guest about a return</h2><p class="small" style="margin:0">A reminder, a note when gear is late, or a thank you once it is back. It opens in your own texts, ready to send.</p>
   <div class="tr-acts"><button type="button" class="btn primary" id="rtTx">Write a text</button></div></div>
-<h2 style="margin:18px 2px 8px">Your gear</h2>
+<h2 style="margin:18px 2px 8px">Your gear and items</h2>
 <div class="card fl-list" id="rtGear"></div>
-<div class="tr-acts" style="margin:0 0 18px"><button type="button" class="btn primary" id="rtAdd">Add gear</button></div>
+<div class="tr-acts" style="margin:0 0 18px"><button type="button" class="btn primary" id="rtAdd">Add gear</button><a class="btn ghost" href="#settings">Bring over from Square, a website or a file</a></div>
 <div class="card" id="rtShare"><h2>Send guests straight to your rentals</h2>
   <div class="tr-qr"><img id="rtQr" alt="QR code of your rentals" width="150" height="150">
     <div><label class="f" for="rtLink" style="margin-top:0">Link</label><input id="rtLink" readonly>
@@ -57,7 +57,7 @@ window.osRentalsPart = (function () {
     // ---- return texts ----
     // b is a booking, or nothing when the company picks the gear itself.
     function textReturn(b) {
-      const names = [...new Set((b ? b.names : gear.map((x) => R.parse(x.title).name)).concat(b ? [] : ['rental gear']))], soon = b ? new Date(b.due) : R.at(R.today(1), 9);
+      const names = [...new Set((b ? b.names : gear.map((x) => R.parse(x.title)).filter(Boolean).map((x) => x.name)).concat(b ? [] : ['rental gear']))], soon = b ? new Date(b.due) : R.at(R.today(1), 9);
       const wall = new Date(+soon - 36e6).toISOString(), from = p.name ? ' from ' + p.name : '', back = DEMO ? '[your link]' : tools.thanksLink(p);
       let kind = b ? b.kind : 'due';
       osFlow.sheet('Text a guest', `<div class="rt-k" role="group" aria-label="What the text is about">${[['due', 'Due soon'], ['late', 'Late'], ['back', 'It is back']].map(([k, t]) => `<button type="button" class="btn ghost" data-k="${k}">${t}</button>`).join('')}</div>
@@ -132,10 +132,10 @@ window.osRentalsPart = (function () {
         const { data, error } = await sb.from('products').select('id,title,price_cents,active,image_url').eq('partner_id', p.id).eq('mode', 'storefront').order('created_at').then((r) => r, (e) => ({ error: e }));
         if (!byId('rtGear')) return;
         if (error) { byId('rtGear').innerHTML = '<div class="msg err" style="margin:12px">Your gear could not be loaded. Please reload the page.</div>'; return; }
-        gear = (data || []).filter((x) => R.parse(x.title));
+        gear = data || [];
       }
       byId('rtGear').innerHTML = !gear.length ? '<p class="muted small" style="margin:0;padding:16px">Nothing yet.</p>'
-        : gear.map((x, i) => { const g = R.parse(x.title); return `<button type="button" class="fl-row${x.active ? '' : ' dim'}" data-g="${i}"><span class="rt-pic">${R.pic(x)}</span><span>${esc(g.name)}<small>${esc(g.len)}${x.active ? '' : ', hidden from guests'}</small></span><b>${R.money(x.price_cents)}</b></button>`; }).join('');
+        : gear.map((x, i) => { const g = R.parse(x.title) || { name: x.title, len: 'For sale' }; return `<button type="button" class="fl-row${x.active ? '' : ' dim'}" data-g="${i}"><span class="rt-pic">${R.pic(x)}</span><span>${esc(g.name)}<small>${esc(g.len)}${x.active ? '' : ', hidden from guests'}</small></span><b>${R.money(x.price_cents)}</b></button>`; }).join('');
       byId('rtGear').querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => edit(gear[b.dataset.g]); });
     }
     const PRICE = 'type="number" min="1" max="5000" step="0.01" inputmode="decimal"';
@@ -183,7 +183,7 @@ window.osRentalsPart = (function () {
     }
     byId('rtAdd').onclick = () => osFlow.sheet('Add gear', `<label class="f" for="rtName" style="margin-top:0">Name</label><input id="rtName" maxlength="60" placeholder="Snorkel set">
       <div class="rt-two"><div><label class="f" for="rtPrice">Price in dollars</label><input id="rtPrice" ${PRICE} placeholder="15"></div>
-      <div><label class="f" for="rtLen">For how long</label><select id="rtLen"><option>2 hours</option><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>3 days</option><option>1 week</option></select></div></div>
+      <div><label class="f" for="rtLen">For how long</label><select id="rtLen"><option>2 hours</option><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>3 days</option><option>1 week</option><option value="">For sale, not a rental</option></select></div></div>
       <label class="f" for="rtPhoto">Photo (optional)</label><input id="rtPhoto" type="file" accept="image/*">
       <p class="hint">Without a photo, snorkel sets, boards, kayaks and umbrellas get one of our drawings. For more than one length, add the same gear again.</p><div id="rtMsg" class="msg hide" role="status"></div>
       <div class="tr-acts"><button type="button" class="btn primary" id="rtSave">Add</button></div>`, (box, close) => {
@@ -192,14 +192,15 @@ window.osRentalsPart = (function () {
         const name = $('rtName').value.trim().replace(/\s+/g, ' '), c = cents($('rtPrice').value), file = $('rtPhoto').files[0], btn = $('rtSave');
         if (!name) return say('Please give it a name.');
         if (!c) return say(BADP);
-        const row = { title: name + ', ' + $('rtLen').value, price_cents: c, active: true };
-        if (gear.some((x) => x.title.toLowerCase() === row.title.toLowerCase())) return say('You already have this gear for this long. Tap it in the list to change its price.');
+        const len = $('rtLen').value, was = R.parse(name);   // an item for sale must not read as a rental
+        const row = { title: len ? name + ', ' + len : was ? `${was.name} (${was.len})` : name, price_cents: c, active: true };
+        if (gear.some((x) => x.title.toLowerCase() === row.title.toLowerCase())) return say('You already have this one. Tap it in the list to change its price.');
         btn.disabled = true;
         try {
           if (file) row.image_url = await photo(file);
           if (DEMO) R.demo.set([...R.demo.get(), { ...row, id: 'demo-' + Date.now() }]);
           else {
-            const { data, error } = await sb.from('products').insert({ ...row, partner_id: p.id, mode: 'storefront', source: 'manual', category: 'rental' }).select('id');
+            const { data, error } = await sb.from('products').insert({ ...row, partner_id: p.id, mode: 'storefront', source: 'manual', category: len ? 'rental' : null }).select('id');
             if (error || !data || !data.length) throw error || new Error();
           }
           close(); load();

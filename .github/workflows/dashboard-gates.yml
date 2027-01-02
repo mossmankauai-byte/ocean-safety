@@ -134,6 +134,14 @@ jobs:
           PLAYWRIGHT: ${{ github.workspace }}/.github/tools/node/node_modules/playwright
         run: node tests/rentals/run.mjs
 
+      - name: Settings and the first time setup of a tour company
+        if: steps.plan.outputs.thanks != 'false'
+        env:
+          PLAYWRIGHT: ${{ github.workspace }}/.github/tools/node/node_modules/playwright
+        run: |
+          node tests/store-import/run.mjs
+          node tests/setup/run.mjs
+
       - name: Main guard · the HTA review branch never merges into main
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         env:

@@ -808,6 +808,12 @@ read at an offset around the hit.
   `&pay=1` shows the demo as on Kauaʻi. Guests of a tour company are offered no other company's tour (`_noTours` in `index.html`): a new place that sells tours asks it. Gear without a
   photo shows one of our drawings, picked by its name (`DRAWN` in `assets/rentals.js`). "Write a text" makes a reminder, a late note or a thank you with the review link, and opens it in the company's own
   texts: OceanSafe never sends a text and never keeps a guest's number. Home holds the app itself in a small frame, with `desk=1` so that it is not counted. After a change run `node tests/rentals/run.mjs` (20 seconds).
+- Settings and the first time setup of a tour company are `assets/store-setup.js`: business info, payments, bringing over items and rentals. The setup opens by itself once in a
+  browser, after the password was asked, and never on `/tourdemo` (`?setup=1` opens it there). Square links through `square-connect-start`. Its answer comes back to `/portal/dashboard.html`, and
+  `toTourPage` in the three `app.js` hands it on. Stripe (`connect-onboard`) brings no items. Clover has no link, because it has to approve an app of ours first: never promise it. An item with a
+  length at the end of its title is a rental, any other is for sale, and the guest's sheet shows both. What comes in stays hidden until the company has said what each item is. `catalog-sync`
+  writes Square's names again on each run, so the lengths chosen here are put back after it (`fromSquare`). A website or a file goes through `assets/store-import.js` and `/api/store-import`.
+  None of it switches on paying in the app (`PAY_OPEN`). After a change run `node tests/setup/run.mjs` (20 seconds) with the two tests above.
 - A visitor on /sales and in the widget report is everybody on our own address except our own browsers (`?team=1`) and the known robots, which stand once, in
   `netlify/functions/data/robots.mjs`. On Dec 30 2026 a robot from Singapore was a third of the people we counted that day. The robots so far came as desktop
   browsers and not all of them are known, so a number that goes to somebody outside is counted on phones (`&dev=Mobile`). After a change there or to a query of

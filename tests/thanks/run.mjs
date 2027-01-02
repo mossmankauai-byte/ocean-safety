@@ -120,7 +120,7 @@ rpc = async () => { ok(false, 'the demo or a preview asked the database'); retur
 
 // ---- 3 ----
 const mine = { id: 'p1', name: 'Blue Boat Tours', slug: 'blue-boat', segment: 'tours', island: 'oahu', status: 'live', free_until: null };
-const init = (row, fail) => ({ fn: ([r, f]) => { window.__db = r; window.__fail = f; try { localStorage.setItem('os_pw_asked_u1', '1'); } catch (e) {} }, arg: [row, fail] });
+const init = (row, fail) => ({ fn: ([r, f]) => { window.__db = r; window.__fail = f; try { localStorage.setItem('os_pw_asked_u1', '1'); localStorage.setItem('os_tour_setup_' + (r.id || (r.partners && r.partners[0] && r.partners[0].id)), '1'); } catch (e) {} }, arg: [row, fail] });
 for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', 'portal/dashboard.html']) {
   const { page, ctx } = await open('/' + from, null, init(mine)); await page.waitForURL('**/tour.html').catch(() => ok(false, from + ' keeps a tour company')); await ctx.close();
 }
@@ -128,7 +128,7 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
   await page.waitForFunction(() => /Blue Boat/.test(document.getElementById('hi').textContent)); ok(await page.isVisible('#invCard'), 'a shop keeps its inventory');
   same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), ['Dashboard', 'Sales', 'Products', 'Inventory', 'Promotions', 'Assets', 'Tour', 'Sign out'], 'the tabs of a shop'); await ctx.close(); }
 // Home, laid out as /concierge: each thing that needs the owner is a row that goes away once it is done, and the numbers are the report's.
-const TABS = ['Home', 'Guest activity', 'After tour', 'Before tour', 'Rentals', 'QR codes'], LINKS = (o) => ({ thanks: 30, review: 12, before: null, guide: 40, opened: 25, ...o });
+const TABS = ['Home', 'Guest activity', 'After tour', 'Before tour', 'Rentals', 'QR codes', 'Settings'], LINKS = (o) => ({ thanks: 30, review: 12, before: null, guide: 40, opened: 25, ...o });
 const ANSWER = { ok: true, links: LINKS(), prev: LINKS({ guide: 80, review: 10 }), beaches: [['<b>Nāpili</b>', 20]], places: [['Kapalua Coastal Trail', 11]], hours: [[16, 12]], codes: [['boat-deck', 20, 12], ['before-tour', 11, null]], series: { guide: [10, 12, 11], review: null, before: null } };
 const LIVE = { w: { current: { temperature_2m: 72.3, precipitation: 0, cloud_cover: 14, wind_speed_10m: 16.4, wind_direction_10m: 350, uv_index: 3 } }, s: { current: { wave_height: 5.2, wave_period: 9 } } };
 const ALERT = (event, UGC) => ({ properties: { event, status: 'Actual', onset: new Date(Date.now() - 36e5).toISOString(), ends: new Date(Date.now() + 36e6).toISOString(), description: '', geocode: { UGC } } });
@@ -146,7 +146,7 @@ const text = (page, id) => page.evaluate((x) => document.getElementById(x).inner
   ok(/Waves 5 ft 9s period, off Waikīkī Wind 16 mph from the N Rain/.test(await text(page, 'ccWx')), 'the conditions: ' + await text(page, 'ccWx'));
   await page.click('#sPhone'); await page.fill('#askV', '(808) 555-0100'); await page.click('#askS'); await page.waitForFunction(() => !document.querySelector('#sPhone') && !document.querySelector('dialog'));
   await page.click('#sGoogle'); await page.fill('#askV', 'https://evil.example/r'); await page.click('#askS'); ok(/not a Google review link/.test(await page.textContent('#askM')), 'a bad link in the window'); await page.fill('#askV', G); await page.click('#askS'); await page.waitForFunction(() => !document.querySelector('#sGoogle') && !document.querySelector('dialog'));
-  await page.click('#sSend'); await page.click('[data-copy=bMail]'); ok(await page.isHidden('#per'), 'no days to pick where nothing is counted'); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#sDown'); same([had, await rows()], [['sPhone', 'sGoogle', 'sSend', 'sDown'], ['sDown']], 'what needs the owner');
+  await page.click('#sSend'); await page.click('[data-copy=bMail]'); ok(await page.isHidden('#per'), 'no days to pick where nothing is counted'); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#sDown'); same([had, await rows()], [['sSetup', 'sPhone', 'sGoogle', 'sSend', 'sDown'], ['sSetup', 'sDown']], 'what needs the owner');
   same([await page.getAttribute('#hMap', 'src'), await page.getAttribute('#hMapO', 'href')].map((u) => /[?&]nt=1(&|$)/.test(u)), [true, true], 'the guide on Home offers no other company tours'); same(asked.filter((u) => /tour-report/.test(u)), ['/api/tour-report?days=30&ref=blue-boat'], 'the numbers are asked once');
   await page.click('#per [data-d="7"]'); await page.waitForFunction(() => /Last 7 days, updated/.test(document.getElementById('ccUpd').textContent)); ok(asked.includes('/api/tour-report?days=7&ref=blue-boat'), '7 days');
   await page.click('#gShow'); await page.waitForFunction(() => /^data:image/.test(document.getElementById('shQr').src)); await shot(page, 'home-code'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog'));
@@ -167,7 +167,7 @@ for (const [m, feed, want, not] of [['a surf alert', { alerts: [ALERT('High Surf
 for (const size of [null, { width: 390, height: 844 }]) { const { page, ctx } = await open('/portal-demo/tour.html', size); await page.waitForSelector('#sSend'); await page.click('#tourBtn'); let n = 0;
   for (;;) { await page.waitForTimeout(450); const s = await page.evaluate(() => { const c = document.querySelector('.to-card'), r = c.getBoundingClientRect(), h = document.querySelector('.to-hi'), b = h.getBoundingClientRect(), last = c.querySelector('.go').textContent === 'Done'; return { t: c.querySelector('h2').textContent, last, seen: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth, off: h.classList.contains('off'), lit: b.height > 30, over: !h.classList.contains('off') && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right }; });
     ok(s.seen && (n && !s.last ? !s.off && s.lit : s.off) && !s.over, `Take the tour, ${s.t}: ${JSON.stringify(s)}`); if (n === 2) await shot(page, 'tour-' + (size ? 'phone' : 'desktop')); n++; await page.click('.to-card .go'); if (s.last) break; }
-  same([n, await page.$('.to-card'), await page.evaluate(() => location.hash)], [10, null, '#home'], 'the tour ends'); await ctx.close(); }
+  same([n, await page.$('.to-card'), await page.evaluate(() => location.hash)], [11, null, '#home'], 'the tour ends'); await ctx.close(); }
 { const { page, ctx } = await open('/portal-shop/tour.html#after', null, init(mine)); await page.waitForSelector('#rSave');
   const phone = page.frameLocator('#aFrame'), msg = () => page.textContent('#rMsg');
   same(await page.inputValue('#aLink'), 'https://oceansafety.app/thanks/blue-boat', 'the link'); await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('aQr').src) && document.getElementById('aDl').href === document.getElementById('aQr').src);

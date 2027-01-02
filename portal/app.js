@@ -162,7 +162,10 @@ if (DEMO) {
 }
 function toTourPage(row) {
   if (!row || row.segment !== "tours" || ON_TOUR_PAGE) return Promise.resolve(row);
-  location.replace("tour.html" + (EMBED ? "?embed=1" : ""));
+  // Square and Stripe come back to dashboard.html with their answer, which assets/store-setup.js reads on the next page.
+  const was = new URLSearchParams(location.search), to = new URLSearchParams(EMBED ? { embed: "1" } : {});
+  ["square", "stripe"].forEach((k) => { if (was.get(k)) to.set(k, was.get(k)); });
+  location.replace("tour.html" + (to.toString() ? "?" + to : ""));
   return new Promise(() => {});   // the page is leaving, so nothing of the shop is drawn
 }
 
