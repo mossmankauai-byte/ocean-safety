@@ -13,7 +13,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { monthWindow } from '../../netlify/functions/os-detail.mjs';
-import handler, { owns, queries, refOf, shape } from '../../netlify/functions/tour-report.mjs';
+import handler, { daysWindow, owns, queries, refOf, shape } from '../../netlify/functions/tour-report.mjs';
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const shots = (process.argv.find((a) => a.startsWith('--shots=')) || '').slice(8);
@@ -37,7 +37,17 @@ same(['koa-maui', 'w-shop', "x' OR 1", 'A', '', null].map(refOf), ['koa-maui', n
 const Q = queries(monthWindow('2026-12', new Date('2027-01-05T00:00:00Z')), 'koa-maui');
 for (const k in Q) ok(/ref=koa-maui\(&/.test(Q[k]) && /Boardman/.test(Q[k]) && /\$device_type = 'Mobile'/.test(Q[k]) && !/undefined/.test(Q[k]), `report query ${k}`);
 same(shape({ links: [[30, 9, 10, 42, 12]], prev: [], beaches: [['A', 10], ['B', 9]], places: [] }),
-  { links: { thanks: 30, review: null, before: 10, guide: 42, opened: 12 }, prev: { thanks: null, review: null, before: null, guide: null, opened: null }, beaches: [['A', 10]], places: [] }, 'small numbers stay out');
+  { links: { thanks: 30, review: null, before: 10, guide: 42, opened: 12 }, prev: { thanks: null, review: null, before: null, guide: null, opened: null }, beaches: [['A', 10]], places: [], hours: null, codes: null, series: null }, 'small numbers stay out');
+// The days of Home: today in Hawaii is the last of them. A line under a number, an hour and a code keep small numbers out too.
+const NOW = new Date('2027-01-02T06:00:00Z');   // still January 1 in Hawaii
+same([7, 30, 90, 8].map((n) => daysWindow(n, NOW)), [{ from: '2026-12-26', to: '2027-01-01', pFrom: '2026-12-19', pTo: '2026-12-25', step: 1 }, { from: '2026-12-03', to: '2027-01-01', pFrom: '2026-11-03', pTo: '2026-12-02', step: 3 },
+  { from: '2026-10-04', to: '2027-01-01', pFrom: '2026-07-06', pTo: '2026-10-03', step: 9 }, null], 'the last 7, 30 and 90 days');
+const QD = queries(daysWindow(30, NOW), 'koa-maui');
+for (const k of ['hours', 'codes', 'series']) ok(/ref=koa-maui\(&/.test(QD[k]) && /Boardman/.test(QD[k]) && /\$device_type = 'Mobile'/.test(QD[k]) && !/undefined/.test(QD[k]), `report query ${k}`);
+ok(!Q.series, 'a month has no line');
+{ const row = (b, guide, thanks) => [b, thanks, 0, 0, guide, 0], d = shape({ links: [], prev: [], beaches: [], places: [], hours: [[7, 9], [8, 10]], codes: [['boat', 20, 9], ['van', 9, 9], ['desk', 30, 12]], series: [row(0, 10, 30), row(1, 12, 9), row(2, 11, 30)] }, 3);
+  same([d.hours, d.codes, d.series.guide, d.series.thanks], [[[8, 10]], [['boat', 20, null], ['desk', 30, 12]], [10, 12, 11], null], 'small numbers in the hours, the codes and the line');
+  same(shape({ links: [], prev: [], beaches: [], places: [], hours: [], codes: [], series: [row(0, 10, 30), row(2, 12, 30)] }, 3).series.guide, null, 'a step without anybody draws no line'); }
 const UID = '0a0a0a0a-1111-2222-3333-444444444444', JWT = 'Bearer ' + 'a'.repeat(40);
 const db = (user, rows) => async (u) => (u.includes('/auth/') ? new Response(JSON.stringify(user), { status: user.id ? 200 : 401 }) : (ok(u.endsWith(`slug=eq.koa-maui&owner=eq.${UID}`), 'asks for the owner'), new Response(JSON.stringify(rows))));
 same([await owns(JWT, 'koa-maui', db({ id: UID }, [{ slug: 'koa-maui' }])), await owns(JWT, 'koa-maui', db({ id: UID }, [])), await owns(JWT, 'koa-maui', db({}, [{}])), await owns(null, 'koa-maui', db({ id: UID }, [{}]))], [true, false, false, false], 'who may read a report');
@@ -117,14 +127,47 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
 { const { page, ctx } = await open('/portal-shop/tour.html', null, init({ ...mine, segment: 'retail' })); await page.waitForURL('**/dashboard.html').catch(() => ok(false, 'a shop stays on the tour page'));
   await page.waitForFunction(() => /Blue Boat/.test(document.getElementById('hi').textContent)); ok(await page.isVisible('#invCard'), 'a shop keeps its inventory');
   same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), ['Dashboard', 'Sales', 'Products', 'Inventory', 'Promotions', 'Assets', 'Tour', 'Sign out'], 'the tabs of a shop'); await ctx.close(); }
-// Home: three things to set up, each ticked once it is there. The tour page asks for a password and nothing else.
-{ const { page, ctx } = await open('/portal-shop/tour.html', { width: 390, height: 844 }, init(mine)); await page.waitForSelector('#sPhone');
-  const on = () => page.$$eval('#hSetup .fl-row', (l) => l.map((x) => x.classList.contains('ok'))), had = await on(); ok(/map of Oʻahu/.test(await page.textContent('#hIsl')), 'the island of the guests is named');
-  same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), ['Home', 'After tour', 'Before tour', 'Rentals', 'Report'], 'the tabs of a tour company'); ok(await page.evaluate(() => { const n = document.querySelector('.nav'), b = document.querySelector('.bar').getBoundingClientRect().bottom; return Math.abs(n.getBoundingClientRect().top - b) < 1 && n.offsetHeight < 60 && document.documentElement.scrollWidth <= innerWidth && document.getElementById('shopName').textContent === 'Blue Boat Tours'; }), 'on a phone the tabs are one row under the name');
-  await page.click('#sPhone'); await page.fill('#askV', '(808) 555-0100'); await page.click('#askS'); await page.waitForFunction(() => document.querySelector('#sPhone.ok') && !document.querySelector('dialog'));
-  await page.click('#sGoogle'); await page.fill('#askV', 'https://evil.example/r'); await page.click('#askS'); ok(/not a Google review link/.test(await page.textContent('#askM')), 'a bad link in the window'); await page.fill('#askV', G); await page.click('#askS'); await page.waitForFunction(() => document.querySelector('#sGoogle.ok') && !document.querySelector('dialog'));
-  await page.click('#sSend'); await page.click('[data-copy=bMail]'); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#sPhone'); same([had, await on(), !!(await page.$('.fl-prog'))], [[false, false, false], [true, true, true], false], 'the setup ends');
-  await page.click('#gShow'); await page.waitForFunction(() => /^data:image/.test(document.getElementById('shQr').src)); await shot(page, 'home-code'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog')); await ctx.close(); }
+// Home, laid out as /concierge: each thing that needs the owner is a row that goes away once it is done, and the numbers are the report's.
+const TABS = ['Home', 'Guest activity', 'After tour', 'Before tour', 'Rentals', 'QR codes'], LINKS = (o) => ({ thanks: 30, review: 12, before: null, guide: 40, opened: 25, ...o });
+const ANSWER = { ok: true, links: LINKS(), prev: LINKS({ guide: 80, review: 10 }), beaches: [['<b>Nāpili</b>', 20]], places: [['Kapalua Coastal Trail', 11]], hours: [[16, 12]], codes: [['boat-deck', 20, 12], ['before-tour', 11, null]], series: { guide: [10, 12, 11], review: null, before: null } };
+const LIVE = { w: { current: { temperature_2m: 72.3, precipitation: 0, cloud_cover: 14, wind_speed_10m: 16.4, wind_direction_10m: 350, uv_index: 3 } }, s: { current: { wave_height: 5.2, wave_period: 9 } } };
+const ALERT = (event, UGC) => ({ properties: { event, status: 'Actual', onset: new Date(Date.now() - 36e5).toISOString(), ends: new Date(Date.now() + 36e6).toISOString(), description: '', geocode: { UGC } } });
+// feed.alerts, feed.live and feed.report: what the three addresses of Home answer. Nothing there means that it fails.
+const serve = async (page, feed) => { const asked = [];
+  await page.route('**/api/**', (r) => { const u = new URL(r.request().url()); asked.push(u.pathname + u.search);
+    const a = u.pathname.endsWith('tour-report') ? feed.report : u.searchParams.get('k') === 'alerts' ? feed.alerts && { at: new Date().toISOString(), features: feed.alerts } : u.searchParams.get('k') === 'live' ? feed.live : null;
+    return a ? r.fulfill({ json: a }) : r.fulfill({ status: 502, json: {} }); }); return asked; };
+const text = (page, id) => page.evaluate((x) => document.getElementById(x).innerText.replace(/\s+/g, ' '), id);
+{ const { page, ctx } = await open('/portal-shop/tour.html#before', { width: 390, height: 844 }, init(mine)); const asked = await serve(page, { report: ANSWER, alerts: [], live: LIVE }); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#ccSeen .cc-bar');
+  const rows = () => page.$$eval('#hSetup .cc-go', (l) => l.map((x) => x.id)), had = await rows(); ok(/Map of Oʻahu/.test(await text(page, 'hIsl')), 'the island of the guests is named');
+  same(await page.$$eval('.nav a', (l) => l.map((a) => a.textContent)), TABS, 'the tabs of a tour company'); ok(await page.evaluate(() => { const n = document.querySelector('.nav'), b = document.querySelector('.bar').getBoundingClientRect().bottom; return Math.abs(n.getBoundingClientRect().top - b) < 1 && n.offsetHeight < 60 && document.documentElement.scrollWidth <= innerWidth && document.getElementById('shopName').textContent === 'Blue Boat Tours'; }), 'on a phone the tabs are one row under the name');
+  const K = await text(page, 'ccKpis'); ok(/opened your guide 40 Down 50% vs prior 30 days/.test(K) && /review link 12 Up 20%/.test(K) && /Most opened place <b>Nāpili<\/b> 80% of guests/.test(K) && /before the tour Under 10/.test(K), 'the four numbers: ' + K);
+  same(await page.$$eval('#ccKpis svg', (l) => l.length), 1, 'a line only where every step has 10 people');
+  ok(/Waves 5 ft 9s period, off Waikīkī Wind 16 mph from the N Rain/.test(await text(page, 'ccWx')), 'the conditions: ' + await text(page, 'ccWx'));
+  await page.click('#sPhone'); await page.fill('#askV', '(808) 555-0100'); await page.click('#askS'); await page.waitForFunction(() => !document.querySelector('#sPhone') && !document.querySelector('dialog'));
+  await page.click('#sGoogle'); await page.fill('#askV', 'https://evil.example/r'); await page.click('#askS'); ok(/not a Google review link/.test(await page.textContent('#askM')), 'a bad link in the window'); await page.fill('#askV', G); await page.click('#askS'); await page.waitForFunction(() => !document.querySelector('#sGoogle') && !document.querySelector('dialog'));
+  await page.click('#sSend'); await page.click('[data-copy=bMail]'); ok(await page.isHidden('#per'), 'no days to pick where nothing is counted'); await page.click('.nav a[data-part=home]'); await page.waitForSelector('#sDown'); same([had, await rows()], [['sPhone', 'sGoogle', 'sSend', 'sDown'], ['sDown']], 'what needs the owner');
+  same(asked.filter((u) => /tour-report/.test(u)), ['/api/tour-report?days=30&ref=blue-boat'], 'the numbers are asked once');
+  await page.click('#per [data-d="7"]'); await page.waitForFunction(() => /Last 7 days, updated/.test(document.getElementById('ccUpd').textContent)); ok(asked.includes('/api/tour-report?days=7&ref=blue-boat'), '7 days');
+  await page.click('#gShow'); await page.waitForFunction(() => /^data:image/.test(document.getElementById('shQr').src)); await shot(page, 'home-code'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog'));
+  // Guest activity: the same days, or a month.
+  await page.click('.nav a[data-part=report]'); await page.waitForSelector('#mBody .cc-hr'); ok(/4 PM 12/.test(await text(page, 'mBody')), 'the hours'); await page.selectOption('#mPick', { index: 2 }); await page.waitForFunction(() => /the month before/.test(document.getElementById('mBody').textContent)); ok(asked.some((u) => /month=20\d\d-\d\d&ref=blue-boat$/.test(u)), 'a month');
+  // QR codes: a name makes a link with its tag, once. The chart knows the name.
+  await page.click('.nav a[data-part=codes]'); await page.evaluate(() => { const d = QRCode.toDataURL; window.__codes = []; QRCode.toDataURL = function (l) { __codes.push(l); return d.apply(this, arguments); }; });
+  await page.fill('#qName', 'Boat deck'); await page.click('#qAdd'); await page.waitForSelector('#qI3[src^=data]'); same((await page.evaluate(() => __codes)).pop(), 'https://oceansafety.app/?ref=blue-boat&island=oahu&u=boat-deck', 'the link of a named code');
+  await page.fill('#qName', ' boat  DECK'); await page.click('#qAdd'); ok(/already/.test(await page.textContent('#qMsg')), 'a name twice'); await page.fill('#qName', '!!'); await page.click('#qAdd'); ok(/letters or numbers/.test(await page.textContent('#qMsg')), 'a name without letters');
+  await page.click('.nav a[data-part=home]'); await page.click('.nav a[data-part=codes]'); await page.waitForSelector('#qChart .cc-bar'); ok(/Boat deck 60% 12 of 20 guests opened a place. Before the tour Under 10 of 11/.test(await text(page, 'qChart')), 'the chart of the codes: ' + await text(page, 'qChart'));
+  await page.click('#qList .rm'); same(await page.$$eval('#qList .cc-code b', (l) => l.map((x) => x.textContent)), ['After the tour', 'Before the tour', 'Rental gear'], 'a code is taken out'); await ctx.close(); }
+// An alert stands where the wave height would be, and a check or a count that failed says so.
+for (const [m, feed, want, not] of [['a surf alert', { alerts: [ALERT('High Surf Warning', ['HIZ006', 'HIZ007', 'HIZ009'])], live: LIVE }, /Surf alert High Surf Warning on some shores.*is in effect until/, /5 ft/], ['a surf alert on another island', { alerts: [ALERT('High Surf Warning', ['HIZ029'])], live: LIVE }, /Waves 5 ft/, /Warning/],
+  ['a tsunami', { alerts: [ALERT('Tsunami Warning', ['HIZ006'])], live: LIVE }, /Alert Tsunami Warning for the whole island.*Leave the shore now/, /5 ft/], ['nothing answers', {}, /Surf alerts could not be checked.*Conditions are unavailable/, /ft/]]) {
+  const { page, ctx } = await open('/portal-shop/tour.html#before', null, init(mine)); await serve(page, feed); await page.click('.nav a[data-part=home]'); await page.waitForFunction((r) => new RegExp(r).test((document.getElementById('ccWx') || { innerText: '' }).innerText.replace(/\s+/g, ' ')), want.source, { timeout: 5000 }).catch(() => {});
+  const w = await text(page, 'ccWx'); ok(want.test(w) && !not.test(w), `${m}: ${w}`); if (!feed.report) ok(/could not be loaded/.test(await text(page, 'ccKpis')), m + ': numbers that failed'); await ctx.close(); }
+// Take the tour: every stop finds what it points at, and it ends on Home.
+for (const size of [null, { width: 390, height: 844 }]) { const { page, ctx } = await open('/portal-demo/tour.html', size); await page.waitForSelector('#sSend'); await page.click('#tourBtn'); let n = 0;
+  for (;;) { await page.waitForTimeout(450); const s = await page.evaluate(() => { const c = document.querySelector('.to-card'), r = c.getBoundingClientRect(), h = document.querySelector('.to-hi'), b = h.getBoundingClientRect(), last = c.querySelector('.go').textContent === 'Done'; return { t: c.querySelector('h2').textContent, last, seen: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth, off: h.classList.contains('off'), lit: b.height > 30, over: !h.classList.contains('off') && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right }; });
+    ok(s.seen && (n && !s.last ? !s.off && s.lit : s.off) && !s.over, `Take the tour, ${s.t}: ${JSON.stringify(s)}`); if (n === 2) await shot(page, 'tour-' + (size ? 'phone' : 'desktop')); n++; await page.click('.to-card .go'); if (s.last) break; }
+  same([n, await page.$('.to-card'), await page.evaluate(() => location.hash)], [10, null, '#home'], 'the tour ends'); await ctx.close(); }
 { const { page, ctx } = await open('/portal-shop/tour.html#after', null, init(mine)); await page.waitForSelector('#rSave');
   const phone = page.frameLocator('#aFrame'), msg = () => page.textContent('#rMsg');
   same(await page.inputValue('#aLink'), 'https://oceansafety.app/thanks/blue-boat', 'the link'); await page.waitForFunction(() => /^data:image\/png/.test(document.getElementById('aQr').src) && document.getElementById('aDl').href === document.getElementById('aQr').src);
@@ -141,16 +184,16 @@ for (const from of ['portal-shop/dashboard.html', 'portal-shop/products.html', '
 for (const [n, size] of [['desktop', null], ['phone', { width: 390, height: 844 }]]) {
   const { page, ctx } = await open('/portal-demo/tour.html?for=Blue+Reef&island=oahu', size);
   // The sample goes to companies: it says so on every tab, holds no link that works once it is pasted, and its codes carry the name on.
-  await page.waitForSelector('#sPhone'); ok(await page.isHidden('#out'), 'nobody is signed in to the sample');
+  await page.waitForSelector('#sSend'); ok(await page.isHidden('#out'), 'nobody is signed in to the sample');
   await page.evaluate(() => { const d = QRCode.toDataURL; window.__codes = []; QRCode.toDataURL = function (l) { __codes.push(l); return d.apply(this, arguments); }; });
   await page.click('#gShow'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog'));
-  for (const k of ['home', 'after', 'before', 'rentals', 'report']) {
+  for (const k of ['home', 'report', 'after', 'before', 'rentals', 'codes']) {
     await page.click(`.nav a[data-part=${k}]`); await page.waitForFunction((x) => location.hash === '#' + x, k); ok(await page.isVisible('#trSample'), k + ': the sample says so');
     same(await page.$$eval('#tour input,#tour textarea', (l) => l.map((x) => x.value).filter((v) => /your-tours|oceansafety\.app|localhost/.test(v))), [], k + ': a link of the sample to copy');
   }
-  const codes = await page.evaluate(() => __codes); ok(codes.length === 4 && codes.every((l) => /island=oahu/.test(l) && /for=Blue%20Reef/.test(l)), 'every code of the sample has the name: ' + codes);
+  const codes = await page.evaluate(() => __codes); ok(codes.length === 8 && codes.every((l) => /island=oahu/.test(l) && /for=Blue%20Reef/.test(l)), 'every code of the sample has the name: ' + codes);
   await page.click('.nav a[data-part=home]');
-  await page.waitForFunction(() => window.OCEANSAFE_DEMO); await page.waitForSelector('#sPhone'); await shot(page, 'home-' + n); await page.click('.nav a[data-part=after]'); await page.waitForSelector('#rSave'); await page.click('#rSave'); ok(/demo/.test(await page.textContent('#rMsg')), n + ': the demo saves nothing');
+  await page.waitForFunction(() => window.OCEANSAFE_DEMO); await page.waitForSelector('#ccSeen .cc-bar'); ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), n + ': Home is too wide'); await shot(page, 'home-' + n); await page.click('.nav a[data-part=after]'); await page.waitForSelector('#rSave'); await page.click('#rSave'); ok(/demo/.test(await page.textContent('#rMsg')), n + ': the demo saves nothing');
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), n + ': the page is too wide'); await shot(page, 'demo-' + n);
   await page.click('.nav a[data-part=report]'); await page.waitForSelector('text=Sample numbers'); await shot(page, 'report-' + n); await ctx.close();
 }

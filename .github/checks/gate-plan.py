@@ -69,6 +69,8 @@ INPUTS = {
         "assets/store-tours.js",
         "assets/store-rentals.js",
         "assets/store-flow.js",
+        "assets/store-home.js",
+        "assets/store-notices.js",
         "assets/rentals.js",
         "assets/fonts/*",
         "assets/vendor/*",

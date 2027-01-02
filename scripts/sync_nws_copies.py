@@ -72,6 +72,14 @@ if s != old:
     stale.append('dashboard.html')
     if '--check' not in sys.argv:
         f.write_text(s)
+# The dashboard of a tour company names the alerts of its island with the Dashboard's own reader, whole (assets/store-home.js).
+n = ROOT / 'assets/store-notices.js'
+i = s.index('window.OS_NOTICES = (function(){')
+want = '/* store-notices.js: written by scripts/sync_nws_copies.py from OS_NOTICES in dashboard.html. Do not edit here. */\n' + s[i:s.index('</script>', i)]
+if not n.exists() or n.read_text() != want:
+    stale.append('assets/store-notices.js')
+    if '--check' not in sys.argv:
+        n.write_text(want)
 stale += today_script.write_pages(check='--check' in sys.argv)
 print('out of date: ' + ', '.join(stale) if stale and '--check' in sys.argv else 'written: ' + (', '.join(stale) or 'nothing to change'))
 sys.exit(1 if stale and '--check' in sys.argv else 0)

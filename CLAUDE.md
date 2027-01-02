@@ -792,10 +792,13 @@ read at an offset around the hit.
 - A tour company (`segment` is `tours`) has one page on the Store dashboard, `tour.html`, in `portal-shop/`, `portal/` and `portal-demo/`. All of it is
   `assets/store-tours.js`: the QR code to `/thanks/<slug>` with its review links, the link for booking confirmations, the monthly report. `app.js` sends such a
   company there and leaves shops alone. How it looks is `assets/store-flow.js`: the teal band, tabs and cards of the hotel Dashboard, with the values of
-  `dashboard.html` (Nick on Jan 1 2027: it has to match the other Dashboards). Home opens it, with three things to set up. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
+  `dashboard.html` (Nick on Jan 1 2027: it has to match the other Dashboards). Home, Guest activity, QR codes and Take the tour are `assets/store-home.js`, laid
+  out as `/concierge` (Nick the same evening: "take what we need and harness to this"): the status bar, four numbers, needs attention, conditions now, what guests opened, the guide
+  itself. Its alerts are read by `assets/store-notices.js`, which `python3 scripts/sync_nws_copies.py` writes from `OS_NOTICES` in `dashboard.html`: never edit it by hand. `thanks.html` is what the guest sees, with the links from `get_thanks_page` (oceansafe-store, migration 0039). Every guest
   gets the same question: no stars first, no reward, always a way past it, because Google takes reviews down otherwise. The rule for which links are
   taken stands in three places, `thanks.html`, `assets/store-tours.js` and the migration: change all. We count taps on a review link and never say a review was written. The report
-  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. That sample says so on every tab and
+  (`netlify/functions/tour-report.mjs`) answers the owner alone and shows no count under 10. It takes `days=7`, 30 or 90, or a month. A line
+  under a number is drawn only when every step of it has 10 people, and the hours, the codes and the line may fail without taking the rest along. `/tourdemo` is the page with a made up company. `/tourdemo?for=Blue+Reef+Tours&island=maui` puts a name on it for a company to look at. That sample says so on every tab and
   shows no link to copy: pasted into a real booking system it would send guests to a page that counts nothing. After a change run
   `node tests/thanks/run.mjs` (10 seconds).
 - The Rentals tab of that page (`assets/store-rentals.js`) and the Rent gear button on the map (`assets/rentals.js`, loaded only for guests of a tour company's own link)

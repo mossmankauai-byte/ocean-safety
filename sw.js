@@ -324,7 +324,7 @@ if (workbox) {
       /^\/p\//.test(url.pathname) ||
       // /thanks/<slug>, the review pop up of a tour company, and the script of its dashboard: a stale one
       // would show last week's review link.
-      /^\/thanks\//.test(url.pathname) || /^\/assets\/(store-tours|store-rentals|store-flow|rentals)\.js$/.test(url.pathname) ||
+      /^\/thanks\//.test(url.pathname) || /^\/assets\/(store-tours|store-rentals|store-flow|store-home|store-notices|rentals)\.js$/.test(url.pathname) ||
       // /@* rewrites to /at.html with a 200, so the pathname the worker sees is /@<handle>
       // and no \.html$ pattern fires. It is a creator's public page: stale means last
       // week's QR and artwork. Found by clean-route-freshness once it started probing

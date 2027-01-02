@@ -14,15 +14,18 @@
 <body>
 <!-- The Store dashboard of a tour company. Everything on it is in /assets/store-tours.js, shared by the three copies of this page. -->
 <header class="bar"><div class="in">
-  <div class="brand"><img src="oceansafe-favicon.png" alt=""><div><b>OceanSafe</b><span>Operator Dashboard</span></div><a href="#" id="out" class="out">Sign out</a></div>
-  <div class="co" id="shopName">&nbsp;</div>
+  <div class="brand"><img src="oceansafe-favicon.png" alt=""><div><b>OceanSafe</b><span>Operator Dashboard</span></div><span id="coLogo" class="lg" hidden></span><a href="#" id="out" class="out">Sign out</a></div>
+  <div class="cob"><div class="co" id="shopName">&nbsp;</div>
+  <div class="per" id="per" role="group" aria-label="Period"><button type="button" data-d="7">7d</button><button type="button" data-d="30">30d</button><button type="button" data-d="90">90d</button></div></div>
 </div></header>
 <nav class="nav" aria-label="Your page">
   <a href="#home" data-part="home">Home</a>
+  <a href="#report" data-part="report">Guest activity</a>
   <a href="#after" data-part="after">After tour</a>
   <a href="#before" data-part="before">Before tour</a>
   <a href="#rentals" data-part="rentals">Rentals</a>
-  <a href="#report" data-part="report">Report</a>
+  <a href="#codes" data-part="codes">QR codes</a>
+  <button type="button" id="tourBtn" title="Replay the Dashboard tour"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 8.4l5.2 3.6-5.2 3.6V8.4z" fill="currentColor"/></svg>Take the tour</button>
 </nav>
 <div class="wrap" id="tour"><p class="muted small">Loading</p></div>
 <script src="/assets/vendor/qrcode.min.js"></script>
@@ -32,6 +35,8 @@
 <script src="/assets/store-flow.js"></script>
 <script src="/assets/rentals.js"></script>
 <script src="/assets/store-rentals.js"></script>
+<script src="/assets/store-notices.js"></script>
+<script src="/assets/store-home.js"></script>
 <script src="/assets/store-tours.js"></script>
 <script>
   (async () => {
