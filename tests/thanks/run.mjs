@@ -188,7 +188,8 @@ for (const [n, size] of [['desktop', null], ['phone', { width: 390, height: 844 
   await page.evaluate(() => { const d = QRCode.toDataURL; window.__codes = []; QRCode.toDataURL = function (l) { __codes.push(l); return d.apply(this, arguments); }; });
   await page.click('#gShow'); await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('dialog'));
   for (const k of ['home', 'report', 'after', 'before', 'rentals', 'codes']) {
-    await page.click(`.nav a[data-part=${k}]`); await page.waitForFunction((x) => location.hash === '#' + x, k); ok(await page.isVisible('#trSample'), k + ': the sample says so');
+    await page.click(`.nav a[data-part=${k}]`); await page.waitForFunction((x) => document.querySelector('.nav a.on').dataset.part === x, k);   // the address changes before the tab is drawn
+    ok(await page.isVisible('#trSample'), k + ': the sample says so');
     same(await page.$$eval('#tour input,#tour textarea', (l) => l.map((x) => x.value).filter((v) => /your-tours|oceansafety\.app|localhost/.test(v))), [], k + ': a link of the sample to copy');
   }
   const codes = await page.evaluate(() => __codes); ok(codes.length === 8 && codes.every((l) => /island=oahu/.test(l) && /for=Blue%20Reef/.test(l)), 'every code of the sample has the name: ' + codes);
