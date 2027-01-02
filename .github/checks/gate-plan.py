@@ -73,6 +73,7 @@ INPUTS = {
         "assets/store-notices.js",
         "assets/rentals.js",
         "assets/fonts/*",
+        "api/*",              # the sample's weather and report: asked for and not found
         "assets/vendor/*",
         "icons/*",
     ],
