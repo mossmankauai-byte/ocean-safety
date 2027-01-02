@@ -106,7 +106,7 @@ async function guests() {
   row = { ...co, island: 'maui', phone: null }; { const { page, ctx } = await open('/?ref=blue-boat&island=maui&rentals=1', 'Pixel 7'); await page.waitForTimeout(2500); ok(!(await page.$('#rentChip')) && !(await page.$('.rn-it')), 'no button without a way to reserve'); await ctx.close(); }
   row = { ...co, island: 'maui' };
   // No other company's tours, before the row lands (the link says so) and after it (any other link). A hotel keeps them.
-  for (const [url, r, none] of [['/?ref=blue-boat&island=maui&u=before-tour', null, true], ['/?ref=blue-boat&island=maui', row, true], ['/?ref=blue-boat&island=maui', { ...row, segment: 'hotel' }, false]]) {
+  for (const [url, r, none] of [['/?ref=blue-boat&island=maui&u=before-tour', null, true], ['/?ref=blue-boat&island=maui&nt=1&u=boat-deck', null, true], ['/?ref=blue-boat&island=maui', row, true], ['/?ref=blue-boat&island=maui', { ...row, segment: 'hotel' }, false]]) {
     row = r; const { page, ctx } = await open(url, 'Pixel 7'); await page.waitForTimeout(2500);
     const got = await page.evaluate(() => { const b = ACTIVE.data.beaches ? ACTIVE.data.beaches.find((x) => !x.warning_only) : B.find((x) => !x.warning_only); openSheet(b.id); const vi = !!document.querySelector('[data-vi-partner-id]') || !!document.querySelector('script[data-vi-script]'); closeSheet(); openToursSheet(); const sheet = !!document.querySelector('#sc [id^="tourcard-"]'); return { tab: getComputedStyle(document.querySelector('#tabs .tab[data-tab=tours]')).display === 'none', vi, sheet }; });
     same(got, none ? { tab: true, vi: false, sheet: false } : { tab: false, vi: true, sheet: true }, `other companies' tours at ${url} for ${r ? r.segment : 'a row that never lands'}`); await ctx.close(); }

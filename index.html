@@ -7762,8 +7762,8 @@ function renderHikes(){
 // more than one place, has no coordinates and no pin. Nor has a tour out of its season.
 let tourMkrs={};
 // The guests of a tour company are never offered another company's tour: no Tours tab, pins, picks, plan slot, Viator block or
-// Sponsored pin. The three links on its Store dashboard say so in ?u=, before its row has landed. Beaches and alerts stay as they are.
-const _NT_LINK=(function(){ try{ const q=new URLSearchParams(location.search); return !!q.get('ref') && /^(before-tour|after-tour|rentals)$/.test(q.get('u')||''); }catch(e){ return false; } })();
+// Sponsored pin. The links on its Store dashboard say so in ?u= or with nt=1, before its row has landed. Beaches and alerts stay as they are.
+const _NT_LINK=(function(){ try{ const q=new URLSearchParams(location.search); return !!q.get('ref') && (q.get('nt')==='1' || /^(before-tour|after-tour|rentals)$/.test(q.get('u')||'')); }catch(e){ return false; } })();
 function _noTours(){ return _NT_LINK || window._partnerSeg==='tours'; }
 function renderTours(){
   Object.values(tourMkrs).forEach(m=>m.remove()); tourMkrs={};

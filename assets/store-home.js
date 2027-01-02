@@ -180,7 +180,7 @@ window.osHomeParts = function (p, t) {
     const pill = (c, x) => { byId('ccState').className = 'cc-pill ' + c; byId('ccState').innerHTML = '<i></i>' + x; };
     byId('hIsl').className = 'cc-pill' + (name ? '' : ' wait'); byId('hIsl').innerHTML = '<i></i>' + (name ? 'Map of ' + name : 'Your island is not set. Tell OceanSafe before you print a code.');
     // The app itself, on the company's own link. desk=1: a look from in here is not counted as a guest (index.html).
-    const map = '/?ref=' + p.slug + '&island=' + (name ? p.island : 'maui') + (p.demo_q || '');
+    const map = '/?ref=' + p.slug + '&island=' + (name ? p.island : 'maui') + '&nt=1' + (p.demo_q || '');   // nt=1: no other company's tours, from the first moment
     byId('hMapO').href = map; if (!byId('hMap').getAttribute('src')) byId('hMap').src = map + '&desk=1';
     byId('gShow').onclick = () => osFlow.sheet('After the tour', '<img id="shQr" alt="QR code of your thank you page" style="display:block;width:min(100%,340px);margin:0 auto"><p class="muted small" style="text-align:center;margin:0">Guests scan it with their camera.</p>', () => t.code(t.thanksLink(p), 'shQr'));
 
@@ -271,7 +271,7 @@ window.osHomeParts = function (p, t) {
     const fixed = [['After the tour', t.thanksLink(p), 'after-tour', 'Your thank you page'], ['Before the tour', guide + '&u=before-tour&tab=family' + q, 'before-tour', 'Your guide, on things to do'], ['Rental gear', guide + '&u=rentals&rentals=1' + q, 'rentals', 'Your gear in the guide']];
     const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch (_) { return false; } };
     const draw = () => {
-      const list = fixed.concat(mine().map((n) => [n, guide + '&u=' + tag(n) + q, tag(n), 'Your guide', n]));
+      const list = fixed.concat(mine().map((n) => [n, guide + '&nt=1&u=' + tag(n) + q, tag(n), 'Your guide', n]));
       byId('qList').innerHTML = list.map((c, i) => `<div class="cc-code"><img id="qI${i}" alt="QR code: ${esc(c[0])}"><b>${esc(c[0])}</b><small>${esc(c[3])}</small><div><a class="btn ghost" id="qD${i}">Download</a>${DEMO ? '' : `<button type="button" class="btn ghost" data-c="${i}">Copy link</button>`}${c[4] ? `<button type="button" class="btn ghost rm" data-r="${i}">Remove</button>` : ''}</div></div>`).join('');
       list.forEach((c, i) => t.code(c[1], 'qI' + i, 'qD' + i, p.slug + '-' + c[2] + '-qr.png'));
       byId('qList').querySelectorAll('[data-c]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(list[b.dataset.c][1]); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1500); } catch (_) { window.prompt('Copy this link', list[b.dataset.c][1]); } }; });
