@@ -41,7 +41,7 @@ async function open(url, device, init) {
     if (u.startsWith('https://square.example/')) return r.fulfill({ contentType: 'text/html', body: 'square' });
     return u.startsWith(host) ? r.continue() : r.abort();
   });
-  await page.addInitScript(() => { try { localStorage.setItem('disclaimerAccepted', '1'); localStorage.setItem('os_pw_asked_u1', '1'); } catch (e) {} });
+  await page.addInitScript(() => { try { localStorage.setItem('disclaimerAccepted', '1'); localStorage.setItem('os_pw_asked_u1', '1'); localStorage.setItem('os_tour_setup_p1', '1'); } catch (e) {} });
   if (init) await page.addInitScript(init.fn, init.arg);
   await page.goto(host + url, { waitUntil: 'domcontentloaded' }); return { page, ctx };
 }
@@ -81,7 +81,7 @@ async function owner() {
   const me = (x) => ({ fn: (d) => { window.__db = d; }, arg: { partners: [{ id: 'p1', name: 'Blue Boat', slug: 'blue-boat', segment: 'tours', island: 'kauai', status: 'live', ...x }], products: GEAR.map((g) => ({ ...g, active: true })),
     orders: [{ id: 'o1', status: 'paid', pickup_code: 'HONU', rental_return_due: '2026-12-31T19:00:00Z', order_items: [{ title: 'Snorkel <i>set, 1 day', qty: 2 }] }] } });
   const { page, ctx } = await open('/portal-shop/tour.html#rentals', null, me({})); await page.waitForSelector('#rtGear .fl-row');
-  same(await page.$$eval('#rtGear .fl-row span:not(.rt-pic)', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day', 'Kayak <b>3 days'], 'only gear with a length is a rental'); ok(await page.isVisible('#rtSq'), 'asks for Square');
+  same(await page.$$eval('#rtGear .fl-row span:not(.rt-pic)', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day', 'Kayak <b>3 days', 'Dry bagFor sale'], 'gear without a length is for sale'); ok(await page.isVisible('#rtSq'), 'asks for Square');
   ok(/HONU.*2 x Snorkel <i>set.*Out Wed, Dec 30, 9:00 AMBack Thu, Dec 31, 9:00 AM/s.test(await page.textContent('#rtBook')), 'a booking, in Hawaiʻi time');
   const shut = () => page.waitForFunction(() => !document.querySelector('dialog'));
   await page.click('#rtBook [data-b]'); await page.waitForSelector('#rtBook [data-to=returned]'); await page.click('#rtAdd'); await page.fill('#rtName', 'Fins'); await page.fill('#rtPrice', '7.5'); await page.click('#rtSave'); await shut();
@@ -94,7 +94,7 @@ async function owner() {
 async function guests() {
   const co = { slug: 'blue-boat', name: 'Blue Boat', segment: 'tours', island: 'kauai', can_buy: true, phone: '(808) 555-0100' };
   row = co; pay = { status: 409, json: { error: "this shop isn't open for orders right now" } };
-  { const { page, ctx } = await open('/?ref=blue-boat&island=kauai&rentals=1', 'iPhone 13'); await page.waitForSelector('.rn-it'); same(await page.$$eval('.rn-it', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day$15', 'Kayak <b>3 days$99.50'], 'the list, markup as text');
+  { const { page, ctx } = await open('/?ref=blue-boat&island=kauai&rentals=1', 'iPhone 13'); await page.waitForSelector('.rn-it'); same(await page.$$eval('.rn-it', (l) => l.map((x) => x.textContent)), ['Snorkel set1 day$15', 'Kayak <b>3 days$99.50', 'DDry bag$28'], 'the list, markup as text, what is for sale last');
     await page.click('.rn-it'); await page.selectOption('#rnQ', '3'); await page.fill('#rnD', '2020-01-01'); await page.dispatchEvent('#rnD', 'change'); ok(await page.isDisabled('#rnGo'), 'a day in the past');
     const day = await page.getAttribute('#rnD', 'max'); await page.fill('#rnD', day); await page.dispatchEvent('#rnD', 'change'); await page.selectOption('#rnT', '14'); await page.click('#rnGo'); await page.waitForFunction(() => /Not booked: this shop/.test(document.getElementById('rnMsg').textContent));
     same(asked[0], { slug: 'blue-boat', items: [{ product_id: 'g1', qty: 3 }], fulfillment: 'pickup', rental_return_due: new Date(Date.parse(day + 'T14:00:00-10:00') + 864e5).toISOString() }, 'what Square is asked');

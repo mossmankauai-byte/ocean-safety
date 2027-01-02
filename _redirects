@@ -130,6 +130,7 @@
 /tour-company  /portal-demo/tour.html      301
 /thanks/*    /thanks.html                  200
 /api/tour-report   /.netlify/functions/tour-report   200
+/api/store-import   /.netlify/functions/store-import   200
 
 # ── Turo hosts / car fleets (2026-07-24) — $5 per vehicle per month ──
 /api/car-upgrade   /.netlify/functions/car-upgrade   200

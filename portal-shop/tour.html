@@ -25,6 +25,7 @@
   <a href="#before" data-part="before">Before tour</a>
   <a href="#rentals" data-part="rentals">Rentals</a>
   <a href="#codes" data-part="codes">QR codes</a>
+  <a href="#settings" data-part="settings">Settings</a>
   <button type="button" id="tourBtn" title="Replay the Dashboard tour"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M10.3 8.4l5.2 3.6-5.2 3.6V8.4z" fill="currentColor"/></svg>Take the tour</button>
 </nav>
 <div class="wrap" id="tour"><p class="muted small">Loading</p></div>
@@ -37,6 +38,8 @@
 <script src="/assets/store-rentals.js"></script>
 <script src="/assets/store-notices.js"></script>
 <script src="/assets/store-home.js"></script>
+<script src="/assets/store-import.js"></script>
+<script src="/assets/store-setup.js"></script>
 <script src="/assets/store-tours.js"></script>
 <script>
   (async () => {
@@ -48,7 +51,7 @@
     el("out").addEventListener("click", (e) => { e.preventDefault(); signOut(); });
     osTourPage(partner);
     // Only the password is asked here. An app on the home screen of an iPhone starts signed out, so whoever skipped the password would be stuck there.
-    if (window.osAskPassword) osAskPassword(session.user.id);
+    Promise.resolve(window.osAskPassword && osAskPassword(session.user.id)).then(osTourPage.setup);   // one window at a time
   })().catch((e) => { if (e.message !== "not authed") el("tour").innerHTML = '<div class="msg err">Your page could not be loaded. Please reload it.</div>'; });
 </script>
 </body>

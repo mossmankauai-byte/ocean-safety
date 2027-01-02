@@ -13,7 +13,7 @@ window.osRentals = (function () {
   const HOURS = { hour: 1, day: 24, week: 168 }, DEMO_SLUG = 'your-tours', DEMO_KEY = 'os_demo_rentals_v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
-  // "Snorkel set, 3 days" is { name: 'Snorkel set', len: '3 days', hours: 72 }. Any other title is no rental.
+  // "Snorkel set, 3 days" is { name: 'Snorkel set', len: '3 days', hours: 72 }. Any other title is something for sale.
   const parse = (title) => { const m = /^(.+), (\d{1,2}) (hour|day|week)s?$/.exec(title || ''); return m && +m[2] ? { name: m[1], len: m[2] + ' ' + m[3] + (m[2] === '1' ? '' : 's'), hours: m[2] * HOURS[m[3]] } : null; };
   // A piece of gear without a photo of its own has our drawing of it, where there is one that fits its name.
   const DRAWN = [[/scuba|dive tank/i, 'pin-scuba'], [/snorkel|mask|fins/i, 'int-snorkel'], [/kayak|canoe/i, 'pin-kayak'], [/boogie|body ?board/i, ''], [/surf|paddle ?board|\bsup\b/i, 'pin-surf'], [/umbrella|beach chair|shade/i, 'tab-beaches'], [/stroller/i, 'pin-stroller'], [/tent|camping/i, 'pin-camping']];
@@ -62,7 +62,8 @@ window.osRentals = (function () {
     const isDemo = p.slug === DEMO_SLUG, $ = (id) => document.getElementById(id);
     let list;
     try { list = isDemo ? demo.get().filter((x) => x.active) : await rpc('get_partner_products', p.slug); } catch (_) { return; }
-    list = (list || []).map((x) => ({ ...x, ...parse(x.title) })).filter((x) => x.hours && x.price_cents > 0);
+    list = (list || []).map((x) => ({ ...x, ...parse(x.title) })).filter((x) => x.price_cents > 0);
+    const rent = list.filter((x) => x.hours), sale = list.filter((x) => !x.hours).map((x) => ({ ...x, name: x.title })); list = [...rent, ...sale];
     if (!list.length) return;
     // Paying in the app is for the islands we sell on (SELLABLE_ISLANDS in index.html). Elsewhere, and for a company without Square, a guest calls.
     // With neither there is no way to reserve, so there is no button either. &pay=1 shows the demo the way it is on Kauaʻi.
@@ -76,14 +77,26 @@ window.osRentals = (function () {
     const paint = (html) => { $('sc').style.display = ''; $('sc').innerHTML = '<div class="rn" id="rn">' + html + '</div>'; $('sc').scrollTop = 0; $('sheet').classList.add('on'); $('overlay').classList.add('on'); };
 
     function shelf() {
-      paint(`<h2>Rent gear from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need, then call ' + esc(p.name) + ' to reserve it.'}</p>`
-        + list.map((x, i) => `<button type="button" class="rn-it" data-i="${i}">${pic(x)}<span>${esc(x.name)}<small>${esc(x.len)}</small></span><b>${money(x.price_cents)}</b></button>`).join('')
-        + `<p style="margin-top:14px">${isDemo ? 'This is a sample. The gear and the prices are made up.' : 'Rented by ' + esc(p.name) + ', not by OceanSafe.'}</p>`);
+      paint(`<h2>${rent.length ? 'Rent gear' : 'Shop'} from ${esc(p.name)}</h2><p>${canPay ? 'Pay here, then show your code when you pick up.' : 'Pick what you need, then call ' + esc(p.name) + ' to reserve it.'}</p>`
+        + list.map((x, i) => `${i === rent.length && i ? '<h2 style="margin-top:20px;font-size:19px">For sale</h2>' : ''}<button type="button" class="rn-it" data-i="${i}">${pic(x)}<span>${esc(x.name)}${x.len ? `<small>${esc(x.len)}</small>` : ''}</span><b>${money(x.price_cents)}</b></button>`).join('')
+        + `<p style="margin-top:14px">${isDemo ? 'This is a sample. The gear and the prices are made up.' : (rent.length ? 'Rented by ' : 'Sold by ') + esc(p.name) + ', not by OceanSafe.'}</p>`);
       $('rn').querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => one(list[b.dataset.i]); });
       count('rentals_open');
     }
 
+    const ring = (x) => { if ($('rnTel')) $('rnTel').onclick = (e) => {
+      if (isDemo) { e.preventDefault(); $('rnMsg').textContent = 'This is a sample, so nobody is called. On a real account this dials the company.'; return; }
+      count('rental_call', x);
+    }; };
+    // Something for sale has no day and no way back, and is never paid here: the guest calls.
+    function buy(x) {
+      paint(`<button type="button" class="rn-back">Back</button><h2>${esc(x.name)}</h2><p>${money(x.price_cents)}</p>`
+        + (tel ? `<div class="rn-due" style="margin-top:12px;background:#e8f1f3;color:#16211f">Ask if they have it before you go. The price is set by ${esc(p.name)}.</div><a class="rn-go" id="rnTel" ${isDemo ? 'href="#"' : `href="tel:${tel}"`}>Call ${esc(p.phone)}</a>` : `<p style="margin-top:12px">Ask for it at ${esc(p.name)}.</p>`) + '<div class="rn-msg" id="rnMsg" role="status"></div>');
+      $('rn').querySelector('.rn-back').onclick = shelf; ring(x); count('rental_view', x);
+    }
+
     function one(x) {
+      if (!x.hours) return buy(x);
       // No gear for the water goes out under an alert that keeps people away from the shore (nwsHalt in index.html).
       const halt = typeof nwsHalt === 'function' && nwsHalt();
       paint(`<button type="button" class="rn-back">All rentals</button><h2>${esc(x.name)}</h2><p>${money(x.price_cents)} for ${esc(x.len)}</p>`
@@ -106,10 +119,7 @@ window.osRentals = (function () {
       };
       ['rnQ', 'rnT', 'rnD'].forEach((id) => $(id).addEventListener('change', sum)); sum();
       count('rental_view', x);
-      if ($('rnTel')) $('rnTel').onclick = (e) => {
-        if (isDemo) { e.preventDefault(); $('rnMsg').textContent = 'This is a sample, so nobody is called. On a real account this dials the company.'; return; }
-        count('rental_call', x);
-      };
+      ring(x);
       if ($('rnGo')) $('rnGo').onclick = async () => {
         const go = $('rnGo'), msg = (t) => { if ($('rnMsg')) $('rnMsg').textContent = t; };
         sum(); if (!due) return;
@@ -128,7 +138,7 @@ window.osRentals = (function () {
 
     const chip = document.createElement('button');
     chip.id = 'rentChip'; chip.type = 'button';
-    chip.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h12v3a3 3 0 0 1-3 3h-.8a2.4 2.4 0 0 1-4.4 0H6a3 3 0 0 1-3-3z"/><path d="M15 12h2.5A2.5 2.5 0 0 0 20 9.5V4"/><path d="M20 4h1.5"/></svg>Rent gear';
+    chip.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h12v3a3 3 0 0 1-3 3h-.8a2.4 2.4 0 0 1-4.4 0H6a3 3 0 0 1-3-3z"/><path d="M15 12h2.5A2.5 2.5 0 0 0 20 9.5V4"/><path d="M20 4h1.5"/></svg>' + (rent.length ? 'Rent gear' : 'Shop');
     chip.onclick = shelf;
     ($('promoChip') || $('subtabs')).insertAdjacentElement('afterend', chip);
     if (new URLSearchParams(location.search).get('rentals') === '1') shelf();
